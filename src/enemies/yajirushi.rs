@@ -6,6 +6,19 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnYajirushi};
+
+/// Class vtable installed at +0x60 by da_en_yajirushi_c_class_init.
+const CLASS_VT: usize = 0x80B6_DF28;
+/// Module data at `0x8037_7C48`.
+const PTR_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const PTR_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B6_DF20`.
+const STR_ARROW: usize = 0x80B6_DF20;
+/// Module data at `0x80B6_DF10`.
+const STR_ARROW_BRRES: usize = 0x80B6_DF10;
 
 
 /// Allocates and constructs the `0x550`-byte actor of the `0x80B29xxx` block.
@@ -30,13 +43,14 @@ use crate::game::enemies::*;
 /// high - the size, the vtable, the three field offsets and the four calls are
 /// literal.
 pub unsafe fn da_en_yajirushi_c_class_init() -> usize {
-    let base = call1(FN_801628C0, 0x0550) as usize;
+    let base = call1(F_BASE_NW, 0x0550) as usize;
+    let base_arrow = DaEnYajirushi::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(W129_VT_80B6DF28));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_8016A2F0, (base + 0x544) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VT as u32));
+        call1(D_HEAP_ALLOCATOR_CT, base_arrow.archive_chunk_addr());
+        base_arrow.set_model(0);
+        call1(SMDL_CT, base_arrow.node_holder_addr());
     }
     base
 }
@@ -63,38 +77,39 @@ pub unsafe fn da_en_yajirushi_c_class_init() -> usize {
 /// # Confidence
 /// high - both strings and all six calls are literal.
 pub unsafe fn fn_80b29ee0(this: usize) {
+    let arrow = DaEnYajirushi::at(this);
     call5(
-        W137_FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        arrow.archive_chunk_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W137_PTR_80377C48),
+        platform::read_u32(PTR_80377C48),
         0,
         0x20,
     );
-    let archive = platform::read_u32(W137_PTR_8042A038);
+    let archive = platform::read_u32(PTR_8042A038);
     let model = call3(
-        W137_FN_800DF180,
+        D_RES_GET_RES,
         archive + 4,
-        crate::platform::rel(W137_STR_ARROW) as u32,
-        crate::platform::rel(W137_STR_ARROW_BRRES) as u32,
+        crate::platform::rel(STR_ARROW) as u32,
+        crate::platform::rel(STR_ARROW_BRRES) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    arrow.set_model(model);
     let mut node = crate::platform::GuestLocal::new(call2(
-        W137_FN_80239E30,
-        (this + 0x540) as u32,
-        crate::platform::rel(W137_STR_ARROW) as u32,
+        RES_FILE_GET_RES_MDL,
+        (this + DaEnYajirushi::OFFSET_MODEL) as u32,
+        crate::platform::rel(STR_ARROW) as u32,
     ));
     call6(
-        W137_FN_8016A3A0,
-        (this + 0x544) as u32,
+        SMDL_CREATE,
+        arrow.node_holder_addr(),
         node.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        arrow.archive_chunk_addr(),
         0x20,
         1,
         0,
     );
-    call1(W137_FN_80064BF0, (this + 0x544) as u32);
-    call1(W137_FN_800690E0, (this + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, arrow.node_holder_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, arrow.archive_chunk_addr());
 }
 
 /// Rebuilds the `+0x7C` matrix and commits it to the `+0x544` holder.
@@ -120,51 +135,52 @@ pub unsafe fn fn_80b29ee0(this: usize) {
 /// high - the body is the same flow already translated as [`fn_80a5b620`];
 /// every call and store is explicit.
 pub unsafe fn fn_80b2a070(this: usize) {
+    let arrow = DaEnYajirushi::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(this + 0xAC),
-        platform::read_u32(this + 0xB0),
-        platform::read_u32(this + 0xB4),
+        arrow.unk_ac(),
+        arrow.unk_b0(),
+        arrow.unk_b4(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        arrow.unk_100(),
+        arrow.unk_102(),
+        arrow.unk_104(),
     ]);
 
     let _ = call3(
-        W137_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
     let _ = call4_f64x3(
-        W137_FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (this + 0x7C) as u32,
+        arrow.unk_7c_addr(),
     );
 
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     let _ = call2(
-        W137_FN_8016EDD0,
-        (this + 0x7C) as u32,
+        M_MTX_YROT_M,
+        arrow.unk_7c_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
     let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
     let _ = call2(
-        W137_FN_8016ECB0,
-        (this + 0x7C) as u32,
+        M_MTX_XROT_M,
+        arrow.unk_7c_addr(),
         first_angle.as_mut_ptr() as u32,
     );
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     let _ = call2(
-        W137_FN_8016EEF0,
-        (this + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        arrow.unk_7c_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    let _ = call2(W137_FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-    let _ = call2(W137_FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-    let _ = call2(W137_FN_8016A1A0, (this + 0x544) as u32, 0);
+    let _ = call2(SCN_LEAF_SET_LOCAL_MTX, arrow.node_holder_addr(), arrow.unk_7c_addr());
+    let _ = call2(SCN_LEAF_SET_SCALE, arrow.node_holder_addr(), arrow.unk_dc_addr());
+    let _ = call2(SCN_LEAF_CALC, arrow.node_holder_addr(), 0);
 }

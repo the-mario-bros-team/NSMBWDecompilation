@@ -1,6 +1,6 @@
 # Readability state: SDK (`src/runtime/os.rs`, `input.rs`, `dvd.rs`)
 
-Not finished. Batches 1 and 2 are done.
+Not finished. Batches 1 to 4 are done.
 
 ## Done
 
@@ -13,23 +13,28 @@ Not finished. Batches 1 and 2 are done.
 - Every function in the three files has a doc comment.
 - Rename rows from the name table: `docs/rust-plan/renames/sdk-os.tsv`.
 
-## Raw base+offset accesses left
+## What is still raw
+
+Base plus offset with no named `OFFSET_` constant:
 
 | File | Accesses |
 |---|---|
-| `os.rs` | 3042 |
-| `input.rs` | 1785 |
-| `dvd.rs` | 2431 |
+| `os.rs` | 1502 |
+| `input.rs` | 886 |
+| `dvd.rs` | 885 |
 
-Batch 2 typed the WPAD channel block (`WPADControlBlock`), the KPAD channel
-block (`KPADChannel`) and the BTA HID device block (`BTAHHDeviceCB`) in
-`input.rs`. Most of their fields are `unk_<offset>`. Which pointer is which came
-from how each variable is obtained; widths and signedness are unchanged.
+These are plain arrays and byte buffers (matrices, packet payloads, strings),
+static tables reached through a named constant or an index, stack buffers, and
+a few record accesses whose width overlaps another field.
 
-Next: indexed accesses into those blocks, the WUD/BTA records in `input.rs`, the
-contexts and the NW4R object layer (`0x8024xxxx`) in `os.rs`, then `dvd.rs`.
-Hardware registers (`0xCCxxxxxx`, `0xCDxxxxxx`), FIFO writes and static tables
-stay raw; naming them as constants is also still to do.
+Static and hardware addresses in `os.rs` and `dvd.rs` accesses are named
+constants at the top of each file. Names ending in an address or `_SDA_<hex>`
+(`OS_DATA_800030C0`) mean the contents are not known. The other names, and the
+record names, are analysis results and have not been reviewed one by one;
+the NW4R ones in `os.rs` are the least certain. Record fields are `unk_<offset>`.
+
+Left: constants for the static addresses in `input.rs`, and field and record
+names.
 
 ## Without a Rust body (hand-written assembly)
 

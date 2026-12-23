@@ -7289,11 +7289,11 @@ pub unsafe fn m3d_get_camera(state: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the SDA load and the single call are literal.
-pub unsafe fn m3d_get_current_camera() {
+pub unsafe fn m3d_get_current_camera() -> u32 {
     platform::call1(
         FN_CTX_STATE_GET_CURRENT,
         platform::read_u32(G_CTX_MAIN),
-    );
+    )
 }
 
 /// Returns the context's current slot index byte at `+0xF4`.
@@ -8459,14 +8459,14 @@ pub unsafe fn m3d_scn_leaf_set_scale(x: f64, y: f64, z: f64, this: usize) {
 /// # Confidence
 /// medium - the double indirection and literal slot are clear, but the vtable
 /// type is inferred.
-pub unsafe fn m2d_res_acc_if_get_resource(this: usize, a: u32, b: u32) {
+pub unsafe fn m2d_res_acc_if_get_resource(this: usize, a: u32, b: u32) -> u32 {
     let m2d_res_acc_if = M2dResAccIf::at(this);
     let object = m2d_res_acc_if.unk_4() as usize;
     let vtable = platform::read_u32(object) as usize;
     let method = platform::read_u32(vtable + 0xC) as usize;
     // observed: a tail call; `r3` is the object, `r4`/`r5` pass through and
     // `r6` is cleared (`li r6,0`).
-    platform::call4(method, object as u32, a, b, 0);
+    platform::call4(method, object as u32, a, b, 0)
 }
 
 /// Calls virtual slot `+0x20` of the object at `this + 4`.
@@ -17412,12 +17412,12 @@ pub unsafe fn c_lib_chase_pos(step: f32, current: usize, target: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two subtractions and the argument order are literal.
-pub unsafe fn c_lib_target_angle_y(from: usize, to: usize) {
+pub unsafe fn c_lib_target_angle_y(from: usize, to: usize) -> u32 {
     let to_view = Vec3 { addr: to as u32 };
     let from_view = Vec3 { addr: from as u32 };
     let dx = to_view.x() - from_view.x();
     let dz = to_view.z() - from_view.z();
-    w97_call_f32x2_u32(W97_FN_801611C0, dx, dz);
+    w97_call_f32x2_u32(W97_FN_801611C0, dx, dz)
 }
 
 /// Reports the vertical angle from `from` to `to`.

@@ -8,6 +8,11 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DBase};
+
+/// Class vtable installed at +0x60 by da_waki_lift_c_class_init.
+const CLASS_VT: usize = 0x807F_C9E0;
+
 /// Allocates and constructs the `0x3A8`-byte actor with vtable `0x807FC9E0`.
 ///
 /// Requests `0x3A8` bytes from `0x801628C0`; on success runs the base actor
@@ -36,11 +41,12 @@ use crate::game::bases::*;
 /// `lis r3,0x8080; addi r3,r3,-13856` = `0x807FC9E0` are literal.
 pub unsafe fn da_waki_lift_c_class_init() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x3A8) as usize;
+    let fbase = DBase::at(actor as usize);
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80064110; the new
         // object is still in r3 and the sibling constructors pass it.
         abi_call1!(0x8006_4110, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_C9E0));
+        fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     actor
 }

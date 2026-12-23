@@ -1,15 +1,42 @@
 //! daEnRemoconCannon_c: the Remocon cannon (model MG_remo_cannon), a cannon that players take over from a Dokan cannon and aim with the Remocon before it fires.
 //! Players queue in a four-slot list (slot_0..slot_3); the cannon waits, wakes, is controlled (aim), fires, ends the fire and recovers its rest angle.
 //! States (action_state 1..3 inside each): Wait, Waken, Control (aim), Fire, FireEnd, Recover.
-//! Start at da_en_remocon_cannon_execute_state_control (executeState_Control) and da_en_remocon_cannon_initialize_state_fire (initializeState_Fire); the constructor is da_en_remocon_cannon_c_class_init and the model build is da_en_remocon_cannon_create_model.
+//! Start at da_en_remocon_cannon_execute_state_control (executeState_Control) and da_en_remocon_cannon_initialize_state_fire (initializeState_Fire); the constructor is da_en_remocon_cannon_c_class_init_80af20f0 and the model build is da_en_remocon_cannon_create_model.
 //! Sub-objects: the guide (RemoconGuide_c at +0x7BC, guide_wait and guide_st clips) and two effect parts (RemoconPart_c at +0x8FC).
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, RemoconGuide, RemoconPart,
-};
+
+/// Module data at `0x80B3_1384`.
+const DATA_80B31384: usize = 0x80B3_1384;
+/// Module data at `0x80B3_1388`.
+const DATA_80B31388: usize = 0x80B3_1388;
+/// Module data at `0x80B3_13D8`.
+const DATA_80B313D8: usize = 0x80B3_13D8;
+/// Module data at `0x80B3_13C8`.
+const F32_80B313C8: usize = 0x80B3_13C8;
+/// Module data at `0x80B6_2BDC`.
+const STR_80B62BDC: usize = 0x80B6_2BDC;
+/// Module data at `0x80B6_2BF4`.
+const STR_80B62BF4: usize = 0x80B6_2BF4;
+/// Module data at `0x80B3_13A0`.
+const F32_80B313A0: usize = 0x80B3_13A0;
+/// Module data at `0x80B3_139C`.
+const F32_80B3139C: usize = 0x80B3_139C;
+/// Module data at `0x80B3_13A4`.
+const F32_80B313A4: usize = 0x80B3_13A4;
+/// Module data at `0x80B3_13A8`.
+const F32_80B313A8: usize = 0x80B3_13A8;
+/// Module data at `0x80B6_2BC4`.
+const STR_80B62BC4: usize = 0x80B6_2BC4;
+/// Module data at `0x80B3_13D4`.
+const F32_80B313D4: usize = 0x80B3_13D4;
+/// Module data at `0x80B3_13B0`.
+const F32_80B313B0: usize = 0x80B3_13B0;
+/// Module data at `0x80B7_79F0`.
+const STATE_80B779F0: u32 = 0x80B7_79F0;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, RemoconGuide, RemoconPart};
 
 /// `daPlBase_c::onStatus( int )`.
 const DA_PL_BASE_ON_STATUS: usize = 0x8005_6C70;
@@ -49,22 +76,22 @@ const F_14: usize = 0x80B3_13D0;
 const F_24: usize = 0x80B3_13E8;
 const F_0_75: usize = 0x80B3_1378;
 const F_5500: usize = 0x80B3_13C8;
-const F_20: usize = W136_DAT_80B31384;
-const F_1_2: usize = W136_DAT_80B31388;
-const F_1_4: usize = W136_DAT_80B313D8;
-const F_5500_2: usize = W146_F32_80B313C8;
-const STR_WM_MG_DISCHARGETAIL01: usize = W146_STR_80B62BDC;
-const STR_WM_MG_DISCHARGETAIL02: usize = W146_STR_80B62BF4;
+const F_20: usize = DATA_80B31384;
+const F_1_2: usize = DATA_80B31388;
+const F_1_4: usize = DATA_80B313D8;
+const F_5500_2: usize = F32_80B313C8;
+const STR_WM_MG_DISCHARGETAIL01: usize = STR_80B62BDC;
+const STR_WM_MG_DISCHARGETAIL02: usize = STR_80B62BF4;
 const F_15: usize = 0x80B3_138C;
 const F_0_003906: usize = 0x80B3_13D4;
-const F_0_2: usize = W152_F32_80B313A0;
-const F_1_3: usize = W152_F32_80B3139C;
-const F_2_2: usize = W152_F32_80B313A4;
-const F_3_2: usize = W152_F32_80B313A8;
-const STR_GUIDE_ST: usize = W152_STR_80B62BC4;
-const F_0_003906_2: usize = W154_F32_80B313D4;
-const F_32: usize = W154_F32_80B313B0;
-const STATE_WAIT: u32 = W154_STATE_80B779F0;
+const F_0_2: usize = F32_80B313A0;
+const F_1_3: usize = F32_80B3139C;
+const F_2_2: usize = F32_80B313A4;
+const F_3_2: usize = F32_80B313A8;
+const STR_GUIDE_ST: usize = STR_80B62BC4;
+const F_0_003906_2: usize = F32_80B313D4;
+const F_32: usize = F32_80B313B0;
+const STATE_WAIT: u32 = STATE_80B779F0;
 
 
 // ===========================================================================
@@ -1965,7 +1992,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a964e0(this: usize, angle: i32) -> u3
 ///
 /// # Confidence
 /// high - the guard, the comma-operator order and both calls are literal.
-pub unsafe fn da_en_remocon_cannon_create_80af4bf0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_remocon_cannon_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1996,7 +2023,7 @@ pub unsafe fn da_en_remocon_cannon_create_80af4bf0(state: usize, mode: i32) -> u
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_remocon_cannon_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_remocon_cannon_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -2022,7 +2049,7 @@ pub unsafe fn da_en_remocon_cannon_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_remocon_cannon_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_remocon_cannon_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -2051,48 +2078,49 @@ pub unsafe fn da_en_remocon_cannon_pre_draw(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - every allocation, initialiser and vtable store is literal.
-pub unsafe fn da_en_remocon_cannon_c_class_init() -> usize {
+pub unsafe fn da_en_remocon_cannon_c_class_init_80af20f0() -> usize {
     let this = call1(F_BASE_NW, 0xB60) as usize;
+    let remocon_cannon = DaEnRemoconCannon::at(this as usize);
     if this != 0 {
         call1(D_EN_CT, this as u32);
         platform::write_u32(this + crate::game::layouts::DaEnRemoconCannon::OFFSET_VPTR, rel(BURST_VT_CLASS));
-        call1(D_HEAP_ALLOCATOR_CT, (this + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, remocon_cannon.heap_alloc_addr());
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_res_file(0);
-        call1(MDL_CT, (this + 0x544) as u32);
-        platform::write_u32(this + 0x584, BURST_ANIM_VT_TEMP);
-        platform::write_u32(this + 0x588, 0);
-        platform::write_u32(this + 0x58C, 0);
-        call1(M_ALLOCATOR_CT, (this + 0x590) as u32);
-        platform::write_u32(this + 0x584, BURST_ANIM_VT_HOLDER);
-        platform::write_u32(this + 0x5AC, 0);
-        call1(D_BG_CTR_CT, (this + 0x5B0) as u32);
-        call1(D_BG_CTR_CT, (this + 0x694) as u32);
+        call1(MDL_CT, (this + DaEnRemoconCannon::OFFSET_BODY) as u32);
+        remocon_cannon.set_unk_584(BURST_ANIM_VT_TEMP);
+        remocon_cannon.set_unk_588(0);
+        remocon_cannon.set_unk_58c(0);
+        call1(M_ALLOCATOR_CT, remocon_cannon.unk_590_addr());
+        remocon_cannon.set_unk_584(BURST_ANIM_VT_HOLDER);
+        remocon_cannon.set_unk_5ac(0);
+        call1(D_BG_CTR_CT, remocon_cannon.bg_ctr_a_addr());
+        call1(D_BG_CTR_CT, remocon_cannon.bg_ctr_b_addr());
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_aim_angle(0);
-        platform::write_u32(this + 0x7BC, 0);
-        call1(MDL_CT, (this + 0x7C0) as u32);
-        call1(FANM_CT, (this + 0x800) as u32);
-        platform::write_u32(this + 0x800, rel(BURST_VT_SUB));
-        platform::write_u32(this + 0x838, 0);
-        platform::write_u32(this + 0x83C, BURST_ANIM_VT_TEMP);
-        platform::write_u32(this + 0x840, 0);
-        platform::write_u32(this + 0x844, 0);
-        call1(M_ALLOCATOR_CT, (this + 0x848) as u32);
-        platform::write_u32(this + 0x83C, BURST_ANIM_VT_SECOND);
-        platform::write_u32(this + 0x864, 0);
-        platform::write_u32(this + 0x88C, rel(BURST_VT_CALLBACK));
-        platform::write_u32(this + 0x890, this as u32);
+        platform::write_u32(remocon_cannon.guide_addr() as usize, 0);
+        call1(MDL_CT, remocon_cannon.unk_7c0_addr());
+        call1(FANM_CT, (this + DaEnRemoconCannon::OFFSET_UNK_800) as u32);
+        remocon_cannon.set_unk_800(rel(BURST_VT_SUB));
+        remocon_cannon.set_unk_838(0);
+        remocon_cannon.set_unk_83c(BURST_ANIM_VT_TEMP);
+        remocon_cannon.set_unk_840(0);
+        remocon_cannon.set_unk_844(0);
+        call1(M_ALLOCATOR_CT, remocon_cannon.unk_848_addr());
+        remocon_cannon.set_unk_83c(BURST_ANIM_VT_SECOND);
+        remocon_cannon.set_unk_864(0);
+        remocon_cannon.set_unk_88c(rel(BURST_VT_CALLBACK));
+        remocon_cannon.set_unk_890(this as u32);
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_texpat_res(0);
-        platform::write_u32(this + 0x898, BURST_ANIM_VT_TEMP);
-        platform::write_u32(this + 0x89C, 0);
-        platform::write_u32(this + 0x8A0, 0);
-        call1(M_ALLOCATOR_CT, (this + 0x8A4) as u32);
-        platform::write_u32(this + 0x898, BURST_ANIM_VT_SECOND);
-        platform::write_u32(this + 0x8C0, 0);
-        call1(FANM_CT, (this + 0x8C4) as u32);
-        platform::write_u32(this + 0x8C4, rel(BURST_VT_SUB));
+        platform::write_u32(remocon_cannon.tex_pat_addr() as usize, BURST_ANIM_VT_TEMP);
+        remocon_cannon.set_unk_89c(0);
+        remocon_cannon.set_unk_8a0(0);
+        call1(M_ALLOCATOR_CT, remocon_cannon.unk_8a4_addr());
+        platform::write_u32(remocon_cannon.tex_pat_addr() as usize, BURST_ANIM_VT_SECOND);
+        remocon_cannon.set_unk_8c0(0);
+        call1(FANM_CT, remocon_cannon.body_anm_addr());
+        platform::write_u32(remocon_cannon.body_anm_addr() as usize, rel(BURST_VT_SUB));
         call5(
             CONSTRUCT_ARRAY,
-            (this + 0x8FC) as u32,
+            remocon_cannon.parts_addr(),
             rel(BURST_FN_80AF2290) as u32,
             rel(0x80A0_5DF0),
             0x128,

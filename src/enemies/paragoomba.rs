@@ -4,7 +4,7 @@
 //! Two models: model (the body) walks with the walk clip, and wing_model is bound to the wing_kuri clip and placed from the jnt_wing joint of the body.
 //! While wing_armed is clear, fn_80adeed0 and fn_80adf030 switch between the unarmed state words 0x8035352C and 0x803534EC; the contact callback da_en_pata_kuribo_hit_callback_ice disarms the wing.
 //! Per-frame code: da_en_pata_kuribo_execute_state_pata_walk (walk) and da_en_pata_kuribo_execute_state_pata_turn (turn). Entry points: da_en_pata_kuribo_initialize_state_pata_walk (enter walk) and fn_80adec50 (hit, enters walk).
-//! Start at da_en_pata_kuribo_execute_state_pata_walk for the flap logic and at da_en_pata_kuribo_post_draw for construction.
+//! Start at da_en_pata_kuribo_execute_state_pata_walk for the flap logic and at da_en_pata_kuribo_c_class_init for construction.
 
 #![allow(unused_imports)]
 
@@ -307,7 +307,7 @@ pub unsafe fn da_en_pata_kuribo_execute_state_pata_turn(this: usize) {
 /// # Confidence
 /// high - the size, all four vtables, the sub-object vtable and every store are
 /// literal.
-pub unsafe fn da_en_pata_kuribo_post_draw() -> usize {
+pub unsafe fn da_en_pata_kuribo_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x8E8) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -709,7 +709,7 @@ pub unsafe fn register_pata_kuribo_states() {
 ///
 /// # Confidence
 /// high - the body is byte-identical to [`fn_80adbf70`].
-pub unsafe fn da_en_pata_kuribo_create(object: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_pata_kuribo_destruct(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -739,7 +739,7 @@ pub unsafe fn da_en_pata_kuribo_create(object: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// low - the reshuffle is literal; the target's role is not established.
-pub unsafe fn da_en_pata_kuribo_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_pata_kuribo_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -763,8 +763,8 @@ pub unsafe fn da_en_pata_kuribo_draw(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`da_en_pata_kuribo_draw`].
-pub unsafe fn da_en_pata_kuribo_pre_draw(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_pata_kuribo_execute_state`].
+pub unsafe fn s_f_state_id_da_en_pata_kuribo_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

@@ -1544,7 +1544,7 @@ pub unsafe fn class_init_80a95d60() -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`da_en_jugem_body_create_80a959a0`].
+/// high - identical to [`s_f_state_id_da_en_jugem_body_destruct`].
 pub unsafe fn fn_80a97ea0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
@@ -1579,7 +1579,7 @@ pub unsafe fn fn_80a97ea0(node: usize, count: i32) -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`da_en_jugem_body_create_80a959a0`].
+/// high - identical to [`s_f_state_id_da_en_jugem_body_destruct`].
 pub unsafe fn fn_80a97f00(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);
@@ -1655,7 +1655,7 @@ pub unsafe fn fn_80a98050(node: usize) -> usize {
 /// Compares the part of an object name after the last `:` with a supplied
 /// name.
 ///
-/// Same body as [`da_en_jugem_body_post_delete`], using the `0x802E1C40`/`0x802E1AB4` pair.
+/// Same body as [`s_f_state_id_da_en_jugem_body_is_same_name`], using the `0x802E1C40`/`0x802E1AB4` pair.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a98130` at `0x80A98130` (136 bytes)

@@ -1,0 +1,17 @@
+{
+  "name": "RecHash9F038C8AAeac8976Player",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    }
+  ]
+}

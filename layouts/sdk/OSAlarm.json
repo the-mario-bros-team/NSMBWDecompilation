@@ -10,16 +10,34 @@
       "name": "handler"
     },
     {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
       "offset": 8,
       "size": 4,
       "type": "u32",
       "name": "fire_hi"
     },
     {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8"
+    },
+    {
       "offset": 12,
       "size": 4,
       "type": "u32",
       "name": "fire_lo"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
     },
     {
       "offset": 16,

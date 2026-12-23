@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmPlayer, DaWmStart, FBase, SceneA18C, WmStartUnk1e4, WmStartUnk1e8};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmDemoActor, DaWmPlayer, DaWmStart, FBase, Rec8077a4b0First, Rec8077a4b0Second, SceneA18C, WmStartUnk1e4, WmStartUnk1e8};
 use super::engine::*;
 
 /// `"cobStart"`
@@ -521,9 +521,9 @@ pub unsafe fn fn_8077a4b0(this: usize) {
             start.set_unk_1e8(second);
             // observed: both children lose their `+0x124` byte here.
             let first = start.unk_1e4() as usize;
-            platform::write_u8(first + 0x124, 0);
+            Rec8077a4b0First::at(first).set_unk_124(0);
             let second = start.unk_1e8() as usize;
-            platform::write_u8(second + 0x124, 0);
+            Rec8077a4b0Second::at(second).set_unk_124(0);
         }
     } else {
         // observed: clear arm.

@@ -1,0 +1,32 @@
+{
+  "name": "daWakiTogetekkyu_c",
+  "base": "dActor_c",
+  "size": 928,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "i32",
+      "name": "respawn_timer"
+    },
+    {
+      "offset": 920,
+      "size": 4,
+      "type": "u32",
+      "name": "stored_mask"
+    },
+    {
+      "offset": 924,
+      "size": 4,
+      "type": "i32",
+      "name": "mode"
+    }
+  ]
+}

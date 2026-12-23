@@ -2,7 +2,7 @@
 //! A ghost that is placed over a block, steers toward a nearby player, bobs up and down, and retires when hit.
 //! States: Wait, WaitTime, UpMove, UpSwing, StandAngleReset, BlockUpWait, UpWait, SearchMove.
 //! Start at da_en_polter_execute_state_up_swing (UpSwing hover and steer) and da_en_polter_initialize_state_up_move (UpMove start).
-//! The model build is fn_80ae3c60; the factory is da_en_polter_create_80ae3540; the hurt reaction is fn_80ae41c0.
+//! The model build is fn_80ae3c60; the factory is da_en_polter_c_class_init; the hurt reaction is fn_80ae41c0.
 
 #![allow(unused_imports)]
 
@@ -996,7 +996,7 @@ pub unsafe fn da_en_polter_destruct(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both calls, the null guard and the return are literal.
-pub unsafe fn da_en_polter_create_80ae5800(actor: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_polter_destruct(actor: usize, free: i32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if free > 0 {
@@ -1027,11 +1027,11 @@ pub unsafe fn da_en_polter_create_80ae5800(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn da_en_polter_draw_80ae5920(actor: usize, free: u32) {
+pub unsafe fn s_f_state_id_da_en_polter_execute_state(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
-/// Second forwarder, the same as da_en_polter_draw_80ae5920 but through the base object's other interface slot.
+/// Second forwarder, the same as s_f_state_id_da_en_polter_execute_state but through the base object's other interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80ae5950` at `0x80AE5950` (48 bytes)
@@ -1050,7 +1050,7 @@ pub unsafe fn da_en_polter_draw_80ae5920(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE5920`.
-pub unsafe fn da_en_polter_pre_draw(actor: usize, free: u32) {
+pub unsafe fn s_f_state_id_da_en_polter_finalize_state(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
@@ -1075,7 +1075,7 @@ pub unsafe fn da_en_polter_pre_draw(actor: usize, free: u32) {
 /// # Confidence
 /// high - every store and call is literal; only the implicit receiver of the
 /// base constructor had to be restored (Ghidra prints no argument).
-pub unsafe fn da_en_polter_create_80ae3540() -> usize {
+pub unsafe fn da_en_polter_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x6C8) as usize;
     if actor == 0 {
         return 0;
@@ -1256,7 +1256,7 @@ pub unsafe fn fn_80ae38d0(actor: usize) {
 ///
 /// # Confidence
 /// medium - every call, index and constant is literal; the holder roles come
-/// from the shared binder idiom used by [`da_en_polter_create_80ae3540`]'s neighbours.
+/// from the shared binder idiom used by [`da_en_polter_c_class_init`]'s neighbours.
 pub unsafe fn fn_80ae3c60(actor: usize) {
     let pol = DaEnPolter::at(actor);
     // observed: 0x802DCD74 is the section prologue; the actor is live in r3.

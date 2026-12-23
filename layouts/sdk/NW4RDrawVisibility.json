@@ -1,0 +1,20 @@
+{
+  "name": "NW4RDrawVisibility",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

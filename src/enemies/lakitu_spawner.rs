@@ -229,7 +229,7 @@ pub unsafe fn fn_80b19da0(this: usize) {
 /// medium - the position, flag expression and store are literal; the callee
 /// `0x80068BC0` returns a single-precision height that Ghidra prints as a
 /// `double`.
-pub unsafe fn fn_80b19e30(this: usize) {
+pub unsafe fn fn_80b19e30(this: usize) -> u32 {
     let height = call1_ret_f32(
         EN81_FN_80068BC0,
         platform::read_u32(EN81_DAT_80429D48),
@@ -257,6 +257,7 @@ pub unsafe fn fn_80b19e30(this: usize) {
     if spawned != 0 {
         platform::write_u32(spawned + 0x6E8, platform::read_u32(this));
     }
+    spawned as u32
 }
 
 /// Clears the marker's `+0x528` timer and marks the other object at `+0x438`.
@@ -316,7 +317,7 @@ pub unsafe fn fn_80b1a050(this: usize, mode: i32) -> usize {
     this
 }
 
-/// Third copy of the freeing helper, identical to [`fn_80b19a20`].
+/// Third copy of the freeing helper, identical to [`s_f_state_virtual_id_da_en_waki_iga_puku_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1a1c0` at `0x80B1A1C0` (88 bytes)
@@ -334,8 +335,8 @@ pub unsafe fn fn_80b1a050(this: usize, mode: i32) -> usize {
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - the body is a literal duplicate of [`fn_80b19a20`].
-pub unsafe fn fn_80b1a1c0(this: usize, mode: i32) -> usize {
+/// high - the body is a literal duplicate of [`s_f_state_virtual_id_da_en_waki_iga_puku_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_waki_jugem_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(EN81_FN_8015F800, this as u32, 0);
         if mode > 0 {
@@ -365,7 +366,7 @@ pub unsafe fn fn_80b1a1c0(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80b1a2e0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_waki_jugem_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -391,7 +392,7 @@ pub unsafe fn fn_80b1a2e0(first: u32, second: u32) {
 /// medium - the three-register shuffle is literal; the hidden `r12`
 /// this-adjust pointer (`first + 0x24`) is modelled by `interface_call`,
 /// exactly as recorded for the wave-130 forwarders.
-pub unsafe fn fn_80b1a310(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_waki_jugem_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

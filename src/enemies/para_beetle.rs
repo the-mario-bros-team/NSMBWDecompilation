@@ -95,11 +95,11 @@ pub unsafe fn da_en_pata_met_execute_state_move(actor: usize) {
 /// Releases sub-objects and may free the block.
 ///
 /// # Safety
-/// `object` must be null or the live object built by [`da_en_pata_create_80ae15b0`].
+/// `object` must be null or the live object built by [`da_en_pata_c_class_init`].
 ///
 /// # Confidence
 /// high - both calls, the null guard and the return are literal.
-pub unsafe fn da_en_pata_met_create_80ae1430(object: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_pata_met_destruct(object: usize, free: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if free > 0 {
@@ -130,7 +130,7 @@ pub unsafe fn da_en_pata_met_create_80ae1430(object: usize, free: i32) -> usize 
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn da_en_pata_met_draw(actor: usize, free: u32) {
+pub unsafe fn s_f_state_id_da_en_pata_met_execute_state(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
@@ -154,7 +154,7 @@ pub unsafe fn da_en_pata_met_draw(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AE1550`.
-pub unsafe fn da_en_pata_met_pre_draw(actor: usize, free: u32) {
+pub unsafe fn s_f_state_id_da_en_pata_met_finalize_state(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 

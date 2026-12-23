@@ -1,0 +1,23 @@
+{
+  "name": "RecHash3D248Ee66804765AEntry",
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    }
+  ]
+}

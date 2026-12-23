@@ -1,0 +1,20 @@
+{
+  "name": "DateFileAnimation",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    }
+  ]
+}

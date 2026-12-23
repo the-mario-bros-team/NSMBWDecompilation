@@ -27,6 +27,15 @@ use crate::game::bases::*;
 // All addresses are analysis addresses under synthetic base 0x80600000.
 // ---------------------------------------------------------------------------
 
+use crate::game::layouts::{DBase, DBaseActor, DaWakiTogetekkyu};
+
+/// Class vtable installed at +0x60 by da_waki_togetekkyu_c_class_init.
+const CLASS_VT: usize = 0x8081_1E44;
+/// Float added to the actor x position before the type 0x59 and 0x156 spawns (fn_8074e4b0, fn_8074e520).
+const SPAWN_X_OFFSET: usize = 0x807C_E69C;
+/// Four u32 spawn flag words indexed by (flags >> 10) and 0xC for the 0x156 spawn (fn_8074e520).
+const SPAWN_FLAGS_TABLE: usize = 0x807C_E6A0;
+
 /// Allocates the unnamed 0x3A0-byte actor spawner.
 ///
 /// # Original
@@ -52,12 +61,14 @@ use crate::game::bases::*;
 /// `// inferred:` from its methods at `0x8074E2F0..0x8074E520`.
 pub unsafe fn da_waki_togetekkyu_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3A0) as usize;
+    let object_spawner = DaWakiTogetekkyu::at(object as usize);
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         // observed: Ghidra prints `func_0x80064110()` without a `this`
         // argument; the sibling constructors pass the new object.
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_1E44));
-        platform::write_u32(object + 0x394, 0);
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
+        object_spawner.set_respawn_timer(0);
     }
     object
 }
@@ -86,10 +97,11 @@ pub unsafe fn da_waki_togetekkyu_c_class_init() -> usize {
 /// # Confidence
 /// high - the whole body is two stores and one zero test.
 pub unsafe fn fn_8074e2f0(actor: usize) {
-    let timer = (platform::read_u32(actor + 4) & 0xFF) * 0x1E;
-    platform::write_u32(actor + 0x394, timer);
+    let spawner = DaWakiTogetekkyu::at(actor);
+    let timer = (spawner.unk_4() & 0xFF) * 0x1E;
+    spawner.set_respawn_timer((timer) as i32);
     if timer == 0 {
-        platform::write_u32(actor + 0x394, 0xB4);
+        spawner.set_respawn_timer(0xB4);
     }
 }
 
@@ -120,15 +132,16 @@ pub unsafe fn fn_8074e2f0(actor: usize) {
 /// high - the bit expression is kept exactly as in the C; the call sites lose
 /// their argument in Ghidra, so `actor` is threaded through explicitly.
 pub unsafe fn fn_8074e280(actor: usize) {
+    let spawner = DaWakiTogetekkyu::at(actor);
     let new_mask = crate::platform::in_frame(crate::platform::rel(0x8074_E320u32), || fn_8074e320(actor));
-    let current = platform::read_u32(actor + 0x398);
+    let current = spawner.stored_mask();
     let difference = current ^ new_mask;
     // observed: `(int)(((int)v >> 1) - (v & stored)) < 0` is reproduced
     // unchanged; its exact mask semantics are not named here.
     let overlap = ((difference as i32) >> 1).wrapping_sub((difference & current) as i32);
     if overlap < 0 {
-        let timer = platform::read_i32(actor + 0x394) - 1;
-        platform::write_u32(actor + 0x394, timer as u32);
+        let timer = spawner.respawn_timer() - 1;
+        spawner.set_respawn_timer((timer) as i32);
         if timer < 1 {
             crate::platform::in_frame(crate::platform::rel(0x8074_E460u32), || fn_8074e460(actor));
             fn_8074e2f0(actor);
@@ -160,8 +173,9 @@ pub unsafe fn fn_8074e280(actor: usize) {
 /// high - the two modes, the zero initialiser and the returned stack word are
 /// explicit; the callees remain address-only helpers.
 pub unsafe fn fn_8074e320(actor: usize) -> u32 {
+    let spawner = DaWakiTogetekkyu::at(actor);
     let mut count = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let mode = platform::read_i32(actor + 0x39C);
+    let mode = spawner.mode();
     if mode == 0 {
         abi_call3!(
             crate::platform::rel(0x8074_E380),
@@ -206,7 +220,8 @@ pub unsafe fn fn_8074e320(actor: usize) -> u32 {
 /// high - dispatch and the two addresses are explicit; the callees' `r3` is
 /// forwarded as the result.
 pub unsafe fn fn_8074e460(actor: usize) -> u32 {
-    let mode = platform::read_i32(actor + 0x39C);
+    let spawner = DaWakiTogetekkyu::at(actor);
+    let mode = spawner.mode();
     if mode == 0 {
         crate::platform::in_frame(crate::platform::rel(0x8074_E4B0u32), || fn_8074e4b0(actor))
     } else if mode == 1 {
@@ -242,13 +257,15 @@ pub unsafe fn fn_8074e460(actor: usize) -> u32 {
 /// high - every argument, shift and constant is visible; the type `0x59` is
 /// kept as an address-only actor id.
 pub unsafe fn fn_8074e4b0(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
+    let spawner = DaWakiTogetekkyu::at(actor);
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(crate::platform::rel(0x807C_E69C)) + platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        platform::read_f32(crate::platform::rel(SPAWN_X_OFFSET)) + body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let flags = platform::read_u32(actor + 4);
+    let flags = spawner.unk_4();
     let spawn_flags =
         ((flags >> 8) & 0x30) | ((flags >> 0x10) & 3) | 0x1000_0000 | 0x1000;
     abi_call5!(
@@ -284,14 +301,16 @@ pub unsafe fn fn_8074e4b0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the table lookup, type and position are explicit.
 pub unsafe fn fn_8074e520(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
+    let spawner = DaWakiTogetekkyu::at(actor);
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(crate::platform::rel(0x807C_E69C)) + platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        platform::read_f32(crate::platform::rel(SPAWN_X_OFFSET)) + body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
-    let index = ((platform::read_u32(actor + 4) >> 10) & 0xC) as usize;
-    let spawn_flags = platform::read_u32(crate::platform::rel(0x807C_E6A0) + index);
+    let index = ((spawner.unk_4() >> 10) & 0xC) as usize;
+    let spawn_flags = platform::read_u32(crate::platform::rel(SPAWN_FLAGS_TABLE) + index);
     abi_call5!(
         0x8006_4610,
         0x156,

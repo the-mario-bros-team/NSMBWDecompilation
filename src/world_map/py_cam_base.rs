@@ -12,8 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::WmByteCell;
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCamBase, DaWmPlayer, SceneA18C};
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCamBase, DaWmPlayer, Rec80c56ec0Slot, SceneA18C};
 
 
 /// Constructs an effect/interval object in caller-provided storage.
@@ -901,8 +902,8 @@ pub unsafe fn fn_80c56ec0(
         (row_base + index as usize * 5) as u32,
     );
 
-    if index == platform::read_i32(slot + 0x194) {
-        platform::write_u8(actor + bit + 0x1B4, 0);
+    if index == Rec80c56ec0Slot::at(slot).unk_194() {
+        WmByteCell::at(actor + DWmPyCamBase::OFFSET_UNK_1B4 + bit).set_value(0);
     }
 
     let flag_ptr = actor + bit + 0x1B4;
@@ -928,7 +929,7 @@ pub unsafe fn fn_80c56ec0(
                     ) != 0
                     {
                         platform::write_u8(flag_ptr, 1);
-                        platform::write_i32(slot + 0x194, next);
+                        Rec80c56ec0Slot::at(slot).set_unk_194(next);
                     }
                     break;
                 }

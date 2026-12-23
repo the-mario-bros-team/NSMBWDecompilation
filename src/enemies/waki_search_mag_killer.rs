@@ -8,6 +8,11 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DBase};
+
+/// Class vtable installed at +0x60 by da_waki_search_mag_killer_c_class_init.
+const CLASS_VT: usize = 0x8081_1A70;
+
 /// Allocates and constructs a member of the `0x3D8`-byte family.
 ///
 /// Requests `0x3D8` bytes, runs `0x80066FC0` and installs vtable `0x80811A70`
@@ -34,14 +39,15 @@ use crate::game::bases::*;
 /// high - size, vtable and the null guard are explicit.
 pub unsafe fn da_waki_search_mag_killer_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3D8) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_1A70));
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }
 
-/// Twin of [`fn_8074bf30`] (separate REL entry).
+/// Twin of [`s_f_state_virtual_id_da_waki_parabom_destruct`] (separate REL entry).
 ///
 /// # Original
 /// - Ghidra: `FUN_8074d520` at `0x8074D520` (88 bytes)
@@ -49,21 +55,21 @@ pub unsafe fn da_waki_search_mag_killer_c_class_init() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8074d520_FUN_8074d520.c`
 ///
 /// # Arguments
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Returns
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Safety
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Confidence
-/// high - same instruction sequence as [`fn_8074bf30`] with only the branch
+/// high - same instruction sequence as [`s_f_state_virtual_id_da_waki_parabom_destruct`] with only the branch
 /// displacements differing.
-pub unsafe fn fn_8074d520(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_search_mag_killer_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -122,7 +128,7 @@ pub unsafe fn fn_8074d520(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074d640(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_search_mag_killer_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -175,6 +181,6 @@ pub unsafe fn fn_8074d640(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074d670(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_search_mag_killer_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

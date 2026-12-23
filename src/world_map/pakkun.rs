@@ -11,8 +11,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
+use crate::game::layouts::{DaWmPakkun, FBase, Rec80793bc0Node};
 use super::engine::*;
-use crate::game::layouts::{DaWmPakkun, FBase};
 
 /// `"pakkun_walk"`
 const STR_PAKKUN_WALK: usize = 0x8081_B318;
@@ -187,8 +188,7 @@ pub unsafe fn da_wm_pakkun_create_model(this: usize) {
             pakkun.heap_allocator_addr(),
             0
         );
-        platform::write_u8(
-            this + 0x780 + index * 0x38,
+        WmByteCell::at(this + DaWmPakkun::OFFSET_UNK_780 + index * 0x38).set_value(
             platform::read_u32(crate::platform::rel(0x807C_FF90) + index * 4) as u8,
         );
         call_f32_u32(
@@ -274,7 +274,7 @@ pub unsafe fn fn_80793470(this: usize) {
 /// # Confidence
 /// medium - the guard and both follow-up calls are literal; `0x800F7DA0` is
 /// printed without arguments, so its argument list is not recoverable.
-pub unsafe fn fn_80793570(this: usize) -> i32 {
+pub unsafe fn d_model_play_base_do_walk(this: usize) -> i32 {
     // r3 = this (0x80793588).
     let handle = platform::call1(D_WM_ENEMY_DO_WALK, this as u32) as i32;
     if handle != 0 {
@@ -445,7 +445,7 @@ pub unsafe fn fn_80793a60(this: usize) -> bool {
 /// the whole body.
 pub unsafe fn fn_80793bc0(kind: u32) {
     let mut node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, 0u32) as usize;
-    while node != 0 && kind != (platform::read_u32(node + 4) & 0xF) {
+    while node != 0 && kind != (Rec80793bc0Node::at(node).unk_4() & 0xF) {
         node = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x291u32, node) as usize;
     }
 }

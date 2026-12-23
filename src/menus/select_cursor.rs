@@ -9,6 +9,7 @@ use crate::game::worldmap::*;
 use crate::game::layouts::{DSelectCursor};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{SelectCursorRow};
+use crate::game::layouts::{SelectCursorQuad};
 
 /// Closes one entry of the `0x264`-stride record array.
 ///
@@ -260,9 +261,10 @@ pub unsafe fn select_cursor_pos_set(this: usize, index: usize) {
         let sign_x = if corner & 1 == 0 { -1.0f32 } else { 1.0f32 };
         let sign_y = if corner < 2 { 1.0f32 } else { -1.0f32 };
         let quad = platform::read_u32(record + 0x2F4 + corner * 4) as usize;
-        write_f32(quad + 0x2C, sign_x * (scaled_x * span_x) + sign_x * out_x);
-        write_f32(quad + 0x30, sign_y * (scaled_y * span_y) + sign_y * out_y);
-        platform::write_u32(quad + 0x34, zero);
+        let quad_view = SelectCursorQuad::at(quad);
+        quad_view.set_unk_2c(sign_x * (scaled_x * span_x) + sign_x * out_x);
+        quad_view.set_unk_30(sign_y * (scaled_y * span_y) + sign_y * out_y);
+        quad_view.set_unk_34(zero);
     }
     if cursor_row.unk_3a4() != 0 {
         let mut timer = (cursor_row.unk_3a0() as i32) - 0x1A;

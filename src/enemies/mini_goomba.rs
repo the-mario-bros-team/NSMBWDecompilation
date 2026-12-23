@@ -3,7 +3,7 @@
 //! Walk (init da_en_beans_kuribo_initialize_state_walk, step da_en_beans_kuribo_execute_state_walk) bounces three times, then pauses; it switches to Turn on a side change or a wall.
 //! Turn (step da_en_beans_kuribo_execute_state_turn) switches back to Walk when its band test passes.
 //! Around (init da_en_beans_kuribo_initialize_state_around, step da_en_beans_kuribo_execute_state_around) hops and orbits the player on an eight-unit circle, claims a stage pad and releases it.
-//! Start at da_en_beans_kuribo_c_class_init for construction, fn_80a0ddd0 for the model, and da_en_beans_kuribo_execute_state_around for the orbit step.
+//! Start at da_en_beans_kuribo_c_class_init_80a0d350 for construction, fn_80a0ddd0 for the model, and da_en_beans_kuribo_execute_state_around for the orbit step.
 
 #![allow(unused_imports)]
 
@@ -552,7 +552,7 @@ pub unsafe fn register_beans_kuribo_states() {
 ///
 /// # Confidence
 /// high - the allocation size, the class vtable and every store are literal.
-pub unsafe fn da_en_beans_kuribo_c_class_init() -> usize {
+pub unsafe fn da_en_beans_kuribo_c_class_init_80a0d350() -> usize {
     let object = call1(F_BASE_NW, 0x618) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
@@ -598,7 +598,7 @@ pub unsafe fn da_en_beans_kuribo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - guard, both calls and the returned pointer are literal.
-pub unsafe fn da_en_beans_kuribo_create_80a0ee70(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_beans_kuribo_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -608,7 +608,7 @@ pub unsafe fn da_en_beans_kuribo_create_80a0ee70(this: usize, mode: i32) -> usiz
     this
 }
 
-/// Second copy of the destructor da_en_beans_kuribo_create_80a0ee70, with the same behaviour.
+/// Second copy of the destructor s_f_state_id_da_en_beans_kuribo_destruct, with the same behaviour.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0eed0` at `0x80A0EED0` (92 bytes)
@@ -623,14 +623,14 @@ pub unsafe fn da_en_beans_kuribo_create_80a0ee70(this: usize, mode: i32) -> usiz
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`da_en_beans_kuribo_create_80a0ee70`].
+/// Same two calls as [`s_f_state_id_da_en_beans_kuribo_destruct`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-identical body to [`da_en_beans_kuribo_create_80a0ee70`].
-pub unsafe fn da_en_beans_kuribo_create_80a0eed0(this: usize, mode: i32) -> usize {
+/// high - byte-identical body to [`s_f_state_id_da_en_beans_kuribo_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_beans_kuribo_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -724,7 +724,7 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal, but the two string helpers are identified by
 /// their call shape rather than by name.
-pub unsafe fn da_en_beans_kuribo_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_beans_kuribo_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -761,12 +761,12 @@ pub unsafe fn da_en_beans_kuribo_post_delete(object: usize, name: usize) -> bool
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn da_en_beans_kuribo_draw_80a0f1c0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_beans_kuribo_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of da_en_beans_kuribo_draw_80a0f1c0, using a different interface slot.
+/// Second forwarder of s_f_state_id_da_en_beans_kuribo_execute_state, using a different interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f1f0` at `0x80A0F1F0` (48 bytes)
@@ -784,8 +784,8 @@ pub unsafe fn da_en_beans_kuribo_draw_80a0f1c0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`da_en_beans_kuribo_draw_80a0f1c0`]; only the address differs.
-pub unsafe fn da_en_beans_kuribo_pre_draw(first: u32, second: u32) {
+/// low - identical to [`s_f_state_id_da_en_beans_kuribo_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_beans_kuribo_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -1204,7 +1204,7 @@ pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `actor` - the `0x618`-byte `kuriboMini` actor built by [`da_en_beans_kuribo_c_class_init`].
+/// - `actor` - the `0x618`-byte `kuriboMini` actor built by [`da_en_beans_kuribo_c_class_init_80a0d350`].
 ///
 /// # Side effects
 /// Allocates and writes the model, node and clip handles.

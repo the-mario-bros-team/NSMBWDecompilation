@@ -8,6 +8,11 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DBase, DaWakiKoopaFire};
+
+/// Class vtable installed at +0x60 by da_waki_koopa_fire_c_class_init.
+const CLASS_VT: usize = 0x8081_14C8;
+
 /// Returns the constant pointer `0x80377A04`.
 ///
 /// `// unknown:` the record at `0x80377A04` is a `main.dol` data address; the
@@ -65,7 +70,7 @@ pub unsafe fn fn_8074a390() -> usize {
 
 /// Destroys a state object and optionally releases its storage.
 ///
-/// Twin of [`da_waki_kokoopa_fire_create`] for the `0x3F8`-byte family: `0x8015F800` followed
+/// Twin of [`s_f_state_virtual_id_da_waki_kokoopa_fire_destruct`] for the `0x3F8`-byte family: `0x8015F800` followed
 /// by `0x802B9280` when `free` is positive.
 ///
 /// # Original
@@ -88,7 +93,7 @@ pub unsafe fn fn_8074a390() -> usize {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn fn_8074b1f0(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -170,7 +175,7 @@ pub unsafe fn fn_8074b390(object: usize) -> usize {
 /// medium - the call order and the two `':'` scans are literal; `0x802E1C40`
 /// is inferred to be `strchr` and `0x802E1AB4` `strcmp` from their use, without
 /// symbols in the REL.
-pub unsafe fn fn_8074b470(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_waki_koopa_fire_is_same_name(object: usize, name: usize) -> bool {
     let mut name = name;
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     if colon != 0 {
@@ -210,14 +215,15 @@ pub unsafe fn fn_8074b470(object: usize, name: usize) -> bool {
 /// are `// inferred:` from their exports.
 pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A8u32) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_14C8));
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }
 
-/// Twin of [`fn_8074bf30`] with a second, redundant null test.
+/// Twin of [`s_f_state_virtual_id_da_waki_parabom_destruct`] with a second, redundant null test.
 ///
 /// # Original
 /// - Ghidra: `FUN_8074b250` at `0x8074B250` (92 bytes)
@@ -225,19 +231,19 @@ pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8074b250_FUN_8074b250.c`
 ///
 /// # Arguments
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Returns
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Safety
-/// Same as [`fn_8074bf30`].
+/// Same as [`s_f_state_virtual_id_da_waki_parabom_destruct`].
 ///
 /// # Confidence
-/// high - identical to [`fn_8074bf30`] plus a second `beq` on the same `cr0`
+/// high - identical to [`s_f_state_virtual_id_da_waki_parabom_destruct`] plus a second `beq` on the same `cr0`
 /// at `0x8074B274`, which can never be taken.
 pub unsafe fn fn_8074b250(state: usize, free: i32) -> usize {
     if state != 0 {
@@ -283,9 +289,10 @@ pub unsafe fn fn_8074b250(state: usize, free: i32) -> usize {
 /// rectangle shape. The dead `lfs`/`stfs` spill block at `0x8074A524..0x8074A55C`
 /// (globals `0x80429E00+0x38..0x44`) is compiler residue and is omitted.
 pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
+    let kfire = DaWakiKoopaFire::at(this);
     // observed: the query is issued before the guard, with `r3 = this`.
     let players = call0_ret(0x8005_FEF0);
-    if (platform::read_u32(this + 4) & 0xF) != 1 {
+    if (kfire.unk_4() & 0xF) != 1 {
         return 0;
     }
 
@@ -294,10 +301,10 @@ pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
     } else {
         platform::read_f32(crate::platform::rel(0x807C_E598))
     };
-    let left = platform::read_f32(this + 0x3D4);
-    let width = platform::read_f32(this + 0x3DC);
-    let top = platform::read_f32(this + 0x3D8);
-    let height = platform::read_f32(this + 0x3E0);
+    let left = kfire.rect_left();
+    let width = kfire.rect_width();
+    let top = kfire.rect_top();
+    let height = kfire.rect_height();
 
     if left <= x && x < (left + width) + shift && y < top && (top - height) <= y {
         1
@@ -355,7 +362,7 @@ pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074b530(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_koopa_fire_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -408,6 +415,6 @@ pub unsafe fn fn_8074b530(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074b560(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_koopa_fire_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

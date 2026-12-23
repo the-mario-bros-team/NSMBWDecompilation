@@ -1,0 +1,9 @@
+{
+  "name": "GlobalDat80429d80D",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":1,"type":"u8","name":"unk_8"}
+  ]
+}

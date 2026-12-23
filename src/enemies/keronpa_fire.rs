@@ -123,7 +123,8 @@ pub unsafe fn da_keronpa_fire_execute_state_follow(this: usize) {
     let mut angle = crate::game::layouts::DaKeronpaFire::at(this as usize).unk_506() as i16 as i32;
     if angle != 0 {
         angle += 0x800;
-        if angle < 0 {
+        // `extsh.`: the sign of the low halfword.
+        if (angle as i16) < 0 {
             angle = 0;
             crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(one);
             crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(one);
@@ -433,7 +434,7 @@ pub unsafe fn fn_806b2ab0(actor: usize) -> u32 {
 
 /// Destroys a state object of the fire-actor family and optionally frees it.
 ///
-/// Same shape as [`da_kazan_rock_create_806b25b0`]; the state table that registers it is outside
+/// Same shape as [`s_f_state_virtual_id_da_kazan_rock_destruct`]; the state table that registers it is outside
 /// this address window.
 ///
 /// # Original
@@ -456,7 +457,7 @@ pub unsafe fn fn_806b2ab0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is explicit; the owning registration is `// unknown:`.
-pub unsafe fn fn_806b3240(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_keronpa_fire_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -515,7 +516,7 @@ pub unsafe fn fn_806b3240(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b3360(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_keronpa_fire_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -568,6 +569,6 @@ pub unsafe fn fn_806b3360(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b3390(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_keronpa_fire_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

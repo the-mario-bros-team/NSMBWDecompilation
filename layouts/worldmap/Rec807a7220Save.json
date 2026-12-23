@@ -1,0 +1,17 @@
+{
+  "name": "Rec807a7220Save",
+  "fields": [
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_370"
+    },
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_394"
+    }
+  ]
+}

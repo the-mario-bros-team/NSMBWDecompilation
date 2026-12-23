@@ -16,6 +16,27 @@
       "name": "unk_448"
     },
     {
+      "offset": 1152,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_480",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
+      "offset": 1264,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_4f0",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
+      "offset": 1432,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_598",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
       "offset": 1548,
       "size": 4,
       "type": "u32",

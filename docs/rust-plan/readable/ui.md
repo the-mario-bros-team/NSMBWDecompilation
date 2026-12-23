@@ -1,6 +1,6 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the eighth batch. Layouts are in `layouts/ui/`, suggested names in
+State after the tenth batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
@@ -18,6 +18,9 @@ still have raw accesses through pointers to other objects.
 - `src/ui/`: receivers, records passed as parameters, and most objects held in
   locals (layout library, Home Button menu, HUD actors).
 - `src/menus/`: also the row records and objects held in locals.
+- `lyt.rs`, `menu.rs`, `hud.rs` and the menus: a hand-picked pass over pointer
+  parameters and locals (`gen_batch10.js`, `gen_batch11.js`), and the
+  state-manager writes of every menu and HUD constructor (`UiStateMgr`).
 - Every function in these folders has a doc comment (most are still the long
   ones, not one sentence).
 
@@ -25,12 +28,15 @@ Most fields are still `unk_<offset>`.
 
 ## Rename table
 
-Symbol-table names are applied. 1,189 functions in these folders are still
-`fn_<address>`. `renames/ui.tsv` adds 16 whose name is proven by their vtable
-slot (an override inside a table layout shared with named classes; script
-`vtable_names.js` in the shared scratch folder). The rest have no symbol and no
-such proof: most are not in a vtable, or in one with no named sibling at that
-slot.
+Symbol-table names are applied. `renames/ui.tsv` adds names for every module,
+not only these folders: vtable slots (`vtable_names.js`) and state
+registrations (`state_names.js`). Class guesses are checked against
+`phase1-class-bases.tsv`; rows whose class has no recorded vtable were left out
+of the second run. Six earlier library rows (`nw4hbm::lyt::Window` and
+`TextBox`, `SndAudioMgr` destructor, `homebutton::gui::PaneComponent`
+destructor) were applied before that check existed and cannot be checked by it.
+Unnamed functions have no symbol, no checkable vtable slot and no state
+registration.
 
 ## Views shared with other systems
 
@@ -78,11 +84,11 @@ objects still to be typed.
 | Folder | Global | Pointer |
 |---|---|---|
 | `src/game_data/` | 77 | 180 |
-| `src/scenes/` | 462 | 171 |
+| `src/scenes/` | 462 | 168 |
 | `src/game/` (boot_scene, scene) | 11 | 20 |
-| `src/hud/` | 202 | 187 |
-| `src/menus/` | 470 | 855 |
-| `src/ui/` | 912 | 1589 |
+| `src/hud/` | 202 | 147 |
+| `src/menus/` | 470 | 638 |
+| `src/ui/` | 912 | 1057 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
 (+0x90..+0xA0), the point-result and player records, and remote-control state.
@@ -113,7 +119,7 @@ In the shared scratch folder, `readable/ui/`:
   without changing it.
 
 - `gen_lyt.js`, `gen_hud2.js`, `gen_menu3.js`, `gen_lets.js`, `gen_lets2.js`,
-  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`. A spec with `lets` uses a view on a
+  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`; `gen_batch8.js` by `run_batch8.sh`; `gen_batch9.js` by `run_batch9.sh`; `gen_batch10.js`, `gen_batch11.js` likewise. A spec with `lets` uses a view on a
   local, found by the expression that binds it.
 
 Run `shadow_views.py` from the shared work folder before each commit. It does

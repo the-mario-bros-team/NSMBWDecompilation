@@ -239,7 +239,7 @@ pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
     call1(FN_8006CD40, this as u32);
     call1(FN_8006CE70, this as u32);
 
-    if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= read_f32(crate::platform::rel(0x80B2_E3CC)) {
+    if !(crate::game::layouts::DBaseActor::at(this as usize).speed().y() > read_f32(crate::platform::rel(0x80B2_E3CC))) {
         // 1.5
         platform::in_frame(crate::platform::rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x60));
     } else {
@@ -1079,7 +1079,7 @@ pub unsafe fn fn_80a82c20(this: usize) -> bool {
 /// # Confidence
 /// high - the guard, both calls and the return are literal; the shape is the
 /// same as [`state_init_or_teardown`].
-pub unsafe fn fn_80a83a30(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_iga_puku_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -1090,7 +1090,7 @@ pub unsafe fn fn_80a83a30(state: usize, mode: i32) -> usize {
 }
 
 /// Second state-descriptor callback, byte-for-byte the shape of
-/// [`fn_80a83a30`] with one extra guard word.
+/// [`s_f_state_virtual_id_da_en_iga_puku_destruct`] with one extra guard word.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83a90` at `0x80A83A90` (92 bytes)
@@ -1111,7 +1111,7 @@ pub unsafe fn fn_80a83a30(state: usize, mode: i32) -> usize {
 /// `state` must be a constructed state object or zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a83a30`] apart from the duplicated mode test.
+/// high - identical to [`s_f_state_virtual_id_da_en_iga_puku_destruct`] apart from the duplicated mode test.
 pub unsafe fn fn_80a83a90(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -1214,7 +1214,7 @@ pub unsafe fn fn_80a83be0(object: usize) -> usize {
 /// # Confidence
 /// high - the two `strchr` calls, the `+1` adjustment and the `strcmp` are
 /// literal.
-pub unsafe fn fn_80a83cc0(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_iga_puku_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(FN_802E1C40, name as u32, 0x3A);
     if colon != 0 {
@@ -1248,12 +1248,12 @@ pub unsafe fn fn_80a83cc0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - the reshuffle is literal; the target and the words' roles are not
 /// established. `interface_call` models the hidden `r12` this-adjust pointer.
-pub unsafe fn fn_80a83d80(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_iga_puku_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, byte-identical to [`fn_80a83d80`].
+/// Second argument-swapping forwarder, byte-identical to [`s_f_state_id_da_en_iga_puku_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83db0` at `0x80A83DB0` (48 bytes)
@@ -1271,8 +1271,8 @@ pub unsafe fn fn_80a83d80(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a83d80`].
-pub unsafe fn fn_80a83db0(first: u32, second: u32) {
+/// medium - identical to [`s_f_state_id_da_en_iga_puku_execute_state`].
+pub unsafe fn s_f_state_id_da_en_iga_puku_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

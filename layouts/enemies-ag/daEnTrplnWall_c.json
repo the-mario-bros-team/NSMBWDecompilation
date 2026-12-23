@@ -1,0 +1,85 @@
+{
+  "name": "daEnTrplnWall_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 124,
+      "size": 1,
+      "type": "sub",
+      "name": "scratch_matrix"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 220,
+      "size": 1,
+      "type": "sub",
+      "name": "holder_offset"
+    },
+    {
+      "offset": 260,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_104"
+    },
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "model_block"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "model"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "model_holder"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_x"
+    },
+    {
+      "offset": 1364,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_y"
+    },
+    {
+      "offset": 1368,
+      "size": 1,
+      "type": "sub",
+      "name": "animator"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_628"
+    }
+  ]
+}

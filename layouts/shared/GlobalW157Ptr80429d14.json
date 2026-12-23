@@ -1,0 +1,9 @@
+{
+  "name": "GlobalW157Ptr80429d14",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":1,"type":"u8","name":"unk_0"}
+  ]
+}

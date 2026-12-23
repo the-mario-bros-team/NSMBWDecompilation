@@ -1340,3 +1340,466 @@ address	new_name	evidence
 801722F0	homebutton_gui_pane_component_dt	slot 5 of the vtable at 0x80329CC8: homebutton::gui::PaneComponent override of __dt (slot shared layout with named classes)
 8015C560	sc_boot_pre_execute	slot 7 of the vtable at 0x80328180: dScBoot_c override of preExecute (slot shared layout with named classes)
 8015C370	sc_boot_dt	slot 16 of the vtable at 0x80328180: dScBoot_c override of __dt (slot shared layout with named classes)
+80606140	character_change_select_contents_initialize_state_on_stage_wait	initialize member pointer of dCharacterChangeSelectContents_c::StateID_OnStageWait, registered by the call at 0x806065C0
+80606260	character_change_select_contents_execute_state_anime_wait	execute member pointer of dCharacterChangeSelectContents_c::StateID_AnimeWait, registered by the call at 0x80606688
+80606300	character_change_select_contents_execute_state_hit_anime_end_wait	execute member pointer of dCharacterChangeSelectContents_c::StateID_HitAnimeEndWait, registered by the call at 0x80606744
+8002E510	da_en_dpakkun_base_finalize_state_wait	finalize member pointer of daEnDpakkunBase_c::StateID_Wait is virtual slot 160 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E520	da_en_dpakkun_base_execute_state_wait	execute member pointer of daEnDpakkunBase_c::StateID_Wait is virtual slot 159 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E500	da_en_dpakkun_base_initialize_state_wait	initialize member pointer of daEnDpakkunBase_c::StateID_Wait is virtual slot 158 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E540	da_en_dpakkun_base_finalize_state_appear	finalize member pointer of daEnDpakkunBase_c::StateID_Appear is virtual slot 163 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E550	da_en_dpakkun_base_execute_state_appear	execute member pointer of daEnDpakkunBase_c::StateID_Appear is virtual slot 162 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E530	da_en_dpakkun_base_initialize_state_appear	initialize member pointer of daEnDpakkunBase_c::StateID_Appear is virtual slot 161 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E570	da_en_dpakkun_base_finalize_state_attack	finalize member pointer of daEnDpakkunBase_c::StateID_Attack is virtual slot 166 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E580	da_en_dpakkun_base_execute_state_attack	execute member pointer of daEnDpakkunBase_c::StateID_Attack is virtual slot 165 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E560	da_en_dpakkun_base_initialize_state_attack	initialize member pointer of daEnDpakkunBase_c::StateID_Attack is virtual slot 164 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E5A0	da_en_dpakkun_base_finalize_state_disappear	finalize member pointer of daEnDpakkunBase_c::StateID_Disappear is virtual slot 169 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E5B0	da_en_dpakkun_base_execute_state_disappear	execute member pointer of daEnDpakkunBase_c::StateID_Disappear is virtual slot 168 of the daEnDpakkunBase_c vtable at 0x80303F48
+8002E590	da_en_dpakkun_base_initialize_state_disappear	initialize member pointer of daEnDpakkunBase_c::StateID_Disappear is virtual slot 167 of the daEnDpakkunBase_c vtable at 0x80303F48
+80030880	da_en_jimen_pakkun_base_finalize_state_attack	finalize member pointer of daEnJimenPakkunBase_c::StateID_Attack is virtual slot 163 of the daEnJimenPakkunBase_c vtable at 0x8030448C
+80030890	da_en_jimen_pakkun_base_execute_state_attack	execute member pointer of daEnJimenPakkunBase_c::StateID_Attack is virtual slot 162 of the daEnJimenPakkunBase_c vtable at 0x8030448C
+80030870	da_en_jimen_pakkun_base_initialize_state_attack	initialize member pointer of daEnJimenPakkunBase_c::StateID_Attack is virtual slot 161 of the daEnJimenPakkunBase_c vtable at 0x8030448C
+8003BB40	da_en_shell_initialize_state_wakeup	initialize member pointer of daEnShell_c::StateID_Wakeup is virtual slot 167 of the daEnShell_c vtable at 0x80305950
+8003BC70	da_en_shell_finalize_state_wakeup_turn	finalize member pointer of daEnShell_c::StateID_WakeupTurn is virtual slot 175 of the daEnShell_c vtable at 0x80305950
+8014BBE0	da_yoshi_finalize_state_alone_wait	finalize member pointer of daYoshi_c::StateID_AloneWait, registered by the call at 0x80153480
+8014C400	da_yoshi_finalize_state_start_ride_on	finalize member pointer of daYoshi_c::StateID_StartRideOn, registered by the call at 0x801536C0
+8014ED30	da_yoshi_initialize_state_eat_none	initialize member pointer of daYoshi_c::StateID_EatNone, registered by the call at 0x8015404C
+8014ED40	da_yoshi_finalize_state_eat_none	finalize member pointer of daYoshi_c::StateID_EatNone, registered by the call at 0x8015404C
+8014FEE0	da_yoshi_execute_state_eat_mouth	execute member pointer of daYoshi_c::StateID_EatMouth, registered by the call at 0x80154280
+806A8EE0	da_jr_floor_fire_execute_state_burn	execute member pointer of daJrFloorFire_c::StateID_Burn, registered by the call at 0x806A9288
+806D2330	da_lift_remocon_seesaw_initialize_state_move	initialize member pointer of daLiftRemoconSeesaw_c::StateID_Move, registered by the call at 0x806D2630
+806D2390	da_lift_remocon_seesaw_execute_state_move	execute member pointer of daLiftRemoconSeesaw_c::StateID_Move, registered by the call at 0x806D2630
+80010F60	course_select_guide_initialize_state_world_course_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_WorldCourseOnStageWait, registered by the call at 0x80012A94
+80011110	course_select_guide_finalize_state_world_course_disp	finalize member pointer of dCourseSelectGuide_c::StateID_WorldCourseDisp, registered by the call at 0x80012C18
+80011230	course_select_guide_initialize_state_guide_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_GuideOnStageWait, registered by the call at 0x80012D90
+800113D0	course_select_guide_finalize_state_guide_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_GuideOnStageAnimeEndCheck, registered by the call at 0x80012E4C
+80011460	course_select_guide_finalize_state_guide_disp	finalize member pointer of dCourseSelectGuide_c::StateID_GuideDisp, registered by the call at 0x80012F08
+800115A0	course_select_guide_finalize_state_guide_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_GuideExitAnimeEndCheck, registered by the call at 0x80012FC4
+800115B0	course_select_guide_initialize_state_up_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_UpOnStageWait, registered by the call at 0x80013080
+80011630	course_select_guide_finalize_state_up_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_UpOnStageWait, registered by the call at 0x80013080
+800117A0	course_select_guide_finalize_state_up_disp	finalize member pointer of dCourseSelectGuide_c::StateID_UpDisp, registered by the call at 0x800131F8
+800118A0	course_select_guide_initialize_state_down_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_DownOnStageWait, registered by the call at 0x80013370
+80011920	course_select_guide_finalize_state_down_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_DownOnStageWait, registered by the call at 0x80013370
+80011A70	course_select_guide_finalize_state_down_disp	finalize member pointer of dCourseSelectGuide_c::StateID_DownDisp, registered by the call at 0x800134E8
+80011B70	course_select_guide_initialize_state_left_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_LeftOnStageWait, registered by the call at 0x80013660
+80011BF0	course_select_guide_finalize_state_left_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_LeftOnStageWait, registered by the call at 0x80013660
+80011D40	course_select_guide_finalize_state_left_disp	finalize member pointer of dCourseSelectGuide_c::StateID_LeftDisp, registered by the call at 0x800137D8
+80011E40	course_select_guide_initialize_state_right_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_RightOnStageWait, registered by the call at 0x80013950
+80011EC0	course_select_guide_finalize_state_right_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_RightOnStageWait, registered by the call at 0x80013950
+80012010	course_select_guide_finalize_state_right_disp	finalize member pointer of dCourseSelectGuide_c::StateID_RightDisp, registered by the call at 0x80013AC8
+80012110	course_select_guide_initialize_state_shadow_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_ShadowOnStageWait, registered by the call at 0x80013C40
+800121D0	course_select_guide_finalize_state_shadow_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_ShadowOnStageAnimeEndCheck, registered by the call at 0x80013CFC
+800121E0	course_select_guide_initialize_state_shadow_disp	initialize member pointer of dCourseSelectGuide_c::StateID_ShadowDisp, registered by the call at 0x80013DB8
+800122A0	course_select_guide_finalize_state_shadow_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_ShadowExitAnimeEndCheck, registered by the call at 0x80013E74
+80012450	course_select_guide_finalize_state_scroll_guide_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_ScrollGuideOnStageAnimeEndCheck, registered by the call at 0x80013FEC
+800124A0	course_select_guide_finalize_state_scroll_guide_disp	finalize member pointer of dCourseSelectGuide_c::StateID_ScrollGuideDisp, registered by the call at 0x800140A8
+80012560	course_select_guide_finalize_state_scroll_guide_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_ScrollGuideExitAnimeEndCheck, registered by the call at 0x80014164
+80010F70	course_select_guide_execute_state_world_course_on_stage_wait	execute member pointer of dCourseSelectGuide_c::StateID_WorldCourseOnStageWait, registered by the call at 0x80012A94
+80010FF0	course_select_guide_finalize_state_world_course_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_WorldCourseOnStageWait, registered by the call at 0x80012A94
+80011000	course_select_guide_initialize_state_world_course_on_stage_anime_end_check	initialize member pointer of dCourseSelectGuide_c::StateID_WorldCourseOnStageAnimeEndCheck, registered by the call at 0x80012B5C
+800110B0	course_select_guide_finalize_state_world_course_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_WorldCourseOnStageAnimeEndCheck, registered by the call at 0x80012B5C
+800110C0	course_select_guide_initialize_state_world_course_disp	initialize member pointer of dCourseSelectGuide_c::StateID_WorldCourseDisp, registered by the call at 0x80012C18
+800110D0	course_select_guide_execute_state_world_course_disp	execute member pointer of dCourseSelectGuide_c::StateID_WorldCourseDisp, registered by the call at 0x80012C18
+80011220	course_select_guide_finalize_state_world_course_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_WorldCourseExitAnimeEndCheck, registered by the call at 0x80012CD4
+80011240	course_select_guide_execute_state_guide_on_stage_wait	execute member pointer of dCourseSelectGuide_c::StateID_GuideOnStageWait, registered by the call at 0x80012D90
+800112B0	course_select_guide_finalize_state_guide_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_GuideOnStageWait, registered by the call at 0x80012D90
+80011420	course_select_guide_execute_state_guide_disp	execute member pointer of dCourseSelectGuide_c::StateID_GuideDisp, registered by the call at 0x80012F08
+80011640	course_select_guide_initialize_state_up_on_stage_anime_end_check	initialize member pointer of dCourseSelectGuide_c::StateID_UpOnStageAnimeEndCheck, registered by the call at 0x8001313C
+80011720	course_select_guide_finalize_state_up_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_UpOnStageAnimeEndCheck, registered by the call at 0x8001313C
+80011730	course_select_guide_initialize_state_up_disp	initialize member pointer of dCourseSelectGuide_c::StateID_UpDisp, registered by the call at 0x800131F8
+80011890	course_select_guide_finalize_state_up_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_UpExitAnimeEndCheck, registered by the call at 0x800132B4
+80011930	course_select_guide_initialize_state_down_on_stage_anime_end_check	initialize member pointer of dCourseSelectGuide_c::StateID_DownOnStageAnimeEndCheck, registered by the call at 0x8001342C
+800119F0	course_select_guide_finalize_state_down_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_DownOnStageAnimeEndCheck, registered by the call at 0x8001342C
+80011A00	course_select_guide_initialize_state_down_disp	initialize member pointer of dCourseSelectGuide_c::StateID_DownDisp, registered by the call at 0x800134E8
+80011B60	course_select_guide_finalize_state_down_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_DownExitAnimeEndCheck, registered by the call at 0x800135A4
+80011C00	course_select_guide_initialize_state_left_on_stage_anime_end_check	initialize member pointer of dCourseSelectGuide_c::StateID_LeftOnStageAnimeEndCheck, registered by the call at 0x8001371C
+80011CC0	course_select_guide_finalize_state_left_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_LeftOnStageAnimeEndCheck, registered by the call at 0x8001371C
+80011CD0	course_select_guide_initialize_state_left_disp	initialize member pointer of dCourseSelectGuide_c::StateID_LeftDisp, registered by the call at 0x800137D8
+80011E30	course_select_guide_finalize_state_left_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_LeftExitAnimeEndCheck, registered by the call at 0x80013894
+80011ED0	course_select_guide_initialize_state_right_on_stage_anime_end_check	initialize member pointer of dCourseSelectGuide_c::StateID_RightOnStageAnimeEndCheck, registered by the call at 0x80013A0C
+80011F90	course_select_guide_finalize_state_right_on_stage_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_RightOnStageAnimeEndCheck, registered by the call at 0x80013A0C
+80011FA0	course_select_guide_initialize_state_right_disp	initialize member pointer of dCourseSelectGuide_c::StateID_RightDisp, registered by the call at 0x80013AC8
+80012100	course_select_guide_finalize_state_right_exit_anime_end_check	finalize member pointer of dCourseSelectGuide_c::StateID_RightExitAnimeEndCheck, registered by the call at 0x80013B84
+80012120	course_select_guide_execute_state_shadow_on_stage_wait	execute member pointer of dCourseSelectGuide_c::StateID_ShadowOnStageWait, registered by the call at 0x80013C40
+80012150	course_select_guide_finalize_state_shadow_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_ShadowOnStageWait, registered by the call at 0x80013C40
+80012160	course_select_guide_initialize_state_shadow_on_stage_anime_end_check	initialize member pointer of dCourseSelectGuide_c::StateID_ShadowOnStageAnimeEndCheck, registered by the call at 0x80013CFC
+800121F0	course_select_guide_execute_state_shadow_disp	execute member pointer of dCourseSelectGuide_c::StateID_ShadowDisp, registered by the call at 0x80013DB8
+80012220	course_select_guide_finalize_state_shadow_disp	finalize member pointer of dCourseSelectGuide_c::StateID_ShadowDisp, registered by the call at 0x80013DB8
+80012230	course_select_guide_initialize_state_shadow_exit_anime_end_check	initialize member pointer of dCourseSelectGuide_c::StateID_ShadowExitAnimeEndCheck, registered by the call at 0x80013E74
+800122B0	course_select_guide_initialize_state_scroll_guide_on_stage_wait	initialize member pointer of dCourseSelectGuide_c::StateID_ScrollGuideOnStageWait, registered by the call at 0x80013F30
+800122C0	course_select_guide_execute_state_scroll_guide_on_stage_wait	execute member pointer of dCourseSelectGuide_c::StateID_ScrollGuideOnStageWait, registered by the call at 0x80013F30
+80012320	course_select_guide_finalize_state_scroll_guide_on_stage_wait	finalize member pointer of dCourseSelectGuide_c::StateID_ScrollGuideOnStageWait, registered by the call at 0x80013F30
+80012460	course_select_guide_initialize_state_scroll_guide_disp	initialize member pointer of dCourseSelectGuide_c::StateID_ScrollGuideDisp, registered by the call at 0x800140A8
+80012470	course_select_guide_execute_state_scroll_guide_disp	execute member pointer of dCourseSelectGuide_c::StateID_ScrollGuideDisp, registered by the call at 0x800140A8
+8002B460	da_en_door_initialize_state_search	initialize member pointer of daEnDoor_c::StateID_Search, registered by the call at 0x8002B940
+8002B470	da_en_door_finalize_state_search	finalize member pointer of daEnDoor_c::StateID_Search, registered by the call at 0x8002B940
+8002B640	da_en_door_finalize_state_dummy	finalize member pointer of daEnDoor_c::StateID_Dummy, registered by the call at 0x8002BC3C
+8002B680	da_en_door_finalize_state_close	finalize member pointer of daEnDoor_c::StateID_Close, registered by the call at 0x8002BAC4
+8002B770	da_en_door_finalize_state_wait	finalize member pointer of daEnDoor_c::StateID_Wait, registered by the call at 0x8002BB80
+80037340	da_en_obj_coin_block_initialize_state_serch_rail_id	initialize member pointer of daEnObjCoinBlock_c::StateID_SerchRailID, registered by the call at 0x800377D0
+80037350	da_en_obj_coin_block_finalize_state_serch_rail_id	finalize member pointer of daEnObjCoinBlock_c::StateID_SerchRailID, registered by the call at 0x800377D0
+800373E0	da_en_obj_coin_block_initialize_state_serch_obj_pol_id	initialize member pointer of daEnObjCoinBlock_c::StateID_SerchObjPolID, registered by the call at 0x80037898
+800373F0	da_en_obj_coin_block_finalize_state_serch_obj_pol_id	finalize member pointer of daEnObjCoinBlock_c::StateID_SerchObjPolID, registered by the call at 0x80037898
+80037480	da_en_obj_coin_block_initialize_state_serch_water_move_id	initialize member pointer of daEnObjCoinBlock_c::StateID_SerchWaterMoveID, registered by the call at 0x80037954
+80037490	da_en_obj_coin_block_finalize_state_serch_water_move_id	finalize member pointer of daEnObjCoinBlock_c::StateID_SerchWaterMoveID, registered by the call at 0x80037954
+80037520	da_en_obj_coin_block_initialize_state_serch_spin_lift_id	initialize member pointer of daEnObjCoinBlock_c::StateID_SerchSpinLiftID, registered by the call at 0x80037A10
+80037530	da_en_obj_coin_block_finalize_state_serch_spin_lift_id	finalize member pointer of daEnObjCoinBlock_c::StateID_SerchSpinLiftID, registered by the call at 0x80037A10
+800375C0	da_en_obj_coin_block_initialize_state_serch_spin_lift_child_id	initialize member pointer of daEnObjCoinBlock_c::StateID_SerchSpinLiftChildID, registered by the call at 0x80037ACC
+800375D0	da_en_obj_coin_block_finalize_state_serch_spin_lift_child_id	finalize member pointer of daEnObjCoinBlock_c::StateID_SerchSpinLiftChildID, registered by the call at 0x80037ACC
+80037680	da_en_obj_coin_block_finalize_state_coin_wait	finalize member pointer of daEnObjCoinBlock_c::StateID_CoinWait, registered by the call at 0x80037B88
+800376F0	da_en_obj_coin_block_finalize_state_block_wait	finalize member pointer of daEnObjCoinBlock_c::StateID_BlockWait, registered by the call at 0x80037C44
+8003F170	da_en_togezo_base_finalize_state_walk	finalize member pointer of daEnTogezoBase_c::StateID_Walk, registered by the call at 0x8003FE90
+8003F420	da_en_togezo_base_finalize_state_turn	finalize member pointer of daEnTogezoBase_c::StateID_Turn, registered by the call at 0x8004018C
+800163E0	warning_battery_finalize_state_disp_wait	finalize member pointer of dWarningBattery_c::StateID_DispWait, registered by the call at 0x80016B00
+80016690	warning_battery_finalize_state_open_anime_end_wait	finalize member pointer of dWarningBattery_c::StateID_OpenAnimeEndWait, registered by the call at 0x80016BC8
+800166A0	warning_battery_initialize_state_low_battery_anime_end_wait	initialize member pointer of dWarningBattery_c::StateID_LowBatteryAnimeEndWait, registered by the call at 0x80016C84
+80016750	warning_battery_finalize_state_low_battery_anime_end_wait	finalize member pointer of dWarningBattery_c::StateID_LowBatteryAnimeEndWait, registered by the call at 0x80016C84
+800167A0	warning_battery_finalize_state_disp_end_wait	finalize member pointer of dWarningBattery_c::StateID_DispEndWait, registered by the call at 0x80016D40
+80016860	warning_battery_finalize_state_exit_anime_end_wait	finalize member pointer of dWarningBattery_c::StateID_ExitAnimeEndWait, registered by the call at 0x80016DFC
+80017460	warning_error_info_initialize_state_disp_wait	initialize member pointer of dWarningErrorInfo_c::StateID_DispWait, registered by the call at 0x800183CC
+800174B0	warning_error_info_finalize_state_disp_wait	finalize member pointer of dWarningErrorInfo_c::StateID_DispWait, registered by the call at 0x800183CC
+80017620	warning_error_info_finalize_state_open_anime_end_wait	finalize member pointer of dWarningErrorInfo_c::StateID_OpenAnimeEndWait, registered by the call at 0x80018494
+80017B10	warning_error_info_finalize_state_button_change	finalize member pointer of dWarningErrorInfo_c::StateID_ButtonChange, registered by the call at 0x8001860C
+80017EC0	warning_error_info_finalize_state_button_hit_anime_end_wait	finalize member pointer of dWarningErrorInfo_c::StateID_ButtonHitAnimeEndWait, registered by the call at 0x80018784
+80017F60	warning_error_info_finalize_state_disp_end_wait	finalize member pointer of dWarningErrorInfo_c::StateID_DispEndWait, registered by the call at 0x80018840
+80018040	warning_error_info_finalize_state_hit_anime_end_wait	finalize member pointer of dWarningErrorInfo_c::StateID_HitAnimeEndWait, registered by the call at 0x800188FC
+800180D0	warning_error_info_finalize_state_exit_anime_end_wait	finalize member pointer of dWarningErrorInfo_c::StateID_ExitAnimeEndWait, registered by the call at 0x800189B8
+80018120	warning_error_info_finalize_state_file_delete_wait	finalize member pointer of dWarningErrorInfo_c::StateID_FileDeleteWait, registered by the call at 0x80018A74
+80018130	warning_error_info_initialize_state_infinity_disp	initialize member pointer of dWarningErrorInfo_c::StateID_InfinityDisp, registered by the call at 0x80018B30
+80018140	warning_error_info_execute_state_infinity_disp	execute member pointer of dWarningErrorInfo_c::StateID_InfinityDisp, registered by the call at 0x80018B30
+80018150	warning_error_info_finalize_state_infinity_disp	finalize member pointer of dWarningErrorInfo_c::StateID_InfinityDisp, registered by the call at 0x80018B30
+800162F0	warning_battery_initialize_state_disp_wait	initialize member pointer of dWarningBattery_c::StateID_DispWait, registered by the call at 0x80016B00
+80016760	warning_battery_initialize_state_disp_end_wait	initialize member pointer of dWarningBattery_c::StateID_DispEndWait, registered by the call at 0x80016D40
+80016770	warning_battery_execute_state_disp_end_wait	execute member pointer of dWarningBattery_c::StateID_DispEndWait, registered by the call at 0x80016D40
+800179E0	warning_error_info_finalize_state_button_on_stage_anime_end_wait	finalize member pointer of dWarningErrorInfo_c::StateID_ButtonOnStageAnimeEndWait, registered by the call at 0x80018550
+80017ED0	warning_error_info_initialize_state_disp_end_wait	initialize member pointer of dWarningErrorInfo_c::StateID_DispEndWait, registered by the call at 0x80018840
+80018050	warning_error_info_initialize_state_exit_anime_end_wait	initialize member pointer of dWarningErrorInfo_c::StateID_ExitAnimeEndWait, registered by the call at 0x800189B8
+800180F0	warning_error_info_execute_state_file_delete_wait	execute member pointer of dWarningErrorInfo_c::StateID_FileDeleteWait, registered by the call at 0x80018A74
+80019120	warning_nunchuk_initialize_state_start_wait	initialize member pointer of dWarningNunchuk_c::StateID_StartWait, registered by the call at 0x800195E0
+800191C0	warning_nunchuk_finalize_state_start_wait	finalize member pointer of dWarningNunchuk_c::StateID_StartWait, registered by the call at 0x800195E0
+800191D0	warning_nunchuk_initialize_state_open_anime_end_wait	initialize member pointer of dWarningNunchuk_c::StateID_OpenAnimeEndWait, registered by the call at 0x800196A8
+80019260	warning_nunchuk_finalize_state_open_anime_end_wait	finalize member pointer of dWarningNunchuk_c::StateID_OpenAnimeEndWait, registered by the call at 0x800196A8
+80019270	warning_nunchuk_initialize_state_exit_wait	initialize member pointer of dWarningNunchuk_c::StateID_ExitWait, registered by the call at 0x80019764
+80019290	warning_nunchuk_execute_state_exit_wait	execute member pointer of dWarningNunchuk_c::StateID_ExitWait, registered by the call at 0x80019764
+800192C0	warning_nunchuk_finalize_state_exit_wait	finalize member pointer of dWarningNunchuk_c::StateID_ExitWait, registered by the call at 0x80019764
+800192D0	warning_nunchuk_initialize_state_exit_anime_end_wait	initialize member pointer of dWarningNunchuk_c::StateID_ExitAnimeEndWait, registered by the call at 0x80019820
+80019350	warning_nunchuk_finalize_state_exit_anime_end_wait	finalize member pointer of dWarningNunchuk_c::StateID_ExitAnimeEndWait, registered by the call at 0x80019820
+80019E10	warning_other_initialize_state_start_wait	initialize member pointer of dWarningOther_c::StateID_StartWait, registered by the call at 0x8001A300
+80019EB0	warning_other_finalize_state_start_wait	finalize member pointer of dWarningOther_c::StateID_StartWait, registered by the call at 0x8001A300
+80019EC0	warning_other_initialize_state_open_anime_end_wait	initialize member pointer of dWarningOther_c::StateID_OpenAnimeEndWait, registered by the call at 0x8001A3C8
+80019F50	warning_other_finalize_state_open_anime_end_wait	finalize member pointer of dWarningOther_c::StateID_OpenAnimeEndWait, registered by the call at 0x8001A3C8
+80019F60	warning_other_initialize_state_exit_wait	initialize member pointer of dWarningOther_c::StateID_ExitWait, registered by the call at 0x8001A484
+80019F80	warning_other_execute_state_exit_wait	execute member pointer of dWarningOther_c::StateID_ExitWait, registered by the call at 0x8001A484
+80019FB0	warning_other_finalize_state_exit_wait	finalize member pointer of dWarningOther_c::StateID_ExitWait, registered by the call at 0x8001A484
+8001A070	warning_other_finalize_state_exit_anime_end_wait	finalize member pointer of dWarningOther_c::StateID_ExitAnimeEndWait, registered by the call at 0x8001A540
+8001AB30	warning_yo_ko_initialize_state_start_wait	initialize member pointer of dWarningYoKo_c::StateID_StartWait, registered by the call at 0x8001AFF0
+8001ABD0	warning_yo_ko_finalize_state_start_wait	finalize member pointer of dWarningYoKo_c::StateID_StartWait, registered by the call at 0x8001AFF0
+8001ABE0	warning_yo_ko_initialize_state_open_anime_end_wait	initialize member pointer of dWarningYoKo_c::StateID_OpenAnimeEndWait, registered by the call at 0x8001B0B8
+8001AC70	warning_yo_ko_finalize_state_open_anime_end_wait	finalize member pointer of dWarningYoKo_c::StateID_OpenAnimeEndWait, registered by the call at 0x8001B0B8
+8001AC80	warning_yo_ko_initialize_state_exit_wait	initialize member pointer of dWarningYoKo_c::StateID_ExitWait, registered by the call at 0x8001B174
+8001ACA0	warning_yo_ko_execute_state_exit_wait	execute member pointer of dWarningYoKo_c::StateID_ExitWait, registered by the call at 0x8001B174
+8001ACD0	warning_yo_ko_finalize_state_exit_wait	finalize member pointer of dWarningYoKo_c::StateID_ExitWait, registered by the call at 0x8001B174
+8001ACE0	warning_yo_ko_initialize_state_exit_anime_end_wait	initialize member pointer of dWarningYoKo_c::StateID_ExitAnimeEndWait, registered by the call at 0x8001B230
+8001AD60	warning_yo_ko_finalize_state_exit_anime_end_wait	finalize member pointer of dWarningYoKo_c::StateID_ExitAnimeEndWait, registered by the call at 0x8001B230
+8002B480	da_en_door_execute_state_search	execute member pointer of daEnDoor_c::StateID_Search, registered by the call at 0x8002B940
+8002B650	da_en_door_execute_state_dummy	execute member pointer of daEnDoor_c::StateID_Dummy, registered by the call at 0x8002BC3C
+8002B660	da_en_door_initialize_state_close	initialize member pointer of daEnDoor_c::StateID_Close, registered by the call at 0x8002BAC4
+80037660	da_en_obj_coin_block_initialize_state_coin_wait	initialize member pointer of daEnObjCoinBlock_c::StateID_CoinWait, registered by the call at 0x80037B88
+800376E0	da_en_obj_coin_block_initialize_state_block_wait	initialize member pointer of daEnObjCoinBlock_c::StateID_BlockWait, registered by the call at 0x80037C44
+8003ED70	da_en_togezo_base_initialize_state_pipo	initialize member pointer of daEnTogezoBase_c::StateID_Pipo, registered by the call at 0x8003FF58
+8003EDB0	da_en_togezo_base_finalize_state_pipo	finalize member pointer of daEnTogezoBase_c::StateID_Pipo, registered by the call at 0x8003FF58
+8003F530	da_en_togezo_base_initialize_state_change_pipo	initialize member pointer of daEnTogezoBase_c::StateID_Change_Pipo, registered by the call at 0x80040014
+8003F550	da_en_togezo_base_finalize_state_change_pipo	finalize member pointer of daEnTogezoBase_c::StateID_Change_Pipo, registered by the call at 0x80040014
+8003F7B0	da_en_togezo_base_finalize_state_change_togezo	finalize member pointer of daEnTogezoBase_c::StateID_Change_Togezo, registered by the call at 0x800400D0
+8002B500	da_en_door_finalize_state_open	finalize member pointer of daEnDoor_c::StateID_Open, registered by the call at 0x8002BA08
+8002B740	da_en_door_initialize_state_wait	initialize member pointer of daEnDoor_c::StateID_Wait, registered by the call at 0x8002BB80
+80061A60	da_light_base_initialize_state_search_id	initialize member pointer of daLightBase_c::StateID_SearchID, registered by the call at 0x80061BE8
+80061A70	da_light_base_finalize_state_search_id	finalize member pointer of daLightBase_c::StateID_SearchID, registered by the call at 0x80061BE8
+80063BE0	da_spin_child_base_initialize_state_search_id	initialize member pointer of daSpinChildBase_c::StateID_SearchID, registered by the call at 0x80063CC0
+80063BF0	da_spin_child_base_finalize_state_search_id	finalize member pointer of daSpinChildBase_c::StateID_SearchID, registered by the call at 0x80063CC0
+80063C30	da_spin_child_base_execute_state_move	execute member pointer of daSpinChildBase_c::StateID_Move, registered by the call at 0x80063D88
+80063C00	da_spin_child_base_execute_state_search_id	execute member pointer of daSpinChildBase_c::StateID_SearchID, registered by the call at 0x80063CC0
+80063C10	da_spin_child_base_initialize_state_move	initialize member pointer of daSpinChildBase_c::StateID_Move, registered by the call at 0x80063D88
+80063C20	da_spin_child_base_finalize_state_move	finalize member pointer of daSpinChildBase_c::StateID_Move, registered by the call at 0x80063D88
+800BA220	iggy_wan_kusari_initialize_state_ready	initialize member pointer of dIggyWanKusari_c::StateID_Ready, registered by the call at 0x800BA684
+800BA230	iggy_wan_kusari_finalize_state_ready	finalize member pointer of dIggyWanKusari_c::StateID_Ready, registered by the call at 0x800BA684
+800BA2C0	iggy_wan_kusari_initialize_state_normal	initialize member pointer of dIggyWanKusari_c::StateID_Normal, registered by the call at 0x800BA74C
+800BA2D0	iggy_wan_kusari_finalize_state_normal	finalize member pointer of dIggyWanKusari_c::StateID_Normal, registered by the call at 0x800BA74C
+800BA350	iggy_wan_kusari_initialize_state_tight	initialize member pointer of dIggyWanKusari_c::StateID_Tight, registered by the call at 0x800BA808
+800BA360	iggy_wan_kusari_finalize_state_tight	finalize member pointer of dIggyWanKusari_c::StateID_Tight, registered by the call at 0x800BA808
+800BA380	iggy_wan_kusari_initialize_state_release	initialize member pointer of dIggyWanKusari_c::StateID_Release, registered by the call at 0x800BA8C4
+800BA390	iggy_wan_kusari_finalize_state_release	finalize member pointer of dIggyWanKusari_c::StateID_Release, registered by the call at 0x800BA8C4
+800BA470	iggy_wan_kusari_finalize_state_collapse	finalize member pointer of dIggyWanKusari_c::StateID_Collapse, registered by the call at 0x800BA980
+800BA520	iggy_wan_kusari_initialize_state_dead	initialize member pointer of dIggyWanKusari_c::StateID_Dead, registered by the call at 0x800BAA3C
+800BA530	iggy_wan_kusari_finalize_state_dead	finalize member pointer of dIggyWanKusari_c::StateID_Dead, registered by the call at 0x800BAA3C
+800BA540	iggy_wan_kusari_execute_state_dead	execute member pointer of dIggyWanKusari_c::StateID_Dead, registered by the call at 0x800BAA3C
+800C5550	line_mng_initialize_state_idle	initialize member pointer of dLineMng_c::StateID_Idle, registered by the call at 0x800C7630
+800C5560	line_mng_finalize_state_idle	finalize member pointer of dLineMng_c::StateID_Idle, registered by the call at 0x800C7630
+800C5570	line_mng_execute_state_idle	execute member pointer of dLineMng_c::StateID_Idle, registered by the call at 0x800C7630
+800C5580	line_mng_initialize_state_fall_down	initialize member pointer of dLineMng_c::StateID_FallDown, registered by the call at 0x800C76F8
+800C5590	line_mng_finalize_state_fall_down	finalize member pointer of dLineMng_c::StateID_FallDown, registered by the call at 0x800C76F8
+800C5640	line_mng_finalize_state_left45	finalize member pointer of dLineMng_c::StateID_Left45, registered by the call at 0x800C77B4
+800C5790	line_mng_finalize_state_right45	finalize member pointer of dLineMng_c::StateID_Right45, registered by the call at 0x800C7870
+800C58E0	line_mng_finalize_state_side	finalize member pointer of dLineMng_c::StateID_Side, registered by the call at 0x800C792C
+800C5A10	line_mng_finalize_state_height	finalize member pointer of dLineMng_c::StateID_Height, registered by the call at 0x800C79E8
+800C5B40	line_mng_finalize_state_corner_height_line	finalize member pointer of dLineMng_c::StateID_CornerHeightLine, registered by the call at 0x800C7AA4
+800C5C80	line_mng_finalize_state_corner_side_line	finalize member pointer of dLineMng_c::StateID_CornerSideLine, registered by the call at 0x800C7B60
+800C5DE0	line_mng_finalize_state_left30_left	finalize member pointer of dLineMng_c::StateID_Left30Left, registered by the call at 0x800C7C1C
+800C5FF0	line_mng_finalize_state_left30_right	finalize member pointer of dLineMng_c::StateID_Left30Right, registered by the call at 0x800C7CD8
+800C61F0	line_mng_finalize_state_right30_left	finalize member pointer of dLineMng_c::StateID_Right30Left, registered by the call at 0x800C7D94
+800C6400	line_mng_finalize_state_right30_right	finalize member pointer of dLineMng_c::StateID_Right30Right, registered by the call at 0x800C7E50
+800C6620	line_mng_finalize_state_left60_up	finalize member pointer of dLineMng_c::StateID_Left60Up, registered by the call at 0x800C7F0C
+800C6840	line_mng_finalize_state_left60_down	finalize member pointer of dLineMng_c::StateID_Left60Down, registered by the call at 0x800C7FC8
+800C6A60	line_mng_finalize_state_right60_down	finalize member pointer of dLineMng_c::StateID_Right60Down, registered by the call at 0x800C8084
+800C6C70	line_mng_finalize_state_right60_up	finalize member pointer of dLineMng_c::StateID_Right60Up, registered by the call at 0x800C8140
+800C6E60	line_mng_finalize_state_circle	finalize member pointer of dLineMng_c::StateID_Circle, registered by the call at 0x800C81FC
+800C6F40	line_mng_finalize_state_circle2x2_leftup	finalize member pointer of dLineMng_c::StateID_Circle2x2Leftup, registered by the call at 0x800C82B8
+800C6FA0	line_mng_finalize_state_circle2x2_rightup	finalize member pointer of dLineMng_c::StateID_Circle2x2Rightup, registered by the call at 0x800C8374
+800C7000	line_mng_finalize_state_circle2x2_left_down	finalize member pointer of dLineMng_c::StateID_Circle2x2LeftDown, registered by the call at 0x800C8430
+800C7060	line_mng_finalize_state_circle2x2_right_down	finalize member pointer of dLineMng_c::StateID_Circle2x2RightDown, registered by the call at 0x800C84EC
+800B2030	dfukidashi_info_finalize_state_start_wait	finalize member pointer of dfukidashiInfo_c::StateID_StartWait, registered by the call at 0x800B2970
+800B21E0	dfukidashi_info_finalize_state_on_stage_start	finalize member pointer of dfukidashiInfo_c::StateID_OnStageStart, registered by the call at 0x800B2A38
+800B21F0	dfukidashi_info_initialize_state_move	initialize member pointer of dfukidashiInfo_c::StateID_Move, registered by the call at 0x800B2AF4
+800B2440	dfukidashi_info_initialize_state_exit	initialize member pointer of dfukidashiInfo_c::StateID_Exit, registered by the call at 0x800B2BB0
+800BA370	iggy_wan_kusari_execute_state_tight	execute member pointer of dIggyWanKusari_c::StateID_Tight, registered by the call at 0x800BA808
+800BA3A0	iggy_wan_kusari_execute_state_release	execute member pointer of dIggyWanKusari_c::StateID_Release, registered by the call at 0x800BA8C4
+800DCDC0	remocon_mng_d_connect_d_extension_finalize_state_other	finalize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_Other, registered by the call at 0x800DD6F4
+800DDFB0	replay_play_finalize_state_start_wait	finalize member pointer of dReplayPlay_c::StateID_StartWait, registered by the call at 0x800DE590
+800DDFC0	replay_play_execute_state_start_wait	execute member pointer of dReplayPlay_c::StateID_StartWait, registered by the call at 0x800DE590
+800DDFE0	replay_play_finalize_state_wait	finalize member pointer of dReplayPlay_c::StateID_Wait, registered by the call at 0x800DE658
+800DDFF0	replay_play_execute_state_wait	execute member pointer of dReplayPlay_c::StateID_Wait, registered by the call at 0x800DE658
+800DE010	replay_play_finalize_state_play	finalize member pointer of dReplayPlay_c::StateID_Play, registered by the call at 0x800DE714
+800DE270	replay_play_finalize_state_play_end	finalize member pointer of dReplayPlay_c::StateID_PlayEnd, registered by the call at 0x800DE7D0
+800DE280	replay_play_execute_state_play_end	execute member pointer of dReplayPlay_c::StateID_PlayEnd, registered by the call at 0x800DE7D0
+800E9CF0	wan_kusari_initialize_state_ready	initialize member pointer of dWanKusari_c::StateID_Ready, registered by the call at 0x800EA104
+800E9D00	wan_kusari_finalize_state_ready	finalize member pointer of dWanKusari_c::StateID_Ready, registered by the call at 0x800EA104
+800E9D90	wan_kusari_initialize_state_normal	initialize member pointer of dWanKusari_c::StateID_Normal, registered by the call at 0x800EA1CC
+800E9DA0	wan_kusari_finalize_state_normal	finalize member pointer of dWanKusari_c::StateID_Normal, registered by the call at 0x800EA1CC
+800E9DC0	wan_kusari_initialize_state_tight	initialize member pointer of dWanKusari_c::StateID_Tight, registered by the call at 0x800EA288
+800E9DD0	wan_kusari_finalize_state_tight	finalize member pointer of dWanKusari_c::StateID_Tight, registered by the call at 0x800EA288
+800E9DF0	wan_kusari_initialize_state_release	initialize member pointer of dWanKusari_c::StateID_Release, registered by the call at 0x800EA344
+800E9E00	wan_kusari_finalize_state_release	finalize member pointer of dWanKusari_c::StateID_Release, registered by the call at 0x800EA344
+800E9EE0	wan_kusari_finalize_state_collapse	finalize member pointer of dWanKusari_c::StateID_Collapse, registered by the call at 0x800EA400
+800E9FA0	wan_kusari_initialize_state_dead	initialize member pointer of dWanKusari_c::StateID_Dead, registered by the call at 0x800EA4BC
+800E9FB0	wan_kusari_finalize_state_dead	finalize member pointer of dWanKusari_c::StateID_Dead, registered by the call at 0x800EA4BC
+800E9FC0	wan_kusari_execute_state_dead	execute member pointer of dWanKusari_c::StateID_Dead, registered by the call at 0x800EA4BC
+800C70C0	line_mng_finalize_state_circle4x4_rightup	finalize member pointer of dLineMng_c::StateID_Circle4x4Rightup, registered by the call at 0x800C85A8
+800C7120	line_mng_finalize_state_circle4x4_left_up	finalize member pointer of dLineMng_c::StateID_Circle4x4LeftUp, registered by the call at 0x800C8664
+800C7180	line_mng_finalize_state_circle4x4_left_down	finalize member pointer of dLineMng_c::StateID_Circle4x4LeftDown, registered by the call at 0x800C8720
+800C71E0	line_mng_finalize_state_circle4x4_right_down	finalize member pointer of dLineMng_c::StateID_Circle4x4RightDown, registered by the call at 0x800C87DC
+800D79E0	pos_go_and_come_exe_frm_initialize_state_accel	initialize member pointer of dPosGoAndComeExeFrm_c::StateID_Accel, registered by the call at 0x800D7D00
+800D79F0	pos_go_and_come_exe_frm_finalize_state_accel	finalize member pointer of dPosGoAndComeExeFrm_c::StateID_Accel, registered by the call at 0x800D7D00
+800D7A90	pos_go_and_come_exe_frm_initialize_state_move	initialize member pointer of dPosGoAndComeExeFrm_c::StateID_Move, registered by the call at 0x800D7DC8
+800D7AA0	pos_go_and_come_exe_frm_finalize_state_move	finalize member pointer of dPosGoAndComeExeFrm_c::StateID_Move, registered by the call at 0x800D7DC8
+800D7B00	pos_go_and_come_exe_frm_initialize_state_decel	initialize member pointer of dPosGoAndComeExeFrm_c::StateID_Decel, registered by the call at 0x800D7E84
+800D7B10	pos_go_and_come_exe_frm_finalize_state_decel	finalize member pointer of dPosGoAndComeExeFrm_c::StateID_Decel, registered by the call at 0x800D7E84
+800DC6E0	remocon_mng_d_connect_finalize_state_shutdown	finalize member pointer of dRemoconMng_c::dConnect_c::StateID_Shutdown, registered by the call at 0x800DD330
+800DCA10	remocon_mng_d_connect_d_extension_finalize_state_wait	finalize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_Wait, registered by the call at 0x800DD4B4
+800DCB60	remocon_mng_d_connect_d_extension_finalize_state_none	finalize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_None, registered by the call at 0x800DD57C
+800DCC90	remocon_mng_d_connect_d_extension_finalize_state_freestyle	finalize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_Freestyle, registered by the call at 0x800DD638
+800C55A0	line_mng_execute_state_fall_down	execute member pointer of dLineMng_c::StateID_FallDown, registered by the call at 0x800C76F8
+800C6F50	line_mng_execute_state_circle2x2_leftup	execute member pointer of dLineMng_c::StateID_Circle2x2Leftup, registered by the call at 0x800C82B8
+800C6FB0	line_mng_execute_state_circle2x2_rightup	execute member pointer of dLineMng_c::StateID_Circle2x2Rightup, registered by the call at 0x800C8374
+800C7010	line_mng_execute_state_circle2x2_left_down	execute member pointer of dLineMng_c::StateID_Circle2x2LeftDown, registered by the call at 0x800C8430
+800C7070	line_mng_execute_state_circle2x2_right_down	execute member pointer of dLineMng_c::StateID_Circle2x2RightDown, registered by the call at 0x800C84EC
+800C70D0	line_mng_execute_state_circle4x4_rightup	execute member pointer of dLineMng_c::StateID_Circle4x4Rightup, registered by the call at 0x800C85A8
+800C7130	line_mng_execute_state_circle4x4_left_up	execute member pointer of dLineMng_c::StateID_Circle4x4LeftUp, registered by the call at 0x800C8664
+800C7190	line_mng_execute_state_circle4x4_left_down	execute member pointer of dLineMng_c::StateID_Circle4x4LeftDown, registered by the call at 0x800C8720
+800C71F0	line_mng_execute_state_circle4x4_right_down	execute member pointer of dLineMng_c::StateID_Circle4x4RightDown, registered by the call at 0x800C87DC
+800D7A00	pos_go_and_come_exe_frm_execute_state_accel	execute member pointer of dPosGoAndComeExeFrm_c::StateID_Accel, registered by the call at 0x800D7D00
+800D7AB0	pos_go_and_come_exe_frm_execute_state_move	execute member pointer of dPosGoAndComeExeFrm_c::StateID_Move, registered by the call at 0x800D7DC8
+800D7B20	pos_go_and_come_exe_frm_execute_state_decel	execute member pointer of dPosGoAndComeExeFrm_c::StateID_Decel, registered by the call at 0x800D7E84
+800D7B80	pos_go_and_come_exe_frm_initialize_state_wait	initialize member pointer of dPosGoAndComeExeFrm_c::StateID_Wait, registered by the call at 0x800D7F40
+800D7BA0	pos_go_and_come_exe_frm_finalize_state_wait	finalize member pointer of dPosGoAndComeExeFrm_c::StateID_Wait, registered by the call at 0x800D7F40
+800D7BB0	pos_go_and_come_exe_frm_execute_state_wait	execute member pointer of dPosGoAndComeExeFrm_c::StateID_Wait, registered by the call at 0x800D7F40
+800DC6C0	remocon_mng_d_connect_initialize_state_shutdown	initialize member pointer of dRemoconMng_c::dConnect_c::StateID_Shutdown, registered by the call at 0x800DD330
+800DCA00	remocon_mng_d_connect_d_extension_initialize_state_wait	initialize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_Wait, registered by the call at 0x800DD4B4
+800DCC80	remocon_mng_d_connect_d_extension_initialize_state_freestyle	initialize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_Freestyle, registered by the call at 0x800DD638
+800DCDB0	remocon_mng_d_connect_d_extension_initialize_state_other	initialize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_Other, registered by the call at 0x800DD6F4
+800DDFA0	replay_play_initialize_state_start_wait	initialize member pointer of dReplayPlay_c::StateID_StartWait, registered by the call at 0x800DE590
+800DDFD0	replay_play_initialize_state_wait	initialize member pointer of dReplayPlay_c::StateID_Wait, registered by the call at 0x800DE658
+800DE000	replay_play_initialize_state_play	initialize member pointer of dReplayPlay_c::StateID_Play, registered by the call at 0x800DE714
+800DE210	replay_play_initialize_state_play_end	initialize member pointer of dReplayPlay_c::StateID_PlayEnd, registered by the call at 0x800DE7D0
+800E9DB0	wan_kusari_execute_state_normal	execute member pointer of dWanKusari_c::StateID_Normal, registered by the call at 0x800EA1CC
+800E9DE0	wan_kusari_execute_state_tight	execute member pointer of dWanKusari_c::StateID_Tight, registered by the call at 0x800EA288
+800E9E10	wan_kusari_execute_state_release	execute member pointer of dWanKusari_c::StateID_Release, registered by the call at 0x800EA344
+800DCB50	remocon_mng_d_connect_d_extension_initialize_state_none	initialize member pointer of dRemoconMng_c::dConnect_c::dExtension_c::StateID_None, registered by the call at 0x800DD57C
+8010B250	goal_manager_initialize_state_start_wait	initialize member pointer of dGoalManager_c::StateID_StartWait, registered by the call at 0x8010B95C
+80113CB0	da_en_hatena_balloon_finalize_state_fly	finalize member pointer of daEnHatenaBalloon_c::StateID_Fly, registered by the call at 0x80114644
+80113E30	da_en_hatena_balloon_finalize_state_escape	finalize member pointer of daEnHatenaBalloon_c::StateID_Escape, registered by the call at 0x80114700
+80113F80	da_en_hatena_balloon_initialize_state_hip_attack	initialize member pointer of daEnHatenaBalloon_c::StateID_HipAttack, registered by the call at 0x801147BC
+80113F90	da_en_hatena_balloon_finalize_state_hip_attack	finalize member pointer of daEnHatenaBalloon_c::StateID_HipAttack, registered by the call at 0x801147BC
+80115240	da_enemy_ice_finalize_state_freeze	finalize member pointer of daEnemyIce_c::StateID_Freeze, registered by the call at 0x80115650
+801152E0	da_enemy_ice_finalize_state_revival	finalize member pointer of daEnemyIce_c::StateID_Revival, registered by the call at 0x80115718
+80115350	da_enemy_ice_finalize_state_melt	finalize member pointer of daEnemyIce_c::StateID_Melt, registered by the call at 0x801157D4
+80115420	da_enemy_ice_finalize_state_break	finalize member pointer of daEnemyIce_c::StateID_Break, registered by the call at 0x80115890
+8011FBE0	da_ice_initialize_state_cover	initialize member pointer of daIce_c::StateID_Cover, registered by the call at 0x8012241C
+8011FBF0	da_ice_finalize_state_cover	finalize member pointer of daIce_c::StateID_Cover, registered by the call at 0x8012241C
+8011FCE0	da_ice_finalize_state_sink	finalize member pointer of daIce_c::StateID_Sink, registered by the call at 0x80122594
+8011FEC0	da_ice_finalize_state_float	finalize member pointer of daIce_c::StateID_Float, registered by the call at 0x8012270C
+801200B0	da_ice_finalize_state_small_float	finalize member pointer of daIce_c::StateID_SmallFloat, registered by the call at 0x801227C8
+80120510	da_ice_finalize_state_push_sink	finalize member pointer of daIce_c::StateID_PushSink, registered by the call at 0x80122650
+80120770	da_ice_finalize_state_toge_float	finalize member pointer of daIce_c::StateID_TogeFloat, registered by the call at 0x80122940
+80120940	da_ice_finalize_state_shake_float	finalize member pointer of daIce_c::StateID_ShakeFloat, registered by the call at 0x801229FC
+80121270	da_ice_finalize_state_yogan_dive	finalize member pointer of daIce_c::StateID_YoganDive, registered by the call at 0x80122DA8
+80121D90	da_ice_finalize_state_melt_normal	finalize member pointer of daIce_c::StateID_Melt_Normal, registered by the call at 0x80123098
+801240F0	da_ice_ball_finalize_state_fire_move	finalize member pointer of daIceBall_c::StateID_FireMove, registered by the call at 0x80124700
+80124330	da_ice_ball_finalize_state_move	finalize member pointer of daIceBall_c::StateID_Move, registered by the call at 0x801247C8
+801244B0	da_ice_ball_initialize_state_eat_in	initialize member pointer of daIceBall_c::StateID_EatIn, registered by the call at 0x80124884
+801244C0	da_ice_ball_finalize_state_eat_in	finalize member pointer of daIceBall_c::StateID_EatIn, registered by the call at 0x80124884
+80124530	da_ice_ball_initialize_state_eat_now	initialize member pointer of daIceBall_c::StateID_EatNow, registered by the call at 0x80124940
+80124540	da_ice_ball_finalize_state_eat_now	finalize member pointer of daIceBall_c::StateID_EatNow, registered by the call at 0x80124940
+80124550	da_ice_ball_execute_state_eat_now	execute member pointer of daIceBall_c::StateID_EatNow, registered by the call at 0x80124940
+801245A0	da_ice_ball_finalize_state_kill	finalize member pointer of daIceBall_c::StateID_Kill, registered by the call at 0x801249FC
+801245B0	da_ice_ball_execute_state_kill	execute member pointer of daIceBall_c::StateID_Kill, registered by the call at 0x801249FC
+8010B350	goal_manager_finalize_state_ki_me_pose_start_wait	finalize member pointer of dGoalManager_c::StateID_KiMePoseStartWait, registered by the call at 0x8010BAE0
+8010B360	goal_manager_initialize_state_ki_me_pose	initialize member pointer of dGoalManager_c::StateID_KiMePose, registered by the call at 0x8010BA24
+8010B400	goal_manager_finalize_state_ki_me_pose	finalize member pointer of dGoalManager_c::StateID_KiMePose, registered by the call at 0x8010BA24
+8010B410	goal_manager_initialize_state_message_on_stage	initialize member pointer of dGoalManager_c::StateID_MessageOnStage, registered by the call at 0x8010BB9C
+8010B4C0	goal_manager_finalize_state_message_on_stage	finalize member pointer of dGoalManager_c::StateID_MessageOnStage, registered by the call at 0x8010BB9C
+8010B4D0	goal_manager_initialize_state_score_calc	initialize member pointer of dGoalManager_c::StateID_ScoreCalc, registered by the call at 0x8010BC58
+8010B550	goal_manager_finalize_state_message_disp	finalize member pointer of dGoalManager_c::StateID_MessageDisp, registered by the call at 0x8010BD14
+8010B5E0	goal_manager_finalize_state_message_exit	finalize member pointer of dGoalManager_c::StateID_MessageExit, registered by the call at 0x8010BDD0
+8010B6A0	goal_manager_execute_state_clear_wait	execute member pointer of dGoalManager_c::StateID_ClearWait, registered by the call at 0x8010BE8C
+8010B6B0	goal_manager_finalize_state_clear_wait	finalize member pointer of dGoalManager_c::StateID_ClearWait, registered by the call at 0x8010BE8C
+8010DE20	warning_manager_initialize_state_warning_check	initialize member pointer of dWarningManager_c::StateID_WarningCheck, registered by the call at 0x8010E8D8
+8010DFC0	warning_manager_finalize_state_warning_check	finalize member pointer of dWarningManager_c::StateID_WarningCheck, registered by the call at 0x8010E8D8
+8010DFD0	warning_manager_initialize_state_warning_caution	initialize member pointer of dWarningManager_c::StateID_WarningCaution, registered by the call at 0x8010E9A0
+8010E080	warning_manager_finalize_state_warning_caution	finalize member pointer of dWarningManager_c::StateID_WarningCaution, registered by the call at 0x8010E9A0
+8010E090	warning_manager_initialize_state_warning_nunchuk	initialize member pointer of dWarningManager_c::StateID_WarningNunchuk, registered by the call at 0x8010EA5C
+8010E110	warning_manager_finalize_state_warning_nunchuk	finalize member pointer of dWarningManager_c::StateID_WarningNunchuk, registered by the call at 0x8010EA5C
+8010E120	warning_manager_initialize_state_warning_yo_ko	initialize member pointer of dWarningManager_c::StateID_WarningYoKo, registered by the call at 0x8010EB18
+8010E1A0	warning_manager_finalize_state_warning_yo_ko	finalize member pointer of dWarningManager_c::StateID_WarningYoKo, registered by the call at 0x8010EB18
+8010E1B0	warning_manager_initialize_state_warning_exit_anime_end_wait	initialize member pointer of dWarningManager_c::StateID_WarningExitAnimeEndWait, registered by the call at 0x8010EBD4
+8010E260	warning_manager_finalize_state_warning_exit_anime_end_wait	finalize member pointer of dWarningManager_c::StateID_WarningExitAnimeEndWait, registered by the call at 0x8010EBD4
+8010E270	warning_manager_initialize_state_warning_battery	initialize member pointer of dWarningManager_c::StateID_WarningBattery, registered by the call at 0x8010EC90
+8010E2F0	warning_manager_finalize_state_warning_battery	finalize member pointer of dWarningManager_c::StateID_WarningBattery, registered by the call at 0x8010EC90
+8010E300	warning_manager_initialize_state_warning_error	initialize member pointer of dWarningManager_c::StateID_WarningError, registered by the call at 0x8010ED4C
+8010E3E0	warning_manager_finalize_state_warning_error	finalize member pointer of dWarningManager_c::StateID_WarningError, registered by the call at 0x8010ED4C
+8010E3F0	warning_manager_initialize_state_warning_save_error	initialize member pointer of dWarningManager_c::StateID_WarningSaveError, registered by the call at 0x8010EE08
+8010E480	warning_manager_finalize_state_warning_save_error	finalize member pointer of dWarningManager_c::StateID_WarningSaveError, registered by the call at 0x8010EE08
+80113940	da_en_hatena_balloon_finalize_state_disp_fly_wait	finalize member pointer of daEnHatenaBalloon_c::StateID_DispFlyWait, registered by the call at 0x801144C0
+80113AD0	da_en_hatena_balloon_finalize_state_disp_fly_move	finalize member pointer of daEnHatenaBalloon_c::StateID_DispFlyMove, registered by the call at 0x80114588
+8010B260	goal_manager_execute_state_start_wait	execute member pointer of dGoalManager_c::StateID_StartWait, registered by the call at 0x8010B95C
+8010B2A0	goal_manager_finalize_state_start_wait	finalize member pointer of dGoalManager_c::StateID_StartWait, registered by the call at 0x8010B95C
+8010B4E0	goal_manager_execute_state_score_calc	execute member pointer of dGoalManager_c::StateID_ScoreCalc, registered by the call at 0x8010BC58
+8010B500	goal_manager_finalize_state_score_calc	finalize member pointer of dGoalManager_c::StateID_ScoreCalc, registered by the call at 0x8010BC58
+8010B510	goal_manager_initialize_state_message_disp	initialize member pointer of dGoalManager_c::StateID_MessageDisp, registered by the call at 0x8010BD14
+8010B520	goal_manager_execute_state_message_disp	execute member pointer of dGoalManager_c::StateID_MessageDisp, registered by the call at 0x8010BD14
+8010B560	goal_manager_initialize_state_message_exit	initialize member pointer of dGoalManager_c::StateID_MessageExit, registered by the call at 0x8010BDD0
+80113AB0	da_en_hatena_balloon_initialize_state_disp_fly_move	initialize member pointer of daEnHatenaBalloon_c::StateID_DispFlyMove, registered by the call at 0x80114588
+80113C80	da_en_hatena_balloon_initialize_state_fly	initialize member pointer of daEnHatenaBalloon_c::StateID_Fly, registered by the call at 0x80114644
+80114000	da_en_hatena_balloon_initialize_state_search_space	initialize member pointer of daEnHatenaBalloon_c::StateID_SearchSpace, registered by the call at 0x80114878
+80114020	da_en_hatena_balloon_finalize_state_search_space	finalize member pointer of daEnHatenaBalloon_c::StateID_SearchSpace, registered by the call at 0x80114878
+80115230	da_enemy_ice_initialize_state_freeze	initialize member pointer of daEnemyIce_c::StateID_Freeze, registered by the call at 0x80115650
+801152F0	da_enemy_ice_execute_state_revival	execute member pointer of daEnemyIce_c::StateID_Revival, registered by the call at 0x80115718
+80115430	da_enemy_ice_execute_state_break	execute member pointer of daEnemyIce_c::StateID_Break, registered by the call at 0x80115890
+8011F5A0	da_ice_initialize_state_freeze	initialize member pointer of daIce_c::StateID_Freeze, registered by the call at 0x80122354
+8011F5B0	da_ice_finalize_state_freeze	finalize member pointer of daIce_c::StateID_Freeze, registered by the call at 0x80122354
+8011F6D0	da_ice_finalize_state_hop	finalize member pointer of daIce_c::StateID_Hop, registered by the call at 0x801224D8
+8011F870	da_ice_initialize_state_land	initialize member pointer of daIce_c::StateID_Land, registered by the call at 0x80122C30
+8011F8B0	da_ice_finalize_state_land	finalize member pointer of daIce_c::StateID_Land, registered by the call at 0x80122C30
+8011FCA0	da_ice_initialize_state_sink	initialize member pointer of daIce_c::StateID_Sink, registered by the call at 0x80122594
+8011FE90	da_ice_initialize_state_float	initialize member pointer of daIce_c::StateID_Float, registered by the call at 0x8012270C
+80120080	da_ice_initialize_state_small_float	initialize member pointer of daIce_c::StateID_SmallFloat, registered by the call at 0x801227C8
+80120300	da_ice_finalize_state_float_wait	finalize member pointer of daIce_c::StateID_FloatWait, registered by the call at 0x80122884
+801204E0	da_ice_initialize_state_push_sink	initialize member pointer of daIce_c::StateID_PushSink, registered by the call at 0x80122650
+80120910	da_ice_initialize_state_shake_float	initialize member pointer of daIce_c::StateID_ShakeFloat, registered by the call at 0x801229FC
+80120B20	da_ice_finalize_state_air	finalize member pointer of daIce_c::StateID_Air, registered by the call at 0x80122AB8
+80121060	da_ice_finalize_state_dive	finalize member pointer of daIce_c::StateID_Dive, registered by the call at 0x80122CEC
+80121700	da_ice_initialize_state_drop	initialize member pointer of daIce_c::StateID_Drop, registered by the call at 0x80122FDC
+80121AC0	da_ice_finalize_state_throw	finalize member pointer of daIce_c::StateID_Throw, registered by the call at 0x80122F20
+80121DA0	da_ice_execute_state_melt_normal	execute member pointer of daIce_c::StateID_Melt_Normal, registered by the call at 0x80123098
+801240B0	da_ice_ball_initialize_state_fire_move	initialize member pointer of daIceBall_c::StateID_FireMove, registered by the call at 0x80124700
+80159050	game_display_finalize_state_proc_goal_settle_up	finalize member pointer of dGameDisplay_c::StateID_ProcGoalSettleUp, registered by the call at 0x8015A114
+80159060	game_display_initialize_state_proc_goal_end	initialize member pointer of dGameDisplay_c::StateID_ProcGoalEnd, registered by the call at 0x8015A1D0
+801590A0	game_display_finalize_state_proc_goal_end	finalize member pointer of dGameDisplay_c::StateID_ProcGoalEnd, registered by the call at 0x8015A1D0
+8015AC60	pausewindow_initialize_state_init_wait	initialize member pointer of Pausewindow_c::StateID_InitWait, registered by the call at 0x8015B3EC
+8015CCB0	sc_boot_initialize_state_fade_out_wait	initialize member pointer of dScBoot_c::StateID_FadeOutWait, registered by the call at 0x8015E114
+8015CD30	sc_boot_finalize_state_fade_out_wait	finalize member pointer of dScBoot_c::StateID_FadeOutWait, registered by the call at 0x8015E114
+8015CDD0	sc_boot_finalize_state_wii_strap_key_wait	finalize member pointer of dScBoot_c::StateID_WiiStrapKeyWait, registered by the call at 0x8015E1D0
+8015CDE0	sc_boot_initialize_state_wii_strap_disp_end_wait	initialize member pointer of dScBoot_c::StateID_WiiStrapDispEndWait, registered by the call at 0x8015E28C
+8015CE70	sc_boot_finalize_state_wii_strap_disp_end_wait	finalize member pointer of dScBoot_c::StateID_WiiStrapDispEndWait, registered by the call at 0x8015E28C
+8015D140	sc_boot_finalize_state_controller_information_sound_wait	finalize member pointer of dScBoot_c::StateID_ControllerInformationSoundWait, registered by the call at 0x8015E4C0
+8015D150	sc_boot_initialize_state_controller_information_key_wait	initialize member pointer of dScBoot_c::StateID_ControllerInformationKeyWait, registered by the call at 0x8015E57C
+8015D1B0	sc_boot_finalize_state_controller_information_key_wait	finalize member pointer of dScBoot_c::StateID_ControllerInformationKeyWait, registered by the call at 0x8015E57C
+8015D1C0	sc_boot_initialize_state_controller_information_disp_end_wait	initialize member pointer of dScBoot_c::StateID_ControllerInformationDispEndWait, registered by the call at 0x8015E638
+8015D280	sc_boot_finalize_state_controller_information_disp_end_wait	finalize member pointer of dScBoot_c::StateID_ControllerInformationDispEndWait, registered by the call at 0x8015E638
+8015D290	sc_boot_initialize_state_nand_command_end_wait	initialize member pointer of dScBoot_c::StateID_NandCommandEndWait, registered by the call at 0x8015E6F4
+8015D320	sc_boot_finalize_state_nand_command_end_wait	finalize member pointer of dScBoot_c::StateID_NandCommandEndWait, registered by the call at 0x8015E6F4
+8015D390	sc_boot_finalize_state_exist_file_check	finalize member pointer of dScBoot_c::StateID_ExistFileCheck, registered by the call at 0x8015E7B0
+8015D470	sc_boot_finalize_state_nand_space_check	finalize member pointer of dScBoot_c::StateID_NandSpaceCheck, registered by the call at 0x8015E86C
+8015D630	sc_boot_finalize_state_create_file	finalize member pointer of dScBoot_c::StateID_CreateFile, registered by the call at 0x8015E928
+8015D6F0	sc_boot_finalize_state_load	finalize member pointer of dScBoot_c::StateID_Load, registered by the call at 0x8015E9E4
+8015D700	sc_boot_initialize_state_proc_end	initialize member pointer of dScBoot_c::StateID_ProcEnd, registered by the call at 0x8015EE4C
+8015D720	sc_boot_finalize_state_proc_end	finalize member pointer of dScBoot_c::StateID_ProcEnd, registered by the call at 0x8015EE4C
+8015D840	sc_boot_finalize_state_button_input_wait	finalize member pointer of dScBoot_c::StateID_ButtonInputWait, registered by the call at 0x8015ECD4
+8015D8E0	sc_boot_finalize_state_window_exit_wait	finalize member pointer of dScBoot_c::StateID_WindowExitWait, registered by the call at 0x8015ED90
+8015D9B0	sc_boot_finalize_state_go_to_error_fade_out	finalize member pointer of dScBoot_c::StateID_GoToErrorFadeOut, registered by the call at 0x8015EAA0
+8015DBD0	sc_boot_finalize_state_error_window_on_stage_wait	finalize member pointer of dScBoot_c::StateID_ErrorWindowOnStageWait, registered by the call at 0x8015EF08
+8015DBE0	sc_boot_initialize_state_error_infinity_disp	initialize member pointer of dScBoot_c::StateID_ErrorInfinityDisp, registered by the call at 0x8015EFC4
+8015DBF0	sc_boot_execute_state_error_infinity_disp	execute member pointer of dScBoot_c::StateID_ErrorInfinityDisp, registered by the call at 0x8015EFC4
+8015DC00	sc_boot_finalize_state_error_infinity_disp	finalize member pointer of dScBoot_c::StateID_ErrorInfinityDisp, registered by the call at 0x8015EFC4
+8015AD70	pausewindow_finalize_state_init_wait	finalize member pointer of Pausewindow_c::StateID_InitWait, registered by the call at 0x8015B3EC
+8015C700	sc_boot_finalize_state_reset_wait	finalize member pointer of dScBoot_c::StateID_ResetWait, registered by the call at 0x8015DED4
+80158E10	game_display_initialize_state_proc_main_game	initialize member pointer of dGameDisplay_c::StateID_ProcMainGame, registered by the call at 0x80159F90
+80158E30	game_display_execute_state_proc_main_game	execute member pointer of dGameDisplay_c::StateID_ProcMainGame, registered by the call at 0x80159F90
+80158EB0	game_display_initialize_state_proc_main_pause	initialize member pointer of dGameDisplay_c::StateID_ProcMainPause, registered by the call at 0x8015A058
+80158ED0	game_display_execute_state_proc_main_pause	execute member pointer of dGameDisplay_c::StateID_ProcMainPause, registered by the call at 0x8015A058
+80158F00	game_display_finalize_state_proc_main_pause	finalize member pointer of dGameDisplay_c::StateID_ProcMainPause, registered by the call at 0x8015A058
+80158F10	game_display_initialize_state_proc_goal_settle_up	initialize member pointer of dGameDisplay_c::StateID_ProcGoalSettleUp, registered by the call at 0x8015A114
+80159070	game_display_execute_state_proc_goal_end	execute member pointer of dGameDisplay_c::StateID_ProcGoalEnd, registered by the call at 0x8015A1D0
+8015AE50	pausewindow_finalize_state_open_anime_end_wait	finalize member pointer of Pausewindow_c::StateID_OpenAnimeEndWait, registered by the call at 0x8015B4B4
+8015AF40	pausewindow_finalize_state_button_change_anime_end_wait	finalize member pointer of Pausewindow_c::StateID_ButtonChangeAnimeEndWait, registered by the call at 0x8015B570
+8015AF50	pausewindow_initialize_state_pause_disp	initialize member pointer of Pausewindow_c::StateID_PauseDisp, registered by the call at 0x8015B62C
+8015B020	pausewindow_finalize_state_pause_disp	finalize member pointer of Pausewindow_c::StateID_PauseDisp, registered by the call at 0x8015B62C
+8015B030	pausewindow_initialize_state_hit_anime_end_wait	initialize member pointer of Pausewindow_c::StateID_HitAnimeEndWait, registered by the call at 0x8015B6E8
+8015B0B0	pausewindow_finalize_state_hit_anime_end_wait	finalize member pointer of Pausewindow_c::StateID_HitAnimeEndWait, registered by the call at 0x8015B6E8
+8015B0C0	pausewindow_initialize_state_clouse_anime_end_wait	initialize member pointer of Pausewindow_c::StateID_ClouseAnimeEndWait, registered by the call at 0x8015B7A4
+8015B140	pausewindow_finalize_state_clouse_anime_end_wait	finalize member pointer of Pausewindow_c::StateID_ClouseAnimeEndWait, registered by the call at 0x8015B7A4
+8015CD90	sc_boot_execute_state_wii_strap_key_wait	execute member pointer of dScBoot_c::StateID_WiiStrapKeyWait, registered by the call at 0x8015E1D0
+8015CF60	sc_boot_finalize_state_wii_strap_fade_out	finalize member pointer of dScBoot_c::StateID_WiiStrapFadeOut, registered by the call at 0x8015E348
+8015D0F0	sc_boot_execute_state_controller_information_sound_wait	execute member pointer of dScBoot_c::StateID_ControllerInformationSoundWait, registered by the call at 0x8015E4C0
+8015D160	sc_boot_execute_state_controller_information_key_wait	execute member pointer of dScBoot_c::StateID_ControllerInformationKeyWait, registered by the call at 0x8015E57C
+8015D640	sc_boot_initialize_state_load	initialize member pointer of dScBoot_c::StateID_Load, registered by the call at 0x8015E9E4
+8015D710	sc_boot_execute_state_proc_end	execute member pointer of dScBoot_c::StateID_ProcEnd, registered by the call at 0x8015EE4C
+8015D730	sc_boot_initialize_state_new_save_file_disp	initialize member pointer of dScBoot_c::StateID_NewSaveFileDisp, registered by the call at 0x8015EC18
+8015D750	sc_boot_execute_state_new_save_file_disp	execute member pointer of dScBoot_c::StateID_NewSaveFileDisp, registered by the call at 0x8015EC18
+8015D7B0	sc_boot_initialize_state_button_input_wait	initialize member pointer of dScBoot_c::StateID_ButtonInputWait, registered by the call at 0x8015ECD4
+8015D850	sc_boot_initialize_state_window_exit_wait	initialize member pointer of dScBoot_c::StateID_WindowExitWait, registered by the call at 0x8015ED90
+8015DAD0	sc_boot_initialize_state_error_window_on_stage_wait	initialize member pointer of dScBoot_c::StateID_ErrorWindowOnStageWait, registered by the call at 0x8015EF08
+80158EA0	game_display_finalize_state_proc_main_game	finalize member pointer of dGameDisplay_c::StateID_ProcMainGame, registered by the call at 0x80159F90
+80099F30	en_boss_finalize_state_demo_wait	finalize member pointer of dEnBoss_c::StateID_DemoWait is virtual slot 160 of the dEnBoss_c vtable at 0x80311F88
+80099F40	en_boss_execute_state_demo_wait	execute member pointer of dEnBoss_c::StateID_DemoWait is virtual slot 159 of the dEnBoss_c vtable at 0x80311F88
+80099F20	en_boss_initialize_state_demo_wait	initialize member pointer of dEnBoss_c::StateID_DemoWait is virtual slot 158 of the dEnBoss_c vtable at 0x80311F88
+800A5610	en_jr_clown_base_finalize_state_demo_wait	finalize member pointer of dEnJrClownBase_c::StateID_DemoWait is virtual slot 160 of the dEnJrClownBase_c vtable at 0x80313760
+800A58A0	en_jr_clown_base_finalize_state_move	finalize member pointer of dEnJrClownBase_c::StateID_Move is virtual slot 166 of the dEnJrClownBase_c vtable at 0x80313760
+8010FB30	da_en_eat_coin_finalize_state_eat_out	finalize member pointer of daEnEatCoin_c::StateID_EatOut is virtual slot 121 of the daEnEatCoin_c vtable at 0x80322FA8
+8010FB40	da_en_eat_coin_execute_state_eat_out	execute member pointer of daEnEatCoin_c::StateID_EatOut is virtual slot 120 of the daEnEatCoin_c vtable at 0x80322FA8
+8011ABC0	da_fire_ball_player_finalize_state_move	finalize member pointer of daFireBall_Player_c::StateID_Move is virtual slot 56 of the daFireBall_Player_c vtable at 0x80323D38
+8011ABD0	da_fire_ball_player_execute_state_move	execute member pointer of daFireBall_Player_c::StateID_Move is virtual slot 55 of the daFireBall_Player_c vtable at 0x80323D38
+8011ABB0	da_fire_ball_player_initialize_state_move	initialize member pointer of daFireBall_Player_c::StateID_Move is virtual slot 54 of the daFireBall_Player_c vtable at 0x80323D38
+80C123E0	da_en_boss_castle_roy_damage_proc	slot 201 of the vtable at 0x80C5D3B8: daEnBossCastleRoy_c override of damageProc (slot shared layout with named classes)
+8009DD00	d_en_boss_koopa_jr_base_is_quake_damage	slot 82 of the vtable at 0x80312748: dEnBossKoopaJrBase_c override of isQuakeDamage (slot shared layout with named classes)
+80098FF0	d_en_boss_set_fumi_dead	slot 188 of the vtable at 0x80311F88: dEnBoss_c override of setFumiDead (slot shared layout with named classes)
+800993B0	d_en_boss_set_fire_damage	slot 189 of the vtable at 0x80311F88: dEnBoss_c override of setFireDamage (slot shared layout with named classes)
+80099300	d_en_boss_set_fire_dead	slot 190 of the vtable at 0x80311F88: dEnBoss_c override of setFireDead (slot shared layout with named classes)
+80099D00	d_en_boss_set_star_dead	slot 196 of the vtable at 0x80311F88: dEnBoss_c override of setStarDead (slot shared layout with named classes)
+80099050	d_en_boss_damage_proc	slot 201 of the vtable at 0x80311F88: dEnBoss_c override of damageProc (slot shared layout with named classes)
+80114DD0	da_enemy_ice_post_execute	slot 8 of the vtable at 0x80323890: daEnemyIce_c override of postExecute (slot shared layout with named classes)
+80114E20	da_enemy_ice_draw	slot 9 of the vtable at 0x80323890: daEnemyIce_c override of draw (slot shared layout with named classes)
+80114E50	da_enemy_ice_delete_ready	slot 12 of the vtable at 0x80323890: daEnemyIce_c override of deleteReady (slot shared layout with named classes)
+800A6890	d_en_jr_clown_base_is_quake_damage	slot 82 of the vtable at 0x80313760: dEnJrClownBase_c override of isQuakeDamage (slot shared layout with named classes)
+800F2A50	d_wm_actor_get_actor_type	slot 20 of the vtable at 0x8031BC60: dWmActor_c override of GetActorType (slot shared layout with named classes)
+8010B160	d_goal_manager_dt	slot 16 of the vtable at 0x803222F0: dGoalManager_c override of __dt (slot shared layout with named classes)
+8010D3E0	d_warning_manager_dt	slot 16 of the vtable at 0x803228B8: dWarningManager_c override of __dt (slot shared layout with named classes)
+8010D4A0	d_warning_manager_create	slot 0 of the vtable at 0x803228B8: dWarningManager_c override of create (slot shared layout with named classes)
+8010D5E0	d_warning_manager_execute	slot 6 of the vtable at 0x803228B8: dWarningManager_c override of execute (slot shared layout with named classes)
+8010D670	d_warning_manager_draw	slot 9 of the vtable at 0x803228B8: dWarningManager_c override of draw (slot shared layout with named classes)
+8010B240	d_goal_manager_do_delete	slot 3 of the vtable at 0x803222F0: dGoalManager_c override of doDelete (slot shared layout with named classes)
+8010B1E0	d_goal_manager_create	slot 0 of the vtable at 0x803222F0: dGoalManager_c override of create (slot shared layout with named classes)
+8010B230	d_goal_manager_draw	slot 9 of the vtable at 0x803222F0: dGoalManager_c override of draw (slot shared layout with named classes)
+8015A580	pausewindow_dt	slot 16 of the vtable at 0x80327D30: Pausewindow_c override of __dt (slot shared layout with named classes)
+8015A810	pausewindow_execute	slot 6 of the vtable at 0x80327D30: Pausewindow_c override of execute (slot shared layout with named classes)
+8014ABF0	da_ply_ice_delete_ready	slot 12 of the vtable at 0x80326634: daPlyIce_c override of deleteReady (slot shared layout with named classes)
+8015A890	pausewindow_draw	slot 9 of the vtable at 0x80327D30: Pausewindow_c override of draw (slot shared layout with named classes)
+8015A610	pausewindow_create	slot 0 of the vtable at 0x80327D30: Pausewindow_c override of create (slot shared layout with named classes)

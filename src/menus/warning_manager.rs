@@ -56,6 +56,7 @@ mod from_worldmap {
     use crate::game::worldmap::*;
     use crate::game::layouts::{DWarningManager};
     use crate::game::layouts::{WarningPane};
+    use crate::game::layouts::{WarningSlot};
 
 
 /// Clears the global byte at `r13 - 0x53A4`.
@@ -1169,9 +1170,10 @@ pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
         let owner = platform::read_u32(table + index * 4 + 4) as usize;
         let value = platform::read_i32(owner + 0x10);
         let slot = object + index * 4 + 0xB54;
-        if platform::read_i32(slot) == 3 {
-            platform::write_i32(slot, value);
-        } else if (value != platform::read_i32(slot) || value == 2) && value < 3 {
+        let slot_view = WarningSlot::at(slot);
+        if slot_view.unk_0() == 3 {
+            slot_view.set_unk_0(value);
+        } else if (value != slot_view.unk_0() || value == 2) && value < 3 {
             manager_view.set_unk_b8c(1);
             manager_view.set_unk_b64((index as i32) as u32);
             if platform::read_u8(W103_SDA_53A4) != 0 {
@@ -1185,13 +1187,13 @@ pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
             platform::write_u8(W103_SDA_53A4, 1);
             match value {
                 0 => {
-                    platform::write_i32(slot, 0);
+                    slot_view.set_unk_0(0);
                     platform::call2(W103_FUN_8010D970, object as u32, index as u32);
                     manager_view.set_unk_b68((2) as u32);
                     handled = true;
                 }
                 1 => {
-                    platform::write_i32(slot, 1);
+                    slot_view.set_unk_0(1);
                     platform::call2(W103_FUN_8010D8C0, object as u32, index as u32);
                     manager_view.set_unk_b68((1) as u32);
                     handled = true;

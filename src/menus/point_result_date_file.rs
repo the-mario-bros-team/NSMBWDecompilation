@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFile};
 use crate::game::layouts::LytPane;
@@ -13,6 +14,7 @@ use crate::game::layouts::{PointResultLaneRow};
 use crate::game::layouts::{PointResultNode};
 use crate::game::layouts::{PointResultPanel};
 use crate::game::layouts::{PointResultEntry};
+use crate::game::layouts::{PointResultFollower};
 
 
 /// Constructs a `dOtehonClear_c` screen in place.
@@ -62,11 +64,11 @@ pub unsafe fn point_result_date_file_construct(actor: usize) -> usize {
         4
     );
     platform::write_u32(point_result_date_file.state_mgr_addr() as usize, crate::platform::rel(0x807D_F4F0));
-    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_F520));
-    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_F538));
-    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DPointResultDateFile::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DPointResultDateFile::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DPointResultDateFile::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_F520));
+    UiStateMgr::at(actor + DPointResultDateFile::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_F538));
+    UiStateMgr::at(actor + DPointResultDateFile::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DPointResultDateFile::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -848,22 +850,24 @@ pub unsafe fn fn_806377a0(this: usize) {
     }
     for lane in 0..4usize {
         let record_slot = this + lane * 0x3C;
-        if platform::read_u32(record_slot + 0x7DC) != 0 {
+        let panel_view = PointResultPanel::at(record_slot);
+        if panel_view.unk_7dc() != 0 {
             continue;
         }
         // observed: the clamp is `~(tag - 2 | 2 - tag)` shifted right by 31,
         // plus 3, so tags 0/1/2 map to 0/1/2 and everything else to 3.
-        let index = match platform::read_u32(record_slot + 0x7E0) {
+        let index = match panel_view.unk_7e0() as u32 {
             0 => 0usize,
             1 => 1,
             2 => 2,
             _ => 3,
         };
         let record = platform::read_u32(this + index * 4 + 0x7AC) as usize;
+        let node_view = PointResultNode::at(record);
 
         let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
-        transform[0] = platform::read_u32(record + 0x90);
-        transform[1] = platform::read_u32(record + 0xA0);
+        transform[0] = node_view.unk_90();
+        transform[1] = node_view.unk_a0();
         transform[2] = zero;
         // observed: transform[3] is never written by the original body.
         for word in 0..12usize {
@@ -1141,6 +1145,7 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
     let mut remaining = 3 - index;
     while remaining != 0 {
         let follower = record + 0x3C;
+        let follower_view = PointResultFollower::at(follower);
         let lane_row_2 = PointResultLaneRow::at(follower);
         let key = PointResultLaneRow::at(record).unk_4() as i32;
         let follower_key = lane_row_2.unk_4() as i32;
@@ -1165,7 +1170,7 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
                 i += 1;
             }
 
-            platform::write_u8(record, platform::read_u8(follower));
+            platform::write_u8(record, follower_view.unk_0());
             let mut i = 0;
             while i < 9 {
                 platform::write_u32(record + 0x04 + i * 4, platform::read_u32(follower + 0x04 + i * 4));
@@ -1180,7 +1185,7 @@ pub unsafe fn fn_80637120(this: usize, index: i32) {
                 i += 1;
             }
 
-            platform::write_u8(follower, flag);
+            follower_view.set_unk_0(flag);
             let mut i = 0;
             while i < 9 {
                 platform::write_u32(follower + 0x04 + i * 4, words[i]);
@@ -1401,8 +1406,9 @@ pub unsafe fn point_result_date_file_execute_state_rank_exit_anime_end_wait(this
 /// from the translated sibling `0x80637CB0`.
 pub unsafe fn fn_806373c0(this: usize, slot: i32) {
     let record = this + slot as usize * 0x3C;
-    let bits = platform::read_u8(record + 0x7BC);
-    let panel = platform::read_i32(record + 0x7E0) as usize;
+    let panel_view = PointResultPanel::at(record);
+    let bits = panel_view.unk_7bc();
+    let panel = panel_view.unk_7e0() as usize;
     let tables = [crate::platform::rel(0x807C_7E88usize), crate::platform::rel(0x807C_7E98), crate::platform::rel(0x807C_7EA8)];
     for (bit, table) in tables.iter().enumerate() {
         let pane_index = platform::read_i32(table + panel * 4) as usize;
@@ -1680,9 +1686,10 @@ pub unsafe fn fn_80637610(this: usize, flag: u32) {
         if flag != 0 {
             let slot = platform::read_u32(base + 0x7E0) as usize;
             let record = this + slot * 4;
+            let entry_view = PointResultEntry::at(record);
             abi_call5!(
                 0x800C_9A60,
-                platform::read_u32(record + 0x74C),
+                entry_view.unk_74c(),
                 token,
                 0x65,
                 message,
@@ -1690,7 +1697,7 @@ pub unsafe fn fn_80637610(this: usize, flag: u32) {
             );
             abi_call5!(
                 0x800C_9A60,
-                platform::read_u32(record + 0x75C),
+                entry_view.unk_75c(),
                 token,
                 0x65,
                 message + 4,
@@ -2190,9 +2197,10 @@ pub unsafe fn point_result_date_file_initialize_state_rank_on_stage_anime_end_wa
             point_result_date_file.set_unk_8d0(index as u32);
             let pane = row.unk_7e0() as usize;
             let handles = this + pane * 4;
+            let entry_view = PointResultEntry::at(handles);
             abi_call5!(
                 0x800C_9A60,
-                platform::read_u32(handles + 0x74C),
+                entry_view.unk_74c(),
                 token,
                 0x65,
                 message,
@@ -2200,7 +2208,7 @@ pub unsafe fn point_result_date_file_initialize_state_rank_on_stage_anime_end_wa
             );
             abi_call5!(
                 0x800C_9A60,
-                platform::read_u32(handles + 0x75C),
+                entry_view.unk_75c(),
                 token,
                 0x65,
                 message + 4,

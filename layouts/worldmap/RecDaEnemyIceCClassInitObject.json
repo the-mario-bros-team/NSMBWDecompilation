@@ -1,0 +1,95 @@
+{
+  "name": "RecDaEnemyIceCClassInitObject",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1080,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_438"
+    },
+    {
+      "offset": 1084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_43c"
+    },
+    {
+      "offset": 1116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_45c"
+    },
+    {
+      "offset": 1416,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1696,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a0"
+    },
+    {
+      "offset": 1700,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6a4"
+    },
+    {
+      "offset": 1704,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6a8"
+    },
+    {
+      "offset": 1705,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6a9"
+    },
+    {
+      "offset": 1708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6ac"
+    },
+    {
+      "offset": 1712,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6b0"
+    }
+  ]
+}

@@ -10,7 +10,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, Rec807be750Row, Rec807bea40State, Rec807bef60Frame, Rec807bf760Offset, Rec807bffa0Area, Rec807c0600Pad, Rec807c0a80Record, Rec807c1130Display, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
 
 
@@ -231,7 +232,7 @@ pub unsafe fn fn_807be750(screen: usize) -> u32 {
     let world = platform::read_u32(0x8042_AF08) as usize;
     let row = 0x8035_04E0 + world * 12;
     let x = platform::read_u16(row) as f32;
-    let z = platform::read_u16(row + 2) as f32;
+    let z = Rec807be750Row::at(row).unk_2() as f32;
 
     camera.set_unk_240(camera.unk_240() | 1);
     camera.set_unk_214(x);
@@ -343,7 +344,7 @@ pub unsafe fn fn_807bea40(this: usize) -> u32 {
     scratch[0] = abi_call1!(M3D_GET_CAMERA, 1);
 
     let state = call0_ret(0x8024_D5D0) as usize;
-    if platform::read_u8(state + 0x18) != 0 {
+    if Rec807bea40State::at(state).unk_18() != 0 {
         abi_call2!(0x8025_3E20, base.add(1) as u32, call0_ret(0x801B_DEE0));
         abi_call2!(0x8025_3E20, base as u32, call0_ret(0x801B_DEE0));
     }
@@ -608,15 +609,15 @@ pub unsafe fn fn_807bef60(this: usize) {
     for index in 0..9usize {
         let source = this + 0x4C8 + ((index + 3) % 9) * 4;
         let word = platform::read_u32(source);
-        platform::write_u32(this + 0x1E8 + index * 4, word);
+        WmWordCell::at(this + DWCamera::OFFSET_UNK_1E8 + index * 4).set_value(word);
     }
     for index in 0..6usize {
-        let word = platform::read_u32(this + 0x628 + index * 4);
-        platform::write_u32(this + 0x2F8 + index * 4, word);
+        let word = WmWordCell::at(this + DWCamera::OFFSET_UNK_628 + index * 4).value();
+        WmWordCell::at(this + DWCamera::OFFSET_UNK_2F8 + index * 4).set_value(word);
     }
     for index in 0..3usize {
-        let word = platform::read_u32(this + 0x4C8 + index * 4);
-        platform::write_u32(this + 0x310 + index * 4, word);
+        let word = WmWordCell::at(this + DWCamera::OFFSET_UNK_4C8 + index * 4).value();
+        WmWordCell::at(this + DWCamera::OFFSET_UNK_310 + index * 4).set_value(word);
     }
 
     let mut handle = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, camera.unk_4a8())]);
@@ -635,7 +636,7 @@ pub unsafe fn fn_807bef60(this: usize) {
         // "wide" arm: shrink both animations to a multiple of four texels.
         let holder = platform::read_u32(0x8042_A480) as usize;
         let frame = platform::read_u32(holder) as usize;
-        let e = platform::read_u16(frame + 6) as f32;
+        let e = Rec807bef60Frame::at(frame).unk_6() as f32;
         let n = (a * (d / c)) as i32;
         let n4 = (n / 4) as f32 * platform::read_f32(crate::platform::rel(0x807D_0AF4)); // 4.0
         let f = platform::read_f32(crate::platform::rel(0x807D_0AC0)) * (e - n4); // 0.5
@@ -694,8 +695,8 @@ pub unsafe fn fn_807bef60(this: usize) {
     let mut rect_handle = crate::platform::GuestLocal::new( [abi_call1!(M3D_GET_CAMERA, 1u32)]);
     let holder = platform::read_u32(0x8042_A480) as usize;
     let frame = platform::read_u32(holder) as usize;
-    let e = platform::read_u16(frame + 6) as f32;
-    let f = platform::read_u16(frame + 4) as f32;
+    let e = Rec807bef60Frame::at(frame).unk_6() as f32;
+    let f = Rec807bef60Frame::at(frame).unk_4() as f32;
     let scaled = if call0_ret(0x800B_54B0) as u8 == 0 {
         f
     } else {
@@ -941,8 +942,8 @@ pub unsafe fn fn_807bf760(this: usize) {
         let offset = (camera.unk_5f4() as u32) as usize;
         if offset != 0 {
             position[0] += platform::read_f32(offset);
-            position[1] += platform::read_f32(offset + 4);
-            position[2] += platform::read_f32(offset + 8);
+            position[1] += Rec807bf760Offset::at(offset).unk_4();
+            position[2] += Rec807bf760Offset::at(offset).unk_8();
         }
 
         if camera.unk_624() == 0 {
@@ -1562,7 +1563,7 @@ pub unsafe fn fn_807bffa0(this: usize) -> u32 {
 
     // observed: area record stride 0x16518, slot count at +0x33A0.
     let area = scene + world_scene.unk_338c() as usize * 0x16518;
-    let count = platform::read_i32(area + 0x33A0);
+    let count = Rec807bffa0Area::at(area).unk_33a0();
     for index in 0..count.max(0) as usize {
         if abi_call2!(crate::platform::rel(0x807C_0B20), this, index as u32) != 0 {
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -1904,7 +1905,7 @@ pub unsafe fn fn_807c0600(this: usize) -> u32 {
     let index = platform::read_u32(0x8042_A464) as usize;
     let pad = platform::read_u32(pads + index * 4 + 4) as usize;
 
-    let status = platform::read_u32(pad + 0x1C);
+    let status = Rec807c0600Pad::at(pad).unk_1c();
     if (status & 0x800) != 0 || (status & 0x200) != 0 {
         abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
         return 1;
@@ -1914,7 +1915,7 @@ pub unsafe fn fn_807c0600(this: usize) -> u32 {
     if platform::read_u8(0x8042_A24D) == 6 {
         step = platform::read_f32(crate::platform::rel(0x807D_0AF4)); // 4.0
     }
-    let buttons = platform::read_u32(pad + 0x14);
+    let buttons = Rec807c0600Pad::at(pad).unk_14();
 
     if (buttons & 2) != 0 {
         camera.set_unk_6ac(camera.unk_6ac() - step);
@@ -2181,7 +2182,7 @@ pub unsafe fn fn_807c0a80(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let record = scene + world_scene.unk_338c() as usize * 0x16518;
-    let count = platform::read_i32(record + 0x33A0);
+    let count = Rec807c0a80Record::at(record).unk_33a0();
 
     let mut index = 0i32;
     while index < count {
@@ -2618,7 +2619,7 @@ pub unsafe fn fn_807c10a0(this: usize) -> u32 {
 pub unsafe fn fn_807c1130(this: usize) -> f32 {
     let camera = DWCamera::at(this);
     let display = ptr_at(ptr_at(0x8042_A1A0) + 0x29C);
-    let kind = platform::read_u32(display + 8);
+    let kind = Rec807c1130Display::at(display).unk_8();
     if (1..=2).contains(&kind) || kind == 4 {
         // observed: `fctiwz` - round toward zero into the 32-bit GPR.
         let frame = camera.unk_6ac() as i32;

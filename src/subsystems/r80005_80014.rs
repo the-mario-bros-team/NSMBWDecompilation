@@ -434,7 +434,7 @@ pub unsafe fn fn_8000f400() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80010f60() {}
+pub unsafe fn course_select_guide_initialize_state_world_course_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011110 - empty leaf (12-byte record table)
@@ -460,7 +460,7 @@ pub unsafe fn fn_80010f60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011110() {}
+pub unsafe fn course_select_guide_finalize_state_world_course_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011230 - empty leaf (12-byte record table)
@@ -486,7 +486,7 @@ pub unsafe fn fn_80011110() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011230() {}
+pub unsafe fn course_select_guide_initialize_state_guide_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800113D0 - empty leaf (12-byte record table)
@@ -512,7 +512,7 @@ pub unsafe fn fn_80011230() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800113d0() {}
+pub unsafe fn course_select_guide_finalize_state_guide_on_stage_anime_end_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011460 - empty leaf (12-byte record table)
@@ -538,7 +538,7 @@ pub unsafe fn fn_800113d0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011460() {}
+pub unsafe fn course_select_guide_finalize_state_guide_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x800115A0 - empty leaf (12-byte record table)
@@ -564,7 +564,7 @@ pub unsafe fn fn_80011460() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800115a0() {}
+pub unsafe fn course_select_guide_finalize_state_guide_exit_anime_end_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x800115B0 - empty leaf (12-byte record table)
@@ -590,7 +590,7 @@ pub unsafe fn fn_800115a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800115b0() {}
+pub unsafe fn course_select_guide_initialize_state_up_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011630 - empty leaf (12-byte record table)
@@ -616,7 +616,7 @@ pub unsafe fn fn_800115b0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011630() {}
+pub unsafe fn course_select_guide_finalize_state_up_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800117A0 - empty leaf (12-byte record table)
@@ -643,7 +643,7 @@ pub unsafe fn fn_80011630() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800117a0() {}
+pub unsafe fn course_select_guide_finalize_state_up_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x800118A0 - empty leaf (12-byte record table)
@@ -669,7 +669,7 @@ pub unsafe fn fn_800117a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800118a0() {}
+pub unsafe fn course_select_guide_initialize_state_down_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011920 - empty leaf (12-byte record table)
@@ -695,7 +695,7 @@ pub unsafe fn fn_800118a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011920() {}
+pub unsafe fn course_select_guide_finalize_state_down_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011A70 - empty leaf (12-byte record table)
@@ -722,7 +722,7 @@ pub unsafe fn fn_80011920() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011a70() {}
+pub unsafe fn course_select_guide_finalize_state_down_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011B70 - empty leaf (12-byte record table)
@@ -748,7 +748,7 @@ pub unsafe fn fn_80011a70() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011b70() {}
+pub unsafe fn course_select_guide_initialize_state_left_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011BF0 - empty leaf (12-byte record table)
@@ -774,7 +774,7 @@ pub unsafe fn fn_80011b70() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011bf0() {}
+pub unsafe fn course_select_guide_finalize_state_left_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011D40 - empty leaf (12-byte record table)
@@ -801,7 +801,7 @@ pub unsafe fn fn_80011bf0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011d40() {}
+pub unsafe fn course_select_guide_finalize_state_left_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011E40 - empty leaf (12-byte record table)
@@ -827,7 +827,7 @@ pub unsafe fn fn_80011d40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011e40() {}
+pub unsafe fn course_select_guide_initialize_state_right_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80011EC0 - empty leaf (12-byte record table)
@@ -853,7 +853,7 @@ pub unsafe fn fn_80011e40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80011ec0() {}
+pub unsafe fn course_select_guide_finalize_state_right_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x80012010 - empty leaf (12-byte record table)
@@ -880,7 +880,7 @@ pub unsafe fn fn_80011ec0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80012010() {}
+pub unsafe fn course_select_guide_finalize_state_right_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x80012110 - empty leaf (12-byte record table)
@@ -906,7 +906,7 @@ pub unsafe fn fn_80012010() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80012110() {}
+pub unsafe fn course_select_guide_initialize_state_shadow_on_stage_wait() {}
 
 // ---------------------------------------------------------------------------
 // 0x800121D0 - empty leaf (12-byte record table)
@@ -932,7 +932,7 @@ pub unsafe fn fn_80012110() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800121d0() {}
+pub unsafe fn course_select_guide_finalize_state_shadow_on_stage_anime_end_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x800121E0 - empty leaf (12-byte record table)
@@ -958,7 +958,7 @@ pub unsafe fn fn_800121d0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800121e0() {}
+pub unsafe fn course_select_guide_initialize_state_shadow_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x800122A0 - empty leaf (12-byte record table)
@@ -984,7 +984,7 @@ pub unsafe fn fn_800121e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800122a0() {}
+pub unsafe fn course_select_guide_finalize_state_shadow_exit_anime_end_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x80012450 - empty leaf (12-byte record table)
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_800122a0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_80012450() {}
+pub unsafe fn course_select_guide_finalize_state_scroll_guide_on_stage_anime_end_check() {}
 
 // ---------------------------------------------------------------------------
 // 0x800124A0 - empty leaf (12-byte record table)
@@ -1037,7 +1037,7 @@ pub unsafe fn fn_80012450() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800124a0() {}
+pub unsafe fn course_select_guide_finalize_state_scroll_guide_disp() {}
 
 // ---------------------------------------------------------------------------
 // 0x8000F030 - refslice r01 (unreferenced .text prologue)
@@ -4154,7 +4154,7 @@ pub unsafe fn fn_8000d930(this: u32) {
 /// # Confidence
 /// high - every offset, the bit mask and the three identical flag updates are
 /// literal.
-pub unsafe fn fn_80012560(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_scroll_guide_exit_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_404((3u32 as i32));
     let first = d_course_select_guide.unk_3a4() as usize;
@@ -4389,7 +4389,7 @@ pub unsafe fn fn_8000f3e0(this: usize) {
 /// # Confidence
 /// medium - all guards, offsets and the slot-`0x18` dispatch are
 ///   literal; the callback argument is a vtable descriptor table.
-pub unsafe fn fn_80010f70(this: usize) {
+pub unsafe fn course_select_guide_execute_state_world_course_on_stage_wait(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_448() != 0 || d_course_select_guide.unk_442() != 0 || d_course_select_guide.unk_437() != 0 {
         return;
@@ -4417,7 +4417,7 @@ pub unsafe fn fn_80010f70(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80010ff0() {}
+pub unsafe fn course_select_guide_finalize_state_world_course_on_stage_wait() {}
 
 /// Resets the `+0x436` flag and re-arms channel `2` with the `+0x439` value.
 ///
@@ -4429,7 +4429,7 @@ pub unsafe fn fn_80010ff0() {}
 /// nothing (tail call).
 /// # Confidence
 /// high - literal stores and constant arguments.
-pub unsafe fn fn_80011000(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_world_course_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_449(1);
     let value = d_course_select_guide.unk_439() as u32;
@@ -4446,7 +4446,7 @@ pub unsafe fn fn_80011000(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_800110b0(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_world_course_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_449(0);
 }
@@ -4460,7 +4460,7 @@ pub unsafe fn fn_800110b0(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_800110c0(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_world_course_disp(this: usize) {
     platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 5);
 }
 
@@ -4476,7 +4476,7 @@ pub unsafe fn fn_800110c0(this: usize) {
 /// # Confidence
 /// medium - literal guards and dispatch; the argument is a
 ///   vtable descriptor table.
-pub unsafe fn fn_800110d0(this: usize) {
+pub unsafe fn course_select_guide_execute_state_world_course_disp(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_442() != 0 {
         return;
@@ -4499,7 +4499,7 @@ pub unsafe fn fn_800110d0(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x800110B0`.
-pub unsafe fn fn_80011220(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_world_course_exit_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_449(0);
 }
@@ -4518,7 +4518,7 @@ pub unsafe fn fn_80011220(this: usize) {
 /// # Confidence
 /// medium - all offsets and the dispatch are literal; the
 ///   callback argument is a vtable descriptor table.
-pub unsafe fn fn_80011240(this: usize) -> u32 {
+pub unsafe fn course_select_guide_execute_state_guide_on_stage_wait(this: usize) -> u32 {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_448() != 0 || d_course_select_guide.unk_442() != 0 {
         return this as u32;
@@ -4549,7 +4549,7 @@ pub unsafe fn fn_80011240(this: usize) -> u32 {
 /// the callee's `r3`.
 /// # Confidence
 /// high - single unconditional branch.
-pub unsafe fn fn_800112b0(this: usize) -> u32 {
+pub unsafe fn course_select_guide_finalize_state_guide_on_stage_wait(this: usize) -> u32 {
     platform::call1(0x8001_0690, this as u32)
 }
 
@@ -4564,7 +4564,7 @@ pub unsafe fn fn_800112b0(this: usize) -> u32 {
 /// nothing.
 /// # Confidence
 /// medium - literal guards and dispatch.
-pub unsafe fn fn_80011420(this: usize) {
+pub unsafe fn course_select_guide_execute_state_guide_disp(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_442() != 0 {
         return;
@@ -4588,7 +4588,7 @@ pub unsafe fn fn_80011420(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011640(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_up_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44a(1);
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 11, 0);
@@ -4603,7 +4603,7 @@ pub unsafe fn fn_80011640(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x80011890`.
-pub unsafe fn fn_80011720(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_up_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44a(0);
 }
@@ -4617,7 +4617,7 @@ pub unsafe fn fn_80011720(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011730(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_up_disp(this: usize) {
     platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 15);
 }
 
@@ -4630,7 +4630,7 @@ pub unsafe fn fn_80011730(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x80011720`.
-pub unsafe fn fn_80011890(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_up_exit_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44a(0);
 }
@@ -4645,7 +4645,7 @@ pub unsafe fn fn_80011890(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011930(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_down_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44b(1);
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 12, 0);
@@ -4660,7 +4660,7 @@ pub unsafe fn fn_80011930(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x80011B60`.
-pub unsafe fn fn_800119f0(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_down_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44b(0);
 }
@@ -4674,7 +4674,7 @@ pub unsafe fn fn_800119f0(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011a00(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_down_disp(this: usize) {
     platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 16);
 }
 
@@ -4687,7 +4687,7 @@ pub unsafe fn fn_80011a00(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x800119F0`.
-pub unsafe fn fn_80011b60(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_down_exit_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44b(0);
 }
@@ -4702,7 +4702,7 @@ pub unsafe fn fn_80011b60(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011c00(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_left_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44c(1);
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 10, 0);
@@ -4717,7 +4717,7 @@ pub unsafe fn fn_80011c00(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x80011E30`.
-pub unsafe fn fn_80011cc0(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_left_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44c(0);
 }
@@ -4731,7 +4731,7 @@ pub unsafe fn fn_80011cc0(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011cd0(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_left_disp(this: usize) {
     platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 14);
 }
 
@@ -4744,7 +4744,7 @@ pub unsafe fn fn_80011cd0(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x80011CC0`.
-pub unsafe fn fn_80011e30(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_left_exit_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44c(0);
 }
@@ -4759,7 +4759,7 @@ pub unsafe fn fn_80011e30(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011ed0(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_right_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44d(1);
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 9, 0);
@@ -4774,7 +4774,7 @@ pub unsafe fn fn_80011ed0(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x80012100`.
-pub unsafe fn fn_80011f90(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_right_on_stage_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44d(0);
 }
@@ -4788,7 +4788,7 @@ pub unsafe fn fn_80011f90(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80011fa0(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_right_disp(this: usize) {
     platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 13);
 }
 
@@ -4801,7 +4801,7 @@ pub unsafe fn fn_80011fa0(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store; byte-identical to `0x80011F90`.
-pub unsafe fn fn_80012100(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_right_exit_anime_end_check(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_44d(0);
 }
@@ -4816,7 +4816,7 @@ pub unsafe fn fn_80012100(this: usize) {
 /// nothing.
 /// # Confidence
 /// medium - literal; the slot argument is a vtable descriptor table.
-pub unsafe fn fn_80012120(this: usize) {
+pub unsafe fn course_select_guide_execute_state_shadow_on_stage_wait(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_443() == 0 {
         return;
@@ -4835,7 +4835,7 @@ pub unsafe fn fn_80012120(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_80012150(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_shadow_on_stage_wait(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_443(0);
 }
@@ -4849,7 +4849,7 @@ pub unsafe fn fn_80012150(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80012160(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_shadow_on_stage_anime_end_check(this: usize) {
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 21, 0);
 }
 
@@ -4863,7 +4863,7 @@ pub unsafe fn fn_80012160(this: usize) {
 /// nothing.
 /// # Confidence
 /// medium - literal; the slot argument is a vtable descriptor table.
-pub unsafe fn fn_800121f0(this: usize) {
+pub unsafe fn course_select_guide_execute_state_shadow_disp(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_444() == 0 {
         return;
@@ -4882,7 +4882,7 @@ pub unsafe fn fn_800121f0(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_80012220(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_shadow_disp(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_444(0);
 }
@@ -4896,7 +4896,7 @@ pub unsafe fn fn_80012220(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80012230(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_shadow_exit_anime_end_check(this: usize) {
     platform::call3(0x800C_92F0, this.wrapping_add(8) as u32, 22, 0);
 }
 
@@ -4909,7 +4909,7 @@ pub unsafe fn fn_80012230(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_800122b0(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_scroll_guide_on_stage_wait(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_448(0);
 }
@@ -4927,7 +4927,7 @@ pub unsafe fn fn_800122b0(this: usize) {
 /// # Confidence
 /// medium - literal; the callback argument is a vtable descriptor
 ///   table and the flag meanings are inferred.
-pub unsafe fn fn_800122c0(this: usize) {
+pub unsafe fn course_select_guide_execute_state_scroll_guide_on_stage_wait(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_447() != 0 || d_course_select_guide.unk_43c() != 0 {
         d_course_select_guide.set_unk_447(0);
@@ -4953,7 +4953,7 @@ pub unsafe fn fn_800122c0(this: usize) {
 /// nothing.
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_80012320(this: usize) {
+pub unsafe fn course_select_guide_finalize_state_scroll_guide_on_stage_wait(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     d_course_select_guide.set_unk_446(0);
 }
@@ -4967,7 +4967,7 @@ pub unsafe fn fn_80012320(this: usize) {
 /// nothing (tail call).
 /// # Confidence
 /// high - literal.
-pub unsafe fn fn_80012460(this: usize) {
+pub unsafe fn course_select_guide_initialize_state_scroll_guide_disp(this: usize) {
     platform::call2(0x800C_9380, this.wrapping_add(8) as u32, 3);
 }
 
@@ -4981,7 +4981,7 @@ pub unsafe fn fn_80012460(this: usize) {
 /// nothing.
 /// # Confidence
 /// medium - literal; the slot argument is a vtable descriptor table.
-pub unsafe fn fn_80012470(this: usize) {
+pub unsafe fn course_select_guide_execute_state_scroll_guide_disp(this: usize) {
     let d_course_select_guide = DCourseSelectGuide::at(this);
     if d_course_select_guide.unk_447() == 0 {
         return;

@@ -316,8 +316,8 @@ pub unsafe fn lyt_base_read_resource_ex(this: usize, name: u32, mode: u32, alter
 ///
 /// # Confidence
 /// high - one call with a literal zero argument.
-pub unsafe fn lyt_base_read_resource(this: u32, name: u32, alternate: u32) {
-    lyt_base_read_resource_ex(this as usize, name, 0, alternate as i32);
+pub unsafe fn lyt_base_read_resource(this: u32, name: u32, alternate: u32) -> u32 {
+    lyt_base_read_resource_ex(this as usize, name, 0, alternate as i32)
 }
 
 // ---------------------------------------------------------------------------

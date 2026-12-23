@@ -898,7 +898,7 @@ pub unsafe fn fn_80b27090(object: usize) -> usize {
 
 /// Compares the object's `:`-suffixed name with a candidate name.
 ///
-/// Same body as [`da_en_water_pakkun_post_delete`]: `0x802E1C40` finds the `:` separator in both
+/// Same body as [`s_f_state_id_da_en_water_pakkun_is_same_name`]: `0x802E1C40` finds the `:` separator in both
 /// strings and `0x802E1AB4` compares the suffixes.
 ///
 /// # Original

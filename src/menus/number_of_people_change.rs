@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DNumberOfPeopleChange};
 use crate::game::layouts::LytPane;
@@ -13,6 +14,10 @@ use crate::game::layouts::{NumberOfPeopleModel};
 use crate::game::layouts::{NumberOfPeopleGroup};
 use crate::game::layouts::{NumberOfPeopleScreen};
 use crate::game::layouts::{NumberOfPeoplePositions};
+use crate::game::layouts::{NumberOfPeopleModes};
+use crate::game::layouts::{NumberOfPeopleOrigin};
+use crate::game::layouts::{NumberOfPeoplePane};
+use crate::game::layouts::{NumberOfPeopleHigh};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -57,11 +62,11 @@ pub unsafe fn number_of_people_change_construct(actor: usize) -> usize {
     abi_call1!(0x8000_6AA0, actor + 0x330);
     abi_call1!(0x800C_8950, actor + DNumberOfPeopleChange::OFFSET_LAYOUT);
     platform::write_u32(number_of_people_change.state_mgr_addr() as usize, crate::platform::rel(0x807D_E050));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_E080));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_E098));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_E080));
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_E098));
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -447,13 +452,14 @@ pub unsafe fn number_of_people_change_set_cc_lyt_position(screen: usize) {
 
             // observed: the next pair is copied as raw words, without the lift.
             let high = platform::read_u32(ptr_at(record + 0x78) + 0x270) as usize;
+            let high_view = NumberOfPeopleHigh::at(high);
             let low = platform::read_u32(ptr_at(record + 0x78) + 0x268) as usize;
-            let top = platform::read_u32(high + 0xA0);
+            let top = high_view.unk_a0();
             let child_scale_x = LytPane::at(low as usize).glb_mtx_00().to_bits();
             let child_scale_z = LytPane::at(low as usize).glb_mtx_11().to_bits();
 
             let pane = platform::read_u32(ptr_at(record + 0x88) + 0x250) as usize;
-            LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(high + 0x90)));
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(high_view.unk_90()));
             LytPane::at(pane as usize).translate().set_y(f32::from_bits(top));
             LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
             LytPane::at(pane as usize).scale().set_x(f32::from_bits(child_scale_x));
@@ -505,11 +511,12 @@ pub unsafe fn number_of_people_change_disable_inactive_controllers(screen: usize
     for slot in 0..4 {
         let status = platform::read_i32(screen + 0x690 + slot * 4);
         let pane = platform::read_u32(managers + 4 + slot * 4) as usize;
+        let pane_view = NumberOfPeoplePane::at(pane);
         if status == 3 {
-            platform::write_u8(pane + 0x54, 1);
+            pane_view.set_unk_54(1);
             platform::write_u32(modes + 900 + slot * 4, 3);
         } else {
-            platform::write_u8(pane + 0x54, 0);
+            pane_view.set_unk_54(0);
         }
     }
 }
@@ -765,11 +772,12 @@ pub unsafe fn number_of_people_change_check_cancel() -> u32 {
 pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
+    let modes_view = NumberOfPeopleModes::at(modes);
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
         // unknown: 0x800BB130 receives the per-player mode block.
         abi_call1!(0x800B_B130, modes);
     }
-    platform::write_u8(modes + 0xAFC, 1);
+    modes_view.set_unk_afc(1);
     number_of_people_change.set_unk_6a0(0);
     for slot in 0..4 {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4);
@@ -848,7 +856,7 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
             LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | u8::from(on));
         }
         let text = call0_ret(0x800C_DC60);
-        platform::write_u32(modes + 0x3CC, count as u32);
+        modes_view.set_unk_3cc(count as u32);
         abi_call5!(
             0x800C_9A60,
             number_of_people_change.unk_608(),
@@ -1484,7 +1492,8 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
     vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_65C8));
     number_of_people_change.set_unk_67e(0);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(modes + 0xAFC, 0);
+    let modes_view = NumberOfPeopleModes::at(modes);
+    modes_view.set_unk_afc(0);
     let permutation = crate::platform::rel(0x807C_7C20usize);
     let seats = 0x8035_4E60usize;
     let mut record = screen;
@@ -1594,10 +1603,11 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
                 icon_5.set_unk_b4(result[2]);
 
                 let source = ptr_at(this + source_index * 4 + 0x5DC);
+                let origin_view = NumberOfPeopleOrigin::at(source);
                 let target = ptr_at(this + target_index as usize * 4 + 0x64C);
                 let icon_6 = NumberOfPeopleModel::at(target);
-                icon_6.set_unk_220(platform::read_u32(source + 0x44));
-                icon_6.set_unk_224(platform::read_u32(source + 0x48));
+                icon_6.set_unk_220(origin_view.unk_44());
+                icon_6.set_unk_224(origin_view.unk_48());
                 icon_6.set_unk_228(one);
                 icon_6.set_unk_25c(fifty);
             }

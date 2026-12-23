@@ -3,7 +3,7 @@
 //! The chute is deployed on spawn and drops the actor with the para_drop clip (Fall state).
 //! On contact it switches to ParaEnd (para_receive clip, deployed flag cleared on exit) and then to LandOn (walk clip).
 //! If the attached state probe does not match Fall, retry_timer counts down and the actor returns to the base bomb's Sleep state.
-//! Start at da_en_para_bomhei_c_class_init (constructor), then the Fall pair da_en_para_bomhei_initialize_state_fall/da_en_para_bomhei_execute_state_fall.
+//! Start at da_en_para_bomhei_c_class_init_80adc0f0 (constructor), then the Fall pair da_en_para_bomhei_initialize_state_fall/da_en_para_bomhei_execute_state_fall.
 //! The chute matrix is rebuilt each frame in fn_80adc440, using the node reads of fn_80adc570 and fn_80adc500.
 //! The lean and sway helpers are fn_80adc5f0, fn_80adc720 and fn_80adc790.
 
@@ -308,7 +308,7 @@ pub unsafe fn da_en_para_bomhei_initialize_state_land_on(this: usize) {
 /// # Confidence
 /// high - the size, both vtables, both sub-object vtables and every store are
 /// literal.
-pub unsafe fn da_en_para_bomhei_c_class_init() -> usize {
+pub unsafe fn da_en_para_bomhei_c_class_init_80adc0f0() -> usize {
     let actor = call1(F_BASE_NW, 0x840) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -665,13 +665,13 @@ pub unsafe fn fn_80adc830(this: usize) {
 ///
 /// # Confidence
 /// medium - the body is the literal three-register shuffle and `interface_call`
-/// models the hidden `r12` this-adjust pointer, exactly like [`fn_80b22b40`].
-pub unsafe fn da_en_para_bomhei_draw(first: u32, second: u32) {
+/// models the hidden `r12` this-adjust pointer, exactly like [`s_f_state_id_da_en_water_paipo_execute_state`].
+pub unsafe fn s_f_state_id_da_en_para_bomhei_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Same forwarding as da_en_para_bomhei_draw, through a different interface slot.
+/// Same forwarding as s_f_state_id_da_en_para_bomhei_execute_state, through a different interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80add230` at `0x80ADD230` (48 bytes)
@@ -689,8 +689,8 @@ pub unsafe fn da_en_para_bomhei_draw(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - same shape and same limitation as [`da_en_para_bomhei_draw`].
-pub unsafe fn da_en_para_bomhei_pre_draw(first: u32, second: u32) {
+/// medium - same shape and same limitation as [`s_f_state_id_da_en_para_bomhei_execute_state`].
+pub unsafe fn s_f_state_id_da_en_para_bomhei_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -718,7 +718,7 @@ pub unsafe fn da_en_para_bomhei_pre_draw(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the null guard, the `> 0` test and the unchanged return are literal.
-pub unsafe fn da_en_para_bomhei_create_80add0e0(holder: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_para_bomhei_destruct(holder: usize, count: i32) -> usize {
     if holder != 0 {
         call2(S_STATE_ID_DT, holder as u32, 0);
         if count > 0 {

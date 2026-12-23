@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DContinue};
 use crate::game::layouts::LytPane;
@@ -48,11 +49,11 @@ pub unsafe fn continue_construct(actor: usize) -> usize {
     platform::write_u32(actor + DContinue::OFFSET_VPTR, crate::platform::rel(0x807D_30F0));
     abi_call1!(0x800C_8950, actor + DContinue::OFFSET_LAYOUT);
     platform::write_u32(continue_screen.state_mgr_addr() as usize, crate::platform::rel(0x807D_3170));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_31A0));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_31B8));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_31A0));
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_31B8));
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,

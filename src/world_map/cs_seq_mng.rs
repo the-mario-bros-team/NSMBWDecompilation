@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DCsSeqMng, DInfo, DWCamera};
+use crate::game::layouts::{DCsSeqMng, DInfo, DWCamera, Rec807a7220Save};
 use super::engine::*;
 
 /// `"cameraA"`
@@ -576,7 +576,7 @@ pub unsafe fn fn_807a7220(this: usize) {
     for i in 0..4usize {
         abi_call1!(0x8010_1670, this + 0x168 + i * 0x10);
     }
-    platform::write_u8(save + 0x394, 0);
+    Rec807a7220Save::at(save).set_unk_394(0);
     seq.set_unk_160(0);
     seq.set_unk_1a8(-1);
     seq.set_unk_1ac(0);
@@ -602,7 +602,7 @@ pub unsafe fn fn_807a7220(this: usize) {
             }
         }
 
-        let mode = platform::read_i32(save + 0x370);
+        let mode = Rec807a7220Save::at(save).unk_370();
         if who == 0 {
             if mode < 0 || mode > 1 {
                 if mode == 3 {
@@ -626,7 +626,7 @@ pub unsafe fn fn_807a7220(this: usize) {
             }
         }
     } else {
-        let mode = platform::read_i32(save + 0x370);
+        let mode = Rec807a7220Save::at(save).unk_370();
         if mode == 3 {
             cue = 0x19;
         } else if mode == 1 {

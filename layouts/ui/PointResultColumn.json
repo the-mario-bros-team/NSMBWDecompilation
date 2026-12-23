@@ -1,0 +1,32 @@
+{
+  "name": "PointResultColumn",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 716,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2cc"
+    },
+    {
+      "offset": 736,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e0"
+    },
+    {
+      "offset": 740,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e4"
+    },
+    {
+      "offset": 741,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e5"
+    }
+  ]
+}

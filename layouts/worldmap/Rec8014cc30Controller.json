@@ -1,0 +1,17 @@
+{
+  "name": "Rec8014cc30Controller",
+  "fields": [
+    {
+      "offset": 344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_158"
+    },
+    {
+      "offset": 352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_160"
+    }
+  ]
+}

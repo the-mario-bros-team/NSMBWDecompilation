@@ -6,6 +6,65 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnDosun};
+
+/// Module data at `0x80B4_550C`.
+const STR_DOSSUN: usize = 0x80B4_550C;
+/// Module data at `0x80B4_54F8`.
+const STR_G3D_DOSSUN_BRRES: usize = 0x80B4_54F8;
+/// Module data at `0x80B4_54E8`.
+const MDL_NAMES: usize = 0x80B4_54E8;
+/// Module data at `0x80B4_54F0`.
+const ANM_NAMES: usize = 0x80B4_54F0;
+/// Module data at `0x80B2_CD68`.
+const DATA_80B2CD68: usize = 0x80B2_CD68;
+/// Module data at `0x80B2_CDB8`.
+const DATA_80B2CDB8: usize = 0x80B2_CDB8;
+/// Module data at `0x80B2_CDE8`.
+const DATA_80B2CDE8: usize = 0x80B2_CDE8;
+/// Module data at `0x80B4_5514`.
+const STR_WM_EN_DOSSUNFALL01: usize = 0x80B4_5514;
+/// Module data at `0x80B4_5528`.
+const STR_WM_EN_SNDLANDSMK: usize = 0x80B4_5528;
+/// Module data at `0x80B4_5540`.
+const STR_WM_EN_LANDSMOKE: usize = 0x80B4_5540;
+/// Module data at `0x80B4_5550`.
+const STR_WM_EN_DOSSUNFALL02: usize = 0x80B4_5550;
+/// Module data at `0x80B4_5564`.
+const STR_WM_EN_DOSSUNFALL03: usize = 0x80B4_5564;
+/// Module data at `0x80B2_CDF0`.
+const DATA_80B2CDF0: usize = 0x80B2_CDF0;
+/// Module data at `0x80B2_CDF8`.
+const DATA_80B2CDF8: usize = 0x80B2_CDF8;
+/// Module data at `0x80B7_1470`.
+const STATE_80B71470: usize = 0x80B7_1470;
+/// Module data at `0x80B7_14B0`.
+const STATE_80B714B0: usize = 0x80B7_14B0;
+/// Module data at `0x80B7_1530`.
+const STATE_80B71530: usize = 0x80B7_1530;
+/// Module data at `0x80B7_1570`.
+const STATE_80B71570: usize = 0x80B7_1570;
+/// Module data at `0x80B7_15B0`.
+const STATE_80B715B0: usize = 0x80B7_15B0;
+/// Module data at `0x80B2_CE08`.
+const DATA_80B2CE08: usize = 0x80B2_CE08;
+/// Module data at `0x80B7_1430`.
+const STATE_80B71430: usize = 0x80B7_1430;
+/// Module data at `0x80B2_CE0C`.
+const DATA_80B2CE0C: usize = 0x80B2_CE0C;
+/// Module data at `0x80B2_CD88`.
+const DATA_80B2CD88: usize = 0x80B2_CD88;
+/// Module data at `0x80B2_CE10`.
+const DATA_80B2CE10: usize = 0x80B2_CE10;
+/// Module data at `0x80B2_CD84`.
+const DATA_80B2CD84: usize = 0x80B2_CD84;
+/// Module data at `0x80B2_CE14`.
+const DATA_80B2CE14: usize = 0x80B2_CE14;
+/// Module data at `0x8035_8004`.
+const STATE_80358004: u32 = 0x8035_8004;
+/// Module data at `0x8035_7BF4`.
+const STATE_80357BF4: u32 = 0x8035_7BF4;
 
 
 /// Binds `g3d/dossun.brres`, the per-variant model and the two clips.
@@ -36,9 +95,10 @@ use crate::game::enemies::*;
 /// high - the two name tables, the two holder calls and every store are
 /// literal; the variant names were dumped from the ELF.
 pub unsafe fn da_en_dosun_setup_body_model(actor: usize) {
+    let dosun = DaEnDosun::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        dosun.unk_524_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -46,66 +106,66 @@ pub unsafe fn da_en_dosun_setup_body_model(actor: usize) {
     );
 
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
-        crate::platform::rel(W91_STR_DOSSUN) as u32,
-        crate::platform::rel(W91_STR_G3D_DOSSUN_BRRES) as u32,
+        crate::platform::rel(STR_DOSSUN) as u32,
+        crate::platform::rel(STR_G3D_DOSSUN_BRRES) as u32,
     );
-    platform::write_u32(actor + 0x540, resource);
+    dosun.set_unk_540(resource);
 
-    let variant = platform::read_u32(actor + 0x5D0) as usize;
+    let variant = dosun.unk_5d0() as usize;
     let model = crate::platform::GuestLocal::new( call2(
-        FN_80239E30,
-        (actor + 0x540) as u32,
-        platform::read_u32(crate::platform::rel(W91_MDL_NAMES) + variant * 4),
+        RES_FILE_GET_RES_MDL,
+        (actor + DaEnDosun::OFFSET_UNK_540) as u32,
+        platform::read_u32(crate::platform::rel(MDL_NAMES) + variant * 4),
     ));
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        dosun.unk_544_addr(),
         ((model.as_ptr() as *const u32)) as u32,
-        (actor + 0x524) as u32,
+        dosun.unk_524_addr(),
         0x60,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, dosun.unk_544_addr());
 
     let anim = call2(
-        FN_8023A120,
-        (actor + 0x540) as u32,
-        platform::read_u32(crate::platform::rel(W91_ANM_NAMES) + variant * 4),
+        RES_FILE_GET_RES_ANM_VIS,
+        (actor + DaEnDosun::OFFSET_UNK_540) as u32,
+        platform::read_u32(crate::platform::rel(ANM_NAMES) + variant * 4),
     );
 
     // The export passes the model and the animation as two adjacent words; the
     // pair is laid out as [animation, model] in the frame.
     let mut pair = crate::platform::GuestLocal::new( [anim, *model]);
     call5(
-        FN_80167C40,
-        (actor + 0x584) as u32,
+        ANM_VIS_CREATE,
+        dosun.unk_584_addr(),
         pair.as_mut_ptr().add(1) as u32,
         pair.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        dosun.unk_524_addr(),
         0,
     );
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, dosun.unk_524_addr());
 
     let mut clip = crate::platform::GuestLocal::new( [anim]);
     call4(
-        FN_80167D60,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_VIS_SET_ANM,
+        dosun.unk_584_addr(),
+        dosun.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
 
-    let weight = read_f32(crate::platform::rel(W91_DAT_80B2CD68)) as f64;
+    let weight = read_f32(crate::platform::rel(DATA_80B2CD68)) as f64;
     w91_call_f64_2(
-        FN_80169F80,
+        MDL_SET_ANM,
         weight,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        dosun.unk_544_addr(),
+        dosun.unk_584_addr(),
     );
-    w91_call_f64_1(FN_80168FE0, weight, (actor + 0x584) as u32);
+    w91_call_f64_1(FANM_SET_FRAME, weight, dosun.unk_584_addr());
 }
 
 /// Emits the three landing effects and the ground smoke at the actor position.
@@ -133,30 +193,32 @@ pub unsafe fn da_en_dosun_setup_body_model(actor: usize) {
 /// # Confidence
 /// high - every name, the scale choice and the branch are explicit.
 pub unsafe fn da_en_dosun_spawn_effects(actor: usize) {
+    let act = DActor::at(actor);
+    let dosun = DaEnDosun::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits(),
-        platform::read_u32(crate::platform::rel(W91_DAT_80B2CDB8)),
+        platform::read_u32(crate::platform::rel(DATA_80B2CDB8)),
     ]);
 
-    if platform::read_u32(actor + 0x5D0) == 0 {
-        let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(W91_DAT_80B2CDE8)); 3]);
+    if dosun.unk_5d0() == 0 {
+        let scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(DATA_80B2CDE8)); 3]);
         call5(
-            FN_8016C890,
-            crate::platform::rel(W91_STR_WM_EN_DOSSUNFALL01) as u32,
+            M_EF_CREATE_EFFECT,
+            crate::platform::rel(STR_WM_EN_DOSSUNFALL01) as u32,
             0,
             position.as_ptr() as u32,
             0,
             scale.as_ptr() as u32,
         );
-        let kind = call1(FN_80070720, (actor + 0x1EC) as u32) as u16 as i16;
+        let kind = call1(D_BC_GET_FOOT_ATTR, act.bc().addr) as u16 as i16;
         let name = if kind == 0xC {
-            crate::platform::rel(W91_STR_WM_EN_SNDLANDSMK)
+            crate::platform::rel(STR_WM_EN_SNDLANDSMK)
         } else {
-            crate::platform::rel(W91_STR_WM_EN_LANDSMOKE)
+            crate::platform::rel(STR_WM_EN_LANDSMOKE)
         };
         call5(
-            FN_8016C890,
+            M_EF_CREATE_EFFECT,
             name as u32,
             0,
             position.as_ptr() as u32,
@@ -165,37 +227,37 @@ pub unsafe fn da_en_dosun_spawn_effects(actor: usize) {
         );
     } else {
         call5(
-            FN_8016C890,
-            crate::platform::rel(W91_STR_WM_EN_DOSSUNFALL01) as u32,
+            M_EF_CREATE_EFFECT,
+            crate::platform::rel(STR_WM_EN_DOSSUNFALL01) as u32,
             0,
             position.as_ptr() as u32,
             0,
             0,
         );
         call5(
-            FN_8016C890,
-            crate::platform::rel(W91_STR_WM_EN_DOSSUNFALL02) as u32,
+            M_EF_CREATE_EFFECT,
+            crate::platform::rel(STR_WM_EN_DOSSUNFALL02) as u32,
             0,
             position.as_ptr() as u32,
             0,
             0,
         );
         call5(
-            FN_8016C890,
-            crate::platform::rel(W91_STR_WM_EN_DOSSUNFALL03) as u32,
+            M_EF_CREATE_EFFECT,
+            crate::platform::rel(STR_WM_EN_DOSSUNFALL03) as u32,
             0,
             position.as_ptr() as u32,
             0,
             0,
         );
-        let kind = call1(FN_80070720, (actor + 0x1EC) as u32) as u16 as i16;
+        let kind = call1(D_BC_GET_FOOT_ATTR, act.bc().addr) as u16 as i16;
         let name = if kind == 0xC {
-            crate::platform::rel(W91_STR_WM_EN_SNDLANDSMK)
+            crate::platform::rel(STR_WM_EN_SNDLANDSMK)
         } else {
-            crate::platform::rel(W91_STR_WM_EN_LANDSMOKE)
+            crate::platform::rel(STR_WM_EN_LANDSMOKE)
         };
         call5(
-            FN_8016C890,
+            M_EF_CREATE_EFFECT,
             name as u32,
             0,
             position.as_ptr() as u32,
@@ -229,22 +291,23 @@ pub unsafe fn da_en_dosun_spawn_effects(actor: usize) {
 /// # Confidence
 /// high - the two-`f64` test, the state switch and the timer store are literal.
 pub unsafe fn da_en_dosun_execute_state_up_wait(actor: usize) {
-    if platform::read_u8(actor + 0x5DC) == 0 {
-        let variant = platform::read_u32(actor + 0x5D0) as usize;
+    let dosun = DaEnDosun::at(actor);
+    if dosun.unk_5dc() == 0 {
+        let variant = dosun.unk_5d0() as usize;
         // observed 0x80A53C08..0x80A53C1C: r3 is still the actor
         // (`dEn_c::Area_XY_check(float, float)`).
-        if crate::platform::guest_fn!(FN_800978C0, fn(u32, f64, f64) -> u32)(
+        if crate::platform::guest_fn!(D_EN_AREA_XY_CHECK, fn(u32, f64, f64) -> u32)(
             actor as u32,
-            read_f32(crate::platform::rel(W91_DAT_80B2CDF0) + variant * 4) as f64,
-            read_f32(crate::platform::rel(W91_DAT_80B2CDF8)) as f64,
+            read_f32(crate::platform::rel(DATA_80B2CDF0) + variant * 4) as f64,
+            read_f32(crate::platform::rel(DATA_80B2CDF8)) as f64,
         ) != 0
         {
-            w90_set_state(actor, crate::platform::rel(W91_STATE_80B71470));
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W91_DAT_80B2CD68))));
+            w90_set_state(actor, crate::platform::rel(STATE_80B71470));
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CD68))));
         }
     } else {
-        let left = platform::read_u8(actor + 0x5DC).wrapping_sub(1);
-        platform::write_u8(actor + 0x5DC, left);
+        let left = dosun.unk_5dc().wrapping_sub(1);
+        dosun.set_unk_5dc(left);
     }
 }
 
@@ -271,8 +334,8 @@ pub unsafe fn da_en_dosun_execute_state_up_wait(actor: usize) {
 /// # Confidence
 /// high - the finish test, the state switch and the holder call are literal.
 pub unsafe fn da_en_dosun_execute_state_down_move_wait(actor: usize) {
-    if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
-        w90_set_state(actor, crate::platform::rel(W91_STATE_80B714B0));
+    if call1(FANM_IS_STOP, (actor + 0x584) as u32) != 0 {
+        w90_set_state(actor, crate::platform::rel(STATE_80B714B0));
     }
     w91_holder_release(actor + 0x584);
 }
@@ -299,8 +362,8 @@ pub unsafe fn da_en_dosun_execute_state_down_move_wait(actor: usize) {
 /// # Confidence
 /// high - same literal sequence as [`da_en_dosun_execute_state_down_move_wait`].
 pub unsafe fn da_en_dosun_execute_state_down_move_kameck(actor: usize) {
-    if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
-        w90_set_state(actor, crate::platform::rel(W91_STATE_80B71530));
+    if call1(FANM_IS_STOP, (actor + 0x584) as u32) != 0 {
+        w90_set_state(actor, crate::platform::rel(STATE_80B71530));
     }
     w91_holder_release(actor + 0x584);
 }
@@ -336,42 +399,45 @@ pub unsafe fn da_en_dosun_execute_state_down_move_kameck(actor: usize) {
 /// medium - every branch and store is literal; the base update `0x8006CDE0`
 /// prints no argument, so it is called with the actor's `r3`.
 pub unsafe fn da_en_dosun_execute_state_down_move(actor: usize) {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let dosun = DaEnDosun::at(actor);
     // inferred: the export prints no argument for either base update.
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_8006CD40, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
-    let mut flags = call1(FN_80072BC0, (actor + 0x1EC) as u32);
+    let mut flags = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if flags != 0 {
-        if platform::read_u32(actor + 0x5D4) == 1 && (flags & 0x8000) != 0 {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W91_DAT_80B2CD68))));
+        if dosun.unk_5d4() == 1 && (flags & 0x8000) != 0 {
+            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CD68))));
         }
-        let timer = platform::read_u32(crate::platform::rel(W91_DAT_80B2CD68));
-        if platform::read_u32(actor + 0x5D4) == 2 {
+        let timer = platform::read_u32(crate::platform::rel(DATA_80B2CD68));
+        if dosun.unk_5d4() == 2 {
             flags |= 0x40_0000;
         }
         if (flags & 0x40_0000) == 0 {
-            w90_set_state(actor, crate::platform::rel(W91_STATE_80B71570));
-            platform::write_u8(actor + 0x5DC, 0x40);
+            w90_set_state(actor, crate::platform::rel(STATE_80B71570));
+            dosun.set_unk_5dc(0x40);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(timer));
-            call5(FN_800D8C60, platform::read_u32(DAT_8042A008), 0, 1, 0, 0);
+            call5(D_QUAKE_START_SHOCK_ALL, platform::read_u32(DAT_8042A008), 0, 1, 0, 0);
         } else {
-            platform::write_u32(actor + 0x5BC, 1);
+            dosun.set_unk_5bc(1);
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(timer));
-            call5(FN_800D8C60, platform::read_u32(DAT_8042A008), 0, 1, 0, 0);
-            call1(FN_8006D000, (actor + 0x1EC) as u32);
+            call5(D_QUAKE_START_SHOCK_ALL, platform::read_u32(DAT_8042A008), 0, 1, 0, 0);
+            call1(D_BC_CLEAR, act.bc().addr);
         }
 
         platform::in_frame(crate::platform::rel(0x80A5_39C0u32), || da_en_dosun_spawn_effects(actor));
 
         let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-        call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
-        let id = if platform::read_u32(actor + 0x5D0) == 0 {
+        call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
+        let id = if dosun.unk_5d0() == 0 {
             0x211
         } else {
             0x212
         };
         call4(
-            FN_80197F00,
+            SND_OBJCT_CMN_EMY_START_SOUND,
             platform::read_u32(DAT_80429D5C),
             id,
             point.as_ptr() as u32,
@@ -403,16 +469,17 @@ pub unsafe fn da_en_dosun_execute_state_down_move(actor: usize) {
 /// # Confidence
 /// high - the branch, the `0x20` comparison and the holder call are literal.
 pub unsafe fn da_en_dosun_execute_state_down_wait(actor: usize) {
-    if platform::read_u8(actor + 0x5DC) == 0 {
-        w90_set_state(actor, crate::platform::rel(W91_STATE_80B715B0));
+    let dosun = DaEnDosun::at(actor);
+    if dosun.unk_5dc() == 0 {
+        w90_set_state(actor, crate::platform::rel(STATE_80B715B0));
     } else {
-        let left = platform::read_u8(actor + 0x5DC).wrapping_sub(1);
-        platform::write_u8(actor + 0x5DC, left);
+        let left = dosun.unk_5dc().wrapping_sub(1);
+        dosun.set_unk_5dc(left);
         if left == 0x20 {
-            platform::write_u8(actor + 0x5B8, 3);
+            dosun.set_unk_5b8(3);
         }
     }
-    w91_holder_release(actor + 0x584);
+    w91_holder_release(dosun.unk_584_addr() as usize);
 }
 
 /// Enters the `0x80B71430` attack state when the ground is reached.
@@ -440,12 +507,14 @@ pub unsafe fn da_en_dosun_execute_state_down_wait(actor: usize) {
 /// update `0x8006CD40` prints no argument in this export, so the actor is
 /// passed in `r3` as in every sibling.
 pub unsafe fn da_en_dosun_execute_state_up_move(actor: usize) {
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W91_DAT_80B2CE08))));
+    let act = DActor::at(actor);
+    let dosun = DaEnDosun::at(actor);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CE08))));
     // inferred: same base update as da_en_dosun_execute_state_down_move; the export omits r3 here.
-    call1(FN_8006CD40, actor as u32);
-    if call2(FN_8006EF40, (actor + 0x1EC) as u32, 0) != 0 {
-        w90_set_state(actor, crate::platform::rel(W91_STATE_80B71430));
-        platform::write_u8(actor + 0x5DC, 0x0C);
+    call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
+    if call2(D_BC_CHECK_HEAD, act.bc().addr, 0) != 0 {
+        w90_set_state(actor, crate::platform::rel(STATE_80B71430));
+        dosun.set_unk_5dc(0x0C);
     }
 }
 
@@ -476,40 +545,43 @@ pub unsafe fn da_en_dosun_execute_state_up_move(actor: usize) {
 /// high - all nine stores, the two sound ids and the variant branch are
 /// literal; the constant values were read from the ELF.
 pub unsafe fn da_en_dosun_die_fall_begin(actor: usize) {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let dosun = DaEnDosun::at(actor);
     // unknown: 0x800A16A0 is a per-frame bookkeeping call with no visible
     // field writes of its own.
-    call1(FN_800A16A0, actor as u32);
+    call1(D_EN_INITIALIZE_STATE_DIE_FALL, actor as u32);
 
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((0) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
-    call2(FN_8006A4B0, point.as_mut_ptr() as u32, (actor + 0xAC) as u32);
-    let id = if platform::read_u32(actor + 0x5D0) == 0 {
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
+    let id = if dosun.unk_5d0() == 0 {
         0x20F
     } else {
         0x210
     };
     call4(
-        FN_80197F00,
+        SND_OBJCT_CMN_EMY_START_SOUND,
         platform::read_u32(DAT_80429D5C),
         id,
         point.as_ptr() as u32,
         0,
     );
 
-    call1(FN_8008C380, (actor + 0x148) as u32);
+    call1(D_CC_RELEASE, act.cc().addr);
 
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W91_DAT_80B2CE0C))));
-    let speed = if platform::read_u32(actor + 0x5D0) == 1 {
-        crate::platform::rel(W91_DAT_80B2CD88)
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CE0C))));
+    let speed = if dosun.unk_5d0() == 1 {
+        crate::platform::rel(DATA_80B2CD88)
     } else {
-        crate::platform::rel(W91_DAT_80B2CE10)
+        crate::platform::rel(DATA_80B2CE10)
     };
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(speed)));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W91_DAT_80B2CD84))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W91_DAT_80B2CE14))));
-    platform::write_u16(actor + 0x500, 0x0D);
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CD84))));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CE14))));
+    dosun.set_unk_500(0x0D);
 }
 
 // --- 131b.11 `0x80A53850` rail-record snap plus surface-crossing effect -----
@@ -548,6 +620,7 @@ pub unsafe fn da_en_dosun_die_fall_begin(actor: usize) {
 /// (`// inferred: stage mode`) and `+0x8FEC4` (`// inferred: surface height`)
 /// are inferred from the `== 3` gate and the max/replace arithmetic.
 pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
+    let dosun = DaEnDosun::at(this);
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     platform::write_u32(point.as_mut_ptr() as usize, crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits());
     platform::write_u32(
@@ -559,7 +632,7 @@ pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
     let mut height = crate::platform::GuestLocal::new( [0u32; 1]);
     let mut angle = crate::platform::GuestLocal::new( [0u32; 1]);
     let kind = call6(
-        0x800E_B930,
+        D_WATER_MANAGER_QUERY_POSITION,
         platform::read_u32(0x8042_A100),
         point.as_ptr() as u32,
         pair.as_mut_ptr() as u32,
@@ -591,7 +664,7 @@ pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
     {
         let mut scale = read_f32(crate::platform::rel(0x80B2_CDD8));
         let mut dx = read_f32(crate::platform::rel(0x80B2_CDDC));
-        if platform::read_u32(this + 0x5D0) != 0 {
+        if dosun.unk_5d0() != 0 {
             scale = read_f32(crate::platform::rel(0x80B2_CD80));
             dx = read_f32(crate::platform::rel(0x80B2_CDE0));
         }
@@ -633,11 +706,11 @@ pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a54c00(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dosun_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -645,7 +718,7 @@ pub unsafe fn fn_80a54c00(state: usize, mode: i32) -> usize {
 
 /// Second deleting destructor of the same skeleton, 4 bytes longer.
 ///
-/// The printed body is identical to [`fn_80a54c00`]; the size difference is
+/// The printed body is identical to [`s_f_state_virtual_id_da_en_dosun_destruct`]; the size difference is
 /// alignment padding.
 ///
 /// # Original
@@ -664,12 +737,12 @@ pub unsafe fn fn_80a54c00(state: usize, mode: i32) -> usize {
 /// `state` must be null or a live object of this class.
 ///
 /// # Confidence
-/// high - same literal sequence as [`fn_80a54c00`].
+/// high - same literal sequence as [`s_f_state_virtual_id_da_en_dosun_destruct`].
 pub unsafe fn fn_80a54c60(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -691,7 +764,7 @@ pub unsafe fn fn_80a54c60(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the return value is the whole body.
 pub unsafe fn fn_80a54cc0() -> u32 {
-    W91_STATE_80358004
+    STATE_80358004
 }
 
 /// Returns the first shared base-class state descriptor `0x80357BF4`.
@@ -713,7 +786,7 @@ pub unsafe fn fn_80a54cc0() -> u32 {
 /// # Confidence
 /// high - the return value is the whole body.
 pub unsafe fn fn_80a54cd0() -> u32 {
-    W77_STATE_80357BF4
+    STATE_80357BF4
 }
 
 /// Walks the `+0x30` owner chain of the `jugem` skeleton.
@@ -779,18 +852,18 @@ pub unsafe fn fn_80a54dc0(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the shape is literal; the callee roles are inferred.
-pub unsafe fn fn_80a54ea0(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_dosun_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
         suffix = colon as usize + 1;
     }
 
     let vtable = platform::read_u32(object) as usize;
     let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+    let colon = call2(STRRCHR, own as u32, 0x3A);
 
-    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+    call2(STRCMP, colon.wrapping_add(1), suffix as u32) == 0
 }
 
 /// First argument-swapping forwarder of the `jugem` skeleton.
@@ -812,12 +885,12 @@ pub unsafe fn fn_80a54ea0(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// low - only the argument reshuffle is certain.
-pub unsafe fn fn_80a54f60(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_dosun_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of the `jugem` skeleton, identical to [`fn_80a54f60`].
+/// Second forwarder of the `jugem` skeleton, identical to [`s_f_state_id_da_en_dosun_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a54f90` at `0x80A54F90` (48 bytes)
@@ -832,8 +905,8 @@ pub unsafe fn fn_80a54f60(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a54f60`].
-pub unsafe fn fn_80a54f90(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_dosun_execute_state`].
+pub unsafe fn s_f_state_id_da_en_dosun_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

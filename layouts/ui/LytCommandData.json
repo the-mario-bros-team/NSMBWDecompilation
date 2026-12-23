@@ -1,0 +1,14 @@
+{
+  "name": "LytCommandData",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_68"
+    }
+  ]
+}

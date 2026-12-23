@@ -1,0 +1,13 @@
+{
+  "name": "dActorState_c",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":976,"size":null,"type":"object","name":"unk_3d0"},
+    {"offset":1008,"size":null,"type":"object","name":"unk_3f0"},
+    {"offset":1076,"size":null,"type":"object","name":"unk_434"},
+    {"offset":1120,"size":null,"type":"object","name":"unk_460"},
+    {"offset":1420,"size":null,"type":"object","name":"unk_58c"}
+  ]
+}

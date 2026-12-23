@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, Ret802B9210, WmBossBaseUnk420};
+use crate::game::layouts::{DBaseActor, DWCamera, DWmActor, DWmDemoActor, DaWmBossBase, FBase, Rec80789c60Record, RecDaWmBossBaseCreateModelPart, RecDaWmBossBaseCtorCursor, Ret802B9210, WmBossBaseUnk420};
 use super::engine::*;
 
 /// `"?fff?"`
@@ -98,8 +98,8 @@ pub unsafe fn da_wm_boss_base_ctor(actor: usize) -> usize {
         let mut count = ((actor + 0x40F) - cursor) / 0xC;
         while count != 0 {
             platform::write_u32(cursor, 0);
-            platform::write_u32(cursor + 4, speed);
-            platform::write_u32(cursor + 8, speed);
+            RecDaWmBossBaseCtorCursor::at(cursor).set_unk_4(speed);
+            RecDaWmBossBaseCtorCursor::at(cursor).set_unk_8(speed);
             cursor += 0xC;
             count -= 1;
         }
@@ -546,16 +546,16 @@ pub unsafe fn fn_80789c60(actor: usize) {
     let mut record = actor;
     for _ in 0..2 {
         let part = actor
-            + platform::read_i32(record + 0x3EC) as usize * 0x38
+            + Rec80789c60Record::at(record).unk_3ec() as usize * 0x38
             + 0x1E4;
         vmethod0(part, 0x14);
-        let value = platform::read_f32(record + 0x3F0) + platform::read_f32(record + 0x3F4);
-        platform::write_f32(record + 0x3F0, value);
+        let value = Rec80789c60Record::at(record).unk_3f0() + Rec80789c60Record::at(record).unk_3f4();
+        Rec80789c60Record::at(record).set_unk_3f0(value);
         if value > high {
-            platform::write_f32(record + 0x3F0, high);
+            Rec80789c60Record::at(record).set_unk_3f0(high);
         }
-        if platform::read_f32(record + 0x3F0) < low {
-            platform::write_f32(record + 0x3F0, low);
+        if Rec80789c60Record::at(record).unk_3f0() < low {
+            Rec80789c60Record::at(record).set_unk_3f0(low);
         }
         record += 0xC;
     }
@@ -1245,7 +1245,7 @@ pub unsafe fn da_wm_boss_base_create_model(actor: usize) {
             );
             // observed: `0x807CFA38` holds five words {0,0,1,1,1}; the body
             // stores the low byte of each.
-            platform::write_u8(part + 0x34, platform::read_u32(crate::platform::rel(0x807C_FA38) + i * 4) as u8);
+            RecDaWmBossBaseCreateModelPart::at(part).set_unk_34(platform::read_u32(crate::platform::rel(0x807C_FA38) + i * 4) as u8);
             call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_FA50)), part as u32);
         }
     }

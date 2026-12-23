@@ -1,0 +1,14 @@
+{
+  "name": "SdkDaPlBase",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 5216,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1460",
+      "evidence": "accessed as u8 in cpp.rs"
+    }
+  ]
+}

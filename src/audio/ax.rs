@@ -783,6 +783,7 @@
 //! [`ai_init`], which writes the five `(scratch:scale)` pairs it reads.
 //! None is a stub.
 
+use crate::game::layouts::{AXFXDelayExpDpl2Unk50, AXFXDelayExpDpl2Unk54, AXFXDelayExpUnk48, AXFXDelayExpUnk4c, AXVPBUnk0, AXVPBUnk4, GlobalJasVoiceDspTableElem168, GlobalJasVoiceParamTableElem140, GlobalSdaJasPendingHead, GlobalSdaOsAppInfo, GlobalSdaOsExceptionPool, GlobalSdaSoundObject, GlobalSdaSoundSeqHandle, GlobalSdaSoundSystem, GlobalSdaSoundSystemUnk0, GlobalSdaSoundSystemUnk5bc, GlobalSdaSoundSystemUnk90c, GlobalSdaSoundSystemUnk910, NMSndObjectBaseCountPlayingSndPrioUnk8, NMSndObjectBaseElem8, NMSndObjectBaseElem8Unk74, Nw4rSndSoundHandleUnk0, SndAudioMgrUnk0, SndAudioMgrUnk90c, SndAudioMgrUnk910, SndAudioMgrUnk910Unk0};
 use crate::game::layouts::{AXFXChorusExp, AXFXChorusExpDpl2, AXFXDelayExp, AXFXDelayExpDpl2, AXFXReverbHi, AXFXReverbHiExp, AXFXReverbHiExpDpl2, AXFXReverbStdExp, AXFXReverbStdExpDpl2, AXVPB};
 use crate::game::layouts::{Nw4rMathVEC2};
 use crate::game::layouts::{NMSndObjectBase, NMSndObjectBaseCountPlayingSndPrio, Nw4rSndSoundHandle, SndAudioMgr, SndBgmMgr, SndSceneMgr, SndSpeakerMgr};
@@ -791,6 +792,10 @@ use crate::platform;
 use crate::platform::{
     read_f32, read_i32, read_u16, read_u32, read_u8, write_f32, write_u16, write_u32, write_u8,
 };
+
+/// Global at `0x80000000` (read as u32); no symbol names it.
+const GLOBAL_80000000: usize = 0x8000_0000;
+
 
 /// `0xCC005030` - audio-DMA source address, high 16 bits.
 /// `// inferred:` register name from the Dolphin/libogc `__DSPRegs` mapping.
@@ -2313,24 +2318,24 @@ pub unsafe fn ax_init() {
 pub unsafe fn ax_service_callback_stack() {
     let mut node = read_u32(SDA_JAS_PENDING_HEAD);
     if node != 0 {
-        write_u32(SDA_JAS_PENDING_HEAD, read_u32(node as usize + 8));
+        write_u32(SDA_JAS_PENDING_HEAD, GlobalSdaJasPendingHead::at(node as usize).unk_8());
     }
 
     while node != 0 {
-        if read_u32(node as usize + 0x0C) != 0 {
-            let destructor = read_u32(node as usize + 0x10);
+        if GlobalSdaJasPendingHead::at(node as usize).unk_c() != 0 {
+            let destructor = GlobalSdaJasPendingHead::at(node as usize).unk_10();
             if destructor != 0 {
                 platform::call1(destructor as usize, node);
             }
             ax_remove_from_stack(node);
-            write_u32(node as usize, read_u32(JAS_LIST_HEADS));
+            GlobalSdaJasPendingHead::at(node as usize).set_unk_0(read_u32(JAS_LIST_HEADS));
             write_u32(JAS_LIST_HEADS, node);
-            write_u32(node as usize + 0x0C, 0);
+            GlobalSdaJasPendingHead::at(node as usize).set_unk_c(0);
         }
 
         node = read_u32(SDA_JAS_PENDING_HEAD);
         if node != 0 {
-            write_u32(SDA_JAS_PENDING_HEAD, read_u32(node as usize + 8));
+            write_u32(SDA_JAS_PENDING_HEAD, GlobalSdaJasPendingHead::at(node as usize).unk_8());
         }
     }
 }
@@ -2463,21 +2468,21 @@ pub unsafe fn ax_remove_from_stack(node: u32) {
     if node == read_u32(head) {
         let next = AXVPB::at(node as usize).unk_0();
         write_u32(head, next);
-        write_u32(next as usize + 4, 0);
+        AXVPBUnk0::at(next as usize).set_unk_4(0);
         return;
     }
 
     if node == read_u32(tail) {
         let previous = AXVPB::at(node as usize).unk_4();
         write_u32(tail, previous);
-        write_u32(previous as usize, 0);
+        AXVPBUnk4::at(previous as usize).set_unk_0(0);
         return;
     }
 
     let previous = AXVPB::at(node as usize).unk_4();
     let next = AXVPB::at(node as usize).unk_0();
-    write_u32(previous as usize, next);
-    write_u32(next as usize + 4, previous);
+    AXVPBUnk4::at(previous as usize).set_unk_0(next);
+    AXVPBUnk0::at(next as usize).set_unk_4(previous);
 }
 
 /// Releases an object back to pool 0.
@@ -3284,7 +3289,7 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
         let system = read_u32(SDA_SOUND_SYSTEM) as usize;
         // observed 0x8019B6BC `lwz r12,0x0(r3)` then 0x8019B6C4 `lwz r12,0xa4(r12)`:
         // the load dispatches through the object vtable, not a data field.
-        let load = read_u32(read_u32(system) as usize + 0xA4) as usize;
+        let load = read_u32(GlobalSdaSoundSystem::at(system).unk_0() as usize + 0xA4) as usize;
         let loaded = platform::call4(
             load,
             system as u32,
@@ -3296,7 +3301,7 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
             return 0;
         }
 
-        let archive = read_u32(system + 0x5BC);
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
         if platform::call1(FN_80277A90, archive) == 0 {
             return 0;
         }
@@ -3323,8 +3328,8 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive_now = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive_now + 0x3C) <= index {
+        let archive_now = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive_now).unk_3c() <= index {
             break;
         }
         if (index < 0x10 || 0x12 < index) && index != 0 && index != 0x15 {
@@ -8120,8 +8125,8 @@ pub unsafe fn snd_scene_mgr_prepare_game_bgm(sound: u32, cue: u32, arg: u8) -> u
 
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system as usize + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system as usize).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         if (2 < index && index < 9) || (0xC < index && index < 0xF) {
@@ -8194,17 +8199,17 @@ pub unsafe fn snd_scene_mgr_prepare_game_bgm(sound: u32, cue: u32, arg: u8) -> u
 pub unsafe fn snd_scene_mgr_load_base_snd_group(sound: u32) {
     let p = sound as usize;
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let archive = read_u32(system + 0x5BC);
+    let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
 
     if platform::call2(FN_80279D50, archive, 0) == 0 {
         SndSceneMgr::at(p).set_unk_3a(1);
 
         // observed: `lwz r12,0(r3)` then `lwz r12,0x94(r12)` then `bctrl`.
-        let vtable = read_u32(system) as usize;
-        let stop = read_u32(vtable + 0x94) as usize;
+        let vtable = GlobalSdaSoundSystem::at(system).unk_0() as usize;
+        let stop = GlobalSdaSoundSystemUnk0::at(vtable).unk_94() as usize;
         platform::call4(stop, system as u32, 0, 0, 0);
 
-        let handle = platform::call1(FN_8027A410, (system + 0x0C) as u32);
+        let handle = platform::call1(FN_8027A410, (system + GlobalSdaSoundSystem::OFFSET_UNK_C) as u32);
         write_u32(SDA_SOUND_ARCHIVE_HANDLE, handle);
     }
 }
@@ -8249,7 +8254,7 @@ pub unsafe fn fn_8019bc50(sound: u32, cue: u32) {
     }
 
     let seq = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    let seq_state = read_i32(seq + 0x10);
+    let seq_state = GlobalSdaSoundSeqHandle::at(seq).unk_10();
     if (seq_state != 0x16 && seq_state != 0x10 && seq_state != 0x13) || cue == 1 {
         hash_7_d720679_7_f2_e0_b18(sound, cue, 1);
 
@@ -8300,7 +8305,7 @@ pub unsafe fn fn_8019bd20(sound: u32, cue: u32) {
     }
 
     let seq = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    let seq_state = read_i32(seq + 0x10);
+    let seq_state = GlobalSdaSoundSeqHandle::at(seq).unk_10();
     if (seq_state != 0x16 && seq_state != 0x10 && seq_state != 0x13) || cue == 1 {
         hash_7_d720679_7_f2_e0_b18(sound, cue, 0);
         platform::in_frame(0x8019_BE70, || snd_scene_mgr_start_game_state_bit_bgm(sound));
@@ -8622,7 +8627,7 @@ pub unsafe fn snd_scene_mgr_pause_move(sound: u32) {
 
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     for group_index in [3u32, 5, 8, 4, 4] {
-        let archive = read_u32(system + 0x5BC);
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
         let group = platform::call2(FN_80278780, archive, group_index);
         platform::call3(FN_8027A850, group, 1, 10);
     }
@@ -8659,7 +8664,7 @@ pub unsafe fn snd_scene_mgr_pause_off_move(sound: u32) {
 
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     for group_index in [3u32, 5, 8, 4, 4] {
-        let archive = read_u32(system + 0x5BC);
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
         let group = platform::call2(FN_80278780, archive, group_index);
         platform::call3(FN_8027A850, group, 0, 10);
     }
@@ -8696,8 +8701,8 @@ pub unsafe fn snd_scene_mgr_pause_game(sound: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         if index != 0 && index != 0x12 {
@@ -8743,8 +8748,8 @@ pub unsafe fn snd_scene_mgr_pause_off_game(sound: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         let group = platform::call2(FN_80278780, archive as u32, index);
@@ -8870,8 +8875,8 @@ pub unsafe fn snd_scene_mgr_enter_sys_err(sound: u32) {
 
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         let group = platform::call2(FN_80278780, archive as u32, index);
@@ -8880,7 +8885,7 @@ pub unsafe fn snd_scene_mgr_enter_sys_err(sound: u32) {
     }
 
     SndSceneMgr::at(p).set_unk_30(SndSceneMgr::at(p).unk_30() | 0x10);
-    write_u8(system + 0x942, 0);
+    GlobalSdaSoundSystem::at(system).set_unk_942(0);
 }
 
 /// Clears flag 4 and unmutes every bank group.
@@ -8919,8 +8924,8 @@ pub unsafe fn snd_scene_mgr_exit_sys_err(sound: u32) {
 
         let mut index = 0u32;
         loop {
-            let archive = read_u32(system + 0x5BC) as usize;
-            if read_u32(archive + 0x3C) <= index {
+            let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+            if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
                 break;
             }
             let group = platform::call2(FN_80278780, archive as u32, index);
@@ -8928,7 +8933,7 @@ pub unsafe fn snd_scene_mgr_exit_sys_err(sound: u32) {
             index += 1;
         }
 
-        write_u8(system + 0x942, 1);
+        GlobalSdaSoundSystem::at(system).set_unk_942(1);
         platform::call1(FN_8019D480, sound);
 
         if SndSceneMgr::at(p).unk_30() & 1 != 0 {
@@ -8968,8 +8973,8 @@ pub unsafe fn snd_scene_mgr_enter_sys_warn(sound: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         if index != 0 && index != 0x12 {
@@ -9018,8 +9023,8 @@ pub unsafe fn snd_scene_mgr_exit_sys_warn(sound: u32) {
 
         let mut index = 0u32;
         loop {
-            let archive = read_u32(system + 0x5BC) as usize;
-            if read_u32(archive + 0x3C) <= index {
+            let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+            if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
                 break;
             }
             let group = platform::call2(FN_80278780, archive as u32, index);
@@ -9067,7 +9072,7 @@ pub unsafe fn snd_scene_mgr_pause_by_loading_delay(sound: u32) {
 
         let system = read_u32(SDA_SOUND_SYSTEM);
         platform::call3(FN_80195FB0, system, 1, 0);
-        write_u8(system as usize + 0x942, 0);
+        GlobalSdaSoundSystem::at(system as usize).set_unk_942(0);
     }
 }
 
@@ -9102,7 +9107,7 @@ pub unsafe fn snd_scene_mgr_pause_off_by_loading_delay(sound: u32) {
     if SndSceneMgr::at(p).unk_30() < 4 {
         let system = read_u32(SDA_SOUND_SYSTEM);
         platform::call3(FN_80195FB0, system, 0, 0);
-        write_u8(system as usize + 0x942, 1);
+        GlobalSdaSoundSystem::at(system as usize).set_unk_942(1);
 
         if SndSceneMgr::at(p).unk_30() & 1 != 0 {
             platform::call2(FN_8019CA00, sound, SndSceneMgr::at(p).unk_34());
@@ -9145,18 +9150,18 @@ pub unsafe fn snd_scene_mgr_adj_bgm_start_pos(sound: u32) {
     let p = sound as usize;
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
 
-    let first = read_u32(system + 0x910) as usize;
+    let first = GlobalSdaSoundSystem::at(system).unk_910() as usize;
     let mut id1 = if first == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(first + 0x9C)
+        GlobalSdaSoundSystemUnk910::at(first).unk_9c()
     };
 
-    let second = read_u32(system + 0x90C) as usize;
+    let second = GlobalSdaSoundSystem::at(system).unk_90c() as usize;
     let mut id2 = if second == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(second + 0x9C)
+        GlobalSdaSoundSystemUnk90c::at(second).unk_9c()
     };
 
     let volume = platform::call1(FN_80196BD0, system as u32);
@@ -9557,7 +9562,7 @@ pub unsafe fn old_bgm_stop(holder: u32) {
     let child = if object == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(object + 0x9C)
+        Nw4rSndSoundHandleUnk0::at(object).unk_9c()
     };
     if child != 0 {
         return;
@@ -9654,7 +9659,7 @@ pub unsafe fn snd_scene_mgr_disable_start(sound: u32, query: u32) -> u32 {
         let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
         platform::call3(
             FN_80275780,
-            read_u32(system + 0x100),
+            GlobalSdaSoundSystem::at(system).unk_100(),
             query,
             record.as_mut_ptr() as u32,
         );
@@ -9907,7 +9912,7 @@ pub unsafe fn snd_bgm_mgr_get_game_bgm_id(_this: u32, index: u32) -> u32 {
         return 0;
     }
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
-    let table = if read_u8(sound + 0x38) != 0 {
+    let table = if GlobalSdaSoundObject::at(sound).unk_38() != 0 {
         SOUND_TABLE_A_HIGH
     } else {
         SOUND_TABLE_A_LOW
@@ -9944,7 +9949,7 @@ pub unsafe fn snd_bgm_mgr_get_game_control_bgm_id(_this: u32, index: u32) -> u32
         return 0;
     }
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
-    let table = if read_u8(sound + 0x38) != 0 {
+    let table = if GlobalSdaSoundObject::at(sound).unk_38() != 0 {
         SOUND_TABLE_B_HIGH
     } else {
         SOUND_TABLE_B_LOW
@@ -11239,10 +11244,10 @@ pub unsafe fn snd_audio_mgr_hold_sound(manager: u32, first: u32, second: u32) ->
 /// # Confidence
 /// medium - the calls and arguments are explicit; the dispatcher's virtual
 /// target is represented by `0x80195300` and not translated here.
-pub unsafe fn snd_audio_mgr_prepare_stream(manager: u32, first: u32, second: u32) {
+pub unsafe fn snd_audio_mgr_prepare_stream(manager: u32, first: u32, second: u32) -> u32 {
     let handle = manager.wrapping_add(0x910);
     platform::call1(FN_8027A200, handle);
-    platform::call4(FN_80195300, manager, handle, first, second);
+    platform::call4(FN_80195300, manager, handle, first, second)
 }
 
 /// Resets the `+0x90C` sequence handle and re-dispatches a sequence operation.
@@ -11426,8 +11431,8 @@ pub unsafe fn snd_audio_mgr_start_stream_with_control_requested(manager: u32) {
     let stream = SndAudioMgr::at(m).unk_910();
     let mut active = false;
     if stream != 0 {
-        let vtable = read_u32(stream as usize) as usize;
-        let query = read_u32(vtable + 0x14) as usize;
+        let vtable = SndAudioMgrUnk910::at(stream as usize).unk_0() as usize;
+        let query = SndAudioMgrUnk910Unk0::at(vtable).unk_14() as usize;
         if platform::call1(query, stream) != 0 {
             active = true;
         }
@@ -11835,8 +11840,8 @@ pub unsafe fn snd_audio_mgr_set_bgm_fade_in_frame(manager: u32, frames: u32) -> 
 pub unsafe fn snd_audio_mgr_is_stream_prepared(manager: u32) -> u32 {
     let stream = SndAudioMgr::at(manager as usize).unk_910();
     if stream != 0 {
-        let vtable = read_u32(stream as usize) as usize;
-        let query = read_u32(vtable + 0x14) as usize;
+        let vtable = SndAudioMgrUnk910::at(stream as usize).unk_0() as usize;
+        let query = SndAudioMgrUnk910Unk0::at(vtable).unk_14() as usize;
         if platform::call1(query, stream) != 0 {
             return 1;
         }
@@ -11874,8 +11879,8 @@ pub unsafe fn snd_audio_mgr_is_stream_preparing(manager: u32) -> u32 {
         return 0;
     }
 
-    let vtable = read_u32(stream as usize) as usize;
-    let query = read_u32(vtable + 0x14) as usize;
+    let vtable = SndAudioMgrUnk910::at(stream as usize).unk_0() as usize;
+    let query = SndAudioMgrUnk910Unk0::at(vtable).unk_14() as usize;
     if platform::call1(query, stream) == 0 {
         1
     } else {
@@ -11978,7 +11983,7 @@ pub unsafe fn hash_7_c192438_24_eb84_bd(manager: u32) -> u16 {
         return 0;
     }
 
-    let id = read_i32(handle as usize + 0x9C);
+    let id = SndAudioMgrUnk90c::at(handle as usize).unk_9c();
     if id == -1 {
         return 0;
     }
@@ -12100,7 +12105,7 @@ pub unsafe fn snd_audio_mgr_get_bgm_accent_sign(manager: u32) -> u32 {
     };
 
     let sequence = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    if read_i32(sequence + 0x10) == 0x17 && status[0] != 8 {
+    if GlobalSdaSoundSeqHandle::at(sequence).unk_10() == 0x17 && status[0] != 8 {
         value &= 0xFE;
     }
 
@@ -12206,7 +12211,7 @@ const JAI_TIMER_RECORD_8: u32 = 0x8033_2760;
 pub unsafe fn snd_audio_mgr_prepare_sound_offset_ms(manager: u32, first: u32, second: u32, mode: u32) -> u32 {
     if mode == 0 {
         let vtable = SndAudioMgr::at(manager as usize).unk_0();
-        let dispatch = read_u32(vtable as usize + 0xC8);
+        let dispatch = SndAudioMgrUnk0::at(vtable as usize).unk_c8();
         // observed 0x80195314..0x80195320: the slot is entered with r3/r4/r5
         // unchanged and r6 still holding the zero mode word.
         return platform::call4(dispatch as usize, manager, first, second, mode);
@@ -12398,7 +12403,7 @@ pub unsafe fn snd_audio_mgr_start_bgm(manager: u32, second: u32) {
     }
     SndAudioMgr::at(m).set_unk_8f1(1);
     let vtable = SndAudioMgr::at(m).unk_0();
-    let method = read_u32(vtable as usize + 0xB4);
+    let method = SndAudioMgrUnk0::at(vtable as usize).unk_b4();
     platform::call3(method as usize, manager, (m + SndAudioMgr::OFFSET_UNK_904) as u32, second);
 }
 
@@ -12438,7 +12443,7 @@ pub unsafe fn snd_audio_mgr_start_star_bgm(manager: u32, second: u32) {
     }
     SndAudioMgr::at(m).set_unk_8f3(1);
     let vtable = SndAudioMgr::at(m).unk_0();
-    let method = read_u32(vtable as usize + 0xB0);
+    let method = SndAudioMgrUnk0::at(vtable as usize).unk_b0();
     platform::call3(method as usize, manager, (m + SndAudioMgr::OFFSET_UNK_908) as u32, second);
 }
 
@@ -12476,7 +12481,7 @@ pub unsafe fn snd_audio_mgr_start_fanfare(manager: u32, second: u32) {
         platform::call2(FN_80266250, handle, 0);
     }
     let vtable = SndAudioMgr::at(m).unk_0();
-    let method = read_u32(vtable as usize + 0xB0);
+    let method = SndAudioMgrUnk0::at(vtable as usize).unk_b0();
     platform::call3(method as usize, manager, (m + SndAudioMgr::OFFSET_UNK_900) as u32, second);
 }
 
@@ -12678,7 +12683,7 @@ pub unsafe fn snd_audio_mgr_correct_stream_delay(manager: u32) {
 pub unsafe fn snd_audio_mgr_get_bgm_accent_sign_credit(manager: u32) -> u8 {
     let m = manager as usize;
     let sequence = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    if read_i32(sequence + 0x10) != 0x17 || SndAudioMgr::at(m).unk_910() == 0 {
+    if GlobalSdaSoundSeqHandle::at(sequence).unk_10() != 0x17 || SndAudioMgr::at(m).unk_910() == 0 {
         return 0;
     }
 
@@ -13696,30 +13701,30 @@ pub unsafe fn axvpb_init() {
         let aux = (JAS_VOICE_AUX_TABLE + index as usize * 0x40) as u32;
         let block = JAS_VOICE_PARAM_TABLE + index as usize * 0x140;
 
-        write_u32(dsp + 0x18, index);
-        write_u32(dsp + 0x24, aux);
-        write_u16(dsp + 0x38, 0);
-        write_u16(dsp + 0x6C, 0);
-        write_u32(dsp + 0x1C, 0x18A8_0024);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_18(index);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_24(aux);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_38(0);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_6c(0);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_1c(0x18A8_0024);
         for offset in [0x0E2usize, 0x0EA, 0x0FE, 0x13C, 0x132, 0x134, 0x136, 0x138, 0x13A] {
             write_u16(dsp + offset, 0);
         }
 
         if index == count - 1 {
             write_u16(block, 0);
-            write_u16(block + 2, 0);
-            write_u16(dsp + 0x2A, 0);
-            write_u16(dsp + 0x28, 0);
+            GlobalJasVoiceParamTableElem140::at(block).set_unk_2(0);
+            GlobalJasVoiceDspTableElem168::at(dsp).set_unk_2a(0);
+            write_u16(dsp + GlobalJasVoiceDspTableElem168::OFFSET_UNK_28, 0);
         } else {
-            write_u32(dsp + 0x28, (block + 0x140) as u32);
-            write_u32(block, (block + 0x140) as u32);
+            GlobalJasVoiceDspTableElem168::at(dsp).set_unk_28((block + GlobalJasVoiceParamTableElem140::OFFSET_UNK_140) as u32);
+            GlobalJasVoiceParamTableElem140::at(block).set_unk_0((block + GlobalJasVoiceParamTableElem140::OFFSET_UNK_140) as u32);
         }
 
-        write_u32(dsp + 0x2C, block as u32);
-        write_u32(block + 4, block as u32);
-        write_u32(dsp + 0x6E, aux);
-        write_u32(block + 0x46, aux);
-        write_u32(dsp + 0xC, 1);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_2c(block as u32);
+        GlobalJasVoiceParamTableElem140::at(block).set_unk_4(block as u32);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_6e(aux);
+        GlobalJasVoiceParamTableElem140::at(block).set_unk_46(aux);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_c(1);
         // observed 0x801A30E8: `bl 0x801a0240` with r3 = the DSP table entry
         // (`0x801A3030` + 0x168*index), the same base all the stores above use.
         ax_push_free_stack(dsp as u32);
@@ -13862,18 +13867,18 @@ pub unsafe fn axfx_delay_exp_callback(
     let mut extra_cursor = [0u32; 3];
     if extra_in != 0 {
         extra_cursor = [
-            read_u32(extra_in as usize),
-            read_u32(extra_in as usize + 4),
-            read_u32(extra_in as usize + 8),
+            AXFXDelayExpUnk48::at(extra_in as usize).unk_0(),
+            AXFXDelayExpUnk48::at(extra_in as usize).unk_4(),
+            AXFXDelayExpUnk48::at(extra_in as usize).unk_8(),
         ];
     }
     let extra_out = AXFXDelayExp::at(s).unk_4c();
     let mut aux_cursor = [0u32; 3];
     if extra_out != 0 {
         aux_cursor = [
-            read_u32(extra_out as usize),
-            read_u32(extra_out as usize + 4),
-            read_u32(extra_out as usize + 8),
+            AXFXDelayExpUnk4c::at(extra_out as usize).unk_0(),
+            AXFXDelayExpUnk4c::at(extra_out as usize).unk_4(),
+            AXFXDelayExpUnk4c::at(extra_out as usize).unk_8(),
         ];
     }
 
@@ -14008,20 +14013,20 @@ pub unsafe fn axfx_delay_exp_callback_dpl2(inputs: u32, state: u32) {
     ];
     let mut extra_cursor = if extra_in != 0 {
         [
-            read_u32(extra_in as usize) as usize,
-            read_u32(extra_in as usize + 4) as usize,
-            read_u32(extra_in as usize + 8) as usize,
-            read_u32(extra_in as usize + 12) as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_0() as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_4() as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_8() as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_c() as usize,
         ]
     } else {
         [0usize; 4]
     };
     let mut aux_cursor = if extra_out != 0 {
         [
-            read_u32(extra_out as usize) as usize,
-            read_u32(extra_out as usize + 4) as usize,
-            read_u32(extra_out as usize + 8) as usize,
-            read_u32(extra_out as usize + 12) as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_0() as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_4() as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_8() as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_c() as usize,
         ]
     } else {
         [0usize; 4]
@@ -17295,7 +17300,7 @@ pub unsafe fn nm_snd_object_base_dtor(this: u32, free_it: i32) -> u32 {
 pub unsafe fn nm_snd_object_base_send_remote(this: u32, handle: u32, id: u32, override_value: u32) {
     let manager = read_u32(SDA_SOUND_SYSTEM);
     if override_value == 0 {
-        let status = platform::call2(FN_80275760, read_u32(manager as usize + 0x100), id);
+        let status = platform::call2(FN_80275760, GlobalSdaSoundSystem::at(manager as usize).unk_100(), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
@@ -17304,7 +17309,7 @@ pub unsafe fn nm_snd_object_base_send_remote(this: u32, handle: u32, id: u32, ov
             status,
         );
     } else {
-        let status = platform::call2(FN_80275760, read_u32(manager as usize + 0x100), id);
+        let status = platform::call2(FN_80275760, GlobalSdaSoundSystem::at(manager as usize).unk_100(), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
@@ -17337,7 +17342,7 @@ pub unsafe fn nm_snd_object_base_send_remote(this: u32, handle: u32, id: u32, ov
 /// high - the load, the two bounds and both returns are literal.
 pub unsafe fn non_pos_snd_objct_amb_disable_start() -> u32 {
     let sound = read_u32(SDA_SOUND_OBJECT);
-    let mode = read_i32(sound as usize + 0x14);
+    let mode = GlobalSdaSoundObject::at(sound as usize).unk_14();
     if mode > 7 && mode < 0x12 {
         0
     } else {
@@ -17535,7 +17540,7 @@ pub unsafe fn snd_bgm_mgr_pause_off_bgm_setting(object: u32) {
 /// `0x80267420`.
 pub unsafe fn snd_bgm_mgr_set_base_bgm_volume(value: f32, object: u32, param: u32) {
     let manager = read_u32(SDA_SOUND_SYSTEM);
-    if read_u32(manager as usize + 0x908) == 0 {
+    if GlobalSdaSoundSystem::at(manager as usize).unk_908() == 0 {
         platform::in_frame(0x8019_6090, || snd_audio_mgr_set_bgm_volume(value, manager, param));
         platform::in_frame(0x8019_60D0, || snd_audio_mgr_set_stream_volume(value, manager, param));
     } else {
@@ -18157,7 +18162,7 @@ pub unsafe fn ppc_mtwpar(_value: u32) {
 pub unsafe fn os_get_console_type() -> u32 {
     let console = read_u32(OS_CONSOLE_TYPE_WORD);
     let app = read_u32(SDA_OS_APP_INFO);
-    if app == 0 || read_u32(app as usize + 0x2C) == 0 {
+    if app == 0 || GlobalSdaOsAppInfo::at(app as usize).unk_2c() == 0 {
         return 0x1000_0002;
     }
 
@@ -18219,7 +18224,7 @@ pub unsafe fn os_get_console_type() -> u32 {
                     0x1000_0021
                 }
             }
-            kind if kind < 0x12 => read_u32(app as usize + 0x2C),
+            kind if kind < 0x12 => GlobalSdaOsAppInfo::at(app as usize).unk_2c(),
             _ => {
                 if retail_clock {
                     0x21
@@ -18549,7 +18554,7 @@ pub unsafe fn os_exception_init() {
     while index < 0xF {
         let pool = read_u32(SDA_OS_EXCEPTION_POOL);
         let already_hooked = pool != 0
-            && read_u32(pool as usize) >= 2
+            && GlobalSdaOsExceptionPool::at(pool as usize).unk_0() >= 2
             && platform::call1(FN_801BB9C0, index & 0xFF) != 0;
         if already_hooked {
             platform::call2(0x801B_B9E0, STR_EXCEPTION_COMMANDEERED as u32, index & 0xFF);
@@ -19656,8 +19661,8 @@ pub unsafe fn snd_audio_mgr_set_stream_pitch(value: f32, manager: u32) {
 /// name argument is dropped by the export and restored from the call sites.
 pub unsafe fn snd_audio_mgr_set_fx_send(value: f64, manager: u32, name: u32, slot: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let cue = platform::call2(FN_80275740, read_u32(system + 0x100), name);
-    let group = platform::call2(FN_80278780, read_u32(system + 0x5BC), cue);
+    let cue = platform::call2(FN_80275740, GlobalSdaSoundSystem::at(system).unk_100(), name);
+    let group = platform::call2(FN_80278780, GlobalSdaSoundSystem::at(system).unk_5bc(), cue);
     call_f64_2(FN_8027A8F0, value, group, slot);
 }
 
@@ -19705,7 +19710,7 @@ pub unsafe fn snd_audio_mgr_get_bgm_tempo(manager: u32) -> u16 {
     }
     // 0x80196750: r3 = the manager's `+0x100`, r4 = the sequence's `+0x58`.
     let sequence = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    let tempo = read_u32(sequence + 0x58);
+    let tempo = GlobalSdaSoundSeqHandle::at(sequence).unk_58();
     if tempo == 0 {
         return 0;
     }
@@ -20373,7 +20378,7 @@ pub unsafe fn stop_jump_sound(holder: u32) {
     let id = if handle == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(handle as usize + 0x9C)
+        Nw4rSndSoundHandleUnk0::at(handle as usize).unk_9c()
     };
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     // 0x80275FD0 writes all eight words (+0..+0x1C).
@@ -20627,7 +20632,7 @@ pub unsafe fn hash_26828_b77_9_fbcfb33(param_1: u32, param_2: u32) {
 pub unsafe fn snd_scene_mgr_start_adj_bgm(param_1: u32) {
     let p = param_1 as usize;
     let manager = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let group = platform::call2(FN_80278780, read_u32(manager + 0x5BC), 0x12);
+    let group = platform::call2(FN_80278780, GlobalSdaSoundSystem::at(manager).unk_5bc(), 0x12);
     let sentinel = group + 4;
     let mut node = read_u32(sentinel as usize);
     while node != sentinel {
@@ -20651,7 +20656,7 @@ pub unsafe fn snd_scene_mgr_start_adj_bgm(param_1: u32) {
                 platform::in_frame(0x8019_E2E0, || snd_bgm_mgr_start_prepared_bgm(sound));
             }
         } else if state == 0x11 {
-            if read_u32(manager + 0x908) != 0 {
+            if GlobalSdaSoundSystem::at(manager).unk_908() != 0 {
                 return;
             }
             if SndSceneMgr::at(p).unk_1c() & 1 != 0 {
@@ -20742,22 +20747,22 @@ pub unsafe fn snd_bgm_mgr_calc(param_1: u32) {
 pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     let p = param_1 as usize;
     let manager = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let first = read_u32(manager + 0x904);
+    let first = GlobalSdaSoundSystem::at(manager).unk_904();
     let first_ok = first != 0
-        && read_u8(manager + 0x8F1) != 0
+        && GlobalSdaSoundSystem::at(manager).unk_8f1() != 0
         && platform::call1(FN_802667D0, first) == 0;
     if !first_ok {
-        let second = read_u32(manager + 0x910);
+        let second = GlobalSdaSoundSystem::at(manager).unk_910();
         let second_ok = second != 0
-            && read_u8(manager + 0x8F2) != 0
+            && GlobalSdaSoundSystem::at(manager).unk_8f2() != 0
             && platform::call1(FN_802667D0, second) == 0;
-        if !second_ok && read_u32(manager + 0x908) == 0 {
+        if !second_ok && GlobalSdaSoundSystem::at(manager).unk_908() == 0 {
             return 0;
         }
     }
 
     let sound = read_u32(SDA_SOUND_OBJECT);
-    if read_u8(sound as usize + 0x44) != 0 {
+    if GlobalSdaSoundObject::at(sound as usize).unk_44() != 0 {
         return 0;
     }
 
@@ -20791,7 +20796,7 @@ pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     platform::call2(
         FN_8027FC50,
         record.as_mut_ptr() as u32,
-        (manager + 0x910) as u32,
+        (manager + GlobalSdaSoundSystem::OFFSET_UNK_910) as u32,
     );
     let position = if record[0] == 0 {
         -1
@@ -20850,7 +20855,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
     let manager = read_u32(SDA_SOUND_SYSTEM);
 
-    match read_u8(sound + 0x1F) {
+    match GlobalSdaSoundObject::at(sound).unk_1f() {
         0 => {
             platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 1));
             if SndBgmMgr::at(p).unk_10() != 0x0D
@@ -20866,7 +20871,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
         1 => {
             // observed: `li r4,15`.
             let _ = platform::in_frame(0x8019_5C50, || snd_audio_mgr_stop_star_bgm(manager, 15));
-            platform::call1(FN_8027A200, manager + 0x908);
+            platform::call1(FN_8027A200, manager + (GlobalSdaSoundSystem::OFFSET_UNK_908) as u32);
             platform::in_frame(0x8019_E2E0, || snd_bgm_mgr_start_prepared_bgm(param_1));
             platform::in_frame(0x8019_E6F0, || snd_bgm_mgr_change_bgm_track(param_1));
         }
@@ -20880,7 +20885,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
         4 => {
             platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x0F));
             platform::in_frame(0x8019_5420, || snd_audio_mgr_start_star_bgm(manager, 0x767));
-            let cue = if read_u8(sound + 0x38) == 0 {
+            let cue = if GlobalSdaSoundObject::at(sound).unk_38() == 0 {
                 platform::in_frame(0x8019_5420, || snd_audio_mgr_start_star_bgm(manager, 0x767));
                 0x767u32
             } else {
@@ -20890,7 +20895,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
             SndBgmMgr::at(p).set_unk_58(cue);
             SndBgmMgr::at(p).set_unk_38(cue);
             SndBgmMgr::at(p).set_unk_28(0);
-            let owner = read_u32(manager as usize + 0x100);
+            let owner = GlobalSdaSoundSystem::at(manager as usize).unk_100();
             let status = platform::call2(FN_80275760, owner, cue) & 0x3FF;
             SndBgmMgr::at(p).set_unk_2c(snd_calc_get_sample_per_beat(status as i32) as u32);
             SndBgmMgr::at(p).set_unk_3c(0x76);
@@ -20903,7 +20908,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
             SndBgmMgr::at(p).set_unk_38(0x74A);
             SndBgmMgr::at(p).set_unk_3c(0x76);
             SndBgmMgr::at(p).set_unk_28(0);
-            let owner = read_u32(manager as usize + 0x100);
+            let owner = GlobalSdaSoundSystem::at(manager as usize).unk_100();
             let status = platform::call2(FN_80275760, owner, 0x74A) & 0x3FF;
             SndBgmMgr::at(p).set_unk_2c(snd_calc_get_sample_per_beat(status as i32) as u32);
         }
@@ -20957,7 +20962,7 @@ pub unsafe fn snd_bgm_mgr_change_bgm_track(param_1: u32) {
     platform::call2(FN_8027FC50, low.as_mut_ptr() as u32, manager + 0x908);
     let handle = if low[0] != 0 { low[0] } else { high[0] };
     if handle != 0 {
-        let byte = read_u8(sound + 0x20) as u32;
+        let byte = GlobalSdaSoundObject::at(sound).unk_20() as u32;
         call_f32_3(
             FN_8027F890,
             read_f32(SDA2_STREAM_LEVEL_51A8),
@@ -20973,7 +20978,7 @@ pub unsafe fn snd_bgm_mgr_change_bgm_track(param_1: u32) {
             gate,
         );
     }
-    SndBgmMgr::at(p).set_unk_48(read_u8(sound + 0x20));
+    SndBgmMgr::at(p).set_unk_48(GlobalSdaSoundObject::at(sound).unk_20());
     platform::call1(FN_8027FD50, low.as_mut_ptr() as u32);
     platform::call1(FN_8027FD50, high.as_mut_ptr() as u32);
 }
@@ -21146,8 +21151,8 @@ pub unsafe fn snd2_d_calc_fn_8019ee20(param_1: u32, param_2: *mut f32, param_3: 
     }
 
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
-    let state = read_i32(sound + 0x14);
-    if state == 3 || (state == 2 && read_i32(sound + 0x10) == 3) {
+    let state = GlobalSdaSoundObject::at(sound).unk_14();
+    if state == 3 || (state == 2 && GlobalSdaSoundObject::at(sound).unk_10() == 3) {
         let scaled = read_f32(SDA2_GAIN_51A0) * read_f32(param_2 as usize);
         write_f32(param_2 as usize, scaled);
     }
@@ -22830,7 +22835,7 @@ pub unsafe fn snd_audio_mgr_correct_control_bgm_loop(param_1: u32) {
     let owner = if old == 0 {
         0xFFFF_FFFF
     } else {
-        let handle = read_u32(old as usize + 0x9C);
+        let handle = (SndAudioMgrUnk90c::at(old as usize).unk_9c() as u32);
         platform::call2(FN_80266250, old, 0);
         handle
     };
@@ -23061,7 +23066,7 @@ pub unsafe fn hash_8_ca307_b7_0_d60_fdfc(_param_1: u32, param_2: u32, param_3: i
 pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
     let p = param_1 as usize;
     let sound = read_u32(SDA_SOUND_OBJECT);
-    let state = read_u32(sound as usize + 0x14);
+    let state = (GlobalSdaSoundObject::at(sound as usize).unk_14() as u32);
 
     if (state == 0x11 || state == 0x15 || state == 0x16)
         && {
@@ -23230,7 +23235,7 @@ pub unsafe fn nm_snd_object_base_count_playing_snd_prio_cl(param_1: u32, param_2
     };
     if matched {
         let slot = NMSndObjectBaseCountPlayingSndPrio::at(p).unk_8() as usize;
-        write_u8(slot, read_u8(slot).wrapping_add(1));
+        NMSndObjectBaseCountPlayingSndPrioUnk8::at(slot).set_unk_0(NMSndObjectBaseCountPlayingSndPrioUnk8::at(slot).unk_0().wrapping_add(1));
     }
 }
 
@@ -23345,8 +23350,8 @@ unsafe fn wave104_spawn_player_se(
         let base = table + slot as u32 * 0x14;
         let apply_level = flags & 1 != 0 || {
             let sound = read_u32(SDA_SOUND_OBJECT);
-            let state = read_u32(sound as usize + 0x14);
-            state == 3 || (state == 2 && read_u32(sound as usize + 0x10) == 3)
+            let state = (GlobalSdaSoundObject::at(sound as usize).unk_14() as u32);
+            state == 3 || (state == 2 && (GlobalSdaSoundObject::at(sound as usize).unk_10() as u32) == 3)
         };
         if apply_level {
             write_u32(base as usize + 0x6C, levels[0]);
@@ -23514,10 +23519,10 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
     let mut id = param_3;
     let owner = read_u32(SDA_SOUND_SYSTEM);
     let mut name = 0u32;
-    if read_u32(owner as usize + 0x100) != 0 {
+    if GlobalSdaSoundSystem::at(owner as usize).unk_100() != 0 {
         name = platform::call3(
             FN_80275720,
-            read_u32(owner as usize + 0x100),
+            GlobalSdaSoundSystem::at(owner as usize).unk_100(),
             param_3,
             0,
         );
@@ -23669,7 +23674,7 @@ pub unsafe fn snd_speaker_mgr_set_remote_send(param_1: u32, param_2: u32, param_
         }
         first = 0;
     }
-    if read_u8(manager as usize + 0x964) != 0 {
+    if GlobalSdaSoundSystem::at(manager as usize).unk_964() != 0 {
         first = 0;
     }
 
@@ -23991,7 +23996,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                 if previous == new_id {
                     break 'body;
                 }
-                if read_u16(sound as usize + 0x1C) & 1 == 0 {
+                if GlobalSdaSoundObject::at(sound as usize).unk_1c() & 1 == 0 {
                     platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
                 } else {
                     // observed: `li r4,50`.
@@ -24008,7 +24013,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                 write_u32(o + 0x18, 0);
                 write_u32(o + 0x1C, 0);
                 platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
-                write_u8(sound as usize + 0x3E, 1);
+                GlobalSdaSoundObject::at(sound as usize).set_unk_3e(1);
                 break 'body;
             }
             if previous == 0 {
@@ -24019,14 +24024,14 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                 }
                 platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
             }
-            write_u8(sound as usize + 0x3E, 1);
+            GlobalSdaSoundObject::at(sound as usize).set_unk_3e(1);
         }
 
         write_u32(o + 0x14, new_id);
         write_u32(o + 0x18, extra);
         let kind = platform::call2(
             FN_80275770,
-            read_u32(manager as usize + 0x100),
+            GlobalSdaSoundSystem::at(manager as usize).unk_100(),
             new_id,
         );
         write_u32(o + 0x1C, kind);
@@ -24036,7 +24041,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
         write_u32(o + 0x50, seed);
         let status = platform::call2(
             FN_80275760,
-            read_u32(manager as usize + 0x100),
+            GlobalSdaSoundSystem::at(manager as usize).unk_100(),
             new_id,
         );
         write_u32(o + 0x24, snd_calc_get_sample_per_beat((status & 0x3FF) as i32) as u32);
@@ -24047,7 +24052,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
             } else {
                 platform::call1(FN_8027A200, manager.wrapping_add(0x910));
                 if previous != 0x749 {
-                    write_u8(sound as usize + 0x39, 1);
+                    GlobalSdaSoundObject::at(sound as usize).set_unk_39(1);
                     platform::call4(
                         FN_80195820,
                         manager,
@@ -25874,7 +25879,7 @@ pub unsafe fn os_boot_dol_simple(
             }
 
             let stop_arg = call0_u32(*stop_fn as usize);
-            write_u32(OS_EXEC_REGS, read_u32(0x8000_0000));
+            write_u32(OS_EXEC_REGS, read_u32(GLOBAL_80000000));
             write_u8(OS_EXEC_ASPECT, 0x80);
             let live = os_alloc_from_mem1_arena_lo(0x1C, 1) as usize;
             copy_bytes(live as u32, record as u32, 0x1C);
@@ -26625,9 +26630,9 @@ unsafe fn d274_take_first_free_slot(this: usize) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if read_u32(base + 0x74) == 0 {
-            write_u32(base + 0x78, read_u32(SDA2_LEVEL_52B8));
-            return base + 0x74;
+        if NMSndObjectBaseElem8::at(base).unk_74() == 0 {
+            NMSndObjectBaseElem8::at(base).set_unk_78(read_u32(SDA2_LEVEL_52B8));
+            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
         }
         index += 1;
     }
@@ -26647,9 +26652,9 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        let handle = read_u32(base + 0x74);
-        if handle != 0 && id == read_u32(handle as usize + 0x9C) {
-            return base + 0x74;
+        let handle = NMSndObjectBaseElem8::at(base).unk_74();
+        if handle != 0 && id == NMSndObjectBaseElem8Unk74::at(handle as usize).unk_9c() {
+            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
         }
         index += 1;
     }
@@ -27056,9 +27061,9 @@ unsafe fn d275_take_first_free_slot(this: usize) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if read_u32(base + 0x74) == 0 {
-            write_u32(base + 0x78, read_u32(SDA2_LEVEL_52A8));
-            return base + 0x74;
+        if NMSndObjectBaseElem8::at(base).unk_74() == 0 {
+            NMSndObjectBaseElem8::at(base).set_unk_78(read_u32(SDA2_LEVEL_52A8));
+            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
         }
         index += 1;
     }

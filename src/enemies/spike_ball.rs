@@ -14,6 +14,8 @@ use crate::game::bases::*;
 use crate::platform::rel;
 
 
+use super::common_ag::*;
+
 /// Rebinds the throw_rock clip for the actor's variant, applies its first frame, and zeroes the
 /// three speed components.
 ///
@@ -915,7 +917,7 @@ pub unsafe fn da_gabon_rock_execute_state_bind(this: usize) {
             }
             let frame = call_f32_1(BANM_GET_FRAME, (owner + 0x584) as u32);
             call_f32_u32(FANM_SET_FRAME, frame, rock.unk_430_addr());
-            if call_f32_u32(0x8016_90E0, platform::read_f32(rel(0x807C_9B84)), rock.unk_430_addr())
+            if call_f32_u32(FANM_CHECK_FRAME, platform::read_f32(rel(0x807C_9B84)), rock.unk_430_addr())
                 == 0
             {
                 return;
@@ -1470,14 +1472,14 @@ pub unsafe fn fn_8068c720(actor: usize) {
 pub unsafe fn fn_8068b860(actor: usize) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
-    let source = vmethod0(actor + 0x394, 0x28) as usize;
+    let source = vmethod0(actor + STATE_MGR, 0x28) as usize;
     let attached = vmethod1(source, 0x14, rel(0x8082_AC30));
 
     if attached != 0 {
         let mut matrix = GuestLocal::new([0u32; 12]);
         platform::in_frame(rel(0x8068_B9F0u32), || fn_8068b9f0(matrix.as_mut_ptr() as usize, actor));
         for (index, word) in matrix.iter().enumerate() {
-            platform::write_u32(actor + 0x7C + index * 4, *word);
+            platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + index * 4, *word);
         }
     } else {
         let mut position = GuestLocal::new([
@@ -1546,10 +1548,11 @@ pub unsafe fn fn_8068b860(actor: usize) {
 /// medium - the twelve copied words and the resolver are literal; the export
 /// prints `0x8016F150` without arguments, so `out` is the inferred `r3`.
 pub unsafe fn fn_8068b9f0(out: usize, actor: usize) {
+    let gabon_rock = DaGabonRock::at(actor);
     // inferred: the default-matrix fill receives the output block in `r3`.
     abi_call1!(0x8016_F150, out);
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x468)) as usize;
+    let target = abi_call1!(0x8016_2D00, gabon_rock.unk_468()) as usize;
     if target != 0 {
         for index in 0..12 {
             platform::write_u32(out + index * 4, platform::read_u32(target + 0x7C + index * 4));
@@ -1698,6 +1701,7 @@ pub unsafe fn fn_8068bbf0(actor: usize) {
 /// medium - every call, offset and argument is literal; the meaning of the
 /// descriptor byte and the two scene constants is unresolved.
 pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
+    let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     call_f32x2(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
@@ -1709,8 +1713,8 @@ pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
     let descriptor = platform::read_u8(descriptor_ptr);
 
     let mut point = GuestLocal::new([
-        platform::read_u32(actor + 0x1D8),
-        platform::read_u32(actor + 0x1DC),
+        act.cc().unk_90().to_bits(),
+        act.cc().unk_94().to_bits(),
         platform::read_u32(rel(0x807C_9B14)),
     ]);
     abi_call5!(
@@ -1860,7 +1864,7 @@ pub unsafe fn fn_8068c210(actor: usize, slot: u32) {
 /// # Confidence
 /// high - word-for-word identical to [`fn_806876d0`] except for the two `bl`
 /// displacements.
-pub unsafe fn da_gabon_rock_create(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_gabon_rock_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1976,7 +1980,7 @@ pub unsafe fn fn_8068c5a0(height: f32, this: usize) -> f32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_gabon_rock_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_gabon_rock_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -2028,6 +2032,6 @@ pub unsafe fn da_gabon_rock_draw(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_gabon_rock_pre_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_gabon_rock_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

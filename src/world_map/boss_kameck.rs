@@ -12,8 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
+use crate::game::layouts::{DWmDemoActor, DaWmBossKameck, Rec8078a8f0P};
 use super::engine::*;
-use crate::game::layouts::{DWmDemoActor, DaWmBossKameck};
 
 /// `"kameck"`
 const STR_KAMECK: usize = 0x8081_9704;
@@ -136,8 +137,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 this + 0x184,
                 0,
             );
-            platform::write_u8(
-                this + 0x480 + i * 0x38,
+            WmByteCell::at(this + DaWmBossKameck::OFFSET_UNK_480 + i * 0x38).set_value(
                 platform::read_u32(crate::platform::rel(0x807C_FB68) + i * 4) as u8,
             );
             call_f32_u32(FANM_SET_FRAME, 0.0, entry as u32);
@@ -152,12 +152,12 @@ pub unsafe fn fn_8078a8f0(this: usize) {
     let hit_root = abi_call2!(RES_MDL_GET_RES_NODE, (node.as_ptr() as *const u32) as u32, crate::platform::rel(STR_WAND_MODEL_ROOT));
     if hit_root != 0 {
         let p = hit_root as usize;
-        platform::write_u32(p + 0x14, platform::read_u32(p + 0x14) & !0x100);
+        Rec8078a8f0P::at(p).set_unk_14(Rec8078a8f0P::at(p).unk_14() & !0x100);
     }
     let hit_model = abi_call2!(RES_MDL_GET_RES_NODE, (node.as_ptr() as *const u32) as u32, crate::platform::rel(STR_WAND_MODEL));
     if hit_model != 0 {
         let p = hit_model as usize;
-        platform::write_u32(p + 0x14, platform::read_u32(p + 0x14) & !0x100);
+        Rec8078a8f0P::at(p).set_unk_14(Rec8078a8f0P::at(p).unk_14() & !0x100);
     }
 
     // 8. The two map models.
@@ -182,7 +182,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 this + 0x184,
                 0,
             );
-            platform::write_u8(this + 0x4F0 + i * 0x38, 1);
+            WmByteCell::at(this + DaWmBossKameck::OFFSET_UNK_4F0 + i * 0x38).set_value(1);
             call_f32_u32(FANM_SET_FRAME, 0.0, target as u32);
             call_f32_u32(BANM_SET_RATE, 0.0, target as u32);
         }
@@ -203,7 +203,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 this + 0x184,
                 0,
             );
-            platform::write_u8(this + 0x598 + i * 0x38, 1);
+            WmByteCell::at(this + DaWmBossKameck::OFFSET_UNK_598 + i * 0x38).set_value(1);
             call_f32_u32(FANM_SET_FRAME, 0.0, target as u32);
             call_f32_u32(BANM_SET_RATE, 0.0, target as u32);
         }

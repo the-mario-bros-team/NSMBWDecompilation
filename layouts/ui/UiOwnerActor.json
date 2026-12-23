@@ -1,0 +1,20 @@
+{
+  "name": "UiOwnerActor",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1968,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b0"
+    },
+    {
+      "offset": 1972,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7b4"
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 //! daWakiAnkoh_c: rail-placement spawner in the d_basesNP rel.
 //! It places a column of records for the current stage world and spawns its actors when the camera reaches the recorded start height.
-//! States: da_waki_ankoh_execute_state_wait is the watch step, da_waki_ankoh_create the state destructor.
+//! States: da_waki_ankoh_execute_state_wait is the watch step, s_f_state_virtual_id_da_waki_ankoh_destruct the state destructor.
 //! The per-frame entry points are da_waki_ankoh_execute_state_waki (placement gate) and da_waki_ankoh_execute_state_wait (watched-actor check).
 //! Start reading at da_waki_ankoh_execute_state_waki, then fn_80746640 for the placement builder.
 
@@ -128,7 +128,7 @@ pub unsafe fn da_waki_ankoh_execute_state_wait(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the call order and the sign test are literal.
-pub unsafe fn da_waki_ankoh_create(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_ankoh_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -186,7 +186,7 @@ pub unsafe fn da_waki_ankoh_create(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_waki_ankoh_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_ankoh_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -238,7 +238,7 @@ pub unsafe fn da_waki_ankoh_draw(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_waki_ankoh_pre_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_ankoh_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -315,7 +315,7 @@ pub unsafe fn fn_80746560(actor: usize, position: usize) -> u32 {
         let camera_y = platform::read_f32(camera + 0x38);
         let camera_scale = platform::read_f32(camera + 0x40);
         for index in 0..count as usize {
-            let record = platform::read_u32(actor + 0x3E4 + index * 4) as usize;
+            let record = platform::read_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + index * 4) as usize;
             let y = DBaseActor::at(record).pos().y();
             let upper = y + half;
             let lower = y - half;
@@ -368,7 +368,7 @@ pub unsafe fn fn_80746890(actor: usize) {
             return;
         }
         let count = wa.unk_3e0();
-        platform::write_u32(actor + 0x3E4 + count as usize * 4, spawned as u32);
+        platform::write_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + count as usize * 4, spawned as u32);
         wa.set_unk_3e0(count + 1);
         previous = spawned;
     }
@@ -410,7 +410,7 @@ pub unsafe fn fn_80746640(actor: usize) {
     wa.set_unk_3e0(0 as i32);
     for pass in 0..2usize {
         for k in 0..48usize {
-            platform::write_u32(actor + 0x3E4 + pass * 0xC0 + k * 4, 0);
+            platform::write_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + pass * 0xC0 + k * 4, 0);
         }
     }
     wa.set_unk_564(0);

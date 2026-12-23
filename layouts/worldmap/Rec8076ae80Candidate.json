@@ -1,0 +1,11 @@
+{
+  "name": "Rec8076ae80Candidate",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    }
+  ]
+}

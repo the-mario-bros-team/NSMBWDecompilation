@@ -12,7 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, WmAnmChr};
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, Rec80768350Slot, Rec807683a0Slot, Rec807683c0Slot, Rec80768470Actor, Rec80768680Candidate, WmAnmChr};
 use super::engine::*;
 
 /// `"cobKiller"`
@@ -307,7 +308,7 @@ pub unsafe fn fn_80768010(actor: usize) {
             position.as_mut_ptr() as u32,
             0
         );
-        platform::write_u32(actor + 0x214 + index as usize * 4, handle);
+        WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).set_value(handle);
     }
 }
 
@@ -555,8 +556,8 @@ pub unsafe fn fn_80768350(actor: usize, index: i32) -> u32 {
     if index < 0 {
         return 1;
     }
-    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
-    if platform::read_u32(slot + 0x1B0) == 2 && platform::read_u8(slot + 0x1F9) != 0 {
+    let slot = WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).value() as usize;
+    if Rec80768350Slot::at(slot).unk_1b0() == 2 && Rec80768350Slot::at(slot).unk_1f9() != 0 {
         1
     } else {
         0
@@ -589,8 +590,8 @@ pub unsafe fn fn_807683a0(actor: usize, index: i32) {
     if index < 0 {
         return;
     }
-    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
-    platform::write_u8(slot + 0x204, 1);
+    let slot = WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).value() as usize;
+    Rec807683a0Slot::at(slot).set_unk_204(1);
 }
 
 /// Writes the per-slot flag byte at `+0x1F8`.
@@ -620,8 +621,8 @@ pub unsafe fn fn_807683c0(actor: usize, index: i32, value: u8) {
     if index < 0 {
         return;
     }
-    let slot = platform::read_u32(actor + 0x214 + index as usize * 4) as usize;
-    platform::write_u8(slot + 0x1F8, value);
+    let slot = WmWordCell::at(actor + DaWmKiller::OFFSET_UNK_214 + index as usize * 4).value() as usize;
+    Rec807683c0Slot::at(slot).set_unk_1f8(value);
 }
 
 /// Plays the projectile's burst: animation reset, smoke effect and sound.
@@ -771,7 +772,7 @@ pub unsafe fn fn_80768680() -> u32 {
             return 0;
         }
         let candidate = actor as usize;
-        if platform::read_u32(candidate + 4) & 0xFF != 0
+        if Rec80768680Candidate::at(candidate).unk_4() & 0xFF != 0
             && abi_call2!(
                 D_WM_VIEW_CLIP_CHECK_CLIP_SPHERE,
                 platform::read_u32(0x8042_A284) + 0x4F8,
@@ -834,9 +835,9 @@ pub unsafe fn fn_80768470(this: usize) {
 
     while actor != 0 {
         let position = crate::platform::GuestLocal::new( [
-            platform::read_f32(actor + 0x1F8),
-            platform::read_f32(actor + 0x1FC),
-            platform::read_f32(actor + 0x200),
+            Rec80768470Actor::at(actor).unk_1f8(),
+            Rec80768470Actor::at(actor).unk_1fc(),
+            Rec80768470Actor::at(actor).unk_200(),
         ]);
         // observed: 0x801C1650 returns the squared distance in f1, and
         // 0x802BE470 (a square root) takes it straight from f1.
@@ -846,7 +847,7 @@ pub unsafe fn fn_80768470(this: usize) {
             position.as_ptr() as u32,
         );
         let distance = call_f32_f32(MATH_F32_SQRT, squared).abs();
-        let id = platform::read_u32(actor + 4) & 0xFF;
+        let id = Rec80768470Actor::at(actor).unk_4() & 0xFF;
         if platform::read_f32(crate::platform::rel(0x807C_EFBC)) <= distance {
             if killer.unk_204() == id {
                 killer.set_unk_204(0xFFFF_FFFF);

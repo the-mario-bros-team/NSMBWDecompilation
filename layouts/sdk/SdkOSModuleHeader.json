@@ -1,0 +1,126 @@
+{
+  "name": "SdkOSModuleHeader",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "module_id",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "module_next",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "module_prev",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "module_num_sections",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "module_section_info",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "module_name_offset",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "module_version",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "module_bss_size",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "module_rel_offset",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "module_imp_offset",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "module_imp_size",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 50,
+      "size": 1,
+      "type": "u8",
+      "name": "module_unresolved_section",
+      "evidence": "accessed as u8 in link.rs"
+    },
+    {
+      "offset": 51,
+      "size": 1,
+      "type": "u8",
+      "name": "module_bss_section",
+      "evidence": "accessed as u8 in link.rs"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "module_unresolved",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "module_align",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "module_bss_align",
+      "evidence": "accessed as u32 in link.rs"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "module_fix_size",
+      "evidence": "accessed as u32 in link.rs"
+    }
+  ]
+}

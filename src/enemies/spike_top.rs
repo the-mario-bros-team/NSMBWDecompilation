@@ -1,11 +1,90 @@
 //! daEnTogeMet_c: the spike top enemy (unit spike_top, file src/enemies/spike_top.rs). It is a dEn_c actor with a body model, an animation, a shell model and a trail of 64 point pairs.
 //! Its states are Walk (da_en_toge_met_execute_state_walk), Turn (da_en_toge_met_execute_state_turn), WindTurn (da_en_toge_met_execute_state_wind_turn) and DieBreak (da_en_toge_met_execute_state_die_break); the entry functions are da_en_toge_met_initialize_state_walk, da_en_toge_met_initialize_state_die_break and fn_80b11a70 (hit reaction).
 //! The trail is kept in the words from +0x5EC to +0x7E4 and is pushed and popped by fn_80b11300, fn_80b11360 and fn_80b11480.
-//! Start at da_en_toge_met_execute_state_walk for the frame logic and da_en_toge_met_c_class_init and fn_80b0ff50 for construction and models.
+//! Start at da_en_toge_met_execute_state_walk for the frame logic and da_en_toge_met_c_class_init_80b0fd70 and fn_80b0ff50 for construction and models.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B7_8B28`.
+const NAME_80B78B28: usize = 0x80B7_8B28;
+/// Module data at `0x80B7_8B68`.
+const NAME_80B78B68: usize = 0x80B7_8B68;
+/// Module data at `0x80B6_8BDC`.
+const STR_80B68BDC: usize = 0x80B6_8BDC;
+/// Module data at `0x80B7_8AE8`.
+const NAME_80B78AE8: usize = 0x80B7_8AE8;
+/// Module data at `0x80B3_2008`.
+const DATA_80B32008: usize = 0x80B3_2008;
+/// Module data at `0x80B3_208C`.
+const DATA_80B3208C: usize = 0x80B3_208C;
+/// Module data at `0x80B3_2090`.
+const DATA_80B32090: usize = 0x80B3_2090;
+/// Module data at `0x80B3_2080`.
+const DATA_80B32080: usize = 0x80B3_2080;
+/// Module data at `0x80B3_2084`.
+const DATA_80B32084: usize = 0x80B3_2084;
+/// Module data at `0x80B3_2004`.
+const F32_80B32004: usize = 0x80B3_2004;
+/// Module data at `0x80B7_8BA8`.
+const NAME_80B78BA8: usize = 0x80B7_8BA8;
+/// Module data at `0x80B6_8BD0`.
+const STR_80B68BD0: usize = 0x80B6_8BD0;
+/// Module data at `0x80B6_8BBC`.
+const STR_80B68BBC: usize = 0x80B6_8BBC;
+/// Module data at `0x80B6_8BE4`.
+const STR_80B68BE4: usize = 0x80B6_8BE4;
+/// Module data at `0x8042_C1A4`.
+const DATA_8042C1A4: usize = 0x8042_C1A4;
+/// Module data at `0x8042_C2DC`.
+const I16_8042C2DC: usize = 0x8042_C2DC;
+/// Module data at `0x80B3_2094`.
+const TABLE_80B32094: usize = 0x80B3_2094;
+/// Module data at `0x80B7_8BE4`.
+const NAME_80B78BE4: usize = 0x80B7_8BE4;
+/// Module data at `0x80B7_8C58`.
+const FLAG_80B78C58: usize = 0x80B7_8C58;
+/// Module data at `0x80B7_8C60`.
+const TBL_80B78C60: usize = 0x80B7_8C60;
+/// Module data at `0x8042_9F10`.
+const DATA_80429F10: usize = 0x8042_9F10;
+/// Module data at `0x8042_A050`.
+const DATA_8042A050: usize = 0x8042_A050;
+/// Module data at `0x8042_C1A0`.
+const DATA_8042C1A0: usize = 0x8042_C1A0;
+/// Module data at `0x80B7_8C80`.
+const FLAG_80B78C80: usize = 0x80B7_8C80;
+/// Module data at `0x80B7_8C88`.
+const TBL_80B78C88: usize = 0x80B7_8C88;
+/// Module data at `0x80B7_8AB8`.
+const TBL_80B78AB8: usize = 0x80B7_8AB8;
+/// Module data at `0x80B7_8CA8`.
+const FLAG_80B78CA8: usize = 0x80B7_8CA8;
+/// Module data at `0x80B7_8CB0`.
+const TBL_80B78CB0: usize = 0x80B7_8CB0;
+/// Module data at `0x80B7_8CD0`.
+const FLAG_80B78CD0: usize = 0x80B7_8CD0;
+/// Module data at `0x80B7_8CD8`.
+const TBL_80B78CD8: usize = 0x80B7_8CD8;
+/// Module data at `0x80B7_8D18`.
+const FLAG_80B78D18: usize = 0x80B7_8D18;
+/// Module data at `0x80B7_8D20`.
+const TBL_80B78D20: usize = 0x80B7_8D20;
+/// Module data at `0x80B3_2040`.
+const TBL_80B32040: usize = 0x80B3_2040;
+/// Module data at `0x80B7_8D40`.
+const FLAG_80B78D40: usize = 0x80B7_8D40;
+/// Module data at `0x80B7_8D48`.
+const TBL_80B78D48: usize = 0x80B7_8D48;
+/// Module data at `0x8042_CC8C`.
+const DATA_8042CC8C: usize = 0x8042_CC8C;
+/// Module data at `0x80B6_8BF8`.
+const VTABLE_80B68BF8: u32 = 0x80B6_8BF8;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x80A2_FC30`.
+const DATA_80A2FC30: usize = 0x80A2_FC30;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnemyMng, DaEnTogeMet, TogeHit};
 
 /// `dBc_c::checkObjBg( float, float, unsigned char, unsigned char )`.
@@ -26,20 +105,20 @@ use super::common_ag::*;
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
-const STATE_TURN: usize = W96_NAME_80B78B28;
-const STATE_WIND_TURN: usize = W96_NAME_80B78B68;
-const STR_WALK: usize = W96_STR_80B68BDC;
-const STATE_WALK: usize = W96_NAME_80B78AE8;
-const F_0: usize = W131_DAT_80B32008;
-const F_NEG_3: usize = W131_DAT_80B3208C;
-const F_NEG_0_1875: usize = W131_DAT_80B32090;
-const F_NEG_384: usize = W131_DAT_80B32080;
-const F_4500: usize = W131_DAT_80B32084;
-const F_1: usize = W143_F32_80B32004;
-const STATE_DIE_BREAK: usize = W96_NAME_80B78BA8;
-const STR_MET_TOGE: usize = EN115_STR_80B68BD0;
-const STR_G3D_MET_TOGE_BRRES: usize = EN115_STR_80B68BBC;
-const STR_MET_TOGE_SHELL: usize = EN115_STR_80B68BE4;
+const STATE_TURN: usize = NAME_80B78B28;
+const STATE_WIND_TURN: usize = NAME_80B78B68;
+const STR_WALK: usize = STR_80B68BDC;
+const STATE_WALK: usize = NAME_80B78AE8;
+const F_0: usize = DATA_80B32008;
+const F_NEG_3: usize = DATA_80B3208C;
+const F_NEG_0_1875: usize = DATA_80B32090;
+const F_NEG_384: usize = DATA_80B32080;
+const F_4500: usize = DATA_80B32084;
+const F_1: usize = F32_80B32004;
+const STATE_DIE_BREAK: usize = NAME_80B78BA8;
+const STR_MET_TOGE: usize = STR_80B68BD0;
+const STR_G3D_MET_TOGE_BRRES: usize = STR_80B68BBC;
+const STR_MET_TOGE_SHELL: usize = STR_80B68BE4;
 const F_0_2: usize = 0x80B3_2008;
 const F_10: usize = 0x80B3_2048;
 const F_11: usize = 0x80B3_204C;
@@ -197,7 +276,7 @@ pub unsafe fn da_en_toge_met_execute_state_turn(this: usize) {
     let act = DActor::at(this);
     invoke_slot(this + 0x544, 0x1C);
     let index = (act.facing() ^ 1) as usize;
-    let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
+    let step = read_i16(DATA_8042C1A4 + index * 2) as i32;
     if call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,
@@ -241,7 +320,7 @@ pub unsafe fn da_en_toge_met_execute_state_wind_turn(this: usize) {
     let phase = act.action_state();
     if phase == 1 {
         let index = (act.facing() ^ 1) as usize;
-        let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
+        let step = read_i16(DATA_8042C1A4 + index * 2) as i32;
         call3(
             S_LIB_CHASE_ANGLE,
             (this + 0x102) as u32,
@@ -253,7 +332,7 @@ pub unsafe fn da_en_toge_met_execute_state_wind_turn(this: usize) {
         }
     } else if phase == 2 {
         let index = act.facing() as usize;
-        let step = read_i16(W96_DATA_8042C1A4 + index * 2) as i32;
+        let step = read_i16(DATA_8042C1A4 + index * 2) as i32;
         if call3(
             S_LIB_CHASE_ANGLE,
             (this + 0x102) as u32,
@@ -341,10 +420,10 @@ pub unsafe fn da_en_toge_met_execute_state_die_break(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     if act.facing() == en.unk_459() {
-        let next = ((tog.sidestep_angle() as u16) as i16).wrapping_add(read_i16(W143_I16_8042C2DC));
+        let next = ((tog.sidestep_angle() as u16) as i16).wrapping_add(read_i16(I16_8042C2DC));
         tog.set_sidestep_angle((next as u16) as i16);
     } else {
-        let next = ((tog.sidestep_angle() as u16) as i16).wrapping_sub(read_i16(W143_I16_8042C2DC));
+        let next = ((tog.sidestep_angle() as u16) as i16).wrapping_sub(read_i16(I16_8042C2DC));
         tog.set_sidestep_angle((next as u16) as i16);
     }
 
@@ -352,7 +431,7 @@ pub unsafe fn da_en_toge_met_execute_state_die_break(this: usize) {
     let _ = call1(D_EN_POS_MOVE, this as u32);
 
     let index = en.unk_459() as usize;
-    let step = read_i16(rel(W143_TABLE_80B32094) + index * 2);
+    let step = read_i16(rel(TABLE_80B32094) + index * 2);
     body.angle().set_y((body.angle().y().wrapping_add(step) as u16) as i16);
     let _ = call3_f64(
         DO_STUFF_AND_MARK_DEAD,
@@ -386,7 +465,7 @@ pub unsafe fn da_en_toge_met_execute_state_die_break(this: usize) {
 ///
 /// # Confidence
 /// high - the callback shape is identical to the other translated pairs.
-pub unsafe fn da_en_toge_met_create_80b12bc0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_toge_met_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -418,8 +497,8 @@ pub unsafe fn da_en_toge_met_create_80b12bc0(state: usize, mode: i32) -> usize {
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - the instruction sequence matches [`da_en_toge_met_create_80b12bc0`] exactly.
-pub unsafe fn da_en_toge_met_create_80b12c20(state: usize, mode: i32) -> usize {
+/// high - the instruction sequence matches [`s_f_state_id_da_en_toge_met_destruct`] exactly.
+pub unsafe fn s_f_state_virtual_id_da_en_toge_met_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -536,7 +615,7 @@ pub unsafe fn fn_80b12d80(node: usize) -> usize {
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
 /// `strrchr`/`strcmp`, but the `+0x20` name accessor is inferred from the
 /// call shape.
-pub unsafe fn da_en_toge_met_post_delete(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_toge_met_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -571,7 +650,7 @@ pub unsafe fn da_en_toge_met_post_delete(name_object: usize, other: usize) -> bo
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_toge_met_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_toge_met_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -597,7 +676,7 @@ pub unsafe fn da_en_toge_met_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_toge_met_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_toge_met_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -704,7 +783,7 @@ pub unsafe fn fn_80b102a0(this: usize, other: usize, hit: usize) {
         return;
     }
     let object = invoke_slot(multi.state_mgr_addr() as usize, 0x28) as usize;
-    if w96_slot2(object, 0x14, rel(W96_NAME_80B78BE4) as u32) != 0 {
+    if w96_slot2(object, 0x14, rel(NAME_80B78BE4) as u32) != 0 {
         return;
     }
     let node = tog.side();
@@ -756,7 +835,7 @@ pub unsafe fn fn_80b10440(this: usize, out: usize) -> u32 {
     loop {
         let mut actor = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, kind, 0) as usize;
         while actor != 0 {
-            let hidden = platform::read_u8(actor + 0xB) != 0;
+            let hidden = DaEnTogeMet::at(actor as usize).unk_b() != 0;
             let skip = hidden || (kind != 0x47 && DBaseActor::at(actor).speed().y() == 0.0);
             if !skip {
                 let box_a = GuestLocal::new([DBaseActor::at(actor).pos().x() - 8.0f32, DBaseActor::at(actor).pos().y()]);
@@ -818,19 +897,19 @@ pub unsafe fn fn_80b10940(this: usize) {
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    if platform::read_u8(rel(W96_FLAG_80B78C58)) == 0 {
-        write_f32(rel(W96_TBL_80B78C60), 0.0);
+    if platform::read_u8(rel(FLAG_80B78C58)) == 0 {
+        write_f32(rel(TBL_80B78C60), 0.0);
         // observed 0x80B10984 `lfs r1,0x4c(r31)` (0x80B32014 = 8.0), stored at +4/+0x18.
-    write_f32(rel(W96_TBL_80B78C60) + 0x04, 8.0);
-        write_f32(rel(W96_TBL_80B78C60) + 0x08, -8.0);
-        write_f32(rel(W96_TBL_80B78C60) + 0x0C, 0.0);
-        write_f32(rel(W96_TBL_80B78C60) + 0x10, 0.0);
-        write_f32(rel(W96_TBL_80B78C60) + 0x14, -8.0);
-        write_f32(rel(W96_TBL_80B78C60) + 0x18, 8.0);
-        write_f32(rel(W96_TBL_80B78C60) + 0x1C, 0.0);
-        platform::write_u8(rel(W96_FLAG_80B78C58), 1);
+    write_f32(rel(TBL_80B78C60) + 0x04, 8.0);
+        write_f32(rel(TBL_80B78C60) + 0x08, -8.0);
+        write_f32(rel(TBL_80B78C60) + 0x0C, 0.0);
+        write_f32(rel(TBL_80B78C60) + 0x10, 0.0);
+        write_f32(rel(TBL_80B78C60) + 0x14, -8.0);
+        write_f32(rel(TBL_80B78C60) + 0x18, 8.0);
+        write_f32(rel(TBL_80B78C60) + 0x1C, 0.0);
+        platform::write_u8(rel(FLAG_80B78C58), 1);
     }
-    let manager = platform::read_u32(W96_DATA_80429F10) as usize;
+    let manager = platform::read_u32(DATA_80429F10) as usize;
     let count = DEnemyMng::at(manager).unk_158();
     call3(
         D_ENEMY_MNG_BREAKDOWN_SE,
@@ -846,7 +925,7 @@ pub unsafe fn fn_80b10940(this: usize) {
             D_SCORE_MNG_UN_KNOWN_SCORE_SET,
             0.0,
             24.0,
-            platform::read_u32(W96_DATA_8042A050),
+            platform::read_u32(DATA_8042A050),
             this as u32,
             frames as u32,
         );
@@ -860,7 +939,7 @@ pub unsafe fn fn_80b10940(this: usize) {
     let wrapped = (body.angle().x() as u16).wrapping_add(0xDFFF);
     if 0xBFFE < wrapped {
         velocity_x =
-            platform::read_u8(W96_DATA_8042C1A0 + side as usize) as i8 as f32;
+            platform::read_u8(DATA_8042C1A0 + side as usize) as i8 as f32;
         velocity_z = 3.0;
     }
     tog.set_unk_5cb(side);
@@ -898,21 +977,21 @@ pub unsafe fn fn_80b10b20(this: usize) -> bool {
     let tog = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    if platform::read_u8(rel(W96_FLAG_80B78C80)) == 0 {
-        write_f32(rel(W96_TBL_80B78C88), 0.0);
+    if platform::read_u8(rel(FLAG_80B78C80)) == 0 {
+        write_f32(rel(TBL_80B78C88), 0.0);
         // observed 0x80B10B50 `lfs r1,0x68(r7)` (0x80B32030 = -16.0).
-    write_f32(rel(W96_TBL_80B78C88) + 0x04, -16.0);
-        write_f32(rel(W96_TBL_80B78C88) + 0x08, 16.0);
-        write_f32(rel(W96_TBL_80B78C88) + 0x0C, 0.0);
-        write_f32(rel(W96_TBL_80B78C88) + 0x10, 0.0);
-        write_f32(rel(W96_TBL_80B78C88) + 0x14, 16.0);
-        write_f32(rel(W96_TBL_80B78C88) + 0x18, -16.0);
-        write_f32(rel(W96_TBL_80B78C88) + 0x1C, 0.0);
-        platform::write_u8(rel(W96_FLAG_80B78C80), 1);
+    write_f32(rel(TBL_80B78C88) + 0x04, -16.0);
+        write_f32(rel(TBL_80B78C88) + 0x08, 16.0);
+        write_f32(rel(TBL_80B78C88) + 0x0C, 0.0);
+        write_f32(rel(TBL_80B78C88) + 0x10, 0.0);
+        write_f32(rel(TBL_80B78C88) + 0x14, 16.0);
+        write_f32(rel(TBL_80B78C88) + 0x18, -16.0);
+        write_f32(rel(TBL_80B78C88) + 0x1C, 0.0);
+        platform::write_u8(rel(FLAG_80B78C80), 1);
     }
     let side = tog.side() as usize;
-    let x = body.pos().x() + read_f32(rel(W96_TBL_80B78C88) + side * 8);
-    let y = body.pos().y() + read_f32(rel(W96_TBL_80B78C88) + side * 8 + 4);
+    let x = body.pos().x() + read_f32(rel(TBL_80B78C88) + side * 8);
+    let y = body.pos().y() + read_f32(rel(TBL_80B78C88) + side * 8 + 4);
     let mask = call3_f64_f64(
         D_BC_GET_UNIT_TYPE,
         x as f64,
@@ -998,8 +1077,8 @@ pub unsafe fn fn_80b10ce0(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let side = tog.side() as usize;
-    let x = read_f32(rel(W96_TBL_80B78AB8) + side * 8);
-    let y = read_f32(rel(W96_TBL_80B78AB8) + side * 8 + 4);
+    let x = read_f32(rel(TBL_80B78AB8) + side * 8);
+    let y = read_f32(rel(TBL_80B78AB8) + side * 8 + 4);
     if act.facing() == 0 {
         body.speed().set_x(x);
         body.speed().set_y(y);
@@ -1035,44 +1114,44 @@ pub unsafe fn fn_80b10ce0(this: usize) {
 pub unsafe fn fn_80b10d50(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let body = DBaseActor::at(this);
-    if platform::read_u8(rel(W96_FLAG_80B78CA8)) == 0 {
-        write_f32(rel(W96_TBL_80B78CB0), 0.0);
-        write_f32(rel(W96_TBL_80B78CB0) + 0x04, -8.0);
-        write_f32(rel(W96_TBL_80B78CB0) + 0x08, 8.0);
-        write_f32(rel(W96_TBL_80B78CB0) + 0x0C, 0.0);
-        write_f32(rel(W96_TBL_80B78CB0) + 0x10, 0.0);
-        write_f32(rel(W96_TBL_80B78CB0) + 0x14, 8.0);
-        write_f32(rel(W96_TBL_80B78CB0) + 0x18, -8.0);
-        write_f32(rel(W96_TBL_80B78CB0) + 0x1C, 0.0);
-        platform::write_u8(rel(W96_FLAG_80B78CA8), 1);
+    if platform::read_u8(rel(FLAG_80B78CA8)) == 0 {
+        write_f32(rel(TBL_80B78CB0), 0.0);
+        write_f32(rel(TBL_80B78CB0) + 0x04, -8.0);
+        write_f32(rel(TBL_80B78CB0) + 0x08, 8.0);
+        write_f32(rel(TBL_80B78CB0) + 0x0C, 0.0);
+        write_f32(rel(TBL_80B78CB0) + 0x10, 0.0);
+        write_f32(rel(TBL_80B78CB0) + 0x14, 8.0);
+        write_f32(rel(TBL_80B78CB0) + 0x18, -8.0);
+        write_f32(rel(TBL_80B78CB0) + 0x1C, 0.0);
+        platform::write_u8(rel(FLAG_80B78CA8), 1);
     }
-    if platform::read_u8(rel(W96_FLAG_80B78CD0)) == 0 {
-        write_f32(rel(W96_TBL_80B78CD8), 8.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x04, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x08, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x0C, 8.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x10, -8.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x14, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x18, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x1C, -8.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x20, -8.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x24, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x28, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x2C, -8.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x30, 8.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x34, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x38, 0.0);
-        write_f32(rel(W96_TBL_80B78CD8) + 0x3C, 8.0);
-        platform::write_u8(rel(W96_FLAG_80B78CD0), 1);
+    if platform::read_u8(rel(FLAG_80B78CD0)) == 0 {
+        write_f32(rel(TBL_80B78CD8), 8.0);
+        write_f32(rel(TBL_80B78CD8) + 0x04, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x08, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x0C, 8.0);
+        write_f32(rel(TBL_80B78CD8) + 0x10, -8.0);
+        write_f32(rel(TBL_80B78CD8) + 0x14, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x18, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x1C, -8.0);
+        write_f32(rel(TBL_80B78CD8) + 0x20, -8.0);
+        write_f32(rel(TBL_80B78CD8) + 0x24, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x28, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x2C, -8.0);
+        write_f32(rel(TBL_80B78CD8) + 0x30, 8.0);
+        write_f32(rel(TBL_80B78CD8) + 0x34, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x38, 0.0);
+        write_f32(rel(TBL_80B78CD8) + 0x3C, 8.0);
+        platform::write_u8(rel(FLAG_80B78CD0), 1);
     }
     let side = tog.side() as usize;
     let row = tog.row() as usize;
-    let corner = rel(W96_TBL_80B78CD8) + row * 0x20 + side * 8;
+    let corner = rel(TBL_80B78CD8) + row * 0x20 + side * 8;
     let mut x = body.pos().x()
-        + read_f32(rel(W96_TBL_80B78CB0) + side * 8)
+        + read_f32(rel(TBL_80B78CB0) + side * 8)
         + read_f32(corner);
     let mut y = body.pos().y()
-        + read_f32(rel(W96_TBL_80B78CB0) + side * 8 + 4)
+        + read_f32(rel(TBL_80B78CB0) + side * 8 + 4)
         + read_f32(corner + 4);
     let step_x = read_f32(corner) * 0.03125;
     let step_y = read_f32(corner + 4) * 0.03125;
@@ -1203,22 +1282,22 @@ pub unsafe fn fn_80b11020(this: usize) {
 /// medium - the probe sequence and every table index are literal.
 pub unsafe fn fn_80b110f0(out: usize, this: usize) {
     let speed = DBaseActor::at(this).speed();
-    if platform::read_u8(rel(W96_FLAG_80B78D18)) == 0 {
-        write_f32(rel(W96_TBL_80B78D20), 0.0);
-        write_f32(rel(W96_TBL_80B78D20) + 0x04, -8.0);
-        write_f32(rel(W96_TBL_80B78D20) + 0x08, 8.0);
-        write_f32(rel(W96_TBL_80B78D20) + 0x0C, 0.0);
-        write_f32(rel(W96_TBL_80B78D20) + 0x10, 0.0);
-        write_f32(rel(W96_TBL_80B78D20) + 0x14, 8.0);
-        write_f32(rel(W96_TBL_80B78D20) + 0x18, -8.0);
-        write_f32(rel(W96_TBL_80B78D20) + 0x1C, 0.0);
-        platform::write_u8(rel(W96_FLAG_80B78D18), 1);
+    if platform::read_u8(rel(FLAG_80B78D18)) == 0 {
+        write_f32(rel(TBL_80B78D20), 0.0);
+        write_f32(rel(TBL_80B78D20) + 0x04, -8.0);
+        write_f32(rel(TBL_80B78D20) + 0x08, 8.0);
+        write_f32(rel(TBL_80B78D20) + 0x0C, 0.0);
+        write_f32(rel(TBL_80B78D20) + 0x10, 0.0);
+        write_f32(rel(TBL_80B78D20) + 0x14, 8.0);
+        write_f32(rel(TBL_80B78D20) + 0x18, -8.0);
+        write_f32(rel(TBL_80B78D20) + 0x1C, 0.0);
+        platform::write_u8(rel(FLAG_80B78D18), 1);
     }
     let lane = crate::game::layouts::DaEnTogeMet::at(this as usize).lane() as usize;
     // observed: `lwzx r28,r3,r0` - a word table at `0x80B32040` indexed by
     // `+0x5C8 * 4` (negated with `neg` when the lane is set).
     let mut step = platform::read_i32(
-        rel(W96_TBL_80B32040) + crate::game::layouts::DaEnTogeMet::at(this as usize).row() as usize * 4,
+        rel(TBL_80B32040) + crate::game::layouts::DaEnTogeMet::at(this as usize).row() as usize * 4,
     );
     if lane != 0 {
         step = step.wrapping_neg();
@@ -1226,14 +1305,14 @@ pub unsafe fn fn_80b110f0(out: usize, this: usize) {
     // observed: `lwzx` from `0x80B31FF8` (`W96_TRAIL_LANE`) by `lane * 4`,
     // unchecked, then `<< 3`.
     let entry = (platform::read_u32(rel(0x80B3_1FF8usize) + lane * 4) << 3) as usize;
-    let base_x = speed.x() + read_f32(this + 0x5EC + entry);
-    let base_y = speed.y() + read_f32(this + 0x5F0 + entry);
+    let base_x = speed.x() + read_f32(this + DaEnTogeMet::OFFSET_TRAIL + entry);
+    let base_y = speed.y() + read_f32(this + DaEnTogeMet::OFFSET_UNK_5F0 + entry);
     let mut side = crate::game::layouts::DaEnTogeMet::at(this as usize).side() as i32;
     let before = side;
     let mask = call3_f64_f64(
         D_BC_GET_UNIT_TYPE,
-        (base_x + read_f32(rel(W96_TBL_80B78D20) + side as usize * 8)) as f64,
-        (base_y + read_f32(rel(W96_TBL_80B78D20) + side as usize * 8 + 4)) as f64,
+        (base_x + read_f32(rel(TBL_80B78D20) + side as usize * 8)) as f64,
+        (base_y + read_f32(rel(TBL_80B78D20) + side as usize * 8 + 4)) as f64,
         crate::game::layouts::DActor::at(this as usize).layer() as u32,
     );
     if (mask & 0x803D) == 0 {
@@ -1241,8 +1320,8 @@ pub unsafe fn fn_80b110f0(out: usize, this: usize) {
     } else {
         let mask = call3_f64_f64(
             D_BC_GET_UNIT_TYPE,
-            (base_x - read_f32(rel(W96_TBL_80B78D20) + side as usize * 8)) as f64,
-            (base_y - read_f32(rel(W96_TBL_80B78D20) + side as usize * 8 + 4)) as f64,
+            (base_x - read_f32(rel(TBL_80B78D20) + side as usize * 8)) as f64,
+            (base_y - read_f32(rel(TBL_80B78D20) + side as usize * 8 + 4)) as f64,
             crate::game::layouts::DActor::at(this as usize).layer() as u32,
         );
         if (mask & 0x3D) != 0 {
@@ -1253,8 +1332,8 @@ pub unsafe fn fn_80b110f0(out: usize, this: usize) {
         crate::game::layouts::DaEnTogeMet::at(this as usize).set_side(side as u8);
         w96_store_side(this, side as u8);
     }
-    write_f32(out, speed.x() + read_f32(this + 0x5EC + entry));
-    write_f32(out + 4, speed.y() + read_f32(this + 0x5F0 + entry));
+    write_f32(out, speed.x() + read_f32(this + DaEnTogeMet::OFFSET_TRAIL + entry));
+    write_f32(out + 4, speed.y() + read_f32(this + DaEnTogeMet::OFFSET_UNK_5F0 + entry));
 }
 
 /// Pushes a new trail point onto the lane chosen by the lane flag.
@@ -1315,8 +1394,8 @@ pub unsafe fn fn_80b11300(this: usize, source: usize) {
 pub unsafe fn fn_80b11360(this: usize, source: usize) {
     let tog = DaEnTogeMet::at(this);
     for index in (0..126usize).rev() {
-        let word = platform::read_u32(this + 0x5EC + index * 4);
-        platform::write_u32(this + 0x5F4 + index * 4, word);
+        let word = platform::read_u32(this + DaEnTogeMet::OFFSET_TRAIL + index * 4);
+        platform::write_u32(this + DaEnTogeMet::OFFSET_UNK_5F4 + index * 4, word);
     }
     tog.set_trail(platform::read_u32(source));
     tog.set_unk_5f0(platform::read_u32(source + 4));
@@ -1347,8 +1426,8 @@ pub unsafe fn fn_80b11360(this: usize, source: usize) {
 pub unsafe fn fn_80b11480(this: usize, source: usize) {
     let tog = DaEnTogeMet::at(this);
     for index in 0..126usize {
-        let word = platform::read_u32(this + 0x5F4 + index * 4);
-        platform::write_u32(this + 0x5EC + index * 4, word);
+        let word = platform::read_u32(this + DaEnTogeMet::OFFSET_UNK_5F4 + index * 4);
+        platform::write_u32(this + DaEnTogeMet::OFFSET_TRAIL + index * 4, word);
     }
     tog.set_trail_far_x(f32::from_bits(platform::read_u32(source)));
     tog.set_trail_far_y(f32::from_bits(platform::read_u32(source + 4)));
@@ -1381,16 +1460,16 @@ pub unsafe fn fn_80b11780(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    if platform::read_u8(rel(W96_FLAG_80B78D40)) == 0 {
-        write_f32(rel(W96_TBL_80B78D48), -10.0);
-        write_f32(rel(W96_TBL_80B78D48) + 0x04, 18.0);
-        write_f32(rel(W96_TBL_80B78D48) + 0x08, 10.0);
-        write_f32(rel(W96_TBL_80B78D48) + 0x0C, 18.0);
-        write_f32(rel(W96_TBL_80B78D48) + 0x10, -10.0);
-        write_f32(rel(W96_TBL_80B78D48) + 0x14, -2.0);
-        write_f32(rel(W96_TBL_80B78D48) + 0x18, 10.0);
-        write_f32(rel(W96_TBL_80B78D48) + 0x1C, -2.0);
-        platform::write_u8(rel(W96_FLAG_80B78D40), 1);
+    if platform::read_u8(rel(FLAG_80B78D40)) == 0 {
+        write_f32(rel(TBL_80B78D48), -10.0);
+        write_f32(rel(TBL_80B78D48) + 0x04, 18.0);
+        write_f32(rel(TBL_80B78D48) + 0x08, 10.0);
+        write_f32(rel(TBL_80B78D48) + 0x0C, 18.0);
+        write_f32(rel(TBL_80B78D48) + 0x10, -10.0);
+        write_f32(rel(TBL_80B78D48) + 0x14, -2.0);
+        write_f32(rel(TBL_80B78D48) + 0x18, 10.0);
+        write_f32(rel(TBL_80B78D48) + 0x1C, -2.0);
+        platform::write_u8(rel(FLAG_80B78D40), 1);
     }
     let angle = if act.facing() == 1 {
         body.angle().x()
@@ -1401,14 +1480,14 @@ pub unsafe fn fn_80b11780(this: usize) {
     let sine = call1_f64_ret_f64(MATH_COS_F_IDX, ((angle as u16) as f32 * W96_ANGLE_UNIT) as f64) as f32;
     let cosine =
         call1_f64_ret_f64(MATH_SIN_F_IDX, ((angle as u16) as f32 * W96_ANGLE_UNIT) as f64) as f32;
-    let corner_0x = read_f32(rel(W96_TBL_80B78D48));
-    let corner_0y = read_f32(rel(W96_TBL_80B78D48) + 0x04);
-    let corner_1x = read_f32(rel(W96_TBL_80B78D48) + 0x08);
-    let corner_1y = read_f32(rel(W96_TBL_80B78D48) + 0x0C);
-    let corner_2x = read_f32(rel(W96_TBL_80B78D48) + 0x10);
-    let corner_2y = read_f32(rel(W96_TBL_80B78D48) + 0x14);
-    let corner_3x = read_f32(rel(W96_TBL_80B78D48) + 0x18);
-    let corner_3y = read_f32(rel(W96_TBL_80B78D48) + 0x1C);
+    let corner_0x = read_f32(rel(TBL_80B78D48));
+    let corner_0y = read_f32(rel(TBL_80B78D48) + 0x04);
+    let corner_1x = read_f32(rel(TBL_80B78D48) + 0x08);
+    let corner_1y = read_f32(rel(TBL_80B78D48) + 0x0C);
+    let corner_2x = read_f32(rel(TBL_80B78D48) + 0x10);
+    let corner_2y = read_f32(rel(TBL_80B78D48) + 0x14);
+    let corner_3x = read_f32(rel(TBL_80B78D48) + 0x18);
+    let corner_3y = read_f32(rel(TBL_80B78D48) + 0x1C);
     let x_1 = sine * corner_1x - cosine * corner_1y;
     let y_1 = cosine * corner_0x + sine * corner_0y;
     let x_0 = sine * corner_0x - cosine * corner_0y;
@@ -1534,8 +1613,8 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
     w90_call6_f64x2(
         D_SCORE_MNG_SCORE_SET,
         24.0,
-        read_f32(W96_DATA_8042CC8C) as f64,
-        platform::read_u32(W96_DATA_8042A050),
+        read_f32(DATA_8042CC8C) as f64,
+        platform::read_u32(DATA_8042A050),
         this as u32,
         1,
         0,
@@ -1567,7 +1646,7 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
     );
     let side = if behind { 0u8 } else { 1u8 };
     tog.set_unk_5cb(side);
-    body.speed().set_x(platform::read_u8(W96_DATA_8042C1A0 + side as usize) as i8 as f32);
+    body.speed().set_x(platform::read_u8(DATA_8042C1A0 + side as usize) as i8 as f32);
     body.speed().set_y(3.0);
     body.speed().set_z(0.0);
     act.set_unk_390(true);
@@ -1597,22 +1676,22 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
 /// # Confidence
 /// high - the size, the vtable, the pool parameters and every call are
 /// literal.
-pub unsafe fn da_en_toge_met_c_class_init() -> usize {
+pub unsafe fn da_en_toge_met_c_class_init_80b0fd70() -> usize {
     let object = call1(F_BASE_NW, 0x7F8) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(EN115_VT_80B68BF8));
+        platform::write_u32(object + 0x60, rel(VTABLE_80B68BF8));
         call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
         platform::write_u32(object + 0x540, 0);
         call1(MDL_CT, (object + 0x544) as u32);
         call1(FANM_CT, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, rel(EN115_VT_80B330E0));
+        platform::write_u32(object + 0x584, rel(VTABLE_80B330E0));
         call1(SMDL_CT, (object + 0x5BC) as u32);
         platform::write_u8(object + 0x5CA, 0);
         call5(
             CONSTRUCT_ARRAY,
             (object + 0x5EC) as u32,
-            rel(EN115_DAT_80A2FC30) as u32,
+            rel(DATA_80A2FC30) as u32,
             rel(EN115_FN_80A00240) as u32,
             8,
             0x40,

@@ -6,6 +6,23 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DaEnSyncroBarnar};
+
+/// Table of 12-byte records indexed by the byte at +0x348 for the destructor forwarder.
+const DISPATCH_TABLE: usize = 0x80B3_1D50;
+/// Float the biased +0x39C word is multiplied by to give the +0x99C frame timer.
+const TIMER_SCALE: usize = 0x80B3_1D94;
+/// Double subtracted from the converted +0x39C word before scaling.
+const TIMER_BIAS: usize = 0x80B3_1DA0;
+/// Float divisor that turns the +0x99C timer into the +0x9A0 timer.
+const TIMER_DIV_1: usize = 0x80B3_1D84;
+/// Float divisor that turns the +0x9A0 timer into the +0x9A4 timer.
+const TIMER_DIV_2: usize = 0x80B3_1D98;
+/// Module data at `0x80B6_E994`.
+const DESC_80B6E994: usize = 0x80B6_E994;
+/// Module data at `0x80B6_E954`.
+const DESC_80B6E954: usize = 0x80B6_E954;
 
 
 /// SyncroBarnar step: copies the matched class-`0x99` record id and seeds the
@@ -31,9 +48,10 @@ use crate::game::enemies::*;
 /// a leftover register fill: the callee is the one-argument recursive search
 /// [`fn_80b0ac50`], so the port passes one argument.
 pub unsafe fn da_en_syncro_barnar_execute_state_syncro(this: usize) {
+    let syncro = DaEnSyncroBarnar::at(this);
     let found = platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, 0));
     if found != 0 {
-        platform::write_u32(this + 0x9B4, platform::read_u32(found));
+        syncro.set_record_id(platform::read_u32(found));
         fn_80b0abf0(this, found);
     }
 }
@@ -60,18 +78,18 @@ pub unsafe fn da_en_syncro_barnar_execute_state_syncro(this: usize) {
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - identical to [`fn_80b091f0`].
-pub unsafe fn fn_80b0b450(this: usize, mode: i32) -> usize {
+/// high - identical to [`s_f_state_virtual_id_da_en_super_big_pile_left_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_syncro_barnar_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
 }
 
-/// Second copy of [`fn_80b0b450`].
+/// Second copy of [`s_f_state_virtual_id_da_en_syncro_barnar_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0b4b0` at `0x80B0B4B0` (92 bytes)
@@ -86,18 +104,18 @@ pub unsafe fn fn_80b0b450(this: usize, mode: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80b0b450`].
+/// Same two calls as [`s_f_state_virtual_id_da_en_syncro_barnar_destruct`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80b0b450`].
+/// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_syncro_barnar_destruct`].
 pub unsafe fn fn_80b0b4b0(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
@@ -124,7 +142,7 @@ pub unsafe fn fn_80b0b4b0(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the returned address is literal.
 pub unsafe fn fn_80b0b510() -> usize {
-    crate::platform::rel(W97_DESC_80B6E994)
+    crate::platform::rel(DESC_80B6E994)
 }
 
 /// Returns the BSS descriptor at `0x80B6E954`.
@@ -146,7 +164,7 @@ pub unsafe fn fn_80b0b510() -> usize {
 /// # Confidence
 /// high - the returned address is literal.
 pub unsafe fn fn_80b0b520() -> usize {
-    crate::platform::rel(W97_DESC_80B6E954)
+    crate::platform::rel(DESC_80B6E954)
 }
 
 /// Five-link `+0x30` chain walker of the `0x528` family.
@@ -176,7 +194,7 @@ pub unsafe fn fn_80b0b520() -> usize {
 pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = AgOwnerChainNode::at(object).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let predicate = platform::read_u32(vtable + 0x0C) as usize;
         if call1(predicate, child as u32) != 0 {
@@ -186,7 +204,7 @@ pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
     }
     // observed 0x80B0B6C4/0x80B0B6C8: after the five unrolled tests the tail
     // recurses on the sixth `+0x30` link (`lwz r3,0x30(r31); bl self`).
-    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || fn_80b0b610(platform::read_u32(object + 0x30) as usize))
+    platform::in_frame(crate::platform::rel(0x80B0_B610u32), || fn_80b0b610(AgOwnerChainNode::at(object).owner() as usize))
 }
 
 /// `:`-suffix name predicate of the `0x528` family.
@@ -212,9 +230,9 @@ pub unsafe fn fn_80b0b610(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal, but the two string helpers are identified by
 /// their call shape rather than by name.
-pub unsafe fn fn_80b0b6f0(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_syncro_barnar_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
-    let first = call2(FN_802E1C40, name as u32, 0x3A) as usize;
+    let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
         rhs = first + 1;
     }
@@ -223,9 +241,9 @@ pub unsafe fn fn_80b0b6f0(object: usize, name: usize) -> bool {
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let lhs = call1(get_name, object as u32) as usize;
 
-    let second = call2(FN_802E1C40, lhs as u32, 0x3A) as usize;
+    let second = call2(STRRCHR, lhs as u32, 0x3A) as usize;
     // observed: the original adds one even when the search returned null.
-    call2(FN_802E1AB4, (second + 1) as u32, rhs as u32) == 0
+    call2(STRCMP, (second + 1) as u32, rhs as u32) == 0
 }
 
 /// Resets the four embedded holders of the big `0x80B0B000`-bucket actor.
@@ -257,30 +275,31 @@ pub unsafe fn fn_80b0b6f0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// high - the four groups, the six releases and the `mode` guard are literal.
 pub unsafe fn fn_80b0b020(this: usize, mode: i32) -> usize {
+    let syncro = DaEnSyncroBarnar::at(this);
     if this != 0 {
-        platform::write_u32(this + 0xAE0, 0x8032_9958);
-        call1(FN_8016D4B0, (this + 0xAE0) as u32);
-        call2(FN_802D7B20, (this + 0xAE0) as u32, 0);
-        platform::write_u32(this + 0x9B8, 0x8032_9958);
-        call1(FN_8016D4B0, (this + 0x9B8) as u32);
-        call2(FN_802D7B20, (this + 0x9B8) as u32, 0);
+        syncro.set_unk_ae0(0x8032_9958);
+        call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_AE0) as u32);
+        call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_AE0) as u32, 0);
+        syncro.set_unk_9b8(0x8032_9958);
+        call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_9B8) as u32);
+        call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_9B8) as u32, 0);
         if this != 0 {
-            platform::write_u32(this + 0x86C, 0x8032_9958);
-            call1(FN_8016D4B0, (this + 0x86C) as u32);
-            call2(FN_802D7B20, (this + 0x86C) as u32, 0);
-            platform::write_u32(this + 0x744, 0x8032_9958);
-            call1(FN_8016D4B0, (this + 0x744) as u32);
-            call2(FN_802D7B20, (this + 0x744) as u32, 0);
-            call2(FN_8007F810, (this + 0x62C) as u32, 0xFFFF_FFFF);
-            call2(FN_801676A0, (this + 0x5F8) as u32, 0xFFFF_FFFF);
-            call2(FN_80169D20, (this + 0x5B4) as u32, 0xFFFF_FFFF);
-            call2(FN_801676A0, (this + 0x588) as u32, 0xFFFF_FFFF);
-            call2(FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
-            call2(EN115_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-            call2(FN_80095130, this as u32, 0);
+            syncro.set_unk_86c(0x8032_9958);
+            call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_86C) as u32);
+            call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_86C) as u32, 0);
+            syncro.set_unk_744(0x8032_9958);
+            call1(LEVEL_EFFECT_CLEANUP, (this + DaEnSyncroBarnar::OFFSET_UNK_744) as u32);
+            call2(EFFECT_DT, (this + DaEnSyncroBarnar::OFFSET_UNK_744) as u32, 0);
+            call2(D_BG_CTR_DT, syncro.unk_62c_addr(), 0xFFFF_FFFF);
+            call2(ANM_TEX_SRT_DT, syncro.unk_5f8_addr(), 0xFFFF_FFFF);
+            call2(MDL_DT, syncro.unk_5b4_addr(), 0xFFFF_FFFF);
+            call2(ANM_TEX_SRT_DT, syncro.unk_588_addr(), 0xFFFF_FFFF);
+            call2(MDL_DT, syncro.unk_544_addr(), 0xFFFF_FFFF);
+            call2(D_HEAP_ALLOCATOR_DT, syncro.unk_524_addr(), 0xFFFF_FFFF);
+            call2(D_EN_DT, this as u32, 0);
         }
         if mode > 0 {
-            call1(FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this
@@ -312,14 +331,14 @@ pub unsafe fn fn_80b0b020(this: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0b7b0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_syncro_barnar_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second 48-byte state-destructor forwarder of the same run.
 ///
-/// Byte-for-byte the same body as [`fn_80b0b7b0`].
+/// Byte-for-byte the same body as [`s_f_state_id_da_en_syncro_barnar_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0b7e0` at `0x80B0B7E0` (48 bytes)
@@ -334,13 +353,13 @@ pub unsafe fn fn_80b0b7b0(param_1: u32, param_2: u32) {
 /// Calls the indirect jump stub `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80b0b7b0`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_syncro_barnar_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0b7e0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_syncro_barnar_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -370,12 +389,13 @@ pub unsafe fn fn_80b0b7e0(param_1: u32, param_2: u32) {
 /// high - the table base, the index byte and the `mulli 12` are literal at
 /// `0x80B0A8D8..0x80B0A8F0`.
 pub unsafe fn fn_80b0a8d0(this: u32) {
+    let syncro = DaEnSyncroBarnar::at(this as usize);
     // observed 0x80B0A8D8..0x80B0A8F0: index +0x348, table 0x80B31D50 in r4.
     let _ = interface_call2::<u32>(
-        crate::platform::rel(EN115_DAT_80B31D50),
+        crate::platform::rel(DISPATCH_TABLE),
         this,
-        (platform::read_u8(this as usize + 0x348) as u32).wrapping_mul(12),
-        crate::platform::rel(EN115_DAT_80B31D50) as u32,
+        (syncro.dispatch_index() as u32).wrapping_mul(12),
+        crate::platform::rel(DISPATCH_TABLE) as u32,
     );
 }
 
@@ -406,15 +426,16 @@ pub unsafe fn fn_80b0a8d0(this: u32) {
 /// medium - the conversion, both divisors and the scale are literal; the role
 /// of the source word is inferred from the three timers it feeds.
 pub unsafe fn fn_80b0abf0(this: usize, source: usize) {
+    let syncro = DaEnSyncroBarnar::at(this);
     // observed: the 0x4330 word-to-double conversion of the +0x39C word.
     let biased = f64::from_bits(
         (0x4330_0000u64 << 32) | (platform::read_u32(source + 0x39C) ^ 0x8000_0000) as u64,
     );
-    let frames = read_f32(crate::platform::rel(EN115_DAT_80B31D94)) * (biased - read_f64(crate::platform::rel(EN115_DAT_80B31DA0))) as f32;
-    write_f32(this + 0x99C, frames);
-    let first = frames / read_f32(crate::platform::rel(EN115_DAT_80B31D84));
-    write_f32(this + 0x9A0, first);
-    write_f32(this + 0x9A4, first / read_f32(crate::platform::rel(EN115_DAT_80B31D98)));
+    let frames = read_f32(crate::platform::rel(TIMER_SCALE)) * (biased - read_f64(crate::platform::rel(TIMER_BIAS))) as f32;
+    syncro.set_timer_frames(frames);
+    let first = frames / read_f32(crate::platform::rel(TIMER_DIV_1));
+    syncro.set_timer_1(first);
+    syncro.set_timer_2(first / read_f32(crate::platform::rel(TIMER_DIV_2)));
 }
 
 /// Recursively searches for an actor of class `0x99` that matches `+0x998`.
@@ -443,12 +464,13 @@ pub unsafe fn fn_80b0abf0(this: usize, source: usize) {
 /// # Confidence
 /// high - the lookup id, the compared fields and the recursion are literal.
 pub unsafe fn fn_80b0ac50(this: usize, start: usize) -> usize {
+    let syncro = DaEnSyncroBarnar::at(this);
     // observed: `li r3,0x99` with `r4` (where the search starts) passed
     // through; the recursion resumes from the object just found (`mr r4,r3`).
-    let found = call2(EN115_FN_80162D50, 0x99, start as u32) as usize;
+    let found = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x99, start as u32) as usize;
     if found == 0 {
         0
-    } else if platform::read_u32(this + 0x998) != platform::read_u32(found + 0x398) {
+    } else if syncro.match_id() != platform::read_u32(found + 0x398) {
         platform::in_frame(crate::platform::rel(0x80B0_AC50u32), || fn_80b0ac50(this, found))
     } else {
         found

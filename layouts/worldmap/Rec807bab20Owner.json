@@ -1,0 +1,17 @@
+{
+  "name": "Rec807bab20Owner",
+  "fields": [
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_98"
+    }
+  ]
+}

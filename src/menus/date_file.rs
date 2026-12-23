@@ -5,10 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DDateFile, FBase};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{DateFileElement};
+use crate::game::layouts::{DateFileRecord};
+use crate::game::layouts::{DateFileAnimation};
 
 
 /// Constructs a `dCourseTimeUp_c` screen object in place.
@@ -64,11 +67,11 @@ pub unsafe fn date_file_construct(actor: usize) -> usize {
         5
     );
     platform::write_u32(date_file.state_mgr_addr() as usize, crate::platform::rel(0x807D_4A58));
-    platform::write_u32(actor + DDateFile::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DDateFile::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_4A88));
-    platform::write_u32(actor + DDateFile::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_4AA0));
-    platform::write_u32(actor + DDateFile::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DDateFile::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DDateFile::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DDateFile::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_4A88));
+    UiStateMgr::at(actor + DDateFile::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_4AA0));
+    UiStateMgr::at(actor + DDateFile::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DDateFile::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -481,8 +484,9 @@ pub unsafe fn fn_8060f8b0(actor: usize) -> bool {
 pub unsafe fn date_file_initialize_state_initial_setup(actor: usize) {
     let date_file = DDateFile::at(actor);
     let animation = date_file.unk_ddc() as usize;
-    platform::write_u32(animation + 0x44, platform::read_u32(crate::platform::rel(0x807C_6A18usize)));
-    platform::write_u32(animation + 0x48, platform::read_u32(crate::platform::rel(0x807C_6A1Cusize)));
+    let animation_view = DateFileAnimation::at(animation);
+    animation_view.set_unk_44(platform::read_u32(crate::platform::rel(0x807C_6A18usize)));
+    animation_view.set_unk_48(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_6A1Cusize))));
     date_file.set_unk_e4e(0);
     abi_call1!(0x800C_9500, actor + DDateFile::OFFSET_LAYOUT);
     if date_file.unk_e4b() != 0 {
@@ -689,8 +693,9 @@ pub unsafe fn fn_8060fb50(this: usize) {
         return;
     }
     let camera = date_file.unk_ddc() as usize;
+    let animation_view = DateFileAnimation::at(camera);
     // observed: 0x807C6A18 is 1.0; the body runs only for `>= 1.0`.
-    if platform::read_f32(camera + 0x48) < platform::read_f32(crate::platform::rel(0x807C_6A18)) {
+    if animation_view.unk_48() < platform::read_f32(crate::platform::rel(0x807C_6A18)) {
         return;
     }
 
@@ -1051,11 +1056,12 @@ pub unsafe fn fn_80610510(screen: usize) {
     // observed: `lwz` + `extsb` sign-extends the low byte of the index word.
     let index = (date_file.unk_e44() as i32) as i8 as u32;
     let record_a = abi_call2!(0x800E_0380, manager, index) as usize;
+    let record_view = DateFileRecord::at(record_a);
     let record_b = abi_call2!(0x800E_03B0, manager, index) as usize;
     let token = call0_ret(0x800C_DC60);
 
     date_file.set_unk_e4f(0);
-    let flag_a = platform::read_u8(record_a + 2) & 1 != 0;
+    let flag_a = record_view.unk_2() & 1 != 0;
     let flag_b = platform::read_u8(record_b + 2) & 1 == 0;
     date_file.set_unk_e4a(flag_a as u8);
     date_file.set_unk_e4b(flag_b as u8);
@@ -1107,7 +1113,7 @@ pub unsafe fn fn_80610510(screen: usize) {
         if flag_b {
             crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || fn_80610320(screen, record_b));
         } else {
-            if platform::read_u8(record_a + 2) & 0x40 == 0 {
+            if record_view.unk_2() & 0x40 == 0 {
                 date_file.set_unk_e4f(1);
             }
             crate::platform::in_frame(crate::platform::rel(0x8061_0320u32), || fn_80610320(screen, record_a));

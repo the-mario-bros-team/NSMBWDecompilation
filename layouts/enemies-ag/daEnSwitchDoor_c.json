@@ -1,0 +1,38 @@
+{
+  "name": "daEnSwitchDoor_c",
+  "base": "daEnDoor_c",
+  "size": 1504,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 328,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_148"
+    },
+    {
+      "offset": 800,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_320"
+    },
+    {
+      "offset": 804,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_324"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1500,
+      "size": 4,
+      "type": "u32",
+      "name": "visible"
+    }
+  ]
+}

@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmToride, FBase};
 
@@ -224,8 +225,7 @@ pub unsafe fn da_wm_toride_create_model(actor: usize) {
             toride.heap_allocator_addr(),
             0
         );
-        platform::write_u8(
-            actor + 0x1E8 + index * 0x38,
+        WmByteCell::at(actor + DaWmToride::OFFSET_UNK_1E8 + index * 0x38).set_value(
             platform::read_u32(crate::platform::rel(0x807C_F8F8) + index * 4) as u8,
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F908)), slot as u32);

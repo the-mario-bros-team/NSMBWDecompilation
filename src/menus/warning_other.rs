@@ -9,6 +9,7 @@ pub use from_actor::*;
 
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
+    use crate::game::layouts::UiStateMgr;
     use crate::game::actor::*;
     use crate::game::layouts::{DWarningOther, LytPane};
 
@@ -52,11 +53,11 @@ pub unsafe fn warning_other_ct(this: usize) -> usize {
 
     // observed 0x800199E4..0x80019A08: four vtable/pointer words, self and 0.
     platform::write_u32(warning.state_mgr_addr() as usize, VT_80300B70);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x4, VT_802FEAF8);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x8, VT_80300BA0);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0xC, VT_80300BB8);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x10, this as u32);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_4( VT_802FEAF8);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_8( VT_80300BA0);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_c( VT_80300BB8);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_10( this as u32);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_14( 0);
 
     // observed 0x80019A0C: four arguments, the last is the BSS event object.
     let _ = call4(
@@ -453,8 +454,8 @@ pub unsafe fn warning_other_draw(this: usize) {
 ///
 /// # Confidence
 /// high - one call with one literal operand.
-pub unsafe fn warning_other_do_delete(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn warning_other_do_delete(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }
 
 /// Marks the nunchuk scene started, hides its layout and plays sound `0x82`.

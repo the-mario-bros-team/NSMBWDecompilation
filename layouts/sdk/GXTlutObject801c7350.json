@@ -1,0 +1,26 @@
+{
+  "name": "GXTlutObject801c7350",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/dvd.rs."
+}

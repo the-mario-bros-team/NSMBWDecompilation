@@ -1,0 +1,14 @@
+{
+  "name": "BtaConfigBlock801fe2a8",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/input.rs."
+}

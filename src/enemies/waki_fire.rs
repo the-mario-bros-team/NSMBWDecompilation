@@ -8,6 +8,12 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DBase, DBaseActor, DaWakiFire, WakiFireMgr, WakiFirePoint};
+
+/// Class vtable installed at +0x60 by da_waki_fire_c_class_init.
+const CLASS_VT: usize = 0x8081_0DC8;
+
 /// Drives the timer of the rectangle-gated spawner.
 ///
 /// When the player mask at `+0x3D4` is non-zero and a masked player has left
@@ -37,13 +43,14 @@ use crate::game::bases::*;
 /// `0x80747B30` is left untranslated (its export is a mangled paired-single
 /// block), so only its consumed `r3` result is modelled here.
 pub unsafe fn da_waki_fire_execute_state_waki(actor: usize) {
-    if platform::read_i32(actor + 0x3D4) > 0 && platform::in_frame(crate::platform::rel(0x8074_79E0u32), || fn_807479e0(actor)) == 0 {
+    let fire = DaWakiFire::at(actor);
+    if (fire.player_slot() as i32) > 0 && platform::in_frame(crate::platform::rel(0x8074_79E0u32), || fn_807479e0(actor)) == 0 {
         fn_80747ae0(actor);
         return;
     }
 
-    let timer = platform::read_i32(actor + 0x3D0) - 1;
-    platform::write_i32(actor + 0x3D0, timer);
+    let timer = fire.wait_timer() - 1;
+    fire.set_wait_timer(timer);
     if timer < 1 {
         // unknown: 0x80747B30 builds the effect position and spawns type
         // 0x11A; see the coverage doc for why it has no body.
@@ -80,11 +87,12 @@ pub unsafe fn da_waki_fire_execute_state_waki(actor: usize) {
 /// same shape as [`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`]'s base call.
 pub unsafe fn da_waki_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3F0) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
-        platform::call1(0x8006_6FC0, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_0DC8));
+        platform::call1(D_ACTOR_STATE_CT, object as u32);
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }
@@ -117,17 +125,18 @@ pub unsafe fn da_waki_fire_c_class_init() -> usize {
 /// # Confidence
 /// high - the call, the four stores and their arithmetic are literal.
 pub unsafe fn fn_80747940(actor: usize) {
+    let fire = DaWakiFire::at(actor);
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
     abi_call3!(
         0x8008_E890,
         stage_view(),
-        platform::read_u32(actor + 0x3D4) & 0xFF,
+        fire.player_slot() & 0xFF,
         rect.as_mut_ptr() as u32
     );
-    platform::write_f32(actor + 0x3D8, rect[0]);
-    platform::write_f32(actor + 0x3DC, rect[1]);
-    platform::write_f32(actor + 0x3E0, rect[0] + rect[2]);
-    platform::write_f32(actor + 0x3E4, rect[1] - rect[3]);
+    fire.set_rect_left(rect[0]);
+    fire.set_rect_top(rect[1]);
+    fire.set_rect_right(rect[0] + rect[2]);
+    fire.set_rect_bottom(rect[1] - rect[3]);
 }
 
 /// Reports whether every active masked player is inside the actor's rectangle.
@@ -203,20 +212,22 @@ pub unsafe fn fn_807479e0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the four comparisons and the `countLeadingZeros` shape are literal.
 pub unsafe fn fn_80747a80(actor: usize, point: usize) -> u32 {
+    let fire = DaWakiFire::at(actor);
+    let pt = WakiFirePoint::at(point);
     let x = platform::read_f32(point);
-    let y = platform::read_f32(point + 4);
-    if x < platform::read_f32(actor + 0x3D8) {
+    let y = pt.y();
+    if x < fire.rect_left() {
         return 0;
     }
-    if platform::read_f32(actor + 0x3E0) < x {
+    if fire.rect_right() < x {
         return 0;
     }
-    if platform::read_f32(actor + 0x3DC) < y {
+    if fire.rect_top() < y {
         return 0;
     }
 
     // observed: `countLeadingZeros(y < bottom) >> 5` is 1 when `y >= bottom`.
-    if y >= platform::read_f32(actor + 0x3E4) {
+    if y >= fire.rect_bottom() {
         1
     } else {
         0
@@ -245,7 +256,8 @@ pub unsafe fn fn_80747a80(actor: usize, point: usize) -> u32 {
 /// # Confidence
 /// high - a single literal store.
 pub unsafe fn fn_80747ae0(actor: usize) {
-    platform::write_u32(actor + 0x3D0, 0x1E);
+    let fire = DaWakiFire::at(actor);
+    fire.set_wait_timer(0x1E);
 }
 
 /// Reloads the wait timer from a parameter byte, with jitter.
@@ -275,22 +287,20 @@ pub unsafe fn fn_80747ae0(actor: usize) {
 /// # Confidence
 /// high - every constant and the shift are literal.
 pub unsafe fn fn_80747af0(actor: usize) {
-    let byte = (platform::read_u32(actor + 4) >> 8) & 0xFF;
+    let fire = DaWakiFire::at(actor);
+    let byte = (fire.unk_4() >> 8) & 0xFF;
     if byte != 0 {
-        platform::write_u32(actor + 0x3D0, byte * 0x1E);
+        fire.set_wait_timer((byte * 0x1E) as i32);
         return;
     }
 
-    platform::write_u32(actor + 0x3D0, 0x8C);
+    fire.set_wait_timer(0x8C);
     // observed: the first store is overwritten immediately; both are kept
     // because the C emits both.
-    platform::write_u32(
-        actor + 0x3D0,
-        (platform::read_u32(0x8042_A200) & 0x7F) + 0x8C,
-    );
+    fire.set_wait_timer(((platform::read_u32(0x8042_A200) & 0x7F) + 0x8C) as i32);
 }
 
-/// Second destructor twin of [`da_waki_ankoh_create`].
+/// Second destructor twin of [`s_f_state_virtual_id_da_waki_ankoh_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80747e20` at `0x80747E20` (88 bytes)
@@ -312,7 +322,7 @@ pub unsafe fn fn_80747af0(actor: usize) {
 ///
 /// # Confidence
 /// high - identical to the first twin, every operation literal.
-pub unsafe fn fn_80747e20(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_fire_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -351,19 +361,22 @@ pub unsafe fn fn_80747e20(state: usize, free: i32) -> usize {
 /// spawn-variant argument and the deliberate `pos[0]` height override are
 /// inferred from the instruction order.
 pub unsafe fn fn_80747b30(this: usize) {
+    let body = DBaseActor::at(this);
+    let fire = DaWakiFire::at(this);
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
     ]);
     // unknown: 0x80429E00 is a manager singleton with a step length at `+0x40`.
     let manager = platform::read_u32(0x8042_9E00) as usize;
+    let mgr = WakiFireMgr::at(manager as usize);
     // observed: 0x807CE488 = 128.0, 0x807CE48C = 0.5.
-    let bias = 128.0 + 0.5 * platform::read_f32(manager + 0x40);
+    let bias = 128.0 + 0.5 * mgr.step_length();
     // unknown: 0x800B30C0 returns the current camera height in `f1`.
     let camera = call_f32_0(0x800B_30C0);
 
-    let index = (platform::read_u32(this + 4) >> 4) & 1;
+    let index = (fire.unk_4() >> 4) & 1;
     // observed: signed-byte table at 0x8042C1A0 = `01 FF 00 00`, i.e. {+1, -1}.
     let sign = platform::read_u8(0x8042_C1A0 + index as usize) as i8 as f32;
     // observed: `pos[0]` is deliberately overwritten with the biased height.
@@ -423,7 +436,7 @@ pub unsafe fn fn_80747b30(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80747f40(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_fire_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -476,6 +489,6 @@ pub unsafe fn fn_80747f40(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80747f70(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_fire_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

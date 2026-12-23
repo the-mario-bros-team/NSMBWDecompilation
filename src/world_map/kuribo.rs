@@ -221,7 +221,7 @@ pub unsafe fn da_wm_kuribo_create_model(this: usize) {
 /// # Confidence
 /// medium - the receiver, slot and three float constants are literal; the
 /// callee's role (animation blend) is inferred.
-pub unsafe fn fn_807922c0(this: usize) {
+pub unsafe fn d_model_play_arrow_execute_state_title_open_anime_end_wait(this: usize) {
     let kuribo = DaWmKuribo::at(this);
     vmethod0(this + 0x744, 0x14);
     call_f32x3_u32x2(
@@ -316,7 +316,7 @@ pub unsafe fn fn_80792320(this: usize) {
 /// # Confidence
 /// medium - both stores, the flag and the explicit call are literal;
 /// `0x800F84C0` is printed with no arguments, so its role is inferred.
-pub unsafe fn fn_80792520(this: usize) {
+pub unsafe fn d_model_play_arrow_initialize_state_exit_anime_end_wait(this: usize) {
     let kuribo = DaWmKuribo::at(this);
     platform::call1(0x800F_84C0, this as u32);
     kuribo.set_unk_6c8((1) as i32);
@@ -348,7 +348,7 @@ pub unsafe fn fn_80792520(this: usize) {
 /// # Confidence
 /// medium - the guard, id, string and store are literal; the role of
 /// `0x800F7CA0` (animation rate) is inferred from its single float argument.
-pub unsafe fn fn_807923f0(this: usize) {
+pub unsafe fn d_model_play_arrow_initialize_state_button_change_anime_end_wait(this: usize) {
     let kuribo = DaWmKuribo::at(this);
     // observed 0x80792408..0x8079240C: r3 is still `this`.
     crate::platform::guest_fn!(0x800F_7CA0usize, fn(u32, f32))(

@@ -1,0 +1,11 @@
+{
+  "name": "dEnTorideKokoopa_c",
+  "base": "dEnBoss_c",
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1896,"size":4,"type":"u32","name":"unk_768"},
+    {"offset":1944,"size":4,"type":"u32","name":"unk_798"},
+    {"offset":2720,"size":4,"type":"u32","name":"unk_aa0"}
+  ]
+}

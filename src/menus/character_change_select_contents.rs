@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DCharacterChangeSelectContents, FBase};
 use crate::game::layouts::LytPane;
@@ -50,11 +51,11 @@ pub unsafe fn character_change_select_contents_construct(actor: usize) -> usize 
     platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_VPTR, crate::platform::rel(0x807D_1EB0));
     abi_call1!(0x800C_8950, actor + DCharacterChangeSelectContents::OFFSET_LAYOUT);
     platform::write_u32(character_change_select_contents.state_mgr_addr() as usize, crate::platform::rel(0x807D_1F30));
-    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_1F60));
-    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_1F78));
-    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_1F60));
+    UiStateMgr::at(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_1F78));
+    UiStateMgr::at(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DCharacterChangeSelectContents::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -650,7 +651,7 @@ pub unsafe fn fn_806060a0(screen: usize) {
 ///
 /// # Confidence
 /// high - the call, the visibility update and the two clears are literal.
-pub unsafe fn fn_80606140(screen: usize) {
+pub unsafe fn character_change_select_contents_initialize_state_on_stage_wait(screen: usize) {
     let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
     abi_call3!(0x800C_93D0, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, 0, 0);
     let pane = ptr_at(screen + 0x248);
@@ -682,7 +683,7 @@ pub unsafe fn fn_80606140(screen: usize) {
 ///
 /// # Confidence
 /// high - the guards, the two descriptors and the clear are literal.
-pub unsafe fn fn_80606260(screen: usize) {
+pub unsafe fn character_change_select_contents_execute_state_anime_wait(screen: usize) {
     let character_change_select_contents = DCharacterChangeSelectContents::at(screen);
     if character_change_select_contents.unk_29f() == 0 {
         if character_change_select_contents.unk_29e() != 0 {
@@ -715,7 +716,7 @@ pub unsafe fn fn_80606260(screen: usize) {
 ///
 /// # Confidence
 /// high - the query, guard and dispatch are literal.
-pub unsafe fn fn_80606300(screen: usize) {
+pub unsafe fn character_change_select_contents_execute_state_hit_anime_end_wait(screen: usize) {
     if abi_call2!(0x800C_9610, screen + DCharacterChangeSelectContents::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
         vmethod1(screen + DCharacterChangeSelectContents::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_2FA0));
     }

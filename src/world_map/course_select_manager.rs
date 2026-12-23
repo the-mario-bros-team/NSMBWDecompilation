@@ -12,7 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{CourseSelectManagerUnk52c, CourseSelectManagerUnk530, CourseSelectManagerUnk70, CourseSelectManagerUnkac, CourseSelectManagerUnkb0, CourseSelectManagerUnkb4, CourseSelectManagerUnkc0, CourseSelectManagerUnkc0Unk26c, DCourseSelectManager, DInfo, RetDSaveMngGetSaveGame, RetManageGetInstance};
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::WmByteCell;
+use crate::game::layouts::{CourseSelectManagerUnk52c, CourseSelectManagerUnk530, CourseSelectManagerUnk70, CourseSelectManagerUnkac, CourseSelectManagerUnkb0, CourseSelectManagerUnkb4, CourseSelectManagerUnkc0, CourseSelectManagerUnkc0Unk26c, DCourseSelectManager, DInfo, RecDCourseSelectManagerExecuteStateCharacterChangeWaitPad, RecDCourseSelectManagerExecuteStatePushAnimeEndWaitSub, RecDCourseSelectManagerExecuteStateTitleConfirmationButtonSelectPad, RecDCourseSelectManagerGetPlayerPowerupObject, RetDSaveMngGetSaveGame, RetManageGetInstance};
 use super::engine::*;
 
 /// `"dCourseSelectManager_c::StateID_FadeEndWait"`
@@ -241,15 +243,15 @@ pub unsafe fn d_course_select_manager_execute_state_key_wait(this: usize) {
     // 2. four-player resync. `slot` is a word index for both tables and for
     // `this`, with no bound check.
     for i in 0..4usize {
-        if platform::read_u8(this + 0x549 + i) != 0 {
-            platform::write_u8(this + 0x549 + i, 0);
+        if WmByteCell::at(this + DCourseSelectManager::OFFSET_UNK_549 + i).value() != 0 {
+            WmByteCell::at(this + DCourseSelectManager::OFFSET_UNK_549 + i).set_value(0);
             if abi_call1!(D_GAME_COM_PLAYER_ENTER_CHECK, i as u32) != 0 {
                 let slot = platform::read_u32(0x8035_4E60 + i * 4) as usize;
-                let value = platform::read_u32(this + 0x560 + i * 4);
+                let value = WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_560 + i * 4).value();
                 platform::write_u32(0x8035_4E70 + slot * 4, value);
                 abi_call2!(
                     crate::platform::rel(0x8075_9770),
-                    platform::read_u32(this + 0x518 + slot * 4),
+                    WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_518 + slot * 4).value(),
                     value
                 );
             }
@@ -614,11 +616,11 @@ pub unsafe fn fn_807c3b40(this: usize) {
 /// high - the two dependent loads and the null test are literal.
 pub unsafe fn d_course_select_manager_get_player_powerup(this: usize, player: u32) -> u32 {
     let slot_index = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
-    let object = platform::read_u32(this + slot_index * 4 + 0x518) as usize;
+    let object = WmWordCell::at(this + DCourseSelectManager::OFFSET_UNK_518 + slot_index * 4).value() as usize;
     if object == 0 {
         return 0;
     }
-    platform::read_u32(object + 0x238)
+    RecDCourseSelectManagerGetPlayerPowerupObject::at(object).unk_238()
 }
 
 /// A-type destructor: releases `this` through `0x802B9280` when both
@@ -757,8 +759,8 @@ pub unsafe fn d_course_select_manager_execute_state_push_anime_end_wait(this: us
             );
             let value = call0_ret(crate::platform::rel(0x8077_14F0)) & 0xFF;
             let sub = manager.unk_bc() as usize;
-            platform::write_u32(sub + 0xB44, value);
-            platform::write_u8(sub + 0xB4D, 1);
+            RecDCourseSelectManagerExecuteStatePushAnimeEndWaitSub::at(sub).set_unk_b44(value);
+            RecDCourseSelectManagerExecuteStatePushAnimeEndWaitSub::at(sub).set_unk_b4d(1);
             vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4640));
         }
         1 => {
@@ -769,7 +771,7 @@ pub unsafe fn d_course_select_manager_execute_state_push_anime_end_wait(this: us
                 1
             );
             let sub = manager.unk_b0() as usize;
-            platform::write_u8(sub + 0x67E, 1);
+            RecDCourseSelectManagerExecuteStatePushAnimeEndWaitSub::at(sub).set_unk_67e(1);
             vmethod1(this + 0x70, 0x18, crate::platform::rel(0x8083_4680));
         }
         2 => {
@@ -1440,7 +1442,7 @@ pub unsafe fn d_course_select_manager_execute_state_character_change_wait(this: 
         let table = platform::read_u32(0x8042_9F50) as usize;
         let index = platform::read_u32(0x8042_A464) as usize;
         let pad = platform::read_u32(table + index * 4 + 4) as usize;
-        if platform::read_u32(pad + 0x1C) & 0x10 != 0 {
+        if RecDCourseSelectManagerExecuteStateCharacterChangeWaitPad::at(pad).unk_1c() & 0x10 != 0 {
             let vtable = manager.unk_70() as usize;
     let manager_70 = CourseSelectManagerUnk70::at(vtable);
             abi_call2!(
@@ -1550,7 +1552,7 @@ pub unsafe fn d_course_select_manager_execute_state_title_confirmation_button_se
     let table = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
     let pad = platform::read_u32(table + index * 4 + 4) as usize;
-    let buttons = platform::read_u32(pad + 0x1C);
+    let buttons = RecDCourseSelectManagerExecuteStateTitleConfirmationButtonSelectPad::at(pad).unk_1c();
 
     if buttons & 8 != 0 {
         manager_530.set_unk_284(1);

@@ -25,6 +25,13 @@
       "evidence": "accessed as u8 in bt.rs"
     },
     {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
       "offset": 12,
       "size": 1,
       "type": "u8",
@@ -36,6 +43,13 @@
       "size": 1,
       "type": "u8",
       "name": "rf_port_lcid",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_close_reason",
       "evidence": "accessed as u8 in bt.rs"
     },
     {
@@ -123,6 +137,27 @@
       "evidence": "accessed as u32 in bt.rs"
     },
     {
+      "offset": 78,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_eof_char",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 86,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_56",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 94,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_credit_flag",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
       "offset": 95,
       "size": 1,
       "type": "u8",
@@ -130,10 +165,59 @@
       "evidence": "accessed as u8 in bt.rs"
     },
     {
+      "offset": 96,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_60",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 97,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_61",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 98,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_62",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 99,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_line_bits",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 100,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_control_flags",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 101,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_port_deferred_status",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
       "offset": 104,
       "size": 1,
       "type": "u8",
       "name": "rf_dlc_event_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 105,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_flags",
       "evidence": "accessed as u8 in bt.rs"
     },
     {

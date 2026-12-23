@@ -80,7 +80,7 @@ pub unsafe fn d_fader_start_fade_in(value: u32) {
 ///
 /// # Confidence
 /// medium - only the vtable slot differs from the literal sibling.
-pub unsafe fn d_fader_start_fade_out(value: u32) {
+pub unsafe fn d_fader_start_fade_out(value: u32) -> u32 {
     let scene = read_u32(W50_G_SCENE);
     if read_u32(W50_G_MODE_FLAGS) & 0x0400_0000 == 0 {
         platform::call2(0x8016_DCE0, scene, value);
@@ -88,7 +88,7 @@ pub unsafe fn d_fader_start_fade_out(value: u32) {
         platform::call2(0x8016_DCE0, scene, 1);
     }
     let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
-    platform::call1(read_u32(vtable + 0x18) as usize, scene);
+    platform::call1(read_u32(vtable + 0x18) as usize, scene)
 }
 
 // ---------------------------------------------------------------------------

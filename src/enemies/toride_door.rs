@@ -6,6 +6,25 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnDoor, DaEnTorideDoor};
+
+/// daEnDoor_c base vtable stored first; replaced by the class vtable.
+const BASE_VTABLE: usize = 0x8030_3658;
+/// Vtable stored into the +0x584 animation object after its initialiser runs.
+const ANIM_OBJECT_VTABLE: usize = 0x80B3_30E0;
+/// Float playback rate seeded on the animation object (fn_80b15490, reused by fn_80b15630).
+const PLAY_RATE: usize = 0x80B3_21DC;
+/// Float playback rate written by fn_80b155f0, which stops the animation.
+const STOP_RATE: usize = 0x80B3_21E4;
+/// Module data at `0x80B6_98B0`.
+const VTABLE_DOOR_TORIDE: usize = 0x80B6_98B0;
+/// Module data at `0x80B6_989C`.
+const STR_TORIDE_DOOR: usize = 0x80B6_989C;
+/// Module data at `0x8042_9D60`.
+const DATA_80429D60: usize = 0x8042_9D60;
+/// Module data at `0x8035_3090`.
+const DATA_80353090: usize = 0x8035_3090;
 
 
 // ---------------------------------------------------------------------------
@@ -41,18 +60,20 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - allocation size, both vtables and every sub-object offset are literal.
 pub unsafe fn da_en_toride_door_c_class_init() -> usize {
-    let base = call1(EN66_FN_801628C0, 0x5E0) as usize;
+    let base = call1(F_BASE_NW, 0x5E0) as usize;
+    let base_sup = DaEnDoor::at(base as usize);
+    let base_toride = DaEnTorideDoor::at(base as usize);
     if base != 0 {
-        call1(EN66_FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, EN66_VT_80303658 as u32);
-        call1(EN66_FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(EN66_FN_80169CD0, (base + 0x544) as u32);
-        call1(EN66_FN_80168D10, (base + 0x584) as u32);
-        platform::write_u32(base + 0x584, crate::platform::rel(EN66_VT_80B330E0) as u32);
-        platform::write_u32(base + 0x5D0, 0);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, BASE_VTABLE as u32);
+        call1(D_HEAP_ALLOCATOR_CT, base_sup.unk_524_addr());
+        base_toride.set_unk_540(0);
+        call1(MDL_CT, base_sup.unk_544_addr());
+        call1(FANM_CT, base_toride.unk_584_addr());
+        platform::write_u32(base_toride.unk_584_addr() as usize, crate::platform::rel(ANIM_OBJECT_VTABLE) as u32);
+        base_toride.set_unk_5d0(0);
         // observed: the class vtable replaces the 0x80303658 placeholder last.
-        platform::write_u32(base + 0x60, crate::platform::rel(EN66_VT_DOOR_TORIDE) as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(VTABLE_DOOR_TORIDE) as u32);
     }
     base
 }
@@ -80,29 +101,31 @@ pub unsafe fn da_en_toride_door_c_class_init() -> usize {
 /// medium - the clip string is literal, but the `0x80B321DC` reads are printed
 /// as `(double)` casts, so the constant width is inferred.
 pub unsafe fn fn_80b15490(this: usize) {
+    let sup = DaEnDoor::at(this);
+    let toride = DaEnTorideDoor::at(this);
     let mut name = crate::platform::GuestLocal::new( [0u32; 4]);
     name[0] = call2(
-        EN66_FN_8023A0B0,
-        (this + 0x540) as u32,
-        crate::platform::rel(EN66_STR_TORIDE_DOOR) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        (this + DaEnTorideDoor::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_TORIDE_DOOR) as u32,
     );
     call4(
-        EN66_FN_801651F0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        toride.unk_584_addr(),
+        sup.unk_544_addr(),
         name.as_ptr() as u32,
         1,
     );
     call3_f64(
-        EN66_FN_80169F80,
-        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(PLAY_RATE)) as f64,
+        sup.unk_544_addr(),
+        toride.unk_584_addr(),
     );
     call2_f64(
-        EN66_FN_801680E0,
-        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(PLAY_RATE)) as f64,
+        toride.unk_584_addr(),
     );
 }
 
@@ -126,12 +149,13 @@ pub unsafe fn fn_80b15490(this: usize) {
 /// medium - both writes are literal; the meaning of `+0x5B8` is inferred from
 /// its use in the neighbouring handlers.
 pub unsafe fn fn_80b155f0(this: usize) {
+    let toride = DaEnTorideDoor::at(this);
     call2_f64(
-        EN66_FN_801680E0,
-        read_f32(crate::platform::rel(EN66_DAT_80B321E4)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(STOP_RATE)) as f64,
+        toride.unk_584_addr(),
     );
-    platform::write_u8(this + 0x5B8, 3);
+    toride.set_unk_5b8(3);
 }
 
 /// Resets the door actor's animation to its loop start.
@@ -155,15 +179,16 @@ pub unsafe fn fn_80b155f0(this: usize) {
 /// medium - both calls and the shared constant are literal; the callee roles
 /// are inferred from the sibling helpers.
 pub unsafe fn fn_80b15630(this: usize) {
+    let toride = DaEnTorideDoor::at(this);
     call2_f64(
-        EN66_FN_801680E0,
-        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(PLAY_RATE)) as f64,
+        toride.unk_584_addr(),
     );
     call2_f64(
-        EN66_FN_80168FE0,
-        read_f32(crate::platform::rel(EN66_DAT_80B321DC)) as f64,
-        (this + 0x584) as u32,
+        FANM_SET_FRAME,
+        read_f32(crate::platform::rel(PLAY_RATE)) as f64,
+        toride.unk_584_addr(),
     );
 }
 
@@ -187,15 +212,16 @@ pub unsafe fn fn_80b15630(this: usize) {
 /// # Confidence
 /// high - the sound id, the vector copy and the manager call are literal.
 pub unsafe fn fn_80b156e0(this: usize) {
+    let toride = DaEnTorideDoor::at(this);
     let mut vector = crate::platform::GuestLocal::new( [0u8; 20]);
     call2(
-        EN66_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         vector.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        toride.unk_ac_addr(),
     );
     call4(
-        EN66_FN_80198C30,
-        platform::read_u32(EN66_DAT_80429D60),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(DATA_80429D60),
         0x291,
         vector.as_mut_ptr() as u32,
         0,
@@ -221,15 +247,16 @@ pub unsafe fn fn_80b156e0(this: usize) {
 /// # Confidence
 /// high - every operand is literal.
 pub unsafe fn fn_80b15730(this: usize) {
+    let toride = DaEnTorideDoor::at(this);
     let mut vector = crate::platform::GuestLocal::new( [0u8; 20]);
     call2(
-        EN66_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         vector.as_mut_ptr() as u32,
-        (this + 0xAC) as u32,
+        toride.unk_ac_addr(),
     );
     call4(
-        EN66_FN_80198C30,
-        platform::read_u32(EN66_DAT_80429D60),
+        SND_OBJCT_CMN_MAP_START_SOUND,
+        platform::read_u32(DATA_80429D60),
         0x28F,
         vector.as_mut_ptr() as u32,
         0,
@@ -262,7 +289,7 @@ pub unsafe fn fn_80b15730(this: usize) {
 /// medium - the call sequence is literal; the two vtable slot roles are
 /// inferred from the sibling predicate.
 pub unsafe fn fn_80b15780(this: usize) -> u32 {
-    let owner = this + 0x394;
+    let owner = this + STATE_MGR;
     let owner_vtable = platform::read_u32(owner) as usize;
     let get_name = platform::read_u32(owner_vtable + 0x28) as usize;
     let name_object = call1(get_name, owner as u32) as usize;
@@ -270,7 +297,7 @@ pub unsafe fn fn_80b15780(this: usize) -> u32 {
     let compare = call2(
         platform::read_u32(name_vtable + 0x14) as usize,
         name_object as u32,
-        EN66_DAT_80353090 as u32,
+        DATA_80353090 as u32,
     );
     (compare != 0) as u32
 }
@@ -300,16 +327,18 @@ pub unsafe fn fn_80b15780(this: usize) -> u32 {
 /// # Confidence
 /// high - every teardown call and the release flag are literal.
 pub unsafe fn fn_80b157d0(this: usize, flags: i32) -> usize {
+    let sup = DaEnDoor::at(this);
+    let toride = DaEnTorideDoor::at(this);
     if this != 0 {
         // observed: the export tests `this + 0x584`, which is never null.
-        if this + 0x584 != 0 {
-            call2(EN66_FN_80168D80, (this + 0x584) as u32, 0);
+        if toride.unk_584_addr() as usize != 0 {
+            call2(FANM_DT, toride.unk_584_addr(), 0);
         }
-        call2(EN66_FN_80169D20, (this + 0x544) as u32, 0xFFFF_FFFF);
-        call2(EN66_FN_80069060, (this + 0x524) as u32, 0xFFFF_FFFF);
-        call2(EN66_FN_80095130, this as u32, 0);
+        call2(MDL_DT, sup.unk_544_addr(), 0xFFFF_FFFF);
+        call2(D_HEAP_ALLOCATOR_DT, sup.unk_524_addr(), 0xFFFF_FFFF);
+        call2(D_EN_DT, this as u32, 0);
         if flags > 0 {
-            call1(EN66_FN_80162920, this as u32);
+            call1(F_BASE_DL, this as u32);
         }
     }
     this

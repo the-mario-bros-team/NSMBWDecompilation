@@ -1095,6 +1095,6 @@ pub unsafe fn s_f_state_id_dt(this: usize, release: i32) -> usize {
 ///
 /// # Confidence
 /// high - the single call and its argument are literal.
-pub unsafe fn dfukidashi_info_do_delete(this: usize) {
-    platform::call1(0x800C_9930, (this + 4) as u32);
+pub unsafe fn dfukidashi_info_do_delete(this: usize) -> u32 {
+    platform::call1(0x800C_9930, (this + 4) as u32)
 }

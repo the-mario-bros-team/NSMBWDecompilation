@@ -1,0 +1,12 @@
+{
+  "name": "wakiKeronpaChild_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1080,
+      "size": 2,
+      "type": "u16",
+      "name": "retire_flag"
+    }
+  ]
+}

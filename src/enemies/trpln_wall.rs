@@ -6,6 +6,25 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnTrplnWall};
+
+/// One of the three floats passed to the animator installer (fn_80b15a50).
+const ANIM_PARAM_A: usize = 0x80B3_2220;
+/// One of the three floats passed to the animator installer (fn_80b15a50).
+const ANIM_PARAM_B: usize = 0x80B3_2224;
+/// One of the three floats passed to the animator installer (fn_80b15a50).
+const ANIM_PARAM_C: usize = 0x80B3_2228;
+/// Module data at `0x8037_7C48`.
+const DATA_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const DATA_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B6_9B88`.
+const STR_TEST_LIFT: usize = 0x80B6_9B88;
+/// Module data at `0x80B6_9B74`.
+const STR_TEST_LIFT_BRRES: usize = 0x80B6_9B74;
+/// Module data at `0x80B1_5AD0`.
+const PTR_80B15AD0: usize = 0x80B1_5AD0;
 
 
 /// Loads `g3d/test_lift.brres` into the door actor's model holder.
@@ -30,38 +49,39 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - both strings, the archive pointer and every call argument are literal.
 pub unsafe fn fn_80b159a0(this: usize) {
+    let wall = DaEnTrplnWall::at(this);
     call5(
-        EN66_FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        wall.model_block_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(EN66_DAT_80377C48 as usize),
+        platform::read_u32(DATA_80377C48 as usize),
         0,
         0x20,
     );
     let model = call3(
-        EN66_FN_800DF180,
-        platform::read_u32(EN66_DAT_8042A038) + 4,
-        crate::platform::rel(EN66_STR_TEST_LIFT) as u32,
-        crate::platform::rel(EN66_STR_TEST_LIFT_BRRES) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(DATA_8042A038) + 4,
+        crate::platform::rel(STR_TEST_LIFT) as u32,
+        crate::platform::rel(STR_TEST_LIFT_BRRES) as u32,
     );
-    platform::write_u32(this + 0x540, model);
+    wall.set_model(model);
     let mut name = crate::platform::GuestLocal::new( [0u32; 4]);
     name[0] = call2(
-        EN66_FN_80239E30,
-        (this + 0x540) as u32,
-        crate::platform::rel(EN66_STR_TEST_LIFT) as u32,
+        RES_FILE_GET_RES_MDL,
+        (this + DaEnTrplnWall::OFFSET_MODEL) as u32,
+        crate::platform::rel(STR_TEST_LIFT) as u32,
     );
     call6(
-        EN66_FN_8016A3A0,
-        (this + 0x544) as u32,
+        SMDL_CREATE,
+        wall.model_holder_addr(),
         name.as_ptr() as u32,
-        (this + 0x524) as u32,
+        wall.model_block_addr(),
         0x20,
         1,
         0,
     );
-    call1(EN66_FN_80064BF0, (this + 0x544) as u32);
-    call1(EN66_FN_800690E0, (this + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, wall.model_holder_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, wall.model_block_addr());
 }
 
 /// Installs the `0x8007FA40` animator on the door actor and starts it.
@@ -87,22 +107,23 @@ pub unsafe fn fn_80b159a0(this: usize) {
 /// medium - all arguments are literal, but the three `0x80B322xx` globals are
 /// printed as `(double)` casts and their width is inferred.
 pub unsafe fn fn_80b15a50(rate: f64, this: usize) {
+    let wall = DaEnTrplnWall::at(this);
     en66_install_animator(
-        read_f32(crate::platform::rel(EN66_DAT_80B32220)) as f64,
-        read_f32(crate::platform::rel(EN66_DAT_80B32224)) as f64,
-        read_f32(crate::platform::rel(EN66_DAT_80B32228)) as f64,
+        read_f32(crate::platform::rel(ANIM_PARAM_A)) as f64,
+        read_f32(crate::platform::rel(ANIM_PARAM_B)) as f64,
+        read_f32(crate::platform::rel(ANIM_PARAM_C)) as f64,
         -rate,
-        (this + 0x558) as u32,
+        wall.animator_addr(),
         this as u32,
         0,
         0,
-        crate::platform::rel(EN66_PTR_80B15AD0) as u32,
+        crate::platform::rel(PTR_80B15AD0) as u32,
         3,
         0,
         0,
     );
-    platform::write_u32(this + 0x628, 1);
-    call1(EN66_FN_8007F900, (this + 0x558) as u32);
+    wall.set_unk_628(1);
+    call1(D_BG_CTR_ENTRY, wall.animator_addr());
 }
 
 /// Places the `+0x544` holder from the position plus a `+0x550` offset.
@@ -129,21 +150,22 @@ pub unsafe fn fn_80b15a50(rate: f64, this: usize) {
 /// # Confidence
 /// high - the two additions are only on x/y and every call operand is literal.
 pub unsafe fn fn_80b15c60(this: usize) -> u32 {
+    let wall = DaEnTrplnWall::at(this);
     call4_f64_f64_f64(
-        W131_FN_801C0BD0,
-        (read_f32(this + 0xAC) + read_f32(this + 0x550)) as f64,
-        (read_f32(this + 0xB0) + read_f32(this + 0x554)) as f64,
-        read_f32(this + 0xB4) as f64,
-        (this + 0x7C) as u32,
+        PSMTX_TRANS,
+        (wall.unk_ac() + wall.offset_x()) as f64,
+        (wall.unk_b0() + wall.offset_y()) as f64,
+        wall.unk_b4() as f64,
+        wall.scratch_matrix_addr(),
     );
     w130_rotate(
-        this + 0x7C,
-        W131_FN_8016EEF0,
-        platform::read_u16(this + 0x104),
+        wall.scratch_matrix_addr() as usize,
+        M_MTX_ZROT_M,
+        wall.unk_104(),
     );
-    call2(W131_FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-    call2(W131_FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-    call2(W131_FN_8016A1A0, (this + 0x544) as u32, 0);
-    w131_vt(this + 0x544, 0x14);
+    call2(SCN_LEAF_SET_LOCAL_MTX, wall.model_holder_addr(), wall.scratch_matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, wall.model_holder_addr(), wall.holder_offset_addr());
+    call2(SCN_LEAF_CALC, wall.model_holder_addr(), 0);
+    w131_vt(wall.model_holder_addr() as usize, 0x14);
     1
 }

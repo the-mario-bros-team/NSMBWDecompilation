@@ -461,7 +461,7 @@ pub unsafe fn register_icicle_states() {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the `> 0` test are explicit.
-pub unsafe fn fn_80a7f570(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_icicle_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(0x8015_F800, state as u32, 0);
         if mode > 0 {
@@ -585,6 +585,8 @@ pub unsafe fn fn_80a7e190(actor: usize, contact: usize) {
     if other != 0 {
         let vtable = platform::read_u32(other + 0x60) as usize;
         if call1(platform::read_u32(vtable + 0x3F0) as usize, other as u32) == 0 {
+            // the listing re-reads the vtable word (0x80A7E1D0).
+            let vtable = platform::read_u32(other + 0x60) as usize;
             call3(
                 platform::read_u32(vtable + 0x3F4) as usize,
                 other as u32,
@@ -914,7 +916,7 @@ pub unsafe fn fn_80a7e630(this: usize) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a7f690(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_icicle_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -922,7 +924,7 @@ pub unsafe fn fn_80a7f690(param_1: u32, param_2: u32) {
 
 /// Forwards one state object's destructor through the `0x802DCBFC` stub.
 ///
-/// Identical to [`fn_80a7f690`]: the same 48-byte pattern with a
+/// Identical to [`s_f_state_id_da_en_icicle_execute_state`]: the same 48-byte pattern with a
 /// hidden-`r12` this-adjustment modelled by `interface_call`.
 ///
 /// # Original
@@ -942,6 +944,6 @@ pub unsafe fn fn_80a7f690(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a7f6c0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_icicle_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

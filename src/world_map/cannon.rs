@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmCannon, Rec8075ea40Manager};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DaWmCannon};
 
 /// `"cobCannon"`
 const STR_COBCANNON: usize = 0x8081_4B48;
@@ -96,7 +96,7 @@ pub unsafe fn fn_8075ea40(actor: usize) -> u32 {
         platform::read_u32(vtable + 0x60) as usize,
         actor,
         value,
-        platform::read_u8(manager as usize + 0x164)
+        Rec8075ea40Manager::at(manager as usize).unk_164()
     );
     vmethod0(actor + 0x1A4, 0x1C);
     abi_call3!(

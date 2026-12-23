@@ -1,0 +1,23 @@
+{
+  "name": "Rec8062b5c0Pane",
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 187,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_bb"
+    },
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f4"
+    }
+  ]
+}

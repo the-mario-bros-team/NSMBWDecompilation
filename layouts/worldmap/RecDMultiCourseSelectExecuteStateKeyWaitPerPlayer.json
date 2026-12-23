@@ -1,0 +1,11 @@
+{
+  "name": "RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer",
+  "fields": [
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    }
+  ]
+}

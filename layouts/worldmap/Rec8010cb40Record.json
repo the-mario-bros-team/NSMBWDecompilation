@@ -1,0 +1,17 @@
+{
+  "name": "Rec8010cb40Record",
+  "fields": [
+    {
+      "offset": 452,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c4"
+    },
+    {
+      "offset": 456,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c8"
+    }
+  ]
+}

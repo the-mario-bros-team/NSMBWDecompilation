@@ -1,0 +1,12 @@
+{
+  "name": "nw4rEfEmitterUnkBc",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":4,"type":"u32","name":"unk_8"},
+    {"offset":32,"size":4,"type":"u32","name":"unk_20"},
+    {"offset":68,"size":4,"type":"u32","name":"unk_44"},
+    {"offset":156,"size":4,"type":"u32","name":"unk_9c"}
+  ]
+}

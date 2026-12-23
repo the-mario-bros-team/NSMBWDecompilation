@@ -1,0 +1,25 @@
+{
+  "name": "daWakiIceAshibaWater_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "spawn_anchor"
+    },
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "u32",
+      "name": "ring_cursor"
+    },
+    {
+      "offset": 932,
+      "size": 2,
+      "type": "u16",
+      "name": "spawn_countdown"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "RecHash638Bd13CC2136420Partner",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    }
+  ]
+}

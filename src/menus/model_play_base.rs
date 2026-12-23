@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayBase};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{ModelPlayWidget};
 
 
 /// Constructs a `dModelPlayArrow_c` screen in place.
@@ -45,11 +47,11 @@ pub unsafe fn model_play_base_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DModelPlayBase::OFFSET_VPTR, crate::platform::rel(0x807D_AC50));
     platform::write_u32(model_play_base.state_mgr_addr() as usize, crate::platform::rel(0x807D_ACD0));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_AD00));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_AD18));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_AD00));
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_AD18));
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -332,13 +334,14 @@ pub unsafe fn fn_806258d0(screen: usize) {
 pub unsafe fn fn_80625ac0(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     let widget = model_play_base.unk_248() as usize;
+    let widget_view = ModelPlayWidget::at(widget);
 
     // observed: the 16-word block at `r1+8`; words 0..2 are single-precision
     // copies of `+0x90`/`+0xA0`/`0x807C6F80`, word 3 (`r1+0x14`) is left
     // uninitialised, and words 4..15 copy the twelve words at `widget+0x84`.
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 16]);
-    record[0] = platform::read_u32(widget + 0x90);
-    record[1] = platform::read_u32(widget + 0xA0);
+    record[0] = widget_view.unk_90();
+    record[1] = widget_view.unk_a0();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_6F80));
     for word in 0..12usize {
         record[4 + word] = platform::read_u32(widget + 0x84 + word * 4);

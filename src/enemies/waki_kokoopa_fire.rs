@@ -1,4 +1,4 @@
-//! daWakiKokoopaFire_c: the owner object (its block is allocated by da_waki_kokoopa_fire_post_draw) that repeatedly spawns the fixed fire actor (id 0x118) at a point chosen from the players.
+//! daWakiKokoopaFire_c: the owner object (its block is allocated by da_waki_kokoopa_fire_c_class_init) that repeatedly spawns the fixed fire actor (id 0x118) at a point chosen from the players.
 //! Its per-frame state function is executeState_Waki (da_waki_kokoopa_fire_execute_state_waki). While the view gate is on, a wait timer runs only if every active player is inside the cached view rectangle; otherwise the timer is reloaded.
 //! When the timer expires, the players are ranked (fn_80749750), a mode 0-7 is drawn while avoiding modes used three or more times in the recent history (fn_807498c0), the spawn point is chosen for that mode (fn_807499d0), and the actor is spawned.
 //! The wait timer is reloaded from the spawn parameter nibble (fn_807496e0, fn_80749710); the state manager sub-object is driven by da_waki_kokoopa_fire_execute.
@@ -11,6 +11,8 @@ use crate::platform::GuestLocal;
 use crate::game::bases::*;
 use crate::platform::rel;
 
+
+use super::common_ag::*;
 
 /// If the view gate is on and an active player is outside the cached view rectangle, this only
 /// reloads the wait timer. Otherwise it counts the wait timer down, and when it runs out it ranks
@@ -415,7 +417,7 @@ pub unsafe fn fn_80749c00(out: usize, _unused: u32, player_index: u32) {
 ///
 /// # Confidence
 /// high - both guards and both calls are literal.
-pub unsafe fn da_waki_kokoopa_fire_create(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_kokoopa_fire_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -448,12 +450,12 @@ pub unsafe fn da_waki_kokoopa_fire_create(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the size, the vtable store and the allocation call are literal.
-pub unsafe fn da_waki_kokoopa_fire_post_draw() -> usize {
+pub unsafe fn da_waki_kokoopa_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x420) as usize;
     if object != 0 {
         // unknown: 0x80066FC0 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
-        platform::call1(0x8006_6FC0, object as u32);
+        platform::call1(D_ACTOR_STATE_CT, object as u32);
         platform::write_u32(object + 0x60, rel(0x8081_1358));
     }
     object
@@ -523,12 +525,13 @@ pub unsafe fn da_waki_kokoopa_fire_execute(actor: usize) -> u32 {
 /// `7` calls the untranslated `0x80749C50` by address, which is exactly what
 /// the export shows.
 pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
-    let count = platform::read_i32(actor + 0x3D4);
+    let waki_kokoopa_fire = DaWakiKokoopaFire::at(actor);
+    let count = waki_kokoopa_fire.unk_3d4();
     let mode = if count < 2 { 0 } else { mode };
 
     match mode {
-        0 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3DC))),
-        1 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, platform::read_u32(actor + 0x3E0))),
+        0 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3dc())),
+        1 => platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(out, actor as u32, waki_kokoopa_fire.unk_3e0())),
         2 => {
             let mut index = count - 2;
             if index < 0 {
@@ -567,8 +570,8 @@ pub unsafe fn fn_807499d0(out: usize, actor: usize, mode: u32) {
                 rel(0x8074_9C50),
                 out,
                 actor,
-                platform::read_u32(actor + 0x3DC),
-                platform::read_u32(actor + 0x3E0)
+                waki_kokoopa_fire.unk_3dc(),
+                waki_kokoopa_fire.unk_3e0()
             );
         }
         _ => {}
@@ -916,6 +919,7 @@ pub unsafe fn fn_807492b0(this: usize, param: u32) {
 /// raw words show `r4` still holding `param_2` and `r5` holding `param_3` /
 /// `param_4`; the multiply/add order is the `fmuls` chain at `0x80749CA0`.
 pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_index: u32) {
+    let body = DBaseActor::at(actor);
     let mut first = GuestLocal::new([0u32; 3]);
     platform::in_frame(rel(0x8074_9C00u32), || fn_80749c00(first.as_mut_ptr() as usize, actor as u32, first_index));
     let mut second = GuestLocal::new([0u32; 3]);
@@ -933,7 +937,7 @@ pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_ind
         out + 4,
         span * f32::from_bits(first[1]) + low * f32::from_bits(second[1]),
     );
-    platform::write_f32(out + 8, platform::read_f32(actor + 0xB4));
+    platform::write_f32(out + 8, body.pos().z());
 }
 
 /// Forwards both register arguments to the interface embedded at
@@ -984,7 +988,7 @@ pub unsafe fn fn_80749c50(out: usize, actor: usize, first_index: u32, second_ind
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_waki_kokoopa_fire_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_kokoopa_fire_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1036,6 +1040,6 @@ pub unsafe fn da_waki_kokoopa_fire_draw(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn da_waki_kokoopa_fire_pre_draw(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_kokoopa_fire_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

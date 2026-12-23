@@ -1,0 +1,11 @@
+{
+  "name": "RecDaWmKoopaShipSetupActor",
+  "fields": [
+    {
+      "offset": 292,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_124"
+    }
+  ]
+}

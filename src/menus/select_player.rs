@@ -5,8 +5,10 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DSelectPlayer};
+use crate::game::layouts::{FileSelectFrame};
 
 
 // ---------------------------------------------------------------------------
@@ -54,7 +56,8 @@ pub unsafe fn select_player_execute_state_multi_start_member_select(handler: usi
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record =
         platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let flags = platform::read_u32(record + 0x1C);
+        let frame_view = FileSelectFrame::at(record);
+    let flags = frame_view.unk_1c();
 
     let mut selected = current;
     if flags & 8 == 0 {
@@ -195,11 +198,11 @@ pub unsafe fn select_player_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DSelectPlayer::OFFSET_VPTR, crate::platform::rel(0x807E_1198));
     platform::write_u32(select_player.state_mgr_addr() as usize, crate::platform::rel(0x807E_1218));
-    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_1248));
-    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_1260));
-    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DSelectPlayer::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DSelectPlayer::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DSelectPlayer::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807E_1248));
+    UiStateMgr::at(actor + DSelectPlayer::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807E_1260));
+    UiStateMgr::at(actor + DSelectPlayer::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DSelectPlayer::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -577,7 +580,8 @@ pub unsafe fn select_player_execute_state_start_member_select(handler: usize) {
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record =
         platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let flags = platform::read_u32(record + 0x1C);
+        let frame_view = FileSelectFrame::at(record);
+    let flags = frame_view.unk_1c();
 
     let mut selected = current;
     if current == 0 {

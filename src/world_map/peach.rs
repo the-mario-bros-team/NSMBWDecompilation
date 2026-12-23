@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DBaseActor, DaWmPeach, RecDaWmPeachCreateModelRecord};
 use super::engine::*;
-use crate::game::layouts::{DBaseActor, DaWmPeach};
 
 /// `"peach"`
 const STR_PEACH: usize = 0x8081_74B0;
@@ -141,7 +141,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
             this + 0x184,
             0
         );
-        platform::write_u8(record + 0x34, platform::read_u8(crate::platform::rel(0x807C_F4B8) + index));
+        RecDaWmPeachCreateModelRecord::at(record).set_unk_34(platform::read_u8(crate::platform::rel(0x807C_F4B8) + index));
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4C0)),

@@ -12,7 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Ret802B9210};
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmBubble, DaWmPlayer, FBase, Rec8075ccb0Slot, Rec8075cef0Record, Rec8075e430Record, Rec8075e430Slot, Ret802B9210};
 use super::engine::*;
 
 /// `"bubble"`
@@ -131,14 +132,14 @@ pub unsafe fn da_wm_bubble_ctor(actor: usize) -> usize {
 /// high - the two vtable words and the sub-object calls are literal.
 pub unsafe fn fn_8075ccb0(slot: usize) -> usize {
     abi_call1!(MDL_CT, slot + 0x10);
-    platform::write_u32(slot + 0x50, 0x8032_95D8);
-    platform::write_u32(slot + 0x54, 0);
-    platform::write_u32(slot + 0x58, 0);
+    Rec8075ccb0Slot::at(slot).set_unk_50(0x8032_95D8);
+    Rec8075ccb0Slot::at(slot).set_unk_54(0);
+    Rec8075ccb0Slot::at(slot).set_unk_58(0);
     abi_call1!(M_ALLOCATOR_CT, slot + 0x5C);
-    platform::write_u32(slot + 0x78, 0);
+    Rec8075ccb0Slot::at(slot).set_unk_78(0);
     // observed: the C sets the vtable word a second time, so the final value is
     // 0x80329578 rather than 0x803295D8.
-    platform::write_u32(slot + 0x50, 0x8032_9578);
+    Rec8075ccb0Slot::at(slot).set_unk_50(0x8032_9578);
     slot
 }
 
@@ -222,7 +223,7 @@ pub unsafe fn fn_8075cef0(actor: usize) -> u32 {
     let record_obj = Ret802B9210::at(record);
     if record != 0 {
         platform::write_u32(record, crate::platform::rel(0x8081_4A34));
-        platform::write_u32(record + 0xC, platform::read_u32(crate::platform::rel(0x807C_EC4C)));
+        Rec8075cef0Record::at(record).set_unk_c(platform::read_u32(crate::platform::rel(0x807C_EC4C)));
         record_obj.set_unk_20(0);
         record_obj.set_unk_28(0);
     }
@@ -981,8 +982,8 @@ pub unsafe fn fn_8075e430(actor: usize) {
     let index = bubble.unk_890() as usize;
     let record = actor + 0x3B8 + index * 0x7C;
     platform::write_u32(record, body.pos().x().to_bits());
-    platform::write_u32(record + 4, body.pos().y().to_bits());
-    platform::write_u32(record + 8, body.pos().z().to_bits());
+    Rec8075e430Record::at(record).set_unk_4(body.pos().y().to_bits());
+    Rec8075e430Record::at(record).set_unk_8(body.pos().z().to_bits());
     // unknown: 0x800B2EE0(8) is a scratch/random source; its result is widened
     // through the 0x43300000 magic sequence, i.e. a plain `u32 as f32`.
     let jitter = abi_call1!(D_GAME_COM_RND_INT, 8) as f32;
@@ -993,10 +994,7 @@ pub unsafe fn fn_8075e430(actor: usize) {
     );
     // observed: the second conversion uses the signed magic sequence, so the
     // stored lifetime is `(i32)0x808147C0 as f32`.
-    platform::write_f32(
-        slot + 0x0C,
-        platform::read_u16(crate::platform::rel(0x8081_47C0)) as i16 as f32,
-    );
+    Rec8075e430Slot::at(slot).set_unk_c(platform::read_u16(crate::platform::rel(0x8081_47C0)) as i16 as f32);
     let next = bubble.unk_890() + 1;
     // observed: the C computes the signed remainder of `next / 10`; the index is
     // always non-negative here, so the plain remainder is equivalent.
@@ -1177,7 +1175,7 @@ pub unsafe fn da_wm_bubble_calc_model(this: usize) {
     let divisor = platform::read_u16(crate::platform::rel(0x8081_47C0)) as i16 as f32; // 20
     for index in 0..10usize {
         // observed: pane data +0x3B8+i*0x7C is the matrix translation (f1..f3).
-        let scale = platform::read_f32(this + 0x3C4 + index * 0x7C) / divisor;
+        let scale = WmFloatCell::at(this + DaWmBubble::OFFSET_UNK_3C4 + index * 0x7C).value() / divisor;
         let position = crate::platform::GuestLocal::new( [
             (body.scale().x() + f6) * scale,
             (body.scale().y() + f6) * scale,

@@ -2967,7 +2967,7 @@ pub unsafe fn fn_800b7ef0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba220() {}
+pub unsafe fn iggy_wan_kusari_initialize_state_ready() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA230 - empty leaf
@@ -2992,7 +2992,7 @@ pub unsafe fn fn_800ba220() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba230() {}
+pub unsafe fn iggy_wan_kusari_finalize_state_ready() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA2C0 - empty leaf
@@ -3017,7 +3017,7 @@ pub unsafe fn fn_800ba230() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba2c0() {}
+pub unsafe fn iggy_wan_kusari_initialize_state_normal() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA2D0 - empty leaf
@@ -3042,7 +3042,7 @@ pub unsafe fn fn_800ba2c0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba2d0() {}
+pub unsafe fn iggy_wan_kusari_finalize_state_normal() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA350 - empty leaf
@@ -3067,7 +3067,7 @@ pub unsafe fn fn_800ba2d0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba350() {}
+pub unsafe fn iggy_wan_kusari_initialize_state_tight() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA360 - empty leaf
@@ -3092,7 +3092,7 @@ pub unsafe fn fn_800ba350() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba360() {}
+pub unsafe fn iggy_wan_kusari_finalize_state_tight() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA380 - empty leaf
@@ -3117,7 +3117,7 @@ pub unsafe fn fn_800ba360() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba380() {}
+pub unsafe fn iggy_wan_kusari_initialize_state_release() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA390 - empty leaf
@@ -3142,7 +3142,7 @@ pub unsafe fn fn_800ba380() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba390() {}
+pub unsafe fn iggy_wan_kusari_finalize_state_release() {}
 
 
 // ===========================================================================
@@ -3180,7 +3180,7 @@ pub unsafe fn fn_800ba390() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba470() {}
+pub unsafe fn iggy_wan_kusari_finalize_state_collapse() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA520 - empty leaf (12-byte record table)
@@ -3208,7 +3208,7 @@ pub unsafe fn fn_800ba470() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba520() {}
+pub unsafe fn iggy_wan_kusari_initialize_state_dead() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA530 - empty leaf (12-byte record table)
@@ -3236,7 +3236,7 @@ pub unsafe fn fn_800ba520() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba530() {}
+pub unsafe fn iggy_wan_kusari_finalize_state_dead() {}
 
 // ---------------------------------------------------------------------------
 // 0x800BA540 - empty leaf (12-byte record table)
@@ -3264,7 +3264,7 @@ pub unsafe fn fn_800ba530() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800ba540() {}
+pub unsafe fn iggy_wan_kusari_execute_state_dead() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5550 - empty leaf (12-byte record table)
@@ -3292,7 +3292,7 @@ pub unsafe fn fn_800ba540() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5550() {}
+pub unsafe fn line_mng_initialize_state_idle() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5560 - empty leaf (12-byte record table)
@@ -3320,7 +3320,7 @@ pub unsafe fn fn_800c5550() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5560() {}
+pub unsafe fn line_mng_finalize_state_idle() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5570 - empty leaf (12-byte record table)
@@ -3348,7 +3348,7 @@ pub unsafe fn fn_800c5560() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5570() {}
+pub unsafe fn line_mng_execute_state_idle() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5580 - empty leaf (12-byte record table)
@@ -3376,7 +3376,7 @@ pub unsafe fn fn_800c5570() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5580() {}
+pub unsafe fn line_mng_initialize_state_fall_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5590 - empty leaf (12-byte record table)
@@ -3404,7 +3404,7 @@ pub unsafe fn fn_800c5580() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5590() {}
+pub unsafe fn line_mng_finalize_state_fall_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5640 - empty leaf (12-byte record table)
@@ -3432,7 +3432,7 @@ pub unsafe fn fn_800c5590() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5640() {}
+pub unsafe fn line_mng_finalize_state_left45() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5790 - empty leaf (12-byte record table)
@@ -3461,7 +3461,7 @@ pub unsafe fn fn_800c5640() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5790() {}
+pub unsafe fn line_mng_finalize_state_right45() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C58E0 - empty leaf (12-byte record table)
@@ -3489,7 +3489,7 @@ pub unsafe fn fn_800c5790() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c58e0() {}
+pub unsafe fn line_mng_finalize_state_side() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5A10 - empty leaf (12-byte record table)
@@ -3517,7 +3517,7 @@ pub unsafe fn fn_800c58e0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5a10() {}
+pub unsafe fn line_mng_finalize_state_height() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5B40 - empty leaf (12-byte record table)
@@ -3545,7 +3545,7 @@ pub unsafe fn fn_800c5a10() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5b40() {}
+pub unsafe fn line_mng_finalize_state_corner_height_line() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5C80 - empty leaf (12-byte record table)
@@ -3573,7 +3573,7 @@ pub unsafe fn fn_800c5b40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5c80() {}
+pub unsafe fn line_mng_finalize_state_corner_side_line() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5DE0 - empty leaf (12-byte record table)
@@ -3601,7 +3601,7 @@ pub unsafe fn fn_800c5c80() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5de0() {}
+pub unsafe fn line_mng_finalize_state_left30_left() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C5FF0 - empty leaf (12-byte record table)
@@ -3629,7 +3629,7 @@ pub unsafe fn fn_800c5de0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c5ff0() {}
+pub unsafe fn line_mng_finalize_state_left30_right() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C61F0 - empty leaf (12-byte record table)
@@ -3657,7 +3657,7 @@ pub unsafe fn fn_800c5ff0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c61f0() {}
+pub unsafe fn line_mng_finalize_state_right30_left() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6400 - empty leaf (12-byte record table)
@@ -3686,7 +3686,7 @@ pub unsafe fn fn_800c61f0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6400() {}
+pub unsafe fn line_mng_finalize_state_right30_right() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6620 - empty leaf (12-byte record table)
@@ -3714,7 +3714,7 @@ pub unsafe fn fn_800c6400() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6620() {}
+pub unsafe fn line_mng_finalize_state_left60_up() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6840 - empty leaf (12-byte record table)
@@ -3742,7 +3742,7 @@ pub unsafe fn fn_800c6620() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6840() {}
+pub unsafe fn line_mng_finalize_state_left60_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6A60 - empty leaf (12-byte record table)
@@ -3770,7 +3770,7 @@ pub unsafe fn fn_800c6840() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6a60() {}
+pub unsafe fn line_mng_finalize_state_right60_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6C70 - empty leaf (12-byte record table)
@@ -3798,7 +3798,7 @@ pub unsafe fn fn_800c6a60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6c70() {}
+pub unsafe fn line_mng_finalize_state_right60_up() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6E60 - empty leaf (12-byte record table)
@@ -3826,7 +3826,7 @@ pub unsafe fn fn_800c6c70() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6e60() {}
+pub unsafe fn line_mng_finalize_state_circle() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6F40 - empty leaf (12-byte record table)
@@ -3854,7 +3854,7 @@ pub unsafe fn fn_800c6e60() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6f40() {}
+pub unsafe fn line_mng_finalize_state_circle2x2_leftup() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C6FA0 - empty leaf (12-byte record table)
@@ -3882,7 +3882,7 @@ pub unsafe fn fn_800c6f40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c6fa0() {}
+pub unsafe fn line_mng_finalize_state_circle2x2_rightup() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C7000 - empty leaf (12-byte record table)
@@ -3910,7 +3910,7 @@ pub unsafe fn fn_800c6fa0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c7000() {}
+pub unsafe fn line_mng_finalize_state_circle2x2_left_down() {}
 
 // ---------------------------------------------------------------------------
 // 0x800C7060 - empty leaf (12-byte record table)
@@ -3938,7 +3938,7 @@ pub unsafe fn fn_800c7000() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are terminators or zero.
-pub unsafe fn fn_800c7060() {}
+pub unsafe fn line_mng_finalize_state_circle2x2_right_down() {}
 
 // ---------------------------------------------------------------------------
 // Phase 1.5 lane P40 - unreferenced starts of slice r06
@@ -5130,7 +5130,7 @@ pub unsafe fn fn_800b0720(object: u32, receiver: u32) -> u32 {
 /// # Confidence
 /// high - the SDA constant is the documented `0.0f`, and the only live store
 /// is the `+0x2C` write.
-pub unsafe fn fn_800b2030(this: u32) {
+pub unsafe fn dfukidashi_info_finalize_state_start_wait(this: u32) {
     let obj800b2030 = Obj800b2030::at(this as usize);
     let inner = obj800b2030.inner();
     let inner_view = Obj800b2030Inner::at(inner as usize);
@@ -10238,7 +10238,7 @@ pub unsafe fn fn_800b0800(_this: usize, out: usize, _arg: u32, context: usize) -
 ///
 /// # Confidence
 /// high - three literal instructions.
-pub unsafe fn fn_800b21e0(this: usize) -> u32 {
+pub unsafe fn dfukidashi_info_finalize_state_on_stage_start(this: usize) -> u32 {
     let obj800b21e0 = Obj800b21e0::at(this);
     let index = obj800b21e0.unk_22c();
     crate::platform::call2(0x800C_9380, (this + 4) as u32, index)
@@ -10261,7 +10261,7 @@ pub unsafe fn fn_800b21e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the table address, the shift and the signed early return are literal.
-pub unsafe fn fn_800b21f0(this: usize) {
+pub unsafe fn dfukidashi_info_initialize_state_move(this: usize) {
     let obj800b21f0 = Obj800b21f0::at(this);
     let mode = obj800b21f0.unk_220();
     let entry = crate::platform::read_u32(0x802F_0AA0usize + mode.wrapping_mul(4) as usize);
@@ -10289,7 +10289,7 @@ pub unsafe fn fn_800b21f0(this: usize) {
 ///
 /// # Confidence
 /// high - four literal instructions.
-pub unsafe fn fn_800b2440(this: usize) -> u32 {
+pub unsafe fn dfukidashi_info_initialize_state_exit(this: usize) -> u32 {
     crate::platform::call3(0x800C_92F0, (this + 4) as u32, 6, 0)
 }
 
@@ -10403,7 +10403,7 @@ pub unsafe fn fn_800b7ea0() -> u32 {
 ///
 /// # Confidence
 /// high - one literal branch.
-pub unsafe fn fn_800ba370(this: usize) -> u32 {
+pub unsafe fn iggy_wan_kusari_execute_state_tight(this: usize) -> u32 {
     crate::platform::call1(0x800B_9E40, this as u32)
 }
 
@@ -10419,7 +10419,7 @@ pub unsafe fn fn_800ba370(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one literal branch.
-pub unsafe fn fn_800ba3a0(this: usize) -> u32 {
+pub unsafe fn iggy_wan_kusari_execute_state_release(this: usize) -> u32 {
     crate::platform::call1(0x800B_9FC0, this as u32)
 }
 

@@ -31,6 +31,13 @@
       "note": "constructed by 0x80169CD0 in the constructor"
     },
     {
+      "offset": 540,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_21c",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
       "offset": 600,
       "size": 1,
       "type": "u8",

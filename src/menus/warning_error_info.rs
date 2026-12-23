@@ -381,6 +381,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::UiStateMgr;
     use crate::ui::hud::*;
     use crate::game::layouts::{DWarningErrorInfo, LytPane};
 
@@ -425,13 +426,13 @@ pub unsafe fn warning_error_info_ct(this: usize) -> usize {
 
     // +0x1A0..+0x1AC: four member sub-object vtables.
     platform::write_u32(warning.state_mgr_addr() as usize, VT_ERROR_MEMBER_A0);
-    platform::write_u32(this + DWarningErrorInfo::OFFSET_STATE_MGR + 0x4, VT_SHARED_MEMBER_1A4);
-    platform::write_u32(this + DWarningErrorInfo::OFFSET_STATE_MGR + 0x8, VT_ERROR_MEMBER_A8);
-    platform::write_u32(this + DWarningErrorInfo::OFFSET_STATE_MGR + 0xC, VT_ERROR_MEMBER_AC);
+    UiStateMgr::at(this + DWarningErrorInfo::OFFSET_STATE_MGR).set_unk_4( VT_SHARED_MEMBER_1A4);
+    UiStateMgr::at(this + DWarningErrorInfo::OFFSET_STATE_MGR).set_unk_8( VT_ERROR_MEMBER_A8);
+    UiStateMgr::at(this + DWarningErrorInfo::OFFSET_STATE_MGR).set_unk_c( VT_ERROR_MEMBER_AC);
 
     // +0x1B0/+0x1B4: back-pointer and zero word.
-    platform::write_u32(this + DWarningErrorInfo::OFFSET_STATE_MGR + 0x10, p32(this));
-    platform::write_u32(this + DWarningErrorInfo::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(this + DWarningErrorInfo::OFFSET_STATE_MGR).set_unk_10( p32(this));
+    UiStateMgr::at(this + DWarningErrorInfo::OFFSET_STATE_MGR).set_unk_14( 0);
 
     // +0x1B8: base sub-object (4 arguments as observed at the call site).
     call4(

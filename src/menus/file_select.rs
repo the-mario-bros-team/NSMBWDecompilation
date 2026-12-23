@@ -5,12 +5,15 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DFileSelect, FBase};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{DateFile};
 use crate::game::layouts::{FileSelectWindow};
 use crate::game::layouts::{MainGame};
+use crate::game::layouts::{FileSelectFrame};
+use crate::game::layouts::{FileSelectGame};
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -50,11 +53,11 @@ pub unsafe fn file_select_construct(actor: usize) -> usize {
     platform::write_u32(actor + DFileSelect::OFFSET_VPTR, crate::platform::rel(0x807D_6750));
     abi_call1!(0x800C_8950, actor + DFileSelect::OFFSET_LAYOUT);
     platform::write_u32(file_select.state_mgr_addr() as usize, crate::platform::rel(0x807D_67D0));
-    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_6800));
-    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_6818));
-    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DFileSelect::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DFileSelect::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DFileSelect::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_6800));
+    UiStateMgr::at(actor + DFileSelect::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_6818));
+    UiStateMgr::at(actor + DFileSelect::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DFileSelect::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -684,7 +687,8 @@ pub unsafe fn file_select_execute_state_select_wait(screen: usize) {
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let read_flags = || platform::read_u32(record + 0x1C);
+    let frame_view = FileSelectFrame::at(record);
+    let read_flags = || frame_view.unk_1c();
 
     let mut selected = file_select.unk_2a4() as i32;
     if selected < 3 {
@@ -1088,7 +1092,8 @@ pub unsafe fn file_select_execute_state_from_copy_or_delete_file_select(screen: 
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let read_flags = || platform::read_u32(record + 0x1C);
+    let frame_view = FileSelectFrame::at(record);
+    let read_flags = || frame_view.unk_1c();
 
     let mut selected = file_select.unk_2ac() as i32;
     let mut candidate = crate::platform::GuestLocal::new( selected);
@@ -1331,7 +1336,8 @@ pub unsafe fn file_select_execute_state_to_copy_file_select(screen: usize) {
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let flags = platform::read_u32(record + 0x1C);
+    let frame_view = FileSelectFrame::at(record);
+    let flags = frame_view.unk_1c();
 
     let current = file_select.unk_2b8() as i32;
     let mut candidate = current;
@@ -2367,6 +2373,7 @@ pub unsafe fn file_select_execute_state_now_copy_or_delete_disp_wait(screen: usi
 
     let finished = abi_call1!(0x800E_0450, platform::read_u32(0x8042_A040));
     let game = platform::read_u32(0x8042_A2D8) as usize;
+    let game_view = FileSelectGame::at(game);
     if finished == 0 {
         let pending = platform::read_i32(platform::read_u32(0x8042_9FB8) as usize + 0x78);
         if pending == 0 {
@@ -2378,8 +2385,8 @@ pub unsafe fn file_select_execute_state_now_copy_or_delete_disp_wait(screen: usi
                 vmethod1(screen + DFileSelect::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_48F0));
             }
         } else {
-            platform::write_u8(game + 0xB8F, 1);
-            platform::write_i32(game + 0xB50, pending);
+            game_view.set_unk_b8f(1);
+            game_view.set_unk_b50(pending);
         }
     }
 }

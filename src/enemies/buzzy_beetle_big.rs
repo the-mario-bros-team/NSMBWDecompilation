@@ -350,7 +350,7 @@ pub unsafe fn fn_80a13e60(this: usize) {
 /// Normalises a state/name descriptor: builds its name object and, for a
 /// positive mode, hands it to the engine's second callback.
 ///
-/// Third copy of [`da_en_big_icicle_create_80a135a0`] in this bucket; the body is instruction-for
+/// Third copy of [`s_f_state_id_da_en_big_icicle_destruct`] in this bucket; the body is instruction-for
 /// instruction the same.
 ///
 /// # Original

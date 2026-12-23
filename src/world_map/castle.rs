@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmCastle, FBase};
 use super::engine::*;
 
@@ -211,8 +212,7 @@ pub unsafe fn da_wm_castle_create_model(actor: usize) {
             castle.heap_allocator_addr(),
             0
         );
-        platform::write_u8(
-            actor + 0x1EC + index * 0x38,
+        WmByteCell::at(actor + DaWmCastle::OFFSET_UNK_1EC + index * 0x38).set_value(
             platform::read_u8(crate::platform::rel(0x807C_ECF8) + index),
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);

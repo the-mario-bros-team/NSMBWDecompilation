@@ -11,7 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DBaseActor, DInfo, DWmActor, DWmDemoActor, DaWmPeachCastle};
+use crate::game::layouts::{DBaseActor, DInfo, DWmActor, DWmDemoActor, DaWmPeachCastle, RecDaWmPeachCastleCreateModelRecord};
 use super::engine::*;
 
 /// `"cobPeachCastle"`
@@ -86,7 +86,7 @@ pub unsafe fn da_wm_peach_castle_ctor(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the call order, both copies and the constant are literal.
-pub unsafe fn fn_80776f60(this: usize) -> u32 {
+pub unsafe fn d_collection_coin_date_create(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8077_7150u32), || da_wm_peach_castle_create_model(this));
@@ -239,7 +239,7 @@ pub unsafe fn da_wm_peach_castle_create_model(this: usize) {
             peach_castle.heap_allocator_addr(),
             0
         );
-        platform::write_u8(record + 0x34, platform::read_u32(crate::platform::rel(0x807C_F4D4) + index * 4) as u8);
+        RecDaWmPeachCastleCreateModelRecord::at(record).set_unk_34(platform::read_u32(crate::platform::rel(0x807C_F4D4) + index * 4) as u8);
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4E0)),
@@ -343,7 +343,7 @@ pub unsafe fn da_wm_peach_castle_calc_model(this: usize) {
 /// # Confidence
 /// medium - the branches are literal; the roles of the event ids and the two
 /// `0x80105240` sound cues are inferred from the surrounding names.
-pub unsafe fn fn_80777350(this: usize, event: i32, start: u32) {
+pub unsafe fn d_collection_coin_date_vt_0x60(this: usize, event: i32, start: u32) {
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
     if event == -1 {

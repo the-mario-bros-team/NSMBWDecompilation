@@ -1,0 +1,35 @@
+{
+  "name": "SdkResFont",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "b289_model",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "b289_selector",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 26,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1a",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "name": "RecDCourseSelectGuideCollectionCoinSetStateCursor",
+  "fields": [
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_20"
+    }
+  ]
+}

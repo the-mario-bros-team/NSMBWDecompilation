@@ -1,0 +1,23 @@
+{
+  "name": "Rec80108770This",
+  "fields": [
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 45,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2d"
+    },
+    {
+      "offset": 46,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2e"
+    }
+  ]
+}

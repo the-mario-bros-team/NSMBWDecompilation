@@ -6,6 +6,15 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnReverse};
+
+/// Sample_tobira.bti, the door texture loaded onto the model holder (fn_80af4f90).
+const TEXTURE_NAME: usize = 0x80B6_340C;
+/// Float subtracted from the door's +0xB0 position before it is copied to the target (fn_80af5040).
+const Y_OFFSET: usize = 0x80B3_1404;
+/// Float the square root of the squared distance is compared against (fn_80af5040).
+const DISTANCE_LIMIT: usize = 0x80B3_1408;
 
 
 /// Loads `Sample_tobira.bti` onto the door's model holder.
@@ -35,18 +44,19 @@ use crate::game::enemies::*;
 /// medium - the texture name and holder calls are explicit; the two `main.dol`
 /// allocator roles are inferred from the surrounding holder sequence.
 pub unsafe fn fn_80af4f90(this: usize) -> bool {
-    platform::write_u8(this + 0x570, 0);
+    let door = DaEnReverse::at(this);
+    door.set_unk_570(0);
     let texture = call4(
-        0x8008_F1B0,
-        (this + 0x55C) as u32,
-        crate::platform::rel(0x80B6_340C), // "Sample_tobira.bti"
+        LOADER_REQUEST,
+        door.unk_55c_addr(),
+        crate::platform::rel(TEXTURE_NAME as u32), // "Sample_tobira.bti"
         0,
         platform::read_u32(0x8042_A44C),
     );
     if texture != 0 {
         call5(
-            FN_800690C0,
-            (this + 0x524) as u32,
+            D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+            door.model_block_addr(),
             0xFFFF_FFFF,
             platform::read_u32(DAT_80377C48),
             0,
@@ -54,13 +64,13 @@ pub unsafe fn fn_80af4f90(this: usize) -> bool {
         );
         call5(
             0x8000_77A0,
-            (this + 0x540) as u32,
+            door.texture_holder_addr(),
             texture,
             0xFFFF_FFFF,
             0x7F,
-            (this + 0x524) as u32,
+            door.model_block_addr(),
         );
-        call1(FN_800690E0, (this + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, door.model_block_addr());
     }
     texture != 0
 }
@@ -99,6 +109,9 @@ pub unsafe fn fn_80af4f90(this: usize) -> bool {
 /// medium - the vtable dispatch and the flag toggle are explicit; the meaning
 /// of `0x802BE470` and of the pointer table entry is inferred from their use.
 pub unsafe fn fn_80af5040(this: usize, target: usize, controller_index: i32) {
+    let door = DaEnReverse::at(this);
+    let target_body = DBaseActor::at(target);
+    let target_view = DActor::at(target);
     let controller = platform::read_u32(0x8037_7C88 + (controller_index as usize) * 4) as usize;
     let vtable = platform::read_u32(controller) as usize;
     let pressed = call2(
@@ -111,18 +124,18 @@ pub unsafe fn fn_80af5040(this: usize, target: usize, controller_index: i32) {
     }
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(this + 0xAC);
-    position[1] = (read_f32(this + 0xB0) - read_f32(crate::platform::rel(0x80B3_1404))).to_bits();
-    position[2] = platform::read_u32(target + 0xB4);
+    position[0] = door.unk_ac();
+    position[1] = (door.unk_b0() - read_f32(crate::platform::rel(Y_OFFSET))).to_bits();
+    position[2] = target_body.pos().z().to_bits();
     // observed: 0x801C1650 returns the squared distance in f1, and
     // 0x802BE470 (a square root) takes it straight from f1.
     let square_distance = crate::platform::guest_fn!(0x801C_1650usize, fn(u32, u32) -> f32);
-    let squared = square_distance((target + 0xAC) as u32, position.as_mut_ptr() as u32);
+    let squared = square_distance(target_body.pos().addr, position.as_mut_ptr() as u32);
 
     let sqrt = crate::platform::guest_fn!(0x802B_E470usize, fn(f32) -> f32);
-    if (sqrt(squared) as f64) < (read_f32(crate::platform::rel(0x80B3_1408)) as f64) {
-        let open = platform::read_u8(target + 0x38F);
-        platform::write_u8(target + 0x38F, if open == 0 { 1 } else { 0 });
+    if (sqrt(squared) as f64) < (read_f32(crate::platform::rel(DISTANCE_LIMIT)) as f64) {
+        let open = target_view.layer();
+        target_view.set_layer(if open == 0 { 1 } else { 0 });
     }
 }
 
@@ -153,11 +166,12 @@ pub unsafe fn fn_80af5040(this: usize, target: usize, controller_index: i32) {
 /// medium - the compare and both calls are literal; the two engine roles are
 /// inferred from the compare against a scene handle.
 pub unsafe fn fn_80af5280(this: usize) -> u32 {
+    let door = DaEnReverse::at(this);
     let owner = call0_ret_u32(0x8016_A5D0);
-    if platform::read_u32(this + 0x538) != owner {
-        let vtable = platform::read_u32(this + 0x540) as usize;
-        call1(platform::read_u32(vtable + 0x10) as usize, (this + 0x540) as u32);
-        call1(0x8008_F310, (this + 0x55C) as u32);
+    if door.owner() != owner {
+        let vtable = platform::read_u32(door.texture_holder_addr() as usize) as usize;
+        call1(platform::read_u32(vtable + 0x10) as usize, door.texture_holder_addr());
+        call1(LOADER_FREE_RESOUCE, door.unk_55c_addr());
     }
     1
 }
