@@ -25744,6 +25744,24 @@ impl DaEnTogeTekkyu {
     #[inline] pub unsafe fn set_release_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_RELEASE_FLAG, v) }
     pub const OFFSET_EFFECT: usize = 0x55c;
     #[inline] pub fn effect_addr(&self) -> u32 { self.addr + Self::OFFSET_EFFECT as u32 }
+    pub const OFFSET_UNK_670: usize = 0x670;
+    #[inline] pub unsafe fn unk_670(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_670) }
+    #[inline] pub unsafe fn set_unk_670(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_670, v) }
+    pub const OFFSET_UNK_674: usize = 0x674;
+    #[inline] pub unsafe fn unk_674(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_674) }
+    #[inline] pub unsafe fn set_unk_674(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_674, v) }
+    pub const OFFSET_UNK_678: usize = 0x678;
+    #[inline] pub unsafe fn unk_678(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_678) }
+    #[inline] pub unsafe fn set_unk_678(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_678, v) }
+    pub const OFFSET_UNK_679: usize = 0x679;
+    #[inline] pub unsafe fn unk_679(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_679) }
+    #[inline] pub unsafe fn set_unk_679(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_679, v) }
+    pub const OFFSET_UNK_67C: usize = 0x67c;
+    #[inline] pub unsafe fn unk_67c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_67C) }
+    #[inline] pub unsafe fn set_unk_67c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_67C, v) }
+    pub const OFFSET_UNK_680: usize = 0x680;
+    #[inline] pub unsafe fn unk_680(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_680) }
+    #[inline] pub unsafe fn set_unk_680(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_680, v) }
 }
 
 /// `daEnTogezoBase_c` : `dEn_c`
@@ -124659,6 +124677,12 @@ mod tests {
         assert_eq!(DaEnTogeTekkyu::OFFSET_SPAWN_VARIANT, 0x555);
         assert_eq!(DaEnTogeTekkyu::OFFSET_RELEASE_FLAG, 0x556);
         assert_eq!(DaEnTogeTekkyu::OFFSET_EFFECT, 0x55c);
+        assert_eq!(DaEnTogeTekkyu::OFFSET_UNK_670, 0x670);
+        assert_eq!(DaEnTogeTekkyu::OFFSET_UNK_674, 0x674);
+        assert_eq!(DaEnTogeTekkyu::OFFSET_UNK_678, 0x678);
+        assert_eq!(DaEnTogeTekkyu::OFFSET_UNK_679, 0x679);
+        assert_eq!(DaEnTogeTekkyu::OFFSET_UNK_67C, 0x67c);
+        assert_eq!(DaEnTogeTekkyu::OFFSET_UNK_680, 0x680);
     }
 
     #[test]
