@@ -13220,7 +13220,7 @@ pub unsafe fn da_pl_base_pre_draw(this: usize) -> u32 {
     } else {
         1
     };
-    platform::write_u8(this + 0x124, armed);
+    WmByteCell::at(this + DBaseActor::OFFSET_DRAW_ENABLED).set_value(armed);
     // observed: `cmpi`/`li r3,0`/`li r3,1`, i.e. the gate is normalised to 0/1.
     if platform::call1(D231_FN_8006C9F0, this as u32) != 0 {
         1
@@ -15351,9 +15351,9 @@ pub unsafe fn da_yoshi_execute_last_player(this: usize) {
         body.scale().z(),
     ]);
     let mut rotation = crate::platform::GuestLocal::new( [
-        read_i16(this + 0x100),
-        read_i16(this + 0x102),
-        read_i16(this + 0x104),
+        DBaseActor::at(this).angle().x(),
+        DBaseActor::at(this).angle().y(),
+        DBaseActor::at(this).angle().z(),
     ]);
     platform::call4(
         A233_FN_800D6F40,
@@ -16288,7 +16288,7 @@ pub unsafe fn d_ac_py_execute_main(this: usize) {
         platform::call2(C233_FUN_80056CB0, this as u32, 150);
     }
 
-    platform::write_u8(this + 0x1034, act.facing());
+    DActor::at(this).set_unk_1034(act.facing());
     if platform::call2(C233_FUN_80056CF0, this as u32, 150) == 0
         && platform::call2(C233_FUN_80056CF0, this as u32, 151) == 0
     {
@@ -16306,7 +16306,7 @@ pub unsafe fn d_ac_py_execute_main(this: usize) {
     }
 
     platform::call1(C233_FUN_80047440, this as u32);
-    if platform::read_u32(this + 0x3A0) == 0 {
+    if DActor::at(this).unk_3a0() == 0 {
         platform::call1(C233_FUN_80056E40, this as u32);
     }
 
@@ -16320,7 +16320,7 @@ pub unsafe fn d_ac_py_execute_main(this: usize) {
     platform::call2(C233_FUN_800543E0, this as u32, 1);
     platform::call1(C233_FUN_80055EF0, this as u32);
     platform::call2(C233_FUN_80056C70, this as u32, 119);
-    if platform::read_u8(this + 0xEBD) != 0 {
+    if DActor::at(this).unk_ebd() != 0 {
         platform::call2(C233_FUN_8005E3B0, (this + 0xEA4) as u32, 6);
     }
 }
@@ -16443,9 +16443,9 @@ pub unsafe fn d_ac_py_execute_last_all(this: usize) {
 
         // observed: `lha`/`sth` move the three euler halfwords through a
         // stack block; the middle one is rotated by the `0x80129910` result.
-        let angle_x = read_i16(this + 0x100);
-        let angle_y = read_i16(this + 0x102);
-        let angle_z = read_i16(this + 0x104);
+        let angle_x = DBaseActor::at(this).angle().x();
+        let angle_y = DBaseActor::at(this).angle().y();
+        let angle_z = DBaseActor::at(this).angle().z();
         let offset = platform::call1(C233_FUN_80129910, this as u32) as i32;
 
         let mut rotation = crate::platform::GuestLocal::new( [0u16; 3]);
@@ -21078,13 +21078,13 @@ pub unsafe fn da_pl_base_initialize_state_demo_rail_dokan(this: usize) {
     let table = c237_scene_table();
     let nodes = platform::read_u32(table + 0x3C) as usize;
     let index = RecDaPlBaseInitializeStateDemoRailDokanNode::at(node).unk_2() as i32;
-    let offset = ((index.wrapping_add(read_i16(this + 0x42C) as i32)) as u32).wrapping_shl(4) & !0xF;
+    let offset = ((index.wrapping_add(DaPlBase::at(this).unk_42c() as i32)) as u32).wrapping_shl(4) & !0xF;
     let entry = nodes + offset as usize;
     if RecDaPlBaseInitializeStateDemoRailDokanRecord::at(record).unk_10() & 1 != 0 {
         let next = RecDaPlBaseInitializeStateDemoRailDokanNode::at(node).unk_4().wrapping_sub(2);
-        write_i16(this + 0x42C, next as i16);
+        DaPlBase::at(this).set_unk_42c(next as i16);
     } else {
-        write_i16(this + 0x42C, 1);
+        DaPlBase::at(this).set_unk_42c(1);
     }
     let dy = signed_to_double(-(read_i16(entry + 2) as i32), E236_R2_77C8_BIAS) as f32
         - body.pos().y();
@@ -21151,8 +21151,8 @@ pub unsafe fn da_pl_base_initialize_state_demo_rail_dokan(this: usize) {
 pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     let pl = DaPlBase::at(this);
     let body = DBaseActor::at(this);
-    let countdown = (read_i16(this + 0x42E) as i32).wrapping_sub(1);
-    write_i16(this + 0x42E, countdown as i16);
+    let countdown = ((DaPlBase::at(this).unk_42e() as i16) as i32).wrapping_sub(1);
+    DaPlBase::at(this).set_unk_42e((countdown as i16) as u16);
     if countdown as i16 >= 0 {
         body.pos().set_x(body.pos().x() + pl.unk_408());
         body.pos().set_y(body.pos().y() + pl.unk_40c());
@@ -21164,7 +21164,7 @@ pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     let table = c237_scene_table();
     let nodes = platform::read_u32(table + 0x3C) as usize;
     let node_offset = RecDaPlBaseExecuteStateDemoRailDokanNode::at(node).unk_2() as i32;
-    let index = read_i16(this + 0x42C) as i32;
+    let index = DaPlBase::at(this).unk_42c() as i32;
     let offset = ((node_offset.wrapping_add(index)) as u32).wrapping_shl(4) & !0xF;
     let entry = nodes + offset as usize;
     body.pos().set_x(signed_to_double(read_i16(entry) as i32, E236_R2_77C8_BIAS) as f32);
@@ -21173,14 +21173,14 @@ pub unsafe fn da_pl_base_execute_state_demo_rail_dokan(this: usize) {
     let next_index;
     if RecDaPlBaseExecuteStateDemoRailDokanRecord::at(record).unk_10() & 1 != 0 {
         let value = index.wrapping_sub(1);
-        write_i16(this + 0x42C, value as i16);
+        DaPlBase::at(this).set_unk_42c(value as i16);
         next_index = value as i16 as i32;
         if next_index < 0 {
             finished = true;
         }
     } else {
         let value = index.wrapping_add(1);
-        write_i16(this + 0x42C, value as i16);
+        DaPlBase::at(this).set_unk_42c(value as i16);
         next_index = value as i16 as i32;
         if next_index >= RecDaPlBaseExecuteStateDemoRailDokanNode::at(node).unk_4() as i32 {
             finished = true;
@@ -29456,8 +29456,8 @@ pub unsafe fn d_ac_py_execute_state_crouch(this: usize) {
     let _ = platform::call3(FUN_8015F340, (this + 0x17C0) as u32, 0, 0x200);
     let mode = sub.unk_14a4() as usize;
     let descriptor = D241_PMF_TABLE + mode * 12;
-    let step = read_i16(this + 0x17C0) as i32;
-    let angle = read_i16(this + 0x102) as i32 + step;
+    let step = (DAcPy::at(this).unk_17c0() as i16) as i32;
+    let angle = DBaseActor::at(this).angle().y() as i32 + step;
     body.angle().set_y((angle) as i16);
     let _ = crate::runtime::cpp::ptmf_scall(
         this,
@@ -29854,7 +29854,7 @@ pub unsafe fn d_ac_py_execute_state_turn(this: usize) {
         crate::game::player::da_pl_base_set_turn_end(this);
     } else if mode == 1 {
         wm_copy_controller_transform(this);
-        if act.facing() != platform::read_u8(this + 0x1034) {
+        if act.facing() != DAcPy::at(this).unk_1034() {
             crate::game::player::da_pl_base_set_turn_end(this);
             return;
         }
@@ -29905,7 +29905,7 @@ pub unsafe fn d_ac_py_execute_state_turn(this: usize) {
             offset = scale * component;
         }
         body.set_forward_speed_target(offset);
-        if act.facing() == platform::read_u8(this + 0x1034) {
+        if act.facing() == DAcPy::at(this).unk_1034() {
             let model = py.model() as usize;
             if !crate::resource::registry::m3d_fanm_is_stop(model + 0x28) {
                 return;
@@ -30896,7 +30896,7 @@ pub unsafe fn d_ac_py_check_walk_next_action(this: usize) -> u32 {
         if platform::in_frame(0x8005_78D0, || crate::game::player::da_pl_base_set_delay_help_jump(this)) != 0 {
             return 1;
         }
-        if platform::read_u32(this + 0x1134) == 0 {
+        if DaPlBase::at(this).unk_1134() == 0 {
             let _ = vcall60_2(this, 0x294, G_80375CAC as u32, 0);
             return 1;
         }
@@ -30904,7 +30904,7 @@ pub unsafe fn d_ac_py_check_walk_next_action(this: usize) -> u32 {
     let record = vcall0(this + 0x1464, 0x28) as usize;
     if vcall1(record, 0x10, G_80375C2C as u32) != 0
         && platform::in_frame(0x8005_E7A0, || crate::game::player::d_ac_py_key_button_walk(this + 0xEA4, 0)) != 0
-        && act.facing() != platform::read_u8(this + 0x1034)
+        && act.facing() != DaPlBase::at(this).unk_1034()
     {
         platform::in_frame(0x8005_E3B0, || crate::game::player::d_ac_py_key_on_status(this + 0xEA4, 6));
         if platform::in_frame(0x8004_8A60, || crate::game::player::da_pl_base_check_turn(this)) != 0 {
@@ -32439,7 +32439,7 @@ pub unsafe fn d_ac_py_set_hip_attack_on_enemy(this: usize, vector: usize) -> u32
         crate::game::player::da_pl_base_on_status(this, 0x22);
         sub.set_unk_14b0(read_f32(vector));
         sub.set_unk_14b4(read_f32(vector + 4));
-        write_f32(this + 0x14B8, read_f32(vector + 8));
+        DaPlBase::at(this).set_unk_14b8(read_f32(vector + 8));
         return 1;
     }
     let record = vcall0(this + 0x1464, 0x28) as usize;
@@ -32449,7 +32449,7 @@ pub unsafe fn d_ac_py_set_hip_attack_on_enemy(this: usize, vector: usize) -> u32
         crate::game::player::da_pl_base_on_status(this, 0x22);
         sub.set_unk_14b0(read_f32(vector));
         sub.set_unk_14b4(read_f32(vector + 4));
-        write_f32(this + 0x14B8, read_f32(vector + 8));
+        DaPlBase::at(this).set_unk_14b8(read_f32(vector + 8));
         return 1;
     }
     0
@@ -40637,7 +40637,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         ];
         let _ = rect;
 
-        match read_i16(this + 0x90BE0) {
+        match DBgGm::at(this).unk_90be0() {
             0 => {
                 let x = Rec80154f60Camera::at(camera).unk_38();
                 if x >= read_f32(W287_F_2290) && x <= read_f32(W287_F_2300) {
@@ -40649,7 +40649,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             187,
                             mask,
                         );
-                        write_i16(this + 0x90BE0, read_i16(this + 0x90BE0) + 1);
+                        DBgGm::at(this).set_unk_90be0(DBgGm::at(this).unk_90be0() + 1);
                     } else {
                         if bg_gm.unk_90be2() == 0 {
                             let _ = platform::call3(
@@ -40660,7 +40660,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             );
                             bg_gm.set_unk_90be2(1);
                         }
-                        write_i16(this + 0x909C8, 1);
+                        DBgGm::at(this).set_unk_909c8(1);
                     }
                 } else {
                     bg_gm.set_unk_90be2(0);
@@ -40677,7 +40677,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             187,
                             mask,
                         );
-                        write_i16(this + 0x90BE0, read_i16(this + 0x90BE0) + 1);
+                        DBgGm::at(this).set_unk_90be0(DBgGm::at(this).unk_90be0() + 1);
                     } else {
                         if bg_gm.unk_90be2() == 0 {
                             let _ = platform::call3(
@@ -40688,7 +40688,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             );
                             bg_gm.set_unk_90be2(1);
                         }
-                        write_i16(this + 0x909C8, 2);
+                        DBgGm::at(this).set_unk_909c8(2);
                     }
                 } else {
                     bg_gm.set_unk_90be2(0);
@@ -40705,7 +40705,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             187,
                             mask,
                         );
-                        write_i16(this + 0x90BE0, read_i16(this + 0x90BE0) + 1);
+                        DBgGm::at(this).set_unk_90be0(DBgGm::at(this).unk_90be0() + 1);
                     } else {
                         if bg_gm.unk_90be2() == 0 {
                             let _ = platform::call3(
@@ -40716,13 +40716,13 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
                             );
                             bg_gm.set_unk_90be2(1);
                         }
-                        write_i16(this + 0x909C8, 3);
+                        DBgGm::at(this).set_unk_909c8(3);
                     }
                 } else {
                     bg_gm.set_unk_90be2(0);
                 }
             }
-            _ => write_i16(this + 0x90BE0, 0),
+            _ => DBgGm::at(this).set_unk_90be0(0),
         }
 
         // Phase 3a: keep +0x909C8 clear while the camera is inside the box
@@ -40735,12 +40735,12 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
             let limit = w287_f32_1(W287_FUN_800789A0, this as u32);
             // observed 0x80155450: `bc 4,0` skips when LT is false -> strict `< limit+50`.
             if x < limit + read_f32(W287_F_50) {
-                write_i16(this + 0x909C8, 0);
+                DBgGm::at(this).set_unk_909c8(0);
             }
         }
 
         // Phase 3b: seed the slide box from the four +0x8FE64 records.
-        let (a, b) = match read_i16(this + 0x909C8) {
+        let (a, b) = match DBgGm::at(this).unk_909c8() {
             1 => (read_f32(W287_F_989), read_f32(W287_F_2605)),
             2 => (read_f32(W287_F_2519), read_f32(W287_F_4119)),
             3 => (read_f32(W287_F_4031), read_f32(W287_F_5664)),

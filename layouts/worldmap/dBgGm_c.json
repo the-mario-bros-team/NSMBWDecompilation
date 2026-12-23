@@ -284,6 +284,12 @@
       "name": "unk_90120"
     },
     {
+      "offset": 592328,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_909c8"
+    },
+    {
       "offset": 592448,
       "size": 4,
       "type": "WmWordCell[]",
@@ -313,6 +319,12 @@
       "size": 4,
       "type": "f32",
       "name": "unk_90bdc"
+    },
+    {
+      "offset": 592864,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_90be0"
     },
     {
       "offset": 592866,

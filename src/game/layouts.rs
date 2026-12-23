@@ -1301,6 +1301,9 @@ impl DAcPy {
     pub const OFFSET_UNK_2CE8: usize = 0x2ce8;
     #[inline] pub unsafe fn unk_2ce8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2CE8) }
     #[inline] pub unsafe fn set_unk_2ce8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2CE8, v) }
+    pub const OFFSET_UNK_1034: usize = 0x1034;
+    #[inline] pub unsafe fn unk_1034(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1034) }
+    #[inline] pub unsafe fn set_unk_1034(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1034, v) }
     pub const OFFSET_UNK_152C: usize = 0x152c;
     #[inline] pub unsafe fn unk_152c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_152C) }
     #[inline] pub unsafe fn set_unk_152c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_152C, v) }
@@ -1582,6 +1585,15 @@ impl DActor {
     #[inline] pub unsafe fn set_unk_391(&self, v: bool) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_391, if v { 1 } else { 0 }) }
     pub const OFFSET_UNK_392: usize = 0x392;
     #[inline] pub fn unk_392_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_392 as u32 }
+    pub const OFFSET_UNK_3A0: usize = 0x3a0;
+    #[inline] pub unsafe fn unk_3a0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3A0) }
+    #[inline] pub unsafe fn set_unk_3a0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3A0, v) }
+    pub const OFFSET_UNK_EBD: usize = 0xebd;
+    #[inline] pub unsafe fn unk_ebd(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_EBD) }
+    #[inline] pub unsafe fn set_unk_ebd(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_EBD, v) }
+    pub const OFFSET_UNK_1034: usize = 0x1034;
+    #[inline] pub unsafe fn unk_1034(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1034) }
+    #[inline] pub unsafe fn set_unk_1034(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1034, v) }
 }
 
 /// `dBaseActor_c` : `dBase_c`
@@ -6218,6 +6230,9 @@ impl DaPlBase {
     pub const OFFSET_UNK_421: usize = 0x421;
     #[inline] pub unsafe fn unk_421(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_421) }
     #[inline] pub unsafe fn set_unk_421(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_421, v) }
+    pub const OFFSET_UNK_42C: usize = 0x42c;
+    #[inline] pub unsafe fn unk_42c(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_42C) as i16 }
+    #[inline] pub unsafe fn set_unk_42c(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_42C, v as u16) }
     pub const OFFSET_UNK_42E: usize = 0x42e;
     #[inline] pub unsafe fn unk_42e(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_42E) }
     #[inline] pub unsafe fn set_unk_42e(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_42E, v) }
@@ -6236,6 +6251,15 @@ impl DaPlBase {
     pub const OFFSET_UNK_E94: usize = 0xe94;
     #[inline] pub unsafe fn unk_e94(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E94) }
     #[inline] pub unsafe fn set_unk_e94(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E94, v) }
+    pub const OFFSET_UNK_1034: usize = 0x1034;
+    #[inline] pub unsafe fn unk_1034(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_1034) }
+    #[inline] pub unsafe fn set_unk_1034(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_1034, v) }
+    pub const OFFSET_UNK_1134: usize = 0x1134;
+    #[inline] pub unsafe fn unk_1134(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1134) }
+    #[inline] pub unsafe fn set_unk_1134(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1134, v) }
+    pub const OFFSET_UNK_14B8: usize = 0x14b8;
+    #[inline] pub unsafe fn unk_14b8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_14B8) }
+    #[inline] pub unsafe fn set_unk_14b8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_14B8, v) }
 }
 
 /// `daPlyIce_c` : `dActor_c`
@@ -124223,6 +124247,9 @@ impl DBgGm {
     pub const OFFSET_UNK_90120: usize = 0x90120;
     #[inline] pub unsafe fn unk_90120(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_90120) }
     #[inline] pub unsafe fn set_unk_90120(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_90120, v) }
+    pub const OFFSET_UNK_909C8: usize = 0x909c8;
+    #[inline] pub unsafe fn unk_909c8(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_909C8) as i16 }
+    #[inline] pub unsafe fn set_unk_909c8(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_909C8, v as u16) }
     pub const OFFSET_UNK_90A40: usize = 0x90a40;
     #[inline] pub fn unk_90a40_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_90A40 as u32 }
     pub const OFFSET_UNK_90A4C: usize = 0x90a4c;
@@ -124237,6 +124264,9 @@ impl DBgGm {
     pub const OFFSET_UNK_90BDC: usize = 0x90bdc;
     #[inline] pub unsafe fn unk_90bdc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_90BDC) }
     #[inline] pub unsafe fn set_unk_90bdc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_90BDC, v) }
+    pub const OFFSET_UNK_90BE0: usize = 0x90be0;
+    #[inline] pub unsafe fn unk_90be0(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_90BE0) as i16 }
+    #[inline] pub unsafe fn set_unk_90be0(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_90BE0, v as u16) }
     pub const OFFSET_UNK_90BE2: usize = 0x90be2;
     #[inline] pub unsafe fn unk_90be2(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_90BE2) }
     #[inline] pub unsafe fn set_unk_90be2(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_90BE2, v) }
@@ -129377,6 +129407,7 @@ mod tests {
         assert_eq!(DAcPy::OFFSET_UNK_2A90, 0x2a90);
         assert_eq!(DAcPy::OFFSET_UNK_2A92, 0x2a92);
         assert_eq!(DAcPy::OFFSET_UNK_2CE8, 0x2ce8);
+        assert_eq!(DAcPy::OFFSET_UNK_1034, 0x1034);
         assert_eq!(DAcPy::OFFSET_UNK_152C, 0x152c);
         assert_eq!(DAcPy::OFFSET_UNK_1534, 0x1534);
         assert_eq!(DAcPy::OFFSET_UNK_1558, 0x1558);
@@ -129482,6 +129513,9 @@ mod tests {
         assert_eq!(DActor::OFFSET_UNK_390, 0x390);
         assert_eq!(DActor::OFFSET_UNK_391, 0x391);
         assert_eq!(DActor::OFFSET_UNK_392, 0x392);
+        assert_eq!(DActor::OFFSET_UNK_3A0, 0x3a0);
+        assert_eq!(DActor::OFFSET_UNK_EBD, 0xebd);
+        assert_eq!(DActor::OFFSET_UNK_1034, 0x1034);
     }
 
     #[test]
@@ -131091,12 +131125,16 @@ mod tests {
         assert_eq!(DaPlBase::OFFSET_UNK_40C, 0x40c);
         assert_eq!(DaPlBase::OFFSET_UNK_420, 0x420);
         assert_eq!(DaPlBase::OFFSET_UNK_421, 0x421);
+        assert_eq!(DaPlBase::OFFSET_UNK_42C, 0x42c);
         assert_eq!(DaPlBase::OFFSET_UNK_42E, 0x42e);
         assert_eq!(DaPlBase::OFFSET_UNK_460, 0x460);
         assert_eq!(DaPlBase::OFFSET_UNK_464, 0x464);
         assert_eq!(DaPlBase::OFFSET_UNK_E48, 0xe48);
         assert_eq!(DaPlBase::OFFSET_UNK_E90, 0xe90);
         assert_eq!(DaPlBase::OFFSET_UNK_E94, 0xe94);
+        assert_eq!(DaPlBase::OFFSET_UNK_1034, 0x1034);
+        assert_eq!(DaPlBase::OFFSET_UNK_1134, 0x1134);
+        assert_eq!(DaPlBase::OFFSET_UNK_14B8, 0x14b8);
     }
 
     #[test]
@@ -175635,11 +175673,13 @@ mod tests {
         assert_eq!(DBgGm::OFFSET_UNK_90118, 0x90118);
         assert_eq!(DBgGm::OFFSET_UNK_9011C, 0x9011c);
         assert_eq!(DBgGm::OFFSET_UNK_90120, 0x90120);
+        assert_eq!(DBgGm::OFFSET_UNK_909C8, 0x909c8);
         assert_eq!(DBgGm::OFFSET_UNK_90A40, 0x90a40);
         assert_eq!(DBgGm::OFFSET_UNK_90A4C, 0x90a4c);
         assert_eq!(DBgGm::OFFSET_UNK_90BD4, 0x90bd4);
         assert_eq!(DBgGm::OFFSET_UNK_90BD8, 0x90bd8);
         assert_eq!(DBgGm::OFFSET_UNK_90BDC, 0x90bdc);
+        assert_eq!(DBgGm::OFFSET_UNK_90BE0, 0x90be0);
         assert_eq!(DBgGm::OFFSET_UNK_90BE2, 0x90be2);
     }
 
