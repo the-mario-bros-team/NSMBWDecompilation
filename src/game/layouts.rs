@@ -14247,6 +14247,20 @@ impl DaBoomerang {
     #[inline] pub unsafe fn set_target_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TARGET_HANDLE, v) }
 }
 
+/// `daBrosIceball_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaBrosIceball { pub addr: u32 }
+impl DaBrosIceball {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_3D4: usize = 0x3d4;
+    #[inline] pub unsafe fn unk_3d4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3D4) }
+    #[inline] pub unsafe fn set_unk_3d4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3D4, v) }
+}
+
 /// `daEnAkoyaContent_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaEnAkoyaContent { pub addr: u32 }
@@ -51914,6 +51928,11 @@ mod tests {
         assert_eq!(DaBoomerang::OFFSET_TARGET_Y, 0x444);
         assert_eq!(DaBoomerang::OFFSET_TARGET_Z, 0x448);
         assert_eq!(DaBoomerang::OFFSET_TARGET_HANDLE, 0x470);
+    }
+
+    #[test]
+    fn da_bros_iceball_c_layout() {
+        assert_eq!(DaBrosIceball::OFFSET_UNK_3D4, 0x3d4);
     }
 
     #[test]
