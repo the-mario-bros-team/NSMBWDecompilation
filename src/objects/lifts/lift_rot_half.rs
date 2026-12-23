@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnLiftRotHalf};
 use crate::game::layouts::{DaEnLiftRotHalfCandidate, DaEnLiftRotHalfFallback};
+use crate::game::layouts::{FBase};
 
 
 /// Creates the sibling lift object that binds `g3d/test_lift.brres`.
@@ -164,10 +165,10 @@ pub unsafe fn fn_80aba3c0(object: usize, free: i32) -> usize {
 pub unsafe fn fn_80aba630(actor: usize) -> u32 {
     let bias = read_f64(crate::platform::rel(W101_DAT_80B2FF98));
     let scale = read_f32(crate::platform::rel(W101_DAT_80B2FF88));
-    let count = ((platform::read_u32(actor + 4) >> 8) & 0x1F) + 1;
+    let count = ((platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 8) & 0x1F) + 1;
 
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W101_DAT_80B2FF8C))));
-    platform::write_u8(actor + DaEnLiftRotHalf::OFFSET_VARIANT, platform::read_u32(actor + 4) as u8);
+    platform::write_u8(actor + DaEnLiftRotHalf::OFFSET_VARIANT, platform::read_u32(actor + FBase::OFFSET_PARAMS) as u8);
     // observed: `0x43300000` above `count` (`lfd`) minus the 2^52 double.
     DaEnLiftRotHalf::at(actor).set_period(scale * (f64::from_bits(0x4330_0000_0000_0000 | count as u64) - bias) as f32);
     crate::platform::in_frame(crate::platform::rel(0x80AB_A8A0u32), || fn_80aba8a0(actor));
