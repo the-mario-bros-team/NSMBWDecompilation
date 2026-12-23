@@ -11918,12 +11918,12 @@ impl DaKoopaJrForCastleDemo {
     #[inline] pub fn unk_394_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_394 as u32 }
     pub const OFFSET_UNK_544: usize = 0x544;
     #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
-    pub const OFFSET_UNK_600: usize = 0x600;
-    #[inline] pub fn unk_600_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_600 as u32 }
-    pub const OFFSET_UNK_604: usize = 0x604;
-    #[inline] pub fn unk_604_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_604 as u32 }
-    pub const OFFSET_UNK_644: usize = 0x644;
-    #[inline] pub fn unk_644_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_644 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x600;
+    #[inline] pub fn res_file_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE as u32 }
+    pub const OFFSET_MODEL: usize = 0x604;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_CHR_ANIM: usize = 0x644;
+    #[inline] pub fn chr_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANIM as u32 }
     pub const OFFSET_UNK_780: usize = 0x780;
     #[inline] pub unsafe fn unk_780(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_780) }
     #[inline] pub unsafe fn set_unk_780(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_780, v) }
@@ -23327,9 +23327,9 @@ mod tests {
     fn da_koopa_jr_for_castle_demo_c_layout() {
         assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_394, 0x394);
         assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_600, 0x600);
-        assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_604, 0x604);
-        assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_644, 0x644);
+        assert_eq!(DaKoopaJrForCastleDemo::OFFSET_RES_FILE, 0x600);
+        assert_eq!(DaKoopaJrForCastleDemo::OFFSET_MODEL, 0x604);
+        assert_eq!(DaKoopaJrForCastleDemo::OFFSET_CHR_ANIM, 0x644);
         assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_780, 0x780);
         assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_C3C, 0xc3c);
         assert_eq!(DaKoopaJrForCastleDemo::OFFSET_UNK_C40, 0xc40);
