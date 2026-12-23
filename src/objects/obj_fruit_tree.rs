@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor, DaObjFruitTree};
 
 
 /// Allocates and initialises the `0x5C0`-byte sled actor.
@@ -40,10 +41,10 @@ pub unsafe fn fn_80708450() -> usize {
         abi_call1!(0x8009_4E80, object);
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_4D48));
         abi_call1!(0x8006_9020, object + 0x524);
-        platform::write_u32(object + 0x540, 0);
+        DaObjFruitTree::at(object).set_unk_540(0);
         abi_call1!(0x8016_9CD0, object + 0x544);
-        abi_call1!(0x8016_8D10, object + 0x584);
-        platform::write_u32(object + 0x584, crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8016_8D10, object + DaObjFruitTree::OFFSET_UNK_584);
+        DaObjFruitTree::at(object).set_unk_584(crate::platform::rel(0x807E_3E98));
     }
     object
 }
@@ -74,14 +75,14 @@ pub unsafe fn fn_80708450() -> usize {
 /// are literal; the two height constants are unnamed.
 pub unsafe fn fn_80708860(owner: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(owner + 0xAC),
-        platform::read_f32(owner + 0xB0),
-        platform::read_f32(owner + 0xB4),
+        DBaseActor::at(owner).pos().x(),
+        DBaseActor::at(owner).pos().y(),
+        DBaseActor::at(owner).pos().z(),
     ]);
     let mut angle = crate::platform::GuestLocal::new( [
-        platform::read_u16(owner + 0x100),
-        platform::read_u16(owner + 0x102),
-        platform::read_u16(owner + 0x104),
+        DBaseActor::at(owner).angle().x() as u16,
+        DBaseActor::at(owner).angle().y() as u16,
+        DBaseActor::at(owner).angle().z() as u16,
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -91,7 +92,7 @@ pub unsafe fn fn_80708860(owner: usize) -> u32 {
     );
 
     // observed: the conversion leaves x/y in place and replaces only z.
-    position[2] = if platform::read_u8(owner + 0x38F) == 0 {
+    position[2] = if DActor::at(owner).layer() == 0 {
         platform::read_f32(crate::platform::rel(0x807C_C790))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_C794))
@@ -101,20 +102,20 @@ pub unsafe fn fn_80708860(owner: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (owner + 0x7C) as u32,
+        (owner + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: the C writes each angle into the first halfword of a local
     // before passing its address to the three matrix setters.
     let mut y_angle = crate::platform::GuestLocal::new( [angle[1]]);
-    abi_call2!(0x8016_EDD0, owner + 0x7C, y_angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, owner + DBaseActor::OFFSET_MATRIX, y_angle.as_mut_ptr() as u32);
     let mut x_angle = crate::platform::GuestLocal::new( [angle[0]]);
-    abi_call2!(0x8016_ECB0, owner + 0x7C, x_angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, owner + DBaseActor::OFFSET_MATRIX, x_angle.as_mut_ptr() as u32);
     let mut z_angle = crate::platform::GuestLocal::new( [angle[2]]);
-    abi_call2!(0x8016_EEF0, owner + 0x7C, z_angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, owner + DBaseActor::OFFSET_MATRIX, z_angle.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, owner + 0x544, owner + 0x7C);
-    abi_call2!(0x8016_A150, owner + 0x544, owner + 0xDC);
+    abi_call2!(0x8016_A170, owner + 0x544, owner + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, owner + 0x544, owner + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, owner + 0x544, 0);
     vmethod0(owner + 0x544, 0x14);
     1
