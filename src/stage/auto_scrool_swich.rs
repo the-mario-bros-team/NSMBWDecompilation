@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{DActor, DActorStageFieldsS, DBaseActor, DBg, DEn, DaAutoScroolSwich, FBase, SSceneColliderS};
 use crate::game::bases::*;
 
@@ -48,7 +49,7 @@ pub unsafe fn da_auto_scrool_swich_execute_state_hit_wait(this: usize) {
         0u32,
     );
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
-    abi_call2!(ptr_at(vtable + 0xD4), this, crate::platform::rel(0x8082_7F90u32));
+    abi_call2!(ptr_at(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER), this, crate::platform::rel(0x8082_7F90u32));
 }
 
 
@@ -231,7 +232,7 @@ pub unsafe fn init_block_arrow_variant_8064a290(this: usize) -> u32 {
     );
     abi_call1!(0x8007_F900, this + DaAutoScroolSwich::OFFSET_UNK_534);
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
-    let refresh = platform::read_u32(vtable + 0xD4) as usize;
+    let refresh = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
     abi_call2!(refresh, this, crate::platform::rel(0x8082_7F90u32));
     1
 }
@@ -680,7 +681,7 @@ pub unsafe fn auto_scrool_swich_reset_motion_state(this: usize) {
         auto_scrool_swich.set_unk_75c(0);
     }
 
-    let action = ptr_at(ptr_at(this + DEn::OFFSET_VPTR) + 0xD4);
+    let action = ptr_at(ptr_at(this + DEn::OFFSET_VPTR) + vslot::D_ACTOR_HAND_OFF_TO_MEMBER);
     abi_call2!(action, this, crate::platform::rel(0x8082_7FD0u32));
 }
 

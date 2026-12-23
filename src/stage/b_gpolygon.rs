@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaBGpolygon, FBase, SSceneColliderS, SSelectionRecordS};
 use crate::game::bases::*;
@@ -885,7 +886,7 @@ pub unsafe fn b_gpolygon_move_pitch_toward_table(this: usize, flags: u32) {
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(1);
         b_gpolygon.set_unk_1a4dc(entry as u32);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let restart = platform::read_u32(vtable + 0x20) as usize;
+        let restart = platform::read_u32(vtable + vslot::F_BASE_EXECUTE) as usize;
         abi_call1!(restart, this);
     }
 }
@@ -927,7 +928,7 @@ pub unsafe fn b_gpolygon_arm_upward_pitch(this: usize, flags: u32) {
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(3);
         b_gpolygon.set_unk_1a4dc(0x1F);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let restart = platform::read_u32(vtable + 0x20) as usize;
+        let restart = platform::read_u32(vtable + vslot::F_BASE_EXECUTE) as usize;
         abi_call1!(restart, this);
     }
 }
@@ -967,7 +968,7 @@ pub unsafe fn b_gpolygon_arm_downward_pitch(this: usize, flags: u32) {
         b_gpolygon_publish_height_both_slots((DBaseActor::at(this).pos().y() - drop) as f64, this);
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(4);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let restart = platform::read_u32(vtable + 0x20) as usize;
+        let restart = platform::read_u32(vtable + vslot::F_BASE_EXECUTE) as usize;
         abi_call1!(restart, this);
     }
 }

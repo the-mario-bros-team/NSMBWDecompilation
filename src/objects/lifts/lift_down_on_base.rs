@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::player::*;
 use crate::game::layouts::{DaLiftDownOnBaseNode};
 
@@ -188,7 +189,7 @@ pub unsafe fn state_id_is_same_name_800436b0(this: usize, path: usize) -> bool {
         suffix = colon + 1;
     }
     let vtable = platform::read_u32(this) as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = platform::read_u32(vtable + vslot::SF_STATE_IDC_DA_LIFT_DOWN_ON_BASE_C_GET_NAME) as usize;
     let name = platform::call1(method, this as u32) as usize;
     // observed: `+1` is applied without the null test [`state_id_is_same_name_80041ae0`] performs.
     let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);

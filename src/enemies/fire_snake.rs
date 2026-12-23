@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use crate::game::layouts::{AgListNode, AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase, FireSnakeFirst, FireSnakeSecond, FireSnakeSegment};
 
@@ -2431,7 +2432,7 @@ pub unsafe fn da_en_fire_snake_create_80a578c0(actor: usize) -> u32 {
         crate::platform::rel(DATA_80B71748)
     };
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         actor as u32,
         state as u32,
     );

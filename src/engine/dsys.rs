@@ -263,6 +263,7 @@
 //! are `translated`. Confidence is `high` for control flow and `medium` for
 //! the inferred subsystem roles.
 
+use crate::game::vslot;
 use crate::game::layouts::{Dat802f1350, Dat802f2e98, Dat802f2ec0, Dat802f2ee0, Dat802f3038, Dat802f3370, Dat802f3440, Dat8031b40c, Dat8031b4b8, Dat8031b534, Dat8031b550, Dat8031ba48, Dat8031ba90, Dat8031baa4, Dat8031bcc0, Dat8031bdd0, Dat8031c090, Dat8031c248, Dat80377c48, Dat80377dc8, DatDisplayIdsD, DatGGlyphTable, DatGPhase5570, DatGResourceNames, DatGScreenMetrics, DatGSlot6e70, DatGSlot6e80, DatU16LaneSeed62ec, Obj800f1b70Param1, Obj800f3460Dest, Obj800ff590Param2, Obj800ff590Record, RecChildCallbackTable, RecDCsvDataIsLineEndBuffer, RecDCsvDataReadFlagDataSrc, RecDCsvDataReadOpenPointNameRecord, RecDCsvDataReadOpenPointNameText, RecDCsvDataReadOpenRouteNameSrc, RecDCsvDataReadPointTypeBuffer, RecDCsvDataReadPointTypeFieldPtr, RecDCsvDataReadRouteFlagSource, RecDCsvDataRouteInfoInitEntry, RecDCsvDataRouteInfoInitRecord, RecDCsvDataRouteInfoInitSub, RecDSwitchFlagMngInit2Base, RecDSwitchFlagMngInit2Pairs, RecDSwitchFlagMngInit2Words, RecDWmEnPathIsPointInBlock, RecDWmEnemyGetNextPointInfoParam1, RecDWmEnemyGetNextPointInfoRecord, RecDWmMapExRouteAnimConstructParam1, RecDWmMapExRouteAnimCreateAnimListNode, RecDWmMapExRouteAnimDestroyParam1, RecDWmMapExRouteAnimIsStopParam1, RecDWmMapExRouteAnimPlayParam1, RecDWmMapModelCheckIsExMaskAnimList, RecDWmMapModelCreateAnimExList, RecDWmMapModelCreateBlendAnimList, RecDWmMapModelCreateExMaskAnimBuffer, RecDWmMapModelCreateExMaskAnimUnkB64, RecDWmMapModelPlayCharaAnimSeGroupNames, RecDWmMapModelPlayCharaAnimSeNames, RecDWmMapModelPlayCharaAnimSeThresholds, RecDWmMapModelPlayExMaskRouteAnimNames, RecDWmMaterialInitializeRow, RecDYoshiMdlSetTongueBendCalcRecordPtr, RecDYoshiMdlSetTongueBendCalcRow, RecDYoshiMdlSetTongueBendCalcSource, RecDYoshiMdlSetTongueBendCalcTranslation, RecDYoshiMdlSetTongueJointMtxBufBase, RecDYoshiMdlSetTongueJointMtxBufSource, RecDYoshiMdlUpdateTongueMtxTransformPt, RecHash66C303Ee8A9Ef76BObject, RecNodeNextAAddr, RecProjectAxisThis, RecSinitDWanKusariCppSource, RecTagProcessorPreProcessDst, RecTagProcessorTextBufClearThis, RecW273DescriptorCallReceiver};
 use crate::game::layouts::{Obj800eaa00, Obj800eaac0, Obj800f9a60, Obj800fc040, Obj800fc2d0, RecDTenCoinMngTencoinCheck, RecDTenCoinMngTencoinEntry, RecDWanKusariPieceCalcMdl, RecDWaterDrawRepeatCalc, RecDWaterEntryMngCircleCheck, RecDWaterEntryMngGetPosDistancetoAngle, RecDWaterEntryMngSquareCheck, RecDWaterManagerQueryPosition, RecDWaterManagerQueryPositionParam3, RecDWaterWaveWaveDecoExecute, RecDWaterWaveWaveDecoExecuteSlot, RecDWmConnectDPntSetInfo, RecDWmDemoActorGetBgPosY, RecDWmDemoActorInitJumpParam, RecDWmDemoActorInitJumpParamTo, RecDWmLibGetCourseNoFromPointName, RecDWmLibGetEndPointNameFromRouteName, RecDWmLibGetNormalizedScreenPos, RecDWmLibGetNormalizedScreenPosParam3, RecDWmLibGetNormalizedScreenPosParam4, RecDWmLibGetPointDir, RecDWmLibGetPointDirParam2, RecDWmLibGetPointTypeFromPointName, RecDWmLibGetSpecialWorldMessageId, RecDWmLibGetStartPointNameFromRouteName, RecDWmLibMakeRouteName, RecDWmLibMakeRouteNameByMaterialName, RecDWmMapExAnimInfoIsBind, RecDWmMapModelCreateExMaskAnim, RecDWmMaterialInitialize, RecDYoshiMdlSetTongueBendCalc, RecDYoshiMdlSetTongueBendCalcPreviousPtr, RecDYoshiMdlSetTongueBendCalcSamplePtr, RecDYoshiMdlSetTongueBgCheck, RecDYoshiMdlUpdateTongueMtx, RecDYoshiMdlUpdateTongueMtxPreviousPtr, RecHash18E0B1A43F87A4F2, RecHash18E0B1A43F87A4F2Scale, RecHash21012Ac566958982, RecHash21012Ac566958982Previous, RecHashDcf0A2A4C4293603, RecHashDcf0A2A4C4293603Previous, RecHashEbe1161596E70De8, RecHashEbe1161596E70De8Param2, RecHashF77475C4140327F2, RecHashF77475C4140327F2Scale, RecProjectAxis, RecProjectAxisB, RecReadF64, RecTagProcessorPictureFontCalcRect, RecTagProcessorSetScissorCursorX};
 use crate::game::layouts::{DBase, DBaseActor, DCsSeqMng, DSaveMng, DScene, DSys, DSysChild, DWmMaterialBank, DaPlBase, DaWmPlayer, DispWidget, DisplayInfo, ListWidget, ListWidgetNode, M3dSmdl, MDvdToMainRam, Nw4rG3dResAnmTexSrt, Nw4rG3dResMat, Nw4rLytAnimTransformBasic, Obj800bd6e0, Obj800e24b0, Obj800e3a60, Obj800e3ba0, Obj800e47a0, Obj800e7ba0, Obj800ebab0, Obj800edeb0, Obj800eeae0, Obj800efe60, Obj800eff30, Obj800f24b0, Obj800f7760, Obj800f77a0, Obj800f79c0, Obj800f8630, Obj800f8c30Entry, Obj800f99f0, Obj800f9be0, Obj800fa250, Obj800fda50, Obj800fdcf0, Obj800ff180, Obj800ffc40, RootHeap, SaveImageRecord, TextFrame, WmConnectRecord, WmMapTrack, WmMapTrackAnim, WmNameEntry, WmPingPongRecord, WmSceneState, WmSession, YoshiResRecord};
@@ -4801,7 +4802,7 @@ pub unsafe fn d_score_mng_score_set(param_1: u32, param_2: u32, param_3: u32, pa
     let object_view = DaPlBase::at(object);
     if object != 0 {
         let vtable = object_view.unk_60() as usize;
-        let slot = platform::read_u32(vtable + 0xE0) as usize;
+        let slot = platform::read_u32(vtable + vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize;
         // observed: r3 = the object (`0x8005FB90`'s result) at the `bctrl`.
         if platform::call1(slot, object as u32) != 0 {
             band = 0;
@@ -6729,7 +6730,7 @@ pub unsafe fn d_score_mng_pl_score_set(param_1: u32, param_2: u32, param_3: u32,
     let object_view = DaPlBase::at(object);
     let vtable = object_view.unk_60() as usize;
     // observed: r3 = the looked-up object at the `bctrl`.
-    let record = platform::call1(platform::read_u32(vtable + 0x3C0) as usize, object as u32) as usize;
+    let record = platform::call1(platform::read_u32(vtable + vslot::DA_PL_BASE_GET_HEAD_TOP_POS_P) as usize, object as u32) as usize;
     let record_view = Obj800e24b0::at(record);
 
     let mut band = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -7876,7 +7877,7 @@ pub unsafe fn d_water_manager_query_position(
 pub unsafe fn d_wipe_fader_create_texture(param_1: usize) {
     let vtable = platform::read_u32(param_1) as usize;
     platform::call4(
-        platform::read_u32(vtable + 0x24) as usize,
+        platform::read_u32(vtable + vslot::D_WIPE_FADER_STORE_THREE_WORDS) as usize,
         param_1 as u32,
         G_GRADIENT_80371C80 as u32,
         0x80,
@@ -29196,7 +29197,7 @@ pub unsafe fn d_yoshi_mdl_calc(param_1: u32) {
     let local_ptr = local.as_mut_ptr() as u32;
 
     let vtable = platform::read_u32(object);
-    let fill = platform::read_u32(vtable as usize + 0x50) as usize;
+    let fill = platform::read_u32(vtable as usize + vslot::D_YOSHI_MDL_COPY_JOINT_MATRIX) as usize;
     platform::call3(fill, param_1, matrix_ptr, 0xF);
     platform::call2(FN_8016F130, matrix_ptr, param_1 + 0xCC);
 

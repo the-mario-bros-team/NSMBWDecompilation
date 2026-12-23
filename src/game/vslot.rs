@@ -1,0 +1,131 @@
+//! Byte offsets of virtual functions in the game's virtual tables, named after the
+//! function the class holds there. A table starts with two zero words.
+
+// daBullet_c
+pub const DA_BULLET_SET_LAUNCH_MOTION: usize = 0x150; // name inferred from the function body
+
+// dActor_c
+pub const D_ACTOR_POST_EFFECT_AND_SOUND_AT_POINT: usize = 0xCC; // name inferred from the function body
+pub const D_ACTOR_HAND_OFF_TO_MEMBER: usize = 0xD4; // name inferred from the function body
+
+// daPlBase_c
+pub const DA_PL_BASE_IS_ITEM_KINOPIO: usize = 0xE0;
+pub const DA_PL_BASE_CHANGE_STATE: usize = 0x294;
+pub const DA_PL_BASE_GET_HEAD_TOP_POS_P: usize = 0x3C0;
+pub const DA_PL_BASE_GET_UNK_1070: usize = 0x3D4; // name inferred from the function body
+pub const DA_PL_BASE_SET_FLAG_GET_EFFECT: usize = 0x41C;
+
+// dEn_c
+pub const D_EN_PLAY_SE_BY_BIT_158: usize = 0x158; // name inferred from the function body
+pub const D_EN_PLAY_SE_379: usize = 0x15C; // name inferred from the function body
+pub const D_EN_SET_DEATH_SOUND_SLIP: usize = 0x160;
+pub const D_EN_PLAY_SE_BY_BIT: usize = 0x164; // name inferred from the function body
+pub const D_EN_SPAWN_IMPACT_EFFECT: usize = 0x20C; // name inferred from the function body
+
+// dHanaBodyBase_c
+pub const D_HANA_BODY_BASE_MOVE_PROC: usize = 0x28;
+pub const D_HANA_BODY_BASE_ANGRY_PROC: usize = 0x30;
+
+// dWipeFader_c
+pub const D_WIPE_FADER_STORE_THREE_WORDS: usize = 0x24; // name inferred from the function body
+
+// DynamicModuleControl
+pub const DYNAMIC_MODULE_CONTROL_GET_REGION_NAME: usize = 0x14; // name inferred from the function body
+pub const DYNAMIC_MODULE_CONTROL_RELEASE_MODULE_READER: usize = 0x24; // name inferred from the function body
+
+// dYoshiMdl_c
+pub const D_YOSHI_MDL_COPY_JOINT_MATRIX: usize = 0x50; // name inferred from the function body
+
+// EGG::ArcPlayer
+pub const EGG_ARC_PLAYER_OPEN_DVD_ARCHIVE: usize = 0x10;
+pub const EGG_ARC_PLAYER_OPEN_NAND_ARCHIVE: usize = 0x14;
+
+// EGG::Effect
+pub const EGG_EFFECT_RESET: usize = 0x98;
+
+// EGG::EffectCreator
+pub const EGG_EFFECT_CREATOR_STOP_ALL_EFFECT: usize = 0x10;
+
+// EGG::EffectResource
+pub const EGG_EFFECT_RESOURCE_SET_RESOURCE: usize = 0xC;
+
+// EGG::ExEffectParam
+pub const EGG_EX_EFFECT_PARAM_RESET: usize = 0xC;
+
+// EGG::ExOneEmitter
+pub const EGG_EX_ONE_EMITTER_ONE_EMITTER_STATE_BEGIN: usize = 0x20; // name inferred from the function body
+
+// fBase_c
+pub const F_BASE_EXECUTE: usize = 0x20;
+
+// m3d::mdl_c
+pub const M3D_MDL_REMOVE_MDL_CALLBACK_AND_BMDL: usize = 0x10; // name inferred from the function body
+
+// mEf::effect_c
+pub const M_EF_EFFECT_COPY_MATRIX_TO_FIELD44_AND_FLAG2: usize = 0x8C; // name inferred from the function body
+pub const M_EF_EFFECT_UPDATE: usize = 0x94;
+
+// NMSndObjectBase
+pub const NM_SND_OBJECT_BASE_COUNT_CUES_BY_ID: usize = 0x1C; // name inferred from the function body
+
+// nw4r::g3d::AnmObjChrNode
+pub const NW4R_G3D_ANM_OBJ_CHR_NODE_DETACH_CHILD: usize = 0x40; // name inferred from the function body
+
+// nw4r::g3d::AnmObjChrRes
+pub const NW4R_G3D_ANM_OBJ_CHR_RES_GET_W278_TYPE: usize = 0x14; // name inferred from the function body
+
+// nw4r::g3d::AnmObjMatClrNode
+pub const NW4R_G3D_ANM_OBJ_MAT_CLR_NODE_DETACH_CHILD: usize = 0x40; // name inferred from the function body
+
+// nw4r::g3d::AnmObjMatClrRes
+pub const NW4R_G3D_ANM_OBJ_MAT_CLR_RES_GET_W290_MATCLR_RES_TYPE: usize = 0x14; // name inferred from the function body
+
+// nw4r::g3d::AnmObjTexPatNode
+pub const NW4R_G3D_ANM_OBJ_TEX_PAT_NODE_DETACH_CHILD: usize = 0x40; // name inferred from the function body
+
+// nw4r::g3d::G3dObj
+pub const NW4R_G3D_G3D_OBJ_DTOR: usize = 0x10;
+
+// nw4r::g3d::ScnGroup
+pub const NW4R_G3D_SCN_GROUP_REMOVE: usize = 0x38;
+
+// nw4r::g3d::ScnLeaf
+pub const NW4R_G3D_SCN_LEAF_CALC_WORLD_MATRIX: usize = 0x30; // name inferred from the function body
+
+// nw4r::g3d::ScnMdl
+pub const NW4R_G3D_SCN_MDL_GET_W285_SCNMDL_TYPE: usize = 0x14; // name inferred from the function body
+
+// nw4r::g3d::ScnMdlSimple
+pub const NW4R_G3D_SCN_MDL_SIMPLE_REMOVE_ANM_OBJ: usize = 0x38;
+
+// nw4r::g3d::ScnObj
+pub const NW4R_G3D_SCN_OBJ_SET_GROUP_FLAG: usize = 0x20; // name inferred from the function body
+
+// nw4r::ut::NandFileStream
+pub const NW4R_UT_NAND_FILE_STREAM_CLOSE: usize = 0x10;
+
+// nw4r::ut::ResFont
+pub const NW4R_UT_RES_FONT_GET_FIELD_14_7: usize = 0x58; // name inferred from the function body
+
+// nw4r::ut::RomFont
+pub const NW4R_UT_ROM_FONT_GET_FIELD_10_10: usize = 0x24; // name inferred from the function body
+pub const NW4R_UT_ROM_FONT_GET_FIELD_10_C: usize = 0x28; // name inferred from the function body
+pub const NW4R_UT_ROM_FONT_GET_BYTES_PER_CODE_UNIT: usize = 0x58; // name inferred from the function body
+
+// sFStateID_c<daEnTogezoBase_c>
+pub const SF_STATE_IDC_DA_EN_TOGEZO_BASE_C_GET_NAME: usize = 0x20; // name inferred from the function body
+
+// sFStateID_c<daFireBall_Base_c>
+pub const SF_STATE_IDC_DA_FIRE_BALL_BASE_C_GET_NAME: usize = 0x20; // name inferred from the function body
+
+// sFStateID_c<daLiftDownOnBase_c>
+pub const SF_STATE_IDC_DA_LIFT_DOWN_ON_BASE_C_GET_NAME: usize = 0x20; // name inferred from the function body
+
+// sFStateID_c<daNetEnemy_c>
+pub const SF_STATE_IDC_DA_NET_ENEMY_C_GET_NAME: usize = 0x20; // name inferred from the function body
+
+// sFStateID_c<dEnemyCarry_c>
+pub const SF_STATE_IDCD_ENEMY_CARRY_C_GET_NAME: usize = 0x20; // name inferred from the function body
+
+// sStateID_c
+pub const S_STATE_ID_IS_EQUAL: usize = 0x10;

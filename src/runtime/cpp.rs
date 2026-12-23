@@ -395,6 +395,7 @@
 //! `0x80046070/80046410` are near-identical copies whose vtable types are not
 //! confirmed, so they stay unclassified until a lane reads their vtables.
 
+use crate::game::vslot;
 use crate::game::layouts::{ArrayCookie, Decimal, DestructorChain, EGGArcPlayer, EGGAudioFx, EGGAudioSystem, EGGDofIndirectSource, EGGEffectCreator, EGGEffectHeapPayload, EGGEffectHeapRequest, EGGEffectManager, EGGEffectMemoryManager, EGGEffectObject, EGGEffectResource, EGGEffectSingleton, EGGExEffect, EGGExEffectParam, EGGExEmitter, EGGExOneEmitter, EGGExParticle, EGGExParticleManager, EGGExpAudioMgr, EGGExpAudioMgrExpAudioMgrArg, EGGExpAudioMgrSdkFieldsS, EGGIAudioMgrArg, EGGMsgRes, EGGPostEffectMaskDOF, EGGPostEffectMaskDOFSdkFieldsS, EGGPostEffectSimple, EGGScreen, EGGScreenData, EGGScreenEffectBase, EGGSimpleAudioMgr, EGGSimpleAudioMgrSimpleAudioMgrArg, EGGSoundHeapMgr, EGGStateGX, EGGTextureBuffer, ExceptionFragment, FILE, MemBlock, MemPool, MemSubBlock, MemoryManager, PartialArrayDestructor, ParticleHeapBlock, PrintFormat, Ptmf, SFStateVirtualId, SdkBmgInfoSection, SdkDaPlBase, SdkDbConsole, SdkEfEffect, SdkEfEffectChild, SdkEfEmitter, SdkEfEmitterResource, SdkEfbTexture, SdkEffectSlotNode, SdkEffectTextureEntry, SdkEffectTextureTarget, SdkElementList, SdkHbmSoundList, SdkHbmSoundMain, SdkHbmSoundSecond, SdkPoolBlockHeader, SdkSoundHandle, SdkSoundHeapProvider, SdkSoundInitDesc, TvModeSize, VaListS};
 use crate::platform;
 
@@ -607,7 +608,7 @@ pub unsafe fn s_f_state_id_is_same_name(object: usize, name: *const u8) -> bool 
 
     // observed 0x80040834..0x80040844: virtual slot +0x20, called with `object`.
     let vtable = platform::read_u32(object) as usize;
-    let get_name = platform::read_u32(vtable + 0x20) as usize;
+    let get_name = platform::read_u32(vtable + vslot::SF_STATE_IDC_DA_EN_TOGEZO_BASE_C_GET_NAME) as usize;
     let object_name = platform::call1(get_name, object as u32) as usize;
 
     // observed 0x80040848..: strrchr(object_name, ':') with no null check,
@@ -6329,7 +6330,7 @@ pub unsafe fn egg_effect_resource_construct(object: usize, first: u32, second: u
     egg_effect_resource.set_unk_14(0);
     if first != 0 && second != 0 {
         let vtable = platform::read_u32(object) as usize;
-        let initialise = platform::read_u32(vtable + 0x0C) as usize;
+        let initialise = platform::read_u32(vtable + vslot::EGG_EFFECT_RESOURCE_SET_RESOURCE) as usize;
         platform::call3(initialise, object as u32, first, second);
     }
     platform::call2(0x8022_8DF0, 0x8042_4CE8, object as u32);
@@ -6863,7 +6864,7 @@ pub unsafe fn egg_ex_effect_param_construct(object: usize) -> usize {
     crate::game::layouts::EGGExEffectParam::at(object as usize).set_unk_44_u32( 0xFFFF_FFFF);
     platform::in_frame(0x802D_C9A0, || construct_array(object + 0x48, 0x802A_D910, 0x8000_75D0, 4, 4));
     let vtable = platform::read_u32(object) as usize;
-    let initialise = platform::read_u32(vtable + 0x0C) as usize;
+    let initialise = platform::read_u32(vtable + vslot::EGG_EX_EFFECT_PARAM_RESET) as usize;
     platform::call1(initialise, object as u32);
     object
 }
@@ -8892,7 +8893,7 @@ pub unsafe fn egg_effect_creator_destruct(object: usize, delete_flag: i32) -> us
     if object != 0 {
         egg_effect_creator.set_unk_0(0x8035_0858);
         let vtable = platform::read_u32(object) as usize;
-        let shutdown = platform::read_u32(vtable + 0x10) as usize;
+        let shutdown = platform::read_u32(vtable + vslot::EGG_EFFECT_CREATOR_STOP_ALL_EFFECT) as usize;
         platform::call2(shutdown, object as u32, delete_flag as u32);
 
         let manager = platform::read_u32(0x8042_AFD0) as usize;
@@ -11935,7 +11936,7 @@ pub unsafe fn egg_effect_construct(object: usize) -> usize {
     egg_effect.set_unk_4(0);
     egg_effect.set_unk_24(0);
     let vtable = platform::read_u32(object) as usize;
-    let method = platform::read_u32(vtable + 0x98) as usize;
+    let method = platform::read_u32(vtable + vslot::EGG_EFFECT_RESET) as usize;
     platform::call1(method, object as u32);
     object
 }
@@ -12729,9 +12730,9 @@ pub unsafe fn egg_arc_player_open_archive(this: usize, argument: u32, argument2:
     // observed: r3..r6 are passed through unchanged (this, argument,
     // argument2, which) to the slot.
     if which == 1 {
-        result = platform::call4(platform::read_u32(vtable + 0x10) as usize, this as u32, argument, argument2, which as u32);
+        result = platform::call4(platform::read_u32(vtable + vslot::EGG_ARC_PLAYER_OPEN_DVD_ARCHIVE) as usize, this as u32, argument, argument2, which as u32);
     } else if which == 2 {
-        result = platform::call4(platform::read_u32(vtable + 0x14) as usize, this as u32, argument, argument2, which as u32);
+        result = platform::call4(platform::read_u32(vtable + vslot::EGG_ARC_PLAYER_OPEN_NAND_ARCHIVE) as usize, this as u32, argument, argument2, which as u32);
     }
     result
 }
@@ -15492,7 +15493,7 @@ pub unsafe fn egg_ex_one_emitter_update(this: usize) {
         egg_ex_one_emitter.set_unk_c(total);
         if threshold <= total {
             let vtable = platform::read_u32(this) as usize;
-            platform::call1(platform::read_u32(vtable + 0x20) as usize, this as u32);
+            platform::call1(platform::read_u32(vtable + vslot::EGG_EX_ONE_EMITTER_ONE_EMITTER_STATE_BEGIN) as usize, this as u32);
         }
     } else {
         let delta = SdkEfEmitterResource::at(source).unk_28();

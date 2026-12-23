@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::stage::*;
 
 
@@ -258,7 +259,7 @@ pub unsafe fn s_f_state_id_d_enemy_carry_is_same_name(this: usize, path: usize) 
         rhs = colon as usize + 1;
     }
     let vtable = read_u32(this) as usize;
-    let object_path = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let object_path = platform::call1(read_u32(vtable + vslot::SF_STATE_IDCD_ENEMY_CARRY_C_GET_NAME) as usize, this as u32);
     let object_colon = platform::call2(0x802E_1C40, object_path, 0x3A);
     platform::call2(0x802E_1AB4, object_colon + 1, rhs as u32) == 0
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Rec8069ea30Interface, Rec806a13c0Current, RecJuniorClownCarCSlot2dc};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnJrClownBase, DaJrClownC};
@@ -543,7 +544,7 @@ pub unsafe fn switch_state_on_name_match_8069ea30(actor: usize, value: u32) -> b
         // unknown: 0x80C33C60 takes the actor-like object and `value`.
         abi_call2!(crate::platform::rel(0x80C3_3C60), target, value);
         abi_call2!(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor,
             0x8035_7E9C
         );

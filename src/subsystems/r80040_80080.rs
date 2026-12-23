@@ -65,6 +65,7 @@
 // listing to its own `bclr 20,0`.
 // ---------------------------------------------------------------------------
 
+use crate::game::vslot;
 use crate::game::layouts::{Obj80045f40, Obj80045f40PairB, Obj80062850, Obj800675c0, RecDaSpinChildBaseInitializeStateMove};
 use crate::game::layouts::{DAcPy, DBgCtr, DaLiftRemoconMain, DaPlBase, Obj800181f0, Obj80034700, Obj80041920, Obj80042B40, Obj80043820, Obj80043820Camera, Obj80043A30, Obj80043A30Other, Obj80043A30OtherPointer, Obj80044760, Obj80045f40This, Obj80052EF0Second, Obj80059120, Obj80062920, Obj80063090, Obj80063B60, Obj80063C10, Obj800656C0, Obj80069E50, Obj80069E50Manager, Obj8006A570, Obj8006C1C0, Obj8006C1C0Child, Obj8006C1C0Manager, Obj8006C1C0Target, Obj8006c1c0Resolved, Obj8007C950, Obj8007C950B, Obj8007CA30, Obj8007CA30Other, Obj8007E520, Obj8007E520Manager, Obj8007E520Node, Obj8007E520Record, Obj800825E0};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call1, call2, call3, call4, call5};
@@ -2528,7 +2529,7 @@ pub unsafe fn change_player_demo_state_with_mode_80052ef0(this: u32, arg4: u32, 
             da_pl_base.set_unk_1460(0);
             if platform::call2(0x8005_6CF0, this, 0x3C) == 0 {
                 let actor_vtable = da_pl_base.unk_60();
-                let method = read_u32(actor_vtable as usize + 0x294);
+                let method = read_u32(actor_vtable as usize + vslot::DA_PL_BASE_CHANGE_STATE);
                 platform::call3(method as usize, this, 0x8035_431C, 0);
             }
         }

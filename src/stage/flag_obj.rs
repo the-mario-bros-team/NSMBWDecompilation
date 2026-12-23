@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{DAcPy, DActor, DBaseActor, DaFlagObj, DaPlBase, SFlagBoundsS, SSelectionRecordS, SStageInfoS, SStageObjectS};
 use crate::game::bases::*;
 
@@ -554,7 +555,7 @@ pub unsafe fn da_flag_obj_execute_state_if_swich_move(this: usize) {
                 }
             } else {
                 let vtable = platform::read_u32(probe + DAcPy::OFFSET_VPTR) as usize;
-                if abi_call1!(ptr_at(vtable + 0x3D4), probe) != 0 {
+                if abi_call1!(ptr_at(vtable + vslot::DA_PL_BASE_GET_UNK_1070), probe) != 0 {
                     mask |= 4;
                 }
             }
@@ -590,7 +591,7 @@ pub unsafe fn da_flag_obj_execute_state_if_swich_move(this: usize) {
                 }
             } else {
                 let vtable = platform::read_u32(probe + DAcPy::OFFSET_VPTR) as usize;
-                if abi_call1!(ptr_at(vtable + 0x3D4), probe) != 0 {
+                if abi_call1!(ptr_at(vtable + vslot::DA_PL_BASE_GET_UNK_1070), probe) != 0 {
                     mask |= 4;
                 }
             }

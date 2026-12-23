@@ -23,3 +23,4 @@ pub mod bosses;
 pub mod profile;
 pub mod bases;
 pub mod actors;
+pub mod vslot;
