@@ -21584,6 +21584,18 @@ impl DaWakiKoopaFire {
     #[inline] pub unsafe fn set_rect_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_RECT_HEIGHT, v) }
 }
 
+/// `daWakiLift_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiLift { pub addr: u32 }
+impl DaWakiLift {
+    pub const SIZE: usize = 0x3a8;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+}
+
 /// `daWakiPukuPuku_c` : `dActorState_c`
 #[derive(Clone, Copy)]
 pub struct DaWakiPukuPuku { pub addr: u32 }
@@ -124123,6 +124135,11 @@ mod tests {
         assert_eq!(DaWakiKoopaFire::OFFSET_RECT_TOP, 0x3d8);
         assert_eq!(DaWakiKoopaFire::OFFSET_RECT_WIDTH, 0x3dc);
         assert_eq!(DaWakiKoopaFire::OFFSET_RECT_HEIGHT, 0x3e0);
+    }
+
+    #[test]
+    fn da_waki_lift_c_layout() {
+        assert_eq!(DaWakiLift::SIZE, 0x3a8);
     }
 
     #[test]
