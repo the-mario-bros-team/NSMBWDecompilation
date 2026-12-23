@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaHandLight};
 use crate::game::layouts::{DaHandLightCurrent};
+use crate::game::layouts::{FBase};
 
 
 /// Event hook that rebuilds a caller-owned matrix for a quarter-turn pose.
@@ -632,21 +633,21 @@ pub unsafe fn fn_80690570(actor: usize) {
 /// shared three-float block are inferred.
 pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
     let scale = DBaseActor::at(actor).scale().y();
-    platform::write_f32(actor + 0x20, platform::read_f32(position));
-    platform::write_f32(actor + 0x24, platform::read_f32(position + 4));
-    platform::write_f32(actor + 0x28, platform::read_f32(position + 8));
-    platform::write_f32(actor + 0x2C, scale);
-    platform::write_f32(actor + 0x30, 0.0);
-    platform::write_f32(actor + 0x34, 0.0);
-    platform::write_u16(actor + 0x38, 0);
-    platform::write_u16(actor + 0x3A, angle as u16);
-    platform::write_f32(actor + 0x3C, 1.0);
-    platform::write_f32(actor + 0x40, 1.0);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 16, platform::read_f32(position));
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 20, platform::read_f32(position + 4));
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 24, platform::read_f32(position + 8));
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 28, scale);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 32, 0.0);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 36, 0.0);
+    platform::write_u16(actor + FBase::OFFSET_MANAGER + 40, 0);
+    platform::write_u16(actor + FBase::OFFSET_MANAGER + 42, angle as u16);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 44, 1.0);
+    platform::write_f32(actor + FBase::OFFSET_MANAGER + 48, 1.0);
 
     // observed: Ghidra prints the interface call without an argument list;
     // `+0x1C` is the same object the vtable is read from, so `this` is enough.
-    let update = platform::read_u32(ptr_at(actor + 0x1C) + 0xC) as usize;
-    abi_call1!(update, actor + 0x1C);
+    let update = platform::read_u32(ptr_at(actor + FBase::OFFSET_MANAGER + 12) + 0xC) as usize;
+    abi_call1!(update, actor + FBase::OFFSET_MANAGER + 12);
     vmethod0(actor + DBaseActor::OFFSET_POS + 8, 0x14);
 
     // Lazily initialised scale triple shared by every effect of this class.
