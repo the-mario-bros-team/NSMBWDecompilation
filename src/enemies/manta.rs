@@ -1,20 +1,22 @@
-//! `daManta_c`: 19 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daManta_c: the manjirou lift, a platform that carries players on two wheels.
+//! Its per-state functions are executeState_Fly_Rise (da_manta_execute_state_fly_rise), executeState_Fly_Wait (da_manta_execute_state_fly_wait) and executeState_Fly_Fall (da_manta_execute_state_fly_fall), entered through da_manta_initialize_state_fly_rise.
+//! Construction runs da_manta_c_class_init (vtables, model tables, wheel records); the placement callback fn_806f0140 then loads the BRRES through fn_806f03e0.
+//! Per frame, fn_806f0db0 handles the player contact timers, fn_806f0f20 projects the panes, and fn_806f1170 turns wheel travel into yaw deltas.
+//! Start reading at da_manta_c_class_init and fn_806f0140.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaManta, WheelNode, WheelRecord};
+use crate::platform::GuestLocal;
+use crate::enemies::common_ag::{MDL_SET_ANM, PSMTX_TRANS, ANM_CHR_BLEND_ATTACH};
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Drives the `manjirou` lift through its start and drop states.
-///
-/// State `1` integrates the stored velocity at `+0x6F4..+0x6FC` into the
-/// position, steps the actor physics and counts `+0x728` down; when it reaches
-/// zero the state becomes `2` and the button word `+0x744` is cleared. State `2`
-/// keeps stepping the physics and posts event `0x8082E8F0` on the frame the lift
-/// crosses height `0`.
+/// Runs the lift's rise state: while rising it adds the per-frame velocity to the speed, steps the
+/// physics and counts the frame budget down; when the budget runs out it clears the button and
+/// switches to the hold state. In the hold state it steps the physics and posts the drop event when
+/// the lift crosses floor height.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -39,35 +41,39 @@ use crate::game::bases::*;
 /// high - the two cases, the velocity adds, the timer and the closing compare
 /// are literal; `0x807CC088` is `0.0f` in the image.
 pub unsafe fn da_manta_execute_state_fly_rise(actor: usize) {
-    abi_call3!(0x8015_F4F0, actor + 0x100, 0, 10);
-    match crate::game::layouts::DActor::at(actor as usize).action_state() as i32 {
+    let manta = DaManta::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    abi_call3!(0x8015_F4F0, body.angle().addr as usize, 0, 10);
+    match act.action_state() as i32 {
         1 => {
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(crate::game::layouts::DBaseActor::at(actor as usize).speed().x() + crate::game::layouts::DaManta::at(actor as usize).unk_6f4());
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() + crate::game::layouts::DaManta::at(actor as usize).unk_6f8());
-            crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(crate::game::layouts::DBaseActor::at(actor as usize).speed().z() + crate::game::layouts::DaManta::at(actor as usize).unk_6fc());
+            body.speed().set_x(body.speed().x() + manta.vel_x());
+            body.speed().set_y(body.speed().y() + manta.vel_y());
+            body.speed().set_z(body.speed().z() + manta.vel_z());
             abi_call1!(0x8006_CD40, actor);
-            let timer = (crate::game::layouts::DaManta::at(actor as usize).unk_728() as i32) - 1;
-            crate::game::layouts::DaManta::at(actor as usize).set_unk_728((timer) as u32);
+            let timer = (manta.frame_budget() as i32) - 1;
+            manta.set_frame_budget(timer as u32);
             if timer < 1 {
-                crate::game::layouts::DaManta::at(actor as usize).set_unk_744(0);
-                crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
+                manta.set_button(0);
+                act.set_action_state(2);
             }
         }
         2 => {
-            let before = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() as f64;
+            let before = body.speed().y() as f64;
             abi_call1!(0x8006_CDE0, actor);
             abi_call1!(0x8006_CD40, actor);
             // observed: 0x807CC088 is 0.0f - this is a height zero-crossing test.
-            let floor = platform::read_f32(crate::platform::rel(0x807C_C088)) as f64;
-            if floor < before && (crate::game::layouts::DBaseActor::at(actor as usize).speed().y() as f64) <= floor {
-                vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E8F0));
+            let floor = platform::read_f32(rel(0x807C_C088)) as f64;
+            if floor < before && (body.speed().y() as f64) <= floor {
+                vmethod1(manta.unk_394_addr() as usize, 0x18, rel(0x8082_E8F0));
             }
         }
         _ => {}
     }
 }
 
-/// Runs the `manjirou` lift's exit countdown.
+/// Runs the lift's wait state: it steps the physics, clears the lift's position block and counts
+/// the exit timer down, posting the exit event when the timer reaches zero.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -92,17 +98,20 @@ pub unsafe fn da_manta_execute_state_fly_rise(actor: usize) {
 /// `0x8006CD90` without arguments, but the instruction stream leaves the object
 /// pointer in `r3`, so `actor` is passed through.
 pub unsafe fn da_manta_execute_state_fly_wait(actor: usize) {
+    let manta = DaManta::at(actor);
+    let body = DBaseActor::at(actor);
     abi_call1!(0x8006_CD90, actor);
     abi_call1!(0x8006_CD40, actor);
-    abi_call3!(0x8015_F4F0, actor + 0x100, 0, 0xC);
-    let timer = crate::game::layouts::DaManta::at(actor as usize).unk_72c() - 1;
-    crate::game::layouts::DaManta::at(actor as usize).set_unk_72c(timer);
+    abi_call3!(0x8015_F4F0, body.angle().addr as usize, 0, 0xC);
+    let timer = manta.exit_timer() - 1;
+    manta.set_exit_timer(timer);
     if timer < 1 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E930));
+        vmethod1(manta.unk_394_addr() as usize, 0x18, rel(0x8082_E930));
     }
 }
 
-/// Runs the `manjirou` lift's post-drop settle state.
+/// Runs the lift's fall state: it steps the physics and counts the blink timer down, and once the
+/// timer is zero it fills the contact bytes with a value chosen by facing.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -129,26 +138,31 @@ pub unsafe fn da_manta_execute_state_fly_wait(actor: usize) {
 /// prints the fill byte as `2000`/`0xFFFFF830`, but the `addi` constants are
 /// `+2000`/`-2000` and `memset` uses their low byte.
 pub unsafe fn da_manta_execute_state_fly_fall(actor: usize) {
+    let manta = DaManta::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     abi_call1!(0x8006_CD90, actor);
     abi_call1!(0x8006_CDE0, actor);
     abi_call1!(0x8006_CD40, actor);
-    abi_call3!(0x8015_F4F0, actor + 0x100, 0x1500, 0xC);
-    let blink = crate::game::layouts::DaManta::at(actor as usize).unk_964();
+    abi_call3!(0x8015_F4F0, body.angle().addr as usize, 0x1500, 0xC);
+    let blink = manta.blink_timer();
     if blink != 0 {
-        crate::game::layouts::DaManta::at(actor as usize).set_unk_964(blink - 1);
+        manta.set_blink_timer(blink - 1);
     }
-    if crate::game::layouts::DaManta::at(actor as usize).unk_964() == 0 {
+    if manta.blink_timer() == 0 {
         // observed: 0x8015F4F0 is memset; only the low byte of the value counts.
-        let fill = if crate::game::layouts::DActor::at(actor as usize).facing() != 0 {
+        let fill = if act.facing() != 0 {
             0xFFFF_F830u32
         } else {
             2000u32
         };
-        abi_call3!(0x8015_F4F0, actor + 0x952, fill, 8);
+        abi_call3!(0x8015_F4F0, manta.unk_952_addr() as usize, fill, 8);
     }
 }
 
-/// Resets the tilt-controller actor for a fresh launch.
+/// Resets the lift for a fresh launch: it zeroes the speed, sets the frame budget and the two
+/// per-frame rates from a six-entry table indexed by facing and variant, clears the button and
+/// gravity, sets the default yaw, fills the yaw history and enters the rise state.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f1210` at `0x806F_1210` (276 bytes)
@@ -179,36 +193,35 @@ pub unsafe fn da_manta_execute_state_fly_fall(actor: usize) {
 /// `[0.6, -0.6, 0.88, 0.95, 1.02, 1.02]` (the export's `local_38[4]` plus the
 /// two `local_28`/`local_24` slots).
 pub unsafe fn da_manta_initialize_state_fly_rise(this: usize) {
+    let manta = DaManta::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     const TABLE: [f32; 6] = [0.6, -0.6, 0.88, 0.95, 1.02, 1.02];
 
-    let selection = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let variant = crate::game::layouts::DaManta::at(this as usize).unk_73c() as usize;
-    let zero = platform::read_f32(crate::platform::rel(0x807C_C088));
+    let selection = act.facing() as usize;
+    let variant = manta.variant() as usize;
+    let zero = platform::read_f32(rel(0x807C_C088));
 
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
-    crate::game::layouts::DaManta::at(this as usize).set_unk_728(0x10);
-    crate::game::layouts::DaManta::at(this as usize).set_unk_6f4(*TABLE.get_unchecked(selection) / 16.0);
-    crate::game::layouts::DaManta::at(this as usize).set_unk_6fc(zero);
-    crate::game::layouts::DaManta::at(this as usize).set_unk_6f8(*TABLE.get_unchecked(2 + variant) / 16.0);
-    crate::game::layouts::DaManta::at(this as usize).set_unk_744(0);
-    crate::game::layouts::DBaseActor::at(this as usize).set_accel(zero);
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-0.002);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0xED00 as u16) as i16);
+    body.speed().set_x(zero);
+    body.speed().set_y(zero);
+    body.speed().set_z(zero);
+    manta.set_frame_budget(0x10);
+    manta.set_vel_x(*TABLE.get_unchecked(selection) / 16.0);
+    manta.set_vel_z(zero);
+    manta.set_vel_y(*TABLE.get_unchecked(2 + variant) / 16.0);
+    manta.set_button(0);
+    body.set_accel(zero);
+    body.set_gravity(-0.002);
+    body.angle().set_x((0xED00 as u16) as i16);
 
     fn_806f1110(this);
 
-    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+    act.set_action_state(1);
 }
 
 
-/// Constructs the unnamed `0x968`-byte actor whose BRRES loader is
-/// [`fn_806f03e0`] (`g3d/manjirou.brres`).
-///
-/// The constructor installs four vtables, one resource accessor, three
-/// animation blocks and four callback tables. No class-name string appears in
-/// this window; `manjirou` is the model name only.
+/// Allocates and constructs the manjirou lift object: it installs the vtables, sets up the model
+/// and animation tables and the two wheel records, and clears the player timers.
 ///
 /// # Original
 /// `FUN_806EFEF0`, `0x806EFEF0`, 356 bytes,
@@ -237,7 +250,7 @@ pub unsafe fn da_manta_c_class_init() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_ED90));
+        platform::write_u32(actor + 0x60, rel(0x807F_ED90));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
@@ -245,8 +258,8 @@ pub unsafe fn da_manta_c_class_init() -> usize {
         abi_call5!(
             0x802D_C9A0,
             actor + 0x430,
-            crate::platform::rel(0x806F_0060u32),
-            crate::platform::rel(0x8064_B270u32),
+            rel(0x806F_0060u32),
+            rel(0x8064_B270u32),
             0x38,
             2
         );
@@ -254,7 +267,7 @@ pub unsafe fn da_manta_c_class_init() -> usize {
         platform::write_u32(actor + 0x4A4, 0);
         platform::write_u32(actor + 0x4A8, 0);
         abi_call1!(0x8016_A5E0, actor + 0x4AC);
-        platform::write_u32(actor + 0x4A0, crate::platform::rel(0x807F_EF40));
+        platform::write_u32(actor + 0x4A0, rel(0x807F_EF40));
         platform::write_u32(actor + 0x4C8, 0x8032_95D8);
         platform::write_u32(actor + 0x4CC, 0);
         platform::write_u32(actor + 0x4D0, 0);
@@ -262,22 +275,22 @@ pub unsafe fn da_manta_c_class_init() -> usize {
         platform::write_u32(actor + 0x4C8, 0x8032_9578);
         platform::write_u32(actor + 0x4F0, 0);
         abi_call1!(0x802D_7AA0, actor + 0x4F4);
-        platform::write_u32(actor + 0x4F4, crate::platform::rel(0x807E_2740));
-        platform::write_u32(actor + 0x608, crate::platform::rel(0x807F_EE70));
+        platform::write_u32(actor + 0x4F4, rel(0x807E_2740));
+        platform::write_u32(actor + 0x608, rel(0x807F_EE70));
         platform::write_u32(actor + 0x60C, actor as u32);
         abi_call5!(
             0x802D_C9A0,
             actor + 0x610,
             0x800D_B450,
-            crate::platform::rel(0x8069_48F0u32),
+            rel(0x8069_48F0u32),
             0x5C,
             2
         );
         abi_call5!(
             0x802D_C9A0,
             actor + 0x700,
-            crate::platform::rel(0x8064_D780u32),
-            crate::platform::rel(0x8060_1D10u32),
+            rel(0x8064_D780u32),
+            rel(0x8060_1D10u32),
             8,
             3
         );
@@ -292,11 +305,9 @@ pub unsafe fn da_manta_c_class_init() -> usize {
     actor
 }
 
-/// Runs the placement callback of the `manjirou` actor.
-///
-/// It sizes the collision/transform block, stores the spawn variant into
-/// `+0x740`, builds the two `0x5C`-byte motion records at `+0x610`, and either
-/// installs the ground or the air transform set before refreshing the model.
+/// Runs the placement callback: it sizes the transform block, reads the spawn flags into the spawn
+/// index and variant, and either places the lift (setting its transform, model and motion records
+/// and posting the state change) or takes the already-placed branch.
 ///
 /// # Original
 /// `FUN_806F0140`, `0x806F0140`, 660 bytes,
@@ -325,22 +336,25 @@ pub unsafe fn da_manta_c_class_init() -> usize {
 /// medium - the control flow and stores are explicit, but the meaning of the
 /// `0x807CC0xx` constants is unknown.
 pub unsafe fn fn_806f0140(actor: usize) -> u32 {
-    let scale = platform::read_f32(crate::platform::rel(0x807C_C088));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_C078))));
+    let manta = DaManta::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let scale = platform::read_f32(rel(0x807C_C088));
+    body.pos().set_z(f32::from_bits(platform::read_u32(rel(0x807C_C078))));
     call_f32x6_u32(
         0x800D_80B0,
-        platform::read_f32(crate::platform::rel(0x807C_C07C)),
-        platform::read_f32(crate::platform::rel(0x807C_C080)),
-        platform::read_f32(crate::platform::rel(0x807C_C084)),
+        platform::read_f32(rel(0x807C_C07C)),
+        platform::read_f32(rel(0x807C_C080)),
+        platform::read_f32(rel(0x807C_C084)),
         scale,
         scale,
-        platform::read_f32(crate::platform::rel(0x807C_C08C)),
+        platform::read_f32(rel(0x807C_C08C)),
         (actor + 0x6C8) as u32,
     );
     // observed: nine-argument render-state initialiser (0x40-byte records).
     call_u32x9(
         0x800D_F860,
-        (actor + 0x6E0) as u32,
+        manta.unk_6e0_addr(),
         0x40,
         0x20,
         2,
@@ -351,49 +365,49 @@ pub unsafe fn fn_806f0140(actor: usize) -> u32 {
         0x80,
     );
     let flags = platform::read_u32(actor + 4);
-    let variant = platform::read_i32(crate::platform::rel(0x807C_C068) + ((flags >> 8) & 0xC) as usize);
-    crate::game::layouts::DaManta::at(actor as usize).set_unk_740(flags & 0xF);
-    crate::game::layouts::DaManta::at(actor as usize).set_unk_734(variant as u32);
+    let variant = platform::read_i32(rel(0x807C_C068) + ((flags >> 8) & 0xC) as usize);
+    manta.set_spawn_index(flags & 0xF);
+    manta.set_unk_734(variant as u32);
     if variant == -1 {
-        crate::game::layouts::DaManta::at(actor as usize).set_unk_740(0);
+        manta.set_spawn_index(0);
     }
-    crate::game::layouts::DaManta::at(actor as usize).set_unk_734(1);
+    manta.set_unk_734(1);
 
     let started;
-    if (crate::game::layouts::DaManta::at(actor as usize).unk_740() as i32) < 1 || (flags & 0x8000_0000) != 0 {
-        abi_call1!(crate::platform::rel(0x806F_03E0), actor);
-        abi_call2!(0x8016_A000, actor + 0x3F0, actor + 0x608);
+    if (manta.spawn_index() as i32) < 1 || (flags & 0x8000_0000) != 0 {
+        abi_call1!(rel(0x806F_03E0), actor);
+        abi_call2!(0x8016_A000, manta.unk_3f0_addr() as usize, actor + 0x608);
 
-        let secondary = platform::read_u32(crate::platform::rel(0x807C_C094));
-        let extent = platform::read_f32(crate::platform::rel(0x807C_C090));
-        let size = platform::read_f32(crate::platform::rel(0x807C_C088));
-        let spawn = platform::read_u32(crate::platform::rel(0x807C_C004));
-        // observed 0x806F02A8: `lfs f6,0x9C(r31)` -> 0x807CC08C (0.1f), the
-        // only value stored at +0x114.
-        let zero = platform::read_u32(crate::platform::rel(0x807C_C08C));
+        let secondary = platform::read_u32(rel(0x807C_C094));
+        let extent = platform::read_f32(rel(0x807C_C090));
+        let size = platform::read_f32(rel(0x807C_C088));
+        let spawn = platform::read_u32(rel(0x807C_C004));
+        // observed 0x806F026C: `lfs f6,0x10(r6)` -> 0x807CC000 (-0.002f), the
+        // value stored at +0x114.
+        let zero = platform::read_u32(rel(0x807C_C000));
         let plane = platform::read_u32(0x8042_BB0C);
-        let plane_offset = platform::read_f32(crate::platform::rel(0x807C_C090)) + platform::read_f32(0x8042_BB08);
-        let angle = platform::read_u16(crate::platform::rel(0x807C_C064) + ((flags >> 7) & 2) as usize);
+        let plane_offset = platform::read_f32(rel(0x807C_C090)) + platform::read_f32(0x8042_BB08);
+        let angle = platform::read_u16(rel(0x807C_C064) + ((flags >> 7) & 2) as usize);
 
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(spawn));
+        body.scale().set_x(f32::from_bits(spawn));
         // observed 0x806F0270..0x806F0278: stfs f5 (1.0, 0x807CC004)
-        // lands in all three of +0xDC/+0xE0/+0xE4; 0.1 (0x807CC08C) is the
+        // lands in all three of +0xDC/+0xE0/+0xE4; -0.002 (0x807CC000) is the
         // +0x114 store.
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(spawn));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(spawn));
+        body.scale().set_y(f32::from_bits(spawn));
+        body.scale().set_z(f32::from_bits(spawn));
         // observed: 800 decimal is the C's `+ 800`, i.e. `+0x320`.
-        crate::game::layouts::DActor::at(actor as usize).visible_offset().set_x(size);
-        crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(size);
-        crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(extent);
-        crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(extent);
-        crate::game::layouts::DActor::at(actor as usize).set_unk_338(f32::from_bits(plane));
-        crate::game::layouts::DActor::at(actor as usize).set_unk_33c(f32::from_bits(plane));
-        crate::game::layouts::DActor::at(actor as usize).set_unk_340(plane_offset);
-        crate::game::layouts::DActor::at(actor as usize).set_unk_344(plane_offset);
-        crate::game::layouts::DActor::at(actor as usize).set_facing(((flags >> 8) & 1) as u8);
-        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle) as i16);
-        crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(secondary));
-        crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(zero));
+        act.visible_offset().set_x(size);
+        act.visible_offset().set_y(size);
+        act.visible_size().set_x(extent);
+        act.visible_size().set_y(extent);
+        act.set_unk_338(f32::from_bits(plane));
+        act.set_unk_33c(f32::from_bits(plane));
+        act.set_unk_340(plane_offset);
+        act.set_unk_344(plane_offset);
+        act.set_facing(((flags >> 8) & 1) as u8);
+        body.angle().set_y(angle as i16);
+        body.speed_target().set_y(f32::from_bits(secondary));
+        body.set_gravity(f32::from_bits(zero));
 
         // observed: `local_2c`/`local_24` are dead stack copies of the plane
         // values; they have no Rust-visible effect.
@@ -405,25 +419,25 @@ pub unsafe fn fn_806f0140(actor: usize) -> u32 {
 
         // observed: 0x8008E410 writes a two-float probe into this 16-byte
         // stack block; the C reads the words at offsets +4 and +12.
-        let mut probe = crate::platform::GuestLocal::new( [0u32; 4]);
+        let mut probe = GuestLocal::new([0u32; 4]);
         abi_call3!(
             0x8008_E410,
             player,
-            crate::game::layouts::DActor::at(actor as usize).unk_349(),
+            act.unk_349(),
             probe.as_mut_ptr() as u32
         );
         let probe_a = f32::from_bits(probe[1]);
         let probe_b = f32::from_bits(probe[3]);
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y((probe_a - probe_b) - platform::read_f32(crate::platform::rel(0x807C_C098)));
-        crate::game::layouts::DaManta::at(actor as usize).set_unk_73c(((flags >> 4) & 3) as i32);
+        body.pos().set_y((probe_a - probe_b) - platform::read_f32(rel(0x807C_C098)));
+        manta.set_variant(((flags >> 4) & 3) as i32);
 
-        let mut motion = actor + 0x610;
+        let mut motion = manta.wheels_addr() as usize;
         loop {
-            let unit = platform::read_f32(crate::platform::rel(0x807C_C088));
+            let unit = platform::read_f32(rel(0x807C_C088));
             call_f32x4_u32x2(0x800D_B530, unit, unit, unit, unit, motion as u32, actor as u32);
-            platform::write_u8(motion + 0x47, 10);
-            platform::write_u8(motion + 0x45, 1);
-            platform::write_u32(motion + 0x3C, 0x8000);
+            WheelRecord::at(motion).set_phase_count(10);
+            WheelRecord::at(motion).set_armed(1);
+            WheelRecord::at(motion).set_limit(0x8000);
             abi_call1!(0x800D_AE80, motion);
             motion += 0x5C;
             if motion >= actor + 0x6C8 {
@@ -431,12 +445,12 @@ pub unsafe fn fn_806f0140(actor: usize) -> u32 {
             }
         }
 
-        if (crate::game::layouts::DaManta::at(actor as usize).unk_740() as i32) < 1 {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E8B0));
+        if (manta.spawn_index() as i32) < 1 {
+            vmethod1(manta.unk_394_addr() as usize, 0x18, rel(0x8082_E8B0));
         } else {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E970));
+            vmethod1(manta.unk_394_addr() as usize, 0x18, rel(0x8082_E970));
         }
-        abi_call1!(crate::platform::rel(0x806F_0C10), actor);
+        abi_call1!(rel(0x806F_0C10), actor);
         started = 1u32;
     } else {
         abi_call2!(0x8006_4D10, actor, 1);
@@ -445,11 +459,8 @@ pub unsafe fn fn_806f0140(actor: usize) -> u32 {
     started
 }
 
-/// Loads `g3d/manjirou.brres` and its `ridden`/`glass` parts.
-///
-/// The loader binds the `manjirou` pane, adds the `ridden` clip and the
-/// `glass` pane, attaches both single/duplicate bindings, and finalises the
-/// model and its two animation records.
+/// Loads the manjirou BRRES file and binds its model, the ridden and glass parts, and the animation
+/// assembly to the lift.
 ///
 /// # Original
 /// `FUN_806F03E0`, `0x806F03E0`, 676 bytes,
@@ -474,9 +485,10 @@ pub unsafe fn fn_806f0140(actor: usize) -> u32 {
 /// # Confidence
 /// high - every string, offset and call is explicit.
 pub unsafe fn fn_806f03e0(actor: usize) {
+    let manta = DaManta::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        manta.unk_3d0_addr() as usize,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -487,51 +499,51 @@ pub unsafe fn fn_806f03e0(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x807F_ED58u32),
-        crate::platform::rel(0x807F_ED44u32)
+        rel(0x807F_ED58u32),
+        rel(0x807F_ED44u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    manta.set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_ED58u32));
-    let mut model_binding = crate::platform::GuestLocal::new( [model]);
+    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, rel(0x807F_ED58u32));
+    let mut model_binding = GuestLocal::new([model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        manta.unk_3f0_addr() as usize,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        manta.unk_3d0_addr() as usize,
         0x224,
         1,
         0
     );
     // observed: this loader finalises with 0x80064BD0, not 0x80064BF0.
-    abi_call1!(0x8006_4BD0, actor + 0x3F0);
+    abi_call1!(0x8006_4BD0, manta.unk_3f0_addr() as usize);
 
-    let ridden = abi_call2!(0x8023_A0B0, actor + 0x3EC, crate::platform::rel(0x807F_ED64u32));
-    let mut ridden_model = crate::platform::GuestLocal::new( [model]);
-    let mut ridden_clip = crate::platform::GuestLocal::new( [ridden]);
+    let ridden = abi_call2!(0x8023_A0B0, actor + 0x3EC, rel(0x807F_ED64u32));
+    let mut ridden_model = GuestLocal::new([model]);
+    let mut ridden_clip = GuestLocal::new([ridden]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x430,
+        manta.unk_430_addr() as usize,
         ridden_model.as_mut_ptr() as u32,
         ridden_clip.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        manta.unk_3d0_addr() as usize,
         0
     );
-    let mut ridden_slot = crate::platform::GuestLocal::new( [ridden]);
+    let mut ridden_slot = GuestLocal::new([ridden]);
     abi_call4!(
         0x8016_51F0,
-        actor + 0x430,
-        actor + 0x3F0,
+        manta.unk_430_addr() as usize,
+        manta.unk_3f0_addr() as usize,
         ridden_slot.as_mut_ptr() as u32,
         0
     );
 
     // observed: the array element at +0x434 is the animated sub-object.
-    let rider = platform::read_u32(actor + 0x434) as usize;
+    let rider = manta.unk_434() as usize;
     vmethod0(rider, 0x34);
     let rider_vtable = platform::read_u32(rider) as usize;
     let rider_set = platform::read_u32(rider_vtable + 0x50) as usize;
-    let mut rider_model = crate::platform::GuestLocal::new( [model]);
+    let mut rider_model = GuestLocal::new([model]);
     platform::call4(
         rider_set,
         rider as u32,
@@ -540,102 +552,98 @@ pub unsafe fn fn_806f03e0(actor: usize) {
         1,
     );
 
-    let ridden_second = abi_call2!(0x8023_A0B0, actor + 0x3EC, crate::platform::rel(0x807F_ED6Cu32));
-    let mut ridden2_model = crate::platform::GuestLocal::new( [model]);
-    let mut ridden2_clip = crate::platform::GuestLocal::new( [ridden_second]);
+    let ridden_second = abi_call2!(0x8023_A0B0, actor + 0x3EC, rel(0x807F_ED6Cu32));
+    let mut ridden2_model = GuestLocal::new([model]);
+    let mut ridden2_clip = GuestLocal::new([ridden_second]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x468,
+        manta.unk_468_addr() as usize,
         ridden2_model.as_mut_ptr() as u32,
         ridden2_clip.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        manta.unk_3d0_addr() as usize,
         0
     );
-    let mut ridden2_slot = crate::platform::GuestLocal::new( [ridden_second]);
+    let mut ridden2_slot = GuestLocal::new([ridden_second]);
     abi_call4!(
         0x8016_51F0,
-        actor + 0x468,
-        actor + 0x3F0,
+        manta.unk_468_addr() as usize,
+        manta.unk_3f0_addr() as usize,
         ridden2_slot.as_mut_ptr() as u32,
         1
     );
-    let rider2 = platform::read_u32(actor + 0x46C) as usize;
+    let rider2 = manta.unk_46c() as usize;
     vmethod0(rider2, 0x34);
 
-    let mut assembly_model = crate::platform::GuestLocal::new( [model]);
+    let mut assembly_model = GuestLocal::new([model]);
     abi_call5!(
         0x8016_5520,
-        actor + 0x4A0,
+        manta.unk_4a0_addr() as usize,
         assembly_model.as_mut_ptr() as u32,
         2,
-        actor + 0x3D0,
+        manta.unk_3d0_addr() as usize,
         0
     );
     call_f32_u32x3(
-        0x8016_56C0,
-        platform::read_f32(crate::platform::rel(0x807C_C09C)),
-        (actor + 0x4A0) as u32,
+        ANM_CHR_BLEND_ATTACH,
+        platform::read_f32(rel(0x807C_C09C)),
+        manta.unk_4a0_addr(),
         0,
-        (actor + 0x430) as u32,
+        manta.unk_430_addr(),
     );
     call_f32_u32x3(
-        0x8016_56C0,
-        platform::read_f32(crate::platform::rel(0x807C_C09C)),
-        (actor + 0x4A0) as u32,
+        ANM_CHR_BLEND_ATTACH,
+        platform::read_f32(rel(0x807C_C09C)),
+        manta.unk_4a0_addr(),
         1,
-        (actor + 0x468) as u32,
+        manta.unk_468_addr(),
     );
     call_f32_u32x2(
-        0x8016_9F80,
-        platform::read_f32(crate::platform::rel(0x807C_C084)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x4A0) as u32,
+        MDL_SET_ANM,
+        platform::read_f32(rel(0x807C_C084)),
+        manta.unk_3f0_addr(),
+        manta.unk_4a0_addr(),
     );
 
-    let glass = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_ED74u32));
-    let mut glass_model = crate::platform::GuestLocal::new( [model]);
-    let mut glass_source = crate::platform::GuestLocal::new( [glass]);
+    let glass = abi_call2!(0x8023_A270, actor + 0x3EC, rel(0x807F_ED74u32));
+    let mut glass_model = GuestLocal::new([model]);
+    let mut glass_source = GuestLocal::new([glass]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x4C8,
+        manta.unk_4c8_addr() as usize,
         glass_model.as_mut_ptr() as u32,
         glass_source.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        manta.unk_3d0_addr() as usize,
         0,
         2
     );
-    let mut glass_slot = crate::platform::GuestLocal::new( [glass]);
+    let mut glass_slot = GuestLocal::new([glass]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x4C8,
-        actor + 0x3F0,
+        manta.unk_4c8_addr() as usize,
+        manta.unk_3f0_addr() as usize,
         glass_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + 0x3F0, 0x18, (actor + 0x4C8) as u32);
+    vmethod1(manta.unk_3f0_addr() as usize, 0x18, manta.unk_4c8_addr());
 
-    let second_pane = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_ED64u32));
-    let mut second_slot = crate::platform::GuestLocal::new( [second_pane]);
+    let second_pane = abi_call2!(0x8023_A270, actor + 0x3EC, rel(0x807F_ED64u32));
+    let mut second_slot = GuestLocal::new([second_pane]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x4C8,
-        actor + 0x3F0,
+        manta.unk_4c8_addr() as usize,
+        manta.unk_3f0_addr() as usize,
         second_slot.as_mut_ptr() as u32,
         1,
         0
     );
-    vmethod1(actor + 0x3F0, 0x18, (actor + 0x4C8) as u32);
+    vmethod1(manta.unk_3f0_addr() as usize, 0x18, manta.unk_4c8_addr());
 
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, manta.unk_3d0_addr() as usize);
 }
 
-/// Refreshes the `manjirou` model transform from the actor position and
-/// rotation words.
-///
-/// The three position floats at `+0xAC..+0xB4` and the three 16-bit angles at
-/// `+0x100..+0x104` are packed into a transform at `+0x7C`, copied to the
-/// model `+0x3F0`, and the follow-up update `0x806F0F20` is invoked.
+/// Refreshes the lift's model transform: it packs the position and the three angles, updates the
+/// transform and model setters and then runs the pane projection.
 ///
 /// # Original
 /// `FUN_806F0C10`, `0x806F0C10`, 240 bytes,
@@ -660,15 +668,17 @@ pub unsafe fn fn_806f03e0(actor: usize) {
 /// medium - all stores are explicit, but the tail call `0x806F0F20` decodes to
 /// `halt_baddata` and is kept address-only.
 pub unsafe fn fn_806f0c10(actor: usize) {
-    let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0x6C8),
-        platform::read_f32(actor + 0xB4),
+    let manta = DaManta::at(actor);
+    let body = DBaseActor::at(actor);
+    let mut position = GuestLocal::new([
+        body.pos().x(),
+        body.pos().y() + manta.pivot_y(),
+        body.pos().z(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+    let mut angles = GuestLocal::new([
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -677,29 +687,29 @@ pub unsafe fn fn_806f0c10(actor: usize) {
         1
     );
     call_f32x3_u32(
-        0x801C_0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
-    let mut pitch = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, pitch.as_mut_ptr() as u32);
-    let mut yaw = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, yaw.as_mut_ptr() as u32);
-    let mut roll = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, roll.as_mut_ptr() as u32);
+    let mut pitch = GuestLocal::new([angles[1]]);
+    abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, pitch.as_mut_ptr() as u32);
+    let mut yaw = GuestLocal::new([angles[0]]);
+    abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, yaw.as_mut_ptr() as u32);
+    let mut roll = GuestLocal::new([angles[2]]);
+    abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, roll.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    abi_call2!(0x8016_A170, manta.unk_3f0_addr() as usize, body.matrix_addr() as usize);
+    abi_call2!(0x8016_A150, manta.unk_3f0_addr() as usize, body.scale().addr as usize);
+    abi_call2!(0x8016_A1A0, manta.unk_3f0_addr() as usize, 0);
 
     // unknown: 0x806F0F20 is `halt_baddata` in the export.
-    abi_call1!(crate::platform::rel(0x806F_0F20), actor);
+    abi_call1!(rel(0x806F_0F20), actor);
 }
 
-/// Resets the two `0x5C`-byte motion records of the `manjirou` lift.
+/// Resets both wheel records of the lift and returns 1.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -724,7 +734,8 @@ pub unsafe fn fn_806f0c10(actor: usize) {
 /// medium - the loop, the stride and the return are literal; only the callee's
 /// role is inferred from the surrounding animation records.
 pub unsafe fn fn_806f0bc0(actor: usize) -> u32 {
-    let mut record = actor + 0x610;
+    let manta = DaManta::at(actor);
+    let mut record = manta.wheels_addr() as usize;
     let mut index = 0u32;
     loop {
         abi_call1!(0x800D_AED0, record);
@@ -737,12 +748,8 @@ pub unsafe fn fn_806f0bc0(actor: usize) -> u32 {
     1
 }
 
-/// Points both motion records at the current wheel contact pairs.
-///
-/// Each record gets two 2-float points: the front record uses `+0x708`/`+0x70C`
-/// as its anchor and `+0x710`/`+0x714` as its target, the rear record uses
-/// `+0x700`/`+0x704` and `+0x708`/`+0x70C`. Both are handed to `0x800DB590`
-/// (unknown: two-point solver) and the record's virtual `+0xC` is then called.
+/// Feeds the two wheel records their target and anchor points through the two-point solver and then
+/// calls each record's update slot.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -766,42 +773,43 @@ pub unsafe fn fn_806f0bc0(actor: usize) -> u32 {
 /// medium - the stack layout (two 8-byte point pairs per call) is read from the
 /// instruction stream; the solver's meaning is `// unknown:`.
 pub unsafe fn fn_806f0d00(actor: usize) {
+    let manta = DaManta::at(actor);
     // observed: the C copies +0x710/+0x714 and +0x708/+0x70C into two adjacent
     // stack pairs, so the callee receives two 2-float points.
-    let mut front_target = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x710),
-        platform::read_f32(actor + 0x714),
+    let mut front_target = GuestLocal::new([
+        manta.front_target_x(),
+        manta.front_target_y(),
     ]);
-    let mut front_anchor = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x708),
-        platform::read_f32(actor + 0x70C),
+    let mut front_anchor = GuestLocal::new([
+        manta.mid_x(),
+        manta.mid_y(),
     ]);
     abi_call3!(
         0x800D_B590,
-        actor + 0x610,
+        manta.wheels_addr() as usize,
         front_target.as_mut_ptr() as u32,
         front_anchor.as_mut_ptr() as u32
     );
-    vmethod0(actor + 0x610, 0xC);
+    vmethod0(manta.wheels_addr() as usize, 0xC);
 
-    let mut rear_target = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x708),
-        platform::read_f32(actor + 0x70C),
+    let mut rear_target = GuestLocal::new([
+        manta.mid_x(),
+        manta.mid_y(),
     ]);
-    let mut rear_anchor = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0x700),
-        platform::read_f32(actor + 0x704),
+    let mut rear_anchor = GuestLocal::new([
+        manta.rear_anchor_x(),
+        manta.rear_anchor_y(),
     ]);
     abi_call3!(
         0x800D_B590,
-        actor + 0x66C,
+        manta.unk_66c_addr() as usize,
         rear_target.as_mut_ptr() as u32,
         rear_anchor.as_mut_ptr() as u32
     );
-    vmethod0(actor + 0x66C, 0xC);
+    vmethod0(manta.unk_66c_addr() as usize, 0xC);
 }
 
-/// Fills the 256-entry angle history with the current yaw.
+/// Fills the whole yaw history with the current yaw.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -823,18 +831,17 @@ pub unsafe fn fn_806f0d00(actor: usize) {
 /// # Confidence
 /// high - the load, the loop bound and the store are literal.
 pub unsafe fn fn_806f1110(actor: usize) {
-    let angle = crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16;
+    let manta = DaManta::at(actor);
+    let body = DBaseActor::at(actor);
+    let angle = body.angle().x() as u16;
     let mut slot = actor + 0x752;
-    while slot < actor + 0x952 {
+    while slot < manta.unk_952_addr() as usize {
         platform::write_u16(slot, angle);
         slot += 2;
     }
 }
 
-/// Pushes the current yaw into the byte-indexed angle history.
-///
-/// The stored index at `+0x954` advances by one modulo 256; the yaw is written
-/// to `+0x752 + index * 2`.
+/// Pushes the current yaw into the yaw history ring and returns the new index.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -856,21 +863,18 @@ pub unsafe fn fn_806f1110(actor: usize) {
 /// # Confidence
 /// high - the mask, the store and the returned value are literal.
 pub unsafe fn fn_806f1140(actor: usize) -> u32 {
+    let body = DBaseActor::at(actor);
     let index = platform::read_u16(actor + 0x954).wrapping_add(1) & 0xFF;
     platform::write_u16(actor + 0x954, index);
     platform::write_u16(
         actor + 0x752 + index as usize * 2,
-        platform::read_u16(actor + 0x100),
+        (body.angle().x() as u16),
     );
     index as u32
 }
 
-/// Turns the four wheel travel distances into yaw increments.
-///
-/// Each distance at `+0x718..+0x724` is divided by the rolling scale `0.6`
-/// (`0x807CBFF0`), truncated to an integer step count, and used to index back
-/// through the angle history written by [`fn_806f1140`]. The difference to the
-/// previous angle is stored at `+0x74A..+0x752`.
+/// Turns the four wheel travel distances into yaw deltas by looking back through the yaw history,
+/// and stores the four deltas.
 ///
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
@@ -894,13 +898,14 @@ pub unsafe fn fn_806f1140(actor: usize) -> u32 {
 /// medium - the division, the ring index and the four stores are literal; the
 /// float-to-int helper identity is inferred from its call shape.
 pub unsafe fn fn_806f1170(actor: usize) {
+    let body = DBaseActor::at(actor);
     let pushed = fn_806f1140(actor) as i32;
     // observed: 0x807CBFF0 is 0.6f - the wheel circumference factor.
-    let scale = platform::read_f32(crate::platform::rel(0x807C_BFF0));
+    let scale = platform::read_f32(rel(0x807C_BFF0));
     let mut distance = actor + 0x718;
     let mut delta = actor + 0x74A;
     // observed: the C seeds the running angle from the current yaw word.
-    let mut previous = platform::read_u16(actor + 0x100) as i16 as i32;
+    let mut previous = body.angle().x() as i32;
     while delta < actor + 0x752 {
         let travel = platform::read_f32(distance) / scale;
         // unknown: 0x802DCC4C is the compiler's float-to-int helper.
@@ -916,11 +921,8 @@ pub unsafe fn fn_806f1170(actor: usize) {
     }
 }
 
-/// Releases a resource owner when it is non-null.
-///
-/// Calls `0x8015F800(owner, 0)` on every non-null owner and then, only when
-/// `amount` is positive, hands the same owner to the allocator's release entry
-/// `0x802B9280`. The owner is returned unchanged.
+/// Releases a resource owner when it is non-null, freeing it too when the count is positive, and
+/// returns the owner.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f1b30` at `0x806F1B30` (88 bytes)
@@ -951,8 +953,7 @@ pub unsafe fn fn_806f1b30(this: usize, amount: i32) -> usize {
     this
 }
 
-/// Runs the base constructor and installs the `0x807E_3E98` vtable at
-/// `+0x00`.
+/// Runs the base constructor and installs the fixed vtable at the start of the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f0060` at `0x806F0060` (60 bytes)
@@ -976,23 +977,12 @@ pub unsafe fn fn_806f1b30(this: usize, amount: i32) -> usize {
 /// literal.
 pub unsafe fn fn_806f0060(this: usize) -> usize {
     abi_call1!(0x8016_8D10, this);
-    crate::game::layouts::FBase::at(this as usize).set_id(crate::platform::rel(0x807E_3E98));
+    crate::game::layouts::FBase::at(this as usize).set_id(rel(0x807E_3E98));
     this
 }
 
-/// Ticks the `manjirou` lift's two four-player contact timers and re-arms the
-/// player that sits on the lift.
-///
-/// The two 4-byte arrays at `+0x95C` and `+0x960` are per-player countdowns:
-/// the first is refreshed to `8` whenever a player stands on a wheel, the
-/// second to `4` when that player is accepted. Both arrays are decremented by
-/// one (down to zero) at the top of every call.
-///
-/// Both `0x5C`-byte wheel records at `+0x610`/`+0x66C` are walked as intrusive
-/// lists (`record + 0x10`, then `node + 0xC`); each node's `+4` word is the
-/// player actor. A player whose `+0x38C` byte is `1` reports its player index
-/// through the `+0x6C` virtual of the vtable at `actor + 0x60`; indices below
-/// `4` are honoured.
+/// Ticks the two per-player contact timers of the lift, walks both wheel lists and latches a player
+/// standing on a wheel, and reports whether any timer is still running.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f0db0` at `0x806F0DB0` (356 bytes)
@@ -1023,6 +1013,7 @@ pub unsafe fn fn_806f0060(this: usize) -> usize {
 /// `< 4` index test, the `8`/`4` stores, the `0x1C` argument and the `stw` to
 /// `r4` are literal in the raw words.
 pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
+    let manta = DaManta::at(this);
     // observed: the two `do { if (*p) --*p; } while (p < end)` loops over the
     // four-byte arrays at +0x95C and +0x960.
     for offset in 0..4usize {
@@ -1038,11 +1029,11 @@ pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
         }
     }
 
-    let mut record = this + 0x610;
+    let mut record = manta.wheels_addr() as usize;
     while record < this + 0x6C8 {
-        let mut node = platform::read_u32(record + 0x10) as usize;
+        let mut node = WheelRecord::at(record).node_head() as usize;
         while node != 0 {
-            let actor = platform::read_u32(node + 4) as usize;
+            let actor = WheelNode::at(node).player() as usize;
             let mut latched = 0usize;
             let mut index = 0usize;
             if platform::read_u8(actor + 0x38C) == 1 {
@@ -1060,7 +1051,7 @@ pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
                     platform::write_u8(this + 0x960 + index, 4);
                 }
             }
-            node = platform::read_u32(node + 0xC) as usize;
+            node = WheelNode::at(node).next() as usize;
         }
         record += 0x5C;
     }
@@ -1075,18 +1066,8 @@ pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
     0
 }
 
-/// Projects five UI panes to screen space and stores their camera-relative
-/// positions and horizontal spreads.
-///
-/// Pane `5` gives the base position: its translation gets the per-lane offset
-/// `0x807CC0A8[+0x348]` (table `[-8.0, 8.0, 12.0, 20.0]`, verified) on X and
-/// `12.0` on Y; the result, minus the camera origin `+0xAC/+0xB0`, is written
-/// to `+0x710/+0x714`. Pane `1` is used twice: its `(0, 20.0, 0)` offset vector
-/// is rotated by the pane transform (`0x801C1160`) and averaged 50/50 with the
-/// pane-5 position into `+0x708/+0x70C`, and after a fresh transform lookup its
-/// translation is stored (plus `12.0` on Y) at `+0x700/+0x704`. Finally panes
-/// `2..=5` are sampled relative to pane `1`, and the absolute X spread of each
-/// is written to the four floats at `+0x718`.
+/// Projects the five UI panes to screen space and stores the lift's camera-relative pane positions
+/// and the four horizontal pane spreads.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f0f20` at `0x806F0F20` (496 bytes)
@@ -1116,60 +1097,63 @@ pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
 /// `0x807CC088 = 0.0`); the per-field roles (camera-relative X/Y, pane ids)
 /// are `// inferred:` from the transform calls and are not named by the REL.
 pub unsafe fn fn_806f0f20(this: usize) {
+    let manta = DaManta::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     // observed: 52-byte scratch block; the frame places the saved registers at
     // +0x94, so the API writes exactly 52 bytes.
-    let mut buffer = crate::platform::GuestLocal::new( [0u32; 13]);
+    let mut buffer = GuestLocal::new([0u32; 13]);
 
     // observed: pane 5 (pane id 5) is the base position.
-    abi_call3!(0x8016_8180, this + 0x3F0, 5, buffer.as_mut_ptr() as u32);
-    let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
+    abi_call3!(0x8016_8180, manta.unk_3f0_addr() as usize, 5, buffer.as_mut_ptr() as u32);
+    let mut position = GuestLocal::new([0f32; 3]);
     abi_call2!(
         0x8016_F130,
         buffer.as_mut_ptr() as u32,
         position.as_mut_ptr() as u32
     );
 
-    let lane = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let base_x = position[0] + platform::read_f32(crate::platform::rel(0x807C_C0A8) + lane * 4);
-    let base_y = position[1] + platform::read_f32(crate::platform::rel(0x807C_C0B0));
-    crate::game::layouts::DaManta::at(this as usize).set_unk_710(base_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-    crate::game::layouts::DaManta::at(this as usize).set_unk_714(base_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+    let lane = act.facing() as usize;
+    let base_x = position[0] + platform::read_f32(rel(0x807C_C0A8) + lane * 4);
+    let base_y = position[1] + platform::read_f32(rel(0x807C_C0B0));
+    manta.set_front_target_x(base_x - body.pos().x());
+    manta.set_front_target_y(base_y - body.pos().y());
 
     // observed: rotate the (0.0, 20.0, 0.0) offset by pane 1's transform, then
     // average it with the pane-5 position at 0.5 weight each.
-    abi_call3!(0x8016_8180, this + 0x3F0, 1, buffer.as_mut_ptr() as u32);
-    let offset = crate::platform::GuestLocal::new( [
-        platform::read_f32(crate::platform::rel(0x807C_C088)),
-        platform::read_f32(crate::platform::rel(0x807C_C0B4)),
-        platform::read_f32(crate::platform::rel(0x807C_C088)),
+    abi_call3!(0x8016_8180, manta.unk_3f0_addr() as usize, 1, buffer.as_mut_ptr() as u32);
+    let offset = GuestLocal::new([
+        platform::read_f32(rel(0x807C_C088)),
+        platform::read_f32(rel(0x807C_C0B4)),
+        platform::read_f32(rel(0x807C_C088)),
     ]);
-    let mut rotated = crate::platform::GuestLocal::new( [0f32; 3]);
+    let mut rotated = GuestLocal::new([0f32; 3]);
     abi_call3!(
         0x801C_1160,
         buffer.as_mut_ptr() as u32,
         offset.as_ptr() as u32,
         rotated.as_mut_ptr() as u32
     );
-    let half = platform::read_f32(crate::platform::rel(0x807C_C0B8));
+    let half = platform::read_f32(rel(0x807C_C0B8));
     let mid_x = half * base_x + half * rotated[0];
     let mid_y = half * base_y + half * rotated[1];
-    crate::game::layouts::DaManta::at(this as usize).set_unk_708(mid_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-    crate::game::layouts::DaManta::at(this as usize).set_unk_70c(mid_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+    manta.set_mid_x(mid_x - body.pos().x());
+    manta.set_mid_y(mid_y - body.pos().y());
 
     // observed: pane 1's own translation, with 12.0 added to Y.
-    abi_call3!(0x8016_8180, this + 0x3F0, 1, buffer.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, manta.unk_3f0_addr() as usize, 1, buffer.as_mut_ptr() as u32);
     abi_call2!(
         0x8016_F130,
         buffer.as_mut_ptr() as u32,
         position.as_mut_ptr() as u32
     );
     let edge_x = position[0];
-    let edge_y = position[1] + platform::read_f32(crate::platform::rel(0x807C_C0B0));
-    crate::game::layouts::DaManta::at(this as usize).set_unk_700(edge_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x());
-    crate::game::layouts::DaManta::at(this as usize).set_unk_704(edge_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+    let edge_y = position[1] + platform::read_f32(rel(0x807C_C0B0));
+    manta.set_rear_anchor_x(edge_x - body.pos().x());
+    manta.set_rear_anchor_y(edge_y - body.pos().y());
 
     // observed: pane 1 is the reference X for the four pane-2..5 spreads.
-    abi_call3!(0x8016_8180, this + 0x3F0, 1, buffer.as_mut_ptr() as u32);
+    abi_call3!(0x8016_8180, manta.unk_3f0_addr() as usize, 1, buffer.as_mut_ptr() as u32);
     abi_call2!(
         0x8016_F130,
         buffer.as_mut_ptr() as u32,
@@ -1180,7 +1164,7 @@ pub unsafe fn fn_806f0f20(this: usize) {
     for index in 0..4u32 {
         abi_call3!(
             0x8016_8180,
-            this + 0x3F0,
+            manta.unk_3f0_addr() as usize,
             index + 2,
             buffer.as_mut_ptr() as u32
         );
@@ -1220,8 +1204,7 @@ pub unsafe fn fn_806f0f20(this: usize) {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Forwards both register arguments to the interface at offset 0x18 of the first argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f1c50` at `0x806F1C50` (48 bytes)
@@ -1273,8 +1256,7 @@ pub unsafe fn fn_806f1c50(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Forwards both register arguments to the interface at offset 0x24 of the first argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_806f1c80` at `0x806F1C80` (48 bytes)

@@ -1,0 +1,12 @@
+{
+  "name": "BeansKuriboState_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "fn_80a0da30 loads it and calls slot +0x14 with the constant 0x80B6EE98"
+    }
+  ]
+}

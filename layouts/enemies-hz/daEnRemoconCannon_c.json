@@ -1,0 +1,218 @@
+{
+  "name": "daEnRemoconCannon_c",
+  "base": "dEn_c",
+  "size": 2912,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "dHeapAllocator_c::__ct on this+0x524 in fn_80af20f0; createFrmHeap and adjustFrmHeap on it in fn_80af2810; passed as the holder of the model and guide creates in fn_80af2810 and fn_80af22f0"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"MG_remo_cannon\", \"g3d/MG_remo_cannon.brres\") in fn_80af2810; receiver of GetResMdl, GetResAnmChr and GetResAnmTexPat in fn_80af2810"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "u32",
+      "name": "body",
+      "note": "constructed in fn_80af20f0; create, setSoftLight and the attach call through vtable slot +0x18 in fn_80af2810; vtable slot +0x1C called in fn_80af3d60 and fn_80af4150"
+    },
+    {
+      "offset": 1456,
+      "size": 4,
+      "type": "dBg_ctr_c:0xE4",
+      "name": "bg_ctr_a",
+      "note": "dBg_ctr_c::__ct on this+0x5B0 in fn_80af20f0; size from the next bg_ctr at 0x694"
+    },
+    {
+      "offset": 1684,
+      "size": 4,
+      "type": "dBg_ctr_c:0xE4",
+      "name": "bg_ctr_b",
+      "note": "dBg_ctr_c::__ct on this+0x694 in fn_80af20f0"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "i32",
+      "name": "slot_0",
+      "note": "head of the four-word player slot queue; -1 when empty; shifted by fn_80af3540, written by fn_80af32b0, read by fn_80af2bf0, fn_80af2ff0, fn_80af3300, fn_80af3350, fn_80af33a0 and fn_80af3d60"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "i32",
+      "name": "slot_1",
+      "note": "second entry of the slot queue; shifted by fn_80af3540; read by fn_80af3300"
+    },
+    {
+      "offset": 1920,
+      "size": 4,
+      "type": "i32",
+      "name": "slot_2",
+      "note": "third entry of the slot queue; shifted by fn_80af3540; read by fn_80af3300"
+    },
+    {
+      "offset": 1924,
+      "size": 4,
+      "type": "i32",
+      "name": "slot_3",
+      "note": "last entry of the slot queue; reset to -1 by fn_80af3540; read by fn_80af3300"
+    },
+    {
+      "offset": 1928,
+      "size": 2,
+      "type": "i16",
+      "name": "turn_step",
+      "note": "set to 0x8000 divided by the wake timer in fn_80af3b40; read as the chase step in fn_80af3c00 and fn_80af43c0"
+    },
+    {
+      "offset": 1932,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "fire_pos",
+      "note": "filled from the aim point sample (fn_80af3570) in fn_80af3f70; passed to the sound call in fn_80af3f70 and to the Dokan endDemo call in fn_80af3400"
+    },
+    {
+      "offset": 1944,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "muzzle_pos",
+      "note": "written by fn_80af3640 (world matrix of body node 2 applied to the origin); read as the base point by fn_80af3570"
+    },
+    {
+      "offset": 1956,
+      "size": 2,
+      "type": "i16",
+      "name": "aim_angle",
+      "note": "stepped toward a target in fn_80af3690; chased toward an angle at step 400 in fn_80af3840; read by fn_80af3570, fn_80af3400 and fn_80af3d60"
+    },
+    {
+      "offset": 1958,
+      "size": 2,
+      "type": "i16",
+      "name": "steer_angle",
+      "note": "written with the rounded aim angle in fn_80af3d60; negated for the discharge rotation in fn_80af3f70"
+    },
+    {
+      "offset": 1962,
+      "size": 2,
+      "type": "i16",
+      "name": "spin_angle",
+      "note": "+0x400 per frame in fn_80af3c00 and -0x400 in fn_80af43c0; +0x300 or -0x300 in fn_80af3d60 by the direction of the aim step"
+    },
+    {
+      "offset": 1972,
+      "size": 4,
+      "type": "i32",
+      "name": "ammo",
+      "note": "cleared by fn_80af32b0 and by fn_80af3a90; read by fn_80af3130 (below 1 means spent)"
+    },
+    {
+      "offset": 1976,
+      "size": 4,
+      "type": "i32",
+      "name": "control_timer",
+      "note": "set to 13 in fn_80af3c80 and counted down in fn_80af3d60"
+    },
+    {
+      "offset": 1980,
+      "size": 4,
+      "type": "RemoconGuideSlot_c",
+      "name": "guide",
+      "note": "guide sub-object (see the @RemoconGuide_c section below); built in fn_80af22f0 and driven by fn_80af2520, fn_80af25a0 and fn_80af2400"
+    },
+    {
+      "offset": 2184,
+      "size": 1,
+      "type": "u8",
+      "name": "target_flag",
+      "note": "set to 1 when a player takes the cannon in fn_80af2bf0; cleared in fn_80af2810 and fn_80af3f70"
+    },
+    {
+      "offset": 2196,
+      "size": 4,
+      "type": "u32",
+      "name": "texpat_res",
+      "note": "result of GetResAnmTexPat in fn_80af2810; passed to the texture-pattern create and to the setAnm call in fn_80af2810"
+    },
+    {
+      "offset": 2200,
+      "size": 4,
+      "type": "anmTexPat_c:0x2C",
+      "name": "tex_pat",
+      "note": "created in fn_80af2810 with the texture-pattern resource; setFrame and setRate in fn_80af2810 and fn_80af2bf0; size from the next field at 0x8C4"
+    },
+    {
+      "offset": 2244,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "body_anm",
+      "note": "created in fn_80af2810 with the change_mark clip; setAnm in fn_80af3c80 and fn_80af3f70; setAnm and setRate in fn_80af4210; size from the parts array at 0x8FC"
+    },
+    {
+      "offset": 2300,
+      "size": 4,
+      "type": "RemoconPartSlot_c",
+      "name": "parts",
+      "note": "two 0x128-byte effect parts at 0x8FC and 0xA24, constructed in fn_80af20f0 (see the @RemoconPart_c sections); updated in fn_80af2cf0"
+    },
+    {
+      "offset": 2892,
+      "size": 1,
+      "type": "u8",
+      "name": "slot_armed_0",
+      "note": "set to 1 by fn_80af3400 for the player's slot; read per slot in fn_80af2cf0 and fn_80af2f60"
+    },
+    {
+      "offset": 2893,
+      "size": 1,
+      "type": "u8",
+      "name": "slot_armed_1",
+      "note": "same as slot_armed_0 for slot 1"
+    },
+    {
+      "offset": 2894,
+      "size": 1,
+      "type": "u8",
+      "name": "slot_armed_2",
+      "note": "same as slot_armed_0 for slot 2"
+    },
+    {
+      "offset": 2895,
+      "size": 1,
+      "type": "u8",
+      "name": "slot_armed_3",
+      "note": "same as slot_armed_0 for slot 3"
+    },
+    {
+      "offset": 2896,
+      "size": 1,
+      "type": "u8",
+      "name": "latched",
+      "note": "set to 1 by fn_80af3950 after a capture; cleared in fn_80af2810 and fn_80af42c0; tested in fn_80af3950"
+    },
+    {
+      "offset": 2900,
+      "size": 4,
+      "type": "i32",
+      "name": "bubble_id",
+      "note": "slot id stored by fn_80af2bf0 for the speech bubble; set to -1 in fn_80af3d60"
+    },
+    {
+      "offset": 2904,
+      "size": 4,
+      "type": "i32",
+      "name": "fire_timer",
+      "note": "set to 70 in fn_80af3c80; counted down in fn_80af3d60; set to -1 when the bubble is hidden in fn_80af3d60"
+    }
+  ]
+}

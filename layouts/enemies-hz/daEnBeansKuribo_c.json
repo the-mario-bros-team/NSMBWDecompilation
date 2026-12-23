@@ -1,0 +1,141 @@
+{
+  "name": "daEnBeansKuribo_c",
+  "base": "dEn_c",
+  "size": 1560,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "createFrmHeap and adjustFrmHeap in fn_80a0ddd0; passed as the allocator of the body and anm creates in fn_80a0ddd0; size from the next field at 0x540"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "dRes_c::getRes result stored here in fn_80a0ddd0; receiver of GetResMdl (kuriboMini) and GetResAnmChr (walk) in fn_80a0ddd0"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "u32",
+      "name": "body_mdl",
+      "note": "mdl ctor in fn_80a0d350; create, setSoftLight and setAnm in fn_80a0ddd0; setLocalMtx, setScale and calc in fn_80a0d5b0; holder vtable +0x14 in fn_80a0d5b0 and +0x1C in fn_80a0def0; size from the next field at 0x584"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "anm",
+      "note": "fanm ctor in fn_80a0d350; anmChr create and setAnm in fn_80a0ddd0; setRate in fn_80a0e190; size up to the owner words at 0x5BC"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "allocator",
+      "note": "mAllocator_c::__ct in fn_80a0d350; not read elsewhere in this file; size from the next field at 0x5E4"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "f32",
+      "name": "hop_height",
+      "note": "fn_80a0e450 stores the first gap there; fn_80a0e580 adds hop_velocity each frame and clamps it to the player gap or 0.0"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "f32",
+      "name": "hop_velocity",
+      "note": "fn_80a0e450 sets 0.15; fn_80a0e580 negates it at each bounce"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "i32",
+      "name": "bounce_count",
+      "note": "fn_80a0e220 increments it on each ground contact; at 3 it sets speed.y to 2.5 and zeroes it, below 3 speed.y is 1.5"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "i32",
+      "name": "claim_count",
+      "note": "fn_80a0e580 increments it when the pad claim fails and compares it with the mode; fn_80a0e450 zeroes it"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "u32",
+      "name": "button_bits",
+      "note": "fn_80a0df00 stores the button mask when the 0x20 button is pressed; zeroed on reset"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "i32",
+      "name": "press_count",
+      "note": "fn_80a0df00 counts presses of the 0x20 button; compared (signed) with 4 = 1.0+3.0 in fn_80a0df00"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "last_button_bits",
+      "note": "fn_80a0df00 tests it against the mask and stores the mask on change; zeroed on reset"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "i32",
+      "name": "change_count",
+      "note": "fn_80a0df00 counts mask changes; compared (signed) with 9 = 1.0+8.0 in fn_80a0df00"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "i32",
+      "name": "stomp_timer",
+      "note": "fn_80a0df00 loads 60.0 (fctiwz) when last_button_bits is zero, decrements each call, and clears the block at 1"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "side_check",
+      "note": "fn_80a0e220 sets it to 1 after the third bounce and tests and clears it on ground contact"
+    },
+    {
+      "offset": 1552,
+      "size": 2,
+      "type": "u16",
+      "name": "pad_id",
+      "note": "fn_80a0e450 stores the claimed pad id; fn_80a0e580 releases it and resets it to 0xFFFF"
+    },
+    {
+      "offset": 1554,
+      "size": 2,
+      "type": "i16",
+      "name": "orbit_angle",
+      "note": "fn_80a0e450 zeroes it; fn_80a0e580 adds 0x400 per frame (lha/sth) and uses it as the circle angle"
+    },
+    {
+      "offset": 1556,
+      "size": 1,
+      "type": "u8",
+      "name": "player_slot",
+      "note": "signed (lbz then extsb) in fn_80a0e450, fn_80a0e580 and fn_80a0e160; index of the player"
+    },
+    {
+      "offset": 1557,
+      "size": 1,
+      "type": "u8",
+      "name": "hop_dir",
+      "note": "fn_80a0e580 flips it (xori 1) at each bounce; fn_80a0e450 zeroes it"
+    }
+  ]
+}

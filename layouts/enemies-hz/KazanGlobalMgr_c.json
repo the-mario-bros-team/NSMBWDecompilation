@@ -1,0 +1,12 @@
+{
+  "name": "KazanGlobalMgr_c",
+  "fields": [
+    {
+      "offset": 1000,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3e8",
+      "note": "fn_806b07e0 reads it (lwz at 806b0814) and clears it (stw at 806b0824) after the stage gate accepts the players"
+    }
+  ]
+}

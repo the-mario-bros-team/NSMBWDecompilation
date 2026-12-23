@@ -1,0 +1,59 @@
+{
+  "name": "daEnTogezo_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1520,
+      "size": 36,
+      "type": "sCcDatNewF",
+      "name": "collision_desc",
+      "note": "0x24-byte record copied from the constant block at 0x802EE810 in fn_80b14db0 (four words, two bytes, two words, one halfword, one word); passed by address as the third argument of dCc_c::set (0x8008C3E0)"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "sBcSensorIf_c:0xC",
+      "name": "bc_sensor_2",
+      "note": "start of the 11-word block copied from 0x802EE7A0 or 0x802EE7E0 in the variant initialiser; this address is the fourth argument of dBc_c::set (0x8006D090) in fn_80b14db0; size is the gap to 0x620"
+    },
+    {
+      "offset": 1568,
+      "size": 16,
+      "type": "sBcSensorIf_c",
+      "name": "bc_sensor_1",
+      "note": "address is the third argument of dBc_c::set (0x8006D090) in fn_80b14db0; size is the gap to 0x630"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "sBcSensorIf_c:0xC",
+      "name": "bc_sensor_3",
+      "note": "address is the fifth argument of dBc_c::set (0x8006D090) in fn_80b14db0; size is the gap to 0x63C"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c"
+    },
+    {
+      "offset": 1988,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7c4"
+    },
+    {
+      "offset": 2516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9d4"
+    },
+    {
+      "offset": 2520,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9d8"
+    }
+  ]
+}

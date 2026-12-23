@@ -1,0 +1,167 @@
+{
+  "name": "daEnParaBomhei_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::__ct (0x80069020) on it in fn_80adc0f0; no other use in this unit"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "root_model",
+      "note": "getResMdl (0x80168400) and getNodeWorldMtx (0x80168180) receiver in fn_80adc500; mdl setAnm (0x80169F80) bmdl argument in fn_80adcc80; mdl ctor (0x80169CD0) in fn_80adc0f0"
+    },
+    {
+      "offset": 1416,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "walk_anm",
+      "note": "fanm_c::__ct (0x80168D10) in fn_80adc0f0; vtable 0x80B330E0 stored there in fn_80adc0f0; anmChr setAnm receiver (0x801651F0) and banm setRate (0x801680E0) in fn_80adcc80"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "anmMatClr_c",
+      "name": "clip",
+      "note": "anmMatClr_c::setFrame (0x801662F0) receiver in fn_80adc830; vtables 0x803295D8/0x80329518 written in fn_80adc0f0; size 4 because retry_timer is listed inside it"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "retry_timer",
+      "note": "lwz/stw; tested for negative in fn_80adc830, set to 240 (0x80B2B878) there when it expires"
+    },
+    {
+      "offset": 1592,
+      "size": 296,
+      "type": "EGG_Effect",
+      "name": "effect",
+      "note": "EGG::Effect::__ct (0x802D7AA0) on it in fn_80adc0f0; vtable 0x80329958 stored there; size is the gap to 0x760"
+    },
+    {
+      "offset": 1888,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "ResFile::GetResAnmChr (0x8023A0B0) receiver in fn_80adc920, fn_80adcb00, fn_80adcc80; zeroed in fn_80adc0f0"
+    },
+    {
+      "offset": 1892,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "chute_model",
+      "note": "mdl ctor (0x80169CD0) in fn_80adc0f0; slot 0x1C called on it in fn_80adca00 and fn_80adcbc0; mdl setAnm receiver in fn_80adc920 and fn_80adcb00; setLocalMtx, setScale and calc in fn_80adc440"
+    },
+    {
+      "offset": 1956,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "chute_anm",
+      "note": "fanm_c::__ct (0x80168D10) in fn_80adc0f0; vtable 0x80B330E0 stored there; anmChr setAnm receiver in fn_80adc920 and fn_80adcb00; banm setRate in fn_80adc920 and fn_80adcb00; isStop (0x80169020) in fn_80adcbc0"
+    },
+    {
+      "offset": 2012,
+      "size": 4,
+      "type": "u32",
+      "name": "deployed",
+      "note": "lwz/stw; set to 1 in fn_80adc0f0 and fn_80adcb00; cleared in fn_80adcbc0, fn_80adcc80 and fn_80adc830; fn_80adc440 returns early while it is zero"
+    },
+    {
+      "offset": 2016,
+      "size": 1,
+      "type": "u8",
+      "name": "lean_dir",
+      "note": "lbz/stb; holds 0 or 1; cleared in fn_80adc920; toggled in fn_80adc5f0 (extsb, branch on zero)"
+    },
+    {
+      "offset": 2018,
+      "size": 2,
+      "type": "i16",
+      "name": "lean_delta",
+      "note": "lha/sth; set to 0x110 in fn_80adc920; stepped by the table in fn_80adc5f0 (lha, clamped against the limit)"
+    },
+    {
+      "offset": 2020,
+      "size": 2,
+      "type": "i16",
+      "name": "lean_limit",
+      "note": "lha in fn_80adc5f0; compared with the roll 0x104 to flip lean_dir"
+    },
+    {
+      "offset": 2022,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7e6"
+    },
+    {
+      "offset": 2024,
+      "size": 2,
+      "type": "u16",
+      "name": "yaw_copy",
+      "note": "lha of 0x102 copied by sth in fn_80adca00; cleared in fn_80adcb00; read (lhz) by fn_80adc440 for the second rotation"
+    },
+    {
+      "offset": 2026,
+      "size": 2,
+      "type": "u16",
+      "name": "sway_copy",
+      "note": "negated quarter of 0x800 stored by sth in fn_80adca00; cleared in fn_80adcb00; read (lhz) by fn_80adc440 for the first rotation"
+    },
+    {
+      "offset": 2028,
+      "size": 4,
+      "type": "RollHistory_c",
+      "name": "roll_history",
+      "note": "20 s16 samples 0x7EC..0x812, shifted up by one in fn_80adc790 with the newest at 0x7EC; only the first sample and sample 10 are listed"
+    },
+    {
+      "offset": 2048,
+      "size": 2,
+      "type": "i16",
+      "name": "sway",
+      "note": "sample 10 of roll_history; lha in fn_80adca00 (srawi 2, negated into sway_copy); also shifted in fn_80adc790"
+    },
+    {
+      "offset": 2068,
+      "size": 4,
+      "type": "f32",
+      "name": "lift",
+      "note": "lfs in fn_80adc440; subtracted from the holder y before the matrix is built"
+    },
+    {
+      "offset": 2072,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_x",
+      "note": "stfs 1.0 in fn_80adc920; read as the x of the setScale vector in fn_80adc440"
+    },
+    {
+      "offset": 2076,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_y",
+      "note": "stfs 1.0 in fn_80adc920; y of the setScale vector in fn_80adc440"
+    },
+    {
+      "offset": 2080,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_z",
+      "note": "stfs 1.0 in fn_80adc920; z of the setScale vector in fn_80adc440"
+    },
+    {
+      "offset": 2084,
+      "size": 4,
+      "type": "f32",
+      "name": "base_x",
+      "note": "lfs in fn_80adca00; the base of the x position plus 14.0 times the roll ratio"
+    }
+  ]
+}

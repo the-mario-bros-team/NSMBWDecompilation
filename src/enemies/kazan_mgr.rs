@@ -1,18 +1,19 @@
-//! `daKazanMgr_c`: 15 functions.
-//!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daKazanMgr_c: the Kazan spawner manager (unit kazan_mgr, file d_basesNP). It is not an enemy: it places one fixed actor kind from record tables at the stage origin, gated by the players' positions.
+//! Its states are Ready (da_kazan_mgr_execute_state_ready), Wait (da_kazan_mgr_initialize_state_wait entry, da_kazan_mgr_execute_state_wait step), Make (da_kazan_mgr_initialize_state_make entry, da_kazan_mgr_execute_state_make step), UsualWait (da_kazan_mgr_initialize_state_usual_wait entry, da_kazan_mgr_execute_state_usual_wait step) and UsualMake (da_kazan_mgr_initialize_state_usual_make entry, da_kazan_mgr_execute_state_usual_make step).
+//! The gates are fn_806b05a0 (players inside the stage rectangle) and fn_806b06b0 (free spawn point); the spawn itself is fn_806b04e0.
+//! The draw entries are fn_806b14a0 and fn_806b14d0; the deleting destructor is fn_806b1380.
+//! Start at fn_806b04e0 and da_kazan_mgr_execute_state_usual_make for the spawn cycle.
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DaKazanMgr, KazanGlobalMgr, KazanSpawnEntry, KazanStateIface};
+use crate::platform::GuestLocal;
 use crate::game::bases::*;
+use crate::platform::rel;
 
 
-/// Advances the actor when every player stands inside its rectangle.
-///
-/// [`fn_806b05a0`] runs first. On success the global manager at
-/// `0x80429D40 + 0x1C` has its `+0x3E8` timer cleared, the interface at
-/// `+0x394` is switched to state `0x8082BF48` and its `+0x1C` slot is run.
+/// Ready step: when the stage gate accepts the players, it clears the global manager's pending
+/// timer if one is set and moves the actor on to the next state.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b07e0` at `0x806B07E0` (140 bytes)
@@ -35,22 +36,18 @@ use crate::game::bases::*;
 /// medium - the gate, the clear and both slots are literal; the manager
 /// identity behind `0x80429D40` is unknown.
 pub unsafe fn da_kazan_mgr_execute_state_ready(actor: usize) {
-    if platform::in_frame(crate::platform::rel(0x806B_05A0u32), || fn_806b05a0(actor)) != 0 {
+    if platform::in_frame(rel(0x806B_05A0u32), || fn_806b05a0(actor)) != 0 {
         let manager = platform::read_u32(platform::read_u32(0x8042_9D40) as usize + 0x1C) as usize;
-        if manager != 0 && platform::read_i32(manager + 0x3E8) != 0 {
-            platform::write_u32(manager + 0x3E8, 0);
+        if manager != 0 && KazanGlobalMgr::at(manager).unk_3e8() != 0 {
+            KazanGlobalMgr::at(manager).set_unk_3e8(0 as i32);
         }
-        set_actor_state(actor, crate::platform::rel(0x8082_BF48));
+        set_actor_state(actor, rel(0x8082_BF48));
         actor_state_leave(actor);
     }
 }
 
-/// Seeds the countdown that gates the next spawn attempt.
-///
-/// The random bound is `4` (`0x800B2EE0`), and the countdown is
-/// `pick * 0x20 + 0x1A4` frames. The state machine is then asked through its
-/// `+0x2C` accessor whether it already reports `0x8082C008`; if it does, the
-/// countdown is cut to ten frames.
+/// Wait entry: draws a random countdown for the wait, and if the state machine reports its check as
+/// passed it shortens the countdown to ten frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0870` at `0x806B0870` (120 bytes)
@@ -73,28 +70,26 @@ pub unsafe fn da_kazan_mgr_execute_state_ready(actor: usize) {
 /// medium - the arithmetic and the reduced constant are literal; the accessor's
 /// return type is printed as `int *` and its meaning is inferred.
 pub unsafe fn da_kazan_mgr_initialize_state_wait(actor: usize) {
+    let kazan = DaKazanMgr::at(actor);
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let pick = abi_call1!(0x800B_2EE0, 4) as i32;
-    platform::write_i32(actor + 0x3D0, pick * 0x20 + 0x1A4);
+    kazan.set_unk_3d0(pick * 0x20 + 0x1A4);
 
-    let interface = platform::read_u32(actor + 0x394) as usize;
-    let machine = abi_call1!(platform::read_u32(interface + 0x2C) as usize, actor + 0x394) as usize;
+    let interface = kazan.unk_394() as usize;
+    let machine = abi_call1!(KazanStateIface::at(interface).get_machine() as usize, actor + 0x394) as usize;
     let vtable = platform::read_u32(machine) as usize;
     if abi_call2!(
         platform::read_u32(vtable + 0x18) as usize,
         machine,
-        crate::platform::rel(0x8082_C008u32)
+        rel(0x8082_C008u32)
     ) != 0
     {
-        platform::write_u32(actor + 0x3D0, 10);
+        kazan.set_unk_3d0(10 as i32);
     }
 }
 
-/// Counts the wait down and leaves the state when the players are not ready.
-///
-/// [`fn_806b05a0`] decides the branch: outside every rectangle the actor
-/// switches to `0x8082BF08` and leaves the state at once; inside, the `+0x3D0`
-/// countdown is decremented and reaching zero switches to `0x8082BF88`.
+/// Wait step: when the players are not inside the stage gate the actor leaves the state at once;
+/// otherwise it counts the wait down and moves on when it runs out.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0900` at `0x806B0900` (168 bytes)
@@ -117,25 +112,23 @@ pub unsafe fn da_kazan_mgr_initialize_state_wait(actor: usize) {
 /// medium - the branch tree, the states and the decrement are literal; only the
 /// meaning of the two state descriptors is inferred.
 pub unsafe fn da_kazan_mgr_execute_state_wait(actor: usize) {
-    if platform::in_frame(crate::platform::rel(0x806B_05A0u32), || fn_806b05a0(actor)) == 0 {
-        set_actor_state(actor, crate::platform::rel(0x8082_BF08));
+    let kazan = DaKazanMgr::at(actor);
+    if platform::in_frame(rel(0x806B_05A0u32), || fn_806b05a0(actor)) == 0 {
+        set_actor_state(actor, rel(0x8082_BF08));
         actor_state_leave(actor);
         return;
     }
 
-    let timer = platform::read_i32(actor + 0x3D0) - 1;
-    platform::write_i32(actor + 0x3D0, timer);
+    let timer = kazan.unk_3d0() - 1;
+    kazan.set_unk_3d0(timer);
     if timer < 1 {
-        set_actor_state(actor, crate::platform::rel(0x8082_BF88));
+        set_actor_state(actor, rel(0x8082_BF88));
         actor_state_leave(actor);
     }
 }
 
-/// Selects one of three record rows and arms its first delay.
-///
-/// The row is `0x800B2EE0(3)`; the column index at `+0x3D8` is cleared and the
-/// countdown at `+0x3DC` is taken from the word at `0x807CA69C + row * 0x78`.
-/// Each row is ten 12-byte entries, so `0x78` is exactly ten entries.
+/// Make entry: picks one of three spawn rows at random, clears the column and loads the first delay
+/// of that row.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0a60` at `0x806B0A60` (92 bytes)
@@ -157,22 +150,16 @@ pub unsafe fn da_kazan_mgr_execute_state_wait(actor: usize) {
 /// # Confidence
 /// high - the random bound, the row stride and the table base are literal.
 pub unsafe fn da_kazan_mgr_initialize_state_make(actor: usize) {
+    let kazan = DaKazanMgr::at(actor);
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
     let row = abi_call1!(0x800B_2EE0, 3) as i32;
-    platform::write_u32(actor + 0x3D8, 0);
-    platform::write_i32(actor + 0x3D4, row);
-    platform::write_u32(
-        actor + 0x3DC,
-        platform::read_u32((crate::platform::rel(0x807C_A69Cusize) as isize + row as isize * 0x78) as usize),
-    );
+    kazan.set_unk_3d8(0 as i32);
+    kazan.set_unk_3d4(row);
+    kazan.set_unk_3dc((platform::read_u32((rel(0x807C_A69Cusize) as isize + row as isize * 0x78) as usize)) as i32);
 }
 
-/// Walks the ten-entry spawn table one record per countdown expiry.
-///
-/// When the `+0x3DC` delay reaches zero the current record is handed to
-/// [`fn_806b04e0`], the column advances and the next record's delay is loaded
-/// from `+4`. After the tenth column the state machine is switched to
-/// `0x8082BF48`.
+/// Make step: when the delay expires it spawns the current record of the row and advances the
+/// column, loading the next record's delay; after the tenth column it moves to the next state.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0ad0` at `0x806B0AD0` (180 bytes)
@@ -196,34 +183,32 @@ pub unsafe fn da_kazan_mgr_initialize_state_make(actor: usize) {
 /// folds the table base into a negative constant (`-0x7F835968`), which is
 /// written here as `0x807CA698`.
 pub unsafe fn da_kazan_mgr_execute_state_make(actor: usize) {
-    let timer = platform::read_i32(actor + 0x3DC) - 1;
-    platform::write_i32(actor + 0x3DC, timer);
+    let kazan = DaKazanMgr::at(actor);
+    let timer = kazan.unk_3dc() - 1;
+    kazan.set_unk_3dc(timer);
     if timer >= 1 {
         return;
     }
 
-    let row = platform::read_i32(actor + 0x3D4);
-    let column = platform::read_i32(actor + 0x3D8);
+    let row = kazan.unk_3d4();
+    let column = kazan.unk_3d8();
     // observed: `column * 0xc + row * 0x78 - 0x7F835968`, i.e. the base
     // 0x807CA698 plus the entry offset.
-    let record = (crate::platform::rel(0x807C_A698usize) as isize
+    let record = (rel(0x807C_A698usize) as isize
         + column as isize * 0xC
         + row as isize * 0x78) as usize;
-    platform::in_frame(crate::platform::rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
+    platform::in_frame(rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
 
-    let next = platform::read_i32(actor + 0x3D8) + 1;
-    platform::write_i32(actor + 0x3D8, next);
+    let next = kazan.unk_3d8() + 1;
+    kazan.set_unk_3d8(next);
     if next < 10 {
-        platform::write_u32(
-            actor + 0x3DC,
-            platform::read_u32((crate::platform::rel(0x807C_A69Cusize) as isize + row as isize * 0x78 + next as isize * 0xC) as usize),
-        );
+        kazan.set_unk_3dc((platform::read_u32((rel(0x807C_A69Cusize) as isize + row as isize * 0x78 + next as isize * 0xC) as usize)) as i32);
     } else {
-        set_actor_state(actor, crate::platform::rel(0x8082_BF48));
+        set_actor_state(actor, rel(0x8082_BF48));
     }
 }
 
-/// Reloads the spawner wait counter to thirty frames.
+/// Usual-wait entry: sets the wait countdown to thirty frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0b90` at `0x806B0B90` (12 bytes)
@@ -245,14 +230,12 @@ pub unsafe fn da_kazan_mgr_execute_state_make(actor: usize) {
 /// # Confidence
 /// high - a single literal store.
 pub unsafe fn da_kazan_mgr_initialize_state_usual_wait(actor: usize) {
-    platform::write_u32(actor + 0x3D0, 0x1E);
+    let kazan = DaKazanMgr::at(actor);
+    kazan.set_unk_3d0(0x1E as i32);
 }
 
-/// Decrements the spawner wait counter and leaves the state at zero.
-///
-/// The `+0x3E8` guard re-arms the counter through [`da_kazan_mgr_initialize_state_usual_wait`] the first
-/// time the frame body runs. When the counter drops below one the interface at
-/// `+0x394` is switched to `0x8082C088`.
+/// Usual-wait step: when the armed flag is clear it re-arms the countdown first, then counts it
+/// down and moves on when it runs out.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0bb0` at `0x806B0BB0` (100 bytes)
@@ -274,23 +257,20 @@ pub unsafe fn da_kazan_mgr_initialize_state_usual_wait(actor: usize) {
 /// # Confidence
 /// high - the guard, the decrement and the state change are literal.
 pub unsafe fn da_kazan_mgr_execute_state_usual_wait(actor: usize) {
-    if platform::read_i32(actor + 0x3E8) == 0 {
+    let kazan = DaKazanMgr::at(actor);
+    if kazan.unk_3e8() == 0 {
         da_kazan_mgr_initialize_state_usual_wait(actor);
     }
 
-    let timer = platform::read_i32(actor + 0x3D0) - 1;
-    platform::write_i32(actor + 0x3D0, timer);
+    let timer = kazan.unk_3d0() - 1;
+    kazan.set_unk_3d0(timer);
     if timer < 1 {
-        set_actor_state(actor, crate::platform::rel(0x8082_C088));
+        set_actor_state(actor, rel(0x8082_C088));
     }
 }
 
-/// Arms the two independent spawn rings.
-///
-/// Each ring owns a random start index and two counters: `0x800B2EE0(1)` seeds
-/// `+0x3D4` with `+0x3D8` cleared, and `0x800B2EE0(0x10)` seeds `+0x3E4` with
-/// `+0x3DC` cleared. The two draws belong to different rings, which the
-/// offsets show: the first ring's index is `+0x3D4`, the second's is `+0x3E4`.
+/// Usual-make entry: draws the spawn row and the ring start at random and clears the column and the
+/// delay.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0c20` at `0x806B0C20` (84 bytes)
@@ -313,21 +293,17 @@ pub unsafe fn da_kazan_mgr_execute_state_usual_wait(actor: usize) {
 /// medium - the draws, the bounds and the store order are literal; that the two
 /// pairs form two rings is inferred from their use in [`da_kazan_mgr_execute_state_usual_make`].
 pub unsafe fn da_kazan_mgr_initialize_state_usual_make(actor: usize) {
+    let kazan = DaKazanMgr::at(actor);
     // unknown: 0x800B2EE0 takes a literal bound and returns an index.
-    platform::write_u32(actor + 0x3D4, abi_call1!(0x800B_2EE0, 1));
-    platform::write_u32(actor + 0x3D8, 0);
-    platform::write_u32(actor + 0x3E4, abi_call1!(0x800B_2EE0, 0x10));
-    platform::write_u32(actor + 0x3DC, 0);
+    kazan.set_unk_3d4((abi_call1!(0x800B_2EE0, 1)) as i32);
+    kazan.set_unk_3d8(0 as i32);
+    kazan.set_unk_3e4((abi_call1!(0x800B_2EE0, 0x10)) as i32);
+    kazan.set_unk_3dc(0 as i32);
 }
 
-/// Walks a sixteen-column spawn table with a rotating row offset.
-///
-/// With `+0x3E8` clear the actor immediately switches to `0x8082C048`.
-/// Otherwise the `+0x3DC` delay is decremented; on expiry the record at
-/// `0x807CA800 + row * 0xC0 + index * 0xC` is spawned through
-/// [`fn_806b04e0`], where `index` is `(+0x3E4 + column) mod 16`. The column then
-/// advances and, until the sixteenth, the next record's `+4` word reloads the
-/// delay.
+/// Usual-make step: when the armed flag is clear it moves to the next state; otherwise on each
+/// expiry it spawns the next record of the ring and advances, loading the next delay, and after the
+/// sixteenth record it moves on.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b0c90` at `0x806B0C90` (276 bytes)
@@ -352,20 +328,21 @@ pub unsafe fn da_kazan_mgr_initialize_state_usual_make(actor: usize) {
 /// modulo expression is Ghidra's signed `% 16` sequence and is kept verbatim,
 /// and the record roles are inferred from [`fn_806b04e0`].
 pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
-    if platform::read_i32(actor + 0x3E8) == 0 {
-        set_actor_state(actor, crate::platform::rel(0x8082_C048));
+    let kazan = DaKazanMgr::at(actor);
+    if kazan.unk_3e8() == 0 {
+        set_actor_state(actor, rel(0x8082_C048));
         return;
     }
 
-    let timer = platform::read_i32(actor + 0x3DC) - 1;
-    platform::write_i32(actor + 0x3DC, timer);
+    let timer = kazan.unk_3dc() - 1;
+    kazan.set_unk_3dc(timer);
     if timer >= 1 {
         return;
     }
 
-    let row = platform::read_i32(actor + 0x3D4);
-    let column = platform::read_i32(actor + 0x3D8);
-    let sum = platform::read_i32(actor + 0x3E4).wrapping_add(column);
+    let row = kazan.unk_3d4();
+    let column = kazan.unk_3d8();
+    let sum = kazan.unk_3e4().wrapping_add(column);
     // observed: Ghidra's signed modulo-by-16 sequence,
     // `((sign * 0x10 | (uint)(sum * 0x10000000 + sign) >> 0x1c) - sign)`.
     let sign = sum >> 31;
@@ -373,26 +350,27 @@ pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
         | ((sum.wrapping_mul(0x1000_0000).wrapping_add(sign) as u32) >> 0x1C) as i32)
         - sign) as isize;
 
-    let record = (crate::platform::rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
-    platform::in_frame(crate::platform::rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
+    let record = (rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
+    platform::in_frame(rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
 
-    let next = platform::read_i32(actor + 0x3D8) + 1;
-    platform::write_i32(actor + 0x3D8, next);
+    let next = kazan.unk_3d8() + 1;
+    kazan.set_unk_3d8(next);
     if next < 0x10 {
-        let sum = platform::read_i32(actor + 0x3E4).wrapping_add(next);
+        let sum = kazan.unk_3e4().wrapping_add(next);
         let sign = sum >> 31;
         let index = ((sign.wrapping_mul(0x10)
             | ((sum.wrapping_mul(0x1000_0000).wrapping_add(sign) as u32) >> 0x1C) as i32)
             - sign) as isize;
-        let next_record = (crate::platform::rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
-        platform::write_u32(actor + 0x3DC, platform::read_u32(next_record + 4));
+        let next_record = (rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
+        kazan.set_unk_3dc((KazanSpawnEntry::at(next_record).delay()) as i32);
     } else {
-        set_actor_state(actor, crate::platform::rel(0x8082_C048));
+        set_actor_state(actor, rel(0x8082_C048));
     }
 }
 
 
-/// Deleting destructor: runs the `0x8015_F800` teardown and optionally frees.
+/// Deleting destructor: tears down the object when one is given and frees its storage when the
+/// caller owns it, then returns the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b1380` at `0x806B1380` (88 bytes)
@@ -452,8 +430,8 @@ pub unsafe fn fn_806b1380(this: usize, free: i32) -> usize {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
+/// Draw entry: forwards its two arguments to the draw dispatch of the state object and returns that
+/// result.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b14a0` at `0x806B14A0` (48 bytes)
@@ -505,8 +483,8 @@ pub unsafe fn fn_806b14a0(interface: usize, object: u32) -> u32 {
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
+/// Pre-draw entry: forwards its two arguments to the pre-draw dispatch of the state object and
+/// returns that result.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b14d0` at `0x806B14D0` (48 bytes)
@@ -534,14 +512,9 @@ pub unsafe fn fn_806b14d0(interface: usize, object: u32) -> u32 {
 }
 
 
-/// Runs the stage-rectangle gate for one table record and spawns actor `0x15A`.
-///
-/// The record is a mixed 12-byte entry: a float at `+0`, an unused word at
-/// `+4` and an integer table index at `+8`. The index selects two words from the
-/// parallel tables at `0x807CA668`/`0x807CA66C` (8 bytes per entry) that are
-/// packed as `high << 4 | low` and handed to the factory. The spawn position is
-/// the current stage origin (`0x80429E00 + 0x38..+0x40`) offset by the record's
-/// float, with the two vertical words taken from `0x807CA8C8`/`0x807CA8CC`.
+/// Spawns one actor of the fixed kind for a table record, placed at the stage origin offset by the
+/// record's horizontal factor, once the position passes the spawn gate; returns the factory result,
+/// or 0 when the gate rejects the position.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b04e0` at `0x806B04E0` (188 bytes)
@@ -568,9 +541,9 @@ pub unsafe fn fn_806b14d0(interface: usize, object: u32) -> u32 {
 pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
     // observed: the record is mixed - `*param_2` is a float, `param_2[2]` is an
     // integer index, so the index load is a word read at `+8`.
-    let index = platform::read_i32(record + 8) as isize;
+    let index = (KazanSpawnEntry::at(record).table_index() as i32) as isize;
 
-    let table = crate::platform::rel(0x807C_A668u32) as isize;
+    let table = rel(0x807C_A668u32) as isize;
     let packed = (platform::read_u32((table + 4 + index * 8) as usize) << 4)
         | platform::read_u32((table + index * 8) as usize);
 
@@ -581,12 +554,12 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
     // (`lwz r8,-0x6200(r5)`): `+0x38` (x), `+0x3C` (y) and `+0x40` (an x scale).
     let origin = platform::read_u32(0x8042_9E00) as usize;
     position[0] = platform::read_f32(origin + 0x38)
-        + platform::read_f32(record) * platform::read_f32(origin + 0x40);
-    position[1] = platform::read_f32(crate::platform::rel(0x807C_A8C8)) + platform::read_f32(origin + 0x3C);
-    position[2] = platform::read_f32(crate::platform::rel(0x807C_A8CC));
+        + KazanSpawnEntry::at(record).x_factor() * platform::read_f32(origin + 0x40);
+    position[1] = platform::read_f32(rel(0x807C_A8C8)) + platform::read_f32(origin + 0x3C);
+    position[2] = platform::read_f32(rel(0x807C_A8CC));
 
     let position_addr = position.as_mut_ptr() as usize;
-    if platform::in_frame(crate::platform::rel(0x806B_06B0u32), || fn_806b06b0(actor, position_addr)) == 0 {
+    if platform::in_frame(rel(0x806B_06B0u32), || fn_806b06b0(actor, position_addr)) == 0 {
         return 0;
     }
 
@@ -602,12 +575,8 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
     )
 }
 
-/// Reports whether any of the four players stands inside the actor's rectangle.
-///
-/// The rectangle is rebuilt every call with `0x8008E890(stage, mask, &rect)`,
-/// where `mask` is the low byte of the actor's `+0x3E0`. The four players are
-/// then walked with `0x8005F900(index)`; the test is `x` in
-/// `[rect.x, rect.x + rect.w)` and `y` in `(rect.y - rect.h, rect.y]`.
+/// Returns 1 when any of the four players stands inside the stage rectangle built for the actor's
+/// player mask, and 0 when none does.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b05a0` at `0x806B05A0` (268 bytes)
@@ -631,6 +600,7 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
 /// literal; the stage lookup is the same chain already modelled by
 /// [`big_hana_mgr_create_actor_from_sprite`].
 pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
+    let kazan = DaKazanMgr::at(actor);
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
@@ -640,13 +610,13 @@ pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
         stage
     };
 
-    let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
+    let mut rect = GuestLocal::new([0f32; 4]);
     // unknown: 0x8008E890 fills a 16-byte rectangle (x, y, width, height) from
     // the stage object and a player-mask byte.
     abi_call3!(
         0x8008_E890,
         stage,
-        platform::read_u32(actor + 0x3E0) & 0xFF,
+        kazan.unk_3e0() & 0xFF,
         rect.as_mut_ptr() as usize
     );
 
@@ -671,13 +641,9 @@ pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
     }
 }
 
-/// Gate used before the spawner drops a new actor: is the point free?
-///
-/// The horizontal extent of the actor's own class comes from
-/// `0x8008E410(stage, character_byte, &extent)`, keyed by the byte at `+0x349`.
-/// A point outside `[extent.x + 0x807CA8C8, extent.x + extent.w - 0x807CA8C8]`
-/// is accepted immediately; otherwise the single active actor of type `0x97` is
-/// consulted and the point is accepted only when it is far enough behind it.
+/// Decides whether a new actor may spawn at the given x: it rejects points outside the stage extent
+/// of the actor's character class, and otherwise accepts unless the one active actor of a fixed
+/// type is too close to the point.
 ///
 /// # Original
 /// - Ghidra: `FUN_806b06b0` at `0x806B06B0` (220 bytes)
@@ -702,6 +668,7 @@ pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
 /// the two `0x807CA8C8`/`0x807CA8D0` floats are inferred from their use as a
 /// margin and a clearance.
 pub unsafe fn fn_806b06b0(actor: usize, position: usize) -> u32 {
+    let act = DActor::at(actor);
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
@@ -717,12 +684,12 @@ pub unsafe fn fn_806b06b0(actor: usize, position: usize) -> u32 {
     abi_call3!(
         0x8008_E410,
         stage,
-        platform::read_u8(actor + 0x349),
+        act.unk_349(),
         extent.as_mut_ptr() as usize
     );
 
     let x = platform::read_f32(position);
-    let margin = platform::read_f32(crate::platform::rel(0x807C_A8C8));
+    let margin = platform::read_f32(rel(0x807C_A8C8));
     if x < margin + extent[0] || (extent[0] + extent[2]) - margin < x {
         return 0;
     }
@@ -730,7 +697,7 @@ pub unsafe fn fn_806b06b0(actor: usize, position: usize) -> u32 {
     // unknown: 0x80162D50 walks the active-actor list by type id; type 0x97 is
     // the one actor that can veto the spawn.
     let other = abi_call2!(0x8016_2D50, 0x97, 0) as usize;
-    if other == 0 || !(x > platform::read_f32(other + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_A8D0))) {
+    if other == 0 || !(x > platform::read_f32(other + 0xAC) - platform::read_f32(rel(0x807C_A8D0))) {
         1
     } else {
         0

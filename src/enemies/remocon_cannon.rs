@@ -1,11 +1,70 @@
-//! `daEnRemoconCannon_c`: 42 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnRemoconCannon_c: the Remocon cannon (model MG_remo_cannon), a cannon that players take over from a Dokan cannon and aim with the Remocon before it fires.
+//! Players queue in a four-slot list (slot_0..slot_3); the cannon waits, wakes, is controlled (aim), fires, ends the fire and recovers its rest angle.
+//! States (action_state 1..3 inside each): Wait, Waken, Control (aim), Fire, FireEnd, Recover.
+//! Start at da_en_remocon_cannon_execute_state_control (executeState_Control) and da_en_remocon_cannon_initialize_state_fire (initializeState_Fire); the constructor is da_en_remocon_cannon_c_class_init and the model build is da_en_remocon_cannon_create_model.
+//! Sub-objects: the guide (RemoconGuide_c at +0x7BC, guide_wait and guide_st clips) and two effect parts (RemoconPart_c at +0x8FC).
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{
+    DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, RemoconGuide, RemoconPart,
+};
+
+/// `daPlBase_c::onStatus( int )`.
+const DA_PL_BASE_ON_STATUS: usize = 0x8005_6C70;
+/// `daPlBase_c::startSoundPlayer( unsigned long, daPlBase_c::SoundOffCheck_e )`.
+const DA_PL_BASE_START_SOUND_PLAYER: usize = 0x8005_7E70;
+/// `dAcPyKey_c::buttonDown( void ) const`.
+const D_AC_PY_KEY_BUTTON_DOWN: usize = 0x8005_E500;
+/// `dAcPyKey_c::triggerTwo( void ) const`.
+const D_AC_PY_KEY_TRIGGER_TWO: usize = 0x8005_E570;
+/// `dGameCom::showFukidashi( int, int )`.
+const D_GAME_COM_SHOW_FUKIDASHI: usize = 0x800B_3600;
+/// `dGameCom::hideFukidashiForLevel( int, int, int )`.
+const D_GAME_COM_HIDE_FUKIDASHI_FOR_LEVEL: usize = 0x800B_3720;
+/// `dGameCom::hideFukidashiTemporarily( int, int, int )`.
+const D_GAME_COM_HIDE_FUKIDASHI_TEMPORARILY: usize = 0x800B_3750;
+/// `dQuake_c::startShock( signed char, dQuake_c::TYPE_SHOCK_e, int, int, bool )`.
+const D_QUAKE_START_SHOCK: usize = 0x800D_8B00;
+/// `hash_A8370FB0_7FB6C71F`.
+const HASH_A8370_FB0_7_FB6_C71_F: usize = 0x8013_F9E0;
+/// `dAcPy_c::endDemoDokanCannon( mVec3_c& )`.
+const D_AC_PY_END_DEMO_DOKAN_CANNON: usize = 0x8013_FAA0;
+/// `dAcPy_c::isDokanCannonIn( void )`.
+const D_AC_PY_IS_DOKAN_CANNON_IN: usize = 0x8013_FAC0;
+/// `dAcPy_c::setCannonJump( float, float, int )`.
+const D_AC_PY_SET_CANNON_JUMP: usize = 0x8014_6E20;
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_1: usize = 0x80B3_139C;
+const F_0: usize = 0x80B3_13A0;
+const F_2: usize = 0x80B3_13A4;
+const F_3: usize = 0x80B3_13A8;
+const F_4: usize = 0x80B3_13C4;
+const F_6: usize = 0x80B3_13CC;
+const F_14: usize = 0x80B3_13D0;
+const F_24: usize = 0x80B3_13E8;
+const F_0_75: usize = 0x80B3_1378;
+const F_5500: usize = 0x80B3_13C8;
+const F_20: usize = W136_DAT_80B31384;
+const F_1_2: usize = W136_DAT_80B31388;
+const F_1_4: usize = W136_DAT_80B313D8;
+const F_5500_2: usize = W146_F32_80B313C8;
+const STR_WM_MG_DISCHARGETAIL01: usize = W146_STR_80B62BDC;
+const STR_WM_MG_DISCHARGETAIL02: usize = W146_STR_80B62BF4;
+const F_15: usize = 0x80B3_138C;
+const F_0_003906: usize = 0x80B3_13D4;
+const F_0_2: usize = W152_F32_80B313A0;
+const F_1_3: usize = W152_F32_80B3139C;
+const F_2_2: usize = W152_F32_80B313A4;
+const F_3_2: usize = W152_F32_80B313A8;
+const STR_GUIDE_ST: usize = W152_STR_80B62BC4;
+const F_0_003906_2: usize = W154_F32_80B313D4;
+const F_32: usize = W154_F32_80B313B0;
+const STATE_WAIT: u32 = W154_STATE_80B779F0;
 
 
 // ===========================================================================
@@ -26,11 +85,8 @@ use crate::game::enemies::*;
 // inside the `daEnRotarionGhost_c` registration block.
 // ===========================================================================
 
-/// Shifts the four-word history ring at `+0x778..+0x784` by one slot.
-///
-/// The tail word is reset to `-1`, which makes the ring a three-entry history
-/// plus a sentinel. Used by the `obj_tobira` door to remember the last three
-/// interaction ids.
+/// Drops the oldest player from the slot queue: each entry moves up one place and the last entry is
+/// cleared to empty.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3540` at `0x80AF3540` (36 bytes)
@@ -49,13 +105,14 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the three copies and the `-1` sentinel store are literal.
 pub unsafe fn fn_80af3540(this: usize) {
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_778(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_77c());
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_77c(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_780());
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_780(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_784());
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_784(0xFFFF_FFFF);
+    let cannon = DaEnRemoconCannon::at(this);
+    cannon.set_slot_0(((cannon.slot_1() as u32)) as i32);
+    cannon.set_slot_1(((cannon.slot_2() as u32)) as i32);
+    cannon.set_slot_2(((cannon.slot_3() as u32)) as i32);
+    cannon.set_slot_3(0xFFFF_FFFFu32 as i32);
 }
 
-/// Rebinds the `guide_wait` clip on the guide sub-object.
+/// Binds the guide's guide_wait animation and sets its rate and blend to 1.0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2520` at `0x80AF2520` (116 bytes)
@@ -76,24 +133,22 @@ pub unsafe fn fn_80af3540(this: usize) {
 /// # Confidence
 /// high - the three calls and the two `1.0` constants are literal.
 pub unsafe fn fn_80af2520(this: usize) {
-    let update = platform::read_u32(platform::read_u32(this + 4) as usize + 0x1C) as usize;
-    call1(update, (this + 4) as u32);
-    let mut clip = call2(FN_8023A0B0, this as u32, crate::platform::rel(BURST_NAME_GUIDE_WAIT));
-    let mut clip_word = crate::platform::GuestLocal::new( [clip]);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, this as u32, rel(BURST_NAME_GUIDE_WAIT));
+    let mut clip_word = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
-        (this + 0x44) as u32,
-        (this + 4) as u32,
+        ANM_CHR_SET_ANM,
+        RemoconGuide::at(this).anm_addr(),
+        RemoconGuide::at(this).model_addr(),
         clip_word.as_mut_ptr() as u32,
         0,
     );
-    let one = read_f32(crate::platform::rel(0x80B3_139C));
-    call2_f64(FN_801680E0, one as f64, (this + 0x44) as u32);
-    call3_f64(FN_80169F80, one as f64, (this + 4) as u32, (this + 0x44) as u32);
+    let one = ro_f32(F_1);
+    call2_f64(BANM_SET_RATE, one as f64, RemoconGuide::at(this).anm_addr());
+    call3_f64(MDL_SET_ANM, one as f64, RemoconGuide::at(this).model_addr(), RemoconGuide::at(this).anm_addr());
 }
 
-/// Rebuilds the guide sub-object's matrix from its position and angles and
-/// commits it to the model holder.
+/// Rebuilds the guide's transform from its position and Euler angles, applies its scale and commits
+/// it to the model.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af25a0` at `0x80AF25A0` (260 bytes)
@@ -117,21 +172,22 @@ pub unsafe fn fn_80af2520(this: usize) {
 /// medium - the matrix pipeline is literal; the `+0xC0` vector role is
 /// inferred.
 pub unsafe fn fn_80af25a0(this: usize) {
-    let update = platform::read_u32(platform::read_u32(this + 4) as usize + 0x1C) as usize;
-    call1(update, (this + 4) as u32);
+    let pos = DBaseActor::at(this).pos();
+    let update = platform::read_u32(platform::read_u32(RemoconGuide::at(this).model_addr() as usize) as usize + 0x1C) as usize;
+    call1(update, RemoconGuide::at(this).model_addr());
 
-    let mut position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().y().to_bits(),
-        crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
+    let mut position = GuestLocal::new([
+        pos.x().to_bits(),
+        pos.y().to_bits(),
+        pos.z().to_bits(),
     ]);
-    let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0xB8),
-        platform::read_u16(this + 0xBA),
-        platform::read_u16(this + 0xBC),
+    let mut angles = GuestLocal::new([
+        (RemoconGuide::at(this).angle_x() as u16),
+        (RemoconGuide::at(this).angle_y() as u16),
+        (RemoconGuide::at(this).angle_z() as u16),
     ]);
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
@@ -139,9 +195,9 @@ pub unsafe fn fn_80af25a0(this: usize) {
     let x = f32::from_bits(position[0]);
     let y = f32::from_bits(position[1]);
     let z = f32::from_bits(position[2]);
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
+    let mut matrix = GuestLocal::new([0u32; 12]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         x as f64,
         y as f64,
         z as f64,
@@ -150,34 +206,35 @@ pub unsafe fn fn_80af25a0(this: usize) {
 
     // observed: the export feeds the middle angle to 0x8016EDD0, the first to
     // 0x8016ECB0 and the third to 0x8016EEF0.
-    let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
+    let mut middle_angle = GuestLocal::new([angles[1]]);
     call2(
-        FN_8016EDD0,
+        M_MTX_YROT_M,
         matrix.as_mut_ptr() as u32,
         middle_angle.as_mut_ptr() as u32,
     );
-    let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
+    let mut first_angle = GuestLocal::new([angles[0]]);
     call2(
-        FN_8016ECB0,
+        M_MTX_XROT_M,
         matrix.as_mut_ptr() as u32,
         first_angle.as_mut_ptr() as u32,
     );
-    let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
+    let mut third_angle = GuestLocal::new([angles[2]]);
     call2(
-        FN_8016EEF0,
+        M_MTX_ZROT_M,
         matrix.as_mut_ptr() as u32,
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (this + 4) as u32, matrix.as_mut_ptr() as u32);
-    call2(FN_8016A150, (this + 4) as u32, (this + 0xC0) as u32);
-    call2(FN_8016A1A0, (this + 4) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, RemoconGuide::at(this).model_addr(), matrix.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_SCALE, RemoconGuide::at(this).model_addr(), RemoconGuide::at(this).scale().addr);
+    call2(SCN_LEAF_CALC, RemoconGuide::at(this).model_addr(), 0);
 
-    let commit = platform::read_u32(platform::read_u32(this + 4) as usize + 0x14) as usize;
-    call1(commit, (this + 4) as u32);
+    let commit = platform::read_u32(platform::read_u32(RemoconGuide::at(this).model_addr() as usize) as usize + 0x14) as usize;
+    call1(commit, RemoconGuide::at(this).model_addr());
 }
 
-/// Binds the cannon model, its guide node and the `change_mark` clip.
+/// Builds the cannon's body: creates the heap, loads the MG_remo_cannon model with its change_mark
+/// and texture-pattern animations, attaches them, and clears the control flags.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2810` at `0x80AF2810` (412 bytes)
@@ -199,82 +256,84 @@ pub unsafe fn fn_80af25a0(this: usize) {
 /// medium - all calls are literal; the render-block argument and the two
 /// stack word pairs are typed from their use.
 pub unsafe fn da_en_remocon_cannon_create_model(this: usize) {
+    let cannon = DaEnRemoconCannon::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        cannon.heap_alloc_addr(),
         0xFFFF_FFFF,
         platform::read_u32(BURST_DAT_80377C48),
         0,
         0x20,
     );
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(BURST_DAT_8042A038).wrapping_add(4),
-        crate::platform::rel(BURST_NAME_MODEL),
-        crate::platform::rel(BURST_MODEL_RESOURCE),
+        rel(BURST_NAME_MODEL),
+        rel(BURST_MODEL_RESOURCE),
     );
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_540(resource);
-    let node = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_MODEL));
-    let mut node_word = crate::platform::GuestLocal::new( [node]);
+    cannon.set_res_file(resource);
+    let node = call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, rel(BURST_NAME_MODEL));
+    let mut node_word = GuestLocal::new([node]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         (this + 0x544) as u32,
         node_word.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        cannon.heap_alloc_addr(),
         0x23,
         1,
         0,
     );
-    call1(FN_80064BF0, (this + 0x544) as u32);
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_CHANGE_MARK));
-    let mut clip_pair = crate::platform::GuestLocal::new( [node, clip]);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, (this + 0x544) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(BURST_NAME_CHANGE_MARK));
+    let mut clip_pair = GuestLocal::new([node, clip]);
     call5(
-        FN_801650D0,
-        (this + 0x8C4) as u32,
+        ANM_CHR_CREATE,
+        cannon.body_anm_addr(),
         clip_pair.as_mut_ptr() as u32,
         clip_pair.as_mut_ptr().add(1) as u32,
-        (this + 0x524) as u32,
+        cannon.heap_alloc_addr(),
         0,
     );
-    let node2 = call2(FN_8023A200, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_MODEL));
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_894(node2);
-    let mut node_pair = crate::platform::GuestLocal::new( [node, node2]);
-    let mut node2_word = crate::platform::GuestLocal::new( [node2]);
+    let node2 = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x540) as u32, rel(BURST_NAME_MODEL));
+    cannon.set_texpat_res(node2);
+    let mut node_pair = GuestLocal::new([node, node2]);
+    let mut node2_word = GuestLocal::new([node2]);
     call6(
-        FN_80166830,
-        (this + 0x898) as u32,
+        ANM_TEX_PAT_CREATE,
+        cannon.tex_pat_addr(),
         node_pair.as_mut_ptr() as u32,
         node2_word.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        cannon.heap_alloc_addr(),
         0,
         1,
     );
-    let mut node2_copy = crate::platform::GuestLocal::new( [crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_894()]);
+    let mut node2_copy = GuestLocal::new([cannon.texpat_res()]);
     call5(
-        FN_80166BD0,
-        (this + 0x898) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        cannon.tex_pat_addr(),
         (this + 0x544) as u32,
         node2_copy.as_mut_ptr() as u32,
         0,
         1,
     );
-    let attach = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x18) as usize;
-    call2(attach, (this + 0x544) as u32, (this + 0x898) as u32);
+    let attach = platform::read_u32(cannon.body() as usize + 0x18) as usize;
+    call2(attach, (this + 0x544) as u32, cannon.tex_pat_addr());
 
-    let zero = read_f32(crate::platform::rel(0x80B3_13A0));
-    call3_f64(FN_80166EF0, zero as f64, (this + 0x898) as u32, 0);
-    call3_f64(FN_80166F10, zero as f64, (this + 0x898) as u32, 0);
-    platform::in_frame(crate::platform::rel(0x80AF_22F0u32), || fn_80af22f0(this + 0x7BC, this + 0x524));
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4c(0);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4d(0);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4e(0);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b4f(0);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_888(0);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b50(0);
-    call1(FN_800690E0, (this + 0x524) as u32);
+    let zero = ro_f32(F_0);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, zero as f64, cannon.tex_pat_addr(), 0);
+    call3_f64(ANM_TEX_PAT_SET_RATE, zero as f64, cannon.tex_pat_addr(), 0);
+    platform::in_frame(rel(0x80AF_22F0u32), || fn_80af22f0(cannon.guide_addr() as usize, cannon.heap_alloc_addr() as usize));
+    cannon.set_slot_armed_0(0);
+    cannon.set_slot_armed_1(0);
+    cannon.set_slot_armed_2(0);
+    cannon.set_slot_armed_3(0);
+    cannon.set_target_flag(0);
+    cannon.set_latched(0);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, cannon.heap_alloc_addr());
 }
 
-/// Binds the shockwave cannon to the player named by the ring head.
+/// When a player holds the first queue slot, sets the cannon's glow rate from that player's colour,
+/// plays a cue, marks the cannon as targeted and shows that player's speech bubble.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2bf0` at `0x80AF2BF0` (256 bytes)
@@ -297,37 +356,38 @@ pub unsafe fn da_en_remocon_cannon_create_model(this: usize) {
 /// medium - the colour-to-rate table is literal; the rate/place calls are
 /// identified only by their argument shapes.
 pub unsafe fn da_en_remocon_cannon_set_body_color(this: usize) {
-    let id = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778() as i32;
+    let cannon = DaEnRemoconCannon::at(this);
+    let id = (cannon.slot_0() as u32) as i32;
     if id >= 0 {
-        let player = call1(FN_8005F900, id as u32) as usize;
-        let mut rate = read_f32(crate::platform::rel(0x80B3_13A0));
+        let player = call1(DA_PY_MNG_GET_PLAYER, id as u32) as usize;
+        let mut rate = ro_f32(F_0);
         if player != 0 {
             let colour = platform::read_u32(player + 0x14D4);
             rate = match colour {
-                0 => read_f32(crate::platform::rel(0x80B3_139C)),
-                1 => read_f32(crate::platform::rel(0x80B3_13A4)),
-                2 => read_f32(crate::platform::rel(0x80B3_13A8)),
-                3 => read_f32(crate::platform::rel(0x80B3_13C4)),
+                0 => ro_f32(F_1),
+                1 => ro_f32(F_2),
+                2 => ro_f32(F_3),
+                3 => ro_f32(F_4),
                 _ => rate,
             };
-            call3_f64(FN_80166EF0, rate as f64, (this + 0x898) as u32, 0);
+            call3_f64(ANM_TEX_PAT_SET_FRAME, rate as f64, cannon.tex_pat_addr(), 0);
             call3_f64(
-                FN_80166F10,
-                read_f32(crate::platform::rel(0x80B3_13A0)) as f64,
-                (this + 0x898) as u32,
+                ANM_TEX_PAT_SET_RATE,
+                ro_f32(F_0) as f64,
+                cannon.tex_pat_addr(),
                 0,
             );
-            call3(0x8005_7E70, player as u32, 0x2A6, 0);
+            call3(DA_PL_BASE_START_SOUND_PLAYER, player as u32, 0x2A6, 0);
         }
-        call2(crate::platform::rel(BURST_FN_80AF2400), (this + 0x7BC) as u32, id as u32);
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_888(1);
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b54(id as u32);
-        call2(BURST_FN_800B3600, id as u32, 0xF);
+        call2(rel(BURST_FN_80AF2400), cannon.guide_addr(), id as u32);
+        cannon.set_target_flag(1);
+        cannon.set_bubble_id((id as u32) as i32);
+        call2(D_GAME_COM_SHOW_FUKIDASHI, id as u32, 0xF);
     }
 }
 
-/// Per-player tail cleanup: removes the tail effect from every live player
-/// whose `+0xB4C` flag is set.
+/// For each player slot whose player has status 125 and whose armed flag is set, calls the global
+/// notifier with that slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2f60` at `0x80AF2F60` (144 bytes)
@@ -348,23 +408,23 @@ pub unsafe fn da_en_remocon_cannon_set_body_color(this: usize) {
 /// inferred from the "tail" effect names used by the block.
 pub unsafe fn da_en_remocon_cannon_undef_80a95c00(this: usize) {
     for slot in 0..4usize {
-        let player = call1(FN_8005F900, slot as u32);
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
         if player != 0
-            && call2(FN_80056CF0, player, 0x7D) != 0
+            && call2(DA_PL_BASE_IS_STATUS, player, 0x7D) != 0
             && platform::read_u8(this + slot + 0xB4C) != 0
-            && platform::read_u32(crate::platform::rel(BURST_DAT_8082ED60)) != 0
+            && platform::read_u32(rel(BURST_DAT_8082ED60)) != 0
         {
             call2(
-                crate::platform::rel(0x806F_8FD0),
-                platform::read_u32(crate::platform::rel(BURST_DAT_8082ED60)),
+                rel(0x806F_8FD0),
+                platform::read_u32(rel(BURST_DAT_8082ED60)),
                 slot as u32,
             );
         }
     }
 }
 
-/// Returns `1` when every occupied ring slot names a dead player (or the ring
-/// is empty).
+/// Returns 1 when the queued players are all in the Dokan cannon, or when the queue reaches an
+/// empty slot; returns 0 as soon as a queued player is not in it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2ff0` at `0x80AF2FF0` (108 bytes)
@@ -397,8 +457,8 @@ pub unsafe fn fn_80af2ff0(this: usize) -> u32 {
             return 1;
         }
         // inferred: the export shows `func_0x8005f900();` with no argument.
-        let player = call1(FN_8005F900, slot as u32);
-        if call1(BURST_FN_8013FAC0, player) == 0 {
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
+        if call1(D_AC_PY_IS_DOKAN_CANNON_IN, player) == 0 {
             return 0;
         }
         index += 1;
@@ -409,7 +469,7 @@ pub unsafe fn fn_80af2ff0(this: usize) -> u32 {
     }
 }
 
-/// Returns `1` when no player can currently be targeted.
+/// Returns 0 if any present player is not in status 90, and 1 when every present player is.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3060` at `0x80AF3060` (96 bytes)
@@ -432,8 +492,8 @@ pub unsafe fn fn_80af2ff0(this: usize) -> u32 {
 pub unsafe fn fn_80af3060() -> u32 {
     let mut slot = 0u32;
     loop {
-        let player = call1(FN_8005F900, slot);
-        let free = player != 0 && call2(FN_80056CF0, player, 0x5A) == 0;
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot);
+        let free = player != 0 && call2(DA_PL_BASE_IS_STATUS, player, 0x5A) == 0;
         if free {
             return 0;
         }
@@ -444,7 +504,8 @@ pub unsafe fn fn_80af3060() -> u32 {
     }
 }
 
-/// Narrow x-band contact test against one player object.
+/// Returns 1 when the player's X position falls within the cannon's X reach, widened by a margin of
+/// 2.0 or 6.0 units depending on the player's mode.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af30c0` at `0x80AF30C0` (100 bytes)
@@ -469,13 +530,14 @@ pub unsafe fn fn_80af3060() -> u32 {
 /// high - both comparisons and the two constants (`6.0`, `2.0`, `14.0`) are
 /// literal; the latter two were verified in the REL image.
 pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
-    let mut margin = read_f32(crate::platform::rel(0x80B3_13CC));
+    let body = DBaseActor::at(this);
+    let mut margin = ro_f32(F_6);
     if platform::read_i32(player + 0x1090) == 3 {
-        margin = read_f32(crate::platform::rel(0x80B3_13A4));
+        margin = ro_f32(F_2);
     }
-    let actor_x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let actor_x = body.pos().x();
     let player_x = read_f32(player + 0xAC);
-    let tolerance = read_f32(crate::platform::rel(0x80B3_13D0));
+    let tolerance = ro_f32(F_14);
     if margin + player_x <= tolerance + actor_x && actor_x - tolerance <= player_x - margin {
         1
     } else {
@@ -483,8 +545,8 @@ pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
     }
 }
 
-/// Ring coverage predicate: true when the player has fired exactly the
-/// controllers currently in the ring.
+/// Reports whether the cannon can fire: returns 1 when the ammo is spent, otherwise requires the
+/// queue to match the armed players exactly.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3130` at `0x80AF3130` (220 bytes)
@@ -508,12 +570,13 @@ pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
 /// medium - the nested comparison and the "remaining == 0" idiom are literal;
 /// the ring/controller meaning is inferred from the surrounding block.
 pub unsafe fn fn_80af3130(this: usize) -> u32 {
-    let mut ids = crate::platform::GuestLocal::new( [0xFFFF_FFFFu32; 4]);
+    let cannon = DaEnRemoconCannon::at(this);
+    let mut ids = GuestLocal::new([0xFFFF_FFFFu32; 4]);
     let count = fn_80af3210(this, ids.as_mut_ptr());
-    if platform::in_frame(crate::platform::rel(0x80AF_2FF0u32), || fn_80af2ff0(this)) == 0 {
+    if platform::in_frame(rel(0x80AF_2FF0u32), || fn_80af2ff0(this)) == 0 {
         return 0;
     }
-    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7b4() as i32) < 1 {
+    if ((cannon.ammo() as u32) as i32) < 1 {
         return 1;
     }
     let filled = fn_80af3300(this);
@@ -535,7 +598,8 @@ pub unsafe fn fn_80af3130(this: usize) -> u32 {
     ((remaining as i32) <= 0) as u32
 }
 
-/// Enumerates the four controller slots that report a plugged pad.
+/// Writes the ids of the armed players into the out array, pads the four words with -1, and returns
+/// how many were written.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3210` at `0x80AF3210` (148 bytes)
@@ -587,7 +651,8 @@ pub unsafe fn fn_80af3210(_this: usize, out: *mut u32) -> u32 {
     count + 1
 }
 
-/// Inserts a controller id into the first empty ring slot.
+/// Clears the ammo count and places the given player id in the first free queue slot; returns 1 on
+/// success and 0 when the queue is full.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af32b0` at `0x80AF32B0` (76 bytes)
@@ -610,7 +675,8 @@ pub unsafe fn fn_80af3210(_this: usize, out: *mut u32) -> u32 {
 /// # Confidence
 /// high - the reset, the `-1` test and the store are literal.
 pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b4(0);
+    let cannon = DaEnRemoconCannon::at(this);
+    cannon.set_ammo(0 as i32);
     for i in 0..4usize {
         if platform::read_i32(this + i * 4 + 0x778) == -1 {
             platform::write_u32(this + i * 4 + 0x778, value);
@@ -620,7 +686,7 @@ pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
     0
 }
 
-/// Counts the occupied slots of the controller-id ring.
+/// Returns how many queue slots are filled, counting from the head.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3300` at `0x80AF3300` (76 bytes)
@@ -642,23 +708,23 @@ pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
 /// # Confidence
 /// high - the four `-1` tests are literal.
 pub unsafe fn fn_80af3300(this: usize) -> u32 {
-    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778() as i32) == -1 {
+    let cannon = DaEnRemoconCannon::at(this);
+    if ((cannon.slot_0() as u32) as i32) == -1 {
         return 0;
     }
-    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_77c() as i32) == -1 {
+    if ((cannon.slot_1() as u32) as i32) == -1 {
         return 1;
     }
-    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_780() as i32) == -1 {
+    if ((cannon.slot_2() as u32) as i32) == -1 {
         return 2;
     }
-    if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_784() as i32) == -1 {
+    if ((cannon.slot_3() as u32) as i32) == -1 {
         return 3;
     }
     4
 }
 
-/// Tests whether the ring head still names a live player that owns an
-/// `+0xEA4` sub-object.
+/// Returns 1 when the head player is present and has the second button pressed.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3350` at `0x80AF3350` (72 bytes)
@@ -681,18 +747,18 @@ pub unsafe fn fn_80af3300(this: usize) -> u32 {
 /// medium - the two calls are literal; their roles are inferred from the
 /// neighbouring ring helpers.
 pub unsafe fn fn_80af3350(this: usize) -> u32 {
-    let player = call1(FN_8005F900, crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778());
+    let cannon = DaEnRemoconCannon::at(this);
+    let player = call1(DA_PY_MNG_GET_PLAYER, (cannon.slot_0() as u32));
     if player == 0 {
         return 0;
     }
-    if call1(BURST_FN_8005E570, player.wrapping_add(0xEA4)) == 0 {
+    if call1(D_AC_PY_KEY_TRIGGER_TWO, player.wrapping_add(0xEA4)) == 0 {
         return 0;
     }
     1
 }
 
-/// Retires the oldest ring entry: emits its shockwave, shifts the ring and
-/// reports whether the new head is empty.
+/// Fires the head of the queue, pops it, and returns 1 when the queue is empty afterwards.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af33a0` at `0x80AF33A0` (88 bytes)
@@ -717,18 +783,20 @@ pub unsafe fn fn_80af3350(this: usize) -> u32 {
 /// operands are visible: `lwz r4,r3+0x778` at `0x80AF33B4` is still live at
 /// `bl 0x80AF3400` (`0x80AF33C8`) with `r3 = this`.
 pub unsafe fn fn_80af33a0(this: usize) -> u32 {
-    let slot = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778();
+    let cannon = DaEnRemoconCannon::at(this);
+    let slot = (cannon.slot_0() as u32);
     if slot == u32::MAX {
         return 1;
     }
-    platform::in_frame(crate::platform::rel(0x80AF_3400u32), || da_en_remocon_cannon_fire_player(this, slot));
+    platform::in_frame(rel(0x80AF_3400u32), || da_en_remocon_cannon_fire_player(this, slot));
     fn_80af3540(this);
-    let head = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778().wrapping_add(1);
+    let head = (cannon.slot_0() as u32).wrapping_add(1);
     // observed: `countLeadingZeros(x) >> 5`, i.e. "head == 0".
     (head == 0) as u32
 }
 
-/// Samples the cannon node at index 2 into the guide position at `+0x798`.
+/// Places the muzzle point at the world position of the body's node 2, from the body's world
+/// matrix.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3640` at `0x80AF3640` (76 bytes)
@@ -747,23 +815,24 @@ pub unsafe fn fn_80af33a0(this: usize) -> u32 {
 /// # Confidence
 /// high - the three-call sequence and the node index are literal.
 pub unsafe fn fn_80af3640(this: usize) {
-    call1(FN_80168400, (this + 0x544) as u32);
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    let cannon = DaEnRemoconCannon::at(this);
+    call1(BMDL_GET_RES_MDL, (this + 0x544) as u32);
+    let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
-        FN_80168180,
+        BMDL_GET_NODE_WORLD_MTX,
         (this + 0x544) as u32,
         2,
         matrix.as_mut_ptr() as u32,
     );
     call2(
-        FN_8016F130,
+        M_MTX_MULT_VEC_ZERO,
         matrix.as_mut_ptr() as u32,
-        (this + 0x798) as u32,
+        cannon.muzzle_pos().addr,
     );
 }
 
-/// Steps the steer angle toward a target by 800 units, probing three values
-/// per iteration and clamping at the short-angle wrap points.
+/// Steps the aim angle toward a target angle in fixed increments and returns 1 when it has moved to
+/// a new value between the current angle and the target.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3690` at `0x80AF3690` (432 bytes)
@@ -787,9 +856,10 @@ pub unsafe fn fn_80af3640(this: usize) {
 /// medium - the thirteen-by-three unrolled probes are literal; the argument
 /// shape of `0x80AF3840` is taken from this call site.
 pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
-    let before = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
-    call2(crate::platform::rel(BURST_FN_80AF3840), this as u32, target as i32 as u32);
-    let after = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
+    let cannon = DaEnRemoconCannon::at(this);
+    let before = (cannon.aim_angle() as u16) as i16;
+    call2(rel(BURST_FN_80AF3840), this as u32, target as i32 as u32);
+    let after = (cannon.aim_angle() as u16) as i16;
 
     if before < after {
         let mut step: i32 = -0x3CE0;
@@ -798,7 +868,7 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
             for _ in 0..3 {
                 let probe = step as i16;
                 if before < probe && probe <= after {
-                    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a4(probe as u16);
+                    cannon.set_aim_angle((probe as u16) as i16);
                     return 1;
                 }
                 step += 800;
@@ -818,7 +888,7 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
             for _ in 0..3 {
                 let probe = step as i16;
                 if probe < before && after <= probe {
-                    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a4(probe as u16);
+                    cannon.set_aim_angle((probe as u16) as i16);
                     return 1;
                 }
                 step -= 800;
@@ -835,8 +905,9 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
     0
 }
 
-/// Contact responder: samples the cannon position and records the controller
-/// id of a player that is inside the band.
+/// While the cannon's owner is in its wait state and the cannon is not latched, a player who
+/// presses the button within reach is checked against the muzzle; on a hit the player's slot is
+/// queued and the cannon is latched.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3950` at `0x80AF3950` (248 bytes)
@@ -857,27 +928,29 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
 /// medium - the guard chain is literal; the two role-specific calls are
 /// identified by their position in the chain.
 pub unsafe fn fn_80af3950(this: usize, player: usize) {
+    let cannon = DaEnRemoconCannon::at(this);
+    let multi = DActorMultiState::at(this);
     if platform::read_u8(player + 0x38C) != 1 {
         return;
     }
-    let owner_fn = platform::read_u32(platform::read_u32(this + 0x394) as usize + 0x28) as usize;
+    let owner_fn = platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x28) as usize;
     // observed: `lwzu r12,0x394(r3)`: r3 = this + 0x394 at the `bctrl`.
-    let owner = call1(owner_fn, (this + 0x394) as u32) as usize;
+    let owner = call1(owner_fn, multi.state_mgr_addr()) as usize;
     let owner_test = platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize;
-    let matched = call2(owner_test, owner as u32, crate::platform::rel(BURST_STATE_FIRST));
+    let matched = call2(owner_test, owner as u32, rel(BURST_STATE_FIRST));
     if matched != 0
-        && crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b50() == 0
-        && call1(BURST_FN_8005E500, (player + 0xEA4) as u32) != 0
+        && cannon.latched() == 0
+        && call1(D_AC_PY_KEY_BUTTON_DOWN, (player + 0xEA4) as u32) != 0
         && fn_80af30c0(this, player) != 0
     {
-        let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+        let mut position = GuestLocal::new([0u32; 3]);
         call2(
-            crate::platform::rel(BURST_FN_80AF3570),
+            rel(BURST_FN_80AF3570),
             position.as_mut_ptr() as u32,
             this as u32,
         );
         if call3(
-            BURST_FN_8013F9E0,
+            HASH_A8370_FB0_7_FB6_C71_F,
             player as u32,
             position.as_mut_ptr() as u32,
             0,
@@ -888,12 +961,13 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
             let slot = call1(slot_fn, player as u32) as usize;
             // observed 0x80AF3A20: `extsb r4,r0` before the call, so 0xFF is -1.
             fn_80af32b0(this, platform::read_u8(slot) as i8 as i32 as u32);
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b50(1);
+            cannon.set_latched(1);
         }
     }
 }
 
-/// Two-state frame step: waits for the ring head, then retires it.
+/// Wait state: moves to the waken state when the head player is in the Dokan cannon, and hands over
+/// to the control state once the queue is ready.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3a90` at `0x80AF3A90` (168 bytes)
@@ -913,30 +987,32 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
 /// medium - the state machine is literal; `0x8005F900`/`0x8013FAC0` have
 /// their arguments inferred, as in [`fn_80af2ff0`].
 pub unsafe fn da_en_remocon_cannon_execute_state_wait(this: usize) {
-    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
+    let cannon = DaEnRemoconCannon::at(this);
+    let act = DActor::at(this);
+    let state = act.action_state() as i32;
     if state == 1 {
-        let head = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778() as i32;
+        let head = (cannon.slot_0() as u32) as i32;
         if head != -1 {
             // inferred: the export drops both arguments.
-            let player = call1(FN_8005F900, head as u32);
-            if call1(BURST_FN_8013FAC0, player) != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
+            let player = call1(DA_PY_MNG_GET_PLAYER, head as u32);
+            if call1(D_AC_PY_IS_DOKAN_CANNON_IN, player) != 0 {
+                act.set_action_state(2);
             }
         }
     } else if state == 2 {
-        if platform::in_frame(crate::platform::rel(0x80AF_3060u32), || fn_80af3060()) != 0 {
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b4(0);
+        if platform::in_frame(rel(0x80AF_3060u32), || fn_80af3060()) != 0 {
+            cannon.set_ammo(0 as i32);
         }
-        if platform::in_frame(crate::platform::rel(0x80AF_3130u32), || fn_80af3130(this)) != 0 {
+        if platform::in_frame(rel(0x80AF_3130u32), || fn_80af3130(this)) != 0 {
             let set_state =
                 platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
-            call2(set_state, this as u32, crate::platform::rel(BURST_STATE_SECOND));
+            call2(set_state, this as u32, rel(BURST_STATE_SECOND));
         }
     }
 }
 
-/// Prepares the ring sweep: zeroes the velocity triple, derives the sweep
-/// interval and the per-frame angle step, and emits sound `0x2A9`.
+/// Starts the waken state: sets the vertical speed to 0.75, clears the horizontal speed, plays the
+/// wake-up cue, sets a 32-frame timer and derives the turn step from it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3b40` at `0x80AF3B40` (168 bytes)
@@ -958,15 +1034,18 @@ pub unsafe fn da_en_remocon_cannon_execute_state_wait(this: usize) {
 /// medium - the constants `24.0` and `0.75` were verified in the REL image;
 /// the timer/step roles are inferred from their use in the frame steps.
 pub unsafe fn da_en_remocon_cannon_initialize_state_waken(this: usize) {
-    let interval = read_f32(crate::platform::rel(0x80B3_13E8)) / read_f32(crate::platform::rel(0x80B3_1378));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(0x80B3_13A0)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B3_1378)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(read_f32(crate::platform::rel(0x80B3_13A0)));
+    let cannon = DaEnRemoconCannon::at(this);
+    let en = DEn::at(this);
+    let body = DBaseActor::at(this);
+    let interval = ro_f32(F_24) / ro_f32(F_0_75);
+    body.speed().set_x(ro_f32(F_0));
+    body.speed().set_y(ro_f32(F_0_75));
+    body.speed().set_z(ro_f32(F_0));
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    let mut position = GuestLocal::new([0u32; 3]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
     call4(
-        FN_80198C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         platform::read_u32(BURST_DAT_80429D60),
         0x2A9,
         position.as_mut_ptr() as u32,
@@ -974,12 +1053,12 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_waken(this: usize) {
     );
 
     let ticks = interval as i32;
-    crate::game::layouts::DEn::at(this as usize).set_timer_0(ticks as u16);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_788((0x8000 / ticks) as u16);
+    en.set_timer_0(ticks as u16);
+    cannon.set_turn_step(((0x8000 / ticks) as u16) as i16);
 }
 
-/// Advances the spin angle by `+0x400` and returns to the first state when the
-/// sweep completes.
+/// Waken state: turns the cannon toward its spin target and, when the timer has run out and the
+/// turn is complete, moves to the control state.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3c00` at `0x80AF3C00` (120 bytes)
@@ -1001,23 +1080,25 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_waken(this: usize) {
 /// medium - the angle arithmetic is literal; `0x8006CD40` is shown with no
 /// argument in the export.
 pub unsafe fn da_en_remocon_cannon_execute_state_waken(this: usize) {
-    call1(FN_8006CD40, this as u32);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_add(0x400));
-    let step = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_788() as i16 as i32 as u32;
+    let cannon = DaEnRemoconCannon::at(this);
+    let en = DEn::at(this);
+    call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+    cannon.set_spin_angle(((cannon.spin_angle() as u16).wrapping_add(0x400)) as i16);
+    let step = (cannon.turn_step() as u16) as i16 as i32 as u32;
     let done = call3(
-        FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,
         0xFFFF_8000,
         step,
     );
-    if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 && done != 0 {
+    if en.timer_0() == 0 && done != 0 {
         let set_state = platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
-        call2(set_state, this as u32, crate::platform::rel(BURST_STATE_SECOND));
+        call2(set_state, this as u32, rel(BURST_STATE_SECOND));
     }
 }
 
-/// Enters the sweep state: resets the steer angle, arms the countdown, binds
-/// `change_mark` and raises the `Wm_en_burst_m` effect.
+/// Starts the control state: centres the aim, binds the change_mark clip on the body and guide,
+/// places the guide, shows the start effect and sets the fire timer to 70.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3c80` at `0x80AF3C80` (208 bytes)
@@ -1039,45 +1120,46 @@ pub unsafe fn da_en_remocon_cannon_execute_state_waken(this: usize) {
 /// medium - the stores and calls are literal; the stack block passed to
 /// `0x8016C890` is typed as a vec3 from its use.
 pub unsafe fn da_en_remocon_cannon_initialize_state_control(this: usize) {
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((0x8000 as u16) as i16);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b8(0xD);
-    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
-    platform::in_frame(crate::platform::rel(0x80AF_2BF0u32), || da_en_remocon_cannon_set_body_color(this));
+    let cannon = DaEnRemoconCannon::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    body.angle().set_y((0x8000 as u16) as i16);
+    cannon.set_control_timer(0xD as i32);
+    act.set_action_state(1);
+    platform::in_frame(rel(0x80AF_2BF0u32), || da_en_remocon_cannon_set_body_color(this));
 
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_CHANGE_MARK));
-    let mut clip_word = crate::platform::GuestLocal::new( [clip]);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(BURST_NAME_CHANGE_MARK));
+    let mut clip_word = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
-        (this + 0x8C4) as u32,
+        ANM_CHR_SET_ANM,
+        cannon.body_anm_addr(),
         (this + 0x544) as u32,
         clip_word.as_mut_ptr() as u32,
         1,
     );
-    let one = read_f32(crate::platform::rel(0x80B3_139C));
-    call2_f64(FN_801680E0, one as f64, (this + 0x8C4) as u32);
-    call3_f64(FN_80169F80, one as f64, (this + 0x544) as u32, (this + 0x8C4) as u32);
+    let one = ro_f32(F_1);
+    call2_f64(BANM_SET_RATE, one as f64, cannon.body_anm_addr());
+    call3_f64(MDL_SET_ANM, one as f64, (this + 0x544) as u32, cannon.body_anm_addr());
 
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    platform::in_frame(crate::platform::rel(0x80AF_45B0u32), || fn_80af45b0(position.as_mut_ptr() as usize, this));
+    let mut position = GuestLocal::new([0u32; 3]);
+    platform::in_frame(rel(0x80AF_45B0u32), || fn_80af45b0(position.as_mut_ptr() as usize, this));
     // observed: the export overwrites the third word with 0x80B313C8 (5500.0)
     // before spawning the effect.
-    position[2] = read_f32(crate::platform::rel(0x80B3_13C8)).to_bits();
+    position[2] = ro_f32(F_5500).to_bits();
     call5(
-        0x8016_C890,
-        crate::platform::rel(BURST_NAME_EFFECT),
+        M_EF_CREATE_EFFECT,
+        rel(BURST_NAME_EFFECT),
         0,
         position.as_mut_ptr() as u32,
         0,
         0,
     );
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(0x46);
+    cannon.set_fire_timer(0x46 as i32);
 }
 
-/// Main per-frame step of the `Wm_en_burst_m` actor.
-///
-/// Three states: `1` places the guide and starts the countdown, `2` waits for
-/// the countdown, `3` steers the cannon every frame, emits the ring sound and
-/// retires the head.
+/// Control state: plays the guide animation, counts the control timer down into the aim phase,
+/// steers the aim toward the player's target with sound on each step, and moves to the fire state
+/// when the fire timer ends.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3d60` at `0x80AF3D60` (524 bytes)
@@ -1099,98 +1181,101 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_control(this: usize) {
 /// medium - every branch and store is literal; three callees (`0x80AF3850`,
 /// `0x800B3720`/`0x800B3750`) have inferred roles.
 pub unsafe fn da_en_remocon_cannon_execute_state_control(this: usize) {
-    let refresh = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x1C) as usize;
+    let cannon = DaEnRemoconCannon::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    let refresh = platform::read_u32(cannon.body() as usize + 0x1C) as usize;
     call1(refresh, (this + 0x544) as u32);
-    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
-    let previous = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
+    let state = act.action_state() as i32;
+    let previous = (cannon.aim_angle() as u16) as i16;
 
     if state == 1 {
-        platform::in_frame(crate::platform::rel(0x80AF_2520u32), || fn_80af2520(this + 0x7BC));
-        crate::game::layouts::DActor::at(this as usize).set_action_state((2) as u32);
+        platform::in_frame(rel(0x80AF_2520u32), || fn_80af2520(cannon.guide_addr() as usize));
+        act.set_action_state(2 as u32);
     } else if state == 2 {
-        let timer = (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7b8() as i32) - 1;
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7b8((timer) as u32);
+        let timer = ((cannon.control_timer() as u32) as i32) - 1;
+        cannon.set_control_timer((timer as u32) as i32);
         if timer < 1 {
-            crate::game::layouts::DActor::at(this as usize).set_action_state((3) as u32);
+            act.set_action_state(3 as u32);
         }
     } else if state == 3 {
-        let steer = call1(crate::platform::rel(BURST_FN_80AF3850), this as u32) as i16;
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a6(steer as u16);
-        platform::in_frame(crate::platform::rel(0x80AF_3690u32), || fn_80af3690(this, steer));
-        let current = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as i16;
+        let steer = call1(rel(BURST_FN_80AF3850), this as u32) as i16;
+        cannon.set_steer_angle((steer as u16) as i16);
+        platform::in_frame(rel(0x80AF_3690u32), || fn_80af3690(this, steer));
+        let current = (cannon.aim_angle() as u16) as i16;
 
         if current < previous {
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_sub(0x300));
-            let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-            call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+            cannon.set_spin_angle(((cannon.spin_angle() as u16).wrapping_sub(0x300)) as i16);
+            let mut position = GuestLocal::new([0u32; 3]);
+            call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
             call5(
-                FN_80199390,
+                SND_OBJCT_CMN_MAP_HOLD_SOUND,
                 platform::read_u32(BURST_DAT_80429D60),
                 0x5F5,
                 platform::read_u32(this),
                 position.as_mut_ptr() as u32,
                 0,
             );
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(((crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) - 1) as u32);
+            cannon.set_fire_timer(((((cannon.fire_timer() as u32) as i32) - 1) as u32) as i32);
         } else if previous < current {
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_add(0x300));
-            let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-            call2(FN_8006A4B0, position.as_mut_ptr() as u32, (this + 0xAC) as u32);
+            cannon.set_spin_angle(((cannon.spin_angle() as u16).wrapping_add(0x300)) as i16);
+            let mut position = GuestLocal::new([0u32; 3]);
+            call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, body.pos().addr);
             call5(
-                FN_80199390,
+                SND_OBJCT_CMN_MAP_HOLD_SOUND,
                 platform::read_u32(BURST_DAT_80429D60),
                 0x5F5,
                 platform::read_u32(this),
                 position.as_mut_ptr() as u32,
                 0,
             );
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(((crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) - 1) as u32);
+            cannon.set_fire_timer(((((cannon.fire_timer() as u32) as i32) - 1) as u32) as i32);
         }
 
         call1(
-            FN_802DE514,
+            ABS,
             (current as i32 - previous as i32) as u32,
         );
 
-        if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) == 0 {
+        if ((cannon.fire_timer() as u32) as i32) == 0 {
             call3(
-                BURST_FN_800B3720,
-                crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b54(),
+                D_GAME_COM_HIDE_FUKIDASHI_FOR_LEVEL,
+                (cannon.bubble_id() as u32),
                 0xF,
                 0x3C,
             );
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b58(((-1) as i32) as u32);
+            cannon.set_fire_timer((((-1) as i32) as u32) as i32);
         }
 
-        if platform::in_frame(crate::platform::rel(0x80AF_3350u32), || fn_80af3350(this)) != 0 {
+        if platform::in_frame(rel(0x80AF_3350u32), || fn_80af3350(this)) != 0 {
             call6(
-                BURST_FN_800D8B00,
+                D_QUAKE_START_SHOCK,
                 platform::read_u32(BURST_DAT_8042A008),
                 // observed: `lwz r0,0x778` / `extsb r4,r0`: the word's low byte.
-                crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778() as u8 as i8 as i32 as u32,
+                (cannon.slot_0() as u32) as u8 as i8 as i32 as u32,
                 8,
                 2,
                 0,
                 0,
             );
-            if (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b58() as i32) > 0 {
+            if ((cannon.fire_timer() as u32) as i32) > 0 {
                 call3(
-                    BURST_FN_800B3750,
-                    crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_b54(),
+                    D_GAME_COM_HIDE_FUKIDASHI_TEMPORARILY,
+                    (cannon.bubble_id() as u32),
                     0xF,
                     0,
                 );
             }
-            crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b54(0xFFFF_FFFF);
+            cannon.set_bubble_id(0xFFFF_FFFFu32 as i32);
             let set_state =
                 platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
-            call2(set_state, this as u32, crate::platform::rel(BURST_STATE_THIRD));
+            call2(set_state, this as u32, rel(BURST_STATE_THIRD));
         }
     }
 }
 
-/// Spawns the two shockwave effects and the colour-selected tail at the
-/// cannon position.
+/// Starts the fire state: samples the muzzle point, plays the sound and the shoot clip, emits the
+/// two discharge effects and a coloured effect for the holding player, and clears the target flag.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3f70` at `0x80AF3F70` (452 bytes)
@@ -1216,86 +1301,89 @@ pub unsafe fn da_en_remocon_cannon_execute_state_control(this: usize) {
 /// 0..3 the export reuses the player pointer as the effect name, which is
 /// preserved literally.
 pub unsafe fn da_en_remocon_cannon_initialize_state_fire(this: usize) {
-    crate::game::layouts::DEn::at(this as usize).set_timer_0(0);
+    let cannon = DaEnRemoconCannon::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    en.set_timer_0(0);
 
-    let mut sampled = crate::platform::GuestLocal::new( [0u32; 3]);
-    call2(crate::platform::rel(BURST_FN_80AF3570), sampled.as_mut_ptr() as u32, this as u32);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_78c(sampled[0]);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_790(sampled[1]);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_794(sampled[2]);
-    let mut world = crate::platform::GuestLocal::new( [0u32; 3]);
-    call2(FN_8006A4B0, world.as_mut_ptr() as u32, (this + 0x78C) as u32);
+    let mut sampled = GuestLocal::new([0u32; 3]);
+    call2(rel(BURST_FN_80AF3570), sampled.as_mut_ptr() as u32, this as u32);
+    cannon.fire_pos().set_x(f32::from_bits(sampled[0]));
+    cannon.fire_pos().set_y(f32::from_bits(sampled[1]));
+    cannon.fire_pos().set_z(f32::from_bits(sampled[2]));
+    let mut world = GuestLocal::new([0u32; 3]);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, world.as_mut_ptr() as u32, cannon.fire_pos().addr);
     call4(
-        FN_80198C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         platform::read_u32(BURST_DAT_80429D60),
         0x5F6,
         world.as_mut_ptr() as u32,
         0,
     );
 
-    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
-    let shoot = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_SHOOT));
-    let mut shoot_word = crate::platform::GuestLocal::new( [shoot]);
+    act.set_action_state(1);
+    let shoot = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(BURST_NAME_SHOOT));
+    let mut shoot_word = GuestLocal::new([shoot]);
     call4(
-        FN_801651F0,
-        (this + 0x8C4) as u32,
+        ANM_CHR_SET_ANM,
+        cannon.body_anm_addr(),
         (this + 0x544) as u32,
         shoot_word.as_mut_ptr() as u32,
         1,
     );
-    let one = read_f32(crate::platform::rel(0x80B3_139C));
-    call2_f64(FN_801680E0, one as f64, (this + 0x8C4) as u32);
+    let one = ro_f32(F_1);
+    call2_f64(BANM_SET_RATE, one as f64, cannon.body_anm_addr());
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(0x80B3_13A0)) as f64,
+        MDL_SET_ANM,
+        ro_f32(F_0) as f64,
         (this + 0x544) as u32,
-        (this + 0x8C4) as u32,
+        cannon.body_anm_addr(),
     );
 
-    let mut pos_sample = crate::platform::GuestLocal::new( [0u32; 3]);
+    let mut pos_sample = GuestLocal::new([0u32; 3]);
     call2(
-        crate::platform::rel(BURST_FN_80AF3570),
+        rel(BURST_FN_80AF3570),
         pos_sample.as_mut_ptr() as u32,
         this as u32,
     );
-    let mut origin = crate::platform::GuestLocal::new( [
+    let mut origin = GuestLocal::new([
         pos_sample[0],
         pos_sample[1],
-        read_f32(crate::platform::rel(0x80B3_13C8)).to_bits(),
+        ro_f32(F_5500).to_bits(),
     ]);
-    let mut rotation = crate::platform::GuestLocal::new( [0u16; 3]);
-    rotation[2] = (crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a6() as i16).wrapping_neg() as u16;
+    let mut rotation = GuestLocal::new([0u16; 3]);
+    rotation[2] = ((cannon.steer_angle() as u16) as i16).wrapping_neg() as u16;
 
     call5(
-        0x8016_C890,
-        crate::platform::rel(BURST_NAME_DISCHARGE_01),
+        M_EF_CREATE_EFFECT,
+        rel(BURST_NAME_DISCHARGE_01),
         0,
         origin.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         0,
     );
     call5(
-        0x8016_C890,
-        crate::platform::rel(BURST_NAME_DISCHARGE_02),
+        M_EF_CREATE_EFFECT,
+        rel(BURST_NAME_DISCHARGE_02),
         0,
         origin.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         0,
     );
 
-    let player = call1(FN_8005F900, crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778()) as usize;
+    let player = call1(DA_PY_MNG_GET_PLAYER, (cannon.slot_0() as u32)) as usize;
     if player != 0 {
         let colour = platform::read_u32(player + 0x14D4);
         let mut name = player as u32;
         match colour {
-            0 => name = crate::platform::rel(BURST_NAME_DISCHARGE_R),
-            1 => name = crate::platform::rel(BURST_NAME_DISCHARGE_G),
-            2 => name = crate::platform::rel(BURST_NAME_DISCHARGE_B),
-            3 => name = crate::platform::rel(BURST_NAME_DISCHARGE_Y),
+            0 => name = rel(BURST_NAME_DISCHARGE_R),
+            1 => name = rel(BURST_NAME_DISCHARGE_G),
+            2 => name = rel(BURST_NAME_DISCHARGE_B),
+            3 => name = rel(BURST_NAME_DISCHARGE_Y),
             _ => {}
         }
         call5(
-            0x8016_C890,
+            M_EF_CREATE_EFFECT,
             name,
             0,
             origin.as_mut_ptr() as u32,
@@ -1304,11 +1392,11 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_fire(this: usize) {
         );
     }
 
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_888(0);
+    cannon.set_target_flag(0);
 }
 
-/// Final frame step: waits out the sweep timer, then switches to the last
-/// state.
+/// Fire state: when its timer runs out it fires the head of the queue; if the queue is then empty
+/// it starts the fire-end wait, otherwise it retries after three frames.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af4150` at `0x80AF4150` (184 bytes)
@@ -1328,25 +1416,29 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_fire(this: usize) {
 /// high - the two states, the timer values `3`/`0x78` and both transitions are
 /// literal.
 pub unsafe fn da_en_remocon_cannon_execute_state_fire(this: usize) {
-    let update = platform::read_u32(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize + 0x1C) as usize;
+    let cannon = DaEnRemoconCannon::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let update = platform::read_u32(cannon.body() as usize + 0x1C) as usize;
     call1(update, (this + 0x544) as u32);
-    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
+    let state = act.action_state() as i32;
     if state == 1 {
-        if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
-            if platform::in_frame(crate::platform::rel(0x80AF_33A0u32), || fn_80af33a0(this)) == 0 {
-                crate::game::layouts::DEn::at(this as usize).set_timer_0(3);
+        if en.timer_0() == 0 {
+            if platform::in_frame(rel(0x80AF_33A0u32), || fn_80af33a0(this)) == 0 {
+                en.set_timer_0(3);
             } else {
-                crate::game::layouts::DEn::at(this as usize).set_timer_0(0x78);
-                crate::game::layouts::DActor::at(this as usize).set_action_state(2);
+                en.set_timer_0(0x78);
+                act.set_action_state(2);
             }
         }
-    } else if state == 2 && crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
+    } else if state == 2 && en.timer_0() == 0 {
         let set_state = platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
-        call2(set_state, this as u32, crate::platform::rel(BURST_STATE_FOURTH));
+        call2(set_state, this as u32, rel(BURST_STATE_FOURTH));
     }
 }
 
-/// Resets the cannon animation to zero and rebinds `change_mark` with mode 3.
+/// Starts the fire-end state: zeroes the texture-pattern rate, binds the change_mark clip with a
+/// three-frame blend and sets the body rate to 1.0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af4210` at `0x80AF4210` (156 bytes)
@@ -1367,25 +1459,26 @@ pub unsafe fn da_en_remocon_cannon_execute_state_fire(this: usize) {
 /// medium - the calls and constants are literal; the two-mode pairing is
 /// inferred from `0x801680E0`/`0x80169F80` usage elsewhere in this file.
 pub unsafe fn da_en_remocon_cannon_initialize_state_fire_end(this: usize) {
-    let zero = read_f32(crate::platform::rel(0x80B3_13A0));
-    call3_f64(FN_80166EF0, zero as f64, (this + 0x898) as u32, 0);
-    call3_f64(FN_80166F10, zero as f64, (this + 0x898) as u32, 0);
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(BURST_NAME_CHANGE_MARK));
-    let mut clip_word = crate::platform::GuestLocal::new( [clip]);
+    let cannon = DaEnRemoconCannon::at(this);
+    let zero = ro_f32(F_0);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, zero as f64, cannon.tex_pat_addr(), 0);
+    call3_f64(ANM_TEX_PAT_SET_RATE, zero as f64, cannon.tex_pat_addr(), 0);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(BURST_NAME_CHANGE_MARK));
+    let mut clip_word = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
-        (this + 0x8C4) as u32,
+        ANM_CHR_SET_ANM,
+        cannon.body_anm_addr(),
         (this + 0x544) as u32,
         clip_word.as_mut_ptr() as u32,
         3,
     );
-    let one = read_f32(crate::platform::rel(0x80B3_139C));
-    call3_f64(FN_80169F80, one as f64, (this + 0x544) as u32, (this + 0x8C4) as u32);
-    call2_f64(FN_801680E0, one as f64, (this + 0x8C4) as u32);
+    let one = ro_f32(F_1);
+    call3_f64(MDL_SET_ANM, one as f64, (this + 0x544) as u32, cannon.body_anm_addr());
+    call2_f64(BANM_SET_RATE, one as f64, cannon.body_anm_addr());
 }
 
-/// Reverse spin step: decrements `+0x7AA` by `0x400` and returns to the first
-/// state when the sweep completes.
+/// Recover state: turns the cannon back toward its rest angle at 1024 units per frame and returns
+/// to the wait state once the timer is done and the turn is complete.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af43c0` at `0x80AF43C0` (120 bytes)
@@ -1405,17 +1498,20 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_fire_end(this: usize) {
 /// # Confidence
 /// high - the mirrored arithmetic and the state switch are literal.
 pub unsafe fn da_en_remocon_cannon_execute_state_recover(this: usize) {
-    call1(FN_8006CD40, this as u32);
-    crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7aa(crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7aa().wrapping_sub(0x400));
-    let step = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_788() as i16 as i32 as u32;
-    let done = call3(FN_8015F4F0, (this + 0x102) as u32, 0, step);
-    if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 && done != 0 {
+    let cannon = DaEnRemoconCannon::at(this);
+    let en = DEn::at(this);
+    call1(D_BASE_ACTOR_POS_MOVE, this as u32);
+    cannon.set_spin_angle(((cannon.spin_angle() as u16).wrapping_sub(0x400)) as i16);
+    let step = (cannon.turn_step() as u16) as i16 as i32 as u32;
+    let done = call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, 0, step);
+    if en.timer_0() == 0 && done != 0 {
         let set_state = platform::read_u32(platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize + 0xD4) as usize;
-        call2(set_state, this as u32, crate::platform::rel(BURST_STATE_FIRST));
+        call2(set_state, this as u32, rel(BURST_STATE_FIRST));
     }
 }
 
-/// Turns the `+0x778` slot into a clamped angle of `1.4` units per slot step.
+/// Returns a clamped aim angle (within plus or minus 13500) for the head player's position, or 0
+/// when no player is queued.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af38b0` at `0x80AF38B0` (160 bytes)
@@ -1438,20 +1534,21 @@ pub unsafe fn da_en_remocon_cannon_execute_state_recover(this: usize) {
 /// multiply and both clamps are literal; `0x800B3980`'s contract is inferred
 /// from its callers in `game::bases`.
 pub unsafe fn fn_80af38b0(this: usize) -> u32 {
-    let slot = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_778();
+    let cannon = DaEnRemoconCannon::at(this);
+    let slot = (cannon.slot_0() as u32);
     if slot == 0xFFFF_FFFF {
         return 0;
     }
 
     let raw = w136_call_f32x2_u32(
         W136_FN_800B3980,
-        read_f32(crate::platform::rel(W136_DAT_80B31384)),
-        read_f32(crate::platform::rel(W136_DAT_80B31388)),
+        ro_f32(F_20),
+        ro_f32(F_1_2),
         slot,
     );
     // observed: `extsh` + the `2^52 + 2^31` bias make the conversion exact, so
     // the value is the signed halfword returned by the callee.
-    let scaled = ((raw as i16) as f32 * read_f32(crate::platform::rel(W136_DAT_80B313D8))) as i32;
+    let scaled = ((raw as i16) as f32 * ro_f32(F_1_4)) as i32;
 
     let narrow = scaled as i16;
     if narrow > 13500 {
@@ -1465,14 +1562,8 @@ pub unsafe fn fn_80af38b0(this: usize) -> u32 {
 
 // --- 128c.8 `0x80AF2CF0` four-player colour/position marker publisher --------
 
-/// Publishes one colour/position marker per live, non-flagged player slot.
-///
-/// For all four slots the body skips a missing player, a player carrying flag
-/// `125`, and an empty `+0xB4C` byte. A live slot copies the player's x/y with a
-/// fixed `5500.0` z, selects one of four colour pairs from that player's
-/// `+0x14D4` mode, and hands both pairs to the two effect objects at `+0x8FC` and
-/// `+0xA24` (`Wm_mg_dischargetail01`/`02`) through the `+0xA0`, `+0x5C` and
-/// `+0x60` slots.
+/// For each armed player in the field, places both effect parts at the player's position, sets
+/// their two colours from the player's colour, and updates them.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2cf0` at `0x80AF2CF0` (624 bytes)
@@ -1495,17 +1586,18 @@ pub unsafe fn fn_80af38b0(this: usize) -> u32 {
 /// the raw stream loads it through `r31`, which the loop sets to the player
 /// object at `0x80AF2D5C` (`docs/SPEC_WAVE145_ENEMIES.md` has this as `this`).
 pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
-    let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
+    let cannon = DaEnRemoconCannon::at(this);
+    let mut position = GuestLocal::new([0u32; 3]);
     let mut slot = 0usize;
     while slot < 4 {
-        let player = call1(FN_8005F900, slot as u32) as usize;
+        let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
         if player != 0
-            && call2(FN_80056CF0, player as u32, 0x7D) == 0
+            && call2(DA_PL_BASE_IS_STATUS, player as u32, 0x7D) == 0
             && platform::read_u8(this + slot + 0xB4C) != 0
         {
             position[0] = platform::read_u32(player + 0xAC);
             position[1] = platform::read_u32(player + 0xB0);
-            position[2] = read_f32(crate::platform::rel(W146_F32_80B313C8)).to_bits();
+            position[2] = ro_f32(F_5500_2).to_bits();
 
             let mut first = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
             let mut second = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
@@ -1528,11 +1620,11 @@ pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
 
             let mut index = 0usize;
             while index < 2 {
-                let object = if index == 0 { this + 0x8FC } else { this + 0xA24 };
+                let object = if index == 0 { cannon.parts_addr() as usize } else { this + 0xA24 };
                 let descriptor = if index == 0 {
-                    crate::platform::rel(W146_STR_80B62BDC)
+                    rel(STR_WM_MG_DISCHARGETAIL01)
                 } else {
-                    crate::platform::rel(W146_STR_80B62BF4)
+                    rel(STR_WM_MG_DISCHARGETAIL02)
                 };
                 let vtable = platform::read_u32(object) as usize;
                 call6(
@@ -1569,16 +1661,8 @@ pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
 
 // --- 133b.13 `0x80AF3400` player-slot launch ---------------------------------
 
-/// Launches one player slot with a per-slot radius and the actor's heading.
-///
-/// The player from `0x8005F900(slot)` is attached to `this + 0x78C` through
-/// `0x8013FAA0`. The radius is one of the four words at `0x80B3138C`
-/// (`15`, `7`, `7`, `7`), selected by the low two bits of `*(u32 *)(this + 4)`.
-/// The `s16` angle at `+0x7A4` is widened as `(f32)(u16)` (a `qr3` load), scaled
-/// by `1/256` and fed to the table sine and cosine; `0x80146E20` stores
-/// `(radius * cos, radius * sin)` with id `1000`, sound `142` is requested, and
-/// the byte at `+0xB4C + (s8)index` is raised, where `index` comes from the
-/// player's `+0x6C` virtual.
+/// Aims a player's cannon shot from the aim angle and the body radius, sends the Dokan end-demo
+/// call, and arms that player's slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3400` at `0x80AF3400` (308 bytes)
@@ -1603,30 +1687,30 @@ pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
 /// calls are literal; the contracts of `0x8013FAA0` and `0x80146E20` and the
 /// meaning of the four radius words are `// inferred:`.
 pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
-    let player = call1(FN_8005F900, slot) as usize;
+    let cannon = DaEnRemoconCannon::at(this);
+    let player = call1(DA_PY_MNG_GET_PLAYER, slot) as usize;
     if player == 0 {
         return;
     }
 
-    call2(W151_FN_8013FAA0, player as u32, (this + 0x78C) as u32);
+    call2(D_AC_PY_END_DEMO_DOKAN_CANNON, player as u32, cannon.fire_pos().addr);
 
     let radius_index = (platform::read_u32(this + 4) & 3) as usize;
-    let radius = read_f32(crate::platform::rel(0x80B3_138C) + radius_index * 4);
-    let angle = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_7a4() as f32 * read_f32(crate::platform::rel(0x80B3_13D4));
+    let radius = read_f32(rel(F_15) + radius_index * 4);
+    let angle = (cannon.aim_angle() as u16) as f32 * ro_f32(F_0_003906);
     let sine = w141_sin16(angle);
     let cosine = w141_cos16(angle);
 
     w151_motion_pair(
-        W151_FN_80146E20,
+        D_AC_PY_SET_CANNON_JUMP,
         player as u32,
         1000,
         radius * cosine,
         radius * sine,
     );
-    call2(W89_FN_80056C70, player as u32, 0x8E);
+    call2(DA_PL_BASE_ON_STATUS, player as u32, 0x8E);
 
-    let vtable = platform::read_u32(player + 0x60) as usize;
-    let index = call1(platform::read_u32(vtable + 0x6C) as usize, player as u32) as usize;
+    let index = call1(vmethod(player, 0x60, 0x6C), player as u32) as usize;
     let offset = platform::read_u8(index) as i8 as i32;
     platform::write_u8(
         (this as i32 + 0xB4C + offset) as usize,
@@ -1636,12 +1720,8 @@ pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
 
 // --- 134b.10 `0x80AF2400` `Wm_en_burst_m` cannon placement -------------------
 
-/// Selects the guide colour rate and binds the `guide_st` cannon clip.
-///
-/// The player's `+0x14D4` colour word maps to `1.0`, `2.0` or `3.0` (anything
-/// else stays `0.0`). The body resets the `+0x80` animation holder, applies the
-/// rate and clears the holder weight, then binds `guide_st` into `+0x44`,
-/// sets its weight to `1.0` and clears the guide blend.
+/// Puts the guide into its shooting state: sets its texture-pattern rate from the player's colour
+/// and binds the guide_st clip.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2400` at `0x80AF2400` (284 bytes; the `blr` at
@@ -1665,62 +1745,57 @@ pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
 /// the sole open item was the four-byte-early extent, and the trailing `blr`
 /// belongs to this body.
 pub unsafe fn da_en_remocon_cannon_setup_guide(actor: usize, player: u32) {
-    let target = call1(FN_8005F900, player) as usize;
-    let mut rate = read_f32(crate::platform::rel(W152_F32_80B313A0));
+    let target = call1(DA_PY_MNG_GET_PLAYER, player) as usize;
+    let mut rate = ro_f32(F_0_2);
 
     if target != 0 {
         match platform::read_u32(target + 0x14D4) {
-            1 => rate = read_f32(crate::platform::rel(W152_F32_80B3139C)),
-            2 => rate = read_f32(crate::platform::rel(W152_F32_80B313A4)),
-            3 => rate = read_f32(crate::platform::rel(W152_F32_80B313A8)),
+            1 => rate = ro_f32(F_1_3),
+            2 => rate = ro_f32(F_2_2),
+            3 => rate = ro_f32(F_3_2),
             _ => {}
         }
-        call3(FN_80166F40, (actor + 0x80) as u32, 1, 0);
+        call3(ANM_TEX_PAT_SET_PLAY_MODE, RemoconGuide::at(actor).tex_pat_addr(), 1, 0);
         call3_f64(
-            FN_80169F80,
-            read_f32(crate::platform::rel(W152_F32_80B313A0)) as f64,
-            (actor + 4) as u32,
-            (actor + 0x80) as u32,
+            MDL_SET_ANM,
+            ro_f32(F_0_2) as f64,
+            RemoconGuide::at(actor).model_addr(),
+            RemoconGuide::at(actor).tex_pat_addr(),
         );
-        call3_f64(FN_80166EF0, rate as f64, (actor + 0x80) as u32, 0);
+        call3_f64(ANM_TEX_PAT_SET_FRAME, rate as f64, RemoconGuide::at(actor).tex_pat_addr(), 0);
         call3_f64(
-            FN_80166F10,
-            read_f32(crate::platform::rel(W152_F32_80B313A0)) as f64,
-            (actor + 0x80) as u32,
+            ANM_TEX_PAT_SET_RATE,
+            ro_f32(F_0_2) as f64,
+            RemoconGuide::at(actor).tex_pat_addr(),
             0,
         );
     }
 
-    let mut clip = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, actor as u32, crate::platform::rel(W152_STR_80B62BC4) as u32)]);
+    let mut clip = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, actor as u32, rel(STR_GUIDE_ST) as u32)]);
     call4(
-        FN_801651F0,
-        (actor + 0x44) as u32,
-        (actor + 4) as u32,
+        ANM_CHR_SET_ANM,
+        RemoconGuide::at(actor).anm_addr(),
+        RemoconGuide::at(actor).model_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W152_F32_80B3139C)) as f64,
-        (actor + 0x44) as u32,
+        BANM_SET_RATE,
+        ro_f32(F_1_3) as f64,
+        RemoconGuide::at(actor).anm_addr(),
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W152_F32_80B313A0)) as f64,
-        (actor + 4) as u32,
-        (actor + 0x44) as u32,
+        MDL_SET_ANM,
+        ro_f32(F_0_2) as f64,
+        RemoconGuide::at(actor).model_addr(),
+        RemoconGuide::at(actor).anm_addr(),
     );
 }
 
 // --- 136b.8 `0x80AF3570` cannon guide world position -------------------------
 
-/// Builds the cannon guide's world position from the guide angle.
-///
-/// The `+0x7A4` halfword is widened as an unsigned turn (`(f32)(u16)`, `GQR3`),
-/// scaled by `1/256`, and both trig helpers are applied to the same turns. The
-/// guide origin `+0x798/+0x79C/+0x7A0` becomes `out`: x takes
-/// `origin.x + 32.0 * sin`, y takes `origin.y + 32.0 * cos`, and z copies the
-/// origin unchanged. The export's `unaff_GQR3`/`ldexpf` blocks are cosmetic.
+/// Writes a point 32 units from the cannon's muzzle base at the aim angle into the out vector,
+/// using the sine for the first component and the cosine for the second.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3570` at `0x80AF3570` (196 bytes)
@@ -1742,10 +1817,10 @@ pub unsafe fn da_en_remocon_cannon_setup_guide(actor: usize, player: u32) {
 /// high - both `qr3` widens, the `32.0` radius and the three stores are
 /// literal; the trig helpers are already translated.
 pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
-    let turns = platform::read_u16(src + 0x7A4) as f32 * read_f32(crate::platform::rel(W154_F32_80B313D4));
+    let turns = platform::read_u16(src + 0x7A4) as f32 * ro_f32(F_0_003906_2);
     let sine = w141_sin16(turns);
     let cosine = w141_cos16(turns);
-    let radius = read_f32(crate::platform::rel(W154_F32_80B313B0));
+    let radius = ro_f32(F_32);
 
     // observed: the stores run `+8`, `+0`, `+4`.
     write_f32(out + 8, read_f32(src + 0x7A0));
@@ -1755,12 +1830,8 @@ pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
 
 // --- 136c.5 `0x80AF42C0` cannon-sweep tail helper ----------------------------
 
-/// Sweeps the guide angle back to zero and retires to `0x80B779F0`.
-///
-/// The `+0x544` owner step runs, then [`W154_FN_80AF3840`] steps `+0x7A4`
-/// toward `0` by `0x400` and reports arrival. Only when it arrives **and** the
-/// `+0x8C4` controller answers non-zero does the actor switch to
-/// `0x80B779F0` and clear the `+0xB50` byte.
+/// Fire-end state: once the wait has run out and the model animation has stopped, returns to the
+/// wait state and clears the latch.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af42c0` at `0x80AF42C0` (132 bytes)
@@ -1782,26 +1853,20 @@ pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
 /// has no export row and is decoded as the 16-byte `0x8015F4F0` tail thunk
 /// (`extsh r4` / `li r5,0x400` / `+0x7A4`).
 pub unsafe fn da_en_remocon_cannon_execute_state_fire_end(this: usize) {
-    let owner = crate::game::layouts::DaEnRemoconCannon::at(this as usize).unk_544() as usize;
+    let cannon = DaEnRemoconCannon::at(this);
+    let owner = cannon.body() as usize;
     call1(platform::read_u32(owner + 0x1C) as usize, (this + 0x544) as u32);
 
-    let arrived = call2(crate::platform::rel(W154_FN_80AF3840), this as u32, 0);
-    if arrived != 0 && call1(FN_80169020, (this + 0x8C4) as u32) != 0 {
-        w130_state_call(this, crate::platform::rel(W154_STATE_80B779F0));
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_b50(0);
+    let arrived = call2(rel(W154_FN_80AF3840), this as u32, 0);
+    if arrived != 0 && call1(FANM_IS_STOP, cannon.body_anm_addr()) != 0 {
+        w130_state_call(this, rel(STATE_WAIT));
+        cannon.set_latched(0);
     }
 }
 
 // --- 137c.2 `0x80AF3850` burst-cannon steer-target snap ---------------------
 
-/// Snaps the burst cannon's guide angle to the nearest multiple of `800`.
-///
-/// The angle comes from [`fn_80af38b0`] (clamped to `-13500..=13500`) and is
-/// first biased by `+400` for a non-negative value or `-400` for a negative
-/// one; the biased value is then divided by `800` with the compiler's
-/// `0x51EB851F` reciprocal-multiply sequence, which truncates toward zero, and
-/// multiplied back. The result is a `s16` angle: `-1200 -> -1600`,
-/// `-1199 -> -800`, `399 -> 0`, `400 -> 800`, `13500 -> 13600`.
+/// Returns the aim angle for the head player, rounded to the nearest 800-unit step.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3850` at `0x80AF3850` (88 bytes)
@@ -1828,7 +1893,7 @@ pub unsafe fn da_en_remocon_cannon_execute_state_fire_end(this: usize) {
 /// are literal, and the only callee is translated ([`fn_80af38b0`]).
 pub unsafe fn fn_80af3850(this: usize) -> i32 {
     // observed: `bl 0x80AF38B0` then `extsh r0,r0` on the `r3` result.
-    let value = (platform::in_frame(crate::platform::rel(0x80AF_38B0u32), || fn_80af38b0(this)) as u16) as i16;
+    let value = (platform::in_frame(rel(0x80AF_38B0u32), || fn_80af38b0(this)) as u16) as i16;
     // observed: `addi r0,r3,-400` / `addi r0,r3,400` with `blt` between them.
     let biased = if value < 0 {
         value.wrapping_sub(400)
@@ -1844,12 +1909,7 @@ pub unsafe fn fn_80af3850(this: usize) -> i32 {
 
 // --- 137f.2 `0x80AF3840` guide-angle step thunk -----------------------------
 
-/// Steps the `+0x7A4` guide angle toward an incoming halfword and returns the
-/// step helper's verdict.
-///
-/// `r4` is sign-extended from its low half with `extsh`, `r5` is the literal
-/// `400` (the step bound) and `r3` is the address of the angle, then
-/// the 16-byte body tail-branches to `0x8015F4F0`.
+/// Turns the aim angle toward the given angle at 400 units per step.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af3840` at `0x80AF3840` (16 bytes)
@@ -1874,7 +1934,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a964e0(this: usize, angle: i32) -> u3
     // observed: `extsh r4,r4` / `li r5,400` / `addi r3,r3,0x7A4`.
     let halfword = (angle as u16) as i16;
     call3(
-        FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         (this + 0x7A4) as u32,
         (halfword as i32) as u32,
         400,
@@ -1882,10 +1942,8 @@ pub unsafe fn da_en_remocon_cannon_undef_80a964e0(this: usize, angle: i32) -> u3
 }
 
 
-/// `obj_tobira` registration/dispose callback.
-///
-/// Re-initialises the descriptor name through `0x8015F800` and, for a positive
-/// mode, hands the descriptor to `0x802B9280` for retirement.
+/// Destroys a state object with its destructor and frees it when the mode is positive; returns the
+/// object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af4bf0` at `0x80AF4BF0` (88 bytes)
@@ -1909,15 +1967,15 @@ pub unsafe fn da_en_remocon_cannon_undef_80a964e0(this: usize, angle: i32) -> u3
 /// high - the guard, the comma-operator order and both calls are literal.
 pub unsafe fn fn_80af4bf0(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
 }
 
-/// Deleting-destructor forwarder of the `obj_tobira` block.
+/// Calls one interface slot of the object passed as param_1, using param_2 as the argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af4d10` at `0x80AF4D10` (48 bytes)
@@ -1943,7 +2001,7 @@ pub unsafe fn fn_80af4d10(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the `obj_tobira` deleting-destructor forwarder.
+/// Calls a second interface slot of the object passed as param_1, using param_2 as the argument.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af4d40` at `0x80AF4D40` (48 bytes)
@@ -1969,8 +2027,8 @@ pub unsafe fn fn_80af4d40(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 
-/// `Wm_en_burst_m` constructor: allocates `0xB60` bytes and initialises the
-/// model, animation and two `0x128`-byte sub-objects.
+/// Constructs a new Remocon cannon actor: the enemy base, heap, model, animation holders, the two
+/// background chains, the guide and the two effect parts; returns the new actor or 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af20f0` at `0x80AF20F0` (348 bytes)
@@ -1994,49 +2052,49 @@ pub unsafe fn fn_80af4d40(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - every allocation, initialiser and vtable store is literal.
 pub unsafe fn da_en_remocon_cannon_c_class_init() -> usize {
-    let this = call1(FN_801628C0, 0xB60) as usize;
+    let this = call1(F_BASE_NW, 0xB60) as usize;
     if this != 0 {
-        call1(FN_80094E80, this as u32);
-        platform::write_u32(this + crate::game::layouts::DaEnRemoconCannon::OFFSET_VPTR, crate::platform::rel(BURST_VT_CLASS));
-        call1(FN_80069020, (this + 0x524) as u32);
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_540(0);
-        call1(FN_80169CD0, (this + 0x544) as u32);
+        call1(D_EN_CT, this as u32);
+        platform::write_u32(this + crate::game::layouts::DaEnRemoconCannon::OFFSET_VPTR, rel(BURST_VT_CLASS));
+        call1(D_HEAP_ALLOCATOR_CT, (this + 0x524) as u32);
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_res_file(0);
+        call1(MDL_CT, (this + 0x544) as u32);
         platform::write_u32(this + 0x584, BURST_ANIM_VT_TEMP);
         platform::write_u32(this + 0x588, 0);
         platform::write_u32(this + 0x58C, 0);
-        call1(FN_8016A5E0, (this + 0x590) as u32);
+        call1(M_ALLOCATOR_CT, (this + 0x590) as u32);
         platform::write_u32(this + 0x584, BURST_ANIM_VT_HOLDER);
         platform::write_u32(this + 0x5AC, 0);
-        call1(FN_8007F7A0, (this + 0x5B0) as u32);
-        call1(FN_8007F7A0, (this + 0x694) as u32);
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_7a4(0);
+        call1(D_BG_CTR_CT, (this + 0x5B0) as u32);
+        call1(D_BG_CTR_CT, (this + 0x694) as u32);
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_aim_angle(0);
         platform::write_u32(this + 0x7BC, 0);
-        call1(FN_80169CD0, (this + 0x7C0) as u32);
-        call1(FN_80168D10, (this + 0x800) as u32);
-        platform::write_u32(this + 0x800, crate::platform::rel(BURST_VT_SUB));
+        call1(MDL_CT, (this + 0x7C0) as u32);
+        call1(FANM_CT, (this + 0x800) as u32);
+        platform::write_u32(this + 0x800, rel(BURST_VT_SUB));
         platform::write_u32(this + 0x838, 0);
         platform::write_u32(this + 0x83C, BURST_ANIM_VT_TEMP);
         platform::write_u32(this + 0x840, 0);
         platform::write_u32(this + 0x844, 0);
-        call1(FN_8016A5E0, (this + 0x848) as u32);
+        call1(M_ALLOCATOR_CT, (this + 0x848) as u32);
         platform::write_u32(this + 0x83C, BURST_ANIM_VT_SECOND);
         platform::write_u32(this + 0x864, 0);
-        platform::write_u32(this + 0x88C, crate::platform::rel(BURST_VT_CALLBACK));
+        platform::write_u32(this + 0x88C, rel(BURST_VT_CALLBACK));
         platform::write_u32(this + 0x890, this as u32);
-        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_unk_894(0);
+        crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_texpat_res(0);
         platform::write_u32(this + 0x898, BURST_ANIM_VT_TEMP);
         platform::write_u32(this + 0x89C, 0);
         platform::write_u32(this + 0x8A0, 0);
-        call1(FN_8016A5E0, (this + 0x8A4) as u32);
+        call1(M_ALLOCATOR_CT, (this + 0x8A4) as u32);
         platform::write_u32(this + 0x898, BURST_ANIM_VT_SECOND);
         platform::write_u32(this + 0x8C0, 0);
-        call1(FN_80168D10, (this + 0x8C4) as u32);
-        platform::write_u32(this + 0x8C4, crate::platform::rel(BURST_VT_SUB));
+        call1(FANM_CT, (this + 0x8C4) as u32);
+        platform::write_u32(this + 0x8C4, rel(BURST_VT_SUB));
         call5(
-            FN_802DC9A0,
+            CONSTRUCT_ARRAY,
             (this + 0x8FC) as u32,
-            crate::platform::rel(BURST_FN_80AF2290) as u32,
-            crate::platform::rel(0x80A0_5DF0),
+            rel(BURST_FN_80AF2290) as u32,
+            rel(0x80A0_5DF0),
             0x128,
             2,
         );
@@ -2044,7 +2102,8 @@ pub unsafe fn da_en_remocon_cannon_c_class_init() -> usize {
     this
 }
 
-/// Constructor of the `0x128`-byte sub-object stored at `+0x8FC`.
+/// Constructs one of the cannon's effect parts: runs the effect base constructor, sets its vtable
+/// and clears its motion fields.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af2290` at `0x80AF2290` (88 bytes)
@@ -2068,19 +2127,19 @@ pub unsafe fn da_en_remocon_cannon_c_class_init() -> usize {
 pub unsafe fn fn_80af2290(this: usize) -> usize {
     // observed 0x80AF2290: the export prints `func_0x802d7aa0()`, but `r3`
     // still holds `this`, which `0x802D7AA0` initialises as its object.
-    call1(FN_802D7AA0, this as u32);
-    platform::write_u32(this, BURST_SUB_VT);
+    call1(EFFECT_CT, this as u32);
+    RemoconPart::at(this).set_vtable(BURST_SUB_VT);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(f32::from_bits(0));
     crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(f32::from_bits(0));
-    platform::write_u8(this + 0x11C, 0);
-    platform::write_u8(this + 0x11D, 0);
+    RemoconPart::at(this).set_unk_11c(0);
+    RemoconPart::at(this).set_unk_11d(0);
     crate::game::layouts::DBaseActor::at(this as usize).set_flags_120(0);
-    platform::write_u32(this + 0x124, 0);
+    RemoconPart::at(this).set_unk_124(0);
     this
 }
 
-/// Initialises the cannon sub-object at `+0x7BC` (model, guide node and two
-/// clip params).
+/// Creates the guide: loads the MG_remo_cannon model and guide animations, attaches them to the
+/// cannon's heap and sets the guide's scale to 1.0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af22f0` at `0x80AF22F0` (268 bytes)
@@ -2103,53 +2162,53 @@ pub unsafe fn fn_80af2290(this: usize) -> usize {
 /// is inferred to be an animation blend triple.
 pub unsafe fn fn_80af22f0(this: usize, holder: usize) {
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(BURST_DAT_8042A038).wrapping_add(4),
-        crate::platform::rel(BURST_NAME_MODEL),
-        crate::platform::rel(BURST_MODEL_RESOURCE),
+        rel(BURST_NAME_MODEL),
+        rel(BURST_MODEL_RESOURCE),
     );
     platform::write_u32(this, resource);
-    let guide = call2(FN_80239E30, this as u32, crate::platform::rel(BURST_NAME_GUIDE));
-    let mut guide_word = crate::platform::GuestLocal::new( [guide]);
+    let guide = call2(RES_FILE_GET_RES_MDL, this as u32, rel(BURST_NAME_GUIDE));
+    let mut guide_word = GuestLocal::new([guide]);
     call6(
-        FN_80169D90,
-        (this + 4) as u32,
+        MDL_CREATE,
+        RemoconGuide::at(this).model_addr(),
         guide_word.as_mut_ptr() as u32,
         holder as u32,
         0x23,
         1,
         0,
     );
-    let mut clip = call2(FN_8023A0B0, this as u32, crate::platform::rel(BURST_NAME_GUIDE_WAIT));
-    let mut clip_pair = crate::platform::GuestLocal::new( [guide, clip]);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, this as u32, rel(BURST_NAME_GUIDE_WAIT));
+    let mut clip_pair = GuestLocal::new([guide, clip]);
     call5(
-        FN_801650D0,
-        (this + 0x44) as u32,
+        ANM_CHR_CREATE,
+        RemoconGuide::at(this).anm_addr(),
         clip_pair.as_mut_ptr() as u32,
         clip_pair.as_mut_ptr().add(1) as u32,
         holder as u32,
         0,
     );
-    let node = call2(FN_8023A200, this as u32, crate::platform::rel(BURST_NAME_GUIDE));
-    platform::write_u32(this + 0x7C, node);
-    let mut node_pair = crate::platform::GuestLocal::new( [guide, node]);
-    let mut node_word = crate::platform::GuestLocal::new( [node]);
+    let node = call2(RES_FILE_GET_RES_ANM_TEX_PAT, this as u32, rel(BURST_NAME_GUIDE));
+    RemoconGuide::at(this).set_tex_pat_res(node);
+    let mut node_pair = GuestLocal::new([guide, node]);
+    let mut node_word = GuestLocal::new([node]);
     call6(
-        FN_80166830,
-        (this + 0x80) as u32,
+        ANM_TEX_PAT_CREATE,
+        RemoconGuide::at(this).tex_pat_addr(),
         node_pair.as_mut_ptr() as u32,
         node_word.as_mut_ptr() as u32,
         holder as u32,
         0,
         1,
     );
-    let one = read_f32(crate::platform::rel(0x80B3_139C));
+    let one = ro_f32(F_1);
     crate::game::layouts::DBaseActor::at(this as usize).prev_pos().set_z(one);
     crate::game::layouts::DBaseActor::at(this as usize).pos_change().set_x(one);
     crate::game::layouts::DBaseActor::at(this as usize).pos_change().set_y(one);
 }
 
-/// Samples the `mark` node of the cannon model into an output vector.
+/// Writes the world position of the model's mark node into the out vector.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af45b0` at `0x80AF45B0` (124 bytes)
@@ -2170,23 +2229,23 @@ pub unsafe fn fn_80af22f0(this: usize, holder: usize) {
 /// medium - the call chain is literal; the `+0xC` field is used as the node
 /// index, which is the only reading consistent with the following sample call.
 pub unsafe fn fn_80af45b0(out: usize, actor: usize) {
-    let mut holder = crate::platform::GuestLocal::new( call1(FN_80168400, (actor + 0x544) as u32));
+    let mut holder = GuestLocal::new(call1(BMDL_GET_RES_MDL, (actor + 0x544) as u32));
     let node = call2(
-        BURST_FN_8023B200,
-        ((holder.as_mut_ptr() as *mut u32)) as u32,
-        crate::platform::rel(BURST_NAME_MARK),
+        RES_MDL_GET_RES_NODE,
+        holder.as_mut_ptr() as u32,
+        rel(BURST_NAME_MARK),
     ) as usize;
     let index = if node == 0 {
         0
     } else {
         platform::read_u32(node + 0xC)
     };
-    let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
+    let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
-        FN_80168180,
+        BMDL_GET_NODE_WORLD_MTX,
         (actor + 0x544) as u32,
         index,
         matrix.as_mut_ptr() as u32,
     );
-    call2(FN_8016F130, matrix.as_mut_ptr() as u32, out as u32);
+    call2(M_MTX_MULT_VEC_ZERO, matrix.as_mut_ptr() as u32, out as u32);
 }

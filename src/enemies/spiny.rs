@@ -1,16 +1,29 @@
-//! `daEnTogezo_c`: 10 functions.
-//!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! daEnTogezo_c: the Spiny (Togezo) enemy in src/enemies/spiny.rs; its finalise step seeds the collision set and the body sensors.
+//! Its Hold_Jugem state (held by a Jugem cloud) is registered in register_togezo_states with callback fn_80b151b0.
+//! The same file also holds the Tekkyu actor (daEnTogeTekkyu_c, 0x9E0 bytes, vtable 0x80B694BC): alloc_toge_tekkyu_actor builds it, and fn_80b147d0 sets up its four variants.
+//! fn_80b14c70 and fn_80b14f70 are Tekkyu methods that copy a partner's position or test its state name.
+//! Start at da_en_togezo_finalize_state_hold_jugem for the Spiny setup and fn_80b147d0 for the Tekkyu variants.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnTogezo};
+use super::common_ag::*;
+use crate::platform::rel;
+
+// Module data the code reads, and the addresses of its strings and state IDs.
+const F_0: usize = EN66_DAT_80B321A8;
+const F_6: usize = EN66_DAT_80B321AC;
+const F_1940: usize = EN66_DAT_80B321B0;
+const STATE_HOLD_JUGEM: u32 = 0x80B7_8E78;
+const STR_DA_EN_TOGEZO_C_STATE_ID_HOLD_JUGEM: u32 = 0x80B6_9804;
+const STATE_HOLD_JUGEM_2: usize = EN66_DAT_80B78E78;
+const STATE_HOLD_JUGEM_3: u32 = W145_CLIP_80B78E78;
 
 
-/// Seeds the actor's rotation block from the packed constant record at
-/// `0x802EE810`, installs the attitude and animation helpers and forces the
-/// three animation scales negative.
+/// Finalises the Spiny's hold state: loads the collision record into the actor, creates the
+/// collision set and the three sensor objects, sets the two collision-control floats and the body's
+/// z position, and forces the three animation scale words negative.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b14db0` at `0x80B14DB0` (252 bytes)
@@ -34,9 +47,12 @@ use crate::game::enemies::*;
 /// high - every offset, global and call is literal; only the meaning of the
 /// constant record is unknown.
 pub unsafe fn da_en_togezo_finalize_state_hold_jugem(this: usize) {
+    let toge = DaEnTogezo::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
     // observed: a packed constant record - word, word, word, word, byte, byte,
     // word, word, half-word, word - with two bytes of padding.
-    platform::write_u32(this + 0x5F0, platform::read_u32(EN66_DAT_802EE810));
+    platform::write_u32(toge.collision_desc_addr() as usize, platform::read_u32(EN66_DAT_802EE810));
     platform::write_u32(this + 0x5F4, platform::read_u32(EN66_DAT_802EE814));
     platform::write_u32(this + 0x5F8, platform::read_u32(EN66_DAT_802EE818));
     platform::write_u32(this + 0x5FC, platform::read_u32(EN66_DAT_802EE81C));
@@ -48,37 +64,36 @@ pub unsafe fn da_en_togezo_finalize_state_hold_jugem(this: usize) {
     platform::write_u32(this + 0x610, platform::read_u32(EN66_DAT_802EE830));
 
     call3(
-        EN66_FN_8008C3E0,
-        (this + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         this as u32,
-        (this + 0x5F0) as u32,
+        toge.collision_desc_addr(),
     );
-    call1(EN66_FN_8008C330, (this + 0x148) as u32);
+    call1(D_CC_ENTRY, act.cc().addr);
 
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_20(f32::from_bits(platform::read_u32(crate::platform::rel(EN66_DAT_80B321A8))));
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_24(f32::from_bits(platform::read_u32(crate::platform::rel(EN66_DAT_80B321AC))));
+    act.cc().set_unk_20(ro_f32(F_0));
+    act.cc().set_unk_24(ro_f32(F_6));
 
-    let first = platform::read_u32(this + 0x614) | 0x8000_0000;
-    let second = platform::read_u32(this + 0x620) | 0x8000_0000;
-    let third = platform::read_u32(this + 0x630) | 0x8000_0000;
-    platform::write_u32(this + 0x614, first);
-    platform::write_u32(this + 0x620, second);
-    platform::write_u32(this + 0x630, third);
+    let first = platform::read_u32(toge.bc_sensor_2_addr() as usize) | 0x8000_0000;
+    let second = platform::read_u32(toge.bc_sensor_1_addr() as usize) | 0x8000_0000;
+    let third = platform::read_u32(toge.bc_sensor_3_addr() as usize) | 0x8000_0000;
+    platform::write_u32(toge.bc_sensor_2_addr() as usize, first);
+    platform::write_u32(toge.bc_sensor_1_addr() as usize, second);
+    platform::write_u32(toge.bc_sensor_3_addr() as usize, third);
 
     call5(
-        EN66_FN_8006D090,
-        (this + 0x1EC) as u32,
+        D_BC_SET,
+        act.bc().addr,
         this as u32,
-        (this + 0x620) as u32,
-        (this + 0x614) as u32,
-        (this + 0x630) as u32,
+        toge.bc_sensor_1_addr(),
+        toge.bc_sensor_2_addr(),
+        toge.bc_sensor_3_addr(),
     );
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(EN66_DAT_80B321B0))));
+    body.pos().set_z(ro_f32(F_1940));
 }
 
 
-/// Registers the single `daEnTogezo_c` state `Hold_Jugem` (held by a
-/// Jugem/cloud), with vtable `0x80B69828` and callback `0x80B151B0`.
+/// Registers the Spiny's single state, Hold_Jugem, with its parameter block and callback.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b150a0` at `0x80B150A0` (268 bytes)
@@ -95,23 +110,18 @@ pub unsafe fn da_en_togezo_finalize_state_hold_jugem(this: usize) {
 /// high - one `daEnTogezo_c::StateID_Hold_Jugem` string.
 pub unsafe fn register_togezo_states() {
     register_state(
-        crate::platform::rel(0x80B7_8E68),
-        crate::platform::rel(0x80B7_8E78),
-        crate::platform::rel(0x80B6_9804), // StateID_Hold_Jugem
-        crate::platform::rel(0x80B6_9828),
-        crate::platform::rel(0x80B6_97E0),
-        crate::platform::rel(0x80B1_51B0),
+        rel(0x80B7_8E68),
+        rel(STATE_HOLD_JUGEM as usize),
+        rel(STR_DA_EN_TOGEZO_C_STATE_ID_HOLD_JUGEM as usize), // StateID_Hold_Jugem
+        rel(0x80B6_9828),
+        rel(0x80B6_97E0),
+        rel(0x80B1_51B0),
         None,
     );
 }
 
-/// Allocates and constructs one `daEnTogeTekkyu_c` actor (size `0x9E0`).
-///
-/// This class uses base constructor `0x80037EF0` and a temporary vtable
-/// `0x803063F8`. Observed layout: model at `+0x7DC`, owner at `+0x7FC`, a
-/// `0x80B330E0` holder at `+0x83C`, an `0x8016A2F0` sub-object at `+0x878`,
-/// a `0x80329958` helper at `+0x89C` whose virtual slot `+0x98` is invoked
-/// immediately, then final vtable `0x80B694BC`.
+/// Allocates and constructs one Tekkyu actor, sets up its model, animator, helper objects and
+/// effect, and returns it (or 0 if the allocation fails).
 ///
 /// # Original
 /// - Ghidra: `FUN_80b146e0` at `0x80B146E0` (240 bytes)
@@ -132,19 +142,19 @@ pub unsafe fn register_togezo_states() {
 /// # Confidence
 /// high - allocation size, vtable stores and the virtual call are explicit.
 pub unsafe fn alloc_toge_tekkyu_actor() -> usize {
-    let base = call1(FN_801628C0, 0x9E0) as usize;
+    let base = call1(F_BASE_NW, 0x9E0) as usize;
     if base != 0 {
         call1(FN_80037EF0, base as u32);
         platform::write_u32(base + 0x60, 0x8030_63F8);
-        call1(FN_80069020, (base + 0x7DC) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, (base + 0x7DC) as u32);
         platform::write_u32(base + 0x7F8, 0);
-        call1(FN_80169CD0, (base + 0x7FC) as u32);
-        call1(FN_80168D10, (base + 0x83C) as u32);
-        platform::write_u32(base + 0x83C, crate::platform::rel(0x80B3_30E0));
+        call1(MDL_CT, (base + 0x7FC) as u32);
+        call1(FANM_CT, (base + 0x83C) as u32);
+        platform::write_u32(base + 0x83C, rel(0x80B3_30E0));
         platform::write_u32(base + 0x874, 0);
-        call1(FN_8016A2F0, (base + 0x878) as u32);
+        call1(SMDL_CT, (base + 0x878) as u32);
         platform::write_u16(base + 0x88C, 0);
-        call1(FN_802D7AA0, (base + 0x89C) as u32);
+        call1(EFFECT_CT, (base + 0x89C) as u32);
         platform::write_u32(base + 0x9B0, 0);
         platform::write_u32(base + 0x9B4, 0);
         platform::write_u8(base + 0x9B8, 0);
@@ -160,15 +170,14 @@ pub unsafe fn alloc_toge_tekkyu_actor() -> usize {
         let slot = platform::read_u32(helper_vtable + 0x98) as usize;
         call1(slot, (base + 0x89C) as u32);
 
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B6_94BC));
+        platform::write_u32(base + 0x60, rel(0x80B6_94BC));
         platform::write_u32(base + 0x9D4, 0);
     }
     base
 }
 
-/// `daEnTogezo_c` state callback.
-///
-/// Installed by [`register_togezo_states`] at `0x80B150A0`.
+/// State callback: runs the state object's destructor and, when the mode is positive, deletes the
+/// object; returns the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b151b0` at `0x80B151B0` (88 bytes)
@@ -192,16 +201,16 @@ pub unsafe fn alloc_toge_tekkyu_actor() -> usize {
 /// high - the callback shape is identical to the other translated tables.
 pub unsafe fn fn_80b151b0(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
 }
 
-/// Copies the referenced actor's position and facing half-word into this
-/// actor's motion fields.
+/// Tekkyu method that copies the position and facing of a partner actor, found by its stored
+/// handle, into its own position and facing fields when the enable byte is set.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b14c70` at `0x80B14C70` (100 bytes)
@@ -225,7 +234,7 @@ pub unsafe fn fn_80b151b0(state: usize, mode: i32) -> usize {
 /// and `+0x9D8` is inferred.
 pub unsafe fn fn_80b14c70(this: usize) {
     if platform::read_u8(this + 0x9D8) != 0 {
-        let source = call1(EN66_FN_80162D00, platform::read_u32(this + 0x9D4));
+        let source = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(this + 0x9D4));
         if source != 0 {
             let source = source as usize;
             platform::write_u32(this + 0xAC, platform::read_u32(source + 0x7F8));
@@ -236,11 +245,8 @@ pub unsafe fn fn_80b14c70(this: usize) {
     }
 }
 
-/// Returns whether the `+0x394` owner's name object compares equal to the
-/// descriptor `0x80B78E78`.
-///
-/// The export implements the equality as `countLeadingZeros((-x | x) >> 31)
-/// >> 5`, which is the compiler's `x == 0`.
+/// Tekkyu method that asks its embedded state holder for its name and returns 1 when the name check
+/// against the Hold_Jugem descriptor reports no match.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b14f70` at `0x80B14F70` (88 bytes)
@@ -270,17 +276,16 @@ pub unsafe fn fn_80b14f70(this: usize) -> u32 {
     let owner_vtable = platform::read_u32(owner) as usize;
     let get_name = platform::read_u32(owner_vtable + 0x28) as usize;
     let name_object = call1(get_name, owner as u32) as usize;
-    let name_vtable = platform::read_u32(name_object) as usize;
     let compare = call2(
-        platform::read_u32(name_vtable + 0x14) as usize,
+        vmethod(name_object, 0, 0x14),
         name_object as u32,
-        crate::platform::rel(EN66_DAT_80B78E78) as u32,
+        rel(STATE_HOLD_JUGEM_2) as u32,
     );
     (compare == 0) as u32
 }
 
-/// Deleting-destructor forwarder of the door actor; one of the block's
-/// 48-byte thunks.
+/// Forwards a deleting-destructor call to an interface sub-object at offset 0x18 of the given
+/// object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b152d0` at `0x80B152D0` (48 bytes)
@@ -303,7 +308,8 @@ pub unsafe fn fn_80b152d0(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of [`fn_80b152d0`].
+/// Forwards a deleting-destructor call to an interface sub-object at offset 0x24 of the given
+/// object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b15300` at `0x80B15300` (48 bytes)
@@ -328,15 +334,10 @@ pub unsafe fn fn_80b15300(param_1: u32, param_2: u32) {
 
 // --- 127b.3 `0x80B147D0` `daEnTogeTekkyu_c` variant initialiser -------------
 
-/// Initialises one of the four `daEnTogeTekkyu_c` variants.
-///
-/// Variant `u32[this+4] & 3` selects one of four straight-line arms. Variants
-/// 0, 2 and 3 install the shared collision descriptor at `+0x5F0` and copy the
-/// `0x802EE7A0` animation block; variant 1 skips the collision work and copies
-/// the `0x802EE7E0` block instead. Variants 0, 2 and 3 also resolve the facing
-/// side through `0x80096240`, write the clip through vtable `+0xD4`, and seed
-/// the mode word `+0x77C`. The tail binds the `+0x614` block to the `+0x1EC`
-/// segment record and copies the x coordinate into `+0x238`.
+/// Initialises a Tekkyu actor for its variant (low two bits of its variant word): variants 0, 2 and
+/// 3 install the collision set and the animation block and pick a side, variant 1 loads a different
+/// block, and each variant plays one clip and sets its mode word; then it sets up the body set and
+/// copies the x position into a float field.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b147d0` at `0x80B147D0` (1184 bytes)
@@ -366,14 +367,14 @@ pub unsafe fn fn_80b147d0(this: usize) {
     if variant == 0 {
         w145_copy_collision_descriptor(this);
         call3(
-            W145_FN_8008C3E0,
+            D_CC_SET,
             (this + 0x148) as u32,
             this as u32,
             (this + 0x5F0) as u32,
         );
-        call1(W145_FN_8008C330, (this + 0x148) as u32);
+        call1(D_CC_ENTRY, (this + 0x148) as u32);
         w145_copy_anim_block(this, W145_DAT_802EE7A0);
-        let side = call2(W145_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
+        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
         platform::write_u8(this + 0x348, side);
         platform::write_u8(this + 0x7C4, 0);
         platform::write_u32(this + 0x77C, 1);
@@ -386,44 +387,44 @@ pub unsafe fn fn_80b147d0(this: usize) {
         w145_copy_anim_block(this, W145_DAT_802EE7E0);
         platform::write_u8(this + 0x7C4, 0);
         platform::write_u32(this + 0x77C, 2);
-        let _ = w144_actor_vcall1(this as u32, 0xD4, crate::platform::rel(W145_CLIP_80B78E78));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, rel(STATE_HOLD_JUGEM_3));
     } else if variant == 2 {
         w145_copy_collision_descriptor(this);
         call3(
-            W145_FN_8008C3E0,
+            D_CC_SET,
             (this + 0x148) as u32,
             this as u32,
             (this + 0x5F0) as u32,
         );
-        call1(W145_FN_8008C330, (this + 0x148) as u32);
+        call1(D_CC_ENTRY, (this + 0x148) as u32);
         w145_copy_anim_block(this, W145_DAT_802EE7A0);
-        let side = call2(W145_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
+        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
         platform::write_u8(this + 0x348, side);
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(W145_F32_80B321A8)));
+        write_f32(this + 0xEC, ro_f32(F_0));
         platform::write_u8(this + 0x7C4, 0);
         platform::write_u32(this + 0x77C, 0);
         let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_803539E4);
     } else {
         w145_copy_collision_descriptor(this);
         call3(
-            W145_FN_8008C3E0,
+            D_CC_SET,
             (this + 0x148) as u32,
             this as u32,
             (this + 0x5F0) as u32,
         );
-        call1(W145_FN_8008C330, (this + 0x148) as u32);
+        call1(D_CC_ENTRY, (this + 0x148) as u32);
         w145_copy_anim_block(this, W145_DAT_802EE7A0);
-        let side = call2(W145_FN_80096240, this as u32, (this + 0xAC) as u32) as u8;
+        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
         platform::write_u8(this + 0x348, side);
         platform::write_u16(this + 0x100, 0x8000);
-        write_f32(this + 0xEC, read_f32(crate::platform::rel(W145_F32_80B321A8)));
+        write_f32(this + 0xEC, ro_f32(F_0));
         platform::write_u8(this + 0x7C4, 1);
         platform::write_u32(this + 0x77C, 0);
         let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_803539E4);
     }
 
     call5(
-        W145_FN_8006D090,
+        D_BC_SET,
         (this + 0x1EC) as u32,
         this as u32,
         (this + 0x620) as u32,
@@ -435,12 +436,8 @@ pub unsafe fn fn_80b147d0(this: usize) {
 
 // --- 137c.5 `0x80B14D80` thrown-object request, factory id `0x39` -----------
 
-/// Requests one thrown object at `out` from the actor's mode word.
-///
-/// `mode` is masked with `0x1113` (bits 0, 1, 4, 8 and 12) and bit 15 is set,
-/// so the shipped callers' `0x1`/`0x11`/`0x21`/`0x31` values become the
-/// resource words `0x8001`/`0x8011`/`0x8021`/`0x8011`. The `andi.` sets CR0 but
-/// nothing reads it, so it is a plain mask.
+/// Requests a new object from the actor factory (class 0x39) at the given position, with the mode
+/// bits masked to a resource word, and returns it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b14d80` at `0x80B14D80` (28 bytes)
@@ -466,5 +463,5 @@ pub unsafe fn fn_80b147d0(this: usize) {
 pub unsafe fn fn_80b14d80(out: usize, mode: u32) -> usize {
     // observed: `andi. r0,r4,0x1113` / `ori r4,r0,0x8000`.
     let resource = (mode & 0x1113) | 0x8000;
-    call5(FN_80064610, 0x39, resource, out as u32, 0, 0) as usize
+    call5(D_ACTOR_CONSTRUCT, 0x39, resource, out as u32, 0, 0) as usize
 }

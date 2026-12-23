@@ -1,26 +1,49 @@
 {
   "name": "daEnShell_c",
   "base": "dEn_c",
-  "size": null,
   "vptr": 96,
   "fields": [
     {
-      "offset": 96,
+      "offset": 1320,
       "size": 4,
-      "type": "vptr",
-      "name": "vtable"
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "dHeapAllocator_c::createFrmHeap (0x800690C0) and adjustFrmHeap (0x800690E0) on +0x528 in fn_800381b0; dHeapAllocator_c::__dt (0x80069060) with -1 on +0x528 in fn_80038080; size up to the next field at 0x544"
     },
     {
       "offset": 1348,
       "size": 4,
       "type": "u32",
-      "name": "unk_544"
+      "name": "archive",
+      "note": "result of dRes_c::getRes (0x800DF180) stored in fn_800381b0; receiver of ResFile::GetResMdl (0x80239E30), GetResAnmChr (0x8023A0B0) and GetResAnmTexPat (0x8023A200)"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "m3d::mdl_c::create (0x80169D90) on +0x548 in fn_800381b0; m3d::mdl_c::__dt (0x80169D20) in fn_80038080; scene-leaf calls 0x8016A170, 0x8016A150 and 0x8016A1A0 on +0x548 in fn_80038360; size up to 0x588"
+    },
+    {
+      "offset": 1416,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anim",
+      "note": "m3d::anmChr_c::create (0x801650D0) on +0x588 in fn_800381b0 when the class id is 0x36 or 0x37; m3d::fanm_c::__dt (0x80168D80) on +0x588 in fn_80038080; size up to 0x5C0"
     },
     {
       "offset": 1472,
       "size": 4,
       "type": "u32",
-      "name": "unk_5c0"
+      "name": "tex_pat_res",
+      "note": "GetResAnmTexPat result (0x8023A200) stored by fn_800381b0; passed to anmTexPat create (0x80166830) and setAnm (0x80166BD0) in the same function"
+    },
+    {
+      "offset": 1476,
+      "size": 80,
+      "type": "anmTexPat_c",
+      "name": "tex_pat",
+      "note": "m3d::anmTexPat_c::create (0x80166830) on +0x5C4 in fn_800381b0, then setAnm, setFrame and 0x80166F10 on it; released by 0x80166A70 with -1 in fn_80038080; size up to 0x614"
     },
     {
       "offset": 1556,
@@ -116,7 +139,8 @@
       "offset": 1978,
       "size": 2,
       "type": "u16",
-      "name": "unk_7ba"
+      "name": "pitch_extra",
+      "note": "lhz read in fn_80038360 and passed to the X-rotation helper 0x8016ECB0"
     },
     {
       "offset": 1980,
@@ -128,7 +152,8 @@
       "offset": 1982,
       "size": 2,
       "type": "u16",
-      "name": "unk_7be"
+      "name": "roll_angle",
+      "note": "lhz read in fn_80038360 and passed to the Z-rotation helper 0x8016EEF0"
     },
     {
       "offset": 1984,
@@ -146,19 +171,22 @@
       "offset": 1988,
       "size": 1,
       "type": "u8",
-      "name": "unk_7c4"
+      "name": "hold_flag",
+      "note": "set to 1 in fn_8003a0c0; tested in fn_80038360, where a non-zero value negates the second body angle and selects the lift value"
     },
     {
       "offset": 1992,
       "size": 4,
-      "type": "u32",
-      "name": "unk_7c8"
+      "type": "i32",
+      "name": "digit_word",
+      "note": "stored as the sign-extended partner digit by fn_8003ab80; read by fn_8003b020 and copied to the owner-player byte"
     },
     {
       "offset": 1996,
       "size": 4,
       "type": "u32",
-      "name": "unk_7cc"
+      "name": "holder_flag",
+      "note": "tested by fn_8003b6f0 to choose between releasing the holder (0x80065CB0) and allocating a new one (0x802B9210); cleared at the end of fn_8003b6f0"
     },
     {
       "offset": 2004,
