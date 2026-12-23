@@ -30604,7 +30604,7 @@ pub unsafe fn fn_800a4ce0(this: usize) {
         0,
         0,
     );
-    let part_vtable = DEnJrClownBase::at(this).unk_544() as usize;
+    let part_vtable = DEnJrClownBase::at(this).model() as usize;
     platform::call2(
         read_u32(part_vtable + 0x18) as usize,
         (this + DEnJrClownBase::OFFSET_MODEL) as u32,
