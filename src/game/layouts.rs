@@ -17407,8 +17407,8 @@ impl DDemoMessage {
     #[inline] pub unsafe fn latch(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_LATCH) }
     #[inline] pub unsafe fn set_latch(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_LATCH, v) }
     pub const OFFSET_UNK_260: usize = 0x260;
-    #[inline] pub unsafe fn unk_260(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_260) }
-    #[inline] pub unsafe fn set_unk_260(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_260, v) }
+    #[inline] pub unsafe fn unk_260(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_260) }
+    #[inline] pub unsafe fn set_unk_260(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_260, v) }
 }
 
 /// `dGameKeyCore_c`

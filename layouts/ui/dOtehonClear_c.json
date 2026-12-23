@@ -1,0 +1,55 @@
+{
+  "name": "dOtehonClear_c",
+  "base": "dBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 112,
+      "size": 60,
+      "type": "u8[60]",
+      "name": "state_mgr",
+      "evidence": "state manager; its sStateMethodUsr_FI_c at +0x18 is built by 0x8015FC90"
+    },
+    {
+      "offset": 180,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 181,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b5"
+    },
+    {
+      "offset": 644,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_284",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 662,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_296",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 663,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_297",
+      "evidence": "accessed through the pointer"
+    },
+    {
+      "offset": 664,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_298",
+      "evidence": "accessed through the pointer"
+    }
+  ]
+}
