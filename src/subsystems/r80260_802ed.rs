@@ -5243,9 +5243,9 @@ pub unsafe fn fn_8029f7e0(this: u32, param_2: u32, descriptor: u32) {
         platform::read_u32(descriptor as usize + 0x24) as usize + 0x14E,
     ) & 0x03;
     if mode == 1 {
-        platform::call3(0x8029_F900, this, param_2, descriptor);
-    } else {
         platform::call3(0x802A_1090, this, param_2, descriptor);
+    } else {
+        platform::call3(0x8029_F900, this, param_2, descriptor);
     }
 }
 
