@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnBlockMain, DaEnPataBlock, FBase};
+use crate::game::layouts::{DaEnPataBlockContact};
 
 
 /// Frame step that integrates the three offsets into the position block.
@@ -463,7 +464,7 @@ pub unsafe fn fn_80ade240(this: usize, clip: u32, blend: f32) {
 /// # Confidence
 /// high - the type test, both node ids and the flag `1` are literal.
 pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
-    if (platform::read_u16(contact + 8) as i16) != 0xD {
+    if (FBase::at(contact).profile_name() as i16) != 0xD {
         return;
     }
     if call2(W130_FN_80056CF0, contact as u32, 0x1C) == 0
@@ -500,12 +501,12 @@ pub unsafe fn fn_80addb40(actor: usize, contact: usize) {
 /// # Confidence
 /// high - the sentinel `-1`, both speed tests and the owner branch are literal.
 pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
-    if (platform::read_u16(contact + 8) as i16) != 0xD {
+    if (FBase::at(contact).profile_name() as i16) != 0xD {
         return;
     }
     let mut byte: i8 = -1;
     if call2(W130_FN_80056CF0, contact as u32, 0x45) == 0 {
-        if read_f32(crate::platform::rel(W130_DAT_80B30B38)) < read_f32(contact + 0xEC) {
+        if read_f32(crate::platform::rel(W130_DAT_80B30B38)) < DBaseActor::at(contact).speed().y() {
             let vtable = platform::read_u32(contact + 0x60) as usize;
             let cell = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
             byte = platform::read_u8(cell) as i8;
@@ -515,7 +516,7 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
         if owner == 0 {
             return;
         }
-        if read_f32(crate::platform::rel(W130_DAT_80B30B38)) < read_f32(owner + 0xEC) {
+        if read_f32(crate::platform::rel(W130_DAT_80B30B38)) < DBaseActor::at(owner).speed().y() {
             let vtable = platform::read_u32(contact + 0x60) as usize;
             let pick_owner = call1(
                 platform::read_u32(vtable + 0xE0) as usize,
@@ -557,18 +558,18 @@ pub unsafe fn fn_80addbd0(actor: usize, contact: usize) {
 /// # Confidence
 /// high - the three-way guard, the type window and the kind test are literal.
 pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
-    let flags = platform::read_u32(contact + 0x120);
+    let flags = DaEnPataBlockContact::at(contact).unk_120();
     let guarded = (flags & 0x800) == 0
         || call2(W130_FN_80065FC0, contact as u32, 0) != 0
-        || (platform::read_u8(contact + 0x175) as i8) != 9;
+        || (DaEnPataBlockContact::at(contact).unk_175()) != 9;
 
     let mut fire = false;
     if guarded {
-        let kind = platform::read_u16(contact + 8).wrapping_sub(0x36);
+        let kind = DaEnPataBlockContact::at(contact).unk_8().wrapping_sub(0x36);
         if kind < 5 {
-            let holder = platform::read_u32(contact + 0x394) as usize;
+            let holder = DaEnPataBlockContact::at(contact).unk_394() as usize;
             let owner =
-                call1(platform::read_u32(holder + 0x28) as usize, (contact + 0x394) as u32) as usize;
+                call1(platform::read_u32(holder + 0x28) as usize, (contact + DaEnPataBlockContact::OFFSET_UNK_394) as u32) as usize;
             let matched = call2(
                 platform::read_u32(platform::read_u32(owner) as usize + 0x14) as usize,
                 owner as u32,
@@ -581,7 +582,7 @@ pub unsafe fn fn_80addd10(actor: usize, contact: usize) {
     }
 
     if fire {
-        let vtable = platform::read_u32(contact + 0x60) as usize;
+        let vtable = DaEnPataBlockContact::at(contact).unk_60() as usize;
         let cell = call1(platform::read_u32(vtable + 0x6C) as usize, contact as u32) as usize;
         DActor::at(actor).set_owner_player((platform::read_u8(cell)) as i8);
         call2(crate::platform::rel(W130_FN_80ADDE10), actor as u32, 0);
@@ -708,23 +709,23 @@ pub unsafe fn fn_80add260() -> usize {
     call1(W130_FN_8007F7A0, (actor + 0x534) as u32);
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W130_VT_80B5F220));
     call1(W130_FN_80069020, (actor + 0x698) as u32);
-    platform::write_u32(actor + 0x6B4, 0);
-    call1(W130_FN_80169CD0, (actor + 0x6B8) as u32);
-    call1(W130_FN_80168D10, (actor + 0x6F8) as u32);
-    platform::write_u32(actor + 0x6F8, crate::platform::rel(W130_VT_80B330E0));
-    platform::write_u32(actor + 0x730, 0);
-    platform::write_u32(actor + 0x734, W130_VT_803295D8);
-    platform::write_u32(actor + 0x738, 0);
-    platform::write_u32(actor + 0x73C, 0);
+    DaEnPataBlock::at(actor).set_model(0);
+    call1(W130_FN_80169CD0, (actor + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
+    call1(W130_FN_80168D10, (actor + DaEnPataBlock::OFFSET_UNK_6F8) as u32);
+    DaEnPataBlock::at(actor).set_unk_6f8(crate::platform::rel(W130_VT_80B330E0));
+    DaEnPataBlock::at(actor).set_clip_group(0);
+    DaEnPataBlock::at(actor).set_unk_734(W130_VT_803295D8);
+    DaEnPataBlock::at(actor).set_unk_738(0);
+    DaEnPataBlock::at(actor).set_unk_73c(0);
     call1(W130_FN_8016A5E0, (actor + 0x740) as u32);
-    platform::write_u32(actor + 0x734, W130_VT_80329548);
-    platform::write_u32(actor + 0x75C, 0);
+    DaEnPataBlock::at(actor).set_unk_734(W130_VT_80329548);
+    DaEnPataBlock::at(actor).set_unk_75c(0);
     call1(W130_FN_800145B0, (actor + 0x760) as u32);
-    platform::write_u32(actor + 0x784, 0);
-    platform::write_u32(actor + 0x788, 0);
-    platform::write_u16(actor + 0x78C, 0);
+    DaEnPataBlock::at(actor).set_list_node(0);
+    DaEnPataBlock::at(actor).set_unk_788(0);
+    DaEnPataBlock::at(actor).set_bob_phase(0);
     call1(W130_FN_8007F7A0, (actor + 0x790) as u32);
-    platform::write_u32(actor + 0x874, 0);
+    DaEnPataBlock::at(actor).set_unk_874(0);
     actor
 }
 
