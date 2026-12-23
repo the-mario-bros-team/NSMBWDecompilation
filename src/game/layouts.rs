@@ -8184,16 +8184,16 @@ impl DaBombJrC {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub unsafe fn unk_544(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_544) }
-    #[inline] pub unsafe fn set_unk_544(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_544, v) }
-    pub const OFFSET_UNK_584: usize = 0x584;
-    #[inline] pub fn unk_584_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_584 as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_CHR_ANIM: usize = 0x584;
+    #[inline] pub fn chr_anim_addr(&self) -> u32 { self.addr + Self::OFFSET_CHR_ANIM as u32 }
     pub const OFFSET_UNK_5F4: usize = 0x5f4;
     #[inline] pub unsafe fn unk_5f4(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_5F4) }
     #[inline] pub unsafe fn set_unk_5f4(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_5F4, v) }
@@ -21995,10 +21995,10 @@ mod tests {
     #[test]
     fn da_bomb_jr_c_c_layout() {
         assert_eq!(DaBombJrC::SIZE, 0x7b0);
-        assert_eq!(DaBombJrC::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaBombJrC::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaBombJrC::OFFSET_UNK_544, 0x544);
-        assert_eq!(DaBombJrC::OFFSET_UNK_584, 0x584);
+        assert_eq!(DaBombJrC::OFFSET_ALLOCATOR, 0x524);
+        assert_eq!(DaBombJrC::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaBombJrC::OFFSET_MODEL, 0x544);
+        assert_eq!(DaBombJrC::OFFSET_CHR_ANIM, 0x584);
         assert_eq!(DaBombJrC::OFFSET_UNK_5F4, 0x5f4);
         assert_eq!(DaBombJrC::OFFSET_UNK_5F6, 0x5f6);
         assert_eq!(DaBombJrC::OFFSET_UNK_5F8, 0x5f8);
