@@ -452,7 +452,7 @@ pub unsafe fn fn_806fe480(this: usize) {
                     let base = this + block * 0x90;
                     let mut lane = 0usize;
                     while lane < 9 {
-                        if platform::read_u8(base + 0x7D + lane * 0x10) != 0 {
+                        if platform::read_u8(base + DaMiniGameWireMeshMgrObj::OFFSET_UNK_7D + lane * 0x10) != 0 {
                             filled += 1;
                         }
                         lane += 1;
