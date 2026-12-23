@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaHandLight};
 
 
 /// Event hook that rebuilds a caller-owned matrix for a quarter-turn pose.
@@ -113,9 +114,9 @@ pub unsafe fn fn_80690850(actor: usize) {
         crate::platform::rel(0x807E_FAECu32),
         crate::platform::rel(0x807E_FAD4u32)
     );
-    platform::write_u32(actor + 0x408, resource);
+    DaHandLight::at(actor).set_unk_408(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x408, crate::platform::rel(0x807E_FAECu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaHandLight::OFFSET_UNK_408, crate::platform::rel(0x807E_FAECu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -128,7 +129,7 @@ pub unsafe fn fn_80690850(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x40C);
 
-    let fog_clip = abi_call2!(0x8023_A270, actor + 0x408, crate::platform::rel(0x807E_FAFCu32));
+    let fog_clip = abi_call2!(0x8023_A270, actor + DaHandLight::OFFSET_UNK_408, crate::platform::rel(0x807E_FAFCu32));
     let mut fog_clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut fog_clip_source = crate::platform::GuestLocal::new( [fog_clip]);
     abi_call6!(
@@ -151,7 +152,7 @@ pub unsafe fn fn_80690850(actor: usize) {
     );
     vmethod1(actor + 0x40C, 0x18, (actor + 0x44C) as u32);
 
-    let fog_anim = abi_call2!(0x8023_A190, actor + 0x408, crate::platform::rel(0x807E_FAFCu32));
+    let fog_anim = abi_call2!(0x8023_A190, actor + DaHandLight::OFFSET_UNK_408, crate::platform::rel(0x807E_FAFCu32));
     let mut fog_anim_binding = crate::platform::GuestLocal::new( [model]);
     let mut fog_anim_source = crate::platform::GuestLocal::new( [fog_anim]);
     abi_call6!(
@@ -202,15 +203,15 @@ pub unsafe fn fn_80690850(actor: usize) {
 /// high - every store and the tail call are literal; the three constants were
 /// re-read from the pool (`0x807C9D28`, `0x807C9D2C`, `0x807C9D30`).
 pub unsafe fn fn_806909e0(actor: usize) {
-    platform::write_f32(actor + 0x4C4, DBaseActor::at(actor).pos().x());
-    platform::write_f32(actor + 0x4C8, DBaseActor::at(actor).pos().y());
-    platform::write_f32(actor + 0x4CC, DBaseActor::at(actor).pos().z());
-    platform::write_f32(actor + 0x4D0, 80.0);
+    DaHandLight::at(actor).set_unk_4c4(DBaseActor::at(actor).pos().x());
+    DaHandLight::at(actor).set_unk_4c8(DBaseActor::at(actor).pos().y());
+    DaHandLight::at(actor).set_unk_4cc(DBaseActor::at(actor).pos().z());
+    DaHandLight::at(actor).set_unk_4d0(80.0);
     vmethod0(actor + 0x4C0, 0xC);
 
-    platform::write_f32(actor + 0x5BC, 0.0);
-    platform::write_f32(actor + 0x5C0, 163.0);
-    platform::write_u8(actor + 0x5C4, 0x28);
+    DaHandLight::at(actor).set_unk_5bc(0.0);
+    DaHandLight::at(actor).set_unk_5c0(163.0);
+    DaHandLight::at(actor).set_unk_5c4(0x28);
     crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || fn_806905c0(
         actor + 0x4DC,
         actor + DBaseActor::OFFSET_POS,
@@ -246,7 +247,7 @@ pub unsafe fn fn_806909e0(actor: usize) {
 /// # Confidence
 /// high - the guard, the four calls and the final base update are literal.
 pub unsafe fn fn_80690c50(actor: usize) -> u32 {
-    if platform::read_u32(actor + 0x3D0) == 0 {
+    if DaHandLight::at(actor).unk_3d0() == 0 {
         return 1;
     }
     call_f32x3_u32(
