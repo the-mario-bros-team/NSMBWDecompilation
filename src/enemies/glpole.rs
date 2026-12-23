@@ -1308,7 +1308,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     goal.set_brres(brres);
 
     // --- baseA character at +0x54C and tex-pattern holder at +0x700 ---
-    let mut chr = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + 0x548) as u32, crate::platform::rel(STR_80B493E0))]);
+    let mut chr = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_MDL, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B493E0))]);
     call6(
         MDL_CREATE,
         goal.base_a_addr(),
@@ -1320,7 +1320,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, goal.base_a_addr());
 
-    let mut pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x548) as u32, crate::platform::rel(STR_80B493E0))]);
+    let mut pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B493E0))]);
     call6(
         ANM_TEX_PAT_CREATE,
         goal.tex_pattern_addr(),
@@ -1356,7 +1356,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     // --- toride_std character at +0x5CC and holder at +0x6D4 ---
     let mut toride = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493E8),
     )]);
     call6(
@@ -1372,12 +1372,12 @@ pub unsafe fn fn_80a673d0(this: usize) {
 
     let mut toride_pat = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_TEX_PAT,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493E8),
     )]);
     call6(
         ANM_TEX_PAT_CREATE,
-        (this + 0x6D4) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
         toride.as_ptr() as u32,
         toride_pat.as_mut_ptr() as u32,
         goal.model_loader_addr(),
@@ -1386,7 +1386,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call5(
         ANM_TEX_PAT_SET_ANM,
-        (this + 0x6D4) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
         goal.toride_std_addr(),
         toride_pat.as_ptr() as u32,
         0,
@@ -1397,19 +1397,19 @@ pub unsafe fn fn_80a673d0(this: usize) {
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         holder as u32,
-        (this + 0x6D4) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
     );
-    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + 0x6D4) as u32, 0);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + DaEnGlpole::OFFSET_UNK_6D4) as u32, 0);
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
         read_f32(crate::platform::rel(F32_80B2D5CC_D5CC)) as f64,
-        (this + 0x6D4) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6D4) as u32,
         0,
     );
 
     let mut vis = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_VIS,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493E8),
     )]);
     call5(
@@ -1443,7 +1443,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     // --- goal_flag character at +0x58C, its +0x60C and +0x6A8 holders ---
     let mut flag = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x548) as u32,
+        (this + DaEnGlpole::OFFSET_BRRES) as u32,
         crate::platform::rel(STR_80B493F4),
     )]);
     call6(
@@ -1456,9 +1456,9 @@ pub unsafe fn fn_80a673d0(this: usize) {
         0,
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, goal.goal_flag_addr());
-    call2(MDL_SET_CALLBACK, goal.goal_flag_addr(), (this + 0x524) as u32);
+    call2(MDL_SET_CALLBACK, goal.goal_flag_addr(), (this + DaEnGlpole::OFFSET_UNK_524) as u32);
 
-    let mut wait_pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x548) as u32, crate::platform::rel(STR_80B49400))]);
+    let mut wait_pat = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B49400))]);
     call5(
         ANM_CHR_CREATE,
         goal.wait_pattern_addr(),
@@ -1481,13 +1481,13 @@ pub unsafe fn fn_80a673d0(this: usize) {
         goal.wait_pattern_addr(),
     );
 
-    let flag_pat = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x548) as u32, crate::platform::rel(STR_80B493F4));
+    let flag_pat = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B493F4));
     goal.set_goal_flag_pattern(flag_pat);
     let mut flag_pat_pair = crate::platform::GuestLocal::new( [flag_pat]);
     let mut flag_chr = crate::platform::GuestLocal::new( [flag[0]]);
     call6(
         ANM_TEX_PAT_CREATE,
-        (this + 0x6A8) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
         flag_chr.as_mut_ptr() as u32,
         flag_pat_pair.as_mut_ptr() as u32,
         goal.model_loader_addr(),
@@ -1496,7 +1496,7 @@ pub unsafe fn fn_80a673d0(this: usize) {
     );
     call5(
         ANM_TEX_PAT_SET_ANM,
-        (this + 0x6A8) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
         goal.goal_flag_addr(),
         flag_pat_pair.as_ptr() as u32,
         0,
@@ -1507,17 +1507,17 @@ pub unsafe fn fn_80a673d0(this: usize) {
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         holder as u32,
-        (this + 0x6A8) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
     );
-    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + 0x6A8) as u32, 0);
+    call3_f64(ANM_TEX_PAT_SET_FRAME, frame as f64, (this + DaEnGlpole::OFFSET_UNK_6A8) as u32, 0);
     call3_f64(
         ANM_TEX_PAT_SET_RATE,
         read_f32(crate::platform::rel(F32_80B2D5CC_D5CC)) as f64,
-        (this + 0x6A8) as u32,
+        (this + DaEnGlpole::OFFSET_UNK_6A8) as u32,
         0,
     );
 
-    let mut tex_srt = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_SRT, (this + 0x548) as u32, crate::platform::rel(STR_80B49400))]);
+    let mut tex_srt = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_TEX_SRT, (this + DaEnGlpole::OFFSET_BRRES) as u32, crate::platform::rel(STR_80B49400))]);
     call6(
         ANM_TEX_SRT_CREATE,
         goal.wait_srt_addr(),
