@@ -1,0 +1,49 @@
+{
+  "name": "BteRfcDlc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 104,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_event_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_state",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 109,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_channel_flag",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 114,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_peer_mode",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 115,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_stop_flag",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

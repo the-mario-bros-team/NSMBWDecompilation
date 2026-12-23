@@ -1,0 +1,28 @@
+{
+  "name": "BteGapDisc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "disc_callback",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "disc_state",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 11,
+      "size": 1,
+      "type": "u8",
+      "name": "disc_in_use",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

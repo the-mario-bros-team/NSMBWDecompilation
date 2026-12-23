@@ -1,0 +1,28 @@
+{
+  "name": "SdkUtListNode",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "link_index",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}
