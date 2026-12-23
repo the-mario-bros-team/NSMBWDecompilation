@@ -12,6 +12,20 @@
       "note": "head of the child list; each link is the child pane + 4"
     },
     {
+      "offset": 44,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "translate",
+      "note": "nw4r::lyt::Pane position; the game writes screen coordinates here"
+    },
+    {
+      "offset": 68,
+      "size": 8,
+      "type": "mVec2_c",
+      "name": "scale",
+      "note": "nw4r::lyt::Pane scale factors"
+    },
+    {
       "offset": 76,
       "size": 4,
       "type": "f32",
