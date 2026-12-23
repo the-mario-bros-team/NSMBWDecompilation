@@ -1,0 +1,103 @@
+{
+  "name": "daEnSyncroBarnar_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 840,
+      "size": 1,
+      "type": "u8",
+      "name": "dispatch_index"
+    },
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1416,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_588"
+    },
+    {
+      "offset": 1460,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5b4"
+    },
+    {
+      "offset": 1528,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5f8"
+    },
+    {
+      "offset": 1580,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_62c"
+    },
+    {
+      "offset": 1860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_744"
+    },
+    {
+      "offset": 2156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_86c"
+    },
+    {
+      "offset": 2456,
+      "size": 4,
+      "type": "u32",
+      "name": "match_id"
+    },
+    {
+      "offset": 2460,
+      "size": 4,
+      "type": "f32",
+      "name": "timer_frames"
+    },
+    {
+      "offset": 2464,
+      "size": 4,
+      "type": "f32",
+      "name": "timer_1"
+    },
+    {
+      "offset": 2468,
+      "size": 4,
+      "type": "f32",
+      "name": "timer_2"
+    },
+    {
+      "offset": 2484,
+      "size": 4,
+      "type": "u32",
+      "name": "record_id"
+    },
+    {
+      "offset": 2488,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b8"
+    },
+    {
+      "offset": 2784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ae0"
+    }
+  ]
+}

@@ -20549,6 +20549,59 @@ impl DaEnSwitchDoor {
     #[inline] pub unsafe fn set_visible(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VISIBLE, v) }
 }
 
+/// `daEnSyncroBarnar_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnSyncroBarnar { pub addr: u32 }
+impl DaEnSyncroBarnar {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_DISPATCH_INDEX: usize = 0x348;
+    #[inline] pub unsafe fn dispatch_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_DISPATCH_INDEX) }
+    #[inline] pub unsafe fn set_dispatch_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_DISPATCH_INDEX, v) }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+    pub const OFFSET_UNK_544: usize = 0x544;
+    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
+    pub const OFFSET_UNK_588: usize = 0x588;
+    #[inline] pub fn unk_588_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_588 as u32 }
+    pub const OFFSET_UNK_5B4: usize = 0x5b4;
+    #[inline] pub fn unk_5b4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5B4 as u32 }
+    pub const OFFSET_UNK_5F8: usize = 0x5f8;
+    #[inline] pub fn unk_5f8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5F8 as u32 }
+    pub const OFFSET_UNK_62C: usize = 0x62c;
+    #[inline] pub fn unk_62c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_62C as u32 }
+    pub const OFFSET_UNK_744: usize = 0x744;
+    #[inline] pub unsafe fn unk_744(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_744) }
+    #[inline] pub unsafe fn set_unk_744(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_744, v) }
+    pub const OFFSET_UNK_86C: usize = 0x86c;
+    #[inline] pub unsafe fn unk_86c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_86C) }
+    #[inline] pub unsafe fn set_unk_86c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_86C, v) }
+    pub const OFFSET_MATCH_ID: usize = 0x998;
+    #[inline] pub unsafe fn match_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MATCH_ID) }
+    #[inline] pub unsafe fn set_match_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MATCH_ID, v) }
+    pub const OFFSET_TIMER_FRAMES: usize = 0x99c;
+    #[inline] pub unsafe fn timer_frames(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TIMER_FRAMES) }
+    #[inline] pub unsafe fn set_timer_frames(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TIMER_FRAMES, v) }
+    pub const OFFSET_TIMER_1: usize = 0x9a0;
+    #[inline] pub unsafe fn timer_1(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TIMER_1) }
+    #[inline] pub unsafe fn set_timer_1(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TIMER_1, v) }
+    pub const OFFSET_TIMER_2: usize = 0x9a4;
+    #[inline] pub unsafe fn timer_2(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_TIMER_2) }
+    #[inline] pub unsafe fn set_timer_2(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_TIMER_2, v) }
+    pub const OFFSET_RECORD_ID: usize = 0x9b4;
+    #[inline] pub unsafe fn record_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_ID) }
+    #[inline] pub unsafe fn set_record_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_ID, v) }
+    pub const OFFSET_UNK_9B8: usize = 0x9b8;
+    #[inline] pub unsafe fn unk_9b8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_9B8) }
+    #[inline] pub unsafe fn set_unk_9b8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_9B8, v) }
+    pub const OFFSET_UNK_AE0: usize = 0xae0;
+    #[inline] pub unsafe fn unk_ae0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AE0) }
+    #[inline] pub unsafe fn set_unk_ae0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AE0, v) }
+}
+
 /// `daEnTeresa_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnTeresa { pub addr: u32 }
@@ -123321,6 +123374,26 @@ mod tests {
         assert_eq!(DaEnSwitchDoor::OFFSET_UNK_324, 0x324);
         assert_eq!(DaEnSwitchDoor::OFFSET_UNK_540, 0x540);
         assert_eq!(DaEnSwitchDoor::OFFSET_VISIBLE, 0x5dc);
+    }
+
+    #[test]
+    fn da_en_syncro_barnar_c_layout() {
+        assert_eq!(DaEnSyncroBarnar::OFFSET_DISPATCH_INDEX, 0x348);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_524, 0x524);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_588, 0x588);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_5B4, 0x5b4);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_5F8, 0x5f8);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_62C, 0x62c);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_744, 0x744);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_86C, 0x86c);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_MATCH_ID, 0x998);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_TIMER_FRAMES, 0x99c);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_TIMER_1, 0x9a0);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_TIMER_2, 0x9a4);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_RECORD_ID, 0x9b4);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_9B8, 0x9b8);
+        assert_eq!(DaEnSyncroBarnar::OFFSET_UNK_AE0, 0xae0);
     }
 
     #[test]
