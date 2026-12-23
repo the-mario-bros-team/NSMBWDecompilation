@@ -259,7 +259,7 @@ pub unsafe fn fn_806f8f70(actor: usize) -> u32 {
     // the record whose flags live at +0x1C (same chain as fn_80603260).
     let records = platform::read_u32(0x8042_9F50) as usize;
     let record = platform::read_u32(records + 4) as usize;
-    let flags = platform::read_u32(record + 0x1C);
+    let flags = DaMiniGameGunBatteryMgrObjRecord::at(record).unk_1c();
     let mut expired = 0u32;
     if (flags & 0x100 != 0 || flags & 0x800 != 0) && timer < 1 {
         platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 8, 0);
