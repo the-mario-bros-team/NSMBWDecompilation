@@ -3111,7 +3111,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
     platform::call1(0x801C_9D60, 0);
 }
 
-/// Draws the four-group, 1024-unit texture band on the global at
+/// Draws the four-group, 256-unit texture band on the global at
 /// `0x802DCD58`.
 ///
 /// # Original (untabled)
@@ -3124,7 +3124,7 @@ pub unsafe fn fn_8000ba70(this: usize) {
 ///   `0x801C74C0(g+8/g+0x28, 0/1)` stages; the 4-channel GX block; the
 ///   colour/model sequence; then `*(u32*)(g+0xCE90)` passes over four `Vec3`
 ///   arrays at `g+0x48`, `+0x33D8`, `+0x6768`, `+0x9AF8`, six vertices to a
-///   tile, grouped by `i & 3` (`group = (i&3)*1024`, second u `group+255`),
+///   tile, grouped by `i & 3` (`group = (i&3)*256`, second u `group+255`),
 ///   with two texcoords per vertex based on `g+0xCE98` and the last two
 ///   vertices' `y` reduced by `8.0f`.
 ///
