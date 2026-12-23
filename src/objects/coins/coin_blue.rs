@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnBlueCoin};
+use crate::game::layouts::{DaEnBlueCoinPlayer};
 
 
 /// Arms the blue coin's collect response in the ending scene.
@@ -216,29 +217,29 @@ pub unsafe fn fn_80a250a0() -> usize {
         call1(FN_800145B0, (actor + 0x698) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, W76_VT_COIN_BASE);
         call1(FN_80069020, (actor + 0x74C) as u32);
-        platform::write_u32(actor + 0x768, 0);
+        DaEnBlueCoin::at(actor).set_unk_768(0);
         call1(FN_80169CD0, (actor + 0x76C) as u32);
         call1(FN_80169CD0, (actor + 0x7AC) as u32);
         call1(FN_80169CD0, (actor + 0x7EC) as u32);
 
-        call1(FN_80168D10, (actor + 0x82C) as u32);
-        platform::write_u32(actor + 0x82C, crate::platform::rel(W76_VT_ANIM_BASE));
-        call1(FN_80168D10, (actor + 0x864) as u32);
-        platform::write_u32(actor + 0x864, crate::platform::rel(W76_VT_ANIM_BASE));
+        call1(FN_80168D10, (actor + DaEnBlueCoin::OFFSET_UNK_82C) as u32);
+        DaEnBlueCoin::at(actor).set_unk_82c(crate::platform::rel(W76_VT_ANIM_BASE));
+        call1(FN_80168D10, (actor + DaEnBlueCoin::OFFSET_UNK_864) as u32);
+        DaEnBlueCoin::at(actor).set_unk_864(crate::platform::rel(W76_VT_ANIM_BASE));
 
-        platform::write_u32(actor + 0x89C, W76_VT_SUB_TEMP);
-        platform::write_u32(actor + 0x8A0, 0);
-        platform::write_u32(actor + 0x8A4, 0);
+        DaEnBlueCoin::at(actor).set_unk_89c(W76_VT_SUB_TEMP);
+        DaEnBlueCoin::at(actor).set_unk_8a0(0);
+        DaEnBlueCoin::at(actor).set_unk_8a4(0);
         call1(FN_8016A5E0, (actor + 0x8A8) as u32);
-        platform::write_u32(actor + 0x89C, W76_VT_SUB_SECOND);
-        platform::write_u32(actor + 0x8C4, 0);
+        DaEnBlueCoin::at(actor).set_unk_89c(W76_VT_SUB_SECOND);
+        DaEnBlueCoin::at(actor).set_unk_8c4(0);
 
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W76_VT_BLUE_COIN));
         call1(FN_80069020, (actor + 0x8D0) as u32);
-        platform::write_u32(actor + 0x8EC, 0);
+        DaEnBlueCoin::at(actor).set_unk_8ec(0);
         call1(FN_80169CD0, (actor + 0x8F0) as u32);
-        platform::write_u32(actor + 0x930, 0);
-        platform::write_u32(actor + 0x934, 0);
+        DaEnBlueCoin::at(actor).set_unk_930(0);
+        DaEnBlueCoin::at(actor).set_unk_934(0);
     }
     actor
 }
@@ -418,9 +419,9 @@ pub unsafe fn fn_80a257e0(actor: usize) {
             break;
         }
         let player = current as usize;
-        if platform::read_u32(player + 0x3D0) == owner {
-            let count = platform::read_u32(player + 0x3E8).wrapping_add(1);
-            platform::write_u32(player + 0x3E8, count);
+        if DaEnBlueCoinPlayer::at(player).unk_3d0() == owner {
+            let count = DaEnBlueCoinPlayer::at(player).unk_3e8().wrapping_add(1);
+            DaEnBlueCoinPlayer::at(player).set_unk_3e8(count);
             return;
         }
     }
@@ -432,9 +433,9 @@ pub unsafe fn fn_80a257e0(actor: usize) {
             return;
         }
         let player = current as usize;
-        if platform::read_u32(player + 0x3D0) == owner {
-            let count = platform::read_u32(player + 0x3E8).wrapping_add(1);
-            platform::write_u32(player + 0x3E8, count);
+        if DaEnBlueCoinPlayer::at(player).unk_3d0() == owner {
+            let count = DaEnBlueCoinPlayer::at(player).unk_3e8().wrapping_add(1);
+            DaEnBlueCoinPlayer::at(player).set_unk_3e8(count);
             return;
         }
     }
