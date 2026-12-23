@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftBalance};
 
 
 /// Notifies the ride state machine when the player count reaches the target.
@@ -46,7 +47,7 @@ pub unsafe fn fn_806c7ba0(actor: usize) {
         base.add(0x08) as u32
     );
     if (crate::game::layouts::DaLiftBalance::at(actor as usize).unk_499() as i32) <= count as i32 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D0C8));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D0C8));
     }
 }
 
@@ -192,7 +193,7 @@ pub unsafe fn fn_806c7c20(this: usize) {
     let limit = -((raw as f32) + 128.0);
     if crate::game::layouts::DBaseActor::at(this as usize).pos().y() >= limit {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(limit);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_D108));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D108));
     }
 }
 
@@ -285,9 +286,9 @@ pub unsafe fn fn_806c77e0(actor: usize) {
         crate::platform::rel(0x807F_9178u32),
         crate::platform::rel(0x807F_9164u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLiftBalance::at(actor).set_unk_3ec(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_9178u32))]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaLiftBalance::OFFSET_UNK_3EC, crate::platform::rel(0x807F_9178u32))]);
     abi_call6!(
         0x8016_9D90,
         actor + 0x3F0,
