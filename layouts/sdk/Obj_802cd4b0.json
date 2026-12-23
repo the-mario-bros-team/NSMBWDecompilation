@@ -1,0 +1,38 @@
+{
+  "name": "Obj_802cd4b0",
+  "base": null,
+  "size": 20,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "flags"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "count"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "objects"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "done_mask"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "name": "Obj_800ebbe0",
+  "base": null,
+  "size": 54027,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 52936,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cec8"
+    },
+    {
+      "offset": 52940,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cecc"
+    },
+    {
+      "offset": 52944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ced0"
+    },
+    {
+      "offset": 52952,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ced8"
+    },
+    {
+      "offset": 52954,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ceda"
+    },
+    {
+      "offset": 53868,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d26c"
+    },
+    {
+      "offset": 53872,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d270"
+    },
+    {
+      "offset": 53876,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d274"
+    },
+    {
+      "offset": 53892,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d284"
+    },
+    {
+      "offset": 53992,
+      "size": 4,
+      "type": "u32",
+      "name": "mode"
+    },
+    {
+      "offset": 53996,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d2ec"
+    },
+    {
+      "offset": 54000,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d2f0"
+    },
+    {
+      "offset": 54008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d2f8"
+    },
+    {
+      "offset": 54012,
+      "size": 4,
+      "type": "u32",
+      "name": "count"
+    },
+    {
+      "offset": 54016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d300"
+    },
+    {
+      "offset": 54020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d304"
+    },
+    {
+      "offset": 54024,
+      "size": 1,
+      "type": "u8",
+      "name": "kind"
+    },
+    {
+      "offset": 54025,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d309"
+    },
+    {
+      "offset": 54026,
+      "size": 1,
+      "type": "u8",
+      "name": "gate"
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800d1f80_sub",
+  "base": null,
+  "size": 61,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "f32",
+      "name": "limit"
+    },
+    {
+      "offset": 35,
+      "size": 1,
+      "type": "u8",
+      "name": "flags"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "thresholds"
+    },
+    {
+      "offset": 60,
+      "size": 1,
+      "type": "u8",
+      "name": "threshold_count"
+    }
+  ]
+}

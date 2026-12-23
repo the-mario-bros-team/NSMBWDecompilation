@@ -1,0 +1,26 @@
+{
+  "name": "Obj_800e8370",
+  "base": null,
+  "size": 28,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "head"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "tail"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "count"
+    }
+  ]
+}

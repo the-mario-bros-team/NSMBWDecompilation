@@ -1,0 +1,44 @@
+{
+  "name": "Obj_800d1f80",
+  "base": null,
+  "size": 47,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "counter"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 44,
+      "size": 1,
+      "type": "u8",
+      "name": "scan_count_a"
+    },
+    {
+      "offset": 46,
+      "size": 1,
+      "type": "u8",
+      "name": "scan_count_b"
+    }
+  ]
+}

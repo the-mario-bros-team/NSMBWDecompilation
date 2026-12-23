@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800fdd60",
+  "base": null,
+  "size": 456,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "u32",
+      "name": "state"
+    },
+    {
+      "offset": 448,
+      "size": 4,
+      "type": "u32",
+      "name": "timer"
+    },
+    {
+      "offset": 452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c4"
+    }
+  ]
+}

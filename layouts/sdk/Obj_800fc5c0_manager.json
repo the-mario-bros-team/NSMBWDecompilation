@@ -1,0 +1,32 @@
+{
+  "name": "Obj_800fc5c0_manager",
+  "base": null,
+  "size": 580,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b4"
+    },
+    {
+      "offset": 576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_240"
+    }
+  ]
+}

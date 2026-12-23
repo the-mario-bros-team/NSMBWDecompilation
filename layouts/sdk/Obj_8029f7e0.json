@@ -1,0 +1,26 @@
+{
+  "name": "Obj_8029f7e0",
+  "base": null,
+  "size": 209,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c8"
+    },
+    {
+      "offset": 208,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d0"
+    }
+  ]
+}

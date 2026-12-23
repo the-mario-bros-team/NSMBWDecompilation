@@ -1513,3 +1513,347 @@
 0x80161060	c_m3d_calc_in_div_pos1	symbol map (phase1-name-table): cM3d_calcInDivPos1( const Vec*, const Vec*, float, Vec* )
 0x801610b0	c_m3d_calc_in_div_pos2	symbol map (phase1-name-table): cM3d_calcInDivPos2( const Vec*, const Vec*, float, Vec* )
 0x80161180	u_get_atan_table	symbol map (phase1-name-table): U_GetAtanTable( float, float )
+0x802e9300	init_metro_trk	symbol map (phase1-name-table): InitMetroTRK
+0x802e9398	init_metro_trk_bba	symbol map (phase1-name-table): InitMetroTRK_BBA
+0x802e8e54	trk_main	symbol map (phase1-name-table): TRK_main
+0x802e8e90	trk_nub_main_loop	symbol map (phase1-name-table): TRK_NubMainLoop
+0x802e9430	trktarget_translate	symbol map (phase1-name-table): TRKTargetTranslate
+0x802e95cc	trkinitialize_target	symbol map (phase1-name-table): TRKInitializeTarget
+0x802e9614	trkreset	symbol map (phase1-name-table): __TRKreset
+0x802e9624	trkload_context	symbol map (phase1-name-table): TRKLoadContext
+0x802e96ac	trkexicall_back	symbol map (phase1-name-table): TRKEXICallBack
+0x802e9820	trk_initialize_int_driven_uart	symbol map (phase1-name-table): TRK_InitializeIntDrivenUART
+0x802e9874	enable_exi2_interrupts	symbol map (phase1-name-table): EnableEXI2Interrupts
+0x802e98a0	trkpoll_uart	symbol map (phase1-name-table): TRKPollUART
+0x802e98b4	trkread_uartn	symbol map (phase1-name-table): TRKReadUARTN
+0x802e98f0	trk_write_uartn	symbol map (phase1-name-table): TRK_WriteUARTN
+0x802e992c	reserve_exi2_port	symbol map (phase1-name-table): ReserveEXI2Port
+0x802e9940	unreserve_exi2_port	symbol map (phase1-name-table): UnreserveEXI2Port
+0x802e9954	trk_board_display	symbol map (phase1-name-table): TRK_board_display
+0x802e996c	initialize_program_end_trap	symbol map (phase1-name-table): InitializeProgramEndTrap
+0x802e9a50	trkinitialize_event_queue	symbol map (phase1-name-table): TRKInitializeEventQueue
+0x802e9a74	trkget_next_event	symbol map (phase1-name-table): TRKGetNextEvent
+0x802e9b00	trkpost_event	symbol map (phase1-name-table): TRKPostEvent
+0x802e9bcc	trkconstruct_event	symbol map (phase1-name-table): TRKConstructEvent
+0x802e9bec	trk_initialize_nub	symbol map (phase1-name-table): TRK_InitializeNub
+0x802e9c98	trk_terminate_nub	symbol map (phase1-name-table): TRK_TerminateNub
+0x802e9cbc	trk_nub_welcome	symbol map (phase1-name-table): TRK_NubWelcome
+0x802e9e08	trkget_input	symbol map (phase1-name-table): TRKGetInput
+0x802e9e34	trkprocess_input	symbol map (phase1-name-table): TRKProcessInput
+0x802e9e74	trkinitialize_serial_handler	symbol map (phase1-name-table): TRKInitializeSerialHandler
+0x802e9e7c	trkterminate_serial_handler	symbol map (phase1-name-table): TRKTerminateSerialHandler
+0x802e9e84	trk_strlen	symbol map (phase1-name-table): TRK_strlen
+0x802e886c	stricmp	symbol map (phase1-name-table): stricmp
+0x802e892c	gdev_cc_initialize	symbol map (phase1-name-table): gdev_cc_initialize
+0x802e899c	gdev_cc_read	symbol map (phase1-name-table): gdev_cc_read
+0x802e8a50	gdev_cc_write	symbol map (phase1-name-table): gdev_cc_write
+0x802e8ac4	gdev_cc_pre_continue	symbol map (phase1-name-table): gdev_cc_pre_continue
+0x802e8b0c	gdev_cc_peek	symbol map (phase1-name-table): gdev_cc_peek
+0x802e8b80	gdev_cc_initinterrupts	symbol map (phase1-name-table): gdev_cc_initinterrupts
+0x802e8ba8	mwenter_critical_section	symbol map (phase1-name-table): MWEnterCriticalSection
+0x802e8bd8	mwexit_critical_section	symbol map (phase1-name-table): MWExitCriticalSection
+0x802e8be0	cbget_bytes_available_for_read	symbol map (phase1-name-table): CBGetBytesAvailableForRead
+0x802e8be8	circle_buffer_initialize	symbol map (phase1-name-table): CircleBufferInitialize
+0x802e8c0c	circle_buffer_write_bytes	symbol map (phase1-name-table): CircleBufferWriteBytes
+0x802e8d14	circle_buffer_read_bytes	symbol map (phase1-name-table): CircleBufferReadBytes
+0x802ea820	trk_message_send	symbol map (phase1-name-table): TRK_MessageSend
+0x802ea884	trk_initialize_message_buffers	symbol map (phase1-name-table): TRK_InitializeMessageBuffers
+0x802ea8a4	trk_get_free_buffer	symbol map (phase1-name-table): TRK_GetFreeBuffer
+0x802ea940	trkget_buffer	symbol map (phase1-name-table): TRKGetBuffer
+0x802ea964	trk_release_buffer	symbol map (phase1-name-table): TRK_ReleaseBuffer
+0x802ea98c	trkreset_buffer	symbol map (phase1-name-table): TRKResetBuffer
+0x802ea9b4	trk_set_buffer_position	symbol map (phase1-name-table): TRK_SetBufferPosition
+0x802ea9e4	trk_append_buffer	symbol map (phase1-name-table): TRK_AppendBuffer
+0x802eb090	get_trkconnected	symbol map (phase1-name-table): GetTRKConnected
+0x802ed2e4	trktarget_get_pc	symbol map (phase1-name-table): TRKTargetGetPC
+0x802ed4e8	trktarget_stopped	symbol map (phase1-name-table): TRKTargetStopped
+0x802ed4f8	trktarget_set_stopped	symbol map (phase1-name-table): TRKTargetSetStopped
+0x802ed508	trktarget_stop	symbol map (phase1-name-table): TRKTargetStop
+0x802ed91c	trktarget_set_input_pending_ptr	symbol map (phase1-name-table): TRKTargetSetInputPendingPtr
+0x802ed92c	convert_address	symbol map (phase1-name-table): ConvertAddress
+0x802ed9c4	set_use_serial_io	symbol map (phase1-name-table): SetUseSerialIO
+0x802ed9cc	get_use_serial_io	symbol map (phase1-name-table): GetUseSerialIO
+0x802e19f8	strncpy	symbol map (phase1-name-table): strncpy
+0x802e1a3c	strcat	symbol map (phase1-name-table): strcat
+0x802e1a68	strncat	symbol map (phase1-name-table): strncat
+0x802e1ab4	strcmp	symbol map (phase1-name-table): strcmp
+0x802e1bd0	strncmp	symbol map (phase1-name-table): strncmp
+0x802e1c10	strchr	symbol map (phase1-name-table): strchr
+0x802e1c40	strrchr	symbol map (phase1-name-table): strrchr
+0x802e1c88	strstr	symbol map (phase1-name-table): strstr
+0x802e14f4	string_write	symbol map (phase1-name-table): __StringWrite
+0x802e21cc	wmemcpy	symbol map (phase1-name-table): wmemcpy
+0x802e4324	w_string_write	symbol map (phase1-name-table): __wStringWrite
+0x802e4390	vswprintf	symbol map (phase1-name-table): vswprintf
+0x802e441c	wcslen	symbol map (phase1-name-table): wcslen
+0x802e4438	wcscpy	symbol map (phase1-name-table): wcscpy
+0x802e4454	wcsncpy	symbol map (phase1-name-table): wcsncpy
+0x802e4498	wcscmp	symbol map (phase1-name-table): wcscmp
+0x802e44cc	wcschr	symbol map (phase1-name-table): wcschr
+0x802e9be4	trkdestruct_event	symbol map (phase1-name-table): TRKDestructEvent
+0x802eaa88	trk_read_buffer	symbol map (phase1-name-table): TRK_ReadBuffer
+0x802eab18	trkappend_buffer1_ui32	symbol map (phase1-name-table): TRKAppendBuffer1_ui32
+0x802eacdc	trkappend_buffer_ui8	symbol map (phase1-name-table): TRKAppendBuffer_ui8
+0x802ead40	trkappend_buffer_ui32	symbol map (phase1-name-table): TRKAppendBuffer_ui32
+0x802eae30	trkread_buffer1_ui64	symbol map (phase1-name-table): TRKReadBuffer1_ui64
+0x802eaf10	trkread_buffer_ui8	symbol map (phase1-name-table): TRKReadBuffer_ui8
+0x802eafa8	trkread_buffer_ui32	symbol map (phase1-name-table): TRKReadBuffer_ui32
+0x802eb098	trk_do_connect	symbol map (phase1-name-table): TRK_DoConnect
+0x802eb108	trkdo_disconnect	symbol map (phase1-name-table): TRKDoDisconnect
+0x802eb190	trkdo_reset	symbol map (phase1-name-table): TRKDoReset
+0x802eb1fc	trkdo_override	symbol map (phase1-name-table): TRKDoOverride
+0x802e1938	strcpy	symbol map (phase1-name-table): strcpy
+0x802e2108	atoi	symbol map (phase1-name-table): atoi
+0x802e21d4	wmemchr	symbol map (phase1-name-table): wmemchr
+0x802e8ae8	gdev_cc_post_stop	symbol map (phase1-name-table): gdev_cc_post_stop
+0x802e8f7c	trk_memcpy	symbol map (phase1-name-table): TRK_memcpy
+0x802e90b8	trk_memset	symbol map (phase1-name-table): TRK_memset
+0x802e91e0	trk_dispatch_message	symbol map (phase1-name-table): TRK_DispatchMessage
+0x802eabe8	trkappend_buffer1_ui64	symbol map (phase1-name-table): TRKAppendBuffer1_ui64
+0x802ea4c4	trktarget_continue	symbol map (phase1-name-table): TRKTargetContinue
+0x802ec1b0	trkvalid_memory32	symbol map (phase1-name-table): TRKValidMemory32
+0x802ed028	trktarget_add_exception_info	symbol map (phase1-name-table): TRKTargetAddExceptionInfo
+0x802ed0c4	trktarget_check_step	symbol map (phase1-name-table): TRKTargetCheckStep
+0x802ed1e8	trktarget_single_step	symbol map (phase1-name-table): TRKTargetSingleStep
+0x802ed270	trktarget_step_out_of_range	symbol map (phase1-name-table): TRKTargetStepOutOfRange
+0x802ed8b4	trkppcaccess_special_reg	symbol map (phase1-name-table): TRKPPCAccessSpecialReg
+0x802ed934	get_thread_info	symbol map (phase1-name-table): GetThreadInfo
+0x802ed2f4	trktarget_support_request	symbol map (phase1-name-table): TRKTargetSupportRequest
+0x802eb268	trkdo_read_memory	symbol map (phase1-name-table): TRKDoReadMemory
+0x802eb49c	trkdo_write_memory	symbol map (phase1-name-table): TRKDoWriteMemory
+0x802eb6ac	trkdo_read_registers	symbol map (phase1-name-table): TRKDoReadRegisters
+0x802eb8a8	trkdo_write_registers	symbol map (phase1-name-table): TRKDoWriteRegisters
+0x802ebb48	trkdo_continue	symbol map (phase1-name-table): TRKDoContinue
+0x802ebc0c	trkdo_step	symbol map (phase1-name-table): TRKDoStep
+0x802ebe90	trkdo_stop	symbol map (phase1-name-table): TRKDoStop
+0x802ebf48	trkdo_set_option	symbol map (phase1-name-table): TRKDoSetOption
+0x802e032c	round_decimal	symbol map (phase1-name-table): round_decimal
+0x802e149c	file_write	symbol map (phase1-name-table): __FileWrite
+0x802e1560	vprintf	symbol map (phase1-name-table): vprintf
+0x802e15dc	vsnprintf	symbol map (phase1-name-table): vsnprintf
+0x802e1664	vsprintf	symbol map (phase1-name-table): vsprintf
+0x802e1cf4	strtoul	symbol map (phase1-name-table): __strtoul
+0x802e278c	long2str	symbol map (phase1-name-table): long2str
+0x802e29d0	longlong2str	symbol map (phase1-name-table): longlong2str
+0x802e30e0	round_decimal_802e30e0	symbol map (phase1-name-table): round_decimal
+0x802e44f8	fwide	symbol map (phase1-name-table): fwide
+0x802e4570	write_console	symbol map (phase1-name-table): __write_console
+0x802e4648	msl_runtime_constraint_violation_s	symbol map (phase1-name-table): __msl_runtime_constraint_violation_s
+0x802e942c	enable_metro_trkinterrupts	symbol map (phase1-name-table): EnableMetroTRKInterrupts
+0x802e9498	trk_copy_vectors	symbol map (phase1-name-table): __TRK_copy_vectors
+0x802e96e4	init_metro_trkcomm_table	symbol map (phase1-name-table): InitMetroTRKCommTable
+0x802e981c	trkuartinterrupt_handler	symbol map (phase1-name-table): TRKUARTInterruptHandler
+0x802e99c0	trkdo_notify_stopped	symbol map (phase1-name-table): TRKDoNotifyStopped
+0x802e9d3c	trktest_for_packet	symbol map (phase1-name-table): TRKTestForPacket
+0x802e9ea0	trk_supp_access_file	symbol map (phase1-name-table): TRK_SuppAccessFile
+0x802ea094	trk_request_send	symbol map (phase1-name-table): TRK_RequestSend
+0x802ea1bc	handle_open_file_support_request	symbol map (phase1-name-table): HandleOpenFileSupportRequest
+0x802ea2d4	handle_close_file_support_request	symbol map (phase1-name-table): HandleCloseFileSupportRequest
+0x802ea3b8	handle_position_file_support_request	symbol map (phase1-name-table): HandlePositionFileSupportRequest
+0x802ec0e4	read_file	symbol map (phase1-name-table): __read_file
+0x802ec0ec	write_file	symbol map (phase1-name-table): __write_file
+0x802e7f90	copysign	symbol map (phase1-name-table): copysign
+0x802e7e44	ceil	symbol map (phase1-name-table): ceil
+0x802e8084	floor	symbol map (phase1-name-table): floor
+0x802e81d4	frexp	symbol map (phase1-name-table): frexp
+0x802e825c	ldexp	symbol map (phase1-name-table): ldexp
+0x802e83c8	modf	symbol map (phase1-name-table): modf
+0x802e613c	kernel_cos	symbol map (phase1-name-table): __kernel_cos
+0x802e7904	kernel_sin	symbol map (phase1-name-table): __kernel_sin
+0x802e51dc	ieee754_log	symbol map (phase1-name-table): __ieee754_log
+0x802e5490	ieee754_log10	symbol map (phase1-name-table): __ieee754_log10
+0x802e79c4	kernel_tan	symbol map (phase1-name-table): __kernel_tan
+0x802e7c14	atan	symbol map (phase1-name-table): atan
+0x802e8620	ieee754_sqrt	symbol map (phase1-name-table): __ieee754_sqrt
+0x802ec014	read_console	symbol map (phase1-name-table): __read_console
+0x802ec07c	trk_write_console	symbol map (phase1-name-table): __TRK_write_console
+0x802ec0f4	access_file	symbol map (phase1-name-table): __access_file
+0x802ecdcc	trktarget_interrupt	symbol map (phase1-name-table): TRKTargetInterrupt
+0x802ece28	trktarget_add_stop_info	symbol map (phase1-name-table): TRKTargetAddStopInfo
+0x802ec4c4	trktarget_access_default	symbol map (phase1-name-table): TRKTargetAccessDefault
+0x802ec6f8	trktarget_access_extended1	symbol map (phase1-name-table): TRKTargetAccessExtended1
+0x802ed520	trkppcaccess_spr	symbol map (phase1-name-table): TRKPPCAccessSPR
+0x802ed5fc	trkppcaccess_paired_single_register	symbol map (phase1-name-table): TRKPPCAccessPairedSingleRegister
+0x802e8618	log10	symbol map (phase1-name-table): log10
+0x802e8868	sqrt	symbol map (phase1-name-table): sqrt
+0x802e46a0	ieee754_acos	symbol map (phase1-name-table): __ieee754_acos
+0x802e4660	scalbn	symbol map (phase1-name-table): scalbn
+0x802e5db8	ieee754_rem_pio2	symbol map (phase1-name-table): __ieee754_rem_pio2
+0x802e7fbc	cos	symbol map (phase1-name-table): cos
+0x802e84c4	sin	symbol map (phase1-name-table): sin
+0x802e8590	tan	symbol map (phase1-name-table): tan
+0x802e8608	acos	symbol map (phase1-name-table): acos
+0x802ec2a8	trk_ppc_memcpy	symbol map (phase1-name-table): TRK_ppc_memcpy
+0x802ec374	trktarget_access_memory	symbol map (phase1-name-table): TRKTargetAccessMemory
+0x802ed6ec	trkppcaccess_fpregister	symbol map (phase1-name-table): TRKPPCAccessFPRegister
+0x802e496c	ieee754_asin	symbol map (phase1-name-table): __ieee754_asin
+0x802e4c04	ieee754_atan2	symbol map (phase1-name-table): __ieee754_atan2
+0x802e860c	asin	symbol map (phase1-name-table): asin
+0x802e8610	atan2	symbol map (phase1-name-table): atan2
+0x802e8614	fmod	symbol map (phase1-name-table): fmod
+0x802e4e5c	ieee754_fmod	symbol map (phase1-name-table): __ieee754_fmod
+0x802e16e8	snprintf	symbol map (phase1-name-table): snprintf
+0x802e17dc	sprintf	symbol map (phase1-name-table): sprintf
+0x802ea6bc	trkrestore_extended1_block	symbol map (phase1-name-table): TRKRestoreExtended1Block
+0x802ec5bc	trktarget_access_fp	symbol map (phase1-name-table): TRKTargetAccessFP
+0x802ec85c	trktarget_access_extended2	symbol map (phase1-name-table): TRKTargetAccessExtended2
+0x802e55a4	ieee754_pow	symbol map (phase1-name-table): __ieee754_pow
+0x802e861c	pow	symbol map (phase1-name-table): pow
+0x802e0454	float2str	symbol map (phase1-name-table): float2str
+0x802e3208	float2str_802e3208	symbol map (phase1-name-table): float2str
+0x802e0bf0	pformatter	symbol map (phase1-name-table): __pformatter
+0x802e2c8c	double2hex	symbol map (phase1-name-table): double2hex
+0x802e21fc	parse_format	symbol map (phase1-name-table): parse_format
+0x802e3998	wpformatter	symbol map (phase1-name-table): __wpformatter
+0x802e9cc8	trk_initialize_endian	symbol map (phase1-name-table): TRK_InitializeEndian
+0x802e8e1c	trk_flush_cache	symbol map (phase1-name-table): TRK_flush_cache
+0x802ea4f8	trksave_extended1_block	symbol map (phase1-name-table): TRKSaveExtended1Block
+0x802ec1a0	trk_get_msr	symbol map (phase1-name-table): __TRK_get_MSR
+0x802ec1a8	trk_set_msr	symbol map (phase1-name-table): __TRK_set_MSR
+0x802ed6a4	read_fpscr	symbol map (phase1-name-table): ReadFPSCR
+0x802ed6c8	write_fpscr	symbol map (phase1-name-table): WriteFPSCR
+0x802e624c	kernel_rem_pio2	symbol map (phase1-name-table): __kernel_rem_pio2
+0x802ec9cc	trk_interrupt_handler	symbol map (phase1-name-table): TRK_InterruptHandler
+0x802eccb4	trkswap_and_go	symbol map (phase1-name-table): TRKSwapAndGo
+0x80176410	homebutton_home_button_init_volume	symbol map (phase1-name-table): homebutton::HomeButton::init_volume( void )
+0x80176610	homebutton_home_button_init_sound	symbol map (phase1-name-table): homebutton::HomeButton::init_sound( void )
+0x80176740	homebutton_home_button_init_battery	symbol map (phase1-name-table): homebutton::HomeButton::init_battery( const HBMControllerData* )
+0x801786b0	homebutton_home_button_calc_battery	symbol map (phase1-name-table): homebutton::HomeButton::calc_battery( int )
+0x801788c0	homebutton_home_button_draw	symbol map (phase1-name-table): homebutton::HomeButton::draw( void )
+0x80270000	nw4r_snd_detail_player_heap_create	symbol map (phase1-name-table): nw4r::snd::detail::PlayerHeap::Create( void*, unsigned long )
+0x80270060	nw4r_snd_detail_player_heap_clear	symbol map (phase1-name-table): nw4r::snd::detail::PlayerHeap::Clear( void )
+0x80270120	nw4r_snd_remote_speaker_ctor	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::__ct( void )
+0x802701a0	nw4r_snd_remote_speaker_setup	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::Setup( void (*)( long, long ) )
+0x80270260	nw4r_snd_remote_speaker_shutdown	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::Shutdown( void (*)( long, long ) )
+0x80270330	nw4r_snd_remote_speaker_update	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::Update( void )
+0x80270410	nw4r_snd_remote_speaker_update_stream_data	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::UpdateStreamData( const short* )
+0x80270720	nw4r_snd_remote_speaker_speaker_on_callback	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::SpeakerOnCallback( long, long )
+0x80270830	nw4r_snd_remote_speaker_speaker_play_callback	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::SpeakerPlayCallback( long, long )
+0x80270a10	nw4r_snd_remote_speaker_continue_alarm_handler	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::ContinueAlarmHandler( OSAlarm*, OSContext* )
+0x80270a60	nw4r_snd_remote_speaker_interval_alarm_handler	symbol map (phase1-name-table): nw4r::snd::RemoteSpeaker::IntervalAlarmHandler( OSAlarm*, OSContext* )
+0x80270b70	nw4r_snd_detail_remote_speaker_manager_get_remote_speaker	symbol map (phase1-name-table): nw4r::snd::detail::RemoteSpeakerManager::GetRemoteSpeaker( int )
+0x80270b80	nw4r_snd_detail_remote_speaker_manager_setup	symbol map (phase1-name-table): nw4r::snd::detail::RemoteSpeakerManager::Setup( void )
+0x8000f800	nw4r_g3d_scn_group_get_type_name	symbol map (phase1-name-table): nw4r::g3d::ScnGroup::GetTypeName( void ) const
+0x802b7380	egg_archive_ctor	symbol map (phase1-name-table): EGG::Archive::__ct( void )
+0x802b7460	egg_archive_init_handle	symbol map (phase1-name-table): EGG::Archive::initHandle( void*, EGG::Archive::MountType )
+0x802b74c0	egg_archive_find_archive	symbol map (phase1-name-table): EGG::Archive::findArchive( void* )
+0x802b7540	egg_archive_append_list	symbol map (phase1-name-table): EGG::Archive::appendList( EGG::Archive* )
+0x802b75a0	egg_archive_remove_list	symbol map (phase1-name-table): EGG::Archive::removeList( EGG::Archive* )
+0x802b75b0	egg_archive_mount	symbol map (phase1-name-table): EGG::Archive::mount( void*, EGG::Heap*, int )
+0x802b7680	egg_archive_unmount	symbol map (phase1-name-table): EGG::Archive::unmount( void )
+0x802b76c0	egg_archive_get_file	symbol map (phase1-name-table): EGG::Archive::getFile( const char*, EGG::Archive::FileInfo* )
+0x802b7760	egg_archive_convert_path_to_entry_id	symbol map (phase1-name-table): EGG::Archive::convertPathToEntryID( const char* )
+0x802b7770	egg_archive_get_file_fast	symbol map (phase1-name-table): EGG::Archive::getFileFast( long, EGG::Archive::FileInfo* )
+0x802b78f0	egg_search_inside_with_path	symbol map (phase1-name-table): EGG::searchInsideWithPath( EGG::Archive*, ARCHandle*, void (*)( void*, void*, unsigned long, const ARCDirEntry*, const char* ), void*, char*, unsigned long )
+0x802b7a40	egg_archive_search_inside	symbol map (phase1-name-table): EGG::Archive::searchInside( void (*)( void*, void*, unsigned long, const ARCDirEntry*, const char* ), void* )
+0x80239e30	nw4r_g3d_res_file_get_res_mdl	symbol map (phase1-name-table): nw4r::g3d::ResFile::GetResMdl( const char* ) const
+0x8023c280	nw4r_g3d_res_shp_init	symbol map (phase1-name-table): nw4r::g3d::ResShp::Init( void )
+0x80238420	nw4r_math_vec3_transform_normal	symbol map (phase1-name-table): nw4r::math::VEC3TransformNormal( nw4r::math::VEC3*, const nw4r::math::MTX34*, const nw4r::math::VEC3* )
+0x80238690	nw4r_math_aabb_set	symbol map (phase1-name-table): nw4r::math::AABB::Set( const nw4r::math::VEC3*, unsigned int )
+0x80238750	nw4r_math_aabb_set_80238750	symbol map (phase1-name-table): nw4r::math::AABB::Set( const nw4r::math::AABB*, const nw4r::math::MTX34* )
+0x80239710	nw4r_math_intersection_aabb	symbol map (phase1-name-table): nw4r::math::IntersectionAABB( const nw4r::math::AABB*, const nw4r::math::AABB* )
+0x8023c760	nw4r_g3d_res_tev_gxget_tev_order	symbol map (phase1-name-table): nw4r::g3d::ResTev::GXGetTevOrder( _GXTevStageID, _GXTexCoordID*, _GXTexMapID*, _GXChannelID* ) const
+0x8023c830	nw4r_g3d_res_tev_gxset_tev_order	symbol map (phase1-name-table): nw4r::g3d::ResTev::GXSetTevOrder( _GXTevStageID, _GXTexCoordID, _GXTexMapID, _GXChannelID )
+0x8023dea0	nw4r_g3d_res_mat_tex_coord_gen_gxget_tex_coord_gen2	symbol map (phase1-name-table): nw4r::g3d::ResMatTexCoordGen::GXGetTexCoordGen2( _GXTexCoordID, _GXTexGenType*, _GXTexGenSrc*, unsigned char*, unsigned long* ) const
+0x8023e050	nw4r_g3d_res_mat_tex_coord_gen_gxset_tex_coord_gen2	symbol map (phase1-name-table): nw4r::g3d::ResMatTexCoordGen::GXSetTexCoordGen2( _GXTexCoordID, _GXTexGenType, _GXTexGenSrc, unsigned char, unsigned long )
+0x8023d5f0	nw4r_g3d_res_mat_ind_mtx_and_scale_gxget_ind_tex_mtx	symbol map (phase1-name-table): nw4r::g3d::ResMatIndMtxAndScale::GXGetIndTexMtx( _GXIndTexMtxID, nw4r::math::MTX34* ) const
+0x8023d8b0	nw4r_g3d_res_mat_ind_mtx_and_scale_gxget_ind_tex_mtx_8023d8b0	symbol map (phase1-name-table): nw4r::g3d::ResMatIndMtxAndScale::GXGetIndTexMtx( _GXIndTexMtxID, nw4r::math::MTX34*, signed char* ) const
+0x8023daa0	nw4r_g3d_res_mat_ind_mtx_and_scale_gxset_ind_tex_mtx	symbol map (phase1-name-table): nw4r::g3d::ResMatIndMtxAndScale::GXSetIndTexMtx( _GXIndTexMtxID, const nw4r::math::MTX34&, signed char )
+0x8023e390	nw4r_g3d_res_tex_pltt_info_bind	symbol map (phase1-name-table): nw4r::g3d::ResTexPlttInfo::Bind( nw4r::g3d::ResFile, nw4r::g3d::ResTexObj, nw4r::g3d::ResTlutObj )
+0x8023f370	nw4r_g3d_res_anm_clr_get_anm_result	symbol map (phase1-name-table): nw4r::g3d::ResAnmClr::GetAnmResult( nw4r::g3d::ClrAnmResult*, unsigned long, float ) const
+0x8023f5a0	nw4r_g3d_res_anm_tex_pat_get_anm_result	symbol map (phase1-name-table): nw4r::g3d::ResAnmTexPat::GetAnmResult( nw4r::g3d::TexPatAnmResult*, unsigned long, float ) const
+0x802307e0	nw4r_ut_text_writer_base_dtor	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::__dt( void )
+0x80231b70	nw4r_ut_text_writer_base_print_mutable	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::PrintMutable( const wchar_t*, int )
+0x802331a0	nw4r_db_direct_print_init	symbol map (phase1-name-table): nw4r::db::DirectPrint_Init( void )
+0x80233260	nw4r_db_direct_print_is_active	symbol map (phase1-name-table): nw4r::db::DirectPrint_IsActive( void )
+0x80233290	nw4r_db_direct_print_erase_xfb	symbol map (phase1-name-table): nw4r::db::DirectPrint_EraseXfb( int, int, int, int )
+0x80233460	nw4r_db_direct_print_store_cache	symbol map (phase1-name-table): nw4r::db::DirectPrint_StoreCache( void )
+0x80233570	nw4r_db_draw_string_to_xfb	symbol map (phase1-name-table): nw4r::db::DrawStringToXfb_( int, int, const char*, bool, bool )
+0x802336d0	nw4r_db_draw_string_line_to_xfb	symbol map (phase1-name-table): nw4r::db::DrawStringLineToXfb_( int, int, const char*, int )
+0x80233c60	nw4r_db_remove_console_from_list	symbol map (phase1-name-table): nw4r::db::RemoveConsoleFromList_( nw4r::db::detail::ConsoleHead* )
+0x80233ec0	nw4r_db_console_destroy	symbol map (phase1-name-table): nw4r::db::Console_Destroy( nw4r::db::detail::ConsoleHead* )
+0x80233ef0	nw4r_db_do_draw_console	symbol map (phase1-name-table): nw4r::db::DoDrawConsole_( nw4r::db::detail::ConsoleHead*, nw4r::ut::TextWriterBase<char>* )
+0x80234120	nw4r_db_print_to_buffer	symbol map (phase1-name-table): nw4r::db::PrintToBuffer_( nw4r::db::detail::ConsoleHead*, const unsigned char* )
+0x80234630	nw4r_db_exception_init	symbol map (phase1-name-table): nw4r::db::Exception_Init( void )
+0x80234720	nw4r_db_error_handler	symbol map (phase1-name-table): nw4r::db::ErrorHandler_( unsigned short, OSContext*, unsigned long, unsigned long )
+0x80235710	nw4r_db_map_file_regist_on_dvd	symbol map (phase1-name-table): nw4r::db::MapFile_RegistOnDvd( void*, const char*, const OSModuleInfo* )
+0x802357a0	nw4r_db_map_file_unregist	symbol map (phase1-name-table): nw4r::db::MapFile_Unregist( nw4r::db::MapFile* )
+0x802357f0	nw4r_db_map_file_unregist_all	symbol map (phase1-name-table): nw4r::db::MapFile_UnregistAll( void )
+0x80235800	nw4r_db_map_file_exists	symbol map (phase1-name-table): nw4r::db::MapFile_Exists( void )
+0x80235830	nw4r_db_get_char_on_dvd	symbol map (phase1-name-table): nw4r::db::GetCharOnDvd_( const unsigned char* )
+0x80235940	nw4r_db_search_param	symbol map (phase1-name-table): nw4r::db::SearchParam_( unsigned char*, unsigned long, unsigned char )
+0x80235a10	nw4r_db_xstr_to_u32	symbol map (phase1-name-table): nw4r::db::XStrToU32_( const unsigned char* )
+0x80235eb0	nw4r_db_map_file_query_symbol	symbol map (phase1-name-table): nw4r::db::MapFile_QuerySymbol( unsigned long, unsigned char*, unsigned long )
+0x80235fe0	nw4r_db_dbg_print_base_initialize	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::Initialize( void*, unsigned long, const nw4r::ut::Font&, nw4r::ut::Color )
+0x80236ad0	nw4r_db_dbg_print_base_ctor	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::__ct( nw4r::ut::Color, const nw4r::ut::Font* )
+0x80236c70	nw4r_db_dbg_print_base_nw	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::__nw( unsigned long )
+0x80236d70	nw4r_db_dbg_print_base_initialize_80236d70	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::Initialize( void*, unsigned long, const nw4r::ut::Font&, nw4r::ut::Color )
+0x80237860	nw4r_db_dbg_print_base_ctor_80237860	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::__ct( nw4r::ut::Color, const nw4r::ut::Font* )
+0x80237a00	nw4r_db_dbg_print_base_nw_80237a00	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::__nw( unsigned long )
+0x80230780	nw4r_ut_text_writer_base_ctor	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::__ct( void )
+0x802308d0	nw4r_ut_text_writer_base_get_line_height	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::GetLineHeight( void ) const
+0x80231870	nw4r_ut_text_writer_base_print	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::Print( const wchar_t*, int )
+0x802319b0	nw4r_ut_text_writer_base_printf_mutable	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::PrintfMutable( const wchar_t*, ... )
+0x80231ac0	nw4r_ut_text_writer_base_vprintf_mutable	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::VPrintfMutable( const wchar_t*, __va_list_struct* )
+0x802322c0	nw4r_ut_text_writer_base_calc_string_rect_impl	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::CalcStringRectImpl( nw4r::ut::Rect*, const wchar_t*, int )
+0x80233a70	nw4r_db_detail_direct_print_setup_fb	symbol map (phase1-name-table): nw4r::db::detail::DirectPrint_SetupFB( const _GXRenderModeObj* )
+0x80233d10	nw4r_db_console_create	symbol map (phase1-name-table): nw4r::db::Console_Create( void*, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short )
+0x80234b60	nw4r_db_print_context	symbol map (phase1-name-table): nw4r::db::PrintContext_( unsigned short, const OSContext*, unsigned long, unsigned long )
+0x80234f40	nw4r_db_show_main_info	symbol map (phase1-name-table): nw4r::db::ShowMainInfo_( unsigned short, const OSContext*, unsigned long, unsigned long )
+0x80235180	nw4r_db_show_gprmap	symbol map (phase1-name-table): nw4r::db::ShowGPRMap_( const OSContext* )
+0x802352a0	nw4r_db_show_float	symbol map (phase1-name-table): nw4r::db::ShowFloat_( const OSContext* )
+0x80235dc0	nw4r_db_query_symbol_to_single_map_file	symbol map (phase1-name-table): nw4r::db::QuerySymbolToSingleMapFile_( nw4r::db::MapFile*, unsigned long, unsigned char*, unsigned long )
+0x80236350	nw4r_db_dbg_print_base_vregisterf	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::VRegisterf( int, int, int, const char*, __va_list_struct* )
+0x80236420	nw4r_db_dbg_print_base_register	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::Register( int, int, int, const char*, int )
+0x80236700	nw4r_db_dbg_print_base_vregistf	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::VRegistf( int, int, int, const char*, __va_list_struct* )
+0x80236880	nw4r_db_dbg_print_base_flush	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::Flush( void )
+0x802370e0	nw4r_db_dbg_print_base_vregisterf_802370e0	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::VRegisterf( int, int, int, const wchar_t*, __va_list_struct* )
+0x802371b0	nw4r_db_dbg_print_base_register_802371b0	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::Register( int, int, int, const wchar_t*, int )
+0x80237490	nw4r_db_dbg_print_base_vregistf_80237490	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::VRegistf( int, int, int, const wchar_t*, __va_list_struct* )
+0x80237610	nw4r_db_dbg_print_base_flush_80237610	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::Flush( void )
+0x80238270	nw4r_math_mtx34_rot_axis_fidx	symbol map (phase1-name-table): nw4r::math::MTX34RotAxisFIdx( nw4r::math::MTX34*, const nw4r::math::VEC3*, float )
+0x80230f50	nw4r_ut_text_writer_base_calc_vstring_rect	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::CalcVStringRect( nw4r::ut::Rect*, const wchar_t*, __va_list_struct* ) const
+0x802310d0	nw4r_ut_text_writer_base_calc_string_width	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::CalcStringWidth( const wchar_t*, int ) const
+0x80233480	nw4r_db_direct_print_draw_string	symbol map (phase1-name-table): nw4r::db::DirectPrint_DrawString( int, int, bool, const char*, ... )
+0x802344e0	nw4r_db_console_vfprintf	symbol map (phase1-name-table): nw4r::db::Console_VFPrintf( nw4r::db::ConsoleOutputType, nw4r::db::detail::ConsoleHead*, const char*, __va_list_struct* )
+0x802380a0	nw4r_math_mtx33_identity	symbol map (phase1-name-table): nw4r::math::MTX33Identity( nw4r::math::MTX33* )
+0x802380d0	nw4r_math_mtx34_to_mtx33	symbol map (phase1-name-table): nw4r::math::MTX34ToMTX33( nw4r::math::MTX33*, const nw4r::math::MTX34* )
+0x80238110	nw4r_math_mtx34_zero	symbol map (phase1-name-table): nw4r::math::MTX34Zero( nw4r::math::MTX34* )
+0x80238130	nw4r_math_mtx34_add	symbol map (phase1-name-table): nw4r::math::MTX34Add( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::MTX34* )
+0x802381a0	nw4r_math_mtx34_scale	symbol map (phase1-name-table): nw4r::math::MTX34Scale( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::VEC3* )
+0x802384b0	nw4r_math_mtx44_identity	symbol map (phase1-name-table): nw4r::math::MTX44Identity( nw4r::math::MTX44* )
+0x802384f0	nw4r_math_mtx44_copy	symbol map (phase1-name-table): nw4r::math::MTX44Copy( nw4r::math::MTX44*, const nw4r::math::MTX44* )
+0x80237ba0	nw4r_math_fr_sqrt	symbol map (phase1-name-table): nw4r::math::FrSqrt( float )
+0x80237bd0	nw4r_math_sin_fidx	symbol map (phase1-name-table): nw4r::math::SinFIdx( float )
+0x80237c40	nw4r_math_cos_fidx	symbol map (phase1-name-table): nw4r::math::CosFIdx( float )
+0x80237ca0	nw4r_math_sin_cos_fidx	symbol map (phase1-name-table): nw4r::math::SinCosFIdx( float*, float*, float )
+0x80237d10	nw4r_math_atan2_fidx	symbol map (phase1-name-table): nw4r::math::Atan2FIdx( float, float )
+0x80237ed0	nw4r_math_atan2_idx	symbol map (phase1-name-table): nw4r::math::Atan2Idx( float, float )
+0x80237b00	nw4r_math_detail_flog	symbol map (phase1-name-table): nw4r::math::detail::FLog( float )
+0x80238200	nw4r_math_mtx34_trans	symbol map (phase1-name-table): nw4r::math::MTX34Trans( nw4r::math::MTX34*, const nw4r::math::MTX34*, const nw4r::math::VEC3* )
+0x802385d0	nw4r_math_plane_set	symbol map (phase1-name-table): nw4r::math::PLANE::Set( const nw4r::math::VEC3*, const nw4r::math::VEC3*, const nw4r::math::VEC3* )
+0x80239780	nw4r_math_frustum_intersect_aabb_ex	symbol map (phase1-name-table): nw4r::math::FRUSTUM::IntersectAABB_Ex( const nw4r::math::AABB* ) const
+0x8023f000	nw4r_g3d_detail_get_res_key_frame_anm_result	symbol map (phase1-name-table): nw4r::g3d::detail::GetResKeyFrameAnmResult( const nw4r::g3d::ResKeyFrameAnmData*, float )
+0x8023f4e0	nw4r_g3d_g3d_resanmtexpat_cpp_search_frame	symbol map (phase1-name-table): nw4r::g3d::@unnamed@g3d_resanmtexpat_cpp@::SearchFrame( const nw4r::g3d::ResAnmTexPatAnmData*, float )
+0x8023f140	nw4r_g3d_detail_get_res_color_anm_result	symbol map (phase1-name-table): nw4r::g3d::detail::GetResColorAnmResult( const nw4r::g3d::ResColorAnmFramesData*, float )
+0x8023fe50	nw4r_g3d_g3d_resanmchr_cpp_get_anm_scale	symbol map (phase1-name-table): nw4r::g3d::@unnamed@g3d_resanmchr_cpp@::GetAnmScale( nw4r::math::VEC3*, const nw4r::g3d::ResAnmChrNodeData*, const nw4r::g3d::ResAnmChrNodeData::AnmData*, float )
+0x802337b0	nw4r_db_draw_char_to_xfb	symbol map (phase1-name-table): nw4r::db::DrawCharToXfb_( int, int, int )
+0x80234a80	nw4r_db_exception_printf	symbol map (phase1-name-table): nw4r::db::Exception_Printf_( const char*, ... )
+0x80239380	nw4r_math_intersection_line3_sphere	symbol map (phase1-name-table): nw4r::math::IntersectionLine3Sphere( const nw4r::math::LINE3*, const nw4r::math::SPHERE*, float*, float* )
+0x802394e0	nw4r_math_intersection_segment3_sphere	symbol map (phase1-name-table): nw4r::math::IntersectionSegment3Sphere( const nw4r::math::SEGMENT3*, const nw4r::math::SPHERE*, float*, float* )
+0x80236230	nw4r_db_dbg_print_base_registerf	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::Registerf( int, int, int, const char*, ... )
+0x802365e0	nw4r_db_dbg_print_base_registf	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<char>::Registf( int, int, int, const char*, ... )
+0x80236fc0	nw4r_db_dbg_print_base_registerf_80236fc0	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::Registerf( int, int, int, const wchar_t*, ... )
+0x80237370	nw4r_db_dbg_print_base_registf_80237370	symbol map (phase1-name-table): nw4r::db::DbgPrintBase<wchar_t>::Registf( int, int, int, const wchar_t*, ... )
+0x80237a60	nw4r_math_detail_fexp	symbol map (phase1-name-table): nw4r::math::detail::FExp( float )
+0x8023fa30	nw4r_g3d_res_anm_tex_srt_get_anm_result	symbol map (phase1-name-table): nw4r::g3d::ResAnmTexSrt::GetAnmResult( nw4r::g3d::TexSrtAnmResult*, unsigned long, float ) const
+0x80230280	nw4r_ut_text_writer_base_adjust_cursor	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<char>::AdjustCursor( float*, float*, const char*, int )
+0x80232c10	nw4r_ut_text_writer_base_adjust_cursor_80232c10	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::AdjustCursor( float*, float*, const wchar_t*, int )
+0x802348f0	nw4r_db_dump_exception	symbol map (phase1-name-table): nw4r::db::DumpException_( const nw4r::db::ExceptionCallbackParam* )
+0x80231cf0	nw4r_ut_text_writer_base_calc_line_rect_impl	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::CalcLineRectImpl( nw4r::ut::Rect*, const wchar_t**, int )
+0x802323e0	nw4r_ut_text_writer_base_print_impl	symbol map (phase1-name-table): nw4r::ut::TextWriterBase<wchar_t>::PrintImpl( const wchar_t*, int, bool )
+0x80235ae0	nw4r_db_query_symbol_to_map_file	symbol map (phase1-name-table): nw4r::db::QuerySymbolToMapFile_( unsigned char*, const OSModuleInfo*, unsigned long, unsigned char*, unsigned long )
+0x80238930	nw4r_math_frustum_set	symbol map (phase1-name-table): nw4r::math::FRUSTUM::Set( float, float, float, float, const nw4r::math::MTX34& )
+0x802382b0	nw4r_math_mtx34_rot_xyzfidx	symbol map (phase1-name-table): nw4r::math::MTX34RotXYZFIdx( nw4r::math::MTX34*, float, float, float )
+0x802390d0	nw4r_math_dist_sq_segment3_to_segment3	symbol map (phase1-name-table): nw4r::math::DistSqSegment3ToSegment3( const nw4r::math::SEGMENT3*, const nw4r::math::SEGMENT3*, float*, float* )
+0x802389f0	nw4r_math_frustum_set_802389f0	symbol map (phase1-name-table): nw4r::math::FRUSTUM::Set( float, float, float, float, float, float, const nw4r::math::MTX34& )

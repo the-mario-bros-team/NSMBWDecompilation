@@ -1,0 +1,20 @@
+{
+  "name": "Obj_800d9420_record",
+  "base": null,
+  "size": 12,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "span"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "step"
+    }
+  ]
+}

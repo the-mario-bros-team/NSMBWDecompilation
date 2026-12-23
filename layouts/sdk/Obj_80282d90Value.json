@@ -1,0 +1,14 @@
+{
+  "name": "Obj_80282d90Value",
+  "base": null,
+  "size": 58,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_38"
+    }
+  ]
+}

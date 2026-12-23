@@ -1,0 +1,38 @@
+{
+  "name": "Obj_80284a40",
+  "base": null,
+  "size": 280,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 204,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_cc"
+    },
+    {
+      "offset": 205,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_cd"
+    },
+    {
+      "offset": 206,
+      "size": 1,
+      "type": "u8",
+      "name": "mirror_flag"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "u32",
+      "name": "range_value"
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "child"
+    }
+  ]
+}
