@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnLiftZenToge};
 
 
 /// Per-frame animator step: advances the `+0x550` sub-object and re-applies the
@@ -389,20 +390,20 @@ pub unsafe fn fn_80abb7d0(actor: usize, clip: u32) {
         crate::platform::rel(0x80B5_72F8), // "lift_zen_toge"
         crate::platform::rel(0x80B5_72E0), // "g3d/lift_zen_toge.brres"
     );
-    platform::write_u32(actor + 0x540, model);
+    DaEnLiftZenToge::at(actor).set_brres_resource(model);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-    record[0] = call2(FN_80239E30, (actor + 0x540) as u32, clip);
+    record[0] = call2(FN_80239E30, (actor + DaEnLiftZenToge::OFFSET_BRRES_RESOURCE) as u32, clip);
     call6(
         FN_8016A3A0,
-        (actor + 0x544) as u32,
+        (actor + DaEnLiftZenToge::OFFSET_MODEL_HOLDER) as u32,
         record.as_mut_ptr() as u32,
         (actor + 0x524) as u32,
         0x20,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(FN_80064BF0, (actor + DaEnLiftZenToge::OFFSET_MODEL_HOLDER) as u32);
     call1(FN_800690E0, (actor + 0x524) as u32);
 }
 
@@ -433,10 +434,10 @@ pub unsafe fn fn_80abb7d0(actor: usize, clip: u32) {
 /// `+0x6AC` as the lift's travelling coordinate comes from its use in
 /// [`fn_80abb8b0`], not from the export.
 pub unsafe fn fn_80abb880(actor: usize) {
-    if platform::read_u8(actor + 0x5C5) == 0 {
-        platform::write_u32(actor + 0x6AC, DBaseActor::at(actor).pos().x().to_bits());
+    if DaEnLiftZenToge::at(actor).axis() == 0 {
+        DaEnLiftZenToge::at(actor).set_anchor(DBaseActor::at(actor).pos().x());
     } else {
-        platform::write_u32(actor + 0x6AC, DBaseActor::at(actor).pos().y().to_bits());
+        DaEnLiftZenToge::at(actor).set_anchor(DBaseActor::at(actor).pos().y());
     }
 }
 
@@ -467,8 +468,8 @@ pub unsafe fn fn_80abb880(actor: usize) {
 /// pair at `+0x6AC`/`+0x5AC` and the axis byte at `+0x5C5` are named from this
 /// body and [`fn_80abb880`] only.
 pub unsafe fn fn_80abb8b0(actor: usize) {
-    let travelled = read_f32(actor + 0x6AC) + read_f32(actor + 0x5AC);
-    if platform::read_u8(actor + 0x5C5) == 0 {
+    let travelled = DaEnLiftZenToge::at(actor).anchor() + DaEnLiftZenToge::at(actor).travel_speed();
+    if DaEnLiftZenToge::at(actor).axis() == 0 {
         DBaseActor::at(actor).pos().set_x(travelled);
     } else {
         DBaseActor::at(actor).pos().set_y(travelled);
@@ -585,21 +586,18 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
     } else {
         read_f32(crate::platform::rel(0x80B2_FFB4)) + read_f32(crate::platform::rel(0x80B2_FFB8)) * count
     };
-    write_f32(owner + 0x320, height);
+    DaEnLiftZenToge::at(owner).set_unk_320(height);
     // 0x80B2FFBC = -376.0 and 0x80B2FFC8 = 752.0.
     // inferred: the two travel limits of the lift.
-    platform::write_u32(owner + 0x324, platform::read_u32(crate::platform::rel(0x80B2_FFBC)));
-    platform::write_u32(owner + 0x31C, platform::read_u32(crate::platform::rel(0x80B2_FFC8)));
+    DaEnLiftZenToge::at(owner).set_unk_324(platform::read_u32(crate::platform::rel(0x80B2_FFBC)));
+    DaEnLiftZenToge::at(owner).set_unk_31c(platform::read_u32(crate::platform::rel(0x80B2_FFC8)));
     // 0x80B2FFC0 = 896.0, 0x80B2FFC4 = 16.0: the lateral spawn offset.
-    write_f32(
-        owner + 0x318,
-        read_f32(crate::platform::rel(0x80B2_FFC0)) + read_f32(crate::platform::rel(0x80B2_FFC4)) * count,
-    );
+    DaEnLiftZenToge::at(owner).set_unk_318(read_f32(crate::platform::rel(0x80B2_FFC0)) + read_f32(crate::platform::rel(0x80B2_FFC4)) * count);
 
     let record = crate::platform::rel(0x80B5_7060) + index as usize * 0x40;
-    platform::write_u32(owner + 0xD0, platform::read_u32(record + 0x34));
-    platform::write_u32(owner + 0xD4, platform::read_u32(record + 0x38));
-    platform::write_u32(owner + 0xD8, platform::read_u32(crate::platform::rel(0x80B2_FFB0))); // 0.0
+    platform::write_u32(owner + DaEnLiftZenToge::OFFSET_UNK_D0, platform::read_u32(record + 0x34));
+    platform::write_u32(owner + DaEnLiftZenToge::OFFSET_UNK_D4, platform::read_u32(record + 0x38));
+    DaEnLiftZenToge::at(owner).set_unk_d8(platform::read_u32(crate::platform::rel(0x80B2_FFB0))); // 0.0
 
     platform::in_frame(crate::platform::rel(0x80AB_B7D0u32), || fn_80abb7d0(owner, platform::read_u32(record + 0x3C)));
     call3(FN_8008C3E0, (owner + 0x148) as u32, owner as u32, record as u32);
@@ -627,10 +625,10 @@ pub unsafe fn fn_80abb950(owner: usize) -> u32 {
         0,
     );
 
-    platform::write_u32(owner + 0x614, 0);
-    platform::write_u32(owner + 0x618, 0);
-    platform::write_u32(owner + 0x61C, crate::platform::rel(0x80AB_B780)); // code label, not a symbol
-    platform::write_u32(owner + 0x698, 1);
+    DaEnLiftZenToge::at(owner).set_unk_614(0);
+    DaEnLiftZenToge::at(owner).set_unk_618(0);
+    DaEnLiftZenToge::at(owner).set_attractor_callback(crate::platform::rel(0x80AB_B780)); // code label, not a symbol
+    DaEnLiftZenToge::at(owner).set_unk_698(1);
     call1(FN_8007F900, (owner + 0x5C8) as u32);
 
     platform::in_frame(crate::platform::rel(0x80AB_B8E0u32), || fn_80abb8e0(owner, spawn_word));
@@ -709,10 +707,10 @@ pub unsafe fn fn_80abbba0(actor: usize) -> u32 {
         position[2] as f64,
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
-    call2(FN_8016A150, (actor + 0x544) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
+    call2(FN_8016A170, (actor + DaEnLiftZenToge::OFFSET_MODEL_HOLDER) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (actor + DaEnLiftZenToge::OFFSET_MODEL_HOLDER) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
 
-    let vtable = platform::read_u32(actor + 0x544) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, (actor + 0x544) as u32);
+    let vtable = DaEnLiftZenToge::at(actor).model_holder() as usize;
+    call1(platform::read_u32(vtable + 0x14) as usize, (actor + DaEnLiftZenToge::OFFSET_MODEL_HOLDER) as u32);
     1
 }
