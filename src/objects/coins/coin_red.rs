@@ -47,7 +47,7 @@ use crate::game::layouts::{DBgParameter, DaPlBase, FBase};
 /// are literal; the meaning of the item ids is inferred from the drop path.
 pub unsafe fn fn_80af15b0(owner: usize) {
     for index in 0..4usize {
-        platform::write_u32(owner + 0x67C + index * 4, 0);
+        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_67C + index * 4, 0);
 
         let player = call1(FN_8005F900, index as u32);
         if player == 0 {
@@ -64,7 +64,7 @@ pub unsafe fn fn_80af15b0(owner: usize) {
             continue;
         }
 
-        platform::write_u32(owner + 0x67C + index * 4, 1);
+        platform::write_u32(owner + DaEnRedcoin::OFFSET_UNK_67C + index * 4, 1);
         let stage = DaPlBase::at(player as usize).powerup();
         let item = if stage.wrapping_sub(2) < 5 {
             7
