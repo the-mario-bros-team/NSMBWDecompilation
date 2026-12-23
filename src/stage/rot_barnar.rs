@@ -419,7 +419,7 @@ pub unsafe fn rot_barnar_position_fireburner_panes(actor: usize) {
     };
 
     let first_vtable = rot_barnar.unk_1374() as usize;
-    let first_method = platform::read_u32(first_vtable + 0xA0) as usize;
+    let first_method = platform::read_u32(first_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         first_method,
         actor + DaRotBarnar::OFFSET_UNK_1374,
@@ -431,7 +431,7 @@ pub unsafe fn rot_barnar_position_fireburner_panes(actor: usize) {
     );
 
     let second_vtable = rot_barnar.unk_149c() as usize;
-    let second_method = platform::read_u32(second_vtable + 0xA0) as usize;
+    let second_method = platform::read_u32(second_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         second_method,
         actor + DaRotBarnar::OFFSET_UNK_149C,

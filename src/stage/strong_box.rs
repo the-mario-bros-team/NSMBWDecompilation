@@ -1042,7 +1042,7 @@ pub unsafe fn strong_box_rebind_open_clip(actor: usize) {
 /// literal.
 pub unsafe fn strong_box_start_treasurebox_effect(actor: usize) {
     let vtable = DaStrongBox::at(actor).unk_530() as usize;
-    let start = platform::read_u32(vtable + 0xA0);
+    let start = platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT);
     abi_call6!(
         start as usize,
         actor + DaStrongBox::OFFSET_UNK_530,
@@ -1090,7 +1090,7 @@ pub unsafe fn strong_box_start_itemteil_effect(actor: usize) {
     position[1] = (strong_box.unk_8ac() + offset).to_bits();
 
     let vtable = strong_box.unk_658() as usize;
-    let start = platform::read_u32(vtable + 0xA0);
+    let start = platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT);
     abi_call6!(
         start as usize,
         actor + DaStrongBox::OFFSET_UNK_658,
@@ -1137,7 +1137,7 @@ pub unsafe fn strong_box_start_treasureboxwait_effect(actor: usize) {
     position[1] = (strong_box.unk_8ac() + offset).to_bits();
 
     let vtable = strong_box.unk_780() as usize;
-    let start = platform::read_u32(vtable + 0xA0);
+    let start = platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT);
     abi_call6!(
         start as usize,
         actor + DaStrongBox::OFFSET_UNK_780,

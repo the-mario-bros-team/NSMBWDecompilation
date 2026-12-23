@@ -596,7 +596,7 @@ pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_is_same_name(object: usize, path
         other = colon + 1;
     }
     let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::S_F_STATE_ID_DA_ROT_OBJS_BASE_GET_NAME) as usize;
     let name = platform::call1(method, object as u32) as usize;
     let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);
     crate::engine::main_loop::strcmp_802e1ab4(name_colon + 1, other) == 0

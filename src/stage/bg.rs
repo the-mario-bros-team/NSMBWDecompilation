@@ -152,7 +152,7 @@ pub unsafe fn d_bg_bg_destroy_heap() {
     }
     let vtable = SVtableObjectS::at(heap as usize).vtable() as usize;
     // observed 0x80077038: a virtual call on the heap, `this` in r3.
-    platform::call1(read_u32(vtable + 0x1c) as usize, heap as u32);
+    platform::call1(read_u32(vtable + crate::game::vslot::EGG_FRM_HEAP_DESTROY_AND_FREE_IN_PARENT) as usize, heap as u32);
     write_u32(W70_G_ACTOR_HEAP, 0);
 }
 
@@ -775,7 +775,7 @@ pub unsafe fn d_bg_remove_bg_tex(this: usize) {
         let node = read_u32(slot) as usize;
         if node != 0 {
             let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
-            platform::call2(read_u32(vtable + 8) as usize, node as u32, 1);
+            platform::call2(read_u32(vtable + crate::game::vslot::BG_TEX_DESTROY_OBJECT) as usize, node as u32, 1);
         }
         write_u32(slot, 0);
     }

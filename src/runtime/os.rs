@@ -10747,7 +10747,7 @@ pub unsafe fn nw4r_g3d_scn_root_calc_world(this: usize) {
 // inferred: 0x8025_8f10 is FUN_80258f10, which takes the node as its only word.
     call1(0x8025_8f10, this as u32);
     let vtable = read_u32(this) as usize;
-    let notify = read_u32(vtable + 0x0c) as usize;
+    let notify = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_ROOT_DISPATCH_SCN_GROUP_TASK) as usize;
     call4(notify, this as u32, 1, 0, 0);
 }
 
@@ -10777,7 +10777,7 @@ pub unsafe fn nw4r_g3d_scn_root_calc_world(this: usize) {
 /// meaning is `// unknown:`.
 pub unsafe fn nw4r_g3d_scn_root_calc_material(this: usize) {
     let vtable = read_u32(this) as usize;
-    let notify = read_u32(vtable + 0x0c) as usize;
+    let notify = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_ROOT_DISPATCH_SCN_GROUP_TASK) as usize;
     call4(notify, this as u32, 2, 0, 0);
 }
 
@@ -14108,7 +14108,7 @@ pub unsafe fn nw4r_g3d_scn_root_calc_view(this: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     crate::platform::in_frame(0x8025_40B0, || nw4r_g3d_camera_get_camera_mtx((holder.as_mut_ptr() as *mut u32) as usize, matrix.as_mut_ptr() as usize));
     let vtable = read_u32(this) as usize;
-    let report = read_u32(vtable + 0x0c) as usize;
+    let report = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_ROOT_DISPATCH_SCN_GROUP_TASK) as usize;
     call4(report, this as u32, 4, 0, matrix.as_mut_ptr() as u32);
 }
 
@@ -14141,7 +14141,7 @@ pub unsafe fn nw4r_g3d_scn_root_z_sort(this: usize) {
     let prepass = read_u32(slot_vtable + 0x14) as usize;
     call1(prepass, slot as u32);
     let own_vtable = read_u32(this) as usize;
-    let report = read_u32(own_vtable + 0x0c) as usize;
+    let report = read_u32(own_vtable + crate::game::vslot::NW4R_G3D_SCN_ROOT_DISPATCH_SCN_GROUP_TASK) as usize;
     call4(report, this as u32, 0x1_0004, 0, NW4RScnRoot::at(this).unk_e8());
 }
 
@@ -14219,12 +14219,12 @@ pub unsafe fn nw4r_g3d_unnamed_g3d_scnroot_cpp_less_by_get_value_for_sort_opa(a:
     let a_key = NW4RScnObj::at(a).unk_d0();
     if a_key == b_key {
         let b_vtable = read_u32(b) as usize;
-        let b_reader = read_u32(b_vtable + 0x28) as usize;
+        let b_reader = read_u32(b_vtable + crate::game::vslot::NW4R_G3D_SCN_OBJ_GET_NEGATED_FIELD_98) as usize;
         // observed: the readers return in f1 (`fmr f31,f1` / `fcmpo f1,f31`).
         let read_b = crate::platform::guest_fn!(b_reader, fn(u32) -> f64);
         let b_value = read_b(b as u32);
         let a_vtable = read_u32(a) as usize;
-        let a_reader = read_u32(a_vtable + 0x28) as usize;
+        let a_reader = read_u32(a_vtable + crate::game::vslot::NW4R_G3D_SCN_OBJ_GET_NEGATED_FIELD_98) as usize;
         let read_a = crate::platform::guest_fn!(a_reader, fn(u32) -> f64);
         let a_value = read_a(a as u32);
         (a_value < b_value) as u32
@@ -18415,7 +18415,7 @@ pub unsafe fn nw4r_g3d_anm_obj_chr_res_construct(_param_1: u32, _param_2: u32, s
                 NW4RAnmObjChr::at(block).set_unk_10(count);
                 NW4RAnmObjChr::at(block).set_unk_14((block + selected as usize * 0x4c + 0x34) as u32);
                 let vtable = read_u32(block) as usize;
-                let ctor = crate::platform::guest_fn!(read_u32(vtable + 0x34) as usize, fn(usize));
+                let ctor = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_ANM_OBJ_CHR_RELEASE) as usize, fn(usize));
                 ctor(block);
                 let samples = read_u16(record + NW4RAnmResChr::OFFSET_UNK_20);
                 let table = read_u32((sda(WAVE96_RECORD_TABLE) as isize + NW4RAnmResChr::at(record).unk_24().to_bits() as isize * 4) as usize,
@@ -21443,7 +21443,7 @@ pub unsafe fn nw4r_g3d_scn_root_gather_draw_scn_obj(this: usize) {
     let vtable = read_u32(this);
 // observed 0x80259250: the fourth argument is re-loaded from `this + 0xE8` after
 // the two orientation calls.
-    call4(read_u32(vtable as usize + 0x0c) as usize, this as u32, 5, 0, NW4RScnRoot::at(this).unk_e8(), );
+    call4(read_u32(vtable as usize + crate::game::vslot::NW4R_G3D_SCN_ROOT_DISPATCH_SCN_GROUP_TASK) as usize, this as u32, 5, 0, NW4RScnRoot::at(this).unk_e8(), );
     write_u32(sda(WAVE97_MATRIX_CURSOR), 0);
 }
 
@@ -25881,7 +25881,7 @@ pub unsafe fn nw4r_g3d_scn_group_def_g3d_proc_scn_group(_param_1: u32, _param_2:
                     call5(read_u32(vtable + 0x0c) as usize, child as u32, 1, this as u32, data, arg, );
                 }
                 let vtable = read_u32(this) as usize;
-                call3(read_u32(vtable + 0x30) as usize, this as u32, arg, (payload.as_mut_ptr() as *mut u32) as u32,
+                call3(read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_GROUP_APPLY_SCENE_TRANSFORM) as usize, this as u32, arg, (payload.as_mut_ptr() as *mut u32) as u32,
                     );
                 let child = NW4RScnGroup::at(this).unk_d4() as usize;
                 if child != 0 && NW4RScnGroup::at(this).unk_da() & 1 != 0 && NW4RScnGroup::at(this).unk_d8() & 2 != 0 {
@@ -25940,7 +25940,7 @@ pub unsafe fn nw4r_g3d_scn_group_def_g3d_proc_scn_group(_param_1: u32, _param_2:
         if event < 0x10002 {
             if event > 0x10000 {
                 let vtable = read_u32(this) as usize;
-                call2(read_u32(vtable + 0x3c) as usize, this as u32, arg);
+                call2(read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_GROUP_REMOVE_3C) as usize, this as u32, arg);
                 return;
             }
             if event < 8 {
@@ -26007,7 +26007,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_calc_posture(_param_1: u32, _
     }
     let mut payload = crate::platform::GuestLocal::new( low);
     let vtable = read_u32(this) as usize;
-    call3(read_u32(vtable + 0x30) as usize, this as u32, event, (payload.as_mut_ptr() as *mut u32) as u32,
+    call3(read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_MDL_SIMPLE_CALC_WORLD_MATRIX) as usize, this as u32, event, (payload.as_mut_ptr() as *mut u32) as u32,
         );
     let child = NW4RScnMdlSimple::at(this).unk_d4() as usize;
     if child != 0 && NW4RScnMdlSimple::at(this).unk_da() & 1 != 0 && NW4RScnMdlSimple::at(this).unk_d8() & 2 != 0 {
@@ -26030,7 +26030,7 @@ pub unsafe fn nw4r_g3d_scn_mdl_simple_scn_mdl_smpl_calc_posture(_param_1: u32, _
     let mode = call1(0x8025_7a00, this as u32);
     let mut query = crate::platform::GuestLocal::new( [0u32; 2]);
     let vtable = read_u32(this) as usize;
-    call3(read_u32(vtable + 0x24) as usize, this as u32, 0x20001, query.as_mut_ptr() as u32, );
+    call3(read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_MDL_SIMPLE_READ_FLAG_BIT8) as usize, this as u32, 0x20001, query.as_mut_ptr() as u32, );
     let mut flags = 0xf000_0000u32;
     if mode == 1 {
         flags = 0x3000_0000;
@@ -39223,7 +39223,7 @@ pub unsafe fn get_w277_scn_root_type_8025a370(_object: usize) -> usize {
 /// high - the load, the slot offset and the `addi r3,r3,4` are literal.
 pub unsafe fn call_virtual_slot_14_plus_4_8025a340(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
-    let method = read_u32(vtable + 0x14) as usize;
+    let method = read_u32(vtable + crate::game::vslot::NW4R_G3D_SCN_ROOT_GET_W277_SCN_ROOT_TYPE) as usize;
     (call1(method, object as u32) as i32).wrapping_add(4)
 }
 

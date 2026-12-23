@@ -484,7 +484,7 @@ pub unsafe fn camera_bind_info_animations(actor: usize) {
     // observed: the layout object starts at +0x70 but its vtable word is at
     // +0xA8, so the slot is read from there while `this` stays +0x70.
     let layout_vtable = camera.unk_a8() as usize;
-    let set_animation = platform::read_u32(layout_vtable + 0x10) as usize;
+    let set_animation = platform::read_u32(layout_vtable + crate::game::vslot::EGG_SCREEN_COPY_TO_G3_D) as usize;
     abi_call2!(set_animation, actor + DCamera::OFFSET_UNK_70, (first.as_ptr() as *const u32) as u32);
 
     let second = crate::platform::GuestLocal::new( abi_call1!(0x8016_4B20, 1));
