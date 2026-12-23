@@ -405,7 +405,7 @@ address	new_name	evidence
 0x80786cf0	da_wm_yogan_pillar_create_model	creates the frame heap and loads the model resources
 0x8077d960	da_wm_sub_player_ctor	runs the base constructor and installs the vtable
 0x807be4c0	d_wcamera_ctor	runs the base constructor and installs the vtable
-0x80762010	da_wm_dance_pakkun_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80762010	da_wm_dance_pakkun_calc_model_80762010	builds the model matrix from position and angle and recalculates the model
 0x8075c3b0	da_wm_board_dtor	vtable 0x80814668 slot +0x48 (dtor); frees with fBase_c::operator delete when asked
 0x80787ae0	da_wm_boss_base_dtor	vtable 0x808192F4 slot +0x48 (dtor); frees with fBase_c::operator delete when asked
 0x80761b40	da_wm_dance_pakkun_dtor	vtable 0x80815248 slot +0x48 (dtor); frees with fBase_c::operator delete when asked
