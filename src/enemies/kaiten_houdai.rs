@@ -735,7 +735,7 @@ pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
                     if inside {
                         // observed: `lbz r0,0x348` / `and` / `sraw` / `rlwinm`
                         // then `bl 0x80A9AF80(this,slot,side)`.
-                        let side = (platform::read_u8(this + 0x348).wrapping_shr(slot as u32)) & 0xFF;
+                        let side = (platform::read_u8(this + 0x348).wrapping_shr(slot as u32)) & 1;
                         let hit = call3(crate::platform::rel(W156_FN_80A9AF80), this as u32, slot as u32, side as u32);
                         if hit != 0xFFFF_FFFF {
                             // observed: `lfs r1,0xB4` / `lfs r0,16.0` / `fsubs`.
