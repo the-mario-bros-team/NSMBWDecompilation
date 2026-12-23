@@ -144,6 +144,12 @@
       "name": "unk_1fc"
     },
     {
+      "offset": 516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_204"
+    },
+    {
       "offset": 520,
       "size": 4,
       "type": "u32",
