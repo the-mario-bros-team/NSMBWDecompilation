@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+
+/// Class vtable installed at +0x60 by da_en_wall_insect_c_class_init.
+const CLASS_VT: usize = 0x80B6_B310;
 
 
 /// Allocates `0x528` bytes and installs class vtable `0x80B6B310`.
@@ -27,10 +31,10 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - size, base constructor and vtable are literal.
 pub unsafe fn da_en_wall_insect_c_class_init() -> usize {
-    let base = call1(EN66_FN_801628C0, 0x528) as usize;
+    let base = call1(F_BASE_NW, 0x528) as usize;
     if base != 0 {
-        call1(EN66_FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(EN66_VT_80B6B310) as u32);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VT) as u32);
     }
     base
 }

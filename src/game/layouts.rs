@@ -21036,6 +21036,18 @@ impl DaEnWalkPakkun {
     #[inline] pub unsafe fn set_unk_5ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5EC, v) }
 }
 
+/// `daEnWallInsect_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnWallInsect { pub addr: u32 }
+impl DaEnWallInsect {
+    pub const SIZE: usize = 0x528;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+}
+
 /// `daEnWanPile_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnWanPile { pub addr: u32 }
@@ -124011,6 +124023,11 @@ mod tests {
         assert_eq!(DaEnWalkPakkun::OFFSET_UNK_5E4, 0x5e4);
         assert_eq!(DaEnWalkPakkun::OFFSET_UNK_5E8, 0x5e8);
         assert_eq!(DaEnWalkPakkun::OFFSET_UNK_5EC, 0x5ec);
+    }
+
+    #[test]
+    fn da_en_wall_insect_c_layout() {
+        assert_eq!(DaEnWallInsect::SIZE, 0x528);
     }
 
     #[test]
