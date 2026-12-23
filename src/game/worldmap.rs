@@ -5530,8 +5530,8 @@ pub(crate) const SDA_53C7_PALETTE_B_READY: usize = SDA_BASE - 0x53C7;
 /// `r13 - 0x53D8..-0x53D6` = `0x8042A2A8..AA`: three mode/region bytes handed to
 /// `0x80175040` by [`fn_80109480`].
 pub(crate) const SDA_53D8_MODE_A: usize = SDA_BASE - 0x53D8;
-pub(crate) const SDA_53D9_MODE_B: usize = SDA_BASE - 0x53D9;
-pub(crate) const SDA_53DA_MODE_C: usize = SDA_BASE - 0x53DA;
+pub(crate) const SDA_53D7_MODE_B: usize = SDA_BASE - 0x53D7;
+pub(crate) const SDA_53D6_MODE_C: usize = SDA_BASE - 0x53D6;
 /// `r13 - 0x53E8` = `0x8042A298`: pointer polled by `0x80107850` in
 /// [`fn_80109660`] and [`fn_8010a0f0`].
 pub(crate) const SDA_53E8_LOAD_STATE: usize = SDA_BASE - 0x53E8;

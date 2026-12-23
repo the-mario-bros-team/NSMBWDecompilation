@@ -61,7 +61,8 @@ pub unsafe fn fn_80107460(this: usize) {
     // frame recycles for `local_3C`) and `local_100` (0x80 bytes, including
     // the 0x64-byte nested text object at `+0x1C`).
     let mut mode = crate::platform::GuestLocal::new( [0u32; 8]);
-    let mut camera = crate::platform::GuestLocal::new( [0u32; 0x12]);
+    // The camera object: 0x802BF540 and 0x802BF420 write up to +0x60.
+    let mut camera = crate::platform::GuestLocal::new( [0u32; 0x19]);
     let mut text = crate::platform::GuestLocal::new( [0u32; 0x20]);
     let mode_ptr = mode.as_mut_ptr() as u32;
     let camera_ptr = camera.as_mut_ptr() as u32;
@@ -71,8 +72,9 @@ pub unsafe fn fn_80107460(this: usize) {
     platform::call1(FUN_802BF3D0, camera_ptr);
     platform::call5(FUN_802BFF70, mode_ptr, 0, 0, 0x280, 0x1C8);
     platform::call1(FUN_802C0110, mode_ptr);
-    // observed: the original also stores `mode_ptr` into the frame word
-    // `local_3C` (r1+0x124), but nothing reads it; that store is dead.
+    // `stw r0,0x124(r1)` at 0x801074C0: the camera (`r1+0xE0`) keeps the render
+    // mode at `+0x44`, which 0x802BF650 uses.
+    camera[0x44 / 4] = mode_ptr;
     platform::call1(FUN_802BF650, camera_ptr);
     platform::call0(FUN_802BED10);
     platform::call1(FUN_801C5860, 0);
@@ -230,7 +232,8 @@ pub unsafe fn fn_801076b0(this: usize) {
         if !busy_controller {
             let counter = platform::read_u32(this + 0x1BC).wrapping_add(1);
             platform::write_u32(this + 0x1BC, counter);
-            if counter > 0x13 {
+            // Signed compare (`cmpwi r0,0x14; blt` at 0x801077B4).
+            if counter as i32 >= 0x14 {
                 platform::write_u8(this + 0x04, 0);
                 platform::write_u8(this + 0x1B8, 0);
                 platform::write_u32(this + 0x1B4, 0);

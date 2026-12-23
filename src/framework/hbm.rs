@@ -192,8 +192,8 @@ pub unsafe fn fn_80109480(object: usize) -> u32 {
         platform::call3(
             FUN_80175040,
             platform::read_u8(SDA_53D8_MODE_A) as u32,
-            platform::read_u8(SDA_53D9_MODE_B) as u32,
-            platform::read_u8(SDA_53DA_MODE_C) as u32,
+            platform::read_u8(SDA_53D7_MODE_B) as u32,
+            platform::read_u8(SDA_53D6_MODE_C) as u32,
         );
         platform::write_u32(object + 0x1D0, 1);
     }

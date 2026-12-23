@@ -2032,14 +2032,14 @@ pub unsafe fn fn_800b37e0(point: usize, mode: i32) {
     let wide = call0_ret(0x801D_D1D0) as u8;
     let (scale_x, scale_y) = if wide == 0 {
         let y = if mode == 0 {
-            let display = read_u32(W94_G_DISPLAY_INFO) as usize;
+            let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
             read_u16(display + 6) as f32 / read_f32(W94_F_ASPECT_B)
         } else {
             read_f32(W94_F_6AF0) / read_f32(W94_F_ASPECT_B)
         };
         (read_f32(W94_F_6AF8) / read_f32(W94_F_ASPECT_A), y)
     } else {
-        let display = read_u32(W94_G_DISPLAY_INFO) as usize;
+        let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
         let y = read_u16(display + 6) as f32 / read_f32(W94_F_ASPECT_D);
         (read_f32(W94_F_6AF8) / read_f32(W94_F_ASPECT_C), y)
     };
@@ -2371,7 +2371,7 @@ pub unsafe fn fn_800b33d0(point: usize) {
     write_f32(point, (read_f32(point) as f64 - fn_800b30c0()) as f32);
     write_f32(point + 4, (read_f32(point + 4) as f64 - fn_800b30e0()) as f32);
     let wide = call0_ret(0x801D_D1D0) as u8;
-    let display = read_u32(W94_G_DISPLAY_INFO) as usize;
+    let display = read_u32(read_u32(W94_G_DISPLAY_INFO) as usize) as usize;
     let scale_y = if wide == 0 {
         read_f32(owner + 0x44) / (read_f32(W104_F_6AF4) * read_u16(display + 4) as f32)
     } else {

@@ -181,7 +181,9 @@ pub unsafe fn init_500_node_array(
         write_f32(this + 0x3EA8 + i * 4, zero);
         write_f32(this + 0x36D8 + i * 4, zero);
         write_f32(this + 0x1F68 + i * 4, zero);
-        write_f32(this + 0x0FC8 + i * 4, zero);
+        // A VEC2 per quad: `stfs` at +0xFC8 and +0xFCC, stride 8 (0x80009AD8).
+        write_f32(this + 0x0FC8 + i * 8, zero);
+        write_f32(this + 0x0FCC + i * 8, zero);
         platform::write_u32(this + 0x2738 + i * 4, colour);
         platform::write_u32(this + 0x2F08 + i * 4, colour);
         platform::write_u16(this + 0x5DE8 + i * 2, 0);
@@ -645,9 +647,14 @@ pub unsafe fn fn_8000e030(this: usize) -> f32 {
     let mut sum = read_f32(ZERO_F32_C); // observed: `lfs f1,-0x7F80(r2)` = 0.0f
     let end = base + count * 8;
     let mut p = base;
-    while p < end {
+    // A do-while (0x8000E048..0x8000E058): the first segment is added even when
+    // the count is 0.
+    loop {
         sum += read_f32(p);
         p += 8;
+        if p >= end {
+            break;
+        }
     }
     sum
 }
