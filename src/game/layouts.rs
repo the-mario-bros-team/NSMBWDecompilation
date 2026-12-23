@@ -14475,6 +14475,39 @@ impl CooliganViewArea {
     #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
 }
 
+/// `crowberHolder_c`
+#[derive(Clone, Copy)]
+pub struct CrowberHolder { pub addr: u32 }
+impl CrowberHolder {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_1C: usize = 0x1c;
+    #[inline] pub unsafe fn unk_1c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1C) }
+    #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+}
+
+/// `crowberScene_c`
+#[derive(Clone, Copy)]
+pub struct CrowberScene { pub addr: u32 }
+impl CrowberScene {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+}
+
+/// `crowberTarget_c`
+#[derive(Clone, Copy)]
+pub struct CrowberTarget { pub addr: u32 }
+impl CrowberTarget {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
 /// `daBoomerang_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaBoomerang { pub addr: u32 }
@@ -53455,6 +53488,20 @@ mod tests {
     fn cooligan_view_area_c_layout() {
         assert_eq!(CooliganViewArea::OFFSET_UNK_38, 0x38);
         assert_eq!(CooliganViewArea::OFFSET_UNK_40, 0x40);
+    }
+
+    #[test]
+    fn crowber_holder_c_layout() {
+        assert_eq!(CrowberHolder::OFFSET_UNK_1C, 0x1c);
+    }
+
+    #[test]
+    fn crowber_scene_c_layout() {
+        assert_eq!(CrowberScene::OFFSET_UNK_38, 0x38);
+    }
+
+    #[test]
+    fn crowber_target_c_layout() {
     }
 
     #[test]
