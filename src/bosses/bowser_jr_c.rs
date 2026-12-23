@@ -1018,7 +1018,7 @@ pub unsafe fn fn_80c32680(actor: usize) {
     );
 
     let owner = class_call1(actor, 0x3F0, actor as u32) as usize;
-    let value = vcall_f32_arg1(owner + 0x60, 0x314, owner as u32);
+    let value = vcall_f32_arg1(owner + DActor::OFFSET_VPTR, 0x314, owner as u32);
     // observed: `fmuls f1,f2,f1` at 0x80C3279C - single precision.
     let scale = platform::read_f32(crate::platform::rel(0x80C5_81F4));
     platform::write_f32(
