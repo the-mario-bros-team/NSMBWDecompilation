@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DaEnNetNoko, DaEnNetNokoUD};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DaEnNetNoko, DaEnNetNokoUD};
 
 /// Module data at `0x80B7_62F0`.
 const STATE_80B762F0: usize = 0x80B7_62F0;
@@ -562,7 +562,7 @@ pub unsafe fn fn_80acf510() -> u32 {
 pub unsafe fn fn_80acf600(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
