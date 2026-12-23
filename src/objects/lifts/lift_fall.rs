@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DaLiftFall};
+use crate::game::layouts::{DaLiftFallObject};
 
 
 /// Counts the riders attached to the `lift_huriko` axle actor and compares the
@@ -43,15 +44,15 @@ pub unsafe fn fn_806ca130(actor: usize) -> u32 {
     let mut node = DaLiftFall::at(actor).unk_518() as usize;
     while node != 0 {
         let object = platform::read_u32(node + 4) as usize;
-        let kind = platform::read_u8(object + 0x38C);
+        let kind = DaLiftFallObject::at(object).unk_38c();
         if kind == 1 {
             let rider = abi_call1!(0x8012_DBE0, object);
             count += if rider != 0 { 2 } else { 1 };
         } else if kind == 2 {
-            if platform::read_u32(object + 0x1524) != 0 {
+            if DaLiftFallObject::at(object).unk_1524() != 0 {
                 count += 1;
             }
-        } else if platform::read_u16(object + 8) == 0x19B {
+        } else if DaLiftFallObject::at(object).unk_8() == 0x19B {
             let rider = abi_call2!(0x8011_EE80, object, 0);
             if rider != 0 {
                 count += 1;
