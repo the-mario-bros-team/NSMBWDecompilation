@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaRotDokanCannon};
+use crate::game::layouts::{FBase};
 
 
 /// Runs the armed-arm countdown.
@@ -504,7 +505,7 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
     // thunk leaves r3 intact, so Ghidra prints the incoming actor as its
     // "return value"; the parameter is restored here.
     let unit = platform::read_u32(crate::platform::rel(0x807C_D710)); // 1.0f, the shared identity word
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
 
     // +32.0f or -48.0f at 0x807CD708/0x807CD70C, selected by bit 3 of flags.
     let lift = platform::read_f32(crate::platform::rel(0x807C_D708) + ((flags >> 2) & 4) as usize);
@@ -831,7 +832,7 @@ pub unsafe fn fn_807318f0(this: usize) {
             IDS_PLAIN[i]
         };
         if !suppress {
-            let base = platform::read_u32(this + 4);
+            let base = FBase::at(this).params();
             let attr = (id << 4) | 0x301 | (base & 0x300000);
             abi_call5!(
                 0x8006_4610,
@@ -1187,7 +1188,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
     };
 
     if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D044u32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         // observed: `lha` of the signed halfword at `+0x9D4`.
         let angle = platform::read_u16(state + 0x9D4) as i16 as i32;
         // observed: `neg`, `mulli 90`, `srawi 14`, `addze` -> truncation toward
@@ -1204,7 +1205,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
         // unknown: 0x80241AA0(node, &[f32; 3]) recomposes the rotation.
         abi_call2!(0x8024_1AA0, node, components.as_ptr());
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D05Cu32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
             platform::read_f32(state + 0x958),
             platform::read_f32(state + 0x95C),
@@ -1213,7 +1214,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
         // unknown: 0x80241A00(node, &[f32; 3]) writes the translation vector.
         abi_call2!(0x8024_1A00, node, offset.as_ptr());
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D068u32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
             platform::read_f32(state + 0x968),
             platform::read_f32(state + 0x96C),
@@ -1221,7 +1222,7 @@ pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usiz
         ]);
         abi_call2!(0x8024_1A00, node, offset.as_ptr());
     } else if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x8080_D074u32)) == 0 {
-        let state = platform::read_u32(this + 4) as usize;
+        let state = FBase::at(this).params() as usize;
         let offset = crate::platform::GuestLocal::new( [
             platform::read_f32(state + 0x970),
             platform::read_f32(state + 0x974),
