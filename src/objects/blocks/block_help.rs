@@ -73,19 +73,19 @@ pub unsafe fn fn_80b209e0() -> usize {
         call1(W94_FN_8007F7A0, (actor + 0x534) as u32);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(W94_VT_80B6BFC0) as u32);
         call1(W94_FN_80069020, (actor + 0x698) as u32);
-        platform::write_u32(actor + 0x6B4, 0);
-        call1(W94_FN_80169CD0, (actor + 0x6B8) as u32);
-        platform::write_u32(actor + 0x6F8, W94_VT_803295D8 as u32);
-        platform::write_u32(actor + 0x6FC, 0);
-        platform::write_u32(actor + 0x700, 0);
+        DaEnBlockHelp::at(actor).set_model_handle(0);
+        call1(W94_FN_80169CD0, (actor + DaEnBlockHelp::OFFSET_MODEL_NODE) as u32);
+        DaEnBlockHelp::at(actor).set_unk_6f8(W94_VT_803295D8 as u32);
+        DaEnBlockHelp::at(actor).set_unk_6fc(0);
+        DaEnBlockHelp::at(actor).set_unk_700(0);
         call1(W94_FN_8016A5E0, (actor + 0x704) as u32);
-        platform::write_u32(actor + 0x6F8, W94_VT_80329518 as u32);
-        platform::write_u32(actor + 0x720, 0);
+        DaEnBlockHelp::at(actor).set_unk_6f8(W94_VT_80329518 as u32);
+        DaEnBlockHelp::at(actor).set_unk_720(0);
         call1(W94_FN_8016A740, (actor + 0x758) as u32);
-        platform::write_u32(actor + 0x774, W94_VT_80317860 as u32);
-        platform::write_u32(actor + 0x784, platform::read_u32(crate::platform::rel(W94_F32_80B32780)));
-        platform::write_u32(actor + 0x788, 0);
-        platform::write_u32(actor + 0x78C, 0);
+        DaEnBlockHelp::at(actor).set_pose_sub(W94_VT_80317860 as u32);
+        DaEnBlockHelp::at(actor).set_unk_784(platform::read_u32(crate::platform::rel(W94_F32_80B32780)));
+        DaEnBlockHelp::at(actor).set_unk_788(0);
+        DaEnBlockHelp::at(actor).set_unk_78c(0);
     }
     actor
 }
