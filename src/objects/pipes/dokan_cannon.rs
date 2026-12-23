@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaDokanCannon};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DBgParameter};
 
 
 /// Counts down the `180`-frame burst timer while the actor is on screen.
@@ -381,13 +382,13 @@ pub unsafe fn fn_80677090(actor: usize) -> u32 {
     let margin = platform::read_f32(crate::platform::rel(0x807C_92D4)); // 4.0
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y();
-    let camera_x = platform::read_f32(camera + 0x38);
-    let camera_y = platform::read_f32(camera + 0x3C);
+    let camera_x = DBgParameter::at(camera).x();
+    let camera_y = DBgParameter::at(camera).y();
 
     let inside = camera_x - margin <= x
-        && x <= camera_x + platform::read_f32(camera + 0x40) + margin
+        && x <= camera_x + DBgParameter::at(camera).width() + margin
         && y <= camera_y
-        && camera_y - platform::read_f32(camera + 0x44) <= y;
+        && camera_y - DBgParameter::at(camera).height() <= y;
     if inside {
         1
     } else {
