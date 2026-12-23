@@ -23675,6 +23675,36 @@ impl WaterStreamOther {
     #[inline] pub unsafe fn set_unk_1090(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_1090, v) }
 }
 
+/// `wigglerInfo_c`
+#[derive(Clone, Copy)]
+pub struct WigglerInfo { pub addr: u32 }
+impl WigglerInfo {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_18: usize = 0x18;
+    #[inline] pub unsafe fn unk_18(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_18) }
+    #[inline] pub unsafe fn set_unk_18(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_18, v) }
+    pub const OFFSET_UNK_20: usize = 0x20;
+    #[inline] pub unsafe fn unk_20(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_20) }
+    #[inline] pub unsafe fn set_unk_20(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_20, v) }
+}
+
+/// `wigglerScene_c`
+#[derive(Clone, Copy)]
+pub struct WigglerScene { pub addr: u32 }
+impl WigglerScene {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+}
+
 /// `zoomModeMgr_c`
 #[derive(Clone, Copy)]
 pub struct ZoomModeMgr { pub addr: u32 }
@@ -126125,6 +126155,18 @@ mod tests {
     #[test]
     fn water_stream_other_c_layout() {
         assert_eq!(WaterStreamOther::OFFSET_UNK_1090, 0x1090);
+    }
+
+    #[test]
+    fn wiggler_info_c_layout() {
+        assert_eq!(WigglerInfo::OFFSET_UNK_18, 0x18);
+        assert_eq!(WigglerInfo::OFFSET_UNK_20, 0x20);
+    }
+
+    #[test]
+    fn wiggler_scene_c_layout() {
+        assert_eq!(WigglerScene::OFFSET_UNK_38, 0x38);
+        assert_eq!(WigglerScene::OFFSET_UNK_40, 0x40);
     }
 
     #[test]
