@@ -2,20 +2,37 @@
 
 ## Done
 
-- `dEnBoss_c` (`src/bosses/boss.rs`, 16 functions): layout in `layouts/bosses/dEnBoss_c.json`
-  (moved from `layouts/actor/`), vtable slots and constants named, docs rewritten.
-- `dEnTorideKokoopa_c` (`src/bosses/koopaling_tower_base.rs`, 33 functions): layout in
-  `layouts/bosses/dEnTorideKokoopa_c.json`, bodies typed, engine callees named.
-- Candidate names for both classes: `../renames/bosses.tsv`.
+- Every class file in `src/bosses/`: accesses to the object itself (`this`, `actor`, `owner`,
+  factory results) go through layout views. Layouts are in `layouts/bosses/`. Fields inherited
+  from a base class use the base view's name; the class's own fields are `unk_<offset>`.
+- A new field's type is the width the code already used (`lhz`/`lha` casts stay at the use site).
+  The ordered list of (offset, width, read/write) per file was compared before and after: equal.
+- Other actors reached from a class (players, searched actors) use the common actor views only.
+- `dEnBoss_c` and `dEnTorideKokoopa_c`: fields named, constants and engine callees named.
+- `../renames/bosses.tsv`: names from the name table, from state registrations
+  (`sFStateID_c` name strings) and from base-class vtable slots.
 - Bugs fixed (commit `fix(bosses): ...`): the parent-walk recursion in `0x8009AAA0`, `0x800B05B0`,
   `0x8009E830`, `0x8066BC70`; `setFireDead`'s death x speed; `movelimitCheck`'s comparison.
 
+## Left (raw accesses)
+
+Non-object memory, meant to stay raw:
+
+- virtual slot reads through a local vtable pointer;
+- `0x8042_xxxx` engine globals, module constant tables, `GuestLocal` stack buffers.
+
+Object memory still raw, because the class of the pointer is not proven:
+
+- locals such as `other`, `object`, `source`, `record`, `entry`, `child`, `holder`, `target`;
+- the list and tree nodes of the parent walks (`node`, `current`);
+- offsets past the common actor fields on looked-up actors;
+- most of `src/game/bosses.rs` (helpers with no class).
+
 ## Next
 
-1. Bowser Jr. base (`bowser_jr_base.rs`) and Bowser Jr. (`bowser_jr_a/b/c.rs`).
-2. The Koopalings (`larry_*`, `lemmy_*`, `wendy_*`, `iggy_*`, `morton_*`, `roy_*`, `ludwig_*`);
-   the tower classes derive from `dEnTorideKokoopa_c`, so their layouts should too.
-3. Bowser (`bowser.rs`), Kamek, the demos and the projectiles; then `src/game/bosses.rs`.
+1. Name `unk_<offset>` fields from what the code does, class by class (Koopaling base first).
+2. Prove the classes of the pointers listed above and give them layouts.
+3. Name the functions with no table, state or vtable name.
 
 ## Open
 
