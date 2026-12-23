@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaBigShell};
+use crate::game::layouts::{DaBigShellAngles, DaBigShellPosition};
 
 
 /// Registers the `daBigShell` "Wait" state.
@@ -260,11 +261,11 @@ pub unsafe fn fn_80650d40(
     // 0x801C0BD0; Ghidra loses them and prints only the matrix pointer.
     // observed 0x80650D64: r4/r5 are guest addresses (`lfs`/`lha` through them).
     let position_x = f32::from_bits(platform::read_u32(position as usize));
-    let position_y = f32::from_bits(platform::read_u32(position as usize + 4));
-    let position_z = f32::from_bits(platform::read_u32(position as usize + 8));
+    let position_y = f32::from_bits(DaBigShellPosition::at(position as usize).unk_4());
+    let position_z = f32::from_bits(DaBigShellPosition::at(position as usize).unk_8());
     let angle_x = platform::read_u16(angles as usize);
-    let angle_y = platform::read_u16(angles as usize + 2);
-    let angle_z = platform::read_u16(angles as usize + 4);
+    let angle_y = DaBigShellAngles::at(angles as usize).unk_2();
+    let angle_z = DaBigShellAngles::at(angles as usize).unk_4();
 
     // unknown: 0x801C0BD0 builds an NW4R transform from the position and
     // matrix pointer. The list of position words above is the lost argument
