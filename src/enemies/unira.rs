@@ -6,6 +6,21 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnUnizoo};
+
+/// Class vtable that da_en_unira_c_class_init stores last at +0x60 (daEnUnira_c).
+const CLASS_VT: usize = 0x80B6_9EE8;
+/// Vtable of the inlined daEnUnizoo_c base, stored first at +0x60 by da_en_unira_c_class_init.
+const UNIZOO_VT: usize = 0x80B6_A168;
+/// Module data at `0x80B6_A3E8`.
+const VTABLE_80B6A3E8: u32 = 0x80B6_A3E8;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x8032_95D8`.
+const VTABLE_803295D8: u32 = 0x8032_95D8;
+/// Module data at `0x8032_9548`.
+const VTABLE_80329548: u32 = 0x8032_9548;
 
 
 /// Constructor of the second `0x670`-byte bucket actor.
@@ -33,25 +48,26 @@ use crate::game::enemies::*;
 /// high - the body differs from [`da_en_unizoo_c_class_init`] in exactly one final store,
 /// which is literal.
 pub unsafe fn da_en_unira_c_class_init() -> usize {
-    let actor = call1(W131_FN_801628C0, 0x670) as usize;
+    let actor = call1(F_BASE_NW, 0x670) as usize;
+    let sup = DaEnUnizoo::at(actor as usize);
     if actor == 0 {
         return 0;
     }
-    call1(W131_FN_80094E80, actor as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(W131_VT_80B6A168));
-    platform::write_u32(actor + 0x524, crate::platform::rel(W131_VT_80B6A3E8));
-    platform::write_u32(actor + 0x528, actor as u32);
-    call1(W131_FN_80069020, (actor + 0x52C) as u32);
-    platform::write_u32(actor + 0x548, 0);
-    call1(W131_FN_80169CD0, (actor + 0x54C) as u32);
-    call1(W131_FN_80168D10, (actor + 0x58C) as u32);
-    platform::write_u32(actor + 0x58C, crate::platform::rel(W131_VT_80B330E0));
-    platform::write_u32(actor + 0x5C4, W131_VT_803295D8);
-    platform::write_u32(actor + 0x5C8, 0);
-    platform::write_u32(actor + 0x5CC, 0);
-    call1(W131_FN_8016A5E0, (actor + 0x5D0) as u32);
-    platform::write_u32(actor + 0x5C4, W131_VT_80329548);
-    platform::write_u32(actor + 0x5EC, 0);
-    platform::write_u32(actor + 0x60, crate::platform::rel(W131_VT_80B69EE8));
+    call1(D_EN_CT, actor as u32);
+    platform::write_u32(actor + VPTR, crate::platform::rel(UNIZOO_VT as u32));
+    platform::write_u32(sup.unk_524_addr() as usize, crate::platform::rel(VTABLE_80B6A3E8));
+    sup.set_unk_528(actor as u32);
+    call1(D_HEAP_ALLOCATOR_CT, sup.heap_addr());
+    sup.set_res_file(0);
+    call1(MDL_CT, (actor + DaEnUnizoo::OFFSET_BODY_MDL) as u32);
+    call1(FANM_CT, sup.chr_anm_addr());
+    platform::write_u32(sup.chr_anm_addr() as usize, crate::platform::rel(VTABLE_80B330E0));
+    platform::write_u32(sup.tex_anm_addr() as usize, VTABLE_803295D8);
+    platform::write_u32(actor + DaEnUnizoo::OFFSET_TEX_ANM + 4, 0);
+    platform::write_u32(actor + DaEnUnizoo::OFFSET_TEX_ANM + 8, 0);
+    call1(M_ALLOCATOR_CT, (actor + DaEnUnizoo::OFFSET_TEX_ANM + 12) as u32);
+    platform::write_u32(sup.tex_anm_addr() as usize, VTABLE_80329548);
+    sup.set_unk_5ec(0);
+    platform::write_u32(actor + VPTR, crate::platform::rel(CLASS_VT as u32));
     actor
 }
