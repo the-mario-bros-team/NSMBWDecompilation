@@ -319,7 +319,7 @@ pub unsafe fn save_task_create(heap: u32) {
     let memory = platform::call1(0x802B_9210, 0x80);
     let mut task = 0usize;
     if memory != 0 {
-        let current = platform::read_u32(0x8000_00E4);
+        let current = platform::call1(0x801B_4B30, memory); // OSGetCurrentThread; r3 still holds `memory`
         let priority = platform::call1(0x801B_5F70, current);
         task = save_task_construct(memory as usize, priority.wrapping_sub(1), 0);
     }
@@ -795,7 +795,7 @@ pub unsafe fn save_verify(task: usize) -> u32 {
                 if platform::read_u32(task + 0x78) == 6 {
                     let close = platform::call1(0x801D_9F60, buffer.as_mut_ptr() as u32);
                     save_result_to_state(task, close);
-                    if platform::read_u32(task + 0x78) != 0 {
+                    if platform::read_u32(task + 0x78) == 0 {
                         return 2;
                     }
                 }
@@ -838,7 +838,7 @@ pub unsafe fn save_verify(task: usize) -> u32 {
     // Wrong size.
     let finished = platform::call1(0x801D_9D10, buffer.as_mut_ptr() as u32);
     save_result_to_state(task, finished);
-    if platform::read_u32(task + 0x78) != 0 {
+    if platform::read_u32(task + 0x78) == 0 {
         platform::write_u32(task + 0x78, 6);
     }
     1
