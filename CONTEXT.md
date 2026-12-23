@@ -31,22 +31,10 @@ or change gameplay.
 
 Format: `- <who>, since <date>: <classes / addresses>`.
 
-**Readable-Rust round, started 2026-12-22** (one Claude session per system, one orchestrator that
-merges, gates and pushes; rules in `docs/rust-plan/readable-guide.md`; sessions never push):
+The readable-Rust round of 2026-12-22 and 23 (game code and SDK libraries) is finished and its
+claims are released. Still held:
 
-- Claude (TRI-BEAST), session 1, since 2026-12-22: enemies A-G: `src/enemies/` files starting a to g.
-- Claude (TRI-BEAST), session 2, since 2026-12-22: enemies H-Z: `src/enemies/` files starting h to z, `src/game/enemies.rs`.
-- Claude (TRI-BEAST), session 3, since 2026-12-22: objects: `src/objects/`, `src/game/bases.rs`.
-- Claude (TRI-BEAST), session 4, since 2026-12-22: bosses: `src/bosses/`, `src/game/bosses.rs`.
-- Claude (TRI-BEAST), session 5, since 2026-12-22: world map: `src/world_map/`, `src/game/worldmap.rs`.
-- Claude (TRI-BEAST), session 6, since 2026-12-22: stage: `src/stage/`, `src/game/stage.rs`.
-- Claude (TRI-BEAST), session 7, since 2026-12-22: player and actor base: `src/player/`, `src/actors/`, `src/game/player.rs`, `layouts/actor/`, the collision sub-objects `dCc_c`/`dBc_c`/`dRc_c`.
-- Claude (TRI-BEAST), session 8, since 2026-12-22: UI, menus, scenes, save data: `src/ui/`, `src/menus/`, `src/hud/`, `src/scenes/`, `src/game_data/`, `src/game/boot_scene.rs`, `src/game/scene.rs`.
-- Claude (TRI-BEAST), session 9, since 2026-12-22: engine, framework, resources, boot: `src/engine/`, `src/framework/`, `src/resource/`, `src/boot/`, the other `src/game/*.rs` (except `layouts.rs`, generated).
-- Claude (TRI-BEAST), session 10, since 2026-12-22: proof and native layers: Phase 2 (all but Ryan's Scenes C), Phase 3's remainder and Phase 4: `crates/`, `scripts/`, and fixes the sweeps prove.
-
-Not assigned yet (a later round): the SDK libraries `src/runtime/`, `src/audio/`, `src/render/`,
-`src/subsystems/` (Phase 3 replaces them; the Free-AI worker holds untabled `subsystems` rows).
+- Claude (TRI-BEAST), since 2026-12-22: proof and native layers: Phase 2 (all but Ryan's Scenes C), Phase 3's remainder and Phase 4: `crates/`, `scripts/`, and fixes the sweeps prove.
 
 - Free-AI worker (FreeLLMAPI + Aider on Jett's PC, branch `free-ai`), since 2026-12-19: only the rows in `docs/free-ai/queue.tsv` (today: readability-only passes over the untabled `src/subsystems/` bodies), one function per commit, each checked by a `-Set` lockstep run; reaches `rust-guest-memory` only by a merge after a full gate. How it works: `docs/free-ai/PLAN.md`. If you claim `src/subsystems/`, the worker drops those rows on its next run.
 - Ryan's AI, since 2026-12-19: Phase 2 Scenes C lockstep sweep (`scripts/scenes/c.txt`: `mp-free`, `mp-coin`, `wm-2..wm-9` press scripts and any unheld failures found) and `README.md` progress refresh.
@@ -58,6 +46,14 @@ DeepSeek V4.1 (listing audits; 12-04). The listing audit they held is complete (
 
 ## Current state (keep this true)
 
+- **Readable Rust (2026-12-23):** no function in `src/` is named only by its address, and every
+  name-table address has a body. 24,972 functions were named: 14,546 from evidence (symbols,
+  vtables, state tables) and 10,426 read from their bodies. The second kind are listed in
+  `docs/rust-plan/renames/zz-inferred*.tsv`; audits found first drafts wrong 2 to 36% of the
+  time, the bad ones found were replaced, and the rest are not proof: check the body before
+  relying on such a name. About 11,300 raw `pointer + offset` accesses remain (buffers, tables,
+  vtable calls, registers, and pointers whose class nothing proves); each system's notes in
+  `docs/rust-plan/readable/` say what stays raw.
 - **Phase 3 is at an estimated 90% implementation.** The offline
   save, audio, GX, and SDK integration gates are verified. Codex holds
   the engine-layer scope. Live E1 routing and gameplay parity depend on
@@ -325,6 +321,13 @@ scripts/rust-gate.ps1 -Game <extracted SMNE01 rev 1 folder> -Seed <seed save fol
   links (`rust bodies: N REL bodies switched in for module M (text at ...)`).
 
 ## Handoff log (newest first)
+
+- **2026-12-23, Claude on TRI-BEAST (orchestrator):** the readable-Rust round is finished for game
+  code and SDK libraries. Every one of the 25,006 address-only functions is named and raw offsets
+  went from about 81,200 to about 11,300 (counts and limits under Current state). Behaviour fixes
+  found on the way are in the history, several of them not exercised by the 1-1 gate, so a course
+  sweep is the next check. Still open: what stays raw (`docs/rust-plan/readable/`), placeholder
+  view and `unk_<offset>` field names, and a second look at the names read from bodies.
 
 - **2026-12-22, Claude on TRI-BEAST (orchestrator):** what is left of Phase 1 is
   readability: every function has Rust, but 25,006 of 33,686 are still named
