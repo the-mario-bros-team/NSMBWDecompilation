@@ -1,0 +1,26 @@
+{
+  "name": "mPrintMyPrintBaseChar",
+  "base": null,
+  "size": 22,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14"
+    },
+    {
+      "offset": 21,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_15"
+    }
+  ]
+}
