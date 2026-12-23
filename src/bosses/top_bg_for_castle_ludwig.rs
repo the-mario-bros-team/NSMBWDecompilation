@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorMultiState, DBaseActor, DaTopBGForCastleLudwig};
 use crate::game::bases::*;
 
 
@@ -39,13 +40,13 @@ use crate::game::bases::*;
 /// already used by [`fn_806f52b0`].
 pub unsafe fn fn_807429c0(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_FF80));
-    abi_call1!(0x8006_9020, actor + 0x524);
-    platform::write_u32(actor + 0x540, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x544);
+    platform::write_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR, crate::platform::rel(0x8080_FF80));
+    abi_call1!(0x8006_9020, actor + DaTopBGForCastleLudwig::OFFSET_UNK_524);
+    DaTopBGForCastleLudwig::at(actor).set_unk_540(0);
+    abi_call1!(0x8016_9CD0, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544);
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x584,
+        actor + DaTopBGForCastleLudwig::OFFSET_UNK_584,
         0x800D_B450,
         crate::platform::rel(0x8069_48F0u32),
         0x5C,
@@ -53,7 +54,7 @@ pub unsafe fn fn_807429c0(actor: usize) -> usize {
     );
     abi_call5!(
         0x802D_C9A0,
-        actor + 0x6F4,
+        actor + DaTopBGForCastleLudwig::OFFSET_UNK_6F4,
         0x8007_F7A0,
         0x8007_F810,
         0xE4,
@@ -146,7 +147,7 @@ pub unsafe fn fn_807429b0() -> u32 {
 pub unsafe fn fn_80742b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaTopBGForCastleLudwig::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -161,20 +162,20 @@ pub unsafe fn fn_80742b90(actor: usize) {
         crate::platform::rel(0x8080_FF68u32),
         crate::platform::rel(0x8080_FF4Cu32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaTopBGForCastleLudwig::at(actor).set_unk_540(resource);
 
-    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x540, crate::platform::rel(0x8080_FF68u32))]);
+    let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaTopBGForCastleLudwig::OFFSET_UNK_540, crate::platform::rel(0x8080_FF68u32))]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaTopBGForCastleLudwig::OFFSET_UNK_544,
         binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaTopBGForCastleLudwig::OFFSET_UNK_524,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + 0x544);
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    abi_call1!(0x8006_4BE0, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544);
+    abi_call1!(0x8006_90E0, actor + DaTopBGForCastleLudwig::OFFSET_UNK_524);
 }
 
 /// Releases both inline arrays and the sub-object of the object.
@@ -202,22 +203,22 @@ pub unsafe fn fn_80742b90(actor: usize) {
 /// high - the two vtable slots, both loop bounds and strides, and the constant
 /// return are literal.
 pub unsafe fn fn_80742ec0(actor: usize) -> u32 {
-    let interface = platform::read_u32(actor + 0x394) as usize;
+    let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let release = platform::read_u32(interface + 0x10) as usize;
-    abi_call1!(release, actor + 0x394);
+    abi_call1!(release, actor + DActorMultiState::OFFSET_STATE_MGR);
 
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DaTopBGForCastleLudwig::OFFSET_VPTR) as usize;
     let stop = platform::read_u32(vtable + 0x294) as usize;
     abi_call1!(stop, actor);
 
-    let mut part = actor + 0x584;
+    let mut part = actor + DaTopBGForCastleLudwig::OFFSET_UNK_584;
     for _ in 0..4 {
         let method = platform::read_u32(platform::read_u32(part) as usize + 0xC) as usize;
         abi_call1!(method, part);
         part += 0x5C;
     }
 
-    let mut record = actor + 0x6F4;
+    let mut record = actor + DaTopBGForCastleLudwig::OFFSET_UNK_6F4;
     for _ in 0..4 {
         abi_call1!(0x8007_FDA0, record);
         record += 0xE4;
@@ -250,13 +251,13 @@ pub unsafe fn fn_80742ec0(actor: usize) -> u32 {
 pub unsafe fn fn_80742f70(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x544, actor + 0xDC);
+    abi_call2!(0x8016_A170, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaTopBGForCastleLudwig::OFFSET_UNK_544, actor + DBaseActor::OFFSET_SCALE);
 }
 
 /// Destroys the second owner and optionally frees it.

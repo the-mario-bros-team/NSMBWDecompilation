@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{LytPane, LytTextBox};
 use crate::game::stage::*;
 
 
@@ -340,9 +341,11 @@ pub unsafe fn fn_800c9b50(
     arg5: u32,
     arg6: u32,
 ) {
+    let pane = LytPane::at(this);
+    let text_box = LytTextBox::at(this);
     // observed: 0x800C9B8C/0x800C9B9C spill `+0xE8`/`+0xEC` to r1+0x18/r1+0x1C;
     // only the height half is ever read again (0x800C9C94, 0x800C9D8C).
-    let saved_height = read_f32(this + 0xec);
+    let saved_height = text_box.font_height();
 
     let id = (platform::call3(W116_CALL_800CE7D0, message, start, end) & 0xff) as u8;
     let font = fn_800b1310(id as i32);
@@ -381,14 +384,14 @@ pub unsafe fn fn_800c9b50(
     let slot = read_u32(vtable + 0xc) as usize;
     let font_width = signed_to_f32(platform::call1(slot, font_ptr as u32));
 
-    write_f32(this + 0xec, saved_height);
+    text_box.set_font_height(saved_height);
 
     let limit = read_f32(W116_F_MEASURE_LIMIT);
-    let x = read_f32(this + 0x4c);
-    let y = read_f32(this + 0x50);
-    write_f32(this + 0xe8, base_width * font_width);
-    write_f32(this + 0x4c, limit);
-    write_f32(this + 0x50, y);
+    let x = pane.width();
+    let y = pane.height();
+    text_box.set_font_width(base_width * font_width);
+    pane.set_width(limit);
+    pane.set_height(y);
 
     // observed: 0x80230780 fills the 0x64-byte record at r1+0x40; the four
     // words 0x40..0x60 it leaves alone are uninitialised stack in the original
@@ -396,7 +399,7 @@ pub unsafe fn fn_800c9b50(
     let mut record = crate::platform::GuestLocal::new( [0u32; 0x19]);
     platform::call1(W116_CALL_80230780, record.as_mut_ptr() as u32);
 
-    let saved_mode = read_f32(this + 0xf4);
+    let saved_mode = text_box.char_space();
     let mut normal = crate::platform::GuestLocal::new( [0f32; 4]);
     platform::call3(
         W116_CALL_802AF240,
@@ -406,7 +409,7 @@ pub unsafe fn fn_800c9b50(
     );
 
     // observed: the flagged pass runs with `+0xF4` cleared and r13-0x55B8 set.
-    write_f32(this + 0xf4, read_f32(W116_F_ZERO));
+    text_box.set_char_space(read_f32(W116_F_ZERO));
     write_u8(W116_G_MEASURE_FLAG, 1);
     let mut measured = crate::platform::GuestLocal::new( [0f32; 4]);
     platform::call3(
@@ -416,11 +419,11 @@ pub unsafe fn fn_800c9b50(
         record.as_mut_ptr() as u32,
     );
     write_u8(W116_G_MEASURE_FLAG, 0);
-    write_f32(this + 0xf4, saved_mode);
+    text_box.set_char_space(saved_mode);
 
     // observed: 0x800C9D14/0x800C9D18 restore both layout words.
-    write_f32(this + 0x4c, x);
-    write_f32(this + 0x50, y);
+    pane.set_width(x);
+    pane.set_height(y);
 
     // observed 0x800C9D1C..0x800C9D60: the fit test compares against the
     // first (unflagged) pass and divides by the flagged pass's width.
@@ -436,8 +439,8 @@ pub unsafe fn fn_800c9b50(
             let vtable = read_u32(font_ptr) as usize;
             let slot = read_u32(vtable + 0xc) as usize;
             let font_width = signed_to_f32(platform::call1(slot, font_ptr as u32));
-            write_f32(this + 0xec, saved_height);
-            write_f32(this + 0xe8, shrunk * font_width);
+            text_box.set_font_height(saved_height);
+            text_box.set_font_width(shrunk * font_width);
         }
     }
 

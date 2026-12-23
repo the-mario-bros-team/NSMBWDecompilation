@@ -1,0 +1,21 @@
+{
+  "name": "daEnMortonBigPile_c",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1316,"size":null,"type":"object","name":"unk_524"},
+    {"offset":1344,"size":4,"type":"u32","name":"unk_540"},
+    {"offset":1348,"size":null,"type":"object","name":"unk_544"},
+    {"offset":1412,"size":4,"type":"u32","name":"unk_584"},
+    {"offset":1416,"size":null,"type":"object","name":"unk_588"},
+    {"offset":1460,"size":4,"type":"u32","name":"unk_5b4"},
+    {"offset":1464,"size":null,"type":"object","name":"unk_5b8"},
+    {"offset":1520,"size":null,"type":"object","name":"unk_5f0"},
+    {"offset":1584,"size":4,"type":"u32","name":"unk_630"},
+    {"offset":1588,"size":4,"type":"u32","name":"unk_634"},
+    {"offset":1592,"size":4,"type":"u32","name":"unk_638"},
+    {"offset":1596,"size":4,"type":"u32","name":"unk_63c"},
+    {"offset":1678,"size":1,"type":"u8","name":"unk_68e"}
+  ]
+}

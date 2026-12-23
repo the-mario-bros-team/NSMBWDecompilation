@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActor, DActorState, DaBossKoopaJrDemo};
 use crate::game::bases::*;
 
 
@@ -41,10 +43,10 @@ pub unsafe fn fn_80662d30(actor: usize) {
     let mut packed = 0usize;
     for slot in 0..4usize {
         if fn_80663180(actor, slot as u32) == 0 {
-            platform::write_u32(actor + 0x408 + slot * 4, 0);
+            platform::write_u32(actor + DaBossKoopaJrDemo::OFFSET_UNK_408 + slot * 4, 0);
         } else {
             let player = platform::call1(0x8005_F900, slot as u32) as usize;
-            platform::write_u32(actor + 0x408 + packed * 4, player as u32);
+            platform::write_u32(actor + DaBossKoopaJrDemo::OFFSET_UNK_408 + packed * 4, player as u32);
             packed += 1;
         }
     }
@@ -89,8 +91,8 @@ pub unsafe fn fn_80662d30(actor: usize) {
 /// high - the subtraction, the compiler's `fabs` idiom and one comparison are
 /// all literal.
 pub unsafe fn fn_80663000(actor: usize) -> bool {
-    let chosen = platform::read_u32(actor + 0x470) as usize;
-    let delta = platform::read_f32(actor + 0x3EC) - platform::read_f32(chosen + 0xAC);
+    let chosen = DaBossKoopaJrDemo::at(actor).unk_470() as usize;
+    let delta = DaBossKoopaJrDemo::at(actor).unk_3ec() - platform::read_f32(chosen + 0xAC);
     // observed: `if (fVar1 <= 0.0) fVar1 = -fVar1;` is the fabs idiom.
     let distance = if delta <= platform::read_f32(crate::platform::rel(0x807C_8BEC)) {
         -delta
@@ -226,9 +228,9 @@ pub unsafe fn fn_80662f40(this: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         if (slot as i32) < count as i32 {
-            let value = crate::platform::GuestLocal::new( lift + platform::read_f32(this + 0x3EC + slot * 4));
+            let value = crate::platform::GuestLocal::new( lift + platform::read_f32(this + DaBossKoopaJrDemo::OFFSET_UNK_3EC + slot * 4));
             let index = count.wrapping_sub(slot as u32 + 1).wrapping_mul(4) as usize;
-            let entry = platform::read_u32(this + 0x408 + index);
+            let entry = platform::read_u32(this + DaBossKoopaJrDemo::OFFSET_UNK_408 + index);
 
             // observed: 0x80052080(actor, &spread, &2.0) publishes one ordered
             // entry; its contract is not visible in this REL.
@@ -280,26 +282,26 @@ pub unsafe fn fn_80662e10(this: usize) {
 
     for index in 0..4i32 {
         if index < count {
-            let level = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3e8() - step * index as f32;
-            platform::write_f32(this + 0x3EC + index as usize * 4, level);
-            let slot = this + 0x408 + ((count - (index + 1)) as u32).wrapping_mul(4) as usize;
+            let level = DaBossKoopaJrDemo::at(this as usize).unk_3e8() - step * index as f32;
+            platform::write_f32(this + DaBossKoopaJrDemo::OFFSET_UNK_3EC + index as usize * 4, level);
+            let slot = this + DaBossKoopaJrDemo::OFFSET_UNK_408 + ((count - (index + 1)) as u32).wrapping_mul(4) as usize;
             let player = platform::read_u32(slot) as usize;
             abi_call3!(
                 0x8005_2080,
                 player,
-                this + 0x3EC + index as usize * 4,
+                this + DaBossKoopaJrDemo::OFFSET_UNK_3EC + index as usize * 4,
                 crate::platform::rel(0x807C_8B88u32)
             );
         } else {
             platform::write_f32(
-                this + 0x3EC + index as usize * 4,
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3e4(),
+                this + DaBossKoopaJrDemo::OFFSET_UNK_3EC + index as usize * 4,
+                DaBossKoopaJrDemo::at(this as usize).unk_3e4(),
             );
         }
     }
 
-    let last = this + 0x408 + ((count - 1) as u32).wrapping_mul(4) as usize;
-    crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_470(platform::read_u32(last));
+    let last = this + DaBossKoopaJrDemo::OFFSET_UNK_408 + ((count - 1) as u32).wrapping_mul(4) as usize;
+    DaBossKoopaJrDemo::at(this as usize).set_unk_470(platform::read_u32(last));
 }
 
 /// Scores each player's x offset against the ladder and reports the verdict.
@@ -339,11 +341,11 @@ pub unsafe fn fn_80663050(this: usize) -> u32 {
 
     for index in 0..4i32 {
         if index < count {
-            let level = this + 0x3EC + index as usize * 4;
-            let slot = this + 0x408 + ((count - (index + 1)) as u32).wrapping_mul(4) as usize;
+            let level = this + DaBossKoopaJrDemo::OFFSET_UNK_3EC + index as usize * 4;
+            let slot = this + DaBossKoopaJrDemo::OFFSET_UNK_408 + ((count - (index + 1)) as u32).wrapping_mul(4) as usize;
             let player = platform::read_u32(slot) as usize;
 
-            let mut value = crate::platform::GuestLocal::new( platform::read_f32(level) - platform::read_f32(player + 0xAC));
+            let mut value = crate::platform::GuestLocal::new( platform::read_f32(level) - DBaseActor::at(player).pos().x());
             if *value <= 0.0 {
                 *value = -*value;
             }
@@ -604,10 +606,10 @@ pub unsafe fn fn_806629f0() -> usize {
         // observed: Ghidra drops 0x80066FC0's `this`; every sibling
         // constructor in this file passes the new object.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x3D8, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807E_79A4));
+        DaBossKoopaJrDemo::at(actor).set_unk_3d8(0);
+        platform::write_u32(actor + DaBossKoopaJrDemo::OFFSET_VPTR, crate::platform::rel(0x807E_79A4));
         // unknown: 0x800E7BA0 constructs the embedded object at +0x43C.
-        abi_call1!(0x800E_7BA0, actor + 0x43C);
+        abi_call1!(0x800E_7BA0, actor + DaBossKoopaJrDemo::OFFSET_UNK_43C);
     }
     actor
 }
@@ -729,8 +731,8 @@ pub unsafe fn fn_80664580(actor: usize) {
 
     platform::in_frame(crate::platform::rel(0x8066_2D30u32), || fn_80662d30(actor));
 
-    crate::game::layouts::DaBossKoopaJrDemo::at(actor as usize).set_unk_3d0(0);
-    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
+    DaBossKoopaJrDemo::at(actor as usize).set_unk_3d0(0);
+    DActor::at(actor as usize).set_action_state(1);
 }
 
 /// Thirteen-state transition controller linking two actors.
@@ -767,62 +769,62 @@ pub unsafe fn fn_80664580(actor: usize) {
 /// distance test runs on every tick; the two-actor link API is claimed by
 /// address only.
 pub unsafe fn fn_80664610(this: usize) {
-    if (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) > 0 {
-        let next = (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) - 1;
-        crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((next) as u32);
+    if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) > 0 {
+        let next = (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) - 1;
+        DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((next) as u32);
     }
     {
         let manager = platform::read_u32(0x8042_9D64) as usize;
         abi_call3!(ptr_at(ptr_at(manager) + 0x28), manager, 0x313, 0);
     }
 
-    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
+    let state = DActor::at(this as usize).action_state() as i32;
     match state {
         0 => {
             abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
-            crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+            DActor::at(this as usize).set_action_state((state + 1) as u32);
         }
         1 => {
-            let first = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_424();
+            let first = DaBossKoopaJrDemo::at(this as usize).unk_424();
             abi_call1!(crate::platform::rel(0x8072_11D0), first);
             let slot = platform::read_i32(0x8042_9CA0) - 1;
             abi_call2!(
                 crate::platform::rel(0x8072_1290),
                 first,
-                platform::read_u32(this + 0x408 + slot as usize * 4)
+                platform::read_u32(this + DaBossKoopaJrDemo::OFFSET_UNK_408 + slot as usize * 4)
             );
-            crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x96) as u32);
-            crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+            DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x96) as u32);
+            DActor::at(this as usize).set_action_state((state + 1) as u32);
         }
         2 => {
-            if (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_41c(platform::read_f32(crate::platform::rel(0x807C_8BF0)));
+            if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
+                DaBossKoopaJrDemo::at(this as usize).set_unk_41c(platform::read_f32(crate::platform::rel(0x807C_8BF0)));
                 abi_call1!(crate::platform::rel(0x8066_2E10), this);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         3 => {
             call_f32x2_u32(
                 0x8015_F470,
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_41c(),
+                DaBossKoopaJrDemo::at(this as usize).unk_41c(),
                 platform::read_f32(crate::platform::rel(0x807C_8BD0)),
-                (this + 0x418) as u32,
+                (this + DaBossKoopaJrDemo::OFFSET_UNK_418) as u32,
             );
             let camera = platform::read_u32(0x8042_9DD0) as usize;
-            platform::write_u32(camera + 0x90110, crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_418());
+            platform::write_u32(camera + 0x90110, DaBossKoopaJrDemo::at(this as usize).unk_418());
             if abi_call1!(crate::platform::rel(0x8066_3000), this) != 0 && abi_call1!(crate::platform::rel(0x8066_3050), this) != 0 {
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         4 => {
             call_f32x2_u32(
                 0x8015_F470,
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_41c(),
+                DaBossKoopaJrDemo::at(this as usize).unk_41c(),
                 platform::read_f32(crate::platform::rel(0x807C_8BD0)),
-                (this + 0x418) as u32,
+                (this + DaBossKoopaJrDemo::OFFSET_UNK_418) as u32,
             );
             let camera = platform::read_u32(0x8042_9DD0) as usize;
-            platform::write_u32(camera + 0x90110, crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_418());
+            platform::write_u32(camera + 0x90110, DaBossKoopaJrDemo::at(this as usize).unk_418());
             let mut all = true;
             for slot in 0..4u32 {
                 let player = abi_call1!(0x8005_F900, slot);
@@ -832,45 +834,45 @@ pub unsafe fn fn_80664610(this: usize) {
                 }
             }
             if all {
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x1E) as u32);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x1E) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         5 => {
-            if (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
-                let second = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
+            if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
+                let second = DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
                 let vtable = platform::read_u32(second + 0x60) as usize;
                 abi_call2!(ptr_at(vtable + 0xD4), second, crate::platform::rel(0x8082_BCC4u32));
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x1E) as u32);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x1E) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         6 => {
-            if (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
+            if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
                 for slot in 0..4u32 {
                     let player = abi_call1!(0x8005_F900, slot);
                     let present = abi_call2!(crate::platform::rel(0x8066_3180), this, slot);
                     if present != 0 {
                         abi_call2!(0x8005_2170, player, 0xA5);
-                        if player == crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_470() {
-                            let vtable = platform::read_u32(player as usize + 0x60) as usize;
+                        if player == DaBossKoopaJrDemo::at(this as usize).unk_470() {
+                            let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
                             abi_call3!(ptr_at(vtable + 0x434), player, 0x43, 0);
                         }
                     }
                 }
                 abi_call2!(
                     crate::platform::rel(0x8072_1290),
-                    crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_424(),
-                    crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_420()
+                    DaBossKoopaJrDemo::at(this as usize).unk_424(),
+                    DaBossKoopaJrDemo::at(this as usize).unk_420()
                 );
-                let first = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_424() as usize;
-                let second = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
+                let first = DaBossKoopaJrDemo::at(this as usize).unk_424() as usize;
+                let second = DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
                 platform::write_u32(
                     first + 0x120,
                     platform::read_u32(first + 0x120) & 0xFFFF_FFF7,
                 );
                 platform::write_u32(second + 0x120, platform::read_u32(second + 0x120) | 8);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         7 => {
@@ -881,8 +883,8 @@ pub unsafe fn fn_80664610(this: usize) {
                     abi_call2!(0x8005_2170, player, 0xA6);
                 }
             }
-            let first = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_424() as usize;
-            let second = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
+            let first = DaBossKoopaJrDemo::at(this as usize).unk_424() as usize;
+            let second = DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
             let dx = platform::read_f32(second + 0xAC) - platform::read_f32(first + 0xAC);
             let dy = platform::read_f32(second + 0xB0) - platform::read_f32(first + 0xB0);
             let dz = platform::read_f32(second + 0xB4) - platform::read_f32(first + 0xB4);
@@ -896,18 +898,18 @@ pub unsafe fn fn_80664610(this: usize) {
             if lane + dy2 < platform::read_f32(crate::platform::rel(0x807C_8BCC)) {
                 // r3 = +0x424, r4 = +0x420 (0x8066493C/0x80664944).
                 platform::call2(crate::platform::rel(0x8072_1270), first as u32, second as u32);
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x14) as u32);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x14) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         8 => {
-            if (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
+            if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
                 abi_call1!(crate::platform::rel(0x8066_2F40), this);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         9 => {
-            let player = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_470();
+            let player = DaBossKoopaJrDemo::at(this as usize).unk_470();
             if abi_call1!(0x8005_2030, player) != 0 {
                 for slot in 0..4u32 {
                     let slot_player = abi_call1!(0x8005_F900, slot);
@@ -915,14 +917,14 @@ pub unsafe fn fn_80664610(this: usize) {
                         abi_call2!(0x8005_2170, slot_player, 0xA7);
                     }
                 }
-                let vtable = platform::read_u32(player as usize + 0x60) as usize;
+                let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
                 abi_call3!(ptr_at(vtable + 0x434), player, 0x44, 0);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         10 => {
             let animation = platform::read_u32(
-                platform::read_u32(crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xDE8) as usize + 4,
+                platform::read_u32(DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xDE8) as usize + 4,
             ) as usize;
             if call_f32_u32(0x8016_90E0, platform::read_f32(crate::platform::rel(0x807C_8BDC)), (animation + 0x28) as u32)
                 != 0
@@ -933,13 +935,13 @@ pub unsafe fn fn_80664610(this: usize) {
                         abi_call2!(0x8005_2170, player, 0xA8);
                     }
                 }
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x5A) as u32);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+                DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x5A) as u32);
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         11 => {
-            if (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
-                crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+            if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
+                DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
         12 => {
@@ -985,21 +987,21 @@ pub unsafe fn fn_80664610(this: usize) {
 /// `[0x80162D00(+0x3D8)] + 0x360` instead, which is what this body does.
 pub unsafe fn fn_806639a0(this: usize) {
     let player_state = platform::read_u32(0x8042_9C94) as usize;
-    let countdown = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32;
+    let countdown = DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32;
     if countdown > 0 {
-        crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((countdown - 1) as u32);
+        DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((countdown - 1) as u32);
     }
 
-    match crate::game::layouts::DActor::at(this as usize).action_state() as i32 {
+    match DActor::at(this as usize).action_state() as i32 {
         0 => {
             // Wait until player mode 3 is clear, then arm the 80-frame window.
-            if abi_call2!(0x8004_DB40, crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_470(), 3u32) == 0 {
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((80) as u32);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((1) as u32);
+            if abi_call2!(0x8004_DB40, DaBossKoopaJrDemo::at(this as usize).unk_470(), 3u32) == 0 {
+                DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((80) as u32);
+                DActor::at(this as usize).set_action_state((1) as u32);
             }
         }
         1 => {
-            let mut target = this + 0x3EC;
+            let mut target = this + DaBossKoopaJrDemo::OFFSET_UNK_3EC;
             let mut ok = true;
             let count = platform::read_u32(0x8042_9CA0);
             let mut index = 0u32;
@@ -1011,7 +1013,7 @@ pub unsafe fn fn_806639a0(this: usize) {
                 if abi_call2!(crate::platform::rel(0x8066_3180), this, actor) != 0 {
                     if (platform::read_u32(state + 0x10D4) & 1) == 0
                         || (call0_ret(crate::platform::rel(0x8066_3290)) == 0
-                            && (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) != 0)
+                            && (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) != 0)
                     {
                         ok = false;
                     } else {
@@ -1024,8 +1026,8 @@ pub unsafe fn fn_806639a0(this: usize) {
             }
 
             if call0_ret(crate::platform::rel(0x8066_3290)) == 0 {
-                let sound = crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xEA4;
-                if (crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
+                let sound = DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xEA4;
+                if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
                     abi_call2!(0x8005_E930, sound, 1u32);
                 } else {
                     abi_call2!(0x8005_E910, sound, 1u32);
@@ -1033,7 +1035,7 @@ pub unsafe fn fn_806639a0(this: usize) {
             }
 
             // observed: two Y windows; the region predicate picks which.
-            let y = platform::read_f32(crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xB0);
+            let y = platform::read_f32(DaBossKoopaJrDemo::at(this as usize).unk_470() as usize + 0xB0);
             let (low, high) = if call0_ret(crate::platform::rel(0x8066_3290)) != 0 {
                 (
                     platform::read_f32(crate::platform::rel(0x807C_8BA0)), // -708.0
@@ -1046,16 +1048,16 @@ pub unsafe fn fn_806639a0(this: usize) {
                 )
             };
             if low < y && y < high {
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_480(crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_47c() - (high - y));
+                DaBossKoopaJrDemo::at(this as usize).set_unk_480(DaBossKoopaJrDemo::at(this as usize).unk_47c() - (high - y));
                 // observed: f1 is the value just stored to `+0x480`.
                 let f = crate::platform::guest_fn!(0x800E_80C0, fn(u32, f32) -> u32);
-                f((this + 0x43C) as u32, crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_480());
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_460(crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_480());
+                f((this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32, DaBossKoopaJrDemo::at(this as usize).unk_480());
+                DaBossKoopaJrDemo::at(this as usize).set_unk_460(DaBossKoopaJrDemo::at(this as usize).unk_480());
             }
 
             if ok {
-                crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((20) as u32);
-                crate::game::layouts::DActor::at(this as usize).set_action_state((2) as u32);
+                DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((20) as u32);
+                DActor::at(this as usize).set_action_state((2) as u32);
             }
         }
         2 => {
@@ -1082,16 +1084,16 @@ pub unsafe fn fn_806639a0(this: usize) {
 
             if all && abi_call1!(0x8005_CDD0, player_state) != 0 {
                 if call0_ret(crate::platform::rel(0x8066_3290)) != 0 {
-                    let object = abi_call1!(0x8016_2D00, crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d8());
+                    let object = abi_call1!(0x8016_2D00, DaBossKoopaJrDemo::at(this as usize).unk_3d8());
                     abi_call1!(crate::platform::rel(0x80C3_27E0), object);
                 }
-                crate::game::layouts::DActor::at(this as usize).set_action_state(((crate::game::layouts::DActor::at(this as usize).action_state() as i32) + 1) as u32);
+                DActor::at(this as usize).set_action_state(((DActor::at(this as usize).action_state() as i32) + 1) as u32);
             }
         }
         3 => {
             // observed: three virtual hops object -> +0x60[0x3F0] ->
             // +0x394[0x28] -> [0][0x14](name).
-            let object = abi_call1!(0x8016_2D00, crate::game::layouts::DaBossKoopaJrDemo::at(this as usize).unk_3d8()) as usize;
+            let object = abi_call1!(0x8016_2D00, DaBossKoopaJrDemo::at(this as usize).unk_3d8()) as usize;
             let class_vtable = platform::read_u32(object + 0x60) as usize;
             let node = abi_call1!(ptr_at(class_vtable + 0x3F0), object) as usize;
             let interface_vtable = platform::read_u32(node + 0x394) as usize;
@@ -1099,7 +1101,7 @@ pub unsafe fn fn_806639a0(this: usize) {
             let name_vtable = platform::read_u32(interface) as usize;
             if abi_call2!(ptr_at(name_vtable + 0x14), interface, crate::platform::rel(0x8082_B5ACu32)) != 0 {
                 abi_call2!(0x8005_CA50, player_state, 1u32);
-                crate::game::layouts::DActor::at(this as usize).set_action_state(((crate::game::layouts::DActor::at(this as usize).action_state() as i32) + 1) as u32);
+                DActor::at(this as usize).set_action_state(((DActor::at(this as usize).action_state() as i32) + 1) as u32);
             }
 
             if call0_ret(crate::platform::rel(0x8066_3290)) == 0 {
@@ -1124,8 +1126,8 @@ pub unsafe fn fn_806639a0(this: usize) {
         }
         4 => {
             platform::write_u8(0x8042_A180, 1);
-            let vtable = platform::read_u32(this + 0x394) as usize;
-            abi_call2!(ptr_at(vtable + 0x18), this + 0x394, 0x8035_26F0);
+            let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
+            abi_call2!(ptr_at(vtable + 0x18), this + DActorState::OFFSET_STATE_MGR, 0x8035_26F0);
         }
         _ => {}
     }
@@ -1236,24 +1238,21 @@ pub unsafe fn fn_80663df0(value: f32, this: usize) {
         0x8015_F470,
         platform::read_f32(crate::platform::rel(0x807C_8BF0)),
         value,
-        (this + 0x484) as u32,
+        (this + DaBossKoopaJrDemo::OFFSET_UNK_484) as u32,
     );
 
     // observed: each 0x8065C210 result is left in f1, which the following
     // setter stores.
-    let value = fn_8065c210(platform::read_f32(this + 0x484), this + 0x448, this + 0x44C);
-    call_f32_u32(0x800E_7DE0, value, (this + 0x43C) as u32);
+    let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_448, this + DaBossKoopaJrDemo::OFFSET_UNK_44C);
+    call_f32_u32(0x800E_7DE0, value, (this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32);
 
-    let value = fn_8065c210(platform::read_f32(this + 0x484), this + 0x460, this + 0x464);
-    call_f32_u32(0x800E_80C0, value, (this + 0x43C) as u32);
+    let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_460, this + DaBossKoopaJrDemo::OFFSET_UNK_464);
+    call_f32_u32(0x800E_80C0, value, (this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32);
 
-    if platform::read_u32(this + 0x3E0) == 2 && fn_80663290() == 0 {
-        platform::write_f32(
-            this + 0x454,
-            platform::read_f32(this + 0x474) - platform::read_f32(crate::platform::rel(0x807C_8C08)),
-        );
-        let value = fn_8065c210(platform::read_f32(this + 0x484), this + 0x450, this + 0x454);
-        call_f32_u32(0x800E_7ED0, value, (this + 0x43C) as u32);
+    if DaBossKoopaJrDemo::at(this).unk_3e0() == 2 && fn_80663290() == 0 {
+        DaBossKoopaJrDemo::at(this).set_unk_454(DaBossKoopaJrDemo::at(this).unk_474() - platform::read_f32(crate::platform::rel(0x807C_8C08)));
+        let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_450, this + DaBossKoopaJrDemo::OFFSET_UNK_454);
+        call_f32_u32(0x800E_7ED0, value, (this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32);
     }
 }
 

@@ -1,0 +1,12 @@
+{
+  "name": "WmViewClipOwner",
+  "fields": [
+    {
+      "offset": 1272,
+      "size": 4,
+      "type": "dWmViewClip_c",
+      "name": "unk_4f8",
+      "note": "this of dWmViewClip_c::checkClipSphere"
+    }
+  ]
+}

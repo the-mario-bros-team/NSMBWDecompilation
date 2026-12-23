@@ -147,3 +147,97 @@ pub(crate) const RES_FILE_GET_RES_ANM_CLR: usize = 0x8023_A190;
 pub(crate) const D_WM_BGM_SYNC_GET_ANM_RATE: usize = 0x8010_2DB0;
 /// `dWmActor_c::__ct( void )`.
 pub(crate) const D_WM_ACTOR_CT: usize = 0x800F_2710;
+/// `dGameCom::rndInt( unsigned long )`.
+pub(crate) const D_GAME_COM_RND_INT: usize = 0x800B_2EE0;
+/// `dInfo_c::FUN_800bbc40( int, int, int )`.
+pub(crate) const D_INFO_FUN_800BBC40: usize = 0x800B_BBF0;
+/// `dInfo_c::SetIbaraNow( int, dInfo_c::IbaraMode_e )`.
+pub(crate) const D_INFO_SET_IBARA_NOW: usize = 0x800B_BC50;
+/// `dInfo_c::SetIbaraOld( int, dInfo_c::IbaraMode_e )`.
+pub(crate) const D_INFO_SET_IBARA_OLD: usize = 0x800B_BC60;
+/// `dInfo_c::GetIbaraNow( int )`.
+pub(crate) const D_INFO_GET_IBARA_NOW: usize = 0x800B_BC70;
+/// `dMj2dGame_c::getCSEnemyRevivalCnt( int, int ) const`.
+pub(crate) const D_MJ2D_GAME_GET_CS_ENEMY_REVIVAL_CNT: usize = 0x800C_E450;
+/// `dsChrLib::setNodeVisible( m3d::bmdl_c*, int, bool, nw4r::g3d::AnmObjChr::BindOption )`.
+pub(crate) const DS_CHR_LIB_SET_NODE_VISIBLE: usize = 0x800D_FF30;
+/// `dSaveMng_c::getSaveGame( signed char )`.
+pub(crate) const D_SAVE_MNG_GET_SAVE_GAME: usize = 0x800E_0380;
+/// `dWmMapModel_c::playExMaskRouteAnim( const char*, float, float )`.
+pub(crate) const D_WM_MAP_MODEL_PLAY_EX_MASK_ROUTE_ANIM: usize = 0x800F_0090;
+/// `dWmMapModel_c::SetRouteMaskAnim( const char*, float )`.
+pub(crate) const D_WM_MAP_MODEL_SET_ROUTE_MASK_ANIM: usize = 0x800F_0580;
+/// `dWmMapModel_c::setRate_ChrAnm( const char*, float, float )`.
+pub(crate) const D_WM_MAP_MODEL_SET_RATE_CHR_ANM: usize = 0x800F_0630;
+/// `dWmMapModel_c::isStop_ChrAnm( void )`.
+pub(crate) const D_WM_MAP_MODEL_IS_STOP_CHR_ANM: usize = 0x800F_0730;
+/// `dWmMapModel_c::setRate_ClrAnm( const char*, float, float )`.
+pub(crate) const D_WM_MAP_MODEL_SET_RATE_CLR_ANM: usize = 0x800F_09E0;
+/// `dWmMapModel_c::isStop_ClrAnm( const char* )`.
+pub(crate) const D_WM_MAP_MODEL_IS_STOP_CLR_ANM: usize = 0x800F_0AD0;
+/// `dWmMapModel_c::checkEntryTexSrtAnim( const char* )`.
+pub(crate) const D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM: usize = 0x800F_0B60;
+/// `dWmMapModel_c::checkEntryColorAnim( const char* )`.
+pub(crate) const D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM: usize = 0x800F_0C10;
+/// `dWmMapModel_c::checkEntryChrAnim( const char* )`.
+pub(crate) const D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM: usize = 0x800F_0CC0;
+/// `dWmMapModel_c::checkExistMaskAnim( const char* )`.
+pub(crate) const D_WM_MAP_MODEL_CHECK_EXIST_MASK_ANIM: usize = 0x800F_0D50;
+/// `dWmMapModel_c::GetNodePos( const char*, mVec3_c& )`.
+pub(crate) const D_WM_MAP_MODEL_GET_NODE_POS: usize = 0x800F_0EC0;
+/// `dWmConnect_c::GetPointFromIndex( int )`.
+pub(crate) const D_WM_CONNECT_GET_POINT_FROM_INDEX: usize = 0x800F_32F0;
+/// `dWmConnect_c::dPnt_c::GetLink( int )`.
+pub(crate) const D_PNT_GET_LINK: usize = 0x800F_33C0;
+/// `dCsvData_c::GetIndexFromPointName( const char* )`.
+pub(crate) const D_CSV_DATA_GET_INDEX_FROM_POINT_NAME: usize = 0x800F_53A0;
+/// `dCsvData_c::GetOpenRouteName( bool, int, int ) const`.
+pub(crate) const D_CSV_DATA_GET_OPEN_ROUTE_NAME: usize = 0x800F_5730;
+/// `dCsvData_c::GetOpenRouteNum( bool, int ) const`.
+pub(crate) const D_CSV_DATA_GET_OPEN_ROUTE_NUM: usize = 0x800F_5770;
+/// `dWmLib::GetStartPointNameFromRouteName( const char*, char* )`.
+pub(crate) const D_WM_LIB_GET_START_POINT_NAME_FROM_ROUTE_NAME: usize = 0x800F_9270;
+/// `dWmLib::GetEndPointNameFromRouteName( const char*, char* )`.
+pub(crate) const D_WM_LIB_GET_END_POINT_NAME_FROM_ROUTE_NAME: usize = 0x800F_92C0;
+/// `dWmLib::MakePointNameFromCourseNo( int, int, char* )`.
+pub(crate) const D_WM_LIB_MAKE_POINT_NAME_FROM_COURSE_NO: usize = 0x800F_9370;
+/// `dWmLib::GetCourseNoFromPointName( const char* )`.
+pub(crate) const D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME: usize = 0x800F_9530;
+/// `dWmLib::GetPointTypeFromPointName( const char* )`.
+pub(crate) const D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME: usize = 0x800F_9970;
+/// `dWmLib::IsCourseOmoteClear( int, int )`.
+pub(crate) const D_WM_LIB_IS_COURSE_OMOTE_CLEAR: usize = 0x800F_AD60;
+/// `dWmLib::IsCourseUraClear( int, int )`.
+pub(crate) const D_WM_LIB_IS_COURSE_URA_CLEAR: usize = 0x800F_ADB0;
+/// `dWmLib::IsCourseFirstOmoteClear( int, int, int )`.
+pub(crate) const D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR: usize = 0x800F_AE80;
+/// `dWmLib::IsCourseFirstUraClear( int, int, int )`.
+pub(crate) const D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR: usize = 0x800F_AF70;
+/// `dWmLib::IsFinalCourseForWorldCleared`.
+pub(crate) const D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED: usize = 0x800F_C970;
+/// `dWmLib::IsKoopaJrEvent( int, int )`.
+pub(crate) const D_WM_LIB_IS_KOOPA_JR_EVENT: usize = 0x800F_D310;
+/// `daWmMap_c::GetPos( const char* )`.
+pub(crate) const DA_WM_MAP_GET_POS: usize = 0x8010_0270;
+/// `daWmMap_c::GetIndex( const char* )`.
+pub(crate) const DA_WM_MAP_GET_INDEX: usize = 0x8010_02C0;
+/// `daWmMap_c::GetStartPointName( void )`.
+pub(crate) const DA_WM_MAP_GET_START_POINT_NAME: usize = 0x8010_02F0;
+/// `daWmMap_c::GetNodeCount( int )`.
+pub(crate) const DA_WM_MAP_GET_NODE_COUNT: usize = 0x8010_0720;
+/// `m3d::fanm_c::__dt( void )`.
+pub(crate) const FANM_DT: usize = 0x8016_8D80;
+/// `nw4r::g3d::ResMdl::GetResNodeNumEntries( void ) const`.
+pub(crate) const RES_MDL_GET_RES_NODE_NUM_ENTRIES: usize = 0x8023_B360;
+/// `strncpy`.
+pub(crate) const STRNCPY: usize = 0x802E_19F8;
+/// `strlen`.
+pub(crate) const STRLEN: usize = 0x802D_C69C;
+/// `strncmp`.
+pub(crate) const STRNCMP: usize = 0x802E_1BD0;
+/// `strcmp`.
+pub(crate) const STRCMP: usize = 0x802E_1AB4;
+/// `atoi`.
+pub(crate) const ATOI: usize = 0x802E_2108;
+/// `daWmMap_c: position of the resource node at an index`.
+pub(crate) const DA_WM_MAP_GET_NODE_POS_BY_INDEX: usize = 0x8010_06C0;

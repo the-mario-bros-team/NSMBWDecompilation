@@ -6,9 +6,85 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DCsvData, DInfo, DPnt, DWmMapModel, WmMapModelAnim, WmNameList, WmPlayerUnk29c, WmPointLink, WmSpawnedActor, WmViewClipOwner, DaWmPlayer, DBaseActor, DaWmMap};
+
+/// `"Rstone"`
+const STR_RSTONE: usize = 0x8081_7248;
+/// Share of the current value and of the target in each blend step of
+/// `fn_80775d00` (`.rodata` floats 0.9 and 0.1).
+const BLEND_KEEP: usize = 0x807C_F464;
+const BLEND_TAKE: usize = 0x807C_F460;
 
 
-/// Constructs the `0x5C7F4`-byte manager with three inline record arrays.
+/// Bytes per element of `models`, `csv` and `connect` (`__construct_array` calls
+/// in the constructor).
+const MODEL_SIZE: usize = 0xBF8;
+const CSV_SIZE: usize = 0x16518;
+const CONNECT_SIZE: usize = 0x3F08;
+/// Route and animation names are ten bytes each.
+const NAME_SIZE: usize = 10;
+
+/// Offsets in an `nw4r` model resource node (file data, not an object).
+const NODE_NAME: usize = 0x8;
+const NODE_ID: usize = 0xC;
+const NODE_FLAGS: usize = 0x14;
+const NODE_USER_DATA: usize = 0x5C;
+/// Node flag cleared once the node's actor has been spawned.
+const NODE_FLAG_PENDING: u32 = 0x100;
+
+/// The `dInfo_c` instance pointer.
+const G_DINFO: usize = 0x8042_9F7C;
+/// The `dSaveMng_c` instance pointer.
+const G_SAVE_MNG: usize = 0x8042_A040;
+/// The `daWmPlayer_c` instance pointer.
+const G_WM_PLAYER: usize = 0x8042_A1A0;
+/// The `this` of `dWmSeManager_c::playSound`.
+const G_WM_SE_MNG: usize = 0x8042_A27C;
+/// Owner of the view-clip object.
+const G_WM_A284: usize = 0x8042_A284;
+/// Current world, zero-based (7 goes with the node name "W8C0").
+const G_CURRENT_WORLD: usize = 0x8042_A24D;
+/// Byte compared against the manager's `cur_index`.
+const G_CURRENT_MAP: usize = 0x8042_A24E;
+/// Word OR'd into spawn parameters and compared with course numbers.
+const G_UNK_8042CF84: usize = 0x8042_CF84;
+/// Fallback position vector in `main.dol` BSS.
+const DEFAULT_VEC: usize = 0x8037_7DC8;
+/// Per-world, per-slot clip sphere radii (`main.dol` data).
+const WM_CLIP_RADII: usize = 0x8031_CA18;
+
+/// Address of the `index`th ten-byte name of list A.
+unsafe fn name_addr(map: DaWmMap, index: usize) -> usize {
+    map.list_a_names_addr() as usize + index * NAME_SIZE
+}
+
+/// Address of the name that list A's cursor points at.
+unsafe fn cursor_name(map: DaWmMap) -> usize {
+    name_addr(map, map.list_a_cursor() as usize)
+}
+
+/// Address of the current map's `dWmMapModel_c`.
+unsafe fn cur_model(map: DaWmMap) -> usize {
+    map.models_addr() as usize + map.cur_index() as usize * MODEL_SIZE
+}
+
+/// Address of the `index`th `dCsvData_c`.
+unsafe fn csv_addr(map: DaWmMap, index: usize) -> usize {
+    map.csv_addr() as usize + index * CSV_SIZE
+}
+
+/// Address of the current map's `dCsvData_c`.
+unsafe fn cur_csv(map: DaWmMap) -> usize {
+    csv_addr(map, map.cur_index() as usize)
+}
+
+/// Address of the current map's `dWmConnect_c`.
+unsafe fn cur_connect(map: DaWmMap) -> usize {
+    map.connect_addr() as usize + map.cur_index() as usize * CONNECT_SIZE
+}
+
+/// Constructs the map manager: demo-actor base, heap allocator and the four-element model, CSV and connect arrays.
 ///
 /// # Original
 /// - Ghidra: `FUN_80771540` at `0x80771540` (172 bytes)
@@ -31,46 +107,47 @@ use crate::game::bases::*;
 /// stride `0x3F08`, 4 entries).
 ///
 /// # Safety
-/// `this` must point to `0x5C7F4` writable bytes and the NW4R/allocator
+/// `this` must point to `0x6C510` writable bytes and the NW4R/allocator
 /// helpers must be initialised.
 ///
 /// # Confidence
 /// high - the vtable, four pool arguments and every call are literal.
 pub unsafe fn fn_80771540(this: usize) -> usize {
+    let map = DaWmMap::at(this);
     // observed: the base constructor takes `this` as its hidden argument.
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_72A8));
-    abi_call1!(0x8006_9020, this + 0x184);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmMap::OFFSET_VPTR, crate::platform::rel(0x8081_72A8));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, map.heap_allocator_addr());
     // unknown: 0x802DC9A0 builds a fixed-stride inline array from
     // (pool, constructor, destructor, stride, count).
     abi_call5!(
-        0x802D_C9A0,
-        this + 0x1A0,
+        CONSTRUCT_ARRAY,
+        map.models_addr(),
         crate::platform::rel(0x8077_15F0u32),
         0x800E_E2B0,
-        0xBF8,
+        MODEL_SIZE,
         4
     );
     abi_call5!(
-        0x802D_C9A0,
-        this + 0x3394,
+        CONSTRUCT_ARRAY,
+        map.csv_addr(),
         crate::platform::rel(0x8077_17E0u32),
         0x800F_3500,
-        0x16518,
+        CSV_SIZE,
         4
     );
     abi_call5!(
-        0x802D_C9A0,
-        this + 0x5C7F4,
+        CONSTRUCT_ARRAY,
+        map.connect_addr(),
         crate::platform::rel(0x8077_1800u32),
         crate::platform::rel(0x8077_18B0u32),
-        0x3F08,
+        CONNECT_SIZE,
         4
     );
     this
 }
 
-/// Wraps a scanned dial entry back into the live range.
+/// Returns a node index on the map's span for the other enemy slot, random or half a span on from the saved one.
 ///
 /// # Original
 /// - Ghidra: `FUN_80772ad0` at `0x80772ad0` (252 bytes)
@@ -78,7 +155,7 @@ pub unsafe fn fn_80771540(this: usize) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80772ad0_FUN_80772ad0.c`
 ///
 /// # Arguments
-/// * `owner` - the `0x5C7F4`-byte manager.
+/// * `owner` - the map manager.
 /// * `slot` - dial index; the other dial is `1 - slot`.
 ///
 /// # Returns
@@ -98,15 +175,15 @@ pub unsafe fn fn_80771540(this: usize) -> usize {
 /// `0x800CE450` and of the window word are `// inferred:` from the two
 /// half-span branches.
 pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
-    let menu = platform::read_u32(0x8042_9F7C) as usize;
-    let window = abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
+    let menu = platform::read_u32(G_DINFO) as usize;
+    let window = abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(G_SAVE_MNG), 0xFFFF_FFFF);
     let other = 1 - slot as i32;
-    let span = abi_call2!(0x8010_0720, owner, slot);
+    let span = abi_call2!(DA_WM_MAP_GET_NODE_COUNT, owner, slot);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
 
     // 0x80772B34: only the low byte of the result (a `bool`) is tested.
-    if abi_call3!(0x800C_E450, window, 2, other) & 0xFF == 0 {
-        abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
+    if abi_call3!(D_MJ2D_GAME_GET_CS_ENEMY_REVIVAL_CNT, window, 2, other) & 0xFF == 0 {
+        abi_call4!(D_INFO_GET_MAP_ENEMY_INFO, menu, 2, other, record.as_mut_ptr() as u32);
         let shifted = record[1] as i32 + span as i32 / 2;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise (no trap).
         let quotient = shifted
@@ -114,10 +191,10 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
             .unwrap_or(if shifted < 0 { -1 } else { 0 });
         shifted.wrapping_sub(quotient.wrapping_mul(span as i32))
     } else {
-        abi_call4!(0x800B_BC10, menu, 2, other, record.as_mut_ptr() as u32);
+        abi_call4!(D_INFO_GET_MAP_ENEMY_INFO, menu, 2, other, record.as_mut_ptr() as u32);
         // 0x80772b88..0x80772b90: add the sign bit, then `srawi` by 1, which
         // is the signed divide by 2 that truncates toward zero.
-        let half = abi_call1!(0x800B_2EE0, (span as i32 / 2) as u32) as i32;
+        let half = abi_call1!(D_GAME_COM_RND_INT, (span as i32 / 2) as u32) as i32;
         let sum = record[1] as i32 + half;
         // observed: this branch divides the sum unsigned while the first
         // branch divides signed, exactly as the export shows.
@@ -126,7 +203,7 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
     }
 }
 
-/// Clears one three-dial list owned by the `0x5C7F4`-byte manager.
+/// Empties one route-name list (sixteen ten-byte names, the count and the cursor).
 ///
 /// # Original
 /// - Ghidra: `FUN_80772d90` at `0x80772d90` (208 bytes)
@@ -134,7 +211,7 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80772d90_FUN_80772d90.c`
 ///
 /// # Arguments
-/// * `list` - one `0xA8`-byte list: four `0x28`-byte entries, then the counts
+/// * `list` - one `0xA8`-byte list: sixteen ten-byte names, then the counts
 ///   at `+0xA0` and `+0xA4`.
 ///
 /// # Returns
@@ -149,20 +226,21 @@ pub unsafe fn fn_80772ad0(owner: usize, slot: usize) -> i32 {
 /// # Confidence
 /// high - the loop bounds and the two counters are literal.
 pub unsafe fn fn_80772d90(list: usize) {
+    let view = WmNameList::at(list);
     let mut record = 0usize;
     while record < 4 {
         let mut offset = 0usize;
         while offset < 0x28 {
-            platform::write_u8(list + record * 0x28 + offset, 0);
+            platform::write_u8(view.names_addr() as usize + record * 0x28 + offset, 0);
             offset += 1;
         }
         record += 1;
     }
-    platform::write_u32(list + 0xA0, 0);
-    platform::write_u32(list + 0xA4, 0);
+    view.set_count(0);
+    view.set_cursor(0);
 }
 
-/// Appends one ten-byte entry to a dial list.
+/// Appends one ten-byte name to a route-name list.
 ///
 /// # Original
 /// - Ghidra: `FUN_80772e60` at `0x80772e60` (72 bytes)
@@ -178,7 +256,7 @@ pub unsafe fn fn_80772d90(list: usize) {
 ///
 /// # Side effects
 /// Copies ten bytes with `0x802E19F8` to `list + count * 10` and increments the
-/// count. The export does not bounds-check the four-entry capacity.
+/// count. The export does not bounds-check the sixteen-entry capacity.
 ///
 /// # Safety
 /// `list` must have room for one more entry; `0x802E19F8` must be the
@@ -187,17 +265,18 @@ pub unsafe fn fn_80772d90(list: usize) {
 /// # Confidence
 /// high - the stride, the length and the counter update are literal.
 pub unsafe fn fn_80772e60(list: usize, record: u32) {
-    let count = platform::read_i32(list + 0xA0);
+    let view = WmNameList::at(list);
+    let count = view.count();
     abi_call3!(
-        0x802E_19F8,
-        list + count as usize * 10,
+        STRNCPY,
+        view.names_addr() as usize + count as usize * NAME_SIZE,
         record,
         10
     );
-    platform::write_i32(list + 0xA0, count + 1);
+    view.set_count(count + 1);
 }
 
-/// Rebuilds the three dial lists from the manager's current clip tables.
+/// Rebuilds the three route-name lists from the current map's open routes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80772eb0` at `0x80772eb0` (548 bytes)
@@ -228,67 +307,68 @@ pub unsafe fn fn_80772e60(list: usize, record: u32) {
 /// roles of `0x800F9370`, `0x801002D0` and the menu mode word are `// inferred:`
 /// from the table shapes shared with wave 56.
 pub unsafe fn fn_80772eb0(owner: usize) {
-    let menu = platform::read_u32(0x8042_9F7C) as usize;
+    let map = DaWmMap::at(owner);
+    let info = DInfo::at(platform::read_u32(G_DINFO) as usize);
 
-    fn_80772d90(owner + 0x3180);
-    fn_80772d90(owner + 0x3228);
-    fn_80772d90(owner + 0x32D0);
+    fn_80772d90(map.list_a_names_addr() as usize);
+    fn_80772d90(map.list_b_names_addr() as usize);
+    fn_80772d90(map.list_c_names_addr() as usize);
 
     // observed: mode 3 selects table 0, every other mode selects table 1.
     let mut which = 1u32;
-    if platform::read_i32(menu + 0x60) == 3 {
+    if info.unk_60() as i32 == 3 {
         which = 0;
     }
 
     let mut window = crate::platform::GuestLocal::new( [0u32; 14]);
     abi_call3!(
-        0x800F_9370,
-        platform::read_u32(menu + 0x50) & 0xFF,
-        platform::read_u32(menu + 0x54) & 0xFF,
+        D_WM_LIB_MAKE_POINT_NAME_FROM_COURSE_NO,
+        info.unk_50() & 0xFF,
+        info.unk_54() & 0xFF,
         window.as_mut_ptr() as u32
     );
     let set = abi_call3!(
         0x8010_02D0,
         owner,
         window.as_ptr() as u32,
-        platform::read_i32(owner + 0x338C)
+        map.cur_index()
     );
 
-    let block = owner + platform::read_i32(owner + 0x338C) as usize * 0x16518 + 0x3394;
-    let count = abi_call3!(0x800F_5770, block, which, set);
+    let block = cur_csv(map);
+    let count = abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, block, which, set);
     let mut i = 0i32;
     while i < count as i32 {
-        let id = abi_call4!(0x800F_5730, block, which, set, i);
-        crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(owner + 0x3180, id));
+        let id = abi_call4!(D_CSV_DATA_GET_OPEN_ROUTE_NAME, block, which, set, i);
+        crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(map.list_a_names_addr() as usize, id));
         i += 1;
     }
 
-    let block = owner + platform::read_i32(owner + 0x338C) as usize * 0x16518 + 0x3394;
-    let count = abi_call3!(0x800F_5770, block, which, set);
+    let block = cur_csv(map);
+    let count = abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, block, which, set);
     let mut i = 0i32;
     while i < count as i32 {
-        let id = abi_call4!(0x800F_5730, block, which, set, i);
-        let models = owner + platform::read_i32(owner + 0x338C) as usize * 0xBF8 + 0x1A0;
-        if abi_call2!(0x800F_0CC0, models, id) != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(owner + 0x32D0, id));
+        let id = abi_call4!(D_CSV_DATA_GET_OPEN_ROUTE_NAME, block, which, set, i);
+        let models = cur_model(map);
+        if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, models, id) != 0 {
+            crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(map.list_c_names_addr() as usize, id));
         }
         i += 1;
     }
 
-    let block = owner + platform::read_i32(owner + 0x338C) as usize * 0x16518 + 0x3394;
+    let block = cur_csv(map);
     let count = abi_call3!(0x800F_5970, block, which, set);
     let mut i = 0i32;
     while i < count as i32 {
         let id = abi_call4!(0x800F_59A0, block, which, set, i);
-        let models = owner + platform::read_i32(owner + 0x338C) as usize * 0xBF8 + 0x1A0;
-        if abi_call2!(0x800F_0C10, models, id) != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(owner + 0x3228, id));
+        let models = cur_model(map);
+        if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, models, id) != 0 {
+            crate::platform::in_frame(crate::platform::rel(0x8077_2E60u32), || fn_80772e60(map.list_b_names_addr() as usize, id));
         }
         i += 1;
     }
 }
 
-/// Reports whether any of the three dial lists has an entry.
+/// Returns 1 when any of the three route-name lists has an entry.
 ///
 /// # Original
 /// - Ghidra: `FUN_807730e0` at `0x807730e0` (52 bytes)
@@ -296,7 +376,7 @@ pub unsafe fn fn_80772eb0(owner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807730e0_FUN_807730e0.c`
 ///
 /// # Arguments
-/// * `owner` - the `0x5C7F4`-byte manager.
+/// * `owner` - the map manager.
 ///
 /// # Returns
 /// `0` when all three list counts are zero, otherwise `1`.
@@ -311,16 +391,17 @@ pub unsafe fn fn_80772eb0(owner: usize) {
 /// high - the three counts and the zero test are literal. The export prints the
 /// middle count `+0x32C8` in decimal as `13000`.
 pub unsafe fn fn_807730e0(owner: usize) -> u32 {
-    if platform::read_i32(owner + 0x3220) == 0
-        && platform::read_i32(owner + 0x3370) == 0
-        && platform::read_i32(owner + 0x32C8) == 0
+    let map = DaWmMap::at(owner);
+    if map.list_a_count() == 0
+        && map.list_c_count() == 0
+        && map.list_b_count() == 0
     {
         return 0;
     }
     1
 }
 
-/// Binds every dial entry of the third list to its clip controller.
+/// Sets the character-animation rate to zero for every name in list C.
 ///
 /// # Original
 /// - Ghidra: `FUN_80773120` at `0x80773120` (120 bytes)
@@ -348,13 +429,14 @@ pub unsafe fn fn_807730e0(owner: usize) -> u32 {
 /// medium - the loop bound, the stride and both constants are literal; the role
 /// of `0x800F0630` is `// unknown:`.
 pub unsafe fn fn_80773120(owner: usize) {
-    let mut record = owner + 0x32D0;
-    let count = platform::read_i32(owner + 0x3370);
+    let map = DaWmMap::at(owner);
+    let mut record = map.list_c_names_addr() as usize;
+    let count = map.list_c_count();
     let mut i = 0i32;
     while i < count {
-        let models = owner + platform::read_i32(owner + 0x338C) as usize * 0xBF8 + 0x1A0;
+        let models = cur_model(map);
         call_f32x2_u32x2(
-            0x800F_0630,
+            D_WM_MAP_MODEL_SET_RATE_CHR_ANM,
             platform::read_f32(crate::platform::rel(0x807C_F390)),
             platform::read_f32(crate::platform::rel(0x807C_F3B0)),
             models as u32,
@@ -365,7 +447,7 @@ pub unsafe fn fn_80773120(owner: usize) {
     }
 }
 
-/// Reports whether the manager's model table has an active entry.
+/// Returns 1 when the current map model reports its character animation as not stopped.
 ///
 /// # Original
 /// - Ghidra: `FUN_807731a0` at `0x807731a0` (56 bytes)
@@ -373,7 +455,7 @@ pub unsafe fn fn_80773120(owner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807731a0_FUN_807731a0.c`
 ///
 /// # Arguments
-/// * `owner` - the `0x5C7F4`-byte manager.
+/// * `owner` - the map manager.
 ///
 /// # Returns
 /// `1` when `0x800F0730` returns zero, else `0` (the export folds this through
@@ -388,11 +470,12 @@ pub unsafe fn fn_80773120(owner: usize) {
 /// # Confidence
 /// high - the table address, the single call and the `>> 5` fold are literal.
 pub unsafe fn fn_807731a0(owner: usize) -> u32 {
-    let models = owner + platform::read_i32(owner + 0x338C) as usize * 0xBF8 + 0x1A0;
-    abi_call1!(0x800F_0730, models).leading_zeros() >> 5
+    let map = DaWmMap::at(owner);
+    let models = cur_model(map);
+    abi_call1!(D_WM_MAP_MODEL_IS_STOP_CHR_ANM, models).leading_zeros() >> 5
 }
 
-/// Publishes the manager's pending dial count.
+/// Saves the sequence state as the previous one and resets it to 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_807731e0` at `0x807731e0` (24 bytes)
@@ -400,7 +483,7 @@ pub unsafe fn fn_807731a0(owner: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807731e0_FUN_807731e0.c`
 ///
 /// # Arguments
-/// * `owner` - the `0x5C7F4`-byte manager.
+/// * `owner` - the map manager.
 ///
 /// # Returns
 /// Nothing.
@@ -414,19 +497,20 @@ pub unsafe fn fn_807731a0(owner: usize) -> u32 {
 /// # Confidence
 /// high - a literal copy and clear.
 pub unsafe fn fn_807731e0(owner: usize) {
-    platform::write_u32(owner + 0x6C448, platform::read_u32(owner + 0x6C444));
-    platform::write_u32(owner + 0x6C444, 0);
+    let map = DaWmMap::at(owner);
+    map.set_unk_6c448(map.unk_6c444());
+    map.set_unk_6c444(0);
 }
 
 // ---------------------------------------------------------------------------
 // Wave 129: planner-bucket bodies (0x80770000, `d_basesNP`)
 //
-// The `0x8077` block is the sound/message layer of the module: the four
+// The `0x8077` block is the map manager's route layer: the four
 // `0x800Fxxxx` state queries, their three-word position results, the
 // `W`/`S`/`<digit>` message composer and the player-state selector.
 // ---------------------------------------------------------------------------
 
-/// Reports which of the four sound-engine queries accept the id.
+/// Returns which animations the current map model has for a name: 1 for a mask animation, else flags 2 (character), 4 (colour), 8 (texture SRT).
 ///
 /// # Original
 /// - Ghidra: `FUN_80773AD0` at `0x80773AD0` (212 bytes)
@@ -434,7 +518,7 @@ pub unsafe fn fn_807731e0(owner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80773ad0_FUN_80773ad0.c`
 ///
 /// # Arguments
-/// * `this` - sound owner: slot table at `+0x338C`, per-slot block at `+0x1A0`.
+/// * `this` - map manager: slot table at `+0x338C`, per-slot block at `+0x1A0`.
 /// * `id` - the id to query.
 ///
 /// # Returns
@@ -445,30 +529,31 @@ pub unsafe fn fn_807731e0(owner: usize) {
 /// None beyond the four queries.
 ///
 /// # Safety
-/// `this` must be a live sound owner and the queries must accept the id.
+/// `this` must be a live map manager and the queries must accept the id.
 ///
 /// # Confidence
 /// high - the four calls, the `0xBF8` slot stride and the mask are literal.
 pub unsafe fn fn_80773ad0(this: usize, id: u32) -> u32 {
-    let slot = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
+    let map = DaWmMap::at(this);
+    let slot = cur_model(map);
     // 0x80773B04: r4 still holds `id` for this call too.
-    if abi_call2!(0x800F_0D50, slot, id) != 0 {
+    if abi_call2!(D_WM_MAP_MODEL_CHECK_EXIST_MASK_ANIM, slot, id) != 0 {
         return 1;
     }
     let mut flags = 0u32;
-    if abi_call2!(0x800F_0CC0, slot, id) != 0 {
+    if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot, id) != 0 {
         flags = 2;
     }
-    if abi_call2!(0x800F_0C10, slot, id) != 0 {
+    if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, slot, id) != 0 {
         flags |= 4;
     }
-    if abi_call2!(0x800F_0B60, slot, id) != 0 {
+    if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot, id) != 0 {
         flags |= 8;
     }
     flags
 }
 
-/// Writes the three-word position of the current sound slot.
+/// Writes the end position of the route under list A's cursor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80773CA0` at `0x80773CA0` (208 bytes)
@@ -477,7 +562,7 @@ pub unsafe fn fn_80773ad0(this: usize, id: u32) -> u32 {
 ///
 /// # Arguments
 /// * `out` - three writable words.
-/// * `this` - sound owner: index at `+0x3224`, per-index record at `+0x3180`.
+/// * `this` - map manager: index at `+0x3224`, per-index record at `+0x3180`.
 ///
 /// # Returns
 /// Nothing.
@@ -488,22 +573,23 @@ pub unsafe fn fn_80773ad0(this: usize, id: u32) -> u32 {
 /// `0x80377DC8`/`0x80377DCC`/`0x80377DD0` otherwise.
 ///
 /// # Safety
-/// `out` must be a writable three-word block and `this` a live sound owner.
+/// `out` must be a writable three-word block and `this` a live map manager.
 ///
 /// # Confidence
 /// high - both query chains and the three stores are literal.
 pub unsafe fn fn_80773ca0(out: usize, this: usize) {
+    let map = DaWmMap::at(this);
     let flags = abi_call1!(crate::platform::rel(0x8077_3A40), this);
     if flags & 1 != 0 {
         let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(
-            0x800F_92C0,
-            this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180,
+            D_WM_LIB_GET_END_POINT_NAME_FROM_ROUTE_NAME,
+            cursor_name(map),
             record.as_mut_ptr() as u32
         );
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call3!(
-            0x8010_0270,
+            DA_WM_MAP_GET_POS,
             position.as_mut_ptr() as u32,
             this,
             record.as_ptr() as u32
@@ -512,15 +598,15 @@ pub unsafe fn fn_80773ca0(out: usize, this: usize) {
         platform::write_u32(out + 4, position[1]);
         platform::write_u32(out + 8, position[2]);
     } else if flags & 2 == 0 && flags & 4 == 0 && flags & 8 == 0 {
-        platform::write_u32(out + 4, platform::read_u32(0x8037_7DCC));
-        platform::write_u32(out, platform::read_u32(0x8037_7DC8));
-        platform::write_u32(out + 8, platform::read_u32(0x8037_7DD0));
+        platform::write_u32(out + 4, platform::read_u32(DEFAULT_VEC + 4));
+        platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
+        platform::write_u32(out + 8, platform::read_u32(DEFAULT_VEC + 8));
     } else {
         abi_call2!(crate::platform::rel(0x8077_5540), out, this);
     }
 }
 
-/// Writes the three-word position of the current sound slot (alternate query).
+/// Writes the start position of the route under list A's cursor, falling back to the player's position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80773BB0` at `0x80773BB0` (228 bytes)
@@ -529,7 +615,7 @@ pub unsafe fn fn_80773ca0(out: usize, this: usize) {
 ///
 /// # Arguments
 /// * `out` - three writable words.
-/// * `this` - sound owner: index at `+0x3224`, per-index record at `+0x3180`.
+/// * `this` - map manager: index at `+0x3224`, per-index record at `+0x3180`.
 ///
 /// # Returns
 /// Nothing.
@@ -540,23 +626,24 @@ pub unsafe fn fn_80773ca0(out: usize, this: usize) {
 /// defaults.
 ///
 /// # Safety
-/// `out` must be writable and `this` a live sound owner.
+/// `out` must be writable and `this` a live map manager.
 ///
 /// # Confidence
 /// high - the only difference from [`fn_80773ca0`] is the query callee
 /// (`0x800F9270`) and the `[0x8042A1A0]` fallback, both literal.
 pub unsafe fn fn_80773bb0(out: usize, this: usize) {
+    let map = DaWmMap::at(this);
     let flags = abi_call1!(crate::platform::rel(0x8077_3A40), this);
     if flags & 1 != 0 {
         let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
         abi_call2!(
-            0x800F_9270,
-            this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180,
+            D_WM_LIB_GET_START_POINT_NAME_FROM_ROUTE_NAME,
+            cursor_name(map),
             record.as_mut_ptr() as u32
         );
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call3!(
-            0x8010_0270,
+            DA_WM_MAP_GET_POS,
             position.as_mut_ptr() as u32,
             this,
             record.as_ptr() as u32
@@ -565,14 +652,14 @@ pub unsafe fn fn_80773bb0(out: usize, this: usize) {
         platform::write_u32(out + 4, position[1]);
         platform::write_u32(out + 8, position[2]);
     } else if flags & 2 == 0 && flags & 4 == 0 && flags & 8 == 0 {
-        platform::write_u32(out + 4, platform::read_u32(0x8037_7DCC));
-        platform::write_u32(out, platform::read_u32(0x8037_7DC8));
-        platform::write_u32(out + 8, platform::read_u32(0x8037_7DD0));
+        platform::write_u32(out + 4, platform::read_u32(DEFAULT_VEC + 4));
+        platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
+        platform::write_u32(out + 8, platform::read_u32(DEFAULT_VEC + 8));
     } else {
-        let master = platform::read_u32(0x8042_A1A0) as usize;
-        platform::write_u32(out, platform::read_u32(master + 0xAC));
-        platform::write_u32(out + 4, platform::read_u32(master + 0xB0));
-        platform::write_u32(out + 8, platform::read_u32(master + 0xB4));
+        let player = DBaseActor::at(platform::read_u32(G_WM_PLAYER) as usize).pos().addr as usize;
+        platform::write_u32(out, platform::read_u32(player));
+        platform::write_u32(out + 4, platform::read_u32(player + 4));
+        platform::write_u32(out + 8, platform::read_u32(player + 8));
     }
 }
 
@@ -580,7 +667,7 @@ pub unsafe fn fn_80773bb0(out: usize, this: usize) {
 // Course object spawner helpers (0x80773A40..0x807760B0)
 // ---------------------------------------------------------------------------
 
-/// Advances the per-zone spawn state at `this+0x3180`.
+/// Returns the animation flags of the name under list A's cursor.
 ///
 /// The body is a tail call: the second argument is the zone record selected by
 /// the current zone index at `+0x3224`, ten bytes per zone.
@@ -606,11 +693,12 @@ pub unsafe fn fn_80773bb0(out: usize, this: usize) {
 /// medium - the arithmetic is literal; `0x80773AD0` is an untranslated
 /// same-module neighbour named by address only.
 pub unsafe fn fn_80773a40(this: usize) -> u32 {
-    let zone = platform::read_i32(this + 0x3224) * 10;
-    abi_call2!(crate::platform::rel(0x8077_3AD0), this, this + zone as usize + 0x3180)
+    let map = DaWmMap::at(this);
+    let zone = map.list_a_cursor() * 10;
+    abi_call2!(crate::platform::rel(0x8077_3AD0), this, map.list_a_names_addr() as usize + zone as usize)
 }
 
-/// Reports the spawn step result for the current zone record.
+/// Returns the point index at the end of the cursor's route, or -1 when it has no mask animation.
 ///
 /// Calls [`fn_80773a40`]; when its low bit is set, the zone record is unpacked
 /// into a stack object through `0x800F92C0` and passed to `0x801002C0`.
@@ -637,21 +725,22 @@ pub unsafe fn fn_80773a40(this: usize) -> u32 {
 /// medium - the guard, both calls and the return value are literal; the two
 /// callees and the stack object's layout are named by address only.
 pub unsafe fn fn_80773a60(this: usize) -> u32 {
+    let map = DaWmMap::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
     let step = fn_80773a40(this);
     if step & 1 == 0 {
         return 0xFFFF_FFFF;
     }
-    let zone = platform::read_i32(this + 0x3224) * 10;
+    let zone = map.list_a_cursor() * 10;
     abi_call2!(
-        0x800F_92C0,
-        this + zone as usize + 0x3180,
+        D_WM_LIB_GET_END_POINT_NAME_FROM_ROUTE_NAME,
+        map.list_a_names_addr() as usize + zone as usize,
         record.as_mut_ptr() as u32
     );
-    abi_call2!(0x8010_02C0, this, record.as_mut_ptr() as u32)
+    abi_call2!(DA_WM_MAP_GET_INDEX, this, record.as_mut_ptr() as u32)
 }
 
-/// Tests whether an unpacked spawn record holds kind `2`.
+/// Returns 1 when the route's start point has point type 2.
 ///
 /// # Original
 /// - Ghidra: `FUN_80774090` at `0x80774090` (60 bytes)
@@ -677,12 +766,12 @@ pub unsafe fn fn_80773a60(this: usize) -> u32 {
 /// `x == 2`, and both calls are literal.
 pub unsafe fn fn_80774090(_this: usize, record: usize) -> u32 {
     let mut unpacked = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x800F_9270, record, unpacked.as_mut_ptr() as u32);
-    let kind = abi_call1!(0x800F_9970, unpacked.as_mut_ptr() as u32) as i32;
+    abi_call2!(D_WM_LIB_GET_START_POINT_NAME_FROM_ROUTE_NAME, record, unpacked.as_mut_ptr() as u32);
+    let kind = abi_call1!(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, unpacked.as_mut_ptr() as u32) as i32;
     ((kind - 2) as u32).leading_zeros() >> 5
 }
 
-/// Spawns the `"W<S><n>S"` stage object named after the current area mode.
+/// Spawns profile 0x279 at the current world's `W<n>S` node and records the node id on the new actor.
 ///
 /// The four-byte name is `{'W', this[0x3388] + '1', 'S', 0}`. The routine looks
 /// the name up twice (`0x80100530` for the record, `0x801005C0` for the zone
@@ -715,58 +804,59 @@ pub unsafe fn fn_80774090(_this: usize, record: usize) -> u32 {
 /// callees are main.dol addresses named by address only, and the `+8` read has
 /// no null guard in the shipped words.
 pub unsafe fn fn_80774750(this: usize) {
+    let map = DaWmMap::at(this);
     let mut name = crate::platform::GuestLocal::new( [0u8; 4]);
     // `addi r5,r1,0xC` (filled by 0x801006C0): 0x800F29F0 keeps this slot's
     // address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(0xC, [0u32; 5]);
     name[0] = b'W';
-    name[1] = platform::read_u32(this + 0x3388) as u8 + b'1';
+    name[1] = map.world_index() as u8 + b'1';
     name[2] = b'S';
     let record = abi_call3!(0x8010_0530, this, name.as_ptr() as u32, 0) as usize;
     let zone = abi_call4!(
         0x8010_05C0,
         this,
         name.as_ptr() as u32,
-        platform::read_u32(this + 0x338C),
+        (map.cur_index() as u32),
         0
     );
     let flag = if zone != 0 { 0x100u32 } else { 0 };
     let name_id = if record != 0 {
-        platform::read_u32(record + 0x0C)
+        platform::read_u32(record + NODE_ID)
     } else {
         0
     };
-    abi_call3!(0x8010_06C0, this, name_id, position.as_mut_ptr() as u32);
+    abi_call3!(DA_WM_MAP_GET_NODE_POS_BY_INDEX, this, name_id, position.as_mut_ptr() as u32);
     // observed: this read has no null guard; the record is assumed valid.
-    let offset = platform::read_u32(record + 8);
+    let offset = platform::read_u32(record + NODE_NAME);
     let string = if offset != 0 {
         record + offset as usize
     } else {
         0
     };
-    let length = abi_call1!(0x802E_2108, string + 3) & 0xFFFF;
+    let length = abi_call1!(ATOI, string + 3) & 0xFFFF;
     let spawn = abi_call4!(
         0x800F_29F0,
         0x279,
-        flag | (length << 16) | platform::read_u32(0x8042_CF84),
+        flag | (length << 16) | platform::read_u32(G_UNK_8042CF84),
         position.as_mut_ptr() as u32,
         0
     ) as usize;
     let owner = if record != 0 {
-        platform::read_u32(record + 0x0C)
+        platform::read_u32(record + NODE_ID)
     } else {
         0
     };
-    platform::write_u32(spawn + 0x184, owner);
+    WmSpawnedActor::at(spawn).set_unk_184(owner);
     if record != 0 {
         platform::write_u32(
-            record + 0x14,
-            platform::read_u32(record + 0x14) & 0xFFFF_FEFF,
+            record + NODE_FLAGS,
+            platform::read_u32(record + NODE_FLAGS) & !NODE_FLAG_PENDING,
         );
     }
 }
 
-/// Re-seeds the three course-object slots of the current forest area.
+/// Updates the current world's three enemy slots and spawns their actors.
 ///
 /// The body maps the area index `+0x3388` to one of the five scene messages
 /// `0x28F..0x293`, then walks slots 0..3: it copies the global course-manager
@@ -783,7 +873,7 @@ pub unsafe fn fn_80774750(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807727d0_FUN_807727d0.c`
 ///
 /// # Arguments
-/// * `this` - `0x5C7F4`-byte forest manager; area index `+0x3388`, area mode
+/// * `this` - the map manager; area index `+0x3388`, area mode
 ///   `+0x338C`, position `+0xAC..+0xB4`.
 ///
 /// # Returns
@@ -797,7 +887,7 @@ pub unsafe fn fn_80774750(this: usize) {
 /// # Safety
 /// `0x80429F7C` must hold the course manager, `0x8042A040` the sprite owner and
 /// `0x8042A1A0` the object whose `+0x22C` word is the pending course; `this`
-/// must be the live `0x5C7F4` forest manager.
+/// must be the live map manager.
 ///
 /// # Confidence
 /// high - the five message ids, the `<< 4 | slot` identifier, both RNG bounds,
@@ -805,8 +895,10 @@ pub unsafe fn fn_80774750(this: usize) {
 /// the `divw` at `0x80772944` (outside the wave-147 decoder table) was decoded
 /// by hand as `divw r0,r3,r22`.
 pub unsafe fn fn_807727d0(this: usize) {
-    let manager = platform::read_u32(0x8042_9F7C) as usize;
-    let area = platform::read_i32(this + 0x3388);
+    let map = DaWmMap::at(this);
+    let body = DBaseActor::at(this);
+    let manager = platform::read_u32(G_DINFO) as usize;
+    let area = (map.world_index() as i32);
 
     let mut message = 0u32;
     let mut selected = false;
@@ -835,19 +927,19 @@ pub unsafe fn fn_807727d0(this: usize) {
     }
 
     abi_call2!(
-        0x800E_0380,
-        platform::read_u32(0x8042_A040),
+        D_SAVE_MNG_GET_SAVE_GAME,
+        platform::read_u32(G_SAVE_MNG),
         0xFFFF_FFFFu32
     );
 
     let mut publish = 0i32;
     let mut slot = 0usize;
     while slot < 3 {
-        let has = abi_call2!(0x8010_0720, this, slot as u32) as i32;
+        let has = abi_call2!(DA_WM_MAP_GET_NODE_COUNT, this, slot as u32) as i32;
         if !selected || has != 0 {
             let mut cell = crate::platform::GuestLocal::new( [0u8; 16]);
             abi_call4!(
-                0x800B_BC10,
+                D_INFO_GET_MAP_ENEMY_INFO,
                 manager,
                 area as u32,
                 slot as u32,
@@ -855,21 +947,21 @@ pub unsafe fn fn_807727d0(this: usize) {
             );
             let cell_ptr = cell.as_ptr() as usize;
             let id = platform::read_i32(cell_ptr + 4);
-            let total = abi_call2!(0x800F_C140, area as u32, slot as u32) as i32;
+            let total = abi_call2!(D_WM_LIB_GET_ENEMY_REVIVAL_COUNT, area as u32, slot as u32) as i32;
             let mut live = total;
             if total > 0 && call0_ret(0x800F_7400) != 0 {
                 live = total - 1;
-                abi_call3!(0x800F_C190, area as u32, slot as u32, live as u32);
+                abi_call3!(D_WM_LIB_SET_ENEMY_REVIVAL_COUNT, area as u32, slot as u32, live as u32);
             }
 
             if selected {
                 if live == 0 {
                     if id < 0 {
-                        publish = abi_call1!(0x800B_2EE0, has as u32) as i32;
+                        publish = abi_call1!(D_GAME_COM_RND_INT, has as u32) as i32;
                         if message == 0x292 && slot == 1 {
                             let mut first = crate::platform::GuestLocal::new( [0u8; 16]);
                             abi_call4!(
-                                0x800B_BC10,
+                                D_INFO_GET_MAP_ENEMY_INFO,
                                 manager,
                                 area as u32,
                                 0u32,
@@ -880,15 +972,13 @@ pub unsafe fn fn_807727d0(this: usize) {
                             // `subf` is the signed `(x + v/2) % v` idiom.
                             publish = (first_id + has / 2) % has;
                         }
-                        abi_call4!(0x800B_BBF0, manager, area as u32, slot as u32, 0u32);
+                        abi_call4!(D_INFO_FUN_800BBC40, manager, area as u32, slot as u32, 0u32);
                     } else {
                         publish = id;
                         if total != 0 {
-                            publish = abi_call1!(0x800B_2EE0, has as u32) as i32;
+                            publish = abi_call1!(D_GAME_COM_RND_INT, has as u32) as i32;
                             if message == 0x292 {
-                                let pending = platform::read_u32(
-                                    platform::read_u32(0x8042_A1A0) as usize + 0x22C,
-                                );
+                                let pending = DaWmPlayer::at(platform::read_u32(G_WM_PLAYER) as usize).unk_22c();
                                 loop {
                                     publish =
                                         abi_call2!(crate::platform::rel(0x8077_2AD0), this, slot as u32) as i32;
@@ -897,21 +987,21 @@ pub unsafe fn fn_807727d0(this: usize) {
                                     }
                                 }
                             }
-                            abi_call4!(0x800B_BBF0, manager, area as u32, slot as u32, 0u32);
+                            abi_call4!(D_INFO_FUN_800BBC40, manager, area as u32, slot as u32, 0u32);
                         }
                     }
                     abi_call5!(
-                        0x800B_BBD0,
+                        D_INFO_SET_MAP_ENEMY_INFO,
                         manager,
                         area as u32,
                         slot as u32,
-                        platform::read_u32(this + 0x338C),
+                        (map.cur_index() as u32),
                         publish as u32
                     );
                 }
 
                 if message == 0x292 {
-                    abi_call4!(0x800B_BBF0, manager, area as u32, slot as u32, 0u32);
+                    abi_call4!(D_INFO_FUN_800BBC40, manager, area as u32, slot as u32, 0u32);
                 }
 
                 let mut fire = false;
@@ -927,7 +1017,7 @@ pub unsafe fn fn_807727d0(this: usize) {
                         message,
                         this,
                         ((publish as u32) << 4) | slot as u32,
-                        this + 0xAC,
+                        body.pos().addr,
                         0u32
                     );
                 }
@@ -936,10 +1026,10 @@ pub unsafe fn fn_807727d0(this: usize) {
         slot += 1;
     }
 
-    if call0_ret(0x800F_C7F0) != 0 && platform::read_i32(this + 0x338C) == 0 {
+    if call0_ret(0x800F_C7F0) != 0 && map.cur_index() == 0 {
         let kind = abi_call1!(
-            0x800F_9840,
-            platform::read_u32(platform::read_u32(0x8042_9F7C) as usize + 0x54)
+            D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO,
+            DInfo::at(platform::read_u32(G_DINFO) as usize).unk_54()
         );
         abi_call5!(
             0x800F_2A00,
@@ -952,7 +1042,7 @@ pub unsafe fn fn_807727d0(this: usize) {
     }
 }
 
-/// Tail-branches to `0x80773210` with the same argument.
+/// Tail-branches to the route sequence, [`fn_80773210`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80773200` at `0x80773200` (4 bytes)
@@ -978,7 +1068,7 @@ pub unsafe fn fn_80773200(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8077_3210), this)
 }
 
-/// Picks an unused random name id out of the scene's current name table.
+/// Picks a random point of the current map that passes the course-type and occupancy tests.
 ///
 /// # Original
 /// - Ghidra: `FUN_80772bd0` at `0x80772BD0` (348 bytes)
@@ -1012,24 +1102,23 @@ pub unsafe fn fn_80773200(this: usize) -> u32 {
 /// 0x800F9840` come from the raw words. The save/restore pair at
 /// `0x802DCD68`/`0x802DCDB4` is the compiler helper and is not emitted.
 pub unsafe fn fn_80772bd0(scene: usize, flag: u32, excluded: u32) -> u32 {
+    let map = DaWmMap::at(scene);
     // observed: r27; the `+0x44` word is re-read on every attempt.
-    let manager = platform::read_u32(0x8042_9F7C) as usize;
+    let manager = platform::read_u32(G_DINFO) as usize;
     loop {
-        let index = platform::read_u32(scene + 0x338C) as usize;
-        let base = scene + index * 0x16518;
-        let pick = abi_call1!(0x800B_2EE0, platform::read_u32(base + 0x33A0));
-        let group = base + 0x3394;
+        let group = csv_addr(map, map.cur_index() as u32 as usize);
+        let pick = abi_call1!(D_GAME_COM_RND_INT, DCsvData::at(group).unk_c());
 
-        let picked = abi_call2!(0x800F_56B0, group, pick);
-        let mut keep = platform::call1(0x800F_9970, picked) != 1;
+        let picked = abi_call2!(D_CSV_DATA_GET_POINT_NAME, group, pick);
+        let mut keep = platform::call1(D_WM_LIB_GET_POINT_TYPE_FROM_POINT_NAME, picked) != 1;
 
-        let record = abi_call2!(0x800F_56B0, group, pick);
-        let value = abi_call1!(0x800F_9530, record);
-        let kind = abi_call1!(0x800F_9840, value);
+        let record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, group, pick);
+        let value = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, record);
+        let kind = abi_call1!(D_WM_LIB_GET_COURSE_TYPE_FROM_COURSE_NO, value);
         if kind == 2 || kind == 3 || kind == 6 {
             keep = false;
         }
-        if pick == platform::read_u32(manager + 0x44) {
+        if pick == DInfo::at(manager).unk_44() {
             keep = false;
         }
         if flag == 0 && pick == excluded {
@@ -1038,7 +1127,7 @@ pub unsafe fn fn_80772bd0(scene: usize, flag: u32, excluded: u32) -> u32 {
 
         let mut found = 0u32;
         loop {
-            found = abi_call2!(0x8016_2D50, 0x28F, found);
+            found = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x28F, found);
             if found == 0 {
                 break;
             }
@@ -1058,7 +1147,7 @@ pub unsafe fn fn_80772bd0(scene: usize, flag: u32, excluded: u32) -> u32 {
     }
 }
 
-/// Spawns the fallback actor named by the record's profile string.
+/// Spawns the actor whose name prefixes the resource node's name, from an eight-entry table.
 ///
 /// The record's name is matched against the eight-entry `{char *name; u16 id}`
 /// table at `0x807CF418` (`cobKiller`, `cobRotary`, `enemy`, `cobBubble`,
@@ -1102,15 +1191,15 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
     let mut length = 0u32;
     while index < 8 {
         let name = platform::read_u32(crate::platform::rel(0x807C_F418) + index * 8) as usize;
-        length = abi_call1!(0x802D_C69C, name);
+        length = abi_call1!(STRLEN, name);
         let record = platform::read_u32(record_slot) as usize;
-        let offset = platform::read_u32(record + 8);
+        let offset = platform::read_u32(record + NODE_NAME);
         let text = if offset != 0 {
             record + offset as usize
         } else {
             0
         };
-        if abi_call3!(0x802E_1BD0, text, name, length) == 0 {
+        if abi_call3!(STRNCMP, text, name, length) == 0 {
             break;
         }
         index += 1;
@@ -1121,7 +1210,7 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
 
     let record = platform::read_u32(record_slot) as usize;
     let id_word = if record != 0 {
-        platform::read_u32(record + 0xC)
+        platform::read_u32(record + NODE_ID)
     } else {
         0
     };
@@ -1129,7 +1218,7 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
     // address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(
-        0x8010_06C0,
+        DA_WM_MAP_GET_NODE_POS_BY_INDEX,
         owner,
         id_word,
         position.as_mut_ptr() as u32
@@ -1137,13 +1226,13 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
 
     let record = platform::read_u32(record_slot) as usize;
     let mut flags = 0u32;
-    let offset = platform::read_u32(record + 8);
+    let offset = platform::read_u32(record + NODE_NAME);
     let text = if offset != 0 {
         record + offset as usize
     } else {
         0
     };
-    let text_len = abi_call1!(0x802D_C69C, text);
+    let text_len = abi_call1!(STRLEN, text);
     if text_len < length.wrapping_add(3) {
         let base = if offset != 0 {
             record + offset as usize
@@ -1151,7 +1240,7 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
             0
         };
         // 0x80774B5C keeps the whole `atoi` result (no mask).
-        flags = abi_call1!(0x802E_2108, base + length as usize);
+        flags = abi_call1!(ATOI, base + length as usize);
     }
     if index == 1 {
         // observed: `oris r31,r31,0x1`, i.e. bit 16.
@@ -1171,14 +1260,14 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
     let record = platform::read_u32(record_slot) as usize;
     if record != 0 {
         platform::write_u32(
-            record + 0x14,
-            platform::read_u32(record + 0x14) & 0xFFFF_FEFF,
+            record + NODE_FLAGS,
+            platform::read_u32(record + NODE_FLAGS) & !NODE_FLAG_PENDING,
         );
     }
     spawn
 }
 
-/// Rebuilds the element map of every `0x16518`-stride area row.
+/// Shows the open routes of every cleared course on every map.
 ///
 /// Both accessors `0x800FB040`/`0x800FAE40` are primed once per call and then
 /// re-probed per element. For each of the `0xC0` element slots of every row the
@@ -1216,21 +1305,22 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
 /// emitted. `r3` is the incoming argument that Ghidra lost because of the
 /// `_savegpr` call.
 pub unsafe fn fn_80773d70(this: usize) {
-    abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
+    let map = DaWmMap::at(this);
+    abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(G_SAVE_MNG), 0xFFFF_FFFF);
 
     let mut row = 0i32;
-    let mut block = this + 0x3394;
-    while row < platform::read_i32(this + 0x3390) {
+    let mut block = map.csv_addr() as usize;
+    while row < map.unk_3390() {
         let mut slot = 0u32;
         while slot < 0xC0 {
-            let table = platform::read_u32(this + 0x3388);
-            let record = abi_call2!(0x800F_56B0, block as u32, slot);
-            let id = abi_call1!(0x800F_9530, record);
+            let table = map.world_index();
+            let record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, block as u32, slot);
+            let id = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, record);
             if (id as i32) >= 0 {
-                let left = abi_call2!(0x800F_AD60, table, id);
-                let right = abi_call2!(0x800F_ADB0, table, id);
-                let left_slot = abi_call3!(0x800F_AE80, table, id, slot);
-                let right_slot = abi_call3!(0x800F_AF70, table, id, slot);
+                let left = abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, table, id);
+                let right = abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, table, id);
+                let left_slot = abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, table, id, slot);
+                let right_slot = abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, table, id, slot);
                 let pass = platform::read_f32(crate::platform::rel(0x807C_F38C)); // 1.0
                 if left != 0 && left_slot == 0 {
                     call_f32_u32x4(crate::platform::rel(0x8077_3EF0), pass, this as u32, row as u32, slot, 1);
@@ -1238,19 +1328,18 @@ pub unsafe fn fn_80773d70(this: usize) {
                 if right != 0 && right_slot == 0 {
                     call_f32_u32x4(crate::platform::rel(0x8077_3EF0), pass, this as u32, row as u32, slot, 0);
                 }
-                if abi_call2!(0x800F_D310, table, id) != 0 {
+                if abi_call2!(D_WM_LIB_IS_KOOPA_JR_EVENT, table, id) != 0 {
                     call_f32_u32x4(crate::platform::rel(0x8077_3EF0), pass, this as u32, row as u32, slot, 1);
                 }
             }
             slot += 1;
         }
         row += 1;
-        block += 0x16518;
+        block += CSV_SIZE;
     }
 }
 
-/// Rewrites one row of the sound-event table, dispatching the four `0x800F0*`
-/// row writers and the `0x800F0580` binder.
+/// Applies route animations for one point's open routes on one side.
 ///
 /// # Original
 /// - Ghidra: `FUN_80773ef0` at `0x80773EF0` (408 bytes)
@@ -1288,35 +1377,36 @@ pub unsafe fn fn_80773d70(this: usize) {
 /// the `fcmpu` + `mfcr` + `rlwinm r5,r5,3,31,31` sequence, which extracts
 /// `CR0[EQ]`, exactly as Ghidra prints it.
 pub unsafe fn fn_80773ef0(speed: f32, this: usize, row: u32, slot: u32, side: u32) {
-    let table = this + row as usize * 0x16518 + 0x3394;
+    let map = DaWmMap::at(this);
+    let table = csv_addr(map, row as usize);
     let index = (side != 0) as u32;
-    let count = abi_call2!(0x800F_5770, table as u32, index) as i32;
+    let count = abi_call2!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, table as u32, index) as i32;
 
     let mut i = 0i32;
     while i < count {
-        let record = abi_call4!(0x800F_5730, table as u32, index, slot, i as u32);
+        let record = abi_call4!(D_CSV_DATA_GET_OPEN_ROUTE_NAME, table as u32, index, slot, i as u32);
         let state = crate::platform::in_frame(crate::platform::rel(0x8077_3AD0u32), || fn_80773ad0(this, record));
         // observed: only the `state == 1` arm either binds or falls through to
         // the mask writers; every other answer jumps straight to the loop tail.
         if state != 1 || crate::platform::in_frame(crate::platform::rel(0x8077_4090u32), || fn_80774090(this, record as usize)) == 0 {
             if state == 1 {
-                let bank = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-                call_f32_u32x2(0x800F_0580, speed, bank as u32, record);
+                let bank = cur_model(map);
+                call_f32_u32x2(D_WM_MAP_MODEL_SET_ROUTE_MASK_ANIM, speed, bank as u32, record);
             }
-            if platform::read_i32(this + 0x338C) == row as i32 {
+            if map.cur_index() == row as i32 {
                 // observed: `f31` is loaded with `lfs` from `0x807CF38C`
                 // (1.0f) and compared against the incoming `f1` with `fcmpu`.
                 let exact = (speed == platform::read_f32(crate::platform::rel(0x807C_F38C))) as u32;
                 if state & 4 != 0 {
-                    let bank = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
+                    let bank = cur_model(map);
                     abi_call3!(0x800F_02C0, bank as u32, record, exact);
                 }
                 if state & 2 != 0 {
-                    let bank = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
+                    let bank = cur_model(map);
                     abi_call3!(0x800F_0440, bank as u32, record, exact);
                 }
                 if state & 8 != 0 {
-                    let bank = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
+                    let bank = cur_model(map);
                     abi_call3!(0x800F_0380, bank as u32, record, exact);
                 }
             }
@@ -1325,8 +1415,7 @@ pub unsafe fn fn_80773ef0(speed: f32, this: usize, row: u32, slot: u32, side: u3
     }
 }
 
-/// Spawns the castle object named by a zone record through the eleven-entry
-/// `{char *name; u16 profile}` table at `0x807CF3C0`.
+/// Spawns the actor for a resource node with user data, from an eleven-entry name table.
 ///
 /// This is the matched-record arm of the castle loader; the unmatched fallback
 /// is [`fn_80774a60`] over the eight-entry table at `0x807CF418`. The record's
@@ -1373,19 +1462,20 @@ pub unsafe fn fn_80773ef0(speed: f32, this: usize, row: u32, slot: u32, side: u3
 /// and the `strlen`/`strncmp`/`0x801006C0`/`0x800F31E0`/`0x800F2A00` triple,
 /// the `rlwimi` flag build and the `0xFFFFFEFF` mask are literal.
 pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 {
+    let map = DaWmMap::at(this);
     let mut index = 0usize;
     let mut length = 0u32;
     while index < 11 {
         let name = platform::read_u32(crate::platform::rel(0x807C_F3C0) + index * 8) as usize;
-        length = abi_call1!(0x802D_C69C, name);
+        length = abi_call1!(STRLEN, name);
         let record = platform::read_u32(record_slot) as usize;
-        let offset = platform::read_u32((record + 8) & 0xFFFF_FFFF);
+        let offset = platform::read_u32(record + NODE_NAME);
         let text = if offset != 0 {
             record + offset as usize
         } else {
             0
         };
-        if abi_call3!(0x802E_1BD0, text, name, length) == 0 {
+        if abi_call3!(STRNCMP, text, name, length) == 0 {
             break;
         }
         index += 1;
@@ -1395,14 +1485,14 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     }
 
     let record = platform::read_u32(record_slot) as usize;
-    let committed_offset = platform::read_u32((record + 0x5C) & 0xFFFF_FFFF);
+    let committed_offset = platform::read_u32(record + NODE_USER_DATA);
     let committed = if committed_offset != 0 {
         (record + committed_offset as usize) & 0xFFFF_FFFF
     } else {
         0
     };
     let id_word = if record != 0 {
-        platform::read_u32((record + 0xC) & 0xFFFF_FFFF)
+        platform::read_u32(record + NODE_ID)
     } else {
         0
     };
@@ -1411,15 +1501,15 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     // `addi r5,r1,8` (filled by 0x801006C0): 0x800F2A00 keeps this slot's
     // address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
-    abi_call3!(0x8010_06C0, this, id_word, position.as_mut_ptr() as u32);
+    abi_call3!(DA_WM_MAP_GET_NODE_POS_BY_INDEX, this, id_word, position.as_mut_ptr() as u32);
 
-    let committed_name_offset = platform::read_u32((committed + 8) & 0xFFFF_FFFF);
+    let committed_name_offset = platform::read_u32(committed + NODE_NAME);
     let committed_name = if committed_name_offset != 0 {
         committed + committed_name_offset as usize
     } else {
         0
     };
-    let arena = this + platform::read_u32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4;
+    let arena = cur_connect(map);
     let resource = abi_call2!(0x800F_31E0, arena, committed_name);
     // observed: `rlwinm r5,r3,0,24,31` then `rlwimi r5,r30,8,16,23`.
     let flags = ((variant & 0xFF) << 8) | (resource & 0xFF);
@@ -1437,22 +1527,22 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     if spawn != 0 {
         let record = platform::read_u32(record_slot) as usize;
         let id_word = if record != 0 {
-            platform::read_u32((record + 0xC) & 0xFFFF_FFFF)
+            platform::read_u32(record + NODE_ID)
         } else {
             0
         };
-        platform::write_u32((spawn as usize + 0x184) & 0xFFFF_FFFF, id_word);
+        WmSpawnedActor::at(spawn as usize).set_unk_184(id_word);
     }
 
     let record = platform::read_u32(record_slot) as usize;
     if record != 0 {
         platform::write_u32(
-            (record + 0x14) & 0xFFFF_FFFF,
-            platform::read_u32((record + 0x14) & 0xFFFF_FFFF) & 0xFFFF_FEFF,
+            record + NODE_FLAGS,
+            platform::read_u32(record + NODE_FLAGS) & !NODE_FLAG_PENDING,
         );
     }
 
-    let link = platform::read_u32(this + 0x3388);
+    let link = map.world_index();
     match index {
         0 => abi_call3!(0x8010_2700, link, resource, 0x100),
         1 => abi_call3!(0x8010_2700, link, resource, 0x80),
@@ -1463,7 +1553,7 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     spawn
 }
 
-/// Tests whether a mode-selected zone flag is still clear.
+/// Returns 0 when the current ibara mode blocks a route, else 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80774d00` at `0x80774D00` (236 bytes)
@@ -1486,16 +1576,17 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
 /// high - the `0x16518`/`0x3394` arithmetic, the `1/2/4` masks and the `1`
 /// result on an unmatched area are literal.
 pub unsafe fn fn_80774d00(this: usize, arg2: usize, arg3: usize) -> u32 {
-    let manager = platform::read_u32(0x8042_9F7C);
+    let map = DaWmMap::at(this);
+    let manager = platform::read_u32(G_DINFO);
     let mode = abi_call2!(
-        0x800B_BC70,
+        D_INFO_GET_IBARA_NOW,
         manager,
-        platform::read_u32(this + 0x3388)
+        map.world_index()
     );
     if mode == 0 {
         return 1;
     }
-    let base = this + platform::read_i32(this + 0x338C) as usize * 0x16518 + 0x3394;
+    let base = cur_csv(map);
     let handle = abi_call3!(0x800F_5850, base, arg2, arg3);
     let mask = abi_call2!(0x800F_5950, base, handle);
     let blocked = match mode {
@@ -1507,8 +1598,7 @@ pub unsafe fn fn_80774d00(this: usize, arg2: usize, arg3: usize) -> u32 {
     if blocked { 0 } else { 1 }
 }
 
-/// Tests whether a key appears on any route table, then defers to
-/// [`fn_80774df0`].
+/// Returns whether a route is open: 1 when no map lists it, else the result of [`fn_80774df0`].
 ///
 /// Scans every stage record at `+0x3394` (stride `0x16518`, count `+0x3390`)
 /// and every unit `0..0xC0`, comparing both sub-tables' elements with
@@ -1544,21 +1634,22 @@ pub unsafe fn fn_80774d00(this: usize, arg2: usize, arg3: usize) -> u32 {
 /// high - the two recovered arguments, the `0x16518` stride, the `0xC0` unit
 /// bound and the selector order (`1` then `0`) are all literal.
 pub unsafe fn fn_80774bd0(this: usize, needle: u32) -> u32 {
-    let stages = platform::read_i32(this + 0x3390);
+    let map = DaWmMap::at(this);
+    let stages = map.unk_3390();
 
     let mut stage = 0i32;
     while stage < stages {
-        let list = this + stage as usize * 0x16518 + 0x3394;
+        let list = csv_addr(map, stage as usize);
 
         let mut unit = 0i32;
         while unit < 0xC0 {
             for selector in [1u32, 0u32] {
-                let count = abi_call3!(0x800F_5770, list as u32, selector, unit as u32) as i32;
+                let count = abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, list as u32, selector, unit as u32) as i32;
                 let mut i = 0i32;
                 while i < count {
                     let element =
-                        abi_call4!(0x800F_5730, list as u32, selector, unit as u32, i as u32);
-                    if abi_call2!(0x802E_1AB4, needle, element) == 0 {
+                        abi_call4!(D_CSV_DATA_GET_OPEN_ROUTE_NAME, list as u32, selector, unit as u32, i as u32);
+                    if abi_call2!(STRCMP, needle, element) == 0 {
                         return (crate::platform::in_frame(crate::platform::rel(0x8077_4DF0u32), || fn_80774df0(this, needle)) != 0) as u32;
                     }
                     i += 1;
@@ -1573,7 +1664,7 @@ pub unsafe fn fn_80774bd0(this: usize, needle: u32) -> u32 {
     1
 }
 
-/// Spawns every record of the course object list, then the area-mode actors.
+/// Spawns the map's actors: one per resource node of the current map model, chosen by the node name.
 ///
 /// The list handle comes from `0x80168400(this + zone * 0xBF8 + 0x1A8)`; the
 /// loop walks `0x8023B360(handle)` entries through `0x8023B2A0(handle, index)`.
@@ -1581,7 +1672,7 @@ pub unsafe fn fn_80774bd0(this: usize, needle: u32) -> u32 {
 /// owner (`record + record[0x5C]`). The first name byte selects the spawn path:
 /// `K` only clears the record's `0x100` flag, `F` spawns the `0x282`/`0x2A5`/
 /// `0x278` family from the three `0x800F57A0` queries, `W` + second byte from
-/// the `0x8077_70E4` jump table (digits, `A`, `C`, `G`, `K`, `T`, `W`, `X`)
+/// the `0x8081_70E4` jump table (digits, `A`, `C`, `G`, `K`, `T`, `W`, `X`)
 /// spawns `0x27E` and then up to two `0x2A7` children, `W` + `S` spawns
 /// nothing, and every other name goes through [`fn_80774a60`] or
 /// [`fn_80774880`].
@@ -1619,18 +1710,18 @@ pub unsafe fn fn_80774bd0(this: usize, needle: u32) -> u32 {
 /// literal. Two spots need care and are translated from the raw words rather
 /// than the C: (1) Ghidra inverts the `0x800FCA50` test at `0x807743E8`; the
 /// `beq` sends the zero result to the `0x800FC9C0` block. (2) The `0x278`
-/// flag word at `0x80774304` is `srawi(0x30 - extsb(name[3]), 31) | 0xFF`, i.e.
-/// `0xFF` when `name[3] <= '0'` and `0xFFFF_FFFF` otherwise, while Ghidra folds
-/// it into `0x10000 | 0xFF`; the raw words clear `r29` with
-/// `andc r29,r0,r0` and OR the sign mask.
+/// flag word at `0x80774304..0x80774320` is the node flags `| 0xFF`, plus
+/// `0x10000` unless `name[3]` is `'0'`.
 pub unsafe fn fn_807740d0(this: usize) {
+    let map = DaWmMap::at(this);
+    let body = DBaseActor::at(this);
     let mut list = crate::platform::GuestLocal::new( abi_call1!(
-        0x8016_8400,
-        this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A8
+        BMDL_GET_RES_MDL,
+        DWmMapModel::at(cur_model(map)).model_addr() as usize
     ));
-    let scan = platform::read_u32(0x8042_9F7C) as usize;
-    abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
-    let marker = if platform::read_u8(0x8042_A24E) as u32 == platform::read_u32(this + 0x338C) {
+    let scan = DInfo::at(platform::read_u32(G_DINFO) as usize);
+    abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(G_SAVE_MNG), 0xFFFF_FFFF);
+    let marker = if platform::read_u8(G_CURRENT_MAP) as u32 == (map.cur_index() as u32) {
         call0_ret(0x800F_CBB0)
     } else {
         0
@@ -1638,18 +1729,18 @@ pub unsafe fn fn_807740d0(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8077_4750u32), || fn_80774750(this));
     let mut index: u32 = 0;
     loop {
-        if index >= abi_call1!(0x8023_B360, (list.as_ptr() as *const u32) as u32) {
+        if index >= abi_call1!(RES_MDL_GET_RES_NODE_NUM_ENTRIES, (list.as_ptr() as *const u32) as u32) {
             break;
         }
-        let mut record = crate::platform::GuestLocal::new( abi_call2!(0x8023_B2A0, (list.as_ptr() as *const u32) as u32, index));
+        let mut record = crate::platform::GuestLocal::new( abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, (list.as_ptr() as *const u32) as u32, index));
         let record_ptr = *record as usize;
-        let owner = platform::read_u32(record_ptr + 0x5C);
+        let owner = platform::read_u32(record_ptr + NODE_USER_DATA);
         let owner_ptr = if owner != 0 {
             record_ptr + owner as usize
         } else {
             0
         };
-        let name_offset = platform::read_u32(record_ptr + 8);
+        let name_offset = platform::read_u32(record_ptr + NODE_NAME);
         let name = if name_offset != 0 {
             record_ptr + name_offset as usize
         } else {
@@ -1657,22 +1748,22 @@ pub unsafe fn fn_807740d0(this: usize) {
         };
         // observed: the shipped words read name[0..4] without a null guard.
         let first = platform::read_u8(name) as i8;
-        let table = this + platform::read_i32(this + 0x338C) as usize * 0x16518 + 0x3394;
-        let name_id = abi_call2!(0x800F_53A0, table, name);
+        let table = cur_csv(map);
+        let name_id = abi_call2!(D_CSV_DATA_GET_INDEX_FROM_POINT_NAME, table, name);
         let mut flags = (name_id & 0xFF) << 8;
         let mut spawned: u32 = 0;
         if first == 0x4B {
             if *record != 0 {
                 platform::write_u32(
-                    record_ptr + 0x14,
-                    platform::read_u32(record_ptr + 0x14) & 0xFFFF_FEFF,
+                    record_ptr + NODE_FLAGS,
+                    platform::read_u32(record_ptr + NODE_FLAGS) & !NODE_FLAG_PENDING,
                 );
             }
         } else if first == 0x46 {
             // `addi r5,r1,0x1C` (filled by 0x801006C0): 0x800F29F0 keeps this
             // slot's address in `0x80429D98`.
             let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x1C, [0u32; 17]);
-            abi_call3!(0x8010_06C0, this, index, position.as_mut_ptr() as u32);
+            abi_call3!(DA_WM_MAP_GET_NODE_POS_BY_INDEX, this, index, position.as_mut_ptr() as u32);
             if abi_call3!(0x800F_57A0, table, name_id, 2) != 0 {
                 flags |= 0xFF;
             }
@@ -1708,8 +1799,8 @@ pub unsafe fn fn_807740d0(this: usize) {
             }
             if *record != 0 {
                 platform::write_u32(
-                    record_ptr + 0x14,
-                    platform::read_u32(record_ptr + 0x14) & 0xFFFF_FEFF,
+                    record_ptr + NODE_FLAGS,
+                    platform::read_u32(record_ptr + NODE_FLAGS) & !NODE_FLAG_PENDING,
                 );
             }
         } else {
@@ -1731,10 +1822,10 @@ pub unsafe fn fn_807740d0(this: usize) {
                     let mut position = crate::platform::GuestLocal::at_frame_unwritten(0x1C, [0u32; 17]);
                     let object_id = abi_call2!(
                         0x800F_31E0,
-                        this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4,
+                        cur_connect(map),
                         name
                     );
-                    abi_call3!(0x8010_06C0, this, index, position.as_mut_ptr() as u32);
+                    abi_call3!(DA_WM_MAP_GET_NODE_POS_BY_INDEX, this, index, position.as_mut_ptr() as u32);
                     flags |= object_id & 0xFF;
                     spawned = abi_call4!(
                         0x800F_29F0,
@@ -1743,10 +1834,10 @@ pub unsafe fn fn_807740d0(this: usize) {
                         position.as_ptr() as u32,
                         0
                     );
-                    let mode = platform::read_u32(this + 0x3388);
+                    let mode = map.world_index();
                     let class_index = (mode & 0xFF) as usize;
                     if call0_ret(0x800F_CA50) != 0 {
-                        if object_id == platform::read_u8(scan + class_index + 0x395) as u32 {
+                        if object_id == platform::read_u8(scan.unk_395_addr() as usize + class_index) as u32 {
                             let extra = if marker == 0 {
                                 (call0_ret(0x800F_CAE0) != 0) as u32
                             } else {
@@ -1758,45 +1849,45 @@ pub unsafe fn fn_807740d0(this: usize) {
                                 0x2A7,
                                 spawned,
                                 flags,
-                                spawned + 0xAC,
+                                DBaseActor::at(spawned as usize).pos().addr,
                                 0
                             );
-                            platform::write_u32(child as usize + 0x184, index);
+                            WmSpawnedActor::at(child as usize).set_unk_184(index);
                         }
                         if marker != 0
-                            && object_id == platform::read_u8(scan + class_index + 0x39F) as u32
+                            && object_id == platform::read_u8(scan.unk_395_addr() as usize + 10 + class_index) as u32
                         {
                             let child = abi_call5!(
                                 0x800F_2A00,
                                 0x2A7,
                                 spawned,
                                 flags | 0x20000,
-                                spawned + 0xAC,
+                                DBaseActor::at(spawned as usize).pos().addr,
                                 0
                             );
-                            platform::write_u32(child as usize + 0x184, index);
+                            WmSpawnedActor::at(child as usize).set_unk_184(index);
                         }
                     } else if call0_ret(0x800F_C9C0) != 0
-                        && object_id == platform::read_u8(scan + class_index + 0x395) as u32
-                        && platform::call1(0x800F_CA20, platform::read_u32(this + 0x3388)) != 0
+                        && object_id == platform::read_u8(scan.unk_395_addr() as usize + class_index) as u32
+                        && platform::call1(0x800F_CA20, map.world_index()) != 0
                     {
-                        let gate = abi_call2!(0x8016_2D50, 0x279, 0) as usize;
-                        if platform::read_u8(gate + 0x200) != 0 {
+                        let gate = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x279, 0) as usize;
+                        if WmSpawnedActor::at(gate).unk_200() != 0 {
                             let child = abi_call5!(
                                 0x800F_2A00,
                                 0x2A7,
                                 spawned,
                                 flags | 0x20000,
-                                spawned + 0xAC,
+                                DBaseActor::at(spawned as usize).pos().addr,
                                 0
                             );
-                            platform::write_u32(child as usize + 0x184, index);
+                            WmSpawnedActor::at(child as usize).set_unk_184(index);
                         }
                     }
                     if *record != 0 {
                         platform::write_u32(
-                            record_ptr + 0x14,
-                            platform::read_u32(record_ptr + 0x14) & 0xFFFF_FEFF,
+                            record_ptr + NODE_FLAGS,
+                            platform::read_u32(record_ptr + NODE_FLAGS) & !NODE_FLAG_PENDING,
                         );
                     }
                     handled = true;
@@ -1806,13 +1897,13 @@ pub unsafe fn fn_807740d0(this: usize) {
                 if owner_ptr == 0 {
                     crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || fn_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize));
                 } else {
-                    let sub_offset = platform::read_u32(owner_ptr + 8);
+                    let sub_offset = platform::read_u32(owner_ptr + NODE_NAME);
                     let sub = if sub_offset != 0 {
                         owner_ptr + sub_offset as usize
                     } else {
                         0
                     };
-                    let variant = abi_call2!(0x800F_53A0, table, sub) as i32;
+                    let variant = abi_call2!(D_CSV_DATA_GET_INDEX_FROM_POINT_NAME, table, sub) as i32;
                     if variant < 0 {
                         crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || fn_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize));
                     } else {
@@ -1822,20 +1913,20 @@ pub unsafe fn fn_807740d0(this: usize) {
             }
         }
         if spawned != 0 {
-            platform::write_u32(spawned as usize + 0x184, index);
+            WmSpawnedActor::at(spawned as usize).set_unk_184(index);
         }
         index = index.wrapping_add(1);
     }
-    if abi_call2!(0x8016_2D50, 0x2A7, 0) == 0 {
+    if abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, 0) == 0 {
         // `addi r5,r1,0x10`: 0x800F29F0 keeps this slot's address in `0x80429D98`.
         let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32; 3]);
-        position[0] = platform::read_u32(0x8037_7DC8);
-        position[1] = platform::read_u32(0x8037_7DCC);
-        position[2] = platform::read_u32(0x8037_7DD0);
+        position[0] = platform::read_u32(DEFAULT_VEC);
+        position[1] = platform::read_u32(DEFAULT_VEC + 4);
+        position[2] = platform::read_u32(DEFAULT_VEC + 8);
         let spawn = abi_call4!(0x800F_29F0, 0x2A7, 0x30000, position.as_ptr() as u32, 0);
-        platform::write_u32(spawn as usize + 0x184, 0);
+        WmSpawnedActor::at(spawn as usize).set_unk_184(0);
     }
-    let mode = platform::read_u32(this + 0x3388);
+    let mode = map.world_index();
     match mode {
         1 | 3 => {
             abi_call5!(0x800F_2A00, 0x29C, this, 0, 0, 0);
@@ -1855,11 +1946,11 @@ pub unsafe fn fn_807740d0(this: usize) {
         }
         4 => {
             abi_call5!(0x800F_2A00, 0x2AD, this, 0, 0, 0);
-            if abi_call1!(0x800F_C970, mode) == 0 {
-                abi_call5!(0x800F_2A00, 0x270, this, 0, this + 0xAC, this + 0x100);
+            if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, mode) == 0 {
+                abi_call5!(0x800F_2A00, 0x270, this, 0, body.pos().addr, body.angle().addr);
             } else {
-                abi_call3!(0x800B_BC50, platform::read_u32(0x8042_9F7C), mode, 0);
-                abi_call3!(0x800B_BC60, platform::read_u32(0x8042_9F7C), mode, 0);
+                abi_call3!(D_INFO_SET_IBARA_NOW, platform::read_u32(G_DINFO), mode, 0);
+                abi_call3!(D_INFO_SET_IBARA_OLD, platform::read_u32(G_DINFO), mode, 0);
             }
         }
         5 => {
@@ -1870,7 +1961,7 @@ pub unsafe fn fn_807740d0(this: usize) {
     abi_call1!(crate::platform::rel(0x8076_1510), 0);
 }
 
-/// Runs one step of the course-object spawn script.
+/// Runs one step of the route-opening sequence and returns 1 once it has finished.
 ///
 /// The object's `+0x6C444` word is a 16-entry state machine. State `0` walks the
 /// zone list until the current zone index reports a pending spawn; states `3`,
@@ -1920,19 +2011,21 @@ pub unsafe fn fn_807740d0(this: usize) {
 /// vtable at `[manager+4]`, and `0x800EFE20` takes exactly two integer
 /// arguments.
 pub unsafe fn fn_80773210(this: usize) -> u32 {
-    let manager = platform::read_u32(platform::read_u32(0x8042_A1A0) as usize + 0x29C) as usize;
-    let state = platform::read_u32(this + 0x6C444);
+    let map = DaWmMap::at(this);
+    let manager = DaWmPlayer::at(platform::read_u32(G_WM_PLAYER) as usize).unk_29c() as usize;
+    let demo = WmPlayerUnk29c::at(manager);
+    let state = map.unk_6c444();
     match state {
         // Walks the zone list until the zone record reports a pending spawn.
         0 => {
             while fn_80773a40(this) == 0 {
-                if platform::read_i32(this + 0x3224) == platform::read_i32(this + 0x3220) - 1 {
+                if map.list_a_cursor() == map.list_a_count() - 1 {
                     return 1;
                 }
-                platform::write_i32(this + 0x3224, platform::read_i32(this + 0x3224) + 1);
+                map.set_list_a_cursor(map.list_a_cursor() + 1);
             }
-            platform::write_u32(this + 0x6C448, state);
-            platform::write_u32(this + 0x6C444, 1);
+            map.set_unk_6c448(state);
+            map.set_unk_6c444(1);
         }
         // Publishes the initial position pair and advances to the wait state.
         1 => {
@@ -1946,24 +2039,24 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                 first.as_ptr() as u32,
                 second.as_ptr() as u32
             );
-            platform::write_u32(this + 0x6C448, state);
-            platform::write_u32(this + 0x6C444, 2);
-            platform::write_u32(this + 0x6C44C, 0);
+            map.set_unk_6c448(state);
+            map.set_unk_6c444(2);
+            map.set_unk_6c44c((0) as i32);
         }
         // Waits for the engine's `+0x74` gate for at least 0x1F frames.
         2 => {
-            if platform::read_u32(manager + 0x74) == 0 {
-                if platform::read_i32(this + 0x6C44C) >= 0x1F {
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 3);
+            if demo.unk_74() == 0 {
+                if map.unk_6c44c() >= 0x1F {
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(3);
                 } else {
-                    platform::write_i32(this + 0x6C44C, platform::read_i32(this + 0x6C44C) + 1);
+                    map.set_unk_6c44c(map.unk_6c44c() + 1);
                 }
             }
         }
         // Rejects records of kind 2, then emits the position pair and waits.
         3 => {
-            let record = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
+            let record = cursor_name(map);
             if crate::platform::in_frame(crate::platform::rel(0x8077_4090u32), || fn_80774090(this, record)) != 0 {
                 return 1;
             }
@@ -1977,7 +2070,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                 crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || fn_80775540(first.as_mut_ptr() as usize, this));
                 crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || fn_80775540(second.as_mut_ptr() as usize, this));
             }
-            let slot = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x10) as usize;
+            let slot = platform::read_u32(demo.unk_4() as usize + 0x10) as usize;
             abi_call4!(
                 slot,
                 manager as u32,
@@ -1985,12 +2078,12 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                 first.as_ptr() as u32,
                 second.as_ptr() as u32
             );
-            platform::write_u32(this + 0x6C448, state);
-            platform::write_u32(this + 0x6C444, 5);
+            map.set_unk_6c448(state);
+            map.set_unk_6c444(5);
         }
         // Second position-pair publication; the `+0x74` gate flips to state 5.
         4 => {
-            if platform::read_u32(manager + 0x74) == 0 {
+            if demo.unk_74() == 0 {
                 let flags = fn_80773a40(this);
                 let mut first = crate::platform::GuestLocal::new( [0u32; 3]);
                 let mut second = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -2002,7 +2095,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                     crate::platform::in_frame(crate::platform::rel(0x8077_5540u32), || fn_80775540(second.as_mut_ptr() as usize, this));
                 }
                 let slot =
-                    platform::read_u32(platform::read_u32(manager + 4) as usize + 0x10) as usize;
+                    platform::read_u32(demo.unk_4() as usize + 0x10) as usize;
                 abi_call4!(
                     slot,
                     manager as u32,
@@ -2010,83 +2103,78 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
                     first.as_ptr() as u32,
                     second.as_ptr() as u32
                 );
-                platform::write_u32(this + 0x6C448, state);
-                platform::write_u32(this + 0x6C444, 5);
-            } else if platform::read_u32(this + 0x6C448) == 7 {
+                map.set_unk_6c448(state);
+                map.set_unk_6c444(5);
+            } else if map.unk_6c448() == 7 {
                 // 0x807C_F3B4 = 1.2f; 0x8031_C9B2 is the engine's u8 frame scale.
                 let ratio = 1.2f32 / (platform::read_u8(0x8031_C9B2) as f32);
-                let slot = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x18)
+                let slot = platform::read_u32(demo.unk_4() as usize + 0x18)
                     as usize;
                 call_f32_u32(slot, ratio, manager as u32);
             }
         }
         // Starts the sound, then branches on the four low query bits.
         5 => {
-            if platform::read_u32(manager + 0x74) == 0 {
+            if demo.unk_74() == 0 {
                 let flags = fn_80773a40(this);
                 crate::platform::in_frame(crate::platform::rel(0x8077_5190u32), || fn_80775190(this));
                 if flags & 1 != 0 {
                     let id = crate::platform::in_frame(crate::platform::rel(0x8077_3A60u32), || fn_80773a60(this)) as i32;
                     if id >= 0 {
-                        let table = this
-                            + platform::read_i32(this + 0x338C) as usize * 0x16518
-                            + 0x3394;
+                        let table = cur_csv(map);
                         if abi_call3!(0x800F_57A0, table, id as u32, 0x80000) != 0 {
                             abi_call3!(crate::platform::rel(0x80C5_6270), manager as u32, 8, 1);
                         }
                     }
                     let zeros = crate::platform::GuestLocal::new( [0.0f32; 3]);
                     let slot_base =
-                        this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-                    let record = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
+                        cur_model(map);
+                    let record = cursor_name(map);
                     abi_call2!(0x800E_FE20, slot_base, record);
                     let slot =
-                        platform::read_u32(platform::read_u32(manager + 4) as usize + 0x14)
+                        platform::read_u32(demo.unk_4() as usize + 0x14)
                             as usize;
                     abi_call2!(slot, manager as u32, zeros.as_ptr() as u32);
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 7);
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(7);
                 } else if flags & 2 != 0 {
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 8);
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(8);
                 } else if flags & 4 != 0 {
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 9);
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(9);
                 } else if flags & 8 != 0 {
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 10);
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(10);
                 }
             }
         }
         // Live progress: publishes the ratio and advances on completion.
         7 => {
             let ratio = 1.2f32 / (platform::read_u8(0x8031_C9B2) as f32);
-            let slot_base = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-            let record = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
+            let slot_base = cur_model(map);
+            let record = cursor_name(map);
             abi_call2!(0x800E_FE20, slot_base, record);
             let slot =
-                platform::read_u32(platform::read_u32(manager + 4) as usize + 0x18) as usize;
+                platform::read_u32(demo.unk_4() as usize + 0x18) as usize;
             call_f32_u32(slot, ratio, manager as u32);
             if call_f32_u32x2(0x800F_01B0, ratio, slot_base as u32, record as u32) != 0 {
-                if platform::read_i32(this + 0x3224) == platform::read_i32(this + 0x3220) - 1 {
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 0xB);
+                if map.list_a_cursor() == map.list_a_count() - 1 {
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(0xB);
                 } else {
                     loop {
-                        platform::write_i32(
-                            this + 0x3224,
-                            platform::read_i32(this + 0x3224) + 1,
-                        );
+                        map.set_list_a_cursor(map.list_a_cursor() + 1);
                         if crate::platform::in_frame(crate::platform::rel(0x8077_5660u32), || fn_80775660(this)) != 0 {
-                            platform::write_u32(this + 0x6C448, state);
-                            platform::write_u32(this + 0x6C444, 4);
+                            map.set_unk_6c448(state);
+                            map.set_unk_6c444(4);
                             break;
                         }
-                        if platform::read_i32(this + 0x3224)
-                            == platform::read_i32(this + 0x3220) - 1
+                        if map.list_a_cursor()
+                            == map.list_a_count() - 1
                         {
-                            platform::write_u32(this + 0x6C448, state);
-                            platform::write_u32(this + 0x6C444, 0xB);
+                            map.set_unk_6c448(state);
+                            map.set_unk_6c444(0xB);
                             break;
                         }
                     }
@@ -2095,28 +2183,25 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         }
         // Zone-record step through 0x800F0800.
         8 => {
-            let slot_base = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-            let record = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
+            let slot_base = cur_model(map);
+            let record = cursor_name(map);
             if crate::platform::in_frame(0x800F_0800, || crate::engine::dsys::fn_800f0800(slot_base, record)) != 0 {
-                if platform::read_i32(this + 0x3224) == platform::read_i32(this + 0x3220) - 1 {
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 0xB);
+                if map.list_a_cursor() == map.list_a_count() - 1 {
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(0xB);
                 } else {
                     loop {
-                        platform::write_i32(
-                            this + 0x3224,
-                            platform::read_i32(this + 0x3224) + 1,
-                        );
+                        map.set_list_a_cursor(map.list_a_cursor() + 1);
                         if crate::platform::in_frame(crate::platform::rel(0x8077_5660u32), || fn_80775660(this)) != 0 {
-                            platform::write_u32(this + 0x6C448, state);
-                            platform::write_u32(this + 0x6C444, 4);
+                            map.set_unk_6c448(state);
+                            map.set_unk_6c444(4);
                             break;
                         }
-                        if platform::read_i32(this + 0x3224)
-                            == platform::read_i32(this + 0x3220) - 1
+                        if map.list_a_cursor()
+                            == map.list_a_count() - 1
                         {
-                            platform::write_u32(this + 0x6C448, state);
-                            platform::write_u32(this + 0x6C444, 0xB);
+                            map.set_unk_6c448(state);
+                            map.set_unk_6c444(0xB);
                             break;
                         }
                     }
@@ -2125,28 +2210,25 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         }
         // Zone-record step through 0x800F0AD0.
         9 => {
-            let slot_base = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-            let record = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
-            if abi_call2!(0x800F_0AD0, slot_base, record) != 0 {
-                if platform::read_i32(this + 0x3224) == platform::read_i32(this + 0x3220) - 1 {
-                    platform::write_u32(this + 0x6C448, state);
-                    platform::write_u32(this + 0x6C444, 0xB);
+            let slot_base = cur_model(map);
+            let record = cursor_name(map);
+            if abi_call2!(D_WM_MAP_MODEL_IS_STOP_CLR_ANM, slot_base, record) != 0 {
+                if map.list_a_cursor() == map.list_a_count() - 1 {
+                    map.set_unk_6c448(state);
+                    map.set_unk_6c444(0xB);
                 } else {
                     loop {
-                        platform::write_i32(
-                            this + 0x3224,
-                            platform::read_i32(this + 0x3224) + 1,
-                        );
+                        map.set_list_a_cursor(map.list_a_cursor() + 1);
                         if crate::platform::in_frame(crate::platform::rel(0x8077_5660u32), || fn_80775660(this)) != 0 {
-                            platform::write_u32(this + 0x6C448, state);
-                            platform::write_u32(this + 0x6C444, 4);
+                            map.set_unk_6c448(state);
+                            map.set_unk_6c444(4);
                             break;
                         }
-                        if platform::read_i32(this + 0x3224)
-                            == platform::read_i32(this + 0x3220) - 1
+                        if map.list_a_cursor()
+                            == map.list_a_count() - 1
                         {
-                            platform::write_u32(this + 0x6C448, state);
-                            platform::write_u32(this + 0x6C444, 0xB);
+                            map.set_unk_6c448(state);
+                            map.set_unk_6c444(0xB);
                             break;
                         }
                     }
@@ -2155,41 +2237,41 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
         }
         // Rewinds the counter and enters the tail wait.
         0xB => {
-            platform::write_u32(this + 0x6C44C, 0);
-            platform::write_u32(this + 0x6C444, 0xC);
+            map.set_unk_6c44c((0) as i32);
+            map.set_unk_6c444(0xC);
         }
         // Tail wait: `0x8031_C9B4` is the frame threshold (signed 16-bit).
         0xC => {
             let threshold = platform::read_u16(0x8031_C9B4) as i16 as i32;
-            if threshold < platform::read_i32(this + 0x6C44C) && crate::platform::in_frame(crate::platform::rel(0x8077_54D0u32), || fn_807754d0()) != 0 {
-                platform::write_u32(this + 0x6C44C, 0);
-                platform::write_u32(this + 0x6C448, state);
-                platform::write_u32(this + 0x6C444, 0xD);
-            } else if platform::read_u32(manager + 0x74) == 0 {
-                platform::write_i32(this + 0x6C44C, platform::read_i32(this + 0x6C44C) + 1);
-            } else if platform::read_u32(this + 0x6C448) == 7 {
+            if threshold < map.unk_6c44c() && crate::platform::in_frame(crate::platform::rel(0x8077_54D0u32), || fn_807754d0()) != 0 {
+                map.set_unk_6c44c((0) as i32);
+                map.set_unk_6c448(state);
+                map.set_unk_6c444(0xD);
+            } else if demo.unk_74() == 0 {
+                map.set_unk_6c44c(map.unk_6c44c() + 1);
+            } else if map.unk_6c448() == 7 {
                 let ratio = 1.2f32 / (platform::read_u8(0x8031_C9B2) as f32);
                 let slot =
-                    platform::read_u32(platform::read_u32(manager + 4) as usize + 0x18) as usize;
+                    platform::read_u32(demo.unk_4() as usize + 0x18) as usize;
                 call_f32_u32(slot, ratio, manager as u32);
             }
         }
         // Stop step: `0x8031_C9B6` is the fade-out threshold (signed 16-bit).
         0xD => {
             let threshold = platform::read_u16(0x8031_C9B6) as i16 as i32;
-            if threshold < platform::read_i32(this + 0x6C44C) {
-                let slot = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x1C)
+            if threshold < map.unk_6c44c() {
+                let slot = platform::read_u32(demo.unk_4() as usize + 0x1C)
                     as usize;
                 abi_call1!(slot, manager as u32);
-                platform::write_u32(this + 0x6C448, state);
-                platform::write_u32(this + 0x6C444, 0xF);
+                map.set_unk_6c448(state);
+                map.set_unk_6c444(0xF);
             }
-            platform::write_i32(this + 0x6C44C, platform::read_i32(this + 0x6C44C) + 1);
+            map.set_unk_6c44c(map.unk_6c44c() + 1);
         }
         // Final state: report completion once the engine gate is idle.
         0xF => {
-            if platform::read_u32(manager + 0x74) == 0 {
-                let slot = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x20)
+            if demo.unk_74() == 0 {
+                let slot = platform::read_u32(demo.unk_4() as usize + 0x20)
                     as usize;
                 abi_call1!(slot, manager as u32);
                 return 1;
@@ -2201,7 +2283,7 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
 }
 
 
-/// Constructs one `0xBF8`-byte record of the manager's first inline array.
+/// Constructs one `dWmMapModel_c` element of the manager's model array.
 ///
 /// # Original
 /// - Ghidra: `FUN_807715f0` at `0x807715f0` (244 bytes)
@@ -2227,39 +2309,40 @@ pub unsafe fn fn_80773210(this: usize) -> u32 {
 /// # Confidence
 /// high - every store and every pool argument is literal.
 pub unsafe fn fn_807715f0(this: usize) -> usize {
-    platform::write_u32(this, 0x8031_BBB8);
-    platform::write_u32(this + 0x04, 0);
-    abi_call1!(0x8016_9CD0, this + 0x08);
-    platform::write_u32(this + 0x4C, 0);
-    platform::write_u32(this + 0x48, 0x8032_95D8);
-    platform::write_u32(this + 0x50, 0);
-    abi_call1!(0x8016_A5E0, this + 0x54);
-    platform::write_u32(this + 0x70, 0x8032_95D8);
-    platform::write_u32(this + 0x48, crate::platform::rel(0x807F_EF40));
-    platform::write_u32(this + 0x74, 0);
-    platform::write_u32(this + 0x78, 0);
-    abi_call1!(0x8016_A5E0, this + 0x7C);
-    platform::write_u32(this + 0x98, 0);
-    platform::write_u32(this + 0x70, 0x8032_9518);
-    platform::write_u32(this + 0x9C, 0x8032_95D8);
-    platform::write_u32(this + 0xA0, 0);
-    platform::write_u32(this + 0xA4, 0);
-    abi_call1!(0x8016_A5E0, this + 0xA8);
-    platform::write_u32(this + 0x9C, 0x8032_9578);
-    platform::write_u32(this + 0xC4, 0);
+    let model = DWmMapModel::at(this);
+    platform::write_u32(this + DWmMapModel::OFFSET_VPTR, 0x8031_BBB8);
+    model.set_unk_4(0);
+    abi_call1!(MDL_CT, model.model_addr());
+    model.set_unk_4c(0);
+    model.set_unk_48(0x8032_95D8);
+    model.set_unk_50(0);
+    abi_call1!(M_ALLOCATOR_CT, model.allocator().addr());
+    model.set_unk_70(0x8032_95D8);
+    model.set_unk_48(crate::platform::rel(0x807F_EF40));
+    model.set_unk_74(0);
+    model.set_unk_78(0);
+    abi_call1!(M_ALLOCATOR_CT, model.allocator_2().addr());
+    model.set_unk_98(0);
+    model.set_unk_70(0x8032_9518);
+    model.set_unk_9c(0x8032_95D8);
+    model.set_unk_a0(0);
+    model.set_unk_a4(0);
+    abi_call1!(M_ALLOCATOR_CT, model.allocator_3().addr());
+    model.set_unk_9c(0x8032_9578);
+    model.set_unk_c4(0);
     abi_call5!(
-        0x802D_C9A0,
-        this + 0xC8,
+        CONSTRUCT_ARRAY,
+        model.anims_addr(),
         crate::platform::rel(0x8077_16F0u32),
         crate::platform::rel(0x8077_1740u32),
         0x48,
         0x10
     );
-    platform::write_u32(this + 0x7DC, crate::platform::rel(0x8081_7330));
+    model.set_unk_7dc(crate::platform::rel(0x8081_7330));
     this
 }
 
-/// Constructs one `0x48`-byte callback slot of the record's inner pool.
+/// Constructs one animation element of a map model.
 ///
 /// # Original
 /// - Ghidra: `FUN_807716f0` at `0x807716f0` (76 bytes)
@@ -2282,12 +2365,13 @@ pub unsafe fn fn_807715f0(this: usize) -> usize {
 /// # Confidence
 /// high - the call and the store are literal.
 pub unsafe fn fn_807716f0(this: usize) -> usize {
-    abi_call1!(0x8016_8D10, this + 0x10);
-    platform::write_u32(this + 0x10, crate::platform::rel(0x807E_3E98));
+    let fanm = WmMapModelAnim::at(this).fanm_addr();
+    abi_call1!(FANM_CT, fanm);
+    platform::write_u32(fanm as usize, crate::platform::rel(0x807E_3E98));
     this
 }
 
-/// Destroys one `0xBF8`-byte record, then optionally frees it.
+/// Destroys one animation element of a map model and frees it when asked.
 ///
 /// # Original
 /// - Ghidra: `FUN_80771740` at `0x80771740` (96 bytes)
@@ -2313,7 +2397,7 @@ pub unsafe fn fn_807716f0(this: usize) -> usize {
 pub unsafe fn fn_80771740(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: Ghidra prints `this + 0x10 != 0`, which is always true.
-        abi_call2!(0x8016_8D80, this + 0x10, 0);
+        abi_call2!(FANM_DT, WmMapModelAnim::at(this).fanm_addr(), 0);
         if free > 0 {
             abi_call1!(0x802B_9280, this);
         }
@@ -2321,7 +2405,7 @@ pub unsafe fn fn_80771740(this: usize, free: i32) -> usize {
     this
 }
 
-/// Destroys one inner-pool slot, then optionally frees it.
+/// Frees an object when asked to.
 ///
 /// # Original
 /// - Ghidra: `FUN_807717a0` at `0x807717a0` (64 bytes)
@@ -2350,7 +2434,7 @@ pub unsafe fn fn_807717a0(this: usize, free: i32) -> usize {
     this
 }
 
-/// Tests whether any of the four sound-engine queries rejects the slot id.
+/// Returns 1 when the current map model has any animation for the cursor's name.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775660` at `0x80775660` (204 bytes)
@@ -2358,7 +2442,7 @@ pub unsafe fn fn_807717a0(this: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80775660_FUN_80775660.c`
 ///
 /// # Arguments
-/// * `this` - sound owner: slot index at `+0x338C`, id index at `+0x3224`.
+/// * `this` - map manager: slot index at `+0x338C`, id index at `+0x3224`.
 ///
 /// # Returns
 /// `1` when at least one query returns non-zero, else `0`.
@@ -2367,22 +2451,22 @@ pub unsafe fn fn_807717a0(this: usize, free: i32) -> usize {
 /// None beyond the queries.
 ///
 /// # Safety
-/// `this` must be a live sound owner.
+/// `this` must be a live map manager.
 ///
 /// # Confidence
 /// high - four short-circuited queries and the boolean result are literal.
 pub unsafe fn fn_80775660(this: usize) -> u32 {
-    let slot = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-    let id = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
-    let hit = abi_call2!(0x800F_0C10, slot, id) != 0
-        || abi_call2!(0x800F_0CC0, slot, id) != 0
-        || abi_call2!(0x800F_0B60, slot, id) != 0
-        || abi_call2!(0x800F_0D50, slot, id) != 0;
+    let map = DaWmMap::at(this);
+    let slot = cur_model(map);
+    let id = cursor_name(map);
+    let hit = abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, slot, id) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot, id) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot, id) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_EXIST_MASK_ANIM, slot, id) != 0;
     hit as u32
 }
 
-/// Writes the three-word position of the current slot, defaulting to the
-/// main.dol origin.
+/// Writes the node position named by list A's cursor, or the default vector when there is no animation.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775540` at `0x80775540` (284 bytes)
@@ -2391,7 +2475,7 @@ pub unsafe fn fn_80775660(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `out` - three writable words.
-/// * `this` - sound owner.
+/// * `this` - map manager.
 ///
 /// # Returns
 /// Nothing.
@@ -2401,31 +2485,32 @@ pub unsafe fn fn_80775660(this: usize) -> u32 {
 /// `0x80377DC8`/`0x80377DCC`/`0x80377DD0` defaults.
 ///
 /// # Safety
-/// `out` must be writable and `this` a live sound owner.
+/// `out` must be writable and `this` a live map manager.
 ///
 /// # Confidence
 /// high - the three queries, the `0x800F0EC0` output block and the three
 /// default words are literal.
 pub unsafe fn fn_80775540(out: usize, this: usize) {
-    let slot = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-    let id = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
-    let matched = abi_call2!(0x800F_0C10, slot, id) != 0
-        || abi_call2!(0x800F_0CC0, slot, id) != 0
-        || abi_call2!(0x800F_0B60, slot, id) != 0;
+    let map = DaWmMap::at(this);
+    let slot = cur_model(map);
+    let id = cursor_name(map);
+    let matched = abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, slot, id) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, slot, id) != 0
+        || abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_TEX_SRT_ANIM, slot, id) != 0;
     if !matched {
-        platform::write_u32(out + 4, platform::read_u32(0x8037_7DCC));
-        platform::write_u32(out, platform::read_u32(0x8037_7DC8));
-        platform::write_u32(out + 8, platform::read_u32(0x8037_7DD0));
+        platform::write_u32(out + 4, platform::read_u32(DEFAULT_VEC + 4));
+        platform::write_u32(out, platform::read_u32(DEFAULT_VEC));
+        platform::write_u32(out + 8, platform::read_u32(DEFAULT_VEC + 8));
     } else {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call3!(0x800F_0EC0, slot, id, position.as_mut_ptr() as u32);
+        abi_call3!(D_WM_MAP_MODEL_GET_NODE_POS, slot, id, position.as_mut_ptr() as u32);
         platform::write_u32(out, position[0]);
         platform::write_u32(out + 4, position[1]);
         platform::write_u32(out + 8, position[2]);
     }
 }
 
-/// Reads the 32-bit field at `+0x30 + index * 4` of the zone object table.
+/// Returns one of the six link slots of a point.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775030` at `0x80775030` (76 bytes)
@@ -2452,14 +2537,15 @@ pub unsafe fn fn_80775540(out: usize, this: usize) {
 /// medium - the address arithmetic and the load are literal; `0x800F32F0` is
 /// an untranslated main.dol accessor named by address only.
 pub unsafe fn fn_80775030(this: usize, _unused: usize, index: usize) -> u32 {
-    let table = this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4;
+    let map = DaWmMap::at(this);
+    let table = cur_connect(map);
     // observed 0x80775058: `bl 0x800F32F0` with r4 untouched since entry; the
     // callee compares r4 against each entry's `+0x50`.
-    let object = abi_call2!(0x800F_32F0, table, _unused);
-    platform::read_u32(object as usize + index * 4 + 0x30)
+    let object = abi_call2!(D_WM_CONNECT_GET_POINT_FROM_INDEX, table, _unused);
+    platform::read_u32(DPnt::at(object as usize).unk_30_addr() as usize + index * 4)
 }
 
-/// Reads the zone object's `+0x48` word, or `0xFFFFFFFF` when there is none.
+/// Returns the word at point +0x48, or -1 when the point is missing.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775100` at `0x80775100` (72 bytes)
@@ -2482,16 +2568,17 @@ pub unsafe fn fn_80775030(this: usize, _unused: usize, index: usize) -> u32 {
 /// medium - the guard and the load are literal; the accessor is named by
 /// address only.
 pub unsafe fn fn_80775100(this: usize, node: u32) -> u32 {
-    let table = this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4;
-    let object = abi_call2!(0x800F_32F0, table, node) as usize;
+    let map = DaWmMap::at(this);
+    let table = cur_connect(map);
+    let object = abi_call2!(D_WM_CONNECT_GET_POINT_FROM_INDEX, table, node) as usize;
     if object == 0 {
         0xFFFF_FFFF
     } else {
-        platform::read_u32(object + 0x48)
+        DPnt::at(object).unk_48()
     }
 }
 
-/// Reads the zone object's `+0x50` word.
+/// Returns the word at point +0x50.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775150` at `0x80775150` (56 bytes)
@@ -2514,12 +2601,13 @@ pub unsafe fn fn_80775100(this: usize, node: u32) -> u32 {
 /// # Confidence
 /// medium - the load is literal; the accessor is named by address only.
 pub unsafe fn fn_80775150(this: usize, node: u32) -> u32 {
-    let table = this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4;
-    let object = abi_call2!(0x800F_32F0, table, node) as usize;
-    platform::read_u32(object + 0x50)
+    let map = DaWmMap::at(this);
+    let table = cur_connect(map);
+    let object = abi_call2!(D_WM_CONNECT_GET_POINT_FROM_INDEX, table, node) as usize;
+    DPnt::at(object).unk_50()
 }
 
-/// Installs the next world-map route record and its camera keys.
+/// Starts the route animations for the cursor's name and its numbered successors, and plays the opening sound.
 ///
 /// Reads the 10-byte record name at `+0x3180 + [+0x3224]*10`, scans its trailing
 /// decimal digits, appends the matching camera keys to the track at
@@ -2552,12 +2640,13 @@ pub unsafe fn fn_80775150(this: usize, node: u32) -> u32 {
 /// `n+1` behaviour was read from `0x802E1BD0`; the five camera-track helpers are
 /// named by address only.
 pub unsafe fn fn_80775190(this: usize) {
-    let src = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
-    let original_index = platform::read_i32(this + 0x3224);
+    let map = DaWmMap::at(this);
+    let src = cursor_name(map);
+    let original_index = map.list_a_cursor();
 
     // observed: `0x802DC69C` is `strlen`. The scan keeps the index of the last
     // non-digit character; if the name is all digits it stays at the length.
-    let length = abi_call1!(0x802D_C69C, src) as i32;
+    let length = abi_call1!(STRLEN, src) as i32;
     let mut prefix_end = length;
     let mut k = length - 1;
     while k >= 0 {
@@ -2572,33 +2661,33 @@ pub unsafe fn fn_80775190(this: usize) {
     // observed: `track = this + [+0x338C] * 0xBF8 + 0x1A0`; the raw words reload
     // both fields at every use, but nothing here writes them.
     let mut handled = false;
-    let track = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-    if call_u32x2_f32x2(0x800F_0090, track as u32, src as u32, 1.0, 0.0) != 0 {
+    let track = cur_model(map);
+    if call_u32x2_f32x2(D_WM_MAP_MODEL_PLAY_EX_MASK_ROUTE_ANIM, track as u32, src as u32, 1.0, 0.0) != 0 {
         // observed: the key already exists; skip straight to the "Rstone" tail.
         handled = true;
     }
 
     if !handled {
         let mut made = 0i32;
-        if abi_call2!(0x800F_0CC0, track, src) != 0 {
-            call_u32x2_f32x2(0x800F_0630, track as u32, src as u32, 1.0, -1.0);
+        if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, track, src) != 0 {
+            call_u32x2_f32x2(D_WM_MAP_MODEL_SET_RATE_CHR_ANM, track as u32, src as u32, 1.0, -1.0);
             made = 1;
         }
-        if abi_call2!(0x800F_0C10, track, src) != 0 {
-            call_u32x2_f32x2(0x800F_09E0, track as u32, src as u32, 1.0, 0.0);
+        if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, track, src) != 0 {
+            call_u32x2_f32x2(D_WM_MAP_MODEL_SET_RATE_CLR_ANM, track as u32, src as u32, 1.0, 0.0);
             made += 1;
         }
 
         if made > 0 {
             let mut i = original_index;
-            while i < platform::read_i32(this + 0x3220) {
-                let next = platform::read_i32(this + 0x3224) + 1;
-                platform::write_i32(this + 0x3224, next);
-                let destination = this + next as usize * 10 + 0x3180;
-                // observed: `0x802E1BD0` compares `n + 1` bytes, so `prefix_end`
-                // covers the final character of the alphabetic prefix.
+            while i < map.list_a_count() {
+                let next = map.list_a_cursor() + 1;
+                map.set_list_a_cursor(next);
+                let destination = name_addr(map, next as usize);
+                // observed: `0x802E1BD0` compares `n` bytes, with `n = prefix_end`
+                // the last non-digit character is not compared.
                 if abi_call3!(
-                    0x802E_1BD0,
+                    STRNCMP,
                     destination,
                     src,
                     prefix_end as u32
@@ -2606,18 +2695,18 @@ pub unsafe fn fn_80775190(this: usize) {
                 {
                     break;
                 }
-                if abi_call2!(0x800F_0CC0, track, destination) != 0 {
+                if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_CHR_ANIM, track, destination) != 0 {
                     call_u32x2_f32x2(
-                        0x800F_0630,
+                        D_WM_MAP_MODEL_SET_RATE_CHR_ANM,
                         track as u32,
                         destination as u32,
                         1.0,
                         -1.0,
                     );
                 }
-                if abi_call2!(0x800F_0C10, track, destination) != 0 {
+                if abi_call2!(D_WM_MAP_MODEL_CHECK_ENTRY_COLOR_ANIM, track, destination) != 0 {
                     call_u32x2_f32x2(
-                        0x800F_09E0,
+                        D_WM_MAP_MODEL_SET_RATE_CLR_ANM,
                         track as u32,
                         destination as u32,
                         1.0,
@@ -2629,13 +2718,13 @@ pub unsafe fn fn_80775190(this: usize) {
 
             // observed: `(u - 1) & (((-u & !u) >> 31) as u32)` is a saturating
             // decrement: `u - 1` when `u > 0`, otherwise `0`.
-            let index = platform::read_i32(this + 0x3224);
-            platform::write_i32(this + 0x3224, if index > 0 { index - 1 } else { 0 });
+            let index = map.list_a_cursor();
+            map.set_list_a_cursor(if index > 0 { index - 1 } else { 0 });
         }
     }
 
-    let name = this + platform::read_i32(this + 0x3224) as usize * 10 + 0x3180;
-    if abi_call3!(0x802E_1BD0, name, crate::platform::rel(0x8081_7248u32), 6u32) == 0 {
+    let name = cursor_name(map);
+    if abi_call3!(STRNCMP, name, crate::platform::rel(STR_RSTONE), 6u32) == 0 {
         return;
     }
 
@@ -2652,15 +2741,15 @@ pub unsafe fn fn_80775190(this: usize) {
         (route[2] + camera[2]) * half,
     ]);
     abi_call4!(
-        0x8010_5240,
-        platform::read_u32(0x8042_A27C),
+        D_WM_SE_MANAGER_PLAY_SOUND,
+        platform::read_u32(G_WM_SE_MNG),
         30u32,
         mid.as_ptr() as u32,
         1u32
     );
 }
 
-/// Advances the world-map manager's castle "pop-in" state machine.
+/// Advances the pop-in blend and returns 1 once it has converged.
 ///
 /// The object tracks a three-float pop vector (`+0x6C4F0..+0x6C4F8`) and a
 /// matching delta (`+0x6C4FC..+0x6C504`). State `0` seeds both from `0.01` and
@@ -2699,107 +2788,95 @@ pub unsafe fn fn_80775190(this: usize) {
 /// `0x80775D00..0x80775FC0`. Only the `"cobKoopaCastle"` label for id `670`
 /// comes from the object table at `0x80817010` rather than the body.
 pub unsafe fn fn_80775d00(this: usize) -> u32 {
+    let map = DaWmMap::at(this);
     let mut result = 0u32;
-    let state = platform::read_u32(this + 0x6C508);
+    let state = map.unk_6c508();
     if state == 0 {
         // observed: one `lfs` result stored to all six words.
         let k = platform::read_f32(crate::platform::rel(0x807C_F45C)); // 0.01
-        platform::write_f32(this + 0x6C4F0, k);
-        platform::write_f32(this + 0x6C4F4, k);
-        platform::write_f32(this + 0x6C4F8, k);
-        platform::write_f32(this + 0x6C4FC, k);
-        platform::write_f32(this + 0x6C500, k);
-        platform::write_f32(this + 0x6C504, k);
+        map.unk_6c4f0().set_x(k);
+        map.unk_6c4f0().set_y(k);
+        map.unk_6c4f0().set_z(k);
+        map.unk_6c4fc().set_x(k);
+        map.unk_6c4fc().set_y(k);
+        map.unk_6c4fc().set_z(k);
         // `lha` of the timing table's `+0x54` short (380).
-        platform::write_i32(
-            this + 0x6C44C,
-            platform::read_u16(WM_POP_TIMING + 0x54) as i16 as i32,
-        );
-        platform::write_u32(this + 0x6C508, 1);
+        map.set_unk_6c44c(platform::read_u16(WM_POP_TIMING + 0x54) as i16 as i32);
+        map.set_unk_6c508(1);
     } else if state == 1 {
-        let timer = platform::read_i32(this + 0x6C44C);
+        let timer = map.unk_6c44c();
         if timer > 0 {
-            platform::write_i32(this + 0x6C44C, timer - 1);
+            map.set_unk_6c44c(timer - 1);
         } else {
             // 670 = "cobKoopaCastle" in the world-map object table.
-            let actor = abi_call2!(0x8016_2D50, 670, 0) as usize;
-            let p = crate::platform::GuestLocal::new( [
-                platform::read_f32(actor + 0xAC),
-                platform::read_f32(actor + 0xB0),
-                platform::read_f32(actor + 0xB4),
-            ]);
+            let actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 670, 0) as usize;
+            let pos = DBaseActor::at(actor).pos();
+            let p = crate::platform::GuestLocal::new([pos.x(), pos.y(), pos.z()]);
             abi_call4!(
-                0x8010_5240,
-                platform::read_u32(0x8042_A27C),
+                D_WM_SE_MANAGER_PLAY_SOUND,
+                platform::read_u32(G_WM_SE_MNG),
                 98,
                 (p.as_ptr() as *const [f32; 3]) as usize,
                 1
             );
-            platform::write_i32(
-                this + 0x6C44C,
-                platform::read_u16(WM_POP_TIMING + 0x56) as i16 as i32,
-            );
-            platform::write_u32(this + 0x6C508, 2);
+            map.set_unk_6c44c(platform::read_u16(WM_POP_TIMING + 0x56) as i16 as i32);
+            map.set_unk_6c508(2);
         }
     } else if state == 2 {
-        let timer = platform::read_i32(this + 0x6C44C);
+        let timer = map.unk_6c44c();
         if timer > 0 {
-            platform::write_i32(this + 0x6C44C, timer - 1);
+            map.set_unk_6c44c(timer - 1);
             // 1.0 / (short)20 - the short is converted through the u32->f64
             // magic pair at `0x807CF468`.
             let step = platform::read_f32(WM_POP_TIMING + 0x5C)
                 / (platform::read_u16(WM_POP_TIMING + 0x56) as i16 as f32);
-            let v = platform::read_f32(this + 0x6C4FC) + step;
-            platform::write_f32(this + 0x6C4FC, v);
-            platform::write_f32(this + 0x6C504, v);
-            platform::write_f32(this + 0x6C500, v);
+            let v = map.unk_6c4fc().x() + step;
+            map.unk_6c4fc().set_x(v);
+            map.unk_6c4fc().set_z(v);
+            map.unk_6c4fc().set_y(v);
         } else {
-            platform::write_i32(
-                this + 0x6C44C,
-                platform::read_u16(WM_POP_TIMING + 0x58) as i16 as i32,
-            );
-            platform::write_u32(this + 0x6C508, 3);
+            map.set_unk_6c44c(platform::read_u16(WM_POP_TIMING + 0x58) as i16 as i32);
+            map.set_unk_6c508(3);
         }
     } else if state == 3 {
-        let timer = platform::read_i32(this + 0x6C44C);
+        let timer = map.unk_6c44c();
         if timer > 0 {
-            platform::write_i32(this + 0x6C44C, timer - 1);
+            map.set_unk_6c44c(timer - 1);
             // Both numerators are 1.0, so `d` is 0.0 on the shipped table.
             let d = (platform::read_f32(WM_POP_TIMING + 0x5C)
                 - platform::read_f32(WM_POP_TIMING + 0x60))
                 / (platform::read_u16(WM_POP_TIMING + 0x58) as i16 as f32);
-            let v = platform::read_f32(this + 0x6C4FC) - d;
-            platform::write_f32(this + 0x6C4FC, v);
-            platform::write_f32(this + 0x6C504, v);
-            platform::write_f32(this + 0x6C500, v);
+            let v = map.unk_6c4fc().x() - d;
+            map.unk_6c4fc().set_x(v);
+            map.unk_6c4fc().set_z(v);
+            map.unk_6c4fc().set_y(v);
         } else {
-            platform::write_u32(this + 0x6C508, 5);
+            map.set_unk_6c508(5);
         }
     } else if state == 5 {
         // observed: 0x801C1650 returns the squared distance in f1, and
         // 0x802BE470 (a square root) takes it straight from f1.
-        let squared = call_u32x2_f32(0x801C_1650, (this + 0x6C4F0) as u32, (this + 0x6C4FC) as u32);
+        let squared = call_u32x2_f32(0x801C_1650, map.unk_6c4f0().addr, map.unk_6c4fc().addr);
         let len = f32_of_f32(0x802B_E470, squared);
-        if len < platform::read_f32(crate::platform::rel(0x807C_F460)) {
-            result = 1; // 0.1
+        if len < platform::read_f32(crate::platform::rel(BLEND_TAKE)) {
+            result = 1;
         }
     }
 
     // Common tail: blend the pop vector toward the delta.
-    let kp = platform::read_f32(crate::platform::rel(0x807C_F464)); // 0.9
-    let kd = platform::read_f32(crate::platform::rel(0x807C_F460)); // 0.1
-    let px = platform::read_f32(this + 0x6C4F0) * kp + platform::read_f32(this + 0x6C4FC) * kd;
-    let py = platform::read_f32(this + 0x6C4F4) * kp + platform::read_f32(this + 0x6C500) * kd;
-    let pz = platform::read_f32(this + 0x6C4F8) * kp + platform::read_f32(this + 0x6C504) * kd;
+    let kp = platform::read_f32(crate::platform::rel(BLEND_KEEP));
+    let kd = platform::read_f32(crate::platform::rel(BLEND_TAKE));
+    let px = map.unk_6c4f0().x() * kp + map.unk_6c4fc().x() * kd;
+    let py = map.unk_6c4f0().y() * kp + map.unk_6c4fc().y() * kd;
+    let pz = map.unk_6c4f0().z() * kp + map.unk_6c4fc().z() * kd;
     // observed: the binary stores y, then x, then z.
-    platform::write_f32(this + 0x6C4F4, py);
-    platform::write_f32(this + 0x6C4F0, px);
-    platform::write_f32(this + 0x6C4F8, pz);
+    map.unk_6c4f0().set_y(py);
+    map.unk_6c4f0().set_x(px);
+    map.unk_6c4f0().set_z(pz);
     result
 }
 
-/// Resolves the thirty clip handles of an animated actor and starts or stops
-/// each one against the collision set.
+/// Shows or hides up to thirty listed model nodes by view clipping.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775bb0` at `0x80775BB0` (336 bytes)
@@ -2834,49 +2911,50 @@ pub unsafe fn fn_80775d00(this: usize) -> u32 {
 /// and every call target come from the raw words; only the meaning of
 /// `0x800DFF30`'s four arguments is read off the branches.
 pub unsafe fn fn_80775bb0(this: usize) {
-    let collision = platform::read_u32(0x8042_A284) as usize;
+    let map = DaWmMap::at(this);
+    let collision = WmViewClipOwner::at(platform::read_u32(G_WM_A284) as usize);
     let mut sample = crate::platform::GuestLocal::<[u32; 1]>::new( [0]);
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
 
     for slot in 0..30usize {
-        let id = platform::read_i32(this + 0x6C470 + slot * 4);
+        let id = platform::read_i32(map.unk_6c470_addr() as usize + slot * 4);
         if id < 0 {
             break;
         }
 
         abi_call3!(
-            0x8010_06C0,
+            DA_WM_MAP_GET_NODE_POS_BY_INDEX,
             this,
             id as u32,
             position.as_mut_ptr() as u32
         );
-        platform::write_f32(this + 0x6C460, position[0]);
-        platform::write_f32(this + 0x6C464, position[1]);
-        platform::write_f32(this + 0x6C468, position[2]);
+        map.unk_6c460().set_x(position[0]);
+        map.unk_6c460().set_y(position[1]);
+        map.unk_6c460().set_z(position[2]);
 
         // observed: `lfs f0,0x68(r3)` with
         // r3 = 0x8031C9B0 + slot * 8 + [+0x3388] * 0xF0.
-        let table = 0x8031_CA18
-            + platform::read_u32(this + 0x3388) as usize * 0xF0
+        let table = WM_CLIP_RADII
+            + map.world_index() as usize * 0xF0
             + slot * 8;
-        platform::write_f32(this + 0x6C46C, platform::read_f32(table));
+        map.set_unk_6c46c(platform::read_f32(table));
 
-        let part = this + platform::read_u32(this + 0x338C) as usize * 0xBF8 + 0x1A8;
-        sample[0] = abi_call1!(0x8016_8400, part);
-        let clip = abi_call2!(0x8023_B2A0, sample.as_mut_ptr() as u32, id as u32) as usize;
+        let part = DWmMapModel::at(cur_model(map)).model_addr() as usize;
+        sample[0] = abi_call1!(BMDL_GET_RES_MDL, part);
+        let clip = abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, sample.as_mut_ptr() as u32, id as u32) as usize;
         let overlap = abi_call2!(
-            0x800F_E040,
-            (collision + 0x4F8) as u32,
-            (this + 0x6C460) as u32
+            D_WM_VIEW_CLIP_CHECK_CLIP_SPHERE,
+            collision.unk_4f8_addr(),
+            map.unk_6c460().addr
         ) != 0;
 
         if clip != 0 {
             // observed: the id word is re-read from the actor after the two
             // calls above; r5 is 0 when the sphere test missed and 1 on a hit.
             abi_call4!(
-                0x800D_FF30,
+                DS_CHR_LIB_SET_NODE_VISIBLE,
                 part as u32,
-                platform::read_u32(this + 0x6C470 + slot * 4),
+                platform::read_u32(map.unk_6c470_addr() as usize + slot * 4),
                 overlap as u32,
                 1
             );
@@ -2884,7 +2962,7 @@ pub unsafe fn fn_80775bb0(this: usize) {
     }
 }
 
-/// Reports whether any scene list holds an armed element matching `needle`.
+/// Returns 1 when a route named `needle` belongs to a course exit that has been cleared.
 ///
 /// Walks the `+0x3390` scene blocks at `+0x3394` (stride `0x16518`), and for
 /// each of the `0xC0` slots scans both sub-tables (`1` then `0`) with
@@ -2921,36 +2999,37 @@ pub unsafe fn fn_80775bb0(this: usize) {
 /// [`fn_8079a930`] and `0x80774BD0`. The `0x800F9530` argument is the return
 /// register of the preceding `0x800F56B0`, which Ghidra drops.
 pub unsafe fn fn_80774df0(this: usize, needle: u32) -> u32 {
-    abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
+    let map = DaWmMap::at(this);
+    abi_call2!(D_SAVE_MNG_GET_SAVE_GAME, platform::read_u32(G_SAVE_MNG), 0xFFFF_FFFF);
     // observed: 0x8042CF84 is the per-save "own" kind the id is compared with.
-    let own_kind = platform::read_u32(0x8042_CF84);
-    let stages = platform::read_i32(this + 0x3390);
+    let own_kind = platform::read_u32(G_UNK_8042CF84);
+    let stages = map.unk_3390();
 
     let mut stage = 0i32;
     while stage < stages {
-        let list = this + stage as usize * 0x16518 + 0x3394;
+        let list = csv_addr(map, stage as usize);
 
         let mut unit = 0i32;
         while unit < 0xC0 {
             // observed: the two passes differ only in the sub-table selector and
             // in the armed predicate (0x800FAD60 / 0x800FADB0).
             let mut i = 0i32;
-            let count = abi_call3!(0x800F_5770, list as u32, 1u32, unit as u32) as i32;
+            let count = abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, list as u32, 1u32, unit as u32) as i32;
             while i < count {
                 let element = abi_call4!(
-                    0x800F_5730,
+                    D_CSV_DATA_GET_OPEN_ROUTE_NAME,
                     list as u32,
                     1u32,
                     unit as u32,
                     i as u32
                 );
-                if abi_call2!(0x802E_1AB4, needle, element) == 0 {
-                    let record = abi_call2!(0x800F_56B0, list as u32, unit as u32);
-                    let id = abi_call1!(0x800F_9530, record);
+                if abi_call2!(STRCMP, needle, element) == 0 {
+                    let record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, list as u32, unit as u32);
+                    let id = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, record);
                     let armed = if id == 0xFFFF_FFFF || id == own_kind {
                         1
                     } else {
-                        abi_call2!(0x800F_AD60, platform::read_u32(this + 0x3388), id)
+                        abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, map.world_index(), id)
                     };
                     if armed != 0 {
                         return 1;
@@ -2960,22 +3039,22 @@ pub unsafe fn fn_80774df0(this: usize, needle: u32) -> u32 {
             }
 
             let mut i = 0i32;
-            let count = abi_call3!(0x800F_5770, list as u32, 0u32, unit as u32) as i32;
+            let count = abi_call3!(D_CSV_DATA_GET_OPEN_ROUTE_NUM, list as u32, 0u32, unit as u32) as i32;
             while i < count {
                 let element = abi_call4!(
-                    0x800F_5730,
+                    D_CSV_DATA_GET_OPEN_ROUTE_NAME,
                     list as u32,
                     0u32,
                     unit as u32,
                     i as u32
                 );
-                if abi_call2!(0x802E_1AB4, needle, element) == 0 {
-                    let record = abi_call2!(0x800F_56B0, list as u32, unit as u32);
-                    let id = abi_call1!(0x800F_9530, record);
+                if abi_call2!(STRCMP, needle, element) == 0 {
+                    let record = abi_call2!(D_CSV_DATA_GET_POINT_NAME, list as u32, unit as u32);
+                    let id = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, record);
                     let armed = if id == 0xFFFF_FFFF || id == own_kind {
                         1
                     } else {
-                        abi_call2!(0x800F_ADB0, platform::read_u32(this + 0x3388), id)
+                        abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, map.world_index(), id)
                     };
                     if armed != 0 {
                         return 1;
@@ -2993,7 +3072,7 @@ pub unsafe fn fn_80774df0(this: usize, needle: u32) -> u32 {
     0
 }
 
-/// Returns the first non-`-1` word of the current zone record.
+/// Returns the first link slot of a point that is not -1, else -1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775080` at `0x80775080` (128 bytes)
@@ -3020,29 +3099,20 @@ pub unsafe fn fn_80774df0(this: usize, needle: u32) -> u32 {
 /// literal; `0x800F32F0` is an untranslated main.dol accessor named by address
 /// only, matching the shape of [`fn_80775030`].
 pub unsafe fn fn_80775080(this: usize, node: u32) -> i32 {
-    let table = this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4;
-    let object = abi_call2!(0x800F_32F0, table, node) as usize;
-    let mut value = platform::read_i32(object + 0x30);
-    if value == -1 {
-        value = platform::read_i32(object + 0x34);
-    }
-    if value == -1 {
-        value = platform::read_i32(object + 0x38);
-    }
-    if value == -1 {
-        value = platform::read_i32(object + 0x3C);
-    }
-    if value == -1 {
-        value = platform::read_i32(object + 0x40);
-    }
-    if value == -1 {
-        value = platform::read_i32(object + 0x44);
+    let map = DaWmMap::at(this);
+    let table = cur_connect(map);
+    let object = abi_call2!(D_WM_CONNECT_GET_POINT_FROM_INDEX, table, node) as usize;
+    let links = DPnt::at(object).unk_30_addr() as usize;
+    let mut value = platform::read_i32(links);
+    for slot in 1..6 {
+        if value == -1 {
+            value = platform::read_i32(links + slot * 4);
+        }
     }
     value
 }
 
-/// Reports whether every registered type-`0x27E` actor has finished its cue
-/// sequence.
+/// Returns 1 when every course-point actor passes the test at 0x80761310.
 ///
 /// # Original
 /// - Ghidra: `FUN_807754D0` at `0x807754D0` (108 bytes)
@@ -3084,7 +3154,7 @@ pub unsafe fn fn_807754d0() -> u32 {
     result
 }
 
-/// Tests the world override and a named record against a caller value.
+/// Returns 1 when the current world and a point index match the two fixed values.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775800` at `0x80775800` (92 bytes)
@@ -3113,9 +3183,9 @@ pub unsafe fn fn_807754d0() -> u32 {
 /// `0x801002C0` has no Rust body and its comparison role is inferred from the
 /// `"F7C0"` bytes at `0x80817040`.
 pub unsafe fn fn_80775800(value: u32, expected: u32) -> u32 {
-    if platform::read_u32(crate::platform::rel(0x8081_7050)) == platform::read_u8(0x8042_A24D) as u32
+    if platform::read_u32(crate::platform::rel(0x8081_7050)) == platform::read_u8(G_CURRENT_WORLD) as u32
         && abi_call2!(
-            0x8010_02C0,
+            DA_WM_MAP_GET_INDEX,
             value,
             platform::read_u32(crate::platform::rel(0x8081_7054))
         ) == expected
@@ -3126,7 +3196,7 @@ pub unsafe fn fn_80775800(value: u32, expected: u32) -> u32 {
     }
 }
 
-/// Copies the three floats decoded from a record into a caller buffer.
+/// Writes the position of a route's start point.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775860` at `0x80775860` (100 bytes)
@@ -3153,10 +3223,10 @@ pub unsafe fn fn_80775800(value: u32, expected: u32) -> u32 {
 /// high - the scratch layout (`r1+8`..`r1+0x10`), the three `lfs`/`stfs` pairs
 /// and the call order are literal; the two helpers are named by address only.
 pub unsafe fn fn_80775860(out: usize, source: u32) {
-    let length = abi_call1!(0x8010_02F0, source);
+    let length = abi_call1!(DA_WM_MAP_GET_START_POINT_NAME, source);
     let mut scratch = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call3!(
-        0x8010_0270,
+        DA_WM_MAP_GET_POS,
         scratch.as_mut_ptr() as u32,
         source,
         length
@@ -3166,8 +3236,7 @@ pub unsafe fn fn_80775860(out: usize, source: u32) {
     platform::write_f32(out + 8, scratch[2]);
 }
 
-/// Resolves the `+0x4C` word of the record selected by the manager's current
-/// array slot.
+/// Returns the word at +0x4C of one of a point's links, or -1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80774fa0` at `0x80774FA0` (132 bytes)
@@ -3179,7 +3248,7 @@ pub unsafe fn fn_80775860(out: usize, source: u32) {
 ///   the same `r4`, and `lwz r3,0x4c(r3)` reads the result.
 ///
 /// # Arguments
-/// * `this` - the `0x5C7F4`-byte manager; `+0x338C` selects one of its four
+/// * `this` - the map manager; `+0x338C` selects one of its four
 ///   inline arrays.
 /// * `_dropped` - present as `r4` in the C signature, unused by the body.
 /// * `key` - forwarded to `0x800F33C0` as `r4`.
@@ -3197,19 +3266,20 @@ pub unsafe fn fn_80775860(out: usize, source: u32) {
 /// high - matches the already-translated [`fn_80772280`], which uses the same
 /// `+0x3F08`/`+0x5C7F4` arithmetic; both failure paths return `-1`.
 pub unsafe fn fn_80774fa0(this: usize, node: u32, key: u32) -> u32 {
-    let element = this + (platform::read_u32(this + 0x338C) as usize) * 0x3F08 + 0x5C7F4;
-    let object = abi_call2!(0x800F_32F0, element, node);
+    let map = DaWmMap::at(this);
+    let element = cur_connect(map);
+    let object = abi_call2!(D_WM_CONNECT_GET_POINT_FROM_INDEX, element, node);
     if object == 0 {
         return 0xFFFF_FFFF;
     }
-    if abi_call2!(0x800F_33C0, object, key) == 0 {
+    if abi_call2!(D_PNT_GET_LINK, object, key) == 0 {
         return 0xFFFF_FFFF;
     }
-    let record = abi_call2!(0x800F_33C0, object, key);
-    platform::read_u32(record as usize + 0x4C)
+    let record = abi_call2!(D_PNT_GET_LINK, object, key);
+    WmPointLink::at(record as usize).unk_4c()
 }
 
-/// Tests whether exactly one of the six zone switches is active.
+/// Returns 1 when a point has exactly one link, except for W8C0 in world 8.
 ///
 /// # Original
 /// - Ghidra: `FUN_80775730` at `0x80775730` (196 bytes)
@@ -3232,16 +3302,17 @@ pub unsafe fn fn_80774fa0(this: usize, node: u32, key: u32) -> u32 {
 /// high - the six-iteration loop, the `0x3F08`/`0x5C7F4` arithmetic, the
 /// area `7` override and the `count == 1` test are literal.
 pub unsafe fn fn_80775730(this: usize, _unused: usize, index: usize) -> u32 {
-    let base = this + platform::read_i32(this + 0x338C) as usize * 0x3F08 + 0x5C7F4;
-    let table = abi_call2!(0x800F_32F0, base, index);
+    let map = DaWmMap::at(this);
+    let base = cur_connect(map);
+    let table = abi_call2!(D_WM_CONNECT_GET_POINT_FROM_INDEX, base, index);
     let mut count = 0u32;
     for i in 0..6usize {
-        if abi_call2!(0x800F_33C0, table, i) != 0 {
+        if abi_call2!(D_PNT_GET_LINK, table, i) != 0 {
             count += 1;
         }
     }
-    if platform::read_u8(0x8042_A24D) == 7
-        && abi_call2!(0x8010_02C0, this, crate::platform::rel(0x8081_7250u32)) == index as u32
+    if platform::read_u8(G_CURRENT_WORLD) == 7
+        && abi_call2!(DA_WM_MAP_GET_INDEX, this, crate::platform::rel(0x8081_7250u32)) == index as u32
     {
         0
     } else if count == 1 {

@@ -1,0 +1,25 @@
+{
+  "name": "daEnBossKoopaJrC_c",
+  "base": "dEnBossKoopaJrBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":1904,"size":4,"type":"u32","name":"unk_770"},
+    {"offset":1908,"size":4,"type":"u32","name":"unk_774"},
+    {"offset":1912,"size":4,"type":"u32","name":"unk_778"},
+    {"offset":1932,"size":4,"type":"u32","name":"unk_78c"},
+    {"offset":1952,"size":4,"type":"f32","name":"unk_7a0"},
+    {"offset":3188,"size":4,"type":"u32","name":"unk_c74"},
+    {"offset":3192,"size":4,"type":"f32","name":"unk_c78"},
+    {"offset":3196,"size":4,"type":"f32","name":"unk_c7c"},
+    {"offset":3200,"size":4,"type":"u32","name":"unk_c80"},
+    {"offset":3204,"size":4,"type":"f32","name":"unk_c84"},
+    {"offset":3208,"size":4,"type":"f32","name":"unk_c88"},
+    {"offset":3228,"size":4,"type":"f32","name":"unk_c9c"},
+    {"offset":3232,"size":4,"type":"f32","name":"unk_ca0"},
+    {"offset":3236,"size":4,"type":"f32","name":"unk_ca4"},
+    {"offset":3240,"size":4,"type":"f32","name":"unk_ca8"},
+    {"offset":3244,"size":4,"type":"f32","name":"unk_cac"},
+    {"offset":3248,"size":4,"type":"f32","name":"unk_cb0"}
+  ]
+}

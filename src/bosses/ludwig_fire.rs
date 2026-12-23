@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaLudwigFire};
 use crate::game::bases::*;
 
 
@@ -36,7 +37,7 @@ use crate::game::bases::*;
 pub unsafe fn fn_806eebc0(this: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80064110.
     abi_call1!(0x8006_4110, this);
-    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_E7E0));
+    platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_E7E0));
     let mut offset = 0x394;
     while offset <= 0x3BC {
         platform::write_u32(this + offset, 0);
@@ -228,8 +229,8 @@ pub unsafe fn fn_806eee20(owner: usize, source: usize) {
         platform::read_u32(source + 8),
     ];
 
-    let count = platform::read_i32(owner + 0x394);
-    let mut handles = owner + 0x398;
+    let count = DaLudwigFire::at(owner).unk_394();
+    let mut handles = owner + DaLudwigFire::OFFSET_UNK_398;
     let mut index = 0;
     while index < count {
         let rider = abi_call1!(0x8016_2D00, platform::read_u32(handles)) as usize;
@@ -241,9 +242,9 @@ pub unsafe fn fn_806eee20(owner: usize, source: usize) {
         handles += 4;
         index += 1;
     }
-    platform::write_u32(owner + 0xAC, position[0]);
-    platform::write_u32(owner + 0xB0, position[1]);
-    platform::write_u32(owner + 0xB4, position[2]);
+    DBaseActor::at(owner).pos().set_x(f32::from_bits(position[0]));
+    DBaseActor::at(owner).pos().set_y(f32::from_bits(position[1]));
+    DBaseActor::at(owner).pos().set_z(f32::from_bits(position[2]));
 }
 
 /// Builds the `daLineTrain_c` cart chain from a spawn descriptor.

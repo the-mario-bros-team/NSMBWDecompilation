@@ -1,0 +1,85 @@
+{
+  "name": "dScCrsin_c",
+  "base": "dScene_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "layout_vtable",
+      "evidence": "vtable word of the embedded layout object at +0x74: ctor 0x807B1700 stores 0x8081EF38 (stw r10,0x74 @807B1758) then 0x8081EF08 after the 0x8015FC90 call (stw r4,0x74 @807B1784); fn_807b29a0 loads it and calls slot +0x18 (lwz r12,0x18(r12) @807B2AAC); fn_807b23b0 L931 and fn_807b27a0 L1008 do the same"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78",
+      "evidence": "ctor 0x807B1700 stores 0x807D1018 (stw r9,0x78 @807B1760); its address is passed to 0x8015FC90 as storage"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "ctor stores 0x8081EF68 (stw r8,0x7C @807B1764); its address is passed to 0x8015FC90"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "ctor stores 0x8081EF80 (stw r7,0x80 @807B1768)"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84",
+      "evidence": "ctor stores the object pointer itself (stw r31,0x84 @807B176C), a self pointer"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88",
+      "evidence": "ctor stores 0 (stw r0,0x88 @807B1770)"
+    },
+    {
+      "offset": 912,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_390",
+      "evidence": "fn_807b1af0 @807B1B10 lbz r0,0x390(r31): gates the countdown when the paused word 0x80600510 returns 0"
+    },
+    {
+      "offset": 913,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_391",
+      "evidence": "fn_807b2ed0 @807B2EE4 lbz r0,0x391(r3): early return when non-zero"
+    },
+    {
+      "offset": 948,
+      "size": 4,
+      "type": "u32",
+      "name": "countdown",
+      "evidence": "fn_807b1af0 @807B1B1C lwz / @807B1B2C stw of r0 = r3-1, only when r3 != 0 (cmpi 0). Sign not proven by the listing, so u32 not i32 (see DISAGREES)"
+    },
+    {
+      "offset": 952,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b8",
+      "evidence": "fn_807b2ed0 @807B2F14 lwz r0,0x3b8(r31): when non-zero, reads the player slot flag 0x0F0F. Only ==0 tested, so sign unproven (Rust uses i32)"
+    },
+    {
+      "offset": 964,
+      "size": 4,
+      "type": "u8[0x4]",
+      "name": "player_present",
+      "evidence": "four per-player bytes: fn_807b29a0 probe loop writes 1 at 807B2A04 (stb r30,0x3c4(r3), r3=this+player) when 0x8016B410 is non-zero; read at 807B2A80 (lbz r0,0x3c4(r31)) and in fn_807b2050 (not in the scan)"
+    }
+  ]
+}

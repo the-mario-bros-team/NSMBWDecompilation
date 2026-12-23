@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DPyMdlBaseHIO};
 use crate::game::player::*;
 
 
@@ -159,16 +160,16 @@ pub unsafe fn fn_8005db00(this: usize) -> usize {
     fn_8005dea0((this + 0x940) as u32);
 
     platform::write_u8(this, 1);
-    platform::write_u8(this + 1, 1);
-    write_f32(this + 0x04, W98_SEED_MINUS_ONE_8042BA48);
-    write_f32(this + 0x08, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x0C, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x10, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x14, W98_SEED_RATIO_8042BA50);
-    write_f32(this + 0x18, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x1C, W98_SEED_ONE_8042BA4C);
-    write_f32(this + 0x20, W98_SEED_ONE_8042BA4C);
-    platform::write_u8(this + 0x24, 0xFF);
+    DPyMdlBaseHIO::at(this).set_unk_1(1);
+    DPyMdlBaseHIO::at(this).set_unk_4(W98_SEED_MINUS_ONE_8042BA48);
+    DPyMdlBaseHIO::at(this).set_unk_8(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_c(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_10(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_14(W98_SEED_RATIO_8042BA50);
+    DPyMdlBaseHIO::at(this).set_unk_18(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_1c(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_20(W98_SEED_ONE_8042BA4C);
+    DPyMdlBaseHIO::at(this).set_unk_24(0xFF);
 
     fn_8005dd30(this + 0x28);
     let mut index = 0usize;

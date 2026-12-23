@@ -6,6 +6,19 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DaEnDokanPakkunRight};
+
+/// Module data at `0x8030_3F48`.
+const VTABLE_80303F48: u32 = 0x8030_3F48;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x8030_4228`.
+const VTABLE_80304228: u32 = 0x8030_4228;
+/// Module data at `0x80B4_4A14`.
+const VTABLE_80B44A14: u32 = 0x80B4_4A14;
+/// Module data at `0x8035_8084`.
+const STATE_80358084: u32 = 0x8035_8084;
 
 
 /// Allocates and constructs the second `0x6E8`-byte actor of the bucket.
@@ -31,19 +44,20 @@ use crate::game::enemies::*;
 /// medium - the size and stores are literal; the base constructor's receiver
 /// is implicit in `r3`.
 pub unsafe fn fn_80a51280() -> usize {
-    let actor = call1(FN_801628C0, 0x6E8) as usize;
+    let actor = call1(F_BASE_NW, 0x6E8) as usize;
+    let piranha = DaEnDokanPakkunRight::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, W78_VT_80303F48);
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(W77_VT_80B330E0));
-        call1(FN_8008C200, (actor + 0x600) as u32);
-        platform::write_u32(actor + 0x6D8, W78_VT_80304228);
-        platform::write_u32(actor + 0x6DC, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W78_VT_80B44A14));
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, VTABLE_80303F48);
+        call1(D_HEAP_ALLOCATOR_CT, piranha.heap_allocator_addr());
+        piranha.set_res_file(0);
+        call1(MDL_CT, piranha.model_addr());
+        call1(FANM_CT, piranha.anm_chr_addr());
+        platform::write_u32(piranha.anm_chr_addr() as usize, crate::platform::rel(VTABLE_80B330E0));
+        call1(D_CC_CT, piranha.unk_600_addr());
+        piranha.set_unk_6d8(VTABLE_80304228);
+        piranha.set_unk_6dc(actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_80B44A14));
     }
     actor
 }
@@ -76,9 +90,9 @@ pub unsafe fn fn_80a51280() -> usize {
 /// high - the null guard, both calls and the mode test are literal.
 pub unsafe fn fn_80a51a30(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -103,7 +117,7 @@ pub unsafe fn fn_80a51a30(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the return value is the whole body.
 pub unsafe fn fn_80a51a90() -> u32 {
-    W78_STATE_80358084
+    STATE_80358084
 }
 
 /// Walks the `+0x30` owner chain of the third descriptor skeleton.
@@ -136,7 +150,7 @@ pub unsafe fn fn_80a51b80(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3 with no printed
         // argument.
@@ -177,16 +191,16 @@ pub unsafe fn fn_80a51b80(object: usize) -> usize {
 /// medium - the shape is literal; the two `main.dol` callees are named by role.
 pub unsafe fn fn_80a51c60(object: usize, name: usize) -> bool {
     let mut suffix = name;
-    let colon = call2(FN_802E1C40, name as u32, 0x3A);
+    let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
         suffix = colon as usize + 1;
     }
 
     let vtable = platform::read_u32(object) as usize;
     let own = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let colon = call2(FN_802E1C40, own as u32, 0x3A);
+    let colon = call2(STRRCHR, own as u32, 0x3A);
 
-    call2(FN_802E1AB4, colon.wrapping_add(1), suffix as u32) == 0
+    call2(STRCMP, colon.wrapping_add(1), suffix as u32) == 0
 }
 
 /// First argument-swapping forwarder of the third skeleton.

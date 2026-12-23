@@ -81,6 +81,7 @@
 //! Only the label "angle" on [`step_angle_toward`] is inferred from its
 //! fixed-point use.
 
+use crate::game::layouts::SStateID;
 pub(crate) use crate::platform;
 
 /// Small-data anchor for this batch (`r13` at the game entry).
@@ -376,7 +377,7 @@ pub unsafe fn step_float_clamped(target: f64, step: f64, value: *mut f32) -> u32
 /// high - `cntlzw(x) >> 5` is the canonical `x == 0` predicate and the
 /// `rlwinm` mask is literal.
 pub unsafe fn fn_8015f840(this: usize) -> u32 {
-    let id = platform::read_u32(this + 8);
+    let id = SStateID::at(this).number();
     id.leading_zeros() >> 5
 }
 
@@ -413,7 +414,7 @@ pub unsafe fn fn_8015f840(this: usize) -> u32 {
 /// # Confidence
 /// high - the slot offset and the link-less `bcctr` are literal.
 pub unsafe fn fn_8015f8c0(this: usize, other: usize) -> u32 {
-    let vtable = platform::read_u32(this) as usize;
+    let vtable = platform::read_u32(this + SStateID::OFFSET_VPTR) as usize;
     let compare = platform::read_u32(vtable + 0x10) as usize;
     platform::call2(compare, this as u32, other as u32)
 }
@@ -456,7 +457,7 @@ pub unsafe fn fn_8015f8c0(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the call, the negation fold and the frame are literal.
 pub unsafe fn fn_8015f8d0(this: usize, other: usize) -> u32 {
-    let vtable = platform::read_u32(this) as usize;
+    let vtable = platform::read_u32(this + SStateID::OFFSET_VPTR) as usize;
     let compare = platform::read_u32(vtable + 0x10) as usize;
     let equal = platform::call2(compare, this as u32, other as u32);
     equal.leading_zeros() >> 5
@@ -491,7 +492,7 @@ pub unsafe fn fn_8015f8d0(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - a single load and `blr`.
 pub unsafe fn fn_8015f920(this: usize) -> u32 {
-    platform::read_u32(this + 4)
+    SStateID::at(this).name()
 }
 
 // Functions moved to one file per class (docs/LAYOUT.md), re-exported so

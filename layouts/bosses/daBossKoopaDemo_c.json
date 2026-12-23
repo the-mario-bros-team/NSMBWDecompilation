@@ -1,0 +1,26 @@
+{
+  "name": "daBossKoopaDemo_c",
+  "base": "dActorState_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":976,"size":4,"type":"i32","name":"unk_3d0"},
+    {"offset":984,"size":4,"type":"u32","name":"unk_3d8"},
+    {"offset":992,"size":4,"type":"i32","name":"unk_3e0"},
+    {"offset":39396,"size":null,"type":"object","name":"unk_99e4"},
+    {"offset":39672,"size":null,"type":"object","name":"unk_9af8"},
+    {"offset":39968,"size":null,"type":"object","name":"unk_9c20"},
+    {"offset":39980,"size":4,"type":"f32","name":"unk_9c2c"},
+    {"offset":39984,"size":4,"type":"f32","name":"unk_9c30"},
+    {"offset":39988,"size":4,"type":"f32","name":"unk_9c34"},
+    {"offset":39992,"size":4,"type":"f32","name":"unk_9c38"},
+    {"offset":40004,"size":4,"type":"f32","name":"unk_9c44"},
+    {"offset":40008,"size":4,"type":"f32","name":"unk_9c48"},
+    {"offset":40020,"size":null,"type":"object","name":"unk_9c54"},
+    {"offset":40052,"size":null,"type":"object","name":"unk_9c74"},
+    {"offset":40132,"size":4,"type":"f32","name":"unk_9cc4"},
+    {"offset":40136,"size":4,"type":"f32","name":"unk_9cc8"},
+    {"offset":40140,"size":4,"type":"i32","name":"unk_9ccc"},
+    {"offset":40144,"size":4,"type":"u32","name":"unk_9cd0"}
+  ]
+}

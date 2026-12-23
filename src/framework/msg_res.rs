@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::MsgEntry;
 use crate::game::stage::*;
 
 
@@ -69,7 +70,7 @@ pub unsafe fn fn_800ce700(this: usize, data: u32) -> usize {
 pub unsafe fn fn_800ce7a0(this: u32, group: u32, index: u32) -> u16 {
     // observed: `r3..r5` pass straight through to 0x802D79A0.
     let object = platform::call3(0x802D_79A0, this, group, index) as usize;
-    read_u16(object + 4)
+    MsgEntry::at(object).scale()
 }
 
 // ---------------------------------------------------------------------------
@@ -100,5 +101,5 @@ pub unsafe fn fn_800ce7a0(this: u32, group: u32, index: u32) -> u16 {
 pub unsafe fn fn_800ce7d0(this: u32, group: u32, index: u32) -> u8 {
     // observed: `r3..r5` pass straight through to 0x802D79A0.
     let object = platform::call3(0x802D_79A0, this, group, index) as usize;
-    read_u8(object + 6)
+    MsgEntry::at(object).font()
 }

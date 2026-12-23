@@ -1,0 +1,167 @@
+{
+  "name": "dScBoot_c",
+  "base": "dScene_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "state_iface_vtable",
+      "evidence": "vtable word of the embedded state interface at boot+0x74 (object base = boot+0x74). Stored 0x803281D0 (final) after first 0x80328200; main.elf 0x8015c18c, 0x8015c1b8 (FUN_8015c130). Vcalls on it: slot 0x10 at 0x8015c5e0 (update), 0x18 via change_state, 0x28/0x14 at FUN_8015c8d0 at 0x8015c8f0 (vcall slot 0x28)."
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78",
+      "evidence": "stw 0x802FEAF8 (VTABLE_SHARED_IFACE), 0x8015c194 in FUN_8015c130; passed as boot+0x78 to 0x8015fc90 (0x8015c1a8)"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "stw 0x80328230, 0x8015c198 (FUN_8015c130); passed as boot+0x7C to 0x8015fc90 (0x8015c1a8)"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "stw 0x80328248, 0x8015c19c (FUN_8015c130)"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84",
+      "evidence": "stw r25 (the boot pointer itself), 0x8015c1a0 (FUN_8015c130)"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88",
+      "evidence": "stw r30 (= 0), 0x8015c1a4 (FUN_8015c130)"
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "reset_iface_vtable",
+      "evidence": "vtable word of the second embedded interface at boot+0xB0. Stored 0x80328200 (0x8015c1c4) then final 0x803281D0 (0x8015c1ec, FUN_8015c130). Used with slot 0x10 tick at 0x8015c5c0 and change_state at 0x8015c880/0x8015c894 (FUN_8015c770)"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4",
+      "evidence": "stw 0x802FEAF8, 0x8015c1d0 (FUN_8015c130); passed as boot+0xB4 to 0x8015fc90 (0x8015c1e4)"
+    },
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8",
+      "evidence": "stw 0x80328230, 0x8015c1d4 (FUN_8015c130); passed as boot+0xB8 to 0x8015fc90"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bc",
+      "evidence": "stw 0x80328248, 0x8015c1d8 (FUN_8015c130)"
+    },
+    {
+      "offset": 192,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c0",
+      "evidence": "stw r25 (the boot pointer), 0x8015c1dc (FUN_8015c130)"
+    },
+    {
+      "offset": 196,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c4",
+      "evidence": "stw r30 (= 0), 0x8015c1e0 (FUN_8015c130)"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f0",
+      "evidence": "object pointer. Read at 0x8015c9d0 and 0x8015ca80 (FUN_8015c8d0, FUN_8015c630): stb 0 to its +0x209 (0x8015c9d4), and lwz 0x1f4 on it (0x8015ca88) for the object passed to 0x801644D0. Null-checked nowhere in this file"
+    },
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f4",
+      "evidence": "window object pointer read at 0x8015c854 (FUN_8015c770); stb 0 to its +0x295 at 0x8015c868"
+    },
+    {
+      "offset": 248,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f8"
+    },
+    {
+      "offset": 252,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_fc",
+      "evidence": "save object pointer. Read at 0x8015c7f4 (FUN_8015c770) with lbz 0x208 at 0x8015c800; stb 0/1 to its +0x209 at 0x8015c87c, 0x8015c9b8, 0x8015c9f0 (FUN_8015c8d0)"
+    },
+    {
+      "offset": 257,
+      "size": 1,
+      "type": "u8",
+      "name": "controller_ready",
+      "evidence": "latch: stb 0 in begin_reset (0x8015c74c), stb 1 when 0x80108330 returns nonzero (0x8015c7c0, FUN_8015c770), stb 0 in FUN_8015c8d0 (0x8015c96c). Read by lbz at 0x8015c7a4 and 0x8015c7c8"
+    },
+    {
+      "offset": 258,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_102"
+    },
+    {
+      "offset": 259,
+      "size": 1,
+      "type": "u8",
+      "name": "reset_started",
+      "evidence": "stb 1 in begin_reset (0x8015c730); stb 0 in fn_8015c630 (0x8015c648); lbz at 0x8015c5d4 in dsc_boot_update gates the tick of the +0x74 interface"
+    },
+    {
+      "offset": 260,
+      "size": 1,
+      "type": "u8",
+      "name": "poll_result",
+      "evidence": "stb r3 (low byte of 0x800B0A90(30)) in begin_reset (0x8015c748) and update_reset (0x8015c79c); stb 0 in FUN_8015c8d0 (0x8015ca20); lbz at 0x8015c788 (poll gate)"
+    },
+    {
+      "offset": 261,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_105",
+      "evidence": "lbz at 0x8015c824 (FUN_8015c770) selects ResetFadeIn (zero) or the 0x8015CB20 + ProcEnd branch. Written only outside this file's functions (0x8015d7b4)"
+    },
+    {
+      "offset": 264,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_108",
+      "evidence": "stw 0 in FUN_8015c8d0 (0x8015ca14). Other functions outside this set write 1200 and decrement it (0x8015cc74, 0x8015cd90)"
+    },
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10c",
+      "evidence": "stw 0 in FUN_8015c8d0 (0x8015ca18). Other functions outside this set write 60 and decrement it (0x8015cc7c, 0x8015cd90)"
+    }
+  ]
+}

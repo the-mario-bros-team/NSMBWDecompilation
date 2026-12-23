@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorCreateMng};
 use crate::game::player::*;
 
 
@@ -185,7 +186,7 @@ pub unsafe fn fn_80068620(player: usize) {
     if platform::read_u32(W18_FLAGS_80429F80) & 1 != 0 {
         return;
     }
-    if platform::read_u8(player + 0xBCB) == 1 {
+    if DActorCreateMng::at(player).unk_bcb() == 1 {
         return;
     }
     let scene = platform::read_u32(W22_SCENE_80429E00) as usize;
@@ -208,7 +209,7 @@ pub unsafe fn fn_80068620(player: usize) {
         // observed 0x80068778: both direction bytes are the scene's (`r7`).
         let face_x = platform::read_u8(scene + 0x80);
         let (dir_x, pin_x) = if face_x == 0 {
-            (1, platform::read_i32(player + 0xBD8))
+            (1, DActorCreateMng::at(player).unk_bd8())
         } else if face_x == 2 {
             (-1, x_max)
         } else {
@@ -216,7 +217,7 @@ pub unsafe fn fn_80068620(player: usize) {
         };
         let face_y = platform::read_u8(scene + 0x81);
         let (dir_y, pin_y) = if face_y == 0 {
-            (1, platform::read_i32(player + 0xBD8))
+            (1, DActorCreateMng::at(player).unk_bd8())
         } else if face_y == 1 {
             (-1, y_max)
         } else {
@@ -224,8 +225,8 @@ pub unsafe fn fn_80068620(player: usize) {
         };
         last_x = pin_x;
         last_y = pin_y;
-        if platform::read_i32(player + 0xBD4) != pin_x
-            || platform::read_i32(player + 0xBD8) != pin_y
+        if DActorCreateMng::at(player).unk_bd4() != pin_x
+            || DActorCreateMng::at(player).unk_bd8() != pin_y
         {
             let block = crate::platform::GuestLocal::new( [pin_x, pin_y, x_min, x_max, y_min, y_max, dir_x, dir_y]);
             platform::call3(
@@ -241,8 +242,8 @@ pub unsafe fn fn_80068620(player: usize) {
         platform::call3(FN_80068850_E, player as u32, block.as_ptr() as u32, 0);
         *block = [x_max, y_max, x_min, x_max, y_min, y_max, -1, -1];
         platform::call3(FN_80068850_E, player as u32, block.as_ptr() as u32, 0);
-        platform::write_i32(player + 0xBCC, x0);
-        platform::write_i32(player + 0xBD0, y0);
+        DActorCreateMng::at(player).set_unk_bcc(x0);
+        DActorCreateMng::at(player).set_unk_bd0(y0);
         // observed: only [0], [1], [6] and [7] are re-stored at
         // 0x80068760..0x8006876C; [2..=5] keep the previous sweep's values.
         block[0] = x_max;
@@ -254,10 +255,10 @@ pub unsafe fn fn_80068620(player: usize) {
         last_y = y_min;
     }
 
-    platform::write_i32(player + 0xBCC, x0);
-    platform::write_i32(player + 0xBD0, y0);
-    platform::write_i32(player + 0xBD4, last_x);
-    platform::write_i32(player + 0xBD8, last_y);
+    DActorCreateMng::at(player).set_unk_bcc(x0);
+    DActorCreateMng::at(player).set_unk_bd0(y0);
+    DActorCreateMng::at(player).set_unk_bd4(last_x);
+    DActorCreateMng::at(player).set_unk_bd8(last_y);
 }
 
 // ---------------------------------------------------------------------------
@@ -361,10 +362,10 @@ pub unsafe fn fn_80068bc0(counter: usize) -> f32 {
 /// # Confidence
 /// high - five instructions, no other effects.
 pub unsafe fn fn_80068c30(counter: usize) {
-    let value = platform::read_i32(counter + 0x04).wrapping_add(1);
-    platform::write_i32(counter + 0x04, value);
+    let value = DActorCreateMng::at(counter).unk_4().wrapping_add(1);
+    DActorCreateMng::at(counter).set_unk_4(value);
     if value >= 30 {
-        platform::write_i32(counter + 0x04, 0);
+        DActorCreateMng::at(counter).set_unk_4(0);
     }
 }
 
@@ -400,7 +401,7 @@ pub unsafe fn fn_80068c30(counter: usize) {
 pub unsafe fn fn_80068c50(counter: usize) -> f32 {
     let base = platform::read_f32(F32_NEG2500_8042BBD0_E);
     let step = platform::read_f32(F32_16_8042BBC4_E);
-    let value = base + step * (platform::read_i32(counter + 0x04) as f32);
+    let value = base + step * (DActorCreateMng::at(counter).unk_4() as f32);
     fn_80068c30(counter);
     value
 }
@@ -430,10 +431,10 @@ pub unsafe fn fn_80068c50(counter: usize) -> f32 {
 /// # Confidence
 /// high - five instructions, no other effects.
 pub unsafe fn fn_80068cc0(counter: usize) {
-    let value = platform::read_i32(counter + 0x08).wrapping_add(1);
-    platform::write_i32(counter + 0x08, value);
+    let value = DActorCreateMng::at(counter).unk_8().wrapping_add(1);
+    DActorCreateMng::at(counter).set_unk_8(value);
     if value >= 30 {
-        platform::write_i32(counter + 0x08, 0);
+        DActorCreateMng::at(counter).set_unk_8(0);
     }
 }
 
@@ -469,7 +470,7 @@ pub unsafe fn fn_80068cc0(counter: usize) {
 pub unsafe fn fn_80068ce0(counter: usize) -> f32 {
     let base = platform::read_f32(F32_400_8042BBD4_E);
     let step = platform::read_f32(F32_8_8042BBD8_E);
-    let value = base - step * (platform::read_i32(counter + 0x08) as f32);
+    let value = base - step * (DActorCreateMng::at(counter).unk_8() as f32);
     fn_80068cc0(counter);
     value
 }
@@ -502,10 +503,10 @@ pub unsafe fn fn_80068ce0(counter: usize) -> f32 {
 /// # Confidence
 /// high - five instructions, no other effects.
 pub unsafe fn fn_80068d50(counter: usize) {
-    let value = platform::read_i32(counter + 0x0C).wrapping_add(1);
-    platform::write_i32(counter + 0x0C, value);
+    let value = ((DActorCreateMng::at(counter).unk_c()) as i32).wrapping_add(1);
+    DActorCreateMng::at(counter).set_unk_c(value as u32);
     if value >= 30 {
-        platform::write_i32(counter + 0x0C, 0);
+        DActorCreateMng::at(counter).set_unk_c(0);
     }
 }
 
@@ -560,7 +561,7 @@ pub unsafe fn fn_80068d50(counter: usize) {
 /// `xoris` flips bit 31 and the subtracted double is `2^52 + 2^31`, so the word
 /// is read as **signed** (`counter as i32 as f32`), not as unsigned.
 pub unsafe fn fn_80068d70(this: usize) -> f32 {
-    let counter = platform::read_u32(this + 0x0C);
+    let counter = DActorCreateMng::at(this).unk_c();
     let step = platform::read_f32(F_8042BBD8_F);
     let base = platform::read_f32(F_8042BBDC_F);
     let leg = base - step * ((counter as i32) as f32);

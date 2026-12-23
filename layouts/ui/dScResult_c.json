@@ -1,0 +1,155 @@
+{
+  "name": "dScResult_c",
+  "base": "dScene_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_74",
+      "evidence": "ctor fn_807ae720 0x807AE788 stw r10 = 0x8081E4B0, then 0x807AE7B4 stw r3 = 0x8081E480 (second write overwrites the first)"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78",
+      "evidence": "ctor 0x807AE790 stw r9 = 0x807D1018; address 0x807AE780 addi r4,r29,120 passed to 0x8015FC90"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "evidence": "ctor 0x807AE794 stw r8 = 0x8081E4E0; address 0x807AE77C addi r5,r29,124 passed to 0x8015FC90"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "evidence": "ctor 0x807AE798 stw r7 = 0x8081E4F8"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84",
+      "evidence": "ctor 0x807AE79C stw r29 = this (self pointer)"
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88",
+      "evidence": "ctor 0x807AE7A0 stw r31 (li r31,0)"
+    },
+    {
+      "offset": 192,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c0",
+      "evidence": "ctor 0x807AE838 stw r31 (zero)"
+    },
+    {
+      "offset": 196,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c4",
+      "evidence": "ctor 0x807AE83C stw r31 (zero)"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d4",
+      "evidence": "embedded object at this+0xD4 (ctor passes addi r3,r29,212 to 0x802BF3D0); fn_807aeea0 0x807AF008 lwz r12,0xd4(r30) then slot +0x28 with r3 = this+0xD4 (vtable word)"
+    },
+    {
+      "offset": 284,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_11c",
+      "evidence": "ctor 0x807AE824 stfs r1,0x11C (r1 = lfs 0x807D07A0 at 0x807AE814)"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_120",
+      "evidence": "ctor 0x807AE82C stfs r0,0x120 (r0 = lfs 0x807D07A4 at 0x807AE81C)"
+    },
+    {
+      "offset": 308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_134",
+      "evidence": "ctor 0x807AE7E8 stw r4 = 0x80350078 (embedded object; first word is its vtable); fn_807aeea0 0x807AF020 lwz r12,0x134(r30) then slot +0x14 with r3 = this+0x134"
+    },
+    {
+      "offset": 408,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_198",
+      "evidence": "ctor 0x807AE7EC stfs r2 (0.0 from 0x807D0794); fn_807aeea0 0x807AEFE0 stfs r2"
+    },
+    {
+      "offset": 412,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_19c",
+      "evidence": "ctor 0x807AE7F0 stfs r1 (0x807D0798); fn_807aeea0 0x807AEFE4 stfs r2 (0.0)"
+    },
+    {
+      "offset": 416,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a0",
+      "evidence": "ctor 0x807AE7F4 stfs r2 (0.0); fn_807aeea0 0x807AEFE8 stfs r1 (0x807D07A8 = 10000.0)"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4",
+      "evidence": "ctor 0x807AE7F8 stfs r2; fn_807aeea0 0x807AEFEC stfs r2"
+    },
+    {
+      "offset": 424,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a8",
+      "evidence": "ctor 0x807AE7FC stfs r2; fn_807aeea0 0x807AEFF0 stfs r2"
+    },
+    {
+      "offset": 428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1ac",
+      "evidence": "ctor 0x807AE800 stfs r2; fn_807aeea0 0x807AEFF4 stfs r2"
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b0",
+      "evidence": "ctor 0x807AE804 stfs r2; fn_807aeea0 0x807AEFF8 stfs r2"
+    },
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b4",
+      "evidence": "ctor 0x807AE808 stfs r0 (0x807D079C); fn_807aeea0 0x807AEFFC stfs r0 (0x807D079C = 1.0)"
+    },
+    {
+      "offset": 440,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1b8",
+      "evidence": "ctor 0x807AE80C stfs r2; fn_807aeea0 0x807AF000 stfs r2"
+    }
+  ]
+}

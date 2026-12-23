@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKokoopaSearchFire};
 use crate::game::bases::*;
 
 
@@ -34,10 +35,10 @@ use crate::game::bases::*;
 pub unsafe fn fn_806b98c0(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B96F0; it stays in r3.
     fn_806b96f0(actor);
-    if crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).unk_460() != 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_C680));
+    if DaKokoopaSearchFire::at(actor as usize).unk_460() != 0 {
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C680));
         platform::in_frame(crate::platform::rel(0x806B_92C0u32), || fn_806b92c0(actor));
-        vmethod0(actor + 0x394, 0x1C);
+        vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x1C);
     }
 }
 
@@ -70,30 +71,30 @@ pub unsafe fn fn_806b98c0(actor: usize) {
 pub unsafe fn fn_806b9930(actor: usize) {
     let player = abi_call1!(0x8016_2590, actor) as usize;
 
-    abi_call1!(0x8008_C330, actor + 0x148);
-    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
-    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_470(0x10);
+    abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
+    DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
+    DaKokoopaSearchFire::at(actor as usize).set_unk_470(0x10);
 
-    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
+    DaKokoopaSearchFire::at(actor as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
 
     // unknown: 0x806B9800 is GQR-rejected; it returns a `s16` angle in r3.
     let angle = abi_call1!(crate::platform::rel(0x806B_9800), actor) as u16 as i16;
-    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47c(angle as u16);
-    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47e(angle as u16);
+    DaKokoopaSearchFire::at(actor as usize).set_unk_47c(angle as u16);
+    DaKokoopaSearchFire::at(actor as usize).set_unk_47e(angle as u16);
 
-    let variant = platform::read_u8(player + 0x348);
+    let variant = DActor::at(player).facing();
     if variant == 0 {
         if (angle as u16).wrapping_add(0xD000) < 0x1001 {
-            crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47e(0x3000);
+            DaKokoopaSearchFire::at(actor as usize).set_unk_47e(0x3000);
         }
     } else if (angle as u16).wrapping_add(0xC000) < 0x1001 {
-        crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_47e(0x5000);
+        DaKokoopaSearchFire::at(actor as usize).set_unk_47e(0x5000);
     }
 
-    crate::game::layouts::DaKokoopaSearchFire::at(actor as usize).set_unk_480(abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
+    DaKokoopaSearchFire::at(actor as usize).set_unk_480(abi_call1!(crate::platform::rel(0x80C3_DFD0), player as u32));
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -128,7 +129,7 @@ pub unsafe fn fn_806b9930(actor: usize) {
 pub unsafe fn fn_806b9c60(actor: usize) {
     let sound_manager = platform::read_u32(0x8042_9D60);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         sound_manager,
@@ -175,54 +176,54 @@ pub unsafe fn fn_806b9a30(this: usize) {
     // pointer derived from the actor; its result is only forwarded to the two
     // imports below.
     let global = abi_call1!(0x8016_2590, this) as usize;
-    vmethod0(this + 0x434, 0x14);
+    vmethod0(this + DaKokoopaSearchFire::OFFSET_UNK_434, 0x14);
     // unknown: 0x80C3DFC0 / 0x80C3DFB0 are import-relocation targets outside the
     // REL image; the first returns an angle, the second a repeat period.
     let target_angle = abi_call1!(crate::platform::rel(0x80C3_DFC0), global) as u16 as i16;
     abi_call3!(
         0x8015_F4F0,
-        this + 0x47E,
-        crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_47c() as i16 as i32,
+        this + DaKokoopaSearchFire::OFFSET_UNK_47E,
+        DaKokoopaSearchFire::at(this as usize).unk_47c() as i16 as i32,
         target_angle as i32
     );
 
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_AC50));
-    let angle = crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_47e();
-    let radius = crate::game::layouts::DBaseActor::at(this as usize).forward_speed();
+    let angle = DaKokoopaSearchFire::at(this as usize).unk_47e();
+    let radius = DBaseActor::at(this as usize).forward_speed();
     let cosine = f32_of_f32(0x8023_7C40, angle as f32 * inverse256);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(radius * cosine);
+    DBaseActor::at(this as usize).speed().set_x(radius * cosine);
     let sine = f32_of_f32(0x8023_7BD0, angle as f32 * inverse256);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(radius * sine);
+    DBaseActor::at(this as usize).speed().set_y(radius * sine);
 
     abi_call1!(0x8006_CD40, this);
-    if (crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_470() as i32) > 0 {
-        crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_470(crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_470().wrapping_sub(1));
+    if (DaKokoopaSearchFire::at(this as usize).unk_470() as i32) > 0 {
+        DaKokoopaSearchFire::at(this as usize).set_unk_470(DaKokoopaSearchFire::at(this as usize).unk_470().wrapping_sub(1));
         fn_806b96f0(this);
     }
     fn_806b96c0(this);
 
     if platform::in_frame(crate::platform::rel(0x806B_94E0u32), || fn_806b94e0(this)) == 0 {
-        let remaining = (crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_480() as i32) - 1;
-        crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_480(remaining as u32);
+        let remaining = (DaKokoopaSearchFire::at(this as usize).unk_480() as i32) - 1;
+        DaKokoopaSearchFire::at(this as usize).set_unk_480(remaining as u32);
         if remaining < 1 {
             actor_method0(this, 0xE4);
-            vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_C700));
+            vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C700));
         } else {
             let period = abi_call1!(crate::platform::rel(0x80C3_DFB0), global) as i32;
             // `divw` by zero leaves the dividend as the remainder (no trap).
             if remaining.checked_rem(period).unwrap_or(remaining) == 0 {
-                let selector = crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484();
+                let selector = DaKokoopaSearchFire::at(this as usize).unk_484();
                 // observed: `lbz` of the main.dol bitmask at 0x80429CA8.
                 let mask = platform::read_u8(0x8042_9CA8) as u32;
                 if abi_call1!(0x8005_F900, selector) == 0
                     || (mask & ((1u64 << ((selector & 0xFF) & 63)) as u32)) == 0
                 {
-                    crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(this)));
+                    DaKokoopaSearchFire::at(this as usize).set_unk_484(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(this)));
                 }
-                if crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484() < 4 {
+                if DaKokoopaSearchFire::at(this as usize).unk_484() < 4 {
                     // unknown: 0x806B9800 is the untranslated next-angle picker;
                     // its result is stored as a halfword.
-                    crate::game::layouts::DaKokoopaSearchFire::at(this as usize).set_unk_47c(abi_call1!(crate::platform::rel(0x806B_9800), this) as u16);
+                    DaKokoopaSearchFire::at(this as usize).set_unk_47c(abi_call1!(crate::platform::rel(0x806B_9800), this) as u16);
                 }
             }
         }
@@ -300,34 +301,34 @@ pub unsafe fn fn_806b8e70() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_61F0));
-        abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        platform::write_u32(actor + 0x430, 0);
-        platform::write_u32(actor + 0x434, 0x8032_95D8);
-        platform::write_u32(actor + 0x438, 0);
-        platform::write_u32(actor + 0x43C, 0);
-        abi_call1!(0x8016_A5E0, actor + 0x440);
-        platform::write_u32(actor + 0x434, 0x8032_9578);
-        platform::write_u32(actor + 0x45C, 0);
-        platform::write_u32(actor + 0x460, 0);
-        abi_call1!(0x802D_7AA0, actor + 0x488);
-        platform::write_u32(actor + 0x488, 0x8032_9958);
-        platform::write_u32(actor + 0x59C, 0);
-        platform::write_u32(actor + 0x5A0, 0);
-        platform::write_u8(actor + 0x5A4, 0);
-        platform::write_u8(actor + 0x5A5, 0);
-        platform::write_u32(actor + 0x5A8, 0);
-        platform::write_u32(actor + 0x5AC, 0);
-        abi_call1!(0x802D_7AA0, actor + 0x5B0);
-        platform::write_u32(actor + 0x5B0, 0x8032_9958);
-        platform::write_u32(actor + 0x6C4, 0);
-        platform::write_u32(actor + 0x6C8, 0);
-        platform::write_u8(actor + 0x6CC, 0);
-        platform::write_u8(actor + 0x6CD, 0);
-        platform::write_u32(actor + 0x6D0, 0);
-        platform::write_u32(actor + 0x6D4, 0);
+        platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_VPTR, crate::platform::rel(0x807F_61F0));
+        abi_call1!(0x8006_9020, actor + DaKokoopaSearchFire::OFFSET_UNK_3D0);
+        DaKokoopaSearchFire::at(actor).set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0);
+        DaKokoopaSearchFire::at(actor).set_unk_430(0);
+        platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_UNK_434, 0x8032_95D8);
+        DaKokoopaSearchFire::at(actor).set_unk_438(0);
+        DaKokoopaSearchFire::at(actor).set_unk_43c(0);
+        abi_call1!(0x8016_A5E0, actor + DaKokoopaSearchFire::OFFSET_UNK_440);
+        platform::write_u32(actor + DaKokoopaSearchFire::OFFSET_UNK_434, 0x8032_9578);
+        DaKokoopaSearchFire::at(actor).set_unk_45c(0);
+        DaKokoopaSearchFire::at(actor).set_unk_460(0);
+        abi_call1!(0x802D_7AA0, actor + DaKokoopaSearchFire::OFFSET_UNK_488);
+        DaKokoopaSearchFire::at(actor).set_unk_488(0x8032_9958);
+        DaKokoopaSearchFire::at(actor).set_unk_59c(0);
+        DaKokoopaSearchFire::at(actor).set_unk_5a0(0);
+        DaKokoopaSearchFire::at(actor).set_unk_5a4(0);
+        DaKokoopaSearchFire::at(actor).set_unk_5a5(0);
+        DaKokoopaSearchFire::at(actor).set_unk_5a8(0);
+        DaKokoopaSearchFire::at(actor).set_unk_5ac(0);
+        abi_call1!(0x802D_7AA0, actor + DaKokoopaSearchFire::OFFSET_UNK_5B0);
+        DaKokoopaSearchFire::at(actor).set_unk_5b0(0x8032_9958);
+        DaKokoopaSearchFire::at(actor).set_unk_6c4(0);
+        DaKokoopaSearchFire::at(actor).set_unk_6c8(0);
+        DaKokoopaSearchFire::at(actor).set_unk_6cc(0);
+        DaKokoopaSearchFire::at(actor).set_unk_6cd(0);
+        DaKokoopaSearchFire::at(actor).set_unk_6d0(0);
+        DaKokoopaSearchFire::at(actor).set_unk_6d4(0);
     }
     // observed: 0x802DCDC0 is the matching save/restore epilogue; omitted.
     actor
@@ -364,7 +365,7 @@ pub unsafe fn fn_806b8e70() -> usize {
 pub unsafe fn fn_806b9040(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -379,54 +380,54 @@ pub unsafe fn fn_806b9040(actor: usize) {
         crate::platform::rel(0x807F_6148u32),
         crate::platform::rel(0x807F_612Cu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaKokoopaSearchFire::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_6158u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKokoopaSearchFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6158u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_3D0,
         0x224,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + 0x3F0);
+    abi_call1!(0x8006_4BE0, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0);
 
-    let animation = abi_call2!(0x8023_A270, actor + 0x3EC, crate::platform::rel(0x807F_6158u32));
-    platform::write_u32(actor + 0x430, animation);
+    let animation = abi_call2!(0x8023_A270, actor + DaKokoopaSearchFire::OFFSET_UNK_3EC, crate::platform::rel(0x807F_6158u32));
+    DaKokoopaSearchFire::at(actor).set_unk_430(animation);
 
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     let mut animation_arg = crate::platform::GuestLocal::new( [animation]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x434,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_434,
         model_arg.as_mut_ptr() as u32,
         animation_arg.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_3D0,
         0,
         1
     );
-    let mut animation_source = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x430)]);
+    let mut animation_source = crate::platform::GuestLocal::new( [DaKokoopaSearchFire::at(actor).unk_430()]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x434,
-        actor + 0x3F0,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_434,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_3F0,
         animation_source.as_mut_ptr() as u32,
         0,
         0
     );
-    abi_call3!(0x8016_7B60, actor + 0x434, 0, 0);
+    abi_call3!(0x8016_7B60, actor + DaKokoopaSearchFire::OFFSET_UNK_434, 0, 0);
 
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_AC30)),
-        (actor + 0x3F0) as u32,
-        (actor + 0x434) as u32,
+        (actor + DaKokoopaSearchFire::OFFSET_UNK_3F0) as u32,
+        (actor + DaKokoopaSearchFire::OFFSET_UNK_434) as u32,
     );
 
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_90E0, actor + DaKokoopaSearchFire::OFFSET_UNK_3D0);
 }
 
 /// Retires the actor unless a higher player is present.
@@ -460,9 +461,9 @@ pub unsafe fn fn_806b9170(actor: usize) -> u32 {
         platform::read_i32(platform::read_u32(player + 0x5F8) as usize + 4)
     };
     if player_count < 1 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_C700));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C700));
     }
-    vmethod0(actor + 0x394, 0x10);
+    vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     1
 }
 
@@ -493,14 +494,14 @@ pub unsafe fn fn_806b9170(actor: usize) -> u32 {
 /// difference is the `+0x47E - 0x4000` angle.
 pub unsafe fn fn_806b92c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
-        platform::read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        (platform::read_u16(actor + 0x47E) as i16).wrapping_sub(0x4000) as u16,
+        (DBaseActor::at(actor).angle().x() as u16),
+        (DBaseActor::at(actor).angle().y() as u16),
+        (DaKokoopaSearchFire::at(actor).unk_47e() as i16).wrapping_sub(0x4000) as u16,
     ]);
 
     abi_call3!(
@@ -514,20 +515,20 @@ pub unsafe fn fn_806b92c0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy.
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F0, 0);
+    abi_call2!(0x8016_A170, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0, 0);
     platform::in_frame(crate::platform::rel(0x806B_93B0u32), || fn_806b93b0(actor));
 }
 
@@ -555,7 +556,7 @@ pub unsafe fn fn_806b92c0(actor: usize) {
 /// # Confidence
 /// high - the lookup, the conditional word and the 60-byte buffer are explicit.
 pub unsafe fn fn_806b93b0(actor: usize) {
-    let model = abi_call1!(0x8016_8400, actor + 0x3F0);
+    let model = abi_call1!(0x8016_8400, actor + DaKokoopaSearchFire::OFFSET_UNK_3F0);
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     let node = abi_call2!(0x8023_B200, model_arg.as_mut_ptr() as u32, crate::platform::rel(0x807F_6158u32));
     let value = if node == 0 {
@@ -568,11 +569,11 @@ pub unsafe fn fn_806b93b0(actor: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     abi_call3!(
         0x8016_8180,
-        actor + 0x3F0,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_3F0,
         value,
         transform.as_mut_ptr() as u32
     );
-    abi_call2!(0x8016_F130, transform.as_mut_ptr() as u32, actor + 0x464);
+    abi_call2!(0x8016_F130, transform.as_mut_ptr() as u32, actor + DaKokoopaSearchFire::OFFSET_UNK_464);
 }
 
 /// Handles a collision against another actor.
@@ -640,13 +641,13 @@ pub unsafe fn fn_806b9420(record: usize, entry: usize) {
 /// # Confidence
 /// high - the three probes and their index mapping are explicit.
 pub unsafe fn fn_806b94e0(actor: usize) -> u32 {
-    if abi_call1!(0x8006_DB30, actor + 0x1EC) != 0 {
+    if abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC) != 0 {
         platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 0));
         1
-    } else if abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0 {
+    } else if abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0) != 0 {
         platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 1));
         1
-    } else if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) != 0 {
+    } else if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) != 0 {
         platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 2));
         1
     } else {
@@ -678,11 +679,11 @@ pub unsafe fn fn_806b94e0(actor: usize) -> u32 {
 /// # Confidence
 /// high - both effect names, the sound id and the retire call are explicit.
 pub unsafe fn fn_806b9580(actor: usize) {
-    abi_call5!(0x8016_C890, crate::platform::rel(0x807F_6168u32), 0, actor + 0xAC, 0, actor + 0xDC);
-    abi_call5!(0x8016_C890, crate::platform::rel(0x807F_6178u32), 0, actor + 0xAC, 0, actor + 0xDC);
+    abi_call5!(0x8016_C890, crate::platform::rel(0x807F_6168u32), 0, actor + DBaseActor::OFFSET_POS, 0, actor + DBaseActor::OFFSET_SCALE);
+    abi_call5!(0x8016_C890, crate::platform::rel(0x807F_6178u32), 0, actor + DBaseActor::OFFSET_POS, 0, actor + DBaseActor::OFFSET_SCALE);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + 0xAC);
+    abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -721,13 +722,13 @@ pub unsafe fn fn_806b9580(actor: usize) {
 pub unsafe fn fn_806b9620(actor: usize, variant: u32) {
     if variant < 3 {
         let mut position = crate::platform::GuestLocal::new( [
-            platform::read_u32(actor + 0xAC),
-            platform::read_u32(actor + 0xB0),
-            platform::read_u32(actor + 0xB4),
+            DBaseActor::at(actor).pos().x().to_bits(),
+            DBaseActor::at(actor).pos().y().to_bits(),
+            DBaseActor::at(actor).pos().z().to_bits(),
         ]);
         let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
         if variant == 2 {
-            angles[2] = if platform::read_f32(actor + 0xE8) < platform::read_f32(crate::platform::rel(0x807C_AC34)) {
+            angles[2] = if DBaseActor::at(actor).speed().x() < platform::read_f32(crate::platform::rel(0x807C_AC34)) {
                 0xC000
             } else {
                 0x4000
@@ -768,14 +769,14 @@ pub unsafe fn fn_806b9620(actor: usize, variant: u32) {
 /// high - the effect name, slot and argument block are explicit. Ghidra notes
 /// an unrecovered callee jump table, which does not affect this call site.
 pub unsafe fn fn_806b96c0(actor: usize) {
-    let vtable = platform::read_u32(actor + 0x5B0) as usize;
+    let vtable = DaKokoopaSearchFire::at(actor).unk_5b0() as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         function,
-        actor + 0x5B0,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_5B0,
         crate::platform::rel(0x807F_61A8u32),
         0,
-        actor + 0x464,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_464,
         0,
         0
     );
@@ -804,14 +805,14 @@ pub unsafe fn fn_806b96c0(actor: usize) {
 /// # Confidence
 /// high - the effect name, slot and argument block are explicit.
 pub unsafe fn fn_806b96f0(actor: usize) {
-    let vtable = platform::read_u32(actor + 0x488) as usize;
+    let vtable = DaKokoopaSearchFire::at(actor).unk_488() as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         function,
-        actor + 0x488,
+        actor + DaKokoopaSearchFire::OFFSET_UNK_488,
         crate::platform::rel(0x807F_61BCu32),
         0,
-        actor + 0xAC,
+        actor + DBaseActor::OFFSET_POS,
         0,
         0
     );
@@ -923,7 +924,7 @@ pub unsafe fn fn_806ba180(object: usize, free: i32) -> usize {
 /// high - the table constant, the three zero literals and the tail branch are
 /// literal.
 pub unsafe fn fn_806b9720(actor: usize) -> u32 {
-    abi_call5!(0x8016_C890, crate::platform::rel(0x807F_61D4u32), 0, actor + 0xAC, 0, 0)
+    abi_call5!(0x8016_C890, crate::platform::rel(0x807F_61D4u32), 0, actor + DBaseActor::OFFSET_POS, 0, 0)
 }
 
 /// Aims the object at the player named by `+0x484`.
@@ -957,13 +958,13 @@ pub unsafe fn fn_806b9720(actor: usize) -> u32 {
 /// are literal; the position-vector roles follow the established
 /// `0x8006CED0` usage in [`fn_806c9b70`].
 pub unsafe fn fn_806b9800(this: usize) -> u32 {
-    let target = abi_call1!(0x8005_F900, crate::game::layouts::DaKokoopaSearchFire::at(this as usize).unk_484());
+    let target = abi_call1!(0x8005_F900, DaKokoopaSearchFire::at(this as usize).unk_484());
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, first.as_mut_ptr(), target);
     abi_call2!(0x8006_CED0, second.as_mut_ptr(), target);
-    let dy = second[1] - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-    let dx = first[0] - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let dy = second[1] - DBaseActor::at(this as usize).pos().y();
+    let dx = first[0] - DBaseActor::at(this as usize).pos().x();
     call_f32x2(0x8016_11C0, dy, dx)
 }
 

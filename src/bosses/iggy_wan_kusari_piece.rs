@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBase, DBaseActor, DIggyWanKusariPiece};
 use crate::game::stage::*;
 
 
@@ -45,7 +46,7 @@ use crate::game::stage::*;
 /// medium - every offset and call is literal; the colour-byte role of `+0x40`
 /// and the "draw list" role of `0x80168880` are inferred.
 pub unsafe fn fn_800badc0(this: usize) {
-    if read_i32(this + 0x80) != 0 {
+    if read_i32(this + DBaseActor::OFFSET_MATRIX + 0x4) != 0 {
         return;
     }
     let mut value = crate::platform::GuestLocal::new( [0u8;
@@ -108,7 +109,7 @@ pub unsafe fn fn_800badc0(this: usize) {
 /// # Confidence
 /// high - every field, step and bound is literal.
 pub unsafe fn fn_800baf50(this: usize) -> u32 {
-    if read_u32(this + 0x80) != 0 {
+    if read_u32(this + DBaseActor::OFFSET_MATRIX + 0x4) != 0 {
         return 1;
     }
     let floor = read_f32(W88_F_69A0);
@@ -123,11 +124,11 @@ pub unsafe fn fn_800baf50(this: usize) -> u32 {
     write_f32(this + 0x48, y);
     write_f32(this + 0x4c, read_f32(this + 0x4c) + read_f32(this + 0x58));
     write_u16(this + 0x5c, read_u16(this + 0x5c).wrapping_add(0x800));
-    write_u16(this + 0x60, read_u16(this + 0x60).wrapping_add(0x400));
+    write_u16(this + DIggyWanKusariPiece::OFFSET_VPTR, read_u16(this + DIggyWanKusariPiece::OFFSET_VPTR).wrapping_add(0x400));
     let scene = read_u32(G_BG_SCENE) as usize;
     let bottom = (read_f32(scene + 0x3c) - read_f32(scene + 0x44)) - margin;
     if y < bottom {
-        write_u32(this + 0x80, 1);
+        write_u32(this + DBaseActor::OFFSET_MATRIX + 0x4, 1);
         return 1;
     }
     0
@@ -221,7 +222,7 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
     );
     write_u32(this, archive);
 
-    let selector = ((read_u32(this + 0x64).wrapping_add(1) * 4) & 4) as usize;
+    let selector = ((read_u32(this + DBase::OFFSET_OWNER_SET).wrapping_add(1) * 4) & 4) as usize;
     let descriptor = read_u32(W94_T_IGGY_ANIM + selector);
     // observed: `bl 0x80239E30` looks the model up by that name in the
     // archive (`this`); its result, not the name, is handed on (`r1 + 0x14`,
@@ -304,7 +305,7 @@ pub unsafe fn fn_800babb0(this: usize, animation: u32) {
 /// model calls are literal; only the axis order is inferred from the call
 /// order.
 pub unsafe fn fn_800bacd0(this: usize) {
-    if read_i32(this + 0x80) != 0 {
+    if read_i32(this + DBaseActor::OFFSET_MATRIX + 0x4) != 0 {
         return;
     }
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -314,7 +315,7 @@ pub unsafe fn fn_800bacd0(this: usize) {
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
     angles[0] = read_u16(this + 0x5c);
     angles[1] = read_u16(this + 0x5e);
-    angles[2] = read_u16(this + 0x60);
+    angles[2] = read_u16(this + DIggyWanKusariPiece::OFFSET_VPTR);
 
     platform::call3(
         0x8006_4AF0,
@@ -420,10 +421,10 @@ pub unsafe fn fn_800bae50(this: usize) {
 /// call is printed without arguments, so its result is taken from `r3` the way
 /// [`fn_800b6930`] already does for the same helper.
 pub unsafe fn fn_800bae60(this: usize) {
-    let dz = read_f32(this + 0x7c) - read_f32(this + 0x70);
-    let end_y = read_f32(this + 0x78);
-    let dx = read_f32(this + 0x74) - read_f32(this + 0x68);
-    let start_y = read_f32(this + 0x6c);
+    let dz = read_f32(this + DBaseActor::OFFSET_MATRIX) - f32::from_bits(DBaseActor::at(this).actor_link_prev());
+    let end_y = f32::from_bits(DBaseActor::at(this).actor_link_owner());
+    let dx = f32::from_bits(DBaseActor::at(this).actor_link_next()) - f32::from_bits(DBase::at(this).kind_string());
+    let start_y = f32::from_bits(DBase::at(this).profile_name_string());
     // observed: f1 = dx (`+0x74 - +0x68`), f2 = dz (`+0x7C - +0x70`).
     let angle = crate::platform::guest_fn!(W100_ANGLE_CONV, fn(f32, f32) -> u32);
     let heading = angle(dx, dz) as u16;
@@ -438,14 +439,14 @@ pub unsafe fn fn_800bae60(this: usize) {
     let scale = read_f32(SDA2_BASE - 0x69AC);
     let tail = read_u32(SDA2_BASE - 0x69A8);
     write_u16(this + 0x5c, bearing as u16);
-    write_u16(this + 0x60, 0);
+    write_u16(this + DIggyWanKusariPiece::OFFSET_VPTR, 0);
     write_f32(
         this + 0x44,
-        scale * (read_f32(this + 0x68) + read_f32(this + 0x74)),
+        scale * (f32::from_bits(DBase::at(this).kind_string()) + f32::from_bits(DBaseActor::at(this).actor_link_next())),
     );
     write_f32(
         this + 0x48,
-        scale * (read_f32(this + 0x6c) + read_f32(this + 0x78)),
+        scale * (f32::from_bits(DBase::at(this).profile_name_string()) + f32::from_bits(DBaseActor::at(this).actor_link_owner())),
     );
     write_u32(this + 0x4c, tail);
 }

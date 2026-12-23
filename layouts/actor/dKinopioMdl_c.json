@@ -1,0 +1,71 @@
+{
+  "name": "dKinopioMdl_c",
+  "fields": [
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_770"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "u32",
+      "name": "character_name"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c"
+    },
+    {
+      "offset": 2084,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_824"
+    },
+    {
+      "offset": 2088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_828"
+    },
+    {
+      "offset": 2092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_82c"
+    },
+    {
+      "offset": 2124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_84c"
+    },
+    {
+      "offset": 2128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_850"
+    },
+    {
+      "offset": 2132,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_854"
+    },
+    {
+      "offset": 2136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_858"
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_878"
+    }
+  ]
+}
