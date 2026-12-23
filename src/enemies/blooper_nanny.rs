@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, BaramakiCannon, BaramakiRecordTable, BaramakiSpawnRecord, BaramakiTiming, DBaseActor, DaEnBaramakiGesso};
+use crate::game::layouts::{AgOwnerChainNode, BaramakiCannon, BaramakiRecordTable, BaramakiSpawnRecord, BaramakiTiming, BlooperNannyObject, BlooperNannyTarget, DBaseActor, DaEnBaramakiGesso};
 
 /// daEnBaramakiGesso_c::StateID_Attack (states.txt).
 const STATE_BARAMAKI_GESSO_ATTACK: usize = 0x80B6_E8F4;
@@ -473,10 +473,11 @@ pub unsafe fn fn_80a06190(slots: usize) -> u32 {
         // unknown: no arguments are printed at this call site; the callee is
         // treated as a parameterless query returning an object pointer.
         let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(cursor)) as usize;
+        let object_obj = BlooperNannyObject::at(object as usize);
         if object == 0 {
             return count;
         }
-        if platform::read_u8(object + 0x5BC) == 0 {
+        if object_obj.unk_5bc() == 0 {
             return count;
         }
         count += 1;
@@ -704,7 +705,7 @@ pub unsafe fn fn_80a06760(this: usize) {
             continue;
         }
         let object = object as usize;
-        if platform::read_u8(object + 0x5BC) == 0 {
+        if BlooperNannyObject::at(object as usize).unk_5bc() == 0 {
             continue;
         }
         w130_state_call(object, crate::platform::rel(TOKEN_80B72490));
@@ -741,10 +742,11 @@ pub unsafe fn fn_80a06800(this: usize) {
             continue;
         }
         let object = call1(F_MANAGER_SEARCH_BASE_BY_ID, occupant);
+        let object_obj = BlooperNannyObject::at(object as usize);
         if object == 0 {
             continue;
         }
-        if platform::read_u8(object as usize + 0x5BC) == 0 {
+        if object_obj.unk_5bc() == 0 {
             continue;
         }
         call1(F_BASE_DELETE_REQUEST, object);
@@ -885,16 +887,17 @@ pub unsafe fn fn_80a06560(this: usize) {
             continue;
         }
         let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, id) as usize;
+        let target_obj = BlooperNannyTarget::at(target as usize);
         let target_body = DBaseActor::at(target as usize);
         if target == 0 {
             continue;
         }
-        if platform::read_u8(target + 0x5BC) == 0 {
+        if target_obj.unk_5bc() == 0 {
             continue;
         }
 
         if gesso.placement_mode() == 0 {
-            let slot = platform::read_u8(target + 0x5C0) as usize;
+            let slot = target_obj.unk_5c0() as usize;
             let angle =
                 gesso.base_angle().wrapping_add(read_i16(crate::platform::rel(SLOT_ANGLE_TABLE) + slot * 2));
             let phase = (angle as u16) as f32 * unit;
@@ -935,7 +938,7 @@ pub unsafe fn fn_80a06560(this: usize) {
             target_body.angle().set_y((body.angle().y()) as i16);
             target_body.angle().set_z((body.angle().z()) as i16);
         } else {
-            let index = platform::read_u8(target + 0x5C0) as usize + 1;
+            let index = target_obj.unk_5c0() as usize + 1;
             let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
             let base = record.as_mut_ptr() as usize;
             fn_80a06130(base, gesso.record_table_addr() as usize, index);

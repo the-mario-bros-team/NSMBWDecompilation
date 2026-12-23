@@ -1,0 +1,17 @@
+{
+  "name": "blooperNannyTarget_c",
+  "fields": [
+    {
+      "offset": 1468,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1472,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5c0"
+    }
+  ]
+}

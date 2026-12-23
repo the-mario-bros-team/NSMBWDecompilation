@@ -13852,6 +13852,33 @@ impl BlooperBabyHolder {
     #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
 }
 
+/// `blooperNannyObject_c`
+#[derive(Clone, Copy)]
+pub struct BlooperNannyObject { pub addr: u32 }
+impl BlooperNannyObject {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+}
+
+/// `blooperNannyTarget_c`
+#[derive(Clone, Copy)]
+pub struct BlooperNannyTarget { pub addr: u32 }
+impl BlooperNannyTarget {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+}
+
 /// `bounceBallDeadPos_c`
 #[derive(Clone, Copy)]
 pub struct BounceBallDeadPos { pub addr: u32 }
@@ -52918,6 +52945,17 @@ mod tests {
     #[test]
     fn blooper_baby_holder_c_layout() {
         assert_eq!(BlooperBabyHolder::OFFSET_UNK_1C, 0x1c);
+    }
+
+    #[test]
+    fn blooper_nanny_object_c_layout() {
+        assert_eq!(BlooperNannyObject::OFFSET_UNK_5BC, 0x5bc);
+    }
+
+    #[test]
+    fn blooper_nanny_target_c_layout() {
+        assert_eq!(BlooperNannyTarget::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(BlooperNannyTarget::OFFSET_UNK_5C0, 0x5c0);
     }
 
     #[test]
