@@ -13840,6 +13840,18 @@ impl BirikyuMakerSpawn {
     #[inline] pub unsafe fn set_parent_state(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PARENT_STATE, v) }
 }
 
+/// `blooperBabyHolder_c`
+#[derive(Clone, Copy)]
+pub struct BlooperBabyHolder { pub addr: u32 }
+impl BlooperBabyHolder {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_1C: usize = 0x1c;
+    #[inline] pub unsafe fn unk_1c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1C) }
+    #[inline] pub unsafe fn set_unk_1c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1C, v) }
+}
+
 /// `bounceBallDeadPos_c`
 #[derive(Clone, Copy)]
 pub struct BounceBallDeadPos { pub addr: u32 }
@@ -52901,6 +52913,11 @@ mod tests {
     #[test]
     fn birikyu_maker_spawn_c_layout() {
         assert_eq!(BirikyuMakerSpawn::OFFSET_PARENT_STATE, 0x820);
+    }
+
+    #[test]
+    fn blooper_baby_holder_c_layout() {
+        assert_eq!(BlooperBabyHolder::OFFSET_UNK_1C, 0x1c);
     }
 
     #[test]
