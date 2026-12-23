@@ -7,6 +7,7 @@
 
 use crate::game::player::*;
 use crate::game::layouts::{DaLiftRemoconMain};
+use crate::game::layouts::{DaLiftRemoconMainSlot};
 
 
 // ---------------------------------------------------------------------------
@@ -173,7 +174,7 @@ pub unsafe fn fn_80043eb0(object: usize, id: u8) {
         if platform::read_u8(slot) == id {
             platform::write_u8(slot, W72_ATTACH_EMPTY);
             // observed: only compact when the next entry still holds a value.
-            if platform::read_u8(slot + 1) == W72_ATTACH_EMPTY {
+            if DaLiftRemoconMainSlot::at(slot as usize).unk_1() == W72_ATTACH_EMPTY {
                 return;
             }
             fn_80043e60(object, index as i32);
@@ -264,7 +265,7 @@ pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
     }
     platform::write_u8(owner + W72_SLOT_MASK, mask as u8 | carry as u8);
     // `lbz r3,0x442(r26)` before the epilogue: the byte at `+0x442` is returned.
-    platform::read_u8(owner + 0x442) as u32
+    platform::read_u8(owner + DaLiftRemoconMain::OFFSET_RIDE_ENTRIES) as u32
 }
 
 // ---------------------------------------------------------------------------
