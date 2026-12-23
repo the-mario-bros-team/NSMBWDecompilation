@@ -1,8 +1,27 @@
 {
   "name": "daEnKanon_c",
   "base": "dEn_c",
+  "size": 2176,
   "vptr": 96,
   "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "self_ref"
+    },
+    {
+      "offset": 1324,
+      "size": 1,
+      "type": "sub",
+      "name": "model_holder"
+    },
     {
       "offset": 1352,
       "size": 4,
@@ -14,6 +33,12 @@
       "size": 1,
       "type": "sub",
       "name": "holder"
+    },
+    {
+      "offset": 1420,
+      "size": 1,
+      "type": "sub",
+      "name": "part_holders"
     },
     {
       "offset": 1804,
@@ -64,6 +89,36 @@
       "name": "unk_75c"
     },
     {
+      "offset": 1888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_760"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_764"
+    },
+    {
+      "offset": 1896,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_768"
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_76c"
+    },
+    {
+      "offset": 1904,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_770"
+    },
+    {
       "offset": 1968,
       "size": 4,
       "type": "f32",
@@ -76,10 +131,34 @@
       "name": "unk_7b4"
     },
     {
+      "offset": 2040,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7f8"
+    },
+    {
+      "offset": 2042,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7fa"
+    },
+    {
+      "offset": 2044,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7fc"
+    },
+    {
       "offset": 2076,
       "size": 4,
       "type": "f32",
       "name": "unk_81c"
+    },
+    {
+      "offset": 2100,
+      "size": 4,
+      "type": "f32",
+      "name": "sway"
     },
     {
       "offset": 2104,
@@ -103,7 +182,7 @@
       "offset": 2116,
       "size": 4,
       "type": "u32",
-      "name": "unk_844"
+      "name": "cached_state"
     },
     {
       "offset": 2120,
@@ -133,13 +212,31 @@
       "offset": 2140,
       "size": 2,
       "type": "u16",
-      "name": "unk_85c"
+      "name": "reaction_angle"
+    },
+    {
+      "offset": 2142,
+      "size": 2,
+      "type": "u16",
+      "name": "reaction_active"
+    },
+    {
+      "offset": 2144,
+      "size": 4,
+      "type": "u32",
+      "name": "reaction_accum"
+    },
+    {
+      "offset": 2148,
+      "size": 4,
+      "type": "u32",
+      "name": "reaction_step"
     },
     {
       "offset": 2152,
       "size": 2,
       "type": "u16",
-      "name": "unk_868"
+      "name": "contact_latch"
     },
     {
       "offset": 2154,

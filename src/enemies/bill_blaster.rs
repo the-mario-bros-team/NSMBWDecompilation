@@ -156,7 +156,7 @@ pub unsafe fn fn_80aa07d0(actor: usize) {
     kanon.set_unk_879(1);
     kanon.set_unk_874(0);
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 3);
-    kanon.set_unk_85c(0);
+    kanon.set_reaction_angle(0);
 }
 
 /// `daEnKanon_c` Damage step: return to the saved state when the clip ends.
@@ -199,11 +199,11 @@ pub unsafe fn fn_80aa0840(actor: usize) {
         call2(
             vmethod(actor, VPTR, 0xD4),
             actor as u32,
-            kanon.unk_844(),
+            kanon.cached_state(),
         );
     }
 
-    kanon.set_unk_85c(0);
+    kanon.set_reaction_angle(0);
 }
 
 /// `daEnKanon_c` hit/knockback entry: choose the `+0x877` speed row.
@@ -244,7 +244,7 @@ pub unsafe fn fn_80aa08d0(actor: usize) {
 
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 1);
     call1(D_CC_RELEASE, act.cc().addr);
-    kanon.set_unk_85c(0);
+    kanon.set_reaction_angle(0);
 }
 
 /// `daEnKanon_c` Wait step: brake, wait for the clip, switch to Wait.
@@ -307,7 +307,7 @@ pub unsafe fn fn_80aa0970(actor: usize) {
         platform::read_u32(holder_vtable + 0x1C) as usize,
         kanon.holder_addr(),
     );
-    kanon.set_unk_85c(0);
+    kanon.set_reaction_angle(0);
 }
 
 /// `daEnKanon_c` GetUp step: brake, countdown and GetUp switch.
@@ -391,7 +391,7 @@ pub unsafe fn fn_80aa0bb0(actor: usize) {
     let act = DActor::at(actor);
     let kanon = DaEnKanon::at(actor);
     kanon.set_target_locked(0);
-    kanon.set_unk_868(0);
+    kanon.set_contact_latch(0);
 
     if kanon.variant() == 1 {
         call1(D_CC_ENTRY, act.cc().addr);
@@ -558,7 +558,7 @@ pub unsafe fn fn_80aa0c20(this: usize) {
     if kanon.alert_played() != 0
         && call1(FANM_IS_STOP, kanon.anim_driver_addr()) != 0
     {
-        let clip = kanon.unk_844() as usize;
+        let clip = kanon.cached_state() as usize;
         if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B74688)) != 0 {
             let _ = w144_actor_vcall1(this as u32, 0xD4, clip as u32);
         } else if w141_vcall1(clip as u32, 0x10, crate::platform::rel(W145_CLIP_80B746C8)) != 0 {
