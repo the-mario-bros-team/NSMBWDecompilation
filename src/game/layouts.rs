@@ -8327,9 +8327,9 @@ impl DaBossKoopaJrDemo {
     pub const OFFSET_UNK_3D0: usize = 0x3d0;
     #[inline] pub unsafe fn unk_3d0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D0) }
     #[inline] pub unsafe fn set_unk_3d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D0, v) }
-    pub const OFFSET_UNK_3D8: usize = 0x3d8;
-    #[inline] pub unsafe fn unk_3d8(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3D8) }
-    #[inline] pub unsafe fn set_unk_3d8(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3D8, v) }
+    pub const OFFSET_BASE_ID: usize = 0x3d8;
+    #[inline] pub unsafe fn base_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_BASE_ID) }
+    #[inline] pub unsafe fn set_base_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_BASE_ID, v) }
     pub const OFFSET_UNK_3E0: usize = 0x3e0;
     #[inline] pub unsafe fn unk_3e0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3E0) }
     #[inline] pub unsafe fn set_unk_3e0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3E0, v) }
@@ -8357,8 +8357,8 @@ impl DaBossKoopaJrDemo {
     pub const OFFSET_UNK_424: usize = 0x424;
     #[inline] pub unsafe fn unk_424(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_424) }
     #[inline] pub unsafe fn set_unk_424(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_424, v) }
-    pub const OFFSET_UNK_43C: usize = 0x43c;
-    #[inline] pub fn unk_43c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_43C as u32 }
+    pub const OFFSET_DISP: usize = 0x43c;
+    #[inline] pub fn disp_addr(&self) -> u32 { self.addr + Self::OFFSET_DISP as u32 }
     pub const OFFSET_UNK_448: usize = 0x448;
     #[inline] pub fn unk_448_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_448 as u32 }
     pub const OFFSET_UNK_44C: usize = 0x44c;
@@ -22048,7 +22048,7 @@ mod tests {
     fn da_boss_koopa_jr_demo_c_layout() {
         assert_eq!(DaBossKoopaJrDemo::SIZE, 0x490);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_3D0, 0x3d0);
-        assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_3D8, 0x3d8);
+        assert_eq!(DaBossKoopaJrDemo::OFFSET_BASE_ID, 0x3d8);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_3E0, 0x3e0);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_3E4, 0x3e4);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_3E8, 0x3e8);
@@ -22058,7 +22058,7 @@ mod tests {
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_41C, 0x41c);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_420, 0x420);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_424, 0x424);
-        assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_43C, 0x43c);
+        assert_eq!(DaBossKoopaJrDemo::OFFSET_DISP, 0x43c);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_448, 0x448);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_44C, 0x44c);
         assert_eq!(DaBossKoopaJrDemo::OFFSET_UNK_450, 0x450);
