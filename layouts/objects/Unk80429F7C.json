@@ -1,0 +1,48 @@
+{
+  "name": "Unk80429F7C",
+  "fields": [
+    {
+      "offset": 948,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b4"
+    },
+    {
+      "offset": 968,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c8"
+    },
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3dc"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e0"
+    },
+    {
+      "offset": 2804,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_af4"
+    },
+    {
+      "offset": 2808,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_af8"
+    },
+    {
+      "offset": 2812,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_afc"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/collection_coin.rs."
+}

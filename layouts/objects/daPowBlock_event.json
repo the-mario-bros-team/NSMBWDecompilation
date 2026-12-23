@@ -1,0 +1,12 @@
+{
+  "name": "daPowBlock_event",
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/pow_block.rs."
+}

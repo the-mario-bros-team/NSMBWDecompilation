@@ -1,0 +1,12 @@
+{
+  "name": "daMtHanachan_manager",
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/mt_hanachan.rs."
+}

@@ -1,0 +1,12 @@
+{
+  "name": "daEnCoinVolt_current",
+  "fields": [
+    {
+      "offset": 1080,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_438"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/coin_volt.rs."
+}

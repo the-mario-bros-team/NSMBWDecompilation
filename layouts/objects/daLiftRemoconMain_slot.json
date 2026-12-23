@@ -1,0 +1,12 @@
+{
+  "name": "daLiftRemoconMain_slot",
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_remocon_main.rs."
+}

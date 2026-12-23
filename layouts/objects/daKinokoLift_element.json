@@ -1,0 +1,12 @@
+{
+  "name": "daKinokoLift_element",
+  "fields": [
+    {
+      "offset": 908,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_38c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/kinoko_lift.rs."
+}

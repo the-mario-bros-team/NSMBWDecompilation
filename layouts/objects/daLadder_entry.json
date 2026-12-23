@@ -1,0 +1,12 @@
+{
+  "name": "daLadder_entry",
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_394"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/ladder.rs."
+}

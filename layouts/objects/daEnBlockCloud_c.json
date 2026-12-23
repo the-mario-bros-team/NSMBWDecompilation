@@ -19,6 +19,12 @@
       "note": "fn_80a1f950 stores the 0x800DF180 loader result here and looks up the wait clip in it"
     },
     {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    },
+    {
       "offset": 1932,
       "size": 4,
       "type": "f32",

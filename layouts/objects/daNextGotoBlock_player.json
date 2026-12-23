@@ -1,0 +1,30 @@
+{
+  "name": "daNextGotoBlock_player",
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1042,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_412"
+    },
+    {
+      "offset": 1043,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_413"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/next_goto_block.rs."
+}

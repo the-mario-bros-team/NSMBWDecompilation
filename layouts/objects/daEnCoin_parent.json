@@ -1,0 +1,42 @@
+{
+  "name": "daEnCoin_parent",
+  "fields": [
+    {
+      "offset": 1136,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_470"
+    },
+    {
+      "offset": 1140,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_474"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_478"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_49c"
+    },
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_630"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/coins/coin.rs."
+}

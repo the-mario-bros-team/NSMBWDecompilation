@@ -1,0 +1,36 @@
+{
+  "name": "daElasticKinoko_partner",
+  "fields": [
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3d4"
+    },
+    {
+      "offset": 984,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3d8"
+    },
+    {
+      "offset": 986,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3da"
+    },
+    {
+      "offset": 989,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3dd"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/elastic_kinoko.rs."
+}

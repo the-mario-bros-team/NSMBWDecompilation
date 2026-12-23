@@ -1,0 +1,12 @@
+{
+  "name": "daFireBall_Bros_node",
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/fire_ball_bros.rs."
+}

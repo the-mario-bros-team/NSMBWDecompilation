@@ -10,6 +10,12 @@
       "name": "unk_3b8"
     },
     {
+      "offset": 1036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40c"
+    },
+    {
       "offset": 1084,
       "size": 2,
       "type": "i16",

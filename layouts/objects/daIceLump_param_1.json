@@ -1,0 +1,12 @@
+{
+  "name": "daIceLump_param_1",
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/ice_lump.rs."
+}

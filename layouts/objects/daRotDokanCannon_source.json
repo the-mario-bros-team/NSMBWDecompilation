@@ -1,0 +1,12 @@
+{
+  "name": "daRotDokanCannon_source",
+  "fields": [
+    {
+      "offset": 2522,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_9da"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/pipes/rot_dokan_cannon.rs."
+}

@@ -347,6 +347,18 @@
       "type": "u32",
       "name": "unk_664",
       "note": "fn_80a95d90 stores a constant from DAT_80B2ECD4 and fn_80a96050 stores one from DAT_80B51244 here; never read in this file."
+    },
+    {
+      "offset": 1640,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_668"
+    },
+    {
+      "offset": 1644,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_66c"
     }
   ]
 }

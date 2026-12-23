@@ -17,6 +17,30 @@
       "name": "unk_470"
     },
     {
+      "offset": 1140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_474"
+    },
+    {
+      "offset": 1144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_478"
+    },
+    {
+      "offset": 1148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_47c"
+    },
+    {
+      "offset": 1180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_49c"
+    },
+    {
       "offset": 1184,
       "size": 4,
       "type": "i32",

@@ -1,0 +1,12 @@
+{
+  "name": "daEnObjBlock_holder",
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_524"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/blocks/obj_block.rs."
+}

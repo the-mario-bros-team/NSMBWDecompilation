@@ -1,0 +1,90 @@
+{
+  "name": "daLiftRideOff_record",
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 28,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 30,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e"
+    },
+    {
+      "offset": 34,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_22"
+    },
+    {
+      "offset": 36,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_24"
+    },
+    {
+      "offset": 38,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_26"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_44"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_50"
+    },
+    {
+      "offset": 84,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_54"
+    },
+    {
+      "offset": 86,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_56"
+    }
+  ],
+  "note": "Record reached through a pointer in src/objects/lifts/lift_ride_off.rs."
+}

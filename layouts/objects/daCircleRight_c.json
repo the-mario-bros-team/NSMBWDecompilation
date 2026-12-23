@@ -5,6 +5,12 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 1028,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_404"
+    },
+    {
       "offset": 1032,
       "size": 4,
       "type": "u32",
@@ -27,6 +33,18 @@
       "size": 4,
       "type": "f32",
       "name": "unk_414"
+    },
+    {
+      "offset": 1048,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_418"
+    },
+    {
+      "offset": 1052,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_41c"
     }
   ]
 }
