@@ -10,7 +10,7 @@ use crate::game::layouts::{DNext};
 use crate::game::layouts::{NextStage};
 use crate::game::layouts::{NextCourseEntry};
 use crate::game::layouts::{NextPosition};
-use crate::game::layouts::{UirNextEntry};
+use crate::game::layouts::{StageSection3Entry};
 use crate::game::layouts::{UirNextOut};
 use crate::game::layouts::{UirNextHolder};
 
@@ -48,7 +48,7 @@ pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
         stage = 0;
     }
     let entry = crate::resource::course::section3_entry_by_id(stage, id);
-    let entry_fields = UirNextEntry::at(entry);
+    let entry_fields = StageSection3Entry::at(entry);
     let entry_view = NextCourseEntry::at(entry);
     out_fields.set_unk_0(entry_fields.unk_0());
     out_view.set_unk_4(entry_view.unk_4());

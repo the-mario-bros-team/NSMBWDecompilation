@@ -1,0 +1,14 @@
+{
+  "name": "ModelPlayManagerRow32",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2516,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_9d4"
+    }
+  ]
+}

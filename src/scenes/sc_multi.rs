@@ -13,7 +13,7 @@ use crate::game::layouts::{ScMultiHolder};
 use crate::game::layouts::{UirScMultiScene};
 use crate::game::layouts::{UirScMultiPad};
 use crate::game::layouts::{UirScMultiWorld};
-use crate::game::layouts::{UirScMultiRow8};
+use crate::game::layouts::{ScMultiRow8};
 
 
 /// Constructs a `dScMulti_c` screen in place.
@@ -212,11 +212,11 @@ pub unsafe fn sc_multi_initialize_state_fade_in_end_wait(scene: usize) {
                 col as u32
             );
             if platform::read_u32(0x8042_9F80) & 0x40 == 0 {
-                UirScMultiRow8::at(base + col * 8).set_unk_770(out[1]);
-                UirScMultiRow8::at(base + col * 8).set_unk_771(out[0]);
+                ScMultiRow8::at(base + col * 8).set_unk_770(out[1]);
+                ScMultiRow8::at(base + col * 8).set_unk_771(out[0]);
             } else {
-                UirScMultiRow8::at(base + col * 8).set_unk_400(out[1]);
-                UirScMultiRow8::at(base + col * 8).set_unk_401(out[0]);
+                ScMultiRow8::at(base + col * 8).set_unk_400(out[1]);
+                ScMultiRow8::at(base + col * 8).set_unk_401(out[0]);
             }
         }
     }

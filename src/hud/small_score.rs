@@ -159,7 +159,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
-    use crate::game::layouts::{UirSmallScoreRow4};
+    use crate::game::layouts::{SmallScoreRow4};
     use crate::ui::hud::*;
     use crate::game::layouts::{DSmallScore};
     use crate::game::layouts::{LytPane};
@@ -860,7 +860,7 @@ pub unsafe fn small_score_big_small_anime(this: usize) {
     let offset_x = score.unk_1cc();
     let offset_y = score.unk_1d0();
     let index = (score.unk_218() as i32) as usize;
-    let pane = UirSmallScoreRow4::at(this + index * 4).unk_1d8() as usize;
+    let pane = SmallScoreRow4::at(this + index * 4).unk_1d8() as usize;
 
     LytPane::at(pane as usize).scale().set_x(base_x + offset_x);
     LytPane::at(pane as usize).scale().set_y(base_y + offset_y);

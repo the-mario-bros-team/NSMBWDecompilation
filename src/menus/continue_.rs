@@ -5,14 +5,14 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DContinue};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{ContinueCard};
 use crate::game::layouts::{UirContinueSlot};
 use crate::game::layouts::{UirContinueNode};
-use crate::game::layouts::{UirContinueRow1, UirContinueRow4};
+use crate::game::layouts::{ContinueRow1, ContinueRow4};
 
 
 /// Constructs the screen whose interface context is `0x808232C0` in place.
@@ -197,12 +197,12 @@ pub unsafe fn continue_get_pane_idx(screen: usize, slot: usize) -> u32 {
 /// animation handlers that [`continue_execute_state_rest_count_up`] advances.
 pub unsafe fn continue_set_continue(screen: usize) {
     for index in 0..4 {
-        if UirContinueRow1::at(screen + index).unk_2d8() != 0 {
+        if ContinueRow1::at(screen + index).unk_2d8() != 0 {
             let pane = platform::read_u32(crate::platform::rel(0x807C_68D8) + index * 4) as usize;
             abi_call3!(
                 0x800B_3BE0,
                 screen + 0x2A8 + index * 4,
-                UirContinueRow4::at(screen + pane * 4).unk_284(),
+                ContinueRow4::at(screen + pane * 4).unk_284(),
                 1
             );
         }
@@ -233,12 +233,12 @@ pub unsafe fn continue_set_continue(screen: usize) {
 /// medium - identical to [`continue_set_continue`] except for the offsets and table.
 pub unsafe fn continue_set_rest(screen: usize) {
     for index in 0..4 {
-        if UirContinueRow1::at(screen + index).unk_2d8() != 0 {
+        if ContinueRow1::at(screen + index).unk_2d8() != 0 {
             let pane = platform::read_u32(crate::platform::rel(0x807C_68E8) + index * 4) as usize;
             abi_call3!(
                 0x800B_3BE0,
                 screen + 0x2B8 + index * 4,
-                UirContinueRow4::at(screen + pane * 4).unk_284(),
+                ContinueRow4::at(screen + pane * 4).unk_284(),
                 1
             );
         }
@@ -281,7 +281,7 @@ pub unsafe fn continue_set_player_info(screen: usize) {
         let player = abi_call1!(0x8006_0110, platform::read_u32(crate::platform::rel(0x807C_6820) + index * 4));
         let slot = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
         let coins = platform::read_u32(0x8035_4E90 + slot * 4);
-        UirContinueRow4::at(screen + index * 4).set_unk_2b8(coins);
+        ContinueRow4::at(screen + index * 4).set_unk_2b8(coins);
 
         let present = abi_call1!(0x800B_4710, player);
         let pane_index = platform::read_u32(crate::platform::rel(0x807C_68F8) + index * 4) as usize;
@@ -289,11 +289,11 @@ pub unsafe fn continue_set_player_info(screen: usize) {
         if present == 0 || coins as i32 > 0 {
             let flags = LytPane::at(pane as usize).flags_bb();
             LytPane::at(pane as usize).set_flags_bb(flags & 0xFE);
-            UirContinueRow1::at(screen + index).set_unk_2d8(0);
+            ContinueRow1::at(screen + index).set_unk_2d8(0);
         } else {
             let flags = LytPane::at(pane as usize).flags_bb();
             LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | 1);
-            UirContinueRow1::at(screen + index).set_unk_2d8(1);
+            ContinueRow1::at(screen + index).set_unk_2d8(1);
             let count = continue_screen.unk_2a4() as i32;
             continue_screen.set_unk_2a4((count + 1) as u32);
         }
@@ -458,7 +458,7 @@ pub unsafe fn continue_execute_state_open_anime_end_wait(screen: usize) {
 /// called by address because its own body is deferred (see the coverage doc).
 pub unsafe fn continue_execute_state_continue_count_up(screen: usize) {
     for index in 0..4 {
-        if UirContinueRow1::at(screen + index).unk_2d8() != 0 {
+        if ContinueRow1::at(screen + index).unk_2d8() != 0 {
             let slot = screen + index * 4 + 0x2A8;
             let slot_fields = UirContinueSlot::at(slot);
             let mut value = slot_fields.unk_0() + 1;
@@ -740,7 +740,7 @@ pub unsafe fn continue_finalize_state_end_wait(screen: usize) {
         0xFFFF_FFFF
     );
     for player in 0..4 {
-        let value = UirContinueRow4::at(screen + player * 4).unk_2a8();
+        let value = ContinueRow4::at(screen + player * 4).unk_2a8();
         abi_call3!(0x800C_E310, save, player, (value as u8 as i8) as u32);
     }
 }
@@ -1020,7 +1020,7 @@ pub unsafe fn continue_set_card_position(this: usize) {
 /// count` is Ghidra's, and `0x807C6918`/`0x807C691C` are `0.5`/`0.16`.
 pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32) {
     let slot = platform::read_u32(crate::platform::rel(0x807C_6908) + index as usize * 4);
-    let node = UirContinueRow4::at(owner + slot as usize * 4).unk_284() as usize;
+    let node = ContinueRow4::at(owner + slot as usize * 4).unk_284() as usize;
     let node_fields = UirContinueNode::at(node);
 
     let scale = platform::read_f32(crate::platform::rel(0x807C_6918))

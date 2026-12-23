@@ -1,0 +1,44 @@
+{
+  "name": "ScStageRow4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_48"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c"
+    },
+    {
+      "offset": 140,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c"
+    },
+    {
+      "offset": 180,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b4"
+    }
+  ]
+}

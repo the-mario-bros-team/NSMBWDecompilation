@@ -21,7 +21,7 @@ use crate::game::layouts::{UirScCrsinFirst};
 use crate::game::layouts::{UirScCrsinManager};
 use crate::game::layouts::{UirScCrsinManager2};
 use crate::game::layouts::{UirScCrsinSecond};
-use crate::game::layouts::{UirScCrsinRow8};
+use crate::game::layouts::{ScCrsinRow8};
 
 
 /// Constructs the object whose class vtable is `0x8081EEB8`.
@@ -1019,7 +1019,7 @@ pub unsafe fn sc_crsin_execute_state_res_wait_proc2(this: usize) {
                 let second = 0x8035_4E60 + slot * 8;
                 let second_fields = UirScCrsinSecond::at(second);
                 first_fields.set_unk_0(1);
-                let manager = UirScCrsinRow8::at(managers + slot * 8).unk_4() as usize;
+                let manager = ScCrsinRow8::at(managers + slot * 8).unk_4() as usize;
                 let manager_fields = UirScCrsinManager::at(manager);
                 manager_fields.set_unk_54(1);
                 let index = second_fields.unk_0() as usize;
@@ -1029,7 +1029,7 @@ pub unsafe fn sc_crsin_execute_state_res_wait_proc2(this: usize) {
                 }
                 first_fields.set_unk_4(1);
                 platform::write_u32(0x8035_4E80 + index * 4, 0);
-                let manager = UirScCrsinRow8::at(managers + slot * 8).unk_8() as usize;
+                let manager = ScCrsinRow8::at(managers + slot * 8).unk_8() as usize;
                 let manager_fields_2 = UirScCrsinManager2::at(manager);
                 manager_fields_2.set_unk_54(1);
                 let index = second_fields.unk_4() as usize;

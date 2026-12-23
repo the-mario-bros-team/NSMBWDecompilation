@@ -465,7 +465,7 @@ pub(crate) use super::lyt::{
 };
 pub(crate) use crate::game::bases::{interface_call_desc, Descriptor};
 pub(crate) use crate::platform;
-use crate::game::layouts::{DActor, DActorMultiState, DBase, DBaseActor, DBc, DCc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBrosActor, HudBurstActor, HudContactPoint, HudContactSides, HudDemoActor, HudEventInfo, HudFirePakkunActor, HudFreezeActor, HudKuriboActor, HudKuriboBigActor, HudPakkunActor, HudProbeActor, HudShellActor, HudShellDescriptor, HudStateData, HudStateDescriptor, LytPane, UiAlphaPane, UiCameraRecord, UiGameGlobals, UiOwnerActor, UiOwnerRecord, UiPartActor, UiReadyOwner, UiSceneState, UiShellPlayer, UiShellTurn, UiStageManager, UiStageRecord, UiSubObject, UiWipeScene, UirHudActor, UirHudB, UirHudBase, UirHudCell, UirHudClass, UirHudContact, UirHudDescriptor, UirHudElement, UirHudEvent, UirHudFields, UirHudGlobal, UirHudHolder, UirHudManager, UirHudModel, UirHudOther, UirHudPair, UirHudRecord, UirHudRecord2, UirHudRecord3, UirHudScene, UirHudSlot, UirHudSlot2, UirHudSource, UirHudState, UirHudStateSlot, UirHudSub, UirHudTarget, UirHudThis, UtVec3};
+use crate::game::layouts::{DActor, DActorMultiState, DBase, DBaseActor, DBc, DCc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBrosActor, HudBurstActor, HudContactPoint, HudContactSides, HudDemoActor, HudEventInfo, HudFirePakkunActor, HudFreezeActor, HudKuriboActor, HudKuriboBigActor, HudPakkunActor, HudProbeActor, HudShellActor, HudShellDescriptor, HudStateData, HudStateDescriptor, LytPane, UiAlphaPane, UiCameraRecord, UiGameGlobals, UiOwnerActor, UiOwnerRecord, UiPartActor, UiReadyOwner, UiSceneState, UiShellPlayer, UiShellTurn, UiStageManager, UiStageRecord, UiSubObject, UiWipeScene, UirHudActor, UirHudB, UirHudBase, UirHudCell, UirHudClass, UirHudContact, UirHudDescriptor, UirHudElement, UirHudEvent, UirHudFields, UirHudGlobal, UirHudHolder, UirHudManager, UirHudModel, UirHudOther, UirHudPair, UirHudRecord, UirHudRecord2, UirHudRecord3, UirHudScene, UirHudSlot, UirHudSlot2, UirHudSource, CourseSelectGuideStateDescriptor, UirHudStateSlot, UirHudSub, UirHudTarget, UirHudThis, UtVec3};
 
 // ===========================================================================
 // Small-data anchors used only by these scenes
@@ -3260,7 +3260,7 @@ pub unsafe fn sinit_d_course_select_guide_cpp() {
     let mut index = 0usize;
     while index < 32 {
         let state = GUIDE_STATE_BASE + index * 0x40;
-        let state_fields = UirHudState::at(state);
+        let state_fields = CourseSelectGuideStateDescriptor::at(state);
         let fields = TABLE_GUIDE_STATE_WORDS + index * 0x24;
         let fields_fields = UirHudFields::at(fields);
 
@@ -17852,7 +17852,7 @@ pub unsafe fn update_shell_side_flags_8003b200(this: usize) {
 /// high - every source/destination offset, the `0x80` mask and the two clears
 /// are literal.
 pub unsafe fn reset_shell_motion_record_8003b140(this: usize) {
-    let this_fields = UirHudThis::at(this);
+    let this_fields = HudShellActor::at(this);
     let shell_actor = HudShellActor::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -20545,7 +20545,7 @@ pub unsafe fn enter_shell_carry_state_8003b3e0(this: usize) {
 /// high - every offset, mask, threshold and effect id is literal; the
 /// double-branch structure is reproduced from the raw `cr0` reuse.
 pub unsafe fn update_shell_carry_frame_8003b830(this: usize) {
-    let this_fields = UirHudThis::at(this);
+    let this_fields = HudShellActor::at(this);
     let shell_actor = HudShellActor::at(this);
     let act = DActor::at(this);
     let base_actor = DBaseActor::at(this);

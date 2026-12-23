@@ -7,12 +7,12 @@
 
 use crate::game::bosses::*;
 use crate::game::layouts::{DPreGame};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{PreGamePart};
 use crate::game::layouts::{PreGameState};
 use crate::game::layouts::{UirPreGameWing};
 use crate::game::layouts::{UirPreGameController};
-use crate::game::layouts::{UirPreGameRow4, UirPreGameRow8};
+use crate::game::layouts::{PreGameRow4, PreGameRow8};
 
 
 /// Module-global gameplay setup that runs after the boss registration cluster.
@@ -60,13 +60,13 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
     let mut saved_a = [0u32; 12];
     let mut saved_b = [0u32; 12];
     for index in 0..4 {
-        let actor_a = UirPreGameRow4::at(manager + index * 4).unk_294() as usize;
-        let actor_b = UirPreGameRow4::at(manager + index * 4).unk_2c8() as usize;
+        let actor_a = PreGameRow4::at(manager + index * 4).unk_294() as usize;
+        let actor_b = PreGameRow4::at(manager + index * 4).unk_2c8() as usize;
         for component in 0..3 {
             saved_a[index * 3 + component] =
-                UirPreGameRow4::at(actor_a + component * 4).unk_2c();
+                PreGameRow4::at(actor_a + component * 4).unk_2c();
             saved_b[index * 3 + component] =
-                UirPreGameRow4::at(actor_b + component * 4).unk_2c();
+                PreGameRow4::at(actor_b + component * 4).unk_2c();
         }
         LytPane::at(actor_a as usize).set_flags_bb(LytPane::at(actor_a as usize).flags_bb() & 0xFE);
         LytPane::at(actor_b as usize).set_flags_bb(LytPane::at(actor_b as usize).flags_bb() & 0xFE);
@@ -81,17 +81,17 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
             if platform::read_u32(0x8035_4E50 + actor_index * 4) != 0 {
                 let table_index = platform::read_u32(crate::platform::rel(0x80C5_9248) + id as usize * 4) as usize;
                 let target =
-                    UirPreGameRow4::at(manager + table_index * 4).unk_294() as usize;
+                    PreGameRow4::at(manager + table_index * 4).unk_294() as usize;
                 for component in 0..3 {
-                    UirPreGameRow4::at(target + component * 4).set_unk_2c(saved_a[count_a * 3 + component]);
+                    PreGameRow4::at(target + component * 4).set_unk_2c(saved_a[count_a * 3 + component]);
                 }
                 count_a += 1;
                 LytPane::at(target as usize).set_flags_bb((LytPane::at(target as usize).flags_bb() & 0xFE) | 1);
             }
             if platform::read_u32(0x8035_4E50 + slot * 4) != 0 {
-                let target = UirPreGameRow4::at(manager + slot * 4).unk_2c8() as usize;
+                let target = PreGameRow4::at(manager + slot * 4).unk_2c8() as usize;
                 for component in 0..3 {
-                    UirPreGameRow4::at(target + component * 4).set_unk_2c(saved_b[count_b * 3 + component]);
+                    PreGameRow4::at(target + component * 4).set_unk_2c(saved_b[count_b * 3 + component]);
                 }
                 count_b += 1;
                 LytPane::at(target as usize).set_flags_bb((LytPane::at(target as usize).flags_bb() & 0xFE) | 1);
@@ -101,10 +101,10 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
         // observed: 0x80C59258 indexes the count of restored actors.
         let table_index = platform::read_u32(crate::platform::rel(0x80C5_9258) + count_a * 4) as usize;
         pre_game.set_unk_2f0(count_a as u32);
-        let selected = UirPreGameRow4::at(manager + table_index * 4).unk_294() as usize;
+        let selected = PreGameRow4::at(manager + table_index * 4).unk_294() as usize;
         let launch_a = pre_game.unk_2b4() as usize;
         for component in 0..3 {
-            UirPreGameRow4::at(launch_a + component * 4).set_unk_2c(UirPreGameRow4::at(selected + component * 4).unk_2c());
+            PreGameRow4::at(launch_a + component * 4).set_unk_2c(PreGameRow4::at(selected + component * 4).unk_2c());
         }
 
         let launch_b = pre_game.unk_2d8() as usize;
@@ -113,7 +113,7 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
         let launch_b_z = part_launch.unk_34();
         // observed: 0x80C5926C indexes the count of restored wing slots.
         let wing_index = platform::read_u32(crate::platform::rel(0x80C5_926C) + count_b * 4) as usize;
-        let wing = UirPreGameRow4::at(manager + wing_index * 4).unk_294() as usize;
+        let wing = PreGameRow4::at(manager + wing_index * 4).unk_294() as usize;
         let wing_fields = UirPreGameWing::at(wing);
         part_launch.set_unk_2c(f32::from_bits(wing_fields.unk_2c()));
         part_launch.set_unk_30(launch_b_y);
@@ -180,7 +180,7 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
     for group in 0..2 {
         let base = manager + 0x2C + group * 0x28;
         for item in 0..10 {
-            let object = UirPreGameRow4::at(base + item * 4).unk_20c() as usize;
+            let object = PreGameRow4::at(base + item * 4).unk_20c() as usize;
             LytPane::at(object as usize).set_flags_bb(LytPane::at(object as usize).flags_bb() & 0xFE);
         }
     }
@@ -227,7 +227,7 @@ pub unsafe fn mark_pre_game_effect_slots_80c4fdf0(actor: usize) {
                 table_base,
             );
         }
-        if UirPreGameRow8::at(0x8035_4E50 + group * 8).unk_4() != 0 {
+        if PreGameRow8::at(0x8035_4E50 + group * 8).unk_4() != 0 {
             mark_effect_slots(
                 actor,
                 platform::read_i32(actor + 0x2F8 + count_offset),
@@ -285,14 +285,14 @@ pub unsafe fn pre_game_set_player_rest(actor: usize) {
             0x800B_3B60,
             handle.as_mut_ptr() as u32,
             0x8042_DBB0,
-            UirPreGameRow4::at(actor + second as usize * 4).unk_19c(),
+            PreGameRow4::at(actor + second as usize * 4).unk_19c(),
             1,
         );
         platform::call4(
             0x800B_3B60,
             handle.as_mut_ptr() as u32,
             0x8042_DBB0,
-            UirPreGameRow4::at(actor + third as usize * 4).unk_19c(),
+            PreGameRow4::at(actor + third as usize * 4).unk_19c(),
             1,
         );
 
@@ -358,7 +358,7 @@ pub unsafe fn select_pre_game_attack_cue_80c4f4b0(manager: usize) {
         studio = 9;
     }
 
-    let actor = UirPreGameRow4::at(manager + studio as usize * 4).unk_20c() as usize;
+    let actor = PreGameRow4::at(manager + studio as usize * 4).unk_20c() as usize;
     LytPane::at(actor as usize).set_flags_bb((LytPane::at(actor as usize).flags_bb() & 0xFE) | 1);
 
     platform::call5(
@@ -648,13 +648,13 @@ pub unsafe fn select_pre_game_next_phase_80c504e0(actor: usize) {
             if platform::read_u32(0x8035_4E50 + index * 4) == 0 {
                 continue;
             }
-            let controller = UirPreGameRow4::at(controllers + index * 4).unk_4() as usize;
+            let controller = PreGameRow4::at(controllers + index * 4).unk_4() as usize;
             let controller_fields = UirPreGameController::at(controller);
             let value = controller_fields.unk_50();
             if value < 0 {
                 return;
             }
-            UirPreGameRow4::at(actor + index * 4).set_unk_2f4(value);
+            PreGameRow4::at(actor + index * 4).set_unk_2f4(value);
             if value < 2 {
                 ready = true;
             }

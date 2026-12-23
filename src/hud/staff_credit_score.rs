@@ -5,13 +5,13 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DStaffCreditScore};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{UirStaffCreditScorePlayer};
 use crate::game::layouts::{UirStaffCreditScoreRecord};
-use crate::game::layouts::{UirStaffCreditScoreRow1, UirStaffCreditScoreRow4};
+use crate::game::layouts::{StaffCreditScoreRow1, StaffCreditScoreRow4};
 
 
 /// Constructs the screen whose interface context is `0x808276C0` in place.
@@ -292,10 +292,10 @@ pub unsafe fn staff_credit_score_create_layout(this: usize) -> bool {
 /// callee `0x80640AC0` now has a translated body.
 pub unsafe fn staff_credit_score_update_coin_counts(this: usize) {
     for slot in 0..4usize {
-        let current = UirStaffCreditScoreRow4::at(this + slot * 4).unk_298();
-        let wanted = UirStaffCreditScoreRow4::at(this + slot * 4).unk_288();
+        let current = StaffCreditScoreRow4::at(this + slot * 4).unk_298();
+        let wanted = StaffCreditScoreRow4::at(this + slot * 4).unk_288();
         if current != wanted {
-            UirStaffCreditScoreRow4::at(this + slot * 4).set_unk_298(wanted);
+            StaffCreditScoreRow4::at(this + slot * 4).set_unk_298(wanted);
             staff_credit_score_set_coin_count(this, slot);
         }
     }
@@ -368,7 +368,7 @@ pub unsafe fn staff_credit_score_initialize_state_on_stage_wait(this: usize) {
 pub unsafe fn staff_credit_score_initialize_state_on_stage_anime_end_wait(this: usize) {
     let staff_credit_score = DStaffCreditScore::at(this);
     for slot in 0..4usize {
-        if UirStaffCreditScoreRow1::at(this + slot).unk_27a() != 0 {
+        if StaffCreditScoreRow1::at(this + slot).unk_27a() != 0 {
             abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, slot, 0);
         }
     }
@@ -429,7 +429,7 @@ pub unsafe fn staff_credit_score_execute_state_on_stage_anime_end_wait(this: usi
 /// high - the guard, the index bias and the four-way loop are literal.
 pub unsafe fn staff_credit_score_initialize_state_now_disp(this: usize) {
     for slot in 0..4usize {
-        if UirStaffCreditScoreRow1::at(this + slot).unk_27a() != 0 {
+        if StaffCreditScoreRow1::at(this + slot).unk_27a() != 0 {
             abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, slot + 4, 0);
         }
     }
@@ -542,22 +542,22 @@ pub unsafe fn staff_credit_score_initialize_state_high_score_check(this: usize) 
 
     if winner >= 0 {
         for slot in 0..4usize {
-            if (staff_credit_score.unk_2b0() as i32) == UirStaffCreditScoreRow4::at(this + slot * 4).unk_288() {
+            if (staff_credit_score.unk_2b0() as i32) == StaffCreditScoreRow4::at(this + slot * 4).unk_288() {
                 let character = platform::read_i32(0x8035_4E60 + slot * 4);
                 // unknown: the C reads `unaff_r27`, undefined outside 0..3.
                 let mut sound = 0u32;
                 if character == 0 {
                     sound = 9;
-                    UirStaffCreditScoreRow1::at(this + slot).set_unk_281(1);
+                    StaffCreditScoreRow1::at(this + slot).set_unk_281(1);
                 } else if character == 1 {
                     sound = 10;
-                    UirStaffCreditScoreRow1::at(this + slot).set_unk_281(1);
+                    StaffCreditScoreRow1::at(this + slot).set_unk_281(1);
                 } else if character == 2 {
                     sound = 0xC;
-                    UirStaffCreditScoreRow1::at(this + slot).set_unk_281(1);
+                    StaffCreditScoreRow1::at(this + slot).set_unk_281(1);
                 } else if character == 3 {
                     sound = 0xB;
-                    UirStaffCreditScoreRow1::at(this + slot).set_unk_281(1);
+                    StaffCreditScoreRow1::at(this + slot).set_unk_281(1);
                 }
                 if (staff_credit_score.unk_2b0() as i32) != 0 {
                     abi_call3!(0x800C_92F0, this + DStaffCreditScore::OFFSET_LAYOUT, sound, 0);
@@ -729,7 +729,7 @@ pub unsafe fn staff_credit_score_initialize_state_no1_player_ki_me(this: usize) 
     let staff_credit_score = DStaffCreditScore::at(this);
     if (staff_credit_score.unk_2b4() as i32) >= 0 {
         for slot in 0..4usize {
-            if UirStaffCreditScoreRow1::at(this + slot).unk_281() != 0 {
+            if StaffCreditScoreRow1::at(this + slot).unk_281() != 0 {
                 let player = abi_call1!(0x8005_F900, slot);
                 if player != 0 {
                     abi_call2!(0x8005_2290, player, 2);
@@ -768,7 +768,7 @@ pub unsafe fn staff_credit_score_execute_state_no1_player_ki_me(this: usize) {
     let mut busy = false;
     if (staff_credit_score.unk_2b4() as i32) >= 0 {
         for slot in 0..4usize {
-            if UirStaffCreditScoreRow1::at(this + slot).unk_281() != 0 {
+            if StaffCreditScoreRow1::at(this + slot).unk_281() != 0 {
                 let player = abi_call1!(0x8005_F900, slot);
                 let player_fields = UirStaffCreditScorePlayer::at(player as usize);
                 if player != 0 {
@@ -832,7 +832,7 @@ pub unsafe fn staff_credit_score_set_coin_count(this: usize, column: usize) {
         3 => 2,
         other => other,
     };
-    let pane = UirStaffCreditScoreRow4::at(this + mapped as usize * 4).unk_248();
+    let pane = StaffCreditScoreRow4::at(this + mapped as usize * 4).unk_248();
     // observed: r3 = this + column*4 + 0x288, r4 = &0x807E1C9C, r5 = pane, r6 = 1;
     // the `b` at 0x80640B30 makes this a tail call.
     abi_call4!(0x800B_3B60, this + column * 4 + 0x288, crate::platform::rel(0x807E_1C9Cu32), pane, 1);

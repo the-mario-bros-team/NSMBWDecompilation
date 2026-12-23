@@ -9,7 +9,7 @@ use crate::game::profile::*;
 use crate::game::layouts::{DYesNoWindow};
 use crate::game::layouts::{MenuStateDescriptor};
 use crate::game::layouts::{UirYesNoWindowFlags};
-use crate::game::layouts::{UirYesNoWindowRow4};
+use crate::game::layouts::{YesNoWindowRow4};
 
 
 // ---------------------------------------------------------------------------
@@ -918,7 +918,7 @@ pub unsafe fn state_enter_select(param_1: usize) {
     call2(0x800C_9380, window.layout().addr, 2);
 
     let button = (window.unk_284() as i32) as usize;
-    let pane = UirYesNoWindowRow4::at(param_1 + button * 4).unk_248();
+    let pane = YesNoWindowRow4::at(param_1 + button * 4).unk_248();
     // unknown: 0x800B44D0(pane, 0, 0) hides/deactivates the pane; exact
     // semantics live in main.dol.
     call3(0x800B_44D0, pane, 0, 0);

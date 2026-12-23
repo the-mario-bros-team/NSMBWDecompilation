@@ -5,10 +5,10 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DEasyPairing};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{EasyPairingSlot};
 use crate::game::layouts::{EasyPairingSystem};
 use crate::game::layouts::{EasyPairingState};
@@ -16,7 +16,7 @@ use crate::game::layouts::{EasyPairingText};
 use crate::game::layouts::{UirEasyPairingObject};
 use crate::game::layouts::{UirEasyPairingRecord};
 use crate::game::layouts::{UirEasyPairingHolder};
-use crate::game::layouts::{UirEasyPairingRow4};
+use crate::game::layouts::{EasyPairingRow4};
 
 
 /// Constructs a `dDrawGame_c` screen object in place.
@@ -206,7 +206,7 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
     if !changed {
         let frames = platform::read_u32(0x8042_9F50) as usize;
         let player = platform::read_u32(0x8042_A464) as usize;
-        let record = UirEasyPairingRow4::at(frames + player * 4).unk_4() as usize;
+        let record = EasyPairingRow4::at(frames + player * 4).unk_4() as usize;
         let record_fields = UirEasyPairingRecord::at(record);
         if record_fields.unk_1c() & 0x10 != 0 {
             vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3E30));
@@ -411,8 +411,8 @@ pub unsafe fn easy_pairing_execute_state_disp_wait(this: usize) {
     for index in 0..4usize {
         let state = this + 0x27C + index * 4;
         let state_view = EasyPairingState::at(state);
-        let pane = UirEasyPairingRow4::at(this + index * 4).unk_248() as usize;
-        let text = UirEasyPairingRow4::at(this + index * 4).unk_258() as usize;
+        let pane = EasyPairingRow4::at(this + index * 4).unk_248() as usize;
+        let text = EasyPairingRow4::at(this + index * 4).unk_258() as usize;
         let text_view = EasyPairingText::at(text);
         if state_view.unk_0() == 1 {
             state_view.set_unk_0(2);
@@ -748,7 +748,7 @@ pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
         return;
     }
     for index in 0..4usize {
-        if UirEasyPairingRow4::at(this + index * 4).unk_27c() == 0 {
+        if EasyPairingRow4::at(this + index * 4).unk_27c() == 0 {
             // unknown: 0x80613290 starts one player's arrow intro animation.
             abi_call2!(crate::platform::rel(0x8061_3290), this, index);
         }
@@ -795,7 +795,7 @@ pub unsafe fn start_pairing_arrow_slot_80613290(this: usize, slot: u32) {
     let new_index = platform::read_u32(crate::platform::rel(0x807C_6AB8) + slot as usize * 4);
     let mut value = platform::read_f32(crate::platform::rel(0x807C_6AC8));
     for index in 0..4usize {
-        let current = UirEasyPairingRow4::at(this + index * 4).unk_29c();
+        let current = EasyPairingRow4::at(this + index * 4).unk_29c();
         if current.wrapping_sub(1) < 4 {
             let entry_index = current as usize;
             let table = easy_pairing.layout().groups() as usize;
@@ -806,7 +806,7 @@ pub unsafe fn start_pairing_arrow_slot_80613290(this: usize, slot: u32) {
         }
     }
 
-    UirEasyPairingRow4::at(this + slot as usize * 4).set_unk_29c(new_index);
+    EasyPairingRow4::at(this + slot as usize * 4).set_unk_29c(new_index);
     abi_call2!(0x800C_9380, this + DEasyPairing::OFFSET_LAYOUT, new_index);
 
     let table = easy_pairing.layout().groups() as usize;

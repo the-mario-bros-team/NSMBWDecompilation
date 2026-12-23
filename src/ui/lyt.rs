@@ -407,7 +407,7 @@ use crate::game::layouts::{LytMessageObject};
 use crate::game::layouts::{LytTableRecord};
 use crate::game::layouts::{LytWindowManager};
 use crate::game::layouts::{LytWindowRecord};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{LytFadeState};
 use crate::game::layouts::{LytTrackSet};
 use crate::game::layouts::{LytWindowCommand};
@@ -496,27 +496,25 @@ use crate::game::layouts::{LytGlyphEntry};
 use crate::game::layouts::{LytCommandData};
 use crate::game::layouts::{LytCommandTable};
 use crate::game::layouts::{UirLytHead};
-use crate::game::layouts::{UirLytTail};
-use crate::game::layouts::{UirLytPrev};
-use crate::game::layouts::{UirLytNext};
+use crate::game::layouts::{NwLytLayout};
 use crate::game::layouts::{UirLytObject};
-use crate::game::layouts::{UirLytObject2};
+use crate::game::layouts::{LytAnimationResource};
 use crate::game::layouts::{UirLytDescriptor};
-use crate::game::layouts::{UirLytPattern};
+use crate::game::layouts::{LytTexturePattern};
 use crate::game::layouts::{UirLytOwner};
-use crate::game::layouts::{UirLytPane};
+use crate::game::layouts::{NwLytPane};
 use crate::game::layouts::{UirLytMaterial};
 use crate::game::layouts::{UirLytNode2};
-use crate::game::layouts::{UirLytTextBox};
+use crate::game::layouts::{NwLytTextBox};
 use crate::game::layouts::{UirLytTextObject};
 use crate::game::layouts::{UirLytMiddle};
-use crate::game::layouts::{UirLytEntry};
+use crate::game::layouts::{TrigTableEntry};
 use crate::game::layouts::{UirLytP2};
 use crate::game::layouts::{UirLytP3};
 use crate::game::layouts::{UirLytP4};
 use crate::game::layouts::{UirLytP5};
 use crate::game::layouts::{UirLytMessage};
-use crate::game::layouts::{UirLytEntry2};
+use crate::game::layouts::{AtanTableEntry};
 use crate::game::layouts::{UirLytWindow};
 use crate::game::layouts::{UirLytWord};
 use crate::game::layouts::{UirLytSlot};
@@ -541,7 +539,7 @@ use crate::game::layouts::{UirLytRecord3};
 use crate::game::layouts::{UirLytRecord10};
 use crate::game::layouts::{UirLytRecord11};
 use crate::game::layouts::{UirLytResult};
-use crate::game::layouts::{UirLytRow1, UirLytRow2, UirLytRow20, UirLytRow4, UirLytRow8};
+use crate::game::layouts::{LytRow1, LytRow2, LytRow20, LytRow4, LytRow8};
 
 // ===========================================================================
 // Small-data anchors
@@ -1862,7 +1860,7 @@ pub unsafe fn layout_register(layout: usize, a2: u32, a3: u32) -> u32 {
         platform::write_u32(LAYOUT_LIST_HEAD, layout as u32);
     } else {
         let tail = platform::read_u32(LAYOUT_LIST_TAIL) as usize;
-        let tail_fields = UirLytTail::at(tail);
+        let tail_fields = NwLytLayout::at(tail);
         // observed: `+0x114` = previous, `+0x118` = next.
         effect.set_unk_114(tail as u32);
         effect.set_unk_118(LAYOUT_LIST_SENTINEL);
@@ -2155,9 +2153,9 @@ pub unsafe fn layout_unregister(layout: usize) {
     platform::call1(notify, p32(layout));
 
     let prev = effect.unk_114() as usize;
-    let prev_fields = UirLytPrev::at(prev);
+    let prev_fields = NwLytLayout::at(prev);
     let next = effect.unk_118() as usize;
-    let next_fields = UirLytNext::at(next);
+    let next_fields = NwLytLayout::at(next);
 
     if prev != LAYOUT_LIST_SENTINEL as usize {
         prev_fields.set_unk_118(next as u32);
@@ -3081,7 +3079,7 @@ pub unsafe fn m_heap_frm_heap_cost(base: i32, align: i32) -> i32 {
 /// inferred from their guards and the `+0x34` user word.
 pub unsafe fn m_heap_create_heap(param_1: u32, param_2: u32, user: i32) -> u32 {
     let object = platform::call3(FN_802B9430, param_1, param_2, 4);
-    let object_fields = UirLytObject2::at(object as usize);
+    let object_fields = LytAnimationResource::at(object as usize);
     if object == 0 {
         platform::call1(FN_802B9070, param_2);
     } else {
@@ -3878,7 +3876,7 @@ unsafe fn call_f64x3_u32x6(
 /// the record field names are inferred from the instruction order, not from
 /// symbols.
 pub unsafe fn detail_init_gx_tex_obj_from_tpl(texture_obj: usize, pattern: usize, frame: u32) {
-    let pattern_fields = UirLytPattern::at(pattern);
+    let pattern_fields = LytTexturePattern::at(pattern);
     if pattern_fields.unk_8() < 0x8000_0000 {
         // observed: first use converts the resource's relative offsets.
         platform::call1(FN_802281D0_PATTERN_FIXUP, p32(pattern));
@@ -4159,7 +4157,7 @@ pub unsafe fn layout_dt_8017f980(layout: usize, delete_flag: i32) -> usize {
             platform::call2(FN_801D5550_FREE, read_u32(HEAP_80378008), group);
         }
         let pane = hbm_lyt_layout.unk_10() as usize;
-        let pane_fields = UirLytPane::at(pane);
+        let pane_fields = NwLytPane::at(pane);
         if pane != 0 && pane_fields.unk_d0() == 0 {
             platform::call2(
                 vtable_method(pane, 0, 0x08),
@@ -4263,8 +4261,8 @@ pub unsafe fn pane_ct(pane: usize, resource: usize) -> usize {
     // observed: `param_1[0xb..0x12] = *(param_2 + 0x24..0x40)`.
     let mut i = 0usize;
     while i < 8 {
-        let value = UirLytRow4::at(resource + i * 4).unk_24();
-        UirLytRow4::at(pane + i * 4).set_unk_2c(value);
+        let value = LytRow4::at(resource + i * 4).unk_24();
+        LytRow4::at(pane + i * 4).set_unk_2c(value);
         i += 1;
     }
     hbm_lyt_pane.set_unk_4c(f32::from_bits(pane_data.unk_44()));
@@ -4557,7 +4555,7 @@ pub unsafe fn window_unbind_animation_self(picture: usize, arg: u32) {
     let count = hbm_lyt_window.unk_100() as usize;
     let mut index = 0usize;
     while index < count {
-        let texture = UirLytRow8::at(array + index * 8).unk_4() as usize;
+        let texture = LytRow8::at(array + index * 8).unk_4() as usize;
         platform::call2(vtable_method(texture, 0, 0x14), p32(texture), arg);
         index += 1;
     }
@@ -5901,7 +5899,7 @@ pub unsafe fn resource_accessor_ct(object: usize) {
 /// medium - control flow and offsets are exact; the `+0xD8`/`+0xE4` embedded
 /// helpers are only known by their call order.
 pub unsafe fn text_box_ct(text_box: usize, resource: usize, block: usize) -> usize {
-    let text_box_fields = UirLytTextBox::at(text_box);
+    let text_box_fields = NwLytTextBox::at(text_box);
     let text_box_view = HbmLytTextBox::at(text_box);
     let pane_view = HbmLytTextBox::at(text_box);
     let text_box_data = HbmLytResTextBox::at(resource);
@@ -6265,7 +6263,7 @@ pub unsafe fn window_dt(window: usize, delete_flag: i32) -> usize {
 /// medium - the arithmetic is exact; the `r3:r4` prologue return supplies the
 /// second argument as a pointer to two floats.
 pub unsafe fn window_draw_content(text_box: usize, offsets: usize, rect: usize, id: u32) {
-    let text_box_fields = UirLytTextBox::at(text_box);
+    let text_box_fields = NwLytTextBox::at(text_box);
     let offsets_view = UtVec2::at(offsets);
     let rect_view = UtRect::at(rect);
     let bounds = UtRect::at(rect);
@@ -9492,7 +9490,7 @@ pub unsafe fn math_sin_f_idx(index: f64) -> f64 {
     let integer = value as u32;
     let fraction = (value - integer as f64) as f32;
     let entry = TRIG_TABLE_8032B5C8 + ((integer & 0xFF) as usize) * 0x10;
-    let entry_fields = UirLytEntry::at(entry);
+    let entry_fields = TrigTableEntry::at(entry);
     let result = entry_fields.unk_0() + fraction * entry_fields.unk_8();
 
     if index < 0.0 {
@@ -9536,7 +9534,7 @@ pub unsafe fn math_cos_f_idx(index: f64) -> f64 {
     let integer = value as u32;
     let fraction = (value - integer as f64) as f32;
     let entry = TRIG_TABLE_8032B5C8 + ((integer & 0xFF) as usize) * 0x10;
-    let entry_fields = UirLytEntry::at(entry);
+    let entry_fields = TrigTableEntry::at(entry);
     (entry_fields.unk_4() + fraction * entry_fields.unk_c()) as f64
 }
 
@@ -11633,7 +11631,7 @@ pub unsafe fn math_atan2_f_idx(x: f64, y: f64) -> f64 {
     let fraction = scaled - index as f32;
 
     let entry = table_entry(WND_ATAN_TABLE, index, 8);
-    let entry_fields = UirLytEntry2::at(entry);
+    let entry_fields = AtanTableEntry::at(entry);
     let delta = entry_fields.unk_0() + fraction * entry_fields.unk_4();
     let angle = if subtract {
         base - delta as f64
@@ -12131,7 +12129,7 @@ pub unsafe fn hbmsyn_reset_all_controllers(object: usize) {
             word_fields.set_unk_28(position);
             word_fields.set_unk_6c(first);
             word_fields.set_unk_ac(second);
-            UirLytRow1::at(byte_base + index).set_unk_ec(0x40);
+            LytRow1::at(byte_base + index).set_unk_ec(0x40);
         }
     }
 }
@@ -12196,15 +12194,15 @@ pub unsafe fn hbmsyn_midi_in(object: usize, command: usize) {
         );
     } else if opcode == 0x0B {
         if row == 7 {
-            UirLytRow4::at(object + column * 4).set_unk_6c(read_u32(table_entry(WND_POS_TABLE_D6D0, value as i32, 4)));
+            LytRow4::at(object + column * 4).set_unk_6c(read_u32(table_entry(WND_POS_TABLE_D6D0, value as i32, 4)));
         } else if row == 10 {
             write_u8(object + column + 0xEC, value);
         } else if row == 0x5B {
-            UirLytRow4::at(object + column * 4).set_unk_ac(read_u32(table_entry(WND_POS_TABLE_D6D0, value as i32, 4)));
+            LytRow4::at(object + column * 4).set_unk_ac(read_u32(table_entry(WND_POS_TABLE_D6D0, value as i32, 4)));
         }
     } else if opcode == 0x0C {
         let base = message_object.unk_8();
-        UirLytRow4::at(object + column * 4).set_unk_28(base.wrapping_add((row as u32) * 0x100));
+        LytRow4::at(object + column * 4).set_unk_28(base.wrapping_add((row as u32) * 0x100));
     }
 }
 
@@ -12419,7 +12417,7 @@ pub unsafe fn hbmsyn_get_voice_fader(object: usize) -> i32 {
     let block = message_object.unk_8() as usize;
     let data_view = LytCommandData::at(block);
     let column = message_object.unk_c() as usize;
-    data_view.unk_68().wrapping_add((UirLytRow4::at(block + column * 4).unk_6c() as i32)) >> 0x10
+    data_view.unk_68().wrapping_add((LytRow4::at(block + column * 4).unk_6c() as i32)) >> 0x10
 }
 
 /// Publishes one column's position, texture offset, depth and scale.
@@ -12457,11 +12455,11 @@ pub unsafe fn hbmsyn_update_mix(object: usize) {
     let position = (message_object.unk_2c() as i32).wrapping_add(message_object.unk_34() as i32) >> 0x10;
     hbmmix_set_input(record, position as u32);
 
-    let texture = (UirLytRow4::at(block + column * 4).unk_ac() as i32) >> 0x10;
+    let texture = (LytRow4::at(block + column * 4).unk_ac() as i32) >> 0x10;
     hbmmix_set_aux_a(record, texture as u32);
 
     let depth =
-        data_view.unk_68().wrapping_add((UirLytRow4::at(block + column * 4).unk_6c() as i32)) >> 0x10;
+        data_view.unk_68().wrapping_add((LytRow4::at(block + column * 4).unk_6c() as i32)) >> 0x10;
     hbmmix_set_fader(record, depth as u32);
 
     platform::in_frame(0x8019_1C60, || hbmmix_set_pan_80191c60(record, read_u8(block + column + 0xEC) as i32));
@@ -12935,7 +12933,7 @@ pub unsafe fn hbmsyn_note_on(object: usize, column: u32, row: u32, value: u32) {
     message_row.set_unk_d(row as u8);
     message_row.set_unk_e(value as u8);
 
-    let glyph_table = UirLytRow4::at(object + column_index * 4).unk_28() as usize;
+    let glyph_table = LytRow4::at(object + column_index * 4).unk_28() as usize;
     let glyph_index = read_u16(glyph_table + row_index * 2);
     if glyph_index == 0xFFFF {
         message_row.set_unk_8(0);
@@ -12964,7 +12962,7 @@ pub unsafe fn hbmsyn_note_on(object: usize, column: u32, row: u32, value: u32) {
     platform::call1(FN_80193220, record as u32);
     let first_position = hbmsyn_get_voice_fader(record) as u32;
     let second_position = hbmsyn_get_voice_input(record) as u32;
-    let depth = ((UirLytRow4::at(object + column_index * 4).unk_ac() as i32) >> 0x10) as u32;
+    let depth = ((LytRow4::at(object + column_index * 4).unk_ac() as i32) >> 0x10) as u32;
     let block_byte = read_u8(object + column_index + 0xEC) as u32;
     platform::call5(
         FN_80191260,
@@ -15112,11 +15110,11 @@ pub unsafe fn material_ct(object: usize, resource: usize, block: usize) -> usize
     // halfwords. The resource copy below overwrites all twelve.
     let mut half = 0usize;
     while half < 4 {
-        UirLytRow2::at(object + half * 2).set_unk_24(read_u16(U16_802F5E50 + half * 2));
+        LytRow2::at(object + half * 2).set_unk_24(read_u16(U16_802F5E50 + half * 2));
         half += 1;
     }
     while half < 12 {
-        UirLytRow2::at(object + half * 2).set_unk_24(0x00FF);
+        LytRow2::at(object + half * 2).set_unk_24(0x00FF);
         half += 1;
     }
 
@@ -15131,12 +15129,12 @@ pub unsafe fn material_ct(object: usize, resource: usize, block: usize) -> usize
 
     let mut index = 0usize;
     while index < 12 {
-        UirLytRow2::at(object + index * 2).set_unk_24(UirLytRow2::at(resource + index * 2).unk_14());
+        LytRow2::at(object + index * 2).set_unk_24(LytRow2::at(resource + index * 2).unk_14());
         index += 1;
     }
     index = 0;
     while index < 4 {
-        UirLytRow4::at(object + index * 4).set_unk_3c(UirLytRow4::at(resource + index * 4).unk_2c());
+        LytRow4::at(object + index * 4).set_unk_3c(LytRow4::at(resource + index * 4).unk_2c());
         index += 1;
     }
 
@@ -15212,7 +15210,7 @@ pub unsafe fn material_ct(object: usize, resource: usize, block: usize) -> usize
             let name_index = read_u16(entry) as usize;
             // observed: an 8-byte entry whose signed first word is the offset
             // from the name-table base + 0x0C.
-            let offset = UirLytRow8::at(names + name_index * 8).unk_c();
+            let offset = LytRow8::at(names + name_index * 8).unk_c();
             let name = p32(names)
                 .wrapping_add(0x0C)
                 .wrapping_add(offset as u32) as usize;
@@ -16183,7 +16181,7 @@ pub unsafe fn nw4hbm_lyt_window_animate_self(window: usize, flags: u32) {
         let count = hbm_lyt_window.unk_100() as usize;
         let mut index = 0usize;
         while index < count {
-            let glyph = UirLytRow8::at(array + index * 8).unk_4() as usize;
+            let glyph = LytRow8::at(array + index * 8).unk_4() as usize;
             platform::call1(vtable_method(glyph, 0, 0x1C), p32(glyph));
             index += 1;
         }
@@ -16274,7 +16272,7 @@ pub unsafe fn find_window_pane_by_name_80186410(window: usize, name: u32, recurs
     let count = window_view.unk_100() as usize;
     let mut index = 0usize;
     while index < count {
-        let glyph = UirLytRow8::at(array + index * 8).unk_4() as usize;
+        let glyph = LytRow8::at(array + index * 8).unk_4() as usize;
         if platform::call2(FN_8017E530, p32(glyph + 4), name) != 0 {
             return glyph;
         }
@@ -16376,7 +16374,7 @@ pub unsafe fn nw4hbm_lyt_window_find_animation_link(window: usize, key: u32) -> 
     let count = window_view.unk_100() as usize;
     let mut index = 0usize;
     while index < count {
-        let glyph = UirLytRow8::at(array + index * 8).unk_4() as usize;
+        let glyph = LytRow8::at(array + index * 8).unk_4() as usize;
         let result = platform::call2(vtable_method(glyph, 0, 0x20), p32(glyph), key) as usize;
         if result != 0 {
             return result;
@@ -16413,7 +16411,7 @@ pub unsafe fn nw4hbm_lyt_window_set_animation_enable(window: usize, key: u32, va
     let count = hbm_lyt_window.unk_100() as usize;
     let mut index = 0usize;
     while index < count {
-        let glyph = UirLytRow8::at(array + index * 8).unk_4() as usize;
+        let glyph = LytRow8::at(array + index * 8).unk_4() as usize;
         platform::call3(
             vtable_method(glyph, 0, 0x24),
             p32(glyph),
@@ -16868,7 +16866,7 @@ pub unsafe fn fn_80188580() -> usize {
 /// # Confidence
 /// high - leaf accessor.
 pub unsafe fn fn_80186660(out: usize, base: usize, index: u32) {
-    write_u32(out, UirLytRow4::at(base + index as usize * 4).unk_e4());
+    write_u32(out, LytRow4::at(base + index as usize * 4).unk_e4());
 }
 
 /// Stores four colour bytes at `+0xE4 + index*4`.
@@ -17145,7 +17143,7 @@ pub unsafe fn read_window_record_word_80188540(base: usize, index: u32) -> u32 {
         0
     } else {
         let array = hbm_lyt_window.unk_fc() as usize;
-        UirLytRow8::at(array + index as usize * 8).unk_4()
+        LytRow8::at(array + index as usize * 8).unk_4()
     }
 }
 
@@ -17475,7 +17473,7 @@ pub unsafe fn fn_80186080() -> usize {
 /// high - the guards, writer configuration, colour clamps, alignment
 /// selection and per-line loop are all literal in the listing.
 pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
-    let text_box_fields = UirLytTextBox::at(text_box);
+    let text_box_fields = NwLytTextBox::at(text_box);
     let pane_view = HbmLytTextBox::at(text_box);
     if pane_view.unk_d4().to_bits() == 0
         || pane_view.unk_e0().to_bits() == 0
@@ -17520,9 +17518,9 @@ pub unsafe fn draw_text_box_pane_80185150(text_box: usize, draw_info: u32) {
     let mut primary = crate::platform::GuestLocal::new( [0u8; 4]);
     let mut secondary = crate::platform::GuestLocal::new( [0u8; 4]);
     for index in 0..4 {
-        let channel = UirLytRow2::at(material + index * 2).unk_24() as i16 as i32;
+        let channel = LytRow2::at(material + index * 2).unk_24() as i16 as i32;
         primary[index] = w271_clamp_channel(channel);
-        let channel = UirLytRow2::at(material + index * 2).unk_2c() as i16 as i32;
+        let channel = LytRow2::at(material + index * 2).unk_2c() as i16 as i32;
         secondary[index] = w271_clamp_channel(channel);
     }
     char_writer_set_color_mapping(
@@ -18911,9 +18909,9 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
         if !finish {
             if !skip_default {
                 let default_colours = (0..4).all(|i| {
-                    UirLytRow2::at(object + i * 2).unk_24() == read_u16(U16_802F5E50 + i * 2)
+                    LytRow2::at(object + i * 2).unk_24() == read_u16(U16_802F5E50 + i * 2)
                 });
-                let alpha_full = (0..4).all(|i| UirLytRow2::at(object + i * 2).unk_2c() == 255);
+                let alpha_full = (0..4).all(|i| LytRow2::at(object + i * 2).unk_2c() == 255);
                 let skip = default_colours && alpha_full;
                 if !skip {
                     let stage_index = stage & 0xFF;
@@ -18959,16 +18957,16 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
         let mut index = 0usize;
         while index < ((packed50 >> 18) & 3) as usize {
             if stages[index] != 0 {
-                let angle = UirLytRow20::at(record + index * 0x14).unk_8();
+                let angle = LytRow20::at(record + index * 0x14).unk_8();
                 let cosine = call_f64_f64(FN_80188630, (sin_scale * angle) as f64) as f32;
                 let sine = call_f64_f64(FN_801885B0, (sin_scale * angle) as f64) as f32;
                 let mut matrix = crate::platform::GuestLocal::new( [0f32; 6]);
-                matrix[0] = cosine * UirLytRow20::at(record + index * 0x14).unk_c();
-                matrix[1] = -sine * UirLytRow20::at(record + index * 0x14).unk_10();
+                matrix[0] = cosine * LytRow20::at(record + index * 0x14).unk_c();
+                matrix[1] = -sine * LytRow20::at(record + index * 0x14).unk_10();
                 matrix[2] = read_f32(record + index * 0x14);
-                matrix[3] = sine * UirLytRow20::at(record + index * 0x14).unk_c();
-                matrix[4] = cosine * UirLytRow20::at(record + index * 0x14).unk_10();
-                matrix[5] = UirLytRow20::at(record + index * 0x14).unk_4();
+                matrix[3] = sine * LytRow20::at(record + index * 0x14).unk_c();
+                matrix[4] = cosine * LytRow20::at(record + index * 0x14).unk_10();
+                matrix[5] = LytRow20::at(record + index * 0x14).unk_4();
                 platform::in_frame(0x8018_0560, || unnamed_lyt_material_cpp_set_ind_tex_mtx(index + 1, matrix.as_mut_ptr() as usize));
             }
             index += 1;

@@ -5,15 +5,15 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFileFree};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{PointResultFreeColumn};
 use crate::game::layouts::{PointResultFreeSource};
 use crate::game::layouts::{PointResultColumn};
 use crate::game::layouts::{UirPointResultDateFileFreeRecord2};
-use crate::game::layouts::{UirPointResultDateFileFreeRow28, UirPointResultDateFileFreeRow4};
+use crate::game::layouts::{PointResultDateFileFreeRow28, PointResultDateFileFreeRow4};
 
 
 /// Constructs a `dPointResultDateFile_c` screen in place.
@@ -250,11 +250,11 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
             column_row.set_unk_10(0);
         } else {
             column_row.set_unk_19(1);
-            column_row.set_unk_4(UirPointResultDateFileFreeRow4::at(base + i * 4).unk_18());
+            column_row.set_unk_4(PointResultDateFileFreeRow4::at(base + i * 4).unk_18());
             column_row.set_unk_0(platform::read_u8(base + id + 0x58));
-            column_row.set_unk_8(UirPointResultDateFileFreeRow4::at(base + i * 4).unk_28());
-            column_row.set_unk_10(UirPointResultDateFileFreeRow4::at(base + i * 4).unk_38());
-            column_row.set_unk_c(UirPointResultDateFileFreeRow4::at(base + i * 4).unk_8());
+            column_row.set_unk_8(PointResultDateFileFreeRow4::at(base + i * 4).unk_28());
+            column_row.set_unk_10(PointResultDateFileFreeRow4::at(base + i * 4).unk_38());
+            column_row.set_unk_c(PointResultDateFileFreeRow4::at(base + i * 4).unk_8());
         }
         column_row.set_unk_18(0);
         abi_call2!(crate::platform::rel(0x8063_A8C0), this, id as u32);
@@ -411,7 +411,7 @@ pub unsafe fn upload_point_result_record_block_8063a850(this: usize) {
 /// not emitted.
 pub unsafe fn rebind_point_result_player_anims_8063a680(this: usize) {
     for index in 0..4usize {
-        let id = UirPointResultDateFileFreeRow28::at(this + index * 0x1C).unk_2e0() as usize;
+        let id = PointResultDateFileFreeRow28::at(this + index * 0x1C).unk_2e0() as usize;
         let source = this + id * 4;
         let source_view = PointResultFreeSource::at(source);
         let target = this + 0x2D0 + index * 0x1C;
@@ -478,7 +478,7 @@ pub unsafe fn apply_point_result_player_bits_8063a8c0(this: usize, index: u32) {
     for member in 0..3usize {
         let table = [crate::platform::rel(0x807C_7FC0usize), crate::platform::rel(0x807C_7FD0), crate::platform::rel(0x807C_7FE0)][member];
         let slot = platform::read_u32(table + id * 4) as usize;
-        let object = UirPointResultDateFileFreeRow4::at(this + slot * 4).unk_29c() as usize;
+        let object = PointResultDateFileFreeRow4::at(this + slot * 4).unk_29c() as usize;
         let bit = (flags >> member) & 1;
         LytPane::at(object as usize).set_flags_bb((LytPane::at(object as usize).flags_bb() & 0xFE) | bit);
     }
@@ -523,11 +523,11 @@ pub unsafe fn point_result_date_file_free_initialize_state_on_satge_wait(this: u
     }
 
     for index in 0..4usize {
-        let id = UirPointResultDateFileFreeRow28::at(this + index * 0x1C).unk_2e0() as usize;
+        let id = PointResultDateFileFreeRow28::at(this + index * 0x1C).unk_2e0() as usize;
         abi_call2!(
             0x802A_B7C0,
             point_result_date_file_free.unk_248(),
-            UirPointResultDateFileFreeRow4::at(this + id * 4).unk_24c()
+            PointResultDateFileFreeRow4::at(this + id * 4).unk_24c()
         );
     }
 }

@@ -459,7 +459,7 @@ use crate::game::layouts::{HbmLytTexCoordAry};
 use crate::game::layouts::{MTexBase};
 use crate::game::layouts::{UtCharWriter};
 use crate::game::layouts::{HbmEntryController};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{HbmFrameController};
 use crate::game::layouts::{HbmGroupAnmController};
 use crate::game::layouts::{HbmGuiPaneComponent};
@@ -534,7 +534,7 @@ use crate::game::layouts::{UirMenuObject};
 use crate::game::layouts::{UirMenuChildObject};
 use crate::game::layouts::{UirMenuChild};
 use crate::game::layouts::{UirMenuRecord6};
-use crate::game::layouts::{UirMenuDocument};
+use crate::game::layouts::{AnimationDocument};
 use crate::game::layouts::{UirMenuChunk};
 use crate::game::layouts::{UirMenuOwner4};
 use crate::game::layouts::{UirMenuIcon};
@@ -558,7 +558,7 @@ use crate::game::layouts::{UirMenuNode2};
 use crate::game::layouts::{UirMenuList};
 use crate::game::layouts::{UirMenuArg};
 use crate::game::layouts::{UirMenuAddress};
-use crate::game::layouts::{UirMenuRow2, UirMenuRow4, UirMenuRow8};
+use crate::game::layouts::{MenuRow2, MenuRow4, MenuRow8};
 
 // ---------------------------------------------------------------------------
 // Name tables and callees (called by address; definitions live outside)
@@ -6566,7 +6566,7 @@ pub unsafe fn homebutton_speaker_callback() {
     let channel = value >> 16;
 
     if platform::call1(FN_801E1DD0, channel) != 0 {
-        let widget = UirMenuRow4::at(menu + channel as usize * 4).unk_2ac() as usize;
+        let widget = MenuRow4::at(menu + channel as usize * 4).unk_2ac() as usize;
         if platform::call1(FN_80173860, p32(widget)) != 0 {
             platform::in_frame(0x8017_3510, || controller_play_sound(widget, value & 0xFFFF));
             return;
@@ -7643,7 +7643,7 @@ pub unsafe fn detail_draw_quad_8017ef70(
         while index < 2 {
             words[index * 2] = scale_alpha(platform::read_u32(colours + index * 8), scale);
             words[index * 2 + 1] =
-                scale_alpha(UirMenuRow8::at(colours + index * 8).unk_4(), scale);
+                scale_alpha(MenuRow8::at(colours + index * 8).unk_4(), scale);
             index += 1;
         }
     }
@@ -7733,7 +7733,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
     const TAG_RLIM: u32 = 0x524C_494D;
 
     let document = owner_view.unk_c() as usize;
-    let document_fields = UirMenuDocument::at(document);
+    let document_fields = AnimationDocument::at(document);
     let list = document + document_fields.unk_10() as usize;
     let chunk = list + platform::read_u32(list + index as usize * 4) as usize;
     let chunk_fields = UirMenuChunk::at(chunk);
@@ -7743,7 +7743,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
     let count = chunk_fields.unk_14() as usize;
 
     for chunk_index in 0..count {
-        let node = chunk + UirMenuRow4::at(chunk + chunk_index * 4).unk_18() as usize;
+        let node = chunk + MenuRow4::at(chunk + chunk_index * 4).unk_18() as usize;
         let node_view = HbmChunkNode::at(node);
         let tag = node_view.unk_0();
         let entries = node_view.unk_4() as usize;
@@ -7752,7 +7752,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
             TAG_RLMC => {
                 for entry_index in 0..entries {
                     let entry =
-                        node + UirMenuRow4::at(node + entry_index * 4).unk_8() as usize;
+                        node + MenuRow4::at(node + entry_index * 4).unk_8() as usize;
                         let anim_entry = HbmAnimEntry::at(entry);
                     let value = unnamed_lyt_animation_cpp_get_hermite_curve_value(
                         time,
@@ -7774,7 +7774,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
                 let limit = (target_view.unk_4c() >> 24) & 0xF;
                 for entry_index in 0..entries {
                     let entry =
-                        node + UirMenuRow4::at(node + entry_index * 4).unk_8() as usize;
+                        node + MenuRow4::at(node + entry_index * 4).unk_8() as usize;
                         let anim_entry_2 = HbmAnimEntry::at(entry);
                     if (HbmAnimEntry::at(entry).unk_0() as u32) >= limit {
                         continue;
@@ -7801,7 +7801,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
                 let limit = (target_view.unk_50() >> 28) & 0xF;
                 for entry_index in 0..entries {
                     let entry =
-                        node + UirMenuRow4::at(node + entry_index * 4).unk_8() as usize;
+                        node + MenuRow4::at(node + entry_index * 4).unk_8() as usize;
                         let anim_entry_3 = HbmAnimEntry::at(entry);
                     if (HbmAnimEntry::at(entry).unk_0() as u32) >= limit
                         || anim_entry_3.unk_1() != 0
@@ -7825,7 +7825,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
                 let limit = (target_view.unk_4c() >> 0x12) & 3;
                 for entry_index in 0..entries {
                     let entry =
-                        node + UirMenuRow4::at(node + entry_index * 4).unk_8() as usize;
+                        node + MenuRow4::at(node + entry_index * 4).unk_8() as usize;
                         let anim_entry_4 = HbmAnimEntry::at(entry);
                     if (HbmAnimEntry::at(entry).unk_0() as u32) >= limit {
                         continue;
@@ -8022,7 +8022,7 @@ pub unsafe fn home_button_init(this: usize) {
         home_button.unk_238(),
     );
     for index in 0..4 {
-        UirMenuRow4::at(this + index * 4).set_unk_28c(rectangle[index]);
+        MenuRow4::at(this + index * 4).set_unk_28c(rectangle[index]);
     }
 
     let group = home_button.unk_238() as usize;
@@ -8033,7 +8033,7 @@ pub unsafe fn home_button_init(this: usize) {
     );
 
     for player in 0..4usize {
-        let owner = UirMenuRow4::at(this + player * 4).unk_23c() as usize;
+        let owner = MenuRow4::at(this + player * 4).unk_23c() as usize;
         let owner_view = HbmPlayerOwner::at(owner);
         platform::call2(
             vtable_method(owner, 0, 0x24),
@@ -8068,16 +8068,16 @@ pub unsafe fn home_button_init(this: usize) {
     }
 
     for player in 0..4usize {
-        UirMenuRow4::at(this + player * 4).set_unk_58(0);
-        let widget = UirMenuRow4::at(this + player * 4).unk_2ac() as usize;
+        MenuRow4::at(this + player * 4).set_unk_58(0);
+        let widget = MenuRow4::at(this + player * 4).unk_2ac() as usize;
         controller_set_in_valid_pos(widget);
         controller_clr_kpad_button(widget);
         controller_disconnect();
         controller_clr_battery_flag(widget);
         platform::in_frame(0x8017_31F0, || controller_init_callback(widget));
         controller_init_sound(widget);
-        UirMenuRow4::at(this + player * 4).set_unk_210(read_f32(DAT_802F5D90));
-        UirMenuRow4::at(this + player * 4).set_unk_220(read_f32(DAT_802F5D90));
+        MenuRow4::at(this + player * 4).set_unk_210(read_f32(DAT_802F5D90));
+        MenuRow4::at(this + player * 4).set_unk_220(read_f32(DAT_802F5D90));
     }
 
     let group = home_button.unk_238() as usize;
@@ -8371,7 +8371,7 @@ pub unsafe fn home_button_create(this: usize) {
             let block = platform::call1(FN_80174DF0, 0x24);
             if block != 0 {
                 let group = dialog_group_construct(block as usize);
-                UirMenuRow4::at(this + index * 4).set_unk_23c(p32(group));
+                MenuRow4::at(this + index * 4).set_unk_23c(p32(group));
             }
 
             let layout = home_button.unk_24c() as usize;
@@ -8382,7 +8382,7 @@ pub unsafe fn home_button_create(this: usize) {
                 platform::read_u32(TABLE_P1_DEF_BRLYT + index * 4),
                 0,
             );
-            let group = UirMenuRow4::at(this + index * 4).unk_23c() as usize;
+            let group = MenuRow4::at(this + index * 4).unk_23c() as usize;
             platform::call3(
                 vtable_method(group, 0, 0xC),
                 p32(group),
@@ -8510,7 +8510,7 @@ pub unsafe fn home_button_create(this: usize) {
         let block = platform::call1(FN_80174DF0, 0x48) as usize;
         if block != 0 {
             platform::in_frame(0x8017_3130, || controller_ct(block, player, p32(group)));
-            UirMenuRow4::at(this + player as usize * 4).set_unk_2ac(p32(block));
+            MenuRow4::at(this + player as usize * 4).set_unk_2ac(p32(block));
         }
     }
 
@@ -8527,7 +8527,7 @@ pub unsafe fn home_button_create(this: usize) {
     let mut draw = crate::platform::GuestLocal::new( [0u32; 12]);
     platform::call1(FN_801C04D0, p32(draw.as_mut_ptr() as usize));
     for index in 0..12 {
-        UirMenuRow4::at(this + index * 4).set_unk_25c(draw[index]);
+        MenuRow4::at(this + index * 4).set_unk_25c(draw[index]);
     }
 
     for index in 0..3usize {
@@ -8968,7 +8968,7 @@ unsafe fn call_f64x2(addr: usize, a: f64, b: f64) -> f64 {
 #[inline]
 unsafe fn text_length_after_open_quote(text: usize) -> u32 {
     let mut length = 0u32;
-    while UirMenuRow2::at(text + length as usize * 2).unk_2() != 0x22 {
+    while MenuRow2::at(text + length as usize * 2).unk_2() != 0x22 {
         length += 1;
     }
     length

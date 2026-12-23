@@ -9,8 +9,8 @@ pub use from_bases::*;
 
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
-    use crate::game::layouts::{UirCharacterChangeSelectBaseRow4};
-    use crate::game::layouts::UiStateMgr;
+    use crate::game::layouts::{CharacterChangeSelectBaseRow4};
+    use crate::game::layouts::{UiStateMgr};
     use crate::game::bases::*;
     use crate::game::layouts::{DCharacterChangeSelectBase, FBase, LytPane};
     use crate::game::layouts::{CharacterSelectContents, CharacterSelectModel, CharacterSelectPreview};
@@ -200,7 +200,7 @@ pub unsafe fn character_change_select_base_clear_player_no(screen: usize) {
     if selected >= 0 {
         let manager = character_change_select_base.unk_7c() as usize;
         let contents = CharacterSelectContents::at(manager);
-        let actor = UirCharacterChangeSelectBaseRow4::at(manager + selected as usize * 4).unk_20c() as usize;
+        let actor = CharacterChangeSelectBaseRow4::at(manager + selected as usize * 4).unk_20c() as usize;
         let flags = LytPane::at(actor as usize).flags_bb();
         LytPane::at(actor as usize).set_flags_bb(flags & 0xFE);
 
@@ -644,7 +644,7 @@ pub unsafe fn character_change_select_base_finalize_state_on_stage_wait(screen: 
             contents.set_unk_23c(slot as u32);
             contents.set_unk_248(3);
 
-            let actor = UirCharacterChangeSelectBaseRow4::at(manager + slot * 4).unk_20c() as usize;
+            let actor = CharacterChangeSelectBaseRow4::at(manager + slot * 4).unk_20c() as usize;
             let flags = LytPane::at(actor as usize).flags_bb();
             LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 
@@ -663,7 +663,7 @@ pub unsafe fn character_change_select_base_finalize_state_on_stage_wait(screen: 
         contents_2.set_unk_23c(slot);
         contents_2.set_unk_248(3);
 
-        let actor = UirCharacterChangeSelectBaseRow4::at(manager + slot as usize * 4).unk_20c() as usize;
+        let actor = CharacterChangeSelectBaseRow4::at(manager + slot as usize * 4).unk_20c() as usize;
         let flags = LytPane::at(actor as usize).flags_bb();
         LytPane::at(actor as usize).set_flags_bb(flags & 0xFE | 1);
 

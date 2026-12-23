@@ -7,17 +7,17 @@
 
 use crate::game::stage::*;
 use crate::game::layouts::{DfukidashiInfo};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{DfukidashiPane};
 use crate::game::layouts::{DfukidashiOverride};
 use crate::game::layouts::{DfukidashiBalloon};
 use crate::game::layouts::{DfukidashiSubject};
-use crate::game::layouts::{UirDfukidashiInfoThis};
+use crate::game::layouts::{FukidashiBalloon};
 use crate::game::layouts::{UirDfukidashiInfoLink};
 use crate::game::layouts::{UirDfukidashiInfoManager};
 use crate::game::layouts::{UirDfukidashiInfoColour};
 use crate::game::layouts::{UirDfukidashiInfoMotionState};
-use crate::game::layouts::{UirDfukidashiInfoRow4};
+use crate::game::layouts::{DfukidashiInfoRow4};
 
 
 // ---------------------------------------------------------------------------
@@ -58,7 +58,7 @@ use crate::game::layouts::{UirDfukidashiInfoRow4};
 /// high - every store and both calls are literal; the interface roles follow
 /// the sibling fukidashi bodies in this batch.
 pub unsafe fn dfukidashi_info_ct(this: usize) -> usize {
-    let this_fields = UirDfukidashiInfoThis::at(this);
+    let this_fields = FukidashiBalloon::at(this);
     let info = DfukidashiInfo::at(this);
     this_fields.set_unk_0(0x8031_5358);
  // layout-wrapper vtable
@@ -572,7 +572,7 @@ pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
     let outline = read_u32(W45_COLOR_TABLE_1 + offset);
     let mut index = 0usize;
     while index < 4 {
-        let pane = UirDfukidashiInfoRow4::at(balloon + index * 4).unk_1fc() as usize;
+        let pane = DfukidashiInfoRow4::at(balloon + index * 4).unk_1fc() as usize;
         let vtable = DfukidashiPane::at(pane).unk_0() as usize;
         let setter = read_u32(vtable + 0x28) as usize;
         let mut slot0 = crate::platform::GuestLocal::new( primary);

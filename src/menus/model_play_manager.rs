@@ -5,10 +5,10 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::UiStateMgr;
+use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayManager};
-use crate::game::layouts::LytPane;
+use crate::game::layouts::{LytPane};
 use crate::game::layouts::{ModelPlayCell};
 use crate::game::layouts::{ModelPlayBase};
 use crate::game::layouts::{ModelPlayDestination};
@@ -20,7 +20,7 @@ use crate::game::layouts::{ModelPlayPad};
 use crate::game::layouts::{UirModelPlayManagerEntry};
 use crate::game::layouts::{UirModelPlayManagerRecord};
 use crate::game::layouts::{UirModelPlayManagerManager};
-use crate::game::layouts::{UirModelPlayManagerRow32, UirModelPlayManagerRow4};
+use crate::game::layouts::{ModelPlayManagerRow32, ModelPlayManagerRow4};
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -624,7 +624,7 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
         }
     }
     for index in 0..6usize {
-        UirModelPlayManagerRow32::at(this + index * 0x20).set_unk_9d4(0);
+        ModelPlayManagerRow32::at(this + index * 0x20).set_unk_9d4(0);
     }
 
     let record = abi_call2!(
@@ -877,7 +877,7 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select(this: usize) 
     let mut next = current;
     let world = platform::read_u32(0x8042_9F50) as usize;
     let index = platform::read_u32(0x8042_A464) as usize;
-    let flags = platform::read_u32(UirModelPlayManagerRow4::at(world + index * 4).unk_4() as usize + 0x1C);
+    let flags = platform::read_u32(ModelPlayManagerRow4::at(world + index * 4).unk_4() as usize + 0x1C);
     if flags & 4 != 0 && current == 1 {
         next = 0;
     }
