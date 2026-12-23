@@ -18,7 +18,7 @@ and played through.
 | Menus | Title, file select, player select (`boot` scene) | Pause, map menu, save prompt, game over, settings, staff roll: no scene reaches them |
 | 4 players | `scripts/1-1-4p.press` exists (an unhashed smoke script) | Never run under lockstep |
 | Two-player modes | Scenes C `mp-free`, `mp-coin`: **Ryan's AI holds it** | Leave |
-| Switched playthrough | Not done. `direct` mode runs about 50 times slow (bodies cost no guest cycles, so time-base waits starve); `accounted` mode is a soak test (601 frames in 2,615 s: one full-RAM compare per call) | A mode that runs the bodies live at playable speed, then a run of 1-1 and then of courses, compared by RAM hash with the unswitched replay |
+| Switched playthrough | Not done. `direct` mode runs about 50 times slow (bodies cost no guest cycles, so time-base waits starve); `accounted` mode was a soak test (601 frames in 2,615 s: one full-RAM compare per call). Since `06421dc` only written pages are copied and compared; `accounted` has not been timed again | A mode that runs the bodies live at playable speed, then a run of 1-1 and then of courses, compared by RAM hash with the unswitched replay |
 
 ## Phase 3: replace the Wii engine layers (about 90%)
 
