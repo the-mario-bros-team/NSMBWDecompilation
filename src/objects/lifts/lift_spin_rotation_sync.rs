@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorState, DaLiftSpinRotation, DaLiftSpinRotationSync};
 
 
 /// Binds the actor whose `+0x6F8` key matches `+0x6FC` and selects state
@@ -42,7 +43,7 @@ pub unsafe fn fn_806e0ea0(this: usize) {
     let found = crate::platform::in_frame(crate::platform::rel(0x806E_0DC0u32), || fn_806e0dc0(this));
     if found != 0 {
         fn_806e0e20(this, found);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_DEE8));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DEE8));
     }
 }
 
@@ -170,10 +171,10 @@ pub unsafe fn fn_806e08a0() -> usize {
         // observed: the C prints `func_0x80066fc0()`; the base constructor takes
         // the new object in r3.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u8(actor + 0x3D0, 0);
+        DaLiftSpinRotation::at(actor).set_unk_3d0(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_C428));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        DaLiftSpinRotation::at(actor).set_unk_3f0(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F4);
         abi_call1!(0x8016_9CD0, actor + 0x434);
         abi_call5!(
@@ -257,7 +258,7 @@ pub unsafe fn fn_806e0dc0(this: usize) -> usize {
         if other == 0 {
             return 0;
         }
-        if platform::read_u32(this + 0x6FC) == platform::read_u32(other + 0x6F8) {
+        if DaLiftSpinRotationSync::at(this).unk_6fc() == platform::read_u32(other + 0x6F8) {
             return other;
         }
         index += 1;
@@ -287,7 +288,7 @@ pub unsafe fn fn_806e0dc0(this: usize) -> usize {
 /// # Confidence
 /// high - `lwz`/`stw`/`blr`.
 pub unsafe fn fn_806e0e20(this: usize, source: usize) {
-    platform::write_u32(this + 0x700, platform::read_u32(source));
+    DaLiftSpinRotationSync::at(this).set_unk_700(platform::read_u32(source));
 }
 
 /// Forwards both register arguments to the interface embedded at
