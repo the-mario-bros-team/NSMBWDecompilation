@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameBalloon, FBase};
 use crate::game::layouts::{Unk8082ED60};
+use crate::game::layouts::{DaMiniGameBalloonEntry};
 
 
 /// Advances the mirror sub-object and raises one of two state events.
@@ -108,7 +109,7 @@ pub unsafe fn fn_806f6a50(actor: usize) {
     let value = if entry == 0 {
         0
     } else {
-        platform::read_u32(entry as usize + 0xC)
+        DaMiniGameBalloonEntry::at(entry as usize).unk_c()
     };
     abi_call3!(0x8016_8180, actor + 0x580, value, actor + 0x6E4);
     abi_call2!(0x8016_F130, actor + 0x6E4, actor + 0x714);
