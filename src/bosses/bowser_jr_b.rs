@@ -939,7 +939,7 @@ pub unsafe fn fn_80c30940(manager: usize) {
 /// roles are inferred from their arguments.
 pub unsafe fn fn_80c300e0(handler: usize, object: usize) {
     let owner = platform::read_u32(object + 4) as usize;
-    if platform::read_u8(owner + 0x38C) != 1
+    if DActor::at(owner).kind() != 1
         || platform::call2(0x8005_6CF0, owner as u32, 0x4F) == 0
     {
         platform::call2(0x8009_5950, handler as u32, object as u32);
