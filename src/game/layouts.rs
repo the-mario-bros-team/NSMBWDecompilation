@@ -1124,7 +1124,7 @@ impl DCc {
 #[derive(Clone, Copy)]
 pub struct DEn { pub addr: u32 }
 impl DEn {
-    pub const SIZE: usize = 0x528;
+    pub const SIZE: usize = 0x524;
     pub const OFFSET_VPTR: usize = 0x60;
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
@@ -26807,7 +26807,7 @@ mod tests {
 
     #[test]
     fn d_en_c_layout() {
-        assert_eq!(DEn::SIZE, 0x528);
+        assert_eq!(DEn::SIZE, 0x524);
         assert_eq!(DEn::OFFSET_DEATH_SPEED_X, 0x414);
         assert_eq!(DEn::OFFSET_DEATH_SPEED_Y, 0x418);
         assert_eq!(DEn::OFFSET_DEATH_FALL_LIMIT, 0x41c);

@@ -8,8 +8,7 @@
       "offset": 1316,
       "size": 4,
       "type": "u32",
-      "name": "unk_524",
-      "note": "Inherited field, not yet in the base layout."
+      "name": "unk_524"
     },
     {
       "offset": 1320,

@@ -179,8 +179,8 @@ pub unsafe fn fn_80a404a0(actor: usize) {
 /// When bit 0 of `+0x60C` is clear the base update runs, the `+0xA86` timer is
 /// either served (a `0x80097170` call on the actor position, then the
 /// background collider is entered) or counted down,
-/// and reaching exactly 1 sets the two facing/phase bytes `+0x45D = 1` and
-/// `+0x45C = 0` before the local helper runs. When bit 0 is set the actor is
+/// and reaching exactly 1 sets the in-water byte `+0x45D` to 1 and the byte
+/// `+0x45C` to 0 before the local helper runs. When bit 0 is set the actor is
 /// simply retired through `0x80162510`.
 ///
 /// # Original
