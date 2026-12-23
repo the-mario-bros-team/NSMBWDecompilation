@@ -1,0 +1,16 @@
+{
+  "name": "MenuManagerArray",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 59084,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e6cc",
+      "evidence": "accessed at this offset per element, 0x1 apart",
+      "stride": 1
+    }
+  ]
+}

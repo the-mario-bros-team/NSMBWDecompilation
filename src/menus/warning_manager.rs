@@ -53,6 +53,8 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{G80354e60Data};
+    use crate::game::layouts::{WarningManagerTableArray};
     use crate::game::layouts::{WarningManagerRow4};
     use crate::game::worldmap::*;
     use crate::game::layouts::{DWarningManager};
@@ -276,7 +278,7 @@ pub unsafe fn warning_manager_low_battery_check(object: usize) {
                 continue;
             }
             let table = platform::read_u32(SDA_5658_ARRAY) as usize;
-            let record = platform::read_u32(table + slot * 4 + 4) as usize;
+            let record = WarningManagerTableArray::at(table).unk_4(slot as usize) as usize;
             let pane_view = WarningPane::at(record);
             let id = pane_view.unk_50();
             if id < 0 {
@@ -340,7 +342,7 @@ pub unsafe fn warning_manager_nunchuk_disp_setup(object: usize, index: u32) {
     let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
-        let record = platform::read_u32(table + slot * 4 + 4) as usize;
+        let record = WarningManagerTableArray::at(table).unk_4(slot as usize) as usize;
         let pane_view = WarningPane::at(record);
         let entry = pane_view.unk_4() as usize;
         platform::call1(
@@ -352,7 +354,7 @@ pub unsafe fn warning_manager_nunchuk_disp_setup(object: usize, index: u32) {
     platform::call2(
         W92_FUN_800B3C50,
         manager.unk_440(),
-        platform::read_u32(G_80354E60 + index as usize * 4),
+        G80354e60Data::at(G_80354E60).unk_0(index as usize),
     );
     let _ = vcall1(object + 0xB0C, 0x18, W92_DATA_80374F48 as u32);
 }
@@ -388,7 +390,7 @@ pub unsafe fn warning_manager_yo_ko_disp_setup(object: usize, index: u32) {
     let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
-        let record = platform::read_u32(table + slot * 4 + 4) as usize;
+        let record = WarningManagerTableArray::at(table).unk_4(slot as usize) as usize;
         let pane_view = WarningPane::at(record);
         let entry = pane_view.unk_4() as usize;
         platform::call1(
@@ -400,7 +402,7 @@ pub unsafe fn warning_manager_yo_ko_disp_setup(object: usize, index: u32) {
     platform::call2(
         W92_FUN_800B3C50,
         manager.unk_62c(),
-        platform::read_u32(G_80354E60 + index as usize * 4),
+        G80354e60Data::at(G_80354E60).unk_0(index as usize),
     );
     let _ = vcall1(object + 0xB0C, 0x18, W92_DATA_80374F88 as u32);
 }
@@ -435,7 +437,7 @@ pub unsafe fn warning_manager_other_disp_setup(object: usize, index: u32) {
     let manager = DWarningManager::at(object);
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
-        let record = platform::read_u32(table + slot * 4 + 4) as usize;
+        let record = WarningManagerTableArray::at(table).unk_4(slot as usize) as usize;
         let pane_view = WarningPane::at(record);
         let entry = pane_view.unk_4() as usize;
         platform::call1(
@@ -447,7 +449,7 @@ pub unsafe fn warning_manager_other_disp_setup(object: usize, index: u32) {
     platform::call2(
         W92_FUN_800B3C50,
         manager.unk_254(),
-        platform::read_u32(G_80354E60 + index as usize * 4),
+        G80354e60Data::at(G_80354E60).unk_0(index as usize),
     );
     let _ = vcall1(object + 0xB0C, 0x18, W92_DATA_80374F08 as u32);
 }
@@ -1172,7 +1174,7 @@ pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
         if WarningManagerRow4::at(counts + index * 4).unk_384() <= 0 {
             continue;
         }
-        let owner = platform::read_u32(table + index * 4 + 4) as usize;
+        let owner = WarningManagerTableArray::at(table).unk_4(index as usize) as usize;
         let owner_fields = UirWarningManagerOwner::at(owner);
         let value = owner_fields.unk_10();
         let slot = object + index * 4 + 0xB54;

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ScGameSetupScreenArray, ScGameSetupUnkE8Array};
 use crate::game::bases::*;
 use crate::game::layouts::{DScGameSetup, DScene};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
@@ -230,9 +231,7 @@ pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
         if block_view.unk_e49() != 0 {
             let dest = block_view.unk_ddc() as usize;
             let dest_view = ScGameSetupPane::at(dest);
-            let src = platform::read_u32(
-                game_setup.unk_e8() as usize + i * 4 + 0x26C,
-            ) as usize;
+            let src = ScGameSetupUnkE8Array::at(game_setup.unk_e8() as usize).unk_26c(i as usize) as usize;
             dest_view.set_unk_2c(LytPane::at(src as usize).glb_mtx_03().to_bits());
             dest_view.set_unk_30(LytPane::at(src as usize).glb_mtx_13().to_bits());
             dest_view.set_unk_34(plane);
@@ -269,13 +268,13 @@ pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
 pub unsafe fn rebuild_hint_flags_807aae80() {
     let screen = platform::read_u32(0x8042_9F7C) as usize;
     for offset in 0..0xBu32 {
-        platform::write_u8(screen + 0xAE0 + offset as usize, 0);
+        ScGameSetupScreenArray::at(screen).set_unk_ae0(offset as usize, 0);
     }
 
     let manager = platform::read_u32(0x8042_A040) + 0x20;
     for i in 0..9u32 {
         if abi_call2!(0x800C_E6A0, manager, i) != 0 {
-            platform::write_u8(screen + 0xAE1 + i as usize, 1);
+            ScGameSetupScreenArray::at(screen).set_unk_ae1(i as usize, 1);
         }
     }
 

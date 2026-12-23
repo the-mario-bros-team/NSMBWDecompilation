@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PointResultDateFileFreeBaseArray, PointResultDateFileFreeRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFileFree};
@@ -251,7 +252,7 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
         } else {
             column_row.set_unk_19(1);
             column_row.set_unk_4(PointResultDateFileFreeRow4::at(base + i * 4).unk_18());
-            column_row.set_unk_0(platform::read_u8(base + id + 0x58));
+            column_row.set_unk_0(PointResultDateFileFreeBaseArray::at(base).unk_58(id as usize));
             column_row.set_unk_8(PointResultDateFileFreeRow4::at(base + i * 4).unk_28());
             column_row.set_unk_10(PointResultDateFileFreeRow4::at(base + i * 4).unk_38());
             column_row.set_unk_c(PointResultDateFileFreeRow4::at(base + i * 4).unk_8());
@@ -263,7 +264,7 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
     let mut staging = crate::platform::GuestLocal::new( [0u8; 0x70]);
     let staging_base = staging.as_mut_ptr() as usize;
     for k in 0..4usize {
-        let want = platform::read_u32(crate::platform::rel(0x807C_7F70) + k * 4); // {0, 1, 3, 2}
+        let want = PointResultDateFileFreeRelArray::at(crate::platform::rel(0x807C_7F70)).unk_0(k as usize); // {0, 1, 3, 2}
         for i in 0..4usize {
             let record = this + 0x2CC + i * 0x1C;
             let record_fields = UirPointResultDateFileFreeRecord2::at(record);

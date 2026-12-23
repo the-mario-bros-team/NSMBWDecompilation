@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{MagicData};
 use crate::game::layouts::DMj2dHeader;
 use crate::game::stage::*;
 // The header's magic bytes, `"SMNE"`.
@@ -28,7 +29,7 @@ const WORLD_FLAG_BITS: u32 = 16;
 pub unsafe fn mj2d_header_initialize(this: usize) {
     platform::call3(MEMSET_WRAPPER, this as u32, 0, DMj2dHeader::SIZE as u32);
     for byte in 0..4 {
-        write_u8(this + DMj2dHeader::OFFSET_MAGIC + byte, read_u8(MAGIC + byte));
+        write_u8(this + DMj2dHeader::OFFSET_MAGIC + byte, MagicData::at(MAGIC).unk_0(byte as usize));
     }
     let header = DMj2dHeader::at(this);
     header.set_version(HEADER_VERSION);

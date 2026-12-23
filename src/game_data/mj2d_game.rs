@@ -12,6 +12,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DefaultPlayerIdsData};
 use crate::game::layouts::DMj2dGame;
 use crate::game::stage::*;
 use crate::game::stage::{
@@ -343,7 +344,7 @@ pub unsafe fn mj2d_game_initialize(this: usize) {
         platform::call4(ON_COURSE_DATA_FLAG, record, world, UNK_COURSE_38, UNK_COURSE_38_FLAGS);
     }
     for player in 0..PLAYERS {
-        let id = read_u32(DEFAULT_PLAYER_IDS + player as usize * 4);
+        let id = DefaultPlayerIdsData::at(DEFAULT_PLAYER_IDS).unk_0(player as usize);
         platform::call3(SET_PLR_ID, record, player, id);
         platform::call3(SET_PLR_MODE, record, player, 0);
         platform::call3(SET_REST, record, player, INITIAL_LIVES);

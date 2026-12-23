@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{TimeUpRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DTimeUp};
@@ -183,7 +184,7 @@ pub unsafe fn time_up_execute_state_disp_wait(screen: usize) {
     for player in 0..4 {
         let pane = TimeUpRow4::at(screen + player * 4).unk_248();
         // observed: 0x807C8438 holds 0x0A, 0x0C, 0x0D, 0x0D.
-        let message = platform::read_u32(crate::platform::rel(0x807C_8438) + player * 4);
+        let message = TimeUpRelArray::at(crate::platform::rel(0x807C_8438)).unk_0(player as usize);
         abi_call5!(0x800C_9A60, pane, encoding, 1000, message, 0);
     }
     screen_fields.set_unk_25a(0);

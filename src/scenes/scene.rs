@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{GSceneFlag5988Data};
 use crate::game::scene::*;
 use crate::game::layouts::DResetManage;
 
@@ -53,9 +54,9 @@ pub unsafe fn scene_base_construct(this: usize) -> usize {
     platform::write_u8(G_SCENE_FLAG_5787, 0);
     platform::call1(0x800B_3A20, VTABLE_BASE_SCENE);
     platform::write_u8(G_SCENE_FLAG_5988, 0);
-    platform::write_u8(G_SCENE_FLAG_5988 + 1, 0);
-    platform::write_u8(G_SCENE_FLAG_5988 + 2, 0);
-    platform::write_u8(G_SCENE_FLAG_5988 + 3, 0);
+    GSceneFlag5988Data::at(G_SCENE_FLAG_5988).set_unk_1(0);
+    GSceneFlag5988Data::at(G_SCENE_FLAG_5988).set_unk_2(0);
+    GSceneFlag5988Data::at(G_SCENE_FLAG_5988).set_unk_3(0);
     this
 }
 

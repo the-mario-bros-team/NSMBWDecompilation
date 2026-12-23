@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PreGameArrayArray, PreGameRelArray};
 use crate::game::bosses::*;
 use crate::game::layouts::{DPreGame};
 use crate::game::layouts::{LytPane};
@@ -76,10 +77,10 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
         let mut count_a = 0usize;
         let mut count_b = 0usize;
         for slot in 0..4 {
-            let id = platform::read_u32(crate::platform::rel(0x80C5_9108) + slot * 4);
+            let id = PreGameRelArray::at(crate::platform::rel(0x80C5_9108)).unk_0(slot as usize);
             let actor_index = platform::call1(0x8006_0110, id) as usize;
             if platform::read_u32(0x8035_4E50 + actor_index * 4) != 0 {
-                let table_index = platform::read_u32(crate::platform::rel(0x80C5_9248) + id as usize * 4) as usize;
+                let table_index = PreGameRelArray::at(crate::platform::rel(0x80C5_9248)).unk_0(id as usize) as usize;
                 let target =
                     PreGameRow4::at(manager + table_index * 4).unk_294() as usize;
                 for component in 0..3 {
@@ -99,7 +100,7 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
         }
 
         // observed: 0x80C59258 indexes the count of restored actors.
-        let table_index = platform::read_u32(crate::platform::rel(0x80C5_9258) + count_a * 4) as usize;
+        let table_index = PreGameRelArray::at(crate::platform::rel(0x80C5_9258)).unk_0(count_a as usize) as usize;
         pre_game.set_unk_2f0(count_a as u32);
         let selected = PreGameRow4::at(manager + table_index * 4).unk_294() as usize;
         let launch_a = pre_game.unk_2b4() as usize;
@@ -112,7 +113,7 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
         let launch_b_y = part_launch.unk_30();
         let launch_b_z = part_launch.unk_34();
         // observed: 0x80C5926C indexes the count of restored wing slots.
-        let wing_index = platform::read_u32(crate::platform::rel(0x80C5_926C) + count_b * 4) as usize;
+        let wing_index = PreGameRelArray::at(crate::platform::rel(0x80C5_926C)).unk_0(count_b as usize) as usize;
         let wing = PreGameRow4::at(manager + wing_index * 4).unk_294() as usize;
         let wing_fields = UirPreGameWing::at(wing);
         part_launch.set_unk_2c(f32::from_bits(wing_fields.unk_2c()));
@@ -271,7 +272,7 @@ pub unsafe fn pre_game_set_player_rest(actor: usize) {
 
     let mut index = 0usize;
     while index < 4 {
-        let key = platform::read_u32(crate::platform::rel(0x80C5_9108) + index * 4);
+        let key = PreGameRelArray::at(crate::platform::rel(0x80C5_9108)).unk_0(index as usize);
 
         // 0x80354E60 maps the slot key to a row, 0x80354E90 holds the model
         // handle for that row.
@@ -279,8 +280,8 @@ pub unsafe fn pre_game_set_player_rest(actor: usize) {
         let column = platform::read_u32(0x8035_4E60 + row * 4) as usize;
         let mut handle = crate::platform::GuestLocal::new( [platform::read_u32(0x8035_4E90 + column * 4)]);
 
-        let second = platform::read_u32(crate::platform::rel(0x80C5_9118) + index * 4);
-        let third = platform::read_u32(crate::platform::rel(0x80C5_9128) + index * 4);
+        let second = PreGameRelArray::at(crate::platform::rel(0x80C5_9118)).unk_0(index as usize);
+        let third = PreGameRelArray::at(crate::platform::rel(0x80C5_9128)).unk_0(index as usize);
         platform::call4(
             0x800B_3B60,
             handle.as_mut_ptr() as u32,
@@ -497,7 +498,7 @@ pub unsafe fn try_trigger_pre_game_action_80c4fc70(actor: usize) -> u32 {
         let mut index = 0i32;
         let mut offset = 0usize;
         while index < 4 {
-            let owner = platform::read_u32(array + offset + 4) as usize;
+            let owner = PreGameArrayArray::at(array).unk_4(offset as usize) as usize;
             let object = vcall0(owner + 0x5C, 0x28) as usize;
 
             if vcall2(object, 0x10, object as u32, 0x8037_1870) == 0
