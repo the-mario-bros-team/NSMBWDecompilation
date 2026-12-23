@@ -598,7 +598,7 @@ pub unsafe fn da_en_beans_kuribo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - guard, both calls and the returned pointer are literal.
-pub unsafe fn fn_80a0ee70(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_beans_kuribo_create_80a0ee70(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -608,7 +608,7 @@ pub unsafe fn fn_80a0ee70(this: usize, mode: i32) -> usize {
     this
 }
 
-/// Second copy of the destructor fn_80a0ee70, with the same behaviour.
+/// Second copy of the destructor da_en_beans_kuribo_create_80a0ee70, with the same behaviour.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0eed0` at `0x80A0EED0` (92 bytes)
@@ -623,14 +623,14 @@ pub unsafe fn fn_80a0ee70(this: usize, mode: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80a0ee70`].
+/// Same two calls as [`da_en_beans_kuribo_create_80a0ee70`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-identical body to [`fn_80a0ee70`].
-pub unsafe fn fn_80a0eed0(this: usize, mode: i32) -> usize {
+/// high - byte-identical body to [`da_en_beans_kuribo_create_80a0ee70`].
+pub unsafe fn da_en_beans_kuribo_create_80a0eed0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -724,7 +724,7 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal, but the two string helpers are identified by
 /// their call shape rather than by name.
-pub unsafe fn fn_80a0f100(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_beans_kuribo_post_delete(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -761,12 +761,12 @@ pub unsafe fn fn_80a0f100(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80a0f1c0(first: u32, second: u32) {
+pub unsafe fn da_en_beans_kuribo_draw_80a0f1c0(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of fn_80a0f1c0, using a different interface slot.
+/// Second forwarder of da_en_beans_kuribo_draw_80a0f1c0, using a different interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0f1f0` at `0x80A0F1F0` (48 bytes)
@@ -784,8 +784,8 @@ pub unsafe fn fn_80a0f1c0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80a0f1c0`]; only the address differs.
-pub unsafe fn fn_80a0f1f0(first: u32, second: u32) {
+/// low - identical to [`da_en_beans_kuribo_draw_80a0f1c0`]; only the address differs.
+pub unsafe fn da_en_beans_kuribo_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -813,7 +813,7 @@ pub unsafe fn fn_80a0f1f0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - every call, argument and store is literal.
-pub unsafe fn fn_80a0d5b0(actor: usize) -> u32 {
+pub unsafe fn da_en_beans_kuribo_draw_80a0d5b0(actor: usize) -> u32 {
     let kuribo = DaEnBeansKuribo::at(actor);
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);

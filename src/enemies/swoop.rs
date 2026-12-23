@@ -770,7 +770,7 @@ pub unsafe fn da_en_basa_execute_state_group_wait(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned pointer are literal.
-pub unsafe fn fn_80a0cf90(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_basa_create_80a0cf90(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -780,7 +780,7 @@ pub unsafe fn fn_80a0cf90(this: usize, mode: i32) -> usize {
     this
 }
 
-/// Same teardown as fn_80a0cf90, returning the object.
+/// Same teardown as da_en_basa_create_80a0cf90, returning the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0cff0` at `0x80A0CFF0` (92 bytes)
@@ -795,15 +795,15 @@ pub unsafe fn fn_80a0cf90(this: usize, mode: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80a0cf90`].
+/// Same two calls as [`da_en_basa_create_80a0cf90`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-identical body to [`fn_80a0cf90`]; the export prints the same
+/// high - byte-identical body to [`da_en_basa_create_80a0cf90`]; the export prints the same
 /// guard and calls.
-pub unsafe fn fn_80a0cff0(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_basa_create_80a0cff0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -922,7 +922,7 @@ pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the control flow is explicit, but the string-helper identities are
 /// inferred from their use.
-pub unsafe fn fn_80a0d230(object: usize, name: usize) -> bool {
+pub unsafe fn da_en_basa_post_delete(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -959,12 +959,12 @@ pub unsafe fn fn_80a0d230(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80a0d2f0(first: u32, second: u32) {
+pub unsafe fn da_en_basa_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Same forwarder as fn_80a0d2f0, through the second interface slot.
+/// Same forwarder as da_en_basa_draw, through the second interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d320` at `0x80A0D320` (48 bytes)
@@ -982,8 +982,8 @@ pub unsafe fn fn_80a0d2f0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80a0d2f0`]; only the address differs.
-pub unsafe fn fn_80a0d320(first: u32, second: u32) {
+/// low - identical to [`da_en_basa_draw`]; only the address differs.
+pub unsafe fn da_en_basa_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

@@ -1563,7 +1563,7 @@ pub unsafe fn fn_80a00eb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, call order and `> 0` test are explicit.
-pub unsafe fn fn_80a03150(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_akoya_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -2274,12 +2274,12 @@ pub unsafe fn fn_80a01900(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the shuffle and the `addi r12, r5, 0x18` are literal; the hidden
 /// `r12` is modelled by `interface_call`, which reads the embedded descriptor.
-pub unsafe fn fn_80a03270(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_akoya_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second `0x802DCBFC` forwarder, byte-identical to [`fn_80a03270`].
+/// Second `0x802DCBFC` forwarder, byte-identical to [`s_f_state_id_da_en_akoya_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a032a0` at `0x80A032A0` (48 bytes)
@@ -2297,8 +2297,8 @@ pub unsafe fn fn_80a03270(first: u32, second: u32) {
 /// Both words must be valid for the target helper.
 ///
 /// # Confidence
-/// medium - the instruction sequence is identical to [`fn_80a03270`].
-pub unsafe fn fn_80a032a0(first: u32, second: u32) {
+/// medium - the instruction sequence is identical to [`s_f_state_id_da_en_akoya_execute_state`].
+pub unsafe fn s_f_state_id_da_en_akoya_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

@@ -198,7 +198,7 @@ pub unsafe fn fn_80a35b10(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`fn_80a35b10`].
-pub unsafe fn fn_80a35b70(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_chorobon_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -286,7 +286,7 @@ pub unsafe fn fn_80a35be0() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a35cd0(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_chorobon_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -324,7 +324,7 @@ pub unsafe fn fn_80a35cd0(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80a35db0(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_chorobon_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -358,13 +358,13 @@ pub unsafe fn fn_80a35db0(name_object: usize, other: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a35e70(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_chorobon_execute_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`fn_80a35e70`].
+/// Second copy of the deleting-destructor forwarder [`s_f_state_id_da_en_chorobon_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a35ea0` at `0x80A35EA0` (48 bytes)
@@ -383,7 +383,7 @@ pub unsafe fn fn_80a35e70(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80a35ea0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_chorobon_finalize_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);

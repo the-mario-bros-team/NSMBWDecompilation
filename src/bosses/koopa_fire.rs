@@ -634,7 +634,7 @@ pub unsafe fn fn_806baeb0(this: usize, value: u16) -> u32 {
 /// # Confidence
 /// high - the 92-byte extent only adds a second, redundant `beq` on `r3`
 /// (`4182000c` at `0x806BC2D4`) before the `0x8015_F800` call; the reachable
-/// behaviour is identical to [`fn_806b1380`].
+/// behaviour is identical to [`da_kazan_mgr_create`].
 pub unsafe fn fn_806bc2b0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);

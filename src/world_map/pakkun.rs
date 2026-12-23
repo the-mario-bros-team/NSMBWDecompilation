@@ -98,7 +98,7 @@ pub unsafe fn da_wm_pakkun_ctor(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - all four callees, the guard and the free condition are literal.
-pub unsafe fn fn_80793110(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_pakkun_dtor(this: usize, free: i32) -> usize {
     let pakkun = DaWmPakkun::at(this);
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x74C, crate::platform::rel(0x8064_B270u32), 0x38, 5);

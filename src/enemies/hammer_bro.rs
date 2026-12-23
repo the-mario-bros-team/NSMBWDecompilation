@@ -1,8 +1,8 @@
 //! daEnHammerBros_c: the Hammer Bro enemy (unit hammer_bro). Its file holds 19 functions.
-//! Its two state descriptors are 0x80358004 (entered on contact, see fn_80a6f450) and 0x80352CB4 (the exit state, entered from state 2 of the sway machine).
+//! Its two state descriptors are 0x80358004 (entered on contact, see da_en_hammer_bros_hit_callback_ice) and 0x80352CB4 (the exit state, entered from state 2 of the sway machine).
 //! Animations played: jump_st (da_en_hammer_bros_initialize_state_jump_st) and throw (fn_80a6f770).
 //! The actor carries a model, an animation holder, an allocator, a mtx pair for aiming, an effect and a sway pair of angles.
-//! Start at da_en_hammer_bros_execute_state_air_attack for the per-frame sway and the two-state action machine, da_en_hammer_bros_c_class_init for construction, fn_80a6f450 for the contact callback.
+//! Start at da_en_hammer_bros_execute_state_air_attack for the per-frame sway and the two-state action machine, da_en_hammer_bros_c_class_init for construction, da_en_hammer_bros_hit_callback_ice for the contact callback.
 
 #![allow(unused_imports)]
 
@@ -346,7 +346,7 @@ pub unsafe fn fn_80a6f3b0(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - every read, store and virtual call is explicit.
-pub unsafe fn fn_80a6f450(actor: usize, _unused: u32, collision: usize) -> u32 {
+pub unsafe fn da_en_hammer_bros_hit_callback_ice(actor: usize, _unused: u32, collision: usize) -> u32 {
     let bro = DaEnHammerBros::at(actor);
     let en = DEn::at(actor);
     let fbase = DBase::at(actor);
@@ -512,7 +512,7 @@ pub unsafe fn fn_80a6f7f0(actor: usize) {
 ///
 /// # Confidence
 /// high - byte-for-byte identical to [`fn_80a6ed10`].
-pub unsafe fn fn_80a70140(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_hammer_bros_create_80a70140(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -545,7 +545,7 @@ pub unsafe fn fn_80a70140(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-for-byte identical to [`fn_80a6ed10`].
-pub unsafe fn fn_80a701a0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_hammer_bros_create_80a701a0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -671,7 +671,7 @@ pub unsafe fn fn_80a70300(node: usize) -> usize {
 ///
 /// # Confidence
 /// high - both helpers are identified by their bodies (`strrchr`, `strcmp`).
-pub unsafe fn fn_80a703e0(this: usize, name: usize) -> bool {
+pub unsafe fn da_en_hammer_bros_post_delete(this: usize, name: usize) -> bool {
     let mut right = name;
     let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -705,7 +705,7 @@ pub unsafe fn fn_80a703e0(this: usize, name: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a704a0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_hammer_bros_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -731,7 +731,7 @@ pub unsafe fn fn_80a704a0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a704d0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_hammer_bros_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

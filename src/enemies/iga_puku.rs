@@ -1148,7 +1148,7 @@ pub unsafe fn fn_80a83af0() -> u32 {
 ///
 /// Five unrolled steps, each invoking the `+0xC` slot of the owner found at
 /// `object + 0x30`, then a recursive call on the sixth owner. This is the same
-/// algorithm as [`fn_80a50580`]; the raw code shows the slot is entered with
+/// algorithm as [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`]; the raw code shows the slot is entered with
 /// `r3 = *(object + 0x30)`.
 ///
 /// # Original
@@ -1189,7 +1189,7 @@ pub unsafe fn fn_80a83be0(object: usize) -> usize {
 
 /// Compares the object's `:`-suffixed name with a candidate name.
 ///
-/// Same trim-then-compare shape as [`da_en_crasher_post_delete`]: `0x802E1C40` searches for
+/// Same trim-then-compare shape as [`s_f_state_id_da_en_crasher_is_same_name`]: `0x802E1C40` searches for
 /// `0x3A` (`:`) in each string, and the two suffixes are then compared with
 /// `0x802E1AB4`.
 ///

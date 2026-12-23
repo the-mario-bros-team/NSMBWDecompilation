@@ -2,7 +2,7 @@
 //! It has two variants (flags bit 0): the variant word sets the travel direction (angle step of plus or minus 0x800) and the starting speed.
 //! The spawned flag (flags bit 4) decides whether the board releases itself when its rider is gone or has landed (da_spana_execute_state_wait).
 //! Its states are switched through the state holder at +0x394 with descriptors 0x80831228 and 0x808311E8.
-//! Start at da_spana_execute_state_move (the per-frame camera-following update) and fn_8073b6a0 (the start-of-life reset).
+//! Start at da_spana_execute_state_move (the per-frame camera-following update) and da_spana_set_death_info_ice_break (the start-of-life reset).
 
 #![allow(unused_imports)]
 
@@ -274,7 +274,7 @@ pub unsafe fn da_spana_c_class_init() -> usize {
 /// # Confidence
 /// medium - all constants and offsets are literal; the `0x8008C3E0` prototype
 /// and the `+0x434`/`+0x454` role are inferred from the surrounding bodies.
-pub unsafe fn fn_8073b6a0(actor: usize) {
+pub unsafe fn da_spana_set_death_info_ice_break(actor: usize) {
     let sp = DaSpana::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -440,7 +440,7 @@ pub unsafe fn fn_8073be40(actor: usize) {
 /// # Confidence
 /// high - same instruction sequence as [`light_water_destroy_name_state`], verified against the raw
 /// words.
-pub unsafe fn fn_8073c120(this: usize, free: i32) -> usize {
+pub unsafe fn da_spana_create_8073c120(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -498,7 +498,7 @@ pub unsafe fn fn_8073c120(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8073c240(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_spana_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -550,6 +550,6 @@ pub unsafe fn fn_8073c240(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8073c270(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_spana_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

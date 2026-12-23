@@ -552,7 +552,7 @@ pub unsafe fn fn_80af9b40(this: u32, count: u32) -> u32 {
 /// # Confidence
 /// high - byte-identical to [`fn_80af9b40`]; the 4-byte size difference is
 /// alignment padding only.
-pub unsafe fn da_en_sakasa_togezo_create(this: u32, count: u32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_sakasa_togezo_destruct(this: u32, count: u32) -> u32 {
     if this != 0 {
         call2(S_STATE_ID_DT, this, 0);
         if (count as i32) > 0 {
@@ -605,7 +605,7 @@ pub unsafe fn fn_80af9c00() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled tests and the recursive tail are literal.
-pub unsafe fn fn_80af9cf0(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_sakasa_togezo_super_id(this: usize) -> usize {
     let mut current = this;
     for _ in 0..5 {
         let node = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -616,7 +616,7 @@ pub unsafe fn fn_80af9cf0(this: usize) -> usize {
         }
         current = node;
     }
-    platform::in_frame(crate::platform::rel(0x80AF_9CF0u32), || fn_80af9cf0(current))
+    platform::in_frame(crate::platform::rel(0x80AF_9CF0u32), || s_f_state_virtual_id_da_en_sakasa_togezo_super_id(current))
 }
 
 /// Second `:`-suffix name predicate, identical in shape to
@@ -642,7 +642,7 @@ pub unsafe fn fn_80af9cf0(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two scans and the comparison are literal.
-pub unsafe fn da_en_sakasa_togezo_post_delete(this: usize, name: u32) -> bool {
+pub unsafe fn s_f_state_id_da_en_sakasa_togezo_is_same_name(this: usize, name: u32) -> bool {
     let colon = call2(STRRCHR, name, 0x3A);
     let expected = if colon != 0 { colon + 1 } else { name };
     let vtable = platform::read_u32(this) as usize;
@@ -673,11 +673,11 @@ pub unsafe fn da_en_sakasa_togezo_post_delete(this: usize, name: u32) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn da_en_sakasa_togezo_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_sakasa_togezo_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
-/// Second copy of the deleting-destructor forwarder [`da_en_sakasa_togezo_draw`].
+/// Second copy of the deleting-destructor forwarder [`s_f_state_id_da_en_sakasa_togezo_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af9ec0` at `0x80AF9EC0` (48 bytes)
@@ -696,8 +696,8 @@ pub unsafe fn da_en_sakasa_togezo_draw(param_1: u32, param_2: u32) {
 /// it.
 ///
 /// # Confidence
-/// medium - byte-identical to [`da_en_sakasa_togezo_draw`]; the hidden operand is not
+/// medium - byte-identical to [`s_f_state_id_da_en_sakasa_togezo_execute_state`]; the hidden operand is not
 /// modelled.
-pub unsafe fn da_en_sakasa_togezo_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_sakasa_togezo_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

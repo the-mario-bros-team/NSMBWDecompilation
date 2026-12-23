@@ -42,7 +42,7 @@ pub unsafe fn fn_8078b5b0(this: usize, arg: u32) -> u32 {
     }
 }
 
-/// Releases a destroyed object of the class torn down by [`fn_80787ae0`].
+/// Releases a destroyed object of the class torn down by [`da_wm_boss_base_dtor`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8078b620` at `0x8078B620` (88 bytes)
@@ -57,16 +57,16 @@ pub unsafe fn fn_8078b5b0(this: usize, arg: u32) -> u32 {
 /// `object`, unchanged.
 ///
 /// # Side effects
-/// Calls [`fn_80787ae0`]`(object, 0)` and, when `free > 0`, `0x80162920`.
+/// Calls [`da_wm_boss_base_dtor`]`(object, 0)` and, when `free > 0`, `0x80162920`.
 ///
 /// # Safety
 /// `object` must be null or a live object of the matching class.
 ///
 /// # Confidence
 /// high - the null guard and both calls are literal.
-pub unsafe fn fn_8078b620(object: usize, free: i32) -> usize {
+pub unsafe fn da_wm_boss_larry_dtor(object: usize, free: i32) -> usize {
     if object != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || fn_80787ae0(object, 0));
+        crate::platform::in_frame(crate::platform::rel(0x8078_7AE0u32), || da_wm_boss_base_dtor(object, 0));
         if free > 0 {
             abi_call1!(0x8016_2920, object);
         }

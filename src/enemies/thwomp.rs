@@ -613,7 +613,7 @@ pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
 
 /// First deleting destructor of the skeleton in front of the `jugem` actor.
 ///
-/// Same guard/teardown shape as [`fn_80a50430`]: `0x8015F800(state, 0)` and,
+/// Same guard/teardown shape as [`s_f_state_virtual_id_da_en_dokan_pakkun_down_destruct`]: `0x8015F800(state, 0)` and,
 /// for a positive `mode`, the storage release `0x802B9280`.
 ///
 /// # Original
@@ -720,7 +720,7 @@ pub unsafe fn fn_80a54cd0() -> u32 {
 ///
 /// Five unrolled steps invoking the `+0xC` slot of `owner = *(object + 0x30)`,
 /// then a recursive call on the sixth owner. Same algorithm as
-/// [`fn_80a50580`].
+/// [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a54dc0` at `0x80A54DC0` (224 bytes)
@@ -760,7 +760,7 @@ pub unsafe fn fn_80a54dc0(object: usize) -> usize {
 
 /// Compares the `jugem` skeleton object's `:`-suffixed name with a candidate.
 ///
-/// Same trim-then-compare shape as [`fn_80a50660`].
+/// Same trim-then-compare shape as [`s_f_state_id_da_en_dokan_pakkun_down_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a54ea0` at `0x80A54EA0` (136 bytes)

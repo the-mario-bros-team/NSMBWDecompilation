@@ -1240,7 +1240,7 @@ pub unsafe fn da_en_king_killer_create(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80aafcb0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_king_killer_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -1265,7 +1265,7 @@ pub unsafe fn fn_80aafcb0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80aafce0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_king_killer_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 

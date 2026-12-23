@@ -2266,7 +2266,7 @@ pub unsafe fn fn_80a61d60(actor: usize) {
 ///
 /// Clears the registered state through `0x8015F800` and, only for a positive
 /// `mode`, runs the extra dispose call `0x802B9280`; the state pointer is
-/// returned unchanged. Byte-identical to [`fn_80a610c0`].
+/// returned unchanged. Byte-identical to [`s_f_state_id_da_en_gake_noko_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a65350` at `0x80A65350` (88 bytes)
@@ -2323,7 +2323,7 @@ pub unsafe fn fn_80a65350(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is identical to [`fn_80a65350`].
-pub unsafe fn fn_80a653b0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gesso_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -2360,7 +2360,7 @@ pub unsafe fn fn_80a65410() -> u32 {
 /// Every step reads the child at `+0x30`, calls vtable slot `+0x0C` on it,
 /// and stops when that predicate becomes non-zero. If five consecutive
 /// children fail, the search recurses on the next child. This is the
-/// `gessoMini` copy of [`fn_80a61270`]; the export prints it as five nested
+/// `gessoMini` copy of [`s_f_state_virtual_id_da_en_gake_noko_super_id`]; the export prints it as five nested
 /// `if` blocks instead of a loop.
 ///
 /// # Original
@@ -2383,7 +2383,7 @@ pub unsafe fn fn_80a65410() -> u32 {
 /// # Confidence
 /// medium - the five-step unrolling is explicit; the predicate owner is
 /// outside this lane.
-pub unsafe fn fn_80a65500(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gesso_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -2399,7 +2399,7 @@ pub unsafe fn fn_80a65500(node: usize) -> usize {
     if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
         return current;
     }
-    platform::in_frame(crate::platform::rel(0x80A6_5500u32), || fn_80a65500(AgOwnerChainNode::at(current as usize).owner() as usize))
+    platform::in_frame(crate::platform::rel(0x80A6_5500u32), || s_f_state_virtual_id_da_en_gesso_super_id(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.
@@ -2407,7 +2407,7 @@ pub unsafe fn fn_80a65500(node: usize) -> usize {
 /// The body calls `strrchr` (`0x802E1C40`) on the supplied name and on the
 /// object's own name obtained through vtable `+0x20`, then compares the two
 /// suffixes with `strcmp` (`0x802E1AB4`). Same predicate as
-/// [`fn_80a61350`], duplicated for the `gessoMini` table.
+/// [`s_f_state_id_da_en_gake_noko_is_same_name`], duplicated for the `gessoMini` table.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a655e0` at `0x80A655E0` (136 bytes)
@@ -2431,7 +2431,7 @@ pub unsafe fn fn_80a65500(node: usize) -> usize {
 /// # Confidence
 /// medium - the flow and both string helpers are explicit; the state-name
 /// role is inferred from the neighbouring callbacks.
-pub unsafe fn fn_80a655e0(object: usize, state_name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_gesso_is_same_name(object: usize, state_name: usize) -> bool {
     let mut suffix = state_name as u32;
     let colon = call2(STRRCHR, state_name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -2465,7 +2465,7 @@ pub unsafe fn fn_80a655e0(object: usize, state_name: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a656a0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gesso_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -2491,7 +2491,7 @@ pub unsafe fn fn_80a656a0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a656d0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gesso_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

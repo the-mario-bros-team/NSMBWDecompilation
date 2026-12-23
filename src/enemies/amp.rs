@@ -316,7 +316,7 @@ pub unsafe fn fn_80a1a9f0(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`fn_80a1a9f0`].
-pub unsafe fn fn_80a1aa50(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_birikyu_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -377,7 +377,7 @@ pub unsafe fn fn_80a1aab0() -> u32 {
 /// # Confidence
 /// medium - the loop and the two dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a1aba0(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_birikyu_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -415,7 +415,7 @@ pub unsafe fn fn_80a1aba0(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
 /// `strrchr`/`strcmp` pair, exactly as recorded for [`da_en_big_hanachan_post_delete`].
-pub unsafe fn fn_80a1ac80(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_birikyu_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -450,12 +450,12 @@ pub unsafe fn fn_80a1ac80(name_object: usize, other: usize) -> bool {
 /// # Confidence
 /// low - the visible call is exact, but the hidden `r12` operand is not
 /// modelled, the same limitation recorded for the wave-99 forwarders.
-pub unsafe fn fn_80a1ad40(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_birikyu_execute_state(state: u32, object: u32) {
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
-/// Second, byte-identical copy of [`fn_80a1ad40`].
+/// Second, byte-identical copy of [`s_f_state_id_da_en_birikyu_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1ad70` at `0x80A1AD70` (48 bytes)
@@ -470,13 +470,13 @@ pub unsafe fn fn_80a1ad40(state: u32, object: u32) {
 /// Tail-jumps through `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a1ad40`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_birikyu_execute_state`].
 ///
 /// # Confidence
-/// low - body matches [`fn_80a1ad40`] byte for byte; the hidden operand is not
+/// low - body matches [`s_f_state_id_da_en_birikyu_execute_state`] byte for byte; the hidden operand is not
 /// modelled.
-pub unsafe fn fn_80a1ad70(state: u32, object: u32) {
-    // observed: same modelled r12 this-adjust convention as fn_80a1ad40.
+pub unsafe fn s_f_state_id_da_en_birikyu_finalize_state(state: u32, object: u32) {
+    // observed: same modelled r12 this-adjust convention as s_f_state_id_da_en_birikyu_execute_state.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
 

@@ -1541,7 +1541,7 @@ pub unsafe fn da_en_hanachan_post_delete(object: usize, name: usize) -> bool {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6ee30`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_guru_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
@@ -1567,7 +1567,7 @@ pub unsafe fn da_en_hanachan_draw(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80a6ee30`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_guru_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`

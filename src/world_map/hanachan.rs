@@ -996,7 +996,7 @@ pub unsafe fn fn_80764e00(this: usize) {
 ///
 /// # Confidence
 /// high - the null gate, teardown order and free condition are explicit.
-pub unsafe fn fn_807646d0(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_hanachan_dtor(this: usize, free: i32) -> usize {
     let demo = DWmDemoActor::at(this);
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0xDE8, crate::platform::rel(0x8076_4690u32), 0x38, 5);

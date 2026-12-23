@@ -260,7 +260,7 @@
 //! [`fn_8076a8b0`]/[`fn_8076ae20`], the three type-walk loops
 //! [`da_wm_kino_balloon_balloon_remove`]/[`da_wm_kino_balloon_balloon_appear`]/[`da_wm_kino_balloon_undef_808_d8720`] and the sibling
 //! constructor/destructor trio [`da_wm_kinoko1up_ctor`]/[`da_wm_kinoko_base_ctor`]/
-//! [`fn_8076b4a0`]. Start with [`fn_807696d0`] (the arming gate) and
+//! [`da_wm_kinoko_base_dtor`]. Start with [`fn_807696d0`] (the arming gate) and
 //! [`da_wm_kino_balloon_create_model`] (the model binding).
 //! Wave 62 adds 30 functions from the `0x8060` bucket, the member tails of
 //! three course/menu screens whose tables were recorded in waves 12-14: the
@@ -275,7 +275,7 @@
 //! pattern shared by the three screens.
 //! Wave 63 adds 28 functions from the `0x806F` bucket. Three clusters: the
 //! `manjirou` lift actor's remaining bodies (`0x806F0BC0..0x806F1560`) - the
-//! motion reset/aim writers [`fn_806f0bc0`]/[`fn_806f0d00`], the rolling-wheel
+//! motion reset/aim writers [`da_manta_do_delete`]/[`fn_806f0d00`], the rolling-wheel
 //! angle history [`fn_806f1110`]/[`fn_806f1140`]/[`fn_806f1170`] and the
 //! start/exit handlers [`da_manta_execute_state_fly_rise`]/[`da_manta_execute_state_fly_wait`]/[`da_manta_execute_state_fly_fall`]; the
 //! respawn spawner (`0x806F1D70..0x806F1FD0`) that turns its `+0x39C` records
@@ -1157,9 +1157,9 @@
 //! see `docs/COVERAGE_WAVE88_BASES.md`.
 //!
 //! Wave 89 adds 30 functions from the `0x8078` bucket. Three clusters: the
-//! shared teardown [`fn_80787ae0`] of the [`da_wm_boss_base_ctor`] actor plus its six
-//! release wrappers ([`fn_8078b620`], [`fn_8078b840`], [`fn_8078ba60`],
-//! [`fn_8078bc80`], [`fn_8078beb0`], [`fn_8078c0d0`]); the `character_SV`
+//! shared teardown [`da_wm_boss_base_dtor`] of the [`da_wm_boss_base_ctor`] actor plus its six
+//! release wrappers ([`da_wm_boss_larry_dtor`], [`da_wm_boss_lemmy_dtor`], [`da_wm_boss_ludwig_dtor`],
+//! [`da_wm_boss_morton_dtor`], [`da_wm_boss_roy_dtor`], [`da_wm_boss_wendy_dtor`]); the `character_SV`
 //! object at `0x8078C260..0x8078C990` (the in-place constructor
 //! [`da_wm_bros_ctor`], the animation binder [`fn_8078c6d0`], the attach helper
 //! [`fn_8078c790`], the class-name table search [`fn_8078c840`] and the
@@ -1183,10 +1183,10 @@
 //! pose update [`fn_807922c0`], variant binding [`fn_80792320`] and animation
 //! start [`fn_80792520`]); the walking piranha plant
 //! (`g3d/pakkun_walk.brres`; constructor [`da_wm_pakkun_ctor`], destructor
-//! [`fn_80793110`], loader [`da_wm_pakkun_create_model`], model select [`fn_80793470`],
+//! [`da_wm_pakkun_dtor`], loader [`da_wm_pakkun_create_model`], model select [`fn_80793470`],
 //! animation attach [`fn_80793570`] and animation start [`fn_80793630`]); and
 //! the ivy/vine actor (`g3d/model.brres` with `cobTsuta`; constructor
-//! [`da_wm_pakkun_head_ctor`], destructor [`fn_80793e90`], loader [`da_wm_pakkun_head_create_model`], pose
+//! [`da_wm_pakkun_head_ctor`], destructor [`da_wm_pakkun_head_dtor`], loader [`da_wm_pakkun_head_create_model`], pose
 //! reset [`fn_80794400`], transform attach [`da_wm_pakkun_head_calc_model`], start-up
 //! [`fn_80794540`] and placement offset [`fn_80794630`]). The paired-single
 //! bodies of the same window (`0x80790280`, `0x80792570`, `0x807946D0`) and the
@@ -1208,7 +1208,7 @@
 //! siblings at `0x8079E4E0..0x8079EDD0`; the three small layout/state bodies
 //! `0x8079F260..0x8079F320`; and the `g3d/fugu.brres` actor
 //! (`character_SV`; constructor [`da_wm_puku_ctor`], destructor
-//! [`fn_8079fc50`], loader [`da_wm_puku_create_model`]). The truncated body `0x80794BF0`
+//! [`da_wm_puku_dtor`], loader [`da_wm_puku_create_model`]). The truncated body `0x80794BF0`
 //! (Ghidra prints only `halt_baddata`) and the state machine `0x80794980` that
 //! consumes its result were deferred; see `docs/COVERAGE_WAVE91_BASES.md`.
 //! Wave 92 adds 30 functions from the `0x8065` bucket, two clusters. The
@@ -1468,7 +1468,7 @@
 //! `0x807883E0..0x8078A410` (mode setters, the ride placement
 //! [`fn_807885d0`], the placement-table query [`fn_80789b10`], the two
 //! animation drivers [`fn_80789b80`]/[`fn_80789c60`], the lean integrator
-//! [`fn_8078a170`] and the destructor [`fn_8078a410`]). The
+//! [`fn_8078a170`] and the destructor [`da_wm_boss_iggy_dtor`]). The
 //! `character_SV` GQR bodies `0x80780010..0x80782050`, the truncated
 //! `0x8078B5B0`/`0x8078BE30`/`0x8078C060` family and the ABI-mangled broom
 //! placement `0x8078B120`/`0x8078B1D0` stay out; see

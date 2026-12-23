@@ -96,7 +96,7 @@ pub unsafe fn fn_80a90c20(actor: usize) {
     }
 }
 
-/// Second copy of the common state callback at [`fn_80a909c0`].
+/// Second copy of the common state callback at [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a91280` at `0x80A91280` (88 bytes)
@@ -117,7 +117,7 @@ pub unsafe fn fn_80a90c20(actor: usize) {
 /// `state` must be a live `fState` record when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a909c0`].
+/// high - identical to [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
 pub unsafe fn fn_80a91280(state: u32, mode: i32) -> u32 {
     if state != 0 {
         call2(FN_8015F800, state, 0);
@@ -128,7 +128,7 @@ pub unsafe fn fn_80a91280(state: u32, mode: i32) -> u32 {
     state
 }
 
-/// Third copy of the common state callback at [`fn_80a909c0`].
+/// Third copy of the common state callback at [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a912e0` at `0x80A912E0` (92 bytes)
@@ -149,7 +149,7 @@ pub unsafe fn fn_80a91280(state: u32, mode: i32) -> u32 {
 /// `state` must be a live `fState` record when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a909c0`].
+/// high - identical to [`s_f_state_id_da_en_jimen_f_pakkun_destruct`].
 pub unsafe fn fn_80a912e0(state: u32, mode: i32) -> u32 {
     if state != 0 {
         call2(FN_8015F800, state, 0);

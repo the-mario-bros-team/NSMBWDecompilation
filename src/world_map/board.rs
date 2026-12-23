@@ -499,7 +499,7 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
 /// high - the vtable word, the `+0x1EC` indirect call and every offset are
 /// literal. The nested `if (param_1 != 0)` around the last three calls is a
 /// duplicated null test of the already-checked `this`, so it is not repeated.
-pub unsafe fn fn_8075c3b0(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_board_dtor(this: usize, free: i32) -> usize {
     let board = DaWmBoard::at(this);
     let demo = DWmDemoActor::at(this);
     if this != 0 {

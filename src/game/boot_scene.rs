@@ -1557,7 +1557,7 @@ pub unsafe fn fn_8015c410(boot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the branch, the fade accessor and the byte store are literal.
-pub unsafe fn fn_8015c560(boot: usize) -> u32 {
+pub unsafe fn sc_boot_pre_execute(boot: usize) -> u32 {
     if crate::game::scene::scene_base_update(boot) == 0 {
         return 0;
     }
@@ -1675,7 +1675,7 @@ pub unsafe fn fn_8015c4b0() -> u32 {
 /// compiler's inlined null checks on the member addresses; they cannot fail for
 /// a non-null `boot`, which is why the release calls are unconditional here,
 /// matching the existing `0x8015C2A0`/`0x8015C300` translations.
-pub unsafe fn fn_8015c370(boot: usize, free: i32) -> usize {
+pub unsafe fn sc_boot_dt(boot: usize, free: i32) -> usize {
     if boot != 0 {
         write_global_word(G_BOOT_OBJECT, 0);
         let _ = platform::call2(W281_FN_8015F9F0, (boot + 0xC8) as u32, 0);

@@ -1,8 +1,8 @@
 //! daEnUnizoo_c: the Unizo enemy (unit urchin), a 0x670-byte dEn_c actor built by da_en_unizoo_c_class_init (no parameter, calls dEn_c ctor 0x80094E80).
 //! It owns a model (body_mdl, brres unizo or unizoBig chosen by variant) with a chr animation and a texture-pattern holder.
-//! States: Wait (0x80B78EB8), Udmove (0x80B78EF8) and Lrmove (0x80B78F38), entered from fn_80b16060; DieFall and IceBreakFall are the death states.
-//! Per-frame flow: fn_80b162c0 is the move handler (defer, scale, node matrix, state-gated helpers); da_en_unizoo_execute_state_ice_break_fall is the band/yaw handler.
-//! Start at da_en_unizoo_c_class_init (constructor) and fn_80b16060 (spawn-record setup and state entry); fn_80b16ce0 binds the model and animations.
+//! States: Wait (0x80B78EB8), Udmove (0x80B78EF8) and Lrmove (0x80B78F38), entered from da_en_unizoo_create_80b16060; DieFall and IceBreakFall are the death states.
+//! Per-frame flow: da_en_unizoo_execute is the move handler (defer, scale, node matrix, state-gated helpers); da_en_unizoo_execute_state_ice_break_fall is the band/yaw handler.
+//! Start at da_en_unizoo_c_class_init (constructor) and da_en_unizoo_create_80b16060 (spawn-record setup and state entry); fn_80b16ce0 binds the model and animations.
 
 #![allow(unused_imports)]
 
@@ -419,7 +419,7 @@ pub unsafe fn da_en_unizoo_execute_state_ice_break_fall(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the return are literal in the export.
-pub unsafe fn fn_80b18580(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_unizoo_create_80b18580(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -429,7 +429,7 @@ pub unsafe fn fn_80b18580(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Second copy of the registration/dispose callback fn_80b18580.
+/// Second copy of the registration/dispose callback da_en_unizoo_create_80b18580.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b185e0` at `0x80B185E0` (92 bytes)
@@ -450,8 +450,8 @@ pub unsafe fn fn_80b18580(state: usize, mode: i32) -> usize {
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - the export is the same sequence as [`fn_80b18580`].
-pub unsafe fn fn_80b185e0(state: usize, mode: i32) -> usize {
+/// high - the export is the same sequence as [`da_en_unizoo_create_80b18580`].
+pub unsafe fn da_en_unizoo_create_80b185e0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -567,7 +567,7 @@ pub unsafe fn fn_80b18740(node: usize) -> usize {
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
 /// `strrchr`/`strcmp`, but the `+0x20` name accessor is inferred from the
 /// call shape.
-pub unsafe fn fn_80b18820(name_object: usize, other: usize) -> bool {
+pub unsafe fn da_en_unizoo_post_delete(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -603,7 +603,7 @@ pub unsafe fn fn_80b18820(name_object: usize, other: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b188e0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_unizoo_draw_80b188e0(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -629,7 +629,7 @@ pub unsafe fn fn_80b188e0(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b18910(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_unizoo_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -831,7 +831,7 @@ pub unsafe fn fn_80b17670(actor: usize) {
 ///
 /// # Confidence
 /// high - the `lwzu`/`bctrl` sequence and the literal return are exact.
-pub unsafe fn fn_80b16580(this: usize) -> u32 {
+pub unsafe fn da_en_unizoo_draw_80b16580(this: usize) -> u32 {
     w131_vt(this + 0x54C, 0x14);
     1
 }
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_80b171b0(this: usize) {
 /// # Confidence
 /// high - the export recovers the whole body; the three descriptor probes and
 /// both `3.0` products are literal.
-pub unsafe fn fn_80b162c0(this: usize) -> u32 {
+pub unsafe fn da_en_unizoo_execute(this: usize) -> u32 {
     let unz = DaEnUnizoo::at(this);
     let multi = DActorMultiState::at(this);
     let act = DActor::at(this);
@@ -1310,7 +1310,7 @@ pub unsafe fn fn_80b162c0(this: usize) -> u32 {
 /// state descriptors to `0x80B78EB8/0x80B78EF8/0x80B78F38` (the specification
 /// page prints `0x80B68Exx`; the `lis 0x80B7` + `addi -0x7158` pair at
 /// `0x80B1607C/0x80B16098` wins).
-pub unsafe fn fn_80b16060(this: usize) -> u32 {
+pub unsafe fn da_en_unizoo_create_80b16060(this: usize) -> u32 {
     let unz = DaEnUnizoo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1776,7 +1776,7 @@ pub unsafe fn fn_80b16ba0(this: usize) {
 /// # Confidence
 /// high - six direct calls, both literal node names and the `0.25f` bias are
 /// present in the raw stream, including the swapped `+0x5F4`/`+0x5F0` order.
-pub unsafe fn fn_80b16a80(this: usize, _r4: u32, holder: usize, node_index: u32) {
+pub unsafe fn da_en_unizoo_pre_create(this: usize, _r4: u32, holder: usize, node_index: u32) {
     let node = call1(RES_MDL_GET_RES_NODE_8023B300, node_index) as usize;
     let name_offset = platform::read_u32(node + 8);
     let name = if name_offset != 0 {

@@ -844,7 +844,7 @@ pub unsafe fn da_en_wrturn_c_class_init() -> usize {
 ///
 /// # Confidence
 /// medium - identical to [`fn_80b22b40`].
-pub unsafe fn fn_80b28ac0(first: u32, second: u32) {
+pub unsafe fn da_en_wrturn_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -867,7 +867,7 @@ pub unsafe fn fn_80b28ac0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// medium - identical to [`fn_80b22b40`].
-pub unsafe fn fn_80b28af0(first: u32, second: u32) {
+pub unsafe fn da_en_wrturn_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -896,7 +896,7 @@ pub unsafe fn fn_80b28af0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the null guard, the sign test and the two calls are literal.
-pub unsafe fn fn_80b289a0(record: u32, mode: i32) -> u32 {
+pub unsafe fn da_en_wrturn_create_80b289a0(record: u32, mode: i32) -> u32 {
     if record != 0 {
         call2(S_STATE_ID_DT, record, 0);
         if mode > 0 {
@@ -934,7 +934,7 @@ pub unsafe fn fn_80b289a0(record: u32, mode: i32) -> u32 {
 /// # Confidence
 /// high - both registrations, the swapped counts, the four releases and the
 /// flag test are literal; `0x80A00200` is passed as a pointer, never called.
-pub unsafe fn fn_80b28710(this: usize, flag: i32) -> usize {
+pub unsafe fn da_en_wrturn_destruct(this: usize, flag: i32) -> usize {
     let wrturn = DaEnWrturn::at(this);
     if this == 0 {
         return this;

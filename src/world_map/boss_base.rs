@@ -182,7 +182,7 @@ pub unsafe fn fn_8078a280() {
 /// # Confidence
 /// high - every store and call is literal, and the vtable, array shape and
 /// offsets match the wave-88 constructor [`da_wm_boss_base_ctor`].
-pub unsafe fn fn_80787ae0(object: usize, free: i32) -> usize {
+pub unsafe fn da_wm_boss_base_dtor(object: usize, free: i32) -> usize {
     let boss_base = DaWmBossBase::at(object);
     let demo = DWmDemoActor::at(object);
     if object != 0 {

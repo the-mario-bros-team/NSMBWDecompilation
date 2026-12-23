@@ -290,7 +290,7 @@ pub unsafe fn fn_80747af0(actor: usize) {
     );
 }
 
-/// Second destructor twin of [`fn_807476b0`].
+/// Second destructor twin of [`da_waki_ankoh_create`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80747e20` at `0x80747E20` (88 bytes)

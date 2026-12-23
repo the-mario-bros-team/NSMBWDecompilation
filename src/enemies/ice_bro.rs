@@ -320,9 +320,9 @@ pub unsafe fn fn_80a7db70(state: usize, mode: u32) -> usize {
 /// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
-/// high - identical flow to [`fn_80a7d2d0`].
+/// high - identical flow to [`s_f_state_id_da_en_ibaramushi_execute_state`].
 pub unsafe fn fn_80a7dc90(state: u32, object: u32) {
-    // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
+    // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
@@ -344,8 +344,8 @@ pub unsafe fn fn_80a7dc90(state: u32, object: u32) {
 /// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
-/// high - identical flow to [`fn_80a7d2d0`].
+/// high - identical flow to [`s_f_state_id_da_en_ibaramushi_execute_state`].
 pub unsafe fn fn_80a7dcc0(state: u32, object: u32) {
-    // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
+    // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

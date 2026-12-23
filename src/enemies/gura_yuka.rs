@@ -898,7 +898,7 @@ pub unsafe fn da_en_gura_yuka_destruct(actor: usize, free_flag: i32) -> usize {
 /// # Confidence
 /// high - the installer names this address and the body matches the shared
 /// state-callback shape.
-pub unsafe fn fn_80a6e350(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_gura_yuka_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -929,7 +929,7 @@ pub unsafe fn fn_80a6e350(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6e470(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gura_yuka_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -955,7 +955,7 @@ pub unsafe fn fn_80a6e470(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a6e4a0(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gura_yuka_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

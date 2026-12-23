@@ -161,7 +161,7 @@ pub unsafe fn fn_807a1170() {
 /// # Confidence
 /// high - the null guard, the four teardown calls and the free condition are
 /// literal.
-pub unsafe fn fn_8079fc50(this: usize, flags: i32) -> usize {
+pub unsafe fn da_wm_puku_dtor(this: usize, flags: i32) -> usize {
     let puku = DaWmPuku::at(this);
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x744, crate::platform::rel(0x8064_B270u32), 0x38, 1);

@@ -1965,7 +1965,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a964e0(this: usize, angle: i32) -> u3
 ///
 /// # Confidence
 /// high - the guard, the comma-operator order and both calls are literal.
-pub unsafe fn fn_80af4bf0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_remocon_cannon_create_80af4bf0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1996,7 +1996,7 @@ pub unsafe fn fn_80af4bf0(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80af4d10(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_remocon_cannon_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -2022,7 +2022,7 @@ pub unsafe fn fn_80af4d10(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80af4d40(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_remocon_cannon_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

@@ -351,7 +351,7 @@ pub unsafe fn da_en_teresa_execute_state_recover(this: usize) {
 ///
 /// # Confidence
 /// high - the two calls and the guard are literal.
-pub unsafe fn fn_80b0e310(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_teresa_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -382,14 +382,14 @@ pub unsafe fn fn_80b0e310(node: usize, count: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0e430(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_teresa_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second 48-byte state-destructor forwarder of the `larry` block.
 ///
-/// Byte-for-byte the same body as [`fn_80b0e430`].
+/// Byte-for-byte the same body as [`s_f_state_id_da_en_teresa_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0e460` at `0x80B0E460` (48 bytes)
@@ -404,13 +404,13 @@ pub unsafe fn fn_80b0e430(param_1: u32, param_2: u32) {
 /// Calls the indirect jump stub `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80b0e430`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_teresa_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b0e460(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_teresa_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

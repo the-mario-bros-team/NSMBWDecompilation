@@ -11940,7 +11940,7 @@ pub unsafe fn fn_80172a50(this: usize) {
 ///
 /// # Confidence
 /// high - both guards and the release call are literal.
-pub unsafe fn fn_801722f0(this: usize, flags: u32) -> usize {
+pub unsafe fn homebutton_gui_pane_component_dt(this: usize, flags: u32) -> usize {
     if this != 0 && (flags as i32) > 0 {
         platform::call1(FN_802B9280, p32(this));
     }

@@ -386,7 +386,7 @@ pub unsafe fn da_en_toge_met_execute_state_die_break(this: usize) {
 ///
 /// # Confidence
 /// high - the callback shape is identical to the other translated pairs.
-pub unsafe fn fn_80b12bc0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_toge_met_create_80b12bc0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -418,8 +418,8 @@ pub unsafe fn fn_80b12bc0(state: usize, mode: i32) -> usize {
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - the instruction sequence matches [`fn_80b12bc0`] exactly.
-pub unsafe fn fn_80b12c20(state: usize, mode: i32) -> usize {
+/// high - the instruction sequence matches [`da_en_toge_met_create_80b12bc0`] exactly.
+pub unsafe fn da_en_toge_met_create_80b12c20(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -536,7 +536,7 @@ pub unsafe fn fn_80b12d80(node: usize) -> usize {
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
 /// `strrchr`/`strcmp`, but the `+0x20` name accessor is inferred from the
 /// call shape.
-pub unsafe fn fn_80b12e60(name_object: usize, other: usize) -> bool {
+pub unsafe fn da_en_toge_met_post_delete(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -571,7 +571,7 @@ pub unsafe fn fn_80b12e60(name_object: usize, other: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b12f20(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_toge_met_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -597,7 +597,7 @@ pub unsafe fn fn_80b12f20(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80b12f50(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_toge_met_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

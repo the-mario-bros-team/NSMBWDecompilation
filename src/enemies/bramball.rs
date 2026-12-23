@@ -1841,7 +1841,7 @@ pub unsafe fn fn_80a7cf70(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the flow is explicit and identical to [`fn_80a7cf70`].
-pub unsafe fn fn_80a7cfd0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_ibaramushi_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1877,7 +1877,7 @@ pub unsafe fn fn_80a7cfd0(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// medium - the five-step unrolling is explicit; the recursion terminates at
 /// a parent/owner query whose name is outside this lane.
-pub unsafe fn fn_80a7d130(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_ibaramushi_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1893,12 +1893,12 @@ pub unsafe fn fn_80a7d130(node: usize) -> usize {
     if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
         return current;
     }
-    platform::in_frame(crate::platform::rel(0x80A7_D130u32), || fn_80a7d130(AgOwnerChainNode::at(current as usize).owner() as usize))
+    platform::in_frame(crate::platform::rel(0x80A7_D130u32), || s_f_state_virtual_id_da_en_ibaramushi_super_id(AgOwnerChainNode::at(current as usize).owner() as usize))
 }
 
 /// Compares the state-name suffix after the last `:` with a supplied name.
 ///
-/// The body is the same predicate as [`da_en_fire_snake_post_delete`]: `strrchr` on both names
+/// The body is the same predicate as [`s_f_state_id_da_en_fire_snake_is_same_name`]: `strrchr` on both names
 /// followed by `strcmp` on the suffixes.
 ///
 /// # Original
@@ -1923,7 +1923,7 @@ pub unsafe fn fn_80a7d130(node: usize) -> usize {
 /// # Confidence
 /// medium - the flow is explicit; the state-name role is inferred from the
 /// adjacent `daEnIcicle_c` block.
-pub unsafe fn fn_80a7d210(object: usize, state_name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_ibaramushi_is_same_name(object: usize, state_name: usize) -> bool {
     let mut suffix = state_name as u32;
     let colon = call2(STRRCHR, state_name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -2324,14 +2324,14 @@ pub unsafe fn fn_80a7d040() -> u32 {
 ///
 /// # Confidence
 /// high - the three-argument forward is literal.
-pub unsafe fn fn_80a7d2d0(state: u32, object: u32) {
-    // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
+pub unsafe fn s_f_state_id_da_en_ibaramushi_execute_state(state: u32, object: u32) {
+    // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
 
 /// Second state-destructor forwarder of the `daEnIcicle_c` block.
 ///
-/// Byte-identical to [`fn_80a7d2d0`]; the state table registers two distinct
+/// Byte-identical to [`s_f_state_id_da_en_ibaramushi_execute_state`]; the state table registers two distinct
 /// callback addresses that share this body.
 ///
 /// # Original
@@ -2350,9 +2350,9 @@ pub unsafe fn fn_80a7d2d0(state: u32, object: u32) {
 /// Same modelled `r12` convention as [`da_en_himan_bros_pre_draw`].
 ///
 /// # Confidence
-/// high - identical flow to [`fn_80a7d2d0`].
-pub unsafe fn fn_80a7d300(state: u32, object: u32) {
-    // observed: hidden r12 this-adjust pointer, as in fn_80a6ee30; modelled by interface_call.
+/// high - identical flow to [`s_f_state_id_da_en_ibaramushi_execute_state`].
+pub unsafe fn s_f_state_id_da_en_ibaramushi_finalize_state(state: u32, object: u32) {
+    // observed: hidden r12 this-adjust pointer, as in s_f_state_id_da_en_guru_execute_state; modelled by interface_call.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }
 
@@ -2381,7 +2381,7 @@ pub unsafe fn fn_80a7d300(state: u32, object: u32) {
 /// # Confidence
 /// high - the copy direction is proven by the reversed `(src, dst)` pair at the
 /// start and end of every branch.
-pub unsafe fn da_en_ibaramushi_post_create(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
+pub unsafe fn fn_80a7c7d0(this: usize, part: u32, out_mtx_slot: *mut *mut f32) {
     let fbase = FBase::at(this);
     let mut mtx = crate::platform::GuestLocal::new( [0u32; 12]);
     let mut tmp = crate::platform::GuestLocal::new( [0u32; 12]);

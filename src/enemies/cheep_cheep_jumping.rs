@@ -909,7 +909,7 @@ pub unsafe fn fn_80a99d30(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical to [`da_en_jugem_body_create_80a959a0`].
-pub unsafe fn fn_80a9a430(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_jump_puku_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -943,8 +943,8 @@ pub unsafe fn fn_80a9a430(node: usize, count: i32) -> usize {
 /// `node` must be a live object when non-zero.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a9a430`].
-pub unsafe fn da_en_jump_puku_create(node: usize, count: i32) -> usize {
+/// high - identical to [`s_f_state_id_da_en_jump_puku_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_jump_puku_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1053,7 +1053,7 @@ pub unsafe fn fn_80a9a510() -> u32 {
 ///
 /// # Confidence
 /// high - the five-step nesting and the recursive tail are explicit.
-pub unsafe fn fn_80a9a600(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_jump_puku_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1063,7 +1063,7 @@ pub unsafe fn fn_80a9a600(node: usize) -> usize {
         }
         current = owner;
     }
-    platform::in_frame(crate::platform::rel(0x80A9_A600u32), || fn_80a9a600(current))
+    platform::in_frame(crate::platform::rel(0x80A9_A600u32), || s_f_state_virtual_id_da_en_jump_puku_super_id(current))
 }
 
 /// Compares the part of an object name after the last `:` with a supplied
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_80a9a600(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result.
-pub unsafe fn da_en_jump_puku_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_jump_puku_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, suffix as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1352,7 +1352,7 @@ pub unsafe fn fn_80a98c10(actor: usize) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_jump_puku_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_jump_puku_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1378,7 +1378,7 @@ pub unsafe fn da_en_jump_puku_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_jump_puku_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_jump_puku_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

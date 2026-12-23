@@ -2,7 +2,7 @@
 //! States: Wait (wait clip, da_en_mist_man_initialize_state_wait/da_en_mist_man_execute_state_wait), Mist_St (da_en_mist_man_initialize_state_mist_st/da_en_mist_man_execute_state_mist_st), Mist (da_en_mist_man_initialize_state_mist/da_en_mist_man_execute_state_mist), Mist_Ed (da_en_mist_man_initialize_state_mist_ed/da_en_mist_man_execute_state_mist_ed).
 //! Death and damage states: FumiDmg (dead_01, da_en_mist_man_initialize_state_fumi_dmg/da_en_mist_man_execute_state_fumi_dmg), Vanish (dead_02, da_en_mist_man_initialize_state_vanish/da_en_mist_man_execute_state_vanish), IceBreak (dead_02 second entry, da_en_mist_man_initialize_state_ice_break/da_en_mist_man_execute_state_ice_break).
 //! Breath, haze and float effects are EGG::Effect sub-objects on the actor; the death record at +0x414 is filled by fn_80ac8850, fn_80ac8980 or fn_80ac8a90.
-//! Start at fn_80ac8140 (entry, enters Mist), da_en_mist_man_c_class_init (construction) and fn_80ac82b0 (resources).
+//! Start at da_en_mist_man_create_80ac8140 (entry, enters Mist), da_en_mist_man_c_class_init (construction) and fn_80ac82b0 (resources).
 
 #![allow(unused_imports)]
 
@@ -1048,7 +1048,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
 /// medium - every store and call is literal; the field roles are named from
 /// the bound/scale values, and the binders at `0x80AC82B0`/`0x80AC84D0`
 /// take `this` implicitly through `r3` in the export.
-pub unsafe fn fn_80ac8140(this: usize) -> u32 {
+pub unsafe fn da_en_mist_man_create_80ac8140(this: usize) -> u32 {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1789,7 +1789,7 @@ pub unsafe fn da_en_mist_man_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the identity return are literal.
-pub unsafe fn fn_80aca9a0(node: usize, count: i32) -> usize {
+pub unsafe fn da_en_mist_man_create_80aca9a0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1820,7 +1820,7 @@ pub unsafe fn fn_80aca9a0(node: usize, count: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80acaac0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_mist_man_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1841,13 +1841,13 @@ pub unsafe fn fn_80acaac0(param_1: u32, param_2: u32) {
 /// Calls the indirect jump stub `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80acaac0`].
+/// Same modelled `r12` convention as [`da_en_mist_man_draw`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80acaaf0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_mist_man_pre_draw(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

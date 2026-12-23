@@ -358,7 +358,7 @@ pub unsafe fn fn_80b092c0() -> usize {
 
 /// Five-link `+0x30` chain walker of the `0x6A8` family.
 ///
-/// Same shape as [`fn_80a08260`]: each candidate calls its vtable slot `+0x0C`
+/// Same shape as [`s_f_state_virtual_id_da_en_barnar_super_id`]: each candidate calls its vtable slot `+0x0C`
 /// with itself; a non-zero answer returns the *previous* object, and after five
 /// zero answers the walk recurses on the last link's `+0x30`.
 ///

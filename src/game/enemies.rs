@@ -1432,7 +1432,7 @@
 //! [`register_kuribo_states`] to see how a state table is built, then
 //! [`alloc_kuribo_actor`] and [`da_en_land_barrel_execute_state_air_1st`] for the actor instance. Wave 3
 //! adds [`register_buku_states`] and [`alloc_buku_actor`] as a second complete
-//! table/constructor pair, plus the [`fn_80a05ac0`] helper cluster. Wave 10
+//! table/constructor pair, plus the [`s_f_state_virtual_id_da_en_buku_super_id`] helper cluster. Wave 10
 //! adds [`da_en_slip_penguin2_execute_state_slide`] (the penguin's main frame handler) and
 //! [`fn_80b043f0`] (the `block_snake_ice` rail step). Wave 11 adds
 //! [`da_en_akoya_c_class_init`] (the shared `shell_fish`-capable enemy construction and
@@ -1454,7 +1454,7 @@
 //! [`fn_80a6be90`] (the balloon's green-coin handler). Wave 24 adds
 //! [`fn_80a86750`] (the `daEnItem_c` pop/twirl state machine) and
 //! [`execute_state_kinoko_move`] (the item's per-frame input handler). Wave 33 adds
-//! [`fn_80aa1db0`] (the `daEnKanon_c` `+0x30` chain walker),
+//! [`s_f_state_virtual_id_da_en_kanon_super_id`] (the `daEnKanon_c` `+0x30` chain walker),
 //! [`fn_80aa2310`] (the `karon_head` model binder) and [`fn_80aa3340`] (the
 //! `keronpa` model binder). Wave 46 adds [`da_en_big_icicle_create_80a11560`] (the
 //! `obj_turara_rakka_Big` falling-icicle constructor) and [`da_en_big_icicle_execute_state_down_move`]
@@ -1495,7 +1495,7 @@
 //! constructor), [`class_init_80a250a0`] (the `0x940`-byte blue-coin constructor) and
 //! [`fn_80a25730`] (its `obj_coin_blue` binder). Wave 77 adds [`initialize_state_pow_down`]
 //! (the `+0x534` model placement and `+0xAC4` limit seed), [`da_en_crasher_c_class_init`]
-//! (the `0x6A8`-byte constructor of that actor), [`da_en_crasher_post_delete`] (the
+//! (the `0x6A8`-byte constructor of that actor), [`s_f_state_id_da_en_crasher_is_same_name`] (the
 //! `:`-suffix name predicate in front of `alloc_crasher_actor`) and
 //! [`da_en_dokan_f_pakkun_down_c_class_init`] (the bucket's closing `0x760`-byte constructor). Wave 78
 //! adds [`da_en_dokan_pakkun_left_c_class_init`] (the first `0x6E8`-byte constructor of the
@@ -1544,7 +1544,7 @@
 //! multi-part `killer_houdai` model binder). Wave 111 adds [`fn_80adc5f0`] (the
 //! parachute sway stepper), [`da_en_para_bomhei_execute_state_fall`] (its deployed frame step) and
 //! [`da_en_pata_kuribo_execute_state_pata_walk`] (the winged-Kuribo flap step). Wave 112 adds
-//! [`fn_80a0d5b0`] (the `kuriboMini` matrix refresh), [`fn_80a0ddd0`] (its
+//! [`da_en_beans_kuribo_draw_80a0d5b0`] (the `kuriboMini` matrix refresh), [`fn_80a0ddd0`] (its
 //! `g3d/kuriboMini.brres` binder) and [`fn_80a0df00`] (the six-button stomp
 //! counter). Wave 114 adds [`da_en_mouse_c_class_init`] (the `0x5D8`-byte `mouse` chain
 //! actor constructor), [`fn_80acace0`] (its `g3d/mouse.brres` binder) and
@@ -1600,7 +1600,7 @@
 //! [`refresh_matrix`] (the `+0xE54`-scale matrix refresh), [`da_en_ibaramushi_initialize_state_walk`] (the
 //! `walk_*` clip-pair selector) and [`da_en_unizoo_c_class_init`] (the first `0x670`-byte
 //! bucket constructor). Wave 132 adds [`da_en_kopone_initialize_state_die`] (the four-sample trail
-//! initialiser), [`da_en_bubble_ctrl_create`] (the `env_underwater` binder),
+//! initialiser), [`fn_80a2fd40`] (the `env_underwater` binder),
 //! [`fn_80b1d090`] (the `+12`/`-12` matrix refresh), [`fn_80ad0960`] (the
 //! `x +/- dz` ground probe) and [`fn_80a0f5a0`] (the `0x8016A960` holder
 //! wrapper). Wave 133 adds [`fn_80ab9af0`] (the `lift_trampoline` variant
@@ -1681,7 +1681,7 @@
 //! collision phase), [`fn_80a707e0`] (the `0x278`-byte chain-segment builder),
 //! [`execute_state_move_80a969c0`] (the carrier contact test) and [`da_en_remocon_cannon_setup_guide`] (the
 //! `Wm_en_burst_m` cannon placement). Wave 153 adds [`fn_80ac1800`] (the
-//! `daEnMechaKoopa_c` clip binder), [`fn_80b16a80`] (the `daEnUnizoo_c`
+//! `daEnMechaKoopa_c` clip binder), [`da_en_unizoo_pre_create`] (the `daEnUnizoo_c`
 //! eye/mouth offset writer), [`fn_80b27dc0`] (the per-slot angle -> speed
 //! factor), [`da_en_iga_kuribo_execute_state_sleep`] (the `daEnIgaKuribo_c` swing step),
 //! [`fn_80b1ad30`] (the `daEnWalkPakkun_c` ground snap), [`execute_state_move_80af5c60`] (the
@@ -10699,13 +10699,13 @@ pub(crate) unsafe fn w91_holder_release(holder: usize) {
 //
 // * `0x80A2AE10..0x80A2B1D0` - the five-entry state-descriptor skeleton that
 //   `register_bomhei_states` names in its `fState` records: the two deleting
-//   destructors ([`fn_80a2ae10`]/[`da_en_bomhei_create`], the pair the registration
+//   destructors ([`fn_80a2ae10`]/[`s_f_state_virtual_id_da_en_bomhei_destruct`], the pair the registration
 //   passes as the record destructor), the two constant producers
 //   ([`fn_80a2aed0`] returns `0x80358104`, [`fn_80a2aee0`] returns
 //   `0x80352DB4` and is the "extra" word of the `Carry` record), the `+0x30`
-//   chain walker ([`fn_80a2afd0`]), the `:`-suffix name predicate
-//   ([`da_en_bomhei_post_delete`]) and the two 48-byte forwarders
-//   ([`da_en_bomhei_draw`]/[`da_en_bomhei_pre_draw`]) - followed by the allocating
+//   chain walker ([`s_f_state_virtual_id_da_en_bomhei_super_id`]), the `:`-suffix name predicate
+//   ([`s_f_state_id_da_en_bomhei_is_same_name`]) and the two 48-byte forwarders
+//   ([`s_f_state_id_da_en_bomhei_execute_state`]/[`s_f_state_id_da_en_bomhei_finalize_state`]) - followed by the allocating
 //   constructor of the `0x858`-byte actor the records belong to
 //   ([`da_en_boomerangbros_c_class_init`]).
 // * `0x80A2B4C0..0x80A2C300` - that actor's helpers: the child placement that
@@ -10726,8 +10726,8 @@ pub(crate) unsafe fn w91_holder_release(holder: usize) {
 // **Identity.** The class name is inferred, never asserted. The data block at
 // `0x80B3B568` holds the two `fState`-object vtables that `register_bomhei_states`
 // passes as its fourth argument, `0x80B3B568`/`0x80B3B59C`, and their methods
-// are [`fn_80a2ae10`], [`da_en_bomhei_create`], [`da_en_bomhei_post_delete`], [`da_en_bomhei_draw`] and
-// [`da_en_bomhei_pre_draw`]. Immediately after it sit the `Wm_en_bombheibreak` and
+// are [`fn_80a2ae10`], [`s_f_state_virtual_id_da_en_bomhei_destruct`], [`s_f_state_id_da_en_bomhei_is_same_name`], [`s_f_state_id_da_en_bomhei_execute_state`] and
+// [`s_f_state_id_da_en_bomhei_finalize_state`]. Immediately after it sit the `Wm_en_bombheibreak` and
 // `Wm_en_explosion` names, the create slot `0x80B3B5F8` holding the address of
 // [`da_en_boomerangbros_c_class_init`], and the class vtable `0x80B3B604` that the constructor
 // installs at `+0x60`; the vtable's own `0x80A2B900`/`0x80A2B960` slots are in
@@ -12300,7 +12300,7 @@ pub(crate) const W102_ATTACK_MD: usize = 0x80B5_9CE0;
 /// Two-entry `{attack_L_ed, attack_R_ed}` pointer table at `0x80B59D00`.
 pub(crate) const W102_ATTACK_ED: usize = 0x80B5_9D00;
 
-/// Class vtable of the `0xBE0`-byte huhu actor (`Entry` = [`fn_80ac8140`]).
+/// Class vtable of the `0xBE0`-byte huhu actor (`Entry` = [`da_en_mist_man_create_80ac8140`]).
 pub(crate) const W102_VT_80B59D88: u32 = 0x80B5_9D88;
 /// Vtable installed at `+0xAC8` of that actor (last breath sub-object).
 pub(crate) const W102_VT_80B4C310: u32 = 0x80B4_C310;
@@ -12357,9 +12357,9 @@ pub(crate) const W102_DAT_80B30510: usize = 0x80B3_0510;
 pub(crate) const W102_DAT_80B3051C: usize = 0x80B3_051C;
 /// `f32` constant `0.0`, the shared zero of the huhu block.
 pub(crate) const W102_DAT_80B30544: usize = 0x80B3_0544;
-/// `f32` constant `16.0`, the `+0x324` bound of [`fn_80ac8140`].
+/// `f32` constant `16.0`, the `+0x324` bound of [`da_en_mist_man_create_80ac8140`].
 pub(crate) const W102_DAT_80B30548: usize = 0x80B3_0548;
-/// `f32` constant `8.0`, the `+0xD4` term of [`fn_80ac8140`].
+/// `f32` constant `8.0`, the `+0xD4` term of [`da_en_mist_man_create_80ac8140`].
 pub(crate) const W102_DAT_80B3054C: usize = 0x80B3_054C;
 /// `f32` constant `1.0`, the animation rate of the binder and the clips.
 pub(crate) const W102_DAT_80B30550: usize = 0x80B3_0550;
@@ -13210,10 +13210,10 @@ pub(crate) const W107_STR_MAG_HOUDAI_ARCHIVE: usize = 0x80B5_40B8;
 pub(crate) const W107_STR_MAG_HOUDAI: usize = 0x80B5_40D4;
 
 /// `0x80B53FFC` is the move-state vtable of `daEnKiller_c` (its `+0x08` word is
-/// the arm callback [`fn_80aaae10`], `+0x1C` [`da_en_killer_post_delete`], `+0x2C`
-/// [`da_en_killer_draw`]) and `0x80B53FC8` the death-state vtable (`+0x08`
-/// [`da_en_killer_create_80aaae70`], `+0x1C` [`da_en_killer_post_delete`], `+0x2C` [`da_en_killer_draw`] and
-/// `+0x30` [`da_en_killer_pre_draw`]). Both are installed by
+/// the arm callback [`s_f_state_id_da_en_killer_destruct`], `+0x1C` [`s_f_state_id_da_en_killer_is_same_name`], `+0x2C`
+/// [`s_f_state_id_da_en_killer_execute_state`]) and `0x80B53FC8` the death-state vtable (`+0x08`
+/// [`s_f_state_virtual_id_da_en_killer_destruct`], `+0x1C` [`s_f_state_id_da_en_killer_is_same_name`], `+0x2C` [`s_f_state_id_da_en_killer_execute_state`] and
+/// `+0x30` [`s_f_state_id_da_en_killer_finalize_state`]). Both are installed by
 /// [`register_killer_states`]; the two tables are only named in these docs, so
 /// no `const` item is defined for them.
 
@@ -14263,7 +14263,7 @@ pub unsafe fn fn_80a00240(this: usize, mode: i32) -> usize {
 //
 // `0x80B1CC50` binds `g3d/wanwan.brres` and resolves the `wanwan` node, so the
 // whole run belongs to one class. The chain actor of wave 96
-// ([`fn_80b1f970`] .. [`fn_80b1ff30`]) loads the same archive but resolves the
+// ([`s_f_state_id_da_en_wan_wan_destruct`] .. [`fn_80b1ff30`]) loads the same archive but resolves the
 // `wanwan_kui` and `wanwan_chain_ring` joints; this run resolves the head node
 // and keeps the state at `+0x360`, the side byte at `+0x348`, the animation
 // objects at `+0x544`/`+0x5C0` and the eight-slot mode ring at `+0x65C`.
@@ -16930,7 +16930,7 @@ pub(crate) unsafe fn w127_call_f64x3_u32(
 //   skeleton plus the `0xE68`-byte allocating constructor it fronts. The two
 //   48-byte forwarders, the `+0x30` chain walker and the `:`-suffix name
 //   predicate are byte-for-byte the shapes already translated as
-//   [`fn_80a50580`], [`da_en_crasher_post_delete`] and [`da_en_land_barrel_pre_draw`].
+//   [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`], [`s_f_state_id_da_en_crasher_is_same_name`] and [`da_en_land_barrel_pre_draw`].
 // * `0x80A84ED0..0x80A86510`, six small helpers of that constructor's actor:
 //   the side-selected turn rate, the damaged-speed selector, two holder slot
 //   calls, the name/byte mismatch predicate and the random-stamp decrement.
@@ -37930,7 +37930,7 @@ pub unsafe fn fn_800ac560(this: usize) {
 //
 // Continuing the derived `0x80329958` table that wave 252 lane D opened with
 // words 3..12: the next ten uncovered slots from word 13 are words **15..21**
-// and **23..25**. Words 13/14 already have bodies ([`fn_802d8030`] /
+// and **23..25**. Words 13/14 already have bodies ([`egg_ex_effect_param_set_emit_emit_div_thunk`] /
 // [`fn_802d8040`] in `resource::archive`), word 22 is tabled
 // ([`crate::runtime::cpp::egg_effect_set_color`], 60 B), and every target below is
 // untabled - no `functions.tsv` row, no Ghidra export and no earlier `fn_<addr>`
@@ -38005,10 +38005,10 @@ pub unsafe fn fn_800ac560(this: usize) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the callee is already translated.
-/// Delegates to [`crate::resource::archive::fn_802d8050`], the canonical owner of this address.
-pub unsafe fn fn_802d8050(this: usize, value: f32, mode: u32) {
-    // canonical: crate::resource::archive::fn_802d8050 owns this address.
-    crate::resource::archive::fn_802d8050(this, value as f64, mode);
+/// Delegates to [`crate::resource::archive::egg_ex_effect_param_set_vel_power_y_axis_thunk`], the canonical owner of this address.
+pub unsafe fn egg_ex_effect_param_set_vel_power_y_axis_thunk(this: usize, value: f32, mode: u32) {
+    // canonical: crate::resource::archive::egg_ex_effect_param_set_vel_power_y_axis_thunk owns this address.
+    crate::resource::archive::egg_ex_effect_param_set_vel_power_y_axis_thunk(this, value as f64, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -38017,7 +38017,7 @@ pub unsafe fn fn_802d8050(this: usize, value: f32, mode: u32) {
 
 /// Tail-calls the `+0x7C` float setter `0x802DBEA0` (property `+0x20`).
 ///
-/// [`fn_802d8050`] with the next field; the flag mask is `0x40`.
+/// [`egg_ex_effect_param_set_vel_power_y_axis_thunk`] with the next field; the flag mask is `0x40`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x802D8060`.
@@ -38043,10 +38043,10 @@ pub unsafe fn fn_802d8050(this: usize, value: f32, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the callee is already translated.
-/// Delegates to [`crate::resource::archive::fn_802d8060`], the canonical owner of this address.
-pub unsafe fn fn_802d8060(this: usize, value: f32, mode: u32) {
-    // canonical: crate::resource::archive::fn_802d8060 owns this address.
-    crate::resource::archive::fn_802d8060(this, value as f64, mode);
+/// Delegates to [`crate::resource::archive::egg_ex_effect_param_set_vel_power_radiation_dir_thunk`], the canonical owner of this address.
+pub unsafe fn egg_ex_effect_param_set_vel_power_radiation_dir_thunk(this: usize, value: f32, mode: u32) {
+    // canonical: crate::resource::archive::egg_ex_effect_param_set_vel_power_radiation_dir_thunk owns this address.
+    crate::resource::archive::egg_ex_effect_param_set_vel_power_radiation_dir_thunk(this, value as f64, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -38055,7 +38055,7 @@ pub unsafe fn fn_802d8060(this: usize, value: f32, mode: u32) {
 
 /// Tail-calls the `+0x7C` float setter `0x802DBF00` (property `+0x24`).
 ///
-/// [`fn_802d8050`] with the next field; the flag mask is `0x80`.
+/// [`egg_ex_effect_param_set_vel_power_y_axis_thunk`] with the next field; the flag mask is `0x80`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x802D8070`.
@@ -38081,10 +38081,10 @@ pub unsafe fn fn_802d8060(this: usize, value: f32, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the callee is already translated.
-/// Delegates to [`crate::resource::archive::fn_802d8070`], the canonical owner of this address.
-pub unsafe fn fn_802d8070(this: usize, value: f32, mode: u32) {
-    // canonical: crate::resource::archive::fn_802d8070 owns this address.
-    crate::resource::archive::fn_802d8070(this, value as f64, mode);
+/// Delegates to [`crate::resource::archive::egg_ex_effect_param_set_vel_power_spec_dir_thunk`], the canonical owner of this address.
+pub unsafe fn egg_ex_effect_param_set_vel_power_spec_dir_thunk(this: usize, value: f32, mode: u32) {
+    // canonical: crate::resource::archive::egg_ex_effect_param_set_vel_power_spec_dir_thunk owns this address.
+    crate::resource::archive::egg_ex_effect_param_set_vel_power_spec_dir_thunk(this, value as f64, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -38093,7 +38093,7 @@ pub unsafe fn fn_802d8070(this: usize, value: f32, mode: u32) {
 
 /// Tail-calls the `+0x7C` float setter `0x802DBF60` (property `+0x28`).
 ///
-/// [`fn_802d8050`] with the last of the four single-float fields; the flag mask
+/// [`egg_ex_effect_param_set_vel_power_y_axis_thunk`] with the last of the four single-float fields; the flag mask
 /// is `0x100`.
 ///
 /// # Original (untabled)
@@ -38120,10 +38120,10 @@ pub unsafe fn fn_802d8070(this: usize, value: f32, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the callee is already translated.
-/// Delegates to [`crate::resource::archive::fn_802d8080`], the canonical owner of this address.
-pub unsafe fn fn_802d8080(this: usize, value: f32, mode: u32) {
-    // canonical: crate::resource::archive::fn_802d8080 owns this address.
-    crate::resource::archive::fn_802d8080(this, value as f64, mode);
+/// Delegates to [`crate::resource::archive::egg_ex_effect_param_set_vel_power_spec_dir_add_thunk`], the canonical owner of this address.
+pub unsafe fn egg_ex_effect_param_set_vel_power_spec_dir_add_thunk(this: usize, value: f32, mode: u32) {
+    // canonical: crate::resource::archive::egg_ex_effect_param_set_vel_power_spec_dir_add_thunk owns this address.
+    crate::resource::archive::egg_ex_effect_param_set_vel_power_spec_dir_add_thunk(this, value as f64, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -38160,10 +38160,10 @@ pub unsafe fn fn_802d8080(this: usize, value: f32, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions and the callee signature are literal.
-/// Delegates to [`crate::resource::archive::fn_802d8090`], the canonical owner of this address.
-pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
-    // canonical: crate::resource::archive::fn_802d8090 owns this address.
-    crate::resource::archive::fn_802d8090(this, source, mode);
+/// Delegates to [`crate::resource::archive::egg_ex_effect_param_set_vel_spec_dir_thunk`], the canonical owner of this address.
+pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_thunk(this: usize, source: usize, mode: u32) {
+    // canonical: crate::resource::archive::egg_ex_effect_param_set_vel_spec_dir_thunk owns this address.
+    crate::resource::archive::egg_ex_effect_param_set_vel_spec_dir_thunk(this, source, mode);
 }
 
 // ---------------------------------------------------------------------------
@@ -38172,7 +38172,7 @@ pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
 
 /// Tail-calls the `+0x7C` three-float setter `0x802DC020` (vector `+0x38`).
 ///
-/// [`fn_802d8090`] with the trailing vector; the flag mask is `0x400` and the
+/// [`egg_ex_effect_param_set_vel_spec_dir_thunk`] with the trailing vector; the flag mask is `0x400` and the
 /// stores are `+0x38`, `+0x3C` and `+0x40`.
 ///
 /// # Original (untabled)
@@ -38199,10 +38199,10 @@ pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions and the callee signature are literal.
-/// Delegates to [`crate::resource::archive::fn_802d80a0`], the canonical owner of this address.
-pub unsafe fn fn_802d80a0(this: usize, source: usize, mode: u32) {
-    // canonical: crate::resource::archive::fn_802d80a0 owns this address.
-    crate::resource::archive::fn_802d80a0(this, source, mode);
+/// Delegates to [`crate::resource::archive::egg_ex_effect_param_set_vel_spec_dir_add_thunk`], the canonical owner of this address.
+pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_add_thunk(this: usize, source: usize, mode: u32) {
+    // canonical: crate::resource::archive::egg_ex_effect_param_set_vel_spec_dir_add_thunk owns this address.
+    crate::resource::archive::egg_ex_effect_param_set_vel_spec_dir_add_thunk(this, source, mode);
 }
 
 // ---------------------------------------------------------------------------

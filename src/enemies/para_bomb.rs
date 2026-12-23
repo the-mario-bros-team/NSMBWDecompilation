@@ -666,12 +666,12 @@ pub unsafe fn fn_80adc830(this: usize) {
 /// # Confidence
 /// medium - the body is the literal three-register shuffle and `interface_call`
 /// models the hidden `r12` this-adjust pointer, exactly like [`fn_80b22b40`].
-pub unsafe fn fn_80add200(first: u32, second: u32) {
+pub unsafe fn da_en_para_bomhei_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Same forwarding as fn_80add200, through a different interface slot.
+/// Same forwarding as da_en_para_bomhei_draw, through a different interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80add230` at `0x80ADD230` (48 bytes)
@@ -689,8 +689,8 @@ pub unsafe fn fn_80add200(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - same shape and same limitation as [`fn_80add200`].
-pub unsafe fn fn_80add230(first: u32, second: u32) {
+/// medium - same shape and same limitation as [`da_en_para_bomhei_draw`].
+pub unsafe fn da_en_para_bomhei_pre_draw(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -718,7 +718,7 @@ pub unsafe fn fn_80add230(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the null guard, the `> 0` test and the unchanged return are literal.
-pub unsafe fn fn_80add0e0(holder: usize, count: i32) -> usize {
+pub unsafe fn da_en_para_bomhei_create_80add0e0(holder: usize, count: i32) -> usize {
     if holder != 0 {
         call2(S_STATE_ID_DT, holder as u32, 0);
         if count > 0 {

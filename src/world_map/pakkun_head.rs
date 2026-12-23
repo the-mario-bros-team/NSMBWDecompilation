@@ -108,7 +108,7 @@ pub unsafe fn da_wm_pakkun_head_ctor(object: usize) -> usize {
 /// # Confidence
 /// high - every receiver, slot, constant and guard is literal; the nested
 /// `this != 0` test inside the body is a redundant inline test and is kept.
-pub unsafe fn fn_80793e90(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_pakkun_head_dtor(this: usize, free: i32) -> usize {
     let pakkun_head = DaWmPakkunHead::at(this);
     let demo = DWmDemoActor::at(this);
     if this != 0 {

@@ -1,7 +1,7 @@
 //! daKazanMgr_c: the Kazan spawner manager (unit kazan_mgr, file d_basesNP). It is not an enemy: it places one fixed actor kind from record tables at the stage origin, gated by the players' positions.
 //! Its states are Ready (da_kazan_mgr_execute_state_ready), Wait (da_kazan_mgr_initialize_state_wait entry, da_kazan_mgr_execute_state_wait step), Make (da_kazan_mgr_initialize_state_make entry, da_kazan_mgr_execute_state_make step), UsualWait (da_kazan_mgr_initialize_state_usual_wait entry, da_kazan_mgr_execute_state_usual_wait step) and UsualMake (da_kazan_mgr_initialize_state_usual_make entry, da_kazan_mgr_execute_state_usual_make step).
 //! The gates are fn_806b05a0 (players inside the stage rectangle) and fn_806b06b0 (free spawn point); the spawn itself is fn_806b04e0.
-//! The draw entries are fn_806b14a0 and fn_806b14d0; the deleting destructor is fn_806b1380.
+//! The draw entries are da_kazan_mgr_draw and da_kazan_mgr_pre_draw; the deleting destructor is da_kazan_mgr_create.
 //! Start at fn_806b04e0 and da_kazan_mgr_execute_state_usual_make for the spawn cycle.
 
 #![allow(unused_imports)]
@@ -395,7 +395,7 @@ pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
 /// high - the guard, the `li r4,0` second argument and the
 /// `cmpi cr0,31,r31,0` / `ble` free test are literal; same body as the
 /// translated [`fn_806511d0`], only the registration differs.
-pub unsafe fn fn_806b1380(this: usize, free: i32) -> usize {
+pub unsafe fn da_kazan_mgr_create(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -454,7 +454,7 @@ pub unsafe fn fn_806b1380(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b14a0(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_kazan_mgr_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -507,7 +507,7 @@ pub unsafe fn fn_806b14a0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806b14d0(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_kazan_mgr_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

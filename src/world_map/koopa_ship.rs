@@ -1652,7 +1652,7 @@ pub unsafe fn fn_8076fda0(_this: usize) {
 /// # Confidence
 /// high - the null guards, the vtable slot, all seven offsets and the signed
 /// `free > 0` test are literal.
-pub unsafe fn fn_8076e760(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_koopa_ship_dtor(this: usize, free: i32) -> usize {
     let koopa_ship = DaWmKoopaShip::at(this);
     let demo = DWmDemoActor::at(this);
     if this != 0 {

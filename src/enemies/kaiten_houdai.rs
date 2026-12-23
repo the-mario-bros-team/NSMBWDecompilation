@@ -2,7 +2,7 @@
 //! Two body variants (_a and _b) are chosen per slot by side_mask; body_models holds the models and anims holds the shot clips.
 //! Per slot a state byte (keyframe_lock, step_dir and force_hit are shared flags) runs an arm, advance and idle cycle in fn_80a9b3c0; the keyframe step is fn_80a9b870.
 //! Shot handles live in shot_slots and keyframe records in keyframes; fn_80a9b1b0 writes a keyframe and fn_80a9b280 forwards a slot release.
-//! Start at da_en_kaiten_houdai_c_class_init (the constructor), then fn_80a9b070 (model binding), fn_80a9b3c0 (per-slot step) and fn_80a9ab50 (dispose).
+//! Start at da_en_kaiten_houdai_c_class_init (the constructor), then fn_80a9b070 (model binding), fn_80a9b3c0 (per-slot step) and da_en_kaiten_houdai_execute (dispose).
 
 #![allow(unused_imports)]
 
@@ -117,7 +117,7 @@ pub unsafe fn da_en_kaiten_houdai_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the loop bounds, both releases and the three-way tail are explicit.
-pub unsafe fn fn_80a9ab50(actor: usize) -> u32 {
+pub unsafe fn da_en_kaiten_houdai_execute(actor: usize) -> u32 {
     let kaiten = DaEnKaitenHoudai::at(actor);
     let count = kaiten.slot_count() as i32;
     let mut index = 0i32;
@@ -160,7 +160,7 @@ pub unsafe fn fn_80a9ab50(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call and one constant return are explicit.
-pub unsafe fn fn_80a9af00(actor: usize) -> u32 {
+pub unsafe fn da_en_kaiten_houdai_do_delete(actor: usize) -> u32 {
     let kaiten = DaEnKaitenHoudai::at(actor);
     call1(D_BG_CTR_RELEASE, kaiten.bg_ctr_addr());
     1

@@ -761,7 +761,7 @@ pub unsafe fn fn_80aaa400(owner: u32, actor: u32, flag: usize, slot: u32) -> u32
 /// # Confidence
 /// high - the vtable slot is visible in the nine-word record tables at
 /// `0x80B53D18..0x80B53DA8`, and the body is the module-wide arm shape.
-pub unsafe fn fn_80aaae10(state: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_killer_destruct(state: usize, count: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if count > 0 {
@@ -775,7 +775,7 @@ pub unsafe fn fn_80aaae10(state: usize, count: i32) -> usize {
 ///
 /// The six `daEnKiller_c` death records (`DieBigFall`, `DieGoal`, `EatOut`,
 /// `DieOther`, `DieFumi` and `DieFall`) store this address in their vtable's
-/// `+0x08` slot. The body is byte-identical to [`fn_80aaae10`].
+/// `+0x08` slot. The body is byte-identical to [`s_f_state_id_da_en_killer_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aaae70` at `0x80AAAE70` (92 bytes)
@@ -797,8 +797,8 @@ pub unsafe fn fn_80aaae10(state: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the second death vtable at `0x80B53FC8` names this address at
-/// `+0x08`, and the body matches [`fn_80aaae10`].
-pub unsafe fn da_en_killer_create_80aaae70(state: usize, count: i32) -> usize {
+/// `+0x08`, and the body matches [`s_f_state_id_da_en_killer_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_killer_destruct(state: usize, count: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if count > 0 {
@@ -1004,7 +1004,7 @@ pub unsafe fn fn_80aaaf20() -> u32 {
 /// medium - the five unrolled tests and the recursive tail are literal; the
 /// predicate is passed `this` in `r3` by the original calling convention, which
 /// Ghidra does not print.
-pub unsafe fn fn_80aab010(this: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_killer_super_id(this: usize) -> usize {
     let mut node = this;
     let mut level = 0;
     while level < 5 {
@@ -1019,7 +1019,7 @@ pub unsafe fn fn_80aab010(this: usize) -> usize {
         // observed 0x80AAB0C4: `lwz r3,0x30(r31)` — the recursive frame probes
         // from the next link, not the one it already tested.
         let next = AgOwnerChainNode::at(node as usize).owner() as usize;
-        fn_80aab010(next)
+        s_f_state_virtual_id_da_en_killer_super_id(next)
     })
 }
 
@@ -1051,7 +1051,7 @@ pub unsafe fn fn_80aab010(this: usize) -> usize {
 /// # Confidence
 /// high - `0x802E1C40` is the module-wide `strchr` and `0x802E1AB4` the
 /// `strcmp` used by every other name predicate of this file.
-pub unsafe fn da_en_killer_post_delete(this: usize, wanted: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_killer_is_same_name(this: usize, wanted: usize) -> bool {
     let mut wanted = wanted;
     let colon = call2(STRRCHR, wanted as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1087,7 +1087,7 @@ pub unsafe fn da_en_killer_post_delete(this: usize, wanted: usize) -> bool {
 /// low - the reshuffle is literal but the hidden `r12` this-adjust pointer of
 /// the C export drops the hidden `r12` value, and the target's
 /// role is not established.
-pub unsafe fn da_en_killer_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_killer_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -1096,7 +1096,7 @@ pub unsafe fn da_en_killer_draw(first: u32, second: u32) {
 ///
 /// The death-state table `0x80B53FC8` names this address at `+0x30`; the
 /// move-state table `0x80B53FFC` is one word shorter and carries only the
-/// [`da_en_killer_draw`] copy. The two bodies are byte-identical.
+/// [`s_f_state_id_da_en_killer_execute_state`] copy. The two bodies are byte-identical.
 ///
 /// # Original
 /// - Ghidra: `FUN_80aab1e0` at `0x80AAB1E0` (48 bytes)
@@ -1114,8 +1114,8 @@ pub unsafe fn da_en_killer_draw(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`da_en_killer_draw`]; only the slot differs.
-pub unsafe fn da_en_killer_pre_draw(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_killer_execute_state`]; only the slot differs.
+pub unsafe fn s_f_state_id_da_en_killer_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

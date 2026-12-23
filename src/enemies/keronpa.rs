@@ -1536,7 +1536,7 @@ pub unsafe fn da_en_keronpa_draw_80aa44a0(actor: usize) -> u32 {
 /// `node` must be a live state node when non-null.
 ///
 /// # Confidence
-/// high - the same three-part body as [`fn_80aa1bf0`], and the address is
+/// high - the same three-part body as [`s_f_state_id_da_en_kanon_destruct`], and the address is
 /// written into every `daEnKeronpa_c` state record by `0x80AA5790`.
 pub unsafe fn da_en_keronpa_create_80aa5ed0(node: usize, count: i32) -> usize {
     if node != 0 {
@@ -1677,7 +1677,7 @@ pub unsafe fn fn_80aa5fb0() -> u32 {
 /// Every `+0x30` link must be a live object with a valid vtable.
 ///
 /// # Confidence
-/// high - byte-identical in shape to [`fn_80aa1db0`], which is already
+/// high - byte-identical in shape to [`s_f_state_virtual_id_da_en_kanon_super_id`], which is already
 /// reconstructed from the same five-unrolled-probe pattern.
 pub unsafe fn fn_80aa60a0(node: usize) -> usize {
     let mut current = node;
@@ -1714,7 +1714,7 @@ pub unsafe fn fn_80aa60a0(node: usize) -> usize {
 /// Both strings must be NUL-terminated and the vtable must be valid.
 ///
 /// # Confidence
-/// high - the body is the same three-call sequence as [`da_en_kanon_post_delete`], whose
+/// high - the body is the same three-call sequence as [`s_f_state_id_da_en_kanon_is_same_name`], whose
 /// helper identities were established there.
 pub unsafe fn da_en_keronpa_post_delete(object: usize, name: usize) -> bool {
     let mut suffix = name;
@@ -1746,7 +1746,7 @@ pub unsafe fn da_en_keronpa_post_delete(object: usize, name: usize) -> bool {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_kanon_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kanon_execute_state`].
 ///
 /// # Confidence
 /// medium - the three-argument call is literal; the `r12` receiver shuffle is
@@ -1771,7 +1771,7 @@ pub unsafe fn da_en_keronpa_draw_80aa6240(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_kanon_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kanon_execute_state`].
 ///
 /// # Confidence
 /// medium - identical to [`da_en_keronpa_draw_80aa6240`]; the call is literal.

@@ -875,7 +875,7 @@ pub unsafe fn register_kanon_states() {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the identity return are literal.
-pub unsafe fn fn_80aa1bf0(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_kanon_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -887,7 +887,7 @@ pub unsafe fn fn_80aa1bf0(node: usize, count: i32) -> usize {
 
 /// Second `daEnKanon_c` state node-arm callback.
 ///
-/// Byte-for-byte the same body as [`fn_80aa1bf0`]; [`register_kanon_states`]
+/// Byte-for-byte the same body as [`s_f_state_id_da_en_kanon_destruct`]; [`register_kanon_states`]
 /// installs it on the two death records (`DieOther` and `DieFall`).
 ///
 /// # Original
@@ -910,7 +910,7 @@ pub unsafe fn fn_80aa1bf0(node: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - identical to the first copy; the same two guards are literal.
-pub unsafe fn da_en_kanon_create(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_kanon_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1001,7 +1001,7 @@ pub unsafe fn fn_80aa1cc0() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled probes and the recursive tail are literal.
-pub unsafe fn fn_80aa1db0(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_kanon_super_id(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1012,7 +1012,7 @@ pub unsafe fn fn_80aa1db0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x80AA_1DB0u32), || fn_80aa1db0(current))
+    platform::in_frame(crate::platform::rel(0x80AA_1DB0u32), || s_f_state_virtual_id_da_en_kanon_super_id(current))
 }
 
 /// Compares the object's virtual `+0x20` name with a supplied name, suffix only.
@@ -1042,8 +1042,8 @@ pub unsafe fn fn_80aa1db0(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the flow is explicit; the three helper identities are inferred from
-/// the identical body at [`da_en_buku_post_delete`].
-pub unsafe fn da_en_kanon_post_delete(object: usize, name: usize) -> bool {
+/// the identical body at [`s_f_state_id_da_en_buku_is_same_name`].
+pub unsafe fn s_f_state_id_da_en_kanon_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1079,7 +1079,7 @@ pub unsafe fn da_en_kanon_post_delete(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - the three-argument call is literal, but the receiver shuffle the
 /// stub performs through `r12` is outside the printed body.
-pub unsafe fn da_en_kanon_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_kanon_execute_state(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1099,11 +1099,11 @@ pub unsafe fn da_en_kanon_draw(param_1: u32, param_2: u32) {
 /// Calls `0x802DCBFC(param_2, param_2, param_1)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_kanon_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kanon_execute_state`].
 ///
 /// # Confidence
-/// medium - identical to [`da_en_kanon_draw`]; the call is literal.
-pub unsafe fn da_en_kanon_pre_draw(param_1: u32, param_2: u32) {
+/// medium - identical to [`s_f_state_id_da_en_kanon_execute_state`]; the call is literal.
+pub unsafe fn s_f_state_id_da_en_kanon_finalize_state(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

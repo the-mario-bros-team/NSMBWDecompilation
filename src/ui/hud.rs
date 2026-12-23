@@ -16164,7 +16164,7 @@ pub unsafe fn fn_80034d40(this: usize, flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - both calls and their order are literal.
-pub unsafe fn fn_80034c70(this: usize) {
+pub unsafe fn da_en_lkuribo_base_final_update(this: usize) {
     crate::platform::in_frame(0x8003_34F0, || da_en_lkuribo_base_calc_mdl(this));
     crate::platform::in_frame(0x8003_3650, || da_en_lkuribo_base_calc_jnt(this));
 }
@@ -19138,7 +19138,7 @@ pub unsafe fn fn_80033440(_this: usize) -> u32 {
 /// # Confidence
 /// medium - the dispatch is literal; the target's return type is not observable
 /// from the thunk, so it is modelled as `u32`.
-pub unsafe fn fn_80034d30(this: usize) -> u32 {
+pub unsafe fn da_en_lkuribo_base_hit_callback_yoshi_hip_attk(this: usize) -> u32 {
     platform::call1(vtable_method(this, 0x60, 0x118), p32(this))
 }
 
@@ -19152,7 +19152,7 @@ pub unsafe fn fn_80034d30(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x80034C10`.
 /// - Extent: `0x80034C10..0x80034C68` (88 bytes); two alignment words follow
-///   before [`fn_80034c70`] at `0x80034C70`.
+///   before [`da_en_lkuribo_base_final_update`] at `0x80034C70`.
 /// - Table: slot 93 of the `0x80304E18` method array (word `0x80304F8C`,
 ///   offset `+0x174`).
 /// - Evidence: `work/wave263/d_dis.txt`; `lwz r12,0x544(r3)` /
@@ -19192,7 +19192,7 @@ pub unsafe fn fn_80034c10(this: usize) {
 /// # Original (untabled)
 /// - Ghidra: none - no row/export for `0x80034CC0`.
 /// - Extent: `0x80034CC0..0x80034D2C` (108 bytes); one alignment word follows
-///   before [`fn_80034d30`] at `0x80034D30`.
+///   before [`da_en_lkuribo_base_hit_callback_yoshi_hip_attk`] at `0x80034D30`.
 /// - Table: slot 130 of the `0x80304E18` method array (word `0x80305020`,
 ///   offset `+0x208`).
 /// - Evidence: `work/wave263/d_dis.txt`; the stack frame is `0x30` bytes with
@@ -22894,7 +22894,7 @@ pub unsafe fn fn_8003e530(this: usize) -> u32 {
 // While this lane was scanning, wave-265 lane C closed three more shared slots -
 // 185 (`0x80039790`, [`fn_80039790`]), 187 (`0x80038660`, [`fn_80038660`]) and
 // 188 (`0x8003BB30`, [`fn_8003bb30`]) - and the two empty stubs
-// `0x8003BBA0`/`0x8003BC70` ([`fn_8003bba0`], [`fn_8003bc70`]) that slots 169 and
+// `0x8003BBA0`/`0x8003BC70` ([`da_en_shell_finalize_state_wakeup`], [`fn_8003bc70`]) that slots 169 and
 // 175 branch to. Those five bodies are **not** redefined here; the twelve
 // targets below are the ones still uncovered after that scan
 // (`work/wave265/a/scan_now.txt`: `uncovered=12/193`, `noncode=0`).
@@ -22987,7 +22987,7 @@ pub unsafe fn fn_8003f8b0(this: usize) {
 ///   offset `+0x2A4`).
 /// - observed: the single word `0x4BFFC2E0`, i.e. `b 0x8003BBA0`.
 /// - observed: `0x8003BBA0` is the four-byte `bclr 20,0` leaf
-///   [`fn_8003bba0`], also slot 169 of the `0x80305950` array (wave-265 lane C).
+///   [`da_en_shell_finalize_state_wakeup`], also slot 169 of the `0x80305950` array (wave-265 lane C).
 ///
 /// # Arguments
 /// - `this`: receiver forwarded unchanged in `r3`; the stub ignores it.
@@ -22999,13 +22999,13 @@ pub unsafe fn fn_8003f8b0(this: usize) {
 /// None.
 ///
 /// # Safety
-/// Same contract as [`fn_8003bba0`]: none.
+/// Same contract as [`da_en_shell_finalize_state_wakeup`]: none.
 ///
 /// # Confidence
 /// high - the branch displacement resolves exactly to `0x8003BBA0`.
 pub unsafe fn fn_8003f8c0(this: usize) {
     let _ = this;
-    fn_8003bba0();
+    da_en_shell_finalize_state_wakeup();
 }
 
 /// Empty vtable leaf: `bclr 20,0`.
@@ -25313,7 +25313,7 @@ pub unsafe fn fn_80161d80() -> u32 {
 ///
 /// # Confidence
 /// high - the `bclr` encoding is literal.
-pub unsafe fn fn_8003bba0() {}
+pub unsafe fn da_en_shell_finalize_state_wakeup() {}
 
 /// Empty vtable leaf: `bclr 20,0`.
 ///
@@ -27025,7 +27025,7 @@ pub unsafe fn fn_80031460() -> u32 {
 ///
 /// # Confidence
 /// high - the selector and the tail-branch shape are literal.
-pub unsafe fn fn_800327f0(this: usize) -> u32 {
+pub unsafe fn da_en_kuribo_base_final_update(this: usize) -> u32 {
     platform::call1(vtable_method(this, 0x60, 0x2A4), p32(this))
 }
 
@@ -29409,7 +29409,7 @@ pub(crate) const DAT_8035_34AC_A268: usize = 0x8035_34AC;
 
 /// `0x80358004`: global block passed as `r4` to virtual slot `+0xD4` by
 /// [`fn_8002fba0`] and to virtual slot `+0x14` of the sub-object returned by
-/// [`fn_80030950`].
+/// [`da_en_jimen_pakkun_base_is_quake_damage`].
 ///
 /// observed: `lis r4,0x8036` / `addi r4,r4,-32764` in both bodies. It is in
 /// BSS, so it is zero at boot.
@@ -29744,7 +29744,7 @@ pub unsafe fn fn_80030230(this: usize) {
 /// # Confidence
 /// high - the `lwzu`, both selectors and the five-instruction boolean are
 /// literal.
-pub unsafe fn fn_80030950(this: usize) -> u32 {
+pub unsafe fn da_en_jimen_pakkun_base_is_quake_damage(this: usize) -> u32 {
     let record = platform::call1(vtable_method(this, 0x394, 0x28), p32(this + 0x394)) as usize;
     let answer = platform::call2(
         vtable_method(record, 0x00, 0x14),
@@ -30082,7 +30082,7 @@ pub unsafe fn fn_8002f640(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x800309D0`.
 /// - Extent: `0x800309D0..0x800309D8` (8 bytes); two zero words follow, then
-///   the slot-68 leaf [`fn_800309e0`] at `0x800309E0`.
+///   the slot-68 leaf [`da_en_jimen_pakkun_base_hit_callback_hip_attk`] at `0x800309E0`.
 /// - Table: slot 63 of `0x80304494` (header `0x8030448C`; word `0x80304590`,
 ///   offset `+0x0FC`).
 /// - observed: `li r3,0` (`0x38600000`) then `blr` (`0x4E800020`).
@@ -30095,7 +30095,7 @@ pub unsafe fn fn_8002f640(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both words are literal.
-pub unsafe fn fn_800309d0() -> u32 {
+pub unsafe fn da_en_jimen_pakkun_base_execute_state_attack_md_boyon() -> u32 {
     0
 }
 
@@ -30117,7 +30117,7 @@ pub unsafe fn fn_800309d0() -> u32 {
 ///
 /// # Confidence
 /// high - both words are literal, and the body is byte-identical to
-/// [`fn_800309d0`] and [`fn_800309e0`].
+/// [`da_en_jimen_pakkun_base_execute_state_attack_md_boyon`] and [`da_en_jimen_pakkun_base_hit_callback_hip_attk`].
 pub unsafe fn fn_800309f0() -> u32 {
     0
 }
@@ -30140,8 +30140,8 @@ pub unsafe fn fn_800309f0() -> u32 {
 ///
 /// # Confidence
 /// high - both words are literal, and the body is byte-identical to
-/// [`fn_800309d0`] and [`fn_800309f0`].
-pub unsafe fn fn_800309e0() -> u32 {
+/// [`da_en_jimen_pakkun_base_execute_state_attack_md_boyon`] and [`fn_800309f0`].
+pub unsafe fn da_en_jimen_pakkun_base_hit_callback_hip_attk() -> u32 {
     0
 }
 
@@ -30287,7 +30287,7 @@ pub unsafe fn fn_8002f380() {}
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x800309C0`.
 /// - Extent: `0x800309C0..0x800309C4` (4 bytes); three zero words follow, then
-///   the constant leaf [`fn_800309d0`] at `0x800309D0`. The slot-149 leaf
+///   the constant leaf [`da_en_jimen_pakkun_base_execute_state_attack_md_boyon`] at `0x800309D0`. The slot-149 leaf
 ///   [`fn_800309b0`] precedes it through its own three zero words.
 /// - Table: slot 23 of `0x80304494` (header `0x8030448C`; word `0x803044F0`,
 ///   offset `+0x05C`).
@@ -30298,7 +30298,7 @@ pub unsafe fn fn_8002f380() {}
 ///
 /// # Confidence
 /// high - the `bclr` encoding is literal.
-pub unsafe fn fn_800309c0() {}
+pub unsafe fn da_en_jimen_pakkun_base_block_hit_init() {}
 
 /// Empty virtual hook: `bclr 20,0`.
 ///
@@ -30324,7 +30324,7 @@ pub unsafe fn fn_80030590() {}
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x800309B0`.
 /// - Extent: `0x800309B0..0x800309B4` (4 bytes); three zero words follow, then
-///   the slot-23 leaf [`fn_800309c0`] at `0x800309C0`. [`fn_80030950`] ends at
+///   the slot-23 leaf [`da_en_jimen_pakkun_base_block_hit_init`] at `0x800309C0`. [`da_en_jimen_pakkun_base_is_quake_damage`] ends at
 ///   `0x800309A4`, two zero words before this leaf.
 /// - Table: slot 149 of `0x80304494` (header `0x8030448C`; word `0x803046E8`,
 ///   offset `+0x254`).

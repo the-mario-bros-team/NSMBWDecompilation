@@ -1,8 +1,8 @@
 //! daManta_c: the manjirou lift, a platform that carries players on two wheels.
 //! Its per-state functions are executeState_Fly_Rise (da_manta_execute_state_fly_rise), executeState_Fly_Wait (da_manta_execute_state_fly_wait) and executeState_Fly_Fall (da_manta_execute_state_fly_fall), entered through da_manta_initialize_state_fly_rise.
-//! Construction runs da_manta_c_class_init (vtables, model tables, wheel records); the placement callback fn_806f0140 then loads the BRRES through fn_806f03e0.
+//! Construction runs da_manta_c_class_init (vtables, model tables, wheel records); the placement callback da_manta_create_806f0140 then loads the BRRES through fn_806f03e0.
 //! Per frame, fn_806f0db0 handles the player contact timers, fn_806f0f20 projects the panes, and fn_806f1170 turns wheel travel into yaw deltas.
-//! Start reading at da_manta_c_class_init and fn_806f0140.
+//! Start reading at da_manta_c_class_init and da_manta_create_806f0140.
 
 #![allow(unused_imports)]
 
@@ -335,7 +335,7 @@ pub unsafe fn da_manta_c_class_init() -> usize {
 /// # Confidence
 /// medium - the control flow and stores are explicit, but the meaning of the
 /// `0x807CC0xx` constants is unknown.
-pub unsafe fn fn_806f0140(actor: usize) -> u32 {
+pub unsafe fn da_manta_create_806f0140(actor: usize) -> u32 {
     let manta = DaManta::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -724,7 +724,7 @@ pub unsafe fn fn_806f0c10(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x800DAED0` on `+0x610` and `+0x66C` (unknown: animation-record
-/// release/reset, the same helper the constructor [`fn_806f0140`] uses to arm
+/// release/reset, the same helper the constructor [`da_manta_create_806f0140`] uses to arm
 /// the records).
 ///
 /// # Safety
@@ -733,7 +733,7 @@ pub unsafe fn fn_806f0c10(actor: usize) {
 /// # Confidence
 /// medium - the loop, the stride and the return are literal; only the callee's
 /// role is inferred from the surrounding animation records.
-pub unsafe fn fn_806f0bc0(actor: usize) -> u32 {
+pub unsafe fn da_manta_do_delete(actor: usize) -> u32 {
     let manta = DaManta::at(actor);
     let mut record = manta.wheels_addr() as usize;
     let mut index = 0u32;
@@ -942,7 +942,7 @@ pub unsafe fn fn_806f1170(actor: usize) {
 /// # Confidence
 /// high - the null test, the unconditional first call and the signed
 /// `amount > 0` test are literal.
-pub unsafe fn fn_806f1b30(this: usize, amount: i32) -> usize {
+pub unsafe fn da_manta_create_806f1b30(this: usize, amount: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if amount > 0 {
@@ -1227,7 +1227,7 @@ pub unsafe fn fn_806f0f20(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f1c50(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_manta_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -1279,6 +1279,6 @@ pub unsafe fn fn_806f1c50(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f1c80(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_manta_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

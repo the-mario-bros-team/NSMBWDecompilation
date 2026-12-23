@@ -158,7 +158,7 @@ pub unsafe fn d_wcamera_ctor(this: usize) -> usize {
 /// high - the only merge is the second `cmpwi r30,0`, which re-tests the same
 /// register already proven non-zero at `0x807BE6B8`, so it is folded; the
 /// destructor arguments `12`/`4` are the literal `li r5,12` / `li r6,4`.
-pub unsafe fn fn_807be6b0(this: usize, flag: i32) -> usize {
+pub unsafe fn d_w_camera_dtor(this: usize, flag: i32) -> usize {
     let demo = DWmDemoActor::at(this);
     if this == 0 {
         return this;

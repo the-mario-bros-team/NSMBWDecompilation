@@ -47610,7 +47610,7 @@ pub unsafe fn fn_802c3490(this: usize, mode: u32) {
 /// # Confidence
 /// high - both instructions are literal and the target is the already
 /// translated [`egg_draw_path_base_dtor`].
-pub unsafe fn fn_802c3510(this: usize, flag: i32) -> usize {
+pub unsafe fn egg_draw_path_base_dtor_thunk_8(this: usize, flag: i32) -> usize {
     egg_draw_path_base_dtor(this.wrapping_sub(8), flag)
 }
 
@@ -47647,7 +47647,7 @@ pub unsafe fn fn_802c3510(this: usize, flag: i32) -> usize {
 /// # Confidence
 /// high - both instructions are literal and the target is the already
 /// translated [`egg_draw_path_base_dtor`].
-pub unsafe fn fn_802c3520(this: usize, flag: i32) -> usize {
+pub unsafe fn egg_draw_path_base_dtor_thunk_14(this: usize, flag: i32) -> usize {
     egg_draw_path_base_dtor(this.wrapping_sub(0x14), flag)
 }
 
@@ -47809,7 +47809,7 @@ pub unsafe fn fn_8008a070(this: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802c56a0(this: usize, flag: i32) -> u32 {
+pub unsafe fn egg_draw_path_dof_dtor_thunk_8(this: usize, flag: i32) -> u32 {
     egg_draw_path_dof_dtor(this.wrapping_sub(8), flag)
 }
 
@@ -47840,7 +47840,7 @@ pub unsafe fn fn_802c56a0(this: usize, flag: i32) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions are literal.
-pub unsafe fn fn_802c56b0(this: usize, flag: i32) -> u32 {
+pub unsafe fn egg_draw_path_dof_dtor_thunk_14(this: usize, flag: i32) -> u32 {
     egg_draw_path_dof_dtor(this.wrapping_sub(0x14), flag)
 }
 
@@ -48404,7 +48404,7 @@ pub unsafe fn fn_80089eb0(_this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - both instructions are literal and the callee is already translated.
-pub unsafe fn fn_8008a050(t: f64, this: usize, src: usize, other: usize) {
+pub unsafe fn egg_draw_path_dof_set_binary_inner_thunk_18(t: f64, this: usize, src: usize, other: usize) {
     egg_draw_path_dof_set_binary_inner(t, this.wrapping_sub(0x18), src, other);
 }
 
@@ -48436,7 +48436,7 @@ pub unsafe fn fn_8008a050(t: f64, this: usize, src: usize, other: usize) {
 ///
 /// # Confidence
 /// high - both instructions are literal.
-pub unsafe fn fn_802c56c0(this: usize, flag: i32) -> u32 {
+pub unsafe fn egg_draw_path_dof_dtor_thunk_18(this: usize, flag: i32) -> u32 {
     egg_draw_path_dof_dtor(this.wrapping_sub(0x18), flag)
 }
 
@@ -53359,7 +53359,7 @@ pub unsafe fn fn_80197060(this: usize) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d4bd0(this: usize, deleting: i32) -> usize {
+pub unsafe fn egg_exp_audio_mgr_destruct_thunk_f8(this: usize, deleting: i32) -> usize {
     crate::runtime::cpp::egg_exp_audio_mgr_destruct(this.wrapping_sub(0xF8), deleting)
 }
 
@@ -53375,7 +53375,7 @@ pub unsafe fn fn_802d4bd0(this: usize, deleting: i32) -> usize {
 ///   `addi r3,r3,-248` (`this - 0xF8`); `b 0x802D49B0`.
 /// - extent: 8 bytes; two zero words pad up to `0x801972F0`.
 /// - table evidence: the `+0x0C` slot of [`VTABLE_803505BC_F247`], word
-///   `0x803505C8`, after [`fn_802d4bd0`].
+///   `0x803505C8`, after [`egg_exp_audio_mgr_destruct_thunk_f8`].
 /// - observed: `0x802D49B0` loads the embedded `+0xF8` view through
 ///   `0x802D3940`, so this slot's `this` is the `+0xF8` sub-object and the
 ///   adjustment restores the complete object.
@@ -53874,7 +53874,7 @@ pub unsafe fn fn_80197280(this: usize, argument: u32, mode: i32, argument3: u32)
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d4bc0(this: usize) {
+pub unsafe fn egg_simple_audio_mgr_calc_thunk_f8(this: usize) {
     crate::runtime::cpp::egg_simple_audio_mgr_calc(this.wrapping_sub(0xF8));
 }
 
@@ -53896,7 +53896,7 @@ pub unsafe fn fn_802d4bc0(this: usize) {
 /// - extent: 8 bytes; the two zero words at `0x802D65B8`/`0x802D65BC` pad up to
 ///   the next thunk `0x802D65C0`.
 /// - table evidence: the `+0x60` slot of [`VTABLE_803505BC_F247`], word
-///   `0x8035061C`; the `+0x38..+0x5C` slots between it and [`fn_802d4bc0`] are
+///   `0x8035061C`; the `+0x38..+0x5C` slots between it and [`egg_simple_audio_mgr_calc_thunk_f8`] are
 ///   already covered.
 /// - observed: `0x802D39B0` is the translated `ARCH`/`ARCL`/`APLM`/`APLS`
 ///   loader of the view, so this body is the loader's `+0xF8`-relative entry.
@@ -53919,7 +53919,7 @@ pub unsafe fn fn_802d4bc0(this: usize) {
 /// # Confidence
 /// high - both instructions are literal and the final target is already
 /// translated.
-pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
+pub unsafe fn egg_arc_player_open_dvd_archive_thunk(this: usize, argument: u32, archive: u32) -> u32 {
     crate::runtime::cpp::egg_arc_player_open_dvd_archive(this.wrapping_add(0xF8), argument, archive)
 }
 
@@ -53931,7 +53931,7 @@ pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
 /// [`crate::runtime::cpp::egg_arc_player_open_nand_archive`].
 ///
 /// Wave 247's [`fn_801972c0`] reaches this body after subtracting `0xF8`, so the
-/// net argument is the view at `this`, exactly as in [`fn_802d65b0`].
+/// net argument is the view at `this`, exactly as in [`egg_arc_player_open_dvd_archive_thunk`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D65C0`.
@@ -53940,7 +53940,7 @@ pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
 /// - extent: 8 bytes; the two zero words at `0x802D65C8`/`0x802D65CC` pad up to
 ///   the tabled `0x802D65D0` forwarder.
 /// - table evidence: the `+0x64` slot of [`VTABLE_803505BC_F247`], word
-///   `0x80350620`, directly after [`fn_802d65b0`].
+///   `0x80350620`, directly after [`egg_arc_player_open_dvd_archive_thunk`].
 /// - observed: `0x802D3B50` is the translated loader of the view's second child
 ///   at `+0x198` (state `2`).
 ///
@@ -53962,7 +53962,7 @@ pub unsafe fn fn_802d65b0(this: usize, argument: u32, archive: u32) -> u32 {
 /// # Confidence
 /// high - both instructions are literal and the final target is already
 /// translated.
-pub unsafe fn fn_802d65c0(this: usize, argument: u32, archive: u32) -> u32 {
+pub unsafe fn egg_arc_player_open_nand_archive_thunk(this: usize, argument: u32, archive: u32) -> u32 {
     crate::runtime::cpp::egg_arc_player_open_nand_archive(this.wrapping_add(0xF8), argument, archive)
 }
 
@@ -54174,7 +54174,7 @@ pub unsafe fn fn_802d4b60(this: usize) {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D65F0..0x802D65F7`:
 ///   `addi r3,r3,248`; `b 0x802D3E90`.
 /// - extent: 8 bytes; the two zero words at `0x802D65F8`/`0x802D65FC` pad up to
-///   the next relay [`fn_802d6600`].
+///   the next relay [`egg_arc_player_load_group_3f60_thunk`].
 /// - table evidence: word `0x8035062C`, the `+0x94` method of the array at
 ///   `0x80350598` and the `+0x70` method of the `+0xF8` view.
 /// - observed: `0x802D3E90` is already translated and takes the four-word
@@ -54197,7 +54197,7 @@ pub unsafe fn fn_802d4b60(this: usize) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group_thunk(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
     crate::runtime::cpp::egg_arc_player_load_group(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
@@ -54208,7 +54208,7 @@ pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32)
 /// `this`-adjusting forwarder: `this + 0xF8` -> the view submit
 /// [`crate::runtime::cpp::egg_arc_player_load_group_3f60`].
 ///
-/// The `+0xF8`-relative twin of [`fn_802d65f0`]; wave 248's [`fn_80197260`]
+/// The `+0xF8`-relative twin of [`egg_arc_player_load_group_thunk`]; wave 248's [`fn_80197260`]
 /// enters it after subtracting `0xF8`.
 ///
 /// # Original (untabled)
@@ -54216,7 +54216,7 @@ pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D6600..0x802D6607`:
 ///   `addi r3,r3,248`; `b 0x802D3F60`.
 /// - extent: 8 bytes; the two zero words at `0x802D6608`/`0x802D660C` pad up to
-///   [`fn_802d6610`].
+///   [`egg_arc_player_load_group_4030_thunk`].
 /// - table evidence: word `0x80350630`, the `+0x98` method of the array at
 ///   `0x80350598` and the `+0x74` method of the `+0xF8` view.
 /// - observed: `0x802D3F60` is the translated submit of the view, so only the
@@ -54239,7 +54239,7 @@ pub unsafe fn fn_802d65f0(this: usize, argument: u32, mode: i32, argument3: u32)
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d6600(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group_3f60_thunk(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
     crate::runtime::cpp::egg_arc_player_load_group_3f60(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
@@ -54258,7 +54258,7 @@ pub unsafe fn fn_802d6600(this: usize, argument: u32, mode: i32, argument3: u32)
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D6610..0x802D6617`:
 ///   `addi r3,r3,248`; `b 0x802D4030`.
 /// - extent: 8 bytes; the two zero words at `0x802D6618`/`0x802D661C` pad up to
-///   [`fn_802d6620`].
+///   [`egg_arc_player_load_group_4100_thunk`].
 /// - table evidence: word `0x80350634`, the `+0x9C` method of the array at
 ///   `0x80350598` and the `+0x78` method of the `+0xF8` view.
 /// - observed: `0x802D4030` is the translated sibling of `0x802D3F60`.
@@ -54280,7 +54280,7 @@ pub unsafe fn fn_802d6600(this: usize, argument: u32, mode: i32, argument3: u32)
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d6610(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group_4030_thunk(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
     crate::runtime::cpp::egg_arc_player_load_group_4030(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
@@ -54322,7 +54322,7 @@ pub unsafe fn fn_802d6610(this: usize, argument: u32, mode: i32, argument3: u32)
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d6620(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
+pub unsafe fn egg_arc_player_load_group_4100_thunk(this: usize, argument: u32, mode: i32, argument3: u32) -> u32 {
     crate::runtime::cpp::egg_arc_player_load_group_4100(this.wrapping_add(0xF8), argument, mode, argument3)
 }
 
@@ -55027,8 +55027,8 @@ pub unsafe fn fn_802d4e14(this: usize, record: usize) -> u32 {
 // [`crate::runtime::cpp::egg_simple_audio_mgr_construct`] installs on the same archive object:
 // `object + 0x08 <- 0x803506A0` and `object + 0xF8 <- 0x803506B4`. The `+0x08`
 // table's first virtual is the pool clamp [`fn_80196fd0`]; the `+0xF8` table
-// binds the deleting destructor [`fn_802d66a0`] (`+0x08`) and the two voice
-// relays [`fn_802d4bb0`] (`+0x18`) and [`fn_802d4ba0`] (`+0x20`). All four are
+// binds the deleting destructor [`egg_simple_audio_mgr_destruct_thunk_f8`] (`+0x08`) and the two voice
+// relays [`egg_simple_audio_mgr_setup_memory_archive_thunk_f8`] (`+0x18`) and [`egg_simple_audio_mgr_close_archive_thunk_f8`] (`+0x20`). All four are
 // `this`-adjusting bodies whose `-0xF8` / `+0x08` offsets are literal.
 //
 // Measured extents: 5 x 24 + 20 (arms) + 140 ([`fn_80196fd0`]) + 3 x 8 (thunks)
@@ -55402,7 +55402,7 @@ pub unsafe fn fn_80196fd0(this: usize, index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d66a0(this: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_simple_audio_mgr_destruct_thunk_f8(this: usize, delete_flag: i32) -> usize {
     crate::runtime::cpp::egg_simple_audio_mgr_destruct(this.wrapping_sub(0xF8), delete_flag)
 }
 
@@ -55446,7 +55446,7 @@ pub unsafe fn fn_802d66a0(this: usize, delete_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
-pub unsafe fn fn_802d4bb0(this: usize, argument: u32, archive: u32) -> u32 {
+pub unsafe fn egg_simple_audio_mgr_setup_memory_archive_thunk_f8(this: usize, argument: u32, archive: u32) -> u32 {
     crate::runtime::cpp::egg_arc_player_setup_memory_archive(this, argument, archive)
 }
 
@@ -55466,7 +55466,7 @@ pub unsafe fn fn_802d4bb0(this: usize, argument: u32, archive: u32) -> u32 {
 ///   `addi r3,r3,-248`; `b 0x802D65E0`; and `0x802D65E0..0x802D65E7` is
 ///   `addi r3,r3,248`; `b 0x802D3E00`.
 /// - extent: 8 bytes; the two zero words at `0x802D4BA8`/`0x802D4BAC` pad up to
-///   [`fn_802d4bb0`] at `0x802D4BB0`.
+///   [`egg_simple_audio_mgr_setup_memory_archive_thunk_f8`] at `0x802D4BB0`.
 /// - table evidence: word `0x803506D4`, the `+0x20` slot of the `0x803506B4`
 ///   table installed at object `+0xF8`, between `0x802D4690` (`0x803506D0`)
 ///   and `0x80197250` (`0x803506D8`).
@@ -55487,7 +55487,7 @@ pub unsafe fn fn_802d4bb0(this: usize, argument: u32, archive: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both thunks are literal and the final target is already translated.
-pub unsafe fn fn_802d4ba0(this: usize) {
+pub unsafe fn egg_simple_audio_mgr_close_archive_thunk_f8(this: usize) {
     crate::runtime::cpp::egg_arc_player_close_archive(this)
 }
 
@@ -55529,7 +55529,7 @@ pub unsafe fn fn_802d4ba0(this: usize) {
 // | 6 | `0x80350758` | `0x80279E50` | [`fn_80279e50`] |
 // | 7 | `0x8035075C` | `0` | nested address point `0x8035075C` |
 // | 8 | `0x80350760` | `0` | nested header word 1 |
-// | 9 | `0x80350764` | `0x802D6690` | [`fn_802d6690`] |
+// | 9 | `0x80350764` | `0x802D6690` | [`egg_sound_archive_player_egg_destruct_thunk_c`] |
 // | 10 | `0x80350768` | `0x802D6680` | [`fn_802d6680`] |
 // | 11 | `0x8035076C` | `0x8027A130` | [`fn_8027a130`] |
 // | 12 | `0x80350770` | `0x80275630` | [`fn_80275630`] |
@@ -55757,7 +55757,7 @@ pub unsafe fn fn_80279e50(this: usize, low: u32, high: u32) {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D6690..0x802D6697`:
 ///   `addi r3,r3,-12`; `b 0x802D62F0`.
 /// - extent: 8 bytes; the two zero words `0x802D6698`/`0x802D669C` pad up to
-///   [`fn_802d66a0`].
+///   [`egg_simple_audio_mgr_destruct_thunk_f8`].
 /// - table evidence: word `0x80350764`, slot 9 of the `0x80350738`
 ///   construction vtable and slot 0 of the `0x8035075C` address point.
 /// - observed: `r4` (the delete flag) is forwarded untouched.
@@ -55777,7 +55777,7 @@ pub unsafe fn fn_80279e50(this: usize, low: u32, high: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d6690(this: usize, delete_flag: i32) -> usize {
+pub unsafe fn egg_sound_archive_player_egg_destruct_thunk_c(this: usize, delete_flag: i32) -> usize {
     crate::runtime::cpp::egg_sound_archive_player_egg_destruct(this.wrapping_sub(0x0C), delete_flag)
 }
 
@@ -55796,7 +55796,7 @@ pub unsafe fn fn_802d6690(this: usize, delete_flag: i32) -> usize {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D6680..0x802D6687`:
 ///   `addi r3,r3,-12`; `b 0x802D6640`.
 /// - extent: 8 bytes; the two zero words `0x802D6688`/`0x802D668C` pad up to
-///   [`fn_802d6690`].
+///   [`egg_sound_archive_player_egg_destruct_thunk_c`].
 /// - table evidence: word `0x80350768`, slot 10 of the `0x80350738`
 ///   construction vtable and slot 1 of the `0x8035075C` address point.
 /// - observed: only `r3` is adjusted; `r4..r9` reach [`fn_802d6640`] intact.
@@ -56021,7 +56021,7 @@ pub unsafe fn fn_802d6640(
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d8030(this: usize, value: u16, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_emit_emit_div_thunk(this: usize, value: u16, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_emit_emit_div(this.wrapping_add(0x7C), value, mode);
 }
 
@@ -56129,7 +56129,7 @@ pub unsafe fn fn_802d8040(this: usize, value: u8, mode: u32) {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D8050..0x802D8057`:
 ///   `addi r3,r3,124`; `b 0x802DBE40`.
 /// - extent: 8 bytes; the two zero words `0x802D8058`/`0x802D805C` pad up to
-///   [`fn_802d8060`].
+///   [`egg_ex_effect_param_set_vel_power_radiation_dir_thunk`].
 /// - table evidence: word `0x803507F4`, raw word 15 (slot 13) of
 ///   `0x803507B8`; also `0x80308ABC`, `0x80310F14`, `0x80329834`,
 ///   `0x803298D8`, `0x80329994` and `0x80329A5C`.
@@ -56150,7 +56150,7 @@ pub unsafe fn fn_802d8040(this: usize, value: u8, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d8050(this: usize, value: f64, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_y_axis_thunk(this: usize, value: f64, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_vel_power_y_axis(value, this.wrapping_add(0x7C), mode);
 }
 
@@ -56168,7 +56168,7 @@ pub unsafe fn fn_802d8050(this: usize, value: f64, mode: u32) {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D8060..0x802D8067`:
 ///   `addi r3,r3,124`; `b 0x802DBEA0`.
 /// - extent: 8 bytes; the zero words `0x802D8068`/`0x802D806C` pad up to
-///   [`fn_802d8070`].
+///   [`egg_ex_effect_param_set_vel_power_spec_dir_thunk`].
 /// - table evidence: word `0x803507F8`, raw word 16 (slot 14) of
 ///   `0x803507B8`; also `0x80308AC0`, `0x80310F18`, `0x80329838`,
 ///   `0x803298DC`, `0x80329998` and `0x80329A60`.
@@ -56189,7 +56189,7 @@ pub unsafe fn fn_802d8050(this: usize, value: f64, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d8060(this: usize, value: f64, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_radiation_dir_thunk(this: usize, value: f64, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_vel_power_radiation_dir(value, this.wrapping_add(0x7C), mode);
 }
 
@@ -56207,7 +56207,7 @@ pub unsafe fn fn_802d8060(this: usize, value: f64, mode: u32) {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D8070..0x802D8077`:
 ///   `addi r3,r3,124`; `b 0x802DBF00`.
 /// - extent: 8 bytes; the zero words `0x802D8078`/`0x802D807C` pad up to
-///   [`fn_802d8080`].
+///   [`egg_ex_effect_param_set_vel_power_spec_dir_add_thunk`].
 /// - table evidence: word `0x803507FC`, raw word 17 (slot 15) of
 ///   `0x803507B8`; also `0x80308AC4`, `0x80310F1C`, `0x8032983C`,
 ///   `0x803298E0`, `0x8032999C` and `0x80329A64`.
@@ -56227,7 +56227,7 @@ pub unsafe fn fn_802d8060(this: usize, value: f64, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d8070(this: usize, value: f64, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_spec_dir_thunk(this: usize, value: f64, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir(value, this.wrapping_add(0x7C), mode);
 }
 
@@ -56245,7 +56245,7 @@ pub unsafe fn fn_802d8070(this: usize, value: f64, mode: u32) {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D8080..0x802D8087`:
 ///   `addi r3,r3,124`; `b 0x802DBF60`.
 /// - extent: 8 bytes; the zero words `0x802D8088`/`0x802D808C` pad up to
-///   [`fn_802d8090`].
+///   [`egg_ex_effect_param_set_vel_spec_dir_thunk`].
 /// - table evidence: word `0x80350800`, raw word 18 (slot 16) of
 ///   `0x803507B8`; also `0x80308AC8`, `0x80310F20`, `0x80329840`,
 ///   `0x803298E4`, `0x803299A0` and `0x80329A68`.
@@ -56266,7 +56266,7 @@ pub unsafe fn fn_802d8070(this: usize, value: f64, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d8080(this: usize, value: f64, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_power_spec_dir_add_thunk(this: usize, value: f64, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_vel_power_spec_dir_add(value, this.wrapping_add(0x7C), mode);
 }
 
@@ -56284,7 +56284,7 @@ pub unsafe fn fn_802d8080(this: usize, value: f64, mode: u32) {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D8090..0x802D8097`:
 ///   `addi r3,r3,124`; `b 0x802DBFC0`.
 /// - extent: 8 bytes; the zero words `0x802D8098`/`0x802D809C` pad up to
-///   [`fn_802d80a0`].
+///   [`egg_ex_effect_param_set_vel_spec_dir_add_thunk`].
 /// - table evidence: word `0x80350804`, raw word 19 (slot 17) of
 ///   `0x803507B8`; also `0x80308ACC`, `0x80310F24`, `0x80329844`,
 ///   `0x803298E8`, `0x803299A4` and `0x80329A6C`.
@@ -56306,7 +56306,7 @@ pub unsafe fn fn_802d8080(this: usize, value: f64, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_thunk(this: usize, source: usize, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir(this.wrapping_add(0x7C), source, mode);
 }
 
@@ -56345,7 +56345,7 @@ pub unsafe fn fn_802d8090(this: usize, source: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is already translated.
-pub unsafe fn fn_802d80a0(this: usize, source: usize, mode: u32) {
+pub unsafe fn egg_ex_effect_param_set_vel_spec_dir_add_thunk(this: usize, source: usize, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_vel_spec_dir_add(this.wrapping_add(0x7C), source, mode);
 }
 
@@ -58776,7 +58776,7 @@ pub unsafe fn fn_802da3b0(record: usize, release: i32) -> usize {
 /// - Evidence: `work/dol/main.elf`, disassembly `0x80285A20..0x80285A2B`:
 ///   `mr r4,r3`; `lwz r3,r3+0x20`; `b 0x802867A0`.
 /// - extent: 12 bytes, `0x80285A20..0x80285A2C`; the zero word `0x80285A2C`
-///   pads up to [`fn_80285a30`].
+///   pads up to [`nw4r_ef_effect_retire_emitter_all_thunk`].
 /// - table evidence: word `0x80350948`, slot `+0x08` of the vtable based at
 ///   `0x80350940`; also word `0x8034F350`, the `+0x08` slot of the sibling
 ///   vtable `0x8034F348`.
@@ -58904,7 +58904,7 @@ pub unsafe fn fn_802867a0(pool: usize, node: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single unconditional branch to a translated body.
-pub unsafe fn fn_80285a30(manager: usize) -> u32 {
+pub unsafe fn nw4r_ef_effect_retire_emitter_all_thunk(manager: usize) -> u32 {
     crate::render::gx_band::nw4r_ef_effect_retire_emitter_all(manager)
 }
 
@@ -63225,7 +63225,7 @@ pub unsafe fn fn_802d49b0(this: usize, argument: u32, argument2: u32, which: i32
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting deleting-destructor thunk: `this - 0xF8` ->
-/// [`crate::ui::lyt::fn_80194ab0`].
+/// [`crate::ui::lyt::snd_audio_mgr_dt`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x801972F0`.
@@ -63246,7 +63246,7 @@ pub unsafe fn fn_802d49b0(this: usize, argument: u32, argument2: u32, which: i32
 /// `this - 0xF8`, the adjusted manager.
 ///
 /// # Side effects
-/// All of [`crate::ui::lyt::fn_80194ab0`].
+/// All of [`crate::ui::lyt::snd_audio_mgr_dt`].
 ///
 /// # Safety
 /// `this` must be the `+0xF8` sub-object of a live window manager.
@@ -63254,7 +63254,7 @@ pub unsafe fn fn_802d49b0(this: usize, argument: u32, argument2: u32, which: i32
 /// # Confidence
 /// high - both instructions are literal and the target is translated.
 pub unsafe fn fn_801972f0(this: usize, delete_flag: i32) -> usize {
-    crate::ui::lyt::fn_80194ab0(this.wrapping_sub(0xF8), delete_flag)
+    crate::ui::lyt::snd_audio_mgr_dt(this.wrapping_sub(0xF8), delete_flag)
 }
 
 // ---------------------------------------------------------------------------
@@ -63325,7 +63325,7 @@ pub unsafe fn fn_80197240(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is translated.
-pub unsafe fn fn_80197210(this: usize, first: u32, second: u32) -> u32 {
+pub unsafe fn snd_audio_mgr_start_sound_thunk_f8(this: usize, first: u32, second: u32) -> u32 {
     crate::audio::ax::snd_audio_mgr_start_sound(this.wrapping_sub(0xF8) as u32, first, second)
 }
 
@@ -63536,7 +63536,7 @@ pub unsafe fn fn_80197200(this: usize, first: u32, second: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions are literal and the target is translated.
-pub unsafe fn fn_801971b0(this: usize, first: u32, second: u32) -> u32 {
+pub unsafe fn snd_audio_mgr_hold_sound_thunk_f8(this: usize, first: u32, second: u32) -> u32 {
     crate::audio::ax::snd_audio_mgr_hold_sound(this.wrapping_sub(0xF8) as u32, first, second)
 }
 
@@ -66715,7 +66715,7 @@ pub unsafe fn fn_802b4910(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - a two-instruction tail call to the already-translated
 /// [`nw4r_lyt_detail_unbind_animation_link`].
-pub unsafe fn fn_802b4930(this: usize) {
+pub unsafe fn nw4r_lyt_detail_unbind_animation_link_thunk(this: usize) {
     nw4r_lyt_detail_unbind_animation_link(this + 0x04, 0);
 }
 

@@ -16010,7 +16010,7 @@ pub unsafe fn fn_80184050(pane: usize, flags: u32) {
 ///
 /// # Confidence
 /// high - the loop and condition are literal.
-pub unsafe fn fn_80186830(window: usize, flags: u32) {
+pub unsafe fn nw4hbm_lyt_window_animate_self(window: usize, flags: u32) {
     let hbm_lyt_window = HbmLytWindow::at(window);
     platform::in_frame(0x8018_40E0, || pane_animate_self(window, flags));
     if (hbm_lyt_window.unk_cf() & 1) != 0 || (flags & 1) == 0 {
@@ -16201,7 +16201,7 @@ pub unsafe fn fn_801841c0(pane: usize, first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the fallback order and return are literal.
-pub unsafe fn fn_80186510(window: usize, key: u32) -> usize {
+pub unsafe fn nw4hbm_lyt_window_find_animation_link(window: usize, key: u32) -> usize {
     let window_view = HbmLytWindow::at(window);
     let found = platform::in_frame(0x8018_4350, || pane_find_animation_link(window, key));
     if found != 0 {
@@ -16242,7 +16242,7 @@ pub unsafe fn fn_80186510(window: usize, key: u32) -> usize {
 ///
 /// # Confidence
 /// high - the loop and the final call are literal.
-pub unsafe fn fn_801865c0(window: usize, key: u32, value: u32, recurse: u32) {
+pub unsafe fn nw4hbm_lyt_window_set_animation_enable(window: usize, key: u32, value: u32, recurse: u32) {
     let hbm_lyt_window = HbmLytWindow::at(window);
     let array = hbm_lyt_window.unk_fc() as usize;
     let count = hbm_lyt_window.unk_100() as usize;
@@ -17189,7 +17189,7 @@ fn w271_clamp_channel(value: i32) -> u8 {
 ///
 /// # Confidence
 /// high - every branch, free and field store is literal in the listing.
-pub unsafe fn fn_80184f20(text_box: usize, delete_flag: i32) -> usize {
+pub unsafe fn nw4hbm_lyt_text_box_dt(text_box: usize, delete_flag: i32) -> usize {
     let pane_view = HbmLytTextBox::at(text_box);
     if text_box == 0 {
         return text_box;
@@ -17731,7 +17731,7 @@ const FN_80275730_D273: usize = 0x8027_5730;
 /// # Confidence
 /// high - the null guard, the three table stores, all nine teardown calls and
 /// the `> 0` free test are literal.
-pub unsafe fn fn_80194ab0(manager: usize, delete_flag: i32) -> usize {
+pub unsafe fn snd_audio_mgr_dt(manager: usize, delete_flag: i32) -> usize {
     let window_manager = LytWindowManager::at(manager);
     if manager == 0 {
         return manager;

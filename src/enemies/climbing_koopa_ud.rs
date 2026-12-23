@@ -500,7 +500,7 @@ pub unsafe fn fn_80acf450(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`fn_80acf450`].
-pub unsafe fn fn_80acf4b0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_net_noko_ud_destruct(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -560,7 +560,7 @@ pub unsafe fn fn_80acf510() -> u32 {
 /// medium - the loop and both dereferences are explicit; the export prints the
 /// `+0xC` call without a receiver, which is modelled as the child object (the
 /// same shape as [`fn_80ac0460`]).
-pub unsafe fn fn_80acf600(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_net_noko_ud_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -598,7 +598,7 @@ pub unsafe fn fn_80acf600(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80acf6e0(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_net_noko_ud_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -632,7 +632,7 @@ pub unsafe fn fn_80acf6e0(name_object: usize, other: usize) -> bool {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80acf7a0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_net_noko_ud_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -655,8 +655,8 @@ pub unsafe fn fn_80acf7a0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80acf7a0`]; only the address differs.
-pub unsafe fn fn_80acf7d0(first: u32, second: u32) {
+/// low - identical to [`s_f_state_id_da_en_net_noko_ud_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_net_noko_ud_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

@@ -108,7 +108,7 @@ pub unsafe fn fn_80a19510(descriptor: usize, mode: i32) -> u32 {
 /// "not ready" and returns the parent of the first ready child.
 ///
 /// The five unrolled checks plus the self-recursion in the export are the
-/// compiler's form of the loop below, exactly as in [`fn_80a15a20`].
+/// compiler's form of the loop below, exactly as in [`s_f_state_virtual_id_da_en_big_togetekkyu_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a19650` at `0x80A19650` (224 bytes)
@@ -167,7 +167,7 @@ pub unsafe fn fn_80a19650(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
-/// `strrchr`/`strcmp` pair, exactly as recorded for [`fn_80a15b00`].
+/// `strrchr`/`strcmp` pair, exactly as recorded for [`s_f_state_id_da_en_big_togetekkyu_is_same_name`].
 pub unsafe fn fn_80a19730(name_object: usize, other: u32) -> bool {
     let mut tail = other;
     let colon = call2(FN_802E1C40, other, 0x3A);

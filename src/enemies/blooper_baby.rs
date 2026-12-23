@@ -443,7 +443,7 @@ pub unsafe fn fn_80a665c0(state: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is identical to [`fn_80a65350`].
-pub unsafe fn fn_80a66620(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gesso_child_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -504,7 +504,7 @@ pub unsafe fn fn_80a66690() -> u32 {
 ///
 /// Five unrolled steps invoke the `+0x0C` slot of `owner = *(object + 0x30)`;
 /// when all five report zero the function re-enters on the fifth owner. Same
-/// shape as [`fn_80a2d0d0`] and [`fn_80a6b860`].
+/// shape as [`s_f_state_virtual_id_da_en_bounce_ball_super_id`] and [`s_f_state_virtual_id_da_en_gokubuto_big_pile_upper_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66780` at `0x80A66780` (224 bytes)
@@ -526,7 +526,7 @@ pub unsafe fn fn_80a66690() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the slot argument is
 /// inferred from the live `r3`.
-pub unsafe fn fn_80a66780(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_gesso_child_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -539,7 +539,7 @@ pub unsafe fn fn_80a66780(object: usize) -> usize {
         step += 1;
         if step == 5 {
             // observed: the export re-enters on the fifth owner itself.
-            return platform::in_frame(crate::platform::rel(0x80A6_6780u32), || fn_80a66780(owner));
+            return platform::in_frame(crate::platform::rel(0x80A6_6780u32), || s_f_state_virtual_id_da_en_gesso_child_super_id(owner));
         }
         current = owner;
     }
@@ -550,7 +550,7 @@ pub unsafe fn fn_80a66780(object: usize) -> usize {
 ///
 /// Both strings are trimmed at their first `:`, the object name comes from its
 /// `+0x20` slot, and the suffixes are compared with `0x802E1AB4`. Same shape as
-/// [`da_en_bounce_ball_post_delete`] and [`fn_80a6b940`].
+/// [`s_f_state_id_da_en_bounce_ball_is_same_name`] and [`s_f_state_id_da_en_gokubuto_big_pile_upper_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66860` at `0x80A66860` (136 bytes)
@@ -572,7 +572,7 @@ pub unsafe fn fn_80a66780(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two trims, the slot and the compare are literal.
-pub unsafe fn fn_80a66860(object: usize, name: usize) -> u32 {
+pub unsafe fn s_f_state_id_da_en_gesso_child_is_same_name(object: usize, name: usize) -> u32 {
     let mut candidate = name;
     let found = call2(STRRCHR, name as u32, 0x3A) as usize;
     if found != 0 {
@@ -608,13 +608,13 @@ pub unsafe fn fn_80a66860(object: usize, name: usize) -> u32 {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a66920(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gesso_child_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
 /// Second state destroying-destructor trampoline; byte-identical to
-/// [`fn_80a66920`].
+/// [`s_f_state_id_da_en_gesso_child_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a66950` at `0x80A66950` (48 bytes)
@@ -636,7 +636,7 @@ pub unsafe fn fn_80a66920(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn fn_80a66950(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_gesso_child_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

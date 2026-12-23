@@ -1035,7 +1035,7 @@ pub unsafe fn da_en_wan_wan_execute_state_attack(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the returned value are literal.
-pub unsafe fn fn_80b1f970(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_wan_wan_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1047,7 +1047,7 @@ pub unsafe fn fn_80b1f970(state: usize, mode: i32) -> usize {
 
 /// Disposal callback of the `wanwan` actor (second copy).
 ///
-/// Byte-identical to [`fn_80b1f970`], including the returned `state`.
+/// Byte-identical to [`s_f_state_id_da_en_wan_wan_destruct`], including the returned `state`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b1f9d0` at `0x80B1F9D0` (92 bytes)
@@ -1068,8 +1068,8 @@ pub unsafe fn fn_80b1f970(state: usize, mode: i32) -> usize {
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - the same four-instruction shape as [`fn_80b1f970`].
-pub unsafe fn fn_80b1f9d0(state: usize, mode: i32) -> usize {
+/// high - the same four-instruction shape as [`s_f_state_id_da_en_wan_wan_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_wan_wan_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1150,7 +1150,7 @@ pub unsafe fn fn_80b1fa40() -> u32 {
 /// # Confidence
 /// medium - the loop and the dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80b1fb30(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_wan_wan_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = AgOwnerChainNode::at(current as usize).owner() as usize;
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_80b1fb30(node: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two `0x3A` scans, the `+1` and the `== 0` compare are literal.
-pub unsafe fn fn_80b1fc10(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_wan_wan_is_same_name(object: usize, name: usize) -> bool {
     let mut other = name;
     let colon = call2(STRRCHR, other as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1224,7 +1224,7 @@ pub unsafe fn fn_80b1fc10(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
-pub unsafe fn fn_80b1fcd0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_wan_wan_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -1248,7 +1248,7 @@ pub unsafe fn fn_80b1fcd0(first: u32, second: u32) {
 ///
 /// # Confidence
 /// medium - same literal shuffle and same modelled `r12` convention as [`fn_80b1a310`].
-pub unsafe fn fn_80b1fd00(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_wan_wan_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

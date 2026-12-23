@@ -139,7 +139,7 @@ pub unsafe fn da_en_dokan_f_pakkun_up_eat_move(this: usize, source: u32) {
 
 /// Deleting destructor of the fourth state skeleton of this run.
 ///
-/// Byte-identical to [`fn_80a4d590`].
+/// Byte-identical to [`s_f_state_virtual_id_da_en_dokan_f_pakkun_down_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a4f8e0` at `0x80A4F8E0` (92 bytes)
@@ -158,7 +158,7 @@ pub unsafe fn da_en_dokan_f_pakkun_up_eat_move(this: usize, source: u32) {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a4f8e0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dokan_f_pakkun_up_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -207,8 +207,8 @@ pub unsafe fn fn_80a4f940() -> u32 {
 /// Every owner and its vtable must be valid until the walk leaves it.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a4d6e0`]; the `+0xC` argument is inferred.
-pub unsafe fn fn_80a4fa30(object: usize) -> usize {
+/// medium - identical to [`s_f_state_virtual_id_da_en_dokan_f_pakkun_down_super_id`]; the `+0xC` argument is inferred.
+pub unsafe fn s_f_state_virtual_id_da_en_dokan_f_pakkun_up_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -222,7 +222,7 @@ pub unsafe fn fn_80a4fa30(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A4_FA30u32), || fn_80a4fa30(current))
+    platform::in_frame(crate::platform::rel(0x80A4_FA30u32), || s_f_state_virtual_id_da_en_dokan_f_pakkun_up_super_id(current))
 }
 
 /// Fourth copy of the `:`-suffix name predicate.
@@ -246,8 +246,8 @@ pub unsafe fn fn_80a4fa30(object: usize) -> usize {
 /// Both strings must be NUL-terminated and the object's vtable valid.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80a4d7c0`].
-pub unsafe fn fn_80a4fb10(object: usize, name: usize) -> bool {
+/// medium - identical to [`s_f_state_id_da_en_dokan_f_pakkun_down_is_same_name`].
+pub unsafe fn s_f_state_id_da_en_dokan_f_pakkun_up_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -279,8 +279,8 @@ pub unsafe fn fn_80a4fb10(object: usize, name: usize) -> bool {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a4d880`].
-pub unsafe fn fn_80a4fbd0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_dokan_f_pakkun_down_execute_state`].
+pub unsafe fn s_f_state_id_da_en_dokan_f_pakkun_up_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -303,8 +303,8 @@ pub unsafe fn fn_80a4fbd0(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a4d880`].
-pub unsafe fn fn_80a4fc00(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_dokan_f_pakkun_down_execute_state`].
+pub unsafe fn s_f_state_id_da_en_dokan_f_pakkun_up_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

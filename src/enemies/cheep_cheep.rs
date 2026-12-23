@@ -2491,7 +2491,7 @@ pub unsafe fn walk_child_links(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the flow is explicit; the string helpers are identified by use.
-pub unsafe fn da_en_puku_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_puku_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -2522,12 +2522,12 @@ pub unsafe fn da_en_puku_post_delete(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the three-argument forward is the whole function.
-pub unsafe fn da_en_puku_draw(actor: usize, free: u32) {
+pub unsafe fn s_f_state_id_da_en_puku_execute_state(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x18);
 }
 
 /// Second 48-byte deleting-destructor forwarder, identical to
-/// [`da_en_puku_draw`].
+/// [`s_f_state_id_da_en_puku_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aea8e0` at `0x80AEA8E0` (48 bytes)
@@ -2546,7 +2546,7 @@ pub unsafe fn da_en_puku_draw(actor: usize, free: u32) {
 ///
 /// # Confidence
 /// high - byte-for-byte the same call as `0x80AEA8B0`.
-pub unsafe fn da_en_puku_pre_draw(actor: usize, free: u32) {
+pub unsafe fn s_f_state_id_da_en_puku_finalize_state(actor: usize, free: u32) {
     crate::game::bases::interface_call_thunk::<u32>(actor as usize, free, 0x24);
 }
 
@@ -2936,7 +2936,7 @@ pub unsafe fn contact_farther_than(radius: f64, actor: usize, target: usize) -> 
 ///
 /// # Confidence
 /// high - the guard, both calls and the returned pointer are literal.
-pub unsafe fn da_en_puku_create(actor: usize, free: u32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_puku_destruct(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if (free as i32) > 0 {

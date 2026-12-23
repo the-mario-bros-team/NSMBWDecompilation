@@ -1225,7 +1225,7 @@ pub unsafe fn fn_806be840() -> u32 {
 /// `this` must be null or a live object accepted by `0x8015_F800`.
 ///
 /// # Confidence
-/// high - identical word sequence to [`fn_806b1380`]; the `bl` displacements
+/// high - identical word sequence to [`da_kazan_mgr_create`]; the `bl` displacements
 /// resolve to `0x8015_F800` and `0x802B_9280`.
 pub unsafe fn fn_806be780(this: usize, free: i32) -> usize {
     if this != 0 {
@@ -1261,7 +1261,7 @@ pub unsafe fn fn_806be780(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the 92-byte extent carries the same redundant `beq` on `r3`
 /// (`4182000c` at `0x806BE804`) as [`fn_806bc2b0`]; reachable behaviour matches
-/// [`fn_806b1380`].
+/// [`da_kazan_mgr_create`].
 pub unsafe fn fn_806be7e0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);

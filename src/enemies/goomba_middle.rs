@@ -459,13 +459,13 @@ pub unsafe fn fn_80ac7e50(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - `interface_call` models the `r12` this-adjust pointer for every
 /// `0x802DCBFC` forwarder in this file.
-pub unsafe fn fn_80ac7f70(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_middle_kuribo_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second 48-byte deleting-destructor forwarder; the twin of
-/// [`fn_80ac7f70`].
+/// [`s_f_state_id_da_en_middle_kuribo_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac7fa0` at `0x80AC7FA0` (48 bytes)
@@ -483,9 +483,9 @@ pub unsafe fn fn_80ac7f70(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80ac7f70`]; the hidden `r12` operand is not
+/// low - identical to [`s_f_state_id_da_en_middle_kuribo_execute_state`]; the hidden `r12` operand is not
 /// modelled.
-pub unsafe fn fn_80ac7fa0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_middle_kuribo_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

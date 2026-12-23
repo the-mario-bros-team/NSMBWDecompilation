@@ -1144,7 +1144,7 @@ pub unsafe fn da_wm_teresa_calc_model(this: usize) {
 /// # Confidence
 /// high - the vtable constant, the slot offset, all four array descriptors and
 /// the free guard are literal.
-pub unsafe fn fn_80782c40(this: usize, free: i32) -> usize {
+pub unsafe fn da_wm_teresa_dtor(this: usize, free: i32) -> usize {
     let teresa = DaWmTeresa::at(this);
     let demo = DWmDemoActor::at(this);
     if this != 0 {

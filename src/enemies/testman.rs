@@ -392,7 +392,7 @@ pub unsafe fn fn_80b0e780(this: usize) {
 
 /// Clears a chain node and optionally frees its storage (second copy).
 ///
-/// Identical to [`fn_80b0e310`]; the export duplicates the helper once per
+/// Identical to [`s_f_state_id_da_en_teresa_destruct`]; the export duplicates the helper once per
 /// class descriptor.
 ///
 /// # Original
@@ -414,7 +414,7 @@ pub unsafe fn fn_80b0e780(this: usize) {
 /// `node` must be a live chain node when non-null.
 ///
 /// # Confidence
-/// high - identical to the literal body of [`fn_80b0e310`].
+/// high - identical to the literal body of [`s_f_state_id_da_en_teresa_destruct`].
 pub unsafe fn fn_80b0ed70(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(FN_8015F800, node as u32, 0);

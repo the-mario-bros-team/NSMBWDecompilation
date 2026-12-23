@@ -1121,7 +1121,7 @@ pub unsafe fn fn_80a38d60() -> u32 {
 
 /// `+0x30` chain walker of the `0x80A38C90` skeleton.
 ///
-/// Byte-identical to [`fn_80a35cd0`]: the five unrolled "ready" probes plus the
+/// Byte-identical to [`s_f_state_virtual_id_da_en_chorobon_super_id`]: the five unrolled "ready" probes plus the
 /// self-recursion are the compiler's form of the loop below.
 ///
 /// # Original
@@ -1160,7 +1160,7 @@ pub unsafe fn fn_80a38e50(node: usize) -> usize {
 
 /// `:`-suffix name predicate of the `0x80A38C90` skeleton.
 ///
-/// Byte-identical to [`fn_80a35db0`].
+/// Byte-identical to [`s_f_state_id_da_en_chorobon_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a38f30` at `0x80A38F30` (136 bytes)

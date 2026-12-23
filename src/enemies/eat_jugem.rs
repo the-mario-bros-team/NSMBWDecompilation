@@ -239,7 +239,7 @@ pub unsafe fn fn_80a55220(actor: usize) {
 
 /// Deleting destructor of the seventh `0x548`-byte descriptor shell.
 ///
-/// Same guard/teardown shape as [`fn_80a50430`]: the object is cleared through
+/// Same guard/teardown shape as [`s_f_state_virtual_id_da_en_dokan_pakkun_down_destruct`]: the object is cleared through
 /// `0x8015F800(object, 0)` and, when the mode is positive, its storage is
 /// released through `0x802B9280`.
 ///
@@ -260,7 +260,7 @@ pub unsafe fn fn_80a55220(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the mode test are literal.
-pub unsafe fn fn_80a55550(object: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_eat_jugem_destruct(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);
         if mode > 0 {
@@ -298,7 +298,7 @@ pub unsafe fn fn_80a555b0() -> u32 {
 ///
 /// Five unrolled steps, each invoking the `+0xC` slot of the owner found at
 /// `object + 0x30`, then a recursive call on the sixth owner. Same algorithm
-/// as [`fn_80a50580`].
+/// as [`s_f_state_virtual_id_da_en_dokan_pakkun_down_super_id`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a556a0` at `0x80A556A0` (224 bytes)
@@ -320,7 +320,7 @@ pub unsafe fn fn_80a555b0() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the `+0xC` slot's
 /// receiver is inferred from the live `r3`.
-pub unsafe fn fn_80a556a0(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_eat_jugem_super_id(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -333,12 +333,12 @@ pub unsafe fn fn_80a556a0(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(crate::platform::rel(0x80A5_56A0u32), || fn_80a556a0(current))
+    platform::in_frame(crate::platform::rel(0x80A5_56A0u32), || s_f_state_virtual_id_da_en_eat_jugem_super_id(current))
 }
 
 /// Compares the object's `:`-suffixed name with a candidate name.
 ///
-/// Same trim-then-compare shape as [`fn_80a50660`]: `0x802E1C40` searches for
+/// Same trim-then-compare shape as [`s_f_state_id_da_en_dokan_pakkun_down_is_same_name`]: `0x802E1C40` searches for
 /// `0x3A` (`:`) in each string and the two suffixes are compared with
 /// `0x802E1AB4`.
 ///
@@ -359,7 +359,7 @@ pub unsafe fn fn_80a556a0(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the shape is literal; the callee roles are inferred.
-pub unsafe fn fn_80a55780(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_eat_jugem_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A);
     if colon != 0 {
@@ -393,12 +393,12 @@ pub unsafe fn fn_80a55780(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn fn_80a55840(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_eat_jugem_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, identical to [`fn_80a55840`].
+/// Second argument-swapping forwarder, identical to [`s_f_state_id_da_en_eat_jugem_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a55870` at `0x80A55870` (48 bytes)
@@ -416,8 +416,8 @@ pub unsafe fn fn_80a55840(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a55840`]; only the address differs.
-pub unsafe fn fn_80a55870(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_eat_jugem_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_eat_jugem_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

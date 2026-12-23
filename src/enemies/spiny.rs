@@ -1,5 +1,5 @@
 //! daEnTogezo_c: the Spiny (Togezo) enemy in src/enemies/spiny.rs; its finalise step seeds the collision set and the body sensors.
-//! Its Hold_Jugem state (held by a Jugem cloud) is registered in register_togezo_states with callback fn_80b151b0.
+//! Its Hold_Jugem state (held by a Jugem cloud) is registered in register_togezo_states with callback da_en_togezo_create.
 //! The same file also holds the Tekkyu actor (daEnTogeTekkyu_c, 0x9E0 bytes, vtable 0x80B694BC): alloc_toge_tekkyu_actor builds it, and fn_80b147d0 sets up its four variants.
 //! fn_80b14c70 and fn_80b14f70 are Tekkyu methods that copy a partner's position or test its state name.
 //! Start at da_en_togezo_finalize_state_hold_jugem for the Spiny setup and fn_80b147d0 for the Tekkyu variants.
@@ -199,7 +199,7 @@ pub unsafe fn alloc_toge_tekkyu_actor() -> usize {
 ///
 /// # Confidence
 /// high - the callback shape is identical to the other translated tables.
-pub unsafe fn fn_80b151b0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_togezo_create(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -304,7 +304,7 @@ pub unsafe fn fn_80b14f70(this: usize) -> u32 {
 ///
 /// # Confidence
 /// low - the visible call is exact, but the callee's role is not established.
-pub unsafe fn fn_80b152d0(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_togezo_draw(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -328,7 +328,7 @@ pub unsafe fn fn_80b152d0(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// low - byte-identical to the sibling, same unresolved callee role.
-pub unsafe fn fn_80b15300(param_1: u32, param_2: u32) {
+pub unsafe fn da_en_togezo_pre_draw(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 

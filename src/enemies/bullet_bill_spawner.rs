@@ -149,7 +149,7 @@ pub unsafe fn da_waki_killer_execute_state_move(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the sign test are literal.
-pub unsafe fn fn_80749000(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_id_da_waki_killer_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -208,7 +208,7 @@ pub unsafe fn fn_80749000(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80749120(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_killer_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -261,7 +261,7 @@ pub unsafe fn fn_80749120(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80749150(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_killer_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
