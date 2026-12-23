@@ -554,3 +554,29 @@ pub(crate) const D_EN_EN_WATER_CHECK: usize = 0x8009_76B0;
 pub(crate) const DA_EN_TOGEZO_BASE_CREATE_ICE_ACTOR: usize = 0x8003_E6E0;
 /// `dBc_c::checkTenjou( const mVec3_c*, float*, unsigned char, unsigned char )`.
 pub(crate) const D_BC_CHECK_TENJOU: usize = 0x8007_5CA0;
+/// `mVec3_c::normalize( void )`.
+pub(crate) const M_VEC3_NORMALIZE: usize = 0x8017_0980;
+/// `dEn_c::preDraw( void )`.
+pub(crate) const D_EN_PRE_DRAW: usize = 0x8009_54A0;
+/// `dGameCom::getDispCenterX( void )`.
+pub(crate) const D_GAME_COM_GET_DISP_CENTER_X: usize = 0x800B_30C0;
+/// `dGameCom::getDispCenterY( void )`.
+pub(crate) const D_GAME_COM_GET_DISP_CENTER_Y: usize = 0x800B_30E0;
+/// `dLineMng_c::__ct( void )`.
+pub(crate) const D_LINE_MNG_CT: usize = 0x800C_0D70;
+/// `dLineMng_c::init( const mVec2_c&, float, int, unsigned char )`.
+pub(crate) const D_LINE_MNG_INIT: usize = 0x800C_10F0;
+/// `dLineMng_c::move( void )`.
+pub(crate) const D_LINE_MNG_MOVE: usize = 0x800C_1230;
+/// `dLineMng_c::GetPos( void ) const`.
+pub(crate) const D_LINE_MNG_GET_POS: usize = 0x800C_12B0;
+/// `cUnaryTreeMg_c::add(cUnaryTreeNd_c* nd, void* owner)`.
+pub(crate) const C_UNARY_TREE_MG_ADD: usize = 0x8016_1750;
+/// `cUnaryTreeMg_c::remove(cUnaryTreeNd_c* nd, void* owner)`.
+pub(crate) const C_UNARY_TREE_MG_REMOVE: usize = 0x8016_1800;
+/// `PSVECMag`.
+pub(crate) const PSVEC_MAG: usize = 0x801C_14C0;
+/// `daEnJimenPakkunBase_c::setAnm( char*, m3d::playMode_e, float )`.
+pub(crate) const DA_EN_JIMEN_PAKKUN_BASE_SET_ANM: usize = 0x8003_0140;
+/// `mHeapAllocator_c::__ct( void )`.
+pub(crate) const M_HEAP_ALLOCATOR_CT: usize = 0x8016_A740;

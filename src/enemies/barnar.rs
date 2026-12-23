@@ -6,6 +6,35 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnBarnar};
+
+/// Class vtable installed at +0x060 by the constructor.
+const CLASS_VTABLE: usize = 0x80B3_3F5C;
+/// The name fire_cannon, used for the model and for the body and clip lookups.
+const MODEL_NAME: usize = 0x80B3_3F00;
+/// The resource path g3d/fire_cannon.brres.
+const MODEL_PATH: usize = 0x80B3_3EE8;
+/// The float blend applied to the holders bound by FN_80169F80.
+const HOLDER_BLEND: usize = 0x80B2_AAF0;
+/// Pointer table of effect names indexed by the actor index at +0x740 (stride 4).
+const EFFECT_NAME_TABLE: usize = 0x80B3_3ED8;
+/// Pointer table of clip names indexed by the actor index at +0x740 (stride 4).
+const EFFECT_CLIP_TABLE: usize = 0x80B3_3EE0;
+/// Pointer table of Wm_en_fireburner3ind effect names indexed by the actor index at +0x740.
+const FIREBURNER3_NAME_TABLE: usize = 0x80B3_3F40;
+/// The Wm_en_fireburner effect name (the leading underscores are skipped).
+const FIREBURNER_NAME: usize = 0x80B3_3F48;
+/// The float X offset added to the position, indexed by facing * 8.
+const FACING_OFFSET_X: usize = 0x80B6_E928;
+/// The float Y offset added to the position, indexed by facing * 8.
+const FACING_OFFSET_Y: usize = 0x80B6_E92C;
+/// The float Z position of the fire effect holder.
+const FIRE_Z: usize = 0x80B2_AAFC;
+/// The word copied three times into the body holder vector before its commit.
+const HOLDER_VECTOR_WORD: usize = 0x80B2_AAE8;
+/// Module data at `0x8037_7A04`.
+const DATA_80377A04: u32 = 0x8037_7A04;
 
 
 /// Allocates and constructs one `daEnBaramakiGesso_c` actor (size `0x998`).
@@ -33,45 +62,46 @@ use crate::game::enemies::*;
 /// high - allocation size and every store are explicit; the class label comes
 /// from the adjacent `daEnBaramakiGesso_c` state table.
 pub unsafe fn alloc_baramaki_gesso_actor() -> usize {
-    let base = call1(FN_801628C0, 0x998) as usize;
+    let base = call1(F_BASE_NW, 0x998) as usize;
+    let base_gesso = DaEnBarnar::at(base as usize);
     if base != 0 {
-        call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(0x80B3_3F5C));
-        call1(FN_80069020, (base + 0x524) as u32);
-        platform::write_u32(base + 0x540, 0);
-        call1(FN_80169CD0, (base + 0x544) as u32);
-        platform::write_u32(base + 0x584, 0);
-        platform::write_u32(base + 0x588, 0x8032_95D8);
-        platform::write_u32(base + 0x58C, 0);
-        platform::write_u32(base + 0x590, 0);
-        call1(FN_8016A5E0, (base + 0x594) as u32);
-        platform::write_u32(base + 0x588, 0x8032_9578);
-        platform::write_u32(base + 0x5B0, 0);
-        call1(FN_80169CD0, (base + 0x5B4) as u32);
-        platform::write_u32(base + 0x5F4, 0);
-        platform::write_u32(base + 0x5F8, 0x8032_95D8);
-        platform::write_u32(base + 0x5FC, 0);
-        platform::write_u32(base + 0x600, 0);
-        call1(FN_8016A5E0, (base + 0x604) as u32);
-        platform::write_u32(base + 0x5F8, 0x8032_9578);
-        platform::write_u32(base + 0x620, 0);
-        call1(FN_8007F7A0, (base + 0x62C) as u32);
-        call1(FN_802D7AA0, (base + 0x744) as u32);
-        platform::write_u32(base + 0x744, 0x8032_9958);
-        platform::write_u32(base + 0x858, 0);
-        platform::write_u32(base + 0x85C, 0);
-        platform::write_u8(base + 0x860, 0);
-        platform::write_u8(base + 0x861, 0);
-        platform::write_u32(base + 0x864, 0);
-        platform::write_u32(base + 0x868, 0);
-        call1(FN_802D7AA0, (base + 0x86C) as u32);
-        platform::write_u32(base + 0x86C, 0x8032_9958);
-        platform::write_u32(base + 0x980, 0);
-        platform::write_u32(base + 0x984, 0);
-        platform::write_u8(base + 0x988, 0);
-        platform::write_u8(base + 0x989, 0);
-        platform::write_u32(base + 0x98C, 0);
-        platform::write_u32(base + 0x990, 0);
+        call1(D_EN_CT, base as u32);
+        platform::write_u32(base + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
+        call1(D_HEAP_ALLOCATOR_CT, base_gesso.model_sub_addr());
+        base_gesso.set_model(0);
+        call1(MDL_CT, base_gesso.body_holder_addr());
+        base_gesso.set_body_clip(0);
+        platform::write_u32(base_gesso.body_clip_holder_addr() as usize, 0x8032_95D8);
+        base_gesso.set_unk_58c(0);
+        base_gesso.set_unk_590(0);
+        call1(M_ALLOCATOR_CT, base_gesso.unk_594_addr());
+        platform::write_u32(base_gesso.body_clip_holder_addr() as usize, 0x8032_9578);
+        base_gesso.set_unk_5b0(0);
+        call1(MDL_CT, base_gesso.effect_holder_addr());
+        base_gesso.set_effect_clip(0);
+        platform::write_u32(base_gesso.effect_clip_holder_addr() as usize, 0x8032_95D8);
+        base_gesso.set_unk_5fc(0);
+        base_gesso.set_unk_600(0);
+        call1(M_ALLOCATOR_CT, base_gesso.unk_604_addr());
+        platform::write_u32(base_gesso.effect_clip_holder_addr() as usize, 0x8032_9578);
+        base_gesso.set_unk_620(0);
+        call1(D_BG_CTR_CT, base_gesso.anim_obj_addr());
+        call1(EFFECT_CT, base_gesso.burner3_helper_addr());
+        platform::write_u32(base_gesso.burner3_helper_addr() as usize, 0x8032_9958);
+        base_gesso.set_unk_858(0);
+        base_gesso.set_unk_85c(0);
+        base_gesso.set_unk_860(0);
+        base_gesso.set_unk_861(0);
+        base_gesso.set_unk_864(0);
+        base_gesso.set_unk_868(0);
+        call1(EFFECT_CT, base_gesso.burner_helper_addr());
+        platform::write_u32(base_gesso.burner_helper_addr() as usize, 0x8032_9958);
+        base_gesso.set_unk_980(0);
+        base_gesso.set_unk_984(0);
+        base_gesso.set_unk_988(0);
+        base_gesso.set_unk_989(0);
+        base_gesso.set_unk_98c(0);
+        base_gesso.set_unk_990(0);
     }
     base // r3: the new actor, or 0 (`mr r3,r28`)
 }
@@ -101,9 +131,10 @@ pub unsafe fn alloc_baramaki_gesso_actor() -> usize {
 /// # Confidence
 /// high - both asset strings and the call order are explicit.
 pub unsafe fn fn_80a07580(actor: usize) {
+    let gesso = DaEnBarnar::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        gesso.model_sub_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
         0,
@@ -111,18 +142,18 @@ pub unsafe fn fn_80a07580(actor: usize) {
     );
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         // "fire_cannon"
-        crate::platform::rel(0x80B3_3F00),
+        crate::platform::rel(MODEL_NAME as u32),
         // "g3d/fire_cannon.brres"
-        crate::platform::rel(0x80B3_3EE8),
+        crate::platform::rel(MODEL_PATH as u32),
     );
-    platform::write_u32(actor + 0x540, model);
+    gesso.set_model(model);
 
     platform::in_frame(crate::platform::rel(0x80A0_7600u32), || fn_80a07600(actor));
     platform::in_frame(crate::platform::rel(0x80A0_76E0u32), || fn_80a076e0(actor));
-    call1(FN_800690E0, (actor + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, gesso.model_sub_addr());
 }
 
 /// Binds the `fire_cannon` body holder at `+0x544` and its clip at `+0x588`.
@@ -148,47 +179,48 @@ pub unsafe fn fn_80a07580(actor: usize) {
 /// # Confidence
 /// high - every holder offset and binder argument is explicit.
 pub unsafe fn fn_80a07600(actor: usize) {
-    let body = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(0x80B3_3F00));
+    let gesso = DaEnBarnar::at(actor);
+    let body = call2(RES_FILE_GET_RES_MDL, (actor + DaEnBarnar::OFFSET_MODEL) as u32, crate::platform::rel(MODEL_NAME as u32));
     let mut body_slot = crate::platform::GuestLocal::new( [body]);
     call6(
-        FN_80169D90,
-        (actor + 0x544) as u32,
+        MDL_CREATE,
+        gesso.body_holder_addr(),
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        gesso.model_sub_addr(),
         0x224,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, gesso.body_holder_addr());
 
-    let clip = call2(FN_8023A270, (actor + 0x540) as u32, crate::platform::rel(0x80B3_3F00));
-    platform::write_u32(actor + 0x584, clip);
+    let clip = call2(RES_FILE_GET_RES_ANM_TEX_SRT, (actor + DaEnBarnar::OFFSET_MODEL) as u32, crate::platform::rel(MODEL_NAME as u32));
+    gesso.set_body_clip(clip);
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call6(
-        FN_80167420,
-        (actor + 0x588) as u32,
+        ANM_TEX_SRT_CREATE,
+        gesso.body_clip_holder_addr(),
         body_ref.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        gesso.model_sub_addr(),
         0,
         1,
     );
 
-    let mut clip_ptr = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x584)]);
+    let mut clip_ptr = crate::platform::GuestLocal::new( [gesso.body_clip()]);
     call5(
-        FN_80167800,
-        (actor + 0x588) as u32,
-        (actor + 0x544) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        gesso.body_clip_holder_addr(),
+        gesso.body_holder_addr(),
         clip_ptr.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(0x80B2_AAF0)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x588) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(HOLDER_BLEND)) as f64,
+        gesso.body_holder_addr(),
+        gesso.body_clip_holder_addr(),
     );
 }
 
@@ -218,51 +250,52 @@ pub unsafe fn fn_80a07600(actor: usize) {
 /// high - the table addresses and holder offsets are explicit; the table
 /// values themselves live in the REL data section.
 pub unsafe fn fn_80a076e0(actor: usize) {
-    let index = platform::read_u32(actor + 0x740) as usize;
-    let effect_name = platform::read_u32(crate::platform::rel(0x80B3_3ED8) + index * 4);
-    let effect_clip = platform::read_u32(crate::platform::rel(0x80B3_3EE0) + index * 4);
+    let gesso = DaEnBarnar::at(actor);
+    let index = gesso.effect_index() as usize;
+    let effect_name = platform::read_u32(crate::platform::rel(EFFECT_NAME_TABLE) + index * 4);
+    let effect_clip = platform::read_u32(crate::platform::rel(EFFECT_CLIP_TABLE) + index * 4);
 
-    let body = call2(FN_80239E30, (actor + 0x540) as u32, effect_name);
+    let body = call2(RES_FILE_GET_RES_MDL, (actor + DaEnBarnar::OFFSET_MODEL) as u32, effect_name);
     let mut body_slot = crate::platform::GuestLocal::new( [body]);
     call6(
-        FN_80169D90,
-        (actor + 0x5B4) as u32,
+        MDL_CREATE,
+        gesso.effect_holder_addr(),
         body_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        gesso.model_sub_addr(),
         0x224,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x5B4) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_MAP_OBJ, gesso.effect_holder_addr());
 
-    let clip = call2(FN_8023A270, (actor + 0x540) as u32, effect_clip);
-    platform::write_u32(actor + 0x5F4, clip);
+    let clip = call2(RES_FILE_GET_RES_ANM_TEX_SRT, (actor + DaEnBarnar::OFFSET_MODEL) as u32, effect_clip);
+    gesso.set_effect_clip(clip);
     let mut body_ref = crate::platform::GuestLocal::new( [body]);
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     call6(
-        FN_80167420,
-        (actor + 0x5F8) as u32,
+        ANM_TEX_SRT_CREATE,
+        gesso.effect_clip_holder_addr(),
         body_ref.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        gesso.model_sub_addr(),
         0,
         1,
     );
 
-    let mut clip_ptr = crate::platform::GuestLocal::new( [platform::read_u32(actor + 0x5F4)]);
+    let mut clip_ptr = crate::platform::GuestLocal::new( [gesso.effect_clip()]);
     call5(
-        FN_80167800,
-        (actor + 0x5F8) as u32,
-        (actor + 0x5B4) as u32,
+        ANM_TEX_SRT_SET_ANM,
+        gesso.effect_clip_holder_addr(),
+        gesso.effect_holder_addr(),
         clip_ptr.as_mut_ptr() as u32,
         0,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(0x80B2_AAF0)) as f64,
-        (actor + 0x5B4) as u32,
-        (actor + 0x5F8) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(HOLDER_BLEND)) as f64,
+        gesso.effect_holder_addr(),
+        gesso.effect_clip_holder_addr(),
     );
 }
 
@@ -292,19 +325,19 @@ pub unsafe fn fn_80a076e0(actor: usize) {
 /// # Confidence
 /// high - the three vtable slots and the branch are explicit.
 pub unsafe fn fn_80a077d0(actor: usize) -> u32 {
-    let body_vtable = platform::read_u32(actor + 0x544) as usize;
+    let gesso = DaEnBarnar::at(actor);
+    let body_vtable = platform::read_u32(gesso.body_holder_addr() as usize) as usize;
     call1(
         platform::read_u32(body_vtable + 0x14) as usize,
-        (actor + 0x544) as u32,
+        gesso.body_holder_addr(),
     );
 
-    let actor_vtable = platform::read_u32(actor + 0x60) as usize;
-    let advance_effect = call1(platform::read_u32(actor_vtable + 0x2A0) as usize, actor as u32);
+    let advance_effect = call1(vmethod(actor, VPTR, 0x2A0), actor as u32);
     if advance_effect != 0 {
-        let effect_vtable = platform::read_u32(actor + 0x5B4) as usize;
+        let effect_vtable = platform::read_u32(gesso.effect_holder_addr() as usize) as usize;
         call1(
             platform::read_u32(effect_vtable + 0x14) as usize,
-            (actor + 0x5B4) as u32,
+            gesso.effect_holder_addr(),
         );
     }
     1
@@ -332,7 +365,8 @@ pub unsafe fn fn_80a077d0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the single call and return are explicit.
 pub unsafe fn fn_80a07900(actor: usize) -> u32 {
-    call1(FN_8007F950, (actor + 0x62C) as u32);
+    let gesso = DaEnBarnar::at(actor);
+    call1(D_BG_CTR_RELEASE, gesso.anim_obj_addr());
     1
 }
 
@@ -362,22 +396,24 @@ pub unsafe fn fn_80a07900(actor: usize) -> u32 {
 /// high - the table address, angle bias and six-argument virtual call are
 /// explicit.
 pub unsafe fn fn_80a079a0(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let gesso = DaEnBarnar::at(actor);
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 28]);
     call2(
-        FN_8016F130,
-        (actor + 0x710) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        gesso.burner_matrix_addr(),
         matrix.as_mut_ptr() as u32,
     );
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[2] = platform::read_u16(actor + 0x104).wrapping_sub(0x4000);
+    angles[2] = (body.angle().z() as u16).wrapping_sub(0x4000);
 
-    let index = platform::read_u32(actor + 0x740) as usize;
-    let name = platform::read_u32(crate::platform::rel(0x80B3_3F40) + index * 4);
-    let vtable = platform::read_u32(actor + 0x744) as usize;
+    let index = gesso.effect_index() as usize;
+    let name = platform::read_u32(crate::platform::rel(FIREBURNER3_NAME_TABLE) + index * 4);
+    let vtable = platform::read_u32(gesso.burner3_helper_addr() as usize) as usize;
     call6(
         platform::read_u32(vtable + 0xA0) as usize,
-        (actor + 0x744) as u32,
+        gesso.burner3_helper_addr(),
         name,
         0,
         matrix.as_mut_ptr() as u32,
@@ -410,22 +446,24 @@ pub unsafe fn fn_80a079a0(actor: usize) {
 /// # Confidence
 /// high - the name address and six-argument call are explicit.
 pub unsafe fn fn_80a07a30(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let gesso = DaEnBarnar::at(actor);
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 28]);
     call2(
-        FN_8016F130,
-        (actor + 0x710) as u32,
+        M_MTX_MULT_VEC_ZERO,
+        gesso.burner_matrix_addr(),
         matrix.as_mut_ptr() as u32,
     );
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[2] = platform::read_u16(actor + 0x104).wrapping_sub(0x4000);
+    angles[2] = (body.angle().z() as u16).wrapping_sub(0x4000);
 
-    let vtable = platform::read_u32(actor + 0x86C) as usize;
+    let vtable = platform::read_u32(gesso.burner_helper_addr() as usize) as usize;
     call6(
         platform::read_u32(vtable + 0xA0) as usize,
-        (actor + 0x86C) as u32,
+        gesso.burner_helper_addr(),
         // "Wm_en_fireburner" (0x80B33F46 + 2)
-        crate::platform::rel(0x80B3_3F48),
+        crate::platform::rel(FIREBURNER_NAME as u32),
         0,
         matrix.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
@@ -457,19 +495,21 @@ pub unsafe fn fn_80a07a30(actor: usize) {
 /// # Confidence
 /// high - every position/angle offset and commit call is explicit.
 pub unsafe fn fn_80a07ab0(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let gesso = DaEnBarnar::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        body.pos().x().to_bits(),
+        body.pos().y().to_bits(),
+        body.pos().z().to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x624),
-        platform::read_u16(actor + 0x626),
-        platform::read_u16(actor + 0x628),
+        gesso.pose_angle_x(),
+        gesso.pose_angle_y(),
+        gesso.pose_angle_z(),
     ]);
 
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
@@ -478,44 +518,44 @@ pub unsafe fn fn_80a07ab0(actor: usize) {
     let y = f32::from_bits(position[1]);
     let z = f32::from_bits(position[2]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         x as f64,
         y as f64,
         z as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     // observed: the middle angle feeds 0x8016EDD0, the first 0x8016ECB0 and
     // the third 0x8016EEF0.
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
-        FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         middle_angle.as_mut_ptr() as u32,
     );
     let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
-        FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         first_angle.as_mut_ptr() as u32,
     );
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
-        FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, gesso.body_holder_addr(), body.matrix_addr());
 
-    let constant = platform::read_u32(crate::platform::rel(0x80B2_AAE8));
+    let constant = platform::read_u32(crate::platform::rel(HOLDER_VECTOR_WORD));
     let mut vector = crate::platform::GuestLocal::new( [constant; 3]);
     call2(
-        FN_8016A150,
-        (actor + 0x544) as u32,
+        SCN_LEAF_SET_SCALE,
+        gesso.body_holder_addr(),
         vector.as_mut_ptr() as u32,
     );
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(SCN_LEAF_CALC, gesso.body_holder_addr(), 0);
 }
 
 /// Places the fire effect holder at the actor position plus a facing offset.
@@ -543,20 +583,23 @@ pub unsafe fn fn_80a07ab0(actor: usize) {
 /// # Confidence
 /// high - the facing table stride and all commit calls are explicit.
 pub unsafe fn fn_80a07ba0(actor: usize) {
-    let facing = platform::read_u8(actor + 0x348) as usize;
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let gesso = DaEnBarnar::at(actor);
+    let facing = act.facing() as usize;
     let mut position = crate::platform::GuestLocal::new( [
-        (read_f32(actor + 0xAC) + read_f32(crate::platform::rel(0x80B6_E928) + facing * 8)).to_bits(),
-        (read_f32(actor + 0xB0) + read_f32(crate::platform::rel(0x80B6_E92C) + facing * 8)).to_bits(),
-        read_f32(crate::platform::rel(0x80B2_AAFC)).to_bits(),
+        (body.pos().x() + read_f32(crate::platform::rel(FACING_OFFSET_X) + facing * 8)).to_bits(),
+        (body.pos().y() + read_f32(crate::platform::rel(FACING_OFFSET_Y) + facing * 8)).to_bits(),
+        read_f32(crate::platform::rel(FIRE_Z)).to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
@@ -565,23 +608,23 @@ pub unsafe fn fn_80a07ba0(actor: usize) {
     let y = f32::from_bits(position[1]);
     let z = f32::from_bits(position[2]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         x as f64,
         y as f64,
         z as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
-        FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (actor + 0x5B4) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x5B4) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x5B4) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, gesso.effect_holder_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, gesso.effect_holder_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, gesso.effect_holder_addr(), 0);
 }
 
 // --- `0x80A08120..0x80A086D0`: the `lift_taru` lift actor. ---
@@ -611,9 +654,9 @@ pub unsafe fn fn_80a07ba0(actor: usize) {
 /// high - the guard, the two calls and the returned pointer are literal.
 pub unsafe fn fn_80a08120(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(EN83_FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(EN83_FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
@@ -648,7 +691,7 @@ pub unsafe fn fn_80a08120(this: usize, mode: i32) -> usize {
 pub unsafe fn fn_80a08260(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = AgOwnerChainNode::at(object).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let predicate = platform::read_u32(vtable + 0x0C) as usize;
         if call1(predicate, child as u32) != 0 {
@@ -688,7 +731,7 @@ pub unsafe fn fn_80a08260(mut object: usize) -> usize {
 /// their call shape rather than by name.
 pub unsafe fn fn_80a08340(object: usize, name: usize) -> bool {
     let mut rhs = name;
-    let first = call2(EN83_FN_802E1C40, name as u32, 0x3A) as usize;
+    let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
         rhs = first + 1;
     }
@@ -697,9 +740,9 @@ pub unsafe fn fn_80a08340(object: usize, name: usize) -> bool {
     let get_name = platform::read_u32(vtable + 0x20) as usize;
     let lhs = call1(get_name, object as u32) as usize;
 
-    let second = call2(EN83_FN_802E1C40, lhs as u32, 0x3A) as usize;
+    let second = call2(STRRCHR, lhs as u32, 0x3A) as usize;
     // observed: the original adds one even when the search returned null.
-    call2(EN83_FN_802E1AB4, (second + 1) as u32, rhs as u32) == 0
+    call2(STRCMP, (second + 1) as u32, rhs as u32) == 0
 }
 
 /// 48-byte argument-swapping forwarder to `0x802DCBFC`.
@@ -777,7 +820,7 @@ pub unsafe fn fn_80a08430(first: u32, second: u32) {
 /// high - all three instructions are literal in the REL and the export reduces
 /// to the same constant; what the target object is stays `// unknown:`.
 pub unsafe fn fn_80a073b0() -> u32 {
-    W144_DAT_80377A04
+    DATA_80377A04
 }
 
 // --- 126a.5 `0x80A073C0` constant producer ----------------------------------
@@ -806,7 +849,7 @@ pub unsafe fn fn_80a073b0() -> u32 {
 /// high - the three words are literal and match the export; the identity of the
 /// constant is `// unknown:`.
 pub unsafe fn fn_80a073c0() -> u32 {
-    W144_DAT_80377A04
+    DATA_80377A04
 }
 
 // --- 137f.1 `0x80A07C80` three-argument `main.dol` tail request -------------
@@ -840,7 +883,8 @@ pub unsafe fn fn_80a073c0() -> u32 {
 /// low - the three staged registers are literal, but no callee contract exists
 /// in either export, so only the instruction sequence is certain.
 pub unsafe fn fn_80a07c80(this: usize) -> u32 {
+    let gesso = DaEnBarnar::at(this);
     // observed: `addi r5,r3,0x710` / `li r4,0` / `addi r3,r3,0x5B4` /
     // `b 0x80168180`.
-    call3(FN_80168180, (this + 0x5B4) as u32, 0, (this + 0x710) as u32)
+    call3(BMDL_GET_NODE_WORLD_MTX, gesso.effect_holder_addr(), 0, gesso.burner_matrix_addr())
 }
