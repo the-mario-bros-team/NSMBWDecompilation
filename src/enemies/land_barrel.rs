@@ -803,10 +803,10 @@ pub unsafe fn fn_80ab5d30(actor: usize) {
     );
 
     call1(FN_8006CD90, actor as u32);
-    if read_f32(actor + 0xE8) < read_f32(crate::platform::rel(DAT_80B2FCE4)) {
-        platform::write_u8(actor + 0x348, 1);
-    } else {
+    if read_f32(actor + 0xE8) >= read_f32(crate::platform::rel(DAT_80B2FCE4)) {
         platform::write_u8(actor + 0x348, 0);
+    } else {
+        platform::write_u8(actor + 0x348, 1);
     }
 
     if mode != 2 {
@@ -930,24 +930,24 @@ pub unsafe fn fn_80ab5710(this: usize, other: usize) {
         // 0x80AB5774: the higher actor keeps 0.75 of its impulse.
         let a = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75390));
         let b = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75350));
-        if a < 0 || b < 0 {
+        if a != 0 || b != 0 {
             write_f32(this + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF4)) * this_impulse);
         }
         let c = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75390));
         let d = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75350));
-        if c < 0 || d < 0 {
+        if c != 0 || d != 0 {
             write_f32(other + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF8)) * other_impulse);
         }
     } else {
         // 0x80AB587C: mirrored assignment for the lower actor.
         let a = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75390));
         let b = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75350));
-        if a < 0 || b < 0 {
+        if a != 0 || b != 0 {
             write_f32(this + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF8)) * this_impulse);
         }
         let c = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75390));
         let d = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75350));
-        if c < 0 || d < 0 {
+        if c != 0 || d != 0 {
             write_f32(other + 0xEC, read_f32(crate::platform::rel(W129_DAT_80B2FCF4)) * other_impulse);
         }
     }
@@ -966,12 +966,12 @@ pub unsafe fn fn_80ab5710(this: usize, other: usize) {
     if speed.abs() < read_f32(crate::platform::rel(W129_DAT_80B2FD00)) {
         let a = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75390));
         let b = w129_kind_test(this, crate::platform::rel(W129_TOKEN_80B75350));
-        if a < 0 || b < 0 {
+        if a != 0 || b != 0 {
             write_f32(this + 0xE8, read_f32(crate::platform::rel(W129_DAT_80B2FCE4)));
         }
         let c = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75390));
         let d = w129_kind_test(other, crate::platform::rel(W129_TOKEN_80B75350));
-        if c < 0 || d < 0 {
+        if c != 0 || d != 0 {
             write_f32(other + 0xE8, read_f32(crate::platform::rel(W129_DAT_80B2FCE4)));
         }
     }
