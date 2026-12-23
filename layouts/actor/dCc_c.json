@@ -10,6 +10,13 @@
       "name": "vtable"
     },
     {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "owner",
+      "note": "the actor the collider belongs to"
+    },
+    {
       "offset": 8,
       "size": 4,
       "type": "u32",
@@ -116,6 +123,12 @@
       "size": 4,
       "type": "f32",
       "name": "unk_4c"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_50"
     },
     {
       "offset": 152,
