@@ -16,6 +16,7 @@ pub use from_actor::*;
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
     use crate::game::actor::*;
+use crate::game::layouts::WmByteCell;
 use crate::world_map::engine::*;
 use crate::game::layouts::{DCourseSelectGuide, DInfo, RecDCourseSelectGuideCollectionCoinSetGlobal, RecDCourseSelectGuideCollectionCoinSetInner, RecDCourseSelectGuideCollectionCoinSetPane, RecDCourseSelectGuideCollectionCoinSetRoot, RecDCourseSelectGuideCollectionCoinSetSlotCursor, RecDCourseSelectGuideCollectionCoinSetStateCursor, RecDCourseSelectGuideControllerConnectCheckManager, RecDCourseSelectGuideCourseNumberSetGlobal, RecDCourseSelectGuideCourseNumberSetHidden, RecDCourseSelectGuideCourseNumberSetShown, RecDCourseSelectGuideInitializeStateScrollGuideOnStageAnimeEndCheckPane, RecDCourseSelectGuideRestAlphaDispElement, RecDCourseSelectGuideRestNumberDispRoot, RecDCourseSelectGuideScissorMaskSetRecord, RecDCourseSelectGuideWaKuPosSetPane, RecDCourseSelectGuideWaKuPosSetWidget, RecDCourseSelectGuideWaKuPosSetWidgetCursor};
 
@@ -1904,7 +1905,7 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
     let mut slot_cursor = root;
     loop {
         let outer = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3e0() as usize;
-        RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_bb(platform::read_u8(outer + 0xBB) & 0xFE | 1);
+        RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_bb(RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).unk_bb() & 0xFE | 1);
         RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_b8(0xFF);
         let inner = RecDCourseSelectGuideCollectionCoinSetSlotCursor::at(slot_cursor).unk_3d4() as usize;
         RecDCourseSelectGuideCollectionCoinSetInner::at(inner).set_unk_b8(0xFF);
@@ -1946,7 +1947,7 @@ pub unsafe fn d_course_select_guide_collection_coin_set(param_1: usize) {
         }
 
         if !keep_outer {
-            RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_bb(platform::read_u8(outer + 0xBB) & 0xFE);
+            RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).set_unk_bb(RecDCourseSelectGuideCollectionCoinSetOuter::at(outer).unk_bb() & 0xFE);
         }
 
         index += 1;

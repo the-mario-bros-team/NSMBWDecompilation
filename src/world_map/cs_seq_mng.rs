@@ -10,6 +10,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::WmWordCell;
 use crate::game::bases::*;
 use crate::game::layouts::RecResetScreenChildObjectCrateRel0x80834470;
 use crate::game::layouts::{DCsSeqMng, DInfo, DWCamera, Rec807a7220Save};
@@ -315,7 +316,7 @@ pub unsafe fn check_all_players_walking_807a7d70() -> u32 {
             return 1;
         }
         if slot[0] != 0 {
-            let vtable = platform::read_u32(slot[0] as usize + 0x60) as usize;
+            let vtable = WmWordCell::at(slot[0] as usize + 0x60).value() as usize;
             let query = platform::read_u32(vtable + 0x64) as usize;
             if abi_call1!(query, slot[0]) == 0 {
                 return 0;
@@ -355,7 +356,7 @@ pub unsafe fn stop_all_players_807a7df0(_owner: usize) {
     loop {
         index = abi_call2!(0x800F_6020, index, slot.as_mut_ptr() as u32);
         if index != 0 && slot[0] != 0 {
-            let vtable = platform::read_u32(slot[0] as usize + 0x60) as usize;
+            let vtable = WmWordCell::at(slot[0] as usize + 0x60).value() as usize;
             let stop = platform::read_u32(vtable + 0x6C) as usize;
             abi_call1!(stop, slot[0]);
         }

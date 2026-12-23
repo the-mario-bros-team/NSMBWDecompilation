@@ -107,7 +107,7 @@ pub unsafe fn destroy_effect_slot_pairs_80c50b10(this: usize, free_it: i32) -> u
 /// exact semantics are not proven, so their addresses are kept raw.
 pub unsafe fn update_launcher_aim_travel_80c51310(owner: usize, index: i32) -> u32 {
     let camera = DWmKameckDemoCamera::at(owner);
-    let slot = platform::read_u32((owner as isize + index as isize * 4 + 0x14) as usize);
+    let slot = WmWordCell::at((owner as isize + index as isize * 4 + 0x14) as usize).value();
     let progress = platform::call1(D_WM_ROUTE_MANAGER_CALCULATE, slot);
 
     let actor = camera.unk_8() as usize;
