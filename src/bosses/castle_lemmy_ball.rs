@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaCastleLemmyBall};
+use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
 
 
@@ -39,23 +41,23 @@ use crate::game::bases::*;
 /// are assumed to be `this`, and the `0x8015F470` float ABI is inferred from its
 /// call sites.
 pub unsafe fn fn_80671620(this: usize) {
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x370) as usize, this);
-    vmethod0(this + 0x840, 0x14);
+    vmethod0(this + DaCastleLemmyBall::OFFSET_UNK_840, 0x14);
 
     let clamp = call_f32x2_u32(
         0x8015_F470,
-        platform::read_f32(this + 0x8A4),
+        DaCastleLemmyBall::at(this).unk_8a4(),
         platform::read_f32(crate::platform::rel(0x807C_90AC)),
-        (this + 0x8A0) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_8A0) as u32,
     );
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
     platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
     if clamp == 0 {
         let mut resource = crate::platform::GuestLocal::new( [0u32; 2]);
-        resource[0] = abi_call1!(0x8016_8400, this + 0x544);
+        resource[0] = abi_call1!(0x8016_8400, this + DaCastleLemmyBall::OFFSET_UNK_544);
         let entry = abi_call2!(0x8023_B200, resource.as_mut_ptr() as usize, crate::platform::rel(0x807E_9EE0u32));
         let value = if entry != 0 {
             platform::read_u32(entry as usize + 0x0C)
@@ -65,22 +67,22 @@ pub unsafe fn fn_80671620(this: usize) {
         let mut frame = crate::platform::GuestLocal::new( [0u32; 14]); // 0x38-byte animation sample
         abi_call3!(
             0x8016_8180,
-            this + 0x544,
+            this + DaCastleLemmyBall::OFFSET_UNK_544,
             value,
             frame.as_mut_ptr() as usize
         );
-        let effect_vtable = platform::read_u32(this + 0x8B8) as usize;
+        let effect_vtable = DaCastleLemmyBall::at(this).unk_8b8() as usize;
         abi_call4!(
             platform::read_u32(effect_vtable + 0xA4) as usize,
-            this + 0x8B8,
+            this + DaCastleLemmyBall::OFFSET_UNK_8B8,
             crate::platform::rel(0x807E_9EECu32),
             0,
             frame.as_ptr() as usize
         );
     }
 
-    if abi_call1!(0x8007_2BC0, this + 0x1EC) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
+    if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
+        DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
     }
 }
 
@@ -111,33 +113,33 @@ pub unsafe fn fn_80671620(this: usize) {
 /// # Confidence
 /// high - the resource name, sound id and state stores are literal.
 pub unsafe fn fn_80671740(this: usize) {
-    platform::write_u32(this + 0x8A0, platform::read_u32(crate::platform::rel(0x807C_90BC)));
+    DaCastleLemmyBall::at(this).set_unk_8a0(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
 
     let mut resource = crate::platform::GuestLocal::new( [0u32; 1]);
-    resource[0] = abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x807E_9E74u32));
+    resource[0] = abi_call2!(0x8023_A0B0, this + DaCastleLemmyBall::OFFSET_UNK_540, crate::platform::rel(0x807E_9E74u32));
     abi_call4!(
         0x8016_51F0,
-        this + 0x584,
-        this + 0x544,
+        this + DaCastleLemmyBall::OFFSET_UNK_584,
+        this + DaCastleLemmyBall::OFFSET_UNK_544,
         resource.as_ptr() as usize,
         0
     );
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_9108)),
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_544) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_584) as u32,
     );
     call_f32_u32(
         0x8016_80E0,
         platform::read_f32(crate::platform::rel(0x807C_90B8)),
-        (this + 0x584) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_584) as u32,
     );
-    platform::write_u8(this + 0x89D, 10);
-    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+    DaCastleLemmyBall::at(this).set_unk_89d(10);
+    DActor::at(this as usize).set_action_state(1);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -178,34 +180,34 @@ pub unsafe fn fn_80671740(this: usize) {
 /// `CONCAT44(0x43300000, ...)` blocks are Ghidra's byte-to-float conversion, and
 /// the vtable arguments are inferred.
 pub unsafe fn fn_80671810(this: usize) {
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     abi_call1!(platform::read_u32(vtable + 0x370) as usize, this);
-    vmethod0(this + 0x840, 0x14);
+    vmethod0(this + DaCastleLemmyBall::OFFSET_UNK_840, 0x14);
 
-    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
+    let state = DActor::at(this as usize).action_state() as i32;
     if state == 1 {
         let flag = call_f32x2_u32(
             0x8015_F470,
-            platform::read_f32(this + 0x8A4),
+            DaCastleLemmyBall::at(this).unk_8a4(),
             platform::read_f32(crate::platform::rel(0x807C_90AC)),
-            (this + 0x8A0) as u32,
+            (this + DaCastleLemmyBall::OFFSET_UNK_8A0) as u32,
         );
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
         abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
         platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
         // observed: the CONCAT44(0x43300000, byte) sequence only widens the
         // `+0x89D` byte to a float before the multiply.
-        let byte = platform::read_u8(this + 0x89D) as f32;
+        let byte = DaCastleLemmyBall::at(this).unk_89d() as f32;
         let mut grown = platform::read_f32(crate::platform::rel(0x807C_90D4)) * byte;
         let cap = platform::read_f32(crate::platform::rel(0x807C_9118));
         if cap < grown {
             grown = cap;
         }
-        platform::write_u8(this + 0x89D, grown as i32 as u8);
+        DaCastleLemmyBall::at(this).set_unk_89d(grown as i32 as u8);
 
         let mut resource = crate::platform::GuestLocal::new( [0u32; 2]);
-        resource[0] = abi_call1!(0x8016_8400, this + 0x544);
+        resource[0] = abi_call1!(0x8016_8400, this + DaCastleLemmyBall::OFFSET_UNK_544);
         let entry = abi_call2!(0x8023_B200, resource.as_mut_ptr() as usize, crate::platform::rel(0x807E_9EE0u32));
         let value = if entry != 0 {
             platform::read_u32(entry as usize + 0x0C)
@@ -215,34 +217,34 @@ pub unsafe fn fn_80671810(this: usize) {
         let mut frame = crate::platform::GuestLocal::new( [0u32; 12]);
         abi_call3!(
             0x8016_8180,
-            this + 0x544,
+            this + DaCastleLemmyBall::OFFSET_UNK_544,
             value,
             frame.as_mut_ptr() as usize
         );
-        let effect_vtable = platform::read_u32(this + 0x8B8) as usize;
+        let effect_vtable = DaCastleLemmyBall::at(this).unk_8b8() as usize;
         abi_call4!(
             platform::read_u32(effect_vtable + 0xA4) as usize,
-            this + 0x8B8,
+            this + DaCastleLemmyBall::OFFSET_UNK_8B8,
             crate::platform::rel(0x807E_9EECu32),
             0,
             frame.as_ptr() as usize
         );
         if flag != 0 {
-            let step = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
-            crate::game::layouts::DActor::at(this as usize).set_action_state((step + 1) as u32);
+            let step = DActor::at(this as usize).action_state() as i32;
+            DActor::at(this as usize).set_action_state((step + 1) as u32);
         }
     } else if state == 2 {
-        let byte = platform::read_u8(this + 0x89D) as f32;
+        let byte = DaCastleLemmyBall::at(this).unk_89d() as f32;
         let shrunk = (platform::read_f32(crate::platform::rel(0x807C_911C)) * byte) as u32;
-        platform::write_u8(this + 0x89D, shrunk as u8);
+        DaCastleLemmyBall::at(this).set_unk_89d(shrunk as u8);
         if (shrunk & 0xFF) < 10 {
-            platform::write_u8(this + 0x89D, 0);
-            crate::game::layouts::DActor::at(this as usize).set_action_state(3);
+            DaCastleLemmyBall::at(this).set_unk_89d(0);
+            DActor::at(this as usize).set_action_state(3);
         }
     }
 
-    if abi_call1!(0x8007_2BC0, this + 0x1EC) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
+    if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
+        DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
     }
 }
 
@@ -271,14 +273,14 @@ pub unsafe fn fn_80671810(this: usize) {
 pub unsafe fn fn_806719f0(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_90BC));
     let seed = platform::read_u32(crate::platform::rel(0x807C_90B8));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
-    platform::write_u32(this + 0x8AC, seed);
-    platform::write_u32(this + 0x8B0, seed);
-    platform::write_u8(this + 0x8B4, 0);
+    DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
+    DBaseActor::at(this as usize).speed().set_x(f32::from_bits(zero));
+    DaCastleLemmyBall::at(this).set_unk_8ac(f32::from_bits(seed));
+    DaCastleLemmyBall::at(this).set_unk_8b0(f32::from_bits(seed));
+    DaCastleLemmyBall::at(this).set_unk_8b4(0);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -317,7 +319,7 @@ pub unsafe fn fn_806719f0(this: usize) {
 /// medium - the calls and stores are literal; the float ABI of `0x8015F470` and
 /// the dropped vtable `this` argument are inferred.
 pub unsafe fn fn_80671bd0(this: usize) {
-    vmethod0(this + 0x544, 0x1C);
+    vmethod0(this + DaCastleLemmyBall::OFFSET_UNK_544, 0x1C);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
 
@@ -325,24 +327,24 @@ pub unsafe fn fn_80671bd0(this: usize) {
         0x8015_F470,
         platform::read_f32(crate::platform::rel(0x807C_90B8)),
         platform::read_f32(crate::platform::rel(0x807C_912C)),
-        (this + 0x8AC) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_8AC) as u32,
     );
     let landed = call_f32x2_u32(
         0x8015_F470,
         platform::read_f32(crate::platform::rel(0x807C_90B8)),
         platform::read_f32(crate::platform::rel(0x807C_912C)),
-        (this + 0x8B0) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_8B0) as u32,
     );
 
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     let scale = call_f32_1(platform::read_u32(vtable + 0x284) as usize, this as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(platform::read_f32(this + 0x8AC) * scale);
+    DBaseActor::at(this as usize).scale().set_x(DaCastleLemmyBall::at(this).unk_8ac() * scale);
     let scale = call_f32_1(platform::read_u32(vtable + 0x284) as usize, this as u32);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(platform::read_f32(this + 0x8B0) * scale);
+    DBaseActor::at(this as usize).scale().set_y(DaCastleLemmyBall::at(this).unk_8b0() * scale);
 
-    if landed != 0 && abi_call1!(0x8007_2BC0, this + 0x1EC) != 0 {
+    if landed != 0 && abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
         abi_call1!(crate::platform::rel(0x806B_4F90), this);
-        platform::write_u8(this + 0x8B4, 1);
+        DaCastleLemmyBall::at(this).set_unk_8b4(1);
     }
 }
 
@@ -369,12 +371,12 @@ pub unsafe fn fn_80671bd0(this: usize) {
 /// # Confidence
 /// high - the negative float seed, stores and sound id are literal.
 pub unsafe fn fn_80671cd0(this: usize) {
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9090))));
-    crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_9098)));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
+    DBaseActor::at(this as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_9090))));
+    DBaseActor::at(this as usize).set_gravity(-platform::read_f32(crate::platform::rel(0x807C_9098)));
+    DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_90BC))));
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -382,7 +384,7 @@ pub unsafe fn fn_80671cd0(this: usize) {
         position.as_ptr() as usize,
         0
     );
-    crate::game::layouts::DActor::at(this as usize).set_action_state(1);
+    DActor::at(this as usize).set_action_state(1);
 }
 
 /// Advances the two balloon scales and the vertical offset of the lift actor.
@@ -417,64 +419,64 @@ pub unsafe fn fn_80671cd0(this: usize) {
 /// are literal; the `+0x284`/`+0x288` virtuals and `0x806B4F90` are named by
 /// their use only.
 pub unsafe fn fn_80671d70(this: usize) {
-    let update = ptr_at(ptr_at(this + 0x544) + 0x1C);
-    abi_call1!(update, this + 0x544);
+    let update = ptr_at((DaCastleLemmyBall::at(this).unk_544() as usize) + 0x1C);
+    abi_call1!(update, this + DaCastleLemmyBall::OFFSET_UNK_544);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
 
-    let state = crate::game::layouts::DActor::at(this as usize).action_state() as i32;
+    let state = DActor::at(this as usize).action_state() as i32;
     if state == 1 {
         let _ = call_f32x2_u32(
             0x8015_F470,
             platform::read_f32(crate::platform::rel(0x807C_9128)),
             platform::read_f32(crate::platform::rel(0x807C_9134)),
-            (this + 0x8AC) as u32,
+            (this + DaCastleLemmyBall::OFFSET_UNK_8AC) as u32,
         );
         let done = call_f32x2_u32(
             0x8015_F470,
             platform::read_f32(crate::platform::rel(0x807C_9130)),
             platform::read_f32(crate::platform::rel(0x807C_9134)),
-            (this + 0x8B0) as u32,
+            (this + DaCastleLemmyBall::OFFSET_UNK_8B0) as u32,
         );
 
-        let width_scale = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x284), this as u32);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(platform::read_f32(this + 0x8AC) * width_scale);
-        let height_scale = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x284), this as u32);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(platform::read_f32(this + 0x8B0) * height_scale);
-        let divisor = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x284), this as u32);
-        let numerator = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x288), this as u32);
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6C4)
-                + crate::game::layouts::DBaseActor::at(this as usize).scale().y() * (numerator / divisor));
+        let width_scale = call_f32_1(actor_method(this, 0x284), this as u32);
+        DBaseActor::at(this as usize).scale().set_x(DaCastleLemmyBall::at(this).unk_8ac() * width_scale);
+        let height_scale = call_f32_1(actor_method(this, 0x284), this as u32);
+        DBaseActor::at(this as usize).scale().set_y(DaCastleLemmyBall::at(this).unk_8b0() * height_scale);
+        let divisor = call_f32_1(actor_method(this, 0x284), this as u32);
+        let numerator = call_f32_1(actor_method(this, 0x288), this as u32);
+        DBaseActor::at(this as usize).pos().set_y(DaCastleLemmyBall::at(this).unk_6c4()
+                + DBaseActor::at(this as usize).scale().y() * (numerator / divisor));
         if done != 0 {
-            crate::game::layouts::DActor::at(this as usize).set_action_state((state + 1) as u32);
+            DActor::at(this as usize).set_action_state((state + 1) as u32);
         }
     } else if state == 2 {
         let _ = call_f32x2_u32(
             0x8015_F470,
             platform::read_f32(crate::platform::rel(0x807C_90B8)),
             platform::read_f32(crate::platform::rel(0x807C_9138)),
-            (this + 0x8AC) as u32,
+            (this + DaCastleLemmyBall::OFFSET_UNK_8AC) as u32,
         );
         let done = call_f32x2_u32(
             0x8015_F470,
             platform::read_f32(crate::platform::rel(0x807C_90B8)),
             platform::read_f32(crate::platform::rel(0x807C_9138)),
-            (this + 0x8B0) as u32,
+            (this + DaCastleLemmyBall::OFFSET_UNK_8B0) as u32,
         );
 
-        let width_scale = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x284), this as u32);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(platform::read_f32(this + 0x8AC) * width_scale);
-        let height_scale = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x284), this as u32);
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(platform::read_f32(this + 0x8B0) * height_scale);
+        let width_scale = call_f32_1(actor_method(this, 0x284), this as u32);
+        DBaseActor::at(this as usize).scale().set_x(DaCastleLemmyBall::at(this).unk_8ac() * width_scale);
+        let height_scale = call_f32_1(actor_method(this, 0x284), this as u32);
+        DBaseActor::at(this as usize).scale().set_y(DaCastleLemmyBall::at(this).unk_8b0() * height_scale);
 
         if done != 0 {
             abi_call1!(crate::platform::rel(0x806B_4F90), this);
-            abi_call1!(0x8007_2BC0, this + 0x1EC);
+            abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC);
         } else {
-            let divisor = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x284), this as u32);
-            let numerator = call_f32_1(ptr_at(ptr_at(this + 0x60) + 0x288), this as u32);
-            crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6C4)
-                    + crate::game::layouts::DBaseActor::at(this as usize).scale().y() * (numerator / divisor));
+            let divisor = call_f32_1(actor_method(this, 0x284), this as u32);
+            let numerator = call_f32_1(actor_method(this, 0x288), this as u32);
+            DBaseActor::at(this as usize).pos().set_y(DaCastleLemmyBall::at(this).unk_6c4()
+                    + DBaseActor::at(this as usize).scale().y() * (numerator / divisor));
         }
     }
 }
@@ -510,25 +512,25 @@ pub unsafe fn fn_80671d70(this: usize) {
 /// are literal; the `0x80168080` read / `0x80168FE0` reseed pair is identified by
 /// shape from [`fn_80671740`].
 pub unsafe fn fn_80671510(this: usize) {
-    platform::write_f32(this + 0x8A0, platform::read_f32(crate::platform::rel(0x807C_90BC)));
+    DaCastleLemmyBall::at(this).set_unk_8a0(platform::read_f32(crate::platform::rel(0x807C_90BC)));
 
     // observed: signed 32-bit count widened through the 0x807C9110 magic pair.
     let count = fn_80671280(this) as f32;
-    let frame = call_f32_1(0x8016_8080, (this + 0x584) as u32);
+    let frame = call_f32_1(0x8016_8080, (this + DaCastleLemmyBall::OFFSET_UNK_584) as u32);
 
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + 0x540, crate::platform::rel(0x807E_9ED0u32))]); // "wait_ball_big"
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaCastleLemmyBall::OFFSET_UNK_540, crate::platform::rel(0x807E_9ED0u32))]); // "wait_ball_big"
     abi_call4!(
         0x8016_51F0,
-        this + 0x584,
-        this + 0x544,
+        this + DaCastleLemmyBall::OFFSET_UNK_584,
+        this + DaCastleLemmyBall::OFFSET_UNK_544,
         clip.as_mut_ptr() as usize,
         0
     );
-    call_f32_u32x2(0x8016_9F80, count, (this + 0x544) as u32, (this + 0x584) as u32);
-    call_f32_u32(0x8016_8FE0, frame, (this + 0x584) as u32);
+    call_f32_u32x2(0x8016_9F80, count, (this + DaCastleLemmyBall::OFFSET_UNK_544) as u32, (this + DaCastleLemmyBall::OFFSET_UNK_584) as u32);
+    call_f32_u32(0x8016_8FE0, frame, (this + DaCastleLemmyBall::OFFSET_UNK_584) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + 0xAC);
+    abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS);
     abi_call4!(
         0x8019_8C30,
         platform::read_u32(0x8042_9D60),
@@ -567,29 +569,29 @@ pub unsafe fn fn_80671510(this: usize) {
 /// high - the constants `0x807C9128`/`0x807C912C`/`0x807C9130`, the four virtual
 /// slots and the arithmetic order all match [`fn_80671bd0`].
 pub unsafe fn fn_80671a80(this: usize) {
-    vmethod0(this + 0x544, 0x1C);
+    vmethod0(this + DaCastleLemmyBall::OFFSET_UNK_544, 0x1C);
 
     call_f32x2_u32(
         0x8015_F470,
         platform::read_f32(crate::platform::rel(0x807C_9128)),
         platform::read_f32(crate::platform::rel(0x807C_912C)),
-        (this + 0x8AC) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_8AC) as u32,
     );
     call_f32x2_u32(
         0x8015_F470,
         platform::read_f32(crate::platform::rel(0x807C_9130)),
         platform::read_f32(crate::platform::rel(0x807C_912C)),
-        (this + 0x8B0) as u32,
+        (this + DaCastleLemmyBall::OFFSET_UNK_8B0) as u32,
     );
 
     let scale = actor_method0_f32(this, 0x284);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(platform::read_f32(this + 0x8AC) * scale);
+    DBaseActor::at(this as usize).scale().set_x(DaCastleLemmyBall::at(this).unk_8ac() * scale);
     let scale = actor_method0_f32(this, 0x284);
-    crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(platform::read_f32(this + 0x8B0) * scale);
+    DBaseActor::at(this as usize).scale().set_y(DaCastleLemmyBall::at(this).unk_8b0() * scale);
 
     let scale = actor_method0_f32(this, 0x284);
     let rate = actor_method0_f32(this, 0x288);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(platform::read_f32(this + 0x6C4) + crate::game::layouts::DBaseActor::at(this as usize).scale().y() * (rate / scale));
+    DBaseActor::at(this as usize).pos().set_y(DaCastleLemmyBall::at(this).unk_6c4() + DBaseActor::at(this as usize).scale().y() * (rate / scale));
 }
 
 
@@ -1056,15 +1058,15 @@ pub unsafe fn fn_80670640() -> usize {
 /// high - every destructor call and vtable store is literal.
 pub unsafe fn fn_806708e0(this: usize, free: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8016_76A0, this + 0x840, 0xFFFF_FFFF);
-        platform::write_u32(this + 0x6FC, 0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + 0x6FC);
-        abi_call2!(0x802D_7B20, this + 0x6FC, 0);
-        abi_call2!(0x800E_8160, this + 0x6DC, 0xFFFF_FFFF);
-        abi_call2!(0x8007_F810, this + 0x5E0, 0xFFFF_FFFF);
-        abi_call2!(0x8016_8D80, this + 0x584, 0);
-        abi_call2!(0x8016_9D20, this + 0x544, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x524, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, this + DaCastleLemmyBall::OFFSET_UNK_840, 0xFFFF_FFFF);
+        DaCastleLemmyBall::at(this).set_unk_6fc(0x8032_9958);
+        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_UNK_6FC);
+        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_UNK_6FC, 0);
+        abi_call2!(0x800E_8160, this + DaCastleLemmyBall::OFFSET_UNK_6DC, 0xFFFF_FFFF);
+        abi_call2!(0x8007_F810, this + DaCastleLemmyBall::OFFSET_UNK_5E0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_8D80, this + DaCastleLemmyBall::OFFSET_UNK_584, 0);
+        abi_call2!(0x8016_9D20, this + DaCastleLemmyBall::OFFSET_UNK_544, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + DaCastleLemmyBall::OFFSET_UNK_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
         if free > 0 {
             // observed: `bl 0x80162920` (`fBase_c::operator delete`).
@@ -1100,8 +1102,8 @@ pub unsafe fn fn_806708e0(this: usize, free: i32) -> usize {
 /// high - the loop bound, step and result are literal.
 pub unsafe fn fn_80671280(this: usize) -> i32 {
     let step = platform::read_f32(crate::platform::rel(0x807C_90AC));
-    let limit = platform::read_f32(this + 0x8A4);
-    let mut value = platform::read_f32(this + 0x8A0);
+    let limit = DaCastleLemmyBall::at(this).unk_8a4();
+    let mut value = DaCastleLemmyBall::at(this).unk_8a0();
     let mut count = 0;
     while value < limit {
         count += 1;
@@ -1138,22 +1140,22 @@ pub unsafe fn fn_80671280(this: usize) -> i32 {
 /// high - the destructor order, vtables and guards are literal.
 pub unsafe fn fn_80672390(this: usize, free: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 0xAF4, 0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + 0xAF4);
-        abi_call2!(0x802D_7B20, this + 0xAF4, 0);
-        abi_call2!(0x802D_7B20, this + 0x9E0, 0);
-        platform::write_u32(this + 0x8B8, 0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + 0x8B8);
-        abi_call2!(0x802D_7B20, this + 0x8B8, 0);
-        abi_call2!(0x8016_76A0, this + 0x840, 0xFFFF_FFFF);
-        platform::write_u32(this + 0x6FC, 0x8032_9958);
-        abi_call1!(0x8016_D4B0, this + 0x6FC);
-        abi_call2!(0x802D_7B20, this + 0x6FC, 0);
-        abi_call2!(0x800E_8160, this + 0x6DC, 0xFFFF_FFFF);
-        abi_call2!(0x8007_F810, this + 0x5E0, 0xFFFF_FFFF);
-        abi_call2!(0x8016_8D80, this + 0x584, 0);
-        abi_call2!(0x8016_9D20, this + 0x544, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x524, 0xFFFF_FFFF);
+        DaCastleLemmyBall::at(this).set_unk_af4(0x8032_9958);
+        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_UNK_AF4);
+        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_UNK_AF4, 0);
+        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_UNK_9E0, 0);
+        DaCastleLemmyBall::at(this).set_unk_8b8(0x8032_9958);
+        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_UNK_8B8);
+        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_UNK_8B8, 0);
+        abi_call2!(0x8016_76A0, this + DaCastleLemmyBall::OFFSET_UNK_840, 0xFFFF_FFFF);
+        DaCastleLemmyBall::at(this).set_unk_6fc(0x8032_9958);
+        abi_call1!(0x8016_D4B0, this + DaCastleLemmyBall::OFFSET_UNK_6FC);
+        abi_call2!(0x802D_7B20, this + DaCastleLemmyBall::OFFSET_UNK_6FC, 0);
+        abi_call2!(0x800E_8160, this + DaCastleLemmyBall::OFFSET_UNK_6DC, 0xFFFF_FFFF);
+        abi_call2!(0x8007_F810, this + DaCastleLemmyBall::OFFSET_UNK_5E0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_8D80, this + DaCastleLemmyBall::OFFSET_UNK_584, 0);
+        abi_call2!(0x8016_9D20, this + DaCastleLemmyBall::OFFSET_UNK_544, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + DaCastleLemmyBall::OFFSET_UNK_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
         if free > 0 {
             // observed: `bl 0x80162920` (`fBase_c::operator delete`).
@@ -1207,16 +1209,16 @@ pub unsafe fn fn_80670bb0(this: usize) {
     abi_call4!(
         0x8000_D5B0,
         (state.as_mut_ptr() as *mut u32) as u32,
-        this + 0x544,
+        this + DaCastleLemmyBall::OFFSET_UNK_544,
         0,
         2
     );
     // observed: CONCAT31 keeps the upper three bytes and replaces the low one.
-    *state = (*state & 0xFFFF_FF00) | platform::read_u8(this + 0x89D) as u32;
+    *state = (*state & 0xFFFF_FF00) | DaCastleLemmyBall::at(this).unk_89d() as u32;
     let mut value = crate::platform::GuestLocal::new( [*state]);
     abi_call5!(
         0x8016_8880,
-        this + 0x544,
+        this + DaCastleLemmyBall::OFFSET_UNK_544,
         0,
         2,
         value.as_mut_ptr() as u32,
@@ -1393,19 +1395,19 @@ pub unsafe fn fn_80670fa0(this: usize) {
     let current = actor_method0_f32(this, 0x288);
 
     let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    point[0] = platform::read_f32(this + 0xAC);
-    point[1] = platform::read_f32(this + 0xB0)
-        + platform::read_f32(this + 0xE0) * (current / total);
+    point[0] = DBaseActor::at(this).pos().x();
+    point[1] = DBaseActor::at(this).pos().y()
+        + DBaseActor::at(this).scale().y() * (current / total);
     // observed: the third word is the float at 0x807D9104 (Ghidra labels it
     // DAT_807c9104); it is stored, not read as a pointer.
     point[2] = platform::read_f32(crate::platform::rel(0x807C_9104));
 
     // unknown: slot 0xA0 of the effect vtable at `this+0x9E0` takes
     // (receiver, name, 0, &point3, 0, 0).
-    let vtable = platform::read_u32(this + 0x9E0) as usize;
+    let vtable = DaCastleLemmyBall::at(this).unk_9e0() as usize;
     abi_call6!(
         platform::read_u32(vtable + 0xA0) as usize,
-        this + 0x9E0,
+        this + DaCastleLemmyBall::OFFSET_UNK_9E0,
         crate::platform::rel(0x807E_9EB0u32), // observed: "Wm_en_landsmoke_s"
         0,
         point.as_ptr() as u32,
@@ -1445,17 +1447,17 @@ pub unsafe fn fn_80671060(this: usize) {
     let current = actor_method0_f32(this, 0x288);
 
     let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    point[0] = platform::read_f32(this + 0xAC);
-    point[1] = platform::read_f32(this + 0xB0)
-        + platform::read_f32(this + 0xE0) * (current / total);
+    point[0] = DBaseActor::at(this).pos().x();
+    point[1] = DBaseActor::at(this).pos().y()
+        + DBaseActor::at(this).scale().y() * (current / total);
     point[2] = platform::read_f32(crate::platform::rel(0x807C_9104));
 
     // unknown: slot 0xB0 of the effect vtable at `this+0x9E0` takes
     // (receiver, &point3, 0, 0).
-    let vtable = platform::read_u32(this + 0x9E0) as usize;
+    let vtable = DaCastleLemmyBall::at(this).unk_9e0() as usize;
     abi_call4!(
         platform::read_u32(vtable + 0xB0) as usize,
-        this + 0x9E0,
+        this + DaCastleLemmyBall::OFFSET_UNK_9E0,
         point.as_ptr() as u32,
         0,
         0
