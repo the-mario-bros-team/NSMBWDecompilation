@@ -1,0 +1,49 @@
+{
+  "name": "daWakiWoodBox_c",
+  "base": "dActorState_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 980,
+      "size": 1,
+      "type": "sub",
+      "name": "accessor"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "resource"
+    },
+    {
+      "offset": 1012,
+      "size": 1,
+      "type": "sub",
+      "name": "model"
+    },
+    {
+      "offset": 1076,
+      "size": 1,
+      "type": "sub",
+      "name": "list_node"
+    },
+    {
+      "offset": 1304,
+      "size": 4,
+      "type": "f32",
+      "name": "height"
+    },
+    {
+      "offset": 1308,
+      "size": 2,
+      "type": "u16",
+      "name": "hit_effect_timer"
+    }
+  ]
+}

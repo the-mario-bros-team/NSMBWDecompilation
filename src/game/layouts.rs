@@ -21754,6 +21754,35 @@ impl DaWakiTogetekkyu {
     #[inline] pub unsafe fn set_mode(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_MODE, v) }
 }
 
+/// `daWakiWoodBox_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaWakiWoodBox { pub addr: u32 }
+impl DaWakiWoodBox {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_ACCESSOR: usize = 0x3d4;
+    #[inline] pub fn accessor_addr(&self) -> u32 { self.addr + Self::OFFSET_ACCESSOR as u32 }
+    pub const OFFSET_RESOURCE: usize = 0x3f0;
+    #[inline] pub unsafe fn resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RESOURCE) }
+    #[inline] pub unsafe fn set_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RESOURCE, v) }
+    pub const OFFSET_MODEL: usize = 0x3f4;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_LIST_NODE: usize = 0x434;
+    #[inline] pub fn list_node_addr(&self) -> u32 { self.addr + Self::OFFSET_LIST_NODE as u32 }
+    pub const OFFSET_HEIGHT: usize = 0x518;
+    #[inline] pub unsafe fn height(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_HEIGHT) }
+    #[inline] pub unsafe fn set_height(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_HEIGHT, v) }
+    pub const OFFSET_HIT_EFFECT_TIMER: usize = 0x51c;
+    #[inline] pub unsafe fn hit_effect_timer(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_HIT_EFFECT_TIMER) }
+    #[inline] pub unsafe fn set_hit_effect_timer(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_HIT_EFFECT_TIMER, v) }
+}
+
 /// `doorRecord_c`
 #[derive(Clone, Copy)]
 pub struct DoorRecord { pub addr: u32 }
@@ -124245,6 +124274,17 @@ mod tests {
         assert_eq!(DaWakiTogetekkyu::OFFSET_RESPAWN_TIMER, 0x394);
         assert_eq!(DaWakiTogetekkyu::OFFSET_STORED_MASK, 0x398);
         assert_eq!(DaWakiTogetekkyu::OFFSET_MODE, 0x39c);
+    }
+
+    #[test]
+    fn da_waki_wood_box_c_layout() {
+        assert_eq!(DaWakiWoodBox::OFFSET_UNK_4, 0x4);
+        assert_eq!(DaWakiWoodBox::OFFSET_ACCESSOR, 0x3d4);
+        assert_eq!(DaWakiWoodBox::OFFSET_RESOURCE, 0x3f0);
+        assert_eq!(DaWakiWoodBox::OFFSET_MODEL, 0x3f4);
+        assert_eq!(DaWakiWoodBox::OFFSET_LIST_NODE, 0x434);
+        assert_eq!(DaWakiWoodBox::OFFSET_HEIGHT, 0x518);
+        assert_eq!(DaWakiWoodBox::OFFSET_HIT_EFFECT_TIMER, 0x51c);
     }
 
     #[test]
