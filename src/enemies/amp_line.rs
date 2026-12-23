@@ -6,6 +6,33 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnBirikyu, DaEnLineBirikyu, FBase};
+
+/// The clip name body_wait, bound to the model by fn_80abca30.
+const CLIP_BODY_WAIT: usize = 0x80B5_776C;
+/// The float 1.0: the first body_wait rate and the rate of the grow step outside sub-state 1.
+const RATE_ONE: usize = 0x80B3_0060;
+/// The float 1.25: the growth rate of the grow step while in sub-state 1.
+const GROWTH_RATE: usize = 0x80B3_0064;
+/// The float 0.125: the first step limit of the grow step while in sub-state 1.
+const STEP_LIMIT_A: usize = 0x80B3_0068;
+/// The float 0.0625: the second step limit of the grow step outside sub-state 1.
+const STEP_LIMIT_B: usize = 0x80B3_006C;
+/// The float 0.0: the animation restart rate of fn_80abc7e0; its word also seeds the +0x724 field.
+const ZERO: usize = 0x80B3_0010;
+/// The twelve-byte zero block installed at +0x148 by fn_80abcab0.
+const ZERO_POSE_RECORD: usize = 0x80B2_B4C4;
+/// State descriptor (states.txt: Wait) entered through vtable slot +0xD4 when the grow completes.
+const STATE_WAIT: usize = 0x80B6_F558;
+/// Vtable stored first by the constructor, for the inlined base constructor.
+const VTABLE_INLINED_BASE: usize = 0x80B3_7918;
+/// Vtable stored last by the constructor, which becomes the class vtable at +0x060.
+const VTABLE_FINAL: usize = 0x80B5_7778;
+/// Vtable written into the animator object at +0x584 by the constructor.
+const ANM_CHR_VTABLE: usize = 0x80B3_30E0;
+/// Module data at `0x8035_8004`.
+const STR_80358004: usize = 0x8035_8004;
 
 
 /// Starts the `body_wait` clip on the `+0x584` holder and arms the sub-state.
@@ -31,28 +58,29 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the clip name, the rates and the sub-state store are literal.
 pub unsafe fn fn_80abca30(actor: usize) {
+    let sup = DaEnBirikyu::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [call2(
-        FN_8023A0B0,
-        (actor + 0x540) as u32,
-        crate::platform::rel(W101_STR_80B5776C) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        sup.res_file_addr(),
+        crate::platform::rel(CLIP_BODY_WAIT) as u32,
     )]);
     call4(
-        FN_801651F0,
-        (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        sup.anm_chr_addr(),
+        sup.model_addr(),
         clip.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W101_DAT_80B30060)) as f64,
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(RATE_ONE)) as f64,
+        sup.model_addr(),
+        sup.anm_chr_addr(),
     );
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W101_DAT_80B30060)) as f64,
-        (actor + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(RATE_ONE)) as f64,
+        sup.anm_chr_addr(),
     );
     crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
 }
@@ -82,14 +110,15 @@ pub unsafe fn fn_80abca30(actor: usize) {
 /// medium - the installer pair and the table read are literal; the table's
 /// element meaning is not established.
 pub unsafe fn fn_80abcab0(actor: usize) {
+    let act = DActor::at(actor);
     call3(
-        FN_8008C3E0,
-        (actor + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         actor as u32,
-        crate::platform::rel(W101_DAT_80B2B4C4) as u32,
+        crate::platform::rel(ZERO_POSE_RECORD) as u32,
     );
-    call1(FN_8008C330, (actor + 0x148) as u32);
-    let variant = platform::read_u8(actor + 0x391) as usize;
+    call1(D_CC_ENTRY, act.cc().addr);
+    let variant = platform::read_u8(actor + DActor::OFFSET_UNK_391) as usize;
     crate::game::layouts::DActor::at(actor as usize).cc().set_unk_9f(platform::read_u8(variant + 0x8042_BB18));
 }
 
@@ -122,38 +151,38 @@ pub unsafe fn fn_80abcab0(actor: usize) {
 /// the `0x8015F470` interpolation contract is inferred from its two-rate
 /// argument pair.
 pub unsafe fn fn_80abcb10(actor: usize) {
-    let holder = platform::read_u32(actor + 0x544) as usize;
+    let sup = DaEnBirikyu::at(actor);
+    let holder = platform::read_u32(sup.model_addr() as usize) as usize;
     call1(
         platform::read_u32(holder + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        sup.model_addr(),
     );
 
     let mut value = crate::platform::GuestLocal::new( [crate::game::layouts::DBaseActor::at(actor as usize).scale().x().to_bits()]);
     if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if call3_f64_f64(
-            FN_8015F470,
-            read_f32(crate::platform::rel(W101_DAT_80B30064)) as f64,
-            read_f32(crate::platform::rel(W101_DAT_80B30068)) as f64,
+            S_LIB_CHASE,
+            read_f32(crate::platform::rel(GROWTH_RATE)) as f64,
+            read_f32(crate::platform::rel(STEP_LIMIT_A)) as f64,
             value.as_mut_ptr() as u32,
         ) != 0
         {
             crate::game::layouts::DActor::at(actor as usize).set_action_state(crate::game::layouts::DActor::at(actor as usize).action_state() + 1);
         }
     } else if call3_f64_f64(
-        FN_8015F470,
-        read_f32(crate::platform::rel(W101_DAT_80B30060)) as f64,
-        read_f32(crate::platform::rel(W101_DAT_80B3006C)) as f64,
+        S_LIB_CHASE,
+        read_f32(crate::platform::rel(RATE_ONE)) as f64,
+        read_f32(crate::platform::rel(STEP_LIMIT_B)) as f64,
         value.as_mut_ptr() as u32,
     ) != 0
     {
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(value[0]));
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(value[0]));
         crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(value[0]));
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, VPTR, 0xD4),
             actor as u32,
-            crate::platform::rel(W101_DAT_80B6F558) as u32,
+            crate::platform::rel(STATE_WAIT) as u32,
         );
         return;
     }
@@ -189,35 +218,37 @@ pub unsafe fn fn_80abcb10(actor: usize) {
 /// high - every store and call is explicit; the class label comes from the
 /// adjacent `daEnLiftRotHalf_c` state table.
 pub unsafe fn alloc_lift_rot_half_actor() -> usize {
-    let actor = call1(FN_801628C0, 0x828) as usize;
+    let actor = call1(F_BASE_NW, 0x828) as usize;
+    let line = DaEnLineBirikyu::at(actor as usize);
+    let sup = DaEnBirikyu::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x80B3_7918));
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(0x80B3_30E0));
-        platform::write_u32(actor + 0x5BC, 0x8032_95D8);
-        platform::write_u32(actor + 0x5C0, 0);
-        platform::write_u32(actor + 0x5C4, 0);
-        call1(FN_8016A5E0, (actor + 0x5C8) as u32);
-        platform::write_u32(actor + 0x5BC, 0x8032_9518);
-        platform::write_u32(actor + 0x5E4, 0);
-        call1(FN_802D7AA0, (actor + 0x5F4) as u32);
-        platform::write_u32(actor + 0x5F4, 0x8032_9958);
-        platform::write_u32(actor + 0x708, 0);
-        platform::write_u32(actor + 0x70C, 0);
-        platform::write_u8(actor + 0x710, 0);
-        platform::write_u8(actor + 0x711, 0);
-        platform::write_u32(actor + 0x714, 0);
-        platform::write_u32(actor + 0x718, 0);
-        platform::write_u32(actor + 0x720, 0);
-        platform::write_u32(actor + 0x724, platform::read_u32(crate::platform::rel(DAT_80B30010)));
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x80B5_7778));
-        platform::write_u32(actor + 0x72C, 0);
-        platform::write_u32(actor + 0x730, 0);
-        call1(FN_800C0D70, (actor + 0x734) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_INLINED_BASE as u32));
+        call1(D_HEAP_ALLOCATOR_CT, sup.heap_allocator_addr());
+        platform::write_u32(sup.res_file_addr() as usize, 0);
+        call1(MDL_CT, sup.model_addr());
+        call1(FANM_CT, sup.anm_chr_addr());
+        platform::write_u32(sup.anm_chr_addr() as usize, crate::platform::rel(ANM_CHR_VTABLE as u32));
+        platform::write_u32(sup.anm_clr_addr() as usize, 0x8032_95D8);
+        sup.set_unk_5c0(0);
+        sup.set_unk_5c4(0);
+        call1(M_ALLOCATOR_CT, sup.anm_allocator().addr);
+        platform::write_u32(sup.anm_clr_addr() as usize, 0x8032_9518);
+        sup.set_unk_5e4(0);
+        call1(EFFECT_CT, sup.effect_addr());
+        platform::write_u32(sup.effect_addr() as usize, 0x8032_9958);
+        sup.set_unk_708(0);
+        sup.set_unk_70c(0);
+        sup.set_unk_710(0);
+        sup.set_unk_711(0);
+        sup.set_unk_714(0);
+        sup.set_unk_718(0);
+        sup.set_bob_frame(0);
+        sup.set_bob_offset(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B30010))));
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_FINAL as u32));
+        line.set_player_link(0);
+        line.set_unk_730(0);
+        call1(D_LINE_MNG_CT, line.model_transform_addr());
     }
     actor
 }
@@ -244,22 +275,25 @@ pub unsafe fn alloc_lift_rot_half_actor() -> usize {
 /// medium - the bit masks read as byte offsets; the table base is explicit but
 /// its element type is inferred from the `float` cast.
 pub unsafe fn fn_80abc770(actor: usize) {
-    let flags = platform::read_u32(actor + 4);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
+    let line = DaEnLineBirikyu::at(actor);
+    let flags = fbase.params();
     let offset = ((flags >> 22) & 0x1C) as usize + ((flags >> 11) & 0x20) as usize;
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    position[0] = platform::read_u32(actor + 0xAC);
-    position[1] = platform::read_u32(actor + 0xB0);
+    position[0] = body.pos().x().to_bits();
+    position[1] = body.pos().y().to_bits();
 
     call5_f64(
-        FN_800C10F0,
+        D_LINE_MNG_INIT,
         read_f32(crate::platform::rel(DAT_80B30020) + offset) as f64,
-        (actor + 0x734) as u32,
+        line.model_transform_addr(),
         position.as_mut_ptr() as u32,
         0,
         1,
     );
-    call1(FN_800C1580, (actor + 0x734) as u32);
+    call1(FN_800C1580, line.model_transform_addr());
 }
 
 /// Reads the LiftRotHalf model position back into the actor fields.
@@ -280,13 +314,15 @@ pub unsafe fn fn_80abc770(actor: usize) {
 /// # Confidence
 /// high - both calls and both stores are explicit.
 pub unsafe fn fn_80abc940(actor: usize) {
-    call1(FN_800C1230, (actor + 0x734) as u32);
+    let body = DBaseActor::at(actor);
+    let line = DaEnLineBirikyu::at(actor);
+    call1(D_LINE_MNG_MOVE, line.model_transform_addr());
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    call2(FN_800C12B0, position.as_mut_ptr() as u32, (actor + 0x734) as u32);
+    call2(D_LINE_MNG_GET_POS, position.as_mut_ptr() as u32, line.model_transform_addr());
 
-    platform::write_u32(actor + 0xB0, position[1]);
-    platform::write_u32(actor + 0xAC, position[0]);
+    body.pos().set_y(f32::from_bits(position[1]));
+    body.pos().set_x(f32::from_bits(position[0]));
 }
 
 /// Binds or unbinds the `+0x72C` player link of the `daEnLiftRotHalf_c` actor.
@@ -316,8 +352,9 @@ pub unsafe fn fn_80abc940(actor: usize) {
 /// medium - the calls and the cached offset are literal; the `+100` bias and
 /// the `-100` null test are identified by their call shape.
 pub unsafe fn fn_80abc610(actor: usize, requested: u32) {
-    let player = call1(FN_80162D00, requested) as usize;
-    let current = platform::read_u32(actor + 0x72C) as usize;
+    let line = DaEnLineBirikyu::at(actor);
+    let player = call1(F_MANAGER_SEARCH_BASE_BY_ID, requested) as usize;
+    let current = line.player_link() as usize;
     if player != current {
         if current != 0 {
             let node = current.wrapping_add(100);
@@ -327,9 +364,9 @@ pub unsafe fn fn_80abc610(actor: usize, requested: u32) {
                 current as u32
             };
             call3(
-                W101_FN_80161800,
+                C_UNARY_TREE_MG_REMOVE,
                 node as u32,
-                (actor + 0x72C) as u32,
+                (actor + DaEnLineBirikyu::OFFSET_PLAYER_LINK) as u32,
                 owner,
             );
         }
@@ -341,9 +378,9 @@ pub unsafe fn fn_80abc610(actor: usize, requested: u32) {
                 player as u32
             };
             call3(
-                W101_FN_80161750,
+                C_UNARY_TREE_MG_ADD,
                 node as u32,
-                (actor + 0x72C) as u32,
+                (actor + DaEnLineBirikyu::OFFSET_PLAYER_LINK) as u32,
                 owner,
             );
         }
@@ -383,59 +420,62 @@ pub unsafe fn fn_80abc610(actor: usize, requested: u32) {
 /// medium - every call and store is literal; the meaning of the `+0x390`
 /// dormancy byte and of the virtual `+0x14` result is inferred.
 pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
+    let act = DActor::at(actor);
+    let line = DaEnLineBirikyu::at(actor);
+    let sup = DaEnBirikyu::at(actor);
     let linked = fn_80abc9a0(actor) as usize;
     if linked == 0 {
-        call1(FN_80162510, actor as u32);
+        call1(F_BASE_DELETE_REQUEST, actor as u32);
         return 1;
     }
 
-    let controller = platform::read_u32(actor + 0x394) as usize;
+    let controller = platform::read_u32(actor + STATE_MGR) as usize;
     call1(
         platform::read_u32(controller + 0x10) as usize,
-        (actor + 0x394) as u32,
+        (actor + STATE_MGR) as u32,
     );
 
-    if platform::read_u8(actor + 0x390) == 0 && (platform::read_u8(DAT_80429CFA) & 8) == 0 {
+    if !act.unk_390() && (platform::read_u8(DAT_80429CFA) & 8) == 0 {
         platform::in_frame(crate::platform::rel(0x80AB_C940u32), || fn_80abc940(actor));
     }
     call1(crate::platform::rel(W101_FN_80A19DF0), actor as u32);
 
     let mut restart = true;
-    if platform::read_u8(actor + 0x390) == 0 {
-        let controller = platform::read_u32(actor + 0x394) as usize;
+    if !act.unk_390() {
+        let controller = platform::read_u32(actor + STATE_MGR) as usize;
         let record = call1(
             platform::read_u32(controller + 0x28) as usize,
-            (actor + 0x394) as u32,
+            (actor + STATE_MGR) as u32,
         ) as usize;
         let vtable = platform::read_u32(record) as usize;
         let hits = call2(
             platform::read_u32(vtable + 0x14) as usize,
             record as u32,
-            W101_STR_80358004 as u32,
+            STR_80358004 as u32,
         );
         if hits == 0 {
-            let holder = platform::read_u32(actor + 0x5BC) as usize;
+            let holder = platform::read_u32(sup.anm_clr_addr() as usize) as usize;
             call1(
                 platform::read_u32(holder + 0x14) as usize,
-                (actor + 0x5BC) as u32,
+                sup.anm_clr_addr(),
             );
             restart = false;
         }
     }
     if restart {
         call3_f64(
-            FN_801662F0,
-            read_f32(crate::platform::rel(W101_DAT_80B30010)) as f64,
-            (actor + 0x5BC) as u32,
+            ANM_MAT_CLR_SET_FRAME,
+            read_f32(crate::platform::rel(ZERO)) as f64,
+            sup.anm_clr_addr(),
             0,
         );
     }
 
-    let shift = platform::read_u32(actor + 0x820) & 0x1F;
+    let shift = line.player_bit() & 0x1F;
     let bit = 1u16 << shift;
     let mask = platform::read_u16(linked + 0x614);
     platform::write_u16(linked + 0x614, mask & !bit);
-    if call2(FN_80064F50, actor as u32, 1) != 0 {
+    if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 1) != 0 {
         platform::write_u16(linked + 0x614, platform::read_u16(linked + 0x614) | bit);
     }
     1
@@ -463,7 +503,8 @@ pub unsafe fn fn_80abc7e0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the single load is literal.
 pub unsafe fn fn_80abc9a0(actor: usize) -> u32 {
-    platform::read_u32(actor + 0x72C)
+    let line = DaEnLineBirikyu::at(actor);
+    line.player_link()
 }
 
 /// Release forwarder of the `daEnLiftRotHalf_c` descriptor block.
@@ -493,9 +534,9 @@ pub unsafe fn fn_80abc9a0(actor: usize) -> u32 {
 /// high - the guard and both calls are literal.
 pub unsafe fn fn_80abce80(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
-        call2(FN_8015F800, descriptor as u32, 0);
+        call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, descriptor as u32);
+            call1(DL, descriptor as u32);
         }
     }
     descriptor as u32

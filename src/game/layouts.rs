@@ -13241,6 +13241,16 @@ impl AgOwnerChainNode {
     #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
 }
 
+/// `ampLineRecord_c`
+#[derive(Clone, Copy)]
+pub struct AmpLineRecord { pub addr: u32 }
+impl AmpLineRecord {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
 /// `baramakiCannon_c`
 #[derive(Clone, Copy)]
 pub struct BaramakiCannon { pub addr: u32 }
@@ -16877,6 +16887,29 @@ impl DaEnKuribo {
     pub const OFFSET_VARIANT: usize = 0x872;
     #[inline] pub unsafe fn variant(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_VARIANT) }
     #[inline] pub unsafe fn set_variant(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_VARIANT, v) }
+}
+
+/// `daEnLineBirikyu_c` : `daEnBirikyu_c`
+#[derive(Clone, Copy)]
+pub struct DaEnLineBirikyu { pub addr: u32 }
+impl DaEnLineBirikyu {
+    pub const SIZE: usize = 0x828;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_birikyu(&self) -> DaEnBirikyu { DaEnBirikyu { addr: self.addr } }
+    pub const OFFSET_PLAYER_LINK: usize = 0x72c;
+    #[inline] pub unsafe fn player_link(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PLAYER_LINK) }
+    #[inline] pub unsafe fn set_player_link(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PLAYER_LINK, v) }
+    pub const OFFSET_UNK_730: usize = 0x730;
+    #[inline] pub unsafe fn unk_730(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_730) }
+    #[inline] pub unsafe fn set_unk_730(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_730, v) }
+    pub const OFFSET_MODEL_TRANSFORM: usize = 0x734;
+    #[inline] pub fn model_transform_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_TRANSFORM as u32 }
+    pub const OFFSET_PLAYER_BIT: usize = 0x820;
+    #[inline] pub unsafe fn player_bit(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PLAYER_BIT) }
+    #[inline] pub unsafe fn set_player_bit(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PLAYER_BIT, v) }
 }
 
 /// `daEnMet_c` : `dEn_c`
@@ -27473,6 +27506,10 @@ mod tests {
     }
 
     #[test]
+    fn amp_line_record_c_layout() {
+    }
+
+    #[test]
     fn baramaki_cannon_c_layout() {
         assert_eq!(BaramakiCannon::OFFSET_TABLE_OWNER, 0x10);
     }
@@ -28798,6 +28835,15 @@ mod tests {
         assert_eq!(DaEnKuribo::OFFSET_TOUCH_PHASE, 0x870);
         assert_eq!(DaEnKuribo::OFFSET_UNK_871, 0x871);
         assert_eq!(DaEnKuribo::OFFSET_VARIANT, 0x872);
+    }
+
+    #[test]
+    fn da_en_line_birikyu_c_layout() {
+        assert_eq!(DaEnLineBirikyu::SIZE, 0x828);
+        assert_eq!(DaEnLineBirikyu::OFFSET_PLAYER_LINK, 0x72c);
+        assert_eq!(DaEnLineBirikyu::OFFSET_UNK_730, 0x730);
+        assert_eq!(DaEnLineBirikyu::OFFSET_MODEL_TRANSFORM, 0x734);
+        assert_eq!(DaEnLineBirikyu::OFFSET_PLAYER_BIT, 0x820);
     }
 
     #[test]

@@ -1,0 +1,32 @@
+{
+  "name": "daEnLineBirikyu_c",
+  "base": "daEnBirikyu_c",
+  "size": 2088,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1836,
+      "size": 4,
+      "type": "u32",
+      "name": "player_link"
+    },
+    {
+      "offset": 1840,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_730"
+    },
+    {
+      "offset": 1844,
+      "size": 1,
+      "type": "sub",
+      "name": "model_transform"
+    },
+    {
+      "offset": 2080,
+      "size": 4,
+      "type": "u32",
+      "name": "player_bit"
+    }
+  ]
+}
