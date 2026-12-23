@@ -209,7 +209,8 @@ pub unsafe fn fn_807a4070(actor: usize, attacker: u32) {
             platform::write_u32(actor + 0x600, 8);
             return;
         }
-        let character = platform::read_u8(other as usize + 0x1090) as i8 as i32;
+        // The low byte of the word (`0x807A40B4 lwz`, `0x807A40BC extsb`).
+        let character = platform::read_u32(other as usize + 0x1090) as u8 as i8 as i32;
         let index = match character {
             1 => 1,
             2 => 2,
