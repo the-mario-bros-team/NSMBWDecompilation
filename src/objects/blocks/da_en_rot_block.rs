@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRotBlock};
 use crate::game::layouts::{DaEnRotBlockEntry};
+use crate::game::layouts::{FBase};
 
 
 /// `test_lift` actor constructor body.
@@ -195,7 +196,7 @@ pub unsafe fn register_rot_block_states() {
 /// # Confidence
 /// high - the shift and mask are literal.
 pub unsafe fn fn_80af5d70(this: usize) -> u32 {
-    (platform::read_u32(this + 4) >> 0xC) & 0x1F
+    (platform::read_u32(this + FBase::OFFSET_PARAMS) >> 0xC) & 0x1F
 }
 
 /// Extracts the four-bit field at bits 8..12 of the spawn word at `+0x04`.
@@ -220,7 +221,7 @@ pub unsafe fn fn_80af5d70(this: usize) -> u32 {
 /// # Confidence
 /// high - the shift and mask are literal.
 pub unsafe fn fn_80af5d80(this: usize) -> u32 {
-    (platform::read_u32(this + 4) >> 8) & 0xF
+    (platform::read_u32(this + FBase::OFFSET_PARAMS) >> 8) & 0xF
 }
 
 /// Extracts the eight-bit field at bits 0..8 of the spawn word at `+0x04`.
@@ -245,7 +246,7 @@ pub unsafe fn fn_80af5d80(this: usize) -> u32 {
 /// # Confidence
 /// high - the mask is literal.
 pub unsafe fn fn_80af5d90(this: usize) -> u32 {
-    platform::read_u32(this + 4) & 0xFF
+    platform::read_u32(this + FBase::OFFSET_PARAMS) & 0xFF
 }
 
 /// Binds `g3d/test_lift.brres` and its `test_lift` node to the actor.
