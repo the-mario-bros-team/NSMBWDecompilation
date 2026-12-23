@@ -81,6 +81,7 @@
 //! pool `work/phase15/deferred/d05.tsv` between `0x8014A410` and `0x80169A30`
 //! (`work/phase15/lane-P94.md`).
 
+use crate::game::layouts::{Obj80160ae0Dst, Obj8016a540Out};
 use crate::game::layouts::{Obj801639a0Base, Obj801648b0Table, Obj80164d60Pool, Obj80164d60Table, Obj8016aa70From, Obj8016aa70Out, Obj8016aa70To, Obj8017d7d0Array, Obj8017d7d0Base, Obj8017d920Base, Obj801848f0Record};
 use crate::game::layouts::{Obj80159630Base, Obj80160ae0, Obj80160ae0Target, Obj80163b00, Obj80163b00BoundsPtr, Obj80163b00CameraPtr, Obj8016f050Arg4, Obj80170a00, Obj80170a90, Obj80170b40, Obj8017fab0ResSetPtr};
 use crate::game::layouts::{DWarningManager, DaYoshi, Obj80123a10, Obj8014a410, Obj8014adb0, Obj8014fcc0Owner, Obj80152130, Obj80154470, Obj80158e10, Obj80159630, Obj80159630First, Obj80159630Second, Obj80159630Source, Obj80159d50, Obj80159dc0, Obj80159de0, Obj80159e00, Obj8015a610Object, Obj8015a810, Obj8015b150, Obj8015b1c0, Obj8015b1e0, Obj8015b200, Obj8015bc90, Obj8015bc90Object, Obj8015cd90, Obj8015cd90State, Obj8015d160Sub, Obj8015d730Sub, Obj8015dad0Source, Obj8015dc40, Obj8015dcb0, Obj8015dcd0, Obj8015dcf0, Obj80163390, Obj801639a0, Obj80165780, Obj80165780Target, Obj80168de0, Obj80169a30, Obj80169a30Slot, Obj8016a540, Obj8016ac40, Obj8016ac80, Obj8016b960, Obj8016be80, Obj8016be80Member, Obj8016c070, Obj8016c110, Obj8016d820, Obj8016d820Source, Obj8016d9a0, Obj8016f050, Obj8016f840, Obj8016f870, Obj80170d30, Obj80170d80, Obj80170e60, Obj80170f40, Obj80171420, Obj80173d90, Obj8017d110, Obj8017d110Arg6, Obj8017d740, Obj8017d7d0, Obj8017d7d0Record, Obj8017d7d0Source, Obj8017d920Entry, Obj8017dae0, Obj8017dae0Anim, Obj8017dae0Block, Obj8017dae0Pane, Obj8017dae0Res, Obj8017dae0Target, Obj8017e420Arg4, Obj8017f560, Obj8017fab0, Obj8017fab0Buf, Obj8017fab0Mem, Obj8017fab0Pane, Obj8017fab0Sec, Obj8017fdc0, Obj8017fdc0Entry, Obj8017ff10, Obj801848f0, Obj801848f0Info};
@@ -6384,28 +6385,29 @@ pub unsafe fn move_toward_target_80160ae0(
     max_step: f32,
     min_step: f32,
 ) -> f32 {
+    let dst_view = Obj80160ae0Dst::at(dst as usize);
     let target_view = Obj80160ae0Target::at(target as usize);
-    let dst_x = read_f32(dst as usize);
+    let dst_x = dst_view.unk_0();
     let tgt_x = target_view.unk_0();
     let differs = if dst_x != tgt_x {
         true
-    } else if read_f32(dst as usize + 0x04) != target_view.unk_4() {
+    } else if dst_view.unk_4() != target_view.unk_4() {
         true
     } else {
-        read_f32(dst as usize + 0x08) != target_view.unk_8()
+        dst_view.unk_8() != target_view.unk_8()
     };
 
     if differs {
         let dz = platform::fsubs(
-            read_f32(dst as usize + 0x08) as f64,
+            dst_view.unk_8() as f64,
             target_view.unk_8() as f64,
         );
         let dy = platform::fsubs(
-            read_f32(dst as usize + 0x04) as f64,
+            dst_view.unk_4() as f64,
             target_view.unk_4() as f64,
         );
         let dx = platform::fsubs(
-            read_f32(dst as usize) as f64,
+            dst_view.unk_0() as f64,
             target_view.unk_0() as f64,
         );
         let diff_vec = GuestLocal::at_frame(0x14, [dx, dy, dz]);
@@ -6414,9 +6416,9 @@ pub unsafe fn move_toward_target_80160ae0(
         let len = platform::guest_fn!(0x801C_14C0, fn(u32) -> f32)(diff_ptr);
 
         if len < min_step {
-            write_f32(dst as usize, target_view.unk_0());
-            write_f32(dst as usize + 0x04, target_view.unk_4());
-            write_f32(dst as usize + 0x08, target_view.unk_8());
+            dst_view.set_unk_0(target_view.unk_0());
+            dst_view.set_unk_4(target_view.unk_4());
+            dst_view.set_unk_8(target_view.unk_8());
         } else {
             let scaled_len = platform::fmuls(len as f64, ratio as f64);
             let mut vx = platform::fmuls(diff_ptr_view.unk_0() as f64, ratio as f64);
@@ -6429,9 +6431,9 @@ pub unsafe fn move_toward_target_80160ae0(
             let abs_scaled = f32::from_bits(scaled_len.to_bits() & 0x7FFF_FFFF);
             let eps = read_f32(crate::boot::entry::SDA2_BASE - 0x5480);
             if abs_scaled < eps {
-                write_f32(dst as usize, target_view.unk_0());
-                write_f32(dst as usize + 0x04, target_view.unk_4());
-                write_f32(dst as usize + 0x08, target_view.unk_8());
+                dst_view.set_unk_0(target_view.unk_0());
+                dst_view.set_unk_4(target_view.unk_4());
+                dst_view.set_unk_8(target_view.unk_8());
             } else {
                 if scaled_len > max_step {
                     let s = max_step / scaled_len;
@@ -6451,34 +6453,34 @@ pub unsafe fn move_toward_target_80160ae0(
                     diff_ptr_view.set_unk_8(vz);
                 }
                 let nx = platform::fsubs(
-                    read_f32(dst as usize) as f64,
+                    dst_view.unk_0() as f64,
                     diff_ptr_view.unk_0() as f64,
                 );
-                write_f32(dst as usize, nx);
+                dst_view.set_unk_0(nx);
                 let ny = platform::fsubs(
-                    read_f32(dst as usize + 0x04) as f64,
+                    dst_view.unk_4() as f64,
                     diff_ptr_view.unk_4() as f64,
                 );
-                write_f32(dst as usize + 0x04, ny);
+                dst_view.set_unk_4(ny);
                 let nz = platform::fsubs(
-                    read_f32(dst as usize + 0x08) as f64,
+                    dst_view.unk_8() as f64,
                     diff_ptr_view.unk_8() as f64,
                 );
-                write_f32(dst as usize + 0x08, nz);
+                dst_view.set_unk_8(nz);
             }
         }
     }
 
     let rx = platform::fsubs(
-        read_f32(dst as usize) as f64,
+        dst_view.unk_0() as f64,
         target_view.unk_0() as f64,
     );
     let ry = platform::fsubs(
-        read_f32(dst as usize + 0x04) as f64,
+        dst_view.unk_4() as f64,
         target_view.unk_4() as f64,
     );
     let rz = platform::fsubs(
-        read_f32(dst as usize + 0x08) as f64,
+        dst_view.unk_8() as f64,
         target_view.unk_8() as f64,
     );
     let sq_x = platform::fmuls(rx as f64, rx as f64);
@@ -8437,11 +8439,12 @@ pub unsafe fn return_0_8016a530() -> u32 {
 /// # Confidence
 /// high - four stores, one load, one address.
 pub unsafe fn fill_out_record_8016a540(this: usize, out: usize, value: u32) {
+    let out_view = Obj8016a540Out::at(out);
     let obj8016a540 = Obj8016a540::at(this);
-    write_u32(out, (crate::boot::entry::SDA2_BASE - 0x53B0) as u32);
-    write_u32(out + 4, obj8016a540.unk_10());
-    write_u32(out + 8, value);
-    write_u32(out + 0xC, 0);
+    out_view.set_unk_0((crate::boot::entry::SDA2_BASE - 0x53B0) as u32);
+    out_view.set_unk_4(obj8016a540.unk_10());
+    out_view.set_unk_8(value);
+    out_view.set_unk_c(0);
 }
 
 /// Constant leaf: returns `0`.

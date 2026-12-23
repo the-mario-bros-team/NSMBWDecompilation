@@ -65,6 +65,7 @@
 // listing to its own `bclr 20,0`.
 // ---------------------------------------------------------------------------
 
+use crate::game::layouts::{Obj8006a570Out, Obj8006a570Src};
 use crate::game::layouts::{Obj80045f40, Obj80045f40PairB, Obj80062850, Obj800675c0, RecDaSpinChildBaseInitializeStateMove};
 use crate::game::layouts::{DAcPy, DBgCtr, DaLiftRemoconMain, DaPlBase, Obj800181f0, Obj80034700, Obj80041920, Obj80042B40, Obj80043820, Obj80043820Camera, Obj80043A30, Obj80043A30Other, Obj80043A30OtherPointer, Obj80044760, Obj80045f40This, Obj80052EF0Second, Obj80059120, Obj80062920, Obj80063090, Obj80063B60, Obj80063C10, Obj800656C0, Obj80069E50, Obj80069E50Manager, Obj8006A570, Obj8006C1C0, Obj8006C1C0Child, Obj8006C1C0Manager, Obj8006C1C0Target, Obj8006c1c0Resolved, Obj8007C950, Obj8007C950B, Obj8007CA30, Obj8007CA30Other, Obj8007E520, Obj8007E520Manager, Obj8007E520Node, Obj8007E520Record, Obj800825E0};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call1, call2, call3, call4, call5};
@@ -2143,17 +2144,19 @@ pub unsafe fn create_four_objects_80069e50() {
 /// literal; the meaning of the `+4`/`+6` halfwords is inferred from their use
 /// as the second and first denominators.
 pub unsafe fn normalize_xy_to_dims_8006a570(out: u32, src: u32) {
+    let out_view = Obj8006a570Out::at(out as usize);
+    let src_view = Obj8006a570Src::at(src as usize);
     let dims = read_u32(crate::boot::entry::SDA1_BASE - 0x5200) as usize;
     let dims_view = Obj8006A570::at(dims);
     let width = dims_view.unk_4() as f32;
     let height = dims_view.unk_6() as f32;
-    let x = read_f32(src as usize);
-    let y = read_f32(src as usize + 0x04);
+    let x = src_view.unk_0();
+    let y = src_view.unk_4();
     // `fmuls` (single) by the `2.0f` loaded from `r2-0x7480`, then `fdivs`.
     let two_x = platform::fmuls(2.0, x as f64) as f32;
     let two_y = platform::fmuls(2.0, y as f64) as f32;
-    write_f32(out as usize, two_x / width);
-    write_f32(out as usize + 0x04, two_y / height);
+    out_view.set_unk_0(two_x / width);
+    out_view.set_unk_4(two_y / height);
 }
 
 /// Empty leaf surrounded by zero words.

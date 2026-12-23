@@ -63,6 +63,7 @@
 //! large float/vector spline and jump-table prologues could not be settled
 //! safely. All reasons are in `work/phase15/lane-P104.md`.
 
+use crate::game::layouts::{Vec3};
 use crate::game::layouts::{Dat802f2fa8, Dat802f3058, Dat802f3320, Dat80354e60, Obj800d1260Rows, Obj800d1dc0Table, Obj800d2060Thresholds, Obj800ebbe0QuadAt, Obj800ecae0Rb, Obj800ecae0Wm, Obj800ecae0Wm2, Obj800ecae0Wm3, Obj800ecae0Wm4, Obj800ee2b0ItemArray};
 use crate::game::layouts::{Obj800c12d0Source, Obj800c3170V118At, Obj800c3170V120At, Obj800c3170V130At, Obj800c3170V138At, Obj800cae70, Obj800cb230Entry, Obj800cceb0V, Obj800cceb0VertsAt, Obj800d03a0Vector, Obj800d0a70Entry, Obj800d1dc0, Obj800d4ef0Front, Obj800d5070Source, Obj800d8960Entry, Obj800d9130Half, Obj800d9130Pair, Obj800d9420Destination, Obj800d9420Point, Obj800daf40Node, Obj800db4a0, Obj800db4a0Second, Obj800db9d0Node, Obj800dd160, Obj800dd170, Obj800dd180, Obj800dde70, Obj800dde80, Obj800dde90, Obj800de360, Obj800de370, Obj800de460, Obj800de470, Obj800e1690Node, Obj800e33c0, Obj800e3710Table, Obj800e4010Entry, Obj800e41c0, Obj800e4b60InfoAt, Obj800e9540, Obj800e9a80, Obj800eab20PosAt, Obj800eab20RotAt, Obj800eab20ScaleAt, Obj800ebbe0Pos, Obj800ebbe0Tbl, Obj800ecae0, Obj800ecae0Tbl, Obj800ee4d0P, Obj800f54d0Record, Obj800f6130A, Obj800f6130B, Obj800f6220, Obj800f6220B, Obj800f6410Vector, Obj800f65c0A, Obj800f65c0B, Obj800f69f0, Obj800f7560, Obj800f7560Vec08At, Obj800f8130, Obj800f9d30This, Obj800f9fc0, Obj800f9fc0Low, Obj800fb9e0, Obj800fb9e0P2, Obj800fc5c0, Obj800fd630Text, Obj800fe060, Obj800fe110, Obj800ff320HalfAt, RecApplyFlagRecord};
 use crate::game::layouts::{DCdFile, DLineMng, DPoleRope, DRide2Point, DStageTimer, DWmDemoActor, ExtentBox, FBase, Obj800c0010, Obj800c06c0, Obj800c12d0, Obj800c12f0, Obj800c1530, Obj800c1580, Obj800c3170, Obj800c55a0, Obj800c7330, Obj800c73a0, Obj800c8cc0, Obj800cb230, Obj800cb810, Obj800cc350, Obj800ccc40, Obj800cceb0, Obj800cfb9c, Obj800d0030, Obj800d0100, Obj800d03a0, Obj800d0a70, Obj800d0fe0, Obj800d0fe0Entry, Obj800d1190Manager, Obj800d1260Gate2, Obj800d1260Owner, Obj800d1260SlotObject, Obj800d1260Slots, Obj800d1260State, Obj800d16f0, Obj800d16f0Other, Obj800d16f0Owner, Obj800d1f80, Obj800d1f80Holder, Obj800d1f80Sub, Obj800d4ef0, Obj800d4ef0Holder, Obj800d5070, Obj800d5070Holder, Obj800d5070Params, Obj800d75a0, Obj800d75a0Record, Obj800d7650, Obj800d7880, Obj800d8960, Obj800d8d30, Obj800d9130, Obj800d9130Entry, Obj800d9130Manager, Obj800d9420, Obj800d9420Record, Obj800daf40, Obj800daf40Child, Obj800daf40Extra, Obj800db2f0, Obj800db2f0Config, Obj800db800, Obj800db9d0, Obj800db9d0Target, Obj800dc6c0, Obj800dca00, Obj800dcf90, Obj800dd000, Obj800de380, Obj800dece0, Obj800e0c20Image, Obj800e0c20Source, Obj800e1690, Obj800e1690Player, Obj800e33c0Fields, Obj800e3550, Obj800e3710, Obj800e4010, Obj800e4010Gate, Obj800e4b50, Obj800e4b60, Obj800e4b60Obj1, Obj800e4b60Obj2, Obj800e4b60Obj3, Obj800e5380, Obj800e5390, Obj800e53a0, Obj800e53b0, Obj800e53c0, Obj800e53e0, Obj800e53f0, Obj800e8130, Obj800e8370, Obj800e8370Node, Obj800e85a0, Obj800e85a0Node, Obj800e8770, Obj800e8770Node, Obj800e8d30, Obj800e98f0, Obj800e98f0Config, Obj800e98f0Node, Obj800eab20, Obj800ebbe0, Obj800ebbe0Slot, Obj800ebbe0Wm, Obj800ecae0Player, Obj800ede10Base, Obj800ee2b0, Obj800ee4d0, Obj800ef370, Obj800f0440, Obj800f1710, Obj800f2390, Obj800f2530, Obj800f2d40, Obj800f54d0, Obj800f54d0Element, Obj800f5850, Obj800f6130, Obj800f6410, Obj800f65c0, Obj800f6710, Obj800f7ad0, Obj800f7ad0Table, Obj800f7b40, Obj800f7ca0, Obj800f8130Actor, Obj800f8130Context, Obj800f8130Info, Obj800f8130Source, Obj800f8820, Obj800f9d30, Obj800fc5c0Manager, Obj800fcbb0, Obj800fd630, Obj800fd630Records, Obj800fdd60, Obj800ff230, Obj800ff230Holder, Obj800ff230Node, Obj800ff320, RecordCursor};
@@ -9584,23 +9585,24 @@ pub unsafe fn hermite_lookup_int_800e8370(this: u32, f1: f32) -> u32 {
 /// # Confidence
 /// high - every branch, key, component offset and float operation is literal.
 pub unsafe fn hermite_vec3_lookup_800e8770(out: u32, curve: u32, f1: f32) {
+    let out_view = Vec3 { addr: out as u32 };
     let base = curve as usize;
     let base_view = Obj800e8770::at(base);
     let count = base_view.count();
     let head = base_view.head();
     let head_view = Obj800e8770Node::at(head as usize);
     if count == 1 || f1 <= head_view.key() {
-        platform::write_f32(out as usize, head_view.unk_c());
-        platform::write_f32(out as usize + 0x04, head_view.unk_10());
-        platform::write_f32(out as usize + 0x08, head_view.unk_14());
+        out_view.set_x(head_view.unk_c());
+        out_view.set_y(head_view.unk_10());
+        out_view.set_z(head_view.unk_14());
         return;
     }
     let tail = base_view.tail();
     let tail_view = Obj800e8770Node::at(tail as usize);
     if f1 >= tail_view.key() {
-        platform::write_f32(out as usize, tail_view.unk_c());
-        platform::write_f32(out as usize + 0x04, tail_view.unk_10());
-        platform::write_f32(out as usize + 0x08, tail_view.unk_14());
+        out_view.set_x(tail_view.unk_c());
+        out_view.set_y(tail_view.unk_10());
+        out_view.set_z(tail_view.unk_14());
         return;
     }
 
@@ -9694,9 +9696,9 @@ pub unsafe fn hermite_vec3_lookup_800e8770(out: u32, curve: u32, f1: f32) {
     let z = platform::fadds(z as f64, platform::fmuls(tan_low_z as f64, h10 as f64) as f64);
     let z = platform::fadds(z as f64, platform::fmuls(tan_high_z as f64, h11 as f64) as f64);
 
-    platform::write_f32(out as usize, x);
-    platform::write_f32(out as usize + 0x04, y);
-    platform::write_f32(out as usize + 0x08, z);
+    out_view.set_x(x);
+    out_view.set_y(y);
+    out_view.set_z(z);
 }
 
 // ===========================================================================

@@ -87,6 +87,7 @@
 //! `work/ghidra/main-gb/export/<addr>_<name>.c`; addresses are virtual
 //! addresses of the unrelocated `main.dol` (image base `0x80004000`).
 
+use crate::game::layouts::{TextRect};
 use crate::game::layouts::{Obj8022e880Base, Obj8022e880Stream, Obj8022e9d0Base, Obj8022e9d0Stream, Obj8022f1f0Stream, Obj80231220Base, Obj80231220Stream, Obj80231370Base, Obj80231370Stream, Obj80242fc0Table, Obj8024d900Dest, Obj80259560Base, Obj8025a150Array, Obj8025a1e0Array, RecG3dBillboardColLenBase, RecP84CopyStreamCopy, RecP84CopyStreamThis, RecScnMdlSimpleCallbackVtbl, RecWriteTableRowDestination, RecWriteTableRowRow};
 use crate::game::layouts::{Obj8021328c, Obj8021328cRcb, Obj8021328cRcbCur, Obj80213520, Obj80213690, Obj802137f8, Obj802137f8Record, Obj80213a3c, Obj80213a3cRecord, Obj80213c14, Obj80213fdc, Obj80213fdcCtx, Obj80214238, Obj8021441c, Obj8021ab38, Obj8021ad4c, Obj8021bde4, Obj80229240, Obj80229300, Obj8022dea0Table, Obj8022ed10Base, Obj8022f1f0, Obj80230840Table, Obj80230950, Obj80230b60, Obj80231490Base, Obj802316b0Base, Obj80231b90, Obj80231b90Edges, Obj80238540, Obj8024d750PointPtr, Obj8024d750Vector, Obj8024ebd0, Obj8024f1a0, Obj8024f1a0Entry, Obj8024f1a0Table, Obj8024f4b0Base, Obj8024f4b0Dest, Obj8024f4b0TableEntry, Obj8024f8c0, Obj8024fbc0, RecG3dBillboardStoreBasis, RecLaneP116AxisMatrix, RecLaneP116AxisMatrixDest};
 use crate::game::layouts::{L2capCcb, L2capLcb, Nw4rG3dAnmObj, Nw4rG3dG3dObj, Nw4rG3dResNode, Nw4rG3dScnGroup, Nw4rG3dScnMdlSimple, Nw4rUtCharWriter, Obj802294e0, Obj80229740, Obj80229bf0, Obj8022a280, Obj8022a3c0, Obj8022af70, Obj8022b020, Obj8022b0a0, Obj8022b1a0, Obj8022b1b0, Obj8022b1e0, Obj8022b1f0, Obj8022b200, Obj8022dea0, Obj8022ed10, Obj80230840, Obj80231490, Obj802316b0, Obj80235f50, Obj80236ce0, Obj8023f250, Obj8023f250Record, Obj802426d0, Obj802426d0Node, Obj80242df0, Obj80242e00, Obj80242e10, Obj80242e20, Obj80242eb0, Obj80242eb0Header, Obj80242fc0, Obj8024d750, Obj8024d8b0, Obj8024d900, Obj8024f4b0, Obj80257870, Obj802578b0, Obj80259560, Obj8025a150, Obj8025a1e0, Obj8025a280, Obj8025b3e0, RfcChan, RfcPort};
@@ -5946,11 +5947,12 @@ pub unsafe fn fill_vector_record_8024d750(
 /// medium - every branch, float operation, `fsel` order and store is literal;
 /// the field meanings and the two helper roles are inferred.
 pub unsafe fn process_text_control_char_802294e0(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let out_view = TextRect::at(out as usize);
     let source_view = Obj802294e0::at(source as usize);
     if kind == 10 {
         let record = source_view.unk_0();
-        write_f32(out as usize + 0x08, Nw4rUtCharWriter::at(record as usize).unk_2c());
-        write_f32(out as usize + 0x04, Nw4rUtCharWriter::at(record as usize).unk_30());
+        out_view.set_right(Nw4rUtCharWriter::at(record as usize).unk_2c());
+        out_view.set_top(Nw4rUtCharWriter::at(record as usize).unk_30());
 
         let record = source_view.unk_0();
         let target = source_view.unk_8();
@@ -5959,30 +5961,30 @@ pub unsafe fn process_text_control_char_802294e0(_this: u32, out: u32, kind: u32
         Nw4rUtCharWriter::at(record as usize).set_unk_2c(target);
         Nw4rUtCharWriter::at(record as usize).set_unk_30(base_y + delta);
 
-        write_f32(out as usize, Nw4rUtCharWriter::at(record as usize).unk_2c());
+        out_view.set_left(Nw4rUtCharWriter::at(record as usize).unk_2c());
         let moved = Nw4rUtCharWriter::at(record as usize).unk_30();
         let extra = crate::platform::guest_fn!(0x8022_D4A0, fn(u32) -> f32)(
             source_view.unk_0(),
         );
         let y = moved + extra;
-        let old_x = read_f32(out as usize);
-        let old_y = read_f32(out as usize + 0x04);
-        let old_z = read_f32(out as usize + 0x08);
+        let old_x = out_view.left();
+        let old_y = out_view.top();
+        let old_z = out_view.right();
         let dy = y - old_y;
         let dz = old_z - old_x;
         let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
         let new_y = fsel(dy, old_y, y);
         let x_hi = fsel(dz, old_x, old_z);
         let z_hi = fsel(dz, old_z, old_x);
-        write_f32(out as usize + 0x04, new_y);
+        out_view.set_top(new_y);
         let new_w = fsel(dy, y, old_y);
-        write_f32(out as usize, x_hi);
-        write_f32(out as usize + 0x08, z_hi);
-        write_f32(out as usize + 0x0C, new_w);
+        out_view.set_left(x_hi);
+        out_view.set_right(z_hi);
+        out_view.set_bottom(new_w);
         3
     } else if kind == 9 {
         let record = source_view.unk_0();
-        write_f32(out as usize, Nw4rUtCharWriter::at(record as usize).unk_2c());
+        out_view.set_left(Nw4rUtCharWriter::at(record as usize).unk_2c());
 
         let record = source_view.unk_0();
         let count = Nw4rUtCharWriter::at(record as usize).unk_58() as i32;
@@ -6001,24 +6003,24 @@ pub unsafe fn process_text_control_char_802294e0(_this: u32, out: u32, kind: u32
         }
 
         let record = source_view.unk_0();
-        write_f32(out as usize + 0x08, Nw4rUtCharWriter::at(record as usize).unk_2c());
-        write_f32(out as usize + 0x04, Nw4rUtCharWriter::at(record as usize).unk_30());
+        out_view.set_right(Nw4rUtCharWriter::at(record as usize).unk_2c());
+        out_view.set_top(Nw4rUtCharWriter::at(record as usize).unk_30());
         let extra = crate::platform::guest_fn!(0x8022_D4A0, fn(u32) -> f32)(record);
-        let y = read_f32(out as usize + 0x04) + extra;
-        let old_x = read_f32(out as usize);
-        let old_y = read_f32(out as usize + 0x04);
-        let old_z = read_f32(out as usize + 0x08);
+        let y = out_view.top() + extra;
+        let old_x = out_view.left();
+        let old_y = out_view.top();
+        let old_z = out_view.right();
         let dy = y - old_y;
         let dz = old_z - old_x;
         let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
         let new_y = fsel(dy, old_y, y);
         let x_hi = fsel(dz, old_x, old_z);
         let z_hi = fsel(dz, old_z, old_x);
-        write_f32(out as usize, x_hi);
+        out_view.set_left(x_hi);
         let new_w = fsel(dy, y, old_y);
-        write_f32(out as usize + 0x08, z_hi);
-        write_f32(out as usize + 0x04, new_y);
-        write_f32(out as usize + 0x0C, new_w);
+        out_view.set_right(z_hi);
+        out_view.set_top(new_y);
+        out_view.set_bottom(new_w);
         1
     } else {
         0

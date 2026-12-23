@@ -95,6 +95,7 @@
 //! P57 are not repeated; the rest are interior returns, default switch arms or
 //! alignment fillers. See `work/phase15/lane-P86.md`.
 
+use crate::game::layouts::{Obj8027ce00DstAt, Obj802ba290Out, Obj802becd0Out, Vec3};
 use crate::game::layouts::{Dat8034eaf0, Dat8034eb40, Dat8034eb90, Dat8034ebe0, Obj80267920Out, Obj80267920Row, Obj802679c0Out, Obj802679c0Row, Obj80267a60Out, Obj80267a60Row, Obj8026afd0Base, Obj8026afd0Source, Obj8026bb60Base, Obj8026bb60Source, Obj8026c210Base, Obj8026c210Source, Obj8026c950Base, Obj8026c950Source, Obj8026cfd0Base, Obj8026cfd0Source, Obj8026d6d0Base, Obj8026d6d0Source, Obj8027ce00Dst, Obj8027ce00Entry, Obj8027ce00Src, Obj802972f0FramePtr, Obj80297640FramePtr, Obj80297980FrameBase, Obj80297ec0FrameBase, Obj8029dd40Base, Obj802a1a20FrameBase, Obj802a2310FramePtr, Obj802a2940FramePtr, Obj802a4f70Node, Obj802a9e10FlagsBase, Obj802a9e10Node, Obj802add10Owner, Obj802add30Base, Obj802add30Bytes, Obj802add60Owner, Obj802add80Owner, RecP15AdjustFourthBase, RecP15Copy12Dst, RecP15Copy12Src, RecVcallAtObject};
 use crate::game::layouts::{Obj8026aa30Base, Obj8026aa30Source, Obj8026b560, Obj8026b560Source, Obj8026dea0Head, Obj8026dea0InnerPtr, Obj8026dea0ThirdPtr, Obj80274f10Base, Obj80278ad0Cfg, Obj80278ad0InfoBase, Obj80279f00CursorPtr, Obj80279f00ResolvedPtr, Obj8027ce00, Obj8027ce00ValuesPtr, Obj80297640, Obj80297980, Obj80297ec0, Obj8029dd40, Obj802a1830, Obj802a4f70Base, Obj802a9e10, Obj802adb50Tag, Obj802bf210, Obj802bf300, Obj802bf720Point, Obj802bf760, Obj802bf7f0, Obj802bf890, Obj802bfd40, Obj802c0150, Obj802dc3f0Position};
 use crate::game::layouts::{Obj8026a750, Obj8026a750Field, Obj8026aa30, Obj8026afd0, Obj8026c210, Obj8026c950, Obj8026cfd0, Obj8026d6d0, Obj8026dea0, Obj8026e000Reader, Obj8026e0a0, Obj8026e2b0, Obj8026e940Param, Obj8026e940Player, Obj8026e940Slot, Obj8026f540, Obj8026f540Child, Obj8026f980, Obj8026f980Child, Obj80270030, Obj802715d0, Obj80271d20, Obj80272a90, Obj80274ea0Config, Obj80274f10, Obj802751f0, Obj802752c0, Obj80278ad0, Obj80278ad0Node, Obj80279f00, Obj80279f00Arg2, Obj80279f00Inner, Obj8027a030, Obj8027d330, Obj8027dec0, Obj8027dec0Record, Obj8027e3b0Holder, Obj8027e3b0Node, Obj8027f0a0, Obj8027f0a0Owner, Obj8027f1a0, Obj8027f1a0Owner, Obj80280730, Obj80282d90, Obj80282d90Entry, Obj80282d90Value, Obj80284060, Obj80284150, Obj802841a0, Obj802848a0, Obj80284a40, Obj80284a40Child, Obj802856f0Node, Obj80285a40, Obj80285a40Handle, Obj80287360, Obj80287360Interface, Obj80287360Object, Obj80292890Object, Obj802972f0Callback, Obj802972f0Emitter, Obj802972f0Target, Obj8029eec0, Obj8029eec0Node, Obj8029f7e0, Obj8029f7e0Descriptor, Obj8029f7e0Material, Obj8029f7e0Selection, Obj802a2940Arg4, Obj802a2940Node, Obj802a4f70, Obj802ada70, Obj802ada70Child, Obj802adb50, Obj802adb50Entry, Obj802adb50Manager, Obj802b7d70, Obj802b8480, Obj802b84e0, Obj802b8540, Obj802b8b10, Obj802b8b30, Obj802b97c0, Obj802b99a0, Obj802b9a10, Obj802b9eb0, Obj802ba1d0, Obj802ba250, Obj802bad00, Obj802bad00Record, Obj802badf0, Obj802badf0Record, Obj802bb150, Obj802bb2a0, Obj802bb660, Obj802bc5d0, Obj802bcde0, Obj802bd840, Obj802be140, Obj802be180, Obj802be1e0, Obj802be1f0, Obj802be200, Obj802becd0, Obj802bf440, Obj802bf6c0, Obj802bf720, Obj802bf720Basis, Obj802cd4b0, Obj802cd4b0Record, Obj802dc3f0, ObjBuildEffectMatrix, ObjLaneP67RefreshOne, ObjLaneP67RefreshPair};
@@ -3371,14 +3372,15 @@ pub unsafe fn noop_8029d338() {}
 /// reciprocal square root and stores are literal; the three arguments and the
 /// vector layout are inferred from the offsets.
 pub unsafe fn normalise_vector_difference_8029eec0(out: usize, fallback: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let points_view = Obj8029eec0Node::at(points);
     let fallback_view = Obj8029eec0::at(fallback);
     let x = points_view.position() - points_view.unk_b8();
     let y = points_view.unk_b0() - points_view.unk_bc();
     let z = points_view.unk_b4() - points_view.unk_c0();
-    write_f32(out, x);
-    write_f32(out + 0x04, y);
-    write_f32(out + 0x08, z);
+    out_view.set_x(x);
+    out_view.set_y(y);
+    out_view.set_z(z);
 
     let y2 = platform::fmuls(y as f64, y as f64);
     let z2 = platform::fmuls(z as f64, z as f64);
@@ -3387,13 +3389,13 @@ pub unsafe fn normalise_vector_difference_8029eec0(out: usize, fallback: usize, 
     if length2 >= read_f32(0x8042_EF54) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
-        write_f32(out, platform::fmuls(x as f64, scale as f64));
-        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
-        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+        out_view.set_x(platform::fmuls(x as f64, scale as f64));
+        out_view.set_y(platform::fmuls(y as f64, scale as f64));
+        out_view.set_z(platform::fmuls(z as f64, scale as f64));
     } else {
-        write_f32(out, fallback_view.fallback_dir());
-        write_f32(out + 0x04, fallback_view.unk_9c());
-        write_f32(out + 0x08, fallback_view.unk_a0());
+        out_view.set_x(fallback_view.fallback_dir());
+        out_view.set_y(fallback_view.unk_9c());
+        out_view.set_z(fallback_view.unk_a0());
     }
 }
 
@@ -3438,14 +3440,15 @@ pub unsafe fn normalise_vector_difference_8029eec0(out: usize, fallback: usize, 
 /// square root and stores are literal; the argument roles and vector layout
 /// are inferred from the offsets.
 pub unsafe fn normalise_vector_difference_8029efa0(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let points_view = Obj8029eec0Node::at(points);
     let owner_view = Obj8029eec0::at(owner);
     let x = points_view.position() - owner_view.unk_a4();
     let y = points_view.unk_b0() - owner_view.unk_a8();
     let z = points_view.unk_b4() - owner_view.unk_ac();
-    write_f32(out, x);
-    write_f32(out + 0x04, y);
-    write_f32(out + 0x08, z);
+    out_view.set_x(x);
+    out_view.set_y(y);
+    out_view.set_z(z);
 
     let y2 = platform::fmuls(y as f64, y as f64);
     let z2 = platform::fmuls(z as f64, z as f64);
@@ -3454,13 +3457,13 @@ pub unsafe fn normalise_vector_difference_8029efa0(out: usize, owner: usize, poi
     if length2 >= read_f32(0x8042_EF54) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
-        write_f32(out, platform::fmuls(x as f64, scale as f64));
-        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
-        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+        out_view.set_x(platform::fmuls(x as f64, scale as f64));
+        out_view.set_y(platform::fmuls(y as f64, scale as f64));
+        out_view.set_z(platform::fmuls(z as f64, scale as f64));
     } else {
-        write_f32(out, owner_view.fallback_dir());
-        write_f32(out + 0x04, owner_view.unk_9c());
-        write_f32(out + 0x08, owner_view.unk_a0());
+        out_view.set_x(owner_view.fallback_dir());
+        out_view.set_y(owner_view.unk_9c());
+        out_view.set_z(owner_view.unk_a0());
     }
 }
 
@@ -3509,6 +3512,7 @@ pub unsafe fn normalise_vector_difference_8029efa0(out: usize, owner: usize, poi
 /// normalise/fallback split are literal; the node record layout and the
 /// `+0x42` stride are inferred from the accesses.
 pub unsafe fn normalise_list_direction_8029f080(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -3533,9 +3537,9 @@ pub unsafe fn normalise_list_direction_8029f080(out: usize, owner: usize, points
             points_view.unk_b4() - owner_view.unk_ac(),
         )
     };
-    write_f32(out, x);
-    write_f32(out + 0x04, y);
-    write_f32(out + 0x08, z);
+    out_view.set_x(x);
+    out_view.set_y(y);
+    out_view.set_z(z);
 
     let y2 = platform::fmuls(y as f64, y as f64);
     let z2 = platform::fmuls(z as f64, z as f64);
@@ -3544,13 +3548,13 @@ pub unsafe fn normalise_list_direction_8029f080(out: usize, owner: usize, points
     if length2 >= read_f32(0x8042_EF54) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
-        write_f32(out, platform::fmuls(x as f64, scale as f64));
-        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
-        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+        out_view.set_x(platform::fmuls(x as f64, scale as f64));
+        out_view.set_y(platform::fmuls(y as f64, scale as f64));
+        out_view.set_z(platform::fmuls(z as f64, scale as f64));
     } else {
-        write_f32(out, owner_view.fallback_dir());
-        write_f32(out + 0x04, owner_view.unk_9c());
-        write_f32(out + 0x08, owner_view.unk_a0());
+        out_view.set_x(owner_view.fallback_dir());
+        out_view.set_y(owner_view.unk_9c());
+        out_view.set_z(owner_view.unk_a0());
     }
 }
 
@@ -3641,6 +3645,7 @@ pub unsafe fn copy_vector_b0_802a1830(destination: usize, source: usize) {
 /// normalise/fallback split are literal; the node record layout and the
 /// `+0x42` stride are inferred from the accesses.
 pub unsafe fn normalise_list_direction_802a5b90(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -3665,9 +3670,9 @@ pub unsafe fn normalise_list_direction_802a5b90(out: usize, owner: usize, points
             points_view.unk_b4() - owner_view.unk_ac(),
         )
     };
-    write_f32(out, x);
-    write_f32(out + 0x04, y);
-    write_f32(out + 0x08, z);
+    out_view.set_x(x);
+    out_view.set_y(y);
+    out_view.set_z(z);
 
     let y2 = platform::fmuls(y as f64, y as f64);
     let z2 = platform::fmuls(z as f64, z as f64);
@@ -3676,13 +3681,13 @@ pub unsafe fn normalise_list_direction_802a5b90(out: usize, owner: usize, points
     if length2 >= read_f32(0x8042_EFF8) {
         let rsqrt = crate::platform::guest_fn!(0x8023_7BA0usize, fn(f32) -> f32);
         let scale = rsqrt(length2);
-        write_f32(out, platform::fmuls(x as f64, scale as f64));
-        write_f32(out + 0x04, platform::fmuls(y as f64, scale as f64));
-        write_f32(out + 0x08, platform::fmuls(z as f64, scale as f64));
+        out_view.set_x(platform::fmuls(x as f64, scale as f64));
+        out_view.set_y(platform::fmuls(y as f64, scale as f64));
+        out_view.set_z(platform::fmuls(z as f64, scale as f64));
     } else {
-        write_f32(out, owner_view.fallback_dir());
-        write_f32(out + 0x04, owner_view.unk_9c());
-        write_f32(out + 0x08, owner_view.unk_a0());
+        out_view.set_x(owner_view.fallback_dir());
+        out_view.set_y(owner_view.unk_9c());
+        out_view.set_z(owner_view.unk_a0());
     }
 }
 
@@ -4111,6 +4116,7 @@ unsafe fn vector_normalize3(v: &mut [f32; 3], epsilon: f32, fallback: [f32; 3]) 
 /// the fallback copy are literal; the objects' roles are inferred from the
 /// offsets.
 pub unsafe fn normalise_list_direction_802aabb0(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -4135,11 +4141,11 @@ pub unsafe fn normalise_list_direction_802aabb0(out: usize, owner: usize, points
             points_view.unk_b4() - owner_view.unk_ac(),
         )
     };
-    write_f32(out, x);
-    write_f32(out + 0x04, y);
-    write_f32(out + 0x08, z);
+    out_view.set_x(x);
+    out_view.set_y(y);
+    out_view.set_z(z);
 
-    let mut vector = [read_f32(out), read_f32(out + 0x04), read_f32(out + 0x08)];
+    let mut vector = [out_view.x(), out_view.y(), out_view.z()];
     vector_normalize3(
         &mut vector,
         read_f32(VEC_EPSILON_AB),
@@ -4149,9 +4155,9 @@ pub unsafe fn normalise_list_direction_802aabb0(out: usize, owner: usize, points
             owner_view.unk_a0(),
         ],
     );
-    write_f32(out, vector[0]);
-    write_f32(out + 0x04, vector[1]);
-    write_f32(out + 0x08, vector[2]);
+    out_view.set_x(vector[0]);
+    out_view.set_y(vector[1]);
+    out_view.set_z(vector[2]);
 }
 
 /// Combines two list descendants into one normalised direction at `out`.
@@ -4190,6 +4196,7 @@ pub unsafe fn normalise_list_direction_802aabb0(out: usize, owner: usize, points
 /// medium - both walks, every subtract arm, the epsilon and the normalise
 /// ladder are literal; the objects' roles are inferred from the offsets.
 pub unsafe fn combine_node_directions_802a6200(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -4246,9 +4253,9 @@ pub unsafe fn combine_node_directions_802a6200(out: usize, owner: usize, points:
             owner_view.unk_a0(),
         ],
     );
-    write_f32(out, direction[0]);
-    write_f32(out + 0x04, direction[1]);
-    write_f32(out + 0x08, direction[2]);
+    out_view.set_x(direction[0]);
+    out_view.set_y(direction[1]);
+    out_view.set_z(direction[2]);
 }
 
 /// Byte-identical twin of [`combine_node_directions_802a6200`] at a second start.
@@ -4279,6 +4286,7 @@ pub unsafe fn combine_node_directions_802a6200(out: usize, owner: usize, points:
 /// medium - instruction-for-instruction equal to [`combine_node_directions_802a6200`]; only the
 /// objects' roles are inferred.
 pub unsafe fn combine_node_directions_802ab220(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -4335,9 +4343,9 @@ pub unsafe fn combine_node_directions_802ab220(out: usize, owner: usize, points:
             owner_view.unk_a0(),
         ],
     );
-    write_f32(out, direction[0]);
-    write_f32(out + 0x04, direction[1]);
-    write_f32(out + 0x08, direction[2]);
+    out_view.set_x(direction[0]);
+    out_view.set_y(direction[1]);
+    out_view.set_z(direction[2]);
 }
 
 /// Combines the two descendants' normalised directions, zeroing either arm
@@ -4373,6 +4381,7 @@ pub unsafe fn combine_node_directions_802ab220(out: usize, owner: usize, points:
 /// medium - both walks, the zero arms, the epsilon and the normalise ladder
 /// are literal; the objects' roles are inferred from the offsets.
 pub unsafe fn combine_node_directions_802aacd0(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -4424,9 +4433,9 @@ pub unsafe fn combine_node_directions_802aacd0(out: usize, owner: usize, points:
             owner_view.unk_a0(),
         ],
     );
-    write_f32(out, direction[0]);
-    write_f32(out + 0x04, direction[1]);
-    write_f32(out + 0x08, direction[2]);
+    out_view.set_x(direction[0]);
+    out_view.set_y(direction[1]);
+    out_view.set_z(direction[2]);
 }
 
 /// Like [`combine_node_directions_802aacd0`], but each walk restarts from a descriptor-owned node
@@ -4463,6 +4472,7 @@ pub unsafe fn combine_node_directions_802aacd0(out: usize, owner: usize, points:
 /// medium - both walks, the two descriptor fallbacks, the epsilon and the
 /// normalise ladder are literal; the objects' roles are inferred.
 pub unsafe fn combine_node_directions_802aaf50(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -4529,9 +4539,9 @@ pub unsafe fn combine_node_directions_802aaf50(out: usize, owner: usize, points:
             owner_view.unk_a0(),
         ],
     );
-    write_f32(out, direction[0]);
-    write_f32(out + 0x04, direction[1]);
-    write_f32(out + 0x08, direction[2]);
+    out_view.set_x(direction[0]);
+    out_view.set_y(direction[1]);
+    out_view.set_z(direction[2]);
 }
 
 /// `0x8019FA00` - U8 archive member-index lookup (path string).
@@ -7016,6 +7026,7 @@ unsafe fn walk_state_one(descriptor: usize, mut node: usize, word_offset: usize)
 /// `out` writable for 12 bytes; `owner` readable at `+0` and `+0x98..+0xA0`;
 /// `points` readable through `+0xB4`; both chains null-terminated.
 unsafe fn descendant_direction(out: usize, owner: usize, points: usize, epsilon: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -7068,9 +7079,9 @@ unsafe fn descendant_direction(out: usize, owner: usize, points: usize, epsilon:
             owner_view.unk_a0(),
         ],
     );
-    write_f32(out, direction[0]);
-    write_f32(out + 0x04, direction[1]);
-    write_f32(out + 0x08, direction[2]);
+    out_view.set_x(direction[0]);
+    out_view.set_y(direction[1]);
+    out_view.set_z(direction[2]);
 }
 
 // ---------------------------------------------------------------------------
@@ -7188,6 +7199,7 @@ pub unsafe fn call_descendant_direction_802a5cb0(out: usize, owner: usize, point
 /// medium - the walks, the fallback roots, the subtract arms and the
 /// normalise ladder are literal; the object roles are inferred from offsets.
 pub unsafe fn combine_descendant_directions_802a5f30(out: usize, owner: usize, points: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let owner_view = Obj8029eec0::at(owner);
     let points_view = Obj8029eec0Node::at(points);
     let descriptor = owner_view.unk_0() as usize;
@@ -7247,9 +7259,9 @@ pub unsafe fn combine_descendant_directions_802a5f30(out: usize, owner: usize, p
             owner_view.unk_a0(),
         ],
     );
-    write_f32(out, direction[0]);
-    write_f32(out + 0x04, direction[1]);
-    write_f32(out + 0x08, direction[2]);
+    out_view.set_x(direction[0]);
+    out_view.set_y(direction[1]);
+    out_view.set_z(direction[2]);
 }
 
 // ---------------------------------------------------------------------------
@@ -8842,7 +8854,7 @@ pub unsafe fn rebuild_column_records_8027ce00(this: u32) -> u32 {
             offset += 2;
         }
         let pointer = read_u32(src);
-        write_u16(dst + 0x26, read_u8(pointer as usize) as u16);
+        Obj8027ce00DstAt::at(dst).set_unk_26(read_u8(pointer as usize) as u16);
     };
 
     let mut entry = base + 0xB58;
@@ -16523,10 +16535,11 @@ pub unsafe fn dispatch_inner_slot18_802ba270(this: usize, a: u32) -> u32 {
 /// # Confidence
 /// high - all four stores and the loaded leader word are literal.
 pub unsafe fn build_four_word_record_802ba290(this: usize, out: usize, value: u32) {
-    platform::write_u32(out, platform::read_u32(0x8042_F118));
-    platform::write_u32(out + 0x04, this as u32);
-    platform::write_u32(out + 0x08, value);
-    platform::write_u32(out + 0x0C, 0);
+    let out_view = Obj802ba290Out::at(out);
+    out_view.set_unk_0(platform::read_u32(0x8042_F118));
+    out_view.set_unk_4(this as u32);
+    out_view.set_unk_8(value);
+    out_view.set_unk_c(0);
 }
 
 /// Constant `4` result.
@@ -16772,10 +16785,11 @@ pub unsafe fn get_addr_34_802be9f0(this: usize) -> usize {
 /// # Confidence
 /// high - all three word pairs are literal.
 pub unsafe fn copy_owner_triple_802becd0(out: usize, owner: usize) {
+    let out_view = Obj802becd0Out::at(out);
     let owner_view = Obj802becd0::at(owner);
-    platform::write_u32(out, owner_view.unk_64());
-    platform::write_u32(out + 0x04, owner_view.unk_68());
-    platform::write_u32(out + 0x08, owner_view.unk_6c());
+    out_view.set_unk_0(owner_view.unk_64());
+    out_view.set_unk_4(owner_view.unk_68());
+    out_view.set_unk_8(owner_view.unk_6c());
 }
 
 /// Returns the address of the sub-object at `this + 4`.
@@ -16825,6 +16839,7 @@ pub unsafe fn get_addr_4_802bed00(this: usize) -> usize {
 /// high - every operand and constant is literal; the `0x44` object's role as a
 /// basis pair is inferred from the two loads.
 pub unsafe fn offset_point_by_basis_802bf720(out: usize, src: usize, point: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let point_view = Obj802bf720Point::at(point);
     let src_view = Obj802bf720::at(src);
     let basis = src_view.unk_44() as usize;
@@ -16833,9 +16848,9 @@ pub unsafe fn offset_point_by_basis_802bf720(out: usize, src: usize, point: usiz
     let half = platform::read_f32(0x8042_F1D0); // 0.5f
     let bx = half * basis_view.unk_10();
     let by = half * basis_view.unk_14();
-    platform::write_f32(out + 0x08, -scale);
-    platform::write_f32(out, point_view.unk_0() - bx);
-    platform::write_f32(out + 0x04, by - point_view.unk_4());
+    out_view.set_z(-scale);
+    out_view.set_x(point_view.unk_0() - bx);
+    out_view.set_y(by - point_view.unk_4());
 }
 
 /// Normalises a point against the `+0x5C`/`+0x50` half-extents and scales it.
@@ -16854,6 +16869,7 @@ pub unsafe fn offset_point_by_basis_802bf720(out: usize, src: usize, point: usiz
 /// # Confidence
 /// high - the two `fcmpo`/`fneg` pairs, every product and both stores are literal.
 pub unsafe fn normalise_point_to_extents_802bf760(out: usize, src: usize, point: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let point_view = Obj802bf760::at(point);
     let src_view = Obj802bf720::at(src);
     let zero = platform::read_f32(0x8042_F1B4); // 0.0f
@@ -16868,8 +16884,8 @@ pub unsafe fn normalise_point_to_extents_802bf760(out: usize, src: usize, point:
     let by = half * basis_view.unk_14();
     let u = point_view.unk_0() / roll;
     let v = point_view.unk_4() / pitch;
-    platform::write_f32(out, bx + u * bx);
-    platform::write_f32(out + 0x04, by - v * by);
+    out_view.set_x(bx + u * bx);
+    out_view.set_y(by - v * by);
 }
 
 /// Normalises a point to unit space and folds in the `+0x5C..0x60` extents.
@@ -16888,6 +16904,7 @@ pub unsafe fn normalise_point_to_extents_802bf760(out: usize, src: usize, point:
 /// # Confidence
 /// high - every operand, divisor and constant is literal.
 pub unsafe fn scale_point_by_extents_802bfd40(out: usize, src: usize, point: usize) {
+    let out_view = Vec3 { addr: out as u32 };
     let point_view = Obj802bfd40::at(point);
     let src_view = Obj802bf720::at(src);
     let basis = src_view.unk_44() as usize;
@@ -16899,9 +16916,9 @@ pub unsafe fn scale_point_by_extents_802bfd40(out: usize, src: usize, point: usi
     let u = (point_view.unk_0() - bx) / bx;
     let v = (by - point_view.unk_4()) / by;
     let factor = scale * src_view.unk_5c();
-    platform::write_f32(out + 0x08, -scale);
-    platform::write_f32(out, u * src_view.unk_60() * factor);
-    platform::write_f32(out + 0x04, v * factor);
+    out_view.set_z(-scale);
+    out_view.set_x(u * src_view.unk_60() * factor);
+    out_view.set_y(v * factor);
 }
 
 /// Constant `0` result.
