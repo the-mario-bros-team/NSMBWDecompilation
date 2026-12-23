@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaObjSpinParent};
 
 
 /// Loads `g3d/bolt.brres` and its single pane.
@@ -49,9 +50,9 @@ pub unsafe fn fn_8071c0d0(actor: usize) {
         crate::platform::rel(0x8080_945Cu32),
         crate::platform::rel(0x8080_944Cu32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaObjSpinParent::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x8080_945Cu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaObjSpinParent::OFFSET_UNK_3B0, crate::platform::rel(0x8080_945Cu32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -433,7 +434,7 @@ pub unsafe fn fn_8071c6a0(this: usize) -> u32 {
 pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize) -> u32 {
     let mut mode = 0u32;
     let mut best = 0i32;
-    let mut child = platform::read_u32(this + 0x3D0) as usize;
+    let mut child = DaObjSpinParent::at(this).unk_3d0() as usize;
 
     while child != 0 {
         let actor = platform::read_u32(child + 4) as usize;
