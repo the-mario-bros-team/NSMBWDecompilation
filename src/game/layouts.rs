@@ -23200,6 +23200,30 @@ impl SpinySource {
     #[inline] pub unsafe fn set_unk_800(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_800, v) }
 }
 
+/// `stalkingPiranhaPlantClass_c`
+#[derive(Clone, Copy)]
+pub struct StalkingPiranhaPlantClass { pub addr: u32 }
+impl StalkingPiranhaPlantClass {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_D4: usize = 0xd4;
+    #[inline] pub unsafe fn unk_d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_D4) }
+    #[inline] pub unsafe fn set_unk_d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_D4, v) }
+}
+
+/// `stalkingPiranhaPlantHitter_c`
+#[derive(Clone, Copy)]
+pub struct StalkingPiranhaPlantHitter { pub addr: u32 }
+impl StalkingPiranhaPlantHitter {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+}
+
 /// `teresaCarrier_c`
 #[derive(Clone, Copy)]
 pub struct TeresaCarrier { pub addr: u32 }
@@ -125593,6 +125617,16 @@ mod tests {
         assert_eq!(SpinySource::OFFSET_UNK_7F8, 0x7f8);
         assert_eq!(SpinySource::OFFSET_UNK_7FC, 0x7fc);
         assert_eq!(SpinySource::OFFSET_UNK_800, 0x800);
+    }
+
+    #[test]
+    fn stalking_piranha_plant_class_c_layout() {
+        assert_eq!(StalkingPiranhaPlantClass::OFFSET_UNK_D4, 0xd4);
+    }
+
+    #[test]
+    fn stalking_piranha_plant_hitter_c_layout() {
+        assert_eq!(StalkingPiranhaPlantHitter::OFFSET_UNK_AC, 0xac);
     }
 
     #[test]
