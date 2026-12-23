@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaSpinWire};
 
 /// Constructs the unnamed `0x410`-byte `lift_turi_ashiba_wire` actor.
 ///
@@ -40,7 +41,7 @@ pub unsafe fn fn_8073c2a0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_EB70));
         abi_call1!(0x8006_9020, actor + 0x3E0);
-        platform::write_u32(actor + 0x3FC, 0);
+        DaSpinWire::at(actor).set_unk_3fc(0);
         abi_call1!(0x8016_A2F0, actor + 0x400);
     }
     actor
@@ -86,9 +87,9 @@ pub unsafe fn fn_8073c310(actor: usize) {
         crate::platform::rel(0x8080_EB58u32),
         crate::platform::rel(0x8080_EB38u32)
     );
-    platform::write_u32(actor + 0x3FC, resource);
+    DaSpinWire::at(actor).set_unk_3fc(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3FC, crate::platform::rel(0x8080_EB58u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaSpinWire::OFFSET_UNK_3FC, crate::platform::rel(0x8080_EB58u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
