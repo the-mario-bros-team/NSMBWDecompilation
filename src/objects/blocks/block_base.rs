@@ -192,13 +192,14 @@ pub unsafe fn fn_80020910(this: usize, other: usize) {
                     actor.set_unk_134(COMBO_MAX);
                 }
                 let combo = actor.unk_134();
-                let played = player_no_of(other);
+                // The number is signed (`extsb r6,r0`): -1 stays -1.
+                let played = player_no_of(other) as i8;
                 platform::call4(
                     SET_SCORE,
                     (other + ENEMY_COMBO) as u32,
                     other as u32,
                     combo,
-                    played as u32,
+                    played as i32 as u32,
                 );
             }
 
