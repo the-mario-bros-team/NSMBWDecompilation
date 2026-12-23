@@ -6,6 +6,19 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DaEnJimenFPakkun};
+
+/// Two i16 aim-angle limits (+10012, -10012) indexed by side (fn_80a90110).
+const ANGLE_LIMIT_TABLE: usize = 0x80B2_E950;
+/// Two i16 per-frame aim steps (+640, -640) indexed by side (fn_80a90110).
+const ANGLE_STEP_TABLE: usize = 0x80B2_E954;
+/// daEnJimenFPakkun_c::Wait (states.txt).
+const STATE_WAIT: usize = 0x80B7_3DF8;
+/// daEnJimenFPakkun_c::AttackReady (states.txt).
+const STATE_ATTACK_READY: usize = 0x80B7_3E38;
+/// daEnJimenFPakkun_c::Attack (states.txt).
+const STATE_ATTACK: usize = 0x80B7_3E78;
 
 
 /// Per-frame step of the first attack (`Atta...`) state.
@@ -33,27 +46,30 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - all calls and stores are explicit.
 pub unsafe fn fn_80a90250(actor: usize) {
-    let holder_vtable = platform::read_u32(actor + 0x544) as usize;
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let fpakkun = DaEnJimenFPakkun::at(actor);
+    let holder_vtable = platform::read_u32(fpakkun.model_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        fpakkun.model_addr(),
     );
 
-    if platform::read_u32(actor + 0x764) == 0 {
-        call1(FN_8006CDE0, actor as u32);
-        call1(FN_800955F0, actor as u32);
+    if fpakkun.direction() == 0 {
+        call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+        call1(D_EN_POS_MOVE, actor as u32);
         // observed: 0x80072BC0 is the ground/airborne query on +0x1EC.
-        if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
+        if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E974))));
         }
     }
 
-    let facing = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
+    let facing = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
     platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fn_80a90110(actor));
 
-    let timer = platform::read_u32(actor + 0x770).wrapping_sub(1);
-    platform::write_u32(actor + 0x770, timer);
+    let timer = fpakkun.countdown().wrapping_sub(1);
+    fpakkun.set_countdown(timer);
     if (timer as i32) < 1 {
         switch_state(actor, crate::platform::rel(STATE_80B73E38));
     }
@@ -86,23 +102,25 @@ pub unsafe fn fn_80a90250(actor: usize) {
 /// high - every branch, clip name and store is explicit; the dropped scratch
 /// argument of the target query is supplied locally.
 pub unsafe fn fn_80a90330(actor: usize) {
-    let holder_vtable = platform::read_u32(actor + 0x544) as usize;
+    let act = DActor::at(actor);
+    let fpakkun = DaEnJimenFPakkun::at(actor);
+    let holder_vtable = platform::read_u32(fpakkun.model_addr() as usize) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
-        (actor + 0x544) as u32,
+        fpakkun.model_addr(),
     );
 
-    if platform::read_u32(actor + 0x764) == 0 {
-        call1(FN_8006CDE0, actor as u32);
-        call1(FN_800955F0, actor as u32);
-        if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
+    if fpakkun.direction() == 0 {
+        call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+        call1(D_EN_POS_MOVE, actor as u32);
+        if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(DAT_80B2E974)));
         }
     }
 
-    let timer = platform::read_u32(actor + 0x770);
+    let timer = fpakkun.countdown();
     if (timer as i32) > 0 {
-        platform::write_u32(actor + 0x770, timer - 1);
+        fpakkun.set_countdown(timer - 1);
     }
 
     // observed: the export passes an unused stack block as the query's second
@@ -111,19 +129,19 @@ pub unsafe fn fn_80a90330(actor: usize) {
     let mut target = platform::in_frame(crate::platform::rel(0x80A9_0030u32), || fn_80a90030(actor, scratch.as_mut_ptr() as usize));
     platform::in_frame(crate::platform::rel(0x80A9_0110u32), || fn_80a90110(actor));
 
-    if call1(FN_80169020, (actor + 0x584) as u32) != 0 {
+    if call1(FANM_IS_STOP, fpakkun.anm_chr_addr()) != 0 {
         if target == 0xFFFF_FFFF {
             target = 0;
         }
         let mut side = target;
-        if platform::read_u32(actor + 0x764) == 1 {
+        if fpakkun.direction() == 1 {
             side = target ^ 1;
         }
-        platform::write_u32(actor + 0x774, side);
+        fpakkun.set_attack_side(side);
 
         if target == 0 {
             call4_f64(
-                FN_80030140,
+                DA_EN_JIMEN_PAKKUN_BASE_SET_ANM,
                 read_f32(crate::platform::rel(DAT_80B2E974)) as f64,
                 actor as u32,
                 crate::platform::rel(STR_80B500CC) as u32,
@@ -131,7 +149,7 @@ pub unsafe fn fn_80a90330(actor: usize) {
             );
         } else {
             call4_f64(
-                FN_80030140,
+                DA_EN_JIMEN_PAKKUN_BASE_SET_ANM,
                 read_f32(crate::platform::rel(DAT_80B2E974)) as f64,
                 actor as u32,
                 crate::platform::rel(STR_80B500E0) as u32,
@@ -166,7 +184,7 @@ pub unsafe fn fn_80a90330(actor: usize) {
 pub unsafe fn register_jimen_fpakkun_states() {
     register_state(
         crate::platform::rel(0x80B7_3DE8),
-        crate::platform::rel(0x80B7_3DF8),
+        crate::platform::rel(STATE_WAIT),
         crate::platform::rel(0x80B5_043C),
         crate::platform::rel(0x80B5_04AC),
         crate::platform::rel(0x80B5_03D0),
@@ -175,7 +193,7 @@ pub unsafe fn register_jimen_fpakkun_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_3E28),
-        crate::platform::rel(0x80B7_3E38),
+        crate::platform::rel(STATE_ATTACK_READY),
         crate::platform::rel(0x80B5_0460),
         crate::platform::rel(0x80B5_04AC),
         crate::platform::rel(0x80B5_03F4),
@@ -184,7 +202,7 @@ pub unsafe fn register_jimen_fpakkun_states() {
     );
     register_state(
         crate::platform::rel(0x80B7_3E68),
-        crate::platform::rel(0x80B7_3E78),
+        crate::platform::rel(STATE_ATTACK),
         crate::platform::rel(0x80B5_0488),
         crate::platform::rel(0x80B5_04AC),
         crate::platform::rel(0x80B5_0418),
@@ -215,24 +233,25 @@ pub unsafe fn register_jimen_fpakkun_states() {
 /// # Confidence
 /// high - the size, both vtables and every call are explicit.
 pub unsafe fn fn_80a8fcd0() -> usize {
-    let actor = call1(FN_801628C0, 0x780) as usize;
+    let actor = call1(F_BASE_NW, 0x780) as usize;
+    let fpakkun = DaEnJimenFPakkun::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, VT_8030448C as u32);
-        call1(FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(FN_80169CD0, (actor + 0x544) as u32);
-        call1(FN_80168D10, (actor + 0x584) as u32);
-        platform::write_u32(actor + 0x584, crate::platform::rel(DAT_80B330E0) as u32);
-        platform::write_u32(actor + 0x5BC, VT_803295D8 as u32);
-        platform::write_u32(actor + 0x5C0, 0);
-        platform::write_u32(actor + 0x5C4, 0);
-        call1(FN_8016A5E0, (actor + 0x5C8) as u32);
-        platform::write_u32(actor + 0x5BC, VT_80329518 as u32);
-        platform::write_u32(actor + 0x5E4, 0);
-        call1(FN_8008C200, (actor + 0x5E8) as u32);
-        call1(FN_8008C200, (actor + 0x68C) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(VT_80B500F0) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, VT_8030448C as u32);
+        call1(D_HEAP_ALLOCATOR_CT, fpakkun.heap_allocator_addr());
+        fpakkun.set_model_resource(0);
+        call1(MDL_CT, fpakkun.model_addr());
+        call1(FANM_CT, fpakkun.anm_chr_addr());
+        platform::write_u32(fpakkun.anm_chr_addr() as usize, crate::platform::rel(DAT_80B330E0) as u32);
+        fpakkun.set_unk_5bc(VT_803295D8 as u32);
+        fpakkun.set_unk_5c0(0);
+        fpakkun.set_unk_5c4(0);
+        call1(M_ALLOCATOR_CT, fpakkun.anm_allocator_addr());
+        fpakkun.set_unk_5bc(VT_80329518 as u32);
+        fpakkun.set_unk_5e4(0);
+        call1(D_CC_CT, fpakkun.unk_5e8_addr());
+        call1(D_CC_CT, fpakkun.unk_68c_addr());
+        platform::write_u32(actor + VPTR, crate::platform::rel(VT_80B500F0) as u32);
     }
     actor
 }
@@ -274,17 +293,20 @@ pub unsafe fn fn_80a8fcd0() -> usize {
 /// high - every comparison and constant is explicit; only the dropped query
 /// argument is inferred.
 pub unsafe fn fn_80a90030(actor: usize, scratch: usize) -> u32 {
-    let other = call2(FN_80064740, actor as u32, scratch as u32) as usize;
+    let body = DBaseActor::at(actor);
+    let fpakkun = DaEnJimenFPakkun::at(actor);
+    let other = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch as u32) as usize;
+    let other_body = DBaseActor::at(other as usize);
     if other == 0 {
         return 0xFFFF_FFFF;
     }
-    if (read_f32(other + 0xAC) - read_f32(actor + 0xAC)).abs() < read_f32(crate::platform::rel(DAT_80B2E988)) {
-        let predicted = read_f32(actor + 0xB0) + read_f32(crate::platform::rel(DAT_80B2E98C)) * read_f32(actor + 0xD4);
-        if platform::read_u32(actor + 0x764) == 0 {
-            if predicted <= read_f32(other + 0xB0) {
+    if (other_body.pos().x() - body.pos().x()).abs() < read_f32(crate::platform::rel(DAT_80B2E988)) {
+        let predicted = body.pos().y() + read_f32(crate::platform::rel(DAT_80B2E98C)) * body.center_offset().y();
+        if fpakkun.direction() == 0 {
+            if predicted <= other_body.pos().y() {
                 return 1;
             }
-        } else if read_f32(other + 0xB0) <= predicted {
+        } else if other_body.pos().y() <= predicted {
             return 1;
         }
     }
@@ -322,20 +344,23 @@ pub unsafe fn fn_80a90030(actor: usize, scratch: usize) -> u32 {
 /// high - the table reads, index inversion, clamp and `abs` helper are
 /// explicit.
 pub unsafe fn fn_80a90110(actor: usize) -> bool {
-    let mut index = platform::read_u8(actor + 0x348) as usize;
-    if platform::read_u32(actor + 0x764) == 1 {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let fpakkun = DaEnJimenFPakkun::at(actor);
+    let mut index = act.facing() as usize;
+    if fpakkun.direction() == 1 {
         index ^= 1;
     }
-    let limit = read_i16(crate::platform::rel(0x80B2_E950) + index * 2);
-    let step = read_i16(crate::platform::rel(0x80B2_E954) + index * 2);
-    let stepped = read_i16(actor + 0x102).wrapping_add(step);
-    platform::write_u16(actor + 0x102, stepped as u16);
+    let limit = read_i16(crate::platform::rel(ANGLE_LIMIT_TABLE) + index * 2);
+    let step = read_i16(crate::platform::rel(ANGLE_STEP_TABLE) + index * 2);
+    let stepped = body.angle().y().wrapping_add(step);
+    body.angle().set_y((stepped) as i16);
 
     // observed: 0x802DE514 is the integer absolute value.
-    let limit_abs = call1(FN_802DE514, limit as i32 as u32) as i32;
-    let angle_abs = call1(FN_802DE514, read_i16(actor + 0x102) as i32 as u32) as i32;
+    let limit_abs = call1(ABS, limit as i32 as u32) as i32;
+    let angle_abs = call1(ABS, body.angle().y() as i32 as u32) as i32;
     if limit_abs <= angle_abs {
-        platform::write_u16(actor + 0x102, limit as u16);
+        body.angle().set_y((limit) as i16);
     }
     limit_abs <= angle_abs
 }
@@ -363,11 +388,14 @@ pub unsafe fn fn_80a90110(actor: usize) -> bool {
 /// # Confidence
 /// high - the clip name, blend, timer and state descriptor are explicit.
 pub unsafe fn fn_80a901b0(actor: usize) {
-    let facing = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-    platform::write_u8(actor + 0x348, facing);
-    platform::write_u32(actor + 0x770, 0x78);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let fpakkun = DaEnJimenFPakkun::at(actor);
+    let facing = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
+    act.set_facing(facing);
+    fpakkun.set_countdown(0x78);
     call4_f64(
-        FN_80030140,
+        DA_EN_JIMEN_PAKKUN_BASE_SET_ANM,
         read_f32(crate::platform::rel(DAT_80B2E978)) as f64,
         actor as u32,
         crate::platform::rel(STR_80B500BC) as u32,
@@ -405,9 +433,9 @@ pub unsafe fn fn_80a901b0(actor: usize) {
 /// high - the guard, both calls and the return are explicit.
 pub unsafe fn fn_80a909c0(state: u32, mode: i32) -> u32 {
     if state != 0 {
-        call2(FN_8015F800, state, 0);
+        call2(S_STATE_ID_DT, state, 0);
         if mode > 0 {
-            call1(FN_802B9280, state);
+            call1(DL, state);
         }
     }
     state

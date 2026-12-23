@@ -16279,6 +16279,54 @@ impl DaEnIbaramushi {
     #[inline] pub unsafe fn set_footstep_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_FOOTSTEP_FLAG, v) }
 }
 
+/// `daEnJimenFPakkun_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnJimenFPakkun { pub addr: u32 }
+impl DaEnJimenFPakkun {
+    pub const SIZE: usize = 0x780;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_HEAP_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn heap_allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOCATOR as u32 }
+    pub const OFFSET_MODEL_RESOURCE: usize = 0x540;
+    #[inline] pub unsafe fn model_resource(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_RESOURCE) }
+    #[inline] pub unsafe fn set_model_resource(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_RESOURCE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+    pub const OFFSET_ANM_CHR: usize = 0x584;
+    #[inline] pub fn anm_chr_addr(&self) -> u32 { self.addr + Self::OFFSET_ANM_CHR as u32 }
+    pub const OFFSET_UNK_5BC: usize = 0x5bc;
+    #[inline] pub unsafe fn unk_5bc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5BC) }
+    #[inline] pub unsafe fn set_unk_5bc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5BC, v) }
+    pub const OFFSET_UNK_5C0: usize = 0x5c0;
+    #[inline] pub unsafe fn unk_5c0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C0) }
+    #[inline] pub unsafe fn set_unk_5c0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C0, v) }
+    pub const OFFSET_UNK_5C4: usize = 0x5c4;
+    #[inline] pub unsafe fn unk_5c4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5C4) }
+    #[inline] pub unsafe fn set_unk_5c4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5C4, v) }
+    pub const OFFSET_ANM_ALLOCATOR: usize = 0x5c8;
+    #[inline] pub fn anm_allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ANM_ALLOCATOR as u32 }
+    pub const OFFSET_UNK_5E4: usize = 0x5e4;
+    #[inline] pub unsafe fn unk_5e4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5E4) }
+    #[inline] pub unsafe fn set_unk_5e4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5E4, v) }
+    pub const OFFSET_UNK_5E8: usize = 0x5e8;
+    #[inline] pub fn unk_5e8_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5E8 as u32 }
+    pub const OFFSET_UNK_68C: usize = 0x68c;
+    #[inline] pub fn unk_68c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_68C as u32 }
+    pub const OFFSET_DIRECTION: usize = 0x764;
+    #[inline] pub unsafe fn direction(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_DIRECTION) }
+    #[inline] pub unsafe fn set_direction(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_DIRECTION, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x770;
+    #[inline] pub unsafe fn countdown(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_ATTACK_SIDE: usize = 0x774;
+    #[inline] pub unsafe fn attack_side(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ATTACK_SIDE) }
+    #[inline] pub unsafe fn set_attack_side(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ATTACK_SIDE, v) }
+}
+
 /// `daEnJumpPuku_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnJumpPuku { pub addr: u32 }
@@ -28943,6 +28991,25 @@ mod tests {
         assert_eq!(DaEnIbaramushi::OFFSET_UNK_EA8, 0xea8);
         assert_eq!(DaEnIbaramushi::OFFSET_HIT_COUNTDOWN, 0xea9);
         assert_eq!(DaEnIbaramushi::OFFSET_FOOTSTEP_FLAG, 0xeaa);
+    }
+
+    #[test]
+    fn da_en_jimen_f_pakkun_c_layout() {
+        assert_eq!(DaEnJimenFPakkun::SIZE, 0x780);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_HEAP_ALLOCATOR, 0x524);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_MODEL_RESOURCE, 0x540);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_MODEL, 0x544);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_ANM_CHR, 0x584);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_UNK_5BC, 0x5bc);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_UNK_5C0, 0x5c0);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_UNK_5C4, 0x5c4);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_ANM_ALLOCATOR, 0x5c8);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_UNK_5E4, 0x5e4);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_UNK_5E8, 0x5e8);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_UNK_68C, 0x68c);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_DIRECTION, 0x764);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_COUNTDOWN, 0x770);
+        assert_eq!(DaEnJimenFPakkun::OFFSET_ATTACK_SIDE, 0x774);
     }
 
     #[test]
