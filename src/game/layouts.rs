@@ -13280,6 +13280,80 @@ impl CliffVec3 {
     #[inline] pub unsafe fn set_z(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_Z, v) }
 }
 
+/// `cooliganEffect_c`
+#[derive(Clone, Copy)]
+pub struct CooliganEffect { pub addr: u32 }
+impl CooliganEffect {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_7C: usize = 0x7c;
+    #[inline] pub unsafe fn unk_7c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_7C) }
+    #[inline] pub unsafe fn set_unk_7c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_7C, v) }
+}
+
+/// `cooliganEventLog_c`
+#[derive(Clone, Copy)]
+pub struct CooliganEventLog { pub addr: u32 }
+impl CooliganEventLog {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_170: usize = 0x170;
+    #[inline] pub unsafe fn unk_170(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_170) }
+    #[inline] pub unsafe fn set_unk_170(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_170, v) }
+}
+
+/// `cooliganEvent_c`
+#[derive(Clone, Copy)]
+pub struct CooliganEvent { pub addr: u32 }
+impl CooliganEvent {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_8: usize = 0x8;
+    #[inline] pub unsafe fn unk_8(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_8) }
+    #[inline] pub unsafe fn set_unk_8(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_8, v) }
+    pub const OFFSET_UNK_38C: usize = 0x38c;
+    #[inline] pub unsafe fn unk_38c(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_38C) }
+    #[inline] pub unsafe fn set_unk_38c(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_38C, v) }
+}
+
+/// `cooliganListNode_c`
+#[derive(Clone, Copy)]
+pub struct CooliganListNode { pub addr: u32 }
+impl CooliganListNode {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_70: usize = 0x70;
+    #[inline] pub unsafe fn unk_70(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_70) }
+    #[inline] pub unsafe fn set_unk_70(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_70, v) }
+}
+
+/// `cooliganViewArea_c`
+#[derive(Clone, Copy)]
+pub struct CooliganViewArea { pub addr: u32 }
+impl CooliganViewArea {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_38: usize = 0x38;
+    #[inline] pub unsafe fn unk_38(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_38) }
+    #[inline] pub unsafe fn set_unk_38(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_38, v) }
+    pub const OFFSET_UNK_40: usize = 0x40;
+    #[inline] pub unsafe fn unk_40(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40) }
+    #[inline] pub unsafe fn set_unk_40(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40, v) }
+}
+
 /// `daEnAkoyaContent_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaEnAkoyaContent { pub addr: u32 }
@@ -15881,6 +15955,20 @@ impl DaEnSlipPenguin2 {
     pub const OFFSET_COOLDOWN: usize = 0x10bd;
     #[inline] pub unsafe fn cooldown(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_COOLDOWN) }
     #[inline] pub unsafe fn set_cooldown(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_COOLDOWN, v) }
+}
+
+/// `daEnSlipPenguinOther_c` : `dActor_c`
+#[derive(Clone, Copy)]
+pub struct DaEnSlipPenguinOther { pub addr: u32 }
+impl DaEnSlipPenguinOther {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
+    pub const OFFSET_UNK_10D4: usize = 0x10d4;
+    #[inline] pub unsafe fn unk_10d4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_10D4) }
+    #[inline] pub unsafe fn set_unk_10d4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_10D4, v) }
 }
 
 /// `daEnTeresa_c` : `dEn_c`
@@ -25927,6 +26015,34 @@ mod tests {
     }
 
     #[test]
+    fn cooligan_effect_c_layout() {
+        assert_eq!(CooliganEffect::OFFSET_UNK_7C, 0x7c);
+    }
+
+    #[test]
+    fn cooligan_event_log_c_layout() {
+        assert_eq!(CooliganEventLog::OFFSET_UNK_170, 0x170);
+    }
+
+    #[test]
+    fn cooligan_event_c_layout() {
+        assert_eq!(CooliganEvent::OFFSET_UNK_8, 0x8);
+        assert_eq!(CooliganEvent::OFFSET_UNK_38C, 0x38c);
+    }
+
+    #[test]
+    fn cooligan_list_node_c_layout() {
+        assert_eq!(CooliganListNode::OFFSET_UNK_4, 0x4);
+        assert_eq!(CooliganListNode::OFFSET_UNK_70, 0x70);
+    }
+
+    #[test]
+    fn cooligan_view_area_c_layout() {
+        assert_eq!(CooliganViewArea::OFFSET_UNK_38, 0x38);
+        assert_eq!(CooliganViewArea::OFFSET_UNK_40, 0x40);
+    }
+
+    #[test]
     fn da_en_akoya_content_c_layout() {
         assert_eq!(DaEnAkoyaContent::OFFSET_UNK_6C5, 0x6c5);
         assert_eq!(DaEnAkoyaContent::OFFSET_UNK_6C6, 0x6c6);
@@ -26869,6 +26985,11 @@ mod tests {
         assert_eq!(DaEnSlipPenguin2::OFFSET_WAS_GROUNDED, 0x10bb);
         assert_eq!(DaEnSlipPenguin2::OFFSET_HIT_MARKED, 0x10bc);
         assert_eq!(DaEnSlipPenguin2::OFFSET_COOLDOWN, 0x10bd);
+    }
+
+    #[test]
+    fn da_en_slip_penguin_other_c_layout() {
+        assert_eq!(DaEnSlipPenguinOther::OFFSET_UNK_10D4, 0x10d4);
     }
 
     #[test]
