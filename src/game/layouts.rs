@@ -13970,6 +13970,18 @@ impl BounceBallSupport {
     #[inline] pub fn member_sub_addr(&self) -> u32 { self.addr + Self::OFFSET_MEMBER_SUB as u32 }
 }
 
+/// `broBaseObject_c`
+#[derive(Clone, Copy)]
+pub struct BroBaseObject { pub addr: u32 }
+impl BroBaseObject {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_30: usize = 0x30;
+    #[inline] pub unsafe fn unk_30(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_30) }
+    #[inline] pub unsafe fn set_unk_30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_30, v) }
+}
+
 /// `bubbleAccessor_c`
 #[derive(Clone, Copy)]
 pub struct BubbleAccessor { pub addr: u32 }
@@ -53002,6 +53014,11 @@ mod tests {
         assert_eq!(BounceBallSupport::OFFSET_UNK_4, 0x4);
         assert_eq!(BounceBallSupport::OFFSET_UNK_8, 0x8);
         assert_eq!(BounceBallSupport::OFFSET_MEMBER_SUB, 0xc);
+    }
+
+    #[test]
+    fn bro_base_object_c_layout() {
+        assert_eq!(BroBaseObject::OFFSET_UNK_30, 0x30);
     }
 
     #[test]
