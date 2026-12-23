@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{DaLiftAllHitDraw};
 
 
 // ---------------------------------------------------------------------------
@@ -92,7 +93,7 @@ pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: 
     let neg_top = -top as f32;
     let step = read_f32(W104_F_6908);
     let z = read_u32(W104_F_690C);
-    let count = read_i32(this + 0x9628);
+    let count = DaLiftAllHitDraw::at(this).unk_9628();
     let bottom = bottom as f32;
     let mut upper = step + neg_top;
     let lower = bottom - step;
@@ -122,7 +123,7 @@ pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: 
         write_f32(base + 40, lower);
         write_u32(base + 44, z);
         let mut animation = crate::platform::GuestLocal::new( [0u32; 4]);
-        animation[0] = platform::call2(W104_MODEL_ANM, (this + 0x601c) as u32, W104_S_SAMPLE_NAME as u32);
+        animation[0] = platform::call2(W104_MODEL_ANM, (this + DaLiftAllHitDraw::OFFSET_UNK_601C) as u32, W104_S_SAMPLE_NAME as u32);
         platform::call5(
             W104_NODE_MATRIX,
             node as u32,
@@ -196,16 +197,16 @@ pub unsafe fn fn_800be000(this: usize) {
         index += 1;
     }
     let archive = read_u32(G_ARC_MANAGER) as usize;
-    let variant = read_i32(this + 0x9634) as usize;
+    let variant = DaLiftAllHitDraw::at(this).unk_9634() as usize;
     let model = platform::call3(
         0x800D_F180,
         (archive + 4) as u32,
         read_u32(W104_LIFT_ZEN_NAMES + variant * 4),
         read_u32(W104_LIFT_ZEN_BRRES + variant * 4),
     );
-    write_u32(this + 0x601c, model);
-    let flags = read_u32(this + 0x9630);
-    let columns = read_i32(this + 0x962c);
+    DaLiftAllHitDraw::at(this).set_unk_601c(model);
+    let flags = DaLiftAllHitDraw::at(this).unk_9630();
+    let columns = DaLiftAllHitDraw::at(this).unk_962c();
     let x = read_f32(W104_F_690C) as f64;
     let mut y = (read_f32(W104_F_6910) * ((columns << 4) as f32)) as f64;
     if flags & 8 != 0 {
@@ -275,8 +276,8 @@ pub unsafe fn fn_800be000(this: usize) {
 /// `GQR0` prologue block is not reproduced, and the rotation helper is called as
 /// `0x8016EEF0` exactly as the export shows.
 pub unsafe fn fn_800be390(this: usize, point: usize) {
-    let px = read_f32(point) + read_f32(this + 0x9020);
-    let py = read_f32(point + 4) + read_f32(this + 0x9024);
+    let px = read_f32(point) + DaLiftAllHitDraw::at(this).unk_9020();
+    let py = read_f32(point + 4) + DaLiftAllHitDraw::at(this).unk_9024();
     let pz = read_f32(point + 8);
     let bias = read_f32(W104_F_6914);
     let scale = read_f32(W104_F_6918);
@@ -411,8 +412,8 @@ pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
     let neg_x = -x;
     let step = read_f32(W104_F_6908);
     let z = read_u32(W104_F_690C);
-    let flags = read_u32(this + 0x9630);
-    let count = read_i32(this + 0x9628);
+    let flags = DaLiftAllHitDraw::at(this).unk_9630();
+    let count = DaLiftAllHitDraw::at(this).unk_9628();
     let index = index as usize;
     let mode = mode as usize;
 
@@ -450,7 +451,7 @@ pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
         let mut animation = crate::platform::GuestLocal::new( [0u32; 4]);
         animation[0] = platform::call2(
             W104_MODEL_ANM,
-            (this + 0x601c) as u32,
+            (this + DaLiftAllHitDraw::OFFSET_UNK_601C) as u32,
             W104_S_SAMPLE_NAME as u32,
         );
         let node = this + index * 0x60 + 0x1c;
