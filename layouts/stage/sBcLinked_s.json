@@ -1,0 +1,28 @@
+{
+  "name": "sBcLinked_s",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_2c",
+      "evidence": "read signed (bc.rs)"
+    },
+    {
+      "offset": 47,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2f",
+      "evidence": "accessed as u8 in bc.rs"
+    },
+    {
+      "offset": 48,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_30",
+      "evidence": "accessed as u8 in bc.rs"
+    }
+  ]
+}
