@@ -88,7 +88,7 @@ pub unsafe fn fn_8009aaa0(this: usize) -> usize {
         }
         node = parent;
     }
-    platform::in_frame(0x8009_AAA0u32, || fn_8009aaa0(read_u32(node + 0x30) as usize))
+    platform::in_frame(0x8009_AAA0u32, || fn_8009aaa0(node))
 }
 
 // ---------------------------------------------------------------------------

@@ -94,7 +94,7 @@ pub unsafe fn fn_800b05b0(this: usize) -> usize {
         node = next;
         link += 1;
     }
-    platform::in_frame(0x800B_05B0u32, || fn_800b05b0(read_u32(node + 0x30) as usize))
+    platform::in_frame(0x800B_05B0u32, || fn_800b05b0(node))
 }
 
 // ---------------------------------------------------------------------------
@@ -322,6 +322,7 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
 
     // observed: the eight words are loaded before the second virtual call and
     // stored afterwards; `w1C` is copied but never consumed.
+    let w00 = read_u32(W224_REACTION_PARAMS_A224);
     let w04 = read_u32(W224_REACTION_PARAMS_A224 + 0x04);
     let w08 = read_u32(W224_REACTION_PARAMS_A224 + 0x08);
     let w0C = read_u32(W224_REACTION_PARAMS_A224 + 0x0C);
@@ -332,7 +333,7 @@ pub unsafe fn fn_800a9550(this: usize, other: usize) {
     let kind_ptr_2 = platform::call1(read_u32(other_vtable + 0x6C) as usize, other as u32) as usize;
     let kind_byte = read_u8(kind_ptr_2);
 
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(w18));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(w00));
     crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(w04));
     crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(w08));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(w0C));
@@ -626,10 +627,10 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
 /// the `0x800B30C0` helper's float. The comparison direction depends on the
 /// variant:
 ///
-/// * `variant == 0`: `1` when `sample <= limit` (`cror 2,0,2` at
-///   `0x800AA110` folds LT into EQ).
-/// * otherwise: `1` when `limit <= sample` (`cror 2,1,2` at
-///   `0x800AA124` folds GT into EQ).
+/// * `variant == 0`: `1` when `sample >= limit` (`cror 2,1,2` at
+///   `0x800AA110` folds GT into EQ).
+/// * otherwise: `1` when `sample <= limit` (`cror 2,0,2` at
+///   `0x800AA124` folds LT into EQ).
 ///
 /// # Original
 /// - Ghidra: `FUN_800aa090` at `0x800AA090` (188 bytes)
@@ -637,8 +638,7 @@ pub unsafe fn fn_800a9440(this: usize, other: usize) {
 /// - observed: `dVar3 = (double)(*(float *)(param_2 + 0xac) + (float)((double)
 ///   (float)((double)CONCAT44(0x43300000,...) - *...-0x6c50) * param_1));`,
 ///   `dVar2 = (double)(float)((double)*(float *)(param_2 + (uint)*(byte *)
-///   (param_2 + 0x348) * 4 + 0x840) + dVar2);`, the `+0x348 == 0` split and the
-///   two `<=` returns.
+///   (param_2 + 0x348) * 4 + 0x840) + dVar2);` and the `+0x348 == 0` split.
 /// - extent: `stwu r1,-0x30` at `0x800AA090` through `bclr` at `0x800AA148` =
 ///   188 bytes, exactly the `functions.tsv` size.
 /// - observed constants: `0x8042C430 = 4503601774854144.0` (`2^52 + 2^31`) and
@@ -669,9 +669,9 @@ pub unsafe fn fn_800aa090(scale: f32, this: usize) -> u32 {
     let sample = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + side_f * scale;
     let limit = read_f32(this + variant * 4 + 0x840) + fn_800b30c0() as f32;
     if variant == 0 {
-        (sample <= limit) as u32
+        (sample >= limit) as u32
     } else {
-        (limit <= sample) as u32
+        (sample <= limit) as u32
     }
 }
 

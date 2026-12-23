@@ -210,7 +210,7 @@ pub unsafe fn fn_8066bc70(object: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_BC70u32), || fn_8066bc70(ptr_at(current + 0x30)))
+    platform::in_frame(crate::platform::rel(0x8066_BC70u32), || fn_8066bc70(current))
 }
 
 /// Compares the class name's `:`-suffix with the given name suffix.
