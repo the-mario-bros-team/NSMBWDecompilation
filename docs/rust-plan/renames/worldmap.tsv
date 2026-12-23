@@ -360,3 +360,7 @@ address	new_name	evidence
 0x80791610	da_wm_koopa_castle_calc_model	builds the model matrix from position and angle and recalculates the model
 0x8076d680	da_wm_koopa_jr_create_model	creates the frame heap and loads the model resources
 0x8076d7f0	da_wm_koopa_jr_calc_model	builds the model matrix from position and angle and recalculates the model
+0x80788090	da_wm_boss_base_create_model	creates the frame heap and loads the model resources
+0x8078c500	da_wm_bros_create_model	creates the frame heap and loads the model resources
+0x8075d300	da_wm_bubble_create_model	creates the frame heap and loads the model resources
+0x8075d5c0	da_wm_bubble_calc_model	builds the model matrix from position and angle and recalculates the model
