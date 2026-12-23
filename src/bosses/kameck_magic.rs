@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaKameckMagic};
 use crate::game::bases::*;
 
 
@@ -41,9 +42,9 @@ use crate::game::bases::*;
 pub unsafe fn fn_806ae9d0(actor: usize) {
     abi_call1!(0x8006_CD40, actor);
 
-    let vtable = platform::read_u32(actor + 0x60) as usize;
-    if platform::read_i32(actor + 0x480) > 0 {
-        platform::write_i32(actor + 0x480, platform::read_i32(actor + 0x480) - 1);
+    let vtable = platform::read_u32(actor + DaKameckMagic::OFFSET_VPTR) as usize;
+    if DaKameckMagic::at(actor).unk_480() > 0 {
+        DaKameckMagic::at(actor).set_unk_480(DaKameckMagic::at(actor).unk_480() - 1);
         abi_call1!(platform::read_u32(vtable + 0x140) as usize, actor);
     }
     abi_call1!(platform::read_u32(vtable + 0x13C) as usize, actor);
@@ -168,7 +169,7 @@ pub unsafe fn fn_806ae130() -> usize {
 pub unsafe fn fn_806ae2f0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaKameckMagic::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -182,21 +183,21 @@ pub unsafe fn fn_806ae2f0(actor: usize) {
         crate::platform::rel(0x807F_45F0u32),
         crate::platform::rel(0x807F_45D4u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaKameckMagic::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_4600u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKameckMagic::OFFSET_UNK_3EC, crate::platform::rel(0x807F_4600u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F0,
+        actor + DaKameckMagic::OFFSET_UNK_3F0,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaKameckMagic::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BE0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BE0, actor + DaKameckMagic::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaKameckMagic::OFFSET_UNK_3D0);
 }
 
 /// Returns the shared object at `0x8082_CB44`.

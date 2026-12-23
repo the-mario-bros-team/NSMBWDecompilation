@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaEnBossKoopaDemoKameck};
 use crate::game::bosses::*;
 
 
@@ -52,7 +53,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
         crate::platform::rel(0x80C6_2D38),
         crate::platform::rel(0x80C6_2D1C),
     );
-    platform::write_u32(actor + 0x544, handle);
+    DaEnBossKoopaDemoKameck::at(actor).set_unk_544(handle);
 
     let model = platform::call2(0x8023_9E30, a + 0x544, crate::platform::rel(0x80C6_2D38));
     let mut params = crate::platform::GuestLocal::new( [0u32; 9]);
@@ -85,7 +86,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
         crate::platform::rel(0x80C6_2D60),
         crate::platform::rel(0x80C6_2D4C),
     );
-    platform::write_u32(actor + 0x548, mount_handle);
+    DaEnBossKoopaDemoKameck::at(actor).set_unk_548(mount_handle);
 
     let mount_model = platform::call2(0x8023_9E30, a + 0x548, crate::platform::rel(0x80C6_2D60));
     let mut mount_params = crate::platform::GuestLocal::new( [0u32; 1]);
@@ -101,7 +102,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
     );
     platform::call1(0x8006_4C00, a + 0x58C);
 
-    let mut rider = platform::read_u32(actor + 0x590) as usize;
+    let mut rider = DaEnBossKoopaDemoKameck::at(actor).unk_590() as usize;
     let mut has_rider = false;
     if rider != 0 {
         let mut tag = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0u32);

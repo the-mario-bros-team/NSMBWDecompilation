@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaEnBossKoopaDemoPeach};
 use crate::game::bosses::*;
 
 
@@ -31,13 +32,13 @@ use crate::game::bosses::*;
 /// # Confidence
 /// high - every slot, offset and store is literal.
 pub unsafe fn fn_80c2cc60(actor: usize) {
-    vcall1(actor + 0x548, 0x1C, (actor + 0x548) as u32);
-    vcall1(actor + 0x5C0, 0x14, (actor + 0x5C0) as u32);
+    vcall1(actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_548, 0x1C, (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_548) as u32);
+    vcall1(actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_5C0, 0x14, (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_5C0) as u32);
 
-    if platform::call1(0x8016_9020, (actor + 0x588) as u32) != 0
-        && platform::call2(0x8016_6F20, (actor + 0x5C0) as u32, 0) != 0
+    if platform::call1(0x8016_9020, (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_588) as u32) != 0
+        && platform::call2(0x8016_6F20, (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_5C0) as u32, 0) != 0
     {
-        platform::write_u8(actor + 0x634, 1);
+        DaEnBossKoopaDemoPeach::at(actor).set_unk_634(1);
         class_call2(actor, 0xD4, actor as u32, crate::platform::rel(0x80C6_F1B0));
     }
 }
@@ -67,7 +68,7 @@ pub unsafe fn fn_80c2cc60(actor: usize) {
 pub unsafe fn fn_80c2c5d0(actor: usize) {
     platform::call5(
         0x8006_90C0,
-        (actor + 0x524) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_524) as u32,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -79,54 +80,54 @@ pub unsafe fn fn_80c2c5d0(actor: usize) {
         crate::platform::rel(0x80C6_3400), // observed: "peach"
         crate::platform::rel(0x80C6_33F0), // observed: "g3d/peach.brres"
     );
-    platform::write_u32(actor + 0x544, model);
+    DaEnBossKoopaDemoPeach::at(actor).set_unk_544(model);
 
-    let handle = platform::call2(0x8023_9E30, (actor + 0x544) as u32, crate::platform::rel(0x80C6_3400));
+    let handle = platform::call2(0x8023_9E30, (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_544) as u32, crate::platform::rel(0x80C6_3400));
     let mut anim_word = crate::platform::GuestLocal::new( [handle]);
     platform::call6(
         0x8016_9D90,
-        (actor + 0x548) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_548) as u32,
         anim_word.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_524) as u32,
         0x23,
         1,
         0,
     );
-    platform::call1(0x8006_4BD0, (actor + 0x548) as u32);
+    platform::call1(0x8006_4BD0, (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_548) as u32);
 
     let clip = platform::call2(
         0x8023_A0B0,
-        (actor + 0x544) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_544) as u32,
         crate::platform::rel(0x80C6_3408), // observed: "cage_wait"
     );
     let mut model_word = crate::platform::GuestLocal::new( handle);
     let mut clip_word = crate::platform::GuestLocal::new( clip);
     platform::call5(
         0x8016_50D0,
-        (actor + 0x588) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_588) as u32,
         (model_word.as_mut_ptr() as *mut u32) as u32,
         (clip_word.as_mut_ptr() as *mut u32) as u32,
-        (actor + 0x524) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_524) as u32,
         0,
     );
 
     let clip2 = platform::call2(
         0x8023_A200,
-        (actor + 0x544) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_544) as u32,
         crate::platform::rel(0x80C6_3408),
     );
     let mut model_word2 = crate::platform::GuestLocal::new( handle);
     let mut clip_word2 = crate::platform::GuestLocal::new( clip2);
     platform::call6(
         0x8016_6830,
-        (actor + 0x5C0) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_5C0) as u32,
         (model_word2.as_mut_ptr() as *mut u32) as u32,
         (clip_word2.as_mut_ptr() as *mut u32) as u32,
-        (actor + 0x524) as u32,
+        (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_524) as u32,
         0,
         1,
     );
-    platform::call1(0x8006_90E0, (actor + 0x524) as u32);
+    platform::call1(0x8006_90E0, (actor + DaEnBossKoopaDemoPeach::OFFSET_UNK_524) as u32);
 }
 
 /// Allocates `0x768` bytes and constructs a medium actor.
@@ -206,7 +207,7 @@ pub unsafe fn fn_80c2c350() -> usize {
 /// medium - the slot and return value are literal; the export drops the
 /// receiver, which is supplied as `this + 0x548` from the dispatch shape.
 pub unsafe fn fn_80c2c8a0(this: usize) -> u32 {
-    vcall1(this + 0x548, 0x14, (this + 0x548) as u32);
+    vcall1(this + DaEnBossKoopaDemoPeach::OFFSET_UNK_548, 0x14, (this + DaEnBossKoopaDemoPeach::OFFSET_UNK_548) as u32);
     1
 }
 

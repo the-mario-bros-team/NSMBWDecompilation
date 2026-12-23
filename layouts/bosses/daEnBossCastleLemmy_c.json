@@ -1,0 +1,19 @@
+{
+  "name": "daEnBossCastleLemmy_c",
+  "base": "dEnTorideKokoopa_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {"offset":3716,"size":4,"type":"f32","name":"unk_e84"},
+    {"offset":3720,"size":4,"type":"f32","name":"unk_e88"},
+    {"offset":3724,"size":4,"type":"f32","name":"unk_e8c"},
+    {"offset":3780,"size":null,"type":"object","name":"unk_ec4"},
+    {"offset":4080,"size":4,"type":"u32","name":"unk_ff0"},
+    {"offset":4084,"size":4,"type":"u32","name":"unk_ff4"},
+    {"offset":4088,"size":1,"type":"u8","name":"unk_ff8"},
+    {"offset":4092,"size":4,"type":"u32","name":"unk_ffc"},
+    {"offset":4096,"size":4,"type":"u32","name":"unk_1000"},
+    {"offset":4100,"size":2,"type":"s16","name":"unk_1004"},
+    {"offset":4104,"size":null,"type":"object","name":"unk_1008"}
+  ]
+}

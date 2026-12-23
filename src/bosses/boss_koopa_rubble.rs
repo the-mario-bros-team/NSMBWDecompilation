@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaBossKoopaRubble};
 use crate::game::bases::*;
 
 
@@ -170,7 +171,7 @@ pub unsafe fn fn_80666720(state: usize, free: i32) -> usize {
 pub unsafe fn fn_80665620(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D0,
+        actor + DaBossKoopaRubble::OFFSET_UNK_3D0,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -184,7 +185,7 @@ pub unsafe fn fn_80665620(actor: usize) {
         crate::platform::rel(0x807E_7CF4u32),
         crate::platform::rel(0x807E_7CDCu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaBossKoopaRubble::at(actor).set_unk_3ec(resource);
 
     let variant = platform::read_u32(actor + 4) & 0xF;
     let pane: u32 = if variant == 0 {
@@ -196,18 +197,18 @@ pub unsafe fn fn_80665620(actor: usize) {
         crate::platform::rel(0x807E_7D20)
     };
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
+    binding[0] = abi_call2!(0x8023_9E30, actor + DaBossKoopaRubble::OFFSET_UNK_3EC, pane);
     abi_call6!(
         0x8016_A3A0,
-        actor + 0x3F0,
+        actor + DaBossKoopaRubble::OFFSET_UNK_3F0,
         binding.as_mut_ptr() as u32,
-        actor + 0x3D0,
+        actor + DaBossKoopaRubble::OFFSET_UNK_3D0,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F0);
-    abi_call1!(0x8006_90E0, actor + 0x3D0);
+    abi_call1!(0x8006_4BF0, actor + DaBossKoopaRubble::OFFSET_UNK_3F0);
+    abi_call1!(0x8006_90E0, actor + DaBossKoopaRubble::OFFSET_UNK_3D0);
 }
 
 /// Allocates and constructs the `0x530`-byte transform actor.
@@ -284,7 +285,7 @@ pub unsafe fn fn_80665440() -> usize {
 /// medium - every call and offset is literal; `0x8006CED0` has no export, so
 /// its role as "world position" is `// inferred:` from the destination.
 pub unsafe fn fn_80665750(actor: usize) {
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    abi_call2!(0x8016_A150, actor + DaBossKoopaRubble::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_SCALE);
 
     // unknown: 0x8006CED0 writes the actor's world position into the vector
     // the C passes first.
@@ -292,9 +293,9 @@ pub unsafe fn fn_80665750(actor: usize) {
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
 
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (DBaseActor::at(actor).angle().x() as u16),
+        (DBaseActor::at(actor).angle().y() as u16),
+        (DBaseActor::at(actor).angle().z() as u16),
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -307,18 +308,18 @@ pub unsafe fn fn_80665750(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: each setter receives a pointer to one halfword copy.
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, angle_x.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
+    abi_call2!(0x8016_A170, actor + DaBossKoopaRubble::OFFSET_UNK_3F0, actor + DBaseActor::OFFSET_MATRIX);
 }
 
 /// Returns the shared object at `0x8037_7A04`.

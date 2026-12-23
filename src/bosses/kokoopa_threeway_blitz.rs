@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::bases::*;
 
 
@@ -169,8 +170,8 @@ pub unsafe fn fn_806ba5a0(owner: usize) {
 pub unsafe fn fn_806ba5e0(actor: usize) -> u32 {
     let result = call_f32x2_u32(
         0x8007_0BA0,
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
         0,
     );
     if result == 0 || (result & 0x8000) != 0 {
@@ -203,7 +204,7 @@ pub unsafe fn fn_806ba5e0(actor: usize) -> u32 {
 /// medium - `addi r3,r3,0xAC` and the tail `b` are literal, but the export
 /// truncates and `0x800944F0` is address-only.
 pub unsafe fn fn_806ba630(actor: usize) -> u32 {
-    abi_call1!(0x8009_44F0, actor + 0xAC)
+    abi_call1!(0x8009_44F0, actor + DBaseActor::OFFSET_POS)
 }
 
 /// Deleting destructor: runs the `0x8015_F800` teardown and optionally frees.

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DaCastleKokoopaDemo2nd};
 use crate::game::bases::*;
 
 
@@ -162,9 +163,9 @@ pub unsafe fn fn_80670030(this: usize) {
                 abi_call2!(0x8005_2170, player, 0x93);
             }
         }
-        platform::write_u32(this + 0x3D0, 0x28);
-        let frame = platform::read_i32(this + 0x360);
-        platform::write_i32(this + 0x360, frame + 1);
+        DaCastleKokoopaDemo2nd::at(this).set_unk_3d0(0x28);
+        let frame = DActor::at(this).action_state() as i32;
+        DActor::at(this).set_action_state((frame + 1) as u32);
     }
 }
 
@@ -337,12 +338,12 @@ pub unsafe fn fn_8066f9d0() -> u32 {
 /// sort body `0x8066FA10` is a paired-single reconstruction that stays
 /// untranslated, so it is called by address.
 pub unsafe fn fn_8066fd60(actor: usize) {
-    let remaining = platform::read_i32(actor + 0x3D0) - 1;
-    platform::write_i32(actor + 0x3D0, remaining);
+    let remaining = DaCastleKokoopaDemo2nd::at(actor).unk_3d0() - 1;
+    DaCastleKokoopaDemo2nd::at(actor).set_unk_3d0(remaining);
     if remaining == 0 {
         // partial: 0x8066FA10 is the GQR-rejected four-player sort pass.
         platform::call1(crate::platform::rel(0x8066_FA10), actor as u32);
-        platform::write_i32(actor + 0x360, platform::read_i32(actor + 0x360) + 1);
+        DActor::at(actor).set_action_state(((DActor::at(actor).action_state() as i32) + 1) as u32);
     }
 }
 
@@ -425,24 +426,24 @@ pub unsafe fn fn_8066fa10(this: usize) {
     let eight = platform::read_f32(crate::platform::rel(0x807C_9068)); // 8.0
     let mut index = 0u32;
     while index < count {
-        let base = platform::read_f32(this + 0x3FC) - half_span;
+        let base = DaCastleKokoopaDemo2nd::at(this).unk_3fc() - half_span;
         let step = span / (count as f32 + 1.0);
         let sample = index as f32 + 1.0;
         let step_scale = span / count as f32;
-        platform::write_f32(this + 0x400 + index as usize * 4, step * sample + base);
+        platform::write_f32(this + DaCastleKokoopaDemo2nd::OFFSET_UNK_400 + index as usize * 4, step * sample + base);
         let lift = platform::read_f32(
-            platform::read_u32(this + 0x430) as usize + 0xAC,
+            DaCastleKokoopaDemo2nd::at(this).unk_430() as usize + 0xAC,
         ) + eight
             - span;
         platform::write_f32(
-            this + 0x410 + index as usize * 4,
+            this + DaCastleKokoopaDemo2nd::OFFSET_UNK_410 + index as usize * 4,
             step_scale * sample + lift,
         );
         // unknown: 0x80052080(entry, &spread, 2.0) is not visible in this REL.
         abi_call3!(
             0x8005_2080,
-            platform::read_u32(this + 0x420 + index as usize * 4),
-            this + 0x400 + index as usize * 4,
+            platform::read_u32(this + DaCastleKokoopaDemo2nd::OFFSET_UNK_420 + index as usize * 4),
+            this + DaCastleKokoopaDemo2nd::OFFSET_UNK_400 + index as usize * 4,
             crate::platform::rel(0x807C_9030u32)
         );
         index += 1;

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaObjLarry};
+use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
 
 
@@ -166,15 +168,15 @@ pub unsafe fn fn_807137a0(probe: usize, start: usize, target: usize) -> f64 {
 /// field of the REL's BSS workspace block at `0x8082_F8C0`; its runtime value is
 /// not visible in this REL, so it is read rather than folded.
 pub unsafe fn fn_80713b00(this: usize) {
-    let old_angle = platform::read_u16(this + 0x6D4);
-    let new_angle = platform::read_u16(this + 0x6D6).wrapping_add(0xB6);
-    platform::write_u16(this + 0x6D6, new_angle);
+    let old_angle = DaObjLarry::at(this).unk_6d4();
+    let new_angle = DaObjLarry::at(this).unk_6d6().wrapping_add(0xB6);
+    DaObjLarry::at(this).set_unk_6d6(new_angle);
 
     let mut crossed = false;
     // observed: the first test is on the old `+0x6D4` value (`addi r0,r6,0x4000`).
     if old_angle.wrapping_add(0x4000) <= 0x7FFF {
-        let _ = fn_807137a0(this + 0x6D6, crate::platform::rel(0x8080_6D3E), this + 0x6D4);
-        if platform::read_u16(this + 0x6D6).wrapping_add(0x4000) > 0x7FFF {
+        let _ = fn_807137a0(this + DaObjLarry::OFFSET_UNK_6D6, crate::platform::rel(0x8080_6D3E), this + DaObjLarry::OFFSET_UNK_6D4);
+        if DaObjLarry::at(this).unk_6d6().wrapping_add(0x4000) > 0x7FFF {
             crossed = true;
         }
     } else {
@@ -189,27 +191,27 @@ pub unsafe fn fn_80713b00(this: usize) {
             crate::platform::rel(0x8080_6D40),
             pair.as_ptr() as usize,
         );
-        if platform::read_u16(this + 0x6D6).wrapping_add(0x4000) <= 0x7FFF {
+        if DaObjLarry::at(this).unk_6d6().wrapping_add(0x4000) <= 0x7FFF {
             crossed = true;
         }
     }
 
-    abi_call1!(0x8016_80E0, (this + 0x584) as u32);
-    let update = ptr_at(ptr_at(this + 0x544) + 0x1C);
-    abi_call1!(update, (this + 0x544) as u32);
+    abi_call1!(0x8016_80E0, (this + DaObjLarry::OFFSET_UNK_584) as u32);
+    let update = ptr_at((DaObjLarry::at(this).unk_544() as usize) + 0x1C);
+    abi_call1!(update, (this + DaObjLarry::OFFSET_UNK_544) as u32);
 
-    let y = platform::read_f32(this + 0x6D8);
+    let y = DaObjLarry::at(this).unk_6d8();
     let bias = y + platform::read_f32(crate::platform::rel(0x807C_CBF8)); // -160.0
     let span = platform::read_f32(crate::platform::rel(0x807C_CBFC)) - y.abs(); // 32.0
-    let angle = platform::read_u16(this + 0x6D6) as f32;
+    let angle = DaObjLarry::at(this).unk_6d6() as f32;
     let wave = f32_of_f32(
         0x8023_7BD0,
         angle * platform::read_f32(crate::platform::rel(0x807C_CB74)), // 0.00390625
     );
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + bias) + span * wave);
+    DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + bias) + span * wave);
 
     if crossed {
-        let dispatch = ptr_at(ptr_at(this + 0x60) + 0xD4);
+        let dispatch = actor_method(this, 0xD4);
         abi_call2!(dispatch, this as u32, crate::platform::rel(0x8082_F8DCu32));
     }
 }
@@ -241,10 +243,10 @@ pub unsafe fn fn_80713b00(this: usize) {
 /// height match the already translated sibling [`fn_80713b00`]; `0x8082_F8C4`
 /// is the BSS `f32` at the `0x8082_F8C0` workspace and is read, not folded.
 pub unsafe fn fn_80713250(this: usize) {
-    let source = platform::read_u32(this + 0x6D0) as usize;
+    let source = DaObjLarry::at(this).unk_6d0() as usize;
     let angle = platform::read_u16(source + 0xC) as i16;
-    platform::write_u16(this + 0x6D4, angle as u16);
-    platform::write_u16(this + 0x6D6, angle as u16);
+    DaObjLarry::at(this).set_unk_6d4(angle as u16);
+    DaObjLarry::at(this).set_unk_6d6(angle as u16);
 
     // observed: the psq_l/GQR3 switch is the unsigned 16-bit sample of `angle`.
     let first = f32_of_f32(
@@ -254,15 +256,15 @@ pub unsafe fn fn_80713250(this: usize) {
     let swing = platform::read_f32(crate::platform::rel(0x807C_CB78))
         * ((platform::read_f32(crate::platform::rel(0x807C_CBF4)) - platform::read_f32(crate::platform::rel(0x807C_CBF8)))
             - platform::read_f32(crate::platform::rel(0x807C_CBFC)) * first);
-    platform::write_f32(this + 0x6D8, swing);
+    DaObjLarry::at(this).set_unk_6d8(swing);
 
     let span = platform::read_f32(crate::platform::rel(0x807C_CBFC)) - swing.abs();
-    let second_angle = platform::read_u16(this + 0x6D6) as i16;
+    let second_angle = DaObjLarry::at(this).unk_6d6() as i16;
     let second = f32_of_f32(
         0x8023_7BD0,
         (second_angle as u16 as f32) * platform::read_f32(crate::platform::rel(0x807C_CB74)),
     );
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + (swing + platform::read_f32(crate::platform::rel(0x807C_CBF8))))
+    DBaseActor::at(this as usize).pos().set_y((platform::read_f32(crate::platform::rel(0x8082_F8C4)) + (swing + platform::read_f32(crate::platform::rel(0x807C_CBF8))))
             + span * second);
 }
 
@@ -464,14 +466,14 @@ pub unsafe fn fn_80714370(this: usize, name: usize) -> u32 {
 pub unsafe fn fn_80712b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + 0x524,
+        actor + DaObjLarry::OFFSET_UNK_524,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
         0x20
     );
 
-    let params = platform::read_u32(actor + 0x6D0) as usize;
+    let params = DaObjLarry::at(actor).unk_6d0() as usize;
     let first = platform::read_i32(params);
     let second = platform::read_i32(params + 4);
     let medium = first == 4 && second == 7;
@@ -484,7 +486,7 @@ pub unsafe fn fn_80712b90(actor: usize) {
         crate::platform::rel(0x8080_6C98u32),
         crate::platform::rel(0x8080_6C7Cu32)
     );
-    platform::write_u32(actor + 0x540, resource);
+    DaObjLarry::at(actor).set_unk_540(resource);
 
     let pane = if medium {
         crate::platform::rel(0x8080_6CACu32)
@@ -493,28 +495,28 @@ pub unsafe fn fn_80712b90(actor: usize) {
     } else {
         crate::platform::rel(0x8080_6CD4u32)
     };
-    let model = abi_call2!(0x8023_9E30, actor + 0x540, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaObjLarry::OFFSET_UNK_540, pane);
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x544,
+        actor + DaObjLarry::OFFSET_UNK_544,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaObjLarry::OFFSET_UNK_524,
         0x324,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x544);
+    abi_call1!(0x8006_4BF0, actor + DaObjLarry::OFFSET_UNK_544);
 
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x540, pane);
+    let clip = abi_call2!(0x8023_A0B0, actor + DaObjLarry::OFFSET_UNK_540, pane);
     let mut clip_model = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x584,
+        actor + DaObjLarry::OFFSET_UNK_584,
         clip_model.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaObjLarry::OFFSET_UNK_524,
         0
     );
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
@@ -522,8 +524,8 @@ pub unsafe fn fn_80712b90(actor: usize) {
         0x800E_7970,
         platform::read_f32(crate::platform::rel(0x807C_CB80)),
         platform::read_f32(crate::platform::rel(0x807C_CB80)),
-        (actor + 0x544) as u32,
-        (actor + 0x584) as u32,
+        (actor + DaObjLarry::OFFSET_UNK_544) as u32,
+        (actor + DaObjLarry::OFFSET_UNK_584) as u32,
         clip_slot.as_mut_ptr() as u32,
         0,
     );
@@ -535,32 +537,32 @@ pub unsafe fn fn_80712b90(actor: usize) {
     } else {
         crate::platform::rel(0x8080_6CD4u32)
     };
-    let magic = abi_call2!(0x8023_A270, actor + 0x540, magic_pane);
+    let magic = abi_call2!(0x8023_A270, actor + DaObjLarry::OFFSET_UNK_540, magic_pane);
     let mut magic_pane_source = crate::platform::GuestLocal::new( [pane]);
     let mut magic_source = crate::platform::GuestLocal::new( [magic]);
     abi_call6!(
         0x8016_7420,
-        actor + 0x5BC,
+        actor + DaObjLarry::OFFSET_UNK_5BC,
         magic_pane_source.as_mut_ptr() as u32,
         magic_source.as_mut_ptr() as u32,
-        actor + 0x524,
+        actor + DaObjLarry::OFFSET_UNK_524,
         0,
         1
     );
     let mut magic_slot = crate::platform::GuestLocal::new( [magic]);
     abi_call5!(
         0x8016_7800,
-        actor + 0x5BC,
-        actor + 0x544,
+        actor + DaObjLarry::OFFSET_UNK_5BC,
+        actor + DaObjLarry::OFFSET_UNK_544,
         magic_slot.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(actor + 0x544, 0x18, (actor + 0x5BC) as u32);
+    vmethod1(actor + DaObjLarry::OFFSET_UNK_544, 0x18, (actor + DaObjLarry::OFFSET_UNK_5BC) as u32);
     call_f32_u32x2(
         0x8016_7B40,
         platform::read_f32(crate::platform::rel(0x807C_CB70)),
-        (actor + 0x5BC) as u32,
+        (actor + DaObjLarry::OFFSET_UNK_5BC) as u32,
         0,
     );
 
@@ -573,8 +575,8 @@ pub unsafe fn fn_80712b90(actor: usize) {
     };
     let mut pane_slot = crate::platform::GuestLocal::new( [pane]);
     let entry = abi_call2!(0x8023_B760, pane_slot.as_mut_ptr() as u32, mt_pane);
-    platform::write_u8(actor + 0x6E0, platform::read_u32(entry as usize + 0xC) as u8);
-    abi_call1!(0x8006_90E0, actor + 0x524);
+    DaObjLarry::at(actor).set_unk_6e0(platform::read_u32(entry as usize + 0xC) as u8);
+    abi_call1!(0x8006_90E0, actor + DaObjLarry::OFFSET_UNK_524);
 }
 
 /// Returns the main.dol table pointer `0x80377A04`.
@@ -706,14 +708,14 @@ pub unsafe fn fn_807128a0() -> u32 {
 /// record layout behind `0x8000D5B0`/`0x80168880` is `// unknown:`.
 pub unsafe fn fn_80712ff0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_CB70));
-    call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + 0x544) as u32);
+    call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + DaObjLarry::OFFSET_UNK_544) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
     let mut angle = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (DBaseActor::at(actor).angle().x() as u16),
+        (DBaseActor::at(actor).angle().y() as u16),
+        (DBaseActor::at(actor).angle().z() as u16),
     ]);
     abi_call3!(
         0x8006_4AF0,
@@ -726,35 +728,35 @@ pub unsafe fn fn_80712ff0(actor: usize) {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
     let mut part = crate::platform::GuestLocal::new( [angle[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, part.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, actor + DBaseActor::OFFSET_MATRIX, part.as_mut_ptr() as u32);
     let mut part = crate::platform::GuestLocal::new( [angle[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, part.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, actor + DBaseActor::OFFSET_MATRIX, part.as_mut_ptr() as u32);
     let mut part = crate::platform::GuestLocal::new( [angle[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, part.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, actor + 0x544, actor + 0x7C);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, part.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, actor + DaObjLarry::OFFSET_UNK_544, actor + DBaseActor::OFFSET_MATRIX);
 
     let mut record = crate::platform::GuestLocal::<u32>::new( 0u32);
     abi_call4!(
         0x8000_D5B0,
         (record.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x544,
-        platform::read_u8(actor + 0x6E0) as u32,
+        actor + DaObjLarry::OFFSET_UNK_544,
+        DaObjLarry::at(actor).unk_6e0() as u32,
         2
     );
     // observed: the C computes `(int)(f * (float)(4503599627370624.0 - DAT_807CCB98))`.
     // 4503599627370624 is 2^52 + 128 and the double at 0x807CCB98 is 2^52, so the
     // factor is exactly 128.0.
-    let scaled = (platform::read_f32(actor + 0x6DC)
+    let scaled = (DaObjLarry::at(actor).unk_6dc()
         * (4503599627370624.0f64 - read_f64(crate::platform::rel(0x807C_CB98))) as f32) as i32;
     // observed: `CONCAT31` keeps the upper three bytes and replaces the low one.
     *record = (*record & 0xFFFF_FF00) | (scaled as u8 as u32);
     abi_call5!(
         0x8016_8880,
-        actor + 0x544,
-        platform::read_u8(actor + 0x6E0) as u32,
+        actor + DaObjLarry::OFFSET_UNK_544,
+        DaObjLarry::at(actor).unk_6e0() as u32,
         2,
         (record.as_ptr() as *const u32) as u32,
         0

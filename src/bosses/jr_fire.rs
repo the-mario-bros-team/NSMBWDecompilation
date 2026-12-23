@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DaJrFire};
 use crate::game::bases::*;
 
 
@@ -38,18 +39,18 @@ use crate::game::bases::*;
 /// `// unknown:`.
 pub unsafe fn fn_806a74a0(actor: usize) {
     actor_method0(actor, 0x164);
-    vmethod0(actor + 0x5B0, 0x10);
-    abi_call3!(0x8016_A0F0, actor + 0x3F0, 1, 1);
-    abi_call1!(0x8008_C380, actor + 0x148);
-    platform::write_u32(actor + 0x6EC, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x6F0, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x6F4, platform::read_u32(actor + 0xB4));
-    platform::write_u32(actor + 0x6E0, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x6E4, platform::read_u32(actor + 0xB0));
-    platform::write_u32(actor + 0x6E8, platform::read_u32(actor + 0xB4));
+    vmethod0(actor + DaJrFire::OFFSET_UNK_5B0, 0x10);
+    abi_call3!(0x8016_A0F0, actor + DaJrFire::OFFSET_UNK_3F0, 1, 1);
+    abi_call1!(0x8008_C380, actor + DActor::OFFSET_CC);
+    DaJrFire::at(actor).set_unk_6ec(DBaseActor::at(actor).pos().x().to_bits());
+    DaJrFire::at(actor).set_unk_6f0(DBaseActor::at(actor).pos().y().to_bits());
+    DaJrFire::at(actor).set_unk_6f4(DBaseActor::at(actor).pos().z().to_bits());
+    DaJrFire::at(actor).set_unk_6e0(f32::from_bits(DBaseActor::at(actor).pos().x().to_bits()));
+    DaJrFire::at(actor).set_unk_6e4(DBaseActor::at(actor).pos().y().to_bits());
+    DaJrFire::at(actor).set_unk_6e8(DBaseActor::at(actor).pos().z().to_bits());
     abi_call1!(crate::platform::rel(0x806A_6A70), actor);
-    abi_call2!(crate::platform::rel(0x806A_6AA0), actor, actor + 0xAC);
-    platform::write_u32(actor + 0x360, 1);
+    abi_call2!(crate::platform::rel(0x806A_6AA0), actor, actor + DBaseActor::OFFSET_POS);
+    DActor::at(actor).set_action_state(1);
 }
 
 /// Two-state lift / oscillation driver for the `+0x360` state word.
@@ -86,7 +87,7 @@ pub unsafe fn fn_806a74a0(actor: usize) {
 /// is `0..255`, not a signed byte as the wave-131 prose states.
 pub unsafe fn fn_806a75b0(this: usize) {
     let mut finished_early = false;
-    match crate::game::layouts::DActor::at(this as usize).action_state() {
+    match DActor::at(this as usize).action_state() {
         1 => {
             let two = platform::read_f32(crate::platform::rel(0x807C_A44C)); // 2.0
             let mut lane = 0usize;
@@ -94,23 +95,23 @@ pub unsafe fn fn_806a75b0(this: usize) {
                 // observed: `lbz` + `extsb r0,r0` (0x806A7628), a signed byte.
                 let sample = platform::read_u8(0x8042_C1A0 + lane) as i8 as i32;
                 let lift = sample as f32 * two;
-                let address = this + 0x6E0 + lane * 12;
+                let address = this + DaJrFire::OFFSET_UNK_6E0 + lane * 12;
                 platform::write_f32(address, platform::read_f32(address) + lift);
                 abi_call1!(crate::platform::rel(0x806A_6A70), this);
                 abi_call2!(crate::platform::rel(0x806A_6AA0), this, address);
                 lane += 1;
             }
             // observed: `fadds f1 = +0xAC + 25.0 * 0.5` against `+0x6E0`.
-            let threshold = crate::game::layouts::DBaseActor::at(this as usize).pos().x()
+            let threshold = DBaseActor::at(this as usize).pos().x()
                 + platform::read_f32(crate::platform::rel(0x807C_A448)) * platform::read_f32(crate::platform::rel(0x807C_A460));
-            if threshold < platform::read_f32(this + 0x6E0) {
-                crate::game::layouts::DActor::at(this as usize).set_action_state(crate::game::layouts::DActor::at(this as usize).action_state() + 1);
-                platform::write_u32(this + 0x6D8, platform::read_u16(this + 0x714) as u32);
+            if threshold < DaJrFire::at(this).unk_6e0() {
+                DActor::at(this as usize).set_action_state(DActor::at(this as usize).action_state() + 1);
+                DaJrFire::at(this).set_unk_6d8(DaJrFire::at(this).unk_714() as u32);
             }
         }
         2 => {
             abi_call1!(crate::platform::rel(0x806A_6C50), this);
-            if platform::read_u32(this + 0x6D8) & 0xFFFF == 0
+            if DaJrFire::at(this).unk_6d8() & 0xFFFF == 0
                 || abi_call1!(crate::platform::rel(0x806A_70C0), this) != 0
             {
                 abi_call1!(0x8016_2510, this);
@@ -122,7 +123,7 @@ pub unsafe fn fn_806a75b0(this: usize) {
 
     if !finished_early {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + 0xAC);
+        abi_call2!(0x8006_A4B0, position.as_mut_ptr() as usize, this + DBaseActor::OFFSET_POS);
         abi_call5!(
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
@@ -249,17 +250,17 @@ pub unsafe fn fn_806a60e0() -> usize {
 /// is `// unknown:`.
 pub unsafe fn fn_806a6230(actor: usize, free: i32) -> usize {
     if actor != 0 {
-        platform::write_u32(actor + 0x5B0, 0x8032_9958);
-        abi_call1!(0x8016_D4B0, actor + 0x5B0);
-        abi_call2!(0x802D_7B20, actor + 0x5B0, 0);
+        DaJrFire::at(actor).set_unk_5b0(0x8032_9958);
+        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_UNK_5B0);
+        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_UNK_5B0, 0);
 
-        platform::write_u32(actor + 0x488, 0x8032_9958);
-        abi_call1!(0x8016_D4B0, actor + 0x488);
-        abi_call2!(0x802D_7B20, actor + 0x488, 0);
+        DaJrFire::at(actor).set_unk_488(0x8032_9958);
+        abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_UNK_488);
+        abi_call2!(0x802D_7B20, actor + DaJrFire::OFFSET_UNK_488, 0);
 
-        abi_call2!(0x8016_76A0, actor + 0x434, 0xFFFF_FFFF);
-        abi_call2!(0x8016_9D20, actor + 0x3F0, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, actor + 0x3D0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_76A0, actor + DaJrFire::OFFSET_UNK_434, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, actor + DaJrFire::OFFSET_UNK_3F0, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, actor + DaJrFire::OFFSET_UNK_3D0, 0xFFFF_FFFF);
         abi_call2!(0x8006_71B0, actor, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, actor);
@@ -296,7 +297,7 @@ pub unsafe fn fn_806a6980(actor: usize) {
     let mut frame = crate::platform::GuestLocal::new( [0u32; 5]);
     abi_call3!(
         0x8016_A110,
-        actor + 0x3F0,
+        actor + DaJrFire::OFFSET_UNK_3F0,
         1,
         frame.as_mut_ptr() as u32
     );
@@ -463,7 +464,7 @@ pub unsafe fn fn_806a6b10(this: usize) -> usize {
 /// # Confidence
 /// high - the single load and the `>> 5` of `countLeadingZeros` are literal.
 pub unsafe fn fn_806a70c0(this: usize) -> u32 {
-    platform::read_u32(this + 0x730).leading_zeros() >> 5
+    DaJrFire::at(this).unk_730().leading_zeros() >> 5
 }
 
 /// Selects the landing animation and state from three status probes.
@@ -499,11 +500,11 @@ pub unsafe fn fn_806a70c0(this: usize) -> u32 {
 /// probes are unprototyped, so which landing stage each reports stays
 /// `// unknown:` (the `+0x1EC` block is the same one [`fn_806a4ca0`] polls).
 pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + DaJrFire::OFFSET_VPTR) as usize;
     let test = platform::read_u32(vtable + 0x16C) as usize;
     let select = platform::read_u32(vtable + 0x158) as usize;
 
-    if abi_call1!(0x8006_DB30, actor + 0x1EC) != 0 {
+    if abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC) != 0 {
         if abi_call2!(test, actor, 0) == 0 {
             abi_call2!(select, actor, 0);
             return 1;
@@ -513,12 +514,12 @@ pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
         return 0;
     }
 
-    if abi_call2!(0x8006_EF40, actor + 0x1EC, 0) != 0 {
+    if abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0) != 0 {
         abi_call2!(select, actor, 1);
         return 1;
     }
 
-    if abi_call2!(0x8006_FA40, actor + 0x1EC, 0) == 0 {
+    if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) == 0 {
         return 0;
     }
     if abi_call2!(test, actor, 2) == 0 {
@@ -733,11 +734,11 @@ pub unsafe fn fn_806a8440(this: usize, mut name: u32) -> bool {
 pub unsafe fn fn_806a6c50(this: usize) {
     // observed: `test -> (refresh if out of range) -> flag test -> increment`.
     let mut index: i32 = 0;
-    while index < platform::read_i32(this + 0x71C) {
-        if !(index >= 0 && index < platform::read_i32(this + 0x728)) {
-            vmethod0(this + 0x724, 0x18);
+    while index < DaJrFire::at(this).unk_71c() {
+        if !(index >= 0 && index < DaJrFire::at(this).unk_728()) {
+            vmethod0(this + DaJrFire::OFFSET_UNK_724, 0x18);
         }
-        if (platform::read_u8(ptr_at(this + 0x72C) + index as usize) & 1) != 0 {
+        if (platform::read_u8((DaJrFire::at(this).unk_72c() as usize) + index as usize) & 1) != 0 {
             break;
         }
         index += 1;
@@ -746,41 +747,41 @@ pub unsafe fn fn_806a6c50(this: usize) {
     loop {
         // observed: the emitted inner loop `for (j = count; j < count; j++)` can
         // never execute, so the reconvergence test is the plain comparison.
-        let bound = platform::read_i32(this + 0x71C);
+        let bound = DaJrFire::at(this).unk_71c();
         if index == bound {
             return;
         }
 
-        if !(index >= 0 && index < platform::read_i32(this + 0x71C)) {
-            vmethod0(this + 0x718, 0x18);
+        if !(index >= 0 && index < DaJrFire::at(this).unk_71c()) {
+            vmethod0(this + DaJrFire::OFFSET_UNK_718, 0x18);
         }
-        let element = ptr_at(ptr_at(this + 0x720) + index as usize * 4);
+        let element = ptr_at((DaJrFire::at(this).unk_720() as usize) + index as usize * 4);
         if abi_call1!(0x8016_2D00, element) != 0 {
             loop {
                 index += 1;
-                if platform::read_i32(this + 0x71C) <= index {
+                if DaJrFire::at(this).unk_71c() <= index {
                     break;
                 }
-                if !(index >= 0 && index < platform::read_i32(this + 0x728)) {
-                    vmethod0(this + 0x724, 0x18);
+                if !(index >= 0 && index < DaJrFire::at(this).unk_728()) {
+                    vmethod0(this + DaJrFire::OFFSET_UNK_724, 0x18);
                 }
-                if (platform::read_u8(ptr_at(this + 0x72C) + index as usize) & 1) != 0 {
+                if (platform::read_u8((DaJrFire::at(this).unk_72c() as usize) + index as usize) & 1) != 0 {
                     break;
                 }
             }
         } else {
-            if !(index >= 0 && index < platform::read_i32(this + 0x71C)) {
-                vmethod0(this + 0x718, 0x18);
+            if !(index >= 0 && index < DaJrFire::at(this).unk_71c()) {
+                vmethod0(this + DaJrFire::OFFSET_UNK_718, 0x18);
             }
-            let array = ptr_at(this + 0x720);
-            vmethod1(this + 0x718, 0x24, (array + index as usize * 4) as u32);
+            let array = DaJrFire::at(this).unk_720() as usize;
+            vmethod1(this + DaJrFire::OFFSET_UNK_718, 0x24, (array + index as usize * 4) as u32);
 
             let mut rescan: i32 = 0;
-            while rescan < platform::read_i32(this + 0x71C) {
-                if !(rescan >= 0 && rescan < platform::read_i32(this + 0x728)) {
-                    vmethod0(this + 0x724, 0x18);
+            while rescan < DaJrFire::at(this).unk_71c() {
+                if !(rescan >= 0 && rescan < DaJrFire::at(this).unk_728()) {
+                    vmethod0(this + DaJrFire::OFFSET_UNK_724, 0x18);
                 }
-                if (platform::read_u8(ptr_at(this + 0x72C) + rescan as usize) & 1) != 0 {
+                if (platform::read_u8((DaJrFire::at(this).unk_72c() as usize) + rescan as usize) & 1) != 0 {
                     break;
                 }
                 rescan += 1;
@@ -840,9 +841,9 @@ pub unsafe fn fn_806a6a70() -> u32 {
 /// high - the two `fmuls` operands and the tail branch are literal; the export
 /// truncates at `halt_baddata`.
 pub unsafe fn fn_806a6a80(this: usize) -> u32 {
-    let record = platform::read_u32(this + 0x6FC) as usize;
-    let y = platform::read_f32(record) * platform::read_f32(this + 0xAC);
-    let x = platform::read_f32(record + 4) * platform::read_f32(this + 0xB0);
+    let record = DaJrFire::at(this).unk_6fc() as usize;
+    let y = platform::read_f32(record) * DBaseActor::at(this).pos().x();
+    let x = platform::read_f32(record + 4) * DBaseActor::at(this).pos().y();
     call_u32x2_f32x2(0x8016_11C0, this as u32, record as u32, x, y)
 }
 
@@ -873,12 +874,12 @@ pub unsafe fn fn_806a6a80(this: usize) -> u32 {
 /// medium - every word decodes; the interface type is address-only.
 pub unsafe fn fn_806a6aa0(this: usize, arg: u32) {
     let requested = fn_806a6a70();
-    let slot = vmethod0(this + 0x718, 0x1C) as usize;
+    let slot = vmethod0(this + DaJrFire::OFFSET_UNK_718, 0x1C) as usize;
     let value = abi_call3!(
         crate::platform::rel(0x806A_8980),
         requested,
         arg,
-        (platform::read_u16(this + 0x714) as i16) as i32 as u32
+        (DaJrFire::at(this).unk_714() as i16) as i32 as u32
     );
     platform::write_u32(slot, value);
 }

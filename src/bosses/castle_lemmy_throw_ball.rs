@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor, DaCastleLemmyThrowBall};
 use crate::game::bases::*;
 
 
@@ -223,7 +224,7 @@ pub unsafe fn fn_806730d0(this: usize, player: usize) {
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this,
@@ -275,7 +276,7 @@ pub unsafe fn fn_80673170(this: usize, player: usize) {
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this,
@@ -327,7 +328,7 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
             0x8035_8584
         ) != 0
         {
-            let vtable = platform::read_u32(this + 0x60) as usize;
+            let vtable = platform::read_u32(this + DaCastleLemmyThrowBall::OFFSET_VPTR) as usize;
             abi_call2!(
                 platform::read_u32(vtable + 0xD4) as usize,
                 this,
@@ -363,7 +364,7 @@ pub unsafe fn fn_80673210(this: usize, player: usize) {
 /// 2304. `fmuls f0,f0,f1`, `fctiwz`, the `lwz` low word, `neg r0,r0` and
 /// `extsh r3,r0` give the negation and the 16-bit truncation.
 pub unsafe fn fn_80673600(this: usize) -> i32 {
-    let value = platform::read_f32(this + 0xE8);
+    let value = DBaseActor::at(this).speed().x();
     // observed: `stw r0,8(r1)` stores the GPR r0 = 0x4330_0000 (`lis r0,0x4330`;
     // the `lfs` before it loads f0), and `li r4,2304` / `xoris` the low word, so
     // `lfd` / `fsubs` against the double 2^52 + 2^31 at 0x807C_91C8 is 2304.0.
