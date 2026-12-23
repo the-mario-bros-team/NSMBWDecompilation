@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DPointResultDateFileFree};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dPointResultDateFile_c` screen in place.
@@ -38,26 +40,27 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dPointResultDateFile_c` table and vtable family.
 pub unsafe fn fn_8063a120(actor: usize) -> usize {
+    let point_result_date_file_free = DPointResultDateFileFree::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_FF60));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_FFE0));
-    platform::write_u32(actor + 0x20C, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x210, crate::platform::rel(0x807E_0010));
-    platform::write_u32(actor + 0x214, crate::platform::rel(0x807E_0028));
-    platform::write_u32(actor + 0x218, actor as u32);
-    platform::write_u32(actor + 0x21C, 0);
+    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_VPTR, crate::platform::rel(0x807D_FF60));
+    abi_call1!(0x800C_8950, actor + DPointResultDateFileFree::OFFSET_LAYOUT);
+    platform::write_u32(point_result_date_file_free.state_mgr_addr() as usize, crate::platform::rel(0x807D_FFE0));
+    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_0010));
+    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_0028));
+    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x220,
-        actor + 0x20C,
-        actor + 0x210,
+        actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x18,
+        actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x4,
+        actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_6EA0u32)
     );
-    platform::write_u8(actor + 0x33C, 0);
-    platform::write_u32(actor + 0x208, crate::platform::rel(0x807D_FFB0));
+    point_result_date_file_free.set_unk_33c(0);
+    platform::write_u32(point_result_date_file_free.state_mgr_addr() as usize, crate::platform::rel(0x807D_FFB0));
     actor
 }
 
@@ -223,6 +226,7 @@ pub unsafe fn fn_8063a2b0(this: usize, free: i32) -> usize {
 /// is copied as `0x1A` bytes with `+0x1A`/`+0x1B` left from the stack in the
 /// original (zero-filled here), and three callees stay address-only.
 pub unsafe fn fn_8063a960(this: usize) {
+    let point_result_date_file_free = DPointResultDateFileFree::at(this);
     let base = platform::read_u32(0x8042_9FB0) as usize;
 
     for i in 0..4usize {
@@ -269,10 +273,10 @@ pub unsafe fn fn_8063a960(this: usize) {
 
     abi_call1!(crate::platform::rel(0x8063_A680), this);
     abi_call1!(crate::platform::rel(0x8063_A850), this);
-    platform::write_u8(this + 0x33E, 0);
-    platform::write_u8(this + 0x33D, 1);
-    platform::write_u8(this + 0x340, 0);
-    let object = this + 0x208;
+    point_result_date_file_free.set_unk_33e(0);
+    point_result_date_file_free.set_unk_33d(1);
+    point_result_date_file_free.set_unk_340(0);
+    let object = point_result_date_file_free.state_mgr_addr() as usize;
     vmethod1(object, 0x18, crate::platform::rel(0x8082_6EE0));
 }
 
@@ -502,10 +506,11 @@ pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
 /// high - the `rlwinm`/`ori` pair is `& 0xFE | 1`, the four unrolled `stw`
 /// slots and the `rlwinm ...,2` id scaling are literal.
 pub unsafe fn fn_8063abe0(this: usize) {
-    let pane = platform::read_u32(this + 0x244) as usize;
-    platform::write_u8(pane + 0xBB, (platform::read_u8(pane + 0xBB) & 0xFE) | 1);
+    let point_result_date_file_free = DPointResultDateFileFree::at(this);
+    let pane = point_result_date_file_free.unk_244() as usize;
+    LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
 
-    let manager = platform::read_u32(this + 0x248);
+    let manager = point_result_date_file_free.unk_248();
     for offset in [0x24Cusize, 0x250, 0x254, 0x258] {
         abi_call2!(0x802A_B810, manager, platform::read_u32(this + offset));
     }
@@ -514,7 +519,7 @@ pub unsafe fn fn_8063abe0(this: usize) {
         let id = platform::read_u32(this + index * 0x1C + 0x2E0) as usize;
         abi_call2!(
             0x802A_B7C0,
-            platform::read_u32(this + 0x248),
+            point_result_date_file_free.unk_248(),
             platform::read_u32(this + id * 4 + 0x24C)
         );
     }
@@ -557,30 +562,31 @@ pub unsafe fn fn_8063abe0(this: usize) {
 /// the four binder calls with the literal counts `5`/`0x65,0x10`/`0x10`/`0xC`
 /// are all explicit in `0x8063A470..0x8063A55C`.
 pub unsafe fn fn_8063a470(this: usize) -> u32 {
-    if platform::read_u8(this + 0x33C) != 0 {
+    let point_result_date_file_free = DPointResultDateFileFree::at(this);
+    if point_result_date_file_free.unk_33c() != 0 {
         return 1;
     }
-    if abi_call3!(0x800C_8CB0, this + 0x70, crate::platform::rel(0x807D_FF08u32), 0) == 0 {
+    if abi_call3!(0x800C_8CB0, this + DPointResultDateFileFree::OFFSET_LAYOUT, crate::platform::rel(0x807D_FF08u32), 0) == 0 {
         return 0;
     }
     // observed: the vtable word sits at this+0x78 and the slot at +0x14; the
     // receiver is the layout object at this+0x70.
-    let vtable = platform::read_u32(this + 0x78) as usize;
+    let vtable = point_result_date_file_free.layout().sub_vtable() as usize;
     let swap_layout = platform::read_u32(vtable + 0x14) as usize;
-    abi_call3!(swap_layout, this + 0x70, crate::platform::rel(0x807D_FF3Cu32), 0);
-    let handle = abi_call1!(0x8000_7220, this + 0x70);
-    platform::write_u32(this + 0x244, handle);
-    abi_call4!(0x800C_8D60, this + 0x70, crate::platform::rel(0x807D_FBC0u32), this + 0x248, 5);
+    abi_call3!(swap_layout, this + DPointResultDateFileFree::OFFSET_LAYOUT, crate::platform::rel(0x807D_FF3Cu32), 0);
+    let handle = abi_call1!(0x8000_7220, this + DPointResultDateFileFree::OFFSET_LAYOUT);
+    point_result_date_file_free.set_unk_244(handle);
+    abi_call4!(0x800C_8D60, this + DPointResultDateFileFree::OFFSET_LAYOUT, crate::platform::rel(0x807D_FBC0u32), this + 0x248, 5);
     abi_call5!(
         0x800C_8F20,
-        this + 0x70,
+        this + DPointResultDateFileFree::OFFSET_LAYOUT,
         crate::platform::rel(0x807D_FCE8u32),
         crate::platform::rel(0x807C_7F80u32),
         0x65,
         0x10
     );
-    abi_call4!(0x800C_8EB0, this + 0x70, crate::platform::rel(0x807D_FE08u32), this + 0x25C, 0x10);
-    abi_call4!(0x800C_8E40, this + 0x70, crate::platform::rel(0x807D_FED8u32), this + 0x29C, 0x0C);
+    abi_call4!(0x800C_8EB0, this + DPointResultDateFileFree::OFFSET_LAYOUT, crate::platform::rel(0x807D_FE08u32), this + 0x25C, 0x10);
+    abi_call4!(0x800C_8E40, this + DPointResultDateFileFree::OFFSET_LAYOUT, crate::platform::rel(0x807D_FED8u32), this + 0x29C, 0x0C);
     1
 }
 
