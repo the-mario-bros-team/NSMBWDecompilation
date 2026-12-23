@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayManager};
 use crate::game::layouts::LytPane;
@@ -14,6 +15,8 @@ use crate::game::layouts::{ModelPlayDestination};
 use crate::game::layouts::{ModelPlayPane};
 use crate::game::layouts::{ModelPlayActor};
 use crate::game::layouts::{ModelPlayBoard};
+use crate::game::layouts::{ModelPlaySave};
+use crate::game::layouts::{ModelPlayPad};
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -53,11 +56,11 @@ pub unsafe fn model_play_manager_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DModelPlayManager::OFFSET_VPTR, crate::platform::rel(0x807D_B5E8));
     platform::write_u32(model_play_manager.state_mgr_addr() as usize, crate::platform::rel(0x807D_B668));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_B698));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_B6B0));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_B698));
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_B6B0));
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -749,7 +752,8 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
     let board_view = ModelPlayBoard::at(board);
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
-    let bits = platform::read_u32(pad + 0x1C) & 0xF;
+    let pad_view = ModelPlayPad::at(pad);
+    let bits = pad_view.unk_1c() & 0xF;
     board_view.set_unk_ab8(bits);
 
     if bits == 4 && board_view.unk_a88() < board_view.unk_ab0() - 1 {
@@ -939,7 +943,8 @@ pub unsafe fn model_play_manager_execute_state_succession_key_wait(this: usize) 
     let model_play_manager = DModelPlayManager::at(this);
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
-    let bits = platform::read_u32(pad + 0x14) & 0xF;
+    let pad_view = ModelPlayPad::at(pad);
+    let bits = pad_view.unk_14() & 0xF;
 
     if bits != model_play_manager.unk_ab8() {
         vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5B20));
@@ -1283,8 +1288,9 @@ pub unsafe fn model_play_manager_execute_state_model_play_start_setup(this: usiz
     abi_call4!(0x8010_2260, 6, 0, 2, 1);
 
     let save = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(save + 0xAEC, model_play_manager.unk_a88());
-    platform::write_u32(save + 0xAF0, model_play_manager.unk_a90());
+    let save_view = ModelPlaySave::at(save);
+    save_view.set_unk_aec(model_play_manager.unk_a88());
+    save_view.set_unk_af0(model_play_manager.unk_a90());
     vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5DE0));
 }
 

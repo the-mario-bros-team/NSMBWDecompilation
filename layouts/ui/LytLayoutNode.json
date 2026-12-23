@@ -1,0 +1,20 @@
+{
+  "name": "LytLayoutNode",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 280,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_118"
+    },
+    {
+      "offset": 285,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_11d"
+    }
+  ]
+}

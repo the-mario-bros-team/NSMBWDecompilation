@@ -9,6 +9,7 @@ use crate::game::bosses::*;
 use crate::game::layouts::{DPreGame};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{PreGamePart};
+use crate::game::layouts::{PreGameState};
 
 
 /// Module-global gameplay setup that runs after the boss registration cluster.
@@ -354,6 +355,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
     let pre_game = DPreGame::at(manager);
     let sound = call0_ret(0x800C_DC60);
     let state = platform::read_u32(0x8042_9F7C) as usize;
+    let state_view = PreGameState::at(state);
 
     let mut studio = platform::read_u8(0x8031_5B9C) as u32;
     let event = platform::read_u8(0x8031_5B9D) as u32;
@@ -372,7 +374,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
         0x1F,
         0,
     );
-    platform::write_u32(state + 0x3B4, studio + 1);
+    state_view.set_unk_3b4(studio + 1);
     platform::call5(
         0x800C_9A60,
         pre_game.unk_1a4(),
@@ -423,7 +425,7 @@ pub unsafe fn fn_80c4f4b0(manager: usize) {
         }
         0x28 => cue = 0x17,
         _ => {
-            platform::write_u32(state + 0x3B8, event + 1);
+            state_view.set_unk_3b8(event + 1);
             let first = pre_game.unk_1ac() as usize;
             LytPane::at(first as usize).set_flags_bb((LytPane::at(first as usize).flags_bb() & 0xFE) | 1);
             platform::call5(

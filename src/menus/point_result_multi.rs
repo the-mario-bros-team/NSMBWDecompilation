@@ -5,10 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultMulti};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{PointResultMultiRecord};
+use crate::game::layouts::{PointResultMultiRow};
+use crate::game::layouts::{PointResultMultiSource};
 
 
 /// Constructs a `dPointResultDateFileFree_c` object in place.
@@ -46,11 +49,11 @@ pub unsafe fn point_result_multi_construct(actor: usize) -> usize {
     platform::write_u32(actor + DPointResultMulti::OFFSET_VPTR, crate::platform::rel(0x807E_0580));
     abi_call1!(0x800C_8950, actor + DPointResultMulti::OFFSET_LAYOUT);
     platform::write_u32(point_result_multi.state_mgr_addr() as usize, crate::platform::rel(0x807E_0600));
-    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_0630));
-    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_0648));
-    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DPointResultMulti::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DPointResultMulti::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DPointResultMulti::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807E_0630));
+    UiStateMgr::at(actor + DPointResultMulti::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807E_0648));
+    UiStateMgr::at(actor + DPointResultMulti::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DPointResultMulti::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -519,13 +522,13 @@ pub unsafe fn fn_8063c160(screen: usize) {
         let mut column = 0usize;
         while column < 0x2A {
             let value = abi_call3!(0x800C_E600, board, row as u32, column as u32) & 0xFFFF;
-            platform::write_u32(entry + 0x28C, value);
+            PointResultMultiRow::at(entry).set_unk_28c(value);
             let rank = fn_8063bc90(screen, row as u32, column as u32);
-            let current = platform::read_u32(entry + 0x28C);
+            let current = PointResultMultiRow::at(entry).unk_28c();
             if (rank as u32) < current {
-                platform::write_u32(entry + 0x28C, current * 0x5F);
+                PointResultMultiRow::at(entry).set_unk_28c(current * 0x5F);
             } else {
-                platform::write_u32(entry + 0x28C, current * 100);
+                PointResultMultiRow::at(entry).set_unk_28c(current * 100);
             }
             entry += 4;
             column += 1;
@@ -1579,9 +1582,10 @@ pub unsafe fn fn_8063ba50(screen: usize) {
         record_view.set_unk_34(0.0);
     }
     let source = point_result_multi.unk_274() as usize;
+    let source_view = PointResultMultiSource::at(source);
     platform::write_u8(
         platform::read_u32(table + 0x248) as usize + 0xB8,
-        platform::read_u8(source + 0xB9),
+        source_view.unk_b9(),
     );
 }
 
@@ -1650,11 +1654,12 @@ pub unsafe fn fn_8063b900(screen: usize) {
         record_view.set_unk_34(0.0);
     }
     let source = point_result_multi.unk_274() as usize;
+    let source_view = PointResultMultiSource::at(source);
     // observed: the tail re-loads `*(screen + 0x244)`; nothing writes it in
     // between, so the cached `table` is the same pointer.
     platform::write_u8(
         platform::read_u32(table + 0x6E8) as usize + 0xB8,
-        platform::read_u8(source + 0xB9),
+        source_view.unk_b9(),
     );
 }
 

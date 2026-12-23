@@ -1,0 +1,20 @@
+{
+  "name": "FileSelectGame",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2896,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_b50"
+    },
+    {
+      "offset": 2959,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8f"
+    }
+  ]
+}

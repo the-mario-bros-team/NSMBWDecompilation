@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DCourseTimeUp};
 use crate::game::layouts::LytPane;
@@ -57,11 +58,11 @@ pub unsafe fn course_time_up_construct(actor: usize) -> usize {
     course_time_up.set_unk_32c(0);
     course_time_up.set_unk_330(0);
     platform::write_u32(course_time_up.state_mgr_addr() as usize, crate::platform::rel(0x807D_4450));
-    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_4480));
-    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_4498));
-    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DCourseTimeUp::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DCourseTimeUp::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_4480));
+    UiStateMgr::at(actor + DCourseTimeUp::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_4498));
+    UiStateMgr::at(actor + DCourseTimeUp::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DCourseTimeUp::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DDemoMessage};
 use crate::game::layouts::{DemoMessageLabel};
@@ -43,11 +44,11 @@ pub unsafe fn demo_message_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DDemoMessage::OFFSET_VPTR, crate::platform::rel(0x807D_4E68));
     platform::write_u32(demo_message.state_mgr_addr() as usize, crate::platform::rel(0x807D_4EE8));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_4F18));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_4F30));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_4F18));
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_4F30));
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,

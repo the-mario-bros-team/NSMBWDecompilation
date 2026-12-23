@@ -3,5 +3,30 @@
   "base": null,
   "size": null,
   "vptr": null,
-  "fields": []
+  "fields": [
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 92,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5c"
+    },
+    {
+      "offset": 93,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5d"
+    }
+  ]
 }

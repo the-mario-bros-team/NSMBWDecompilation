@@ -5,11 +5,14 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DEasyPairing};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{EasyPairingSlot};
 use crate::game::layouts::{EasyPairingSystem};
+use crate::game::layouts::{EasyPairingState};
+use crate::game::layouts::{EasyPairingText};
 
 
 /// Constructs a `dDrawGame_c` screen object in place.
@@ -45,11 +48,11 @@ pub unsafe fn easy_pairing_construct(actor: usize) -> usize {
     platform::write_u32(actor + DEasyPairing::OFFSET_VPTR, crate::platform::rel(0x807D_5740));
     abi_call1!(0x800C_8950, actor + DEasyPairing::OFFSET_LAYOUT);
     platform::write_u32(easy_pairing.state_mgr_addr() as usize, crate::platform::rel(0x807D_57C0));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_57F0));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_5808));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_57F0));
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_5808));
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -330,12 +333,13 @@ pub unsafe fn fn_806131d0(this: usize) {
     for index in 0..4usize {
         let player = player_actor(index);
         let state = this + 0x27C + index * 4;
+        let state_view = EasyPairingState::at(state);
         if vmethod1(player, 0x10, 0x8037_1870) == 0 {
-            if platform::read_i32(state) == 2 {
-                platform::write_i32(state, 3);
+            if state_view.unk_0() == 2 {
+                state_view.set_unk_0(3);
             }
-        } else if platform::read_i32(state) == 0 {
-            platform::write_i32(state, 1);
+        } else if state_view.unk_0() == 0 {
+            state_view.set_unk_0(1);
         }
     }
 }
@@ -400,17 +404,19 @@ pub unsafe fn easy_pairing_execute_state_disp_wait(this: usize) {
 
     for index in 0..4usize {
         let state = this + 0x27C + index * 4;
+        let state_view = EasyPairingState::at(state);
         let pane = platform::read_u32(this + 0x248 + index * 4) as usize;
         let text = platform::read_u32(this + 0x258 + index * 4) as usize;
-        if platform::read_i32(state) == 1 {
-            platform::write_i32(state, 2);
+        let text_view = EasyPairingText::at(text);
+        if state_view.unk_0() == 1 {
+            state_view.set_unk_0(2);
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
-            platform::write_u8(text + 0xB8, 0xFF);
+            text_view.set_unk_b8(0xFF);
             abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, index + 1, 0);
         } else {
-            platform::write_i32(state, 0);
+            state_view.set_unk_0(0);
             LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
-            platform::write_u8(text + 0xB8, 0);
+            text_view.set_unk_b8(0);
             abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, index + 1);
             abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, index + 5, 0);
         }

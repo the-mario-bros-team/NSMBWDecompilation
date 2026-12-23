@@ -1,0 +1,14 @@
+{
+  "name": "LytCursorY",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0"
+    }
+  ]
+}

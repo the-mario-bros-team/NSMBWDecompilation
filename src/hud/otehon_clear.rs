@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DOtehonClear};
 use crate::game::layouts::DYesNoWindow;
@@ -46,11 +47,11 @@ pub unsafe fn otehon_clear_construct(screen: usize) -> usize {
     abi_call1!(0x8006_C420, screen);
     platform::write_u32(screen + DOtehonClear::OFFSET_VPTR, crate::platform::rel(0x807D_E588));
     platform::write_u32(otehon_clear.state_mgr_addr() as usize, crate::platform::rel(0x807D_E608));
-    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_E638));
-    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_E650));
-    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x10, screen as u32);
-    platform::write_u32(screen + DOtehonClear::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(screen + DOtehonClear::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(screen + DOtehonClear::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_E638));
+    UiStateMgr::at(screen + DOtehonClear::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_E650));
+    UiStateMgr::at(screen + DOtehonClear::OFFSET_STATE_MGR).set_unk_10( screen as u32);
+    UiStateMgr::at(screen + DOtehonClear::OFFSET_STATE_MGR).set_unk_14( 0);
 
     // unknown: 0x8015FC90 builds the interface/helper object at +0x88 from the
     // two interface vtables and the shared context at 0x808268A0.
