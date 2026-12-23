@@ -10,6 +10,7 @@ use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftLine};
 use crate::game::layouts::{DBg, DaLiftLineObject};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaLiftLineNode};
 
 
 /// Resets the lift model and the attached sub-object.
@@ -328,7 +329,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
     let mut count = 0u32;
     let mut node = DaLiftLine::at(actor).unk_518() as usize;
     while node != 0 {
-        let object = platform::read_u32(node + 4) as usize;
+        let object = DaLiftLineNode::at(node).unk_4() as usize;
         let kind = DaLiftLineObject::at(object).unk_38c();
         if kind == 1 {
             let rider = abi_call1!(0x8012_DBE0, object);
@@ -340,7 +341,7 @@ pub unsafe fn fn_806cc480(actor: usize) -> u32 {
                 count += 1;
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLiftLineNode::at(node).unk_c() as usize;
     }
 
     let limit = platform::read_i32(0x8042_9CA0);
