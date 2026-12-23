@@ -402,6 +402,11 @@ use crate::game::layouts::{HbmResFontBase};
 use crate::game::layouts::{HbmTextWriterChar};
 use crate::game::layouts::{HbmTextWriterWchar};
 use crate::game::layouts::{MFaderBase};
+use crate::game::layouts::{LytGlyphBuffer};
+use crate::game::layouts::{LytMessageObject};
+use crate::game::layouts::{LytTableRecord};
+use crate::game::layouts::{LytWindowManager};
+use crate::game::layouts::{LytWindowRecord};
 
 // ===========================================================================
 // Small-data anchors
@@ -4518,15 +4523,16 @@ pub unsafe fn fn_80184c00(object: usize, delete_flag: i32) -> usize {
 /// # Confidence
 /// high - the size formula, comparison and stores are explicit.
 pub unsafe fn fn_80185cc0(font: usize, count: i32) {
+    let glyph_buffer = LytGlyphBuffer::at(font);
     if count != 0 {
         // observed: `(param_2 + 1) * 2 & 0xfffe` - counted in bytes.
         let size = (count as u32).wrapping_add(1).wrapping_mul(2) & 0xFFFE;
-        if (read_u16(font + 0xF8) as u32) < size {
+        if (glyph_buffer.unk_f8() as u32) < size {
             platform::call1(vtable_method(font, 0, 0x68), p32(font));
             let buffer = platform::call2(FN_801D5540_ALLOC, read_u32(HEAP_80378008), size);
-            write_u32(font + 0xD4, buffer);
+            glyph_buffer.set_unk_d4(buffer);
             if buffer != 0 {
-                write_u16(font + 0xF8, size as u16);
+                glyph_buffer.set_unk_f8(size as u16);
             }
         }
     }
@@ -4558,11 +4564,12 @@ pub unsafe fn fn_80185cc0(font: usize, count: i32) {
 /// high - the guard and clears are exact; the free operand is the value at
 /// `+0xD4`.
 pub unsafe fn fn_80185d40(font: usize) {
-    let buffer = read_u32(font + 0xD4);
+    let glyph_buffer = LytGlyphBuffer::at(font);
+    let buffer = glyph_buffer.unk_d4();
     if buffer != 0 {
         platform::call2(FN_801D5550_FREE, read_u32(HEAP_80378008), buffer);
-        write_u32(font + 0xD4, 0);
-        write_u16(font + 0xF8, 0);
+        glyph_buffer.set_unk_d4(0);
+        glyph_buffer.set_unk_f8(0);
     }
 }
 
@@ -4716,26 +4723,27 @@ pub unsafe fn fn_80188860(header: usize, tag: u32, version: u32, count: u32) -> 
 /// # Confidence
 /// high - the four tables were read from `main.elf` (`0x8032C6E0..0x8032C70C`).
 pub unsafe fn fn_8018a400(font: usize, kind: u32) {
+    let hbm_res_font_base = HbmResFontBase::at(font);
     match kind {
         0 => {
-            write_u32(font + 0x08, 0xFFFF_FFFF);
-            write_u32(font + 0x04, 0);
-            write_u32(font + 0x0C, 0x8018_88E0);
+            hbm_res_font_base.set_unk_8(0xFFFF_FFFF);
+            hbm_res_font_base.set_unk_4(0);
+            hbm_res_font_base.set_unk_c(0x8018_88E0);
         }
         1 => {
-            write_u32(font + 0x08, 0xFFFF_FFFF);
-            write_u32(font + 0x04, 0);
-            write_u32(font + 0x0C, 0x8018_8960);
+            hbm_res_font_base.set_unk_8(0xFFFF_FFFF);
+            hbm_res_font_base.set_unk_4(0);
+            hbm_res_font_base.set_unk_c(0x8018_8960);
         }
         2 => {
-            write_u32(font + 0x08, 0xFFFF_FFFF);
-            write_u32(font + 0x04, 0);
-            write_u32(font + 0x0C, 0x8018_89A0);
+            hbm_res_font_base.set_unk_8(0xFFFF_FFFF);
+            hbm_res_font_base.set_unk_4(0);
+            hbm_res_font_base.set_unk_c(0x8018_89A0);
         }
         _ => {
-            write_u32(font + 0x08, 0xFFFF_FFFF);
-            write_u32(font + 0x04, 0);
-            write_u32(font + 0x0C, 0x8018_8980);
+            hbm_res_font_base.set_unk_8(0xFFFF_FFFF);
+            hbm_res_font_base.set_unk_4(0);
+            hbm_res_font_base.set_unk_c(0x8018_8980);
         }
     }
 }
@@ -4766,13 +4774,14 @@ pub unsafe fn fn_8018a400(font: usize, kind: u32) {
 /// high - all constants were read from `main.elf`
 /// (`0x8032C7F0..0x8032C7F8`).
 pub unsafe fn fn_8018aa30(font: usize) {
+    let hbm_res_font_base = HbmResFontBase::at(font);
     write_u32(font, VT_FONT_BASE);
-    write_u32(font + 0x08, 0xFFFF_FFFF);
-    write_u32(font + 0x04, 0);
-    write_u32(font + 0x0C, 0x8018_8980);
+    hbm_res_font_base.set_unk_8(0xFFFF_FFFF);
+    hbm_res_font_base.set_unk_4(0);
+    hbm_res_font_base.set_unk_c(0x8018_8980);
     write_u32(font, VT_FONT);
-    write_u32(font + 0x10, 0);
-    write_u32(font + 0x14, 0);
+    hbm_res_font_base.set_unk_10(0);
+    hbm_res_font_base.set_unk_14(0);
 }
 
 /// Constructs a `nw4hbm::ut::ResFont` on top of the `ut::Font` base.
@@ -11416,42 +11425,28 @@ pub unsafe fn fn_801886a0(x: f64, y: f64) -> f64 {
 /// high - both branches and every table base are explicit; only the semantic
 /// name of the tables is inferred.
 pub unsafe fn fn_80190fb0(record: usize) {
-    let index = read_i32(record + 0x10);
+    let table_record = LytTableRecord::at(record);
+    let index = table_record.unk_10();
     let mirror = 0x7F - index;
 
     if read_u32(WND_MODE) == 2 {
         // observed: the mode-2 tables are signed halfwords (lhax), not words.
-        write_u32(
-            record + 0x18,
-            read_i16(table_entry(WND_TABLE_D2D0, index, 2)) as i32 as u32,
-        );
-        write_u32(
-            record + 0x1C,
-            read_i16(table_entry(WND_TABLE_D2D0, mirror, 2)) as i32 as u32,
-        );
+        table_record.set_unk_18(read_i16(table_entry(WND_TABLE_D2D0, index, 2)) as i32 as u32);
+        table_record.set_unk_1c(read_i16(table_entry(WND_TABLE_D2D0, mirror, 2)) as i32 as u32);
         // observed: +0x20 and +0x24 take sign-extended halfwords (`lha`).
-        write_u32(record + 0x20, read_i16(WND_TABLE_D2D0) as i32 as u32);
-        write_u32(record + 0x24, read_i16(WND_HALF_D3CE) as i32 as u32);
-        write_u32(
-            record + 0x28,
-            read_i16(table_entry(WND_TABLE_D3D0, mirror, 2)) as i32 as u32,
-        );
-        write_u32(
-            record + 0x2C,
-            read_i16(table_entry(WND_TABLE_D3D0, index, 2)) as i32 as u32,
-        );
+        table_record.set_unk_20(read_i16(WND_TABLE_D2D0) as i32 as u32);
+        table_record.set_unk_24(read_i16(WND_HALF_D3CE) as i32 as u32);
+        table_record.set_unk_28(read_i16(table_entry(WND_TABLE_D3D0, mirror, 2)) as i32 as u32);
+        table_record.set_unk_2c(read_i16(table_entry(WND_TABLE_D3D0, index, 2)) as i32 as u32);
     } else {
-        write_u32(record + 0x18, read_u32(table_entry(WND_TABLE_D0D0, index, 4)));
-        write_u32(
-            record + 0x1C,
-            read_u32(table_entry(WND_TABLE_D0D0, mirror, 4)),
-        );
+        table_record.set_unk_18(read_u32(table_entry(WND_TABLE_D0D0, index, 4)));
+        table_record.set_unk_1c(read_u32(table_entry(WND_TABLE_D0D0, mirror, 4)));
         // observed: +0x20 is the first word of the table (0) and +0x24 is the
         // word immediately before it (0xFFFFFC78).
-        write_u32(record + 0x20, read_u32(WND_TABLE_D0D0));
-        write_u32(record + 0x24, read_u32(WND_WORD_D2CC));
-        write_u32(record + 0x28, 0);
-        write_u32(record + 0x2C, 0);
+        table_record.set_unk_20(read_u32(WND_TABLE_D0D0));
+        table_record.set_unk_24(read_u32(WND_WORD_D2CC));
+        table_record.set_unk_28(0);
+        table_record.set_unk_2c(0);
     }
 }
 
@@ -11985,15 +11980,16 @@ pub unsafe fn fn_80193090(object: usize, command: usize) {
 /// # Confidence
 /// high - cursor, stride and count update are exact.
 pub unsafe fn fn_801931b0(object: usize) {
+    let message_object = LytMessageObject::at(object);
     let mut cursor = object + 0xFC;
-    while read_u32(object + 0x400) != 0 {
+    while message_object.unk_400() != 0 {
         platform::in_frame(0x8019_3090, || fn_80193090(object, cursor));
         cursor += 3;
-        let remaining = read_u32(object + 0x400).wrapping_sub(1);
-        write_u32(object + 0x400, remaining);
+        let remaining = message_object.unk_400().wrapping_sub(1);
+        message_object.set_unk_400(remaining);
     }
     // observed 0x801931F8: the read cursor at `+0x3FC` is rewound to `+0xFC`.
-    write_u32(object + 0x3FC, (object + 0xFC) as u32);
+    message_object.set_unk_3fc((object + 0xFC) as u32);
 }
 
 /// Advances one column through the window intro/outro state machine.
@@ -12025,40 +12021,41 @@ pub unsafe fn fn_801931b0(object: usize) {
 /// # Confidence
 /// high - every branch, constant and table read is explicit.
 pub unsafe fn fn_801934f0(object: usize) {
-    let state = read_i32(object + 0x30);
+    let message_object = LytMessageObject::at(object);
+    let state = message_object.unk_30() as i32;
     if state == 0 {
-        let mut value = read_i32(object + 0x38).wrapping_add(read_i32(object + 0x3C));
-        write_u32(object + 0x38, value as u32);
+        let mut value = (message_object.unk_38() as i32).wrapping_add(message_object.unk_3c());
+        message_object.set_unk_38(value as u32);
         let table_value = if value < 0x63_0000 {
             read_u32(table_entry(WND_STATE_TABLE_D8D0, value >> 0x10, 4))
         } else {
             0
         };
-        write_u32(object + 0x34, table_value);
+        message_object.set_unk_34(table_value);
         if table_value == 0 {
-            write_u32(object + 0x30, 1);
+            message_object.set_unk_30(1);
         }
     } else if state == 1 {
-        let value = read_i32(object + 0x34).wrapping_add(read_i32(object + 0x40));
-        write_u32(object + 0x34, value as u32);
-        if value <= read_i32(object + 0x44) {
-            write_u32(object + 0x34, read_u32(object + 0x44));
-            write_u32(object + 0x30, 2);
+        let value = (message_object.unk_34() as i32).wrapping_add(message_object.unk_40());
+        message_object.set_unk_34(value as u32);
+        if value <= (message_object.unk_44() as i32) {
+            message_object.set_unk_34(message_object.unk_44());
+            message_object.set_unk_30(2);
         }
-        if read_i32(object + 0x34) > -0x2D0_0000 {
+        if (message_object.unk_34() as i32) > -0x2D0_0000 {
             return;
         }
-        write_u32(object + 0x30, 4);
-        let column = read_u8(object + 0x0C) as usize;
-        let row = read_u8(object + 0x0D) as usize;
-        let base = read_u32(object + 0x08) as usize;
+        message_object.set_unk_30(4);
+        let column = message_object.unk_c() as usize;
+        let row = message_object.unk_d() as usize;
+        let base = message_object.unk_8() as usize;
         write_u32(base + column * 0x200 + row * 4 + 0x408, 0);
     } else if state == 3 {
-        if read_i32(object + 0x34) < -0x2CF_FFFF {
-            write_u32(object + 0x30, 4);
+        if (message_object.unk_34() as i32) < -0x2CF_FFFF {
+            message_object.set_unk_30(4);
         } else {
-            let value = read_i32(object + 0x34).wrapping_add(read_i32(object + 0x48));
-            write_u32(object + 0x34, value as u32);
+            let value = (message_object.unk_34() as i32).wrapping_add(message_object.unk_48());
+            message_object.set_unk_34(value as u32);
         }
     }
 }
@@ -12084,11 +12081,12 @@ pub unsafe fn fn_801934f0(object: usize) {
 /// # Confidence
 /// high - one table read and one add.
 pub unsafe fn fn_80193600(object: usize) {
-    let block = read_u32(object + 0x10) as usize;
-    let offset = read_u8(object + 0x0E) as i32;
+    let message_object = LytMessageObject::at(object);
+    let block = message_object.unk_10() as usize;
+    let offset = message_object.unk_e() as i32;
     let value = read_i32(block + 0x04)
         .wrapping_add(read_u32(table_entry(WND_POS_TABLE_D6D0, offset, 4)) as i32);
-    write_u32(object + 0x2C, value as u32);
+    message_object.set_unk_2c(value as u32);
 }
 
 /// Copies one column's byte from the text block to `object + 0x0F`.
@@ -12112,9 +12110,10 @@ pub unsafe fn fn_80193600(object: usize) {
 /// # Confidence
 /// high - two loads and one store.
 pub unsafe fn fn_80193630(object: usize) {
-    let block = read_u32(object + 0x08) as usize;
-    let column = read_u8(object + 0x0C) as usize;
-    write_u8(object + 0x0F, read_u8(block + column + 0xEC));
+    let message_object = LytMessageObject::at(object);
+    let block = message_object.unk_8() as usize;
+    let column = message_object.unk_c() as usize;
+    message_object.set_unk_f(read_u8(block + column + 0xEC));
 }
 
 /// Returns the fixed-point sum at `+0x2C`/`+0x34` shifted down by 16.
@@ -12138,7 +12137,8 @@ pub unsafe fn fn_80193630(object: usize) {
 /// # Confidence
 /// high - exact arithmetic.
 pub unsafe fn fn_80193650(object: usize) -> i32 {
-    read_i32(object + 0x2C).wrapping_add(read_i32(object + 0x34)) >> 0x10
+    let message_object = LytMessageObject::at(object);
+    (message_object.unk_2c() as i32).wrapping_add(message_object.unk_34() as i32) >> 0x10
 }
 
 /// Returns the fixed-point position of one column shifted down by 16.
@@ -12162,8 +12162,9 @@ pub unsafe fn fn_80193650(object: usize) -> i32 {
 /// # Confidence
 /// high - exact arithmetic.
 pub unsafe fn fn_80193670(object: usize) -> i32 {
-    let block = read_u32(object + 0x08) as usize;
-    let column = read_u8(object + 0x0C) as usize;
+    let message_object = LytMessageObject::at(object);
+    let block = message_object.unk_8() as usize;
+    let column = message_object.unk_c() as usize;
     read_i32(block + 0x68).wrapping_add(read_i32(block + column * 4 + 0x6C)) >> 0x10
 }
 
@@ -12193,11 +12194,12 @@ pub unsafe fn fn_80193670(object: usize) -> i32 {
 /// # Confidence
 /// high - the four calls and their source fields are explicit.
 pub unsafe fn fn_801936a0(object: usize) {
-    let record = read_u32(object + 0x04) as usize;
-    let block = read_u32(object + 0x08) as usize;
-    let column = read_u8(object + 0x0C) as usize;
+    let message_object = LytMessageObject::at(object);
+    let record = message_object.unk_4() as usize;
+    let block = message_object.unk_8() as usize;
+    let column = message_object.unk_c() as usize;
 
-    let position = read_i32(object + 0x2C).wrapping_add(read_i32(object + 0x34)) >> 0x10;
+    let position = (message_object.unk_2c() as i32).wrapping_add(message_object.unk_34() as i32) >> 0x10;
     fn_80191be0(record, position as u32);
 
     let texture = read_i32(block + column * 4 + 0xAC) >> 0x10;
@@ -12238,7 +12240,8 @@ pub unsafe fn fn_801936a0(object: usize) {
 /// medium - the integer arithmetic is exact, but the three tables' physical
 /// meaning (percent, minute, second) is inferred from their values.
 pub unsafe fn fn_80193740(object: usize) -> f64 {
-    let raw = read_u32(object + 0x28);
+    let message_object = LytMessageObject::at(object);
+    let raw = message_object.unk_28();
     let signed = raw as i32;
     let rounded = (signed >> 0x10)
         + if signed < 0 && (raw & 0xFFFF) != 0 {
@@ -12302,16 +12305,17 @@ pub unsafe fn fn_80193740(object: usize) -> f64 {
 /// medium - the conversion and stores are exact; `32000.0` is read from
 /// `0x802F5F64` and the two-step `+0x28` write is preserved.
 pub unsafe fn fn_80193850(object: usize) {
-    let block = read_u32(object + 0x10) as usize;
+    let message_object = LytMessageObject::at(object);
+    let block = message_object.unk_10() as usize;
     // observed: this halfword is `lhz 2` of the `+0x18` pointer, not of `+0x10`.
-    let units = read_u16(read_u32(object + 0x18) as usize + 0x02) as f32;
-    write_f32(object + 0x24, units / 32000.0);
+    let units = read_u16(message_object.unk_18() as usize + 0x02) as f32;
+    message_object.set_unk_24(units / 32000.0);
 
-    let difference = (read_u8(object + 0x0D) as i32 - read_u8(block) as i32) * 100;
-    write_u32(object + 0x28, difference as u32);
+    let difference = (message_object.unk_d() as i32 - read_u8(block) as i32) * 100;
+    message_object.set_unk_28(difference as u32);
 
     let with_base = difference.wrapping_add(read_i16(block + 0x02) as i32);
-    write_u32(object + 0x28, with_base.wrapping_mul(0x1_0000) as u32);
+    message_object.set_unk_28(with_base.wrapping_mul(0x1_0000) as u32);
 }
 
 /// Dispatches one window record on the mode halfword at `*object[+0x18]`.
@@ -12547,18 +12551,19 @@ pub unsafe fn fn_80191050() {
 /// # Confidence
 /// high - the unaligned cursor update is explicit at each step.
 pub unsafe fn fn_80192d20(object: usize, source: usize) {
-    let mut cursor = read_u32(object + 0x3FC) as usize;
+    let message_object = LytMessageObject::at(object);
+    let mut cursor = message_object.unk_3fc() as usize;
     write_u8(cursor, read_u8(source));
     cursor += 1;
-    write_u32(object + 0x3FC, cursor as u32);
+    message_object.set_unk_3fc(cursor as u32);
 
     write_u8(cursor, read_u8(source + 1));
     cursor += 1;
-    write_u32(object + 0x3FC, cursor as u32);
+    message_object.set_unk_3fc(cursor as u32);
 
     write_u8(cursor, read_u8(source + 2));
-    write_u32(object + 0x3FC, cursor.wrapping_add(1) as u32);
-    write_u32(object + 0x400, read_u32(object + 0x400).wrapping_add(1));
+    message_object.set_unk_3fc(cursor.wrapping_add(1) as u32);
+    message_object.set_unk_400(message_object.unk_400().wrapping_add(1));
 }
 
 /// Stores a 16.16 fixed-point value at `object + 0x68`.
@@ -12583,7 +12588,8 @@ pub unsafe fn fn_80192d20(object: usize, source: usize) {
 /// # Confidence
 /// high - one shift and one store.
 pub unsafe fn fn_80192d70(object: usize, value: i32) {
-    write_u32(object + 0x68, (value as u32) << 16);
+    let message_object = LytMessageObject::at(object);
+    message_object.set_unk_68((value as u32) << 16);
 }
 
 /// Creates or clears one window cell for a message object.
@@ -13143,11 +13149,12 @@ pub unsafe fn fn_801938c0(record: usize) {
 /// medium - same conversion caveat as [`fn_801938c0`]; the single store and
 /// the flag OR are exact.
 pub unsafe fn fn_80193960(record: usize) {
+    let window_record = LytWindowRecord::at(record);
     let scale = fn_80193740(record);
-    let product = (read_f32(record + 0x24) as f64 * scale) as f32;
+    let product = (window_record.unk_24() as f64 * scale) as f32;
     let value = (read_f32(WND_F32_5F70) * product) as i32;
 
-    let window = read_u32(record + 0x04) as usize;
+    let window = window_record.unk_4() as usize;
     write_u32(window + 0xCE, value as u32);
     write_u32(window + 0x1C, read_u32(window + 0x1C) | 0x0002_0000);
 }
@@ -13183,17 +13190,18 @@ pub unsafe fn fn_80193960(record: usize) {
 /// three halfwords are literal; the grid semantics are inferred from the
 /// `% 14` / 16-pixel arithmetic.
 pub unsafe fn fn_801939c0(record: usize) {
-    let glyph = read_u32(record + 0x10) as usize;
-    let window = read_u32(record + 0x04) as usize;
+    let window_record = LytWindowRecord::at(record);
+    let glyph = window_record.unk_10() as usize;
+    let window = window_record.unk_4() as usize;
     let start = read_u32(glyph + 0x08);
     let count = read_u32(glyph + 0x0C);
 
     if start.wrapping_add(count) != 0 {
-        write_u32(record + 0x20, 1);
+        window_record.set_unk_20(1);
         let end = start.wrapping_add(count).wrapping_sub(1);
-        let colours = read_u32(record + 0x1C) as usize;
-        let base = read_u32(read_u32(record + 0x08) as usize + 0x24)
-            .wrapping_add(read_u32(read_u32(record + 0x18) as usize + 0x04));
+        let colours = window_record.unk_1c() as usize;
+        let base = read_u32(window_record.unk_8() as usize + 0x24)
+            .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 
         write_u32(window + 0x96, 0x1_0000);
         write_u32(
@@ -13221,11 +13229,11 @@ pub unsafe fn fn_801939c0(record: usize) {
             (read_u32(window + 0x1C) & 0xFFFF_87FF) | 0x0004_8400,
         );
     } else {
-        write_u32(record + 0x20, 0);
-        let colours = read_u32(record + 0x1C) as usize;
-        let end = read_u32(read_u32(record + 0x18) as usize + 0x08).wrapping_sub(1);
-        let base = read_u32(read_u32(record + 0x08) as usize + 0x24)
-            .wrapping_add(read_u32(read_u32(record + 0x18) as usize + 0x04));
+        window_record.set_unk_20(0);
+        let colours = window_record.unk_1c() as usize;
+        let end = read_u32(window_record.unk_18() as usize + 0x08).wrapping_sub(1);
+        let base = read_u32(window_record.unk_8() as usize + 0x24)
+            .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 
         write_u32(window + 0x96, 0);
         write_u32(window + 0x9A, base);
@@ -13293,14 +13301,15 @@ unsafe fn copy_colour_words(source: usize, destination: usize) {
 /// # Confidence
 /// high - both branches and all ten cleared words are literal.
 pub unsafe fn fn_80193be0(record: usize) {
-    let glyph = read_u32(record + 0x10) as usize;
-    let window = read_u32(record + 0x04) as usize;
+    let window_record = LytWindowRecord::at(record);
+    let glyph = window_record.unk_10() as usize;
+    let window = window_record.unk_4() as usize;
 
     if read_u32(glyph + 0x08).wrapping_add(read_u32(glyph + 0x0C)) == 0 {
-        write_u32(record + 0x20, 0);
+        window_record.set_unk_20(0);
         let length = read_u32(glyph + 0x08);
-        let base = read_u32(read_u32(record + 0x08) as usize + 0x1C)
-            .wrapping_add(read_u32(read_u32(record + 0x18) as usize + 0x04));
+        let base = read_u32(window_record.unk_8() as usize + 0x1C)
+            .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 
         write_u32(window + 0x96, 10);
         write_u32(window + 0x9A, base);
@@ -13317,10 +13326,10 @@ pub unsafe fn fn_80193be0(record: usize) {
         write_u32(window + 0xC6, 0x0800_0000);
         write_u32(window + 0xCA, 0);
     } else {
-        write_u32(record + 0x20, 1);
+        window_record.set_unk_20(1);
         let count = read_u32(glyph + 0x0C);
-        let base = read_u32(read_u32(record + 0x08) as usize + 0x1C)
-            .wrapping_add(read_u32(read_u32(record + 0x18) as usize + 0x04));
+        let base = read_u32(window_record.unk_8() as usize + 0x1C)
+            .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
         let start = base.wrapping_add(read_u32(glyph + 0x08));
 
         write_u32(window + 0x96, 0x1_000A);
@@ -13369,14 +13378,15 @@ pub unsafe fn fn_80193be0(record: usize) {
 /// # Confidence
 /// high - the two branches differ only in the observed constants and base.
 pub unsafe fn fn_80193cf0(record: usize) {
-    let glyph = read_u32(record + 0x10) as usize;
-    let window = read_u32(record + 0x04) as usize;
+    let window_record = LytWindowRecord::at(record);
+    let glyph = window_record.unk_10() as usize;
+    let window = window_record.unk_4() as usize;
 
     if read_u32(glyph + 0x08).wrapping_add(read_u32(glyph + 0x0C)) == 0 {
-        write_u32(record + 0x20, 0);
+        window_record.set_unk_20(0);
         let length = read_u32(glyph + 0x08);
-        let base = read_u32(read_u32(record + 0x08) as usize + 0x20)
-            .wrapping_add(read_u32(read_u32(record + 0x18) as usize + 0x04));
+        let base = read_u32(window_record.unk_8() as usize + 0x20)
+            .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
 
         write_u32(window + 0x96, 0x19);
         write_u32(window + 0x9A, base);
@@ -13393,10 +13403,10 @@ pub unsafe fn fn_80193cf0(record: usize) {
         write_u32(window + 0xC6, 0x0100_0000);
         write_u32(window + 0xCA, 0);
     } else {
-        write_u32(record + 0x20, 1);
+        window_record.set_unk_20(1);
         let count = read_u32(glyph + 0x0C);
-        let base = read_u32(read_u32(record + 0x08) as usize + 0x20)
-            .wrapping_add(read_u32(read_u32(record + 0x18) as usize + 0x04));
+        let base = read_u32(window_record.unk_8() as usize + 0x20)
+            .wrapping_add(read_u32(window_record.unk_18() as usize + 0x04));
         let start = base.wrapping_add(read_u32(glyph + 0x08));
 
         write_u32(window + 0x96, 0x1_0019);
@@ -16006,10 +16016,11 @@ pub unsafe fn fn_80184050(pane: usize, flags: u32) {
 /// # Confidence
 /// high - the loop and condition are literal.
 pub unsafe fn fn_80186830(window: usize, flags: u32) {
+    let hbm_lyt_window = HbmLytWindow::at(window);
     platform::in_frame(0x8018_40E0, || fn_801840e0(window, flags));
-    if (read_u8(window + 0xCF) & 1) != 0 || (flags & 1) == 0 {
-        let array = read_u32(window + 0xFC) as usize;
-        let count = read_u8(window + 0x100) as usize;
+    if (hbm_lyt_window.unk_cf() & 1) != 0 || (flags & 1) == 0 {
+        let array = hbm_lyt_window.unk_fc() as usize;
+        let count = hbm_lyt_window.unk_100() as usize;
         let mut index = 0usize;
         while index < count {
             let glyph = read_u32(array + index * 8 + 4) as usize;
@@ -16233,8 +16244,9 @@ pub unsafe fn fn_80186510(window: usize, key: u32) -> usize {
 /// # Confidence
 /// high - the loop and the final call are literal.
 pub unsafe fn fn_801865c0(window: usize, key: u32, value: u32, recurse: u32) {
-    let array = read_u32(window + 0xFC) as usize;
-    let count = read_u8(window + 0x100) as usize;
+    let hbm_lyt_window = HbmLytWindow::at(window);
+    let array = hbm_lyt_window.unk_fc() as usize;
+    let count = hbm_lyt_window.unk_100() as usize;
     let mut index = 0usize;
     while index < count {
         let glyph = read_u32(array + index * 8 + 4) as usize;
@@ -16274,19 +16286,20 @@ pub unsafe fn fn_801865c0(window: usize, key: u32, value: u32, recurse: u32) {
 /// high - the four virtual offsets, the argument order and the count dispatch
 /// are explicit in both the listing and the decompiled body.
 pub unsafe fn fn_801866f0(window: usize, context: u32) {
+    let hbm_lyt_window = HbmLytWindow::at(window);
     platform::call2(vtable_method(window, 0, 0x60), p32(window), context);
 
-    let kind = read_u8(window + 0x100) as u32;
+    let kind = hbm_lyt_window.unk_100() as u32;
     let mut rect = crate::platform::GuestLocal::new( [0f32; 4]);
     platform::in_frame(0x8018_8440, || fn_80188440(
         rect.as_mut_ptr() as usize,
         p32(window),
         kind,
-        read_u32(window + 0xFC) as usize,
+        hbm_lyt_window.unk_fc() as usize,
     ));
     let (horizontal, vertical) = fn_801845a0(window);
     let offsets = crate::platform::GuestLocal::new( [horizontal, vertical]);
-    let alpha = read_u8(window + 0xCE) as u32;
+    let alpha = hbm_lyt_window.unk_ce() as u32;
     platform::call4(
         vtable_method(window, 0, 0x6C),
         p32(window),
@@ -16305,7 +16318,7 @@ pub unsafe fn fn_801866f0(window: usize, context: u32) {
         vtable_method(window, 0, slot),
         p32(window),
         offsets.as_ptr() as u32,
-        read_u32(window + 0xFC),
+        hbm_lyt_window.unk_fc(),
         rect.as_ptr() as u32,
         alpha,
     );
@@ -16393,6 +16406,7 @@ pub unsafe fn fn_80184490(window: usize, record: usize) {
 /// high - the three blocks are transcribed from the decompiled body; the
 /// record offsets and both emitter calls match the instruction listing.
 pub unsafe fn fn_80186a60(window: usize, point: usize, glyphs: usize, rect: usize, id: u32) {
+    let hbm_lyt_window = HbmLytWindow::at(window);
     let entry = platform::call2(FN_8017E870, 0, id);
     let material = read_u32(glyphs + 0x04) as usize;
     let found = platform::call3(
@@ -16408,8 +16422,8 @@ pub unsafe fn fn_80186a60(window: usize, point: usize, glyphs: usize, rect: usiz
 
     let px = read_f32(point);
     let py = read_f32(point + 0x04);
-    let width = read_f32(window + 0x4C);
-    let height = read_f32(window + 0x50);
+    let width = hbm_lyt_window.unk_4c();
+    let height = hbm_lyt_window.unk_50();
     let rx = read_f32(rect);
     let ry = read_f32(rect + 0x04);
     let rz = read_f32(rect + 0x08);
@@ -16948,10 +16962,11 @@ pub unsafe fn fn_80188570(pane: usize) {
 /// # Confidence
 /// high - both exits and the eight-byte stride are explicit.
 pub unsafe fn fn_80188540(base: usize, index: u32) -> u32 {
-    if read_u8(base + 0x100) as u32 <= index {
+    let hbm_lyt_window = HbmLytWindow::at(base);
+    if hbm_lyt_window.unk_100() as u32 <= index {
         0
     } else {
-        let array = read_u32(base + 0xFC) as usize;
+        let array = hbm_lyt_window.unk_fc() as usize;
         read_u32(array + index as usize * 8 + 0x04)
     }
 }
@@ -17812,13 +17827,14 @@ pub unsafe fn fn_80194e70(manager: u32, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - the `-1` default, the resolved mode and the `clz >> 5` are literal.
 pub unsafe fn fn_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
-    let record = read_u32(manager as usize + 0x100);
+    let window_manager = LytWindowManager::at(manager as usize);
+    let record = window_manager.unk_100();
     let mode = if record != 0 {
         platform::call2(FN_80275730_D273, record, second)
     } else {
         0xFFFF_FFFF
     };
-    let table = read_u32(manager as usize + 0x5BC).wrapping_add(0x0C);
+    let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B160_D273, table, first, mode, 0);
     (result == 0) as u32
 }
@@ -17861,7 +17877,8 @@ pub unsafe fn fn_80194eb0(manager: u32, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - the four call arguments and the `clz >> 5` normalisation are exact.
 pub unsafe fn fn_80194f60(manager: u32, first: u32, second: u32) -> u32 {
-    let table = read_u32(manager as usize + 0x5BC).wrapping_add(0x0C);
+    let window_manager = LytWindowManager::at(manager as usize);
+    let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B1C0_D273, table, first, second, 0);
     (result == 0) as u32
 }
@@ -17906,13 +17923,14 @@ pub unsafe fn fn_80194f60(manager: u32, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - the `-1` default, the resolved mode and the `clz >> 5` are literal.
 pub unsafe fn fn_80194fa0(manager: u32, first: u32, second: u32) -> u32 {
-    let record = read_u32(manager as usize + 0x100);
+    let window_manager = LytWindowManager::at(manager as usize);
+    let record = window_manager.unk_100();
     let mode = if record != 0 {
         platform::call2(FN_80275730_D273, record, second)
     } else {
         0xFFFF_FFFF
     };
-    let table = read_u32(manager as usize + 0x5BC).wrapping_add(0x0C);
+    let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B1C0_D273, table, first, mode, 0);
     (result == 0) as u32
 }
@@ -17954,7 +17972,8 @@ pub unsafe fn fn_80194fa0(manager: u32, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - the four call arguments and the `clz >> 5` normalisation are exact.
 pub unsafe fn fn_80195210(manager: u32, first: u32, second: u32) -> u32 {
-    let table = read_u32(manager as usize + 0x5BC).wrapping_add(0x0C);
+    let window_manager = LytWindowManager::at(manager as usize);
+    let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B270_D273, table, first, second, 0);
     (result == 0) as u32
 }
@@ -17999,7 +18018,8 @@ pub unsafe fn fn_80195210(manager: u32, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - byte-identical to [`fn_80195210`].
 pub unsafe fn fn_80195250(manager: u32, first: u32, second: u32) -> u32 {
-    let table = read_u32(manager as usize + 0x5BC).wrapping_add(0x0C);
+    let window_manager = LytWindowManager::at(manager as usize);
+    let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B270_D273, table, first, second, 0);
     (result == 0) as u32
 }
@@ -18045,13 +18065,14 @@ pub unsafe fn fn_80195250(manager: u32, first: u32, second: u32) -> u32 {
 /// # Confidence
 /// high - the `-1` default, the resolved mode and the `clz >> 5` are literal.
 pub unsafe fn fn_80195290(manager: u32, first: u32, second: u32) -> u32 {
-    let record = read_u32(manager as usize + 0x100);
+    let window_manager = LytWindowManager::at(manager as usize);
+    let record = window_manager.unk_100();
     let mode = if record != 0 {
         platform::call2(FN_80275730_D273, record, second)
     } else {
         0xFFFF_FFFF
     };
-    let table = read_u32(manager as usize + 0x5BC).wrapping_add(0x0C);
+    let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B270_D273, table, first, mode, 0);
     (result == 0) as u32
 }
