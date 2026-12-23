@@ -205,7 +205,7 @@ pub unsafe fn fn_80aad9b0(this: usize) {
     let scale = crate::game::layouts::DBaseActor::at(this as usize).scale().y();
     let spacing = read_f32(crate::platform::rel(W146_F32_80B2F8A4));
     let mut top = crate::game::layouts::DBaseActor::at(this as usize).pos().y() + spacing * scale;
-    let gx = (((x - read_f32(crate::platform::rel(W146_F32_80B2F8B0))) as i32) & !0xF) as u32;
+    let gx = (((x - read_f32(crate::platform::rel(W146_F32_80B2F8B0))) as i32) & 0xFFF0) as u32;
     let side = platform::read_u8(this + 0xE3E) as usize;
     let manager = platform::read_u32(DAT_80429DD0);
 
@@ -1155,8 +1155,10 @@ pub unsafe fn fn_80aad010(actor: usize) -> u32 {
     // 0x80064610, which keeps its address in a global (`0x80429D98`).
     let mut vector = crate::platform::GuestLocal::at_frame(0x28, [x, y, z]);
     if mode == 0 {
-        vector[2] = read_f32(actor + 0xB4) - read_f32(crate::platform::rel(W125_F32_80B2F8D8));
         let spawned = if platform::read_u32(actor + 0xE10) == 0 {
+            // observed: only this arm moves the spawn behind the actor (0x80AAD264..0x80AAD278,
+            // past the `bc 4,2` at 0x80AAD260).
+            vector[2] = read_f32(actor + 0xB4) - read_f32(crate::platform::rel(W125_F32_80B2F8D8));
             call2(crate::platform::rel(W125_FN_80AAA3E0), vector.as_mut_ptr() as u32, spawn_word)
         } else {
             call2(
@@ -1704,7 +1706,9 @@ pub unsafe fn fn_80aad490(actor: usize) -> u32 {
     if handle == 0 {
         return 0;
     }
-    platform::write_u32(actor + 0xB44 + slot as usize * 4, handle);
+    // observed: `lwz r4,0x0(r3)` at 0x80AAD5D8: the slot keeps the word the spawner's result
+    // points at, not the pointer.
+    platform::write_u32(actor + 0xB44 + slot as usize * 4, platform::read_u32(handle as usize));
 
     // observed: `addi r3,r1,0x10`, the 8 bytes 0x8006A4B0 fills.
     let mut sound = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
