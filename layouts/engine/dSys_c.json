@@ -1,0 +1,20 @@
+{
+  "name": "dSys_c",
+  "base": null,
+  "size": 32,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "root_heap_mem1_size"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "root_heap_mem2_size"
+    }
+  ]
+}

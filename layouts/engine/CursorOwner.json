@@ -1,0 +1,20 @@
+{
+  "name": "CursorOwner",
+  "base": null,
+  "size": 204,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 196,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c4"
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c8"
+    }
+  ]
+}

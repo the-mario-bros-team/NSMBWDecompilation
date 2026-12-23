@@ -23,6 +23,12 @@
       "name": "route_flags"
     },
     {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
       "offset": 86040,
       "size": 1,
       "type": "u8",

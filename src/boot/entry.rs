@@ -53,6 +53,7 @@
 //! `FUN_80004250` return value) the raw `sys/main.dol` instruction stream is
 //! cited inline as `// observed:`.
 
+use crate::game::layouts::{BootInfo};
 use crate::boot::init_tables;
 use crate::platform;
 
@@ -204,7 +205,7 @@ pub unsafe fn entry() {
     let mut boot_type: Option<u32> = None;
     if boot_info != 0 {
         // observed: `lwz r7,0xC(r6)` - boot type lives in the boot-info block.
-        boot_type = Some(platform::read_u32(boot_info as usize + 0x0C));
+        boot_type = Some(BootInfo::at(boot_info as usize).unk_c());
     } else if platform::read_u32(G_MODULE_TABLE) != 0 {
         // observed: only reached when the module table was already relocated;
         // the type then comes from the low-memory copy at 0x800030E8.
@@ -237,7 +238,7 @@ pub unsafe fn entry() {
     let mut module_table: usize = 0; // r15 (first relocated pointer)
     let boot_info = platform::read_u32(G_BOOT_INFO); // observed: re-loaded
     if boot_info != 0 {
-        let list_offset = platform::read_u32(boot_info as usize + 0x08);
+        let list_offset = BootInfo::at(boot_info as usize).unk_8();
         if list_offset != 0 {
             let list = (boot_info as usize).wrapping_add(list_offset as usize);
             let count = platform::read_u32(list);

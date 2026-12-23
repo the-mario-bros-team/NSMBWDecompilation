@@ -63,6 +63,7 @@
 //! `docs/COVERAGE_r80100_80140.md`, `docs/COVERAGE_WAVE7_ENGINE.md` and
 //! `docs/COVERAGE_WAVE7_ENGINE2.md`.
 
+use crate::game::layouts::{CourseNameEntry, CutDataRow, CutSlotRecord, DCsSeqMng, DDvdErr, DInfo, DInfoSlot, DScStage, DaWmMap, DaWmPlayer, DisplayInfo, Obj801005c0Elem, Obj801005c0First, Obj80100f90, SaveImageRecord, WmMapRow};
 use crate::platform;
 
 // ---------------------------------------------------------------------------
@@ -493,11 +494,12 @@ pub unsafe fn fn_80101950(index: i32) -> u32 {
 /// high - direct transcription; the role of the object is unknown.
 pub unsafe fn fn_80101960() -> i32 {
     let owner = platform::read_u32(SDA_54B8_OBJECT);
+    let owner_view = DScStage::at(owner as usize);
     if owner == 0 {
         return 0;
     }
     // observed: field offset 0x11D4; its role is unknown.
-    let value = platform::read_u32(owner as usize + 0x11D4) as i32;
+    let value = owner_view.unk_11d4() as i32;
     if value != 0 {
         return value;
     }
@@ -1021,12 +1023,13 @@ pub unsafe fn fn_80102a60(low: u32, mid: i32, high: i32) -> u32 {
 /// # Confidence
 /// high - the signed-index branch and the address formula are explicit.
 pub unsafe fn fn_801015a0(param_1: u32) -> u32 {
-    let index = platform::read_i32(param_1 as usize + 0x1A8);
+    let d_cs_seq_mng = DCsSeqMng::at(param_1 as usize);
+    let index = d_cs_seq_mng.unk_1a8();
     if index < 0 {
         return 0;
     }
     let base = platform::read_u32(TABLE_8031D8B4 + (index as usize) * 4);
-    let row = platform::read_u32(param_1 as usize + 0x158);
+    let row = d_cs_seq_mng.unk_158();
     base.wrapping_add(row.wrapping_mul(8))
 }
 
@@ -1055,8 +1058,9 @@ pub unsafe fn fn_801015a0(param_1: u32) -> u32 {
 /// high - the original calls `0x801015A0` without rewriting `r3`, so the same
 /// owner pointer is forwarded (verified in the instruction stream).
 pub unsafe fn fn_801015e0(param_1: u32) -> u32 {
+    let d_cs_seq_mng = DCsSeqMng::at(param_1 as usize);
     let record = fn_801015a0(param_1);
-    if platform::read_u8(param_1 as usize + 0x165) == 0 || record == 0 {
+    if d_cs_seq_mng.unk_165() == 0 || record == 0 {
         return 0xFFFF_FFFF;
     }
     platform::read_u32(record as usize)
@@ -1096,10 +1100,11 @@ pub unsafe fn fn_801015e0(param_1: u32) -> u32 {
 /// high - the single call, the null test and the `+4` load are literal.
 pub unsafe fn fn_80101630(param_1: u32) -> u32 {
     let record = fn_801015a0(param_1);
+    let record_view = CutDataRow::at(record as usize);
     if record == 0 {
         return 0xFFFF_FFFF;
     }
-    platform::read_u32(record as usize + 4)
+    record_view.unk_4()
 }
 
 /// Stores four words in the order the compiler emitted: `[0]`, `[3]`, `[1]`,
@@ -1177,7 +1182,7 @@ pub unsafe fn fn_801016b0(
     let mut index: u32 = 0;
     let mut remaining: i32 = 4;
     loop {
-        if platform::read_i32(record as usize + 0x168) < 0 {
+        if CutSlotRecord::at(record as usize).unk_168() < 0 {
             let dst = param_1
                 .wrapping_add(index.wrapping_mul(0x10))
                 .wrapping_add(0x168);
@@ -1363,8 +1368,9 @@ pub unsafe fn fn_80102260(param_1: u32, param_2: u32, param_3: i32, param_4: u32
             platform::write_u32(SDA_6674_MODE, param_3 as u32);
 
             let course = platform::read_u32(SDA_54B8_OBJECT);
-            let course_byte_120c = platform::read_u8(course as usize + 0x120C);
-            let course_byte_120d = platform::read_u8(course as usize + 0x120D);
+            let course_view = DScStage::at(course as usize);
+            let course_byte_120c = course_view.unk_120c();
+            let course_byte_120d = course_view.unk_120d();
 
             if mode == 1
                 && param_3 == 1
@@ -1378,7 +1384,8 @@ pub unsafe fn fn_80102260(param_1: u32, param_2: u32, param_3: i32, param_4: u32
                 );
                 if course_byte_120d == 0x23 && param_3 == 0 && table_value != 10 {
                     let course_object = platform::read_u32(SDA_5704_OBJECT);
-                    platform::write_u32(course_object as usize + 0x370, 3);
+                    let course_object_view = DInfo::at(course_object as usize);
+                    course_object_view.set_unk_370(3);
                     platform::call3(FUN_80102690, table_value & 0xFF, 0, 0);
                 } else {
                     platform::call3(
@@ -1473,15 +1480,16 @@ pub unsafe fn fn_801027c0() {
         platform::read_u32(SDA_5640_OBJECT),
         0xFFFF_FFFF,
     );
+    let state_view = SaveImageRecord::at(state as usize);
 
-    if (platform::read_u8(state as usize + 2) & 0x02) == 0 {
+    if (state_view.unk_2() & 0x02) == 0 {
         if platform::call1(FUN_800FC970, 7) != 0 {
-            let flags = platform::read_u8(state as usize + 2);
-            platform::write_u8(state as usize + 2, flags | 0x02);
+            let flags = state_view.unk_2();
+            state_view.set_unk_2(flags | 0x02);
         }
     }
 
-    if (platform::read_u8(state as usize + 2) & 0x04) == 0 {
+    if (state_view.unk_2() & 0x04) == 0 {
         let mut all_ok = true;
         let mut i: u32 = 0;
         loop {
@@ -1504,13 +1512,13 @@ pub unsafe fn fn_801027c0() {
             }
         }
         if all_ok {
-            let flags = platform::read_u8(state as usize + 2);
-            platform::write_u8(state as usize + 2, flags | 0x04);
+            let flags = state_view.unk_2();
+            state_view.set_unk_2(flags | 0x04);
         }
     }
 
     let mut ok = true;
-    if (platform::read_u8(state as usize + 2) & 0x08) == 0 {
+    if (state_view.unk_2() & 0x08) == 0 {
         let mut all_present = true;
         let mut i: u32 = 0;
         loop {
@@ -1524,27 +1532,27 @@ pub unsafe fn fn_801027c0() {
             }
         }
         if all_present {
-            let flags = platform::read_u8(state as usize + 2);
-            platform::write_u8(state as usize + 2, flags | 0x08);
+            let flags = state_view.unk_2();
+            state_view.set_unk_2(flags | 0x08);
         }
     }
 
     platform::write_u8(SDA_54E3_BYTE, 0);
-    let before_10 = platform::read_u8(state as usize + 2);
-    platform::write_u8(state as usize + 2, before_10 & !0x10);
+    let before_10 = state_view.unk_2();
+    state_view.set_unk_2(before_10 & !0x10);
     if platform::call1(FUN_800FC400, 8) == 0 {
         ok = false;
     } else {
         if (before_10 & 0x10) == 0 {
             platform::write_u8(SDA_54E3_BYTE, 1);
         }
-        let flags = platform::read_u8(state as usize + 2);
-        platform::write_u8(state as usize + 2, flags | 0x10);
+        let flags = state_view.unk_2();
+        state_view.set_unk_2(flags | 0x10);
     }
 
     platform::write_u8(SDA_54E4_BYTE, 0);
-    let before_20 = platform::read_u8(state as usize + 2);
-    platform::write_u8(state as usize + 2, before_20 & !0x20);
+    let before_20 = state_view.unk_2();
+    state_view.set_unk_2(before_20 & !0x20);
 
     let mut i: u32 = 0;
     loop {
@@ -1581,8 +1589,8 @@ pub unsafe fn fn_801027c0() {
         if (before_20 & 0x20) == 0 {
             platform::write_u8(SDA_54E4_BYTE, 1);
         }
-        let flags = platform::read_u8(state as usize + 2);
-        platform::write_u8(state as usize + 2, flags | 0x20);
+        let flags = state_view.unk_2();
+        state_view.set_unk_2(flags | 0x20);
     }
 }
 
@@ -1633,32 +1641,22 @@ pub unsafe fn fn_80102a80() {
         platform::read_u32(SDA_5640_OBJECT),
         0xFFFF_FFFF,
     );
+    let record_view = SaveImageRecord::at(record as usize);
     let course = platform::read_u32(SDA_5704_OBJECT);
+    let course_view = DInfo::at(course as usize);
 
-    platform::write_u32(
-        course as usize + 0x3C,
-        platform::read_u8(record as usize + 3) as u32,
-    );
-    platform::write_u32(
-        course as usize + 0x40,
-        platform::read_u8(record as usize + 4) as u32,
-    );
-    platform::write_u32(
-        course as usize + 0x44,
-        platform::read_u8(record as usize + 5) as u32,
-    );
-    platform::write_u32(course as usize + 0x48, 0xFFFF_FFFF);
+    course_view.set_unk_3c(record_view.unk_3() as u32);
+    course_view.set_unk_40(record_view.unk_4() as u32);
+    course_view.set_unk_44(record_view.unk_5() as u32);
+    course_view.set_unk_48(0xFFFF_FFFF);
 
     let first = platform::call1(FUN_800CE560, record);
     platform::call3(FUN_800BBC50, course, 4, first);
     let second = platform::call1(FUN_800CE560, record);
     platform::call3(FUN_800BBC60, course, 4, second);
 
-    let marker = platform::read_u8(record as usize + 7) as u32;
-    platform::write_u8(
-        course as usize + 0x380,
-        ((marker.wrapping_neg() | marker) >> 31) as u8,
-    );
+    let marker = record_view.unk_7() as u32;
+    course_view.set_unk_380(((marker.wrapping_neg() | marker) >> 31) as u8);
 
     let mut i: u32 = 0;
     loop {
@@ -1686,16 +1684,14 @@ pub unsafe fn fn_80102a80() {
 
         let row_byte = platform::call2(FUN_800CE540, record, i) as u8;
         let base = course.wrapping_add(i);
-        platform::write_u8(base as usize + 0x395, row_byte);
+        let base_view = DInfoSlot::at(base as usize);
+        base_view.set_unk_395(row_byte);
 
         let again = platform::call2(FUN_800CE540, record, i) as u8;
-        platform::write_u8(
-            base as usize + 0x3A9,
-            if again == 0x2A { 1 } else { 0 },
-        );
+        base_view.set_unk_3a9(if again == 0x2A { 1 } else { 0 });
 
         i += 1;
-        platform::write_u8(base as usize + 0x39F, 0x2A);
+        base_view.set_unk_39f(0x2A);
         if i >= 10 {
             break;
         }
@@ -1757,7 +1753,8 @@ pub unsafe fn fn_80102a80() {
 /// medium - the arithmetic, the two calls and the `+4` bias are literal; the
 /// field roles are the ones the `game::bases` call sites already use.
 pub unsafe fn fn_80100200(dst: u32, scene: u32, key: u32) {
-    let index = platform::read_i32(scene as usize + 0x338C);
+    let scene_view = DaWmMap::at(scene as usize);
+    let index = scene_view.cur_index();
     let table = scene
         .wrapping_add((index as u32).wrapping_mul(0x3F08))
         .wrapping_add(0x5C7F4);
@@ -1831,7 +1828,8 @@ pub unsafe fn fn_80100270(dst: u32, a: u32, b: u32) {
 /// # Confidence
 /// high - direct transcription; only the callee's role is unknown.
 pub unsafe fn fn_801002c0(scene: u32, name: u32) -> u32 {
-    let index = platform::read_i32(scene as usize + 0x338C);
+    let scene_view = DaWmMap::at(scene as usize);
+    let index = scene_view.cur_index();
     let table = (scene as isize + (index as isize) * 0x16518 + 0x3394) as u32;
     // observed: tail calls (`b`): `r4` (the name) passes through and the
     // callee's `r3` is the result.
@@ -1864,9 +1862,11 @@ pub unsafe fn fn_801002c0(scene: u32, name: u32) -> u32 {
 /// # Confidence
 /// high - the loop and the two byte tests are exact.
 pub unsafe fn fn_801002f0(scene: u32) -> u32 {
-    let stride = platform::read_i32(scene as usize + 0x338C);
+    let scene_view = DaWmMap::at(scene as usize);
+    let stride = scene_view.cur_index();
     let base = (scene as isize + (stride as isize) * 0x16518) as usize;
-    let count = platform::read_i32(base + 0x33A0);
+    let base_view = WmMapRow::at(base);
+    let count = base_view.unk_33a0();
 
     let mut i: i32 = 0;
     while i < count {
@@ -1875,8 +1875,9 @@ pub unsafe fn fn_801002f0(scene: u32) -> u32 {
             (base + 0x3394) as u32,
             i as u32,
         );
-        if platform::read_u8(entry as usize) == 0x57
-            && platform::read_u8(entry as usize + 2) == 0x53
+        let entry_view = CourseNameEntry::at(entry as usize);
+        if entry_view.unk_0() == 0x57
+            && entry_view.unk_2() == 0x53
         {
             return entry;
         }
@@ -1912,7 +1913,8 @@ pub unsafe fn fn_801002f0(scene: u32) -> u32 {
 /// # Confidence
 /// high - direct transcription.
 pub unsafe fn fn_80100530(scene: u32, a: u32, b: u32) -> u32 {
-    let count = platform::read_i32(scene as usize + 0x3390);
+    let scene_view = DaWmMap::at(scene as usize);
+    let count = scene_view.unk_3390();
     let mut i: i32 = 0;
     while i < count {
         let found = platform::in_frame(0x8010_05C0, || fn_801005c0(scene, a, i, b));
@@ -1968,8 +1970,9 @@ pub unsafe fn fn_801005c0(scene: u32, a: u32, index: i32, context: u32) -> u32 {
     let mut start: u32 = 0;
     if context != 0 {
         let first = platform::read_u32(context as usize);
+        let first_view = Obj801005c0First::at(first as usize);
         start = if first != 0 {
-            platform::read_u32(first as usize + 0xC) + 1
+            first_view.unk_c() + 1
         } else {
             1
         };
@@ -1985,7 +1988,7 @@ pub unsafe fn fn_801005c0(scene: u32, a: u32, index: i32, context: u32) -> u32 {
         }
 
         element = platform::call2(FUN_8023B2A0, handle_ptr, start);
-        let offset = platform::read_u32(element as usize + 8);
+        let offset = Obj801005c0Elem::at(element as usize).unk_8();
         let node = if offset != 0 {
             element.wrapping_add(offset)
         } else {
@@ -2033,7 +2036,8 @@ pub unsafe fn fn_801005c0(scene: u32, a: u32, index: i32, context: u32) -> u32 {
 /// medium - the forwarded arguments are recovered from the unchanged `r4`/`r5`
 /// registers rather than from Ghidra's prototype.
 pub unsafe fn fn_801006e0(scene: u32, a: u32, b: u32) {
-    let index = platform::read_i32(scene as usize + 0x338C);
+    let scene_view = DaWmMap::at(scene as usize);
+    let index = scene_view.cur_index();
     let record = (scene as isize + (index as isize) * 0xBF8 + 0x1A0) as u32;
     platform::call3(FUN_800F0EC0, record, a, b);
 }
@@ -2069,6 +2073,7 @@ pub unsafe fn fn_801006e0(scene: u32, a: u32, b: u32) {
 /// # Confidence
 /// high - the three buffer paths and the loop exit condition are exact.
 pub unsafe fn fn_80100720(scene: u32, mode: i32) -> i32 {
+    let scene_view = DaWmMap::at(scene as usize);
     let mut scratch = crate::platform::GuestLocal::new( [0u8; 8]);
     let mut i: i32 = 0;
 
@@ -2096,7 +2101,7 @@ pub unsafe fn fn_80100720(scene: u32, mode: i32) -> i32 {
             );
         }
 
-        let stride = platform::read_i32(scene as usize + 0x338C);
+        let stride = scene_view.cur_index();
         let table = (scene as isize + (stride as isize) * 0x16518 + 0x3394) as u32;
         let result = platform::call2(
             FUN_800F53A0,
@@ -2199,12 +2204,12 @@ pub unsafe fn fn_80100830() {
 pub unsafe fn fn_80100900() -> u32 {
     let mut node = platform::read_u32(SDA_54E0_LIST);
     while node != 0 {
-        if platform::read_u8(node as usize + 0x124) != 0
-            && platform::read_u8(node as usize + 0x18C) != 0
+        if DaWmPlayer::at(node as usize).unk_124() != 0
+            && DaWmPlayer::at(node as usize).unk_18c() != 0
         {
             return 1;
         }
-        node = platform::read_u32(node as usize + 0x184);
+        node = DaWmPlayer::at(node as usize).unk_184();
     }
     0
 }
@@ -2236,12 +2241,13 @@ pub unsafe fn fn_80100900() -> u32 {
 pub unsafe fn fn_80100940() -> i32 {
     let mut count: i32 = 0;
     let head = platform::read_u32(SDA_54E0_LIST);
-    let mut node = platform::read_u32(head as usize + 0x184);
+    let head_view = DaWmPlayer::at(head as usize);
+    let mut node = head_view.unk_184();
     while node != 0 {
-        if platform::read_u8(node as usize + 0x124) != 0 {
+        if DaWmPlayer::at(node as usize).unk_124() != 0 {
             count += 1;
         }
-        node = platform::read_u32(node as usize + 0x184);
+        node = DaWmPlayer::at(node as usize).unk_184();
     }
     count
 }
@@ -2317,7 +2323,7 @@ pub unsafe fn fn_80100f90(caller_arg: u32, n: i32) {
     let mut array_offset: u32 = 0;
     let mut slot = course;
     while i < 4 {
-        if platform::read_u32(slot as usize + 0x384) == 3 {
+        if DInfoSlot::at(slot as usize).unk_384() == 3 {
             let array = platform::read_u32(SDA_5658_ARRAY);
             let object = platform::read_u32(
                 array.wrapping_add(array_offset).wrapping_add(4) as usize,
@@ -2338,13 +2344,13 @@ pub unsafe fn fn_80100f90(caller_arg: u32, n: i32) {
     let mut array_offset: u32 = 0;
     let mut slot = course;
     while i < 4 {
-        if platform::read_u32(slot as usize + 0x384) == 3 {
+        if DInfoSlot::at(slot as usize).unk_384() == 3 {
             let array = platform::read_u32(SDA_5658_ARRAY);
             let object = platform::read_u32(
                 array.wrapping_add(array_offset).wrapping_add(4) as usize,
             );
-            if platform::read_u8(object as usize + 0x55) != 0 {
-                let index = platform::read_u32(object as usize + 4) as usize;
+            if Obj80100f90::at(object as usize).unk_55() != 0 {
+                let index = Obj80100f90::at(object as usize).unk_4() as usize;
                 let entry = platform::read_u32(TABLE_80377C88 + index * 4);
                 call_f32_3(FUN_802BC9A0, value, entry, half, byte);
             }
@@ -2554,11 +2560,12 @@ pub unsafe fn fn_80107340() -> u32 {
 /// # Confidence
 /// high - direct transcription.
 pub unsafe fn fn_80107360(object: u32) -> u32 {
+    let object_view = DDvdErr::at(object as usize);
     platform::call1(FUN_80107890, object + 8);
-    platform::write_u32(object as usize, 0);
-    platform::write_u8(object as usize + 4, 0);
-    platform::write_u32(object as usize + 0x1B0, 0);
-    platform::write_u32(object as usize + 0x1B4, 0);
+    object_view.set_unk_00(0);
+    object_view.set_error_shown(0);
+    object_view.set_drive_status(0);
+    object_view.set_error_status(0);
     object
 }
 
@@ -2642,11 +2649,12 @@ pub unsafe fn fn_80107410(
     value: u32,
     _heap: u32,
 ) {
+    let object_view = DDvdErr::at(object as usize);
     platform::call1(FUN_80107920, object + 8);
-    platform::write_u32(object as usize, value);
-    platform::write_u8(object as usize + 4, 0);
-    platform::write_u8(object as usize + 0x1B8, 0);
-    platform::write_u32(object as usize + 0x1BC, 0);
+    object_view.set_unk_00(value);
+    object_view.set_error_shown(0);
+    object_view.set_unk_1b8(0);
+    object_view.set_clear_frames(0);
 }
 
 /// Allocates and initialises the 0x40-byte layout object.
@@ -2712,8 +2720,9 @@ pub unsafe fn fn_80107ec0(heap: u32) {
 pub unsafe fn fn_80108f10() -> u32 {
     let owner = platform::read_u32(SDA_5200_OBJECT);
     let header = platform::read_u32(owner as usize);
-    let first = platform::read_u16(header as usize + 4) as u32;
-    let second = platform::read_u16(header as usize + 6) as u32;
+    let header_view = DisplayInfo::at(header as usize);
+    let first = header_view.unk_4() as u32;
+    let second = header_view.unk_6() as u32;
     platform::call3(FUN_802D3700, first, second, 6)
 }
 
@@ -3068,13 +3077,14 @@ const W291_FN_800DFCE0: usize = 0x800D_FCE0;
 /// `engine::display` already model, and the chain's semantic name is inferred
 /// from the row use in [`fn_801005c0`].
 pub unsafe fn fn_80100430(scene: u32, arg: u32) -> u32 {
-    let row = platform::read_i32(scene as usize + 0x338C);
+    let scene_view = DaWmMap::at(scene as usize);
+    let row = scene_view.cur_index();
     let first = (scene as isize + row as isize * 0xBF8 + 0x1A0) as u32;
     let mut answer = platform::call2(W291_FN_800F0F30, first, arg);
 
     let mut count: u32 = 0;
     while (answer as i32) >= 0 {
-        let row = platform::read_i32(scene as usize + 0x338C);
+        let row = scene_view.cur_index();
         let record = (scene as isize + row as isize * 0xBF8 + 0x1A8) as u32;
         answer = platform::call2(W291_FN_800DFCE0, record, answer);
         count += 1;
@@ -3332,7 +3342,8 @@ pub unsafe fn fn_80101e20(name: u32) -> u32 {
 /// high - the stride, offsets, two guards and the post-resolve decrement are
 /// literal; both callees are the ones [`fn_80100430`] already documents.
 pub unsafe fn fn_801004b0(scene: u32, arg: u32, count: i32) -> u32 {
-    let row = platform::read_i32(scene as usize + 0x338C);
+    let scene_view = DaWmMap::at(scene as usize);
+    let row = scene_view.cur_index();
     let first = (scene as isize + row as isize * 0xBF8 + 0x1A0) as u32;
     let mut answer = platform::call2(W291_FN_800F0F30, first, arg);
     let mut remaining = count;
@@ -3341,7 +3352,7 @@ pub unsafe fn fn_801004b0(scene: u32, arg: u32, count: i32) -> u32 {
         if (answer as i32) < 0 || remaining <= 0 {
             break;
         }
-        let row = platform::read_i32(scene as usize + 0x338C);
+        let row = scene_view.cur_index();
         let record = (scene as isize + row as isize * 0xBF8 + 0x1A8) as u32;
         answer = platform::call2(W291_FN_800DFCE0, record, answer);
         remaining -= 1;

@@ -139,6 +139,7 @@
 //! The wave-20 trio is also `translated` with `high` confidence; see the
 //! per-function notes for the two inferred details.
 
+use crate::game::layouts::{DDvdErr, DSpline, DisplayMgr, MPad, SplineVertex};
 use crate::engine::dsys;
 use crate::platform;
 
@@ -469,7 +470,7 @@ pub unsafe fn fn_800e4e40() {
     // zero; that expression is 1 only when `mode == 2`, so the test is
     // `mode != 2`.
     let display = call0_ret(FN_80109340);
-    let mode_before_is_not_2 = platform::read_i32(display as usize + 0x1D0) != 2;
+    let mode_before_is_not_2 = DisplayMgr::at(display as usize).unk_1d0() != 2;
 
     // Step 3 - 0x800E4E58: dSys begin-of-frame step.
     platform::in_frame(0x800E_46E0, || dsys::fn_800e46e0());
@@ -549,7 +550,7 @@ pub unsafe fn fn_800e4e40() {
     // a second, independent comparison: 0x80109660 above may have changed the
     // state from 1 to 3, so the value is not the same as in step 2.
     let display = call0_ret(FN_80109340);
-    let mode_after_is_not_2 = platform::read_i32(display as usize + 0x1D0) != 2;
+    let mode_after_is_not_2 = DisplayMgr::at(display as usize).unk_1d0() != 2;
 
     // Step 21 - 0x800E4F50: four-slot (player) update.
     platform::call0(FN_800DC480);
@@ -619,7 +620,8 @@ pub unsafe fn fn_800e4e40() {
 /// # Confidence
 /// high - the body is a single load.
 pub unsafe fn fn_80107850(object: u32) -> u8 {
-    platform::read_u8(object as usize + 4)
+    let object_view = DDvdErr::at(object as usize);
+    object_view.error_shown()
 }
 
 /// Returns the display-manager pointer (`r13 - 0x53CC`).
@@ -765,7 +767,8 @@ const W_80377DD0: usize = 0x8037_7DD0;
 /// vtable-call convention.
 pub unsafe fn fn_800d08a0() {
     let holder = platform::read_u32(G_RENDERER_5220) as usize;
-    let target = platform::read_u32(holder + 0x10) as usize;
+    let holder_view = MPad::at(holder);
+    let target = holder_view.unk_10() as usize;
     let entry = platform::read_u32(target + 0x0C) as usize;
     // observed 0x8016F410: `r3` keeps the holder; `+0x10` holds the vtable.
     let _ = platform::call1(entry, holder as u32);
@@ -839,11 +842,12 @@ pub unsafe fn fn_800c9a10() {
 /// second array is the strip/fan index buffer because its size is
 /// `count * byte_6 + 1`.
 pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> usize {
+    let object_view = DSpline::at(object);
     // observed: the halfword at +4 is written before the vtable word.
-    platform::write_u16(object + 4, count);
+    object_view.set_unk_4(count);
     platform::write_u32(object, VTABLE_8031B010);
-    platform::write_u8(object + 6, byte_6);
-    platform::write_u8(object + 7, byte_7);
+    object_view.set_unk_6(byte_6);
+    object_view.set_unk_7(byte_7);
 
     let bytes_a = count as u32 * 0x0C + 0x10;
     let raw_a = platform::call1(FN_802B9250, bytes_a);
@@ -855,7 +859,7 @@ pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> 
         0x0C,
         count as u32,
     );
-    platform::write_u32(object + 0x08, array_a);
+    object_view.set_unk_8(array_a);
 
     let count_b = count as u32 * byte_6 as u32 + 1;
     let raw_b = platform::call1(FN_802B9250, count_b * 0x0C + 0x10);
@@ -867,16 +871,16 @@ pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> 
         0x0C,
         count_b,
     );
-    platform::write_u32(object + 0x0C, array_b);
+    object_view.set_unk_c(array_b);
 
     // First array: one constant vector per vertex.
     let mut offset = 0usize;
     let mut index = 0u32;
-    while index < platform::read_u16(object + 4) as u32 {
-        let base = platform::read_u32(object + 0x08) as usize + offset;
-        platform::write_u32(base, platform::read_u32(W_80377DC8));
-        platform::write_u32(base + 4, platform::read_u32(W_80377DCC));
-        platform::write_u32(base + 8, platform::read_u32(W_80377DD0));
+    while index < object_view.unk_4() as u32 {
+        let base = object_view.unk_8() as usize + offset;
+        SplineVertex::at(base).set_unk_0(platform::read_u32(W_80377DC8));
+        SplineVertex::at(base).set_unk_4(platform::read_u32(W_80377DCC));
+        SplineVertex::at(base).set_unk_8(platform::read_u32(W_80377DD0));
         offset += 0x0C;
         index += 1;
     }
@@ -884,11 +888,11 @@ pub unsafe fn fn_800e2ad0(object: usize, count: u16, byte_6: u8, byte_7: u8) -> 
     // Second array: the C re-reads both factors on every iteration.
     let mut offset = 0usize;
     let mut index = 0u32;
-    while index < platform::read_u16(object + 4) as u32 * platform::read_u8(object + 6) as u32 + 1 {
-        let base = platform::read_u32(object + 0x0C) as usize + offset;
-        platform::write_u32(base, platform::read_u32(W_80377DC8));
-        platform::write_u32(base + 4, platform::read_u32(W_80377DCC));
-        platform::write_u32(base + 8, platform::read_u32(W_80377DD0));
+    while index < object_view.unk_4() as u32 * object_view.unk_6() as u32 + 1 {
+        let base = object_view.unk_c() as usize + offset;
+        SplineVertex::at(base).set_unk_0(platform::read_u32(W_80377DC8));
+        SplineVertex::at(base).set_unk_4(platform::read_u32(W_80377DCC));
+        SplineVertex::at(base).set_unk_8(platform::read_u32(W_80377DD0));
         offset += 0x0C;
         index += 1;
     }
@@ -1100,8 +1104,9 @@ pub unsafe fn scene_transition_position_b(x: f64, y: f64, sink: u32, object: usi
 /// high - the count expressions, the call arguments and the stride are
 /// literal. `// unknown:` the scale constant's numeric value.
 pub unsafe fn vertex_finalize_indices(builder: usize) {
+    let builder_view = DSpline::at(builder);
     let source = read_word(builder, 0x08) as usize;
-    let count = platform::read_u16(builder + 4) as u32;
+    let count = builder_view.unk_4() as u32;
     let destination = read_word(builder, 0x0C) as usize;
     let _ = call_f64_u32x5(
         FN_800E2DE0,
@@ -1113,8 +1118,8 @@ pub unsafe fn vertex_finalize_indices(builder: usize) {
         8,
     );
 
-    let count_all = platform::read_u16(builder + 4) as u32
-        * platform::read_u8(builder + 6) as u32
+    let count_all = builder_view.unk_4() as u32
+        * builder_view.unk_6() as u32
         + 1;
     let mut out = destination;
     let mut index = 0u32;
@@ -1181,9 +1186,10 @@ pub unsafe fn vertex_set(builder: usize, index: u32, source: usize) {
 /// # Confidence
 /// high - one branch and two multiply-adds.
 pub unsafe fn vertex_count(builder: usize) -> u32 {
-    let count = platform::read_u16(builder + 4) as u32;
-    let multiplier = platform::read_u8(builder + 6) as u32;
-    if platform::read_u8(builder + 7) == 0 {
+    let builder_view = DSpline::at(builder);
+    let count = builder_view.unk_4() as u32;
+    let multiplier = builder_view.unk_6() as u32;
+    if builder_view.unk_7() == 0 {
         count * multiplier + 1
     } else {
         count * multiplier

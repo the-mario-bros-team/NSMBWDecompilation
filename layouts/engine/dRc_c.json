@@ -1,0 +1,56 @@
+{
+  "name": "dRc_c",
+  "base": null,
+  "size": 50,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 40,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_28"
+    },
+    {
+      "offset": 44,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c_u16"
+    },
+    {
+      "offset": 47,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2f"
+    },
+    {
+      "offset": 49,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_31"
+    }
+  ]
+}

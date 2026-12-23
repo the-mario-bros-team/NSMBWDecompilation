@@ -5,6 +5,18 @@
   "vptr": null,
   "fields": [
     {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40"
+    },
+    {
+      "offset": 52956,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cedc"
+    },
+    {
       "offset": 53868,
       "size": 4,
       "type": "f32",
