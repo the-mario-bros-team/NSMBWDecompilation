@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaMiniGameGunBatteryMgrObj};
 
 
 /// Constructs the `0xF4`-byte object allocated by [`fn_806f8aa0`].
@@ -47,15 +48,15 @@ pub unsafe fn fn_806f8b90(actor: usize) -> usize {
     crate::game::layouts::DBaseActor::at(actor as usize).set_actor_link_owner(0xFFFF_FFFF);
     // observed: three 12-byte entries are cleared from +0x7C up to +0xA0.
     let mut entry = actor + DBaseActor::OFFSET_MATRIX;
-    while entry < actor + 0xA0 {
+    while entry < actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0 {
         platform::write_u8(entry, 0);
         platform::write_u32(entry + 4, 0);
         platform::write_u32(entry + 8, 0xFFFF_FFFF);
         entry += 0x0C;
     }
-    platform::write_u32(actor + 0xA0, crate::platform::rel(0x8080_2688));
-    platform::write_u32(actor + 0xA4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0xA8, crate::platform::rel(0x8080_26B8));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a0(crate::platform::rel(0x8080_2688));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a4(crate::platform::rel(0x807D_1018));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a8(crate::platform::rel(0x8080_26B8));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::platform::rel(0x8080_26D0)));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(actor as u32));
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(0));
@@ -63,11 +64,11 @@ pub unsafe fn fn_806f8b90(actor: usize) -> usize {
     abi_call4!(
         0x8015_FC90,
         actor + DBaseActor::OFFSET_PREV_POS,
-        actor + 0xA4,
-        actor + 0xA8,
+        actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A4,
+        actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A8,
         crate::platform::rel(0x8082_ECB0u32)
     );
-    platform::write_u32(actor + 0xA0, crate::platform::rel(0x8080_2658));
+    DaMiniGameGunBatteryMgrObj::at(actor).set_unk_a0(crate::platform::rel(0x8080_2658));
     actor
 }
 
@@ -422,7 +423,7 @@ pub unsafe fn fn_806f9060(actor: usize) {
             DBaseActor::at(actor).scale().set_x(f32::from_bits(4));
         }
     } else if state == 4 && call0_ret(0x800B_4980) == 0 {
-        vmethod1(actor + 0xA0, 0x18, crate::platform::rel(0x8082_ECF0));
+        vmethod1(actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0, 0x18, crate::platform::rel(0x8082_ECF0));
         DBaseActor::at(actor).scale().set_x(f32::from_bits(5));
     }
 }
@@ -513,7 +514,7 @@ pub unsafe fn fn_806f92f0(actor: usize) {
     let left = platform::read_i32(actor + DBaseActor::OFFSET_SCALE + 8);
     let right = platform::read_i32(actor + DBaseActor::OFFSET_SPEED);
     if left == right && left > 0 && right > 0 {
-        vmethod1(actor + 0xA0, 0x18, crate::platform::rel(0x8082_ED30));
+        vmethod1(actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0, 0x18, crate::platform::rel(0x8082_ED30));
     }
 }
 
@@ -598,9 +599,9 @@ pub unsafe fn fn_806f9410(actor: usize) {
             // unknown: 0x800B4950 ends the result tally.
             platform::call0(0x800B_4950);
             let any = platform::read_i32(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT) > 0
-                || platform::read_i32(actor + 0x80) > 0
-                || platform::read_i32(actor + 0x8C) > 0
-                || platform::read_i32(actor + 0x98) > 0;
+                || DaMiniGameGunBatteryMgrObj::at(actor).unk_80() > 0
+                || DaMiniGameGunBatteryMgrObj::at(actor).unk_8c() > 0
+                || DaMiniGameGunBatteryMgrObj::at(actor).unk_98() > 0;
             let (cue, event) = if any { (0x5FF, 10) } else { (0x5FD, 9) };
             abi_call3!(
                 0x8019_5380,
