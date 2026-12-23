@@ -20847,6 +20847,51 @@ impl DaEnTorideDoor {
     #[inline] pub unsafe fn set_unk_5d0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5D0, v) }
 }
 
+/// `daEnTrplnWall_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnTrplnWall { pub addr: u32 }
+impl DaEnTrplnWall {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_SCRATCH_MATRIX: usize = 0x7c;
+    #[inline] pub fn scratch_matrix_addr(&self) -> u32 { self.addr + Self::OFFSET_SCRATCH_MATRIX as u32 }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+    pub const OFFSET_UNK_B4: usize = 0xb4;
+    #[inline] pub unsafe fn unk_b4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_B4) }
+    #[inline] pub unsafe fn set_unk_b4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_B4, v) }
+    pub const OFFSET_HOLDER_OFFSET: usize = 0xdc;
+    #[inline] pub fn holder_offset_addr(&self) -> u32 { self.addr + Self::OFFSET_HOLDER_OFFSET as u32 }
+    pub const OFFSET_UNK_104: usize = 0x104;
+    #[inline] pub unsafe fn unk_104(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_UNK_104) }
+    #[inline] pub unsafe fn set_unk_104(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_UNK_104, v) }
+    pub const OFFSET_MODEL_BLOCK: usize = 0x524;
+    #[inline] pub fn model_block_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_BLOCK as u32 }
+    pub const OFFSET_MODEL: usize = 0x540;
+    #[inline] pub unsafe fn model(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL) }
+    #[inline] pub unsafe fn set_model(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x544;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_OFFSET_X: usize = 0x550;
+    #[inline] pub unsafe fn offset_x(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_X) }
+    #[inline] pub unsafe fn set_offset_x(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_X, v) }
+    pub const OFFSET_OFFSET_Y: usize = 0x554;
+    #[inline] pub unsafe fn offset_y(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET_Y) }
+    #[inline] pub unsafe fn set_offset_y(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET_Y, v) }
+    pub const OFFSET_ANIMATOR: usize = 0x558;
+    #[inline] pub fn animator_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIMATOR as u32 }
+    pub const OFFSET_UNK_628: usize = 0x628;
+    #[inline] pub unsafe fn unk_628(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_628) }
+    #[inline] pub unsafe fn set_unk_628(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_628, v) }
+}
+
 /// `daEnWalkPakkun_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnWalkPakkun { pub addr: u32 }
@@ -123527,6 +123572,23 @@ mod tests {
         assert_eq!(DaEnTorideDoor::OFFSET_UNK_584, 0x584);
         assert_eq!(DaEnTorideDoor::OFFSET_UNK_5B8, 0x5b8);
         assert_eq!(DaEnTorideDoor::OFFSET_UNK_5D0, 0x5d0);
+    }
+
+    #[test]
+    fn da_en_trpln_wall_c_layout() {
+        assert_eq!(DaEnTrplnWall::OFFSET_SCRATCH_MATRIX, 0x7c);
+        assert_eq!(DaEnTrplnWall::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaEnTrplnWall::OFFSET_UNK_B0, 0xb0);
+        assert_eq!(DaEnTrplnWall::OFFSET_UNK_B4, 0xb4);
+        assert_eq!(DaEnTrplnWall::OFFSET_HOLDER_OFFSET, 0xdc);
+        assert_eq!(DaEnTrplnWall::OFFSET_UNK_104, 0x104);
+        assert_eq!(DaEnTrplnWall::OFFSET_MODEL_BLOCK, 0x524);
+        assert_eq!(DaEnTrplnWall::OFFSET_MODEL, 0x540);
+        assert_eq!(DaEnTrplnWall::OFFSET_MODEL_HOLDER, 0x544);
+        assert_eq!(DaEnTrplnWall::OFFSET_OFFSET_X, 0x550);
+        assert_eq!(DaEnTrplnWall::OFFSET_OFFSET_Y, 0x554);
+        assert_eq!(DaEnTrplnWall::OFFSET_ANIMATOR, 0x558);
+        assert_eq!(DaEnTrplnWall::OFFSET_UNK_628, 0x628);
     }
 
     #[test]
