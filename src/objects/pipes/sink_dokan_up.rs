@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaSinkDokanUp};
 
 
 /// Paints a vertical run of 16x16 tiles for the `0x8080DF54` draw slot.
@@ -42,7 +43,7 @@ use crate::game::layouts::{DBaseActor};
 pub unsafe fn fn_807373b0(this: usize) {
     let x = DBaseActor::at(this).pos().x() - 8.0;
     let mut y = DBaseActor::at(this).pos().y() - 8.0;
-    let idx = (platform::read_i32(this + 0x63C) as usize) * 4;
+    let idx = (DaSinkDokanUp::at(this).unk_63c() as usize) * 4;
 
     // observed: the blit takes `(manager, x, -y, 0, tile_id & 0xFFFF)`; `x` and
     // `y` reach the callee as 16.4 fixed point (`fctiwz`, then `& 0xFFFF`).
@@ -59,10 +60,10 @@ pub unsafe fn fn_807373b0(this: usize) {
         );
     };
 
-    if platform::read_f32(this + 0x648) == 0.0 {
+    if DaSinkDokanUp::at(this).unk_648() == 0.0 {
         top(crate::platform::rel(0x807C_DB18), x, y);
         top(crate::platform::rel(0x807C_DB24), 16.0 + x, y);
-    } else if platform::read_f32(this + 0x644) == platform::read_f32(this + 0x648) {
+    } else if DaSinkDokanUp::at(this).unk_644() == DaSinkDokanUp::at(this).unk_648() {
         // observed: 0x807374B4 - `(u8)0x80070BF0(x, y, 0) != 4` returns without
         // painting the strip.
         if (call_f32x2_u32(0x8007_0BF0, x, y, 0) & 0xFF) != 4 {
@@ -79,7 +80,7 @@ pub unsafe fn fn_807373b0(this: usize) {
     // observed: 0x80737608 pre-computes the two integer x coordinates once.
     let xi0 = x as i32;
     let xi1 = (16.0 + x) as i32;
-    while y > 16.0 + (platform::read_f32(this + 0x550) - platform::read_f32(this + 0x644)) {
+    while y > 16.0 + (DaSinkDokanUp::at(this).unk_550() - DaSinkDokanUp::at(this).unk_644()) {
         y -= 16.0;
         let tile0 = platform::read_u32(crate::platform::rel(0x807C_DB48) + idx) & 0xFFFF;
         abi_call5!(
@@ -145,5 +146,5 @@ pub unsafe fn fn_80737270(this: usize) {
         steps += 1;
     }
 
-    platform::write_f32(this + 0x64C, 16.0 * steps as f32);
+    DaSinkDokanUp::at(this).set_unk_64c(16.0 * steps as f32);
 }
