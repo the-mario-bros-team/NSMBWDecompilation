@@ -1,0 +1,8 @@
+# Phase 2 scenes the other lists do not reach: four players, pause, the World 1 map menus and the
+# remaining power-ups. scripts/rust-sweep.ps1 -Scenes scripts/scenes/d.txt
+four-players fresh --press-file <repo>\scripts\1-1-4p.press --frames 11000
+pause-1-1 map --course 1-1 --frames 1900 --press-file <repo>\scripts\scenes\pause.press
+menus-w1 fresh --press-file <repo>\scripts\scenes\menus.press --frames 8200
+pu-big-1-1 map --course 1-1 env:NSMBW_POWER_UP=1 --press 6320:shake:2 --press 6500:shake:2 --press 6700:shake:2 --press 6900:shake:2
+pu-fire-1-1 map --course 1-1 env:NSMBW_POWER_UP=2 --press 6300:1:2 --press 6400:1:2 --press 6500:1:2 --press 6600:1:2 --press 6700:1:2 --press 6800:1:2 --press 6900:1:2 --press 6320:shake:2 --press 6700:shake:2
+pu-propeller-1-1 map --course 1-1 env:NSMBW_POWER_UP=4 --press 6320:shake:2 --press 6420:shake:2 --press 6520:shake:2 --press 6620:shake:2 --press 6720:shake:2 --press 6820:shake:2 --press 6920:shake:2
