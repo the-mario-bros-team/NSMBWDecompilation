@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl802EE5E8};
 use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{ActorManager, ContactRec, DBaseActor, DEn, DaEnJimenPakkunBase};
 use crate::platform::GuestLocal;
@@ -816,14 +817,14 @@ pub unsafe fn da_en_jimen_pakkun_base_set_death_info_quake(this: usize, mode: u3
 
     en.set_death_pending(1);
     en.set_death_speed_x(read_f32(BLOCK_802EE5E8_A));
-    en.set_death_speed_y(read_f32(BLOCK_802EE5E8_A + 0x04));
+    en.set_death_speed_y(Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_4());
     en.set_death_fall_limit(read_f32(F32_SDA2_6DA8));
     en.set_death_accel(read_f32(F32_SDA2_6DB0));
-    en.set_death_state(platform::read_u32(BLOCK_802EE5E8_A + 0x10));
+    en.set_death_state(Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_10());
     en.set_death_unk_428(kind);
-    en.set_death_unk_42c(platform::read_u32(BLOCK_802EE5E8_A + 0x18));
+    en.set_death_unk_42c(Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_18());
     en.set_death_variant(crate::game::layouts::DActor::at(this as usize).facing());
-    en.set_death_killer_slot((platform::read_u32(BLOCK_802EE5E8_A + 0x1C) >> 16) as u8);
+    en.set_death_killer_slot((Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_1c() >> 16) as u8);
 }
 
 /// Starts the dead clip with a full blend, runs the two state virtuals, plays the death effect for

@@ -1,0 +1,19 @@
+{
+  "name": "Tbl8042BB20_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "arr_0",
+      "stride": 4
+    },
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_0_u32x4",
+      "stride": 4
+    }
+  ]
+}

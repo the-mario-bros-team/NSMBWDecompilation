@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl807CA950, Tbl807CA958, Tbl807F5080, Tbl807F508C, Tbl8082C138};
 use crate::game::layouts::{DBase};
 use crate::game::layouts::{DActor, DBaseActor, DCc, DaKazanRock, FBase, KazanRockGround, KazanRockHitTarget, KazanRockHolder};
 use crate::platform::GuestLocal;
@@ -325,7 +326,7 @@ pub unsafe fn kazan_rock_load_model_and_clip_806b1730(actor: usize) {
     rock.set_unk_3ec(resource);
 
     let variant = rock.unk_464() as usize;
-    let pane = platform::read_u32(rel(0x807F_5080) + variant * 4);
+    let pane = Tbl807F5080::at(rel(0x807F_5080)).arr_0(variant);
     let model = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
     let mut model_binding = GuestLocal::new([model]);
     abi_call6!(
@@ -339,7 +340,7 @@ pub unsafe fn kazan_rock_load_model_and_clip_806b1730(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, rock.unk_3f0_addr() as usize);
 
-    let animation_pane = platform::read_u32(rel(0x807F_508C) + variant * 4);
+    let animation_pane = Tbl807F508C::at(rel(0x807F_508C)).arr_0(variant);
     let animation = abi_call2!(0x8023_A190, actor + 0x3EC, animation_pane);
     let mut clip_binding = GuestLocal::new([model]);
     let mut clip_source = GuestLocal::new([animation]);
@@ -600,7 +601,7 @@ pub unsafe fn kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b
 
     if !fbase.delete_request() {
         let variant = rock.unk_464() as usize;
-        let sound = platform::read_u32(rel(0x8082_C138) + variant * 4);
+        let sound = Tbl8082C138::at(rel(0x8082_C138)).arr_0(variant);
         let mut sample = GuestLocal::new([0u32; 3]);
         abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, body.pos().addr as usize);
         abi_call4!(
@@ -703,9 +704,9 @@ pub unsafe fn kazan_rock_spawn_smoke_and_grain_806b1c90(actor: usize) {
         rock.unk_474(),
         platform::read_f32(rel(0x807C_A948)) + body.pos().z(),
     ]);
-    let smoke_scale = platform::read_u32(rel(0x807C_A950) + variant * 4);
+    let smoke_scale = Tbl807CA950::at(rel(0x807C_A950)).arr_0(variant);
     let mut smoke = GuestLocal::new([smoke_scale; 3]);
-    let grain_scale = platform::read_u32(rel(0x807C_A958) + variant * 4);
+    let grain_scale = Tbl807CA958::at(rel(0x807C_A958)).arr_0(variant);
     let mut grain = GuestLocal::new([grain_scale; 3]);
 
     abi_call5!(

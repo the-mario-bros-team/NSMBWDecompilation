@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B30DC8, Tbl80B603E0, Tbl80B603E8, Tbl80B60418, Tbl80B60420};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnPolter};
@@ -579,9 +580,9 @@ pub unsafe fn da_en_polter_execute_state_up_swing(this: usize) {
     // 1. vertical bob.
     let bob = ((pol.bob_phase() as u16) as i16).wrapping_add(0x240);
     pol.set_bob_phase((bob as u16) as i16);
-    let theta = w142_qr3_u16(this + 0x6BA) * read_f32(rel(W142_TABLE_80B30DC8) + 0xC0);
+    let theta = w142_qr3_u16(this + 0x6BA) * Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_c0();
     let ramp = pol.bob_base()
-        + read_f32(rel(W142_TABLE_80B30DC8) + 0xAC) * w141_sin16(theta);
+        + Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_ac() * w141_sin16(theta);
     pol.set_height(ramp);
     let base_y = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x3C);
     body.pos().set_y(base_y - ramp);
@@ -599,12 +600,12 @@ pub unsafe fn da_en_polter_execute_state_up_swing(this: usize) {
 
     let mode = pol.variant();
     let step = if mode == 0 {
-        read_f32(rel(W142_TABLE_80B30DC8) + 0xD4)
+        Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_d4()
     } else {
-        read_f32(rel(W142_TABLE_80B30DC8) + 0x44)
+        Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_44()
     };
     let steer = pol.steer_x();
-    if (steer - tx).abs() > read_f32(rel(W142_TABLE_80B30DC8) + 0xAC) {
+    if (steer - tx).abs() > Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_ac() {
         if steer <= tx {
             pol.set_steer_x(steer + step);
         } else {
@@ -615,11 +616,11 @@ pub unsafe fn da_en_polter_execute_state_up_swing(this: usize) {
     // 3. lateral sweep.
     let sweep = ((pol.sweep_phase() as u16) as i16).wrapping_add(0x300);
     pol.set_sweep_phase((sweep as u16) as i16);
-    let theta2 = w142_qr3_u16(this + 0x6BC) * read_f32(rel(W142_TABLE_80B30DC8) + 0xC0);
+    let theta2 = w142_qr3_u16(this + 0x6BC) * Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_c0();
     let amp = if mode == 0 {
-        read_f32(rel(W142_TABLE_80B30DC8) + 0xD0)
+        Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_d0()
     } else {
-        read_f32(rel(W142_TABLE_80B30DC8) + 0x40)
+        Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_40()
     };
     let x = pol.steer_x() + amp * w141_cos16(theta2);
     body.pos().set_x(x);
@@ -637,7 +638,7 @@ pub unsafe fn da_en_polter_execute_state_up_swing(this: usize) {
         let mut d = GuestLocal::new([
             p[0] - x,
             p[1] - body.pos().y(),
-            read_f32(rel(W142_TABLE_80B30DC8) + 0xBC),
+            Tbl80B30DC8::at(rel(W142_TABLE_80B30DC8)).unk_bc(),
         ]);
         let _ = platform::in_frame(rel(0x80AE_4410u32), || polter_chase_z_angle_toward_vector_80ae4410(this, d.as_mut_ptr() as usize, 0x200));
         platform::in_frame(rel(0x80AE_4380u32), || polter_oscillate_x_angle_by_ramp_80ae4380(this));
@@ -1282,7 +1283,7 @@ pub unsafe fn polter_create_models_and_anims_80ae3c60(actor: usize) {
     let block = GuestLocal::new(call2(
         RES_FILE_GET_RES_MDL,
         pol.res_file_addr(),
-        platform::read_u32(rel(0x80B6_03E0) + variant * 4),
+        Tbl80B603E0::at(rel(0x80B6_03E0)).arr_0(variant),
     ));
     call6(
         MDL_CREATE,
@@ -1298,7 +1299,7 @@ pub unsafe fn polter_create_models_and_anims_80ae3c60(actor: usize) {
     let block_damage = call2(
         RES_FILE_GET_RES_ANM_CLR,
         pol.res_file_addr(),
-        platform::read_u32(rel(0x80B6_03E8) + variant * 4),
+        Tbl80B603E8::at(rel(0x80B6_03E8)).arr_0(variant),
     );
     let block_pair = GuestLocal::new([*block, block_damage]);
     call6(
@@ -1326,7 +1327,7 @@ pub unsafe fn polter_create_models_and_anims_80ae3c60(actor: usize) {
     let light_anim = call2(
         RES_FILE_GET_RES_ANM_CHR,
         pol.res_file_addr(),
-        platform::read_u32(rel(0x80B6_0418) + variant * 4),
+        Tbl80B60418::at(rel(0x80B6_0418)).arr_0(variant),
     );
     // observed 0x80AE3D48 `mr r27,r3` (the 0x80239E30 "pol_light" result) and
     // 0x80AE3D98 `stw r27,0x1c(r1)`: the pair starts from the light model.
@@ -1357,7 +1358,7 @@ pub unsafe fn polter_create_models_and_anims_80ae3c60(actor: usize) {
     let light2 = call2(
         RES_FILE_GET_RES_ANM_TEX_SRT,
         pol.res_file_addr(),
-        platform::read_u32(rel(0x80B6_0420) + variant * 4),
+        Tbl80B60420::at(rel(0x80B6_0420)).arr_0(variant),
     );
     // observed 0x80AE3E00 `stw r27,0x14(r1)`.
     let light2_pair = GuestLocal::new([*light, light2]);

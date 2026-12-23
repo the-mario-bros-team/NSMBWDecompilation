@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1A4};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnIgaKuribo};
@@ -313,7 +314,7 @@ pub unsafe fn da_en_iga_kuribo_execute_state_iga_turn(actor: usize) {
     }
 
     let side = act.facing() as usize;
-    let angle = platform::read_u16(DAT_8042C1A4 + side * 2) as i16 as i32 as u32;
+    let angle = Tbl8042C1A4::at(DAT_8042C1A4).arr_0(side) as i16 as i32 as u32;
     if call3(S_LIB_CHASE_ANGLE, (actor + 0x102) as u32, angle, 0x200) != 0 {
         call2(
             vmethod(actor, 0x60, 0xD4),

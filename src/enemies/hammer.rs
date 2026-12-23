@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl807C9CE0};
 use crate::game::layouts::{DActor, DBaseActor, DaHammer};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{PSMTX_TRANS};
@@ -113,7 +114,7 @@ pub unsafe fn da_hammer_initialize_state_move(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let player = act.facing() as usize;
-    body.speed().set_x(platform::read_f32(rel(0x807C_9CE0) + player * 4));
+    body.speed().set_x(Tbl807C9CE0::at(rel(0x807C_9CE0)).arr_0(player));
     body.speed().set_y(f32::from_bits(platform::read_u32(rel(0x807C_9CE8))));
     body.speed().set_z(f32::from_bits(platform::read_u32(rel(0x807C_9C8C))));
     body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(0x807C_9C8C))));

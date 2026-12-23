@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1A8, Tbl80B2EFDC, Tbl80B51D04};
 use crate::game::enemies::*;
 use crate::game::layouts::{GlobalW22Scene80429e00};
 use crate::game::layouts::{DActor, DaEnKaitenHoudai};
@@ -323,12 +324,12 @@ pub unsafe fn kaiten_houdai_step_slot_angle_80a9b870(actor: usize, slot: u32) ->
         };
         let angle_address = actor + slot as usize * 2 + 0xC38;
         let angle = read_i16(angle_address);
-        if angle == read_i16(rel(DAT_80B2EFDC) + bit * 2) {
+        if angle == Tbl80B2EFDC::at(rel(DAT_80B2EFDC)).arr_0(bit) {
             if kaiten.keyframe_lock() == 0 {
                 let mut descriptor = GuestLocal::new([
                     platform::read_u32(rel(DAT_80B51D04)),
-                    platform::read_u32(rel(DAT_80B51D04) + 4),
-                    platform::read_u32(rel(DAT_80B51D04) + 8),
+                    Tbl80B51D04::at(rel(DAT_80B51D04)).unk_4(),
+                    Tbl80B51D04::at(rel(DAT_80B51D04)).unk_8(),
                 ]);
                 call3(
                     rel(FN_80A9B1B0),
@@ -345,7 +346,7 @@ pub unsafe fn kaiten_houdai_step_slot_angle_80a9b870(actor: usize, slot: u32) ->
             } else {
                 0usize
             };
-            let delta = read_i16(DAT_8042C1A8 + step_bit * 2);
+            let delta = Tbl8042C1A8::at(DAT_8042C1A8).arr_0(step_bit);
             platform::write_u16(angle_address, angle.wrapping_add(delta) as u16);
         }
     }
@@ -486,7 +487,7 @@ pub unsafe fn kaiten_houdai_change_slot_state_ptmf_if_different_80a9b1b0(actor: 
 
     if call1(W118_FN_802DCBC0, record as u32) != 0 {
         if call1(PTMF_TEST, record as u32) != 0 {
-            platform::write_u8(actor + slot + 0xC88, 0xFF);
+            DaEnKaitenHoudai::at(actor).set_arr_c88(slot, 0xFF);
             // observed: r12 = actor + 0xB04 + 12 * slot, r3 = actor, r4 = slot.
             let _ = interface_call2::<u32>(kaiten.keyframes_addr() as usize, actor as u32, (slot * 12) as u32, slot as u32);
         }
@@ -494,7 +495,7 @@ pub unsafe fn kaiten_houdai_change_slot_state_ptmf_if_different_80a9b1b0(actor: 
         KaitenKeyframe::at(record).set_unk_0(platform::read_u32(vector));
         platform::write_u32(base + 0xB08, second);
         platform::write_u32(base + 0xB0C, platform::read_u32(vector + 8));
-        platform::write_u8(actor + slot + 0xC88, 0);
+        DaEnKaitenHoudai::at(actor).set_arr_c88(slot, 0);
         // observed: same record dispatch as the branch above.
         let _ = interface_call2::<u32>(kaiten.keyframes_addr() as usize, actor as u32, (slot * 12) as u32, slot as u32);
     }
@@ -560,10 +561,10 @@ pub unsafe fn kaiten_houdai_step_armed_slot_models_and_anims_80a9b310(actor: usi
     let mut animation = kaiten.anims_addr() as usize;
     let mut index = 0;
     while index < count {
-        if platform::read_u8(actor + index + 0xC58) != 0 {
+        if DaEnKaitenHoudai::at(actor).arr_c58(index) != 0 {
             call1(vmethod(holder, 0, 0x1C), holder as u32);
             if call1(FANM_IS_STOP, animation as u32) != 0 {
-                platform::write_u8(actor + index + 0xC58, 0);
+                DaEnKaitenHoudai::at(actor).set_arr_c58(index, 0);
                 call2_f64(
                     FANM_SET_FRAME,
                     ro_f32(F_0) as f64,
@@ -623,8 +624,8 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
         // observed: `lbz r5,0x348` / `slw r8,1,slot` / `and` / `sraw` /
         // `rlwinm 1,23,30` / `lwzx` on 0x80B2EFDC / `sth 0xC38(this+slot*2)`.
         let facing = (act.facing().wrapping_shr(slot as u32)) & 1;
-        let angle = platform::read_u16(rel(W156_TABLE_80B2EFDC) + facing as usize * 2);
-        platform::write_u16(this + slot * 2 + 0xC38, angle);
+        let angle = Tbl80B2EFDC::at(rel(W156_TABLE_80B2EFDC)).arr_0_u16x2(facing as usize);
+        DaEnKaitenHoudai::at(this).set_arr_c38(slot, angle);
         // observed: `lbz r0,0xC80` / `and` / `sraw` / `bne` past the timer arm.
         if (kaiten.side_mask().wrapping_shr(slot as u32)) & 1 == 0 {
             // observed: `lwz r0,4(r3)` / `rlwinm 0,4,31,31` / `beq`.
@@ -637,7 +638,7 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                 platform::write_u8(per_slot + 0xC48, (frames * 0x20 + 0x10) as u8);
             }
         }
-        platform::write_u8(this + slot + 0xC50, 0x40);
+        DaEnKaitenHoudai::at(this).set_arr_c50(slot, 0x40);
         platform::write_u8(per_slot + 0xC88, state.wrapping_add(1) as u8);
         return;
     }
@@ -762,7 +763,7 @@ pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usi
                                     vector.as_mut_ptr() as u32,
                                     0,
                                 );
-                                platform::write_u8(this + slot + 0xC58, 1);
+                                DaEnKaitenHoudai::at(this).set_arr_c58(slot, 1);
                                 let _ = w155_call_fu(
                                     FANM_SET_FRAME,
                                     ro_f32(F_0),

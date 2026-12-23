@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B2E304, Tbl80B2EB2C, Tbl80B2EB30};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnJugem};
@@ -903,7 +904,7 @@ pub unsafe fn da_en_jugem_execute_state_cloud_move(this: usize) {
     // 0x80B2EB30 by `+0x348` (or the player's `+0x1540`) and passes 0x400/0x800.
     if jugem.attach_mode() == 0 {
         let side = act.facing() as usize;
-        let target = platform::read_u16(rel(W156_TABLE_80B2EB2C) + side * 2) as i16;
+        let target = Tbl80B2EB2C::at(rel(W156_TABLE_80B2EB2C)).arr_0(side) as i16;
         let _ = call3(S_LIB_CHASE_8015F340, (this + 0x102) as u32, target as i32 as u32, 0x200);
     } else {
         let mut side = act.facing() as usize;
@@ -912,7 +913,7 @@ pub unsafe fn da_en_jugem_execute_state_cloud_move(this: usize) {
             side = platform::read_u8(player + 0x1540) as usize;
             limit = 0x800;
         }
-        let target = platform::read_u16(rel(W156_TABLE_80B2EB30) + side * 2) as i16;
+        let target = Tbl80B2EB30::at(rel(W156_TABLE_80B2EB30)).arr_0(side) as i16;
         let _ = call3(S_LIB_CHASE_8015F340, (this + 0x102) as u32, target as i32 as u32, limit);
     }
 
@@ -1281,7 +1282,7 @@ pub unsafe fn lakitu_set_speed_target_x_by_side_80a921f0(actor: usize, player_in
         (actor_x as f64 > reference) as u32
     };
 
-    body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_2_2) + side as usize * 4)));
+    body.speed_target().set_x(f32::from_bits(Tbl80B2E304::at(rel(F_2_2)).arr_0(side as usize)));
 }
 
 /// Counts down the countdown and advances tick_flags on each call, mirrors one flag bit to a base
