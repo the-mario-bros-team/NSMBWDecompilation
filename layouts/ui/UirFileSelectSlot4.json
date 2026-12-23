@@ -1,0 +1,20 @@
+{
+  "name": "UirFileSelectSlot4",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dd8"
+    },
+    {
+      "offset": 3662,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e4e"
+    }
+  ]
+}

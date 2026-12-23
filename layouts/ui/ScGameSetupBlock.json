@@ -1,0 +1,20 @@
+{
+  "name": "ScGameSetupBlock",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 3548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ddc"
+    },
+    {
+      "offset": 3657,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_e49"
+    }
+  ]
+}

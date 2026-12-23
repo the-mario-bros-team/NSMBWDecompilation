@@ -10,6 +10,9 @@ use crate::game::layouts::{DScMulti, DScene};
 use crate::game::layouts::{GXRenderModeObj};
 use crate::game::layouts::{DYesNoWindow};
 use crate::game::layouts::{ScMultiHolder};
+use crate::game::layouts::{UirScMultiScene};
+use crate::game::layouts::{UirScMultiPad};
+use crate::game::layouts::{UirScMultiWorld};
 
 
 /// Constructs a `dScMulti_c` screen in place.
@@ -186,8 +189,9 @@ pub unsafe fn fn_807ad1b0(object: usize, free: i32) -> usize {
 /// medium - the strides, mask and index swap are literal; the two-byte output
 /// layout of `0x8062ED90` is inferred from the stack order in the export.
 pub unsafe fn sc_multi_initialize_state_fade_in_end_wait(scene: usize) {
+    let scene_fields = UirScMultiScene::at(scene);
     let screen = platform::read_u32(0x8042_9F7C) as usize;
-    let holder = platform::read_u32(scene + 0xBC) as usize;
+    let holder = scene_fields.unk_bc() as usize;
     let holder_view = ScMultiHolder::at(holder);
     let saved = holder_view.unk_500();
 
@@ -296,7 +300,8 @@ pub unsafe fn sc_multi_execute_state_return_title_final_confirm(screen: usize) {
             + platform::read_u32(0x8042_A464) as usize * 4
             + 4,
     ) as usize;
-    let input = platform::read_u32(pad + 0x1C);
+    let pad_fields = UirScMultiPad::at(pad);
+    let input = pad_fields.unk_1c();
 
     if (multi.selected_row() as i32) == 1 && (input & 4) != 0 {
         multi.set_selected_row(0);
@@ -747,9 +752,10 @@ pub unsafe fn fn_807adb90(this: usize) {
 pub unsafe fn fn_807ada10(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
+    let world_fields = UirScMultiWorld::at(world);
     let light = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E0A4u32), crate::platform::rel(0x8081_E060u32));
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_fields.unk_14() as usize;
     let lightmap = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E0A4u32), crate::platform::rel(0x8081_E078u32));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, course) as usize;
@@ -1053,7 +1059,8 @@ pub unsafe fn fn_807acd90() -> u32 {
 /// # Confidence
 /// high - the resource id, the four arguments and the store are literal.
 pub unsafe fn fn_807acf30(scene: usize) -> u32 {
+    let scene_fields = UirScMultiScene::at(scene);
     let handle = abi_call4!(0x8016_2B00, 0x2CF, scene, 0, 0);
-    platform::write_u32(scene + 0xB8, handle);
+    scene_fields.set_unk_b8(handle);
     1
 }

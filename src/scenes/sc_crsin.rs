@@ -10,6 +10,17 @@ use crate::game::layouts::{DScCrsin, DScene, FBase};
 use crate::game::layouts::{DInfo};
 use crate::game::layouts::{DCdFile};
 use crate::game::layouts::{ScCrsinPlayer};
+use crate::game::layouts::{ScCrsinSlot};
+use crate::game::layouts::{ScCrsinRecord};
+use crate::game::layouts::{ScCrsinSoundRecord};
+use crate::game::layouts::{UirScCrsinGlobal};
+use crate::game::layouts::{UirScCrsinSlot2};
+use crate::game::layouts::{UirScCrsinHead};
+use crate::game::layouts::{UirScCrsinNode};
+use crate::game::layouts::{UirScCrsinFirst};
+use crate::game::layouts::{UirScCrsinManager};
+use crate::game::layouts::{UirScCrsinManager2};
+use crate::game::layouts::{UirScCrsinSecond};
 
 
 /// Constructs the object whose class vtable is `0x8081EEB8`.
@@ -483,13 +494,15 @@ pub unsafe fn sc_crsin_execute_state_load_course_proc(actor: usize) {
     abi_call1!(0x8008_EB20, platform::read_u32(0x8037_7C48));
     abi_call1!(0x8008_EC40, platform::read_u32(0x8042_9E98));
     let mut slot = platform::read_u32(0x8042_9E98) as usize;
-    if platform::read_i32(slot + 0x2C) == 0 {
+    let slot_view = ScCrsinSlot::at(slot);
+    if slot_view.unk_2c() == 0 {
         slot = 0;
     }
     if slot != 0 {
         let record = platform::read_u32(slot + 0x0C) as usize;
-        platform::write_u32(0x8042_A220, platform::read_u8(record + 0x12) as u32);
-        platform::write_u8(0x8042_A21F, (platform::read_u8(record + 0x0C) != 0) as u8);
+        let record_view = ScCrsinRecord::at(record);
+        platform::write_u32(0x8042_A220, record_view.unk_12() as u32);
+        platform::write_u8(0x8042_A21F, (record_view.unk_c() != 0) as u8);
     }
     vmethod1(actor + 0x74, 0x18, crate::platform::rel(0x8083_3D68));
 }
@@ -795,7 +808,8 @@ pub unsafe fn sc_crsin_execute_state_disp_end_check(actor: usize) {
         return;
     }
     let global = platform::read_u32(0x8042_A2D8) as usize;
-    if platform::read_u8(global + 0xB8E) != 0 {
+    let global_fields = UirScCrsinGlobal::at(global);
+    if global_fields.unk_b8e() != 0 {
         return;
     }
     if (crsin.unk_3b8() as i32) != 0 {
@@ -803,7 +817,8 @@ pub unsafe fn sc_crsin_execute_state_disp_end_check(actor: usize) {
             + platform::read_u32(0x8042_A464) as usize * 4
             + 4;
         let slot = platform::read_u32(player) as usize;
-        if platform::read_u32(slot + 0x1C) & 0x0F0F == 0 {
+        let slot_fields = UirScCrsinSlot2::at(slot);
+        if slot_fields.unk_1c() & 0x0F0F == 0 {
             return;
         }
     }
@@ -897,20 +912,22 @@ pub unsafe fn sc_crsin_execute_state_init_sound_proc(this: usize) {
     }
     if row == 0xFF {
         let head = DCdFile::at(entry as usize).unk_c() as usize;
-        row = platform::read_u8(head + 0x10) as u32;
+        let head_fields = UirScCrsinHead::at(head);
+        row = head_fields.unk_10() as u32;
     }
 
     let record = abi_call2!(0x8008_E3D0, entry, row) as usize;
+    let sound_view = ScCrsinSoundRecord::at(record);
     let bank = abi_call2!(
         0x8008_E5C0,
         entry,
-        platform::read_u8(record + 0x0D) as u32
+        sound_view.unk_d() as u32
     );
     abi_call1!(0x8006_A240, bank & 0xFF);
     let layer = abi_call2!(
         0x8008_E5F0,
         entry,
-        platform::read_u8(record + 0x0D) as u32
+        sound_view.unk_d() as u32
     );
     abi_call1!(0x8006_A260, layer & 0xF);
     abi_call2!(
@@ -933,7 +950,7 @@ pub unsafe fn sc_crsin_execute_state_init_sound_proc(this: usize) {
             if node != 0 {
                 let count = DCdFile::at(table as usize).unk_9c();
                 for _ in 0..count {
-                    abi_call1!(0x8006_A750, platform::read_u8(node + 0x16));
+                    abi_call1!(0x8006_A750, UirScCrsinNode::at(node).unk_16());
                     node += 0x18;
                 }
             }
@@ -997,20 +1014,24 @@ pub unsafe fn sc_crsin_execute_state_res_wait_proc2(this: usize) {
             let managers = platform::read_u32(0x8042_A028) as usize;
             for slot in 0..2usize {
                 let first = 0x8035_4E50 + slot * 8;
+                let first_fields = UirScCrsinFirst::at(first);
                 let second = 0x8035_4E60 + slot * 8;
-                platform::write_u32(first, 1);
+                let second_fields = UirScCrsinSecond::at(second);
+                first_fields.set_unk_0(1);
                 let manager = platform::read_u32(managers + 4 + slot * 8) as usize;
-                platform::write_u8(manager + 0x54, 1);
-                let index = platform::read_u32(second) as usize;
+                let manager_fields = UirScCrsinManager::at(manager);
+                manager_fields.set_unk_54(1);
+                let index = second_fields.unk_0() as usize;
                 platform::write_u32(0x8035_4E70 + index * 4, 1);
                 if platform::read_i32(0x8035_4E90 + index * 4) < 5 {
                     platform::write_i32(0x8035_4E90 + index * 4, 5);
                 }
-                platform::write_u32(first + 4, 1);
+                first_fields.set_unk_4(1);
                 platform::write_u32(0x8035_4E80 + index * 4, 0);
                 let manager = platform::read_u32(managers + 8 + slot * 8) as usize;
-                platform::write_u8(manager + 0x54, 1);
-                let index = platform::read_u32(second + 4) as usize;
+                let manager_fields_2 = UirScCrsinManager2::at(manager);
+                manager_fields_2.set_unk_54(1);
+                let index = second_fields.unk_4() as usize;
                 platform::write_u32(0x8035_4E70 + index * 4, 1);
                 if platform::read_i32(0x8035_4E90 + index * 4) < 5 {
                     platform::write_i32(0x8035_4E90 + index * 4, 5);

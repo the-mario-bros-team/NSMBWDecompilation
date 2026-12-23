@@ -12,6 +12,7 @@ mod from_actor {
     use crate::game::actor::*;
     use crate::game::layouts::{DSmallScore};
     use crate::game::layouts::{LytPane};
+    use crate::game::layouts::{UirSmallScoreCounterObject};
 
 
 // ===========================================================================
@@ -61,7 +62,8 @@ pub unsafe fn small_score_scissor_mask_set(this: usize) {
     // non-zero, so the scissor values are only computed when it is zero.
     if !active {
         let counter_object = platform::read_u32(SDA_FRAME_COUNTER_PTR) as usize;
-        let counter = platform::read_u16(counter_object + 0x06) as f32;
+        let counter_object_fields = UirSmallScoreCounterObject::at(counter_object);
+        let counter = counter_object_fields.unk_6() as f32;
         local_1c = score.unk_1c8();
         local_20 = score.unk_1c4();
         // observed: 0.5 * (counter - this[+0x1C8]), computed in single
@@ -161,6 +163,7 @@ mod from_hud {
     use crate::game::layouts::{DSmallScore};
     use crate::game::layouts::{LytPane};
     use crate::game::layouts::{SmallScoreColor};
+    use crate::game::layouts::{UirSmallScoreEntry, UirSmallScorePosition};
 
 
 // ===========================================================================
@@ -569,11 +572,12 @@ pub unsafe fn small_score_set_player100_color(this: usize, index: u32) {
     let record = platform::call1(vtable_method(owner, 0, 0x68), owner as u32) as usize;
     let color_view = SmallScoreColor::at(record);
     let entry = DAT_80351ED0 + index as usize * 4;
+    let entry_fields = UirSmallScoreEntry::at(entry);
 
-    color_view.set_unk_18(platform::read_u8(entry) as u16);
-    color_view.set_unk_1a(platform::read_u8(entry + 1) as u16);
-    color_view.set_unk_1c(platform::read_u8(entry + 2) as u16);
-    color_view.set_unk_1e(platform::read_u8(entry + 3) as u16);
+    color_view.set_unk_18(entry_fields.unk_0() as u16);
+    color_view.set_unk_1a(entry_fields.unk_1() as u16);
+    color_view.set_unk_1c(entry_fields.unk_2() as u16);
+    color_view.set_unk_1e(entry_fields.unk_3() as u16);
 }
 
 /// Advances the coin-pop-up counter animation and selects the next digit
@@ -735,6 +739,7 @@ pub unsafe fn small_score_set_normal_or_blue_color(this: usize) {
 /// # Confidence
 /// high - every load and store is observed; the flag bit is unnamed.
 pub unsafe fn small_score_create_small_score(this: usize, position: usize, mode: i32, value: u32) {
+    let position_fields = UirSmallScorePosition::at(position);
     let score = DSmallScore::at(this);
     let pane = score.unk_1d4() as usize;
     LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
@@ -744,8 +749,8 @@ pub unsafe fn small_score_create_small_score(this: usize, position: usize, mode:
     }
 
     let zero = platform::read_u32(F32_SDA2_ZERO);
-    let x = platform::read_u32(position);
-    let y = platform::read_u32(position + 4);
+    let x = position_fields.unk_0();
+    let y = position_fields.unk_4();
 
     score.set_unk_1fc((mode) as u32);
     score.set_unk_208(value);

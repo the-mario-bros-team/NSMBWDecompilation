@@ -1,0 +1,14 @@
+{
+  "name": "UirMenuChildObject",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f4"
+    }
+  ]
+}

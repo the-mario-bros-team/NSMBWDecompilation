@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::actor::*;
+use crate::game::layouts::{UirProcShareProcThis};
 
 
 /// Constructor variant that first prepares a sub-object at `this+8`, then runs
@@ -37,6 +38,7 @@ use crate::game::actor::*;
 /// # Confidence
 /// high - the call order, operands and conditional store are explicit.
 pub unsafe fn proc_share_proc_create(this: usize, param_2: u32, param_3: u32) -> bool {
+    let this_fields = UirProcShareProcThis::at(this);
     // observed 0x8000F280: `0x8016A690(this + 8, param_3, 0x20)`.
     call3(FN_8016A690, (this + 8) as u32, param_3, 0x20);
 
@@ -46,7 +48,7 @@ pub unsafe fn proc_share_proc_create(this: usize, param_2: u32, param_3: u32) ->
 
     if ok != 0 {
         // observed 0x8000F2A0: store param_2 at +0x24 only on success.
-        platform::write_u32(this + 0x24, param_2);
+        this_fields.set_unk_24(param_2);
     }
 
     ok != 0

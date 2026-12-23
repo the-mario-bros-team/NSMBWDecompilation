@@ -1,0 +1,14 @@
+{
+  "name": "UirHudRecord2",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 10872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2a78"
+    }
+  ]
+}

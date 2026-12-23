@@ -10,6 +10,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayDate};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{ModelPlayDateChild};
+use crate::game::layouts::{UirModelPlayDateA};
 
 
 /// Constructs a `dModelPlayBase_c` screen in place.
@@ -334,8 +335,9 @@ pub unsafe fn fn_80626db0(this: usize) {
         pane_selected(model_play_date.unk_270() as usize, false);
     } else {
         let a = model_play_date.unk_264() as usize;
+        let a_fields = UirModelPlayDateA::at(a);
         pane_selected(a, true);
-        platform::write_u8(a + 0xB8, 0xFF);
+        a_fields.set_unk_b8(0xFF);
         let b = model_play_date.unk_270() as usize;
         let child_view = ModelPlayDateChild::at(b);
         pane_selected(b, true);

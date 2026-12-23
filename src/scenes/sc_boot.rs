@@ -7,6 +7,10 @@
 
 use crate::game::boot_scene::*;
 use crate::game::layouts::{DScBoot, DScene};
+use crate::game::layouts::{ScBootSave};
+use crate::game::layouts::{UirScBootSaveManager};
+use crate::game::layouts::{UirScBootWindow};
+use crate::game::layouts::{UirScBootResource};
 
 
 /// Loads `save_icon.bti`, or routes the boot scene to the error fade.
@@ -40,7 +44,8 @@ pub unsafe fn load_save_icon(boot: usize) {
     }
 
     let save_manager = read_global_word(G_SAVE_MANAGER) as usize;
-    if read_word(save_manager, 0x78) == 0 {
+    let save_manager_fields = UirScBootSaveManager::at(save_manager);
+    if save_manager_fields.unk_78() == 0 {
         let loaded = platform::call3(
             FN_800DF180,
             read_global_word(G_ARCHIVE_MANAGER).wrapping_add(4),
@@ -240,10 +245,11 @@ pub unsafe fn dsc_boot_update_reset(boot: usize) {
     let manager = read_global_word(G_PLAYER_MANAGER) as usize;
     let players = vcall0(manager, 0x10);
     let save_object = boot_view.unk_fc() as usize;
+    let save_view = ScBootSave::at(save_object);
 
     if players == 0
         && save_object != 0
-        && read_byte(save_object, 0x208) != 0
+        && save_view.unk_208() != 0
     {
         let progress = read_global_word(G_SAVE_PROGRESS) as usize;
         // +0xB00: pending save-progress counter.
@@ -259,14 +265,15 @@ pub unsafe fn dsc_boot_update_reset(boot: usize) {
             change_state(boot + 0x74, BOOT_STATE_PROC_END);
 
             let window = boot_view.unk_f4() as usize;
+            let window_fields = UirScBootWindow::at(window);
             let _ = platform::call2(
                 FN_8010C780,
                 read_global_word(G_SAVE_BANNER_HANDLE),
                 0,
             );
             // +0x295: window-open flag; +0x209: save/controller busy flag.
-            write_byte(window, 0x295, 0);
-            write_byte(save_object, 0x209, 0);
+            window_fields.set_unk_295(0);
+            save_view.set_unk_209(0);
             change_state(boot + 0xB0, BOOT_STATE_RESET_WAIT);
         }
     }
@@ -372,8 +379,9 @@ pub unsafe fn sc_boot_initialize_state_reset_wait(boot: usize) {
     boot_view.set_reset_started(0);
 
     let resource = boot_view.unk_f0() as usize;
+    let resource_fields = UirScBootResource::at(resource);
     // observed: 500 decimal = 0x1F4.
-    let object = read_word(resource, 0x1F4) as usize;
+    let object = resource_fields.unk_1f4() as usize;
     call_f64_u32(FN_801637D0, scale, read_word(object, 0));
     let _ = platform::call1(FN_801644D0, object as u32);
 }

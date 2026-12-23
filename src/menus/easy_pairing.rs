@@ -13,6 +13,9 @@ use crate::game::layouts::{EasyPairingSlot};
 use crate::game::layouts::{EasyPairingSystem};
 use crate::game::layouts::{EasyPairingState};
 use crate::game::layouts::{EasyPairingText};
+use crate::game::layouts::{UirEasyPairingObject};
+use crate::game::layouts::{UirEasyPairingRecord};
+use crate::game::layouts::{UirEasyPairingHolder};
 
 
 /// Constructs a `dDrawGame_c` screen object in place.
@@ -149,7 +152,8 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
                 slot_view.set_unk_29c(10);
             }
             let object = slot_view.unk_268() as usize;
-            platform::write_u8(object + 0xB8, 0);
+            let object_fields = UirEasyPairingObject::at(object);
+            object_fields.set_unk_b8(0);
             slot_view.set_unk_28c((channels[i] as i32) as u32);
 
             abi_call3!(
@@ -202,7 +206,8 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
         let frames = platform::read_u32(0x8042_9F50) as usize;
         let player = platform::read_u32(0x8042_A464) as usize;
         let record = platform::read_u32(frames + player * 4 + 4) as usize;
-        if platform::read_u32(record + 0x1C) & 0x10 != 0 {
+        let record_fields = UirEasyPairingRecord::at(record);
+        if record_fields.unk_1c() & 0x10 != 0 {
             vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3E30));
         }
     }
@@ -794,7 +799,8 @@ pub unsafe fn fn_80613290(this: usize, slot: u32) {
             let entry_index = current as usize;
             let table = easy_pairing.layout().groups() as usize;
             let holder = platform::read_u32(table + entry_index * 0x28) as usize;
-            value = platform::read_f32(holder + 8);
+            let holder_fields = UirEasyPairingHolder::at(holder);
+            value = holder_fields.unk_8();
             break;
         }
     }

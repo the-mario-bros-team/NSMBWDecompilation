@@ -1,0 +1,14 @@
+{
+  "name": "UirMenuMenu",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 145,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_91"
+    }
+  ]
+}

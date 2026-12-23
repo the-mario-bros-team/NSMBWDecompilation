@@ -12,6 +12,11 @@ use crate::game::layouts::LytPane;
 use crate::game::layouts::{PointResultMultiRecord};
 use crate::game::layouts::{PointResultMultiRow};
 use crate::game::layouts::{PointResultMultiSource};
+use crate::game::layouts::{UirPointResultMultiEntry};
+use crate::game::layouts::{UirPointResultMultiPane};
+use crate::game::layouts::{UirPointResultMultiTable};
+use crate::game::layouts::{UirPointResultMultiTable2};
+use crate::game::layouts::{UirPointResultMultiGame};
 
 
 /// Constructs a `dPointResultDateFileFree_c` object in place.
@@ -1308,7 +1313,7 @@ pub unsafe fn point_result_multi_finalize_state_play_point_calc(screen: usize) {
         let mut entry = row_base;
         let mut column = 0usize;
         while column < 0x2A {
-            let value = platform::read_u32(entry + 0x28C) / 100;
+            let value = UirPointResultMultiEntry::at(entry).unk_28c() / 100;
             if split {
                 abi_call4!(0x800C_E620, board, row as u32, column as u32, value);
             } else {
@@ -1562,6 +1567,7 @@ pub unsafe fn point_result_multi_initialize_state_play_count_save() {
 pub unsafe fn fn_8063ba50(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let table = point_result_multi.unk_248() as usize;
+    let table_fields = UirPointResultMultiTable::at(table);
     let mut ordinal = 0i32;
     for slot in 0..4usize {
         let index = platform::read_i32(table + slot * 0x1C + 0x2E0);
@@ -1573,18 +1579,19 @@ pub unsafe fn fn_8063ba50(screen: usize) {
         let pane = platform::read_u32(
             screen + fn_8063b8d0(screen, ordinal) as usize * 4 + 0x250,
         ) as usize;
+        let pane_fields = UirPointResultMultiPane::at(pane);
         ordinal += 1;
-        let x = platform::read_f32(pane + 0x90);
+        let x = pane_fields.unk_90();
         let offset = platform::read_f32(screen + index as usize * 4 + 0x940);
         record_view.set_unk_2c(x + offset);
         // observed: the word at pane+0xA0 is copied bit-for-bit (lwz/stw).
-        record_view.set_unk_30(f32::from_bits(platform::read_u32(pane + 0xA0)));
+        record_view.set_unk_30(pane_fields.unk_a0());
         record_view.set_unk_34(0.0);
     }
     let source = point_result_multi.unk_274() as usize;
     let source_view = PointResultMultiSource::at(source);
     platform::write_u8(
-        platform::read_u32(table + 0x248) as usize + 0xB8,
+        table_fields.unk_248() as usize + 0xB8,
         source_view.unk_b9(),
     );
 }
@@ -1633,6 +1640,7 @@ pub unsafe fn fn_8063ba50(screen: usize) {
 pub unsafe fn fn_8063b900(screen: usize) {
     let point_result_multi = DPointResultMulti::at(screen);
     let table = point_result_multi.unk_244() as usize;
+    let table_fields = UirPointResultMultiTable2::at(table);
     let mut ordinal = 0i32;
     for slot in 0..4usize {
         let index = platform::read_i32(table + slot * 0x3C + 0x7E0);
@@ -1644,13 +1652,14 @@ pub unsafe fn fn_8063b900(screen: usize) {
         let pane = platform::read_u32(
             screen + fn_8063b8d0(screen, ordinal) as usize * 4 + 0x250,
         ) as usize;
+        let pane_fields = UirPointResultMultiPane::at(pane);
         ordinal += 1;
-        let x = platform::read_f32(pane + 0x90);
+        let x = pane_fields.unk_90();
         let offset = platform::read_f32(screen + index as usize * 4 + 0x940);
         record_view.set_unk_2c(x + offset);
         // observed: `lwz`/`stw` stage the word at pane+0xA0 through the frame
         // and `lfs`/`stfs` store it as an `f32`, i.e. a bit-for-bit copy.
-        record_view.set_unk_30(platform::read_f32(pane + 0xA0));
+        record_view.set_unk_30(pane_fields.unk_a0());
         record_view.set_unk_34(0.0);
     }
     let source = point_result_multi.unk_274() as usize;
@@ -1658,7 +1667,7 @@ pub unsafe fn fn_8063b900(screen: usize) {
     // observed: the tail re-loads `*(screen + 0x244)`; nothing writes it in
     // between, so the cached `table` is the same pointer.
     platform::write_u8(
-        platform::read_u32(table + 0x6E8) as usize + 0xB8,
+        table_fields.unk_6e8() as usize + 0xB8,
         source_view.unk_b9(),
     );
 }
@@ -1733,7 +1742,8 @@ pub unsafe fn point_result_multi_execute_state_play_point_calc(this: usize) {
 /// three call sites and the descriptor are literal.
 pub unsafe fn point_result_multi_execute_state_save_error(this: usize) {
     let game = platform::read_u32(0x8042_A2D8) as usize;
-    if fn_80600510() || platform::read_i32(game + 0xB00) >= 1 {
+    let game_fields = UirPointResultMultiGame::at(game);
+    if fn_80600510() || game_fields.unk_b00() >= 1 {
         return;
     }
     let system = abi_call1!(0x8010_7F10, 0);

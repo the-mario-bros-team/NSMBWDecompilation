@@ -1,0 +1,14 @@
+{
+  "name": "ScCrsinSoundRecord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DOtehonClear};
 use crate::game::layouts::DYesNoWindow;
+use crate::game::layouts::{UirOtehonClearFrameArray};
 
 
 /// Constructs the `dNumberOfPeopleChange_c` screen object.
@@ -217,7 +218,8 @@ pub unsafe fn otehon_clear_execute_state_yes_no_window_select_wait(handler: usiz
     }
 
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
-    let record = platform::read_u32(frame_array + 4) as usize;
+    let frame_array_fields = UirOtehonClearFrameArray::at(frame_array);
+    let record = frame_array_fields.unk_4() as usize;
 
     if abi_call2!(0x800B_63A0, record, 8) == 0 {
         if abi_call2!(0x800B_63A0, record, 4) == 0 {
@@ -274,7 +276,8 @@ pub unsafe fn otehon_clear_execute_state_clear_confirmation_select_wait(handler:
     }
 
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
-    let record = platform::read_u32(frame_array + 4) as usize;
+    let frame_array_fields = UirOtehonClearFrameArray::at(frame_array);
+    let record = frame_array_fields.unk_4() as usize;
 
     if abi_call2!(0x800B_63A0, record, 8) == 0 {
         if abi_call2!(0x800B_63A0, record, 4) == 0 {

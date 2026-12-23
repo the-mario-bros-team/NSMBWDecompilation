@@ -9,6 +9,8 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DStaffCreditScore};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirStaffCreditScorePlayer};
+use crate::game::layouts::{UirStaffCreditScoreRecord};
 
 
 /// Constructs the screen whose interface context is `0x808276C0` in place.
@@ -767,10 +769,12 @@ pub unsafe fn staff_credit_score_execute_state_no1_player_ki_me(this: usize) {
         for slot in 0..4usize {
             if platform::read_u8(this + slot + 0x281) != 0 {
                 let player = abi_call1!(0x8005_F900, slot);
+                let player_fields = UirStaffCreditScorePlayer::at(player as usize);
                 if player != 0 {
-                    let owner = platform::read_u32(player as usize + 0xDE8) as usize;
+                    let owner = player_fields.unk_de8() as usize;
                     let record = platform::read_u32(owner + 4) as usize;
-                    if platform::read_u32(record + 0x154) != 0 {
+                    let record_fields = UirStaffCreditScoreRecord::at(record);
+                    if record_fields.unk_154() != 0 {
                         busy = true;
                     }
                 }

@@ -10,6 +10,8 @@ use crate::game::bases::*;
 use crate::game::layouts::{DContinue};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{ContinueCard};
+use crate::game::layouts::{UirContinueSlot};
+use crate::game::layouts::{UirContinueNode};
 
 
 /// Constructs the screen whose interface context is `0x808232C0` in place.
@@ -457,11 +459,12 @@ pub unsafe fn continue_execute_state_continue_count_up(screen: usize) {
     for index in 0..4 {
         if platform::read_u8(screen + index + 0x2D8) != 0 {
             let slot = screen + index * 4 + 0x2A8;
-            let mut value = platform::read_i32(slot) + 1;
-            platform::write_i32(slot, value);
+            let slot_fields = UirContinueSlot::at(slot);
+            let mut value = slot_fields.unk_0() + 1;
+            slot_fields.set_unk_0(value);
             if value > 99 {
                 value = 99;
-                platform::write_i32(slot, 99);
+                slot_fields.set_unk_0(99);
             }
             let mut digits = 1u32;
             while value > 9 {
@@ -1017,10 +1020,11 @@ pub unsafe fn continue_set_card_position(this: usize) {
 pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32) {
     let slot = platform::read_u32(crate::platform::rel(0x807C_6908) + index as usize * 4);
     let node = platform::read_u32(owner + slot as usize * 4 + 0x284) as usize;
+    let node_fields = UirContinueNode::at(node);
 
     let scale = platform::read_f32(crate::platform::rel(0x807C_6918))
         * platform::read_f32(crate::platform::rel(0x807C_691C))
-        * platform::read_f32(node + 0x4C)
+        * node_fields.unk_4c()
         * (count as f32);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);

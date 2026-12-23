@@ -1,0 +1,26 @@
+{
+  "name": "UirPointResultDateFileRecord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1984,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_7c0"
+    },
+    {
+      "offset": 1992,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_7c8"
+    },
+    {
+      "offset": 2016,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_7e0"
+    }
+  ]
+}

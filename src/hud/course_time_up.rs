@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DCourseTimeUp};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirCourseTimeUpInterface};
 
 
 /// Constructs a `dCourseSelectMenu_c` screen in place.
@@ -311,8 +312,9 @@ pub unsafe fn fn_8060ea50(actor: usize) {
     // unknown: 0x800B37E0 post-processes the transform record.
     abi_call2!(0x800B_37E0, record.as_mut_ptr() as u32, 0);
     let interface = course_time_up.unk_20c() as usize;
+    let interface_fields = UirCourseTimeUpInterface::at(interface);
     abi_call6!(
-        platform::read_u32(interface + 0xA0) as usize,
+        interface_fields.unk_a0() as usize,
         actor + 0x20C,
         crate::platform::rel(0x807D_43C0u32), // Wm_2d_timeup
         0,

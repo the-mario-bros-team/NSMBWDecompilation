@@ -7,6 +7,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{CenterSavePosition};
 
 // Entry layout.
 const ENTRY_PREV: usize = 0x00;
@@ -61,13 +62,14 @@ pub unsafe fn spatial_list_release() {
 /// # Confidence
 /// high - checked against the listing.
 pub unsafe fn spatial_entry_store(_manager: u32, position: usize, key: u32, value: u16) {
+    let position_view = CenterSavePosition::at(position);
     let mut found = false;
     let mut node = read_u32(G_SPATIAL_LIST) as usize;
     while node != 0 {
         let entry = read_u32(node + ENTRY_SELF) as usize;
         node = read_u32(node + ENTRY_NEXT) as usize;
-        if read_f32(position) == read_f32(entry + ENTRY_POSITION)
-            && read_f32(position + 4) == read_f32(entry + ENTRY_POSITION + 4)
+        if position_view.unk_0() == read_f32(entry + ENTRY_POSITION)
+            && position_view.unk_4() == read_f32(entry + ENTRY_POSITION + 4)
             && key == read_u8(entry + ENTRY_KEY) as u32
         {
             write_u16(entry + ENTRY_VALUE, value);
@@ -86,9 +88,9 @@ pub unsafe fn spatial_entry_store(_manager: u32, position: usize, key: u32, valu
     write_u32(entry + ENTRY_NEXT, 0);
     write_u32(entry + ENTRY_SELF, entry as u32);
     platform::call2(LIST_APPEND, G_SPATIAL_LIST as u32, entry as u32);
-    write_u32(entry + ENTRY_POSITION, read_u32(position));
-    write_u32(entry + ENTRY_POSITION + 4, read_u32(position + 4));
-    write_u32(entry + ENTRY_POSITION + 8, read_u32(position + 8));
+    write_u32(entry + ENTRY_POSITION, position_view.unk_0().to_bits());
+    write_u32(entry + ENTRY_POSITION + 4, position_view.unk_4().to_bits());
+    write_u32(entry + ENTRY_POSITION + 8, position_view.unk_8());
     write_u8(entry + ENTRY_KEY, key as u8);
     write_u16(entry + ENTRY_VALUE, value);
 }

@@ -1,0 +1,26 @@
+{
+  "name": "UirLytObject",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24"
+    },
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_120"
+    }
+  ]
+}

@@ -15,6 +15,12 @@ use crate::game::layouts::{PointResultNode};
 use crate::game::layouts::{PointResultPanel};
 use crate::game::layouts::{PointResultEntry};
 use crate::game::layouts::{PointResultFollower};
+use crate::game::layouts::{UirPointResultDateFileRecord};
+use crate::game::layouts::{UirPointResultDateFileCell};
+use crate::game::layouts::{UirPointResultDateFileBase};
+use crate::game::layouts::{UirPointResultDateFileBlock};
+use crate::game::layouts::{UirPointResultDateFileRecord2};
+use crate::game::layouts::{UirPointResultDateFileOtherRecord};
 
 
 /// Constructs a `dOtehonClear_c` screen in place.
@@ -221,15 +227,15 @@ pub unsafe fn fn_80637050(screen: usize) {
         // observed: the export initialises only `local_24[0]`; the remaining
         // eight words are callee scratch, so they are zero-filled here.
         let mut scores = crate::platform::GuestLocal::new( [0i32; 9]);
-        scores[0] = platform::read_i32(record + 0x7C0);
-        let mut stars = crate::platform::GuestLocal::new( platform::read_i32(record + 0x7C8));
+        scores[0] = UirPointResultDateFileRecord::at(record).unk_7c0();
+        let mut stars = crate::platform::GuestLocal::new( UirPointResultDateFileRecord::at(record).unk_7c8());
         if 0x3E6 < scores[0] {
             scores[0] = 999;
         }
         if 0x3E6 < *stars {
             *stars = 999;
         }
-        let panel = screen + platform::read_i32(record + 0x7E0) as usize * 4;
+        let panel = screen + UirPointResultDateFileRecord::at(record).unk_7e0() as usize * 4;
         let panel_view = PointResultPanel::at(panel);
         abi_call3!(
             0x800B_3BE0,
@@ -1055,10 +1061,11 @@ pub unsafe fn point_result_date_file_execute_state_star_on_stage(this: usize) {
 
         let index = row.unk_7e0() as usize;
         let cell = table + index * 4;
-        let counter = platform::read_i32(cell + 0x3EC) + 1;
+        let cell_fields = UirPointResultDateFileCell::at(cell);
+        let counter = cell_fields.unk_3ec() + 1;
         // observed: `cmpwi 999` / `bge` only substitutes the cap, so the
         // counter saturates at 999.
-        platform::write_i32(cell + 0x3EC, if counter > 999 { 999 } else { counter });
+        cell_fields.set_unk_3ec(if counter > 999 { 999 } else { counter });
 
         // observed: `cmpwi cr7, active, 2` / `blt` picks the quieter cue.
         let few = active < 2;
@@ -1682,9 +1689,9 @@ pub unsafe fn fn_80637610(this: usize, flag: u32) {
     let mut index = 0u32;
     let mut base = this;
     while index < 4 {
-        platform::write_u32(base + 0x7DC, index);
+        UirPointResultDateFileBase::at(base).set_unk_7dc(index);
         if flag != 0 {
-            let slot = platform::read_u32(base + 0x7E0) as usize;
+            let slot = UirPointResultDateFileBase::at(base).unk_7e0() as usize;
             let record = this + slot * 4;
             let entry_view = PointResultEntry::at(record);
             abi_call5!(
@@ -1704,11 +1711,11 @@ pub unsafe fn fn_80637610(this: usize, flag: u32) {
                 0
             );
         }
-        if index != 3 && platform::read_u32(base + 0x7C0) != platform::read_u32(base + 0x7FC) {
+        if index != 3 && UirPointResultDateFileBase::at(base).unk_7c0() != UirPointResultDateFileBase::at(base).unk_7fc() {
             message = index + 1;
         }
         index += 1;
-        platform::write_u8(base + 0x7E4, 0);
+        UirPointResultDateFileBase::at(base).set_unk_7e4(0);
         base += 0x3C;
     }
 }
@@ -1929,8 +1936,8 @@ pub unsafe fn point_result_date_file_initialize_state_star_on_stage(this: usize)
     let point_result_date_file = DPointResultDateFile::at(this);
     let mut block = this;
     for _ in 0..2usize {
-        let active = platform::read_u32(block + 0x7DC);
-        let first_slot = platform::read_u32(block + 0x7E0) as usize;
+        let active = UirPointResultDateFileBlock::at(block).unk_7dc();
+        let first_slot = UirPointResultDateFileBlock::at(block).unk_7e0() as usize;
         let first_pane = platform::read_u32(this + first_slot * 4 + 0x76C) as usize;
         if active == 0 {
             point_result_date_file.set_unk_8b4(first_slot as u32);
@@ -1939,8 +1946,8 @@ pub unsafe fn point_result_date_file_initialize_state_star_on_stage(this: usize)
             LytPane::at(first_pane as usize).set_flags_bb(LytPane::at(first_pane as usize).flags_bb() & 0xFE);
         }
 
-        let active = platform::read_u32(block + 0x818);
-        let second_slot = platform::read_u32(block + 0x81C) as usize;
+        let active = UirPointResultDateFileBlock::at(block).unk_818();
+        let second_slot = UirPointResultDateFileBlock::at(block).unk_81c() as usize;
         let second_pane = platform::read_u32(this + second_slot * 4 + 0x76C) as usize;
         if active == 0 {
             point_result_date_file.set_unk_8b4(second_slot as u32);
@@ -2273,14 +2280,16 @@ pub unsafe fn point_result_date_file_initialize_state_rank_change(this: usize) {
     for index in 0..4usize {
         let key = fn_80637380(this, index as u32) as usize;
         let record = platform::read_u32(this + key * 4 + 0x6EC) as usize;
-        let height = platform::read_f32(record + 0x30);
+        let record_fields = UirPointResultDateFileRecord2::at(record);
+        let height = record_fields.unk_30();
         platform::write_f32(this + index * 0x3C + 0x7E8, height);
 
         let other = platform::read_u32(this + index * 0x3C + 0x7E0) as usize;
         let other_record = platform::read_u32(this + other * 4 + 0x6EC) as usize;
+        let other_record_fields = UirPointResultDateFileOtherRecord::at(other_record);
         // observed: `fadds` then `fctiwz` - single-precision add, truncating cast.
         let left = (bias + height) as i32;
-        let right = (bias + platform::read_f32(other_record + 0x30)) as i32;
+        let right = (bias + other_record_fields.unk_30()) as i32;
 
         if left < right {
             platform::write_f32(this + index * 0x3C + 0x7EC, -point_result_date_file.unk_8dc());

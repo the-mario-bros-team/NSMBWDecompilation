@@ -10,6 +10,8 @@ use crate::game::layouts::{DPreGame};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{PreGamePart};
 use crate::game::layouts::{PreGameState};
+use crate::game::layouts::{UirPreGameWing};
+use crate::game::layouts::{UirPreGameController};
 
 
 /// Module-global gameplay setup that runs after the boss registration cluster.
@@ -120,7 +122,8 @@ pub unsafe fn pre_game_phase0_init(manager: usize) {
         // observed: 0x80C5926C indexes the count of restored wing slots.
         let wing_index = platform::read_u32(crate::platform::rel(0x80C5_926C) + count_b * 4) as usize;
         let wing = platform::read_u32(manager + wing_index * 4 + 0x294) as usize;
-        part_launch.set_unk_2c(f32::from_bits(platform::read_u32(wing + 0x2C)));
+        let wing_fields = UirPreGameWing::at(wing);
+        part_launch.set_unk_2c(f32::from_bits(wing_fields.unk_2c()));
         part_launch.set_unk_30(launch_b_y);
         part_launch.set_unk_34(launch_b_z);
     }
@@ -654,7 +657,8 @@ pub unsafe fn fn_80c504e0(actor: usize) {
                 continue;
             }
             let controller = platform::read_u32(controllers + 4 + index * 4) as usize;
-            let value = platform::read_i32(controller + 0x50);
+            let controller_fields = UirPreGameController::at(controller);
+            let value = controller_fields.unk_50();
             if value < 0 {
                 return;
             }

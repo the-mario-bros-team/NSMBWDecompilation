@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::stage::*;
+use crate::game::layouts::{UirScEffectProcThis};
 
 
 // ---------------------------------------------------------------------------
@@ -46,7 +47,8 @@ pub unsafe fn stage_block_bind_buffer_store(
     fill_a: i32,
     fill_b: i32,
     value: u32,) -> u32 {
+    let this_fields = UirScEffectProcThis::at(this);
     stage_block_bind_buffer(this as u32, resource, fill_a, fill_b);
-    write_u32(this + 8, value);
+    this_fields.set_unk_8(value);
     1
 }

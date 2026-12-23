@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::{UirSmallScoreManagerRecord};
+use crate::game::layouts::{UirSmallScoreManagerCandidate};
 
 
 /// Builds the controller's two record arrays and installs the vtable.
@@ -129,6 +131,7 @@ pub unsafe fn small_score_manager_dt(this: usize, free_base: i32) -> usize {
 pub unsafe fn small_score_manager_create_small_score(this: usize, position: u32, score: u32, player: u32) {
     let index = crate::game::layouts::DSmallScoreManager::at(this as usize).unk_4a10() as usize;
     let record = this + index * 0x224;
+    let record_fields = UirSmallScoreManagerRecord::at(record);
     // observed: `r4..r6` pass straight through to 0x80015CE0.
     platform::call4(W92_FUN_80015CE0, (record + 0x148) as u32, position, score, player);
     // observed: `rlwinm. r0,r3,0,24,31` tests the low byte only.
@@ -137,8 +140,8 @@ pub unsafe fn small_score_manager_create_small_score(this: usize, position: u32,
     } else {
         platform::read_f32(W92_R2_5D3C_1_0)
     };
-    platform::write_f32(record + 0x304, value);
-    platform::write_f32(record + 0x308, value);
+    record_fields.set_unk_304(value);
+    record_fields.set_unk_308(value);
     let next = index + 1;
     crate::game::layouts::DSmallScoreManager::at(this as usize).set_unk_4a10(next as u32);
     if next > 0x1D {
@@ -176,7 +179,8 @@ pub unsafe fn small_score_manager_create_goal_score(this: usize, position: u32, 
             return;
         }
         let candidate = this + index * 0x224;
-        if platform::read_u8(candidate + 0x439C) == 0 {
+        let candidate_fields = UirSmallScoreManagerCandidate::at(candidate);
+        if candidate_fields.unk_439c() == 0 {
             break candidate;
         }
         index += 1;

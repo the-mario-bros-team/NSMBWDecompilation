@@ -1,0 +1,14 @@
+{
+  "name": "UirPointResultMultiGame",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2816,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_b00"
+    }
+  ]
+}

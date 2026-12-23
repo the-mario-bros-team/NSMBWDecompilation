@@ -1,0 +1,32 @@
+{
+  "name": "UirPointResultDateFileBlock",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7dc"
+    },
+    {
+      "offset": 2016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e0"
+    },
+    {
+      "offset": 2072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_818"
+    },
+    {
+      "offset": 2076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_81c"
+    }
+  ]
+}

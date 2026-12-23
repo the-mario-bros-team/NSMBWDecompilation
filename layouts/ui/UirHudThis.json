@@ -1,0 +1,92 @@
+{
+  "name": "UirHudThis",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b4"
+    },
+    {
+      "offset": 440,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1b8"
+    },
+    {
+      "offset": 444,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1bc"
+    },
+    {
+      "offset": 780,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_30c"
+    },
+    {
+      "offset": 913,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_391"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1113,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_459"
+    },
+    {
+      "offset": 1498,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5da"
+    },
+    {
+      "offset": 1499,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5db"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    }
+  ]
+}

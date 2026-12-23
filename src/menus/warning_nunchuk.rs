@@ -11,6 +11,7 @@ pub use from_actor::*;
 mod from_actor {
     use crate::game::actor::*;
     use crate::game::layouts::{DWarningNunchuk};
+    use crate::game::layouts::{UirWarningNunchukThis};
 
 
 // ===========================================================================
@@ -360,10 +361,11 @@ pub unsafe fn warning_nunchuk_execute_state_exit_anime_end_wait(this: usize) {
 /// # Confidence
 /// medium - the interface role is inferred from the call ordering.
 pub unsafe fn s_f_state_fct_build_80019390(this: usize, interface: usize) -> usize {
+    let this_fields = UirWarningNunchukThis::at(this);
     let vtable = platform::read_u32(interface) as usize;
     let accept = platform::read_u32(vtable + 0x0C) as usize;
     if call1(accept, interface as u32) == 0 {
-        platform::write_u32(this + 0x0C, interface as u32);
+        this_fields.set_unk_c(interface as u32);
         this + 4
     } else {
         0

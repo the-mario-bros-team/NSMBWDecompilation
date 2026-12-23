@@ -9,6 +9,7 @@ use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DMessageWindow};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirMessageWindowHead};
 
 
 /// Constructs a `dLetterWindow_c` screen in place.
@@ -556,8 +557,9 @@ pub unsafe fn fn_8061e4f0(state: usize, free: i32) -> usize {
 /// medium - the call slot, store and return values are literal; the container
 /// layout is `// inferred:` from the two word offsets.
 pub unsafe fn fn_8061dfe0(head: usize, child: usize) -> usize {
+    let head_fields = UirMessageWindowHead::at(head);
     if vmethod0(child, 0xC) == 0 {
-        platform::write_u32(head + 0xC, child as u32);
+        head_fields.set_unk_c(child as u32);
         head + 4
     } else {
         0

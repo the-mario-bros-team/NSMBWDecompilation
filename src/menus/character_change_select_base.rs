@@ -14,6 +14,7 @@ mod from_bases {
     use crate::game::layouts::{DCharacterChangeSelectBase, FBase, LytPane};
     use crate::game::layouts::{CharacterSelectContents, CharacterSelectModel, CharacterSelectPreview};
     use crate::game::layouts::{CharacterSelectPositions};
+    use crate::game::layouts::{UirCharacterChangeSelectBasePlayer2, UirCharacterChangeSelectBaseRecord};
 
 
 /// Constructs the character-change select screen object.
@@ -1124,7 +1125,8 @@ pub unsafe fn character_change_select_base_execute_state_select_wait(screen: usi
         let frame_array = platform::read_u32(0x8042_9F50) as usize;
         let record =
             platform::read_u32(elem(frame_array, selected, 4) + 4) as usize;
-        let flags = platform::read_u32(record + 0x1C);
+            let record_fields = UirCharacterChangeSelectBaseRecord::at(record);
+        let flags = record_fields.unk_1c();
 
         // observed: bit 3 advances the preview when it is below 3.
         if flags & 8 != 0 && preview < 3 {
@@ -1417,7 +1419,8 @@ pub unsafe fn character_change_select_base_initialize_state_player_on_stage_wait
         character_change_select_base.unk_2d4() as i32,
         4,
     ));
-    platform::write_u32(player + 0x25C, character_change_select_base.unk_2f0());
+    let player_fields = UirCharacterChangeSelectBasePlayer2::at(player);
+    player_fields.set_unk_25c(character_change_select_base.unk_2f0());
     character_change_select_base.set_unk_296(1);
 }
 
