@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActor, DBaseActor, DEnJrClownBase, DaJrClownA};
 use crate::game::bases::*;
 
 
@@ -33,7 +34,7 @@ use crate::game::bases::*;
 /// literal.
 pub unsafe fn fn_80697840(this: usize) -> usize {
     abi_call1!(0x800A_2D20, this);
-    platform::write_u32(this + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(0x807F_0E18));
+    platform::write_u32(this + DActor::OFFSET_VPTR, crate::platform::rel(0x807F_0E18));
     this
 }
 
@@ -202,8 +203,8 @@ pub unsafe fn fn_80698fc0() -> usize {
 /// high - the `20.0`, `16.0`, `36.0`, `24.0`, `0.5` and `0.0` constants map to
 /// `0x807CA004..0x807CA050`, and the four inclusive comparisons are literal.
 pub unsafe fn fn_80697dc0(this: usize, point: usize, offset: usize) -> u32 {
-    let dy = platform::read_f32(this + 0xEC) - platform::read_f32(offset + 4);
-    let dx = platform::read_f32(this + 0xE8) - platform::read_f32(offset);
+    let dy = DBaseActor::at(this).speed().y() - platform::read_f32(offset + 4);
+    let dx = DBaseActor::at(this).speed().x() - platform::read_f32(offset);
     let scaled_dy = dy * 20.0;
     let dy_min = if 0.0 < scaled_dy { 0.0 } else { scaled_dy };
     let scaled_dy_again = dy * 20.0;
@@ -215,8 +216,8 @@ pub unsafe fn fn_80697dc0(this: usize, point: usize, offset: usize) -> u32 {
 
     let py = platform::read_f32(point + 4);
     let px = platform::read_f32(point);
-    let centre_y = platform::read_f32(this + 0xB0);
-    let centre_x = platform::read_f32(this + 0xAC);
+    let centre_y = DBaseActor::at(this).pos().y();
+    let centre_x = DBaseActor::at(this).pos().x();
     if py <= centre_y + 16.0 + dy_min
         || centre_y + 36.0 + dy_max <= py
         || px <= (centre_x - 24.0 * 0.5) + dx_min
@@ -254,8 +255,8 @@ pub unsafe fn fn_80697dc0(this: usize, point: usize, offset: usize) -> u32 {
 /// `+0x14` chain are literal.
 pub unsafe fn fn_80697f10(this: usize) {
     if platform::in_frame(crate::platform::rel(0x8069_7D00u32), || fn_80697d00(this)) == 0 {
-        let counter = platform::read_u32(this + 0xD7C) as i32 - 1;
-        platform::write_u32(this + 0xD7C, counter as u32);
+        let counter = DaJrClownA::at(this).unk_d7c() as i32 - 1;
+        DaJrClownA::at(this).set_unk_d7c(counter as u32);
         if counter < 0 {
             let actor = actor_method0(this, 0x2DC) as usize;
             let state = vmethod0(actor + 0x394, 0x28) as usize;
@@ -275,7 +276,7 @@ pub unsafe fn fn_80697f10(this: usize) {
         let actor = actor_method0(this, 0x2DC) as usize;
         actor_method1(actor, 0xD4, 0x8035_7A74);
     }
-    platform::write_u32(this + 0xD7C, 0x14);
+    DaJrClownA::at(this).set_unk_d7c(0x14);
 }
 
 /// Scales the class virtual `+0x36C` answer by a per-character signed byte.
@@ -305,7 +306,7 @@ pub unsafe fn fn_80697f10(this: usize) {
 /// the raw words.
 pub unsafe fn fn_80698a20(this: usize) -> i32 {
     let raw = actor_method0(this, 0x36C) as i32;
-    let index = platform::read_u8(this + 0x348) as usize;
+    let index = DActor::at(this).facing() as usize;
     let scale = platform::read_u8(0x8042_C1A0 + index) as i8 as i32;
     raw.wrapping_mul(scale) as i16 as i32
 }
@@ -428,32 +429,29 @@ pub unsafe fn fn_80699190(object: usize, name: usize) -> bool {
 /// literal; the `fcmpu` against `1.0` yields `diff <= 0.0`, reproduced as the
 /// literal `-1.0`/`1.0` selection so the unordered case also matches.
 pub unsafe fn fn_80697c30(this: usize) {
-    let x = platform::read_f32(this + 0xAC);
-    let low = platform::read_f32(this + 0x77C);
-    let high = platform::read_f32(this + 0x778);
+    let x = DBaseActor::at(this).pos().x();
+    let low = DaJrClownA::at(this).unk_77c();
+    let high = DaJrClownA::at(this).unk_778();
 
     if x < low {
-        platform::write_f32(this + 0x768, high);
+        DaJrClownA::at(this).set_unk_768(high);
     } else if high < x {
-        platform::write_f32(this + 0x768, low);
+        DaJrClownA::at(this).set_unk_768(low);
     } else {
-        let index = platform::read_u8(this + 0x348) as usize;
-        platform::write_f32(
-            this + 0x768,
-            platform::read_f32(this + index * 4 + 0x778),
-        );
-        platform::write_f32(this + 0x76C, platform::read_f32(this + 0x754));
+        let index = DActor::at(this).facing() as usize;
+        DaJrClownA::at(this).set_unk_768(platform::read_f32(this + index * 4 + 0x778));
+        DEnJrClownBase::at(this).set_unk_76c(DEnJrClownBase::at(this).unk_754());
     }
 
     // observed: fVar1 = (0 < target - x) ? 1.0 : -1.0; the flag is fVar1 != 1.0.
-    let delta = platform::read_f32(this + 0x768) - platform::read_f32(this + 0xAC);
+    let delta = DaJrClownA::at(this).unk_768() - DBaseActor::at(this).pos().x();
     let chosen = if delta > platform::read_f32(crate::platform::rel(0x807C_A038)) {
         platform::read_f32(crate::platform::rel(0x807C_A048))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_A04C))
     };
     let flag = platform::read_f32(crate::platform::rel(0x807C_A048)) != chosen;
-    platform::write_u8(this + 0x348, flag as u8);
+    DActor::at(this).set_facing(flag as u8);
 
     let companion = actor_method0(this, 0x2DC) as usize;
     platform::write_u8(companion + 0x348, flag as u8);
@@ -494,10 +492,10 @@ pub unsafe fn fn_80697c30(this: usize) {
 /// `0x10` and the `bne` short-circuit are literal.
 pub unsafe fn fn_80698090(this: usize, target: usize) {
     let scale = actor_method0_f32(this, 0x35C);
-    platform::write_f32(this + 0xE8, platform::read_f32(target) / scale);
+    DBaseActor::at(this).speed().set_x(platform::read_f32(target) / scale);
 
     let scale = actor_method0_f32(this, 0x35C);
-    platform::write_f32(this + 0xEC, platform::read_f32(target + 4) / scale);
+    DBaseActor::at(this).speed().set_y(platform::read_f32(target + 4) / scale);
 
     let owner = actor_method0(this, 0x2DC) as usize;
     let mut active = true;
@@ -511,7 +509,7 @@ pub unsafe fn fn_80698090(this: usize, target: usize) {
         actor_method0(this, 0x37C);
     }
 
-    platform::write_u8(this + 0xD28, 1);
+    DEnJrClownBase::at(this).set_unk_d28(1);
 }
 
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
