@@ -579,8 +579,8 @@
       "offset": 4240,
       "size": 4,
       "type": "u32",
-      "name": "terrain_kind",
-      "note": "stage/terrain index (`3` is water in several branches)"
+      "name": "powerup",
+      "note": "power-up mode; `3` is mini (`isMameAction`, 0x80056BD0)"
     },
     {
       "offset": 4244,

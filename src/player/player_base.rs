@@ -1058,7 +1058,7 @@ pub unsafe fn fn_8004cfd0(player: usize, param_2: u32) {
         return;
     }
 
-    let stage_is_three = ((crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32) != 3) as i32;
+    let stage_is_three = ((crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32) != 3) as i32;
     // observed: the C multiplies a signed `int` and adds the unsigned flag;
     // the signed index is preserved so a negative state reads before the table
     // exactly as the original would (no bounds check).
@@ -1148,7 +1148,7 @@ pub unsafe fn fn_8004d210(player: usize) {
 /// # Confidence
 /// high - the table values were verified in `main.elf`.
 pub unsafe fn fn_8004d5a0(player: usize) {
-    let index = (DaPlBase::at(player as usize).terrain_kind() as i32) as isize;
+    let index = (DaPlBase::at(player as usize).powerup() as i32) as isize;
     let entry = (PREVIEW_ID_TABLE as isize).wrapping_add(index * 4) as usize;
     DaPlBase::at(player as usize).set_unk_e9c(platform::read_u32(entry));
 }
@@ -1525,7 +1525,7 @@ pub unsafe fn fn_8004cb30(player: usize, param_2: u32) {
 
     if state == 5 {
         let mut scale = 1.0f32;
-        let stage = crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32;
+        let stage = crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32;
         if stage == 3 {
             scale = LAND_SMOKE_SCALE_WATER;
         } else if stage == 0 {
@@ -1686,7 +1686,7 @@ pub unsafe fn fn_8004cf20(player: usize) {
     platform::call3(0x800D_5790, owner_object, position.as_mut_ptr() as u32, 1);
 
     let state = platform::read_i32(player + ACTOR_STATE);
-    let stage_is_not_water = ((crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32) != 3) as isize;
+    let stage_is_not_water = ((crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32) != 3) as isize;
     let index = (state as isize) * 2 + stage_is_not_water;
     let name = platform::read_u32((SLIP_SMOKE_TABLE as isize + index * 4) as usize);
     let owner = crate::game::layouts::DActor::at(player as usize).owner_player() as i32 as u32;
@@ -1979,7 +1979,7 @@ pub unsafe fn fn_8004d350(player: usize) {
         && crate::game::layouts::DaPlBase::at(player as usize).unk_1054() < 0.0
     {
         let mut variant = 2u32;
-        let stage = crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32;
+        let stage = crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32;
         if (crate::game::layouts::DaPlBase::at(player as usize).unk_1054() < -4.0
             || 58.0 + crate::game::layouts::DaPlBase::at(player as usize).unk_1144()
                 < crate::game::layouts::DaPlBase::at(player as usize).unk_105c())
@@ -3414,7 +3414,7 @@ pub unsafe fn fn_8004d5c0(player: usize) {
         return;
     }
 
-    if (crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32) == 5 {
+    if (crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32) == 5 {
         platform::call2(0x8005_8110, player as u32, 0xE1);
         return;
     }
@@ -4910,7 +4910,7 @@ pub unsafe fn fn_80048d70(player: usize) {
 /// # Confidence
 /// high - one compare and two flag helpers.
 pub unsafe fn fn_80048e10(player: usize) {
-    let pose = crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32;
+    let pose = crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32;
     if pose != 3 && pose != 0 {
         fn_80056c70(player, 0xC4);
     } else {
@@ -6871,7 +6871,7 @@ pub unsafe fn fn_80048c70(player: usize) {
         platform::call3(0x8005_7E70, player as u32, 0x153, 0);
     }
 
-    if (crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32) == 3 {
+    if (crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32) == 3 {
         platform::call3(0x8005_7E70, player as u32, 0x107, 0);
         return;
     }
@@ -10649,7 +10649,7 @@ pub unsafe fn fn_80047440(this: usize) {
 /// lower bound `0x8042B898` are not recoverable from the export, so they stay
 /// `// unknown:` constants.
 pub unsafe fn fn_80047800(this: usize) {
-    if (crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() as i32) == 5 {
+    if (crate::game::layouts::DaPlBase::at(this as usize).powerup() as i32) == 5 {
         return;
     }
     if crate::game::layouts::DaPlBase::at(this as usize).flags_10d8() & 2 == 0 {
@@ -11376,7 +11376,7 @@ pub unsafe fn fn_80056980(player: usize, value: f32) {
 /// # Confidence
 /// high - the stage compare and the slot id are literal.
 pub unsafe fn fn_80056bd0(player: usize) -> u32 {
-    if crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() == 3 && call_actor_slot1(player, 0x3D0) == 0 {
+    if crate::game::layouts::DaPlBase::at(player as usize).powerup() == 3 && call_actor_slot1(player, 0x3D0) == 0 {
         1
     } else {
         0
@@ -11911,7 +11911,7 @@ pub unsafe fn fn_80047630(player: usize) {
             && crate::game::layouts::DaPlBase::at(player as usize).unk_14c0() == ACTOR_ZERO
         {
             if (flags & 4) != 0 {
-                if crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() != 3
+                if crate::game::layouts::DaPlBase::at(player as usize).powerup() != 3
                     || platform::call2(
                         W92_ANIM_QUERY_80070820,
                         (player + 0x1EC) as u32,
@@ -12818,7 +12818,7 @@ pub unsafe fn fn_80054f80(player: usize) {
             let state = crate::game::layouts::DaPlBase::at(player as usize).flags_10d8();
             if state & 0x0200_0000 == 0 && state & 0x8000_0000 == 0 && state & 4 == 0 {
                 // inferred: the `+0x1090 == 3` flavour selects the longer cue.
-                let alternate = if (crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32) == 3 {
+                let alternate = if (crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32) == 3 {
                     1
                 } else {
                     0
@@ -13835,7 +13835,7 @@ pub unsafe fn fn_80059290(first: u32, second: u32) {
 pub unsafe fn fn_80048630(player: usize, flag: u32) {
     fn_80056c70(player, 0x30);
     if crate::game::layouts::DBaseActor::at(player as usize).forward_speed() != ACTOR_ZERO {
-        if crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() == 5 {
+        if crate::game::layouts::DaPlBase::at(player as usize).powerup() == 5 {
             fn_800536b0(player);
         } else {
             fn_800536a0(player);
@@ -14017,7 +14017,7 @@ pub unsafe fn fn_8004db00(object: u32, selector: u32) {
 /// and of the two flag words is inferred from the bits they raise.
 pub unsafe fn fn_800544f0(player: usize) {
     // observed: the guard tests `+0x10DC`, not `+0x10D4`.
-    if (crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() as i32) == 3
+    if (crate::game::layouts::DaPlBase::at(player as usize).powerup() as i32) == 3
         && crate::game::layouts::DaPlBase::at(player as usize).unk_10dc() & 0x60 == 0
     {
         let mut side = W106_ONE_8042B874;
@@ -14776,7 +14776,7 @@ pub unsafe fn fn_80049270(this: usize) {
     let vtable = crate::platform::read_u32(this + crate::game::layouts::DaPlBase::OFFSET_VPTR) as usize;
     let _ = crate::platform::call1(crate::platform::read_u32(vtable + 0x420) as usize, t);
 
-    let kind = if DaPlBase::at(this as usize).terrain_kind() == 3 { 2 } else { 0 };
+    let kind = if DaPlBase::at(this as usize).powerup() == 3 { 2 } else { 0 };
     let _ = crate::platform::call2(0x8006_0C10, kind, u32::from((DActor::at(this as usize).owner_player() as u8)));
     let _ = crate::platform::call2(0x8005_6C70, t, 0x1D);
     let _ = crate::platform::call2(0x8005_6CB0, t, 0x91);
@@ -15286,7 +15286,7 @@ pub unsafe fn fn_8004ede0(this: usize, kind: u32) {
             }
             depth = value;
         } else {
-            let mode = DaPlBase::at(this as usize).terrain_kind();
+            let mode = DaPlBase::at(this as usize).powerup();
             depth = if mode == 0 {
                 // r2-0x7728 = 20.0
                 crate::platform::read_f32(0x8042_B958)

@@ -14090,7 +14090,7 @@ pub unsafe fn fn_80020be0() -> u32 {
 /// # Confidence
 /// high - load/store and the offset are literal.
 pub unsafe fn fn_80056bc0(this: usize, value: u32) {
-    DaPlBase::at(this as usize).set_terrain_kind(value);
+    DaPlBase::at(this as usize).set_powerup(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -18278,7 +18278,7 @@ pub unsafe fn fn_80057c30() -> u32 {
 ///
 /// Symbol: `daPlBase_c::setLandSE()`
 pub unsafe fn fn_8004c990(player: usize) {
-    if crate::game::layouts::DaPlBase::at(player as usize).terrain_kind() == 5 {
+    if crate::game::layouts::DaPlBase::at(player as usize).powerup() == 5 {
         fn_80058110(player, 0x102);
         return;
     }

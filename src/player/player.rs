@@ -1178,10 +1178,10 @@ pub unsafe fn wm_land_effect(actor: usize) {
         position[8..12].copy_from_slice(&crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits().to_be_bytes());
         if crate::game::layouts::DaPlBase::at(actor as usize).unk_1140() == 3 {
             let mut scale = read_f32(R2_58FC_ONE);
-            let channel = if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() == 3 {
+            let channel = if crate::game::layouts::DaPlBase::at(actor as usize).powerup() == 3 {
                 1
             } else {
-                if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() == 0 {
+                if crate::game::layouts::DaPlBase::at(actor as usize).powerup() == 0 {
                     scale = read_f32(R2_58A8_0_8);
                 }
                 0
@@ -1204,9 +1204,9 @@ pub unsafe fn wm_land_effect(actor: usize) {
             platform::call3(FUN_80057E70, actor as u32, 0x149, 0);
         } else {
             let mut scale = read_f32(R2_58FC_ONE);
-            if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() == 3 {
+            if crate::game::layouts::DaPlBase::at(actor as usize).powerup() == 3 {
                 scale = read_f32(R2_5838_0_6);
-            } else if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() == 0 {
+            } else if crate::game::layouts::DaPlBase::at(actor as usize).powerup() == 0 {
                 scale = read_f32(R2_58A8_0_8);
             }
             call_f64_u32_u32_u32_u32(
@@ -1962,7 +1962,7 @@ pub unsafe fn wm_atitismoke_effect(actor: usize) {
     }
     if crate::game::layouts::DaPlBase::at(actor as usize).unk_1458() != 0 {
         let mut rotation = platform::read_u32(R2_58FC_ONE);
-        if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() == 3 {
+        if crate::game::layouts::DaPlBase::at(actor as usize).powerup() == 3 {
             rotation = platform::read_u32(R2_5838_0_6);
         }
         let color = crate::platform::GuestLocal::new( [rotation, rotation, rotation]);
@@ -2802,7 +2802,7 @@ pub unsafe fn wm_land_condition_set(actor: usize) {
         return;
     }
     if vcall60_0(actor, 0x3D4) == 0 {
-        let variant = crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind();
+        let variant = crate::game::layouts::DaPlBase::at(actor as usize).powerup();
         if variant == 0 || variant == 3 {
             crate::game::layouts::DAcPy::at(actor as usize).set_unk_2a80(1);
         }
@@ -3707,7 +3707,7 @@ pub unsafe fn wm_landing_state_machine(actor: usize) {
         if crate::game::layouts::DaPlBase::at(actor as usize).unk_145c() == 0 {
             if crate::game::layouts::DAcPy::at(actor as usize).unk_2a80() == 0 {
                 if vcall60_0(actor, 0x3D4) == 0 {
-                    let kind: u32 = if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() == 1 {
+                    let kind: u32 = if crate::game::layouts::DaPlBase::at(actor as usize).powerup() == 1 {
                         0
                     } else {
                         1
@@ -3979,7 +3979,7 @@ pub unsafe fn wm_landing_setup_speed(actor: usize) {
     let speed = read_f32(R2_591C_HALF) * read_f32(G_SIDE_TABLE_8042B840 + side * 4);
     crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(speed);
     crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed_target(speed);
-    if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() == 3 {
+    if crate::game::layouts::DaPlBase::at(actor as usize).powerup() == 3 {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(R2_56FC_4_2));
     } else {
         crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(R2_5868_FIVE));
@@ -4816,7 +4816,7 @@ pub unsafe fn fn_8013b9c0(actor: usize) -> u32 {
     if vcall60_0(actor, 0x3C8) != 0 {
         return 0;
     }
-    let variant = crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind();
+    let variant = crate::game::layouts::DaPlBase::at(actor as usize).powerup();
     let player = (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32;
     if variant == 2 {
         if platform::call2(FUN_8011AF20, player, 0) != 0 {
@@ -5019,7 +5019,7 @@ pub unsafe fn fn_8013be80(actor: usize) {
 /// `+0x27CC` copy immediately before it.
 pub unsafe fn fn_8013c1b0(actor: usize) {
     if vcall60_0(actor, 0x3C8) == 0 {
-        let variant = crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind();
+        let variant = crate::game::layouts::DaPlBase::at(actor as usize).powerup();
         let player = (crate::game::layouts::DActor::at(actor as usize).owner_player() as u8) as i8 as i32 as u32;
         if variant == 2 {
             if platform::call2(FUN_8011AF20, player, 1) != 0 {
@@ -6618,7 +6618,7 @@ pub unsafe fn fn_80130bc0(actor: usize) {
 /// medium - the branch tree is literal, but `0x80131990` is printed without
 /// its argument and the callees are identified only by address.
 pub unsafe fn fn_80130c10(actor: usize) {
-    if DaPlBase::at(actor as usize).terrain_kind() == 5 {
+    if DaPlBase::at(actor as usize).powerup() == 5 {
         fn_80130da0(actor, 1);
         return;
     }
@@ -7327,7 +7327,7 @@ pub unsafe fn fn_8013cb90(actor: usize) {
 pub unsafe fn fn_8013cc90(actor: usize) {
     platform::call2(FUN_80056CB0, actor as u32, 0x92);
     if crate::game::layouts::DaPlBase::at(actor as usize).unk_14ac() == 0 {
-        if crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() != 4 {
+        if crate::game::layouts::DaPlBase::at(actor as usize).powerup() != 4 {
             let _ = vcall60_2(actor, 0x294, DATA_80375CAC as u32, 0);
             return;
         }
@@ -7777,7 +7777,7 @@ pub unsafe fn fn_80126630(object: usize) {
     } else {
         wm_sealand_smoke_effect(object);
         platform::call3(FUN_80057E70, object as u32, 0x153, 0);
-        if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 3 {
+        if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 3 {
             platform::call3(FUN_80057E70, object as u32, 0x107, 0);
         } else {
             platform::call3(FUN_80057E70, object as u32, 0x105, 0);
@@ -8227,7 +8227,7 @@ pub unsafe fn fn_8012c5e0(object: usize) -> u32 {
     if platform::call2(FUN_8005E7A0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 0) != 0 {
         return 0;
     }
-    if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5 {
+    if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 5 {
         return 0;
     }
     1
@@ -8275,7 +8275,7 @@ pub unsafe fn fn_8012d490(object: usize) -> u32 {
     if platform::call1(FUN_8005E830, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) == 0 {
         return 0;
     }
-    if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5
+    if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 5
         && platform::call2(FUN_80056CF0, object as u32, 0x0B) != 0
     {
         vcall60_2(object, 0x294, G_80376330 as u32, 0);
@@ -9062,7 +9062,7 @@ pub unsafe fn fn_80133cb0(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DAcPy::at(actor as usize).set_unk_2a70(f32::from_bits(zero));
     if crate::game::layouts::DaPlBase::at(actor as usize).unk_14d4().wrapping_sub(2) < 2 {
-        let index = crate::game::layouts::DaPlBase::at(actor as usize).terrain_kind() as usize;
+        let index = crate::game::layouts::DaPlBase::at(actor as usize).powerup() as usize;
         crate::game::layouts::DAcPy::at(actor as usize).set_unk_2a70(f32::from_bits(platform::read_u32(DATA_802F4E9C + index * 4)));
     }
     let controller = crate::game::layouts::DAcPy::at(actor as usize).unk_2a64() as usize;
@@ -10216,7 +10216,7 @@ pub unsafe fn fn_80141140(object: usize) {
     let class = class as i32 as u32;
     if class > 1 {
         if class.wrapping_sub(5) < 2 {
-            let kind = crate::game::layouts::DaPlBase::at(object as usize).terrain_kind();
+            let kind = crate::game::layouts::DaPlBase::at(object as usize).powerup();
             if kind == 4 {
                 platform::call3(FUN_80057E70, object as u32, 0x114, 0);
                 return;
@@ -10240,7 +10240,7 @@ pub unsafe fn fn_80141140(object: usize) {
             return;
         }
     }
-    let kind = crate::game::layouts::DaPlBase::at(object as usize).terrain_kind();
+    let kind = crate::game::layouts::DaPlBase::at(object as usize).powerup();
     if kind == 4 {
         platform::call3(FUN_80057E70, object as u32, 0x114, 0);
     } else if kind == 5 {
@@ -11581,7 +11581,7 @@ pub unsafe fn fn_80137b60(this: usize) {
     );
     let index = platform::read_u8(model + 0x152) as usize;
     let colour = platform::read_u32(G_80370DA8 + index * 4);
-    let player = crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() as i32;
+    let player = crate::game::layouts::DaPlBase::at(this as usize).powerup() as i32;
     let slot = if player == 3 || player == 0 { 1 } else { 0 };
     let mut triple = crate::platform::GuestLocal::new( [colour, colour, colour]);
     platform::call7(
@@ -11720,7 +11720,7 @@ pub unsafe fn fn_80138140(this: usize) {
     match crate::game::layouts::DaPlBase::at(this as usize).unk_14a4() as i32 {
         0 => {
             platform::call2(FUN_80056C70, this as u32, 0xA1);
-            if (crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() as i32) == 3 {
+            if (crate::game::layouts::DaPlBase::at(this as usize).powerup() as i32) == 3 {
                 crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a4(1);
             } else {
                 crate::game::layouts::DaPlBase::at(this as usize).set_unk_14a4(2);
@@ -11728,7 +11728,7 @@ pub unsafe fn fn_80138140(this: usize) {
         }
         1 => {
             if (crate::game::layouts::DaPlBase::at(this as usize).unk_14a8() as i32) == 0
-                || (crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() as i32) != 3
+                || (crate::game::layouts::DaPlBase::at(this as usize).powerup() as i32) != 3
             {
                 let _ = vcall60_2(this, 0x294, G_80375CAC as u32, 0);
             }
@@ -11844,7 +11844,7 @@ pub unsafe fn fn_801386b0(this: usize, position: usize) {
     if platform::call2(FUN_80056CF0, this as u32, 0x53) != 0 {
         platform::call2(FUN_80056C70, this as u32, 0x54);
         let first = platform::read_u32(position);
-        let player = crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() as usize;
+        let player = crate::game::layouts::DaPlBase::at(this as usize).powerup() as usize;
         let second = read_f32(position + 4) + read_f32(W93_TBL_802F4ED0 + player * 4);
         write_f32(position + 4, second);
         let third = platform::read_u32(position + 8);
@@ -11970,7 +11970,7 @@ pub unsafe fn fn_80138790(this: usize) {
     {
         platform::call2(W93_FUN_800CAA10, sub as u32, 0);
     }
-    let player = crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() as i32;
+    let player = crate::game::layouts::DaPlBase::at(this as usize).powerup() as i32;
     if player != 0 && player != 3 {
         crate::game::layouts::DAcPy::at(this as usize).set_unk_1544(f32::from_bits(platform::read_u32(W93_R2_5738_0_9)));
     }
@@ -12793,7 +12793,7 @@ pub unsafe fn fn_80139b80(this: usize) {
 /// medium - the clamp, record copy and call are literal; the record layout is
 /// inferred from the stride.
 pub unsafe fn fn_80139d00(this: usize) {
-    let player = crate::game::layouts::DaPlBase::at(this as usize).terrain_kind();
+    let player = crate::game::layouts::DaPlBase::at(this as usize).powerup();
     let selector = platform::call2(
         W93_FUN_8005DC20,
         W93_DATA_80370DA0 as u32,
@@ -12962,7 +12962,7 @@ pub unsafe fn fn_80146f00(param_1: usize) -> u32 {
 /// medium - the ladder is literal; the semantic meaning of kind `4` is not
 /// named by the export.
 pub unsafe fn fn_80146fa0(param_1: usize) -> u32 {
-    let mut kind = (crate::game::layouts::DaPlBase::at(param_1 as usize).terrain_kind() as u8 as i8) as i32;
+    let mut kind = (crate::game::layouts::DaPlBase::at(param_1 as usize).powerup() as u8 as i8) as i32;
     let first = call0_u32(FUN_8012DC60);
     if first == 0 {
         let second = platform::call1(W95_FUN_8012DBE0, param_1 as u32) as usize;
@@ -13010,7 +13010,7 @@ pub unsafe fn fn_80146fa0(param_1: usize) -> u32 {
 /// only identified by address.
 pub unsafe fn fn_80147040(param_1: usize) -> u32 {
     platform::call2(FUN_8005E460, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 2);
-    if crate::game::layouts::DaPlBase::at(param_1 as usize).terrain_kind() == 4 {
+    if crate::game::layouts::DaPlBase::at(param_1 as usize).powerup() == 4 {
         platform::call2(FUN_8005E3B0, (param_1 + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 2);
     }
     if crate::game::layouts::DAcPy::at(param_1 as usize).unk_27c8() == 0
@@ -13188,7 +13188,7 @@ pub unsafe fn fn_80147560(param_1: usize) {
         param_1 as u32,
     );
     let mut colour = platform::read_u32(R2_58FC_ONE);
-    if crate::game::layouts::DaPlBase::at(param_1 as usize).terrain_kind() == 3 {
+    if crate::game::layouts::DaPlBase::at(param_1 as usize).powerup() == 3 {
         colour = platform::read_u32(R2_58C0_0_7);
     }
     let mut colour_record = crate::platform::GuestLocal::new( [colour; 3]);
@@ -15089,7 +15089,7 @@ pub unsafe fn fn_80132440(this: usize) -> u32 {
 /// high - both table bases, the index scale and the selector test are literal.
 pub unsafe fn fn_80132530(this: usize) -> f64 {
     let selector = DaPlBase::at(this as usize).unk_14d4();
-    let index = DaPlBase::at(this as usize).terrain_kind() as usize;
+    let index = DaPlBase::at(this as usize).powerup() as usize;
     let table = if selector == 0 || selector == 1 {
         W98_TABLE_802F4E64
     } else {
@@ -15667,7 +15667,7 @@ pub unsafe fn fn_8013a180(this: usize) -> u32 {
                     crate::game::layouts::DaPlBase::at(this as usize).unk_1035() as u32,
                 ) != 0
             {
-                let entry = wm_anim_table_entry(this, crate::game::layouts::DaPlBase::at(this as usize).terrain_kind(), 1);
+                let entry = wm_anim_table_entry(this, crate::game::layouts::DaPlBase::at(this as usize).powerup(), 1);
                 let limit = read_f32(W98_R2_5918_TWO)
                     + crate::game::layouts::DBaseActor::at(this as usize).pos().y()
                     + w98_s32_to_f64(platform::read_u32(entry + 0x1C)) as f32
@@ -16631,7 +16631,7 @@ pub unsafe fn fn_80144110(object: usize, arg2: u32, arg3: u32) -> u32 {
             platform::call2(FUN_8012E510, object as u32, detached as u32);
             return 0;
         }
-        if crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() != 3
+        if crate::game::layouts::DaPlBase::at(object as usize).powerup() != 3
             && platform::read_u32(partner + 0x1090) != 3
         {
             let mut position = crate::platform::GuestLocal::new( [
@@ -16651,7 +16651,7 @@ pub unsafe fn fn_80144110(object: usize, arg2: u32, arg3: u32) -> u32 {
                 let entry = platform::call3(
                     W101_FUN_80142510,
                     object as u32,
-                    crate::game::layouts::DaPlBase::at(object as usize).terrain_kind(),
+                    crate::game::layouts::DaPlBase::at(object as usize).powerup(),
                     0,
                 ) as usize;
                 let diff =
@@ -16740,7 +16740,7 @@ pub unsafe fn fn_801442b0(this: usize) {
     // `index << 2`).
     let slot = platform::read_u32(W101_TBL_80354E60 + variant as usize * 4) as usize;
     DaPlBase::at(object as usize).set_unk_14d4(platform::read_u32(W101_TBL_80354E60 + variant as usize * 4));
-    DaPlBase::at(object as usize).set_terrain_kind(platform::read_u32(W101_TBL_80354E70 + slot * 4));
+    DaPlBase::at(object as usize).set_powerup(platform::read_u32(W101_TBL_80354E70 + slot * 4));
     DAcPy::at(object as usize).set_unk_14d8(0);
     if platform::read_u32(W101_TBL_80354E80 + slot * 4) & 8 != 0 {
         DAcPy::at(object as usize).set_unk_14d8(1);
@@ -16750,7 +16750,7 @@ pub unsafe fn fn_801442b0(this: usize) {
         );
         DaPlBase::at(object as usize).set_unk_14d4(3);
         let player = (DActor::at(object as usize).owner_player() as u8) as i8 as i32 as usize;
-        DaPlBase::at(object as usize).set_terrain_kind(platform::read_u32(W101_SDA_59BC));
+        DaPlBase::at(object as usize).set_powerup(platform::read_u32(W101_SDA_59BC));
         platform::write_u32(W101_TBL_80354E50 + player * 4, 0);
         let special = platform::read_u32(W101_TBL_80354E60 + player * 4) as usize;
         let flags = platform::read_u32(W101_TBL_80354E80 + special * 4) & !8;
@@ -16854,7 +16854,7 @@ pub unsafe fn fn_801446e0(object: usize, free_object: i32) -> usize {
 pub unsafe fn fn_80144b20(object: usize) {
     let busy = vcall60_0(object, 0xE0);
     if busy == 0 {
-        let mut state = crate::game::layouts::DaPlBase::at(object as usize).terrain_kind();
+        let mut state = crate::game::layouts::DaPlBase::at(object as usize).powerup();
         let mut flags = 0u32;
         let mode = fn_80144d50();
         if mode == 3 {
@@ -16923,7 +16923,7 @@ pub unsafe fn fn_80144b20(object: usize) {
             {
                 platform::call2(
                     W101_FUN_8005F570,
-                    crate::game::layouts::DaPlBase::at(object as usize).terrain_kind(),
+                    crate::game::layouts::DaPlBase::at(object as usize).powerup(),
                     (crate::game::layouts::DActor::at(object as usize).owner_player() as u8) as i8 as i32 as u32,
                 );
             }
@@ -17083,7 +17083,7 @@ pub unsafe fn fn_80126a80(object: usize) {
     if (bits & 0x4000) != 0 && (crate::game::layouts::DaPlBase::at(object as usize).unk_10dc() & 0x4000) == 0 {
         fn_8012fb10(object);
     }
-    if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) != 4 && wm_find_selected_actor(object) == 0 {
+    if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) != 4 && wm_find_selected_actor(object) == 0 {
         vcall60_2(object, 0x294, W102_DAT_80375CAC as u32, 0);
         return;
     }
@@ -17347,7 +17347,7 @@ pub unsafe fn fn_80127b30(object: usize) {
     {
         crate::game::layouts::DBaseActor::at(object as usize).angle().set_x((0) as i16);
         if platform::call2(FUN_80056CF0, object as u32, 0x0F) == 0 {
-            if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) != 3
+            if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) != 3
                 && vcall60_0(object, 0x3C8) == 0
                 && platform::call2(FUN_80056CF0, object as u32, 10) != 0
                 && (crate::game::layouts::DaPlBase::at(object as usize).flags_10d8() & 0x20) != 0
@@ -17596,7 +17596,7 @@ pub unsafe fn fn_80129050(object: usize, arg: u32) {
                 (object + crate::game::layouts::DAcPy::OFFSET_UNK_2538) as u32,
                 platform::read_u32(
                     W102_TBL_SDA_6318
-                        + ((crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5) as usize * 4,
+                        + ((crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 5) as usize * 4,
                 ),
                 0,
                 position.as_mut_ptr() as u32,
@@ -17871,7 +17871,7 @@ pub unsafe fn fn_8012ab00(object: usize) {
         return;
     }
     if (crate::game::layouts::DaPlBase::at(object as usize).flags_10d4() & 0x8000) != 0
-        && (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 3
+        && (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 3
     {
         platform::call3(W102_FUN_80057F60, object as u32, 0xEA, 0);
         return;
@@ -18274,7 +18274,7 @@ pub unsafe fn fn_8012b5b0(object: usize) {
             return;
         }
     }
-    if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) != 5 {
+    if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) != 5 {
         vcall60_2(object, 0x294, W102_DAT_80375C2C as u32, 0);
         return;
     }
@@ -18562,7 +18562,7 @@ pub unsafe fn fn_8012ea10(object: usize) {
                 );
                 if first != 0 {
                     let mut found = false;
-                    if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 0 {
+                    if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 0 {
                         let above = read_f32(W102_R2_584C) + position_y;
                         let mut up = crate::platform::GuestLocal::new( [out[0], above, target_z]);
                         let mut up_out = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -18673,13 +18673,13 @@ pub unsafe fn fn_8012fb10(object: usize) {
         if on_water || (crate::game::layouts::DaPlBase::at(object as usize).unk_1140() as i32) == 3 {
             let mut scale = read_f32(R2_58FC_ONE) as f64;
             let mode;
-            if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 3 {
+            if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 3 {
                 platform::call3(W102_FUN_80057E70, object as u32, 0x14A, 0);
                 mode = 3;
             } else {
                 platform::call3(W102_FUN_80057E70, object as u32, 0x148, 0);
                 mode = 2;
-                if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 0 {
+                if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 0 {
                     scale = read_f32(R2_58A8_0_8) as f64;
                 }
             }
@@ -18700,9 +18700,9 @@ pub unsafe fn fn_8012fb10(object: usize) {
             );
         } else {
             let mut scale = read_f32(R2_58FC_ONE) as f64;
-            if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 3 {
+            if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 3 {
                 scale = read_f32(R2_5838_0_6) as f64;
-            } else if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 0 {
+            } else if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 0 {
                 scale = read_f32(R2_58A8_0_8) as f64;
             }
             call_f64_u32_u32_u32_u32(
@@ -18713,7 +18713,7 @@ pub unsafe fn fn_8012fb10(object: usize) {
                 record.as_mut_ptr() as u32,
                 crate::game::layouts::DActor::at(object as usize).layer() as u32,
             );
-            if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 3 {
+            if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 3 {
                 platform::call3(W102_FUN_80057E70, object as u32, 0x166, 0);
             } else {
                 platform::call3(W102_FUN_80057E70, object as u32, 0x164, 0);
@@ -18786,7 +18786,7 @@ pub unsafe fn fn_80130340(object: usize) -> u32 {
     }
     if flags & 0x8000 == 0 {
         let veto = vcall60_0(object, 0x3C8);
-        if veto == 0 || (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) != 3 {
+        if veto == 0 || (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) != 3 {
             if (crate::game::layouts::DaPlBase::at(object as usize).unk_14a4() as i32) == 3
                 && crate::game::layouts::DAcPy::at(object as usize).unk_2061() == 0
             {
@@ -18897,7 +18897,7 @@ pub unsafe fn fn_80131990(object: usize) {
     crate::game::layouts::DBaseActor::at(object as usize).set_fall_speed_limit(f32::from_bits(platform::read_u32(R2_781C_NEG4)));
     crate::game::layouts::DBaseActor::at(object as usize).set_gravity(f32::from_bits(platform::read_u32(W98_R2_5928_ZERO)));
     let flags = crate::game::layouts::DaPlBase::at(object as usize).flags_10d4();
-    if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5 {
+    if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 5 {
         vertical = if flags & 1 == 0 {
             read_f32(W104_R2_57E8) as f64
         } else {
@@ -18925,7 +18925,7 @@ pub unsafe fn fn_80131990(object: usize) {
     let tilt = read_f32(platform::read_u32(W104_SDA_5580) as usize + 0x8C0);
     let speed = (target + (read_f32(W96_R2_5840_0_3) * tilt) as f64) as f32;
     crate::game::layouts::DBaseActor::at(object as usize).set_forward_speed_target(speed);
-    if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 5 {
+    if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 5 {
         if speed == zero {
             crate::game::layouts::DBaseActor::at(object as usize).set_accel(f32::from_bits(if w104_record_test(object) == 0 {
                     platform::read_u32(W104_R2_57DC)
@@ -19973,7 +19973,7 @@ pub unsafe fn fn_80137e20(object: usize) {
         platform::call2(FUN_8005E3B0, (object + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32, 1);
         crate::game::layouts::DaPlBase::at(object as usize).set_unk_14a4(0);
         let speed = (facing * mirror) as f64;
-        if (crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32) == 3 {
+        if (crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32) == 3 {
             vcall_f64_f64_f64_u32(
                 controller,
                 0x5C,
@@ -20210,7 +20210,7 @@ pub unsafe fn fn_8013bb90(object: usize, variant: u32) {
         | (crate::game::layouts::DActor::at(object as usize).layer() as u32) << 8
         | variant << 16
         | (crate::game::layouts::DaPlBase::at(object as usize).unk_1035() as u32) << 12;
-    let mode = crate::game::layouts::DaPlBase::at(object as usize).terrain_kind() as i32;
+    let mode = crate::game::layouts::DaPlBase::at(object as usize).powerup() as i32;
     if mode == 2 {
         platform::call3(W98_FUN_80057E70, object as u32, 0x117, 0);
         platform::call5(
@@ -20737,7 +20737,7 @@ pub unsafe fn fn_80141a60(first: usize, second: usize) -> u32 {
 pub unsafe fn fn_80142030(this: usize) {
     let controller = crate::game::layouts::DAcPy::at(this as usize).unk_2a64() as usize;
     let buttons = platform::read_u32(controller + 0x160);
-    let player = crate::game::layouts::DaPlBase::at(this as usize).terrain_kind();
+    let player = crate::game::layouts::DaPlBase::at(this as usize).powerup();
     let mut index = platform::read_u32(W107_TBL_802F50A8 + player as usize * 4) as i32;
 
     if buttons & 1 == 0 {
@@ -21174,7 +21174,7 @@ pub unsafe fn fn_80145650(this: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0f32; 12]);
     vcall2(source, 0x50, matrix.as_mut_ptr() as u32, 1);
 
-    let player = crate::game::layouts::DaPlBase::at(this as usize).terrain_kind();
+    let player = crate::game::layouts::DaPlBase::at(this as usize).powerup();
     let index = (platform::call2(
         W107_FUN_8005DC20,
         W107_TBL_80370DA0 as u32,
@@ -21352,7 +21352,7 @@ pub unsafe fn fn_80142660(this: usize, immediate: u32) {
         first[0] |= 0x20_0000;
     }
 
-    let player = crate::game::layouts::DaPlBase::at(this as usize).terrain_kind();
+    let player = crate::game::layouts::DaPlBase::at(this as usize).powerup();
     if platform::call2(FUN_80056CF0, this as u32, 0xBD) != 0 {
         third[0] |= 0x1090_0100;
         second[0] |= 0x1090_0100;
@@ -21450,7 +21450,7 @@ pub unsafe fn fn_80142660(this: usize, immediate: u32) {
         third[0] |= 0x100;
         second[0] |= 0x100;
     }
-    if crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() == 5 {
+    if crate::game::layouts::DaPlBase::at(this as usize).powerup() == 5 {
         first[0] |= 0x10;
     }
     if platform::call2(FUN_80056CF0, this as u32, 0x5D) != 0 {
@@ -22236,7 +22236,7 @@ pub unsafe fn fn_80137320(this: usize) {
         }
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((angle as u16) as i16);
         let mut gain = read_f32(W90_R2_5754_NEG2_5);
-        if crate::game::layouts::DaPlBase::at(this as usize).terrain_kind() == 0 {
+        if crate::game::layouts::DaPlBase::at(this as usize).powerup() == 0 {
             gain = read_f32(W104_R2_5834);
         }
         let phase = (read_f32(W107_R2_5820_INV256) as f64 * (angle as u16 as f64)) as f32 as f64;
@@ -22801,7 +22801,7 @@ pub unsafe fn fn_8012f810(this: usize, speed: f32) {
 pub unsafe fn fn_801305b0(this: usize) {
     let t = this as u32;
     let ea4 = (this + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32;
-    if DaPlBase::at(this as usize).terrain_kind() == 5 && acpy_a_vcall60(this, 0x3C8) == 0 {
+    if DaPlBase::at(this as usize).powerup() == 5 && acpy_a_vcall60(this, 0x3C8) == 0 {
         crate::platform::call2(0x8013_0DA0, t, 1);
         return;
     }
@@ -22815,7 +22815,7 @@ pub unsafe fn fn_801305b0(this: usize) {
     if crate::platform::call1(0x8013_0340, t) != 0 {
         return;
     }
-    if DaPlBase::at(this as usize).flags_10d4() & 1 != 0 && DaPlBase::at(this as usize).terrain_kind() != 5 {
+    if DaPlBase::at(this as usize).flags_10d4() & 1 != 0 && DaPlBase::at(this as usize).powerup() != 5 {
         crate::platform::call2(0x8013_0B20, t, 1);
         return;
     }
@@ -22907,7 +22907,7 @@ pub unsafe fn fn_801305b0(this: usize) {
 /// Symbol: `dAcPy_c::SwimAction_Penguin()`
 pub unsafe fn fn_80131470(this: usize) {
     let t = this as u32;
-    if DaPlBase::at(this as usize).terrain_kind() != 5 || acpy_a_vcall60(this, 0x3C8) != 0 {
+    if DaPlBase::at(this as usize).powerup() != 5 || acpy_a_vcall60(this, 0x3C8) != 0 {
         crate::platform::call2(0x8013_0500, t, 1);
         return;
     }
@@ -22994,7 +22994,7 @@ pub unsafe fn fn_80131870(this: usize) {
     if crate::platform::call1(0x8013_0340, t) != 0 {
         return;
     }
-    if DaPlBase::at(this as usize).terrain_kind() != 5 {
+    if DaPlBase::at(this as usize).powerup() != 5 {
         crate::platform::call1(0x8013_1990, t);
     } else {
         crate::platform::call2(0x8005_6C70, t, 0x3B);
@@ -23015,7 +23015,7 @@ pub unsafe fn fn_80131870(this: usize) {
             if acpy_a_is_end(this) == 0 {
                 return;
             }
-            if DaPlBase::at(this as usize).terrain_kind() == 5 {
+            if DaPlBase::at(this as usize).powerup() == 5 {
                 crate::platform::call2(0x8013_0DA0, t, 1);
             } else if DaPlBase::at(this as usize).flags_10d4() & 1 != 0 {
                 crate::platform::call2(0x8013_0B20, t, 1);
@@ -23050,7 +23050,7 @@ pub unsafe fn fn_80132f60(this: usize) {
         if probe(this, acpy_a_k(0x7838), acpy_a_k(0x5928)) != 0
             || crate::platform::call3(0x8005_79C0, t, 0, 0) != 0
         {
-            let id = match DaPlBase::at(this as usize).terrain_kind() {
+            let id = match DaPlBase::at(this as usize).powerup() {
                 0 => 0x137,
                 3 => 0x138,
                 _ => 0x136,
@@ -24309,7 +24309,7 @@ pub unsafe fn fn_8013faa0(this: usize, position: usize) {
 ///
 /// Symbol: `dAcPy_c::executeChangeInit()`
 pub unsafe fn fn_80140f40(this: usize) -> u32 {
-    let current = DaPlBase::at(this as usize).terrain_kind();
+    let current = DaPlBase::at(this as usize).powerup();
     let next = DAcPy::at(this as usize).unk_14e0();
     if current == next {
         return 0;
@@ -24320,7 +24320,7 @@ pub unsafe fn fn_80140f40(this: usize) -> u32 {
     let player = (DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32; // extsb
     crate::platform::call1(0x8006_A7D0, player);
     crate::platform::call2(0x8014_1460, this as u32, 1);
-    if DaPlBase::at(this as usize).terrain_kind() == 3 {
+    if DaPlBase::at(this as usize).powerup() == 3 {
         let limit_fn = crate::platform::guest_fn!(0x8012_7470usize, fn(u32) -> f32);
         let limit = limit_fn(this as u32);
         if DBaseActor::at(this as usize).speed().y() > limit {
@@ -24346,13 +24346,13 @@ pub unsafe fn fn_80140f40(this: usize) -> u32 {
 pub unsafe fn fn_80141320(this: usize) -> u32 {
     let tick = crate::platform::call1(0x8014_0FF0, this as u32);
     let changing = DAcPy::at(this as usize).unk_153e() as i8;
-    let mut kind = DaPlBase::at(this as usize).terrain_kind();
+    let mut kind = DaPlBase::at(this as usize).powerup();
     if changing != 0 {
         if tick & 1 != 0 {
             kind = DAcPy::at(this as usize).unk_14dc();
         }
         if kind == 0 || kind == 3 {
-            let current = DaPlBase::at(this as usize).terrain_kind();
+            let current = DaPlBase::at(this as usize).powerup();
             kind = if current == 0 && DAcPy::at(this as usize).unk_14dc() == 3 {
                 0
             } else if current == 3 && DAcPy::at(this as usize).unk_14dc() == 0 {
