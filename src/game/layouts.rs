@@ -11546,8 +11546,8 @@ impl DaKokoopaBall {
     pub const OFFSET_UNK_5DC: usize = 0x5dc;
     #[inline] pub unsafe fn unk_5dc(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_5DC) }
     #[inline] pub unsafe fn set_unk_5dc(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_5DC, v) }
-    pub const OFFSET_UNK_5E0: usize = 0x5e0;
-    #[inline] pub fn unk_5e0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_5E0 as u32 }
+    pub const OFFSET_BG_COLLISION: usize = 0x5e0;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
     pub const OFFSET_UNK_6C4: usize = 0x6c4;
     #[inline] pub unsafe fn unk_6c4(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_6C4) }
     #[inline] pub unsafe fn set_unk_6c4(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_6C4, v) }
@@ -23194,7 +23194,7 @@ mod tests {
         assert_eq!(DaKokoopaBall::OFFSET_UNK_5D4, 0x5d4);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_5D8, 0x5d8);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_5DC, 0x5dc);
-        assert_eq!(DaKokoopaBall::OFFSET_UNK_5E0, 0x5e0);
+        assert_eq!(DaKokoopaBall::OFFSET_BG_COLLISION, 0x5e0);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6C4, 0x6c4);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6C8, 0x6c8);
         assert_eq!(DaKokoopaBall::OFFSET_UNK_6CC, 0x6cc);
