@@ -465,7 +465,7 @@ pub(crate) use super::lyt::{
 };
 pub(crate) use crate::game::bases::{interface_call_desc, Descriptor};
 pub(crate) use crate::platform;
-use crate::game::layouts::{DActor, DBaseActor, DBc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DBc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBurstActor, HudDemoActor, HudFirePakkunActor, HudShellActor};
 
 // ===========================================================================
 // Small-data anchors used only by these scenes
@@ -10189,8 +10189,9 @@ pub unsafe fn fn_8002d420(this: usize, other: usize, event: usize) {
 /// from the shipped `.sdata2` (`0x8042CC8C`) and the impact-script role is the
 /// same as in [`fn_8002d480`].
 pub unsafe fn fn_8002d840(this: usize, other: usize, event: usize) -> u32 {
+    let burst_actor = HudBurstActor::at(this);
     let body = DBaseActor::at(this);
-    if platform::read_u32(this + 0x6AC) != 0 {
+    if burst_actor.unk_6ac() != 0 {
         return 1;
     }
 
@@ -10639,13 +10640,14 @@ pub unsafe fn fn_80029500(this: usize) {
 /// # Confidence
 /// high - the call, the copy direction and the cleared flag are literal.
 pub unsafe fn fn_80029830(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     let body = DBaseActor::at(this);
     platform::call1(vtable_method(this, 0x60, 0x98), p32(this));
 
-    body.pos().set_x(platform::read_f32(this + 0x6C8));
-    body.pos().set_y(platform::read_f32(this + 0x6CC));
-    body.pos().set_z(platform::read_f32(this + 0x6D0));
-    platform::write_u32(this + 0x6B0, 0);
+    body.pos().set_x(fire_pakkun.unk_6c8());
+    body.pos().set_y(fire_pakkun.unk_6cc());
+    body.pos().set_z(fire_pakkun.unk_6d0());
+    fire_pakkun.set_unk_6b0(0);
 }
 
 /// Countdown gate that arms `72` on the shared frame query and switches to
@@ -10682,12 +10684,13 @@ pub unsafe fn fn_80029830(this: usize) {
 /// # Confidence
 /// high - the timer arithmetic, guards and descriptor are literal.
 pub unsafe fn fn_800298a0(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     if crate::platform::in_frame(0x8002_DAB0, || fn_8002dab0()) != 0 {
-        platform::write_u32(this + 0x6A4, 72);
+        fire_pakkun.set_unk_6a4(72);
     }
 
-    let next = platform::read_u32(this + 0x6A4).wrapping_sub(1);
-    platform::write_u32(this + 0x6A4, next);
+    let next = fire_pakkun.unk_6a4().wrapping_sub(1);
+    fire_pakkun.set_unk_6a4(next);
     if (next as i32) <= 0 {
         if platform::call1(vtable_method(this, 0x60, 0x2E0), p32(this)) != 0 {
             platform::call1(vtable_method(this, 0x60, 0x9C), p32(this));
@@ -10733,12 +10736,13 @@ pub unsafe fn fn_800298a0(this: usize) {
 /// # Confidence
 /// high - the scale, selector store, timer and direction argument are literal.
 pub unsafe fn fn_80029990(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     let body = DBaseActor::at(this);
     crate::platform::in_frame(0x8002_8780, || fn_80028780(this, read_f32(F32_SDA2_7CD0)));
 
     let selector = platform::call1(vtable_method(this, 0x60, 0x2EC), p32(this));
-    platform::write_u32(this + 0x754, selector);
-    platform::write_u32(this + 0x6A4, 32);
+    fire_pakkun.set_unk_754(selector);
+    fire_pakkun.set_unk_6a4(32);
     body.angle().set_y(0);
     fn_800286f0(this, 0);
 }
@@ -10866,6 +10870,7 @@ pub unsafe fn fn_80029a20(this: usize) {
 /// high - both scales, the query chain, the table and the index mask are
 /// literal; the `70.0` is the shipped integer-to-float conversion of `0x46`.
 pub unsafe fn fn_80029b40(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -10876,7 +10881,7 @@ pub unsafe fn fn_80029b40(this: usize) {
     body.speed().set_x(read_f32(F32_SDA2_7CD0));
     body.speed().set_y(read_f32(F32_SDA2_7CD0));
     body.speed().set_z(read_f32(F32_SDA2_7CD0));
-    platform::write_u32(this + 0x6A4, 20);
+    fire_pakkun.set_unk_6a4(20);
 
     let query =
         platform::call1(vtable_method(this, 0x394, 0x2C), p32(this + 0x394)) as usize;
@@ -10888,10 +10893,10 @@ pub unsafe fn fn_80029b40(this: usize) {
     if answer != 0 {
         let index = (fbase.params() & 3) as usize;
         let value = platform::read_u32(B262_TABLE_802EE500 + index * 4);
-        platform::write_u32(this + 0x740, value);
+        fire_pakkun.set_unk_740(value);
     }
 
-    platform::write_u16(this + 0x6C0, 0);
+    fire_pakkun.set_unk_6c0(0);
     actor.set_action_state(1);
 }
 
@@ -11132,6 +11137,7 @@ pub unsafe fn fn_80029c20(this: usize) {
 /// high - every call, branch and constant is literal; the dropped `r0` after
 /// the second `+0x1C` call is an observed no-op.
 pub unsafe fn fn_8002a030(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
     platform::call1(vtable_method(this + 0x584, 0, 0x14), p32(this + 0x584));
@@ -11147,14 +11153,14 @@ pub unsafe fn fn_8002a030(this: usize) {
     let angle = body.angle().y() as i32;
     body.angle().set_y(angle.wrapping_add(step) as i16);
 
-    let next = platform::read_u32(this + 0x6A4).wrapping_sub(1);
-    platform::write_u32(this + 0x6A4, next);
+    let next = fire_pakkun.unk_6a4().wrapping_sub(1);
+    fire_pakkun.set_unk_6a4(next);
     if (next as i32) <= 18 {
-        platform::write_u32(this + 0x6B0, 0);
+        fire_pakkun.set_unk_6b0(0);
     }
 
     if (next as i32) <= 0 {
-        platform::write_u32(this + 0x6A4, 72);
+        fire_pakkun.set_unk_6a4(72);
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),
@@ -13199,11 +13205,13 @@ pub unsafe fn fn_8002d5e0(this: usize, _other: usize, event: usize) -> u32 {
 /// roles and the meaning of the copied parameter block are inferred from the
 /// call shapes.
 pub unsafe fn fn_8002e020(this: usize, mode: u32) {
-    let entry = platform::read_u32(this + 0x6A8) as usize;
+    let burst_actor = HudBurstActor::at(this);
+    let en = DEn::at(this);
+    let entry = burst_actor.unk_6a8() as usize;
     let mut point = crate::platform::GuestLocal::new([
-        platform::read_f32(this + 0x6C8)
+        burst_actor.unk_6c8()
             + platform::read_f32(D261_TABLE_80353220 + entry * 8),
-        platform::read_f32(this + 0x6CC)
+        burst_actor.unk_6cc()
             + platform::read_f32(D261_TABLE_80353220 + entry * 8 + 4),
         read_f32(D261_F32_5500_7C50),
     ]);
@@ -13240,7 +13248,7 @@ pub unsafe fn fn_8002e020(this: usize, mode: u32) {
         );
     }
 
-    platform::write_u32(this + 0x6AC, 1);
+    burst_actor.set_unk_6ac(1);
 
     let mut side = platform::read_u32(D261_G_SDA_5480) & 1;
     if platform::read_u32(manager + 0x154) & 1 != 0 {
@@ -13253,18 +13261,18 @@ pub unsafe fn fn_8002e020(this: usize, mode: u32) {
         *word = platform::read_u32(D261_DESC_802EE578 + i * 4);
     }
 
-    platform::write_u8(this + 0x432, 1);
-    write_f32(this + 0x414, first);
-    write_f32(this + 0x418, read_f32(D261_F32_3P9_6DAC));
-    write_f32(this + 0x41C, read_f32(D261_F32_M4_6DA8));
-    write_f32(this + 0x420, read_f32(D261_F32_M0P24375_6DB0));
+    en.set_death_pending(1);
+    en.set_death_speed_x(first);
+    en.set_death_speed_y(read_f32(D261_F32_3P9_6DAC));
+    en.set_death_fall_limit(read_f32(D261_F32_M4_6DA8));
+    en.set_death_accel(read_f32(D261_F32_M0P24375_6DB0));
 
     let record = platform::call1(FN_8009F6D0_D, p32(this + 0x510));
-    platform::write_u32(this + 0x424, descriptor[4]);
-    platform::write_u32(this + 0x428, record);
-    platform::write_u32(this + 0x42C, descriptor[6]);
-    platform::write_u8(this + 0x430, side as u8);
-    platform::write_u8(this + 0x431, ((descriptor[7] >> 16) & 0xFF) as u8);
+    en.set_death_state(descriptor[4]);
+    en.set_death_unk_428(record);
+    en.set_death_unk_42c(descriptor[6]);
+    en.set_death_variant(side as u8);
+    en.set_death_killer_slot(((descriptor[7] >> 16) & 0xFF) as u8);
 }
 
 /// Stamps the side-dependent parameter block and arms the burst latch.
@@ -13357,8 +13365,9 @@ pub unsafe fn fn_8002df30(this: usize) {
 /// high - all guards, slots and records are literal; the two state records
 /// are the same `0x40`-byte table used by the other state bodies.
 pub unsafe fn fn_8002d340(this: usize) -> u32 {
+    let burst_actor = HudBurstActor::at(this);
     let actor = DActor::at(this);
-    if platform::read_u32(this + 0x6AC) != 0 {
+    if burst_actor.unk_6ac() != 0 {
         return 0;
     }
     if actor.unk_390() {
@@ -13496,14 +13505,15 @@ pub unsafe fn fn_8002dbe0(this: usize) {
 /// # Confidence
 /// high - every constant, copy and call is literal.
 pub unsafe fn fn_8002bff0(this: usize) {
+    let burst_actor = HudBurstActor::at(this);
     let body = DBaseActor::at(this);
     crate::platform::in_frame(0x8002_BE60, || fn_8002be60(this, read_f32(D261_F32_ZERO_7C94)));
     platform::call1(vtable_method(this, 0x60, 0x98), p32(this));
 
-    body.pos().set_x(read_f32(this + 0x6C8));
-    body.pos().set_y(read_f32(this + 0x6CC));
-    body.pos().set_z(read_f32(this + 0x6D0));
-    platform::write_u32(this + 0x6B0, 0);
+    body.pos().set_x(burst_actor.unk_6c8());
+    body.pos().set_y(burst_actor.unk_6cc());
+    body.pos().set_z(burst_actor.unk_6d0());
+    burst_actor.set_unk_6b0(0);
 }
 
 /// Countdown that re-arms the idle timer and returns to the idle state.
@@ -14621,12 +14631,13 @@ pub(crate) unsafe fn d262_call_2f_4u(
 /// # Confidence
 /// high - every call, offset and immediate is literal.
 pub unsafe fn fn_8002c230(this: usize) {
+    let burst_actor = HudBurstActor::at(this);
     platform::call1(vtable_method(this, 0x544, 0x1C), p32(this + 0x544));
 
-    let mut left = platform::read_u32(this + 0x6A4);
-    platform::write_u32(this + 0x6B0, 1);
+    let mut left = burst_actor.unk_6a4();
+    burst_actor.set_unk_6b0(1);
     left = left.wrapping_sub(1);
-    platform::write_u32(this + 0x6A4, left);
+    burst_actor.set_unk_6a4(left);
 
     if (left as i32) <= 0 {
         platform::call2(
@@ -14669,21 +14680,22 @@ pub unsafe fn fn_8002c230(this: usize) {
 /// high - every comparison, constant and store is literal; `-2340` is the
 /// `13 * 180` step used by the neighbouring state bodies.
 pub unsafe fn fn_8002c2c0(this: usize) {
+    let burst_actor = HudBurstActor::at(this);
     let body = DBaseActor::at(this);
     platform::call1(vtable_method(this, 0x544, 0x1C), p32(this + 0x544));
     platform::call1(D262_FN_800955F0, p32(this));
 
-    let mut left = platform::read_u32(this + 0x6A4);
+    let mut left = burst_actor.unk_6a4();
     left = left.wrapping_sub(1);
-    platform::write_u32(this + 0x6A4, left);
+    burst_actor.set_unk_6a4(left);
 
     if (left as i32) <= 0x12 {
-        platform::write_u32(this + 0x6B0, 0);
+        burst_actor.set_unk_6b0(0);
     }
 
     if (left as i32) <= 0 {
         body.angle().set_y(0xC000u16 as i16);
-        platform::write_u32(this + 0x6A4, 72);
+        burst_actor.set_unk_6a4(72);
         platform::call2(
             vtable_method(this, 0x60, 0xD4),
             p32(this),
@@ -17887,12 +17899,13 @@ pub unsafe fn fn_80029c10() {}
 /// # Confidence
 /// high - the sign test, both arms, the timer and the tail target are literal.
 pub unsafe fn fn_80029ff0(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
     let angle = body.angle().y() as i32;
     let side = if angle < 0 { 0 } else { 1 };
     actor.set_facing(side);
-    platform::write_u32(this + 0x6A4, 32);
+    fire_pakkun.set_unk_6a4(32);
     fn_800286f0(this, 1);
 }
 
@@ -18107,9 +18120,10 @@ pub unsafe fn fn_80029180(this: usize) {
 /// # Confidence
 /// high - both constants and both offsets are literal.
 pub unsafe fn fn_80028490(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     let actor = DActor::at(this);
     actor.set_unk_36d(4);
-    platform::write_u32(this + 0x6A4, 1);
+    fire_pakkun.set_unk_6a4(1);
 }
 
 /// Loads `g3d/pakkun.brres`, builds the model record and binds the
@@ -18304,6 +18318,7 @@ pub unsafe fn fn_800284b0(this: usize) {
 /// # Confidence
 /// high - the string address, every call, index and constant is literal.
 pub unsafe fn fn_80029340(this: usize) {
+    let fire_pakkun = HudFirePakkunActor::at(this);
     let model = platform::call2(FN_80239E30, p32(this + 0x540), p32(G_SDA_7E28));
 
     let mut animation = crate::platform::GuestLocal::new(platform::call2(FN_8023A0B0, p32(this + 0x540), p32(B263_S_DEAD_LEAF)));
@@ -18314,7 +18329,7 @@ pub unsafe fn fn_80029340(this: usize) {
         p32(animation.as_mut_ptr() as usize),
         1,
     );
-    let first = platform::read_u32(this + 0x6E4) as usize;
+    let first = fire_pakkun.unk_6e4() as usize;
     platform::call1(vtable_method(first, 0, 0x34), p32(first));
     let mut slot = crate::platform::GuestLocal::new(model);
     platform::call4(
@@ -18333,7 +18348,7 @@ pub unsafe fn fn_80029340(this: usize) {
         p32(second_animation.as_mut_ptr() as usize),
         1,
     );
-    let second = platform::read_u32(this + 0x588) as usize;
+    let second = fire_pakkun.unk_588() as usize;
     platform::call1(vtable_method(second, 0, 0x34), p32(second));
     for index in [6u32, 1, 2] {
         let mut slot = crate::platform::GuestLocal::new(model);
@@ -20100,14 +20115,15 @@ pub(crate) const TABLE_S16_SDA2_79C4_A263: usize = SDA2_BASE - 0x79C4;
 /// # Confidence
 /// high - every store, the `511` counter and the `0x40000` mask are literal.
 pub unsafe fn fn_8003ae40(this: usize) {
+    let shell_actor = HudShellActor::at(this);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
-    platform::write_u16(this + 0x7C0, 511);
+    shell_actor.set_unk_7c0(511);
     body.speed_target().set_y(read_f32(F32_SDA2_7A20_A));
     body.set_gravity(read_f32(F32_SDA2_7A1C_A263));
     platform::call1(FN_80065CB0_A, p32(this));
 
-    platform::write_u32(this + 0x77C, 0);
+    shell_actor.set_unk_77c(0);
     actor.cc().set_unk_34(actor.cc().unk_34() | 0x0004_0000);
     for offset in [0x7B8usize, 0x7BA, 0x7BC, 0x7BE] {
         platform::write_u16(this + offset, 0);
@@ -20544,10 +20560,11 @@ pub unsafe fn fn_8003b830(this: usize) {
 /// high - both emit sites are instruction-for-instruction identical and all
 /// offsets are literal.
 pub(crate) unsafe fn install_shell_reset_pose(this: usize) {
+    let shell_actor = HudShellActor::at(this);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
     body.set_accel(read_f32(F32_SDA2_7A00_A263));
-    platform::write_u32(this + 0x7CC, 0);
+    shell_actor.set_unk_7cc(0);
     let digit = (actor.owner_player() as u8);
     let state_slot = this + 0x504 + (digit as i8 as i32 as u32) as usize * 2;
     platform::write_u16(state_slot, 16);
@@ -20977,9 +20994,10 @@ pub unsafe fn fn_8003e460(this: usize, other: usize) -> u32 {
 /// high - the `96` bound, the `7424` step, the `1/256` scale and the `2560`
 /// radius are literal.
 pub unsafe fn fn_8003aa60(this: usize) -> u32 {
-    let delay = platform::read_u16(this + 0x7C2);
+    let shell_actor = HudShellActor::at(this);
+    let delay = shell_actor.unk_7c2();
     if delay != 0 {
-        platform::write_u16(this + 0x7C2, delay - 1);
+        shell_actor.set_unk_7c2(delay - 1);
         return 0;
     }
 
@@ -20988,27 +21006,27 @@ pub unsafe fn fn_8003aa60(this: usize) -> u32 {
         return 0;
     }
 
-    let count = platform::read_u16(this + 0x7C0).wrapping_sub(1);
-    platform::write_u16(this + 0x7C0, count);
+    let count = shell_actor.unk_7c0().wrapping_sub(1);
+    shell_actor.set_unk_7c0(count);
     if count >= 96 {
         return 0;
     }
 
-    let phase = (platform::read_u16(this + 0x7B8) as i16).wrapping_add(7424);
-    platform::write_u16(this + 0x7B8, phase as u16);
+    let phase = (shell_actor.unk_7b8() as i16).wrapping_add(7424);
+    shell_actor.set_unk_7b8(phase as u16);
 
     let argument = phase as f32 * read_f32(F32_SDA2_7A28_A263);
     let sine = call_f32_f32_a(FN_80237BD0_A, argument);
     let cosine = call_f32_f32_a(FN_80237C40_A, argument);
     let radius = read_f32(F32_SDA2_7A24_A263);
-    platform::write_u16(this + 0x7BA, (radius * sine) as i32 as i16 as u16);
-    platform::write_u16(this + 0x7BE, (radius * cosine) as i32 as i16 as u16);
+    shell_actor.set_unk_7ba((radius * sine) as i32 as i16 as u16);
+    shell_actor.set_unk_7be((radius * cosine) as i32 as i16 as u16);
 
     if count != 0 {
         return 0;
     }
-    platform::write_u16(this + 0x7BA, 0);
-    platform::write_u16(this + 0x7BE, 0);
+    shell_actor.set_unk_7ba(0);
+    shell_actor.set_unk_7be(0);
     1
 }
 
@@ -24571,6 +24589,8 @@ pub(crate) const FN_80097EA0_E265: usize = 0x8009_7EA0;
 /// meaning of the two packed flag spans is inferred from their use as the
 /// `+0x698`/`+0x69C` state words.
 pub unsafe fn fn_8003ca30(this: usize) -> u32 {
+    let shell_actor = HudShellActor::at(this);
+    let en = DEn::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     platform::call1(vtable_method(this, 0x60, 0x2BC), p32(this));
@@ -24586,23 +24606,23 @@ pub unsafe fn fn_8003ca30(this: usize) -> u32 {
     body.scale().set_x(one);
     body.scale().set_y(one);
     body.scale().set_z(one);
-    platform::write_f32(this + 0x5E4, x);
-    platform::write_f32(this + 0x5E8, y);
-    platform::write_f32(this + 0x5EC, z);
-    platform::write_u32(this + 0x698, first);
-    platform::write_u32(this + 0x69C, second);
+    shell_actor.set_unk_5e4(x);
+    shell_actor.set_unk_5e8(y);
+    shell_actor.set_unk_5ec(z);
+    shell_actor.set_unk_698(first);
+    shell_actor.set_unk_69c(second);
 
     if first == 0 {
         first = 0x40;
-        platform::write_u32(this + 0x698, first);
+        shell_actor.set_unk_698(first);
     }
     if second == 0 {
         second = 0x70;
-        platform::write_u32(this + 0x69C, second);
+        shell_actor.set_unk_69c(second);
     }
 
     platform::call1(vtable_method(this, 0x60, 0x2C4), p32(this));
-    platform::write_u16(this + 0x500, 60);
+    en.set_timer_0(60);
     platform::call2(
         vtable_method(this, 0x60, 0xD4),
         p32(this),
@@ -24702,7 +24722,8 @@ pub unsafe fn fn_8003cdd0(this: usize, mode: u32) -> u32 {
 /// high - the load-update form, the slot offset and the return constant are
 /// literal.
 pub unsafe fn fn_8003cd60(this: usize) -> u32 {
-    let model = platform::read_u32(this + 0x544) as usize;
+    let shell_actor = HudShellActor::at(this);
+    let model = shell_actor.unk_544() as usize;
     let slot = platform::read_u32(model + 0x14) as usize;
     // observed: `lwzu r12,0x544(r3)`: r3 = this + 0x544 at the `bctrl`.
     platform::call1(slot, p32(this + 0x544));
@@ -24903,8 +24924,9 @@ pub unsafe fn fn_8003d140(this: usize) -> u32 {
 /// # Confidence
 /// high - the gate word, the rotate/mask and the three slots are literal.
 pub unsafe fn fn_8003d2f0(this: usize) {
+    let shell_actor = HudShellActor::at(this);
     let fbase = FBase::at(this);
-    if platform::read_u32(this + 0x694) == 0 {
+    if shell_actor.unk_694() == 0 {
         return;
     }
     platform::call1(vtable_method(this, 0x60, 0x2D8), p32(this));
@@ -24970,6 +24992,7 @@ pub unsafe fn fn_8003d2f0(this: usize) {
 /// literal; the `+0x04` bit selects between the two literal rates `1.0` and
 /// `0.0`.
 pub unsafe fn fn_8003cb10(this: usize) {
+    let shell_actor = HudShellActor::at(this);
     let fbase = FBase::at(this);
     platform::call5(
         FN_800690C0,
@@ -24985,7 +25008,7 @@ pub unsafe fn fn_8003cb10(this: usize) {
         p32(S_DAIKONBOU_5EE4_E265),
         p32(S_G3D_DAIKONBOU_5ED0_E265),
     );
-    platform::write_u32(this + 0x540, archive);
+    shell_actor.set_unk_540(archive);
 
     let mut model = crate::platform::GuestLocal::new(platform::call2(
         FN_80239E30,
@@ -25008,7 +25031,7 @@ pub unsafe fn fn_8003cb10(this: usize) {
         p32(this + 0x540),
         p32(S_DAIKONBOU_5EE4_E265),
     ));
-    platform::write_u32(this + 0x5B4, *second);
+    shell_actor.set_unk_5b4(*second);
     platform::call6(
         FN_80166830,
         p32(this + 0x5B8),
@@ -25025,7 +25048,7 @@ pub unsafe fn fn_8003cb10(this: usize) {
         p32(this + 0x5B8),
     );
 
-    let mut handle = crate::platform::GuestLocal::new(platform::read_u32(this + 0x5B4));
+    let mut handle = crate::platform::GuestLocal::new(shell_actor.unk_5b4());
     platform::call5(
         FN_80166BD0,
         p32(this + 0x5B8),
@@ -25046,7 +25069,7 @@ pub unsafe fn fn_8003cb10(this: usize) {
         p32(this + 0x540),
         p32(S_DAIKONBOU_5EE4_E265),
     ));
-    platform::write_u32(this + 0x584, *first);
+    shell_actor.set_unk_584(*first);
     platform::call6(
         FN_80167420,
         p32(this + 0x588),
@@ -26568,7 +26591,8 @@ pub unsafe fn fn_8003d370() {}
 /// # Confidence
 /// high - the gate, the two vtable loads and the tail branch are literal.
 pub unsafe fn fn_8003d250(this: usize) -> u32 {
-    if platform::read_u32(this + 0x694) == 0 {
+    let shell_actor = HudShellActor::at(this);
+    if shell_actor.unk_694() == 0 {
         return this as u32;
     }
     platform::call1(vtable_method(this, 0x60, 0x2DC), p32(this))
@@ -26605,7 +26629,8 @@ pub unsafe fn fn_8003d250(this: usize) -> u32 {
 /// high - the halfword gate, the descriptor address and the tail branch are
 /// literal.
 pub unsafe fn fn_8003d290(this: usize) -> u32 {
-    if platform::read_u16(this + 0x500) != 0 {
+    let en = DEn::at(this);
+    if en.timer_0() != 0 {
         return this as u32;
     }
     platform::call2(
@@ -26646,7 +26671,8 @@ pub unsafe fn fn_8003d290(this: usize) -> u32 {
 /// high - the halfword gate, the descriptor address and the tail branch are
 /// literal.
 pub unsafe fn fn_8003d380(this: usize) -> u32 {
-    if platform::read_u16(this + 0x500) != 0 {
+    let en = DEn::at(this);
+    if en.timer_0() != 0 {
         return this as u32;
     }
     platform::call2(
@@ -31630,8 +31656,9 @@ pub unsafe fn fn_8001dad0(this: usize) -> u32 {
 /// # Confidence
 /// high - the comparison and both branch targets are literal.
 pub unsafe fn fn_8001dd50(this: usize) -> u32 {
+    let demo_actor = HudDemoActor::at(this);
     let singleton = crate::resource::registry::fn_8016a5d0();
-    if platform::read_u32(this + 0x3E4) != singleton {
+    if demo_actor.unk_3e4() != singleton {
         let reload = vtable_method(this, 0x60, 0x144);
         let _ = platform::call1(reload, p32(this));
     }
@@ -31677,11 +31704,12 @@ pub unsafe fn fn_8001dd50(this: usize) -> u32 {
 /// # Confidence
 /// high - the guarded call and both virtual slots are literal.
 pub unsafe fn fn_8001dcb0(this: usize) -> u32 {
+    let demo_actor = HudDemoActor::at(this);
     let step = vtable_method(this, 0x394, 0x10);
     let _ = platform::call1(step, p32(this + 0x394));
-    if platform::read_u32(this + 0x3EC) == 0 {
+    if demo_actor.unk_3ec() == 0 {
         let query = u32::from(crate::platform::in_frame(0x8001_E6F0, || fn_8001e6f0(this)));
-        platform::write_u32(this + 0x3EC, query);
+        demo_actor.set_unk_3ec(query);
     }
     let hook = vtable_method(this, 0x60, 0x154);
     let _ = platform::call1(hook, p32(this));
@@ -32991,15 +33019,16 @@ pub unsafe fn fn_8001cf50() {}
 /// the "wipeDokan" identification is `// inferred:` from record 1's position in
 /// the Circle/Dokan/Kuppa/Mario build order in `0x8001D2C0`.
 pub unsafe fn fn_8001cf70(this: usize) {
-    if platform::read_u32(this + 0x3D8) == 0 {
+    let demo_actor = HudDemoActor::at(this);
+    if demo_actor.unk_3d8() == 0 {
         let probe = vtable_method(this, 0x60, 0x134);
         let answer = platform::call1(probe, p32(this)) as usize;
         if answer != 0 {
-            platform::write_u32(this + 0x3D8, platform::read_u32(answer));
+            demo_actor.set_unk_3d8(platform::read_u32(answer));
         }
     }
 
-    if platform::read_u32(this + 0x3D8) != 0 {
+    if demo_actor.unk_3d8() != 0 {
         let first = vtable_method(this, 0x60, 0x128);
         if platform::call1(first, p32(this)) != 0 {
             let second = vtable_method(this, 0x60, 0x130);
@@ -33084,15 +33113,16 @@ pub unsafe fn fn_8001cf60() {}
 /// medium - all calls and stores are literal; the roles of `+0x2C8` and
 /// `+0x3D4` are `// inferred:` from the sibling reset bodies.
 pub unsafe fn fn_8001d090(this: usize) {
+    let demo_actor = HudDemoActor::at(this);
     let manager = platform::read_u32(G_SDA_59EC);
     let _ = platform::call2(W271_FN_8005B5D0, manager, 1);
 
-    let object = crate::platform::in_frame(0x8016_2D00, || crate::resource::registry::fn_80162d00(platform::read_u32(this + 0x3D8))) as usize;
+    let object = crate::platform::in_frame(0x8016_2D00, || crate::resource::registry::fn_80162d00(demo_actor.unk_3d8())) as usize;
     if object != 0 {
         let release = vtable_method(object, 0x60, 0x2C8);
         let _ = platform::call1(release, p32(object));
     }
-    platform::write_u32(this + 0x3D4, 0);
+    demo_actor.set_unk_3d4(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -33622,7 +33652,8 @@ pub unsafe fn fn_8001d240() {}
 /// high for the load; medium for the handle role, which is `// inferred:` from
 /// [`fn_8001d090`] and [`fn_8001cf70`].
 pub unsafe fn fn_8001d230(this: usize) -> u32 {
-    platform::read_u32(this + 0x3D8)
+    let demo_actor = HudDemoActor::at(this);
+    demo_actor.unk_3d8()
 }
 
 // ---------------------------------------------------------------------------
@@ -33663,7 +33694,8 @@ pub unsafe fn fn_8001d230(this: usize) -> u32 {
 /// high - the store and its offset are literal; the handle role is
 /// `// inferred:` from [`fn_8001d230`] and [`fn_8001d090`].
 pub unsafe fn fn_8001d220(this: usize, value: u32) {
-    platform::write_u32(this + 0x3D8, value);
+    let demo_actor = HudDemoActor::at(this);
+    demo_actor.set_unk_3d8(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -33742,7 +33774,8 @@ pub unsafe fn fn_8001d040() -> u32 {
 /// high for the load; medium for the field role, which is `// inferred:` from
 /// the clear in [`fn_8001d090`].
 pub unsafe fn fn_8001d170(this: usize) -> u32 {
-    platform::read_u32(this + 0x3D4)
+    let demo_actor = HudDemoActor::at(this);
+    demo_actor.unk_3d4()
 }
 
 // ---------------------------------------------------------------------------
@@ -34360,6 +34393,7 @@ pub unsafe fn fn_8001e6e0() {}
 /// from `main.dol` (`-4.5`, `0.0`, `-0.1875`) and the compare is a signed
 /// `cmp`.
 pub unsafe fn fn_8001e150(this: usize, vector: usize, value: i16) {
+    let demo_actor = HudDemoActor::at(this);
     let actor = DActor::at(this);
     let body = DBaseActor::at(this);
     let x = read_f32(vector);
@@ -34378,11 +34412,11 @@ pub unsafe fn fn_8001e150(this: usize, vector: usize, value: i16) {
     // `neg r4,r5` path) when the side byte does *not* equal `+0x3F0`, so the
     // negation is on the inequality path.
     let matches = actor.facing() as i32
-        == platform::read_u32(this + 0x3F0) as i32;
+        == demo_actor.unk_3f0() as i32;
     let placed = if matches { value } else { value.wrapping_neg() };
-    platform::write_u16(this + 0x3F8, placed as u16);
-    platform::write_u16(this + 0x3FA, 0);
-    platform::write_u16(this + 0x3FC, 0);
+    demo_actor.set_unk_3f8(placed as u16);
+    demo_actor.set_unk_3fa(0);
+    demo_actor.set_unk_3fc(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -34559,10 +34593,11 @@ pub unsafe fn fn_8001e990() {}
 /// high - all sixteen instructions are literal; the `lha`/`extsh` pair fixes
 /// the signed arithmetic.
 pub unsafe fn fn_8001ea70(this: usize) {
+    let demo_actor = HudDemoActor::at(this);
     let body = DBaseActor::at(this);
-    let dx = platform::read_u16(this + 0x3F8) as i16;
-    let dy = platform::read_u16(this + 0x3FA) as i16;
-    let dz = platform::read_u16(this + 0x3FC) as i16;
+    let dx = demo_actor.unk_3f8() as i16;
+    let dy = demo_actor.unk_3fa() as i16;
+    let dz = demo_actor.unk_3fc() as i16;
 
     let x = (body.angle().x()).wrapping_add(dx);
     let y = (body.angle().y()).wrapping_add(dy);
