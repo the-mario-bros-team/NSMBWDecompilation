@@ -8,7 +8,8 @@
 
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnOP};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaEnOP};
 use crate::game::layouts::{OpElement};
 
 /// `dBg_ctr_c::set( dActor_c*, float, float, float, float, void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c* ), void (*)( dActor_c*, dActor_c*, unsigned char ), unsigned char, unsigned char, mVec3_c* )`.
@@ -94,7 +95,7 @@ pub unsafe fn da_en_op_initialize_state_vanish(this: usize) {
 pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
     let op = DaEnOP::at(this);
     let masks = platform::read_u32(0x8042_A078) as usize;
-    let first = platform::read_u32(this + 0x358) & platform::read_u32(masks);
+    let first = platform::read_u32(DActor::at(this).unk_358_addr() as usize) & platform::read_u32(masks);
     let second = platform::read_u32(this + 0x35C) & platform::read_u32(masks + 4);
     if (first | second) == 0 {
         return;

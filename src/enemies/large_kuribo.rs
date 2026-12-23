@@ -7,6 +7,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnLargeKuribo};
 use super::common_ag::*;
 use crate::platform::rel;
@@ -105,9 +106,9 @@ pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
 pub unsafe fn fn_80ab7e50(actor: usize) {
     let dx = ro_f32(F_8); // 8.0
     let dy = ro_f32(F_16); // 16.0
-    let x = read_f32(actor + 0xAC);
-    let y = read_f32(actor + 0xB0);
-    let z = read_f32(actor + 0xB4);
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
+    let z = DBaseActor::at(actor).pos().z();
     let group = (platform::read_u8(actor + 0x391) as u32) << 0x10;
 
     let corners = [

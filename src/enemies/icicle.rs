@@ -8,8 +8,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnIcicle};
-use crate::game::layouts::{DBase, DBaseActor, DEn, IcicleContact};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnIcicle};
+use crate::game::layouts::{DBase, DEn, IcicleContact};
 
 /// `dEffActorMng_c::createBigBlockFragEff( mVec3_c&, unsigned long, signed char )`.
 const D_EFF_ACTOR_MNG_CREATE_BIG_BLOCK_FRAG_EFF: usize = 0x8009_2830;
@@ -542,9 +544,9 @@ pub unsafe fn fn_80a7e720(actor: usize, mode: i32) {
         0x153,
         actor as u32,
         packed,
-        (actor + 0xAC) as u32,
+        DBaseActor::at(actor).pos().addr,
         0,
-        platform::read_u8(actor + 0x38F) as u32,
+        DActor::at(actor).layer() as u32,
     ) as usize;
     if effect != 0 {
         icicle.set_effect_handle(platform::read_u32(effect));
@@ -782,9 +784,9 @@ pub unsafe fn fn_80a7e3b0(actor: usize) {
 /// explicit; the constants are read from the REL image.
 pub unsafe fn fn_80a7e780(actor: usize) {
     let icicle = DaEnIcicle::at(actor);
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4);
+    let x = DBaseActor::at(actor).pos().x();
+    let y = DBaseActor::at(actor).pos().y();
+    let z = DBaseActor::at(actor).pos().z();
     let (upper_offset, centre_offset) = if (icicle.variant() as u32) == 0 {
         (
             ro_f32(F_12),
@@ -842,7 +844,7 @@ pub unsafe fn fn_80a7e780(actor: usize) {
         0,
     );
 
-    platform::write_u32(actor + 0xEC, ro_u32(F_0));
+    DBaseActor::at(actor).speed().set_y(f32::from_bits(ro_u32(F_0)));
     call1(F_BASE_DELETE_REQUEST, actor as u32);
 }
 

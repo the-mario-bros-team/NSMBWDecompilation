@@ -9,6 +9,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnKanitama};
 use super::common_ag::*;
 use crate::platform::rel;
@@ -82,14 +83,14 @@ pub unsafe fn alloc_kanibo_actor() -> usize {
 pub unsafe fn fn_80a9ddb0(actor: usize) {
     let rock = DaEnKanitama::at(actor);
     let mut position = GuestLocal::new([
-        read_f32(actor + 0xAC),
-        read_f32(actor + 0xB0),
-        read_f32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x(),
+        DBaseActor::at(actor).pos().y(),
+        DBaseActor::at(actor).pos().z(),
     ]);
     let mut angles = GuestLocal::new([
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (DBaseActor::at(actor).angle().x() as u16),
+        (DBaseActor::at(actor).angle().y() as u16),
+        (DBaseActor::at(actor).angle().z() as u16),
     ]);
     call3(
         D_ACTOR_CHANGE_POS_ANGLE,
@@ -102,37 +103,37 @@ pub unsafe fn fn_80a9ddb0(actor: usize) {
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
     );
 
     let mut value = GuestLocal::new([angles[1]]);
     call2(
         M_MTX_YROT_M,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
         value.as_mut_ptr() as u32,
     );
     let mut value = GuestLocal::new([angles[0]]);
     call2(
         M_MTX_XROT_M,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
         value.as_mut_ptr() as u32,
     );
     let mut value = GuestLocal::new([angles[2]]);
     call2(
         M_MTX_ZROT_M,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
         value.as_mut_ptr() as u32,
     );
 
     call2(
         SCN_LEAF_SET_LOCAL_MTX,
         rock.model_addr(),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
     );
     call2(
         SCN_LEAF_SET_SCALE,
         rock.model_addr(),
-        (actor + 0xDC) as u32,
+        DBaseActor::at(actor).scale().addr,
     );
     call2(SCN_LEAF_CALC, rock.model_addr(), 0);
 }
@@ -220,7 +221,7 @@ pub unsafe fn fn_80a9df40(actor: usize) {
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         sound_position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        DBaseActor::at(actor).pos().addr,
     );
     call4(
         SND_OBJCT_CMN_MAP_START_SOUND,
@@ -231,9 +232,9 @@ pub unsafe fn fn_80a9df40(actor: usize) {
     );
 
     let point = GuestLocal::new([
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x().to_bits(),
+        DBaseActor::at(actor).pos().y().to_bits(),
+        DBaseActor::at(actor).pos().z().to_bits(),
     ]);
     let scale = GuestLocal::new([platform::read_u32(rel(W118_DAT_80B2F210)); 3]);
     call5(
@@ -289,8 +290,8 @@ pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
     // observed: `0x80065970(actor, other)`; `r3` and `r4` reach the base step
     // unchanged.
     call2(W118_FN_80065970, actor as u32, other as u32);
-    let height = read_f32(actor + 0xB0) + ro_f32(F_8);
-    write_f32(actor + 0xB0, height);
+    let height = DBaseActor::at(actor).pos().y() + ro_f32(F_8);
+    DBaseActor::at(actor).pos().set_y(height);
 }
 
 /// State callback: runs the break routine and returns 1.

@@ -8,8 +8,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnLandBarrel};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase, LandBarrelTarget};
+use crate::game::layouts::{DActorMultiState, DEn, FBase, LandBarrelTarget};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -968,9 +969,9 @@ pub unsafe fn fn_80ab5710(this: usize, other: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let this_impulse = body.speed().y().abs();
-    let other_impulse = read_f32(other + 0xEC).abs();
+    let other_impulse = DBaseActor::at(other).speed().y().abs();
 
-    if body.pos().y() > read_f32(other + 0xB0) {
+    if body.pos().y() > DBaseActor::at(other).pos().y() {
         // 0x80AB5774: the higher actor keeps 0.75 of its impulse.
         let a = w129_kind_test(this, rel(STATE_AIR_2));
         let b = w129_kind_test(this, rel(STATE_AIR_1ST_2));
@@ -980,7 +981,7 @@ pub unsafe fn fn_80ab5710(this: usize, other: usize) {
         let c = w129_kind_test(other, rel(STATE_AIR_2));
         let d = w129_kind_test(other, rel(STATE_AIR_1ST_2));
         if c != 0 || d != 0 {
-            write_f32(other + 0xEC, ro_f32(F_NEG_1_25) * other_impulse);
+            DBaseActor::at(other).speed().set_y(ro_f32(F_NEG_1_25) * other_impulse);
         }
     } else {
         // 0x80AB587C: mirrored assignment for the lower actor.
@@ -992,7 +993,7 @@ pub unsafe fn fn_80ab5710(this: usize, other: usize) {
         let c = w129_kind_test(other, rel(STATE_AIR_2));
         let d = w129_kind_test(other, rel(STATE_AIR_1ST_2));
         if c != 0 || d != 0 {
-            write_f32(other + 0xEC, ro_f32(F_0_75) * other_impulse);
+            DBaseActor::at(other).speed().set_y(ro_f32(F_0_75) * other_impulse);
         }
     }
 
@@ -1002,10 +1003,10 @@ pub unsafe fn fn_80ab5710(this: usize, other: usize) {
     act.set_facing(side);
     let sign = read_f32(rel(F_1_4) + side as usize * 4);
     let speed = ro_f32(F_0_5_2)
-        * (body.speed().x().abs() + read_f32(other + 0xE8).abs())
+        * (body.speed().x().abs() + DBaseActor::at(other).speed().x().abs())
         * sign;
     body.speed().set_x(speed);
-    write_f32(other + 0xE8, -speed);
+    DBaseActor::at(other).speed().set_x(-speed);
 
     if speed.abs() < ro_f32(F_0_35) {
         let a = w129_kind_test(this, rel(STATE_AIR_2));
@@ -1016,7 +1017,7 @@ pub unsafe fn fn_80ab5710(this: usize, other: usize) {
         let c = w129_kind_test(other, rel(STATE_AIR_2));
         let d = w129_kind_test(other, rel(STATE_AIR_1ST_2));
         if c != 0 || d != 0 {
-            write_f32(other + 0xE8, ro_f32(F_0_6));
+            DBaseActor::at(other).speed().set_x(ro_f32(F_0_6));
         }
     }
 

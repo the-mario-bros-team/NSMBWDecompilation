@@ -10,9 +10,24 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    Ang3, DActor, DActorMultiState, DBaseActor, DaEnKopone, FBase, Vec3,
-};
+use crate::game::layouts::{DBaseActor};
+
+/// `m3d::anmMatClr_c::getFrameMax( long ) const`.
+const ANM_MAT_CLR_GET_FRAME_MAX: usize = 0x8016_6360;
+/// `m3d::bmdl_c::getResMat( unsigned long ) const`.
+const BMDL_GET_RES_MAT: usize = 0x8016_8480;
+/// `m3d::bmdl_c::setTevColor( unsigned long, _GXTevRegID, _GXColor, bool )`.
+const BMDL_SET_TEV_COLOR: usize = 0x8016_85E0;
+/// `m3d::bmdl_c::setTevKColor( unsigned long, _GXTevKColorID, _GXColor, bool )`.
+const BMDL_SET_TEV_K_COLOR: usize = 0x8016_8880;
+/// `m3d::scnLeaf_c::setPriorityDraw( int, int )`.
+const SCN_LEAF_SET_PRIORITY_DRAW: usize = 0x8016_A2A0;
+/// `nw4r::g3d::ResMdl::GetResMatNumEntries( void ) const`.
+const RES_MDL_GET_RES_MAT_NUM_ENTRIES: usize = 0x8023_B8C0;
+/// `nw4r::g3d::ResMatTevColor::GXGetTevKColor( _GXTevKColorID, _GXColor* ) const`.
+const RES_MAT_TEV_COLOR_GX_GET_TEV_K_COLOR: usize = 0x8023_D460;
+use super::common_ag::*;
+use crate::game::layouts::{Ang3, DActor, DActorMultiState, DaEnKopone, FBase, Vec3};
 use crate::platform::rel;
 
 // Constants the code reads from the module's data (values in the comments), and the addresses of
@@ -128,12 +143,12 @@ impl DaEnKopone {
 pub unsafe fn da_en_kopone_execute_state_swim(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let kopone = DaEnKopone::at(this);
-    call1(FN_800955F0, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
     if platform::in_frame(rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) != 0 {
         return;
     }
     let mut heading = GuestLocal::new(DBaseActor::at(this).angle().x());
-    call3(FN_8015F4F0, heading.as_mut_ptr() as u32, 0, 0x200);
+    call3(S_LIB_CHASE_ANGLE, heading.as_mut_ptr() as u32, 0, 0x200);
     DBaseActor::at(this).angle().set_x(*heading);
     if DActor::at(this).facing() == 0 {
         if kopone.anchor_pos().x() + kopone.span_right() < pos.x() {
@@ -281,7 +296,7 @@ pub unsafe fn da_en_kopone_execute_state_attack_swim(this: usize) {
 
     // 0x80AB255C: note the argument order - `f1` is the zero z slot.
     call4_f64_f64_f64(
-        W131_FN_8006CD40,
+        D_BASE_ACTOR_POS_MOVE,
         ro_f32(ZERO) as f64,
         vy as f64,
         vx as f64,
@@ -300,12 +315,12 @@ pub unsafe fn da_en_kopone_execute_state_attack_swim(this: usize) {
     // 0x80AB2598: sound position record and cue `0x208`.
     let mut position = GuestLocal::new([0u32; 4]);
     call2(
-        W131_FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
         DBaseActor::at(this).pos().addr,
     );
     call5(
-        W131_FN_80198660,
+        SND_OBJCT_CMN_EMY_HOLD_SOUND,
         platform::read_u32(W131_PTR_80429D5C),
         0x208,
         FBase::at(this).id(),
@@ -388,10 +403,10 @@ pub unsafe fn da_en_kopone_initialize_state_die(this: usize) {
     kopone.set_piece_gravity(read_f32(W132_DAT_8042C1B8));
     kopone.set_piece_drag(ro_f32(PIECE_DRAG));
 
-    call1(W132_FN_8008C380, DActor::at(this).cc().addr);
+    call1(D_CC_RELEASE, DActor::at(this).cc().addr);
     call1(rel(W132_FN_80AB1A00), this as u32);
     if kopone.has_eye_light() == 1 {
-        call3(W132_FN_80166340, kopone.light_mask_anim_addr(), 3, 0);
+        call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.light_mask_anim_addr(), 3, 0);
     }
 }
 
@@ -433,9 +448,9 @@ pub unsafe fn da_en_kopone_execute_state_attack_wait(this: usize) {
     let id = FBase::at(this).id();
     let system = platform::read_u32(W132_PTR_80429D5C);
     let mut position = GuestLocal::new([0u32; 3]);
-    call2(W132_FN_8006A4B0, position.as_mut_ptr() as u32, DBaseActor::at(this).pos().addr);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, DBaseActor::at(this).pos().addr);
     call5(
-        W133_FN_80198660,
+        SND_OBJCT_CMN_EMY_HOLD_SOUND,
         system,
         0x207,
         id,
@@ -479,9 +494,9 @@ pub unsafe fn da_en_kopone_execute_state_attack_wait(this: usize) {
 /// high - the `0x988` guard, both calls and both stores are literal.
 pub unsafe fn da_en_kopone_initialize_state_attack_revival_wait(this: usize) {
     let kopone = DaEnKopone::at(this);
-    let _ = call3(W137_FN_80166340, kopone.light_anim_addr(), 3, 0);
+    let _ = call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.light_anim_addr(), 3, 0);
     if kopone.has_eye_light() == 1 {
-        let _ = call3(W137_FN_80166340, kopone.light_mask_anim_addr(), 3, 0);
+        let _ = call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.light_mask_anim_addr(), 3, 0);
     }
     let _ = call3_f64(
         rel(W137_FN_80AB1780),
@@ -526,7 +541,7 @@ pub unsafe fn da_en_kopone_execute_state_turn(this: usize) {
     DBaseActor::at(this).speed().set_x(ro_f32(SWIM_SPEED)
             * w141_sin16((yaw as u16) as f32 * ro_f32(ANGLE_SCALE)));
 
-    let _ = call1(FN_800955F0, this as u32);
+    let _ = call1(D_EN_POS_MOVE, this as u32);
     if platform::in_frame(rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) == 0 {
         fn_80ab1890(this);
         fn_80ab1df0(this);
@@ -564,13 +579,11 @@ pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
     let speed = DBaseActor::at(this).speed();
     let kopone = DaEnKopone::at(this);
     if kopone.has_eye_light() == 1 {
-        let vtable = platform::read_u32(kopone.light_mask_anim_addr() as usize) as usize;
-        call1(platform::read_u32(vtable + 0x14) as usize, kopone.light_mask_anim_addr());
+        call1(vmethod(kopone.light_mask_anim_addr() as usize, 0, 0x14), kopone.light_mask_anim_addr());
     }
-    let vtable = platform::read_u32(kopone.light_anim_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, kopone.light_anim_addr());
+    call1(vmethod(kopone.light_anim_addr() as usize, 0, 0x14), kopone.light_anim_addr());
 
-    let mut arrived: i32 = if call2(0x8016_6320, kopone.light_anim_addr(), 0) != 0 {
+    let mut arrived: i32 = if call2(ANM_MAT_CLR_IS_STOP, kopone.light_anim_addr(), 0) != 0 {
         1
     } else {
         0
@@ -605,9 +618,9 @@ pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
         kopone.anchor_pos().set_x(pos.x());
         kopone.anchor_pos().set_y(pos.y());
         kopone.anchor_pos().set_z(pos.z());
-        call3(FN_80166340, kopone.light_anim_addr(), 1, 0);
+        call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.light_anim_addr(), 1, 0);
         if kopone.has_eye_light() == 1 {
-            call3(FN_80166340, kopone.light_mask_anim_addr(), 1, 0);
+            call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.light_mask_anim_addr(), 1, 0);
         }
         call3_f64(rel(EN86_FN_80AB1780), read_f32(rel(EIGHT)) as f64, this as u32, 0);
         change_actor_state(this, STATE_SWIM);
@@ -642,8 +655,8 @@ pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
 /// timer is an exact `-5` with a `0` floor.
 pub unsafe fn da_en_kopone_execute_state_die(this: usize) {
     let kopone = DaEnKopone::at(this);
-    call1(0x8006_CDE0, this as u32);
-    call1(0x8006_CD40, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
     let zero = read_f32(rel(ZERO));
     for axis in 1..5usize {
@@ -665,12 +678,10 @@ pub unsafe fn da_en_kopone_execute_state_die(this: usize) {
         }
     }
 
-    let vtable = platform::read_u32(kopone.pieces_anim_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x14) as usize, kopone.pieces_anim_addr());
+    call1(vmethod(kopone.pieces_anim_addr() as usize, 0, 0x14), kopone.pieces_anim_addr());
 
     if kopone.has_eye_light() == 1 {
-        let vtable = platform::read_u32(kopone.light_mask_anim_addr() as usize) as usize;
-        call1(platform::read_u32(vtable + 0x14) as usize, kopone.light_mask_anim_addr());
+        call1(vmethod(kopone.light_mask_anim_addr() as usize, 0, 0x14), kopone.light_mask_anim_addr());
         let timer = kopone.light_level();
         if timer != 0 {
             // observed: the `2^52+2^31` fold then `fctiw`; the value is integral
@@ -710,9 +721,9 @@ pub unsafe fn da_en_kopone_execute_state_die(this: usize) {
 /// export means the destructor always runs before the flag test.
 pub unsafe fn s_f_state_virtual_id_da_en_kopone_destruct(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        call2(FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if free_flag > 0 {
-            call1(FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this
@@ -797,16 +808,16 @@ pub unsafe fn s_f_state_id_da_en_kopone_finalize_state(object: u32, state: u32) 
 pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
     let kopone = DaEnKopone::at(this);
     let mut scratch = GuestLocal::new([0u32; 2]);
-    let player = call2(FN_80064740, this as u32, scratch.as_mut_ptr() as u32) as usize;
+    let player = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, scratch.as_mut_ptr() as u32) as usize;
     if player == 0 {
         return 0;
     }
-    if call2(FN_80056CF0, player as u32, 0x3A) == 0 {
+    if call2(DA_PL_BASE_IS_STATUS, player as u32, 0x3A) == 0 {
         return 0;
     }
     let mut delta = GuestLocal::new([0f32; 3]);
     fn_80ab1a80(this, player, delta.as_mut_ptr() as usize);
-    let mut aim = call2_f64_f64(FN_801611C0, delta[0].abs() as f64, -(delta[1] as f64)) as i16;
+    let mut aim = call2_f64_f64(C_M_ATAN2S, delta[0].abs() as f64, -(delta[1] as f64)) as i16;
     aim = (aim as i32 - 0x4000) as i16;
     // observed: signed halfword 0x4000 scaled by 0.5 -> 8192 (45 degrees).
     let limit = (platform::read_u16(rel(QUARTER_TURN_HALF)) as i16 as f64
@@ -860,9 +871,9 @@ pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
 /// `+0xD0` block is the player's probe offset, inferred from the callers.
 pub unsafe fn fn_80ab1a80(this: usize, other: usize, out: usize) {
     let pos = DBaseActor::at(this).pos();
-    let x = (read_f32(other + 0xAC) + read_f32(other + 0xD0)) - pos.x();
-    let y = (read_f32(other + 0xB0) + read_f32(other + 0xD4)) - pos.y();
-    let z = (read_f32(other + 0xB4) + read_f32(other + 0xD8)) - pos.z();
+    let x = (DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x()) - pos.x();
+    let y = (DBaseActor::at(other).pos().y() + DBaseActor::at(other).center_offset().y()) - pos.y();
+    let z = (DBaseActor::at(other).pos().z() + DBaseActor::at(other).center_offset().z()) - pos.z();
     write_f32(out, x);
     write_f32(out + 4, y);
     write_f32(out + 8, z);
@@ -975,8 +986,8 @@ pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
     }
     if kopone.target_player() != 0xFF {
         let index = kopone.target_player() as i8 as i32;
-        let player = call1(FN_8005F900, index as u32);
-        if call2(FN_80056CF0, player, 0x3A) != 0 {
+        let player = call1(DA_PY_MNG_GET_PLAYER, index as u32);
+        if call2(DA_PL_BASE_IS_STATUS, player, 0x3A) != 0 {
             return 1;
         }
         kopone.set_target_player(0xFF);
@@ -1014,14 +1025,14 @@ pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) -> u32 {
     let dx = read_f32(direction) as f64;
     let dy = read_f32(direction + 4) as f64;
     let aim = if DActor::at(this).facing() == 0 {
-        call2_f64_f64(FN_801611C0, dx, dy) as i16 as i32 - 0x4000
+        call2_f64_f64(C_M_ATAN2S, dx, dy) as i16 as i32 - 0x4000
     } else {
-        call2_f64_f64(FN_801611C0, dx, -dy) as i16 as i32 + 0x4000
+        call2_f64_f64(C_M_ATAN2S, dx, -dy) as i16 as i32 + 0x4000
     };
     let mut heading = GuestLocal::new(DBaseActor::at(this).angle().x());
     let target = aim as i16 as i32;
     let arrived = call3(
-        FN_8015F4F0,
+        S_LIB_CHASE_ANGLE,
         heading.as_mut_ptr() as u32,
         target as u32,
         rate as u32,
@@ -1087,10 +1098,10 @@ pub unsafe fn fn_80ab1e00(this: usize) {
     kopone.set_broken(true);
     let mut position = GuestLocal::new([0u8; 16]);
     let sound = platform::read_u32(DAT_80429D5C);
-    call2(FN_8006A4B0, position.as_mut_ptr() as u32, DBaseActor::at(this).pos().addr);
-    call4(FN_80197F00, sound, 0x209, position.as_mut_ptr() as u32, 0);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, DBaseActor::at(this).pos().addr);
+    call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x209, position.as_mut_ptr() as u32, 0);
     call5(
-        FN_8016C890,
+        M_EF_CREATE_EFFECT,
         rel(EFFECT_BURST_1) as u32,
         0,
         kopone.splash_pos().addr,
@@ -1098,7 +1109,7 @@ pub unsafe fn fn_80ab1e00(this: usize) {
         0,
     );
     call5(
-        FN_8016C890,
+        M_EF_CREATE_EFFECT,
         rel(EFFECT_BURST_2) as u32,
         0,
         kopone.splash_pos().addr,
@@ -1131,7 +1142,7 @@ pub unsafe fn fn_80ab1e00(this: usize) {
 /// high - the guard, the call and the returned predicate are literal. The
 /// export prints `0x80096E60` without an argument; `r3` still holds `this`.
 pub unsafe fn fn_80ab1ec0(this: usize) -> u32 {
-    let visible = call1(FN_80096E60, this as u32);
+    let visible = call1(D_EN_EN_BG_CHECK, this as u32);
     if visible != 0 {
         platform::in_frame(rel(0x80AB_1E00u32), || fn_80ab1e00(this));
     }
@@ -1287,7 +1298,7 @@ pub unsafe fn fn_80ab1fa0(this: usize) {
 pub unsafe fn fn_80ab1510(this: usize) {
     let kopone = DaEnKopone::at(this);
     call5(
-        W129_FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         kopone.allocator_addr(),
         0xFFFF_FFFF,
         platform::read_u32(W129_PTR_80377C48),
@@ -1297,16 +1308,16 @@ pub unsafe fn fn_80ab1510(this: usize) {
 
     let archive = platform::read_u32(W129_PTR_8042A038);
     let model = call3(
-        W129_FN_800DF180,
+        D_RES_GET_RES,
         archive + 4,
         rel(MODEL_NAME),
         rel(PATH_ARCHIVE),
     );
     platform::write_u32(kopone.res_file_addr() as usize, model);
 
-    let mut node = GuestLocal::new(call2(W129_FN_80239E30, kopone.res_file_addr(), rel(MODEL_NAME)));
+    let mut node = GuestLocal::new(call2(RES_FILE_GET_RES_MDL, kopone.res_file_addr(), rel(MODEL_NAME)));
     call6(
-        W129_FN_80169D90,
+        MDL_CREATE,
         kopone.model_addr(),
         node.as_mut_ptr() as u32,
         kopone.allocator_addr(),
@@ -1314,12 +1325,12 @@ pub unsafe fn fn_80ab1510(this: usize) {
         1,
         0,
     );
-    call1(W129_FN_80064BD0, kopone.model_addr());
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kopone.model_addr());
     call1(rel(W129_FN_80AB13E0), this as u32);
 
-    let mut anim = GuestLocal::new(call2(W129_FN_8023A0B0, kopone.res_file_addr(), rel(CLIP_SWIM)));
+    let mut anim = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_CHR, kopone.res_file_addr(), rel(CLIP_SWIM)));
     call5(
-        W129_FN_801650D0,
+        ANM_CHR_CREATE,
         kopone.body_anim_addr(),
         node.as_ptr() as u32,
         anim.as_mut_ptr() as u32,
@@ -1327,22 +1338,22 @@ pub unsafe fn fn_80ab1510(this: usize) {
         0,
     );
     call4(
-        W129_FN_801651F0,
+        ANM_CHR_SET_ANM,
         kopone.body_anim_addr(),
         kopone.model_addr(),
         anim.as_ptr() as u32,
         0,
     );
     call3_f64(
-        W129_FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ONE) as f64,
         kopone.model_addr(),
         kopone.body_anim_addr(),
     );
 
-    let mut clip = GuestLocal::new(call2(W129_FN_8023A190, kopone.res_file_addr(), rel(CLIP_ATTACK_START)));
+    let mut clip = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_CLR, kopone.res_file_addr(), rel(CLIP_ATTACK_START)));
     call6(
-        W129_FN_80165C30,
+        ANM_MAT_CLR_CREATE,
         kopone.light_anim_addr(),
         node.as_ptr() as u32,
         clip.as_mut_ptr() as u32,
@@ -1350,15 +1361,14 @@ pub unsafe fn fn_80ab1510(this: usize) {
         0,
         1,
     );
-    let vtable = platform::read_u32(kopone.model_addr() as usize) as usize;
     let _ = call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        vmethod(kopone.model_addr() as usize, 0, 0x18),
         kopone.model_addr(),
         kopone.light_anim_addr(),
     );
-    call3(W129_FN_80166340, kopone.light_anim_addr(), 1, 0);
+    call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.light_anim_addr(), 1, 0);
     call3_f64(
-        W129_FN_801662F0,
+        ANM_MAT_CLR_SET_FRAME,
         ro_f32(ZERO) as f64,
         kopone.light_anim_addr(),
         0,
@@ -1366,12 +1376,12 @@ pub unsafe fn fn_80ab1510(this: usize) {
 
     if kopone.has_eye_light() == 1 {
         let mut eye = GuestLocal::new(call2(
-            W129_FN_80239E30,
+            RES_FILE_GET_RES_MDL,
             kopone.res_file_addr(),
             rel(MODEL_EYE_LIGHT),
         ));
         call6(
-            W129_FN_80169D90,
+            MDL_CREATE,
             kopone.light_model_addr(),
             eye.as_mut_ptr() as u32,
             kopone.allocator_addr(),
@@ -1380,12 +1390,12 @@ pub unsafe fn fn_80ab1510(this: usize) {
             0,
         );
         let mut eye_clip = GuestLocal::new(call2(
-            W129_FN_8023A190,
+            RES_FILE_GET_RES_ANM_CLR,
             kopone.res_file_addr(),
             rel(MODEL_EYE_LIGHT),
         ));
         call6(
-            W129_FN_80165C30,
+            ANM_MAT_CLR_CREATE,
             kopone.light_mask_anim_addr(),
             eye.as_ptr() as u32,
             eye_clip.as_mut_ptr() as u32,
@@ -1393,27 +1403,26 @@ pub unsafe fn fn_80ab1510(this: usize) {
             0,
             1,
         );
-        let vtable = platform::read_u32(kopone.light_model_addr() as usize) as usize;
         let _ = call2(
-            platform::read_u32(vtable + 0x18) as usize,
+            vmethod(kopone.light_model_addr() as usize, 0, 0x18),
             kopone.light_model_addr(),
             kopone.light_mask_anim_addr(),
         );
-        call3(W129_FN_80166340, kopone.light_mask_anim_addr(), 1, 0);
+        call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.light_mask_anim_addr(), 1, 0);
         call3_f64(
-            W129_FN_801662F0,
+            ANM_MAT_CLR_SET_FRAME,
             ro_f32(ZERO) as f64,
             kopone.light_mask_anim_addr(),
             0,
         );
 
         let mut mask = GuestLocal::new(call2(
-            W129_FN_80239E30,
+            RES_FILE_GET_RES_MDL,
             kopone.res_file_addr(),
             rel(MODEL_EYE_LIGHT_MASK),
         ));
         call6(
-            W129_FN_80169D90,
+            MDL_CREATE,
             kopone.light_mask_model_addr(),
             mask.as_mut_ptr() as u32,
             kopone.allocator_addr(),
@@ -1421,10 +1430,10 @@ pub unsafe fn fn_80ab1510(this: usize) {
             1,
             0,
         );
-        call3(W129_FN_8016A2A0, kopone.light_mask_model_addr(), 0xFFFF_FFFF, 0x88);
+        call3(SCN_LEAF_SET_PRIORITY_DRAW, kopone.light_mask_model_addr(), 0xFFFF_FFFF, 0x88);
     }
 
-    call1(W129_FN_800690E0, kopone.allocator_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, kopone.allocator_addr());
 }
 
 /// Registers the fish with the effect emitter at `+0x484`.
@@ -1474,13 +1483,13 @@ pub unsafe fn da_en_teresa_create_ice_actor(this: usize) -> u32 {
     }
 
     let result = call3(
-        W131_FN_800B8700,
+        D_ICE_MNG_CREATE_ICE,
         (this + 0x484) as u32,
         record.as_ptr() as u32,
         1,
     );
     call4(
-        W131_FN_802DCA98,
+        DESTROY_ARR,
         record.as_ptr() as u32,
         rel(CALLBACK_BLOCK),
         0x3C,
@@ -1520,7 +1529,7 @@ pub unsafe fn fn_80ab1160(this: usize) {
     ]);
     let mut angles = GuestLocal::new([0u16; 3]);
     call3(
-        W131_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
@@ -1528,23 +1537,23 @@ pub unsafe fn fn_80ab1160(this: usize) {
 
     // --- first holder: `+0x6C4`, at z + 32.
     call4_f64_f64_f64(
-        W131_FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
         DBaseActor::at(this).matrix_addr(),
     );
-    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EDD0, angles[1]);
-    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016ECB0, angles[0]);
-    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EEF0, angles[2]);
-    call2(W131_FN_8016A170, kopone.light_model_addr(), DBaseActor::at(this).matrix_addr());
-    call2(W131_FN_8016A150, kopone.light_model_addr(), DBaseActor::at(this).scale().addr);
-    call2(W131_FN_8016A1A0, kopone.light_model_addr(), 0);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, M_MTX_YROT_M, angles[1]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, M_MTX_XROT_M, angles[0]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, M_MTX_ZROT_M, angles[2]);
+    call2(SCN_LEAF_SET_LOCAL_MTX, kopone.light_model_addr(), DBaseActor::at(this).matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, kopone.light_model_addr(), DBaseActor::at(this).scale().addr);
+    call2(SCN_LEAF_CALC, kopone.light_model_addr(), 0);
 
     // --- second holder: `+0x684`, at z + 64.
     position[2] = (f32::from_bits(position[2]) + ro_f32(F32_32)).to_bits();
     call4_f64_f64_f64(
-        W131_FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
@@ -1552,12 +1561,12 @@ pub unsafe fn fn_80ab1160(this: usize) {
     );
     // observed: the second pass re-reads the angle words from fresh zero slots
     // (`r1+0x10/0x0C/0x08`); the values are the same three zeros.
-    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EDD0, angles[1]);
-    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016ECB0, angles[0]);
-    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, W131_FN_8016EEF0, angles[2]);
-    call2(W131_FN_8016A170, kopone.light_mask_model_addr(), DBaseActor::at(this).matrix_addr());
-    call2(W131_FN_8016A150, kopone.light_mask_model_addr(), DBaseActor::at(this).scale().addr);
-    call2(W131_FN_8016A1A0, kopone.light_mask_model_addr(), 0);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, M_MTX_YROT_M, angles[1]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, M_MTX_XROT_M, angles[0]);
+    w130_rotate(DBaseActor::at(this).matrix_addr() as usize, M_MTX_ZROT_M, angles[2]);
+    call2(SCN_LEAF_SET_LOCAL_MTX, kopone.light_mask_model_addr(), DBaseActor::at(this).matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, kopone.light_mask_model_addr(), DBaseActor::at(this).scale().addr);
+    call2(SCN_LEAF_CALC, kopone.light_mask_model_addr(), 0);
 
     call4(
         rel(W131_FN_80AB12E0),
@@ -1669,7 +1678,7 @@ pub unsafe fn fn_80ab1830(this: usize) {
 /// `0x8008C380` is the ledgered unregister in `game::stage`.
 pub unsafe fn fn_80ab1a00(this: usize) {
     let kopone = DaEnKopone::at(this);
-    let _ = call1(W140_FN_8008C380, kopone.cc_2().addr);
+    let _ = call1(D_CC_RELEASE, kopone.cc_2().addr);
 }
 
 // --- 125c. `0x80AB1900` mirrored direction pair ------------------------------
@@ -1775,7 +1784,7 @@ pub unsafe fn da_en_kopone_create(this: usize) -> u32 {
     DBaseActor::at(this).scale().set_z(colour);
 
     call3(
-        0x8008_C3E0,
+        D_CC_SET,
         DActor::at(this).cc().addr,
         this as u32,
         rel(CC_DATA) as u32,
@@ -1792,10 +1801,10 @@ pub unsafe fn da_en_kopone_create(this: usize) -> u32 {
     DActor::at(this).cc().set_unk_24(eight);
     DActor::at(this).cc().set_unk_28(eight);
     DActor::at(this).cc().set_unk_9e(1);
-    call1(0x8008_C330, DActor::at(this).cc().addr);
+    call1(D_CC_ENTRY, DActor::at(this).cc().addr);
 
     call3(
-        0x8008_C3E0,
+        D_CC_SET,
         kopone.cc_2().addr,
         this as u32,
         rel(CC_DATA) as u32,
@@ -1811,12 +1820,12 @@ pub unsafe fn da_en_kopone_create(this: usize) -> u32 {
     kopone.cc_2().set_unk_28(eight);
     kopone.cc_2().set_unk_9e(1);
     kopone.cc_2().set_unk_a0(platform::read_u8(0x8042_9D28));
-    call1(0x8008_C330, kopone.cc_2().addr);
+    call1(D_CC_ENTRY, kopone.cc_2().addr);
 
     fn_80ab1890(this);
     DActor::at(this).set_unk_36d(0);
     call5(
-        0x8006_D090,
+        D_BC_SET,
         DActor::at(this).bc().addr,
         this as u32,
         rel(BC_DATA_1) as u32,
@@ -1895,13 +1904,13 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
             DBaseActor::at(this).angle().z() as u16,
         ]);
         call3(
-            0x8006_4AF0,
+            D_ACTOR_CHANGE_POS_ANGLE,
             origin.as_mut_ptr() as u32,
             rot.as_mut_ptr() as u32,
             1,
         );
         call4_f64x3(
-            0x801C_0BD0,
+            PSMTX_TRANS,
             f32::from_bits(origin[0]) as f64,
             f32::from_bits(origin[1]) as f64,
             f32::from_bits(origin[2]) as f64,
@@ -1911,12 +1920,12 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
         w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_ECB0, rot[0]);
         w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_EEF0, rot[2]);
 
-        call2(0x8016_A170, kopone.model_addr(), DBaseActor::at(this).matrix_addr());
-        call2(0x8016_A150, kopone.model_addr(), DBaseActor::at(this).scale().addr);
-        call2(0x8016_A1A0, kopone.model_addr(), 0);
+        call2(SCN_LEAF_SET_LOCAL_MTX, kopone.model_addr(), DBaseActor::at(this).matrix_addr());
+        call2(SCN_LEAF_SET_SCALE, kopone.model_addr(), DBaseActor::at(this).scale().addr);
+        call2(SCN_LEAF_CALC, kopone.model_addr(), 0);
 
         call3(
-            0x8016_8180,
+            BMDL_GET_NODE_WORLD_MTX,
             kopone.model_addr(),
             4,
             bone.as_mut_ptr() as u32,
@@ -1925,7 +1934,7 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
         kopone.node_pos().set_y(f32::from_bits(bone[7]));
         kopone.node_pos().set_z(f32::from_bits(bone[11]));
         call3(
-            0x8016_8180,
+            BMDL_GET_NODE_WORLD_MTX,
             kopone.model_addr(),
             0,
             bone.as_mut_ptr() as u32,
@@ -1934,7 +1943,7 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
         kopone.splash_pos().set_y(f32::from_bits(bone[7]));
         kopone.splash_pos().set_z(f32::from_bits(bone[11]));
         call3(
-            0x8016_8180,
+            BMDL_GET_NODE_WORLD_MTX,
             kopone.model_addr(),
             5,
             bone.as_mut_ptr() as u32,
@@ -1957,13 +1966,13 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
                 platform::read_u16(angles + 4),
             ]);
             call3(
-                0x8006_4AF0,
+                D_ACTOR_CHANGE_POS_ANGLE,
                 origin.as_mut_ptr() as u32,
                 rot.as_mut_ptr() as u32,
                 1,
             );
             call4_f64x3(
-                0x801C_0BD0,
+                PSMTX_TRANS,
                 f32::from_bits(origin[0]) as f64,
                 f32::from_bits(origin[1]) as f64,
                 f32::from_bits(origin[2]) as f64,
@@ -1974,13 +1983,13 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
             w130_rotate(DBaseActor::at(this).matrix_addr() as usize, 0x8016_EEF0, rot[2]);
 
             let holder = kopone.piece_models_addr() as usize + (i - 1) * 0x40;
-            call2(0x8016_A170, holder as u32, DBaseActor::at(this).matrix_addr());
-            call2(0x8016_A150, holder as u32, DBaseActor::at(this).scale().addr);
-            call2(0x8016_A1A0, holder as u32, 0);
+            call2(SCN_LEAF_SET_LOCAL_MTX, holder as u32, DBaseActor::at(this).matrix_addr());
+            call2(SCN_LEAF_SET_SCALE, holder as u32, DBaseActor::at(this).scale().addr);
+            call2(SCN_LEAF_CALC, holder as u32, 0);
 
             if i == 1 {
                 call3(
-                    0x8016_8180,
+                    BMDL_GET_NODE_WORLD_MTX,
                     holder as u32,
                     1,
                     bone.as_mut_ptr() as u32,
@@ -2020,13 +2029,13 @@ pub unsafe fn fn_80ab13e0(this: usize) {
     let kopone = DaEnKopone::at(this);
     for index in 0..4usize {
         let node = call2(
-            FN_80239E30,
+            RES_FILE_GET_RES_MDL,
             kopone.res_file_addr(),
             platform::read_u32(rel(0x80B5_4C00) + index * 4),
         );
         let mut node_word = GuestLocal::new([node]);
         call6(
-            FN_80169D90,
+            MDL_CREATE,
             (kopone.piece_models_addr() as usize + 0x40 * index) as u32,
             node_word.as_mut_ptr() as u32,
             kopone.allocator_addr(),
@@ -2034,13 +2043,13 @@ pub unsafe fn fn_80ab13e0(this: usize) {
             1,
             0,
         );
-        call1(FN_80064BD0, (kopone.piece_models_addr() as usize + 0x40 * index) as u32);
+        call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (kopone.piece_models_addr() as usize + 0x40 * index) as u32);
 
         if index == 0 {
-            let attack = call2(FN_8023A190, kopone.res_file_addr(), rel(0x80B5_4C10));
+            let attack = call2(RES_FILE_GET_RES_ANM_CLR, kopone.res_file_addr(), rel(0x80B5_4C10));
             let mut attack_word = GuestLocal::new([attack]);
             call6(
-                FN_80165C30,
+                ANM_MAT_CLR_CREATE,
                 kopone.pieces_anim_addr(),
                 node_word.as_mut_ptr() as u32,
                 attack_word.as_mut_ptr() as u32,
@@ -2048,17 +2057,16 @@ pub unsafe fn fn_80ab13e0(this: usize) {
                 0,
                 1,
             );
-            let vtable = platform::read_u32(kopone.piece_models_addr() as usize) as usize;
             call2(
-                platform::read_u32(vtable + 0x18) as usize,
+                vmethod(kopone.piece_models_addr() as usize, 0, 0x18),
                 kopone.piece_models_addr(),
                 kopone.pieces_anim_addr(),
             );
-            call3(FN_80166340, kopone.pieces_anim_addr(), 3, 0);
+            call3(ANM_MAT_CLR_SET_PLAY_MODE, kopone.pieces_anim_addr(), 3, 0);
             // observed: 0x80166360 returns a frame in f1 and 0x801662F0 takes it.
-            let end = crate::platform::guest_fn!(W150_FN_80166360, fn(u32, u32) -> f32)(kopone.pieces_anim_addr(), 0);
-            crate::platform::guest_fn!(FN_801662F0, fn(u32, u32, f32) -> u32)(kopone.pieces_anim_addr(), 0, end);
-            call3_f64(FN_80166310, read_f32(rel(ONE)) as f64, kopone.pieces_anim_addr(), 0);
+            let end = crate::platform::guest_fn!(ANM_MAT_CLR_GET_FRAME_MAX, fn(u32, u32) -> f32)(kopone.pieces_anim_addr(), 0);
+            crate::platform::guest_fn!(ANM_MAT_CLR_SET_FRAME, fn(u32, u32, f32) -> u32)(kopone.pieces_anim_addr(), 0, end);
+            call3_f64(ANM_MAT_CLR_SET_RATE, read_f32(rel(ONE)) as f64, kopone.pieces_anim_addr(), 0);
         }
     }
 }
@@ -2089,10 +2097,10 @@ pub unsafe fn fn_80ab13e0(this: usize) {
 /// (`stb r30,19(r1)` over the word at `16(r1)`) are literal.
 pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
     let kopone = DaEnKopone::at(this);
-    let mut dictionary = GuestLocal::new([call1(FN_80168400, kopone.light_mask_model_addr())]);
+    let mut dictionary = GuestLocal::new([call1(BMDL_GET_RES_MDL, kopone.light_mask_model_addr())]);
     let mut index = 0u32;
-    while index < call1(EN58_FN_8023B8C0, dictionary.as_mut_ptr() as u32) {
-        let section = call2(EN58_FN_80168480, kopone.light_mask_model_addr(), index) as usize;
+    while index < call1(RES_MDL_GET_RES_MAT_NUM_ENTRIES, dictionary.as_mut_ptr() as u32) {
+        let section = call2(BMDL_GET_RES_MAT, kopone.light_mask_model_addr(), index) as usize;
         let payload = platform::read_u32(section + 0x3C);
         // observed: a zero offset writes `0` and then adds `0x20`, so the
         // attribute pointer is `0x20` rather than a null.
@@ -2105,7 +2113,7 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
 
         let mut texcoord = GuestLocal::new([0u32; 1]);
         call3(
-            EN58_FN_8023D300,
+            RES_MAT_TEV_COLOR_GX_GET_TEV_COLOR,
             (attribute.as_mut_ptr() as *mut u32) as u32,
             tex_res,
             texcoord.as_mut_ptr() as u32,
@@ -2113,7 +2121,7 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
         // observed: `stw r0,16(r1)`, `stb r30,19(r1)`, `lwz r0,16(r1)`.
         let patched = GuestLocal::new((texcoord[0] & 0xFFFF_FF00) | mode as u32);
         call5(
-            FN_801685E0,
+            BMDL_SET_TEV_COLOR,
             kopone.light_mask_model_addr(),
             index,
             tex_res,
@@ -2123,13 +2131,13 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
 
         let mut color = GuestLocal::new([0u32; 1]);
         call3(
-            W153_FN_8023D460,
+            RES_MAT_TEV_COLOR_GX_GET_TEV_K_COLOR,
             (attribute.as_mut_ptr() as *mut u32) as u32,
             color_res,
             color.as_mut_ptr() as u32,
         );
         call5(
-            W153_FN_80168880,
+            BMDL_SET_TEV_K_COLOR,
             kopone.light_mask_model_addr(),
             index,
             color_res,
@@ -2218,17 +2226,17 @@ pub unsafe fn fn_80ab0870(this: usize) -> u32 {
 pub unsafe fn fn_80ab1780(this: usize, index: u32, rate: f32) {
     let kopone = DaEnKopone::at(this);
     let name = platform::read_u32(rel(TABLE_CLIP_NAMES) + index as usize * 4);
-    let mut animation = GuestLocal::new([call2(FN_8023A0B0, kopone.res_file_addr(), name)]);
+    let mut animation = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, kopone.res_file_addr(), name)]);
     let loop_flag = platform::read_u32(rel(TABLE_CLIP_FLAGS) + index as usize * 4);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         kopone.body_anim_addr(),
         kopone.model_addr(),
         animation.as_mut_ptr() as u32,
         loop_flag,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         rate as f64,
         kopone.model_addr(),
         kopone.body_anim_addr(),

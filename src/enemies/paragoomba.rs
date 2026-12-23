@@ -9,8 +9,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnPataKuribo};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, WingSub};
+use crate::game::layouts::{DActorMultiState, DEn, WingSub};
 
 /// `m3d::fanm_c::checkFrame( float ) const`.
 const FANM_CHECK_FRAME: usize = 0x8016_90E0;
@@ -592,7 +593,7 @@ pub unsafe fn fn_80adf030(this: usize, other: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let own_x = body.pos().x() + body.center_offset().x();
-    let other_x = read_f32(other + 0xAC) + read_f32(other + 0xD0);
+    let other_x = DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x();
     let side = call2_f64_f64(D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN, f64::from(other_x), f64::from(own_x)) & 0xFF;
     let side = side as usize;
 

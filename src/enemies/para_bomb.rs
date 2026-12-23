@@ -10,8 +10,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnParaBomhei};
-use crate::game::layouts::{DBaseActor, MdlNode};
+use crate::game::layouts::{MdlNode};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -569,15 +570,15 @@ pub unsafe fn fn_80adc5f0(this: usize) {
 pub unsafe fn fn_80adc720(angle: f64, this: usize) {
     let lower = ro_f32(F_NEG_0_4);
     let upper = ro_f32(F_NEG_0_32);
-    let offset = read_f32(this + 0xEC);
+    let offset = DBaseActor::at(this).speed().y();
 
     // `bc 4,1` (not greater): NaN takes this branch too.
     if !(angle.abs() > f64::from(ro_f32(F_1))) {
         let next = offset + ro_f32(F_NEG_0_04);
-        write_f32(this + 0xEC, if next < lower { lower } else { next });
+        DBaseActor::at(this).speed().set_y(if next < lower { lower } else { next });
     } else {
         let next = offset - ro_f32(F_NEG_0_005);
-        write_f32(this + 0xEC, if next > upper { upper } else { next });
+        DBaseActor::at(this).speed().set_y(if next > upper { upper } else { next });
     }
 }
 

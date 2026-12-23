@@ -9,7 +9,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
-use crate::game::layouts::{DBaseActor, DaEnWakiJugem, WakiJugemPlayerRec, WakiMarkerObj};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnWakiJugem, WakiJugemPlayerRec, WakiMarkerObj};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -199,7 +200,7 @@ pub unsafe fn fn_80b19da0(this: usize) {
     let mut index = 0u32;
     while index < 4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, index) as usize;
-        if player != 0 && DActor::at(player).unk_349() != platform::read_u8(this + 0x349) {
+        if player != 0 && DActor::at(player).unk_349() != DActor::at(this).unk_349() {
             different += 1;
         }
         index += 1;
@@ -244,7 +245,7 @@ pub unsafe fn fn_80b19e30(this: usize) -> u32 {
     position[0] = (ro_f32(F_8)
         + (read_f32(scene + 0x38) + read_f32(scene + 0x40)))
     .to_bits();
-    position[1] = platform::read_u32(this + 0xB0);
+    position[1] = DBaseActor::at(this).pos().y().to_bits();
     position[2] = height.to_bits();
 
     let flags = (platform::read_u32(this + 4) & 0x0100_0000)

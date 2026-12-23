@@ -8,8 +8,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnNoko};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
+use crate::game::layouts::{DActorMultiState, DEn, FBase};
 
 /// `daEnShell_c::createShell( const char*, const char*, const char*, const char*, float )`.
 const DA_EN_SHELL_CREATE_SHELL: usize = 0x8003_81B0;
@@ -866,7 +867,7 @@ pub unsafe fn fn_80ad0690(this: usize, other: usize) -> u32 {
     let body = DBaseActor::at(this);
     let side = call2_f64_f64(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
-        (read_f32(other + 0xAC) + read_f32(other + 0xD0)) as f64,
+        (DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x()) as f64,
         (body.pos().x() + body.center_offset().x()) as f64,
     ) as u8;
 

@@ -8,7 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DAcPy, DActor, DActorMultiState, DBaseActor, DEn, DaEnMechaKoopa, FBase};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DAcPy, DActor, DActorMultiState, DEn, DaEnMechaKoopa, FBase};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -1513,7 +1514,7 @@ pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, thi
 
     let side = call2_f64_f64(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
-        (read_f32(owner + 0xAC) + read_f32(owner + 0xD0)) as f64,
+        (DBaseActor::at(owner).pos().x() + DBaseActor::at(owner).center_offset().x()) as f64,
         (DBaseActor::at(partner).pos().x() + DBaseActor::at(partner).center_offset().x()) as f64,
     ) as u8;
 
@@ -1543,7 +1544,7 @@ pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, thi
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (owner + 0xAC) as u32,
+            DBaseActor::at(owner).pos().addr,
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,

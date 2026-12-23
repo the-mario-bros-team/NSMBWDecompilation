@@ -9,8 +9,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnMaruta};
-use crate::game::layouts::{DBaseActor, RideRecord};
+use crate::game::layouts::{RideRecord};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -320,10 +321,7 @@ pub unsafe fn fn_80ac0e00(this: usize) {
         step
     };
     let delta = clamped as i16;
-    platform::write_u16(
-        this + 0x100,
-        platform::read_u16(this + 0x100).wrapping_add(delta as u16),
-    );
+    DBaseActor::at(this).angle().set_x(((DBaseActor::at(this).angle().x() as u16).wrapping_add(delta as u16)) as i16);
 
     if clamped != 0 {
         let actor_id = platform::read_u32(this);
@@ -331,7 +329,7 @@ pub unsafe fn fn_80ac0e00(this: usize) {
         call2(
             D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (this + 0xAC) as u32,
+            DBaseActor::at(this).pos().addr,
         );
         call6(
             FN_801995A0,

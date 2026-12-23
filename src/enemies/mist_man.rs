@@ -7,8 +7,10 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{FBase};
 use crate::game::layouts::{DActor, DaEnMistMan};
-use crate::game::layouts::{DBaseActor, DEn, EGGEffectInit, EffectInst};
+use crate::game::layouts::{DEn, EGGEffectInit, EffectInst};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -1386,10 +1388,10 @@ pub unsafe fn fn_80ac8980(this: usize, other: usize, kind: u32) {
     let side = call2_f64_f64(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
         (body.pos().x() + body.center_offset().x()) as f64,
-        (read_f32(other + 0xAC) + read_f32(other + 0xD0)) as f64,
+        (DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x()) as f64,
     ) as u8;
 
-    let other_vtable = platform::read_u32(other + 0x60) as usize;
+    let other_vtable = FBase::at(other).unk_60() as usize;
     let accessor = platform::read_u32(other_vtable + 0x6C) as usize;
     let slot = platform::read_u8(call1(accessor, other as u32) as usize);
 
@@ -1432,10 +1434,10 @@ pub unsafe fn fn_80ac8a90(this: usize, other: usize) {
     let side = call2_f64_f64(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
         (body.pos().x() + body.center_offset().x()) as f64,
-        (read_f32(other + 0xAC) + read_f32(other + 0xD0)) as f64,
+        (DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x()) as f64,
     ) as u8;
 
-    let other_vtable = platform::read_u32(other + 0x60) as usize;
+    let other_vtable = FBase::at(other).unk_60() as usize;
     let accessor = platform::read_u32(other_vtable + 0x6C) as usize;
     let slot = platform::read_u8(call1(accessor, other as u32) as usize);
 
@@ -1892,7 +1894,7 @@ pub unsafe fn fn_80ac8850(this: usize, other: usize, param: u32, scale: f32) {
     let side = call2_f64_f64(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
         (body.pos().x() + body.center_offset().x()) as f64,
-        (read_f32(other + 0xAC) + read_f32(other + 0xD0)) as f64,
+        (DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x()) as f64,
     ) as u8;
 
     let player_ptr = call1(
@@ -1902,7 +1904,7 @@ pub unsafe fn fn_80ac8850(this: usize, other: usize, param: u32, scale: f32) {
     let player = platform::read_u8(player_ptr);
 
     let base = read_f32(rel(F_1_4) + (side as usize) * 4);
-    let value = (base + ro_f32(F_0_4_2) * read_f32(other + 0xE8)) * scale;
+    let value = (base + ro_f32(F_0_4_2) * DBaseActor::at(other).speed().x()) * scale;
 
     en.set_death_pending(1);
     en.set_death_speed_x(value);

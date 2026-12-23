@@ -7,8 +7,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnJugem};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, DaPlBase, FBase, JugemContactRec, JugemEvent, JugemGrid, JugemNode, JugemPlayerSlot, JugemRegion};
+use crate::game::layouts::{DActorMultiState, DEn, DaPlBase, FBase, JugemContactRec, JugemEvent, JugemGrid, JugemNode, JugemPlayerSlot, JugemRegion};
 
 /// `daPlBase_c::setCloudOn( dActor_c* )`.
 const DA_PL_BASE_SET_CLOUD_ON: usize = 0x8004_A6A0;
@@ -1411,14 +1412,14 @@ pub unsafe fn fn_80a923b0(first: f64, second: f64, actor: usize) {
             0x200,
         );
     } else {
-        let delta: i32 = if read_f32(actor + 0xE8) < ro_f32(F_0) {
+        let delta: i32 = if DBaseActor::at(actor).speed().x() < ro_f32(F_0) {
             0x4000
         } else {
             -0x4000
         };
-        let mut angle = GuestLocal::new(platform::read_u16(actor + 0x102) as i16);
+        let mut angle = GuestLocal::new(DBaseActor::at(actor).angle().y());
         call3(S_LIB_CHASE_ANGLE, ((angle.as_mut_ptr() as *mut i16)) as u32, delta as u32, 0x100);
-        platform::write_u16(actor + 0x102, *angle as u16);
+        DBaseActor::at(actor).angle().set_y((*angle) as i16);
     }
 }
 

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActor};
 use crate::game::stage::*;
 
 
@@ -106,8 +107,8 @@ pub unsafe fn d_hana_body_base_angry_proc(this: usize) -> u32 {
 /// high - the call, the offset `-0x8000` and the three sums are literal.
 pub unsafe fn d_hana_body_base_calc_pos_angle(this: usize) {
     // `cM::atan2s(+0xB8 - +0xAC, +0xC0 - +0xB4)` in `f1`/`f2`.
-    let dx = read_f32(this + 0xB8) - read_f32(this + 0xAC);
-    let dz = read_f32(this + 0xC0) - read_f32(this + 0xB4);
+    let dx = DBaseActor::at(this).prev_pos().x() - DBaseActor::at(this).pos().x();
+    let dz = DBaseActor::at(this).prev_pos().z() - DBaseActor::at(this).pos().z();
     let atan2s = crate::platform::guest_fn!(0x8016_11C0usize, fn(f64, f64) -> u32);
     let heading = atan2s(dx as f64, dz as f64) as u16;
     let scale = read_f32(W94_F_SPEED_SCALE);
@@ -116,15 +117,15 @@ pub unsafe fn d_hana_body_base_calc_pos_angle(this: usize) {
     write_u16(this + 0x90, 0);
     write_f32(
         this + 0x80,
-        scale * (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x()),
+        scale * (DBaseActor::at(this).pos().x() + DBaseActor::at(this).prev_pos().x()),
     );
     write_f32(
         this + 0x84,
-        scale * (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + crate::game::layouts::DBaseActor::at(this as usize).prev_pos().y()),
+        scale * (DBaseActor::at(this).pos().y() + DBaseActor::at(this).prev_pos().y()),
     );
     write_f32(
         this + 0x88,
-        scale * (crate::game::layouts::DBaseActor::at(this as usize).pos().z() + crate::game::layouts::DBaseActor::at(this as usize).prev_pos().z()),
+        scale * (DBaseActor::at(this).pos().z() + DBaseActor::at(this).prev_pos().z()),
     );
 }
 
