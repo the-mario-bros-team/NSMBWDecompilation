@@ -4767,10 +4767,10 @@ pub unsafe fn set_vector_length_80170a00(this: u32) -> u32 {
 }
 
 // ---------------------------------------------------------------------------
-// 0x80170A90 - rotate a two-float pair by a signed halfword angle
+// 0x80170A90 - rotate a two-float pair by a halfword angle
 // ---------------------------------------------------------------------------
 
-/// Rotates the `+4`/`+8` pair of `this` by the signed halfword at `angle`,
+/// Rotates the `+4`/`+8` pair of `this` by the halfword at `angle`,
 /// scaled by `1/256`, using the `0x80237C40`/`0x80237BD0` sine pair.
 ///
 /// # Original (untabled)
@@ -4779,7 +4779,7 @@ pub unsafe fn set_vector_length_80170a00(this: u32) -> u32 {
 ///   `0x80170B34`; two zero words follow.
 /// - Table: none - no data word points at `0x80170A90` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: `lha r0,0(r4)` / `sth` / `psq_l ...,1,3` (GQR3 signed
+/// - Observed: `lha r0,0(r4)` / `sth` / `psq_l ...,1,3` (GQR3 unsigned
 ///   halfword to single), `fmuls` by the `0x8042DD50` `1/256`, `bl
 ///   0x80237C40`; the same halfword conversion runs again into
 ///   `0x80237BD0`; the pair is `(first*[+4] - second*[+8])` and
@@ -4787,7 +4787,7 @@ pub unsafe fn set_vector_length_80170a00(this: u32) -> u32 {
 ///
 /// # Arguments
 /// * `this` - pair at `+4`/`+8` (r3).
-/// * `angle` - signed halfword angle in `1/256` units (r4).
+/// * `angle` - pointer to a halfword angle, read unsigned, in `1/256` units (r4).
 ///
 /// # Returns
 /// Nothing.
@@ -4800,9 +4800,9 @@ pub unsafe fn rotate_vector_yz_80170a90(this: u32, angle: u32) {
     let base = this as usize;
     let base_view = Obj80170a90::at(base);
     let scale = read_f32(0x8042_DD50);
-    let raw = read_u16(angle as usize) as i16 as f32;
+    let raw = read_u16(angle as usize) as f32;
     let first = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(raw * scale);
-    let raw_again = read_u16(angle as usize) as i16 as f32;
+    let raw_again = read_u16(angle as usize) as f32;
     let second = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(raw_again * scale);
     let x = base_view.unk_4();
     let z = base_view.unk_8();
@@ -4815,10 +4815,10 @@ pub unsafe fn rotate_vector_yz_80170a90(this: u32, angle: u32) {
 }
 
 // ---------------------------------------------------------------------------
-// 0x80170B40 - rotate the +0/+8 pair by a signed halfword angle
+// 0x80170B40 - rotate the +0/+8 pair by a halfword angle
 // ---------------------------------------------------------------------------
 
-/// Rotates the `+0`/`+8` pair of `this` by the signed halfword at `angle`,
+/// Rotates the `+0`/`+8` pair of `this` by the halfword at `angle`,
 /// scaled by `1/256`, using the `0x80237C40`/`0x80237BD0` sine pair.
 ///
 /// # Original (untabled)
@@ -4834,7 +4834,7 @@ pub unsafe fn rotate_vector_yz_80170a90(this: u32, angle: u32) {
 ///
 /// # Arguments
 /// * `this` - pair at `+0`/`+8` (r3).
-/// * `angle` - signed halfword angle in `1/256` units (r4).
+/// * `angle` - pointer to a halfword angle, read unsigned, in `1/256` units (r4).
 ///
 /// # Returns
 /// Nothing.
@@ -4846,9 +4846,9 @@ pub unsafe fn rotate_vector_xz_80170b40(this: u32, angle: u32) {
     let base = this as usize;
     let base_view = Obj80170b40::at(base);
     let scale = read_f32(0x8042_DD50);
-    let raw = read_u16(angle as usize) as i16 as f32;
+    let raw = read_u16(angle as usize) as f32;
     let first = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(raw * scale);
-    let raw_again = read_u16(angle as usize) as i16 as f32;
+    let raw_again = read_u16(angle as usize) as f32;
     let second = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(raw_again * scale);
     let z = base_view.unk_8();
     let x = base_view.unk_0();

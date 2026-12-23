@@ -7815,7 +7815,7 @@ pub unsafe fn advance_quadratic_segment_800d7650(
 ///
 /// # Confidence
 /// medium - every branch, timer, call and store is literal; the `psq_l` GQR3
-/// halfword load is translated as a signed `i16` to `f32` conversion.
+/// halfword load is an unsigned conversion (GQR3 = `0x00050005`).
 pub unsafe fn update_rail_follower_velocity_800d9420(this: u32) {
     let base = this as usize;
     let base_view = Obj800d9420::at(base);
@@ -7863,7 +7863,7 @@ pub unsafe fn update_rail_follower_velocity_800d9420(this: u32) {
     }
 
     let angle = platform::fmuls(
-        base_view.angle() as i16 as f64,
+        base_view.angle() as f64,
         0.00390625,
     );
     let cosine = crate::platform::guest_fn!(0x8023_7C40, fn(f32) -> f32);
@@ -7908,7 +7908,7 @@ pub unsafe fn update_rotated_segment_endpoints_800db2f0(this: u32) {
     let base = this as usize;
     let base_view = Obj800db2f0::at(base);
     let angle = platform::fmuls(
-        base_view.angle() as i16 as f64,
+        base_view.angle() as f64,
         0.00390625,
     );
     let sine_of = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32);
@@ -9864,7 +9864,7 @@ pub unsafe fn change_line_state_by_left_unit_800c1580(this: u32) {
 /// node/parent roles are inferred from the shared `+0x310`/`+0x314` deltas.
 pub unsafe fn advance_child_nodes_800daf40(this: u32) {
     let obj800daf40 = Obj800daf40::at(this as usize);
-    let angle = (obj800daf40.angle() as i16) as f32;
+    let angle = obj800daf40.angle() as f32;
     let unit = platform::read_f32(0x8042_CC60);
     let sine = platform::guest_fn!(0x8023_7BD0, fn(f32) -> f32)(angle * unit);
     let cosine = platform::guest_fn!(0x8023_7C40, fn(f32) -> f32)(angle * unit);

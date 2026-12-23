@@ -4083,7 +4083,7 @@ pub unsafe fn create_actor_560_8011a470() -> u32 {
 ///   names it.
 /// - Observed: `lha +0x5E0`, `addi 0x180`, `sth`, `extsh` and a signed
 ///   `cmpi 0x5000` cap; the new rate is added to `lha +0x5E2` and stored back.
-///   The halfword is converted by the `psq_l ...,1,3` GQR3 signed halfword
+///   The halfword is converted by the `psq_l ...,1,3` GQR3 unsigned halfword
 ///   load, multiplied by `1/256` (`r2-0x5AF8`), passed to `0x80237BD0`, and
 ///   added to the `+0x59C` float. The `lha +0x5E4` value goes through the
 ///   `0x4330`/`xoris r0,0x8000` signed-to-float pair with the `2^52+2^31`
@@ -4117,7 +4117,7 @@ pub unsafe fn advance_sine_wobble_8011d980(this: u32) {
     base_view.set_angle(angle as u16);
 
     let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x5AF8);
-    let sine = platform::guest_fn!(0x8023_7BD0usize, fn(f32) -> f32)((angle as i16) as f32 * scale);
+    let sine = platform::guest_fn!(0x8023_7BD0usize, fn(f32) -> f32)(angle as u16 as f32 * scale);
     let current = base_view.unk_59c();
     base_view.set_unk_59c(current + sine);
 

@@ -1725,7 +1725,7 @@ pub unsafe fn d_en_pos_move(this: usize) {
     let angle = platform::call2(0x8007_0920, actor.bc().addr, u32::from(speed.x() < zero)) as i16;
     if !enemy.unk_45c() {
         let magnitude = (speed.x() as f64).abs();
-        let index = (read_f32(W105_F_ANGLE_SCALE) as f64 * angle as f64) as f32 as f64;
+        let index = (read_f32(W105_F_ANGLE_SCALE) as f64 * angle as u16 as f64) as f32 as f64;
         let cos = call1_f64(0x8023_7C40, index); // nw4r::math::CosFIdx
         let sin = call1_f64(0x8023_7BD0, index); // nw4r::math::SinFIdx
         // The speed runs along the slope: x by its cosine, y gains its sine.
