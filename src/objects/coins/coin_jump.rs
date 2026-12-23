@@ -112,7 +112,7 @@ pub unsafe fn execute_state_jump_80a44ca0(this: usize) {
             0,
         );
         if (flags & 8) != 0 && (flags & 4) != 0 {
-            write_f32(this + DaEnCoinJump::OFFSET_UNK_8D0, -DaEnCoinJump::at(this).unk_8d0());
+            DaEnCoinJump::at(this).set_unk_8d0(-DaEnCoinJump::at(this).unk_8d0());
         }
         if call1(EN59_FN_80065110, this as u32) != 0 {
             call1(EN59_FN_80027D00, this as u32);
@@ -211,10 +211,7 @@ pub unsafe fn class_init_80a44830() -> usize {
 /// method's identity is not established, so the argument is inferred.
 pub unsafe fn step_jump_coin_timer_80a44a40(this: usize) -> u32 {
     if DaEnCoinJump::at(this).unk_8d8() != 0 {
-        platform::write_u32(
-            this + DaEnCoinJump::OFFSET_UNK_8D8,
-            DaEnCoinJump::at(this).unk_8d8().wrapping_sub(1),
-        );
+        DaEnCoinJump::at(this).set_unk_8d8(DaEnCoinJump::at(this).unk_8d8().wrapping_sub(1));
     }
     let owner = platform::read_u32(this + DActorMultiState::OFFSET_STATE_MGR) as usize;
     call1(

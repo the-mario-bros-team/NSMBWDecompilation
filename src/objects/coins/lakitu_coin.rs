@@ -256,7 +256,7 @@ pub unsafe fn copy_jugem_source_pose_80a441e0(this: usize) {
         return;
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinJugemSource::at(source).unk_7f8());
+    DBaseActor::at(this).pos().set_x(DaEnCoinJugemSource::at(source).unk_7f8());
     let bias = read_f32(W136_DAT_8042B354);
     let y = DaEnCoinJugemSource::at(source).unk_7fc();
     DBaseActor::at(this).pos().set_y(y);

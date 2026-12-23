@@ -626,11 +626,11 @@ pub unsafe fn rail_serch_id(this: usize) -> u32 {
         }
     }
 
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, DaEnObjCoinBlockRecord::at(record as usize).unk_0());
+    DaEnObjCoinBlock::at(this).set_record_handle(DaEnObjCoinBlockRecord::at(record as usize).unk_0());
     let x = DaEnObjCoinBlockRecord::at(record as usize).unk_3ec();
     let y = DaEnObjCoinBlockRecord::at(record as usize).unk_3f0();
     let z = DaEnObjCoinBlockRecord::at(record as usize).unk_3f4();
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlock::at(this).anchor_pos().x() - x);
+    DaEnObjCoinBlock::at(this).record_offset().set_x(DaEnObjCoinBlock::at(this).anchor_pos().x() - x);
     ActUnkRailSerchId::at(this).set_unk_704(DaEnObjCoinBlock::at(this).anchor_pos().y() - y);
     ActUnkRailSerchId::at(this).set_unk_708(DaEnObjCoinBlock::at(this).anchor_pos().z() - z);
     1
@@ -679,9 +679,9 @@ pub unsafe fn objpol_serch_id(this: usize) -> u32 {
         }
     }
 
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, DaEnObjCoinBlockRecord::at(record as usize).unk_0());
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_UNK_70C, DaEnObjCoinBlockRecord::at(record as usize).unk_524());
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_UNK_720, DaEnObjCoinBlockRecord::at(record as usize).unk_5a1() as u32);
+    DaEnObjCoinBlock::at(this).set_record_handle(DaEnObjCoinBlockRecord::at(record as usize).unk_0());
+    DaEnObjCoinBlock::at(this).set_unk_70c(DaEnObjCoinBlockRecord::at(record as usize).unk_524());
+    DaEnObjCoinBlock::at(this).set_unk_720(DaEnObjCoinBlockRecord::at(record as usize).unk_5a1() as u32);
     1
 }
 
@@ -729,8 +729,8 @@ pub unsafe fn watermove_serch_id(this: usize) -> u32 {
         }
     }
 
-    platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, DaEnObjCoinBlockRecord::at(record as usize).unk_0());
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record as usize).unk_470());
+    DaEnObjCoinBlock::at(this).set_record_handle(DaEnObjCoinBlockRecord::at(record as usize).unk_0());
+    DaEnObjCoinBlock::at(this).record_offset().set_x(DaEnObjCoinBlockRecord::at(record as usize).unk_470());
     ActUnkWatermoveSerchId::at(this).set_unk_704(DaEnObjCoinBlockRecord::at(record as usize).unk_474());
     ActUnkWatermoveSerchId::at(this).set_unk_708(DaEnObjCoinBlockRecord::at(record as usize).unk_478());
     1
@@ -776,7 +776,7 @@ pub unsafe fn spinlift_serch_id(this: usize) -> u32 {
             && DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockRecord::at(record).unk_6f8()
         {
             DaEnObjCoinBlock::at(this).set_record_handle(FBase::at(record).id());
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record).unk_62c());
+            DaEnObjCoinBlock::at(this).record_offset().set_x(DaEnObjCoinBlockRecord::at(record).unk_62c());
             DaEnObjCoinBlockC::at(this).set_unk_704(DaEnObjCoinBlockRecord::at(record).unk_630());
             DaEnObjCoinBlockC::at(this).set_unk_708(DaEnObjCoinBlockRecord::at(record).unk_634());
             return 1;
@@ -822,7 +822,7 @@ pub unsafe fn spinlift_child_serch_id(this: usize) -> u32 {
             && DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockRecord::at(record).unk_6fc()
         {
             DaEnObjCoinBlock::at(this).set_record_handle(FBase::at(record).id());
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record).unk_62c());
+            DaEnObjCoinBlock::at(this).record_offset().set_x(DaEnObjCoinBlockRecord::at(record).unk_62c());
             DaEnObjCoinBlockC::at(this).set_unk_704(DaEnObjCoinBlockRecord::at(record).unk_630());
             DaEnObjCoinBlockC::at(this).set_unk_708(DaEnObjCoinBlockRecord::at(record).unk_634());
             return 1;

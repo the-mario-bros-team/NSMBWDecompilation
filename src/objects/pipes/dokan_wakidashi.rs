@@ -209,7 +209,7 @@ pub unsafe fn step_dokan_wakidashi_timer_80b18b00(this: usize) {
         platform::in_frame(crate::platform::rel(0x80B1_89C0u32), || spawn_dokan_wakidashi_effect_80b189c0(this));
     }
 
-    platform::write_u32(this + DaDokanWakidashi::OFFSET_UNK_3A8, DaDokanWakidashi::at(this).unk_3a8().wrapping_add(1) & 0xF);
+    DaDokanWakidashi::at(this).set_unk_3a8(DaDokanWakidashi::at(this).unk_3a8().wrapping_add(1) & 0xF);
 }
 
 /// Queries the player side through `0x80064740` and resolves it with the

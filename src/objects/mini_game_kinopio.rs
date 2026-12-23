@@ -261,10 +261,7 @@ pub unsafe fn execute_state_wait_806fa500(actor: usize) {
             (actor + 0x60C) as u32,
             0,
         );
-        platform::write_f32(
-            actor + DaMiniGameKinopio::OFFSET_UNK_638,
-            DaMiniGameKinopio::at(actor).unk_638() - platform::read_f32(crate::platform::rel(0x807C_C358)),
-        );
+        DaMiniGameKinopio::at(actor).set_unk_638(DaMiniGameKinopio::at(actor).unk_638() - platform::read_f32(crate::platform::rel(0x807C_C358)));
     }
 
     vmethod0(actor + 0x60C, 0x14);

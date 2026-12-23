@@ -308,12 +308,12 @@ pub unsafe fn place_coin_angle_80a42300(actor: usize) -> u32 {
     }
 
     let offset = read_f32(crate::platform::rel(0x80B2_C6D0));
-    write_f32(actor + DBaseActor::OFFSET_POS, DBaseActor::at(actor).pos().x() + offset);
+    DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + offset);
     ActUnk80a42300::at(actor).set_unk_b0(DBaseActor::at(actor).pos().y() - offset);
     DaEnCoinAngle::at(actor).set_unk_710(0);
     DaEnCoinAngle::at(actor).set_unk_ae4(0);
     // observed: the character id is the low byte of the flag word at +0x04.
-    platform::write_u8(actor + DaEnCoinAngle::OFFSET_UNK_AF4, ActUnk80a42300::at(actor).unk_7());
+    DaEnCoinAngle::at(actor).set_unk_af4(ActUnk80a42300::at(actor).unk_7());
 
     let speed_lo = platform::read_u32(crate::platform::rel(0x80B2_C6D4));
     DBaseActor::at(actor).scale().set_x(f32::from_bits(speed_lo));
@@ -719,7 +719,7 @@ pub unsafe fn follow_coin_owner_80a429c0(this: usize) {
         let cos = w141_cos16(angle as f32 * (1.0 / 256.0));
         let sin = w141_sin16(angle as f32 * (1.0 / 256.0));
         let radius = DaEnCoinAngle::at(this).unk_ae8();
-        write_f32(this + DBaseActor::OFFSET_POS, owner_x + radius * cos - DBaseActor::at(this).center_offset().x());
+        DBaseActor::at(this).pos().set_x(owner_x + radius * cos - DBaseActor::at(this).center_offset().x());
         ActUnk80a42300::at(this).set_unk_b0(owner_y + radius * sin - DBaseActor::at(this).center_offset().y());
         // observed: the third term is `this+0xB4 - this+0xD8`; the owner's z is
         // read at entry into a dead stack slot and never used.
@@ -734,7 +734,7 @@ pub unsafe fn follow_coin_owner_80a429c0(this: usize) {
         let ra = DaEnCoinAngle::at(this).unk_acc();
         let rb = DaEnCoinAngle::at(this).unk_ad0();
         ActUnk80a42300::at(this).set_unk_b4(DBaseActor::at(this).pos().z() - DBaseActor::at(this).center_offset().z());
-        write_f32(this + DBaseActor::OFFSET_POS, owner_x + (ra * cos - rb * sin) - DBaseActor::at(this).center_offset().x());
+        DBaseActor::at(this).pos().set_x(owner_x + (ra * cos - rb * sin) - DBaseActor::at(this).center_offset().x());
         ActUnk80a42300::at(this).set_unk_b0(owner_y + (ra * sin + rb * cos) - DBaseActor::at(this).center_offset().y());
     }
 }

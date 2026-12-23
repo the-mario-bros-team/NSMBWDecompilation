@@ -190,7 +190,7 @@ pub unsafe fn spawn_volt_coin_80a45280(this: usize) -> u32 {
     let above = (word >> 8) & 1;
     let lift = (word >> 4) & 7;
     let y = DBaseActor::at(this).pos().y() - read_f32(crate::platform::rel(EN59_DAT_80B2C780));
-    write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
+    DBaseActor::at(this).pos().set_x(DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(EN59_DAT_80B2C780)));
     DBaseActor::at(this).pos().set_y(y);
     DaEnCoinVolt::at(this).set_unk_710(0);
     DaEnCoinVolt::at(this).set_unk_ad0((lane) as i32);
@@ -373,8 +373,8 @@ pub unsafe fn apply_volt_lane_offset_80a456c0(this: usize) {
         let lane = DaEnCoinVolt::at(this).unk_ad0();
         let delta = DaEnCoinVoltTarget::at(target).unk_434() * DaEnCoinVolt::at(this).unk_ad8();
         match lane {
-            0 => write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinVolt::at(this).unk_ad4() + delta),
-            1 => write_f32(this + DBaseActor::OFFSET_POS, DaEnCoinVolt::at(this).unk_ad4() - delta),
+            0 => DBaseActor::at(this).pos().set_x(DaEnCoinVolt::at(this).unk_ad4() + delta),
+            1 => DBaseActor::at(this).pos().set_x(DaEnCoinVolt::at(this).unk_ad4() - delta),
             2 => ActUnk80a45280::at(this).set_unk_b0(DaEnCoinVolt::at(this).unk_ad4() + delta),
             _ => ActUnk80a45280::at(this).set_unk_b0(DaEnCoinVolt::at(this).unk_ad4() - delta),
         }

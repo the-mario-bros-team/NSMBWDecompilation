@@ -1294,7 +1294,7 @@ pub unsafe fn d_actor_actor_scr_out_check(object: usize, flags: u32) -> u32 {
         }
     }
     if hit != 0 && (flags & 0x02) == 0 {
-        d_actor_delete_actor(object, platform::read_u8(object + crate::game::layouts::DActor::OFFSET_UNK_390) as u32);
+        d_actor_delete_actor(object, platform::read_u8(object + DActor::OFFSET_UNK_390) as u32);
     }
     hit
 }

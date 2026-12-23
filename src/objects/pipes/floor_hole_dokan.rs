@@ -615,19 +615,13 @@ pub unsafe fn unpack_floor_hole_spawn_806822b0(this: usize) -> u32 {
             DaFloorHoleDokanBase::at(base as usize).set_unk_4a0(10);
             DaFloorHoleDokanBase::at(base as usize).set_unk_74c(10);
         } else {
-            platform::write_u32(
-                base + DaFloorHoleDokanBase::OFFSET_UNK_4A4,
-                DaFloorHoleDokanBase::at(base as usize).unk_4a4() | 0x80_0000,
-            );
-            platform::write_u32(
-                base + DaFloorHoleDokanBase::OFFSET_UNK_750,
-                DaFloorHoleDokanBase::at(base as usize).unk_750() | 0x80_0000,
-            );
+            DaFloorHoleDokanBase::at(base).set_unk_4a4(DaFloorHoleDokanBase::at(base as usize).unk_4a4() | 0x80_0000);
+            DaFloorHoleDokanBase::at(base).set_unk_750(DaFloorHoleDokanBase::at(base as usize).unk_750() | 0x80_0000);
         }
-        platform::write_u32(base + DaFloorHoleDokanBase::OFFSET_UNK_4A4, DaFloorHoleDokanBase::at(base as usize).unk_4a4() | 0x38_0000);
+        DaFloorHoleDokanBase::at(base).set_unk_4a4(DaFloorHoleDokanBase::at(base as usize).unk_4a4() | 0x38_0000);
         // unknown: 0x8007F900 applies the accumulated draw flags.
         abi_call1!(0x8007_F900, dest_a);
-        platform::write_u32(base + DaFloorHoleDokanBase::OFFSET_UNK_750, DaFloorHoleDokanBase::at(base as usize).unk_750() | 0x438_0000);
+        DaFloorHoleDokanBase::at(base).set_unk_750(DaFloorHoleDokanBase::at(base as usize).unk_750() | 0x438_0000);
         abi_call1!(0x8007_F900, dest_b);
         pane += 1;
     }
@@ -823,10 +817,10 @@ pub unsafe fn rebuild_floor_hole_offsets_80682f40(this: usize) {
         }
     }
 
-    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD0, DaFloorHoleDokan::at(this).unk_acc());
-    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD1, DaFloorHoleDokan::at(this).unk_acd());
-    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD2, DaFloorHoleDokan::at(this).unk_ace());
-    platform::write_u8(this + DaFloorHoleDokan::OFFSET_UNK_AD3, DaFloorHoleDokan::at(this).unk_acf());
+    DaFloorHoleDokan::at(this).set_unk_ad0(DaFloorHoleDokan::at(this).unk_acc());
+    DaFloorHoleDokan::at(this).set_unk_ad1(DaFloorHoleDokan::at(this).unk_acd());
+    DaFloorHoleDokan::at(this).set_unk_ad2(DaFloorHoleDokan::at(this).unk_ace());
+    DaFloorHoleDokan::at(this).set_unk_ad3(DaFloorHoleDokan::at(this).unk_acf());
 }
 
 /// Places the actor at its facing offset from the player it follows.

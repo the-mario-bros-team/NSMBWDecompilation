@@ -335,7 +335,7 @@ pub unsafe fn execute_state_wait_ct_parent(actor: usize) {
 pub unsafe fn initialize_state_move_80aec850(actor: usize) {
     let target = call1(0x8016_2D00, DaEnRailPolyChild::at(actor).effect_handle()) as usize;
     if target != 0 {
-        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET, DaEnRailPolyChild::at(actor).anchor().x() - DaEnRailPolyChildTarget::at(target).unk_3ec());
+        DaEnRailPolyChild::at(actor).cached_offset().set_x(DaEnRailPolyChild::at(actor).anchor().x() - DaEnRailPolyChildTarget::at(target).unk_3ec());
         DaEnRailPolyChildC::at(actor).set_unk_704(DaEnRailPolyChild::at(actor).anchor().y() - DaEnRailPolyChildTarget::at(target).unk_3f0());
         DaEnRailPolyChildC::at(actor).set_unk_708(DaEnRailPolyChild::at(actor).anchor().z() - DaEnRailPolyChildTarget::at(target).unk_3f4());
     }
@@ -377,7 +377,7 @@ pub unsafe fn execute_state_move_80aec8e0(actor: usize) {
 
     let target_x = DBaseActor::at(target).pos().x();
     DBaseActor::at(actor).pos().set_y(DBaseActor::at(target).pos().y() + DaEnRailPolyChild::at(actor).cached_offset().y());
-    write_f32(actor + DBaseActor::OFFSET_POS, target_x + DaEnRailPolyChild::at(actor).cached_offset().x());
+    DBaseActor::at(actor).pos().set_x(target_x + DaEnRailPolyChild::at(actor).cached_offset().x());
     DBaseActor::at(actor).pos().set_z(read_f32(crate::platform::rel(0x80B3_11C4))); // -10.0
 }
 

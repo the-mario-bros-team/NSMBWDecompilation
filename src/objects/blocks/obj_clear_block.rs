@@ -41,7 +41,7 @@ use crate::game::layouts::{DActorState, DaObjClearBlock};
 /// `+0x3E8`/`+0x3E4` gate roles are `// inferred:` from their placement.
 pub unsafe fn execute_state_wait_80708070(this: usize) {
     if DaObjClearBlock::at(this).effect_cooldown() != 0 {
-        platform::write_u16(this + DaObjClearBlock::OFFSET_EFFECT_COOLDOWN, DaObjClearBlock::at(this).effect_cooldown() - 1);
+        DaObjClearBlock::at(this).set_effect_cooldown(DaObjClearBlock::at(this).effect_cooldown() - 1);
     }
     DaObjClearBlock::at(this).set_unk_3e8(0);
 

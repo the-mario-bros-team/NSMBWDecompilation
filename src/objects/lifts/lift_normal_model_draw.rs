@@ -45,7 +45,7 @@ use crate::game::layouts::{DaLiftNormalModelDrawPoint};
 pub unsafe fn center_pos_set(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).scale().z().to_bits()));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).speed().x().to_bits()));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + read_f32(W71_F_687C) * read_f32(actor + DActor::OFFSET_UNK_128));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + read_f32(W71_F_687C) * f32::from_bits((DActor::at(actor).unk_128()) as u32));
 }
 
 // ---------------------------------------------------------------------------
@@ -262,7 +262,7 @@ pub unsafe fn repeat_set(this: usize) {
 /// medium - every offset, constant and sign is literal; the two `GQR3`
 /// dequantisation blocks are reproduced as a plain `i16` to `f32` cast.
 pub unsafe fn side_pos_set(this: usize, point: usize, flag: u32, angle: i16) {
-    let raw = read_f32(W106_F_687C) * read_f32(this + DActor::OFFSET_UNK_128);
+    let raw = read_f32(W106_F_687C) * f32::from_bits((DActor::at(this).unk_128()) as u32);
     let y = DaLiftNormalModelDrawPoint::at(point).unk_4();
     let x = f32::from_bits(FBase::at(point).id()) + raw;
     let base = if DaLiftNormalModelDraw::at(this).unk_12c() == 1 {

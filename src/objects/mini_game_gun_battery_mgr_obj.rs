@@ -141,8 +141,8 @@ pub unsafe fn create_806f8dd0(actor: usize) -> u32 {
 /// high - both read-modify-writes and the stride are literal.
 pub unsafe fn hit_balloon(base: usize, index: u32, delta: i32) {
     let record = base + index as usize * 0xC;
-    platform::write_i32(record + DaMiniGameGunBatteryMgrObjRecord::OFFSET_UNK_74, DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_74() + delta);
-    platform::write_i32(record + DaMiniGameGunBatteryMgrObjRecord::OFFSET_UNK_78, DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_78() + 1);
+    DaMiniGameGunBatteryMgrObjRecord::at(record).set_unk_74(DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_74() + delta);
+    DaMiniGameGunBatteryMgrObjRecord::at(record).set_unk_78(DaMiniGameGunBatteryMgrObjRecord::at(record as usize).unk_78() + 1);
 }
 
 /// Releases `this` through `0x802B9280` when it is not null and `free` is positive,
@@ -373,7 +373,7 @@ pub unsafe fn initialize_state_show_rule(actor: usize) {
 /// `0x8042A440 + 0x10` is a player-count query whose exact meaning is
 /// `// inferred:` from `da_battle_game_execute_state_demo_start_wait`.
 pub unsafe fn execute_state_show_rule_806f9060(actor: usize) {
-    let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
+    let state = DBaseActor::at(actor).scale().x().to_bits() as i32;
     if state == 0 {
         let timer = DBaseActor::at(actor).speed().y().to_bits() as i32 - 1;
         DBaseActor::at(actor).speed().set_y(f32::from_bits(timer as u32));
@@ -524,7 +524,7 @@ pub unsafe fn execute_state_play_806f92f0(actor: usize) {
     );
     DBg::at(event).set_unk_90110(word[0]);
     let left = DBaseActor::at(actor).scale().z().to_bits() as i32;
-    let right = platform::read_i32(actor + DBaseActor::OFFSET_SPEED);
+    let right = DBaseActor::at(actor).speed().x().to_bits() as i32;
     if left == right && left > 0 && right > 0 {
         vmethod1(actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0, 0x18, crate::platform::rel(0x8082_ED30));
     }
@@ -597,7 +597,7 @@ pub unsafe fn initialize_state_show_result_806f93b0(actor: usize) {
 /// chain is folded to "any of the four counts is positive", which is the same
 /// predicate.
 pub unsafe fn execute_state_show_result_806f9410(actor: usize) {
-    let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
+    let state = DBaseActor::at(actor).scale().x().to_bits() as i32;
     if state == 0 {
         let timer = DBaseActor::at(actor).speed().y().to_bits() as i32 - 1;
         DBaseActor::at(actor).speed().set_y(f32::from_bits(timer as u32));
@@ -612,7 +612,7 @@ pub unsafe fn execute_state_show_result_806f9410(actor: usize) {
             platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 0x4, 0);
             // unknown: 0x800B4950 ends the result tally.
             platform::call0(0x800B_4950);
-            let any = platform::read_i32(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT) > 0
+            let any = (DBaseActor::at(actor).actor_link_next()) as i32 > 0
                 || DaMiniGameGunBatteryMgrObj::at(actor).unk_80() > 0
                 || DaMiniGameGunBatteryMgrObj::at(actor).unk_8c() > 0
                 || DaMiniGameGunBatteryMgrObj::at(actor).unk_98() > 0;

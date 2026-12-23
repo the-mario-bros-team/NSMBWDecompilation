@@ -38,7 +38,7 @@ use crate::game::layouts::{DaEnPataBlockContact};
 pub unsafe fn execute_state_fly_normal(this: usize) {
     let vtable = DaEnPataBlock::at(this).model_node() as usize;
     let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnPataBlock::OFFSET_MODEL_NODE) as u32);
-    write_f32(this + DaEnPataBlock::OFFSET_ACCUM_POSITION, DaEnPataBlock::at(this).accum_position().x() + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
+    DaEnPataBlock::at(this).accum_position().set_x(DaEnPataBlock::at(this).accum_position().x() + crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     DaEnPataBlockC::at(this).set_unk_88c(DaEnPataBlock::at(this).accum_position().y() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     DaEnPataBlockC::at(this).set_unk_890(DaEnPataBlock::at(this).accum_position().z() + crate::game::layouts::DBaseActor::at(this as usize).speed().z());
     call1(crate::platform::rel(W130_FN_80ADDA40), this as u32);
@@ -768,7 +768,7 @@ pub unsafe fn update_pata_bob_80adda40(this: usize) {
     DaEnPataBlock::at(this).set_bob_phase((phase as u16) as i16);
     let bob = w141_sin16((phase as u16) as f32 * read_f32(crate::platform::rel(W144_F32_80B30B50)));
 
-    write_f32(this + DBaseActor::OFFSET_POS, DaEnPataBlock::at(this).accum_position().x());
+    DBaseActor::at(this).pos().set_x(DaEnPataBlock::at(this).accum_position().x());
     ActUnk80add350::at(this).set_unk_b4(DaEnPataBlock::at(this).accum_position().z());
     ActUnk80add350::at(this).set_unk_b0(DaEnPataBlock::at(this).accum_position().y() + read_f32(crate::platform::rel(W130_DAT_80B30B3C)) * bob);
 }
@@ -802,10 +802,7 @@ pub unsafe fn update_pata_bob_80adda40(this: usize) {
 /// double advance of `+0x78C` (once here, once in the tail) is part of the
 /// original contract.
 pub unsafe fn update_pata_spring_80addac0(this: usize) {
-    platform::write_u16(
-        this + DaEnPataBlock::OFFSET_BOB_PHASE,
-        DaEnPataBlock::at(this).bob_phase().wrapping_add(0x200) as u16,
-    );
+    DaEnPataBlock::at(this).set_bob_phase((DaEnPataBlock::at(this).bob_phase().wrapping_add(0x200)) as i16);
     let phase = DaEnPataBlock::at(this).spring_phase().wrapping_add(0x100);
     DaEnPataBlock::at(this).set_spring_phase((phase as u16) as i16);
 

@@ -168,7 +168,7 @@ pub unsafe fn initialize_state_wait_for_leader(this: usize) {
             abi_call1!(0x8016_80E0, (this + 0x584) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
-                platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F6, Unk808283E8::at(camera).unk_3f4());
+                Unk808283E8::at(camera).set_unk_3f6(Unk808283E8::at(camera).unk_3f4());
                 Unk808283E8::at(camera).set_unk_3f4(0);
             }
         }
@@ -187,7 +187,7 @@ pub unsafe fn initialize_state_wait_for_leader(this: usize) {
             abi_call1!(0x8016_80E0, (this + 0x5BC) as u32);
             let camera = platform::read_u32(crate::platform::rel(0x8082_83E8)) as usize;
             if camera != 0 {
-                platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F7, Unk808283E8::at(camera).unk_3f5());
+                Unk808283E8::at(camera).set_unk_3f7(Unk808283E8::at(camera).unk_3f5());
                 Unk808283E8::at(camera).set_unk_3f5(1);
             }
         }
@@ -330,10 +330,10 @@ pub unsafe fn execute_state_move_right_leader(this: usize) {
     if camera != 0 {
         let mode = DaBgmInterlockingDummyBlock::at(this).mode();
         if mode == 2 {
-            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F6, Unk808283E8::at(camera).unk_3f4());
+            Unk808283E8::at(camera).set_unk_3f6(Unk808283E8::at(camera).unk_3f4());
             Unk808283E8::at(camera).set_unk_3f4(1);
         } else if mode == 3 {
-            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F7, Unk808283E8::at(camera).unk_3f5());
+            Unk808283E8::at(camera).set_unk_3f7(Unk808283E8::at(camera).unk_3f5());
             Unk808283E8::at(camera).set_unk_3f5(1);
         }
     }
@@ -412,10 +412,10 @@ pub unsafe fn execute_state_move_left_leader(this: usize) {
     if camera != 0 {
         let mode = DaBgmInterlockingDummyBlock::at(this).mode();
         if mode == 2 {
-            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F6, Unk808283E8::at(camera).unk_3f4());
+            Unk808283E8::at(camera).set_unk_3f6(Unk808283E8::at(camera).unk_3f4());
             Unk808283E8::at(camera).set_unk_3f4(0);
         } else if mode == 3 {
-            platform::write_u8(camera + Unk808283E8::OFFSET_UNK_3F7, Unk808283E8::at(camera).unk_3f5());
+            Unk808283E8::at(camera).set_unk_3f7(Unk808283E8::at(camera).unk_3f5());
             Unk808283E8::at(camera).set_unk_3f5(0);
         }
     }
@@ -777,7 +777,7 @@ pub unsafe fn load_bgm_dummy_model_8064e870(actor: usize) {
     );
     abi_call1!(0x8006_4BD0, actor + DaBgmInterlockingDummyBlock::OFFSET_UNK_544);
 
-    platform::write_u32(actor + DaBgmInterlockingDummyBlock::OFFSET_MODE, platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF);
+    DaBgmInterlockingDummyBlock::at(actor).set_mode(FBase::at(actor).params() & 0xFF);
 
     let r_to_l = abi_call2!(0x8023_A0B0, actor + DaBgmInterlockingDummyBlock::OFFSET_BRRES, crate::platform::rel(0x807E_4948u32));
     DaBgmInterlockingDummyBlock::at(actor).set_rtol_clip(r_to_l);

@@ -63,7 +63,7 @@ pub unsafe fn check_ride_start(actor: usize) -> u32 {
         node = DaLiftFallNode::at(node).unk_c() as usize;
     }
 
-    let flags = platform::read_u32(actor + FBase::OFFSET_PARAMS);
+    let flags = FBase::at(actor).params();
     let players = call0_ret(0x8005_FFB0) as i32;
     let capacity = players - (3 - ((flags >> 12) & 0xF) as i32);
     let threshold = if capacity > 0 { capacity } else { 1 };
@@ -97,7 +97,7 @@ pub unsafe fn check_ride_start(actor: usize) -> u32 {
 /// (`0x806CA250`), so the dropped receiver is recovered.
 pub unsafe fn execute_state_wait_806ca240(actor: usize) {
     if crate::platform::in_frame(crate::platform::rel(0x806C_A130u32), || check_ride_start(actor)) != 0 {
-        if (platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 4) & 0xF == 0 {
+        if (FBase::at(actor).params() >> 4) & 0xF == 0 {
             vmethod1(actor + DaLiftFall::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D208));
         } else {
             vmethod1(actor + DaLiftFall::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_D248));

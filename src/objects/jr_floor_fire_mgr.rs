@@ -182,7 +182,7 @@ pub unsafe fn spawn_or_refresh_slot_child_806a8980(owner: usize, source: usize, 
             handle = platform::read_u32(spawned);
             ActUnk806a8560Entry::at(entry as usize).set_unk_0(handle);
         } else {
-            platform::write_u32(existing + DaJrFloorFireMgrExisting::OFFSET_UNK_774, DaJrFloorFireMgrExisting::at(existing).unk_77c());
+            DaJrFloorFireMgrExisting::at(existing).set_unk_774(DaJrFloorFireMgrExisting::at(existing).unk_77c());
             handle = current;
         }
     }

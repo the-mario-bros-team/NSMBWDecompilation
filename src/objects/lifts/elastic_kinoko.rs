@@ -251,7 +251,7 @@ pub unsafe fn initialize_state_parent_wait_upper(actor: usize) {
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        platform::write_f32(actor + DBaseActor::OFFSET_SCALE, DaElasticKinoko::at(actor).unk_4ac());
+        DBaseActor::at(actor).scale().set_x(DaElasticKinoko::at(actor).unk_4ac());
         let mut y = DaElasticKinoko::at(actor).unk_4c4();
         if DaElasticKinoko::at(actor).unk_52e() == 0 {
             y += DaElasticKinokoPartner::at(partner).unk_3d0();
@@ -386,7 +386,7 @@ pub unsafe fn initialize_state_parent_wait_under(actor: usize) {
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        platform::write_f32(actor + DBaseActor::OFFSET_SCALE, DaElasticKinoko::at(actor).unk_4b0());
+        DBaseActor::at(actor).scale().set_x(DaElasticKinoko::at(actor).unk_4b0());
         let mut y = DaElasticKinoko::at(actor).unk_4c4();
         if DaElasticKinoko::at(actor).unk_52e() != 0 {
             y -= DaElasticKinokoPartner::at(partner).unk_3d0();
@@ -1126,25 +1126,22 @@ pub unsafe fn rescale_kinoko_nodes_80678300(this: usize) {
     while node != 0 {
         if crate::platform::in_frame(crate::platform::rel(0x8067_8280u32), || check_kinoko_grounded_80678280(node)) != 0 {
             // observed: a grounded player always stops the entry from scaling.
-            platform::write_u8(node + DaElasticKinokoNode::OFFSET_UNK_30, DaElasticKinokoNode::at(node).unk_30() | 8);
+            DaElasticKinokoNode::at(node).set_unk_30(DaElasticKinokoNode::at(node).unk_30() | 8);
         } else {
             let actor = DaElasticKinokoNode::at(node).unk_4() as usize;
             let mut apply = true;
             let state = DActor::at(actor).kind();
             if state == 3 || state == 0 {
-                if platform::read_u32(actor + DActor::OFFSET_BC + 136) & 0x3F != 0 {
+                if DActor::at(actor).bc().unk_88() & 0x3F != 0 {
                     apply = false;
-                    platform::write_u8(node + DaElasticKinokoNode::OFFSET_UNK_30, DaElasticKinokoNode::at(node).unk_30() | 8);
+                    DaElasticKinokoNode::at(node).set_unk_30(DaElasticKinokoNode::at(node).unk_30() | 8);
                 } else {
-                    platform::write_u8(node + DaElasticKinokoNode::OFFSET_UNK_30, DaElasticKinokoNode::at(node).unk_30() & 0xF7);
+                    DaElasticKinokoNode::at(node).set_unk_30(DaElasticKinokoNode::at(node).unk_30() & 0xF7);
                 }
             }
             if apply {
                 let previous = DaElasticKinoko::at(this).unk_4c8();
-                platform::write_f32(
-                    node + DaElasticKinokoNode::OFFSET_UNK_24,
-                    scaled / previous * DaElasticKinokoNode::at(node).unk_24(),
-                );
+                DaElasticKinokoNode::at(node).set_unk_24(scaled / previous * DaElasticKinokoNode::at(node).unk_24());
             }
         }
         node = DaElasticKinokoNode::at(node).unk_c() as usize;

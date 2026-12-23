@@ -561,7 +561,7 @@ pub unsafe fn select_lift_zen_toge_state_80abb8e0(actor: usize, spawn_word: u32)
 /// callback addresses are code labels without their own `functions.tsv`
 /// entries, so only their use as a function pointer is established.
 pub unsafe fn init_lift_zen_toge_spawn_80abb950(owner: usize) -> u32 {
-    let spawn_word = platform::read_u32(owner + FBase::OFFSET_PARAMS);
+    let spawn_word = FBase::at(owner).params();
     let variant = (spawn_word >> 0xC) & 0xF;
     let mirrored = (spawn_word >> 0x18) & 1;
 
@@ -597,8 +597,8 @@ pub unsafe fn init_lift_zen_toge_spawn_80abb950(owner: usize) -> u32 {
     DaEnLiftZenToge::at(owner).set_unk_318(read_f32(crate::platform::rel(0x80B2_FFC0)) + read_f32(crate::platform::rel(0x80B2_FFC4)) * count);
 
     let record = crate::platform::rel(0x80B5_7060) + index as usize * 0x40;
-    platform::write_u32(owner + DaEnLiftZenToge::OFFSET_UNK_D0, platform::read_u32(record + 0x34));
-    platform::write_u32(owner + DaEnLiftZenToge::OFFSET_UNK_D4, platform::read_u32(record + 0x38));
+    DaEnLiftZenToge::at(owner).set_unk_d0(platform::read_u32(record + 0x34));
+    DaEnLiftZenToge::at(owner).set_unk_d4(platform::read_u32(record + 0x38));
     DaEnLiftZenToge::at(owner).set_unk_d8(platform::read_u32(crate::platform::rel(0x80B2_FFB0))); // 0.0
 
     platform::in_frame(crate::platform::rel(0x80AB_B7D0u32), || bind_lift_zen_toge_model_80abb7d0(owner, platform::read_u32(record + 0x3C)));

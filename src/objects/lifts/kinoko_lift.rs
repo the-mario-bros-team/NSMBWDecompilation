@@ -45,7 +45,7 @@ pub unsafe fn execute_state_move_child(actor: usize) {
     if record == 0 {
         DaKinokoLift::at(actor).set_unk_135a(1);
     } else {
-        platform::write_u16(actor + DaKinokoLift::OFFSET_UNK_1356, DaKinokoLiftRecord::at(record).unk_394());
+        DaKinokoLift::at(actor).set_unk_1356(DaKinokoLiftRecord::at(record).unk_394());
     }
 }
 
@@ -687,7 +687,7 @@ pub unsafe fn write_kinoko_rail_endpoints_806b3770(this: usize, pos: *const f32,
     let input_z = DaKinokoLiftPos::at(pos as usize).unk_4();
 
     // observed: a plain `f32` copy, not a pointer store.
-    platform::write_f32(this + DaKinokoLift::OFFSET_UNK_444, DaKinokoLift::at(this).unk_134c());
+    DaKinokoLift::at(this).set_unk_444(DaKinokoLift::at(this).unk_134c());
     DaKinokoLift::at(this).set_unk_43c(input_x);
     DaKinokoLift::at(this).set_unk_440(input_z);
     DaKinokoLift::at(this).set_unk_430(angle as u16);

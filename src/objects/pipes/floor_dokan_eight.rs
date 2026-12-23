@@ -771,24 +771,12 @@ pub unsafe fn create_floor_dokan_water_8067fc80(this: usize) -> u32 {
             DaFloorDokanEightStatus::at(status as usize).set_unk_d00(10);
             DaFloorDokanEightStatus::at(status as usize).set_unk_2260(10);
         } else {
-            platform::write_u32(
-                status + DaFloorDokanEightStatus::OFFSET_UNK_D04,
-                DaFloorDokanEightStatus::at(status as usize).unk_d04() | 0x0080_0000,
-            );
-            platform::write_u32(
-                status + DaFloorDokanEightStatus::OFFSET_UNK_2264,
-                DaFloorDokanEightStatus::at(status as usize).unk_2264() | 0x0080_0000,
-            );
+            DaFloorDokanEightStatus::at(status).set_unk_d04(DaFloorDokanEightStatus::at(status as usize).unk_d04() | 0x0080_0000);
+            DaFloorDokanEightStatus::at(status).set_unk_2264(DaFloorDokanEightStatus::at(status as usize).unk_2264() | 0x0080_0000);
         }
-        platform::write_u32(
-            status + DaFloorDokanEightStatus::OFFSET_UNK_D04,
-            DaFloorDokanEightStatus::at(status as usize).unk_d04() | 0x0038_0000,
-        );
+        DaFloorDokanEightStatus::at(status).set_unk_d04(DaFloorDokanEightStatus::at(status as usize).unk_d04() | 0x0038_0000);
         abi_call1!(0x8007_F900, node_a);
-        platform::write_u32(
-            status + DaFloorDokanEightStatus::OFFSET_UNK_2264,
-            DaFloorDokanEightStatus::at(status as usize).unk_2264() | 0x0438_0000,
-        );
+        DaFloorDokanEightStatus::at(status).set_unk_2264(DaFloorDokanEightStatus::at(status as usize).unk_2264() | 0x0438_0000);
         abi_call1!(0x8007_F900, node_b);
 
         if sub == 2 {
@@ -989,10 +977,10 @@ pub unsafe fn rebuild_floor_dokan_slot_levels_80680cd0(this: usize) {
         index += 1;
     }
 
-    platform::write_u8(this + DaFloorDokanEight::OFFSET_UNK_3748, DaFloorDokanEight::at(this).unk_3744());
-    platform::write_u8(this + DaFloorDokanEight::OFFSET_UNK_3749, DaFloorDokanEight::at(this).unk_3745());
-    platform::write_u8(this + DaFloorDokanEight::OFFSET_UNK_374A, DaFloorDokanEight::at(this).unk_3746());
-    platform::write_u8(this + DaFloorDokanEight::OFFSET_UNK_374B, DaFloorDokanEight::at(this).unk_3747());
+    DaFloorDokanEight::at(this).set_unk_3748(DaFloorDokanEight::at(this).unk_3744());
+    DaFloorDokanEight::at(this).set_unk_3749(DaFloorDokanEight::at(this).unk_3745());
+    DaFloorDokanEight::at(this).set_unk_374a(DaFloorDokanEight::at(this).unk_3746());
+    DaFloorDokanEight::at(this).set_unk_374b(DaFloorDokanEight::at(this).unk_3747());
 }
 
 /// Per-slot landing handler: when the actor is in state 1 or 2, claims the

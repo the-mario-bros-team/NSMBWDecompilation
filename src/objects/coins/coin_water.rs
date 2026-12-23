@@ -457,7 +457,7 @@ pub unsafe fn step_pingpong_platform_80a46200(this: usize) {
     if Unk80429D40::at(manager as usize).unk_2c() == 0
         && DaEnCoinWater::at(this).unk_ad4() != 0
     {
-        platform::write_u32(this + DaEnCoinWater::OFFSET_UNK_AD8, DaEnCoinWater::at(this).unk_ad4());
+        DaEnCoinWater::at(this).set_unk_ad8((DaEnCoinWater::at(this).unk_ad4()) as i32);
         DaEnCoinWater::at(this).set_unk_ace(0);
         DaEnCoinWater::at(this).set_unk_acc(0);
     }
@@ -486,5 +486,5 @@ pub unsafe fn step_pingpong_platform_80a46200(this: usize) {
 
     ActUnk80a45db0::at(this).set_unk_b0(disp + (meas + DaEnCoinWater::at(this).unk_61c()));
     crate::platform::in_frame(crate::platform::rel(0x80A4_6180u32), || integrate_water_tilt_80a46180(this));
-    platform::write_u32(this + DaEnCoinWater::OFFSET_UNK_AD4, Unk80429D40::at(manager as usize).unk_2c());
+    DaEnCoinWater::at(this).set_unk_ad4(Unk80429D40::at(manager as usize).unk_2c());
 }

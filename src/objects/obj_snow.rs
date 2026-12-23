@@ -54,7 +54,7 @@ pub unsafe fn load_env_snow_8071a400(actor: usize) -> u32 {
     );
     DaObjSnow::at(actor).set_unk_540(resource);
 
-    if (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) == 1 {
+    if (FBase::at(actor).params() & 0xFF) == 1 {
         let pane5 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B74u32));
         let pane4 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B84u32));
         let pane3 = abi_call2!(0x8023_9F20, actor + DaObjSnow::OFFSET_UNK_540, crate::platform::rel(0x8080_8B94u32));

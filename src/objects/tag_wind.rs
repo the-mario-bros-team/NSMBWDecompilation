@@ -111,10 +111,7 @@ pub unsafe fn step_tag_wind_fade_8073f440(param_1: usize) -> u32 {
         * DaTagWind::at(param_1).unk_39c()) as i32;
     abi_call4!(play, driver, 0x30B, height as i16 as i32, 0);
 
-    platform::write_f32(
-        param_1 + DaTagWind::OFFSET_UNK_394,
-        DaTagWind::at(param_1).unk_3a0()
-            * (DaTagWind::at(param_1).unk_398() * DaTagWind::at(param_1).unk_39c()),
-    );
+    DaTagWind::at(param_1).set_unk_394(DaTagWind::at(param_1).unk_3a0()
+            * (DaTagWind::at(param_1).unk_398() * DaTagWind::at(param_1).unk_39c()));
     1
 }

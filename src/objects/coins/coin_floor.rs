@@ -461,10 +461,7 @@ pub unsafe fn place_coin_behind_sub_80a43810(this: usize) {
     let radius = DaEnCoinFloor::at(this).unk_904();
     let angle = (angle16 as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2C718));
 
-    write_f32(
-        this + DBaseActor::OFFSET_POS,
-        DaEnCoinFloorSub::at(sub).unk_4b8() + radius * w141_cos16(angle),
-    );
+    DBaseActor::at(this).pos().set_x(DaEnCoinFloorSub::at(sub).unk_4b8() + radius * w141_cos16(angle));
     ActUnk80a435c0::at(this).set_unk_b0(DaEnCoinFloorSub::at(sub).unk_4bc() + radius * w141_sin16(angle));
     ActUnk80a435c0::at(this).set_unk_b4(DaEnCoinFloorSub::at(sub).unk_4c0());
     DBaseActor::at(this).angle().set_z((angle16.wrapping_sub(0x4000) as u16) as i16);

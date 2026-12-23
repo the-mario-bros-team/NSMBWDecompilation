@@ -198,9 +198,9 @@ pub unsafe fn make_line_data(owner: usize) {
         // `sth r27` then `psq_l ..,1,3`: widened unsigned.
         let argument = quantised as u16 as f32 * W103_ANGLE_SCALE_8042B8C0;
         let cosine = w103_sin_cos(W103_COS_80237C40, argument);
-        write_f32(owner + DaMovePipe::OFFSET_UNK_394, DaMovePipe::at(owner).unk_394() + radius * cosine);
+        DaMovePipe::at(owner).set_unk_394(DaMovePipe::at(owner).unk_394() + radius * cosine);
         let sine = w103_sin_cos(W103_SIN_80237BD0, argument);
-        write_f32(owner + DaMovePipe::OFFSET_UNK_398, DaMovePipe::at(owner).unk_398() + radius * sine);
+        DaMovePipe::at(owner).set_unk_398(DaMovePipe::at(owner).unk_398() + radius * sine);
 
         cursor += 8;
         angle += step;

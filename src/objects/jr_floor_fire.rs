@@ -165,7 +165,7 @@ pub unsafe fn end_fireplace_actor_806a8dd0(actor: usize) {
 /// high - both resource names, the two timers, the paragraph constants and every
 /// call argument are literal.
 pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
-    if platform::read_u32(actor + FBase::OFFSET_PARAMS) & 1 != 0 {
+    if FBase::at(actor).params() & 1 != 0 {
         abi_call1!(0x8006_CDE0, actor);
         abi_call1!(0x8009_55F0, actor);
         if abi_call1!(0x8007_2BC0, actor + DActor::OFFSET_BC) != 0
@@ -203,7 +203,7 @@ pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
     );
 
     if DaJrFloorFire::at(actor).unk_778() != 0 {
-        platform::write_i32(actor + DaJrFloorFire::OFFSET_UNK_778, DaJrFloorFire::at(actor).unk_778() - 1);
+        DaJrFloorFire::at(actor).set_unk_778(DaJrFloorFire::at(actor).unk_778() - 1);
     }
     if DaJrFloorFire::at(actor).unk_778() == 0 {
         abi_call1!(0x8008_C330, actor + DActor::OFFSET_CC);
@@ -356,7 +356,7 @@ pub unsafe fn react_fireplace_collision_806a8b90(record: usize, event: usize) {
             crate::platform::rel(0x8082_BBC8u32)
         );
     } else if DaJrFloorFireEvent::at(event).unk_2d() == 2 {
-        platform::write_u8(record + DaJrFloorFireRecord::OFFSET_UNK_A1, DaJrFloorFireRecord::at(record).unk_a1() | 2);
+        DaJrFloorFireRecord::at(record).set_unk_a1(DaJrFloorFireRecord::at(record).unk_a1() | 2);
         crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || end_fireplace_actor_806a8dd0(owner));
     }
 }

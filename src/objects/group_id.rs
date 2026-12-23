@@ -158,7 +158,7 @@ pub unsafe fn spawn_group_object_8068f220(this: usize, spec: usize, flags: usize
     DaGroupIDNew::at(new).set_unk_354(platform::read_u16(0x8042_9D18));
     DaGroupIDNew::at(new).set_unk_358(platform::read_u32(0x8042_9D20));
     DaGroupIDNew::at(new).set_unk_35c(platform::read_u32(0x8042_9D24));
-    platform::write_u16(new + DaGroupIDNew::OFFSET_UNK_364, ActUnk8068f0d0Record::at(record as usize).unk_24());
+    DaGroupIDNew::at(new).set_unk_364(ActUnk8068f0d0Record::at(record as usize).unk_24());
 
     // observed: `record+0x14`/`+0x18` are read with `lwz` + `xoris` + `lfd`, so
     // they are signed integers, not floats.

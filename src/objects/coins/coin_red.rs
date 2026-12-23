@@ -560,11 +560,8 @@ pub unsafe fn collect_red_coin_80af1200(actor: usize) -> u32 {
                 break;
             }
             let candidate = cursor as usize;
-            if platform::read_u8(candidate + DActor::OFFSET_UNK_354 + 1) == ActUnk80af0ef0::at(actor).unk_355() {
-                platform::write_u32(
-                    actor + DaEnRedcoin::OFFSET_UNK_66C,
-                    (FBase::at(candidate).params() >> 4) & 3,
-                );
+            if platform::read_u8(candidate + DActor::OFFSET_UNK_354 + 0x1) == ActUnk80af0ef0::at(actor).unk_355() {
+                DaEnRedcoin::at(actor).set_unk_66c((FBase::at(candidate).params() >> 4) & 3);
                 break;
             }
         }

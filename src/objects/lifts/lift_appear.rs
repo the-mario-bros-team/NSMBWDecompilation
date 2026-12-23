@@ -49,9 +49,9 @@ use crate::game::layouts::{DLiftAppear};
 /// conversion of the `s16` angle is reproduced as a direct `s16`-to-`f64`
 /// conversion.
 pub unsafe fn calc_boyon(this: usize) {
-    let state = read_u8(this + DLiftAppear::OFFSET_UNK_A);
+    let state = DLiftAppear::at(this).unk_a();
     if state == 1 {
-        let height = read_f32(this + DLiftAppear::OFFSET_UNK_4);
+        let height = DLiftAppear::at(this).unk_4();
         let floor = read_f32(W100_F_68B8);
         let mut level = height - (height * read_f32(W100_F_68B0) + read_f32(W100_F_68AC));
         if level < floor {
@@ -59,22 +59,22 @@ pub unsafe fn calc_boyon(this: usize) {
         }
         let value;
         if level == floor {
-            write_u8(this + DLiftAppear::OFFSET_UNK_A, 2);
+            DLiftAppear::at(this).set_unk_a(2);
             value = read_f32(W100_F_68B4);
         } else {
-            let angle = (read_u16(this + DLiftAppear::OFFSET_UNK_8) as i16).wrapping_add(0x1000);
-            write_u16(this + DLiftAppear::OFFSET_UNK_8, angle as u16);
+            let angle = (DLiftAppear::at(this).unk_8() as i16).wrapping_add(0x1000);
+            DLiftAppear::at(this).set_unk_8(angle as u16);
             // `sth`, `psq_l ..,1,3` (unsigned), then the single `fmuls`.
             let radians = (read_f32(W100_F_68A8) * angle as u16 as f32) as f64;
             let cosine = call1_f64(W100_TRIG_COS, radians) as f32;
             value = read_f32(W100_F_68B4) - level * cosine;
         }
-        write_f32(this + DLiftAppear::OFFSET_UNK_4, level);
+        DLiftAppear::at(this).set_unk_4(level);
         DLiftAppearC::at(this).set_unk_0(value);
     } else if state == 3 {
         let mut value = DLiftAppearC::at(this).unk_0() + read_f32(W100_F_68A4);
         if value <= read_f32(W100_F_68A0) {
-            write_u8(this + DLiftAppear::OFFSET_UNK_A, 0);
+            DLiftAppear::at(this).set_unk_a(0);
             value = read_f32(W100_F_68B8);
         }
         DLiftAppearC::at(this).set_unk_0(value);

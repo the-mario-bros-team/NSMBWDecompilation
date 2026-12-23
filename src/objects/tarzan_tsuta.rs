@@ -505,7 +505,7 @@ pub unsafe fn fill_lane_records_8073f9e0(board: usize, lanes: usize) {
                 let record = lanes + lane as usize * 0xC;
                 DaTarzanTsutaTile::at(record as usize).set_unk_a(lane as u8);
                 ActUnk8073f7d0Record::at(record as usize).set_unk_0(DaTarzanTsutaNode::at(node).unk_1c());
-                platform::write_u32(record + DaTarzanTsutaTile::OFFSET_UNK_4, DaTarzanTsutaNode::at(node).unk_24());
+                DaTarzanTsutaTile::at(record).set_unk_4(f32::from_bits(DaTarzanTsutaNode::at(node).unk_24()));
                 let id = abi_call1!(0x800D_2270, node);
                 DaTarzanTsutaTile::at(record as usize).set_unk_8((id as u16) as i16);
             }
@@ -695,7 +695,7 @@ pub unsafe fn allocate_tsuta_tiles_8073fb90(board: usize) {
 pub unsafe fn copy_tile_previous_x_8073fcc0(board: usize) {
     let mut tile = board + 0x480;
     while tile < board + 0x680 {
-        platform::write_u32(tile + DaTarzanTsutaTile::OFFSET_UNK_18, DaTarzanTsutaTile::at(tile as usize).unk_14().to_bits());
+        DaTarzanTsutaTile::at(tile).set_unk_18(DaTarzanTsutaTile::at(tile as usize).unk_14());
         tile += 0x20;
     }
 }
@@ -962,7 +962,7 @@ pub unsafe fn step_marker_bounds_8073ff60(this: usize) {
         if DaTarzanTsutaTile::at(record as usize).unk_1c() != 0 {
             platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_4, 0x200);
             DaTarzanTsutaTile::at(record as usize).set_unk_8(0x200);
-            platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 1);
+            platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_4 + 0x2, 1);
 
             // observed: `lbz` + `extsb` then an unsigned compare against 4.
             let kind = DaTarzanTsutaTile::at(record as usize).unk_1d();
@@ -977,12 +977,12 @@ pub unsafe fn step_marker_bounds_8073ff60(this: usize) {
                             platform::write_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0, (x - 8) as u16);
                         }
                     } else {
-                        platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 4);
+                        platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_4 + 0x2, 4);
                     }
                 } else if (flags & 0x4) != 0 {
                     let x = platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16;
                     if x < 0 {
-                        platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 4);
+                        platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_4 + 0x2, 4);
                     } else if (DaTarzanTsutaTile::at(record as usize).unk_2()) < 0 {
                         platform::write_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0, (x + 8) as u16);
                     }
@@ -992,10 +992,10 @@ pub unsafe fn step_marker_bounds_8073ff60(this: usize) {
             let y = DaTarzanTsutaTile::at(record as usize).unk_2();
             if y < 0 {
                 if (platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16) >= 0 {
-                    platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 0);
+                    platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_4 + 0x2, 0);
                 }
             } else if (platform::read_u16(record + ActUnk8073f7d0Record::OFFSET_UNK_0) as i16) <= 0 {
-                platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_6, 0);
+                platform::write_u16(record + DaTarzanTsutaTile::OFFSET_UNK_4 + 0x2, 0);
             }
 
             let clamp = abi_call1!(0x800D_F890, record) as u16 as i16;

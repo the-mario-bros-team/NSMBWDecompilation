@@ -69,10 +69,7 @@ pub unsafe fn execute_state_move_under_water_appear(actor: usize) {
 /// medium - the arithmetic and both gates are literal; Ghidra drops the
 /// `this` argument of `0x80691CA0` and the descriptor names are unknown.
 pub unsafe fn execute_state_move_upper_water(actor: usize) {
-    platform::write_f32(
-        actor + DBaseActor::OFFSET_POS,
-        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
-    );
+    DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x());
     // inferred: Ghidra prints `0x80691CA0()` with no arguments.
     if step_ice_hand_down_80691ca0(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_B010));
@@ -108,10 +105,7 @@ pub unsafe fn execute_state_move_upper_water(actor: usize) {
 /// medium - same body as [`execute_state_move_upper_water`] with the upward gate; the `this`
 /// argument of `0x80691C30` is dropped by Ghidra.
 pub unsafe fn execute_state_move_under_water(actor: usize) {
-    platform::write_f32(
-        actor + DBaseActor::OFFSET_POS,
-        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x(),
-    );
+    DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).speed().x());
     // inferred: Ghidra prints `0x80691C30()` with no arguments.
     if step_ice_hand_up_80691c30(actor) {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_AFD0));

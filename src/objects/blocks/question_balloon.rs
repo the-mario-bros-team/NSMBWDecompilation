@@ -777,7 +777,7 @@ pub unsafe fn break_balloon(object: usize, arg: u32) {
                     arg,
                 );
                 DActor::at(target).set_layer(0);
-                platform::write_u8(target + DaPlBase::OFFSET_UNK_1035, DaPlBase::at(source).unk_1035());
+                DaPlBase::at(target).set_unk_1035(DaPlBase::at(source).unk_1035());
             }
         }
     } else {
@@ -1174,7 +1174,7 @@ pub unsafe fn remocon_shake_check(object: usize) {
 /// # Confidence
 /// high - one guard and one call.
 pub unsafe fn button_player_col_set(object: usize) {
-    if platform::read_i32(object + DaEnHatenaBalloon::OFFSET_RECORD_CLEAR_FLAG) != 1 {
+    if (DaEnHatenaBalloon::at(object).record_clear_flag()) as i32 != 1 {
         return;
     }
     platform::call1(FUN_8008C330, (object + DActor::OFFSET_CC) as u32);
@@ -1213,7 +1213,7 @@ pub unsafe fn disp_in_fly_init_check(object: usize, flag: u32) -> u32 {
     if platform::call1(FUN_80112DB0, object as u32) == 0 {
         return 0;
     }
-    let skip = DaEnHatenaBalloon::at(object).entry_class() == 0 && platform::read_i32(object + DaEnHatenaBalloon::OFFSET_ENTRY_KIND) == 2;
+    let skip = DaEnHatenaBalloon::at(object).entry_class() == 0 && (DaEnHatenaBalloon::at(object).entry_kind()) as i32 == 2;
     if !skip {
         platform::call1(FUN_8008C330, (object + DActor::OFFSET_CC) as u32);
     }
@@ -1265,7 +1265,7 @@ pub unsafe fn disp_in_fly_init_check(object: usize, flag: u32) -> u32 {
 /// medium - the four branches and every operand are literal; the meaning of
 /// `+0x348` as a side selector and of `+0x7F0` as a lane index is inferred.
 pub unsafe fn create_wait_pos_set(object: usize) {
-    if platform::read_i32(object + DaEnHatenaBalloon::OFFSET_ENTRY_KIND) != 0 {
+    if (DaEnHatenaBalloon::at(object).entry_kind()) as i32 != 0 {
         return;
     }
     let scene = platform::read_u32(SDA_5880_PTR) as usize;
@@ -1278,7 +1278,7 @@ pub unsafe fn create_wait_pos_set(object: usize) {
     let side = DActor::at(object).facing();
     let floor = DaEnHatenaBalloonScene::at(scene).unk_3c();
     DBaseActor::at(object).pos().set_y(floor);
-    let lane = read_f32(DATA_802F4BA8 + platform::read_i32(object + DaEnHatenaBalloon::OFFSET_LANE_INDEX) as usize * 4);
+    let lane = read_f32(DATA_802F4BA8 + (DaEnHatenaBalloon::at(object).lane_index()) as i32 as usize * 4);
     let lateral = rail + read_f32(R2_5CD0_HALF) * DaEnHatenaBalloonScene::at(scene).unk_40();
     match side {
         2 => DBaseActor::at(object).pos().set_x(lateral + lane),
@@ -1287,7 +1287,7 @@ pub unsafe fn create_wait_pos_set(object: usize) {
             DBaseActor::at(object).pos().set_y(floor - (read_f32(R2_5C94_32) + DaEnHatenaBalloonScene::at(scene).unk_44()));
         }
         0 => {
-            write_f32(object + DBaseActor::OFFSET_POS, rail + (read_f32(R2_5C94_32) + DaEnHatenaBalloonScene::at(scene).unk_40()));
+            DBaseActor::at(object).pos().set_x(rail + (read_f32(R2_5C94_32) + DaEnHatenaBalloonScene::at(scene).unk_40()));
             DBaseActor::at(object).pos().set_y(floor
                     - (read_f32(R2_5C94_32)
                         + read_f32(R2_5CD0_HALF) * DaEnHatenaBalloonScene::at(scene).unk_44())
@@ -2195,7 +2195,7 @@ pub unsafe fn initialize_state_disp_fly_wait(this: usize) {
         }
     }
     crate::platform::in_frame(0x8011_3600, || create_wait_pos_set(this));
-    platform::write_u32(course + DaEnHatenaBalloonCourse::OFFSET_UNK_110, DaEnHatenaBalloonCourse::at(course).unk_110() + 1);
+    DaEnHatenaBalloonCourse::at(course).set_unk_110(DaEnHatenaBalloonCourse::at(course).unk_110() + 1);
 }
 
 /// Per-frame background update; snaps the actor back onto the rail when the

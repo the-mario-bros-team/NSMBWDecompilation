@@ -45,7 +45,7 @@ pub unsafe fn execute_state_wait_8074fa80(actor: usize) {
     let required = platform::read_i32(0x8042_9CA0);
     if required > 0 && crate::platform::in_frame(crate::platform::rel(0x8074_F580u32), || count_warp_cannon_players_8074f580(actor)) >= required as u32 {
         let manager = platform::read_u32(0x8042_9E00) as usize;
-        platform::write_u32(manager + Unk80429E00::OFFSET_UNK_58, DBgParameter::at(manager).x().to_bits());
+        Unk80429E00::at(manager).set_unk_58(DBgParameter::at(manager).x().to_bits());
 
         let state = platform::read_u32(0x8042_9DD0) as usize;
         DBg::at(state).set_unk_90114(0x0E);
@@ -485,7 +485,7 @@ pub unsafe fn execute_state_shoot_wait(actor: usize) {
 /// roles are inferred from their neighbouring uses.
 pub unsafe fn execute_state_scroll(actor: usize) {
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let mut scene_value = crate::platform::GuestLocal::new( platform::read_u32(scene + Unk80429E00::OFFSET_UNK_58));
+    let mut scene_value = crate::platform::GuestLocal::new( Unk80429E00::at(scene).unk_58());
     call_f32x4_u32(
         0x8015_F140,
         platform::read_f32(crate::platform::rel(0x807C_E758)),
@@ -494,7 +494,7 @@ pub unsafe fn execute_state_scroll(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_E75C)),
         ((scene_value.as_mut_ptr() as *mut u32)) as u32,
     );
-    platform::write_u32(scene + Unk80429E00::OFFSET_UNK_58, *scene_value);
+    Unk80429E00::at(scene).set_unk_58(*scene_value);
 
     let world = platform::read_u32(0x8042_9DD0) as usize;
     let mut world_value = crate::platform::GuestLocal::new( DBg::at(world).unk_90110());
@@ -975,10 +975,7 @@ pub unsafe fn fn_8074f550(actor: usize, index: u32) {
     if index > 3 {
         return;
     }
-    platform::write_u8(
-        actor + DaWarpCannon::OFFSET_UNK_6A4,
-        DaWarpCannon::at(actor).unk_6a4() | (1u8 << index),
-    );
+    DaWarpCannon::at(actor).set_unk_6a4(DaWarpCannon::at(actor).unk_6a4() | (1u8 << index));
 }
 
 /// Counts how many masked players are currently active.
@@ -1201,7 +1198,7 @@ pub unsafe fn spawn_warp_cannon_shots_8074f600(this: usize) {
 /// (the same choice as `update_hand_light_matrix_806907d0`): `*out` first, scratch second.
 pub unsafe fn rewrite_warp_cannon_matrix_8074eff0(this: usize, mode: u32, out: usize) {
     let target = platform::read_u32(out) as usize;
-    let part = platform::read_u32(this + FBase::OFFSET_PARAMS) as usize;
+    let part = FBase::at(this).params() as usize;
 
     if mode == 1 {
         let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);

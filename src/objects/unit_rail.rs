@@ -66,7 +66,7 @@ pub unsafe fn fn_80745270(actor: usize) -> u32 {
 /// medium - the table stride and the four calls are literal; the offset
 /// semantics are `// inferred:` from the two float loads.
 pub unsafe fn write_rail_transform_807452a0(actor: usize) {
-    let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) as usize;
+    let variant = (FBase::at(actor).params() & 0xFF) as usize;
     let x = DBaseActor::at(actor).pos().x() + platform::read_f32(crate::platform::rel(0x8081_0818) + variant * 8);
     let y = DBaseActor::at(actor).pos().y() + platform::read_f32(crate::platform::rel(0x8081_081C) + variant * 8);
     let z = f32::from_bits(DBaseActor::at(actor).pos().z().to_bits());
@@ -153,10 +153,7 @@ pub unsafe fn bind_rail_material_80745410(actor: usize) {
     // `stw r3,0x8(r1)` / `addi r3,r1,8`: the model handle goes by address.
     let model = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, actor + DActor::OFFSET_UNK_144)]);
     let material = abi_call2!(0x8023_B760, model.as_ptr() as u32, crate::platform::rel(0x8081_0934u32)) as usize;
-    platform::write_u32(
-        material + DaUnitRailMaterial::OFFSET_UNK_1A8,
-        DaUnitRailMaterial::at(material).unk_1a8() & 0xFFFF_7FFF,
-    );
+    DaUnitRailMaterial::at(material).set_unk_1a8(DaUnitRailMaterial::at(material).unk_1a8() & 0xFFFF_7FFF);
     let variant = platform::read_u32(platform::read_u32(0x8042_9DD8) as usize + 0x40) as usize;
     DaUnitRailMaterial::at(material).set_unk_1f8(platform::read_u32(crate::platform::rel(0x8081_07F0) + variant * 8));
     DaUnitRailMaterial::at(material).set_unk_1fc(platform::read_u32(crate::platform::rel(0x8081_07F4) + variant * 8));
@@ -244,7 +241,7 @@ pub unsafe fn write_rail_model_nodes_80745490(actor: usize, slot: u32, value: us
 /// high - both resource strings, the name table and the three helper calls
 /// are literal.
 pub unsafe fn load_rail_model_80745550(actor: usize) -> u32 {
-    let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xFF) as usize;
+    let variant = (FBase::at(actor).params() & 0xFF) as usize;
     let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,

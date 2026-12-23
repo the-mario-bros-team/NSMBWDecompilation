@@ -143,7 +143,7 @@ pub unsafe fn bind_elevator_variant_806687a0(actor: usize) -> u32 {
     let shared_a = platform::read_u32(crate::platform::rel(0x807C_8D7C));
 
     DActor::at(actor).visible_offset().set_x(f32::from_bits(shared_a));
-    let mut variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) >> 8) & 7;
+    let mut variant = (FBase::at(actor).params() >> 8) & 7;
     DActor::at(actor).visible_offset().set_y(f32::from_bits(shared_a));
     DActor::at(actor).visible_size().set_x(f32::from_bits(shared_b));
     DActor::at(actor).visible_size().set_y(f32::from_bits(shared_b));

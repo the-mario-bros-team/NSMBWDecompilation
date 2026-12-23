@@ -565,7 +565,7 @@ pub unsafe fn update_scale_anim_806771c0(actor: usize) {
             let count = DaDokanCannon::at(actor).half_cycles() + 1;
             DaDokanCannon::at(actor).set_scale_track_b(1.0);
             DaDokanCannon::at(actor).set_scale_track_a(1.0);
-            platform::write_u8(actor + DaDokanCannon::OFFSET_DIRECTION, DaDokanCannon::at(actor).direction() ^ 1);
+            DaDokanCannon::at(actor).set_direction(DaDokanCannon::at(actor).direction() ^ 1);
             DaDokanCannon::at(actor).set_half_cycles(count);
             if count > 2 {
                 DaDokanCannon::at(actor).set_mode(0);
@@ -578,7 +578,7 @@ pub unsafe fn update_scale_anim_806771c0(actor: usize) {
 
     // observed: `(idx - 2) * 4 & 0xC` is the cursor rotated by two.
     let index = DaDokanCannon::at(actor).ring_cursor() as usize;
-    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_OUT_A, DaDokanCannon::at(actor).scale_track_a());
+    DaDokanCannon::at(actor).set_scale_out_a(DaDokanCannon::at(actor).scale_track_a());
     platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + index * 4, DaDokanCannon::at(actor).scale_track_b());
     DaDokanCannon::at(actor).set_scale_out_b(platform::read_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + ((index + 2) & 3) * 4));
     DaDokanCannon::at(actor).set_ring_cursor(((index + 1) & 3) as u8);
@@ -853,7 +853,7 @@ pub unsafe fn place_from_params(this: usize) -> u32 {
         }
     }
 
-    platform::write_u32(this + DaDokanCannon::OFFSET_SCALE_OUT_COPY, DaDokanCannon::at(this).scale_out_a().to_bits());
+    DaDokanCannon::at(this).set_scale_out_copy(DaDokanCannon::at(this).scale_out_a().to_bits());
     DaDokanCannon::at(this).stage_offset().set_x(0.0);
     DaDokanCannon::at(this).stage_offset().set_y(0.0);
     DaDokanCannon::at(this).stage_offset().set_z(0.0);

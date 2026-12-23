@@ -320,10 +320,7 @@ pub unsafe fn update_water_item_state_80a248e0(actor: usize, param_2: u32) {
         DaEnBlockWater::at(actor).set_unk_574(0);
         DaEnBlockWater::at(actor).set_unk_578(0);
         DaEnBlockWater::at(actor).set_unk_57c(0x8002_1100);
-        platform::write_u32(
-            actor + DaEnBlockWater::OFFSET_UNK_604,
-            DaEnBlockWater::at(actor).unk_604() & 0xFFFF_FDFF,
-        );
+        DaEnBlockWater::at(actor).set_unk_604(DaEnBlockWater::at(actor).unk_604() & 0xFFFF_FDFF);
     }
     DaEnBlockMain::at(actor).set_foot_flags(0);
 }
@@ -453,7 +450,7 @@ pub unsafe fn update_water_bob_80a24ad0(this: usize) {
     if Unk80429D40::at(manager as usize).unk_2c() == 0
         && DaEnBlockWater::at(this).manager_shadow() != 0
     {
-        platform::write_u32(this + DaEnBlockWater::OFFSET_BOB_DIRECTION, DaEnBlockWater::at(this).manager_shadow());
+        DaEnBlockWater::at(this).set_bob_direction((DaEnBlockWater::at(this).manager_shadow()) as i32);
         DaEnBlockWater::at(this).set_bob_angle(0);
         DaEnBlockWater::at(this).set_bob_phase(0);
     }
@@ -483,5 +480,5 @@ pub unsafe fn update_water_bob_80a24ad0(this: usize) {
 
     ActUnk80a24490::at(this).set_unk_b0(bob + (rise + DaEnBlockWater::at(this).y_offset()));
     crate::platform::in_frame(crate::platform::rel(0x80A2_4580u32), || apply_water_turn_roll_80a24580(this));
-    platform::write_u32(this + DaEnBlockWater::OFFSET_MANAGER_SHADOW, Unk80429D40::at(manager as usize).unk_2c());
+    DaEnBlockWater::at(this).set_manager_shadow(Unk80429D40::at(manager as usize).unk_2c());
 }
