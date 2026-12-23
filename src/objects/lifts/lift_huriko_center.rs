@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaLiftHurikoCenter};
 
 
 /// Allocates `0x3F8` bytes and constructs the `lift_huriko` actor whose
@@ -87,9 +88,9 @@ pub unsafe fn fn_806cbce0(actor: usize) {
         crate::platform::rel(0x807F_9DD4u32),
         crate::platform::rel(0x807F_9DBCu32)
     );
-    platform::write_u32(actor + 0x3B0, resource);
+    DaLiftHurikoCenter::at(actor).set_unk_3b0(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3B0, crate::platform::rel(0x807F_9DE0u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftHurikoCenter::OFFSET_UNK_3B0, crate::platform::rel(0x807F_9DE0u32));
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
     binding[0] = model;
     abi_call6!(
