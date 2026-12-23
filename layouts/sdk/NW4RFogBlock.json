@@ -1,0 +1,74 @@
+{
+  "name": "NW4RFogBlock",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_14"
+    },
+    {
+      "offset": 21,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_15"
+    },
+    {
+      "offset": 22,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_16"
+    },
+    {
+      "offset": 23,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18"
+    },
+    {
+      "offset": 25,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_19"
+    },
+    {
+      "offset": 26,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1a"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

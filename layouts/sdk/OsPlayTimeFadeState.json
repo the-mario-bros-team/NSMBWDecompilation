@@ -1,0 +1,44 @@
+{
+  "name": "OsPlayTimeFadeState",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_480"
+    },
+    {
+      "offset": 1156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_484"
+    },
+    {
+      "offset": 1160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_488"
+    },
+    {
+      "offset": 1164,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_48c"
+    },
+    {
+      "offset": 1166,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_48e"
+    },
+    {
+      "offset": 1168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_490"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

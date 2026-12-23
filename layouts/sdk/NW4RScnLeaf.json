@@ -1,0 +1,50 @@
+{
+  "name": "NW4RScnLeaf",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d4"
+    },
+    {
+      "offset": 216,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d8"
+    },
+    {
+      "offset": 218,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_da"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e0"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e4"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

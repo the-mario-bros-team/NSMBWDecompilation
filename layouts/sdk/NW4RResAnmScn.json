@@ -1,0 +1,74 @@
+{
+  "name": "NW4RResAnmScn",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_34"
+    },
+    {
+      "offset": 60,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 62,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3e"
+    },
+    {
+      "offset": 64,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_40"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

@@ -1,0 +1,26 @@
+{
+  "name": "SramBlock",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 19,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_13"
+    },
+    {
+      "offset": 60,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_3c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

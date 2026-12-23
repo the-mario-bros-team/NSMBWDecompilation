@@ -1,0 +1,20 @@
+{
+  "name": "BtDeviceInfo801ff024",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 56,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_38"
+    },
+    {
+      "offset": 76,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/input.rs."
+}

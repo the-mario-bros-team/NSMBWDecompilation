@@ -1,0 +1,32 @@
+{
+  "name": "NW4RNodeTreeRoot",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 104,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_68"
+    },
+    {
+      "offset": 111,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6f"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}
