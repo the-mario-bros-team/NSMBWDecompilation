@@ -30440,9 +30440,9 @@ const FN_802E8590: usize = 0x802E_8590;
 ///
 /// # Confidence
 /// medium - the setup, the LCG order, the face selector, the pole
-/// normalisation and the call record are literal; the export prints the
-/// `0x8029A824` branch with its two arms swapped (the raw stream takes the
-/// ellipsoid arm when `0.01*params[3] == 1.0`), which is corrected here. Both
+/// normalisation and the call record are literal; the `bne` at `0x8029A824`
+/// takes the shell when `0.01*params[3] != 1.0` and the box faces when it is
+/// `1.0`. Both
 /// halves follow the listing: its `fmuls`/`fsubs` singles, the `fres` +
 /// `ps_nmsub` reciprocal, and the point/normal at the original's stack slots
 /// (cloud 0x14/0x8; grid per loop).
@@ -30754,7 +30754,7 @@ pub unsafe fn fn_80299840(
             f26 = draw(a);
             f25 = draw(b);
             f24 = draw(c);
-        } else if one == k32 {
+        } else if one != k32 {
             // observed 0x8029AAB4..0x8029AD14: the shell. A draw over the
             // three slabs' weights (`(rx*ry)*(1-k)*rz` with `k*` terms) picks
             // the axis folded to the surface: y (below the first weight), z
