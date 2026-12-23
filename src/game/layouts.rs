@@ -26213,9 +26213,33 @@ impl DaEnWaterStream {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_164: usize = 0x164;
+    #[inline] pub unsafe fn unk_164(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_164) }
+    #[inline] pub unsafe fn set_unk_164(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_164, v) }
+    pub const OFFSET_UNK_168: usize = 0x168;
+    #[inline] pub unsafe fn unk_168(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_168) }
+    #[inline] pub unsafe fn set_unk_168(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_168, v) }
+    pub const OFFSET_UNK_16C: usize = 0x16c;
+    #[inline] pub unsafe fn unk_16c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_16C) }
+    #[inline] pub unsafe fn set_unk_16c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_16C, v) }
+    pub const OFFSET_UNK_170: usize = 0x170;
+    #[inline] pub unsafe fn unk_170(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_170) }
+    #[inline] pub unsafe fn set_unk_170(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_170, v) }
+    pub const OFFSET_UNK_35C: usize = 0x35c;
+    #[inline] pub unsafe fn unk_35c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_35C) }
+    #[inline] pub unsafe fn set_unk_35c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_35C, v) }
     pub const OFFSET_VARIANT: usize = 0x524;
     #[inline] pub unsafe fn variant(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VARIANT) }
     #[inline] pub unsafe fn set_variant(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VARIANT, v) }
+    pub const OFFSET_UNK_528: usize = 0x528;
+    #[inline] pub unsafe fn unk_528(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_528) }
+    #[inline] pub unsafe fn set_unk_528(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_528, v) }
+    pub const OFFSET_UNK_52C: usize = 0x52c;
+    #[inline] pub unsafe fn unk_52c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_52C) }
+    #[inline] pub unsafe fn set_unk_52c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_52C, v) }
+    pub const OFFSET_UNK_530: usize = 0x530;
+    #[inline] pub unsafe fn unk_530(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_530) }
+    #[inline] pub unsafe fn set_unk_530(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_530, v) }
     pub const OFFSET_EMITTER_RUNNING: usize = 0x534;
     #[inline] pub unsafe fn emitter_running(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_EMITTER_RUNNING) }
     #[inline] pub unsafe fn set_emitter_running(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_EMITTER_RUNNING, v) }
@@ -26224,6 +26248,24 @@ impl DaEnWaterStream {
     #[inline] pub unsafe fn set_tracked_base_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TRACKED_BASE_ID, v) }
     pub const OFFSET_STREAM_SPAWNER: usize = 0x53c;
     #[inline] pub fn stream_spawner_addr(&self) -> u32 { self.addr + Self::OFFSET_STREAM_SPAWNER as u32 }
+    pub const OFFSET_UNK_650: usize = 0x650;
+    #[inline] pub unsafe fn unk_650(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_650) }
+    #[inline] pub unsafe fn set_unk_650(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_650, v) }
+    pub const OFFSET_UNK_654: usize = 0x654;
+    #[inline] pub unsafe fn unk_654(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_654) }
+    #[inline] pub unsafe fn set_unk_654(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_654, v) }
+    pub const OFFSET_UNK_658: usize = 0x658;
+    #[inline] pub unsafe fn unk_658(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_658) }
+    #[inline] pub unsafe fn set_unk_658(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_658, v) }
+    pub const OFFSET_UNK_659: usize = 0x659;
+    #[inline] pub unsafe fn unk_659(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_659) }
+    #[inline] pub unsafe fn set_unk_659(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_659, v) }
+    pub const OFFSET_UNK_65C: usize = 0x65c;
+    #[inline] pub unsafe fn unk_65c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_65C) }
+    #[inline] pub unsafe fn set_unk_65c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_65C, v) }
+    pub const OFFSET_UNK_660: usize = 0x660;
+    #[inline] pub unsafe fn unk_660(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_660) }
+    #[inline] pub unsafe fn set_unk_660(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_660, v) }
 }
 
 /// `daEnWrturn_c` : `dEn_c`
@@ -124942,10 +124984,24 @@ mod tests {
 
     #[test]
     fn da_en_water_stream_c_layout() {
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_164, 0x164);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_168, 0x168);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_16C, 0x16c);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_170, 0x170);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_35C, 0x35c);
         assert_eq!(DaEnWaterStream::OFFSET_VARIANT, 0x524);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_528, 0x528);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_52C, 0x52c);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_530, 0x530);
         assert_eq!(DaEnWaterStream::OFFSET_EMITTER_RUNNING, 0x534);
         assert_eq!(DaEnWaterStream::OFFSET_TRACKED_BASE_ID, 0x538);
         assert_eq!(DaEnWaterStream::OFFSET_STREAM_SPAWNER, 0x53c);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_650, 0x650);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_654, 0x654);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_658, 0x658);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_659, 0x659);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_65C, 0x65c);
+        assert_eq!(DaEnWaterStream::OFFSET_UNK_660, 0x660);
     }
 
     #[test]

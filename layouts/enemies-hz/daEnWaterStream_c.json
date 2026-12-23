@@ -4,11 +4,59 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 356,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_164"
+    },
+    {
+      "offset": 360,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_168"
+    },
+    {
+      "offset": 364,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_16c"
+    },
+    {
+      "offset": 368,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_170"
+    },
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
       "offset": 1316,
       "size": 4,
       "type": "u32",
       "name": "variant",
       "note": "read by six functions: index into the per-variant tables (x8 in fn_80b24d90, x4 in fn_80b24f90, x2 halfword in fn_80b25130); compared with 3 in fn_80b25280 and with 1 in fn_80b253d0 to flip the tilt sign; the layer base in fn_80b250f0 (lwz 0x524 at 80b25104)"
+    },
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_528"
+    },
+    {
+      "offset": 1324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_52c"
+    },
+    {
+      "offset": 1328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_530"
     },
     {
       "offset": 1332,
@@ -30,6 +78,42 @@
       "type": "WmObStreamSlot_c",
       "name": "stream_spawner",
       "note": "constructor calls EGG::Effect ctor 0x802D7AA0 on it and writes the Wm_ob_stream vtable 0x80329958 into its first word; fn_80b25130 loads that vtable and calls its slot +0xA0 with the effect name"
+    },
+    {
+      "offset": 1616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_650"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_654"
+    },
+    {
+      "offset": 1624,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_658"
+    },
+    {
+      "offset": 1625,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_659"
+    },
+    {
+      "offset": 1628,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_65c"
+    },
+    {
+      "offset": 1632,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_660"
     }
   ]
 }
