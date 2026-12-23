@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DScGameSetup, DScene};
 
 
 /// Constructs the object whose class vtable is `0x8081DB40`.
@@ -33,16 +34,18 @@ use crate::game::bases::*;
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
 pub unsafe fn fn_807aa9a0(actor: usize) -> usize {
+    let game_setup = DScGameSetup::at(actor);
+    let scene_base = DScene::at(actor);
     // inferred: Ghidra renders the base-constructor call 0x800E19B0 without
     // its `this`; the new object is passed here.
     abi_call1!(0x800E_19B0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_DB40));
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_DBC0));
-    platform::write_u32(actor + 0x78, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x7C, crate::platform::rel(0x8081_DBF0));
-    platform::write_u32(actor + 0x80, crate::platform::rel(0x8081_DC08));
-    platform::write_u32(actor + 0x84, actor as u32);
-    platform::write_u32(actor + 0x88, 0);
+    platform::write_u32(actor + DScene::OFFSET_VPTR, crate::platform::rel(0x8081_DB40));
+    game_setup.set_view_vtable(crate::platform::rel(0x8081_DBC0));
+    game_setup.set_unk_78(crate::platform::rel(0x807D_1018));
+    game_setup.set_unk_7c(crate::platform::rel(0x8081_DBF0));
+    game_setup.set_unk_80(crate::platform::rel(0x8081_DC08));
+    game_setup.set_unk_84(actor as u32);
+    game_setup.set_unk_88(0);
     abi_call4!(
         0x8015_FC90,
         actor + 0x8C,
@@ -50,7 +53,7 @@ pub unsafe fn fn_807aa9a0(actor: usize) -> usize {
         actor + 0x7C,
         crate::platform::rel(0x8083_35E0u32)
     );
-    platform::write_u32(actor + 0x74, crate::platform::rel(0x8081_DB90));
+    game_setup.set_view_vtable(crate::platform::rel(0x8081_DB90));
     // unknown: 0x8015F600 constructs a fixed callback table at +0xB0.
     abi_call3!(0x8015_F600, actor + 0xB0, crate::platform::rel(0x8081_DAA0u32), 0xB);
     // unknown: 0x802BF3D0 constructs the sub-object at +0x10C.
@@ -59,22 +62,22 @@ pub unsafe fn fn_807aa9a0(actor: usize) -> usize {
     let third = platform::read_u32(crate::platform::rel(0x807D_0740));
     let second = platform::read_u32(crate::platform::rel(0x807D_073C));
     let first = platform::read_u32(crate::platform::rel(0x807D_0738));
-    platform::write_u32(actor + 0x16C, 0x8035_0078);
-    platform::write_u32(actor + 0x1D0, first);
-    platform::write_u32(actor + 0x1D4, second);
-    platform::write_u32(actor + 0x1D8, first);
-    platform::write_u32(actor + 0x1DC, first);
-    platform::write_u32(actor + 0x1E0, first);
-    platform::write_u32(actor + 0x1E4, first);
-    platform::write_u32(actor + 0x1E8, first);
-    platform::write_u32(actor + 0x1EC, third);
-    platform::write_u32(actor + 0x1F0, first);
+    game_setup.set_unk_16c(0x8035_0078);
+    game_setup.set_unk_1d0(f32::from_bits(first));
+    game_setup.set_unk_1d4(f32::from_bits(second));
+    game_setup.set_unk_1d8(f32::from_bits(first));
+    game_setup.set_unk_1dc(f32::from_bits(first));
+    game_setup.set_unk_1e0(f32::from_bits(first));
+    game_setup.set_unk_1e4(f32::from_bits(first));
+    game_setup.set_unk_1e8(f32::from_bits(first));
+    game_setup.set_unk_1ec(f32::from_bits(third));
+    game_setup.set_unk_1f0(f32::from_bits(first));
     // unknown: 0x802BFF30 constructs the sub-object at +0x1F4.
     abi_call1!(0x802B_FF30, actor + 0x1F4);
     let fourth = platform::read_u32(crate::platform::rel(0x807D_0748));
-    platform::write_u32(actor + 0x154, platform::read_u32(crate::platform::rel(0x807D_0744)));
-    platform::write_u32(actor + 0x158, fourth);
-    platform::write_u32(actor + 0x70, (actor + 0xB0) as u32);
+    game_setup.set_unk_154(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_0744))));
+    game_setup.set_unk_158(f32::from_bits(fourth));
+    scene_base.set_unk_70((actor + 0xB0) as u32);
     platform::write_u32(crate::platform::rel(0x8083_35D0), actor as u32);
     actor
 }
@@ -204,13 +207,14 @@ pub unsafe fn fn_807aabb0(object: usize, free: i32) -> usize {
 /// medium - every offset and store is literal; the field roles are inferred
 /// from the copy pattern.
 pub unsafe fn fn_807aadd0(actor: usize) {
+    let game_setup = DScGameSetup::at(actor);
     let plane = platform::read_u32(crate::platform::rel(0x807D_0738));
     for i in 0..3usize {
         let block = platform::read_u32(actor + 0xDC + i * 4) as usize;
         if platform::read_u8(block + 0xE49) != 0 {
             let dest = platform::read_u32(block + 0xDDC) as usize;
             let src = platform::read_u32(
-                platform::read_u32(actor + 0xE8) as usize + i * 4 + 0x26C,
+                game_setup.unk_e8() as usize + i * 4 + 0x26C,
             ) as usize;
             platform::write_u32(dest + 0x2C, platform::read_u32(src + 0x90));
             platform::write_u32(dest + 0x30, platform::read_u32(src + 0xA0));
@@ -362,8 +366,9 @@ pub unsafe fn fn_807ab010(screen: usize) {
 /// # Confidence
 /// high - the three calls and three stores are literal.
 pub unsafe fn fn_807ab0a0(screen: usize) {
+    let game_setup = DScGameSetup::at(screen);
     abi_call1!(0x8016_F640, 10);
-    let message = platform::read_u32(screen + 0xE8) as usize;
+    let message = game_setup.unk_e8() as usize;
     platform::write_u8(message + 0x2D9, 1);
     platform::write_u8(message + 0x2DB, 0);
     abi_call2!(0x8019_BA20, platform::read_u32(0x8042_A4A8), 0);
@@ -397,9 +402,10 @@ pub unsafe fn fn_807ab0a0(screen: usize) {
 /// medium - every branch, mask and descriptor is literal; the message and
 /// row roles are inferred.
 pub unsafe fn fn_807ab100(screen: usize) {
+    let game_setup = DScGameSetup::at(screen);
     fn_807aadd0(screen);
 
-    let message = platform::read_u32(screen + 0xE8) as usize;
+    let message = game_setup.unk_e8() as usize;
     if platform::read_u8(message + 0x2DB) == 0 {
         return;
     }
@@ -408,15 +414,15 @@ pub unsafe fn fn_807ab100(screen: usize) {
         let choice = platform::read_u32(message + 0x2A4);
         // observed: the C sign-extends the low byte before the `< 3` test.
         let selected = choice as u8 as i8 as i32;
-        platform::write_u32(platform::read_u32(screen + 0xD0) as usize + 0x26C, 0);
-        platform::write_u8(screen + 0x108, 1);
+        platform::write_u32(game_setup.unk_d0() as usize + 0x26C, 0);
+        game_setup.set_unk_108(1);
 
         if selected < 3 {
             platform::write_u32(
                 0x8042_9F80,
                 platform::read_u32(0x8042_9F80) & 0xFFFF_FF8F,
             );
-            if platform::read_u8(platform::read_u32(screen + 0xE8) as usize + 0x2DD) != 0 {
+            if platform::read_u8(game_setup.unk_e8() as usize + 0x2DD) != 0 {
                 abi_call2!(
                     0x800E_1940,
                     platform::read_u32(0x8042_A040),
@@ -430,7 +436,7 @@ pub unsafe fn fn_807ab100(screen: usize) {
             platform::write_u32(0x8035_4E9C, 5);
             platform::write_u32(0x8035_4E98, 5);
             platform::call0(0x8006_0EF0);
-            if platform::read_u32(platform::read_u32(screen + 0xE8) as usize + 0x2A4) == 3 {
+            if platform::read_u32(game_setup.unk_e8() as usize + 0x2A4) == 3 {
                 platform::write_u32(
                     0x8042_9F80,
                     (platform::read_u32(0x8042_9F80) & 0xFFFF_FFBF) | 0x30,
@@ -641,7 +647,8 @@ pub unsafe fn fn_807ab900(_this: usize) {
 /// Ghidra's `(int)(char)` narrowing; the remaining three calls and their
 /// manager argument are literal.
 pub unsafe fn fn_807ab970(this: usize) {
-    let record = platform::read_u32(this + 0xE8) as usize;
+    let game_setup = DScGameSetup::at(this);
+    let record = game_setup.unk_e8() as usize;
     let manager = platform::read_u32(0x8042_A040);
     let index = platform::read_u32(record + 0x2A4) as u8 as i8 as i32 as u32;
     let slot = abi_call2!(0x800E_03B0, manager, index);
@@ -755,10 +762,11 @@ pub unsafe fn fn_807abb10() {
 /// high - byte-for-byte the [`fn_807ab010`] shape with an extra `+0x108` mode
 /// test selecting the second descriptor.
 pub unsafe fn fn_807ab3a0(screen: usize) {
+    let game_setup = DScGameSetup::at(screen);
     let result = vmethod0(platform::read_u32(0x8042_A440) as usize, 0x10);
     // observed: clz(x - 1) >> 5 is the compiler's test for x == 1.
     if (result.wrapping_sub(1).leading_zeros() >> 5) != 0 {
-        if platform::read_u8(screen + 0x108) == 0 {
+        if game_setup.unk_108() == 0 {
             vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_3620));
         } else {
             vmethod1(screen + 0x74, 0x18, crate::platform::rel(0x8083_36E0));
@@ -1168,6 +1176,7 @@ pub unsafe fn fn_807abf40(_this: usize, value: u32) -> u32 {
 /// (`0x807D0738 = 0.0`, `0x807D0740 = 1.0`, `0x807D074C = 6000.0`). The screen
 /// pointer in `r3` for `0x800B54B0` is explicit here, unlike the sibling.
 pub unsafe fn fn_807abf50(this: usize) {
+    let game_setup = DScGameSetup::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]`
     record[0] = abi_call1!(0x8016_4B20, 1);
 
@@ -1195,20 +1204,20 @@ pub unsafe fn fn_807abf50(this: usize) {
     );
 
     let zero = platform::read_f32(crate::platform::rel(0x807D_0738));
-    platform::write_f32(this + 0x1D0, zero);
-    platform::write_f32(this + 0x1D4, zero);
-    platform::write_u32(this + 0x1D8, platform::read_u32(crate::platform::rel(0x807D_074C)));
-    platform::write_f32(this + 0x1DC, zero);
-    platform::write_f32(this + 0x1E0, zero);
-    platform::write_f32(this + 0x1E4, zero);
-    platform::write_f32(this + 0x1E8, zero);
-    platform::write_f32(this + 0x1EC, platform::read_f32(crate::platform::rel(0x807D_0740)));
-    platform::write_f32(this + 0x1F0, zero);
+    game_setup.set_unk_1d0(zero);
+    game_setup.set_unk_1d4(zero);
+    game_setup.set_unk_1d8(f32::from_bits(platform::read_u32(crate::platform::rel(0x807D_074C))));
+    game_setup.set_unk_1dc(zero);
+    game_setup.set_unk_1e0(zero);
+    game_setup.set_unk_1e4(zero);
+    game_setup.set_unk_1e8(zero);
+    game_setup.set_unk_1ec(platform::read_f32(crate::platform::rel(0x807D_0740)));
+    game_setup.set_unk_1f0(zero);
 
     abi_call2!(0x802C_0150, this + 0x1F4, record.as_mut_ptr() as u32);
-    let vtable = platform::read_u32(this + 0x10C) as usize;
+    let vtable = game_setup.unk_10c() as usize;
     abi_call2!(ptr_at(vtable + 0x28), this + 0x10C, record.as_mut_ptr() as u32);
-    let vtable = platform::read_u32(this + 0x16C) as usize;
+    let vtable = game_setup.unk_16c() as usize;
     abi_call1!(ptr_at(vtable + 0x14), this + 0x16C);
     abi_call2!(0x802B_E880, this + 0x16C, record.as_mut_ptr() as u32);
 }
