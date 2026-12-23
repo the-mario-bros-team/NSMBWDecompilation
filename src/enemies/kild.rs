@@ -272,7 +272,6 @@ pub unsafe fn fn_80aad9b0(this: usize) {
     let mut top = pos.y() + spacing * scale;
     let gx = (((x - ro_f32(F8)) as i32) & 0xFFF0) as u32;
     let side = kild.side() as usize;
-    let manager = platform::read_u32(DAT_80429DD0);
 
     kild.set_base_x(f32::from_bits(x_bits));
     kild.set_body_x(f32::from_bits(x_bits));
@@ -290,17 +289,17 @@ pub unsafe fn fn_80aad9b0(this: usize) {
         velocity.set_y(read_f32(rel(FALL_SPEED_TABLE) + speed * 4));
 
         let tile = (-(((16.0 + top) as i32) & !0xF) & 0xFFFF) as u32;
-        call5(FN_80077860, manager, gx, tile, 0, 0);
+        call5(FN_80077860, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
         top += spacing * scale;
         index += 1;
     }
 
     kild.set_base_y(top);
     let tile = (-(((16.0 + top) as i32) & !0xF) & 0xFFFF) as u32;
-    call5(FN_80077860, manager, gx, tile, 0, 0);
+    call5(FN_80077860, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
     top += spacing * scale;
     let tile = (-(((16.0 + top) as i32) & !0xF) & 0xFFFF) as u32;
-    call5(FN_80077860, manager, gx, tile, 0, 0);
+    call5(FN_80077860, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
     kild.set_body_y(top);
 
     let sway = side + 2 * (call1(FN_800B2EE0, 4) as usize & 0x7F);
