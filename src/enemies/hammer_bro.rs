@@ -83,7 +83,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
         this as u32,
     );
     let current = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
-    if current >= branch {
+    if !(current < branch) {
         let frame = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
         if frame >= read_f32(crate::platform::rel(0x80B2_DAD0)) {
             let mut angle = read_i16(this + 0x706).wrapping_sub(0x109);
@@ -147,7 +147,7 @@ pub unsafe fn fn_80a6fbc0(this: usize) {
             );
         } else {
             let current = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
-            if current >= limit {
+            if !(current < limit) {
                 if call1(FN_80169020, (this + 0x584) as u32) != 0 && clear {
                     switch_state(this, 0x8035_2CB4);
                 }
@@ -347,7 +347,7 @@ pub unsafe fn fn_80a6f3b0(actor: usize) -> usize {
 pub unsafe fn fn_80a6f450(actor: usize, _unused: u32, collision: usize) -> u32 {
     if platform::read_u32(actor + 0x490) == 0 {
         let other = platform::read_u32(collision + 4) as usize;
-        let slow = read_f32(other + 0xE8) < read_f32(crate::platform::rel(DAT_80B2DA80));
+        let slow = !(read_f32(other + 0xE8) >= read_f32(crate::platform::rel(DAT_80B2DA80)));
         platform::write_u8(actor + 0x480, slow as u8);
         platform::write_u32(actor + 0x84C, 0);
 
