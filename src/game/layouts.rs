@@ -14945,6 +14945,20 @@ impl DaEnBirikyu {
     #[inline] pub unsafe fn set_bob_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_BOB_OFFSET, v) }
 }
 
+/// `daEnBlur_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBlur { pub addr: u32 }
+impl DaEnBlur {
+    pub const SIZE: usize = 0x540;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_524: usize = 0x524;
+    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
+}
+
 /// `daEnBomheiContact_c`
 #[derive(Clone, Copy)]
 pub struct DaEnBomheiContact { pub addr: u32 }
@@ -53108,6 +53122,12 @@ mod tests {
         assert_eq!(DaEnBirikyu::OFFSET_STOP_TIMER, 0x71c);
         assert_eq!(DaEnBirikyu::OFFSET_BOB_FRAME, 0x720);
         assert_eq!(DaEnBirikyu::OFFSET_BOB_OFFSET, 0x724);
+    }
+
+    #[test]
+    fn da_en_blur_c_layout() {
+        assert_eq!(DaEnBlur::SIZE, 0x540);
+        assert_eq!(DaEnBlur::OFFSET_UNK_524, 0x524);
     }
 
     #[test]

@@ -6,6 +6,11 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnBlur};
+
+/// Module data at `0x80B3_AC00`.
+const VTABLE_540_ACTOR: u32 = 0x80B3_AC00;
 
 
 /// Allocates and initialises block D's `0x540`-byte actor.
@@ -36,11 +41,12 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, the vtable and both calls are literal.
 pub unsafe fn fn_80a25f30() -> usize {
-    let actor = call1(FN_801628C0, 0x540) as usize;
+    let actor = call1(F_BASE_NW, 0x540) as usize;
+    let blur_act = DaEnBlur::at(actor as usize);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W76_VT_540_ACTOR));
-        call1(FN_80069020, (actor + 0x524) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_540_ACTOR));
+        call1(D_HEAP_ALLOCATOR_CT, blur_act.unk_524_addr());
     }
     actor
 }
