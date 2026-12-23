@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCharacterChangeIndicator};
 
 
 /// Constructs the `0x250`-byte character-change helper in place.
@@ -36,11 +37,12 @@ use crate::game::bases::*;
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
 pub unsafe fn fn_80600230(actor: usize) -> usize {
+    let character_change_indicator = DCharacterChangeIndicator::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_0D78));
-    abi_call1!(0x800C_8950, actor + 0x70);
-    platform::write_u8(actor + 0x238, 0);
+    platform::write_u32(actor + DCharacterChangeIndicator::OFFSET_VPTR, crate::platform::rel(0x807D_0D78));
+    abi_call1!(0x800C_8950, actor + DCharacterChangeIndicator::OFFSET_LAYOUT);
+    character_change_indicator.set_unk_238(0);
     actor
 }
 
@@ -73,28 +75,29 @@ pub unsafe fn fn_80600230(actor: usize) -> usize {
 /// # Confidence
 /// high - every string, call and store is explicit.
 pub unsafe fn fn_80600400(actor: usize) -> bool {
-    let ready = platform::read_u32(actor + 0xF4) != 0;
+    let character_change_indicator = DCharacterChangeIndicator::at(actor);
+    let ready = character_change_indicator.layout().resource_accessor() != 0;
     if ready {
         // observed: `+0x70` is the layout object and `+0x78` its vtable word;
         // slot `+0x14` loads a layout file.
-        let layout_vtable = platform::read_u32(actor + 0x78) as usize;
+        let layout_vtable = character_change_indicator.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(layout_vtable + 0x14) as usize;
         abi_call3!(
             load_layout,
-            actor + 0x70,
+            actor + DCharacterChangeIndicator::OFFSET_LAYOUT,
             crate::platform::rel(0x807D_0D50u32), // characterChangeIndicator_00.brlyt
             0
         );
         // observed: PTR_s_characterChangeIndicator_00_loop_807d0c70.
-        abi_call3!(0x800C_8FB0, actor + 0x70, crate::platform::rel(0x807D_0C70u32), 2);
+        abi_call3!(0x800C_8FB0, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, crate::platform::rel(0x807D_0C70u32), 2);
         // observed: PTR_s_A00_button_807d0c77_1_807d0c90.
-        abi_call4!(0x800C_90F0, actor + 0x70, crate::platform::rel(0x807D_0C90u32), crate::platform::rel(0x807C_6608u32), 3);
-        let lamp = abi_call1!(0x8000_7220, actor + 0x70);
-        platform::write_u32(actor + 0x208, lamp);
+        abi_call4!(0x800C_90F0, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, crate::platform::rel(0x807D_0C90u32), crate::platform::rel(0x807C_6608u32), 3);
+        let lamp = abi_call1!(0x8000_7220, actor + DCharacterChangeIndicator::OFFSET_LAYOUT);
+        character_change_indicator.set_unk_208(lamp);
         // observed: PTR_s_P_lamp_08_807d0cf0.
-        abi_call4!(0x800C_8E40, actor + 0x70, crate::platform::rel(0x807D_0CF0u32), actor + 0x20C, 6);
+        abi_call4!(0x800C_8E40, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, crate::platform::rel(0x807D_0CF0u32), actor + 0x20C, 6);
         // observed: PTR_s_T_buttonInfo_00_807d0d40.
-        abi_call4!(0x800C_8EB0, actor + 0x70, crate::platform::rel(0x807D_0D40u32), actor + 0x224, 4);
+        abi_call4!(0x800C_8EB0, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, crate::platform::rel(0x807D_0D40u32), actor + 0x224, 4);
     }
     ready
 }
@@ -167,15 +170,16 @@ pub unsafe fn fn_80600510() -> bool {
 /// high - every branch and call is explicit; the vtable roles are inferred from
 /// the call shape.
 pub unsafe fn fn_80600600(actor: usize) {
+    let character_change_indicator = DCharacterChangeIndicator::at(actor);
     let player_table = platform::read_u32(0x8042_A028) as usize;
-    let current = platform::read_u32(actor + 0x248) as i32;
-    let requested = platform::read_u32(actor + 0x24C) as i32;
+    let current = character_change_indicator.unk_248() as i32;
+    let requested = character_change_indicator.unk_24c() as i32;
 
     if current == requested {
         if current != 0 {
             return;
         }
-        let slot = platform::read_u32(actor + 0x23C) as usize;
+        let slot = character_change_indicator.unk_23c() as usize;
         let player = platform::read_u32(player_table + slot * 4 + 4) as usize;
         let player_vtable = platform::read_u32(player + 0x5C) as usize;
         let get_object = platform::read_u32(player_vtable + 0x28) as usize;
@@ -185,12 +189,12 @@ pub unsafe fn fn_80600600(actor: usize) {
         if abi_call2!(has_tag, object, 0x8037_1870) != 0 {
             return;
         }
-        if platform::read_u8(actor + 0x23A) == 0 {
+        if character_change_indicator.unk_23a() == 0 {
             return;
         }
-        abi_call3!(0x800C_93D0, actor + 0x70, 0, 0);
-        platform::write_u8(actor + 0x23A, 0);
-        platform::write_u32(actor + 0x23C, 0);
+        abi_call3!(0x800C_93D0, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, 0, 0);
+        character_change_indicator.set_unk_23a(0);
+        character_change_indicator.set_unk_23c(0);
         return;
     }
 
@@ -200,10 +204,10 @@ pub unsafe fn fn_80600600(actor: usize) {
 
     // unknown: 0x800CDC60 returns the current animation handle/frame base.
     let animation = call0_ret(0x800C_DC60);
-    platform::write_u32(actor + 0x248, requested as u32);
+    character_change_indicator.set_unk_248(requested as u32);
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(actor + 0x224),
+        character_change_indicator.unk_224(),
         animation,
         2,
         platform::read_u32(crate::platform::rel(0x807C_6614) + requested as usize * 4),
@@ -211,25 +215,25 @@ pub unsafe fn fn_80600600(actor: usize) {
     );
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(actor + 0x228),
+        character_change_indicator.unk_228(),
         animation,
         2,
         platform::read_u32(crate::platform::rel(0x807C_6614) + requested as usize * 4),
         0
     );
-    abi_call1!(0x800C_9500, actor + 0x70);
+    abi_call1!(0x800C_9500, actor + DCharacterChangeIndicator::OFFSET_LAYOUT);
 
     let next_animation;
     if requested == 1 {
-        abi_call3!(0x800C_93D0, actor + 0x70, 0, 0);
-        abi_call2!(0x800C_9380, actor + 0x70, 2);
-        platform::write_u8(actor + 0x23A, 0);
+        abi_call3!(0x800C_93D0, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, 0, 0);
+        abi_call2!(0x800C_9380, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, 2);
+        character_change_indicator.set_unk_23a(0);
         next_animation = 0x0D;
     } else {
-        abi_call3!(0x800C_93D0, actor + 0x70, 1, 0);
-        let mut clear_only = platform::read_u32(actor + 0x23C) == 0;
+        abi_call3!(0x800C_93D0, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, 1, 0);
+        let mut clear_only = character_change_indicator.unk_23c() == 0;
         if !clear_only && requested != 2 {
-            let slot = platform::read_u32(actor + 0x23C) as usize;
+            let slot = character_change_indicator.unk_23c() as usize;
             let player = platform::read_u32(player_table + slot * 4 + 4) as usize;
             let player_vtable = platform::read_u32(player + 0x5C) as usize;
             let get_object = platform::read_u32(player_vtable + 0x28) as usize;
@@ -241,23 +245,23 @@ pub unsafe fn fn_80600600(actor: usize) {
             }
         }
         if clear_only {
-            abi_call3!(0x800C_93D0, actor + 0x70, 0, 0);
-            platform::write_u8(actor + 0x23A, 0);
+            abi_call3!(0x800C_93D0, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, 0, 0);
+            character_change_indicator.set_unk_23a(0);
         } else {
-            abi_call2!(0x800C_9380, actor + 0x70, 0);
-            let holder = platform::read_u32(actor + 0x1F4) as usize;
+            abi_call2!(0x800C_9380, actor + DCharacterChangeIndicator::OFFSET_LAYOUT, 0);
+            let holder = character_change_indicator.layout().groups() as usize;
             // unknown: 0x801637D0 copies one float into the holder object.
             let set_float = crate::platform::guest_fn!(0x8016_37D0usize, fn(f32, u32));
-            set_float(platform::read_f32(actor + 0x234), platform::read_u32(holder));
+            set_float(character_change_indicator.unk_234(), platform::read_u32(holder));
             abi_call1!(0x8016_44D0, holder);
-            platform::write_u8(actor + 0x23A, 1);
+            character_change_indicator.set_unk_23a(1);
         }
         next_animation = 0x0A;
     }
 
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(actor + 0x22C),
+        character_change_indicator.unk_22c(),
         animation,
         2,
         next_animation,
@@ -265,7 +269,7 @@ pub unsafe fn fn_80600600(actor: usize) {
     );
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(actor + 0x230),
+        character_change_indicator.unk_230(),
         animation,
         2,
         next_animation,
