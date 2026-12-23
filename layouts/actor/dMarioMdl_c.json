@@ -5,7 +5,7 @@
       "offset": 337,
       "size": 1,
       "type": "u8",
-      "name": "unk_151"
+      "name": "character"
     },
     {
       "offset": 380,
@@ -17,7 +17,7 @@
       "offset": 1912,
       "size": 4,
       "type": "u32",
-      "name": "unk_778"
+      "name": "character_name"
     },
     {
       "offset": 1916,
@@ -59,7 +59,7 @@
       "offset": 2156,
       "size": 4,
       "type": "u32",
-      "name": "unk_86c"
+      "name": "head_id"
     },
     {
       "offset": 2160,

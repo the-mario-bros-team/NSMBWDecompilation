@@ -1382,9 +1382,9 @@ impl DKinopioMdl {
     pub const OFFSET_UNK_770: usize = 0x770;
     #[inline] pub unsafe fn unk_770(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_770) }
     #[inline] pub unsafe fn set_unk_770(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_770, v) }
-    pub const OFFSET_UNK_778: usize = 0x778;
-    #[inline] pub unsafe fn unk_778(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_778) }
-    #[inline] pub unsafe fn set_unk_778(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_778, v) }
+    pub const OFFSET_CHARACTER_NAME: usize = 0x778;
+    #[inline] pub unsafe fn character_name(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHARACTER_NAME) }
+    #[inline] pub unsafe fn set_character_name(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHARACTER_NAME, v) }
     pub const OFFSET_UNK_77C: usize = 0x77c;
     #[inline] pub unsafe fn unk_77c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_77C) }
     #[inline] pub unsafe fn set_unk_77c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_77C, v) }
@@ -1442,15 +1442,15 @@ impl DMarioMdl {
     #[inline] pub fn addr(&self) -> u32 { self.addr }
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    pub const OFFSET_UNK_151: usize = 0x151;
-    #[inline] pub unsafe fn unk_151(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_151) }
-    #[inline] pub unsafe fn set_unk_151(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_151, v) }
+    pub const OFFSET_CHARACTER: usize = 0x151;
+    #[inline] pub unsafe fn character(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CHARACTER) }
+    #[inline] pub unsafe fn set_character(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CHARACTER, v) }
     pub const OFFSET_UNK_17C: usize = 0x17c;
     #[inline] pub unsafe fn unk_17c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_17C) }
     #[inline] pub unsafe fn set_unk_17c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_17C, v) }
-    pub const OFFSET_UNK_778: usize = 0x778;
-    #[inline] pub unsafe fn unk_778(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_778) }
-    #[inline] pub unsafe fn set_unk_778(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_778, v) }
+    pub const OFFSET_CHARACTER_NAME: usize = 0x778;
+    #[inline] pub unsafe fn character_name(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHARACTER_NAME) }
+    #[inline] pub unsafe fn set_character_name(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHARACTER_NAME, v) }
     pub const OFFSET_UNK_77C: usize = 0x77c;
     #[inline] pub unsafe fn unk_77c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_77C) }
     #[inline] pub unsafe fn set_unk_77c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_77C, v) }
@@ -1469,9 +1469,9 @@ impl DMarioMdl {
     pub const OFFSET_UNK_868: usize = 0x868;
     #[inline] pub unsafe fn unk_868(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_868) }
     #[inline] pub unsafe fn set_unk_868(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_868, v) }
-    pub const OFFSET_UNK_86C: usize = 0x86c;
-    #[inline] pub unsafe fn unk_86c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_86C) }
-    #[inline] pub unsafe fn set_unk_86c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_86C, v) }
+    pub const OFFSET_HEAD_ID: usize = 0x86c;
+    #[inline] pub unsafe fn head_id(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAD_ID) }
+    #[inline] pub unsafe fn set_head_id(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAD_ID, v) }
     pub const OFFSET_UNK_870: usize = 0x870;
     #[inline] pub unsafe fn unk_870(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_870) }
     #[inline] pub unsafe fn set_unk_870(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_870, v) }
@@ -12279,7 +12279,7 @@ mod tests {
     #[test]
     fn d_kinopio_mdl_c_layout() {
         assert_eq!(DKinopioMdl::OFFSET_UNK_770, 0x770);
-        assert_eq!(DKinopioMdl::OFFSET_UNK_778, 0x778);
+        assert_eq!(DKinopioMdl::OFFSET_CHARACTER_NAME, 0x778);
         assert_eq!(DKinopioMdl::OFFSET_UNK_77C, 0x77c);
         assert_eq!(DKinopioMdl::OFFSET_UNK_824, 0x824);
         assert_eq!(DKinopioMdl::OFFSET_UNK_828, 0x828);
@@ -12301,16 +12301,16 @@ mod tests {
 
     #[test]
     fn d_mario_mdl_c_layout() {
-        assert_eq!(DMarioMdl::OFFSET_UNK_151, 0x151);
+        assert_eq!(DMarioMdl::OFFSET_CHARACTER, 0x151);
         assert_eq!(DMarioMdl::OFFSET_UNK_17C, 0x17c);
-        assert_eq!(DMarioMdl::OFFSET_UNK_778, 0x778);
+        assert_eq!(DMarioMdl::OFFSET_CHARACTER_NAME, 0x778);
         assert_eq!(DMarioMdl::OFFSET_UNK_77C, 0x77c);
         assert_eq!(DMarioMdl::OFFSET_UNK_824, 0x824);
         assert_eq!(DMarioMdl::OFFSET_UNK_840, 0x840);
         assert_eq!(DMarioMdl::OFFSET_UNK_844, 0x844);
         assert_eq!(DMarioMdl::OFFSET_UNK_848, 0x848);
         assert_eq!(DMarioMdl::OFFSET_UNK_868, 0x868);
-        assert_eq!(DMarioMdl::OFFSET_UNK_86C, 0x86c);
+        assert_eq!(DMarioMdl::OFFSET_HEAD_ID, 0x86c);
         assert_eq!(DMarioMdl::OFFSET_UNK_870, 0x870);
     }
 
