@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorMultiState, DBaseActor};
 use crate::game::layouts::{DaEnRailPolyParent, FBase};
+use crate::game::layouts::{DaEnRailPolyParentObj, DaEnRailPolyParentRec};
 
 
 // --- 123a. `docs/SPEC_WAVE140_ENEMIES.md` ready ranks 2-12 -------------------
@@ -66,7 +67,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
     } else {
         rec_tbl as usize
     };
-    let count = platform::read_u16(obj + 2) as u32;
+    let count = DaEnRailPolyParentObj::at(obj as usize).unk_2() as u32;
     let index = DaEnRailPolyParent::at(this).waypoint_index();
     let rec = platform::read_u32(rec_tbl + 0x3C)
         .wrapping_add(16u32.wrapping_mul(count.wrapping_add(index))) as usize;
@@ -74,7 +75,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
     // observed: `lhax` + the `2^52 + 2^31` bias -> the signed halfword as `f32`;
     // the second halfword is negated before the conversion.
     let way_x = read_i16(rec) as f32;
-    let way_y = -(read_i16(rec + 2) as f32);
+    let way_y = -(DaEnRailPolyParentRec::at(rec).unk_2() as f32);
 
     let dx = way_x - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
     let dy = way_y - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
@@ -113,8 +114,8 @@ pub unsafe fn fn_80aedd40(this: usize) {
     let sin_pitch = w141_sin16(DaEnRailPolyParent::at(this).smoothed_pitch() as u16 as f32 * (1.0 / 256.0));
 
     // observed: `0x8015F140(this+0xE8, rec+4, 1.0, rec+8, 1.0e-4)`.
-    let speed_target = read_f32(rec + 4);
-    let speed_deadband = read_f32(rec + 8);
+    let speed_target = DaEnRailPolyParentRec::at(rec).unk_4();
+    let speed_deadband = DaEnRailPolyParentRec::at(rec).unk_8();
     let _ = w141_step_f32(
         (this + DBaseActor::OFFSET_SPEED) as u32,
         speed_target,
@@ -146,7 +147,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
     let inside_y = (v[1] >= 0.0 && way_y <= cy) || (v[1] <= 0.0 && cy <= way_y);
     if inside_x && inside_y {
         if DaEnRailPolyParent::at(this).arrived_once() != 0 {
-            let word = read_i16(rec + 0xC);
+            let word = DaEnRailPolyParentRec::at(rec).unk_c();
             DaEnRailPolyParent::at(this).set_last_arrival_word(word as u16);
             if word != 0 {
                 w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B77650));
@@ -156,7 +157,7 @@ pub unsafe fn fn_80aedd40(this: usize) {
 
         let mut next = DaEnRailPolyParent::at(this).waypoint_index()
             .wrapping_add(DaEnRailPolyParent::at(this).waypoint_advance());
-        if (platform::read_u16(obj + 4) as i32) <= next as i32 {
+        if (DaEnRailPolyParentObj::at(obj as usize).unk_4() as i32) <= next as i32 {
             // observed: `rlwinm r0,0x04,16,30,31` keeps `(flags >> 16) & 3`.
             match (flags >> 16) & 3 {
                 0 => w141_vcall((this + DActorMultiState::OFFSET_STATE_MGR) as u32, 0x18, crate::platform::rel(W141_MSG_80B776D0)),
