@@ -910,27 +910,27 @@ pub unsafe fn fn_807b08b0(this: usize) {
     record[0] = abi_call1!(0x8016_4B20, 1);
 
     let screen = platform::read_u32(platform::read_u32(0x8042_A480) as usize) as usize;
-    let width = GXRenderModeObj::at(screen).height() as f32;
-    let raw_height = GXRenderModeObj::at(screen).width() as f32;
-    let mut height = raw_height;
+    let efb_height = GXRenderModeObj::at(screen).height() as f32;
+    let fb_width = GXRenderModeObj::at(screen).width() as f32;
+    let mut view_width = fb_width;
     if call0_ret(0x800B_54B0) as u8 != 0 {
         // observed: `0x802DCC4C` is the compiler's float-to-int helper and the
         // result is converted back through the `0x43300000` pair.
-        height = call_f32_i32(
+        view_width = call_f32_i32(
             0x802D_CC4C,
-            height * platform::read_f32(0x8042_8750),
+            view_width * platform::read_f32(0x8042_8750),
         ) as u32 as f32;
     }
 
-    call_f32x4_u32(0x802B_F420, width, 0.0, 0.0, height, (this + 0xD4) as u32);
+    call_f32x4_u32(0x802B_F420, efb_height, 0.0, 0.0, view_width, (this + 0xD4) as u32);
     // observed 0x807B09B8: the second rect re-reads the raw height/width
     // from the screen; the scaled value only feeds 0x802BF420.
     call_f32x4_u32(
         0x802B_FFF0,
         0.0,
         0.0,
-        raw_height,
-        width,
+        fb_width,
+        efb_height,
         (this + 0x1BC) as u32,
     );
 
