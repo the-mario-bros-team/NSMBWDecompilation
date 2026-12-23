@@ -708,7 +708,7 @@ pub unsafe fn da_en_kopone_execute_state_die(this: usize) {
 /// # Confidence
 /// high - both guards and both calls are literal; the comma operator in the
 /// export means the destructor always runs before the flag test.
-pub unsafe fn fn_80ab3100(this: usize, free_flag: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_kopone_destruct(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -737,7 +737,7 @@ pub unsafe fn fn_80ab3100(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the visible call is exact, the hidden operand is not.
-pub unsafe fn fn_80ab3220(object: u32, state: u32) {
+pub unsafe fn s_f_state_id_da_en_kopone_execute_state(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x18);
 }
@@ -757,11 +757,11 @@ pub unsafe fn fn_80ab3220(object: u32, state: u32) {
 /// Calls `0x802DCBFC(state, state, object)`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`fn_80ab3220`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_kopone_execute_state`].
 ///
 /// # Confidence
-/// medium - byte-for-byte identical to [`fn_80ab3220`].
-pub unsafe fn fn_80ab3250(object: u32, state: u32) {
+/// medium - byte-for-byte identical to [`s_f_state_id_da_en_kopone_execute_state`].
+pub unsafe fn s_f_state_id_da_en_kopone_finalize_state(object: u32, state: u32) {
     // observed: same modelled r12 this-adjust convention as fn_80a6c810.
     crate::game::bases::interface_call_thunk::<u32>(object as usize, state, 0x24);
 }
@@ -1452,7 +1452,7 @@ pub unsafe fn fn_80ab1510(this: usize) {
 /// # Confidence
 /// high - all three state arms are byte-identical (verified word for word), so
 /// the empty guard is exact; every store and both calls are literal.
-pub unsafe fn fn_80ab0c00(this: usize) -> u32 {
+pub unsafe fn da_en_teresa_create_ice_actor(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let kopone = DaEnKopone::at(this);
     // 0x80AB0C18: every arm (`+0x98C` 0, 1 or anything else) executes the same

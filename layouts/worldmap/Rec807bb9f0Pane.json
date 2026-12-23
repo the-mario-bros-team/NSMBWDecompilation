@@ -1,0 +1,11 @@
+{
+  "name": "Rec807bb9f0Pane",
+  "fields": [
+    {
+      "offset": 710,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c6"
+    }
+  ]
+}

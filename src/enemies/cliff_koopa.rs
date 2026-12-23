@@ -849,7 +849,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gake_noko_super_id(node: usize) -> usiz
 /// The body calls `strrchr` (`0x802E1C40`) on the supplied name and on the
 /// object's own name obtained through vtable `+0x20`, then compares the two
 /// suffixes with `strcmp` (`0x802E1AB4`). Same predicate as
-/// [`da_en_gabon_post_delete`].
+/// [`s_f_state_id_da_en_gabon_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a61350` at `0x80A61350` (136 bytes)

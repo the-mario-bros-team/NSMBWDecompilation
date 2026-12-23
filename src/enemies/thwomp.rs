@@ -633,7 +633,7 @@ pub unsafe fn da_en_dosun_s_809_f6530(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a54c00(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_dosun_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -645,7 +645,7 @@ pub unsafe fn fn_80a54c00(state: usize, mode: i32) -> usize {
 
 /// Second deleting destructor of the same skeleton, 4 bytes longer.
 ///
-/// The printed body is identical to [`fn_80a54c00`]; the size difference is
+/// The printed body is identical to [`s_f_state_virtual_id_da_en_dosun_destruct`]; the size difference is
 /// alignment padding.
 ///
 /// # Original
@@ -664,7 +664,7 @@ pub unsafe fn fn_80a54c00(state: usize, mode: i32) -> usize {
 /// `state` must be null or a live object of this class.
 ///
 /// # Confidence
-/// high - same literal sequence as [`fn_80a54c00`].
+/// high - same literal sequence as [`s_f_state_virtual_id_da_en_dosun_destruct`].
 pub unsafe fn fn_80a54c60(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -779,7 +779,7 @@ pub unsafe fn fn_80a54dc0(object: usize) -> usize {
 ///
 /// # Confidence
 /// medium - the shape is literal; the callee roles are inferred.
-pub unsafe fn fn_80a54ea0(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_dosun_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(FN_802E1C40, name as u32, 0x3A);
     if colon != 0 {
@@ -812,12 +812,12 @@ pub unsafe fn fn_80a54ea0(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// low - only the argument reshuffle is certain.
-pub unsafe fn fn_80a54f60(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_dosun_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second forwarder of the `jugem` skeleton, identical to [`fn_80a54f60`].
+/// Second forwarder of the `jugem` skeleton, identical to [`s_f_state_id_da_en_dosun_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a54f90` at `0x80A54F90` (48 bytes)
@@ -832,8 +832,8 @@ pub unsafe fn fn_80a54f60(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80a54f60`].
-pub unsafe fn fn_80a54f90(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_dosun_execute_state`].
+pub unsafe fn s_f_state_id_da_en_dosun_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

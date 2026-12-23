@@ -1,0 +1,11 @@
+{
+  "name": "Rec80791ce0Actor",
+  "fields": [
+    {
+      "offset": 644,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_284"
+    }
+  ]
+}

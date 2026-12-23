@@ -232,8 +232,8 @@ pub unsafe fn fn_80ab7210(actor: usize, free_flag: i32) -> usize {
 /// `state` must be a valid state object or null.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80ab4fc0`] and [`da_en_land_barrel_create_80ab6a50`].
-pub unsafe fn fn_80ab7570(state: usize, mode: i32) -> usize {
+/// high - byte-identical to [`fn_80ab4fc0`] and [`s_f_state_virtual_id_da_en_land_barrel_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_large_barnar_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -264,7 +264,7 @@ pub unsafe fn fn_80ab7570(state: usize, mode: i32) -> usize {
 /// `state` must be a valid state object or null.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80ab7570`].
+/// high - byte-identical to [`s_f_state_virtual_id_da_en_large_barnar_destruct`].
 pub unsafe fn fn_80ab75d0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
@@ -390,7 +390,7 @@ pub unsafe fn fn_80ab7730(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two `strrchr` calls, the `+1` skips and the `strcmp` are literal.
-pub unsafe fn fn_80ab7810(this: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_large_barnar_is_same_name(this: usize, name: usize) -> bool {
     let mut wanted = name;
     let colon = call2(FN_802E1C40, name as u32, 0x3A);
     if colon != 0 {
@@ -425,12 +425,12 @@ pub unsafe fn fn_80ab7810(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80ab78d0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_large_barnar_execute_state(first: u32, second: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Byte-identical copy of [`fn_80ab78d0`]: the second 48-byte
+/// Byte-identical copy of [`s_f_state_id_da_en_large_barnar_execute_state`]: the second 48-byte
 /// argument-swapping forwarder of the same descriptor block.
 ///
 /// # Original
@@ -449,8 +449,8 @@ pub unsafe fn fn_80ab78d0(first: u32, second: u32) {
 /// The hidden `r12` operand must be valid; `interface_call` models it.
 ///
 /// # Confidence
-/// medium - the visible call is identical to [`fn_80ab78d0`].
-pub unsafe fn fn_80ab7900(first: u32, second: u32) {
+/// medium - the visible call is identical to [`s_f_state_id_da_en_large_barnar_execute_state`].
+pub unsafe fn s_f_state_id_da_en_large_barnar_finalize_state(first: u32, second: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

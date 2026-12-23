@@ -1,0 +1,17 @@
+{
+  "name": "Rec80768350Slot",
+  "fields": [
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1b0"
+    },
+    {
+      "offset": 505,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1f9"
+    }
+  ]
+}

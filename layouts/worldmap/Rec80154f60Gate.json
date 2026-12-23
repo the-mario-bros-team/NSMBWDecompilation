@@ -1,0 +1,11 @@
+{
+  "name": "Rec80154f60Gate",
+  "fields": [
+    {
+      "offset": 2804,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_af4"
+    }
+  ]
+}

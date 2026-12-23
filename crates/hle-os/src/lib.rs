@@ -1453,8 +1453,9 @@ pub struct System {
     /// REL bodies waiting for their module to link ([`System::register_native_rel`]):
     /// the location, the body and its kind (0 word, 1 void, 2 float).
     native_rel_pending: Vec<(RelAddress, NativeBody, u8)>,
-    /// Bodies registered with [`System::register_native_void`]: `r3` isn't compared.
-    native_void: Vec<u32>,
+    /// Bodies registered with [`System::register_native_void`]: `r3` isn't compared,
+    /// and a switched body leaves the caller's `r3` as it was.
+    native_void: std::collections::HashSet<u32>,
     /// Bodies of functions that return a float: checked on `f1`, not `r3`.
     native_float: Vec<u32>,
     /// Bodies of functions that return an `r3:r4` pair: checked on both `r3` and `r4`.
@@ -1745,7 +1746,7 @@ impl System {
         }
         let native_memcpy = (addrs.memcpy != 0)
             .then(|| native_memcpy::NativeCopy::new(addrs.memcpy..MEMCPY_END));
-        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Vec::new(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
+        Ok(Self { memcpy_validator, native_memcpy, e1_ring_copy: None, native_bodies: Vec::new(), native_rel_pending: Vec::new(), native_void: Default::default(), native_float: Vec::new(), native_pair: Vec::new(), native_lockstep: false, native_accounted: false, in_native: false, native_budget: 0, accounted_entry_budgets: Vec::new(), native_per_body: Vec::new(), native_pending: None, native_frame: (0, 0, 0), native_shadow: None, native_validated: 0, native_failed: 0, native_game_report: (0, 0), native_inconclusive: 0, cpu, mem, hw, gx_trace_sites: Vec::new(), ios_version, linked: Vec::new(), link_calls: Vec::new(), steps: 0, slices, idle_cycles: 0, blocks: Blocks::new(&addrs.special), light_textures: Default::default(), aux_effects: true, recomp: None, recomp_steps: 0, recomp_entries: 0, menu, p1: Default::default(), display: Default::default(), camera: Default::default(), joins: Default::default(), version, addrs })
     }
 
     /// Registers a Rust body that replaces the guest function at `addr`.
@@ -2663,7 +2664,7 @@ impl System {
         self.native_float.retain(|a| *a != addr);
         self.native_pair.retain(|a| *a != addr);
         if returns_void {
-            self.native_void.push(addr);
+            self.native_void.insert(addr);
         }
         self.register_body(addr, body);
     }
@@ -2680,9 +2681,7 @@ impl System {
     /// no caller reads.
     pub fn register_native_void(&mut self, addr: u32, body: NativeBody) {
         self.register_native(addr, body);
-        if !self.native_void.contains(&addr) {
-            self.native_void.push(addr);
-        }
+        self.native_void.insert(addr);
     }
 
     /// Registers a body for a function that returns a float in `f1` (the body
@@ -3029,7 +3028,14 @@ impl System {
             self.native_frame = saved_frame;
             return false;
         };
-        self.cpu.gpr[3] = ret;
+        // A generated `Void` adapter returns 0, but its original usually
+        // leaves r3 holding what it was given (a constructor returns `this`)
+        // and some callers read it.
+        self.cpu.gpr[3] = if matches!(body, RegisteredBody::Function(_)) && self.native_void.contains(&pc) {
+            gprs[3]
+        } else {
+            ret
+        };
         if let Some(f1) = take_native_f1().filter(|_| self.native_float.contains(&pc)) {
             self.cpu.fpr[1][0] = f1;
         }

@@ -1,0 +1,11 @@
+{
+  "name": "Rec8014cc30Record",
+  "fields": [
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_30"
+    }
+  ]
+}

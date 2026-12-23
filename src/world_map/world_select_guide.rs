@@ -12,7 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use crate::game::layouts::{DWorldSelectGuide, WorldSelectGuideUnk210};
+use crate::game::layouts::{DWorldSelectGuide, Rec807be160Child, WorldSelectGuideUnk210};
 use super::engine::*;
 
 /// `"worldSelectMapGuide/worldSelectMapGuide.arc"`
@@ -99,22 +99,22 @@ pub unsafe fn fn_807be160(this: usize) {
 
     for offset in [0x214usize, 0x218, 0x21C] {
         let child = platform::read_u32(this + offset) as usize;
-        platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE);
+        Rec807be160Child::at(child).set_unk_bb(Rec807be160Child::at(child).unk_bb() & 0xFE);
     }
 
     if remaining as i32 == 8 {
         let child = guide.unk_21c() as usize;
-        platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
+        Rec807be160Child::at(child).set_unk_bb(Rec807be160Child::at(child).unk_bb() & 0xFE | 1);
         return;
     }
 
     let child = guide.unk_210() as usize;
-    platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
+    Rec807be160Child::at(child).set_unk_bb(Rec807be160Child::at(child).unk_bb() & 0xFE | 1);
     let child = guide.unk_214() as usize;
-    platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
+    Rec807be160Child::at(child).set_unk_bb(Rec807be160Child::at(child).unk_bb() & 0xFE | 1);
     if guide.unk_22b() != 0 {
         let child = guide.unk_218() as usize;
-        platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE | 1);
+        Rec807be160Child::at(child).set_unk_bb(Rec807be160Child::at(child).unk_bb() & 0xFE | 1);
     }
 }
 

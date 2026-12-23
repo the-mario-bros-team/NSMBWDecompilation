@@ -180,7 +180,7 @@ pub unsafe fn da_en_waki_iga_puku_execute_state_watch(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned pointer are literal.
-pub unsafe fn fn_80b19a20(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_waki_iga_puku_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(EN81_FN_8015F800, this as u32, 0);
         if mode > 0 {
@@ -210,7 +210,7 @@ pub unsafe fn fn_80b19a20(this: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80b19b40(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_waki_iga_puku_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -233,8 +233,8 @@ pub unsafe fn fn_80b19b40(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80b19b40`]; only the address differs.
-pub unsafe fn fn_80b19b70(first: u32, second: u32) {
+/// low - identical to [`s_f_state_id_da_en_waki_iga_puku_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_waki_iga_puku_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

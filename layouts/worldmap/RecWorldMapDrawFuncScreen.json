@@ -1,0 +1,11 @@
+{
+  "name": "RecWorldMapDrawFuncScreen",
+  "fields": [
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_394"
+    }
+  ]
+}

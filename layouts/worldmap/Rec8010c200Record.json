@@ -1,0 +1,17 @@
+{
+  "name": "Rec8010c200Record",
+  "fields": [
+    {
+      "offset": 336,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_150"
+    },
+    {
+      "offset": 732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2dc"
+    }
+  ]
+}

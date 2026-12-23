@@ -864,3 +864,7 @@ address	new_name	evidence
 0x80AF9DD0	sFStateID_c<daEnSakasaTogezo_c>::isSameName	REL vtable 0x80B64C04 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x1c; type argument from phase1-rel-owners.tsv
 0x80AF9E90	sFStateID_c<daEnSakasaTogezo_c>::executeState	REL vtable 0x80B64C04 has the shape of main vtable 0x80301754 (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
 0x80AF9EC0	sFStateID_c<daEnSakasaTogezo_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80B1CFB0	daEnWanWan_c::draw	slot +0x2c (draw) of vtable 0x80B6B5E0, which daEnWanWan_c's classInit stores (phase1-rel-owners.tsv); named sibling classes agree
+0x80A98950	daEnJumpPuku_c::hitCallback_HipAttk	slot 68 of daEnJumpPuku_c's own vtable 0x80B51720 (phase1-class-bases.tsv); the slot is hitCallback_HipAttk in named sibling vtables
+0x80A34F80	daEnChorobon_c::createIceActor	slot 137 of daEnChorobon_c's own vtable 0x80B3D998 (phase1-class-bases.tsv); the slot is createIceActor in named sibling vtables
+0x80A47EB0	daEnCrasher_c::hitCallback_Fire	slot 74 of daEnCrasher_c's own vtable 0x80B42868 (phase1-class-bases.tsv); the slot is hitCallback_Fire in named sibling vtables

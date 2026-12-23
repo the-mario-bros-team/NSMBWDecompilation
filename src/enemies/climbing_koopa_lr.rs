@@ -361,7 +361,7 @@ pub unsafe fn da_en_net_noko_lr_c_class_init() -> usize {
 /// Detaches one chain link and, for a positive count, re-arms it (second
 /// copy).
 ///
-/// Byte-for-byte the body of [`da_en_mist_man_create_80aca9a0`]; the two differ only in position,
+/// Byte-for-byte the body of [`s_f_state_virtual_id_da_en_mist_man_destruct`]; the two differ only in position,
 /// so the same five-entry skeleton owns both.
 ///
 /// # Original
@@ -383,7 +383,7 @@ pub unsafe fn da_en_net_noko_lr_c_class_init() -> usize {
 /// `node` must be a live chain node when non-null.
 ///
 /// # Confidence
-/// high - identical to the literal body of [`da_en_mist_man_create_80aca9a0`].
+/// high - identical to the literal body of [`s_f_state_virtual_id_da_en_mist_man_destruct`].
 pub unsafe fn fn_80ace3c0(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
@@ -435,7 +435,7 @@ pub unsafe fn s_f_state_id_da_en_net_noko_lr_execute_state(param_1: u32, param_2
 /// Calls the indirect jump stub `0x802DCBFC`.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_mist_man_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_mist_man_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`

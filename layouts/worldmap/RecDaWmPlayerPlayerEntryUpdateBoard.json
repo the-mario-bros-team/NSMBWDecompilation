@@ -1,0 +1,23 @@
+{
+  "name": "RecDaWmPlayerPlayerEntryUpdateBoard",
+  "fields": [
+    {
+      "offset": 904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_388"
+    },
+    {
+      "offset": 908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38c"
+    },
+    {
+      "offset": 912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_390"
+    }
+  ]
+}

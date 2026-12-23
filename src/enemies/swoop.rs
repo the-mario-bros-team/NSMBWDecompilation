@@ -1,6 +1,6 @@
 //! daEnBasa_c: the Basa swooping enemy (unit swoop, 33 functions). It is a dEn_c actor of 0x8A8 bytes with a wait model, a fly model and an eye model, each with its own clip and texture-pattern controllers.
 //! Its states are Wait (0x80B6EC58), Drop (0x80B6EC98), Fly (0x80B6ECD8), Escape (0x80B6ED18) and GroupWait (0x80B6ED58), entered through the state vtable slot 0xD4.
-//! Construction is da_en_basa_c_class_init; model loading is fn_80a0a6c0 with fn_80a0a730, fn_80a0a8a0 and fn_80a0aa10.
+//! Construction is da_en_basa_c_class_init_80a0a3c0; model loading is fn_80a0a6c0 with fn_80a0a730, fn_80a0a8a0 and fn_80a0aa10.
 //! Start at da_en_basa_execute_state_wait (wait handler) and da_en_basa_execute_state_group_wait (appear handler) for the wait and appear machines, then da_en_basa_initialize_state_fly, da_en_basa_execute_state_drop and da_en_basa_execute_state_fly for fly entry, dive and escape.
 //! Target latching and side selection are in fn_80a0b7f0, fn_80a0b770 and fn_80a0b8a0.
 
@@ -770,7 +770,7 @@ pub unsafe fn da_en_basa_execute_state_group_wait(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the returned pointer are literal.
-pub unsafe fn da_en_basa_create_80a0cf90(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_basa_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -780,7 +780,7 @@ pub unsafe fn da_en_basa_create_80a0cf90(this: usize, mode: i32) -> usize {
     this
 }
 
-/// Same teardown as da_en_basa_create_80a0cf90, returning the object.
+/// Same teardown as s_f_state_id_da_en_basa_destruct, returning the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0cff0` at `0x80A0CFF0` (92 bytes)
@@ -795,15 +795,15 @@ pub unsafe fn da_en_basa_create_80a0cf90(this: usize, mode: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`da_en_basa_create_80a0cf90`].
+/// Same two calls as [`s_f_state_id_da_en_basa_destruct`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-identical body to [`da_en_basa_create_80a0cf90`]; the export prints the same
+/// high - byte-identical body to [`s_f_state_id_da_en_basa_destruct`]; the export prints the same
 /// guard and calls.
-pub unsafe fn da_en_basa_create_80a0cff0(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_basa_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
@@ -922,7 +922,7 @@ pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the control flow is explicit, but the string-helper identities are
 /// inferred from their use.
-pub unsafe fn da_en_basa_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_basa_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(STRRCHR, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -959,12 +959,12 @@ pub unsafe fn da_en_basa_post_delete(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn da_en_basa_draw(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_basa_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Same forwarder as da_en_basa_draw, through the second interface slot.
+/// Same forwarder as s_f_state_id_da_en_basa_execute_state, through the second interface slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d320` at `0x80A0D320` (48 bytes)
@@ -982,8 +982,8 @@ pub unsafe fn da_en_basa_draw(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`da_en_basa_draw`]; only the address differs.
-pub unsafe fn da_en_basa_pre_draw(first: u32, second: u32) {
+/// low - identical to [`s_f_state_id_da_en_basa_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_basa_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -1011,7 +1011,7 @@ pub unsafe fn da_en_basa_pre_draw(first: u32, second: u32) {
 /// # Confidence
 /// high - the size, the class vtable and all three initialiser groups are
 /// literal.
-pub unsafe fn da_en_basa_c_class_init() -> usize {
+pub unsafe fn da_en_basa_c_class_init_80a0a3c0() -> usize {
     let object = call1(F_BASE_NW, 0x8A8) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);

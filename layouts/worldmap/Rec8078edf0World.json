@@ -1,0 +1,11 @@
+{
+  "name": "Rec8078edf0World",
+  "fields": [
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54"
+    }
+  ]
+}

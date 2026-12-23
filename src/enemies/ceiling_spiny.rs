@@ -620,7 +620,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_sakasa_togezo_super_id(this: usize) -> 
 }
 
 /// Second `:`-suffix name predicate, identical in shape to
-/// [`da_en_roulet_block_post_delete`].
+/// [`s_f_state_id_da_en_roulet_block_is_same_name`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80af9dd0` at `0x80AF9DD0` (136 bytes)

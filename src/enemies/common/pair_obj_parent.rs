@@ -254,7 +254,7 @@ pub unsafe fn fn_80adb7e0(this: usize) -> u32 {
     1
 }
 
-/// Third deleting destructor of this bucket, identical to [`fn_80ada1a0`].
+/// Third deleting destructor of this bucket, identical to [`s_f_state_virtual_id_da_en_oneway_gate_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80adbf70` at `0x80ADBF70` (88 bytes)
@@ -272,7 +272,7 @@ pub unsafe fn fn_80adb7e0(this: usize) -> u32 {
 /// `object` must be null or a fully constructed object of this class.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_80ada1a0`].
+/// high - the body is byte-identical to [`s_f_state_virtual_id_da_en_oneway_gate_destruct`].
 pub unsafe fn fn_80adbf70(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(W95_FN_8015F800, object as u32, 0);

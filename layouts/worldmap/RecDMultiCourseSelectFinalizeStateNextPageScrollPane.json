@@ -1,0 +1,17 @@
+{
+  "name": "RecDMultiCourseSelectFinalizeStateNextPageScrollPane",
+  "fields": [
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    },
+    {
+      "offset": 588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24c"
+    }
+  ]
+}

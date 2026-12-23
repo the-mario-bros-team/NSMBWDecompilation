@@ -13,6 +13,7 @@ use crate::game::layouts::{NumberOfPeopleModel};
 use crate::game::layouts::{NumberOfPeopleGroup};
 use crate::game::layouts::{NumberOfPeopleScreen};
 use crate::game::layouts::{NumberOfPeoplePositions};
+use crate::game::layouts::{NumberOfPeopleModes};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -765,11 +766,12 @@ pub unsafe fn number_of_people_change_check_cancel() -> u32 {
 pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize) {
     let number_of_people_change = DNumberOfPeopleChange::at(screen);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
+    let modes_view = NumberOfPeopleModes::at(modes);
     if platform::read_u32(0x8042_9F80) & 0x10 != 0 {
         // unknown: 0x800BB130 receives the per-player mode block.
         abi_call1!(0x800B_B130, modes);
     }
-    platform::write_u8(modes + 0xAFC, 1);
+    modes_view.set_unk_afc(1);
     number_of_people_change.set_unk_6a0(0);
     for slot in 0..4 {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4);
@@ -848,7 +850,7 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
             LytPane::at(pane as usize).set_flags_bb((flags & 0xFE) | u8::from(on));
         }
         let text = call0_ret(0x800C_DC60);
-        platform::write_u32(modes + 0x3CC, count as u32);
+        modes_view.set_unk_3cc(count as u32);
         abi_call5!(
             0x800C_9A60,
             number_of_people_change.unk_608(),
@@ -1484,7 +1486,8 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
     vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_65C8));
     number_of_people_change.set_unk_67e(0);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u8(modes + 0xAFC, 0);
+    let modes_view = NumberOfPeopleModes::at(modes);
+    modes_view.set_unk_afc(0);
     let permutation = crate::platform::rel(0x807C_7C20usize);
     let seats = 0x8035_4E60usize;
     let mut record = screen;

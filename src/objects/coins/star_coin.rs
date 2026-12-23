@@ -975,7 +975,7 @@ pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> 
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - identical to [`da_en_snake_block_create_80b068d0`]; only the address differs.
+/// high - identical to [`s_f_state_virtual_id_da_en_snake_block_destruct`]; only the address differs.
 pub unsafe fn fn_80b085b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(EN82_FN_8015F800, this as u32, 0);

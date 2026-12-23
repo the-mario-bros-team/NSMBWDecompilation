@@ -434,7 +434,7 @@ pub unsafe fn register_kanibo_states() {
 ///
 /// # Confidence
 /// high - both calls and the count guard are explicit.
-pub unsafe fn da_en_kanibo_create_80a9d5d0(actor: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_kanibo_destruct(actor: usize, count: i32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if count > 0 {
@@ -465,8 +465,8 @@ pub unsafe fn da_en_kanibo_create_80a9d5d0(actor: usize, count: i32) -> usize {
 /// `actor` must be acceptable to both helpers.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same shape as [`da_en_kanibo_create_80a9d5d0`].
-pub unsafe fn da_en_kanibo_create_80a9d630(actor: usize, count: i32) -> usize {
+/// high - the body is byte-for-byte the same shape as [`s_f_state_id_da_en_kanibo_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_kanibo_destruct(actor: usize, count: i32) -> usize {
     if actor != 0 {
         call2(S_STATE_ID_DT, actor as u32, 0);
         if count > 0 {
@@ -578,7 +578,7 @@ pub unsafe fn fn_80a9d790(node: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result.
-pub unsafe fn da_en_kanibo_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_kanibo_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, suffix as u32, 0x3A) as usize;
     if colon != 0 {
@@ -609,7 +609,7 @@ pub unsafe fn da_en_kanibo_post_delete(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn da_en_kanibo_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_kanibo_execute_state(param_1: u32, param_2: u32) {
     // observed: func_0x802dcbfc(param_2,param_2,param_1);
     // observed: interface_call models the r12 this-adjust operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
@@ -637,7 +637,7 @@ pub unsafe fn da_en_kanibo_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_kanibo_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_kanibo_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

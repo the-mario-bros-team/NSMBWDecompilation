@@ -1,0 +1,20 @@
+{
+  "name": "NumberOfPeopleModes",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 972,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3cc"
+    },
+    {
+      "offset": 2812,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_afc"
+    }
+  ]
+}

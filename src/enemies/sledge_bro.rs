@@ -1050,7 +1050,7 @@ pub unsafe fn register_himan_bros_states() {
 /// # Confidence
 /// high - the visible body is complete and identical to the other class
 /// callbacks in this file.
-pub unsafe fn da_en_himan_bros_create_80a76090(state: usize, flag: u32) -> usize {
+pub unsafe fn s_f_state_id_da_en_himan_bros_destruct(state: usize, flag: u32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if (flag as i32) > 0 {
@@ -1060,7 +1060,7 @@ pub unsafe fn da_en_himan_bros_create_80a76090(state: usize, flag: u32) -> usize
     state
 }
 
-/// Same flow as da_en_himan_bros_create_80a76090, used by the two death states (DieFumi and DieFall). It returns the
+/// Same flow as s_f_state_id_da_en_himan_bros_destruct, used by the two death states (DieFumi and DieFall). It returns the
 /// state.
 ///
 /// # Original
@@ -1082,8 +1082,8 @@ pub unsafe fn da_en_himan_bros_create_80a76090(state: usize, flag: u32) -> usize
 /// `state` must be a live `fState` record.
 ///
 /// # Confidence
-/// high - byte-for-byte the same flow as [`da_en_himan_bros_create_80a76090`].
-pub unsafe fn da_en_himan_bros_create_80a760f0(state: usize, flag: u32) -> usize {
+/// high - byte-for-byte the same flow as [`s_f_state_id_da_en_himan_bros_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_himan_bros_destruct(state: usize, flag: u32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if (flag as i32) > 0 {
@@ -1202,10 +1202,10 @@ pub unsafe fn fn_80a76250(object: usize) -> usize {
 /// Both strings must be NUL-terminated; the object's vtable must be valid.
 ///
 /// # Confidence
-/// high - the body matches [`da_en_hanachan_post_delete`] exactly. `// observed:` the second
+/// high - the body matches [`s_f_state_id_da_en_hanachan_is_same_name`] exactly. `// observed:` the second
 /// `strrchr` result is used unchecked, so a name without `:` compares from
 /// address `1`; the Rust keeps that.
-pub unsafe fn da_en_himan_bros_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_himan_bros_is_same_name(object: usize, name: usize) -> bool {
     let mut candidate = name;
     let colon = call2(STRRCHR, candidate as u32, 0x3A);
     if colon != 0 {
@@ -1238,7 +1238,7 @@ pub unsafe fn da_en_himan_bros_post_delete(object: usize, name: usize) -> bool {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn da_en_himan_bros_draw(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_himan_bros_execute_state(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x18);
 }
@@ -1258,13 +1258,13 @@ pub unsafe fn da_en_himan_bros_draw(state: u32, object: u32) {
 /// Tail-jumps through the hidden-`r12` dispatcher.
 ///
 /// # Safety
-/// Same modelled `r12` convention as [`da_en_himan_bros_draw`].
+/// Same modelled `r12` convention as [`s_f_state_id_da_en_himan_bros_execute_state`].
 ///
 /// # Confidence
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `state` and forwards `object` as the receiver.
-pub unsafe fn da_en_himan_bros_pre_draw(state: u32, object: u32) {
+pub unsafe fn s_f_state_id_da_en_himan_bros_finalize_state(state: u32, object: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(state as usize, object, 0x24);
 }

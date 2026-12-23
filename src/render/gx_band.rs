@@ -7696,7 +7696,7 @@ unsafe fn tev_pack_color(object: usize, rgb_selector: u8, alpha_selector: u8) ->
 /// # Confidence
 /// high - all four material blocks, the scale path, the owner callback and
 /// both channel loops are raw-verified.
-pub unsafe fn nw4r_ef_draw_strategy_impl_setup_tev_reg(object: usize, param_2: usize, param_3: usize, param_4: u32) {
+pub unsafe fn nw4r_ef_draw_strategy_impl_setup_tev_reg(object: usize, param_2: usize, param_3: usize, param_4: u32) -> u32 {
     if Nw4rEfDrawStrategyImpl::at(object).unk_b8() != 0 {
         Nw4rEfDrawStrategyImpl::at(object).set_unk_c0(Nw4rEfParticle::at(param_2).unk_20());
         Nw4rEfDrawStrategyImpl::at(object).set_unk_c1(Nw4rEfParticle::at(param_2).unk_21());
@@ -7794,6 +7794,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_tev_reg(object: usize, param_2: u
         }
     }
 
+    let mut changed = 0u32;
     let mut i = 0usize;
     while i < 3 {
         let selectors = param_3 + i;
@@ -7805,6 +7806,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_tev_reg(object: usize, param_2: u
             if param_4 != 0 || *packed != platform::read_u32(cache) {
                 call2(FN_801C8430, (i + 1) as u32, (packed.as_ptr() as *const u32) as u32);
                 platform::write_u32(cache, *packed);
+                changed = 1;
             }
         }
         i += 1;
@@ -7821,10 +7823,12 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_tev_reg(object: usize, param_2: u
             if param_4 != 0 || *packed != platform::read_u32(cache) {
                 call2(FN_801C8500, i as u32, (packed.as_ptr() as *const u32) as u32);
                 platform::write_u32(cache, *packed);
+                changed = 1;
             }
         }
         i += 1;
     }
+    changed
 }
 
 /// Builds a 3x4 rotation matrix from three angle bytes.
@@ -9243,18 +9247,18 @@ pub unsafe fn nw4r_lyt_pane_unbind_animation_self(object: usize, arg: u32) {
 ///
 /// # Confidence
 /// high - the scratch pointer and the `r5 = param_3` argument are raw-verified.
-pub unsafe fn nw4r_lyt_layout_create_anim_transform_802ad080(object: usize, param_2: u32, param_3: u32) {
+pub unsafe fn nw4r_lyt_layout_create_anim_transform_802ad080(object: usize, param_2: u32, param_3: u32) -> u32 {
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 4]);
     call1(FN_802B5B10, scratch.as_mut_ptr() as u32);
 
     let vtable = Nw4rLytLayout::at(object).unk_0() as usize;
+    let _ = param_2;
     call3(
         Nw4rLytLayoutUnk0::at(vtable).unk_18() as usize,
         object as u32,
         scratch.as_mut_ptr() as u32,
         param_3,
-    );
-    let _ = param_2;
+    )
 }
 
 /// Constructs a `0x5C`-byte texture/material object from a descriptor.
@@ -13389,7 +13393,7 @@ pub unsafe fn nw4r_lyt_pane_dtor(object: usize, free_flag: i32) {
 /// medium - the header layout, loop bound and insert are literal; the record
 /// and name roles are inferred from the virtual call's result being stored at
 /// node `+0x08`.
-pub unsafe fn nw4r_lyt_group_ctor(object: usize, source: usize, handler: usize) {
+pub unsafe fn nw4r_lyt_group_ctor(object: usize, source: usize, handler: usize) -> u32 {
     Nw4rLytGroup::at(object).set_unk_4(0);
     Nw4rLytGroup::at(object).set_unk_0(0x8034_F868);
     Nw4rLytGroup::at(object).set_unk_8(0);
@@ -13429,6 +13433,7 @@ pub unsafe fn nw4r_lyt_group_ctor(object: usize, source: usize, handler: usize) 
         record_offset = record_offset.wrapping_add(0x10);
         i += 1;
     }
+    object as u32
 }
 
 /// Propagates one tag through a three-level intrusive scene graph.
@@ -17010,7 +17015,7 @@ pub unsafe fn nw4r_snd_wsd_player_prepare(
     p6: u32,
     p7: u32,
     p8: u32,
-) {
+) -> u32 {
     let manager = call0_u32(FN_8027B5F0) as usize;
     call1(FN_801B2E60, (manager + 0x354) as u32);
 
@@ -17065,7 +17070,7 @@ pub unsafe fn nw4r_snd_wsd_player_prepare(
     Nw4rSndDetailWsdPlayer::at(this).set_unk_cc(1);
 
     let manager = call0_u32(FN_8027B5F0) as usize;
-    call1(FN_801B2F40, (manager + 0x354) as u32);
+    call1(FN_801B2F40, (manager + 0x354) as u32)
 }
 
 /// Probes the material slot, then rebuilds the timeline with eight forwarded
@@ -17110,7 +17115,7 @@ pub unsafe fn nw4r_snd_wave_sound_prepare(
     _slot8: u32,
     e: u32,
     f: u32,
-) {
+) -> u32 {
     call_vtable0(this, 0x20);
     let probe = call1(FN_80267380, this as u32);
     let created = call8(
@@ -17126,6 +17131,9 @@ pub unsafe fn nw4r_snd_wave_sound_prepare(
     );
     if created != 0 {
         Nw4rSndDetailWaveSound::at(this).set_unk_230(1);
+        1
+    } else {
+        0
     }
 }
 
@@ -19878,7 +19886,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     start: i32,
     limit: i32,
     flag: usize,
-) {
+) -> u32 {
     let mut state = crate::platform::GuestLocal::new( [0i32; 4]);
     let resource = Nw4rUtTextWriterBaseWcharT::at(ctx).unk_48() as usize;
     call2(FN_8022F910, state.as_mut_ptr() as u32, resource as u32);
@@ -19917,7 +19925,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
     loop {
         if limit < (state[0] - start) / 2 {
             restore_box(out, flag, first_offset, &saved);
-            return;
+            return (state[0].wrapping_sub(start) / 2) as u32;
         }
 
         // observed 0x802AEAE0: the low 16 bits of the returned code are compared.
@@ -19960,10 +19968,10 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
             if max_width < Nw4rUtRect::at(out).unk_8() - Nw4rUtRect::at(out).unk_0() {
                 platform::write_u8(flag, 1);
                 restore_box(out, flag, first_offset, &saved);
-                return;
+                return (state[0].wrapping_sub(start) / 2) as u32;
             }
             if result == 4 {
-                return;
+                return limit as u32;
             }
             if result == 1 {
                 previous_offset = 0;
@@ -19971,7 +19979,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
                 previous_offset = 1;
             } else if result == 3 {
                 restore_box(out, flag, first_offset, &saved);
-                return;
+                return (state[0].wrapping_sub(start) / 2) as u32;
             }
         } else {
             if previous_offset != 0 {
@@ -19997,7 +20005,7 @@ pub unsafe fn nw4r_lyt_unnamed_lyt_text_box_cpp_calc_line_rect_impl(
             if max_width < Nw4rUtRect::at(out).unk_8() - Nw4rUtRect::at(out).unk_0() {
                 platform::write_u8(flag, 1);
                 restore_box(out, flag, first_offset, &saved);
-                return;
+                return (state[0].wrapping_sub(start) / 2) as u32;
             }
         }
 
@@ -22933,7 +22941,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
     mask: usize,
     scene: usize,
     force: i32,
-) {
+) -> u32 {
     // observed: sdata2 0x8042EF1C = 0.0f, 0x8042EF18 = 1.0f,
     // 0x8042EF28 = 0.5f, 0x8042EF24 = -1.0f.
     let zero = read_f32(F32_0_0_AT_8042EF1C);
@@ -22952,6 +22960,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
     let texparam = crate::platform::guest_fn!(FN_801C47D0, fn(u32, u32, u32, u32, u32, u32));
     let trig = crate::platform::guest_fn!(FN_802961E0, fn(f64, *mut f32, *mut f32));
 
+    let mut changed = 0u32;
     let mut channel = 0usize;
     while channel < 3 {
         let dst = state + channel * 0x30;
@@ -22972,6 +22981,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                 || wrap_s != Nw4rEfDrawStrategyImplElem30::at(dst).unk_18()
                 || mirror_t != Nw4rEfDrawStrategyImplElem30::at(dst).unk_1c()
             {
+                changed = 1;
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_4(object as u32);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_18(wrap_s);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_1c(mirror_t);
@@ -23039,32 +23049,33 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                 load(scratch.as_mut_ptr() as usize, platform::read_u32(meta + 0xd4));
             }
 
-            // observed: the four texgen flags come from two bits of the same
-            // wrap word and two bits of the mirror byte.
+            // observed: the four texgen flags come from the two wrap pairs and
+            // the channel's pair of bits in the mirror byte.
+            let mirror = (platform::read_u8(source + 0x96) as u32 >> (channel * 2)) & 3;
             let mut first_sign = 1i32;
             if wrap_s == 2 {
                 first_sign = 2;
             }
-            if mirror_t == 1 || mirror_t == 3 {
+            if mirror == 1 || mirror == 3 {
                 first_sign = -first_sign;
             }
             let mut second_sign = 1i32;
-            if ((mask_word >> ((shift + 2) & 0x3f)) & 3) as u32 == 2 {
+            if mirror_t == 2 {
                 second_sign = 2;
             }
-            let negate = (mirror_t.wrapping_add(0xfe) & 0xff) < 2;
+            let negate = mirror >= 2;
             if negate {
                 second_sign = -second_sign;
             }
             let mut first_bit = 0u32;
-            if mirror_t == 1 || mirror_t == 3 {
+            if mirror == 1 || mirror == 3 {
                 first_bit = 1;
             }
             if wrap_s == 2 {
                 first_bit <<= 1;
             }
             let mut second_bit = negate as u32;
-            if ((mask_word >> ((shift + 2) & 0x3f)) & 3) as u32 == 2 {
+            if mirror_t == 2 {
                 second_bit <<= 1;
             }
 
@@ -23084,6 +23095,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
                 || Nw4rEfParticleElem8::at(chan).unk_70() != Nw4rEfDrawStrategyImplElem30::at(dst).unk_2c()
                 || Nw4rEfParticleElem8::at(chan).unk_74() != Nw4rEfDrawStrategyImplElem30::at(dst).unk_30()
             {
+                changed = 1;
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_8(a);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_c(b);
                 Nw4rEfDrawStrategyImplElem30::at(dst).set_unk_10(c);
@@ -23155,6 +23167,7 @@ pub unsafe fn nw4r_ef_draw_strategy_impl_setup_texture(
 
         channel += 1;
     }
+    changed
 }
 
 /// Emits one double-sided particle with a random or copied orientation triple.
@@ -30609,9 +30622,9 @@ const FN_802E8590: usize = 0x802E_8590;
 ///
 /// # Confidence
 /// medium - the setup, the LCG order, the face selector, the pole
-/// normalisation and the call record are literal; the export prints the
-/// `0x8029A824` branch with its two arms swapped (the raw stream takes the
-/// ellipsoid arm when `0.01*params[3] == 1.0`), which is corrected here. Both
+/// normalisation and the call record are literal; the `bne` at `0x8029A824`
+/// takes the shell when `0.01*params[3] != 1.0` and the box faces when it is
+/// `1.0`. Both
 /// halves follow the listing: its `fmuls`/`fsubs` singles, the `fres` +
 /// `ps_nmsub` reciprocal, and the point/normal at the original's stack slots
 /// (cloud 0x14/0x8; grid per loop).
@@ -30923,7 +30936,7 @@ pub unsafe fn nw4r_ef_emitter_form_cube_emission(
             f26 = draw(a);
             f25 = draw(b);
             f24 = draw(c);
-        } else if one == k32 {
+        } else if one != k32 {
             // observed 0x8029AAB4..0x8029AD14: the shell. A draw over the
             // three slabs' weights (`(rx*ry)*(1-k)*rz` with `k*` terms) picks
             // the axis folded to the surface: y (below the first weight), z

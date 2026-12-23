@@ -254,7 +254,7 @@ pub unsafe fn fn_80b22540(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, call order and `> 0` test are literal.
-pub unsafe fn fn_80b22a20(this: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_water_paipo_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if mode > 0 {
@@ -283,14 +283,14 @@ pub unsafe fn fn_80b22a20(this: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the body is the literal three-register shuffle and `interface_call`
-/// models the hidden `r12` this-adjust pointer, exactly like [`fn_80a83d80`].
-pub unsafe fn fn_80b22b40(first: u32, second: u32) {
+/// models the hidden `r12` this-adjust pointer, exactly like [`s_f_state_id_da_en_iga_puku_execute_state`].
+pub unsafe fn s_f_state_id_da_en_water_paipo_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
 /// Second argument-swapping `0x802DCBFC` forwarder, byte-identical to
-/// [`fn_80b22b40`].
+/// [`s_f_state_id_da_en_water_paipo_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b22b70` at `0x80B22B70` (48 bytes)
@@ -298,7 +298,7 @@ pub unsafe fn fn_80b22b40(first: u32, second: u32) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `first`, `second`: as [`fn_80b22b40`].
+/// - `first`, `second`: as [`s_f_state_id_da_en_water_paipo_execute_state`].
 ///
 /// # Side effects
 /// Everything `0x802DCBFC` does.
@@ -307,8 +307,8 @@ pub unsafe fn fn_80b22b40(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80b22b40`].
-pub unsafe fn fn_80b22b70(first: u32, second: u32) {
+/// medium - identical to [`s_f_state_id_da_en_water_paipo_execute_state`].
+pub unsafe fn s_f_state_id_da_en_water_paipo_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

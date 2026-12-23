@@ -301,8 +301,8 @@ pub unsafe fn fn_80b09dd0(this: usize, mode: i32) -> usize {
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - identical to [`fn_80b091f0`].
-pub unsafe fn fn_80b0a050(this: usize, mode: i32) -> usize {
+/// high - identical to [`s_f_state_virtual_id_da_en_super_big_pile_left_destruct`].
+pub unsafe fn s_f_state_virtual_id_da_en_super_big_pile_right_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if mode > 0 {
@@ -312,7 +312,7 @@ pub unsafe fn fn_80b0a050(this: usize, mode: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80b0a050`].
+/// Second copy of [`s_f_state_virtual_id_da_en_super_big_pile_right_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0a0b0` at `0x80B0A0B0` (92 bytes)
@@ -327,13 +327,13 @@ pub unsafe fn fn_80b0a050(this: usize, mode: i32) -> usize {
 /// `this`.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80b0a050`].
+/// Same two calls as [`s_f_state_virtual_id_da_en_super_big_pile_right_destruct`].
 ///
 /// # Safety
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-for-byte the same body as [`fn_80b0a050`].
+/// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_super_big_pile_right_destruct`].
 pub unsafe fn fn_80b0a0b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
@@ -451,7 +451,7 @@ pub unsafe fn fn_80b0a210(mut object: usize) -> usize {
 /// # Confidence
 /// medium - the flow is literal, but the two string helpers are identified by
 /// their call shape rather than by name.
-pub unsafe fn fn_80b0a2f0(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_right_is_same_name(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let first = call2(FN_802E1C40, name as u32, 0x3A) as usize;
     if first != 0 {
@@ -487,12 +487,12 @@ pub unsafe fn fn_80b0a2f0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// low - only the literal argument reshuffle is certain; the hidden `r12`
 /// this-adjust pointer is modelled by `interface_call`.
-pub unsafe fn fn_80b0a3b0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_right_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second copy of [`fn_80b0a3b0`].
+/// Second copy of [`s_f_state_id_da_en_super_big_pile_right_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b0a3e0` at `0x80B0A3E0` (48 bytes)
@@ -510,9 +510,9 @@ pub unsafe fn fn_80b0a3b0(first: u32, second: u32) {
 /// Same requirements as the shared forwarder target.
 ///
 /// # Confidence
-/// low - identical to [`fn_80b0a3b0`]; the hidden `r12` operand is not
+/// low - identical to [`s_f_state_id_da_en_super_big_pile_right_execute_state`]; the hidden `r12` operand is not
 /// modelled.
-pub unsafe fn fn_80b0a3e0(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_super_big_pile_right_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

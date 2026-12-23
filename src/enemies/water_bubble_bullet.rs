@@ -370,7 +370,7 @@ pub unsafe fn fn_80b21eb0(actor: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - identical to [`fn_80b214e0`]; the guard, teardown and mode test are
 /// literal.
-pub unsafe fn fn_80b22050(actor: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_water_bubble_bullet_destruct(actor: usize, mode: i32) -> usize {
     if actor != 0 {
         call2(W94_FN_8015F800, actor as u32, 0);
         if mode > 0 {
@@ -400,12 +400,12 @@ pub unsafe fn fn_80b22050(actor: usize, mode: i32) -> usize {
 /// # Confidence
 /// low - the reshuffle is literal; the target and the words' roles are not
 /// established.
-pub unsafe fn fn_80b22170(first: u32, second: u32) {
+pub unsafe fn s_f_state_id_da_en_water_bubble_bullet_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Second argument-swapping forwarder, identical to [`fn_80b22170`].
+/// Second argument-swapping forwarder, identical to [`s_f_state_id_da_en_water_bubble_bullet_execute_state`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80b221a0` at `0x80B221A0` (48 bytes)
@@ -423,8 +423,8 @@ pub unsafe fn fn_80b22170(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// low - same literal reshuffle as [`fn_80b22170`]; only the address differs.
-pub unsafe fn fn_80b221a0(first: u32, second: u32) {
+/// low - same literal reshuffle as [`s_f_state_id_da_en_water_bubble_bullet_execute_state`]; only the address differs.
+pub unsafe fn s_f_state_id_da_en_water_bubble_bullet_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }

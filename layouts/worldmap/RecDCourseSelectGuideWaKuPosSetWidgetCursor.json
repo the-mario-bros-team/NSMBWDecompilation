@@ -1,0 +1,11 @@
+{
+  "name": "RecDCourseSelectGuideWaKuPosSetWidgetCursor",
+  "fields": [
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_384"
+    }
+  ]
+}

@@ -453,8 +453,8 @@ pub unsafe fn warning_other_draw(this: usize) {
 ///
 /// # Confidence
 /// high - one call with one literal operand.
-pub unsafe fn warning_other_do_delete(this: usize) {
-    platform::call1(FN_800C9930, p32(this + 4));
+pub unsafe fn warning_other_do_delete(this: usize) -> u32 {
+    platform::call1(FN_800C9930, p32(this + 4))
 }
 
 /// Marks the nunchuk scene started, hides its layout and plays sound `0x82`.

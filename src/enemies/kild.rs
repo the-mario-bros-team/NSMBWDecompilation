@@ -434,7 +434,7 @@ pub unsafe fn da_en_kild_execute_state_fall(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80aae240(record: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_kild_destruct(record: usize, count: i32) -> usize {
     if record != 0 {
         call2(W125_FN_8015F800, record as u32, 0);
         if count > 0 {
@@ -465,7 +465,7 @@ pub unsafe fn fn_80aae240(record: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80aae360(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_kild_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -490,7 +490,7 @@ pub unsafe fn fn_80aae360(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// medium - the visible call is exact and `interface_call` models the hidden `r12` descriptor.
-pub unsafe fn fn_80aae390(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_kild_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
 

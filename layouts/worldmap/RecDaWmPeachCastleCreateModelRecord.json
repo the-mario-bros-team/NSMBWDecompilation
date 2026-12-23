@@ -1,0 +1,11 @@
+{
+  "name": "RecDaWmPeachCastleCreateModelRecord",
+  "fields": [
+    {
+      "offset": 52,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_34"
+    }
+  ]
+}

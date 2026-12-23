@@ -1,7 +1,7 @@
 //! daEnTogeMet_c: the spike top enemy (unit spike_top, file src/enemies/spike_top.rs). It is a dEn_c actor with a body model, an animation, a shell model and a trail of 64 point pairs.
 //! Its states are Walk (da_en_toge_met_execute_state_walk), Turn (da_en_toge_met_execute_state_turn), WindTurn (da_en_toge_met_execute_state_wind_turn) and DieBreak (da_en_toge_met_execute_state_die_break); the entry functions are da_en_toge_met_initialize_state_walk, da_en_toge_met_initialize_state_die_break and fn_80b11a70 (hit reaction).
 //! The trail is kept in the words from +0x5EC to +0x7E4 and is pushed and popped by fn_80b11300, fn_80b11360 and fn_80b11480.
-//! Start at da_en_toge_met_execute_state_walk for the frame logic and da_en_toge_met_c_class_init and fn_80b0ff50 for construction and models.
+//! Start at da_en_toge_met_execute_state_walk for the frame logic and da_en_toge_met_c_class_init_80b0fd70 and fn_80b0ff50 for construction and models.
 
 #![allow(unused_imports)]
 
@@ -386,7 +386,7 @@ pub unsafe fn da_en_toge_met_execute_state_die_break(this: usize) {
 ///
 /// # Confidence
 /// high - the callback shape is identical to the other translated pairs.
-pub unsafe fn da_en_toge_met_create_80b12bc0(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_toge_met_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -418,8 +418,8 @@ pub unsafe fn da_en_toge_met_create_80b12bc0(state: usize, mode: i32) -> usize {
 /// `state` must be null or a valid state object.
 ///
 /// # Confidence
-/// high - the instruction sequence matches [`da_en_toge_met_create_80b12bc0`] exactly.
-pub unsafe fn da_en_toge_met_create_80b12c20(state: usize, mode: i32) -> usize {
+/// high - the instruction sequence matches [`s_f_state_id_da_en_toge_met_destruct`] exactly.
+pub unsafe fn s_f_state_virtual_id_da_en_toge_met_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -536,7 +536,7 @@ pub unsafe fn fn_80b12d80(node: usize) -> usize {
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
 /// `strrchr`/`strcmp`, but the `+0x20` name accessor is inferred from the
 /// call shape.
-pub unsafe fn da_en_toge_met_post_delete(name_object: usize, other: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_toge_met_is_same_name(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(STRRCHR, other as u32, 0x3A);
     if colon != 0 {
@@ -571,7 +571,7 @@ pub unsafe fn da_en_toge_met_post_delete(name_object: usize, other: usize) -> bo
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_toge_met_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_toge_met_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -597,7 +597,7 @@ pub unsafe fn da_en_toge_met_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_toge_met_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_toge_met_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }
@@ -1597,7 +1597,7 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
 /// # Confidence
 /// high - the size, the vtable, the pool parameters and every call are
 /// literal.
-pub unsafe fn da_en_toge_met_c_class_init() -> usize {
+pub unsafe fn da_en_toge_met_c_class_init_80b0fd70() -> usize {
     let object = call1(F_BASE_NW, 0x7F8) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);

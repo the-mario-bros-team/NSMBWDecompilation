@@ -5547,11 +5547,11 @@ pub unsafe fn fn_800ede10(this: u32) {
         }
     }
     let flag = obj800ebbe0.kind();
-    if ((flag.wrapping_add(0xFF)) & 0xFF) > 1 {
-        let _ = crate::game::bases::vmethod0((this + 0x40) as usize, 0x14);
-    } else {
+    // 0x800EDE7C is `bctrl`: flags 1 and 2 call both members.
+    if ((flag.wrapping_add(0xFF)) & 0xFF) <= 1 {
         let _ = crate::game::bases::vmethod0((this + 0xCEDC) as usize, 0x14);
     }
+    let _ = crate::game::bases::vmethod0((this + 0x40) as usize, 0x14);
 }
 
 /// Projects a point through `0x800FC4F0` and registers three transforms.

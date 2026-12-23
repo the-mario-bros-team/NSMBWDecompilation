@@ -290,7 +290,7 @@ pub unsafe fn fn_80747af0(actor: usize) {
     );
 }
 
-/// Second destructor twin of [`da_waki_ankoh_create`].
+/// Second destructor twin of [`s_f_state_virtual_id_da_waki_ankoh_destruct`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80747e20` at `0x80747E20` (88 bytes)
@@ -312,7 +312,7 @@ pub unsafe fn fn_80747af0(actor: usize) {
 ///
 /// # Confidence
 /// high - identical to the first twin, every operation literal.
-pub unsafe fn fn_80747e20(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_fire_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -423,7 +423,7 @@ pub unsafe fn fn_80747b30(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80747f40(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_fire_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -476,6 +476,6 @@ pub unsafe fn fn_80747f40(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80747f70(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_fire_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }

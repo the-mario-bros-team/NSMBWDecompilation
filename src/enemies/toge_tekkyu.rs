@@ -376,7 +376,7 @@ pub unsafe fn register_toge_tekkyu_states() {
 ///
 /// # Confidence
 /// high - the callback shape is identical to the other translated tables.
-pub unsafe fn da_en_toge_tekkyu_create_80b14560(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_toge_tekkyu_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -407,7 +407,7 @@ pub unsafe fn da_en_toge_tekkyu_create_80b14560(state: usize, mode: i32) -> usiz
 ///
 /// # Confidence
 /// high - allocation size, vtable and every sub-object offset are explicit.
-pub unsafe fn da_en_toge_tekkyu_create_80b12f80() -> usize {
+pub unsafe fn da_en_toge_tekkyu_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x698) as usize;
     if base != 0 {
         call1(D_EN_CT, base as u32);
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80b13a60(actor: usize) {
 ///
 /// # Confidence
 /// low - the visible call is exact, but the callee's role is not established.
-pub unsafe fn da_en_toge_tekkyu_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_toge_tekkyu_execute_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
 
@@ -1088,6 +1088,6 @@ pub unsafe fn da_en_toge_tekkyu_draw(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// low - byte-identical to the sibling, same unresolved callee role.
-pub unsafe fn da_en_toge_tekkyu_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_toge_tekkyu_finalize_state(param_1: u32, param_2: u32) {
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

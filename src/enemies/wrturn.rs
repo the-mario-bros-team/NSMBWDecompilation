@@ -3,7 +3,7 @@
 //! Four player slots take part; a player near the spin gets a hit flag and a per-player offset.
 //! Two placement variants (variant 0 and variant 1) pick the table, the rotate arm and the effect ids.
 //! States: Wait and Move (registered by register_wrturn_states, both using callback 0x80B289A0).
-//! Start at da_en_wrturn_execute_state_move (the per-frame spin and finish) and fn_80b28100 (child placement); the actor is built by da_en_wrturn_c_class_init.
+//! Start at da_en_wrturn_execute_state_move (the per-frame spin and finish) and fn_80b28100 (child placement); the actor is built by da_en_wrturn_c_class_init_80b27290.
 
 #![allow(unused_imports)]
 
@@ -793,7 +793,7 @@ pub unsafe fn register_wrturn_states() {
 ///
 /// # Confidence
 /// high - the size, the two pool descriptors and every store are literal.
-pub unsafe fn da_en_wrturn_c_class_init() -> usize {
+pub unsafe fn da_en_wrturn_c_class_init_80b27290() -> usize {
     let actor = call1(F_BASE_NW, 0x8D0) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -834,7 +834,7 @@ pub unsafe fn da_en_wrturn_c_class_init() -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `first`, `second`: as [`fn_80b22b40`].
+/// - `first`, `second`: as [`s_f_state_id_da_en_water_paipo_execute_state`].
 ///
 /// # Side effects
 /// Everything `0x802DCBFC` does.
@@ -843,8 +843,8 @@ pub unsafe fn da_en_wrturn_c_class_init() -> usize {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80b22b40`].
-pub unsafe fn da_en_wrturn_draw(first: u32, second: u32) {
+/// medium - identical to [`s_f_state_id_da_en_water_paipo_execute_state`].
+pub unsafe fn s_f_state_id_da_en_wrturn_execute_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
@@ -857,7 +857,7 @@ pub unsafe fn da_en_wrturn_draw(first: u32, second: u32) {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `first`, `second`: as [`fn_80b22b40`].
+/// - `first`, `second`: as [`s_f_state_id_da_en_water_paipo_execute_state`].
 ///
 /// # Side effects
 /// Everything `0x802DCBFC` does.
@@ -866,8 +866,8 @@ pub unsafe fn da_en_wrturn_draw(first: u32, second: u32) {
 /// Both values must be valid for the target.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80b22b40`].
-pub unsafe fn da_en_wrturn_pre_draw(first: u32, second: u32) {
+/// medium - identical to [`s_f_state_id_da_en_water_paipo_execute_state`].
+pub unsafe fn s_f_state_id_da_en_wrturn_finalize_state(first: u32, second: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
@@ -896,7 +896,7 @@ pub unsafe fn da_en_wrturn_pre_draw(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - the null guard, the sign test and the two calls are literal.
-pub unsafe fn da_en_wrturn_create_80b289a0(record: u32, mode: i32) -> u32 {
+pub unsafe fn s_f_state_virtual_id_da_en_wrturn_destruct(record: u32, mode: i32) -> u32 {
     if record != 0 {
         call2(S_STATE_ID_DT, record, 0);
         if mode > 0 {

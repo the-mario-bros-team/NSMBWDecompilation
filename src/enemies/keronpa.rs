@@ -2,7 +2,7 @@
 //! The actor owns a model with a body holder, an animation holder and two material/texture holders, plus a 64-entry position trail and a 32-entry sample buffer.
 //! It spawns up to four child light objects (Wm_en_keronpalight) and aims them along its heading toward a nearby target.
 //! States: Move, AttackSt, AttackMd, AttackMdBoyon, Attack, Explode (registered in register_keronpa_states), and three death states DieFumi, DieFall, DieBigFall.
-//! Start with da_en_keronpa_post_draw (allocation) and da_en_keronpa_da_en_keronpa_c (constructor), then the Move state functions da_en_keronpa_initialize_state_move and da_en_keronpa_execute_state_move.
+//! Start with da_en_keronpa_c_class_init (allocation) and da_en_keronpa_da_en_keronpa_c (constructor), then the Move state functions da_en_keronpa_initialize_state_move and da_en_keronpa_execute_state_move.
 //! Other state functions: da_en_keronpa_initialize_state_attack_st to da_en_keronpa_execute_state_attack (attack states), da_en_keronpa_execute_state_explode (Explode); da_en_keronpa_execute and da_en_keronpa_draw_80aa44a0 are the per-frame execute and draw.
 
 #![allow(unused_imports)]
@@ -845,7 +845,7 @@ pub unsafe fn register_keronpa_states() {
 /// medium - the size and the two calls are literal, but the export prints the
 /// constructor without a receiver; the new block is passed in `r3` by the
 /// method convention (`// inferred:`).
-pub unsafe fn da_en_keronpa_post_draw() -> usize {
+pub unsafe fn da_en_keronpa_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0xA58);
     if base != 0 {
         // inferred: the constructor's receiver is the block just allocated.
@@ -1538,7 +1538,7 @@ pub unsafe fn da_en_keronpa_draw_80aa44a0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the same three-part body as [`s_f_state_id_da_en_kanon_destruct`], and the address is
 /// written into every `daEnKeronpa_c` state record by `0x80AA5790`.
-pub unsafe fn da_en_keronpa_create_80aa5ed0(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_keronpa_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1571,7 +1571,7 @@ pub unsafe fn da_en_keronpa_create_80aa5ed0(node: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the two exports are byte-identical and the address is written into
 /// the three death records by `0x80AA5790`.
-pub unsafe fn da_en_keronpa_create_80aa5f30(node: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_keronpa_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
         call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
@@ -1716,7 +1716,7 @@ pub unsafe fn fn_80aa60a0(node: usize) -> usize {
 /// # Confidence
 /// high - the body is the same three-call sequence as [`s_f_state_id_da_en_kanon_is_same_name`], whose
 /// helper identities were established there.
-pub unsafe fn da_en_keronpa_post_delete(object: usize, name: usize) -> bool {
+pub unsafe fn s_f_state_id_da_en_keronpa_is_same_name(object: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1751,7 +1751,7 @@ pub unsafe fn da_en_keronpa_post_delete(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - the three-argument call is literal; the `r12` receiver shuffle is
 /// outside the printed body.
-pub unsafe fn da_en_keronpa_draw_80aa6240(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_keronpa_execute_state(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1774,8 +1774,8 @@ pub unsafe fn da_en_keronpa_draw_80aa6240(param_1: u32, param_2: u32) {
 /// Same modelled `r12` convention as [`s_f_state_id_da_en_kanon_execute_state`].
 ///
 /// # Confidence
-/// medium - identical to [`da_en_keronpa_draw_80aa6240`]; the call is literal.
-pub unsafe fn da_en_keronpa_pre_draw(param_1: u32, param_2: u32) {
+/// medium - identical to [`s_f_state_id_da_en_keronpa_execute_state`]; the call is literal.
+pub unsafe fn s_f_state_id_da_en_keronpa_finalize_state(param_1: u32, param_2: u32) {
     // observed: interface_call builds the r12 descriptor from the first operand.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

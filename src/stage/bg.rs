@@ -1504,7 +1504,7 @@ pub unsafe fn d_bg_get_unit_pointer(
 /// # Confidence
 /// medium - the conversion chain and both calls are literal; the wrap helper's
 /// exact rounding is not visible in the export.
-pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, param_4: u32) {
+pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, param_4: u32) -> u32 {
     // observed: `CONCAT44(0x43300000, index) - 2^52` at `0x8042BD20` is the
     // unsigned-int-to-double bias, and `fsubs f1,f0,f1` at `0x80077688` then
     // rounds it to a single before the wrap helper sees it.
@@ -1512,7 +1512,7 @@ pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, para
     let cell_index = (widened as i32 as u32) & 0xffff;
     let cell = crate::platform::in_frame(0x8007_7520, || d_bg_get_unit_pointer(this as u32, cell_index, param_3, param_4, 0, 0));
     let tile = read_u16(cell);
-    crate::platform::in_frame(0x8007_74A0, || d_bg_cvt_bg_check_from_unit_no(this, tile as u32));
+    crate::platform::in_frame(0x8007_74A0, || d_bg_cvt_bg_check_from_unit_no(this, tile as u32))
 }
 
 // ---------------------------------------------------------------------------
@@ -1552,8 +1552,8 @@ pub unsafe fn d_bg_get_bg_check_data(this: usize, index: u32, param_3: u32, para
 /// # Confidence
 /// high - the 4-byte `b 0x80077650` is verified in the ELF and the export is
 /// the target body verbatim.
-pub unsafe fn d_bg_get_unit_type_info(this: usize, index: u32, param_3: u32, param_4: u32) {
-    d_bg_get_bg_check_data(this, index, param_3, param_4);
+pub unsafe fn d_bg_get_unit_type_info(this: usize, index: u32, param_3: u32, param_4: u32) -> u32 {
+    d_bg_get_bg_check_data(this, index, param_3, param_4)
 }
 
 // ---------------------------------------------------------------------------

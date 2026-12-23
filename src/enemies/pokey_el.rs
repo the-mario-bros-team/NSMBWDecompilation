@@ -1,8 +1,8 @@
-//! Unit pokey_el: class daEnSanboEl_c (src/enemies/pokey_el.rs), derived from dEn_c (layouts/actor/daEnSanboEl_c.json), 0x618 bytes, constructed by da_en_sanbo_el_post_draw.
+//! Unit pokey_el: class daEnSanboEl_c (src/enemies/pokey_el.rs), derived from dEn_c (layouts/actor/daEnSanboEl_c.json), 0x618 bytes, constructed by da_en_sanbo_el_c_class_init.
 //! One segment of the sanbo column (the Pokey-like body of daEnSanbo_c, layouts/enemies-hz/daEnSanbo_c.json); each segment is connected to its parent and reads the parent's position.
 //! States, in link order: Move, Vacume, DamageJump, DamageJump_Fin, DamageFall, CriticalFall, FreezeFall, Ice; registered by register_sanbo_el_states.
 //! Per-state update functions: Move da_en_sanbo_el_execute_state_move, Vacume da_en_sanbo_el_execute_state_vacume, DamageJump da_en_sanbo_el_execute_state_damage_jump, DamageJump_Fin da_en_sanbo_el_execute_state_damage_jump_fin, CriticalFall da_en_sanbo_el_execute_state_critical_fall, FreezeFall da_en_sanbo_el_execute_state_freeze_fall.
-//! Start with da_en_sanbo_el_post_draw (construction) and register_sanbo_el_states, then da_en_sanbo_el_execute (per-frame execute), then the state functions above.
+//! Start with da_en_sanbo_el_c_class_init (construction) and register_sanbo_el_states, then da_en_sanbo_el_execute (per-frame execute), then the state functions above.
 
 #![allow(unused_imports)]
 
@@ -669,7 +669,7 @@ pub unsafe fn register_sanbo_el_states() {
 /// # Confidence
 /// medium - the layout is literal; the roles of `0x80069020` and `0x802DC9A0`
 /// are inferred from the following binder.
-pub unsafe fn da_en_sanbo_el_post_draw() -> usize {
+pub unsafe fn da_en_sanbo_el_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x618) as usize;
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
@@ -1499,7 +1499,7 @@ pub unsafe fn fn_80afedd0(this: usize) -> usize {
 /// # Confidence
 /// high - the two `strrchr` calls, both `+1` skips and the `strcmp` are literal.
 /// The second `+1` is unconditional, exactly as in the shipped stream.
-pub unsafe fn da_en_sanbo_el_post_delete(this: usize, name: *const u8) -> u32 {
+pub unsafe fn s_f_state_id_da_en_sanbo_el_is_same_name(this: usize, name: *const u8) -> u32 {
     let mut candidate = name as u32;
     let first = call2(STRRCHR, candidate, 0x3A);
     if first != 0 {
@@ -1536,7 +1536,7 @@ pub unsafe fn da_en_sanbo_el_post_delete(this: usize, name: *const u8) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both calls and the `> 0` test are explicit.
-pub unsafe fn da_en_sanbo_el_create_80afec20(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_id_da_en_sanbo_el_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         let _ = call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
@@ -1546,7 +1546,7 @@ pub unsafe fn da_en_sanbo_el_create_80afec20(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Callback for the Ice state, with the same behaviour as da_en_sanbo_el_create_80afec20.
+/// Callback for the Ice state, with the same behaviour as s_f_state_id_da_en_sanbo_el_destruct.
 ///
 /// # Original
 /// - Ghidra: `FUN_80afec80` at `0x80AFEC80` (92 bytes)
@@ -1569,7 +1569,7 @@ pub unsafe fn da_en_sanbo_el_create_80afec20(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the second `beq` at `0x80AFECA4` tests the same `CR0` as the first and
 /// is therefore unreachable; the observable behaviour matches the sibling.
-pub unsafe fn da_en_sanbo_el_create_80afec80(state: usize, mode: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_sanbo_el_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
         // observed: the second `beq` on the same compare is dead code; only the
         // live path is modelled.
@@ -1602,7 +1602,7 @@ pub unsafe fn da_en_sanbo_el_create_80afec80(state: usize, mode: i32) -> usize {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x18` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_sanbo_el_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_sanbo_el_execute_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x18`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x18);
 }
@@ -1628,7 +1628,7 @@ pub unsafe fn da_en_sanbo_el_draw(param_1: u32, param_2: u32) {
 /// high - `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24` and `bl 0x802DCBFC`
 /// are the entire body; `interface_call` builds the `+0x24` descriptor
 /// from `param_1` and forwards `param_2` as the receiver.
-pub unsafe fn da_en_sanbo_el_pre_draw(param_1: u32, param_2: u32) {
+pub unsafe fn s_f_state_id_da_en_sanbo_el_finalize_state(param_1: u32, param_2: u32) {
     // observed: `mr r5,r3`, `mr r3,r4`, `addi r12,r5,0x24`, `bl 0x802DCBFC`.
     crate::game::bases::interface_call_thunk::<u32>(param_1 as usize, param_2, 0x24);
 }

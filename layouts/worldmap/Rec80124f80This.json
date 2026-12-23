@@ -1,0 +1,11 @@
+{
+  "name": "Rec80124f80This",
+  "fields": [
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3d0"
+    }
+  ]
+}

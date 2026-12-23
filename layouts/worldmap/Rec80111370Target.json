@@ -1,0 +1,17 @@
+{
+  "name": "Rec80111370Target",
+  "fields": [
+    {
+      "offset": 2048,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_800"
+    },
+    {
+      "offset": 2056,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_808"
+    }
+  ]
+}

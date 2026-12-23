@@ -849,7 +849,7 @@ pub unsafe fn fn_8067f5d0(record: usize) -> usize {
 
 /// Releases both sub-objects of a record and optionally frees it.
 ///
-/// Twin of [`fn_8074bf30`] for the 0x40-byte model/anim holder pair: when
+/// Twin of [`s_f_state_virtual_id_da_waki_parabom_destruct`] for the 0x40-byte model/anim holder pair: when
 /// `record` is non-null it runs `0x80169D20(record + 0x40, -1)` and
 /// `0x80169D20(record, -1)`, then calls the heap free `0x802B9280` when
 /// `free > 0`. The record is returned either way.

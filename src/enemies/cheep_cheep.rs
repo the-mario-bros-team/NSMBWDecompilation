@@ -2298,7 +2298,7 @@ pub unsafe fn player_damage_mask_hit(_actor: usize, player: u32) -> u32 {
 
 /// Registration callback shared by the eleven non-death `daEnPuku_c` records.
 ///
-/// Same two-call shape as [`da_en_pata_create_80ae33c0`]: `0x8015F800(state, 0)` on a non-null
+/// Same two-call shape as [`s_f_state_virtual_id_da_en_pata_destruct`]: `0x8015F800(state, 0)` on a non-null
 /// state, then `0x802B9280(state)` when the mode is positive.
 ///
 /// # Original

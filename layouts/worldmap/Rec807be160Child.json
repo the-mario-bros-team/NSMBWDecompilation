@@ -1,0 +1,11 @@
+{
+  "name": "Rec807be160Child",
+  "fields": [
+    {
+      "offset": 187,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_bb"
+    }
+  ]
+}

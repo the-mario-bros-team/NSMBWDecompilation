@@ -1,0 +1,11 @@
+{
+  "name": "RecHashA7C33Ff9119556CbParam1",
+  "fields": [
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64"
+    }
+  ]
+}
