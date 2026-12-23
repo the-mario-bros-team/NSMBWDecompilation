@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaLineTrain, FBase};
 use crate::game::layouts::{DaLineTrainActor, DaLineTrainCart, DaLineTrainCounter, DaLineTrainNextEntry, DaLineTrainObj, DaLineTrainOwner, DaLineTrainRecord};
+use crate::game::layouts::{DaLineTrainFrom, DaLineTrainNode, DaLineTrainPosition, DaLineTrainTarget, DaLineTrainTo};
 
 
 /// Counts the riders latched in the `+0x1393` mask.
@@ -135,7 +136,7 @@ pub unsafe fn fn_806ed4e0(this: usize, from: usize, to: usize) {
     let mode = if platform::read_f32(crate::platform::rel(0x807C_BF84)) <= dx
         || dx <= platform::read_f32(crate::platform::rel(0x807C_BF88))
     {
-        let slope = (platform::read_f32(to + 4) - platform::read_f32(from + 4)) / dx;
+        let slope = (DaLineTrainTo::at(to).unk_4() - DaLineTrainFrom::at(from).unk_4()) / dx;
         if platform::read_f32(crate::platform::rel(0x807C_BF7C)) < slope
             || slope < platform::read_f32(crate::platform::rel(0x807C_BF8C))
         {
@@ -150,9 +151,9 @@ pub unsafe fn fn_806ed4e0(this: usize, from: usize, to: usize) {
 
     let mut start = crate::platform::GuestLocal::new( [
         platform::read_u32(from),
-        platform::read_u32(from + 4),
+        DaLineTrainFrom::at(from).unk_4().to_bits(),
     ]);
-    let mut end = crate::platform::GuestLocal::new( [platform::read_u32(to), platform::read_u32(to + 4)]);
+    let mut end = crate::platform::GuestLocal::new( [platform::read_u32(to), DaLineTrainTo::at(to).unk_4().to_bits()]);
     abi_call3!(
         0x800D_B590,
         this,
@@ -1404,10 +1405,7 @@ pub unsafe fn fn_806ec6d0(this: usize, target: usize) {
         platform::read_f32(target) + 20.0 * cosine,
     );
     let sine = f32_of_f32(0x8023_7BD0, radians);
-    platform::write_f32(
-        target + 4,
-        platform::read_f32(target + 4) + 20.0 * sine,
-    );
+    DaLineTrainTarget::at(target).set_unk_4(DaLineTrainTarget::at(target).unk_4() + 20.0 * sine);
 }
 
 /// Adds the `+0x178` angle offset scaled by `-20.0` to a two-float target.
@@ -1443,10 +1441,7 @@ pub unsafe fn fn_806ec780(this: usize, target: usize) {
         platform::read_f32(target) + -20.0 * cosine,
     );
     let sine = f32_of_f32(0x8023_7BD0, radians);
-    platform::write_f32(
-        target + 4,
-        platform::read_f32(target + 4) + -20.0 * sine,
-    );
+    DaLineTrainTarget::at(target).set_unk_4(DaLineTrainTarget::at(target).unk_4() + -20.0 * sine);
 }
 
 /// Ticks the four `+0x138E` hold counters and rebuilds the `+0x1393` rider mask.
@@ -1552,8 +1547,8 @@ pub unsafe fn fn_806ec2b0(
     scale: f32,
 ) {
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_24(platform::read_f32(position));
-    crate::game::layouts::DActor::at(this as usize).cc().set_unk_28(platform::read_f32(position + 4));
-    platform::write_f32(this + DActor::OFFSET_CC + 44, platform::read_f32(position + 8));
+    crate::game::layouts::DActor::at(this as usize).cc().set_unk_28(DaLineTrainPosition::at(position).unk_4());
+    platform::write_f32(this + DActor::OFFSET_CC + 44, DaLineTrainPosition::at(position).unk_8());
     platform::write_u16(this + DActor::OFFSET_CC + 48, angle);
 
     crate::platform::in_frame(crate::platform::rel(0x806E_C080u32), || fn_806ec080(this));
@@ -1612,16 +1607,13 @@ pub unsafe fn fn_806ec5f0(this: usize, target: usize) {
     let radians = platform::read_u16(this + DActor::OFFSET_CC + 48) as f32 * 0.00390625;
     let sine = f32_of_f32(0x8023_7BD0, radians);
     let cosine = f32_of_f32(0x8023_7C40, radians);
-    platform::write_f32(target + 4, cosine * scale);
+    DaLineTrainTarget::at(target).set_unk_4(cosine * scale);
     platform::write_f32(target, -sine * scale);
     platform::write_f32(
         target,
         platform::read_f32(target) + crate::game::layouts::DActor::at(this as usize).cc().unk_24(),
     );
-    platform::write_f32(
-        target + 4,
-        platform::read_f32(target + 4) + crate::game::layouts::DActor::at(this as usize).cc().unk_28(),
-    );
+    DaLineTrainTarget::at(target).set_unk_4(DaLineTrainTarget::at(target).unk_4() + crate::game::layouts::DActor::at(this as usize).cc().unk_28());
 }
 
 /// Collects the rider mask of one `0x5C`-stride cart record.
@@ -1657,7 +1649,7 @@ pub unsafe fn fn_806ed160(this: usize, record: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = DaLineTrainRecord::at(record).unk_10() as usize;
     while node != 0 {
-        let cart = platform::read_u32(node + 4) as usize;
+        let cart = DaLineTrainNode::at(node).unk_4() as usize;
         if DActor::at(cart).kind() == 1 {
             let slot = actor_method0(cart, 0x6C) as usize;
             let index = platform::read_u8(slot) as u32;
@@ -1682,7 +1674,7 @@ pub unsafe fn fn_806ed160(this: usize, record: usize) -> u32 {
                 }
             }
         }
-        node = platform::read_u32(node + 0xC) as usize;
+        node = DaLineTrainNode::at(node).unk_c() as usize;
     }
     mask
 }
