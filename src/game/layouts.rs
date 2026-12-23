@@ -19859,6 +19859,35 @@ impl DaEnRemoconTorimochi {
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
 }
 
+/// `daEnReverse_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnReverse { pub addr: u32 }
+impl DaEnReverse {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub unsafe fn unk_ac(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_AC) }
+    #[inline] pub unsafe fn set_unk_ac(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_AC, v) }
+    pub const OFFSET_UNK_B0: usize = 0xb0;
+    #[inline] pub unsafe fn unk_b0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_B0) }
+    #[inline] pub unsafe fn set_unk_b0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_B0, v) }
+    pub const OFFSET_MODEL_BLOCK: usize = 0x524;
+    #[inline] pub fn model_block_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_BLOCK as u32 }
+    pub const OFFSET_OWNER: usize = 0x538;
+    #[inline] pub unsafe fn owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OWNER) }
+    #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
+    pub const OFFSET_TEXTURE_HOLDER: usize = 0x540;
+    #[inline] pub fn texture_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_TEXTURE_HOLDER as u32 }
+    pub const OFFSET_UNK_55C: usize = 0x55c;
+    #[inline] pub fn unk_55c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_55C as u32 }
+    pub const OFFSET_UNK_570: usize = 0x570;
+    #[inline] pub unsafe fn unk_570(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_570) }
+    #[inline] pub unsafe fn set_unk_570(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_570, v) }
+}
+
 /// `daEnRotarionGhost_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaEnRotarionGhost { pub addr: u32 }
@@ -122580,6 +122609,17 @@ mod tests {
     #[test]
     fn da_en_remocon_torimochi_c_layout() {
         assert_eq!(DaEnRemoconTorimochi::SIZE, 0x528);
+    }
+
+    #[test]
+    fn da_en_reverse_c_layout() {
+        assert_eq!(DaEnReverse::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaEnReverse::OFFSET_UNK_B0, 0xb0);
+        assert_eq!(DaEnReverse::OFFSET_MODEL_BLOCK, 0x524);
+        assert_eq!(DaEnReverse::OFFSET_OWNER, 0x538);
+        assert_eq!(DaEnReverse::OFFSET_TEXTURE_HOLDER, 0x540);
+        assert_eq!(DaEnReverse::OFFSET_UNK_55C, 0x55c);
+        assert_eq!(DaEnReverse::OFFSET_UNK_570, 0x570);
     }
 
     #[test]
