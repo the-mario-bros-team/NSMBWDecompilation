@@ -20523,6 +20523,32 @@ impl DaEnSuperBigPileRight {
     #[inline] pub unsafe fn set_unk_68e(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_68E, v) }
 }
 
+/// `daEnSwitchDoor_c` : `daEnDoor_c`
+#[derive(Clone, Copy)]
+pub struct DaEnSwitchDoor { pub addr: u32 }
+impl DaEnSwitchDoor {
+    pub const SIZE: usize = 0x5e0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_en_door(&self) -> DaEnDoor { DaEnDoor { addr: self.addr } }
+    pub const OFFSET_UNK_148: usize = 0x148;
+    #[inline] pub fn unk_148_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_148 as u32 }
+    pub const OFFSET_UNK_320: usize = 0x320;
+    #[inline] pub unsafe fn unk_320(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_320) }
+    #[inline] pub unsafe fn set_unk_320(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_320, v) }
+    pub const OFFSET_UNK_324: usize = 0x324;
+    #[inline] pub unsafe fn unk_324(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_324) }
+    #[inline] pub unsafe fn set_unk_324(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_324, v) }
+    pub const OFFSET_UNK_540: usize = 0x540;
+    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
+    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
+    pub const OFFSET_VISIBLE: usize = 0x5dc;
+    #[inline] pub unsafe fn visible(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VISIBLE) }
+    #[inline] pub unsafe fn set_visible(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VISIBLE, v) }
+}
+
 /// `daEnTeresa_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnTeresa { pub addr: u32 }
@@ -123285,6 +123311,16 @@ mod tests {
         assert_eq!(DaEnSuperBigPileRight::OFFSET_PARAM_2, 0x638);
         assert_eq!(DaEnSuperBigPileRight::OFFSET_PARAM_3, 0x63c);
         assert_eq!(DaEnSuperBigPileRight::OFFSET_UNK_68E, 0x68e);
+    }
+
+    #[test]
+    fn da_en_switch_door_c_layout() {
+        assert_eq!(DaEnSwitchDoor::SIZE, 0x5e0);
+        assert_eq!(DaEnSwitchDoor::OFFSET_UNK_148, 0x148);
+        assert_eq!(DaEnSwitchDoor::OFFSET_UNK_320, 0x320);
+        assert_eq!(DaEnSwitchDoor::OFFSET_UNK_324, 0x324);
+        assert_eq!(DaEnSwitchDoor::OFFSET_UNK_540, 0x540);
+        assert_eq!(DaEnSwitchDoor::OFFSET_VISIBLE, 0x5dc);
     }
 
     #[test]

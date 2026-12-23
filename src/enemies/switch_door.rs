@@ -6,6 +6,25 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnDoor, DaEnSwitchDoor};
+
+/// Class vtable stored at +0x60 last by the constructor.
+const CLASS_VTABLE: usize = 0x80B6_75AC;
+/// daEnDoor_c base vtable stored first; replaced by the class vtable.
+const BASE_VTABLE: usize = 0x8030_3658;
+/// Vtable stored into the +0x584 animation object after its initialiser runs.
+const ANIM_OBJECT_VTABLE: usize = 0x80B3_30E0;
+/// Float written to +0x320 each frame by the frame helper (read as 0.0 in the doc).
+const FLOAT_A: usize = 0x80B3_1D00;
+/// Float written to +0x324 each frame by the frame helper (read as 24.0 in the doc).
+const FLOAT_B: usize = 0x80B3_1D04;
+/// Module data at `0x8042_9D19`.
+const DATA_80429D19: usize = 0x8042_9D19;
+/// Module data at `0x8042_9D18`.
+const DATA_80429D18: usize = 0x8042_9D18;
+/// Module data at `0x8042_A078`.
+const DATA_8042A078: usize = 0x8042_A078;
 
 
 /// Allocates the `0x5E0`-byte actor and installs class vtable `0x80B675AC`.
@@ -32,18 +51,20 @@ use crate::game::enemies::*;
 /// # Confidence
 /// high - the size, both vtable words and every store are literal.
 pub unsafe fn da_en_switch_door_c_class_init() -> usize {
-    let object = call1(FN_801628C0, 0x5E0) as usize;
+    let object = call1(F_BASE_NW, 0x5E0) as usize;
+    let object_sup = DaEnDoor::at(object as usize);
+    let object_switch = DaEnSwitchDoor::at(object as usize);
     if object != 0 {
-        call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, W97_VT_80303658);
-        call1(FN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(FN_80169CD0, (object + 0x544) as u32);
-        call1(FN_80168D10, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, crate::platform::rel(W97_VT_80B330E0));
-        platform::write_u32(object + 0x5D0, 0);
-        platform::write_u32(object + 0x60, crate::platform::rel(W97_VT_80B675AC));
-        platform::write_u32(object + 0x5DC, 0);
+        call1(D_EN_CT, object as u32);
+        platform::write_u32(object + VPTR, BASE_VTABLE as u32);
+        call1(D_HEAP_ALLOCATOR_CT, object_sup.unk_524_addr());
+        object_switch.set_unk_540(0);
+        call1(MDL_CT, object_sup.unk_544_addr());
+        call1(FANM_CT, object_sup.unk_584_addr());
+        platform::write_u32(object_sup.unk_584_addr() as usize, crate::platform::rel(ANIM_OBJECT_VTABLE as u32));
+        object_sup.set_unk_5d0(0);
+        platform::write_u32(object + VPTR, crate::platform::rel(CLASS_VTABLE as u32));
+        object_switch.set_visible(0);
     }
     object
 }
@@ -76,20 +97,21 @@ pub unsafe fn da_en_switch_door_c_class_init() -> usize {
 /// medium - the branch, the mask test and the two float stores are literal;
 /// the meaning of the two `main.dol` words is not established.
 pub unsafe fn fn_80b0a4b0(this: usize) {
+    let switch = DaEnSwitchDoor::at(this);
     let mut commit = true;
-    if platform::read_u8(W97_DAT_80429D19) != 0 {
+    if platform::read_u8(DATA_80429D19) != 0 {
         // unknown: the role of the word at 0x80429D18; it is only tested here.
-        let mask = platform::read_u16(W97_DAT_80429D18) as u32;
-        let high_half = platform::read_u32(platform::read_u32(EN82_DAT_8042A078) as usize + 4);
+        let mask = platform::read_u16(DATA_80429D18) as u32;
+        let high_half = platform::read_u32(platform::read_u32(DATA_8042A078) as usize + 4);
         if (high_half & mask) == 0 {
-            platform::write_u32(this + 0x5DC, 0);
+            switch.set_visible(0);
             commit = false;
         }
     }
     if commit {
-        platform::write_u32(this + 0x5DC, 1);
-        call1(FN_8008C330, (this + 0x148) as u32);
+        switch.set_visible(1);
+        call1(D_CC_ENTRY, switch.unk_148_addr());
     }
-    write_f32(this + 0x320, read_f32(crate::platform::rel(W97_DAT_80B31D00)));
-    write_f32(this + 0x324, read_f32(crate::platform::rel(W97_DAT_80B31D04)));
+    switch.set_unk_320(read_f32(crate::platform::rel(FLOAT_A)));
+    switch.set_unk_324(read_f32(crate::platform::rel(FLOAT_B)));
 }
