@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DaLiftRemoconMain};
 
 
 // ---------------------------------------------------------------------------
@@ -296,8 +297,8 @@ pub unsafe fn fn_800440c0(owner: u32, mask: usize) -> u32 {
 /// kept because the original emits it even though it can never be zero.
 pub unsafe fn fn_80044390(this: usize, destroy: i32) -> usize {
     if this != 0 {
-        if this + 0x3D0 != 0 {
-            platform::call2(W72_MEMBER_STOP_800DAE00, (this + 0x3D0) as u32, 0);
+        if this + DaLiftRemoconMain::OFFSET_RIDE_CTR != 0 {
+            platform::call2(W72_MEMBER_STOP_800DAE00, (this + DaLiftRemoconMain::OFFSET_RIDE_CTR) as u32, 0);
         }
         platform::call2(W72_MEMBER_RESET_800671B0, this as u32, 0);
         if destroy > 0 {
