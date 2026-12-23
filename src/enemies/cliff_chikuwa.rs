@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnCliffChikuwa};
+use crate::game::layouts::{CliffChikuwaChild, DActor, DaEnCliffChikuwa};
 
 /// Module data at `0x80B2_C268`.
 const DATA_80B2C268: usize = 0x80B2_C268;
@@ -401,13 +401,15 @@ pub unsafe fn fn_80a395a0(this: usize) -> u32 {
     let mut node = crate::game::layouts::DaEnCliffChikuwa::at(this as usize).unk_5c0() as usize;
     while node != 0 {
         let child = platform::read_u32(node + 4) as usize;
+        let child_obj = CliffChikuwaChild::at(child as usize);
+        let child_act = DActor::at(child as usize);
         if child != 0 {
-            if platform::read_u8(child + 0x38C) == 1
-                && platform::read_u32(child + 0x1090) != 3
+            if child_act.kind() == 1
+                && child_obj.unk_1090() != 3
             {
                 result = 1;
             }
-            if platform::read_u8(child + 0x38C) == 2 {
+            if child_act.kind() == 2 {
                 result = 1;
             }
         }
