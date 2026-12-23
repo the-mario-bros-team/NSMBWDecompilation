@@ -9,10 +9,11 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnNoko};
-use crate::game::layouts::{DActorMultiState, DEn, FBase};
+use crate::game::layouts::{DActorMultiState, FBase};
 
 /// `daEnShell_c::createShell( const char*, const char*, const char*, const char*, float )`.
 const DA_EN_SHELL_CREATE_SHELL: usize = 0x8003_81B0;
@@ -1910,7 +1911,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     let y = body.pos().y();
     let old_z = body.pos().z();
 
-    platform::write_u32(this + 0x4FC, platform::read_u32(this + 0x4FC) | 0x1_0000);
+    DEn::at(this).set_unk_4fc(DEn::at(this).unk_4fc() | 0x1_0000);
     act.set_facing(side);
     platform::write_u8(this + 0x391, other);
     body.angle().set_y(yaw as i16);
@@ -1944,7 +1945,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
 
     write_f32(koopa.cc_dat_addr() as usize, ro_f32(F_0_2));
     write_f32(this + 0x5F4, ro_f32(F_8_2));
-    write_f32(this + 0x5F8, ro_f32(F_9));
+    DEn::at(this).set_unk_5f8((ro_f32(F_9)).to_bits());
     write_f32(this + 0x5FC, ro_f32(F_8_3));
     platform::write_u8(this + 0x600, 3);
     platform::write_u8(this + 0x601, 0);

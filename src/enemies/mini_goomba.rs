@@ -8,8 +8,9 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnBeansKuribo};
-use crate::game::layouts::{BeansKuriboHit, DActorMultiState, DBase, DBaseActor, DEn};
+use crate::game::layouts::{BeansKuriboHit, DActorMultiState, DBase, DEn};
 
 /// `daPlBase_c::onFollowMameKuribo( void )`.
 const DA_PL_BASE_ON_FOLLOW_MAME_KURIBO: usize = 0x8005_7C40;
@@ -260,7 +261,7 @@ pub unsafe fn da_en_beans_kuribo_initialize_state_around(this: usize) {
     let index = (kuribo.player_slot() as i8) as i32 as u32;
     let player = call1(DA_PY_MNG_GET_PLAYER, index) as usize;
 
-    let player_y = read_f32(player + 0xB0);
+    let player_y = DBaseActor::at(player).pos().y();
     let mut best = (player_y - body.pos().y()).abs();
     kuribo.set_hop_height(best);
 
@@ -337,9 +338,9 @@ pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
     let owner = platform::read_u32(this);
     let slot = kuribo.player_slot() as i8;
     let player = call1(DA_PY_MNG_GET_PLAYER, slot as i32 as u32) as usize;
-    let px = read_f32(player + 0xAC);
-    let py = read_f32(player + 0xB0);
-    let pz = read_f32(player + 0xB4);
+    let px = DBaseActor::at(player).pos().x();
+    let py = DBaseActor::at(player).pos().y();
+    let pz = DBaseActor::at(player).pos().z();
 
     // 1. hop integrator + target height.
     kuribo.set_hop_height(kuribo.hop_height() + kuribo.hop_velocity());

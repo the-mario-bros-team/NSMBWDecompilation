@@ -6,7 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnHnswich};
+use crate::game::layouts::{DaEnHnswich};
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `daPyMng_c::getYoshi( int )`.
@@ -1420,12 +1421,12 @@ pub unsafe fn hnswich_contact_set_slot_flag_or_toucher_speed_y_80a77760(owner: u
             .wrapping_add((id as isize * 2) as usize);
 
         if platform::read_u16(slot) == 0 {
-            if platform::read_i32(actor + 0x874) == 1 {
+            if (DaEnHnswich::at(actor).side() as i32) == 1 {
                 platform::write_u16(slot, 1);
                 DBaseActor::at(toucher).speed().set_y(ro_f32(F_NEG_3));
             } else {
                 platform::write_u16(slot, 1);
-                platform::write_u16(actor + 0x89C, 1);
+                DaEnHnswich::at(actor).set_contact_flag(1);
             }
         }
     } else if state == 3 {

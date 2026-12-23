@@ -10,6 +10,7 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{PodobooModelRec};
 use crate::game::layouts::{BubbleTail, DActor, DBaseActor, DaEnBubble};
 
 /// `dEn_c::iceballInvalid( dCc_c*, dCc_c* )`.
@@ -471,12 +472,12 @@ pub unsafe fn s_f_state_id_da_en_bubble_finalize_state(param_1: u32, param_2: u3
 /// receiver is inferred from the dropped argument.
 pub unsafe fn podoboo_construct_model_record_80a2d940(this: usize) -> usize {
     call1(MDL_CT, this as u32);
-    platform::write_u32(this + 0x40, ANM_BASE_VTABLE as u32);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
+    PodobooModelRec::at(this).set_vtable(ANM_BASE_VTABLE as u32);
+    PodobooModelRec::at(this).set_unk_44(0);
+    PodobooModelRec::at(this).set_unk_48(0);
     call1(M_ALLOCATOR_CT, (this + 0x4C) as u32);
-    platform::write_u32(this + 0x68, 0);
-    platform::write_u32(this + 0x40, W92_VT_80329578);
+    PodobooModelRec::at(this).set_unk_68(0);
+    PodobooModelRec::at(this).set_vtable(W92_VT_80329578);
     this
 }
 

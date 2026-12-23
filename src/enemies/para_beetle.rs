@@ -8,8 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnPataMet};
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor, EffectManager};
 use super::common_ag::*;
 use crate::platform::rel;
@@ -292,24 +292,24 @@ pub unsafe fn para_beetle_create_body_model_80ae0560(this: usize) {
 pub unsafe fn para_beetle_set_phase_anim_80ae06d0(frame: f64, actor: usize, phase: u32) {
     let clip = GuestLocal::new([call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (actor + 0x544) as u32,
+        DaEnPataMet::at(actor).res_file_addr(),
         platform::read_u32(rel(W89_PTR_PHASE_CLIPS) + 4 * phase as usize),
     )]);
     call4(
         ANM_CHR_SET_ANM,
-        (actor + 0x588) as u32,
-        (actor + 0x548) as u32,
+        DaEnPataMet::at(actor).anm_addr(),
+        DaEnPataMet::at(actor).model_addr(),
         clip.as_ptr() as u32,
         platform::read_u32(rel(W89_PHASE_FLAGS) + 4 * phase as usize),
     );
     call3_f64(
         MDL_SET_ANM,
         frame,
-        (actor + 0x548) as u32,
-        (actor + 0x588) as u32,
+        DaEnPataMet::at(actor).model_addr(),
+        DaEnPataMet::at(actor).anm_addr(),
     );
-    call2_f64(BANM_SET_RATE, ro_f32(F_1) as f64, (actor + 0x588) as u32);
-    platform::write_u32(actor + 0x81C, phase);
+    call2_f64(BANM_SET_RATE, ro_f32(F_1) as f64, DaEnPataMet::at(actor).anm_addr());
+    DaEnPataMet::at(actor).set_phase(phase);
 }
 
 /// Plays the contact sound for one player touching one contact slot. It does nothing for a null

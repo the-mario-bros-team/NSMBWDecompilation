@@ -29643,6 +29643,45 @@ impl PataEffect {
     #[inline] pub unsafe fn set_unk_124(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_124, v) }
 }
 
+/// `PlayerSlotRec_c`
+#[derive(Clone, Copy)]
+pub struct PlayerSlotRec { pub addr: u32 }
+impl PlayerSlotRec {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_24: usize = 0x24;
+    #[inline] pub unsafe fn unk_24(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_24) }
+    #[inline] pub unsafe fn set_unk_24(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_24, v) }
+    pub const OFFSET_UNK_2C: usize = 0x2c;
+    #[inline] pub unsafe fn unk_2c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_2C) }
+    #[inline] pub unsafe fn set_unk_2c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_2C, v) }
+    pub const OFFSET_UNK_94: usize = 0x94;
+    #[inline] pub unsafe fn unk_94(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_UNK_94) }
+    #[inline] pub unsafe fn set_unk_94(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_UNK_94, v) }
+}
+
+/// `PodobooModelRec_c`
+#[derive(Clone, Copy)]
+pub struct PodobooModelRec { pub addr: u32 }
+impl PodobooModelRec {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_VTABLE: usize = 0x40;
+    #[inline] pub unsafe fn vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VTABLE) }
+    #[inline] pub unsafe fn set_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VTABLE, v) }
+    pub const OFFSET_UNK_44: usize = 0x44;
+    #[inline] pub unsafe fn unk_44(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_44) }
+    #[inline] pub unsafe fn set_unk_44(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_44, v) }
+    pub const OFFSET_UNK_48: usize = 0x48;
+    #[inline] pub unsafe fn unk_48(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_48) }
+    #[inline] pub unsafe fn set_unk_48(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_48, v) }
+    pub const OFFSET_UNK_68: usize = 0x68;
+    #[inline] pub unsafe fn unk_68(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_68) }
+    #[inline] pub unsafe fn set_unk_68(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_68, v) }
+}
+
 /// `PolterContact_c`
 #[derive(Clone, Copy)]
 pub struct PolterContact { pub addr: u32 }
@@ -159947,6 +159986,21 @@ mod tests {
         assert_eq!(PataEffect::OFFSET_UNK_11D, 0x11d);
         assert_eq!(PataEffect::OFFSET_UNK_120, 0x120);
         assert_eq!(PataEffect::OFFSET_UNK_124, 0x124);
+    }
+
+    #[test]
+    fn player_slot_rec_c_layout() {
+        assert_eq!(PlayerSlotRec::OFFSET_UNK_24, 0x24);
+        assert_eq!(PlayerSlotRec::OFFSET_UNK_2C, 0x2c);
+        assert_eq!(PlayerSlotRec::OFFSET_UNK_94, 0x94);
+    }
+
+    #[test]
+    fn podoboo_model_rec_c_layout() {
+        assert_eq!(PodobooModelRec::OFFSET_VTABLE, 0x40);
+        assert_eq!(PodobooModelRec::OFFSET_UNK_44, 0x44);
+        assert_eq!(PodobooModelRec::OFFSET_UNK_48, 0x48);
+        assert_eq!(PodobooModelRec::OFFSET_UNK_68, 0x68);
     }
 
     #[test]

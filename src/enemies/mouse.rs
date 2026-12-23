@@ -10,7 +10,10 @@
 use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnMouse};
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{FBase};
+use crate::game::layouts::{DaEnMouse};
+use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DEn, MouseContact};
 
 /// `dActor_c::HasamareBgCheck( void )`.
@@ -169,9 +172,9 @@ pub unsafe fn da_en_mouse_initialize_state_panic_turn(this: usize) {
 pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let mouse = DaEnMouse::at(this);
-    let id = platform::read_u32(this);
+    let id = FBase::at(this).id();
     let mut record = GuestLocal::new([0u32; 2]);
-    call2(D_AUDIO_CVT_SND_OBJCT_POS, record.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(D_AUDIO_CVT_SND_OBJCT_POS, record.as_mut_ptr() as u32, DBaseActor::at(this).pos().addr);
     call6(
         W130_FN_80198870,
         platform::read_u32(W130_PTR_80429D5C),
@@ -189,8 +192,8 @@ pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
 
     // 0x80ACC5B4: the swing entry selected by the direction byte.
     let x = pos.x();
-    let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(this + 0x5D0 + 2 * index)) as i16);
+    let index = DActor::at(this).facing() as usize;
+    DBaseActor::at(this).angle().set_y((platform::read_u16(this + 0x5D0 + 2 * index)) as i16);
     let mut clamped = false;
     if x <= ro_f32(F_264) {
         pos.set_x(ro_f32(F_264));
@@ -198,19 +201,19 @@ pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
     }
 
     call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
-    let flag = call1(D_BC_IS_FOOT, (this + 0x1EC) as u32);
+    let flag = call1(D_BC_IS_FOOT, DActor::at(this).bc().addr);
     call2(rel(W130_FN_80ACAE70), this as u32, flag);
     if flag != 0 {
         let counter = mouse.anim_counter();
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ro_f32(F_0_2));
+        DBaseActor::at(this).speed().set_y(ro_f32(F_0_2));
         if counter != 0xFFFF {
             mouse.set_anim_counter(counter + 1);
         }
     }
     call2(
         D_BC_CHECK_HEAD,
-        (this + 0x1EC) as u32,
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        DActor::at(this).bc().addr,
+        DActor::at(this).bc().unk_88(),
     );
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
     if clamped {
@@ -221,7 +224,7 @@ pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
     call1(rel(W130_FN_80ACB330), this as u32);
     let mut side = GuestLocal::new([0u32; 1]);
     if call2(rel(W130_FN_80ACB280), this as u32, side.as_mut_ptr() as u32) != 0 {
-        if crate::game::layouts::DActor::at(this as usize).facing() as u32 == side[0] {
+        if DActor::at(this).facing() as u32 == side[0] {
             w130_state_call(this, rel(STATE_PANIC_TURN));
         } else {
             w130_state_call(this, rel(STATE_PANIC_RUN));
@@ -229,7 +232,7 @@ pub unsafe fn da_en_mouse_execute_state_walk(this: usize) {
     } else if call2(
         rel(W130_FN_80ACB430),
         this as u32,
-        crate::game::layouts::DActor::at(this as usize).facing() as u32,
+        DActor::at(this).facing() as u32,
     ) != 0
     {
         w130_state_call(this, rel(STATE_TURN));
@@ -275,15 +278,15 @@ pub unsafe fn da_en_mouse_execute_state_turn(this: usize) {
     }
 
     call1(D_EN_EN_BG_CHECK_FOOT, this as u32);
-    let body = call1(D_BC_IS_FOOT, (this + 0x1EC) as u32) as usize;
+    let body = call1(D_BC_IS_FOOT, DActor::at(this).bc().addr) as usize;
     call2(rel(W131_FN_80ACAE70), this as u32, body as u32);
     if body != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(ro_f32(F_0_2));
+        DBaseActor::at(this).speed().set_y(ro_f32(F_0_2));
     }
     call2(
         D_BC_CHECK_HEAD,
-        (this + 0x1EC) as u32,
-        crate::game::layouts::DActor::at(this as usize).bc().unk_88(),
+        DActor::at(this).bc().addr,
+        DActor::at(this).bc().unk_88(),
     );
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
     if clamped {
@@ -301,14 +304,14 @@ pub unsafe fn da_en_mouse_execute_state_turn(this: usize) {
     ) != 0
     {
         // 0x80ACC828: `xoris r0,r3,1` flips the low bit of the side byte.
-        let side = crate::game::layouts::DActor::at(this as usize).facing();
+        let side = DActor::at(this).facing();
         if side as u32 != side_out[0] {
-            crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
+            DActor::at(this).set_facing(side ^ 1);
         }
         w130_state_call(this, rel(STATE_PANIC_TURN));
     } else {
         // 0x80ACC860: `lha` from the two-entry table indexed by the side byte.
-        let index = crate::game::layouts::DActor::at(this as usize).facing() as usize;
+        let index = DActor::at(this).facing() as usize;
         let target = read_i16(this + 0x5D0 + index * 2);
         if call3(
             S_LIB_CHASE_ANGLE,
@@ -519,7 +522,7 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         return;
     }
 
-    let sub = w141_vcall0((other + 0x394) as u32, 0x28) as usize;
+    let sub = w141_vcall0(DActorMultiState::at(other).state_mgr_addr(), 0x28) as usize;
     if w141_vcall1(sub as u32, 0x14, rel(STATE_WALK)) != 0 {
         let mut position = GuestLocal::new([0u8; 16]);
         call2(
@@ -537,7 +540,7 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
             0,
         );
     } else {
-        let sub = w141_vcall0((other + 0x394) as u32, 0x28) as usize;
+        let sub = w141_vcall0(DActorMultiState::at(other).state_mgr_addr(), 0x28) as usize;
         if w141_vcall1(sub as u32, 0x14, rel(STATE_PANIC_RUN)) != 0 {
             let mut position = GuestLocal::new([0u8; 16]);
             call2(
@@ -557,20 +560,20 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         }
     }
 
-    if mouse.clip_index() != platform::read_u8(other + 0x5D7) {
+    if mouse.clip_index() != DaEnMouse::at(other).clip_index() {
         call5_f64x2(
             rel(0x80AC_ADD0),
             ro_f32(F_0) as f64,
             ro_f32(F_1) as f64,
             this as u32,
-            platform::read_u8(other + 0x5D7) as u32,
+            DaEnMouse::at(other).clip_index() as u32,
             0,
         );
     }
 
     let holder = this + 0x548;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
-    crate::game::layouts::DActor::at(this as usize).set_facing(platform::read_u8(other + 0x348));
+    crate::game::layouts::DActor::at(this as usize).set_facing(DActor::at(other).facing());
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
@@ -1087,7 +1090,7 @@ pub unsafe fn mouse_is_in_walk_turn_or_panic_state_80acaed0(this: usize) -> u32 
 /// # Confidence
 /// high - the mask, the walk and the byte test are literal.
 pub unsafe fn mouse_is_side_flagged_in_chain_80acb430(this: usize, slot: usize) -> u32 {
-    if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & ((0x15u64 << ((slot as u32 & 0xFF) & 63)) as u32)) != 0 {
+    if (DActor::at(this).bc().unk_88() & ((0x15u64 << ((slot as u32 & 0xFF) & 63)) as u32)) != 0 {
         return 1;
     }
     let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
@@ -1096,7 +1099,7 @@ pub unsafe fn mouse_is_side_flagged_in_chain_80acb430(this: usize, slot: usize) 
         if link == 0 {
             return 0;
         }
-        if platform::read_u8(link as usize + 0x5D6) != 0 {
+        if DaEnMouse::at(link as usize).side_flag() != 0 {
             return 1;
         }
         node = platform::read_u32(link as usize + 0x5C4 + slot * 4);
@@ -1545,7 +1548,7 @@ pub unsafe fn mouse_relink_chain_slot_80acb130(this: usize, object: u32, slot: u
         let hit = platform::in_frame(rel(0x80AC_B000u32), || mouse_try_resolve_chain_member_80acb000(node as usize));
         if hit != 0 {
             let hit = hit as usize;
-            platform::write_u32(hit + 0x5C0, head);
+            DaEnMouse::at(hit).set_chain_head(head);
             platform::write_u32(hit + 0x5C4 + other * 4, other_prev);
             switch_state(hit, rel(STATE_SLAVE_2) as usize);
             other_prev = node;
@@ -1589,7 +1592,7 @@ pub unsafe fn mouse_set_chain_speeds_toward_anchor_80acb330(this: usize) {
     for slot in 0..2usize {
         let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
         let step = steps[slot];
-        let mut anchor = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+        let mut anchor = DBaseActor::at(this).pos().x();
         loop {
             let hit = platform::in_frame(rel(0x80AC_B000u32), || mouse_try_resolve_chain_member_80acb000(node as usize));
             if hit == 0 {
@@ -1597,7 +1600,7 @@ pub unsafe fn mouse_set_chain_speeds_toward_anchor_80acb330(this: usize) {
             }
             let hit = hit as usize;
             anchor += step;
-            let x = read_f32(hit + 0xAC);
+            let x = DBaseActor::at(hit).pos().x();
             let mut speed = anchor - x;
             // observed: `fcmpo` then `fmr f1,f30` (`f30` = `0x80B306A8` = -3.0)
             // and `fmr f1,f31` (`f31` = `0x80B306C0` = +3.0).
@@ -1606,7 +1609,7 @@ pub unsafe fn mouse_set_chain_speeds_toward_anchor_80acb330(this: usize) {
             } else if speed > 3.0 {
                 speed = 3.0;
             }
-            write_f32(hit + 0xE8, speed);
+            DBaseActor::at(hit).speed().set_x(speed);
             node = platform::read_u32(hit + 0x5C4 + slot * 4);
             anchor = x + speed;
         }
@@ -1655,7 +1658,7 @@ pub unsafe fn mouse_spawn_chain_members_80acb4b0(this: usize, count: u32) {
         );
         if obj != 0 {
             platform::in_frame(rel(0x80AC_B130u32), || mouse_relink_chain_slot_80acb130(obj as usize, head, other));
-            head = platform::read_u32(obj as usize + 0x5C0);
+            head = DaEnMouse::at(obj as usize).chain_head();
         }
         i += 1;
     }

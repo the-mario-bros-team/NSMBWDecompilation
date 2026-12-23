@@ -13,9 +13,26 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DBaseActor, DEn, DaEnJellyFish, DaEnJellyFishLight, FBase,
-};
+use crate::game::layouts::{DBase};
+
+/// `m3d::anmTexPat_c::checkFrame( float, long ) const`.
+const ANM_TEX_PAT_CHECK_FRAME: usize = 0x8016_6F30;
+/// `m3d::anmTexSrt_c::getFrameMax( long ) const`.
+const ANM_TEX_SRT_GET_FRAME_MAX: usize = 0x8016_7B80;
+/// `m3d::bmdl_c::setTevColor( unsigned long, _GXTevRegID, _GXColor, bool )`.
+const BMDL_SET_TEV_COLOR: usize = 0x8016_85E0;
+/// `m3d::scnLeaf_c::setPriorityDraw( int, int )`.
+const SCN_LEAF_SET_PRIORITY_DRAW: usize = 0x8016_A2A0;
+/// `mHeapAllocator_c::adjustFrmHeap( void )`.
+const M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP: usize = 0x8016_A8E0;
+/// `nw4r::g3d::ResMdl::GetResMat( const char* ) const`.
+const RES_MDL_GET_RES_MAT_8023B760: usize = 0x8023_B760;
+/// `nw4r::g3d::ScnMdl::CopiedMatAccess::GetResTexSrt( bool )`.
+const COPIED_MAT_ACCESS_GET_RES_TEX_SRT: usize = 0x8025_C470;
+/// `nw4r::g3d::ScnMdl::CopiedMatAccess::__ct( nw4r::g3d::ScnMdl*, unsigned long )`.
+const COPIED_MAT_ACCESS_CT: usize = 0x8025_C660;
+use super::common_ag::*;
+use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnJellyFish, DaEnJellyFishLight, FBase};
 use crate::platform::rel;
 
 // Constants the code reads from the module's data (values in the comments), and the addresses of
@@ -173,7 +190,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         jelly.set_unk_8c4(ro_f32(F15));
     }
 
-    call1(FN_800955F0, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     let state = DActor::at(actor).action_state();
     if state == 1 {
@@ -201,7 +218,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
     } else if state == 3 {
         if jelly.brake_speed().abs() < speed.y().abs() {
             speed.set_y(speed.y() + jelly.brake_accel());
-            if call1(FN_80169020, jelly.body_anim_addr()) != 0
+            if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0
                 && !jelly.stroke_clip_bound()
             {
                 play_body_clip(
@@ -217,7 +234,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         } else {
             // observed: the clip frame is compared to `+0x5AC - 1.0`; the
             // export round-trips the subtraction through `float`.
-            let frame = call1_ret_f32(FN_80168080, jelly.body_anim_addr()) as f64;
+            let frame = call1_ret_f32(BANM_GET_FRAME, jelly.body_anim_addr()) as f64;
             let expected =
                 ((jelly.body_anim_end() as f64) - ro_f32(ONE) as f64) as f32;
             if frame == expected as f64 {
@@ -233,7 +250,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
                 DActor::at(actor).set_action_state(4);
             }
         }
-    } else if state == 4 && call1(FN_80169020, jelly.body_anim_addr()) != 0 {
+    } else if state == 4 && call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0 {
         speed.set_y(ro_f32(ZERO));
         change_actor_state(actor, STATE_WAIT);
     }
@@ -331,7 +348,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
         platform::in_frame(rel(0x80A8_D970u32), || jellybeam_update_has_target_and_eye_80a8d970(actor));
     }
 
-    call1(FN_800955F0, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
     let state = DActor::at(actor).action_state();
     if state == 1 {
@@ -367,7 +384,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
             jelly.set_brake_accel((ro_f32(TWO) * rate * diff + diff * diff)
                     / (ro_f32(TWO) * gap));
         }
-        let frame = call2_ret_f32(FN_80167B80, jelly.light().mask_anim_addr(), 0);
+        let frame = call2_ret_f32(ANM_TEX_SRT_GET_FRAME_MAX, jelly.light().mask_anim_addr(), 0);
         jellybeam_set_light_blend_params_80a8c3b0(
             ((frame as f64) - ro_f32(ONE) as f64) as f32 as f64,
             ro_f32(F2_4) as f64,
@@ -378,7 +395,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
     } else if state == 3 {
         if jelly.brake_speed().abs() < speed.y().abs() {
             speed.set_y(speed.y() + jelly.brake_accel());
-            if call1(FN_80169020, jelly.body_anim_addr()) != 0
+            if call1(FANM_IS_STOP, jelly.body_anim_addr()) != 0
                 && !jelly.stroke_clip_bound()
             {
                 play_body_clip(
@@ -453,7 +470,7 @@ pub unsafe fn da_en_jelly_fish_initialize_state_wait(actor: usize) {
         ANIM_BLEND_FRAMES,
     );
 
-    let countdown = call1(FN_800B2ED0, 200) as i32 + 100;
+    let countdown = call1(D_GAME_COM_GET_RANDOM, 200) as i32 + 100;
     jelly.set_wait_timer(countdown as u32);
     jelly.dive_origin().set_x(pos.x());
     jelly.dive_origin().set_y(pos.y());
@@ -552,33 +569,33 @@ pub unsafe fn da_en_jelly_fish_execute_state_wait(actor: usize) {
 pub unsafe fn da_en_jelly_fish_initialize_state_die_fall(actor: usize) {
     let speed = DBaseActor::at(actor).speed();
     let jelly = DaEnJellyFish::at(actor);
-    let mut clip = call2(FN_8023A0B0, jelly.res_file_addr(), rel(CLIP_SWIM_UP_START) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, jelly.res_file_addr(), rel(CLIP_SWIM_UP_START) as u32);
     let mut clip_word = GuestLocal::new(clip);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         jelly.body_anim_addr(),
         jelly.model_addr(),
         clip_word.as_mut_ptr() as u32,
         1,
     );
     call2_f64(
-        FN_801680E0,
+        BANM_SET_RATE,
         ro_f32(ZERO) as f64,
         jelly.body_anim_addr(),
     );
     call2_f64(
-        FN_80168FE0,
+        FANM_SET_FRAME,
         ro_f32(F23) as f64,
         jelly.body_anim_addr(),
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ANIM_BLEND_FRAMES) as f64,
         jelly.model_addr(),
         jelly.body_anim_addr(),
     );
 
-    call1(FN_800A16A0, actor as u32);
+    call1(D_EN_INITIALIZE_STATE_DIE_FALL, actor as u32);
 
     DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(DAT_8042C1B8)));
     speed.set_x(DEn::at(actor).death_speed_x());
@@ -638,31 +655,31 @@ pub unsafe fn jellybeam_update_has_target_and_eye_80a8d970(actor: usize) {
         }
     } else {
         jelly.set_eye_mode(1);
-        let clip = call2(FN_8023A200, jelly.res_file_addr(), rel(CLIP_EYE_SEARCH) as u32);
+        let clip = call2(RES_FILE_GET_RES_ANM_TEX_PAT, jelly.res_file_addr(), rel(CLIP_EYE_SEARCH) as u32);
         let mut clip_word = GuestLocal::new(clip);
         call5(
-            FN_80166BD0,
+            ANM_TEX_PAT_SET_ANM,
             jelly.eye_anim_addr(),
             jelly.model_addr(),
             clip_word.as_mut_ptr() as u32,
             0,
             4,
         );
-        call3(FN_80166F40, jelly.eye_anim_addr(), 1, 0);
+        call3(ANM_TEX_PAT_SET_PLAY_MODE, jelly.eye_anim_addr(), 1, 0);
         call3_f64(
-            FN_80166F10,
+            ANM_TEX_PAT_SET_RATE,
             ro_f32(ZERO) as f64,
             jelly.eye_anim_addr(),
             0,
         );
         call3_f64(
-            FN_80166EF0,
+            ANM_TEX_PAT_SET_FRAME,
             ro_f32(ZERO) as f64,
             jelly.eye_anim_addr(),
             0,
         );
         call3_f64(
-            FN_80169F80,
+            MDL_SET_ANM,
             ro_f32(ZERO) as f64,
             jelly.model_addr(),
             jelly.eye_anim_addr(),
@@ -695,7 +712,7 @@ pub unsafe fn jellybeam_update_has_target_and_eye_80a8d970(actor: usize) {
 pub unsafe fn jellybeam_is_target_within_200_80a8dae0(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
-    let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
+    let target = call1(DA_PY_MNG_GET_PLAYER, jelly.target_slot() as u32) as usize;
     if target == 0
         || ro_f32(F200)
             <= (DBaseActor::at(target).pos().y() - pos.y()).abs()
@@ -737,7 +754,7 @@ pub unsafe fn jellybeam_search_player_below_80a8db70(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     if jelly.target_locked() {
-        let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
+        let target = call1(DA_PY_MNG_GET_PLAYER, jelly.target_slot() as u32) as usize;
         if target != 0
             && DBaseActor::at(target).pos().y()
                 < pos.y() - ro_f32(F25)
@@ -756,7 +773,7 @@ pub unsafe fn jellybeam_search_player_below_80a8db70(actor: usize) -> u32 {
         {
             continue;
         }
-        let candidate = call1(FN_8005F900, index) as usize;
+        let candidate = call1(DA_PY_MNG_GET_PLAYER, index) as usize;
         if candidate == 0 {
             continue;
         }
@@ -774,7 +791,7 @@ pub unsafe fn jellybeam_search_player_below_80a8db70(actor: usize) -> u32 {
             < (ro_f32(F48) as f64);
 
         if below && near_y && near_x {
-            let vtable = platform::read_u32(candidate + 0x60) as usize;
+            let vtable = DBase::at(candidate).unk_60() as usize;
             let name = call1(
                 platform::read_u32(vtable + 0x6C) as usize,
                 candidate as u32,
@@ -812,7 +829,7 @@ pub unsafe fn jellybeam_search_player_below_80a8db70(actor: usize) -> u32 {
 pub unsafe fn jellybeam_copy_target_pos_80a8dd20(out: usize, actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if jelly.target_slot() >= 0 {
-        let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
+        let target = call1(DA_PY_MNG_GET_PLAYER, jelly.target_slot() as u32) as usize;
         if target != 0 {
             platform::write_u32(out, DBaseActor::at(target).pos().x().to_bits());
             platform::write_u32(out + 4, DBaseActor::at(target).pos().y().to_bits());
@@ -846,13 +863,13 @@ pub unsafe fn jellybeam_copy_target_pos_80a8dd20(out: usize, actor: usize) {
 pub unsafe fn jellybeam_step_eyes_toward_center_80a8dd80(actor: usize) -> u32 {
     let jelly = DaEnJellyFish::at(actor);
     let yaw = call3_f64_f64(
-        FN_8015F470,
+        S_LIB_CHASE,
         ro_f32(ZERO) as f64,
         ro_f32(EYE_YAW_STEP) as f64,
         (actor + DaEnJellyFish::OFFSET_EYE_YAW) as u32,
     );
     let pitch = call3_f64_f64(
-        FN_8015F470,
+        S_LIB_CHASE,
         ro_f32(ZERO) as f64,
         ro_f32(EYE_PITCH_STEP) as f64,
         (actor + DaEnJellyFish::OFFSET_EYE_PITCH) as u32,
@@ -900,10 +917,10 @@ pub unsafe fn jellybeam_reset_eyes_80a8de20(actor: usize) {
     jelly.set_eye_timer(ro_f32(ZERO));
     jelly.set_eye_mode(0);
 
-    let clip = call2(FN_8023A200, jelly.res_file_addr(), rel(CLIP_EYE) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_TEX_PAT, jelly.res_file_addr(), rel(CLIP_EYE) as u32);
     let mut clip_word = GuestLocal::new(clip);
     call5(
-        FN_80166BD0,
+        ANM_TEX_PAT_SET_ANM,
         jelly.eye_anim_addr(),
         jelly.model_addr(),
         clip_word.as_mut_ptr() as u32,
@@ -911,20 +928,20 @@ pub unsafe fn jellybeam_reset_eyes_80a8de20(actor: usize) {
         4,
     );
     call3_f64(
-        FN_80166F10,
+        ANM_TEX_PAT_SET_RATE,
         ro_f32(ONE) as f64,
         jelly.eye_anim_addr(),
         0,
     );
     call3_f64(
-        FN_80166EF0,
+        ANM_TEX_PAT_SET_FRAME,
         ro_f32(ZERO) as f64,
         jelly.eye_anim_addr(),
         0,
     );
-    call3(FN_80166F40, jelly.eye_anim_addr(), 0, 0);
+    call3(ANM_TEX_PAT_SET_PLAY_MODE, jelly.eye_anim_addr(), 0, 0);
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ZERO) as f64,
         jelly.model_addr(),
         jelly.eye_anim_addr(),
@@ -1000,13 +1017,13 @@ pub unsafe fn jellybeam_aim_eyes_at_target_if_mode_1_80a8def0(actor: usize) {
         }
 
         call3_f64_f64(
-            FN_8015F470,
+            S_LIB_CHASE,
             out_yaw,
             ro_f32(EYE_YAW_STEP) as f64,
             (actor + DaEnJellyFish::OFFSET_EYE_YAW) as u32,
         );
         call3_f64_f64(
-            FN_8015F470,
+            S_LIB_CHASE,
             pitch,
             ro_f32(EYE_PITCH_STEP) as f64,
             (actor + DaEnJellyFish::OFFSET_EYE_PITCH) as u32,
@@ -1043,7 +1060,7 @@ pub unsafe fn jellybeam_aim_eyes_at_target_if_mode_1_80a8def0(actor: usize) {
 /// record layout is inferred from the two writes.
 pub unsafe fn jellybeam_write_eye_angles_to_material_80a8e0a0(yaw: f64, pitch: f64, actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
-    let mut material_word = GuestLocal::new(call1(FN_80168400, jelly.model_addr()));
+    let mut material_word = GuestLocal::new(call1(BMDL_GET_RES_MDL, jelly.model_addr()));
     let mut tag = GuestLocal::new([VT_802F8FF0 as u32]);
     let mut found = false;
     let holder = jelly.model_scn_obj() as usize;
@@ -1061,18 +1078,18 @@ pub unsafe fn jellybeam_write_eye_angles_to_material_80a8e0a0(yaw: f64, pitch: f
     let target = if found { holder } else { 0 };
 
     let material = call2(
-        FN_8023B760,
+        RES_MDL_GET_RES_MAT_8023B760,
         material_word.as_mut_ptr() as u32,
         rel(MATERIAL_EYE) as u32,
     ) as usize;
     let mut record = GuestLocal::new([0u32; 17]);
     call3(
-        FN_8025C660,
+        COPIED_MAT_ACCESS_CT,
         record.as_mut_ptr() as u32,
         target as u32,
         platform::read_u32(material + 0xC),
     );
-    let out = call2(FN_8025C470, record.as_mut_ptr() as u32, 0) as usize;
+    let out = call2(COPIED_MAT_ACCESS_GET_RES_TEX_SRT, record.as_mut_ptr() as u32, 0) as usize;
     platform::write_u32(out, platform::read_u32(out) & 0xFFFF_FFF7);
     write_f32(out + 20, yaw as f32);
     write_f32(out + 24, pitch as f32);
@@ -1104,24 +1121,24 @@ pub unsafe fn jellybeam_tick_eye_anim_timer_if_mode_0_80a8e190(actor: usize) {
     }
     if jelly.eye_timer() < ro_f32(ONE) {
         call3_f64(
-            FN_80166F10,
+            ANM_TEX_PAT_SET_RATE,
             ro_f32(ONE) as f64,
             jelly.eye_anim_addr(),
             0,
         );
         if call3_f64(
-            FN_80166F30,
+            ANM_TEX_PAT_CHECK_FRAME,
             ro_f32(ZERO) as f64,
             jelly.eye_anim_addr(),
             0,
         ) != 0
         {
-            let interval = call1_f64_ret_f32(FN_800B2F10, ro_f32(F150) as f64);
+            let interval = call1_f64_ret_f32(D_GAME_COM_RND_F, ro_f32(F150) as f64);
             jelly.set_eye_timer(interval);
         }
     } else {
         call3_f64(
-            FN_80166F10,
+            ANM_TEX_PAT_SET_RATE,
             ro_f32(ZERO) as f64,
             jelly.eye_anim_addr(),
             0,
@@ -1199,9 +1216,9 @@ pub unsafe fn jellybeam_ramp_glow_value_if_enabled_80a8e240(actor: usize) {
 /// high - the body is identical to [`delete_ivy_state_80a8b8d0`].
 pub unsafe fn s_f_state_virtual_id_da_en_jelly_fish_destruct(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -1231,9 +1248,9 @@ pub unsafe fn s_f_state_virtual_id_da_en_jelly_fish_destruct(state: usize, mode:
 /// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_jelly_fish_destruct`].
 pub unsafe fn jellybeam_destroy_state_id_and_free_if_requested_80a8e870(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -1315,9 +1332,8 @@ pub unsafe fn jellybeam_find_chain_node_with_passing_child_80a8e9d0(node: usize)
     let mut current = node;
     for _ in 0..5 {
         let parent = ChainNode::at(current).child() as usize;
-        let vtable = platform::read_u32(parent) as usize;
         if call1(
-            platform::read_u32(vtable + 0xC) as usize,
+            vmethod(parent, 0, 0xC),
             parent as u32,
         ) != 0
         {
@@ -1358,12 +1374,11 @@ pub unsafe fn jellybeam_find_chain_node_with_passing_child_80a8e9d0(node: usize)
 /// # Confidence
 /// high - the two string helpers and the compare are explicit.
 pub unsafe fn s_f_state_id_da_en_jelly_fish_is_same_name(this: usize, name: usize) -> bool {
-    let colon = call2(FN_802E1C40, name as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, name as u32, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
-    let vtable = platform::read_u32(this) as usize;
-    let own = call1(platform::read_u32(vtable + 0x20) as usize, this as u32) as usize;
-    let own_colon = call2(FN_802E1C40, own as u32, 0x3A) as usize;
-    call2(FN_802E1AB4, (own_colon + 1) as u32, tail as u32) == 0
+    let own = call1(vmethod(this, 0, 0x20), this as u32) as usize;
+    let own_colon = call2(STRRCHR, own as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, tail as u32) == 0
 }
 
 /// Forwards to the `0x802DCBFC` state destructor with a `+0x18` adjustor.
@@ -1440,30 +1455,27 @@ pub unsafe fn s_f_state_id_da_en_jelly_fish_finalize_state(param_1: u32, param_2
 pub unsafe fn jellybeam_set_light_anim_frames_and_call_virtual_14_80a8bfa0(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     call3_f64(
-        FN_80167B20,
+        ANM_TEX_SRT_SET_FRAME,
         light.blend_value() as f64,
         light.mask_anim_addr(),
         0,
     );
     call3_f64(
-        FN_80167B20,
+        ANM_TEX_SRT_SET_FRAME,
         light.blend_value() as f64,
         light.display_anim_addr(),
         0,
     );
-    let first_vtable = platform::read_u32(light.mask_anim_addr() as usize) as usize;
     call1(
-        platform::read_u32(first_vtable + 0x14) as usize,
+        vmethod(light.mask_anim_addr() as usize, 0, 0x14),
         light.mask_anim_addr(),
     );
-    let second_vtable = platform::read_u32(light.display_anim_addr() as usize) as usize;
     call1(
-        platform::read_u32(second_vtable + 0x14) as usize,
+        vmethod(light.display_anim_addr() as usize, 0, 0x14),
         light.display_anim_addr(),
     );
-    let third_vtable = platform::read_u32(light.fog_anim_addr() as usize) as usize;
     call1(
-        platform::read_u32(third_vtable + 0x14) as usize,
+        vmethod(light.fog_anim_addr() as usize, 0, 0x14),
         light.fog_anim_addr(),
     );
 }
@@ -1493,11 +1505,11 @@ pub unsafe fn jellybeam_place_light_models_80a8c030(actor: usize) {
         light.mask_pos().y().to_bits(),
         light.mask_pos().z().to_bits(),
     ]);
-    call3(FN_80064AF0, position.as_mut_ptr() as u32, 0, 1);
+    call3(D_ACTOR_CHANGE_POS_ANGLE, position.as_mut_ptr() as u32, 0, 1);
 
     let mut first = GuestLocal::new([0u32; 12]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
@@ -1505,36 +1517,36 @@ pub unsafe fn jellybeam_place_light_models_80a8c030(actor: usize) {
     );
     let mut second = GuestLocal::new([0u32; 12]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         light.fog_pos().x() as f64,
         light.fog_pos().y() as f64,
         light.fog_pos().z() as f64,
         second.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, light.mask_model_addr(), first.as_mut_ptr() as u32);
-    call2(FN_8016A170, light.display_model_addr(), first.as_mut_ptr() as u32);
-    call2(FN_8016A170, light.fog_model_addr(), second.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, light.mask_model_addr(), first.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, light.display_model_addr(), first.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, light.fog_model_addr(), second.as_mut_ptr() as u32);
 
     let mut scale = GuestLocal::new([ro_u32(ONE); 3]);
     call2(
-        FN_8016A150,
+        SCN_LEAF_SET_SCALE,
         light.mask_model_addr(),
         scale.as_mut_ptr() as u32,
     );
     call2(
-        FN_8016A150,
+        SCN_LEAF_SET_SCALE,
         light.display_model_addr(),
         scale.as_mut_ptr() as u32,
     );
     call2(
-        FN_8016A150,
+        SCN_LEAF_SET_SCALE,
         light.fog_model_addr(),
         scale.as_mut_ptr() as u32,
     );
-    call2(FN_8016A1A0, light.mask_model_addr(), 0);
-    call2(FN_8016A1A0, light.display_model_addr(), 0);
-    call2(FN_8016A1A0, light.fog_model_addr(), 0);
+    call2(SCN_LEAF_CALC, light.mask_model_addr(), 0);
+    call2(SCN_LEAF_CALC, light.display_model_addr(), 0);
+    call2(SCN_LEAF_CALC, light.fog_model_addr(), 0);
 }
 
 /// Draws the three light models while the block is visible.
@@ -1560,19 +1572,16 @@ pub unsafe fn jellybeam_call_virtual_14_on_light_models_if_visible_80a8c150(acto
     if !light.visible() {
         return;
     }
-    let first_vtable = platform::read_u32(light.mask_model_addr() as usize) as usize;
     call1(
-        platform::read_u32(first_vtable + 0x14) as usize,
+        vmethod(light.mask_model_addr() as usize, 0, 0x14),
         light.mask_model_addr(),
     );
-    let second_vtable = platform::read_u32(light.display_model_addr() as usize) as usize;
     call1(
-        platform::read_u32(second_vtable + 0x14) as usize,
+        vmethod(light.display_model_addr() as usize, 0, 0x14),
         light.display_model_addr(),
     );
-    let third_vtable = platform::read_u32(light.fog_model_addr() as usize) as usize;
     call1(
-        platform::read_u32(third_vtable + 0x14) as usize,
+        vmethod(light.fog_model_addr() as usize, 0, 0x14),
         light.fog_model_addr(),
     );
 }
@@ -1601,13 +1610,13 @@ pub unsafe fn jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     light.set_blend_value(ro_f32(ZERO));
     call3_f64(
-        FN_80167B20,
+        ANM_TEX_SRT_SET_FRAME,
         light.blend_value() as f64,
         light.mask_anim_addr(),
         0,
     );
     call3_f64(
-        FN_80167B20,
+        ANM_TEX_SRT_SET_FRAME,
         light.blend_value() as f64,
         light.display_anim_addr(),
         0,
@@ -1653,7 +1662,7 @@ pub unsafe fn jellybeam_fade_mask_light_out_80a8c210(actor: usize) {
     // observed: CONCAT31 keeps the top three bytes and replaces the low byte.
     colour[0] = (colour[0] & 0xFFFF_FF00) | ((light.alpha() as u32) & 0xFF);
     call5(
-        FN_801685E0,
+        BMDL_SET_TEV_COLOR,
         light.mask_model_addr(),
         0,
         1,
@@ -1699,7 +1708,7 @@ pub unsafe fn jellybeam_fade_mask_light_to_floor_100_80a8c290(actor: usize) {
 
     colour[0] = (colour[0] & 0xFFFF_FF00) | ((light.alpha() as u32) & 0xFF);
     call5(
-        FN_801685E0,
+        BMDL_SET_TEV_COLOR,
         light.mask_model_addr(),
         0,
         1,
@@ -1826,7 +1835,7 @@ pub unsafe fn da_en_jelly_fish_create(actor: usize) -> u32 {
     DBaseActor::at(actor).scale().set_y(f32::from_bits(one));
     DBaseActor::at(actor).scale().set_z(f32::from_bits(one));
 
-    let side = call2(FN_80096240, actor as u32, DBaseActor::at(actor).pos().addr) as u8;
+    let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, DBaseActor::at(actor).pos().addr) as u8;
     DActor::at(actor).set_facing(side);
     pos.set_z(ro_f32(SPAWN_Z));
     DBaseActor::at(actor).center_offset().set_x(ro_f32(ZERO));
@@ -1834,12 +1843,12 @@ pub unsafe fn da_en_jelly_fish_create(actor: usize) -> u32 {
     DBaseActor::at(actor).center_offset().set_z(ro_f32(ZERO));
 
     call3(
-        FN_8008C3E0,
+        D_CC_SET,
         DActor::at(actor).cc().addr,
         actor as u32,
         rel(ZERO_PAIR) as u32,
     );
-    call1(FN_8008C330, DActor::at(actor).cc().addr);
+    call1(D_CC_ENTRY, DActor::at(actor).cc().addr);
 
     let variant = FBase::at(actor).params() & 3;
     DActor::at(actor).visible_offset().set_x(ro_f32(ZERO));
@@ -1870,7 +1879,7 @@ pub unsafe fn da_en_jelly_fish_create(actor: usize) -> u32 {
     jelly.set_eye_mode(2);
     jelly.set_dive_depth(ro_f32(DIVE_DEPTH_UNIT) * depth as f32);
 
-    let seed = call1(FN_800B2ED0, 200);
+    let seed = call1(D_GAME_COM_GET_RANDOM, 200);
     jelly.set_unk_8bc(seed);
     jelly.set_unk_8c0(true);
     jelly.set_unk_8c4(ro_f32(F15));
@@ -1903,7 +1912,7 @@ pub unsafe fn da_en_jelly_fish_create(actor: usize) -> u32 {
 pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     call5(
-        FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         jelly.allocator_addr(),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48),
@@ -1912,17 +1921,17 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
     );
 
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         rel(MODEL_NAME) as u32, // "kurage"
         rel(PATH_ARCHIVE) as u32, // "g3d/kurage.brres"
     );
     platform::write_u32(jelly.res_file_addr() as usize, resource);
 
-    let model = call2(FN_80239E30, jelly.res_file_addr(), rel(MODEL_NAME) as u32);
+    let model = call2(RES_FILE_GET_RES_MDL, jelly.res_file_addr(), rel(MODEL_NAME) as u32);
     let mut model_word = GuestLocal::new(model);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         jelly.model_addr(),
         model_word.as_mut_ptr() as u32,
         jelly.allocator_addr(),
@@ -1930,13 +1939,13 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, jelly.model_addr());
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, jelly.model_addr());
 
-    let wait_clip = call2(FN_8023A0B0, jelly.res_file_addr(), rel(CLIP_WAIT) as u32);
+    let wait_clip = call2(RES_FILE_GET_RES_ANM_CHR, jelly.res_file_addr(), rel(CLIP_WAIT) as u32);
     let mut model_pair = GuestLocal::new(model);
     let mut wait_pair = GuestLocal::new(wait_clip);
     call5(
-        FN_801650D0,
+        ANM_CHR_CREATE,
         jelly.body_anim_addr(),
         model_pair.as_mut_ptr() as u32,
         wait_pair.as_mut_ptr() as u32,
@@ -1944,12 +1953,12 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
         0,
     );
 
-    let eye_clip = call2(FN_8023A200, jelly.res_file_addr(), rel(CLIP_EYE) as u32);
+    let eye_clip = call2(RES_FILE_GET_RES_ANM_TEX_PAT, jelly.res_file_addr(), rel(CLIP_EYE) as u32);
     jelly.set_eye_anim_res(eye_clip);
     let mut eye_model = GuestLocal::new(model);
     let mut eye_pair = GuestLocal::new(eye_clip);
     call6(
-        FN_80166830,
+        ANM_TEX_PAT_CREATE,
         jelly.eye_anim_addr(),
         eye_model.as_mut_ptr() as u32,
         eye_pair.as_mut_ptr() as u32,
@@ -1958,32 +1967,32 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
         1,
     );
     call3_f64(
-        FN_80166EF0,
+        ANM_TEX_PAT_SET_FRAME,
         ro_f32(ZERO) as f64,
         jelly.eye_anim_addr(),
         0,
     );
     call3_f64(
-        FN_80166F10,
+        ANM_TEX_PAT_SET_RATE,
         ro_f32(ZERO) as f64,
         jelly.eye_anim_addr(),
         0,
     );
-    call3(FN_80166F40, jelly.eye_anim_addr(), 0, 0);
+    call3(ANM_TEX_PAT_SET_PLAY_MODE, jelly.eye_anim_addr(), 0, 0);
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ZERO) as f64,
         jelly.model_addr(),
         jelly.eye_anim_addr(),
     );
     jelly.set_eye_timer(ro_f32(ZERO));
 
-    let second_clip = call2(FN_8023A270, jelly.res_file_addr(), rel(MODEL_NAME) as u32);
+    let second_clip = call2(RES_FILE_GET_RES_ANM_TEX_SRT, jelly.res_file_addr(), rel(MODEL_NAME) as u32);
     jelly.set_body_texture_res(second_clip);
     let mut second_model = GuestLocal::new(model);
     let mut second_pair = GuestLocal::new(second_clip);
     call6(
-        FN_80167420,
+        ANM_TEX_SRT_CREATE,
         jelly.body_texture_anim_addr(),
         second_model.as_mut_ptr() as u32,
         second_pair.as_mut_ptr() as u32,
@@ -1993,7 +2002,7 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
     );
     let mut second_word = GuestLocal::new(jelly.body_texture_res());
     call5(
-        FN_80167800,
+        ANM_TEX_SRT_SET_ANM,
         jelly.body_texture_anim_addr(),
         jelly.model_addr(),
         second_word.as_mut_ptr() as u32,
@@ -2001,17 +2010,17 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
         0,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ONE) as f64,
         jelly.model_addr(),
         jelly.body_texture_anim_addr(),
     );
 
-    let bgm_clip = call2(FN_8023A190, jelly.res_file_addr(), rel(CLIP_BGM) as u32);
+    let bgm_clip = call2(RES_FILE_GET_RES_ANM_CLR, jelly.res_file_addr(), rel(CLIP_BGM) as u32);
     let mut bgm_model = GuestLocal::new(model);
     let mut bgm_pair = GuestLocal::new(bgm_clip);
     call6(
-        FN_80165C30,
+        ANM_MAT_CLR_CREATE,
         jelly.bgm_anim_addr(),
         bgm_model.as_mut_ptr() as u32,
         bgm_pair.as_mut_ptr() as u32,
@@ -2020,15 +2029,14 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
         1,
     );
 
-    let model_vtable = platform::read_u32(jelly.model_addr() as usize) as usize;
     call2(
-        platform::read_u32(model_vtable + 0x18) as usize,
+        vmethod(jelly.model_addr() as usize, 0, 0x18),
         jelly.model_addr(),
         jelly.bgm_anim_addr(),
     );
     let mut bgm_word = GuestLocal::new(bgm_clip);
     call5(
-        FN_80165FD0,
+        ANM_MAT_CLR_SET_ANM,
         jelly.bgm_anim_addr(),
         jelly.model_addr(),
         bgm_word.as_mut_ptr() as u32,
@@ -2036,20 +2044,20 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
         1,
     );
     call3_f64(
-        FN_80166310,
+        ANM_MAT_CLR_SET_RATE,
         ro_f32(ZERO) as f64,
         jelly.bgm_anim_addr(),
         0,
     );
     call3_f64(
-        FN_801662F0,
+        ANM_MAT_CLR_SET_FRAME,
         ro_f32(ZERO) as f64,
         jelly.bgm_anim_addr(),
         0,
     );
 
     call2(rel(FN_80A8BD20), jelly.light().addr, jelly.allocator_addr());
-    call1(FN_800690E0, jelly.allocator_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, jelly.allocator_addr());
 
     let ring_vtable = platform::read_u32(jelly.unk_85c_addr() as usize) as usize;
     call3(
@@ -2058,7 +2066,7 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
         jelly.unk_840_addr(),
         2,
     );
-    call1(FN_8016A8E0, jelly.unk_840_addr());
+    call1(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, jelly.unk_840_addr());
 }
 
 /// Releases the model, the light block and the ring holder; returns 1.
@@ -2084,15 +2092,13 @@ pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
 /// high - the two vtable slots and the release call are explicit.
 pub unsafe fn jellybeam_call_virtual_14_on_model_and_light_models_80a8ca50(actor: usize) -> u32 {
     let jelly = DaEnJellyFish::at(actor);
-    let model_vtable = platform::read_u32(jelly.model_addr() as usize) as usize;
     call1(
-        platform::read_u32(model_vtable + 0x14) as usize,
+        vmethod(jelly.model_addr() as usize, 0, 0x14),
         jelly.model_addr(),
     );
     platform::in_frame(rel(0x80A8_C150u32), || jellybeam_call_virtual_14_on_light_models_if_visible_80a8c150(jelly.light().addr as usize));
-    let ring_vtable = platform::read_u32(jelly.unk_85c_addr() as usize) as usize;
     call1(
-        platform::read_u32(ring_vtable + 0x10) as usize,
+        vmethod(jelly.unk_85c_addr() as usize, 0, 0x10),
         jelly.unk_85c_addr(),
     );
     1
@@ -2127,16 +2133,16 @@ pub unsafe fn jellybeam_call_virtual_14_on_model_and_light_models_80a8ca50(actor
 pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
     let light = DaEnJellyFishLight::at(actor);
     let resource = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         rel(MODEL_NAME) as u32,
         rel(PATH_ARCHIVE) as u32,
     );
     platform::write_u32(light.res_file_addr() as usize, resource);
 
-    let mut mask = GuestLocal::new(call2(FN_80239E30, light.res_file_addr(), rel(MODEL_LIGHT_MASK) as u32));
+    let mut mask = GuestLocal::new(call2(RES_FILE_GET_RES_MDL, light.res_file_addr(), rel(MODEL_LIGHT_MASK) as u32));
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         light.mask_model_addr(),
         (mask.as_ptr() as *const u32) as u32,
         parent,
@@ -2145,9 +2151,9 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
         0,
     );
 
-    let mut display = GuestLocal::new(call2(FN_80239E30, light.res_file_addr(), rel(MODEL_LIGHT_DISPLAY) as u32));
+    let mut display = GuestLocal::new(call2(RES_FILE_GET_RES_MDL, light.res_file_addr(), rel(MODEL_LIGHT_DISPLAY) as u32));
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         light.display_model_addr(),
         (display.as_ptr() as *const u32) as u32,
         parent,
@@ -2156,9 +2162,9 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
         0,
     );
 
-    let mut fog = GuestLocal::new(call2(FN_80239E30, light.res_file_addr(), rel(MODEL_LIGHT_FOG) as u32));
+    let mut fog = GuestLocal::new(call2(RES_FILE_GET_RES_MDL, light.res_file_addr(), rel(MODEL_LIGHT_FOG) as u32));
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         light.fog_model_addr(),
         (fog.as_ptr() as *const u32) as u32,
         parent,
@@ -2167,12 +2173,12 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
         0,
     );
 
-    call3(W152_FN_8016A2A0, light.mask_model_addr(), 0xFFFF_FFFF, 0x88);
+    call3(SCN_LEAF_SET_PRIORITY_DRAW, light.mask_model_addr(), 0xFFFF_FFFF, 0x88);
 
-    let mut mask_anim = GuestLocal::new(call2(FN_8023A270, light.res_file_addr(), rel(MODEL_LIGHT_MASK) as u32));
+    let mut mask_anim = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_TEX_SRT, light.res_file_addr(), rel(MODEL_LIGHT_MASK) as u32));
     light.set_mask_anim_res(*mask_anim);
     call6(
-        FN_80167420,
+        ANM_TEX_SRT_CREATE,
         light.mask_anim_addr(),
         (mask.as_ptr() as *const u32) as u32,
         (mask_anim.as_ptr() as *const u32) as u32,
@@ -2182,7 +2188,7 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
     );
     let mask_words = GuestLocal::new([*mask_anim]);
     call5(
-        FN_80167800,
+        ANM_TEX_SRT_SET_ANM,
         light.mask_anim_addr(),
         light.mask_model_addr(),
         mask_words.as_ptr() as u32,
@@ -2190,21 +2196,21 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ONE) as f64,
         light.mask_model_addr(),
         light.mask_anim_addr(),
     );
     call3_f64(
-        W152_FN_80167B40,
+        ANM_TEX_SRT_SET_RATE,
         ro_f32(ZERO) as f64,
         light.mask_anim_addr(),
         0,
     );
 
-    let mut fog_anim = GuestLocal::new(call2(FN_8023A190, light.res_file_addr(), rel(MODEL_LIGHT_FOG) as u32));
+    let mut fog_anim = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_CLR, light.res_file_addr(), rel(MODEL_LIGHT_FOG) as u32));
     call6(
-        FN_80165C30,
+        ANM_MAT_CLR_CREATE,
         light.fog_anim_addr(),
         (fog.as_ptr() as *const u32) as u32,
         (fog_anim.as_ptr() as *const u32) as u32,
@@ -2214,7 +2220,7 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
     );
     let fog_words = GuestLocal::new([*fog_anim]);
     call5(
-        FN_80165FD0,
+        ANM_MAT_CLR_SET_ANM,
         light.fog_anim_addr(),
         light.fog_model_addr(),
         fog_words.as_ptr() as u32,
@@ -2222,21 +2228,20 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
         0,
     );
     call3_f64(
-        FN_80166310,
+        ANM_MAT_CLR_SET_RATE,
         ro_f32(ONE) as f64,
         light.fog_anim_addr(),
         0,
     );
-    let fog_vtable = platform::read_u32(light.fog_model_addr() as usize) as usize;
     call2(
-        platform::read_u32(fog_vtable + 0x18) as usize,
+        vmethod(light.fog_model_addr() as usize, 0, 0x18),
         light.fog_model_addr(),
         light.fog_anim_addr(),
     );
 
-    let mut display_anim = GuestLocal::new(call2(FN_8023A270, light.res_file_addr(), rel(CLIP_LIGHT_DISPLAY_ANG) as u32));
+    let mut display_anim = GuestLocal::new(call2(RES_FILE_GET_RES_ANM_TEX_SRT, light.res_file_addr(), rel(CLIP_LIGHT_DISPLAY_ANG) as u32));
     call6(
-        FN_80167420,
+        ANM_TEX_SRT_CREATE,
         light.display_anim_addr(),
         (display.as_ptr() as *const u32) as u32,
         (display_anim.as_ptr() as *const u32) as u32,
@@ -2246,7 +2251,7 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
     );
     let display_words = GuestLocal::new([*display_anim]);
     call5(
-        FN_80167800,
+        ANM_TEX_SRT_SET_ANM,
         light.display_anim_addr(),
         light.display_model_addr(),
         display_words.as_ptr() as u32,
@@ -2254,15 +2259,15 @@ pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
         1,
     );
     call3_f64(
-        W152_FN_80167B40,
+        ANM_TEX_SRT_SET_RATE,
         ro_f32(ZERO) as f64,
         light.display_anim_addr(),
         0,
     );
     // observed: the noise clip is looked up and its handle is discarded.
-    let _ = call2(FN_8023A270, light.res_file_addr(), rel(CLIP_LIGHT_DISPLAY_NOI) as u32);
+    let _ = call2(RES_FILE_GET_RES_ANM_TEX_SRT, light.res_file_addr(), rel(CLIP_LIGHT_DISPLAY_NOI) as u32);
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ONE) as f64,
         light.display_model_addr(),
         light.display_anim_addr(),

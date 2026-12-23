@@ -8,6 +8,7 @@
 
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
+use crate::game::layouts::{FBase};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnOP};
 use crate::game::layouts::{OpElement};
@@ -113,7 +114,7 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
         this as u32,
     );
 
-    let word = platform::read_u32(this + 4);
+    let word = FBase::at(this).params();
     if (word >> 12) & 0xF == 0 {
         call2(
             platform::read_u32(vtable + 0xD4) as usize,

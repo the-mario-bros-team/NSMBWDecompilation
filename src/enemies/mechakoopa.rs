@@ -9,8 +9,9 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn};
 use crate::game::layouts::{DBaseActor};
-use crate::game::layouts::{DAcPy, DActor, DActorMultiState, DEn, DaEnMechaKoopa, FBase};
+use crate::game::layouts::{DAcPy, DActor, DActorMultiState, DaEnMechaKoopa, FBase};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -154,7 +155,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_walk(this: usize) {
         // observed: `bl 0x80AC1CD0`, the body `probe_contact` repeats.
         let partner = crate::platform::in_frame(rel(0x80AC_1CD0u32), || probe_contact(this));
         if partner != 0 {
-            let partner_behind = read_f32(partner + 0xAC) < body.pos().x();
+            let partner_behind = DBaseActor::at(partner).pos().x() < body.pos().x();
             // observed 0x80AC2F9C `cmpl r3,r0`: the 0/1 CR0.LT result is compared
             // against the raw facing byte, not against `side != 0`.
             if (partner_behind as u32) != side {
@@ -1528,7 +1529,7 @@ pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, thi
             D_ACTOR_SLIDE_COMBO_SE,
             partner as u32,
             DActor::at(partner).unk_134(),
-            (platform::read_u32(owner + 0x510) == 2) as u32,
+            (DEn::at(owner).unk_510() == 2) as u32,
         );
         let next = DActor::at(partner).unk_134().wrapping_add(1);
         DActor::at(partner).set_unk_134(next);
@@ -1556,18 +1557,16 @@ pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, thi
         );
     }
 
-    platform::write_u8(owner + 0x432, 1);
-    platform::write_u32(owner + 0x414,
-        platform::read_u32(TBL_8042C1B0 + side as usize * 4),
-    );
-    platform::write_u32(owner + 0x418, platform::read_u32(DAT_8042C2D4));
-    platform::write_u32(owner + 0x41C, platform::read_u32(DAT_8042C2D8));
-    platform::write_u32(owner + 0x420, platform::read_u32(DAT_8042C2D0));
-    platform::write_u32(owner + 0x424, platform::read_u32(rel(EN84_DAT_80B30308)));
-    platform::write_u32(owner + 0x428, slot);
-    platform::write_u32(owner + 0x42C, platform::read_u32(rel(EN84_DAT_80B30310)));
-    platform::write_u8(owner + 0x430, side);
-    platform::write_u8(owner + 0x431, target as u8);
+    DEn::at(owner).set_death_pending(1);
+    DEn::at(owner).set_death_speed_x(f32::from_bits(platform::read_u32(TBL_8042C1B0 + side as usize * 4)));
+    DEn::at(owner).set_death_speed_y(f32::from_bits(platform::read_u32(DAT_8042C2D4)));
+    DEn::at(owner).set_death_fall_limit(f32::from_bits(platform::read_u32(DAT_8042C2D8)));
+    DEn::at(owner).set_death_accel(f32::from_bits(platform::read_u32(DAT_8042C2D0)));
+    DEn::at(owner).set_death_state(platform::read_u32(rel(EN84_DAT_80B30308)));
+    DEn::at(owner).set_death_unk_428(slot);
+    DEn::at(owner).set_death_unk_42c(platform::read_u32(rel(EN84_DAT_80B30310)));
+    DEn::at(owner).set_death_variant(side);
+    DEn::at(owner).set_death_killer_slot(target as u8);
     // dead: the export also packs `DAT_80B30314` and the two bytes above into a
     // quadword local that nothing reads.
     1

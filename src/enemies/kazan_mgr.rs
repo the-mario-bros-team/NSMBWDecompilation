@@ -6,6 +6,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlayerSlotRec};
+use crate::game::layouts::{GlobalW22Scene80429e00};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaKazanMgr, KazanGlobalMgr, KazanSpawnEntry, KazanStateIface};
 use crate::platform::GuestLocal;
@@ -555,7 +557,7 @@ pub unsafe fn kazan_mgr_spawn_actor_if_gate_accepts_806b04e0(actor: usize, recor
     // (`lwz r8,-0x6200(r5)`): `+0x38` (x), `+0x3C` (y) and `+0x40` (an x scale).
     let origin = platform::read_u32(0x8042_9E00) as usize;
     position[0] = platform::read_f32(origin + 0x38)
-        + KazanSpawnEntry::at(record).x_factor() * platform::read_f32(origin + 0x40);
+        + KazanSpawnEntry::at(record).x_factor() * GlobalW22Scene80429e00::at(origin).unk_40();
     position[1] = platform::read_f32(rel(0x807C_A8C8)) + platform::read_f32(origin + 0x3C);
     position[2] = platform::read_f32(rel(0x807C_A8CC));
 
@@ -605,7 +607,7 @@ pub unsafe fn kazan_mgr_is_any_player_in_stage_rect_806b05a0(actor: usize) -> u3
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    let stage = if platform::read_u32(stage + 0x2C) == 0 {
+    let stage = if PlayerSlotRec::at(stage).unk_2c() == 0 {
         0
     } else {
         stage
@@ -673,7 +675,7 @@ pub unsafe fn kazan_mgr_is_spawn_x_allowed_806b06b0(actor: usize, position: usiz
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + stage_index * 0x3B0;
-    let stage = if platform::read_u32(stage + 0x2C) == 0 {
+    let stage = if PlayerSlotRec::at(stage).unk_2c() == 0 {
         0
     } else {
         stage
@@ -698,7 +700,7 @@ pub unsafe fn kazan_mgr_is_spawn_x_allowed_806b06b0(actor: usize, position: usiz
     // unknown: 0x80162D50 walks the active-actor list by type id; type 0x97 is
     // the one actor that can veto the spawn.
     let other = abi_call2!(0x8016_2D50, 0x97, 0) as usize;
-    if other == 0 || !(x > platform::read_f32(other + 0xAC) - platform::read_f32(rel(0x807C_A8D0))) {
+    if other == 0 || !(x > DBaseActor::at(other).pos().x() - platform::read_f32(rel(0x807C_A8D0))) {
         1
     } else {
         0

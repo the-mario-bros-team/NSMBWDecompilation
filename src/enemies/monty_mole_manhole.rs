@@ -9,6 +9,7 @@
 
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{MdlNode};
 use crate::game::layouts::{DActor, DaEnManholeChoropu};
 use crate::game::layouts::{DActorMultiState, DBaseActor, FBase, ManholeChild, ManholePlayer};
 
@@ -1511,7 +1512,7 @@ pub unsafe fn monty_mole_manhole_store_manhole_node_pos_80abdc50(actor: usize) {
     let frame = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        MdlNode::at(node).index()
     };
     let mut matrix = GuestLocal::new([0u32; 15]);
     call3(
@@ -1565,7 +1566,7 @@ pub unsafe fn monty_mole_manhole_copy_arm_spanner_matrix_80abdcc0(actor: usize) 
     let frame = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        MdlNode::at(node).index()
     };
     call3(
         BMDL_GET_NODE_WORLD_MTX,

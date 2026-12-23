@@ -7,7 +7,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnOPNeedleUD};
+use crate::game::layouts::{DaEnOPNeedleUD};
+use crate::game::layouts::{DActor};
 
 /// `sStateMethodUsr_FI_c::__ct( sStateIDChkIf_c&, sStateFctIf_c&, const sStateIDIf_c& )`.
 const S_STATE_METHOD_USR_FI_CT: usize = 0x8015_FC90;
@@ -122,9 +123,9 @@ pub unsafe fn da_en_op_needle_ud_c_class_init() -> usize {
 /// argument-less virtual call is `// inferred:` from the node it is taken from.
 pub unsafe fn op_needle_ud_set_4d20_to_16x_side_plus_5c0_and_update_node_80ad6ed0(this: usize) {
     let scale = ro_f32(F_16);
-    let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
-    platform::write_u32(this + 0x4D24, ro_f32(F_0).to_bits());
-    write_f32(this + 0x4D20, scale * signed + read_f32(this + 0x5C0));
+    let signed = DaEnOPNeedleUD::at(this).unk_4c2c() as i8 as f32;
+    DaEnOPNeedleUD::at(this).set_unk_4d24(ro_f32(F_0));
+    DaEnOPNeedleUD::at(this).set_unk_4d20(scale * signed + read_f32(this + 0x5C0));
     let node = (this + 0x4CD4) as u32;
     call1(vmethod(node as usize, 0, 0x0C), node);
 }
@@ -150,9 +151,9 @@ pub unsafe fn op_needle_ud_set_4d20_to_16x_side_plus_5c0_and_update_node_80ad6ed
 /// medium - the stores are literal; the argument-less virtual call's receiver
 /// is `// inferred:` from the node address it is read from.
 pub unsafe fn op_needle_ud_set_4d20_to_16x_side_4d24_to_5c0_and_update_node_80ad6f50(this: usize) {
-    let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
-    platform::write_u32(this + 0x4D24, platform::read_u32(this + 0x5C0));
-    write_f32(this + 0x4D20, ro_f32(F_16) * signed);
+    let signed = DaEnOPNeedleUD::at(this).unk_4c2c() as i8 as f32;
+    DaEnOPNeedleUD::at(this).set_unk_4d24(f32::from_bits(platform::read_u32(this + 0x5C0)));
+    DaEnOPNeedleUD::at(this).set_unk_4d20(ro_f32(F_16) * signed);
     let node = (this + 0x4CD4) as u32;
     call1(vmethod(node as usize, 0, 0x0C), node);
 }
@@ -180,15 +181,15 @@ pub unsafe fn op_needle_ud_set_4d20_to_16x_side_4d24_to_5c0_and_update_node_80ad
 /// medium - the offsets are literal; the owner class and the first node's
 /// receiver are `// inferred:`.
 pub unsafe fn op_needle_ud_update_two_nodes_80ad7260(this: usize) {
-    platform::write_u32(this + 0x4DC4, ro_f32(F_0).to_bits());
-    platform::write_u32(this + 0x4DC8, platform::read_u32(this + 0x5C0));
-    let first = (this + 0x4D78) as u32;
+    DaEnOPNeedleUD::at(this).set_unk_4dc4(ro_f32(F_0));
+    DaEnOPNeedleUD::at(this).set_unk_4dc8(f32::from_bits(platform::read_u32(this + 0x5C0)));
+    let first = DaEnOPNeedleUD::at(this).unk_4d78_addr();
     call1(vmethod(first as usize, 0, 0x0C), first);
 
-    let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
-    platform::write_u32(this + 0x4E28, platform::read_u32(this + 0x5C0));
-    write_f32(this + 0x4E24, ro_f32(F_16) * signed);
-    let second = (this + 0x4DD8) as u32;
+    let signed = DaEnOPNeedleUD::at(this).unk_4c2c() as i8 as f32;
+    DaEnOPNeedleUD::at(this).set_unk_4e28(f32::from_bits(platform::read_u32(this + 0x5C0)));
+    DaEnOPNeedleUD::at(this).set_unk_4e24(ro_f32(F_16) * signed);
+    let second = DaEnOPNeedleUD::at(this).unk_4dd8_addr();
     call1(vmethod(second as usize, 0, 0x0C), second);
 }
 
@@ -218,17 +219,17 @@ pub unsafe fn op_needle_ud_install_cc_sized_by_half_arg_80ad7310(this: usize, sc
     let value = scale * ro_f32(F_0_5);
     call3(
         D_CC_SET,
-        (this + 0x4C30) as u32,
+        DaEnOPNeedleUD::at(this).collisions_addr(),
         this as u32,
         rel(W130_DAT_80B30988) as u32,
     );
-    write_f32(this + 0x4C4C, value);
-    platform::write_u32(this + 0x4C50, platform::read_u32(rel(W130_DAT_80B309CC)));
-    write_f32(this + 0x4C54, value - ro_f32(F_1));
-    platform::write_u32(this + 0x4C58, platform::read_u32(rel(W130_DAT_80B309C0)));
-    call1(D_CC_ENTRY, (this + 0x4C30) as u32);
-    write_f32(this + 0x4CD4, value);
-    platform::write_u32(this + 0x4CD8, platform::read_u32(rel(W130_DAT_80B309CC)));
+    DaEnOPNeedleUD::at(this).set_unk_4c4c(value);
+    DaEnOPNeedleUD::at(this).set_unk_4c50(f32::from_bits(platform::read_u32(rel(W130_DAT_80B309CC))));
+    DaEnOPNeedleUD::at(this).set_unk_4c54(value - ro_f32(F_1));
+    DaEnOPNeedleUD::at(this).set_unk_4c58(f32::from_bits(platform::read_u32(rel(W130_DAT_80B309C0))));
+    call1(D_CC_ENTRY, DaEnOPNeedleUD::at(this).collisions_addr());
+    DaEnOPNeedleUD::at(this).set_unk_4cd4(value);
+    DaEnOPNeedleUD::at(this).set_unk_4cd8(f32::from_bits(platform::read_u32(rel(W130_DAT_80B309CC))));
 }
 
 /// Resets the motion record of the actor through two helper routines: the first sets it up with
