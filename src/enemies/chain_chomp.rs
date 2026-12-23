@@ -6,8 +6,53 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B6_B5B8`.
+const CLIP_DEFAULT: usize = 0x80B6_B5B8;
+/// Module data at `0x8037_1C08`.
+const DESC_80371C08: usize = 0x8037_1C08;
+/// Module data at `0x80B7_9378`.
+const NAME_80B79378: usize = 0x80B7_9378;
+/// Module data at `0x80B7_9338`.
+const NAME_80B79338: usize = 0x80B7_9338;
+/// Module data at `0x80B6_B5D4`.
+const CLIP_ATTACK: usize = 0x80B6_B5D4;
+/// Module data at `0x8042_9D5C`.
+const SOUND_MANAGER: usize = 0x8042_9D5C;
+/// Module data at `0x80B7_92B8`.
+const NAME_80B792B8: usize = 0x80B7_92B8;
+/// Module data at `0x8035_8004`.
+const DESC_80358004: usize = 0x8035_8004;
+/// Module data at `0x8037_1BC8`.
+const DESC_80371BC8: usize = 0x8037_1BC8;
+/// Module data at `0x80B3_2588`.
+const TABLE_80B32588: usize = 0x80B3_2588;
+/// Module data at `0x80B7_92F8`.
+const TOKEN_80B792F8: u32 = 0x80B7_92F8;
+/// Module data at `0x8037_1B88`.
+const TOKEN_80371B88: u32 = 0x8037_1B88;
+/// Module data at `0x8037_1B48`.
+const TOKEN_80371B48: u32 = 0x8037_1B48;
+/// Module data at `0x80B7_9378`.
+const TOKEN_80B79378: u32 = 0x80B7_9378;
+/// Module data at `0x80B6_B59C`.
+const PATH_WANWAN: usize = 0x80B6_B59C;
+/// Module data at `0x8037_1C48`.
+const DESC_80371C48: usize = 0x8037_1C48;
+/// Module data at `0x80B7_93B8`.
+const NAME_80B793B8: usize = 0x80B7_93B8;
+/// Module data at `0x80B7_9434`.
+const NAME_80B79434: usize = 0x80B7_9434;
+/// Module data at `0x80B3_2670`.
+const TABLE_80B32670: usize = 0x80B3_2670;
+/// Module data at `0x80B3_2668`.
+const TABLE_80B32668: usize = 0x80B3_2668;
+/// Module data at `0x80B3_2690`.
+const F32_80B32690: usize = 0x80B3_2690;
+/// Module data at `0x80B3_267C`.
+const F32_80B3267C: usize = 0x80B3_267C;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnWanWan};
+use crate::game::layouts::{AgOwnerChainNode, ChainChompOwner, DActor, DBaseActor, DEn, DaEnWanWan};
 
 /// The float 0.0, the rest speed and zero translation.
 const ZERO: usize = 0x80B3_2558;
@@ -132,17 +177,17 @@ pub unsafe fn fn_80b1ddb0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
-        crate::platform::rel(EN113_CLIP_DEFAULT),
+        crate::platform::rel(CLIP_DEFAULT),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
     call1(D_EN_INITIALIZE_STATE_DIE_FALL, actor as u32);
 
     let vtable = platform::read_u32(wanwan.state_controller_addr() as usize) as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         wanwan.state_controller_addr(),
-        EN113_DESC_80371C08 as u32,
+        DESC_80371C08 as u32,
     );
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
@@ -186,15 +231,16 @@ pub unsafe fn fn_80b1ded0(actor: usize) {
     body.speed().set_z(zero);
 
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
-    let holder = call1(platform::read_u32(owner + 0x2C) as usize, (actor + STATE_MGR) as u32) as usize;
+    let owner_obj = ChainChompOwner::at(owner as usize);
+    let holder = call1(owner_obj.unk_2c() as usize, (actor + STATE_MGR) as u32) as usize;
     let same = call2(
         platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize,
         holder as u32,
-        crate::platform::rel(EN113_NAME_80B79378) as u32,
+        crate::platform::rel(NAME_80B79378) as u32,
     );
     if same == 0 {
-        platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(zero as f64, actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
-        platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
+        platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(zero as f64, actor, crate::platform::rel(CLIP_DEFAULT), 0));
+        platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
         wanwan.set_contact_cooldown(0x14);
     } else {
         let value = call1(D_GAME_COM_RND_INT, 0x3C) as i32;
@@ -319,7 +365,7 @@ pub unsafe fn fn_80b1e320(actor: usize) {
                 call2(
                     vmethod(actor, VPTR, 0xD4),
                     actor as u32,
-                    crate::platform::rel(EN113_NAME_80B79338) as u32,
+                    crate::platform::rel(NAME_80B79338) as u32,
                 );
                 return;
             }
@@ -379,10 +425,10 @@ pub unsafe fn fn_80b1e480(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
-        crate::platform::rel(EN113_CLIP_ATTACK),
+        crate::platform::rel(CLIP_ATTACK),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_ATTACK), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_ATTACK), 0));
 
     let mut sound = crate::platform::GuestLocal::new( [0u32; 2]);
     call2(
@@ -392,7 +438,7 @@ pub unsafe fn fn_80b1e480(actor: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(EN113_SOUND_MANAGER),
+        platform::read_u32(SOUND_MANAGER),
         0x1C6,
         sound.as_mut_ptr() as u32,
         0,
@@ -442,10 +488,10 @@ pub unsafe fn fn_80b1e6c0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
-        crate::platform::rel(EN113_CLIP_DEFAULT),
+        crate::platform::rel(CLIP_DEFAULT),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_DEFAULT), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
 
     let side = act.facing() as usize;
     let signed = platform::read_u8(DATA_8042C1A0 + (side ^ 1)) as i8 as i32;
@@ -539,7 +585,7 @@ pub unsafe fn fn_80b1e820(actor: usize) {
             call2(
                 vmethod(actor, VPTR, 0xD4),
                 actor as u32,
-                crate::platform::rel(EN113_NAME_80B792B8) as u32,
+                crate::platform::rel(NAME_80B792B8) as u32,
             );
         }
     }
@@ -571,11 +617,12 @@ pub unsafe fn fn_80b1e900(actor: usize) {
     let act = DActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
-    let holder = call1(platform::read_u32(owner + 0x2C) as usize, (actor + STATE_MGR) as u32) as usize;
+    let owner_obj = ChainChompOwner::at(owner as usize);
+    let holder = call1(owner_obj.unk_2c() as usize, (actor + STATE_MGR) as u32) as usize;
     let same = call2(
         platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize,
         holder as u32,
-        EN113_DESC_80358004 as u32,
+        DESC_80358004 as u32,
     );
     if same != 0 {
         return;
@@ -584,10 +631,10 @@ pub unsafe fn fn_80b1e900(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80B1_DC00u32), || fn_80b1dc00(
         read_f32(crate::platform::rel(ZERO)) as f64,
         actor,
-        crate::platform::rel(EN113_CLIP_ATTACK),
+        crate::platform::rel(CLIP_ATTACK),
         0,
     ));
-    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(EN113_CLIP_ATTACK), 0));
+    platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || fn_80b1dc70(actor, crate::platform::rel(CLIP_ATTACK), 0));
 
     let side = if ((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16) < 0 {
         1u8
@@ -618,7 +665,7 @@ pub unsafe fn fn_80b1e900(actor: usize) {
     call2(
         platform::read_u32(vtable + 0x18) as usize,
         wanwan.state_controller_addr(),
-        EN113_DESC_80371BC8 as u32,
+        DESC_80371BC8 as u32,
     );
     wanwan.set_unk_610(1);
     crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
@@ -687,7 +734,7 @@ pub unsafe fn fn_80b1ea50(actor: usize) {
             );
             call4(
                 SND_OBJCT_CMN_EMY_START_SOUND,
-                platform::read_u32(EN113_SOUND_MANAGER),
+                platform::read_u32(SOUND_MANAGER),
                 0x1C8,
                 sound.as_mut_ptr() as u32,
                 0,
@@ -750,7 +797,7 @@ pub unsafe fn fn_80b1eeb0(actor: usize) {
     );
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
-        platform::read_u32(EN113_SOUND_MANAGER),
+        platform::read_u32(SOUND_MANAGER),
         0x1C8,
         sound.as_mut_ptr() as u32,
         0,
@@ -850,7 +897,7 @@ pub unsafe fn fn_80b1dfe0(this: usize) {
 
     // 0x80B1E064: the swing angle comes from the two-entry table.
     let index = wanwan.pose_word() as usize;
-    let angle = platform::read_u16(crate::platform::rel(W130_TABLE_80B32588) + index * 2) as i16 as i32;
+    let angle = platform::read_u16(crate::platform::rel(TABLE_80B32588) + index * 2) as i16 as i32;
     call3(S_LIB_CHASE_ANGLE, (this + 0x104) as u32, angle as u32, 0x300);
     call3(S_LIB_CHASE_ANGLE, body.angle().addr, 0, 0x180);
 
@@ -888,7 +935,7 @@ pub unsafe fn fn_80b1dfe0(this: usize) {
         let span = (crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x() - wall) * (crate::game::layouts::DBaseActor::at(this as usize).pos().x() - wall);
         if span <= read_f32(crate::platform::rel(ZERO)) {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(wall);
-            w130_state_call(this, crate::platform::rel(W130_TOKEN_80B792F8));
+            w130_state_call(this, crate::platform::rel(TOKEN_80B792F8));
         }
     }
 }
@@ -941,7 +988,7 @@ pub unsafe fn fn_80b1e540(this: usize) {
             let target = read_f32(crate::platform::rel(RADIUS_BASE)) + elapsed;
             if call1_ret_f32(crate::platform::rel(W131_FN_80B1D680), this as u32) >= target {
                 call1(crate::platform::rel(W131_FN_80B1DA40), this as u32);
-                w131_vt1(wanwan.state_controller_addr() as usize, 0x18, W131_TOKEN_80371B88);
+                w131_vt1(wanwan.state_controller_addr() as usize, 0x18, TOKEN_80371B88);
                 crate::game::layouts::DEn::at(this as usize).set_timer_0(120);
                 crate::game::layouts::DActor::at(this as usize).set_action_state(2);
             }
@@ -949,8 +996,8 @@ pub unsafe fn fn_80b1e540(this: usize) {
         // 0x80B1E658: state 2 waits for its countdown.
         2 => {
             if crate::game::layouts::DEn::at(this as usize).timer_0() == 0 {
-                w131_vt1(wanwan.state_controller_addr() as usize, 0x18, W131_TOKEN_80371B48);
-                w130_state_call(this, crate::platform::rel(W131_TOKEN_80B79378));
+                w131_vt1(wanwan.state_controller_addr() as usize, 0x18, TOKEN_80371B48);
+                w130_state_call(this, crate::platform::rel(TOKEN_80B79378));
             }
         }
         _ => {}
@@ -1375,7 +1422,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
         D_RES_GET_RES,
         platform::read_u32(DATA_8042A038) + 4,
         crate::platform::rel(STR_WANWAN) as u32,
-        crate::platform::rel(EN113_PATH_WANWAN) as u32,
+        crate::platform::rel(PATH_WANWAN) as u32,
     );
     wanwan.set_model(model);
 
@@ -1392,7 +1439,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, wanwan.anim_object_addr());
 
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(EN113_CLIP_DEFAULT) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(CLIP_DEFAULT) as u32);
     let mut first_pair = crate::platform::GuestLocal::new( [node, clip]);
     let mut first_clip = crate::platform::GuestLocal::new( [clip]);
     call5(
@@ -1404,7 +1451,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
         0,
     );
 
-    let second = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + 0x540) as u32, crate::platform::rel(EN113_CLIP_DEFAULT) as u32);
+    let second = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + 0x540) as u32, crate::platform::rel(CLIP_DEFAULT) as u32);
     wanwan.set_second_clip(second);
     let mut second_pair = crate::platform::GuestLocal::new( [node, second]);
     let mut second_clip = crate::platform::GuestLocal::new( [second]);
@@ -1466,14 +1513,14 @@ pub unsafe fn fn_80b1cda0(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let wanwan = DaEnWanWan::at(actor);
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
-    call1(platform::read_u32(owner + 0x10) as usize, (actor + STATE_MGR) as u32);
+    call1(ChainChompOwner::at(owner as usize).unk_10() as usize, (actor + STATE_MGR) as u32);
 
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
-    let holder = call1(platform::read_u32(owner + 0x28) as usize, (actor + STATE_MGR) as u32) as usize;
+    let holder = call1(ChainChompOwner::at(owner as usize).unk_28() as usize, (actor + STATE_MGR) as u32) as usize;
     let same = call2(
         platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize,
         holder as u32,
-        EN113_DESC_80358004 as u32,
+        DESC_80358004 as u32,
     );
     if same == 0 {
         platform::in_frame(crate::platform::rel(0x80B1_D290u32), || fn_80b1d290(actor));
@@ -1485,11 +1532,11 @@ pub unsafe fn fn_80b1cda0(actor: usize) -> u32 {
     if act.unk_390() {
         let owner = platform::read_u32(wanwan.state_controller_addr() as usize) as usize;
         let holder =
-            call1(platform::read_u32(owner + 0x28) as usize, wanwan.state_controller_addr()) as usize;
+            call1(ChainChompOwner::at(owner as usize).unk_28() as usize, wanwan.state_controller_addr()) as usize;
         let same = call2(
             platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize,
             holder as u32,
-            EN113_DESC_80371C48 as u32,
+            DESC_80371C48 as u32,
         );
         if same != 0 {
             call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, actor as u32, 0);
@@ -1498,20 +1545,20 @@ pub unsafe fn fn_80b1cda0(actor: usize) -> u32 {
     }
 
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
-    let holder = call1(platform::read_u32(owner + 0x28) as usize, (actor + STATE_MGR) as u32) as usize;
+    let holder = call1(ChainChompOwner::at(owner as usize).unk_28() as usize, (actor + STATE_MGR) as u32) as usize;
     let first = call2(
         platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize,
         holder as u32,
-        crate::platform::rel(EN113_NAME_80B793B8) as u32,
+        crate::platform::rel(NAME_80B793B8) as u32,
     );
     if first == 0 {
         let owner = platform::read_u32(actor + STATE_MGR) as usize;
         let holder =
-            call1(platform::read_u32(owner + 0x28) as usize, (actor + STATE_MGR) as u32) as usize;
+            call1(ChainChompOwner::at(owner as usize).unk_28() as usize, (actor + STATE_MGR) as u32) as usize;
         let second = call2(
             platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize,
             holder as u32,
-            crate::platform::rel(EN113_NAME_80B79434) as u32,
+            crate::platform::rel(NAME_80B79434) as u32,
         );
         if second == 0 {
             return 1;
@@ -1736,7 +1783,7 @@ pub unsafe fn fn_80b1d440(actor: usize) -> bool {
         );
         call4(
             SND_OBJCT_CMN_EMY_START_SOUND,
-            platform::read_u32(EN113_SOUND_MANAGER),
+            platform::read_u32(SOUND_MANAGER),
             0x1C7,
             sound.as_mut_ptr() as u32,
             0,
@@ -1799,11 +1846,12 @@ pub unsafe fn fn_80b1d680(actor: usize) -> f32 {
 pub unsafe fn fn_80b1d9b0(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let owner = platform::read_u32(actor + STATE_MGR) as usize;
-    let holder = call1(platform::read_u32(owner + 0x28) as usize, (actor + STATE_MGR) as u32) as usize;
+    let owner_obj = ChainChompOwner::at(owner as usize);
+    let holder = call1(owner_obj.unk_28() as usize, (actor + STATE_MGR) as u32) as usize;
     let same = call2(
         platform::read_u32(platform::read_u32(holder) as usize + 0x14) as usize,
         holder as u32,
-        EN113_DESC_80358004 as u32,
+        DESC_80358004 as u32,
     );
     if same != 0 {
         wanwan.set_territory_armed(1);
@@ -1811,7 +1859,7 @@ pub unsafe fn fn_80b1d9b0(actor: usize) {
         call2(
             vmethod(actor, VPTR, 0xD4),
             actor as u32,
-            crate::platform::rel(EN113_NAME_80B793B8) as u32,
+            crate::platform::rel(NAME_80B793B8) as u32,
         );
     }
 }
@@ -2077,7 +2125,7 @@ pub unsafe fn fn_80b1d520(this: usize) {
     let body = DBaseActor::at(this);
     let wanwan = DaEnWanWan::at(this);
     let index = wanwan.mode_word();
-    let angle = read_i16(crate::platform::rel(W141_TABLE_80B32670) + index as usize * 2);
+    let angle = read_i16(crate::platform::rel(TABLE_80B32670) + index as usize * 2);
     wanwan.set_trail_angle((-(angle as i32)) as i16 as u16);
 
     // observed: `0x80B3267C` = 14.0 added to the `f1` result.
@@ -2087,7 +2135,7 @@ pub unsafe fn fn_80b1d520(this: usize) {
 
     // observed: `(i >> 31) + (i > 2)` selects the `{1.0, -1.0}` x sign.
     let row = ((index as i32) >> 31) + if index > 2 { 1 } else { 0 };
-    let sign = read_f32(crate::platform::rel(W141_TABLE_80B32668) + row as usize * 4);
+    let sign = read_f32(crate::platform::rel(TABLE_80B32668) + row as usize * 4);
 
     let dz = (wanwan.anchor_y() + len * sin) - body.pos().y();
     let dx = (wanwan.anchor_x() + len * (cos * sign)) - body.pos().x();
@@ -2128,7 +2176,7 @@ pub unsafe fn fn_80b1da40(this: usize) {
     let lift = call1_ret_f32(D_WAN_KUSARI_GET_LENGTH, wanwan.contact_addr());
     let dx = wanwan.target_x() - wanwan.anchor_x();
     let dy = wanwan.target_y() - wanwan.anchor_y();
-    let radius = read_f32(crate::platform::rel(W143_F32_80B32690)) + (read_f32(crate::platform::rel(W143_F32_80B3267C)) + lift);
+    let radius = read_f32(crate::platform::rel(F32_80B32690)) + (read_f32(crate::platform::rel(F32_80B3267C)) + lift);
     let scale = radius / w141_sqrtf(dx * dx + dy * dy);
 
     body.pos().set_x(wanwan.anchor_x() + scale * dx);

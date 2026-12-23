@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnGuraYuka, FBase, GuraYukaLink, GuraYukaRiderList};
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnGuraYuka, FBase, GuraYukaLink, GuraYukaNode, GuraYukaRiderList};
 
 /// daEnGuraYuka_c::StateID_Wait (states.txt).
 const STATE_GURA_YUKA_WAIT: usize = 0x80B7_28D0;
@@ -400,6 +400,7 @@ pub unsafe fn fn_80a6d780(
     ids: usize,
     count: u32,
 ) -> u32 {
+    let node_obj = GuraYukaNode::at(node);
     let body = DBaseActor::at(actor);
     let node_body = DBaseActor::at(node);
     let node_fbase = FBase::at(node);
@@ -414,9 +415,9 @@ pub unsafe fn fn_80a6d780(
         if node_type == 0x19B || node_type == 0x1A1 {
             if fn_80a6d710(platform::read_u32(node), ids, count) == 0 {
                 rider_list = if node_type == 0x19B {
-                    node + 0x460
+                    node_obj.unk_460_addr() as usize
                 } else {
-                    node + 0x4CC
+                    node_obj.unk_4cc_addr() as usize
                 };
                 platform::write_u32(ids + count as usize * 4, platform::read_u32(node));
                 count += 1;
@@ -444,7 +445,7 @@ pub unsafe fn fn_80a6d780(
                             read_f32(lift_offset) + read_f32(crate::platform::rel(LIFT_STEP)),
                         );
 
-                        let linked = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(node + 0x2A78)) as usize;
+                        let linked = call1(F_MANAGER_SEARCH_BASE_BY_ID, node_obj.unk_2a78()) as usize;
                         count = platform::in_frame(crate::platform::rel(0x80A6_D780u32), || fn_80a6d780(
                             actor,
                             linked,

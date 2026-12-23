@@ -10,7 +10,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase, FireSnakeSegment};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase, FireSnakeFirst, FireSnakeSecond, FireSnakeSegment};
 
 /// f32 0.0; zero speed, scale and flag words, and the zero used for 0x790 and 0x164
 const ZERO_F32: usize = 0x80B2_CF08;
@@ -2984,8 +2984,9 @@ pub unsafe fn fn_80a58410(actor: usize) {
         let segment = FireSnakeSegment::at(element as usize);
 
         let first = actor + (pair * 2 + 1) * 0x40;
+        let first_obj = FireSnakeFirst::at(first as usize);
         segment.set_unk_1a0(f32::from_bits(platform::read_u32(first + DaEnFireSnake::OFFSET_POS_RING)));
-        segment.set_unk_1a4(f32::from_bits(platform::read_u32(first + 0x63C)));
+        segment.set_unk_1a4(f32::from_bits(first_obj.unk_63c()));
         if !act.unk_390() {
             let owner = segment.unk_25c() as usize;
             segment.set_unk_1c8(segment.unk_1a0() - DBaseActor::at(owner as usize).pos().x());
@@ -2993,8 +2994,9 @@ pub unsafe fn fn_80a58410(actor: usize) {
         }
 
         let second = actor + (pair * 2 + 2) * 0x40;
+        let second_obj = FireSnakeSecond::at(second as usize);
         segment.set_unk_400(f32::from_bits(platform::read_u32(second + DaEnFireSnake::OFFSET_POS_RING)));
-        segment.set_unk_404(f32::from_bits(platform::read_u32(second + 0x63C)));
+        segment.set_unk_404(f32::from_bits(second_obj.unk_63c()));
         if !act.unk_390() {
             let owner = segment.unk_4bc() as usize;
             segment.set_unk_428(segment.unk_400() - DBaseActor::at(owner as usize).pos().x());

@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnBigTogetekkyu, FBase, TogetekkyuContact};
+use crate::game::layouts::{AgOwnerChainNode, BigTogetekkyuOther, DActor, DBaseActor, DaEnBigTogetekkyu, FBase, TogetekkyuContact};
 
 
 /// Main per-frame handler of the `Wm_en_iron` actor.
@@ -484,6 +484,7 @@ pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
     let contact = TogetekkyuContact::at(info);
     let togetekkyu = DaEnBigTogetekkyu::at(this);
     let other = contact.other() as usize;
+    let other_obj = BigTogetekkyuOther::at(other as usize);
     let other_fbase = FBase::at(other as usize);
     let other_body = DBaseActor::at(other as usize);
     let comparison = call2_f64_f64(
@@ -518,7 +519,7 @@ pub unsafe fn fn_80a14b30(this: usize, _param_2: u32, info: usize) -> u32 {
                     0,
                 );
                 togetekkyu.set_pair_guard(1);
-                platform::write_u32(other + 0x568, 1);
+                other_obj.set_unk_568(1);
             }
         }
     }

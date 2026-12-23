@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DBaseActor, DaEnWanPile};
+use crate::game::layouts::{DActor, DBaseActor, DaEnWanPile};
 
 /// Module data at `0x80B3_274C`.
 const F32_80B3274C: usize = 0x80B3_274C;
@@ -181,8 +181,9 @@ pub unsafe fn fn_80b201e0(actor: usize) {
 /// role of `0x80056BD0` is `// unknown:` and the descriptor is only known by
 /// its address.
 pub unsafe fn fn_80b20300(actor: usize, other: usize) {
+    let other_act = DActor::at(other);
     let wan_pile = DaEnWanPile::at(actor);
-    let mode = platform::read_u8(other + 0x38C);
+    let mode = other_act.kind();
     // observed 0x80B2031C/0x80B203B4: the `0x80056CF0` probe only runs in the
     // mode-1 and mode-2 arms; every other mode leaves through 0x80B20434.
     let retract = if mode == 1 {

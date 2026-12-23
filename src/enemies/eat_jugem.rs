@@ -112,9 +112,9 @@ pub unsafe fn fn_80a550f0(actor: usize) -> u32 {
         body.scale().y().to_bits(),
         body.scale().z().to_bits(),
     ]);
-    let angle_x = (body.angle().x() as u16);
-    let angle_y = (body.angle().y() as u16);
-    let angle_z = (body.angle().z() as u16);
+    let angle_x = body.angle().x() as u16;
+    let angle_y = body.angle().y() as u16;
+    let angle_z = body.angle().z() as u16;
 
     call4_f64x3(
         PSMTX_TRANS,

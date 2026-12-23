@@ -16,6 +16,9 @@ mod from_actor {
 // 7. Actor hit dispatch (0x8001E0B0, 0x8001E100)
 // ===========================================================================
 
+use crate::enemies::common_ag::*;
+use crate::game::layouts::{BulletFirst, BulletHit, BulletObject, BulletOther, BulletSecond};
+
 /// Accepts a hit when the hit record has kind `3` and the actor's virtual
 /// slot `+0x158` reports success.
 ///
@@ -43,10 +46,10 @@ mod from_actor {
 /// # Confidence
 /// high for the dispatch; medium for the meaning of kind `3`.
 pub unsafe fn fn_8001e0b0(this: usize, _param_2: u32, hit: usize) -> u32 {
+    let hit_obj = BulletHit::at(hit);
     // observed 0x8001E0C0..0x8001E0CC.
-    if platform::read_u8(hit + 0x2D) == 3 {
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let entry = platform::read_u32(vtable + 0x158) as usize;
+    if hit_obj.unk_2d() == 3 {
+        let entry = vmethod(this, VPTR, 0x158);
         // observed: `bctrl` with r3 = this and r4 = hit.
         if call2(entry, this as u32, hit as u32) != 0 {
             return 1;
@@ -83,9 +86,9 @@ pub unsafe fn fn_8001e0b0(this: usize, _param_2: u32, hit: usize) -> u32 {
 /// # Confidence
 /// high for the dispatch; medium for the meaning of kind `3`.
 pub unsafe fn fn_8001e100(this: usize, _param_2: u32, hit: usize) -> u32 {
-    if platform::read_u8(hit + 0x2D) == 3 {
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let entry = platform::read_u32(vtable + 0x158) as usize;
+    let hit_obj = BulletHit::at(hit);
+    if hit_obj.unk_2d() == 3 {
+        let entry = vmethod(this, VPTR, 0x158);
         if call2(entry, this as u32, hit as u32) != 0 {
             return 1;
         }
@@ -122,24 +125,24 @@ pub unsafe fn fn_8001e100(this: usize, _param_2: u32, hit: usize) -> u32 {
 /// comparison follows the instruction stream.
 pub unsafe fn fn_8001df60(param_1: usize, param_2: usize) {
     let first = param_1;
+    let first_obj = BulletFirst::at(first as usize);
     let second = param_2;
+    let second_obj = BulletSecond::at(second as usize);
 
     // observed 0x8001DF74: `lwz r0, 0x34(r4); rlwinm 0,12,12; beq`.
-    if (platform::read_u32(second + 0x34) & 0x0008_0000) != 0 {
-        let second_actor = platform::read_u32(second + 4) as usize;
-        let first_actor = platform::read_u32(first + 4) as usize;
+    if (second_obj.unk_34() & 0x0008_0000) != 0 {
+        let second_actor = second_obj.unk_4() as usize;
+        let first_actor = first_obj.unk_4() as usize;
         let mut pending = true;
 
         // observed 0x8001DF94: `lbz 0x38C`; markers 1 and 2 share one body.
         let marker = DActor { addr: second_actor as u32 }.kind();
         if marker == 1 || marker == 2 {
-            let second_vtable = platform::read_u32(second_actor + 0x60) as usize;
-            let second_name = platform::read_u32(second_vtable + 0x6C) as usize;
+            let second_name = vmethod(second_actor, VPTR, 0x6C);
             let second_char = call1(second_name, second_actor as u32);
             let second_char = platform::read_u8(second_char as usize);
 
-            let first_vtable = platform::read_u32(first_actor + 0x60) as usize;
-            let first_name = platform::read_u32(first_vtable + 0x6C) as usize;
+            let first_name = vmethod(first_actor, VPTR, 0x6C);
             let first_char = call1(first_name, first_actor as u32);
             if platform::read_u8(first_char as usize) == second_char {
                 pending = false;
@@ -150,9 +153,9 @@ pub unsafe fn fn_8001df60(param_1: usize, param_2: usize) {
 
         if pending {
             // observed 0x8001E050: set bit 1 of the first record's +0xA1.
-            platform::write_u8(first + 0xA1, platform::read_u8(first + 0xA1) | 2);
+            first_obj.set_unk_a1(first_obj.unk_a1() | 2);
 
-            let vtable = platform::read_u32(first_actor + 0x60) as usize;
+            let vtable = platform::read_u32(first_actor + VPTR) as usize;
             let accept = platform::read_u32(vtable + 0x164) as usize;
             let _ = call2(accept, first_actor as u32, second as u32);
             let finish = platform::read_u32(vtable + 0x168) as usize;
@@ -187,7 +190,8 @@ pub unsafe fn fn_8001df60(param_1: usize, param_2: usize) {
 /// `bne` sequence: the branch is taken exactly when `this + 0xAC < other +
 /// 0xAC`.
 pub unsafe fn fn_8001e1c0(this: usize, hit: usize) -> u32 {
-    let other = platform::read_u32(hit + 4) as usize;
+    let hit_obj = BulletHit::at(hit);
+    let other = hit_obj.unk_4() as usize;
     // observed 0x8001E1E4..0x8001E1FC: less-than selects the `1` store.
     let this_pos = DActor { addr: this as u32 }.as_d_base_actor().pos();
     let other_pos = DActor { addr: other as u32 }.as_d_base_actor().pos();
@@ -227,9 +231,11 @@ pub unsafe fn fn_8001e1c0(this: usize, hit: usize) -> u32 {
 /// high - the `fcmpo`/`cror`/`bne` sequence selects the `1` store exactly
 /// when the height is less than zero.
 pub unsafe fn fn_8001e2e0(this: usize, hit: usize) -> u32 {
-    let other = platform::read_u32(hit + 4) as usize;
+    let hit_obj = BulletHit::at(hit);
+    let other = hit_obj.unk_4() as usize;
+    let other_obj = BulletOther::at(other as usize);
     // observed 0x8001E30C: the branch is taken when height < 0.0.
-    let flag = if read_f32(other + 0xE8) < 0.0 { 1 } else { 0 };
+    let flag = if other_obj.unk_e8() < 0.0 { 1 } else { 0 };
     actor_hit_state_step(
         this,
         other,
@@ -263,8 +269,10 @@ pub unsafe fn fn_8001e2e0(this: usize, hit: usize) -> u32 {
 /// # Confidence
 /// high - same comparison sequence as [`fn_8001e2e0`].
 pub unsafe fn fn_8001e400(this: usize, hit: usize) -> u32 {
-    let other = platform::read_u32(hit + 4) as usize;
-    let flag = if read_f32(other + 0xE8) < 0.0 { 1 } else { 0 };
+    let hit_obj = BulletHit::at(hit);
+    let other = hit_obj.unk_4() as usize;
+    let other_obj = BulletOther::at(other as usize);
+    let flag = if other_obj.unk_e8() < 0.0 { 1 } else { 0 };
     actor_hit_state_step(
         this,
         other,
@@ -309,8 +317,7 @@ pub unsafe fn fn_8001e520(this: usize) -> u32 {
     scale[1] = read_f32(SDA_ACTOR_SCALE_Y_ALT);
     scale[2] = read_f32(SDA_ZERO_F32_B);
 
-    let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let set_scale = platform::read_u32(vtable + 0x150) as usize;
+    let set_scale = vmethod(this, VPTR, 0x150);
     let _ = call3(set_scale, this as u32, scale.as_mut_ptr() as u32, 0x600);
     crate::game::layouts::DaBullet::at(this as usize).set_unk_3f4(1);
     1
@@ -344,8 +351,7 @@ pub unsafe fn fn_8001e520(this: usize) -> u32 {
 /// # Confidence
 /// medium - the slot is exact, the callee's identity is not recovered.
 pub unsafe fn fn_8001e850(value: u32, actor: usize) {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
-    let entry = platform::read_u32(vtable + 0x3F4) as usize;
+    let entry = vmethod(actor, VPTR, 0x3F4);
     // observed 0x8001E850: r3 = actor, r4 = value, r5 = 0.
     let _ = call3(entry, actor as u32, value, 0);
 }
@@ -356,6 +362,8 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::enemies::common_ag::*;
+    use crate::game::layouts::BulletObject;
 
 
 /// Clears the transition buffer and detaches it.
@@ -384,7 +392,7 @@ mod from_hud {
 /// `DAT_80377C48` argument are unnamed.
 pub unsafe fn fn_8001db30(this: usize) {
     platform::call5(
-        FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         p32(this + 0x3D0),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
@@ -451,9 +459,9 @@ pub unsafe fn fn_8001e5a0(this: usize) {
 /// high - the body is byte-identical to the already translated `0x8001D710`.
 pub unsafe fn fn_8001f380(this: usize, flag: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if flag > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -483,7 +491,7 @@ pub unsafe fn fn_8001f4c0(this: usize) -> usize {
     let mut object = this;
     let mut probes = 5;
     while probes != 0 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = BulletObject::at(object as usize).unk_30() as usize;
         let test = vtable_method(object, 0x30, 0xC);
         // observed: r3 = the child (`lwz r3,0x30(r3)`) at the `bctrl`.
         if platform::call1(test, p32(child)) != 0 {
@@ -492,7 +500,7 @@ pub unsafe fn fn_8001f4c0(this: usize) -> usize {
         object = child;
         probes -= 1;
     }
-    platform::in_frame(0x8001_F4C0u32, || fn_8001f4c0(platform::read_u32(object + 0x30) as usize))
+    platform::in_frame(0x8001_F4C0u32, || fn_8001f4c0(BulletObject::at(object as usize).unk_30() as usize))
 }
 
 /// Second name/animation comparison.
@@ -519,13 +527,13 @@ pub unsafe fn fn_8001f4c0(this: usize) -> usize {
 /// remain inferred.
 pub unsafe fn fn_8001f5a0(this: usize, name: usize) -> bool {
     let mut key = name;
-    let hit = platform::call2(FN_802E1C40, key as u32, 0x3A);
+    let hit = platform::call2(STRRCHR, key as u32, 0x3A);
     if hit != 0 {
         key = hit as usize + 1;
     }
     let current = platform::call1(vtable_method(this, 0, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, current, 0x3A);
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key as u32) == 0
+    let tail = platform::call2(STRRCHR, current, 0x3A);
+    platform::call2(STRCMP, tail.wrapping_add(1), key as u32) == 0
 }
 
 /// Third copy of the `0x802DCBFC` forwarding thunk.
@@ -615,7 +623,7 @@ pub unsafe fn fn_8001e6f0(this: usize) -> bool {
     let mut probe = crate::platform::GuestLocal::new(platform::read_f32(F32_SDA2_7E54));
     let probe_ptr = probe.as_mut_ptr() as usize;
     let state = call_2f_u8_u32(
-        FN_80075270,
+        D_BC_CHECK_WATER,
         crate::game::layouts::DBaseActor::at(this as usize).pos().x(),
         platform::read_f32(F32_SDA2_7E34) + crate::game::layouts::DBaseActor::at(this as usize).pos().y(),
         crate::game::layouts::DActor::at(this as usize).layer(),
@@ -683,7 +691,7 @@ pub unsafe fn fn_8001e790(scale: f32, this: usize, position: usize) {
     matrix[8] = platform::read_f32(position + 8);
     let base = matrix.as_mut_ptr() as usize;
     call5(
-        FN_800929F0,
+        D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF,
         platform::read_u32(SDA_BASE - 0x5798),
         p32(base + 0x18),
         (crate::game::layouts::DActor::at(this as usize).layer() as u32) << 0x10 | 1,
@@ -693,16 +701,16 @@ pub unsafe fn fn_8001e790(scale: f32, this: usize, position: usize) {
 
     let mut record = crate::platform::GuestLocal::new([0u32; 2]);
     let record_ptr = record.as_mut_ptr() as usize;
-    platform::call2(FN_8006A4B0, p32(record_ptr), p32(position));
+    platform::call2(D_AUDIO_CVT_SND_OBJCT_POS, p32(record_ptr), p32(position));
     platform::call4(
-        FN_80198C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         platform::read_u32(SDA_BASE - 0x5920),
         0x282,
         p32(record_ptr),
         0,
     );
     call_2f_2u(
-        FN_80078410,
+        D_BG_SET_WATER_IN_WAVE,
         platform::read_f32(position),
         platform::read_f32(position + 4),
         platform::read_u32(SDA_BASE - 0x58B0),

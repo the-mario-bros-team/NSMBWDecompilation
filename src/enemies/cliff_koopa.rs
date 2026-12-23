@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnGakeNoko};
+use crate::game::layouts::{AgOwnerChainNode, CliffKoopaSound, DActor, DBaseActor, DEn, DaEnGakeNoko};
 
 /// Class vtable installed at +0x60 by the allocating constructor (alloc_gabon_actor).
 const CLASS_VT: usize = 0x80B4_7DC0;
@@ -345,7 +345,8 @@ pub unsafe fn fn_80a60590(actor: usize) {
     position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
     let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).sound_emitter() as usize;
-    let emit = platform::read_u32(sound + 0xA0) as usize;
+    let sound_obj = CliffKoopaSound::at(sound as usize);
+    let emit = sound_obj.unk_a0() as usize;
     call6(
         emit,
         (actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER) as u32,
@@ -441,7 +442,8 @@ pub unsafe fn fn_80a606e0(actor: usize) {
         position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
 
         let sound = crate::game::layouts::DaEnGakeNoko::at(actor as usize).sound_emitter() as usize;
-        let emit = platform::read_u32(sound + 0xA0) as usize;
+        let sound_obj = CliffKoopaSound::at(sound as usize);
+        let emit = sound_obj.unk_a0() as usize;
         call6(
             emit,
             (actor + DaEnGakeNoko::OFFSET_SOUND_EMITTER) as u32,

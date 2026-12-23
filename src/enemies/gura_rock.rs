@@ -502,13 +502,15 @@ pub unsafe fn fn_80a6c9a0(actor: usize) -> i32 {
     let mut node = gura_rock.unk_41c() as usize;
     while node != 0 {
         let rider = platform::read_u32(node + 4) as usize;
-        if platform::read_u8(rider + 0x38C) == 1 {
-            let vtable = platform::read_u32(rider + 0x60) as usize;
+        let rider_body = DBaseActor::at(rider as usize);
+        let rider_act = DActor::at(rider as usize);
+        if rider_act.kind() == 1 {
+            let vtable = platform::read_u32(rider + VPTR) as usize;
             let character =
                 platform::read_u8(call1(platform::read_u32(vtable + 0x6C) as usize, rider as u32)
                     as usize);
             if character < 4 && call1(D_AC_PY_GET_RIDE_PLAYER, rider as u32) == 0 {
-                let delta = scale * (body.pos().x() - read_f32(rider + 0xAC)) as f64;
+                let delta = scale * (body.pos().x() - rider_body.pos().x()) as f64;
                 total = total.wrapping_add((delta as i32) >> 0xD);
             }
         }

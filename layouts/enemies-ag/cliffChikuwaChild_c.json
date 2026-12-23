@@ -1,0 +1,13 @@
+{
+  "name": "cliffChikuwaChild_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1090"
+    }
+  ]
+}

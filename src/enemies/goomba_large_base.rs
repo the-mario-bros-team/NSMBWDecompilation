@@ -12,6 +12,9 @@ use crate::ui::hud::*;
 // Model builder
 // ===========================================================================
 
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, GoombaLargeBaseContact, GoombaLargeBaseContactObject, GoombaLargeBaseNode};
+
 /// Builds the `kuriboBig` model and both animation records of the scene.
 ///
 /// Sequence, in original order:
@@ -63,7 +66,7 @@ use crate::ui::hud::*;
 /// `0x800690E0`) and the final slot flags `(0, 0)` instead of `(0, 1)`.
 pub unsafe fn fn_80033310(this: usize) {
     platform::call5(
-        FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         p32(this + 0x524),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
@@ -71,16 +74,16 @@ pub unsafe fn fn_80033310(this: usize) {
         0x20,
     );
     let archive = platform::call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(G_SDA_5648_D).wrapping_add(4),
         p32(S_KURIBO_BIG_D),
         p32(S_G3D_KURIBO_BIG_BRRES_D),
     );
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_540(archive);
 
-    let mut model = crate::platform::GuestLocal::new(platform::call2(FN_80239E30, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
+    let mut model = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_MDL, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
     platform::call6(
-        FN_80169D90,
+        MDL_CREATE,
         p32(this + 0x544),
         p32(model.as_mut_ptr() as usize),
         p32(this + 0x524),
@@ -88,15 +91,15 @@ pub unsafe fn fn_80033310(this: usize) {
         1,
         0,
     );
-    platform::call1(FN_80064BD0, p32(this + 0x544));
+    platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(this + 0x544));
 
     let mut animation = crate::platform::GuestLocal::new(platform::call2(
-        FN_8023A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         p32(this + 0x540),
         p32(S_KURIBO_ANIM_WALK_D),
     ));
     platform::call5(
-        FN_801650D0,
+        ANM_CHR_CREATE,
         p32(this + 0x584),
         p32(model.as_mut_ptr() as usize),
         p32(animation.as_mut_ptr() as usize),
@@ -104,10 +107,10 @@ pub unsafe fn fn_80033310(this: usize) {
         0,
     );
 
-    let mut second = crate::platform::GuestLocal::new(platform::call2(FN_8023A200, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
+    let mut second = crate::platform::GuestLocal::new(platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, p32(this + 0x540), p32(S_KURIBO_BIG_D)));
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_5bc(*second);
     platform::call6(
-        FN_80166830,
+        ANM_TEX_PAT_CREATE,
         p32(this + 0x5C0),
         p32(model.as_mut_ptr() as usize),
         p32(second.as_mut_ptr() as usize),
@@ -120,14 +123,14 @@ pub unsafe fn fn_80033310(this: usize) {
     // reusing the local, exactly as in `0x80023F80`.
     let mut handle = crate::platform::GuestLocal::new(crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_5bc());
     platform::call5(
-        FN_80166BD0,
+        ANM_TEX_PAT_SET_ANM,
         p32(this + 0x5C0),
         p32(this + 0x544),
         p32(handle.as_mut_ptr() as usize),
         0,
         0,
     );
-    platform::call1(FN_800690E0, p32(this + 0x524));
+    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(this + 0x524));
 }
 
 // ===========================================================================
@@ -189,14 +192,14 @@ pub unsafe fn fn_800334f0(this: usize) {
         (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as i16,
     ]);
     platform::call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         p32(position.as_mut_ptr() as usize),
         p32(angles.as_mut_ptr() as usize),
         1,
     );
 
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
@@ -207,7 +210,7 @@ pub unsafe fn fn_800334f0(this: usize) {
     // the first between them and the third after both.
     let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
-        FN_8016EDD0,
+        M_MTX_YROT_M,
         p32(this + 0x7C),
         p32(second.as_mut_ptr() as usize),
     );
@@ -216,14 +219,14 @@ pub unsafe fn fn_800334f0(this: usize) {
     let lift = crate::game::layouts::DBaseActor::at(this as usize).center_offset().y();
     let mut up = crate::platform::GuestLocal::new([0u32; 13]);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         zero,
         lift,
         zero,
         p32(up.as_mut_ptr() as usize),
     );
     platform::call3(
-        FN_801C0540,
+        PSMTX_CONCAT,
         p32(this + 0x7C),
         p32(up.as_mut_ptr() as usize),
         p32(this + 0x7C),
@@ -231,21 +234,21 @@ pub unsafe fn fn_800334f0(this: usize) {
 
     let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
-        FN_8016ECB0,
+        M_MTX_XROT_M,
         p32(this + 0x7C),
         p32(first.as_mut_ptr() as usize),
     );
 
     let mut down = crate::platform::GuestLocal::new([0u32; 12]);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         zero,
         -lift,
         zero,
         p32(down.as_mut_ptr() as usize),
     );
     platform::call3(
-        FN_801C0540,
+        PSMTX_CONCAT,
         p32(this + 0x7C),
         p32(down.as_mut_ptr() as usize),
         p32(this + 0x7C),
@@ -253,12 +256,12 @@ pub unsafe fn fn_800334f0(this: usize) {
 
     let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
-        FN_8016EEF0,
+        M_MTX_ZROT_M,
         p32(this + 0x7C),
         p32(third.as_mut_ptr() as usize),
     );
 
-    platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(this + 0x544), p32(this + 0x7C));
 
     // observed: the translation is the source position plus the model
     // displacement, summed per component from `+0xDC`/`+0x75C`,
@@ -269,11 +272,11 @@ pub unsafe fn fn_800334f0(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).scale().z() + crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_764(),
     ]);
     platform::call2(
-        FN_8016A150,
+        SCN_LEAF_SET_SCALE,
         p32(this + 0x544),
         p32(translation.as_mut_ptr() as usize),
     );
-    platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
+    platform::call2(SCN_LEAF_CALC, p32(this + 0x544), 0);
 }
 
 /// Binds the `leg_left`, `leg_right` and `brow` animations of the model.
@@ -323,14 +326,15 @@ pub unsafe fn fn_80033650(this: usize) {
         (S_BROW_D, 0x730),
     ] {
         let node = platform::call2(FN_8023B200_D, model_object_ptr, p32(name));
+        let node_obj = GoombaLargeBaseNode::at(node as usize);
         let id = if node == 0 {
             0
         } else {
-            platform::read_u32(node as usize + 0xC)
+            node_obj.unk_c()
         };
         let mut scratch = crate::platform::GuestLocal::new([0u32; 15]);
         platform::call3(
-            FN_80168180,
+            BMDL_GET_NODE_WORLD_MTX,
             p32(this + 0x544),
             id,
             p32(scratch.as_mut_ptr() as usize),
@@ -386,14 +390,15 @@ pub unsafe fn fn_80033650(this: usize) {
 /// live arguments, so the call is `(this, contact, object, 0)`. Modes `1` and
 /// `3` have byte-identical bodies, which is why they share one arm.
 pub unsafe fn fn_800337f0(this: usize, contact: usize, object: u32) {
+    let contact_obj = GoombaLargeBaseContact::at(contact);
     let mode = platform::call4(FN_800964A0_D, p32(this), p32(contact), object, 0);
     if mode == 1 || mode == 3 {
         let first = vtable_method(this, 0x60, 0x2D8);
         platform::call1(first, p32(this));
         let second = vtable_method(this, 0x60, 0x2DC);
         platform::call1(second, p32(this));
-        let flags = platform::read_u8(contact + 0xA1);
-        platform::write_u8(contact + 0xA1, flags | 2);
+        let flags = contact_obj.unk_a1();
+        contact_obj.set_unk_a1(flags | 2);
         let animation = vtable_method(this, 0x60, 0xD4);
         platform::call2(animation, p32(this), p32(DAT_8035366C_D));
     } else if mode == 0 {
@@ -457,10 +462,11 @@ pub unsafe fn fn_800337f0(this: usize, contact: usize, object: u32) {
 /// Words `0x10`/`0x14`/`0x18`/`0x1C` (`0x80357BF4`, `0`, `0xFFFFFFFF`, `0`)
 /// are the ones actually stored.
 pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
-    let contact_object = platform::read_u32(contact + 4) as usize;
+    let contact_obj = GoombaLargeBaseContact::at(contact);
+    let contact_object = contact_obj.unk_4() as usize;
     // observed: `clz(0.0 <= v) >> 5`, i.e. `1` when `v` is negative.
     let side = (!(platform::read_f32(F32_SDA2_ZERO_7B74_D) <= platform::read_f32(
-        contact_object + 0xE8,
+        contact_object + GoombaLargeBaseContactObject::OFFSET_UNK_E8,
     ))) as u32;
 
     let remaining = crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_748() as i16 - 1;
@@ -475,7 +481,7 @@ pub unsafe fn fn_80033a30(this: usize, _unused: u32, contact: usize) -> u32 {
 
         let mut position = crate::platform::GuestLocal::new([0u32; 3]);
         platform::call2(
-            FN_8006CED0,
+            D_BASE_ACTOR_GET_CENTER_POS,
             p32(position.as_mut_ptr() as usize),
             p32(this),
         );
@@ -846,9 +852,9 @@ pub unsafe fn fn_80034140(this: usize) {
 /// high - four calls, the `f64` receiver and the `lfs` `1.0f` tail are literal;
 /// the shape is the twin of `fn_80030140` in the wave-205 block.
 pub unsafe fn fn_80034260(blend: f64, this: usize, clip: u32, flag: u32) {
-    let handle = crate::platform::GuestLocal::new( platform::call2(FN_8023A0B0, (this + 0x540) as u32, clip));
+    let handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, clip));
     platform::call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         (this + 0x584) as u32,
         (this + 0x544) as u32,
         p32((handle.as_ptr() as *const u32) as usize),
@@ -861,7 +867,7 @@ pub unsafe fn fn_80034260(blend: f64, this: usize, clip: u32, flag: u32) {
         (this + 0x584) as u32,
     );
     call_f32_1u(
-        FN_801680E0,
+        BANM_SET_RATE,
         read_f32(F32_SDA2_7B68_E),
         (this + 0x584) as u32,
     );
@@ -904,9 +910,9 @@ pub unsafe fn fn_80034260(blend: f64, this: usize, clip: u32, flag: u32) {
 /// high - every call, both constants, the virtual slot `+0x18` and both `0`
 /// indices are literal.
 pub unsafe fn fn_800342f0(this: usize, clip: u32, flag: u32) {
-    let mut handle = crate::platform::GuestLocal::new( platform::call2(FN_8023A200, (this + 0x540) as u32, clip));
+    let mut handle = crate::platform::GuestLocal::new( platform::call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x540) as u32, clip));
     platform::call5(
-        FN_80166BD0,
+        ANM_TEX_PAT_SET_ANM,
         (this + 0x5C0) as u32,
         (this + 0x544) as u32,
         p32((handle.as_mut_ptr() as *mut u32) as usize),
@@ -918,7 +924,7 @@ pub unsafe fn fn_800342f0(this: usize, clip: u32, flag: u32) {
     platform::call2(method, (this + 0x544) as u32, (this + 0x5C0) as u32);
 
     call_f32_2u(
-        FN_80166EF0,
+        ANM_TEX_PAT_SET_FRAME,
         read_f32(F32_SDA2_7B74_E),
         (this + 0x5C0) as u32,
         0,
@@ -971,9 +977,10 @@ pub unsafe fn fn_800342f0(this: usize, clip: u32, flag: u32) {
 /// `lhzx` index scaling and the `+0x348`-selected limit are literal. The two
 /// `0x8035xxxx` objects are BSS data whose type is unknown.
 pub unsafe fn fn_80034380(this: usize, other: usize) {
+    let other_body = DBaseActor::at(other);
     let side = call_2f_2u(
-        FN_80064A30,
-        read_f32(other + 0xAC) + read_f32(other + 0xD0),
+        D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
+        other_body.pos().x() + other_body.center_offset().x(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::DBaseActor::at(this as usize).center_offset().x(),
         0,
         0,
@@ -1026,7 +1033,7 @@ pub unsafe fn fn_80034380(this: usize, other: usize) {
 /// high - the resolver, the slot, the receiver and the three loads (in their
 /// unusual order) are literal.
 pub unsafe fn fn_800344c0(this: usize) {
-    let owner = platform::call1(FN_8005F900, crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_744()) as usize;
+    let owner = platform::call1(DA_PY_MNG_GET_PLAYER, crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_744()) as usize;
 
     let mut vector = crate::platform::GuestLocal::new([
         crate::game::layouts::DaEnLkuriboBase::at(this as usize).unk_73c(),
@@ -1158,9 +1165,9 @@ pub unsafe fn fn_80034a90(this: usize) {
 /// body one-to-one, and it is byte-identical to [`fn_8002ec10`].
 pub unsafe fn fn_80035320(this: usize, flag: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if flag > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -1200,9 +1207,9 @@ pub unsafe fn fn_80035320(this: usize, flag: i32) -> usize {
 pub unsafe fn fn_80035380(this: usize, flag: i32) -> usize {
     if this != 0 {
         // observed: the original re-tests the same `cr0` here; always true.
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if flag > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
@@ -1245,7 +1252,7 @@ pub unsafe fn fn_80035380(this: usize, flag: i32) -> usize {
 pub unsafe fn fn_800354d0(this: usize) -> usize {
     let mut node = this;
     loop {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = GoombaLargeBaseNode::at(node as usize).unk_30() as usize;
         if platform::call1(vtable_method(child, 0, 0x0C), p32(child)) != 0 {
             return node;
         }
@@ -1289,13 +1296,13 @@ pub unsafe fn fn_800354d0(this: usize) -> usize {
 /// [`fn_8002ee30`], including the unguarded `name_tail + 1` when the name has
 /// no separator.
 pub unsafe fn fn_800355b0(this: usize, key: u32) -> bool {
-    let hit = platform::call2(FN_802E1C40, key, 0x3A);
+    let hit = platform::call2(STRRCHR, key, 0x3A);
     let key_tail = if hit != 0 { hit.wrapping_add(1) } else { key };
 
     let name = platform::call1(vtable_method(this, 0, 0x20), p32(this));
-    let tail = platform::call2(FN_802E1C40, name, 0x3A);
+    let tail = platform::call2(STRRCHR, name, 0x3A);
 
-    platform::call2(FN_802E1AB4, tail.wrapping_add(1), key_tail) == 0
+    platform::call2(STRCMP, tail.wrapping_add(1), key_tail) == 0
 }
 
 /// Forwards `(b, b, a)` to the unresolved dispatch stub `0x802DCBFC`, with the

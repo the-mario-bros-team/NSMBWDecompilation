@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{BarrelRiderNode, DActor, DBaseActor, DaEnBarrel};
+use crate::game::layouts::{BarrelRider, BarrelRiderNode, DActor, DBaseActor, DaEnBarrel};
 
 /// daEnBarrel_c::StateID_Wait (states.txt).
 const STATE_WAIT: usize = 0x80B6_EA18;
@@ -710,9 +710,10 @@ pub unsafe fn fn_80a08dc0(actor: usize) -> u32 {
     let mut node = barrel.rider_list() as usize;
     while node != 0 {
         let rider = BarrelRiderNode::at(node as usize).rider() as usize;
+        let rider_obj_v = BarrelRider::at(rider as usize);
         let rider_obj = DActor::at(rider as usize);
         if rider_obj.kind() == 1 {
-            barrel.set_rider_type(platform::read_u32(rider + 0x1090) as u8);
+            barrel.set_rider_type(rider_obj_v.unk_1090() as u8);
             let get_player = vmethod(rider, VPTR, 0x6C);
             let player = platform::read_u8(call1(get_player, rider as u32) as usize);
             act.set_owner_player((player) as i8);

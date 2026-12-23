@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnCrow};
+use crate::game::layouts::{AgOwnerChainNode, CrowberHolder, CrowberScene, DBaseActor, DaEnCrow};
 
 /// Module data at `0x80B2_C9FC`.
 const DATA_80B2C9FC: usize = 0x80B2_C9FC;
@@ -130,16 +130,18 @@ pub unsafe fn fn_80a4b230(actor: usize) {
 /// `0x80A4B140` is untranslated and its result's role is inferred.
 pub unsafe fn fn_80a4b2b0(actor: usize) {
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
+    let holder_obj = CrowberHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_obj.unk_1c() as usize,
         (actor + 0x544) as u32,
     );
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let scene = platform::read_u32(DAT_80429E00) as usize;
+    let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (read_f32(scene + 0x38) - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
 
     let height = call0_ret_f32(D_GAME_COM_GET_DISP_CENTER_X) as f64;
     let margin = read_f32(crate::platform::rel(DATA_80B2CA38)) as f64;
@@ -155,7 +157,7 @@ pub unsafe fn fn_80a4b2b0(actor: usize) {
     if inside {
         let target = call1(crate::platform::rel(W126_FN_80A4B140), actor as u32) as usize;
         if target != 0 {
-            let target_vtable = platform::read_u32(target + 0x60) as usize;
+            let target_vtable = platform::read_u32(target + VPTR) as usize;
             // inferred: the +0x6C slot returns the target's name byte string.
             // observed: r3 = target at the `bctrl`.
             let name = call1(platform::read_u32(target_vtable + 0x6C) as usize, target as u32) as usize;
@@ -338,16 +340,18 @@ pub unsafe fn fn_80a4b9a0(actor: usize) {
 /// signed short and the side table's role is inferred from its sign.
 pub unsafe fn fn_80a4ba20(actor: usize) {
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
+    let holder_obj = CrowberHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_obj.unk_1c() as usize,
         (actor + 0x544) as u32,
     );
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let scene = platform::read_u32(DAT_80429E00) as usize;
+    let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (read_f32(scene + 0x38) - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
 
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_BASE_ACTOR_CALC_FALL_SPEED, actor as u32);
@@ -471,8 +475,9 @@ pub unsafe fn fn_80a4bd00(actor: usize) {
 /// high - every store and both calls are literal.
 pub unsafe fn fn_80a4bd70(actor: usize) {
     let holder = crate::game::layouts::DaEnCrow::at(actor as usize).unk_544() as usize;
+    let holder_obj = CrowberHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_obj.unk_1c() as usize,
         (actor + 0x544) as u32,
     );
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(crate::game::layouts::DBaseActor::at(actor as usize).forward_speed().to_bits()));
@@ -480,9 +485,10 @@ pub unsafe fn fn_80a4bd70(actor: usize) {
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
 
     let scene = platform::read_u32(DAT_80429E00) as usize;
+    let scene_obj = CrowberScene::at(scene as usize);
     let reference = platform::read_u32(DAT_80429DD0) as usize;
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(crate::game::layouts::DBaseActor::at(actor as usize).pos().x()
-            + (read_f32(scene + 0x38) - read_f32(reference + 0x8FEA8)));
+            + (scene_obj.unk_38() - read_f32(reference + 0x8FEA8)));
 
     if (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16) != 0 {
         call4(FN_8015F2E0, (actor + 0x104) as u32, 0, 0x10, 0x400);
@@ -586,7 +592,8 @@ pub unsafe fn fn_80a4b740(this: usize) {
         DA_PY_MNG_GET_PLAYER,
         crate::game::layouts::DaEnCrow::at(this as usize).unk_5d0() as i8 as i32 as u32,
     ) as usize;
-    let px = read_f32(player + 0xAC);
+    let player_body = DBaseActor::at(player as usize);
+    let px = player_body.pos().x();
     let window = read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0xF0);
     if side == 0 {
         if crate::game::layouts::DBaseActor::at(this as usize).pos().x() > px + window {
@@ -951,7 +958,7 @@ pub unsafe fn fn_80a4c9a0(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3 with no printed
         // argument.
@@ -1280,15 +1287,16 @@ pub unsafe fn fn_80a4b140(this: usize) -> usize {
     let mut i = 0u32;
     loop {
         let player = call1(DA_PY_MNG_GET_PLAYER, i) as usize;
+        let player_body = DBaseActor::at(player as usize);
         if player != 0 {
             // observed: `lbz r4,-25432(r30)` is re-read every iteration.
             let mask = platform::read_u8(DAT_80429CA8);
             if mask & ((1u32 << i) as u8) != 0 {
                 let predicate = vmethod(player, VPTR, 0xE0);
                 if call1(predicate, player as u32) == 0 {
-                    let dx = (read_f32(player + 0xAC) + read_f32(player + 0xD0))
+                    let dx = (player_body.pos().x() + player_body.center_offset().x())
                         - crate::game::layouts::DBaseActor::at(this as usize).pos().x();
-                    let dz = (read_f32(player + 0xB0) + read_f32(player + 0xD4))
+                    let dz = (player_body.pos().y() + player_body.center_offset().y())
                         - crate::game::layouts::DBaseActor::at(this as usize).pos().y();
                     let d2 = dx * dx + dz * dz;
                     // observed: `fcmpo cr0,f31,f0` + `bf 1` updates on `d2 < best`.

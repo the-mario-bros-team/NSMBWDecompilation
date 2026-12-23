@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnBoomerangbros};
+use crate::game::layouts::{BoomerangbrosChild, DActor, DBaseActor, DaEnBoomerangbros};
 
 /// Class vtable installed at +0x60 last by the allocating constructor (fn_80a2b1d0).
 const CLASS_VT: usize = 0x80B3_B604;
@@ -210,7 +210,8 @@ pub unsafe fn fn_80a2b630(this: usize) -> usize {
         return 0;
     }
     let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, owner) as usize;
-    if child == 0 || platform::read_u32(child + 0x410) != 0 {
+    let child_obj = BoomerangbrosChild::at(child as usize);
+    if child == 0 || child_obj.unk_410() != 0 {
         return 0;
     }
     child

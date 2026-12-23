@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DBaseActor, DaEnChorobon, FBase};
+use crate::game::layouts::{AgOwnerChainNode, ChorobonHolder, DBaseActor, DaEnChorobon, FBase};
 
 /// Module data at `0x80B3_D994`.
 const STR_RUN: u32 = 0x80B3_D994;
@@ -287,7 +287,7 @@ pub unsafe fn fn_80a35be0() -> u32 {
 pub unsafe fn fn_80a35cd0(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -663,7 +663,8 @@ pub unsafe fn fn_80a35170(this: usize) {
     // 0x80A351C0: remember the previous query result, then refresh it.
     crate::game::layouts::DaEnChorobon::at(this as usize).set_unk_6b0(crate::game::layouts::DaEnChorobon::at(this as usize).unk_6ac());
     let holder = crate::game::layouts::DaEnChorobon::at(this as usize).unk_628() as usize;
-    let owner = call1(platform::read_u32(holder + 0x28) as usize, (this + DaEnChorobon::OFFSET_UNK_628) as u32) as usize;
+    let holder_obj = ChorobonHolder::at(holder as usize);
+    let owner = call1(holder_obj.unk_28() as usize, (this + DaEnChorobon::OFFSET_UNK_628) as u32) as usize;
     let now = call2(
         platform::read_u32(platform::read_u32(owner) as usize + 0x10) as usize,
         owner as u32,

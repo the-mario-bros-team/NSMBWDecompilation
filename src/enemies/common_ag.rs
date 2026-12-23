@@ -614,3 +614,13 @@ pub(crate) const DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK: usize = 0x8002_14F0;
 pub(crate) const DA_EN_BLOCK_MAIN_OBJ_BG_PON_CHECK_JUMP: usize = 0x8002_1600;
 /// `dBg_ctr_c::calc( void )`.
 pub(crate) const D_BG_CTR_CALC: usize = 0x8007_FDA0;
+/// `daEnBrosBase_c::calcMdl( void )`.
+pub(crate) const DA_EN_BROS_BASE_CALC_MDL: usize = 0x8002_4190;
+/// `daEnBrosBase_c::setMoveAnm( float )`.
+pub(crate) const DA_EN_BROS_BASE_SET_MOVE_ANM: usize = 0x8002_4F10;
+/// `daEnBrosBase_c::dirProc( void )`.
+pub(crate) const DA_EN_BROS_BASE_DIR_PROC: usize = 0x8002_4F40;
+/// `m3d::fanm_c::checkFrame( float ) const`.
+pub(crate) const FANM_CHECK_FRAME: usize = 0x8016_90E0;
+/// `dEffActorMng_c::createWaterSplashEff( mVec3_c&, unsigned long, signed char, mVec3_c )`.
+pub(crate) const D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF: usize = 0x8009_29F0;

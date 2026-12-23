@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DBaseActor, DaEnGessoChild};
+use crate::game::layouts::{AgOwnerChainNode, BlooperBabyHolder, DBaseActor, DaEnGessoChild};
 
 
 /// Binds the `swim` clip at frame `1.0` and raises the `+0x5BD` flag.
@@ -126,8 +126,9 @@ pub unsafe fn fn_80a65f90(actor: usize) {
     }
 
     let holder = gesso_child.unk_544() as usize;
+    let holder_obj = BlooperBabyHolder::at(holder as usize);
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        holder_obj.unk_1c() as usize,
         (actor + DaEnGessoChild::OFFSET_UNK_544) as u32,
     );
 
@@ -528,7 +529,7 @@ pub unsafe fn fn_80a66780(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
-        let owner = platform::read_u32(current + 0x30) as usize;
+        let owner = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(owner) as usize;
         // inferred: the +0xC slot takes the owner in r3.
         if call1(platform::read_u32(vtable + 0xC) as usize, owner as u32) != 0 {

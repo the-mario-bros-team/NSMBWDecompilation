@@ -4,32 +4,33 @@ Scope: `src/enemies/` files starting a to g (94 files, plus the shared `common_a
 
 ## Done
 
-74 files (1432 of the 1513 functions) use typed layouts, and the tree passes the
-type check. Every function in scope has a doc comment. Layouts are in
-`layouts/enemies-ag/`; engine-call names and shared helpers are in
-`src/enemies/common_ag.rs`.
+Every file with a field read or write uses typed layouts (91 files; the other
+three have none), and the tree passes the type check. Every function in scope has
+a doc comment. Layouts are in `layouts/enemies-ag/`; engine-call names and shared
+helpers are in `src/enemies/common_ag.rs`.
 
 Field names beyond the base layouts were proposed from what the code does; many
-fields are still `unk_<offset>`, and the names have not been checked one by one.
-Class sizes in the layouts fit the proven ones in `phase1-class-bases.tsv`.
-
-The rename table has state functions (registered `StateID_` strings), overridden
-virtuals (vtable slots) and `classInit` functions (symbols). Other provable names
-are not listed yet.
+are still `unk_<offset>`, and the names have not been checked one by one. Views of
+other objects whose class is unknown are named after the file and variable.
 
 ## Left
 
-- 20 small files, 81 functions, not yet converted: `bullet_bill_spawner`,
-  `cheep_cheep_flying_spawner`, `fixation_icicle`, `eat_jugem`, `big_pile_left`,
-  `cloud_light`, `bubble_ctrl`, `castle_door`, `cannon_bullet`, `door_obj`,
-  `brick_block`, `big_pile_right`, `big_pile_under`, `big_pile_upper`,
-  `fire_bros`, `autoscr`, `blur`, `boyon`, `env`, `ghost_jugem`.
-- Raw `variable + offset` accesses in converted files: 733 by a coarse count,
-  which includes vtable slots, tables and other non-object memory. Not yet sorted
-  into object and non-object memory. Most: `crowber`, `climbing_koopa_ud`,
-  `gura_rock`, `bullet`, `climbing_koopa_lr`, `blooper_baby`, `bob_omb`,
-  `chain_chomp_stake`, `blooper`, `fire_piranha_plant_pipe`, `chain_chomp`,
-  `goomba_middle`.
+- Address arithmetic: about 460 lines still pass `object + 0x..` (the address of
+  a member) to a call instead of a view's `_addr()` accessor.
+- A few typeable reads and writes: `this + 0x394` and `actor + 0x60` in
+  `ending_main.rs`, `base + 0x60` in `amp.rs`, the handle array at
+  `actor + 0x3D0` in `cheep_cheep_school.rs`, stage and report globals in
+  `crowber.rs`, `cheep_cheep_flying.rs` and `bounce_ball.rs`.
+- Rename rows: state functions, overridden virtuals and `classInit` functions are
+  listed; other provable names (such as `phase1-name-table.tsv`) are not.
+
+## Raw on purpose (not object memory)
+
+- Vtable slot reads (`vtable + 0x..`, `*_vtable + 0x..`).
+- Float triples passed by pointer (`position + 4`, `point + 4`, `out + 8`,
+  `direction + 4` and the like).
+- Data tables and local arrays indexed by number (`table`, `row`, `masks`,
+  `offsets`, `step`, `limit`, `pair`, `config`, `list`, `ids`).
 
 ## Open questions
 

@@ -8,6 +8,9 @@
 use crate::ui::hud::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DoorRecord, DoorReference};
+
 /// Finds the actor of profile `0x1A3` whose byte at `+0x39C` equals `key`.
 ///
 /// # Original
@@ -38,11 +41,12 @@ use crate::ui::hud::*;
 pub unsafe fn fn_8002ab40(key: u32) -> usize {
     let mut previous = 0usize;
     loop {
-        let record = platform::call2(FN_80162D50, 0x1A3, previous as u32) as usize;
+        let record = platform::call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x1A3, previous as u32) as usize;
+        let record_obj = DoorRecord::at(record as usize);
         if record == 0 {
             return 0;
         }
-        if platform::read_u8(record + 0x39C) as u32 == key {
+        if record_obj.unk_39c() as u32 == key {
             return record;
         }
         previous = record;
@@ -73,11 +77,12 @@ pub unsafe fn fn_8002ab40(key: u32) -> usize {
 pub unsafe fn fn_8002aba0(key: u32) -> usize {
     let mut previous = 0usize;
     loop {
-        let record = platform::call2(FN_80162D50, 0x1A4, previous as u32) as usize;
+        let record = platform::call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x1A4, previous as u32) as usize;
+        let record_obj = DoorRecord::at(record as usize);
         if record == 0 {
             return 0;
         }
-        if platform::read_u8(record + 0x3E2) as u32 == key {
+        if record_obj.unk_3e2() as u32 == key {
             return record;
         }
         previous = record;
@@ -147,10 +152,11 @@ pub unsafe fn fn_8002ac00(key: u32) {
 /// `this.pos - source.pos`, i.e. the direction *to* the reference actor.
 /// `This`'s `+0x5BC` is a plain word copy of `source[+0x00]`, not a float.
 pub unsafe fn fn_8002ac40(this: usize, source: usize) {
+    let source_body = DBaseActor::at(source);
     crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5bc(platform::read_u32(source));
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(source + 0xAC);
-    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - read_f32(source + 0xB0);
-    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z() - read_f32(source + 0xB4);
+    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - source_body.pos().x();
+    let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y() - source_body.pos().y();
+    let z = crate::game::layouts::DBaseActor::at(this as usize).pos().z() - source_body.pos().z();
     crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5c0(x);
     crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5c4(y);
     crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5c8(z);
@@ -204,8 +210,9 @@ pub unsafe fn fn_8002ac40(this: usize, source: usize) {
 /// `0x8002ACE4` reads the *pre-bias* sum and the `sth` at `0x8002ACD8` stores
 /// it for that read; the biased sum only goes to `+0x104`.
 pub unsafe fn fn_8002ac90(this: usize, reference: usize) {
+    let reference_obj = DoorReference::at(reference);
     // observed: `lha`/`sth` pair, so the angle stays a 16-bit quantity.
-    let phase = platform::read_u16(reference + 0x104).wrapping_add(0x4000);
+    let phase = reference_obj.unk_104().wrapping_add(0x4000);
     let bias = crate::game::layouts::DaEnDoor::at(this as usize).unk_5d8();
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((phase.wrapping_add(bias)) as i16);
 
@@ -343,7 +350,7 @@ pub unsafe fn fn_8002add0(this: usize, key: u32) -> usize {
 /// (`b 0x8016A8E0`), not the detach body directly.
 pub unsafe fn fn_8002afd0(this: usize) {
     platform::call5(
-        FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         p32(this + 0x524),
         0xFFFF_FFFF,
         platform::read_u32(DAT_80377C48 as usize),
@@ -351,7 +358,7 @@ pub unsafe fn fn_8002afd0(this: usize) {
         0x20,
     );
     platform::call1(vtable_method(this, 0x60, 0x288), p32(this));
-    platform::call1(FN_800690E0, p32(this + 0x524));
+    platform::call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, p32(this + 0x524));
 }
 
 /// Releases the two sub-objects when the cached singleton has changed.
@@ -440,9 +447,9 @@ pub unsafe fn fn_8002b180(this: usize) {
     let position_ptr = position.as_mut_ptr() as usize;
     let angles_ptr = angles.as_mut_ptr() as usize;
 
-    platform::call3(FN_80064AF0, p32(position_ptr), p32(angles_ptr), 1);
+    platform::call3(D_ACTOR_CHANGE_POS_ANGLE, p32(position_ptr), p32(angles_ptr), 1);
     call_3f_1u(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
@@ -453,26 +460,26 @@ pub unsafe fn fn_8002b180(this: usize) {
     // third; each call takes the address of a fresh one-halfword buffer.
     let mut second = crate::platform::GuestLocal::new([angles[1]]);
     platform::call2(
-        FN_8016EDD0,
+        M_MTX_YROT_M,
         p32(this + 0x7C),
         p32(second.as_mut_ptr() as usize),
     );
     let mut first = crate::platform::GuestLocal::new([angles[0]]);
     platform::call2(
-        FN_8016ECB0,
+        M_MTX_XROT_M,
         p32(this + 0x7C),
         p32(first.as_mut_ptr() as usize),
     );
     let mut third = crate::platform::GuestLocal::new([angles[2]]);
     platform::call2(
-        FN_8016EEF0,
+        M_MTX_ZROT_M,
         p32(this + 0x7C),
         p32(third.as_mut_ptr() as usize),
     );
 
-    platform::call2(FN_8016A170, p32(this + 0x544), p32(this + 0x7C));
-    platform::call2(FN_8016A150, p32(this + 0x544), p32(this + 0xDC));
-    platform::call2(FN_8016A1A0, p32(this + 0x544), 0);
+    platform::call2(SCN_LEAF_SET_LOCAL_MTX, p32(this + 0x544), p32(this + 0x7C));
+    platform::call2(SCN_LEAF_SET_SCALE, p32(this + 0x544), p32(this + 0xDC));
+    platform::call2(SCN_LEAF_CALC, p32(this + 0x544), 0);
 }
 
 /// Reports whether the record is busy with the answer flow.
@@ -582,7 +589,7 @@ pub unsafe fn fn_8002b490(this: usize) {
 /// the latch first and then compares, with the same result.
 pub unsafe fn fn_8002b510(this: usize) {
     platform::call1(vtable_method(this, 0x544, 0x1C), p32(this + 0x544));
-    if platform::call1(FN_80169020, p32(this + 0x584)) != 0 {
+    if platform::call1(FANM_IS_STOP, p32(this + 0x584)) != 0 {
         crate::game::layouts::DaEnDoor::at(this as usize).set_unk_5d0(1);
         if crate::game::layouts::DaEnDoor::at(this as usize).unk_5cc() == 3 {
             platform::call2(
@@ -631,12 +638,12 @@ pub unsafe fn fn_8002b510(this: usize) {
 pub unsafe fn fn_8002b590(this: usize) {
     let mut sound_position = crate::platform::GuestLocal::new([0f32; 2]);
     platform::call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         p32(sound_position.as_mut_ptr() as usize),
         p32(this + 0xAC),
     );
     platform::call4(
-        FN_80198C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         platform::read_u32(SDA_BASE - 0x5920),
         0x295,
         p32(sound_position.as_mut_ptr() as usize),
@@ -645,13 +652,13 @@ pub unsafe fn fn_8002b590(this: usize) {
 
     let mut effect_position = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
-        FN_8006CED0,
+        D_BASE_ACTOR_GET_CENTER_POS,
         p32(effect_position.as_mut_ptr() as usize),
         p32(this),
     );
     effect_position[2] = platform::read_f32(F32_SDA2_7CA0_A);
     platform::call5(
-        FN_8016C890,
+        M_EF_CREATE_EFFECT,
         p32(S_WM_EN_OBAKEDOOR_A),
         0,
         p32(effect_position.as_mut_ptr() as usize),
@@ -661,7 +668,7 @@ pub unsafe fn fn_8002b590(this: usize) {
 
     let mut emitter_position = crate::platform::GuestLocal::new([0f32; 3]);
     platform::call2(
-        FN_8006CED0,
+        D_BASE_ACTOR_GET_CENTER_POS,
         p32(emitter_position.as_mut_ptr() as usize),
         p32(this),
     );
@@ -717,7 +724,7 @@ pub unsafe fn fn_8002b690(this: usize) {
     platform::call1(update, p32(this));
 
     // 0x80169020(this + 0x584) != 0: the animation has finished.
-    if platform::call1(FN_80169020, p32(this + 0x584)) != 0 {
+    if platform::call1(FANM_IS_STOP, p32(this + 0x584)) != 0 {
         // Virtual +0x2A8 on the owner at +0x60.
         let finish = vtable_method(this, 0x60, 0x2A8);
         platform::call1(finish, p32(this));
@@ -805,9 +812,9 @@ pub unsafe fn fn_8002b780(this: usize) {
 /// literal.
 pub unsafe fn fn_8002bcc0(this: usize, free: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8015F800, p32(this), 0);
+        platform::call2(S_STATE_ID_DT, p32(this), 0);
         if free > 0 {
-            platform::call1(FN_802B9280, p32(this));
+            platform::call1(DL, p32(this));
         }
     }
     this
