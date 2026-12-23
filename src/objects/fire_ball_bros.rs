@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaFireBallBase, DaFireBallBros};
 
 
 /// Constructs a `daFireBlitz_c` actor (`0x558` bytes).
@@ -47,23 +48,23 @@ pub unsafe fn fn_8067ba70() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, 0x8030_6A20);
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0x8031_7860);
-        platform::write_u32(actor + 0x3FC, platform::read_u32(crate::platform::rel(0x807C_94D8)));
-        platform::write_u32(actor + 0x400, 0);
-        platform::write_u32(actor + 0x404, 0);
-        platform::write_u32(actor + 0x408, 0);
-        platform::write_u32(actor + 0x410, 0);
-        platform::write_u32(actor + 0x414, 1);
-        platform::write_u32(actor + 0x428, 0);
+        DaFireBallBros::at(actor).set_unk_3ec(0x8031_7860);
+        DaFireBallBase::at(actor).set_unk_3fc(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_94D8))));
+        DaFireBallBros::at(actor).set_unk_400(0);
+        DaFireBallBros::at(actor).set_unk_404(0);
+        DaFireBallBase::at(actor).set_unk_408(0);
+        DaFireBallBros::at(actor).set_unk_410(0);
+        DaFireBallBros::at(actor).set_unk_414(1);
+        DaFireBallBros::at(actor).set_unk_428(0);
         // unknown: 0x802D7AA0 initialises a fixed four-word sub-object.
-        abi_call1!(0x802D_7AA0, actor + 0x42C);
-        platform::write_u32(actor + 0x42C, 0x8032_9958);
-        platform::write_u32(actor + 0x540, 0);
-        platform::write_u32(actor + 0x544, 0);
-        platform::write_u8(actor + 0x548, 0);
-        platform::write_u8(actor + 0x549, 0);
-        platform::write_u32(actor + 0x54C, 0);
-        platform::write_u32(actor + 0x550, 0);
+        abi_call1!(0x802D_7AA0, actor + DaFireBallBros::OFFSET_UNK_42C);
+        DaFireBallBros::at(actor).set_unk_42c(0x8032_9958);
+        DaFireBallBros::at(actor).set_unk_540(0);
+        DaFireBallBros::at(actor).set_unk_544(0);
+        DaFireBallBros::at(actor).set_unk_548(0);
+        DaFireBallBros::at(actor).set_unk_549(0);
+        DaFireBallBros::at(actor).set_unk_54c(0);
+        DaFireBallBros::at(actor).set_unk_550(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807E_C3B0));
     }
     actor
@@ -135,13 +136,13 @@ pub unsafe fn fn_8067bc30(actor: usize) -> u32 {
     let probe = abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
     let hit = abi_call4!(0x800D_9940, actor + DActor::OFFSET_RC, probe, 0, 0);
     if hit != 0 {
-        let flags = platform::read_u32(actor + 0x274);
-        platform::write_u32(actor + 0x274, flags | 0x8000);
+        let flags = DaFireBallBros::at(actor).unk_274();
+        DaFireBallBros::at(actor).set_unk_274(flags | 0x8000);
     }
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
 
-    platform::read_u32(actor + 0x274)
+    DaFireBallBros::at(actor).unk_274()
 }
 
 /// Releases an actor object through `0x8015F800` and, when asked, `0x802B9280`.
