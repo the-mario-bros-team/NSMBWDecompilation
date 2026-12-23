@@ -1,6 +1,6 @@
 # Readability state: SDK (`src/runtime/os.rs`, `input.rs`, `dvd.rs`)
 
-Not finished. Batches 1 and 2 are done.
+Not finished. Batches 1 to 3 are done.
 
 ## Done
 
@@ -17,19 +17,27 @@ Not finished. Batches 1 and 2 are done.
 
 | File | Accesses |
 |---|---|
-| `os.rs` | 3042 |
-| `input.rs` | 1785 |
-| `dvd.rs` | 2431 |
+| `os.rs` | 1497 |
+| `input.rs` | 886 |
+| `dvd.rs` | 885 |
 
-Batch 2 typed the WPAD channel block (`WPADControlBlock`), the KPAD channel
-block (`KPADChannel`) and the BTA HID device block (`BTAHHDeviceCB`) in
-`input.rs`. Most of their fields are `unk_<offset>`. Which pointer is which came
-from how each variable is obtained; widths and signedness are unchanged.
+Every (function, pointer variable) pair was sorted by an analysis pass into
+record, hardware register, static table, stack buffer or plain array. Record
+pointers got views (`layouts/sdk/`); indexed accesses use `View::OFFSET_X` for
+their constant. What stays raw:
 
-Next: indexed accesses into those blocks, the WUD/BTA records in `input.rs`, the
-contexts and the NW4R object layer (`0x8024xxxx`) in `os.rs`, then `dvd.rs`.
-Hardware registers (`0xCCxxxxxx`, `0xCDxxxxxx`), FIFO writes and static tables
-stay raw; naming them as constants is also still to do.
+- plain arrays and byte buffers (matrices, packet payloads, strings), about 1,790;
+- static tables, about 590; hardware registers, about 150; stack buffers, 44;
+- about 640 accesses through record pointers that the rewrite could not take
+  (a width that differs from the field's, overlapping fields, or a pointer kind
+  the script does not match), and 14 the pass could not classify.
+
+The record names are analysis results, mostly from doc comments and where each
+pointer comes from; the NW4R ones in `os.rs` are the least certain. Fields are
+`unk_<offset>`.
+
+Next: the 640 record accesses, then constants for hardware registers and static
+tables, then field and record names.
 
 ## Without a Rust body (hand-written assembly)
 
