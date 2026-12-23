@@ -358,7 +358,7 @@ pub unsafe fn trigger_cloud_impact_80a1fa70(this: usize) {
     );
 }
 
-/// Second release helper, byte-identical to [`fn_80a1f390`].
+/// Second release helper, byte-identical to [`destruct_and_free_when_flagged_80a1f390`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a1ffb0` at `0x80A1FFB0` (88 bytes)
@@ -378,7 +378,7 @@ pub unsafe fn trigger_cloud_impact_80a1fa70(this: usize) {
 /// A non-null `this` must be an allocated object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a1f390`].
+/// high - the instruction sequence is identical to [`destruct_and_free_when_flagged_80a1f390`].
 pub unsafe fn destroy_state_id_80a1ffb0(this: u32, count: i32) -> u32 {
     if this != 0 {
         call2(W133_FN_8015F800, this, 0);

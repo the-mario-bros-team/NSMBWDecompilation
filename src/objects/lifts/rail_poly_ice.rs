@@ -12,7 +12,7 @@ use crate::game::enemies::*;
 
 /// Releases one allocation when both the pointer and the count are live.
 ///
-/// Unlike [`fn_80aba5b0`] this variant has no separate first call: a non-null
+/// Unlike [`free_when_flagged_80aba5b0`] this variant has no separate first call: a non-null
 /// `state` with a positive `mode` goes straight to `0x802B9280(state)`.
 ///
 /// # Original
@@ -35,7 +35,7 @@ use crate::game::enemies::*;
 ///
 /// # Confidence
 /// high - the two guards, the call and the returned register are literal.
-pub unsafe fn fn_80aed170(state: u32, mode: i32) -> u32 {
+pub unsafe fn free_when_flagged_80aed170(state: u32, mode: i32) -> u32 {
     if state != 0 && mode > 0 {
         let _ = call1(FN_802B9280, state);
     }

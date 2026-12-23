@@ -35847,7 +35847,7 @@ pub unsafe fn call_wave83_destroy_cell_table_80249630(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the load, the slot offset and the `addi r3,r3,4` are literal.
-pub unsafe fn fn_802495f0(object: usize) -> i32 {
+pub unsafe fn call_virtual_slot_14_plus_4_802495f0(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     (call1(method, object as u32) as i32).wrapping_add(4)
@@ -36654,7 +36654,7 @@ pub unsafe fn return_data_802f86b4_80249620() -> usize {
 /// high - the null test, the `bcctr` tail call, the slot offset and the
 /// `sda2(-0x4A40)` constant are literal. This corrects the wave-273 note that
 /// called the slot a zero-constant loop: it returns after one child.
-pub unsafe fn fn_80247bc0(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_20_or_zero_80247bc0(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -36672,7 +36672,7 @@ pub unsafe fn fn_80247bc0(object: usize) -> f32 {
 
 /// Returns the first live child's `+0x2C` float, or `1.0` when there is none.
 ///
-/// Same shape as [`fn_80247bc0`]: a `bcctr` tail call into the first non-null
+/// Same shape as [`call_first_child_slot_20_or_zero_80247bc0`]: a `bcctr` tail call into the first non-null
 /// child, with `sda2(-0x4A3C)` (`1.0f`) as the empty-container value.
 ///
 /// # Original (untabled)
@@ -36694,13 +36694,13 @@ pub unsafe fn fn_80247bc0(object: usize) -> f32 {
 /// One virtual child call at most.
 ///
 /// # Safety
-/// Same as [`fn_80247bc0`], with child slot `+0x2C`.
+/// Same as [`call_first_child_slot_20_or_zero_80247bc0`], with child slot `+0x2C`.
 ///
 /// # Confidence
 /// high - the two differing literals are explicit; the wave-273 note calling
 /// the fallback a NaN sentinel is wrong (`-0x4A3C` is `1.0f`, not `-0x4A38`
 /// which is the NaN).
-pub unsafe fn fn_80247cb0(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_2c_or_one_80247cb0(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -36779,7 +36779,7 @@ pub unsafe fn write_value_80248970(object: usize, index: u32, value: f32) {
 ///
 /// # Confidence
 /// high - the `lfsx` encoding and the index scale are literal.
-pub unsafe fn get_field_20_80248980(object: usize, index: u32) -> f32 {
+pub unsafe fn get_weight_20_indexed_80248980(object: usize, index: u32) -> f32 {
     let weights = G3dProcContainer::at(object).unk_20().to_bits() as usize;
     read_f32(weights + index as usize * 4)
 }
@@ -36995,7 +36995,7 @@ pub unsafe fn call_wave83_destroy_cell_table_802449c0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the load, the slot offset and the `addi r3,r3,4` are literal.
-pub unsafe fn fn_80244980(object: usize) -> i32 {
+pub unsafe fn call_virtual_slot_14_plus_4_80244980(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     (call1(method, object as u32) as i32).wrapping_add(4)
@@ -37490,7 +37490,7 @@ pub unsafe fn dispatch_container_task_80243ab0(object: usize, task: u32, _arg3: 
 /// # Confidence
 /// high - the null test, the tail call, the slot offset and the
 /// `sda2(-0x4A80)` word (`0x00000000`) are literal.
-pub unsafe fn fn_802437a0(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_20_or_zero_802437a0(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -37508,7 +37508,7 @@ pub unsafe fn fn_802437a0(object: usize) -> f32 {
 
 /// Returns the first live child's `+0x2C` float, or `1.0` when there is none.
 ///
-/// Same shape as [`fn_802437a0`]: a `bcctr` tail call into the first non-null
+/// Same shape as [`call_first_child_slot_20_or_zero_802437a0`]: a `bcctr` tail call into the first non-null
 /// child, with `sda2(-0x4A7C)` (`1.0f`) as the empty-container value.
 ///
 /// # Original (untabled)
@@ -37531,12 +37531,12 @@ pub unsafe fn fn_802437a0(object: usize) -> f32 {
 /// One virtual child call at most.
 ///
 /// # Safety
-/// Same as [`fn_802437a0`], with child slot `+0x2C`.
+/// Same as [`call_first_child_slot_20_or_zero_802437a0`], with child slot `+0x2C`.
 ///
 /// # Confidence
 /// high - the two differing literals are explicit; `sda2(-0x4A7C)` is
 /// `0x3F800000`, not the adjacent NaN at `-0x4A78`.
-pub unsafe fn fn_80243890(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_2c_or_one_80243890(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -37708,7 +37708,7 @@ pub unsafe fn call_wave83_destroy_cell_table_80245fc0(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the load, the slot offset and the `addi r3,r3,4` are literal.
-pub unsafe fn fn_80245f80(object: usize) -> i32 {
+pub unsafe fn call_virtual_slot_14_plus_4_80245f80(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     (call1(method, object as u32) as i32).wrapping_add(4)
@@ -38153,7 +38153,7 @@ pub unsafe fn dispatch_container_task_80245280(object: usize, task: u32, _arg3: 
 /// - Ghidra: none - no `functions.tsv` row for `0x80245FB0`.
 /// - Extent: `0x80245FB0..0x80245FBC` (12 bytes), no frame, `bclr` at
 ///   `0x80245FB8`; the next body starts immediately at `0x80245FC0`.
-/// - Table: slot 3 (`0x8034E3A4`). Slot 4 ([`fn_80245f80`]) adds four to this
+/// - Table: slot 3 (`0x8034E3A4`). Slot 4 ([`call_virtual_slot_14_plus_4_80245f80`]) adds four to this
 ///   result and slot 0 ([`check_anmobjtexpat_type_80245e90`]) compares against it.
 /// - Evidence: `work/wave276/a_dis_leaves.txt`, `work/wave275/c_data.mjs`
 ///
@@ -38208,7 +38208,7 @@ pub unsafe fn return_data_802f85f0_80245fb0() -> usize {
 /// # Confidence
 /// high - the null test, the tail call, the slot offset and the
 /// `sda2(-0x4A70)` word (`0x00000000`) are literal.
-pub unsafe fn fn_80244f70(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_20_or_zero_80244f70(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -38226,7 +38226,7 @@ pub unsafe fn fn_80244f70(object: usize) -> f32 {
 
 /// Returns the first live child's `+0x2C` float, or `1.0f` when there is none.
 ///
-/// Same shape as [`fn_80244f70`]: a `bcctr` tail call into the first non-null
+/// Same shape as [`call_first_child_slot_20_or_zero_80244f70`]: a `bcctr` tail call into the first non-null
 /// child, with `sda2(-0x4A6C)` (`1.0f`) as the empty-container value.
 ///
 /// # Original (untabled)
@@ -38248,12 +38248,12 @@ pub unsafe fn fn_80244f70(object: usize) -> f32 {
 /// One virtual child call at most.
 ///
 /// # Safety
-/// Same as [`fn_80244f70`], with child slot `+0x2C`.
+/// Same as [`call_first_child_slot_20_or_zero_80244f70`], with child slot `+0x2C`.
 ///
 /// # Confidence
 /// high - the two differing literals are explicit; `sda2(-0x4A6C)` is
 /// `0x3F800000`, not the adjacent NaN at `-0x4A68`.
-pub unsafe fn fn_80245060(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_2c_or_one_80245060(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -38435,7 +38435,7 @@ pub unsafe fn call_wave83_destroy_cell_table_80247610(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the load, the slot offset and the `addi r3,r3,4` are literal.
-pub unsafe fn fn_802475d0(object: usize) -> i32 {
+pub unsafe fn call_virtual_slot_14_plus_4_802475d0(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     (call1(method, object as u32) as i32).wrapping_add(4)
@@ -38927,7 +38927,7 @@ pub unsafe fn return_data_802f8658_80247600(_object: usize) -> usize {
 /// # Confidence
 /// high - the countdown, the null test, the slot offset and the SDA2 word are
 /// literal; the tail call keeps `LK = 0`.
-pub unsafe fn fn_80246570(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_20_or_zero_80246570(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -38962,11 +38962,11 @@ pub unsafe fn fn_80246570(object: usize) -> f32 {
 /// The first non-null child's slot-`+0x2C` result, or `1.0f`.
 ///
 /// # Safety
-/// Same as [`fn_80246570`], with child slot `+0x2C`.
+/// Same as [`call_first_child_slot_20_or_zero_80246570`], with child slot `+0x2C`.
 ///
 /// # Confidence
 /// high - the body differs from slot 6 only in the slot and fallback literals.
-pub unsafe fn fn_80246660(object: usize) -> f32 {
+pub unsafe fn call_first_child_slot_2c_or_one_80246660(object: usize) -> f32 {
     let count = G3dProcContainer::at(object).unk_18() as u32;
     let array = G3dProcContainer::at(object).unk_1c().to_bits() as usize;
     let mut index = 0u32;
@@ -39218,7 +39218,7 @@ pub unsafe fn get_w277_scn_root_type_8025a370(_object: usize) -> usize {
 ///
 /// Calls vtable slot `+0x14` with the receiver and adds four to its result;
 /// the same body shape as the `AnmObjTexSrtOverride` slot 4
-/// ([`fn_802475d0`]).
+/// ([`call_virtual_slot_14_plus_4_802475d0`]).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8025A340`.
@@ -39241,7 +39241,7 @@ pub unsafe fn get_w277_scn_root_type_8025a370(_object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the load, the slot offset and the `addi r3,r3,4` are literal.
-pub unsafe fn fn_8025a340(object: usize) -> i32 {
+pub unsafe fn call_virtual_slot_14_plus_4_8025a340(object: usize) -> i32 {
     let vtable = read_u32(object) as usize;
     let method = read_u32(vtable + 0x14) as usize;
     (call1(method, object as u32) as i32).wrapping_add(4)
@@ -39585,7 +39585,7 @@ pub unsafe fn read_group_flag_80257410(object: usize, task: u32, out: usize) -> 
 ///
 /// # Confidence
 /// high - two literal instructions.
-pub unsafe fn get_field_98_80257620(object: usize) -> f32 {
+pub unsafe fn get_negated_field_98_80257620(object: usize) -> f32 {
     -NW4RScnGroup::at(object).unk_98()
 }
 
@@ -40198,7 +40198,7 @@ pub unsafe fn get_w278_type_802494a0(_object: usize) -> usize {
 /// # Confidence
 /// high - the null test, the redundant branch copies, the second argument `0`
 /// and the returned receiver are literal.
-pub unsafe fn fn_802494b0(object: usize) -> usize {
+pub unsafe fn destruct_g3d_obj_if_not_null_802494b0(object: usize) -> usize {
     if object != 0 {
         call2(0x8024_9a70, object as u32, 0);
     }
@@ -40459,7 +40459,7 @@ pub unsafe fn noop_80247760() {}
 /// # Confidence
 /// high - the `sda2` offset and its zero word are literal (wave 278 checked the
 /// location as `0x8042E640`).
-pub unsafe fn forward_to_sda2_80247770() -> f32 {
+pub unsafe fn get_zero_f32_80247770() -> f32 {
     read_f32(sda2(W278_NEUTRAL))
 }
 
@@ -40830,7 +40830,7 @@ pub unsafe fn attach_anm_obj_child_8025e740(this: usize, node: usize, kind: u32)
 ///
 /// # Confidence
 /// high - the kind test, the virtual call and the child load are literal.
-pub unsafe fn fn_8025eab0(this: usize, kind: u32) -> u32 {
+pub unsafe fn remove_anm_obj_and_return_child_8025eab0(this: usize, kind: u32) -> u32 {
     if kind == 5 {
         let child = NW4RScnMdlSimple::at(this).unk_138() as usize;
         call2(w285_vtable(this, 0, 0x38), this as u32, child as u32);
@@ -40860,7 +40860,7 @@ pub unsafe fn fn_8025eab0(this: usize, kind: u32) -> u32 {
 ///
 /// # Confidence
 /// high - one compare, one load and one `b` tail.
-pub unsafe fn fn_8025eb00(this: usize, kind: u32) -> u32 {
+pub unsafe fn get_kind_5_child_or_forward_8025eb00(this: usize, kind: u32) -> u32 {
     if kind == 5 {
         NW4RScnMdlSimple::at(this).unk_138()
     } else {
@@ -40888,7 +40888,7 @@ pub unsafe fn fn_8025eb00(this: usize, kind: u32) -> u32 {
 ///
 /// # Confidence
 /// high - one compare, one load and one `b` tail.
-pub unsafe fn fn_8025eb20(this: usize, kind: u32) -> u32 {
+pub unsafe fn get_kind_5_child_or_forward_8025eb20(this: usize, kind: u32) -> u32 {
     if kind == 5 {
         NW4RScnMdlSimple::at(this).unk_138()
     } else {
@@ -42618,7 +42618,7 @@ pub unsafe fn check_rtti_type_80249580(_this: usize, type_info: usize) -> bool {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_8024a3a0(index: u32) -> u32 {
+pub unsafe fn get_tmem_table_entry_or_null_8024a3a0(index: u32) -> u32 {
     if index < crate::platform::read_u32(crate::runtime::os::sda(NW4R_G3D_TMEM_COUNT_SDA)) {
         0x803D_EE00u32.wrapping_add(index << 4)
     } else {
@@ -42636,7 +42636,7 @@ pub unsafe fn fn_8024a3a0(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_8024b010(matrix: usize) {
+pub unsafe fn set_identity_mtx_if_not_null_8024b010(matrix: usize) {
     if matrix != 0 {
         crate::platform::call1(0x801C_04D0, matrix as u32);
     }
@@ -42833,7 +42833,7 @@ pub unsafe fn update_camera_param_group_802539c0(holder: usize, params: usize) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_80253e20(holder: usize, enable: u32) {
+pub unsafe fn set_or_clear_flag_100_80253e20(holder: usize, enable: u32) {
     let object = crate::platform::read_u32(holder) as usize;
     if object == 0 {
         return;

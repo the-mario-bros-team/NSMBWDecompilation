@@ -120,7 +120,7 @@ pub unsafe fn da_en_op_needle_ud_c_class_init() -> usize {
 /// # Confidence
 /// medium - every offset and the scale are literal; the receiver of the
 /// argument-less virtual call is `// inferred:` from the node it is taken from.
-pub unsafe fn fn_80ad6ed0(this: usize) {
+pub unsafe fn op_needle_ud_set_4d20_to_16x_side_plus_5c0_and_update_node_80ad6ed0(this: usize) {
     let scale = ro_f32(F_16);
     let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
     platform::write_u32(this + 0x4D24, ro_f32(F_0).to_bits());
@@ -149,7 +149,7 @@ pub unsafe fn fn_80ad6ed0(this: usize) {
 /// # Confidence
 /// medium - the stores are literal; the argument-less virtual call's receiver
 /// is `// inferred:` from the node address it is read from.
-pub unsafe fn fn_80ad6f50(this: usize) {
+pub unsafe fn op_needle_ud_set_4d20_to_16x_side_4d24_to_5c0_and_update_node_80ad6f50(this: usize) {
     let signed = platform::read_u8(this + 0x4C2C) as i8 as f32;
     platform::write_u32(this + 0x4D24, platform::read_u32(this + 0x5C0));
     write_f32(this + 0x4D20, ro_f32(F_16) * signed);
@@ -179,7 +179,7 @@ pub unsafe fn fn_80ad6f50(this: usize) {
 /// # Confidence
 /// medium - the offsets are literal; the owner class and the first node's
 /// receiver are `// inferred:`.
-pub unsafe fn fn_80ad7260(this: usize) {
+pub unsafe fn op_needle_ud_update_two_nodes_80ad7260(this: usize) {
     platform::write_u32(this + 0x4DC4, ro_f32(F_0).to_bits());
     platform::write_u32(this + 0x4DC8, platform::read_u32(this + 0x5C0));
     let first = (this + 0x4D78) as u32;
@@ -214,7 +214,7 @@ pub unsafe fn fn_80ad7260(this: usize) {
 ///
 /// # Confidence
 /// high - the halving multiply, the four stores and the flush are literal.
-pub unsafe fn fn_80ad7310(this: usize, scale: f32) {
+pub unsafe fn op_needle_ud_install_cc_sized_by_half_arg_80ad7310(this: usize, scale: f32) {
     let value = scale * ro_f32(F_0_5);
     call3(
         D_CC_SET,
@@ -252,7 +252,7 @@ pub unsafe fn fn_80ad7310(this: usize, scale: f32) {
 /// # Confidence
 /// medium - every register is set by this body, but both callees are
 /// `main.dol` and unexported; their contracts come from the wave-130/133 notes.
-pub unsafe fn fn_80ad6ca0(this: usize) {
+pub unsafe fn op_needle_ud_call_800db180_and_800dae80_on_4cd4_80ad6ca0(this: usize) {
     let zero = ro_f32(F_0) as f64;
     let neg22 = ro_f32(F_NEG_22) as f64;
     // The five `fmr` moves copy f1 into f2..f4, so the first four floats are the

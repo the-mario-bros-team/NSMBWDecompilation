@@ -1,6 +1,6 @@
 //! daEnHammerBros_c: the Hammer Bro enemy (unit hammer_bro). Its file holds 19 functions.
 //! Its two state descriptors are 0x80358004 (entered on contact, see da_en_hammer_bros_hit_callback_ice) and 0x80352CB4 (the exit state, entered from state 2 of the sway machine).
-//! Animations played: jump_st (da_en_hammer_bros_initialize_state_jump_st) and throw (fn_80a6f770).
+//! Animations played: jump_st (da_en_hammer_bros_initialize_state_jump_st) and throw (hammer_bro_play_throw_anim_with_variant_rate_80a6f770).
 //! The actor carries a model, an animation holder, an allocator, a mtx pair for aiming, an effect and a sway pair of angles.
 //! Start at da_en_hammer_bros_execute_state_air_attack for the per-frame sway and the two-state action machine, da_en_hammer_bros_c_class_init_80a6ee90 for construction, da_en_hammer_bros_hit_callback_ice for the contact callback.
 
@@ -269,7 +269,7 @@ pub unsafe fn da_en_hammer_bros_c_class_init_80a6ee90() -> usize {
 /// # Confidence
 /// medium - the two reads and the angle call are explicit; the meaning of the
 /// `-0x8000` bias is `// inferred:` from the callers' facing logic.
-pub unsafe fn fn_80a6f2a0(actor: usize) -> i32 {
+pub unsafe fn hammer_bro_heading_aim_to_target_80a6f2a0(actor: usize) -> i32 {
     let bro = DaEnHammerBros::at(actor);
     let mut first = GuestLocal::new([0f32; 3]);
     let mut second = GuestLocal::new([0f32; 3]);
@@ -307,7 +307,7 @@ pub unsafe fn fn_80a6f2a0(actor: usize) -> i32 {
 /// medium - the three guards are explicit; Ghidra drops the argument of
 /// `0x80162D00`, so the receiver is `// inferred:` from the identical wave-13
 /// call site.
-pub unsafe fn fn_80a6f3b0(actor: usize) -> usize {
+pub unsafe fn hammer_bro_find_linked_actor_unflagged_80a6f3b0(actor: usize) -> usize {
     let bro = DaEnHammerBros::at(actor);
     let id = bro.linked_actor_id();
     if id == 0 {
@@ -394,7 +394,7 @@ pub unsafe fn da_en_hammer_bros_hit_callback_ice(actor: usize, _unused: u32, col
 ///
 /// # Confidence
 /// high - the buffer, the id and the five call arguments are explicit.
-pub unsafe fn fn_80a6f720(actor: usize) {
+pub unsafe fn hammer_bro_construct_actor_73_at_aim_mtx_80a6f720(actor: usize) {
     let bro = DaEnHammerBros::at(actor);
     let act = DActor::at(actor);
     // observed: a global keeps this local's address; it is the original's `r1 + 8`.
@@ -433,7 +433,7 @@ pub unsafe fn fn_80a6f720(actor: usize) {
 ///
 /// # Confidence
 /// high - clip name, table lookup and both blend rates are explicit.
-pub unsafe fn fn_80a6f770(actor: usize) {
+pub unsafe fn hammer_bro_play_throw_anim_with_variant_rate_80a6f770(actor: usize) {
     let bro = DaEnHammerBros::at(actor);
     call4_f64(DA_EN_BROS_BASE_SET_ANM, ro_f32(F_4) as f64, actor as u32, rel(STR_THROW) as u32, 1);
 
@@ -464,7 +464,7 @@ pub unsafe fn fn_80a6f770(actor: usize) {
 ///
 /// # Confidence
 /// high - the three-way table selection and the virtual calls are explicit.
-pub unsafe fn fn_80a6f7f0(actor: usize) {
+pub unsafe fn hammer_bro_set_timer_by_state_check_and_variant_80a6f7f0(actor: usize) {
     let bro = DaEnHammerBros::at(actor);
     let multi = DActorMultiState::at(actor);
     let controller = (multi.state_mgr_addr() as usize) as usize;
@@ -626,7 +626,7 @@ pub unsafe fn get_dat_80a70210() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are explicit.
-pub unsafe fn fn_80a70300(node: usize) -> usize {
+pub unsafe fn hammer_bro_find_chain_node_passing_probe_80a70300(node: usize) -> usize {
     let mut current = node;
     let mut taken = chain_probe_80a70300(current);
     if taken == 0 {
@@ -642,7 +642,7 @@ pub unsafe fn fn_80a70300(node: usize) -> usize {
                     current = ChainNode::at(current).child() as usize;
                     taken = chain_probe_80a70300(current);
                     if taken == 0 {
-                        current = platform::in_frame(rel(0x80A7_0300u32), || fn_80a70300(ChainNode::at(current).child() as usize));
+                        current = platform::in_frame(rel(0x80A7_0300u32), || hammer_bro_find_chain_node_passing_probe_80a70300(ChainNode::at(current).child() as usize));
                     }
                 }
             }
@@ -765,7 +765,7 @@ pub unsafe fn s_f_state_id_da_en_hammer_bros_finalize_state(param_1: u32, param_
 /// medium - the bands, the compares and the `+0x860` stores are literal, but the
 /// middle band ends in a `void` tail call, so its return value is the callee's
 /// leftover `r3`; the port takes the specification's `return 2;` reading.
-pub unsafe fn fn_80a6efb0(this: usize) -> i32 {
+pub unsafe fn hammer_bro_classify_altitude_band_80a6efb0(this: usize) -> i32 {
     let bro = DaEnHammerBros::at(this);
     let body = DBaseActor::at(this);
     let delta = body.pos().y() - bro.altitude_base();
@@ -808,7 +808,7 @@ pub unsafe fn fn_80a6efb0(this: usize) -> i32 {
 /// high - the twelve words are decoded from the ELF. The `2^52 + 2^31 + 30`
 /// stack double is why Ghidra prints `4503601774854174.0 - DAT_80b2dac0`, and
 /// `fsubs` (primary opcode 59) rounds only the result.
-pub unsafe fn fn_80a6f8c0() -> f32 {
+pub unsafe fn hammer_bro_return_const_30_0_80a6f8c0() -> f32 {
     // observed: `lis r0,0x4330` stores the high word, `xoris r3,r3,0x8000` with
     // `li r3,0x1E` the low word, i.e. 2^52 + 2^31 + 30.
     let biased = f64::from_bits(0x4330_0000_8000_001E);

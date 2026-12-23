@@ -178,7 +178,7 @@ pub unsafe fn da_en_pair_obj_parent_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - all three bit tests and both state words are literal.
-pub unsafe fn fn_80adb720(this: usize) {
+pub unsafe fn enter_state_from_spawn_word_80adb720(this: usize) {
     let word = platform::read_u32(this + 4);
     if (word >> 3) & 1 == 0 {
         if (word >> 4) & 0xF == 0 {
@@ -238,7 +238,7 @@ pub unsafe fn fn_80adb720(this: usize) {
 ///
 /// # Confidence
 /// high - the six arguments and the constant return are literal.
-pub unsafe fn fn_80adb7e0(this: usize) -> u32 {
+pub unsafe fn init_move_from_spawn_word_80adb7e0(this: usize) -> u32 {
     let word = platform::read_u32(this + 4);
     call6(
         W95_FN_800D77D0,
@@ -273,7 +273,7 @@ pub unsafe fn fn_80adb7e0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is byte-identical to [`s_f_state_virtual_id_da_en_oneway_gate_destruct`].
-pub unsafe fn fn_80adbf70(object: usize, mode: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80adbf70(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(W95_FN_8015F800, object as u32, 0);
         if mode > 0 {

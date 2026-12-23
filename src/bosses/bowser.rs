@@ -1939,9 +1939,9 @@ pub unsafe fn select_player_max_x_offset_80c23cd0(actor: usize) -> u32 {
 /// Releases an object without the base teardown used by its siblings.
 ///
 /// The body only tests `this` and `free_it` and then calls `0x802B9280(this)`.
-/// It has no `0x8015F800` call, exactly like [`fn_80c06c50`]. The export prints
+/// It has no `0x8015F800` call, exactly like [`free_when_flagged_80c06c50`]. The export prints
 /// `0x802B9280` without an argument; the register still holds `this`, so the
-/// translated call passes it explicitly (same convention as [`fn_80c06c50`]).
+/// translated call passes it explicitly (same convention as [`free_when_flagged_80c06c50`]).
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1962,7 +1962,7 @@ pub unsafe fn select_player_max_x_offset_80c23cd0(actor: usize) -> u32 {
 /// `this` must be null or a block the allocator accepts.
 ///
 /// # Confidence
-/// high - the export drops the argument to `0x802B9280`, and [`fn_80c06c50`]
+/// high - the export drops the argument to `0x802B9280`, and [`free_when_flagged_80c06c50`]
 /// is the byte-identical already-translated twin.
 pub unsafe fn da_en_boss_koopa_c_node_callback_node_callback_c(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {

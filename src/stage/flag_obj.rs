@@ -827,7 +827,7 @@ pub unsafe fn da_flag_obj_execute_state_rand_swich_move(this: usize) {
 /// `actor` must be null or live; `free` must describe the owning allocator.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_8067d140`].
+/// high - byte-for-byte the same shape as [`destruct_and_free_when_flagged_8067d140`].
 pub unsafe fn flag_obj_release_actor(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);

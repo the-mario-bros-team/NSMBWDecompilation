@@ -3,7 +3,7 @@
 //! Walk (init da_en_beans_kuribo_initialize_state_walk, step da_en_beans_kuribo_execute_state_walk) bounces three times, then pauses; it switches to Turn on a side change or a wall.
 //! Turn (step da_en_beans_kuribo_execute_state_turn) switches back to Walk when its band test passes.
 //! Around (init da_en_beans_kuribo_initialize_state_around, step da_en_beans_kuribo_execute_state_around) hops and orbits the player on an eight-unit circle, claims a stage pad and releases it.
-//! Start at da_en_beans_kuribo_c_class_init_80a0d350 for construction, fn_80a0ddd0 for the model, and da_en_beans_kuribo_execute_state_around for the orbit step.
+//! Start at da_en_beans_kuribo_c_class_init_80a0d350 for construction, mini_goomba_create_model_and_walk_anim_80a0ddd0 for the model, and da_en_beans_kuribo_execute_state_around for the orbit step.
 
 #![allow(unused_imports)]
 
@@ -188,7 +188,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_walk(actor: usize) {
 /// - `actor` - `kuriboMini` actor.
 ///
 /// # Side effects
-/// Runs both base updates, the [`fn_80a0e0f0`] ground query, the
+/// Runs both base updates, the [`mini_goomba_check_foot_and_wall_zero_speed_y_if_grounded_80a0e0f0`] ground query, the
 /// `0x80097B30` band test, the holder commit and the position snap; may switch
 /// to `0x80B6EE18`.
 ///
@@ -202,7 +202,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_turn(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
-    platform::in_frame(rel(0x80A0_E0F0u32), || fn_80a0e0f0(actor));
+    platform::in_frame(rel(0x80A0_E0F0u32), || mini_goomba_check_foot_and_wall_zero_speed_y_if_grounded_80a0e0f0(actor));
     if call3(
         FN_80097B30,
         actor as u32,
@@ -403,7 +403,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
         flags = 1;
     }
     if call1(D_AC_PY_KEY_TRIGGER_SHAKE_JUMP, (player + 0xEA4) as u32) != 0
-        || platform::in_frame(rel(0x80A0_DF00u32), || fn_80a0df00(this, player)) != 0
+        || platform::in_frame(rel(0x80A0_DF00u32), || mini_goomba_is_button_count_limit_reached_after_update_80a0df00(this, player)) != 0
     {
         let pad = kuribo.pad_id() as u32;
         if call5(
@@ -435,7 +435,7 @@ pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
 
     // 5. side byte, pose push and release.
     act.set_facing(if body.pos().x() >= px { 0 } else { 1 });
-    platform::in_frame(rel(0x80A0_DCC0u32), || fn_80a0dcc0(this, player));
+    platform::in_frame(rel(0x80A0_DCC0u32), || mini_goomba_fill_death_record_and_release_cc_80a0dcc0(this, player));
     if flags == 2 {
         let anim = call2(
             D_EN_COMBO_GET_COMBO_SCORE,
@@ -686,7 +686,7 @@ pub unsafe fn get_en83_word_80a0ef30() -> u32 {
 /// # Confidence
 /// high - the unrolled window, the predicate slot and the recursion are
 /// literal.
-pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
+pub unsafe fn mini_goomba_find_before_matching_link_80a0f020(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -697,7 +697,7 @@ pub unsafe fn fn_80a0f020(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(rel(0x80A0_F020u32), || fn_80a0f020(object))
+    platform::in_frame(rel(0x80A0_F020u32), || mini_goomba_find_before_matching_link_80a0f020(object))
 }
 
 /// Name predicate: returns true when the part of the given name after its colon equals the part of
@@ -897,7 +897,7 @@ pub unsafe fn da_en_beans_kuribo_draw_80a0d5b0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the event id and the argument order are literal.
-pub unsafe fn fn_80a0d8a0(actor: usize) {
+pub unsafe fn mini_goomba_play_sound_1f9_80a0d8a0(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut vector = GuestLocal::new([0u8; 16]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
@@ -928,7 +928,7 @@ pub unsafe fn fn_80a0d8a0(actor: usize) {
 ///
 /// # Confidence
 /// high - one event id, three literal arguments.
-pub unsafe fn fn_80a0d8f0(actor: usize) {
+pub unsafe fn mini_goomba_play_sound_1fa_80a0d8f0(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut vector = GuestLocal::new([0u8; 16]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
@@ -941,7 +941,7 @@ pub unsafe fn fn_80a0d8f0(actor: usize) {
     );
 }
 
-/// Second copy of fn_80a0d8f0: plays sound effect 0x1FA at the actor position.
+/// Second copy of mini_goomba_play_sound_1fa_80a0d8f0: plays sound effect 0x1FA at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d940` at `0x80A0D940` (80 bytes)
@@ -958,8 +958,8 @@ pub unsafe fn fn_80a0d8f0(actor: usize) {
 /// The sound manager word must be initialised.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80a0d8f0`].
-pub unsafe fn fn_80a0d940(actor: usize) {
+/// high - byte-identical to [`mini_goomba_play_sound_1fa_80a0d8f0`].
+pub unsafe fn mini_goomba_play_sound_1fa_80a0d940(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut vector = GuestLocal::new([0u8; 16]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
@@ -972,7 +972,7 @@ pub unsafe fn fn_80a0d940(actor: usize) {
     );
 }
 
-/// Third copy of fn_80a0d8f0: plays sound effect 0x1FA at the actor position.
+/// Third copy of mini_goomba_play_sound_1fa_80a0d8f0: plays sound effect 0x1FA at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d990` at `0x80A0D990` (80 bytes)
@@ -989,8 +989,8 @@ pub unsafe fn fn_80a0d940(actor: usize) {
 /// The sound manager word must be initialised.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80a0d8f0`].
-pub unsafe fn fn_80a0d990(actor: usize) {
+/// high - byte-identical to [`mini_goomba_play_sound_1fa_80a0d8f0`].
+pub unsafe fn mini_goomba_play_sound_1fa_80a0d990(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut vector = GuestLocal::new([0u8; 16]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
@@ -1003,7 +1003,7 @@ pub unsafe fn fn_80a0d990(actor: usize) {
     );
 }
 
-/// Fourth copy of fn_80a0d8f0: plays sound effect 0x1FA at the actor position.
+/// Fourth copy of mini_goomba_play_sound_1fa_80a0d8f0: plays sound effect 0x1FA at the actor position.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0d9e0` at `0x80A0D9E0` (80 bytes)
@@ -1020,8 +1020,8 @@ pub unsafe fn fn_80a0d990(actor: usize) {
 /// The sound manager word must be initialised.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80a0d8f0`].
-pub unsafe fn fn_80a0d9e0(actor: usize) {
+/// high - byte-identical to [`mini_goomba_play_sound_1fa_80a0d8f0`].
+pub unsafe fn mini_goomba_play_sound_1fa_80a0d9e0(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut vector = GuestLocal::new([0u8; 16]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
@@ -1059,7 +1059,7 @@ pub unsafe fn fn_80a0d9e0(actor: usize) {
 /// # Confidence
 /// medium - the double dispatch is literal; the meaning of `0x80B6EE98` is not
 /// established by the export.
-pub unsafe fn fn_80a0da30(actor: usize, first: u32, second: u32) -> u32 {
+pub unsafe fn mini_goomba_forward_to_800a0150_if_not_around_state_80a0da30(actor: usize, first: u32, second: u32) -> u32 {
     let multi = DActorMultiState::at(actor);
     let holder = multi.state_mgr_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
@@ -1075,7 +1075,7 @@ pub unsafe fn fn_80a0da30(actor: usize, first: u32, second: u32) -> u32 {
 }
 
 /// Contact callback: plays sound effect 0x1FB at the actor position, passes the attacker from the
-/// contact record to fn_80a0db40, and returns 1.
+/// contact record to mini_goomba_set_speed_x_by_side_then_switch_state_80a0db40, and returns 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a0dac0` at `0x80A0DAC0` (116 bytes)
@@ -1091,14 +1091,14 @@ pub unsafe fn fn_80a0da30(actor: usize, first: u32, second: u32) -> u32 {
 /// `1`.
 ///
 /// # Side effects
-/// Plays sound event `0x1FB` at the actor position and calls [`fn_80a0db40`].
+/// Plays sound event `0x1FB` at the actor position and calls [`mini_goomba_set_speed_x_by_side_then_switch_state_80a0db40`].
 ///
 /// # Safety
 /// `record` must be a live contact record.
 ///
 /// # Confidence
 /// high - the sound call and the record dereference are literal.
-pub unsafe fn fn_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
+pub unsafe fn mini_goomba_play_sound_1fb_and_call_80a0db40_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let mut vector = GuestLocal::new([0u8; 16]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
@@ -1109,7 +1109,7 @@ pub unsafe fn fn_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
         vector.as_mut_ptr() as u32,
         0,
     );
-    fn_80a0db40(actor, BeansKuriboHit::at(record).attacker() as usize);
+    mini_goomba_set_speed_x_by_side_then_switch_state_80a0db40(actor, BeansKuriboHit::at(record).attacker() as usize);
     1
 }
 
@@ -1135,7 +1135,7 @@ pub unsafe fn fn_80a0dac0(actor: usize, _other: u32, record: usize) -> u32 {
 /// low - the height comparison and the two stores are literal, but the export
 /// cannot recover the jump table at `0x80A0DB80`; the tail below is its
 /// best-effort reading (a state switch with record `0x80358044`).
-pub unsafe fn fn_80a0db40(actor: usize, other: usize) {
+pub unsafe fn mini_goomba_set_speed_x_by_side_then_switch_state_80a0db40(actor: usize, other: usize) {
     let body = DBaseActor::at(actor);
     // observed: `fcmpo other.x, actor.x` / `bge`: a NaN takes the `0x80B2AD20` arm.
     if !(DBaseActor::at(other).pos().x() < body.pos().x()) {
@@ -1170,7 +1170,7 @@ pub unsafe fn fn_80a0db40(actor: usize, other: usize) {
 /// # Confidence
 /// medium - every store is literal; the table and record roles are inferred
 /// from the attack-record shape shared with the surrounding classes.
-pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
+pub unsafe fn mini_goomba_fill_death_record_and_release_cc_80a0dcc0(actor: usize, other: usize) {
     let en = DEn::at(actor);
     let act = DActor::at(actor);
     let side = act.facing() as usize;
@@ -1214,7 +1214,7 @@ pub unsafe fn fn_80a0dcc0(actor: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the resource path, the node name and every holder offset are literal.
-pub unsafe fn fn_80a0ddd0(actor: usize) {
+pub unsafe fn mini_goomba_create_model_and_walk_anim_80a0ddd0(actor: usize) {
     let kuribo = DaEnBeansKuribo::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1331,7 +1331,7 @@ pub unsafe fn call_indirect_80a0def0(actor: usize) {
 /// # Confidence
 /// medium - the six predicates and the arithmetic are literal; the individual
 /// button meanings are not named by the export.
-pub unsafe fn fn_80a0df00(actor: usize, player: usize) -> u32 {
+pub unsafe fn mini_goomba_is_button_count_limit_reached_after_update_80a0df00(actor: usize, player: usize) -> u32 {
     let kuribo = DaEnBeansKuribo::at(actor);
     let mut timer = kuribo.stomp_timer();
     if timer != 0 {
@@ -1425,7 +1425,7 @@ pub unsafe fn fn_80a0df00(actor: usize, player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two calls and the conditional store are literal.
-pub unsafe fn fn_80a0e0f0(actor: usize) -> u32 {
+pub unsafe fn mini_goomba_check_foot_and_wall_zero_speed_y_if_grounded_80a0e0f0(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let hit = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
@@ -1462,7 +1462,7 @@ pub unsafe fn fn_80a0e0f0(actor: usize) -> u32 {
 /// high - the nine words are decoded from the ELF (the export is
 /// `halt_baddata`); `li r5,7` is a literal row and `extsb` is the signed form
 /// the ledgered callee re-narrows to `u8`.
-pub unsafe fn fn_80a0e160(this: usize) {
+pub unsafe fn mini_goomba_start_quake_shock_80a0e160(this: usize) {
     let kuribo = DaEnBeansKuribo::at(this);
     let player = kuribo.player_slot() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);

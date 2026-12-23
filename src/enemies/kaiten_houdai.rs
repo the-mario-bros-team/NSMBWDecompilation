@@ -1,8 +1,8 @@
 //! daEnKaitenHoudai_c: the killer_rot_houdai rotating platform enemy (unit kaiten_houdai). Its file holds 12 functions; the own fields start at 0x524 on a dEn_c base.
 //! Two body variants (_a and _b) are chosen per slot by side_mask; body_models holds the models and anims holds the shot clips.
-//! Per slot a state byte (keyframe_lock, step_dir and force_hit are shared flags) runs an arm, advance and idle cycle in fn_80a9b3c0; the keyframe step is fn_80a9b870.
-//! Shot handles live in shot_slots and keyframe records in keyframes; fn_80a9b1b0 writes a keyframe and call_interface_slot_b04_80a9b280 forwards a slot release.
-//! Start at da_en_kaiten_houdai_c_class_init_80a9a800 (the constructor), then fn_80a9b070 (model binding), fn_80a9b3c0 (per-slot step) and da_en_kaiten_houdai_execute (dispose).
+//! Per slot a state byte (keyframe_lock, step_dir and force_hit are shared flags) runs an arm, advance and idle cycle in kaiten_houdai_step_slot_shot_cycle_80a9b3c0; the keyframe step is kaiten_houdai_step_slot_angle_80a9b870.
+//! Shot handles live in shot_slots and keyframe records in keyframes; kaiten_houdai_change_slot_state_ptmf_if_different_80a9b1b0 writes a keyframe and call_indexed_interface_b04_80a9b280 forwards a slot release.
+//! Start at da_en_kaiten_houdai_c_class_init_80a9a800 (the constructor), then kaiten_houdai_bind_body_models_80a9b070 (model binding), kaiten_houdai_step_slot_shot_cycle_80a9b3c0 (per-slot step) and da_en_kaiten_houdai_execute (dispose).
 
 #![allow(unused_imports)]
 
@@ -124,8 +124,8 @@ pub unsafe fn da_en_kaiten_houdai_execute(actor: usize) -> u32 {
     let count = kaiten.slot_count() as i32;
     let mut index = 0i32;
     while index < count {
-        platform::in_frame(rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 0));
-        platform::in_frame(rel(0x80A9_AFF0u32), || fn_80a9aff0(actor, index as usize, 1));
+        platform::in_frame(rel(0x80A9_AFF0u32), || kaiten_houdai_clear_dead_shot_handles_80a9aff0(actor, index as usize, 0));
+        platform::in_frame(rel(0x80A9_AFF0u32), || kaiten_houdai_clear_dead_shot_handles_80a9aff0(actor, index as usize, 1));
         call2(rel(FN_80A9B280), actor as u32, index as u32);
         index += 1;
     }
@@ -188,7 +188,7 @@ pub unsafe fn da_en_kaiten_houdai_do_delete(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the eight stores and the `0x20` stride are explicit.
-pub unsafe fn fn_80a9af50(actor: usize, index: usize) {
+pub unsafe fn kaiten_houdai_clear_shot_record_80a9af50(actor: usize, index: usize) {
     let base = actor + index * 0x20;
     platform::write_u32(base + 0xA04, 0);
     platform::write_u32(base + 0xA08, 0);
@@ -224,7 +224,7 @@ pub unsafe fn fn_80a9af50(actor: usize, index: usize) {
 ///
 /// # Confidence
 /// high - the four guards and the `-1` sentinel are explicit.
-pub unsafe fn fn_80a9af80(actor: usize, index: usize, side: u32) -> i32 {
+pub unsafe fn kaiten_houdai_find_free_shot_subslot_80a9af80(actor: usize, index: usize, side: u32) -> i32 {
     let base = actor + index * 0x20 + (side & 0xFF) as usize * 4;
     if platform::read_u32(base + 0xA04) == 0 {
         return 0;
@@ -262,7 +262,7 @@ pub unsafe fn fn_80a9af80(actor: usize, index: usize, side: u32) -> i32 {
 /// # Confidence
 /// medium - the sweep is explicit, but Ghidra prints `0x80162D00` without an
 /// argument; the handle at `+0xA04` is inferred as the receiver.
-pub unsafe fn fn_80a9aff0(actor: usize, index: usize, side: u32) {
+pub unsafe fn kaiten_houdai_clear_dead_shot_handles_80a9aff0(actor: usize, index: usize, side: u32) {
     let mut slot = actor + index * 0x20 + (side & 0xFF) as usize * 4;
     let mut count = 0;
     loop {
@@ -304,7 +304,7 @@ pub unsafe fn fn_80a9aff0(actor: usize, index: usize, side: u32) {
 ///
 /// # Confidence
 /// high - both state arms, the angle compare and the delta table are explicit.
-pub unsafe fn fn_80a9b870(actor: usize, slot: u32) -> u32 {
+pub unsafe fn kaiten_houdai_step_slot_angle_80a9b870(actor: usize, slot: u32) -> u32 {
     let kaiten = DaEnKaitenHoudai::at(actor);
     let act = DActor::at(actor);
     let slot_byte = actor + slot as usize;
@@ -376,7 +376,7 @@ pub unsafe fn fn_80a9b870(actor: usize, slot: u32) -> u32 {
 /// # Confidence
 /// medium - the loop, the side mask, the two model names and the two strides
 /// are literal.
-pub unsafe fn fn_80a9b070(actor: usize) {
+pub unsafe fn kaiten_houdai_bind_body_models_80a9b070(actor: usize) {
     let kaiten = DaEnKaitenHoudai::at(actor);
     let slots = kaiten.slot_count() as u32;
     let mask = kaiten.side_mask() as u32;
@@ -478,7 +478,7 @@ pub unsafe fn fn_80a9b070(actor: usize) {
 /// high - the copy, the guards and the byte toggles are literal; both
 /// `0x802DCBFC` calls resolve `actor + 0xB04 + 12 * slot` and forward the slot
 /// index in `r4`, matching `0x80A9B218..0x80A9B254`.
-pub unsafe fn fn_80a9b1b0(actor: usize, vector: usize, slot: usize) -> u32 {
+pub unsafe fn kaiten_houdai_change_slot_state_ptmf_if_different_80a9b1b0(actor: usize, vector: usize, slot: usize) -> u32 {
     let kaiten = DaEnKaitenHoudai::at(actor);
     let base = actor + slot * 0xC;
     let record = base + 0xB04;
@@ -520,7 +520,7 @@ pub unsafe fn fn_80a9b1b0(actor: usize, vector: usize, slot: usize) -> u32 {
 /// # Confidence
 /// high - `mulli r0,r4,0xC` / `add r5,r3,r0` / `addi r12,r5,0xB04` are
 /// literal, and `interface_call` models the descriptor.
-pub unsafe fn call_interface_slot_b04_80a9b280(actor: u32, slot: u32) {
+pub unsafe fn call_indexed_interface_b04_80a9b280(actor: u32, slot: u32) {
     // observed: `mulli r0,r4,12` / `add r5,r3,r0` / `addi r12,r5,0xB04`;
     // `r3` stays the actor and `r4` stays the slot, so the method receives
     // `(r3, r4, r5) = (actor, slot, interface)`.
@@ -551,7 +551,7 @@ pub unsafe fn call_interface_slot_b04_80a9b280(actor: u32, slot: u32) {
 /// # Confidence
 /// medium - the loop bounds, the strides, the slot call and the blend are
 /// literal.
-pub unsafe fn fn_80a9b310(actor: usize) {
+pub unsafe fn kaiten_houdai_step_armed_slot_models_and_anims_80a9b310(actor: usize) {
     let kaiten = DaEnKaitenHoudai::at(actor);
     let count = kaiten.slot_count() as usize;
 
@@ -608,7 +608,7 @@ pub unsafe fn fn_80a9b310(actor: usize) {
 /// constants and offsets are literal; the `0x800B2EE0`/`0x802DCBC0`/
 /// `0x80A9B1B0`/`0x80A9AF80`/`0x80AAA360` contracts are inferred from this
 /// body's staging only, and the slot argument comes from an indirect caller.
-pub unsafe fn fn_80a9b3c0(this: usize, slot: usize) {
+pub unsafe fn kaiten_houdai_step_slot_shot_cycle_80a9b3c0(this: usize, slot: usize) {
     let kaiten = DaEnKaitenHoudai::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

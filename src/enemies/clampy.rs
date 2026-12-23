@@ -2305,7 +2305,7 @@ pub unsafe fn s_f_state_id_da_en_akoya_finalize_state(first: u32, second: u32) {
 
 /// 24-frame effect timer with a `24.0` x offset.
 ///
-/// Same countdown polarity as [`fn_80ab1830`], but the effect x is
+/// Same countdown polarity as [`kopone_tick_light_effect_timer_80ab1830`], but the effect x is
 /// `24.0 + *(f32*)(this + 0x8EC)` and the layer argument is the literal `3`.
 ///
 /// # Original

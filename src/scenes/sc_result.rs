@@ -224,7 +224,7 @@ pub unsafe fn forward_to_release_table_entry_807aee90(_this: usize, value: u32) 
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn free_block_when_count_positive_807ae8a0(this: usize, count: u32) -> usize {
+pub unsafe fn free_object_when_flagged_807ae8a0(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }
@@ -410,7 +410,7 @@ pub unsafe fn destroy_member_then_free_when_flagged_807ae940(state: usize, free:
 /// `mr r3,r31; li r4,1` argument pair and both branch targets are literal.
 pub unsafe fn open_result_env_scene_807aee30(this: usize) {
     // inferred: (resource, 0x24, 8, 2, 1, 1) is the same named-material key
-    // family as `sc_world9_de_mo_init_light` / `call_indirect_807b5bf0`.
+    // family as `sc_world9_de_mo_init_light` / `call_80007610_then_807b5c60_807b5bf0`.
     abi_call6!(
         0x8000_7610,
         platform::read_u32(0x8042_AE10),

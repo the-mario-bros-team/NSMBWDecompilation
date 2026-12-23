@@ -453,7 +453,7 @@ pub unsafe fn da_en_kuribo_initialize_state_dokan_down(this: usize) {
 /// # Confidence
 /// high - the bit test, the constant, the mask and the three calls are
 /// literal; `0x80096E60` is used as a contact/status query here and in
-/// [`fn_80ab1ec0`].
+/// [`kopone_try_break_on_bg_check_80ab1ec0`].
 pub unsafe fn da_en_kuribo_execute_state_dokan_down(this: usize) {
     let body = DBaseActor::at(this);
     let en = DEn::at(this);

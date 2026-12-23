@@ -406,7 +406,7 @@ pub unsafe fn register_hand_light_move_state_80690f70() {
 /// # Confidence
 /// high - same three-instruction shape as [`da_hammer_create`]; this is the
 /// destructor registered by the `daHandLight_c` state table [`register_hand_light_move_state_80690f70`].
-pub unsafe fn fn_80691100(owner: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80691100(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
         if free > 0 {
@@ -736,7 +736,7 @@ pub unsafe fn set_light_transform_806905c0(actor: usize, position: usize, angle:
 ///
 /// # Confidence
 /// high - the two vtable offsets are literal.
-pub unsafe fn call_member_actor_link_next_slot_14_80690780(actor: usize) {
+pub unsafe fn call_member_1c_slot10_then_member_74_slot14_80690780(actor: usize) {
     vmethod0(actor + 0x1C, 0x10);
     vmethod0(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0x14);
 }

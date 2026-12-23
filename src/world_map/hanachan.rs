@@ -618,7 +618,7 @@ pub unsafe fn da_wm_hanachan_create_model(actor: usize) {
 /// # Confidence
 /// high - the store, the literal `1` and the tail branch are literal; the
 /// export's `halt_baddata` is the tail branch.
-pub unsafe fn forward_to_800f6cb0_80765180(this: usize) -> u32 {
+pub unsafe fn set_unk_47c_and_call_800f6cb0_80765180(this: usize) -> u32 {
     let hanachan = DaWmHanachan::at(this);
     hanachan.set_unk_47c(1);
     abi_call1!(0x800F_6CB0, this)

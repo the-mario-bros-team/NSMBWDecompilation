@@ -376,7 +376,7 @@ pub unsafe fn enter_lift_zen_kaihei_state_806e5300(actor: usize, flags: u32) {
 /// # Confidence
 /// high - `lbz` + `cmpi` + `beqlr` then `lwzu r12,0x3FC(r3)`; the receiver at
 /// the dispatch is `this+0x3FC` because `lwzu` updates `r3`.
-pub unsafe fn fn_806e4f10(this: usize) {
+pub unsafe fn call_member_3fc_slot_14_if_active_806e4f10(this: usize) {
     // observed: `bclr 12,2` (beqlr) returns when the byte is zero.
     if DaLiftZenKaihei::at(this).clip_state() == 0 {
         return;

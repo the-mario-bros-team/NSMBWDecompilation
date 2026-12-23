@@ -1023,7 +1023,7 @@ pub unsafe fn da_en_choropu_execute_state_run(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
-    platform::in_frame(rel(0x80A3_8050u32), || fn_80a38050(this));
+    platform::in_frame(rel(0x80A3_8050u32), || monty_mole_spawn_brakesmoke_80a38050(this));
 
     let clip = call1_ret_f32(BANM_GET_RATE, mole.anim_addr());
     let mut frame = clip + ro_f32(F_0_007);
@@ -1078,7 +1078,7 @@ pub unsafe fn da_en_choropu_execute_state_run(this: usize) {
         if mole.run_timed_out() != 0
             && call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0
         {
-            platform::in_frame(rel(0x80A3_6A70u32), || fn_80a36a70(this));
+            platform::in_frame(rel(0x80A3_6A70u32), || monty_mole_update_facing_and_slip_turn_if_changed_80a36a70(this));
         }
     } else {
         switch_state(this, rel(STATE_CRASH));
@@ -1220,7 +1220,7 @@ pub unsafe fn return_data_80357bf4_80a38d60() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a38e50(node: usize) -> usize {
+pub unsafe fn monty_mole_find_node_before_child_with_true_vfunc_0c_80a38e50(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = ChainNode::at(current).child() as usize;
@@ -1345,7 +1345,7 @@ pub unsafe fn s_f_state_id_da_en_choropu_finalize_state(param_1: u32, param_2: u
 ///
 /// # Confidence
 /// high - the save/compare/restore sequence and the state word are literal.
-pub unsafe fn fn_80a36a70(this: usize) {
+pub unsafe fn monty_mole_update_facing_and_slip_turn_if_changed_80a36a70(this: usize) {
     let mole = DaEnChoropu::at(this);
     mole.set_prev_facing(crate::game::layouts::DActor::at(this as usize).facing());
     let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
@@ -1379,7 +1379,7 @@ pub unsafe fn fn_80a36a70(this: usize) {
 ///
 /// # Confidence
 /// high - the signed guard, the lookup and the three stores are literal.
-pub unsafe fn fn_80a37de0(this: usize) -> usize {
+pub unsafe fn monty_mole_refresh_and_get_target_center_80a37de0(this: usize) -> usize {
     let mole = DaEnChoropu::at(this);
     let slot = (mole.target_slot() as u32) as i32;
     if slot >= 0 {
@@ -1418,7 +1418,7 @@ pub unsafe fn fn_80a37de0(this: usize) -> usize {
 /// # Confidence
 /// medium - the string, the position and the six arguments are literal; the
 /// meaning of the `+0xA0` slot is inferred from the call shape.
-pub unsafe fn fn_80a38050(this: usize) {
+pub unsafe fn monty_mole_spawn_brakesmoke_80a38050(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let mole = DaEnChoropu::at(this);
     let mut position = GuestLocal::new([0u32; 3]);
@@ -1465,7 +1465,7 @@ pub unsafe fn fn_80a38050(this: usize) {
 /// rejection branches are literal. The rejections are `fcmpo` + `bge`, i.e.
 /// "not less than", so an unordered distance also falls through to the next
 /// slot (reproduced as `!(d < threshold)`).
-pub unsafe fn fn_80a368b0(this: usize) -> u32 {
+pub unsafe fn monty_mole_is_player_in_box_80a368b0(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let threshold_y = ro_f32(F_160); // 160.0
     let threshold_x = ro_f32(F_256); // 256.0
@@ -1517,7 +1517,7 @@ pub unsafe fn fn_80a368b0(this: usize) -> u32 {
 /// high - the reset, the load, the node lookup, the bind mode `0x20`, the clip
 /// lookup and the two finish calls are literal in the export and in the raw
 /// words; only the two external words are opaque.
-pub unsafe fn fn_80a360d0(this: usize) {
+pub unsafe fn monty_mole_create_body_model_80a360d0(this: usize) {
     let mole = DaEnChoropu::at(this);
     let _ = call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1587,7 +1587,7 @@ pub unsafe fn fn_80a360d0(this: usize) {
 /// medium - the probe, the `*2` index, the store order and the two `abs` calls
 /// are literal, but `0x8042C1A8` (the per-frame step) is not published yet;
 /// the body reads it at run time instead of transcribing it.
-pub unsafe fn fn_80a369b0(this: usize) -> u32 {
+pub unsafe fn monty_mole_face_player_and_step_angle_y_to_limit_80a369b0(this: usize) -> u32 {
     let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
     let step = platform::read_u16(W135_TABLE_8042C1A8 + 2 * side as usize) as i16;
     let limit = platform::read_u16(W135_TABLE_8042C1A4 + 2 * side as usize) as i16;
@@ -1630,7 +1630,7 @@ pub unsafe fn fn_80a369b0(this: usize) -> u32 {
 /// # Confidence
 /// high - `lhax` (`XO 343`, word `0x7C8402AE`) is a signed halfword load, the
 /// table pair and the `0x600` step are literal, and the callee is ledgered.
-pub unsafe fn fn_80a36a50(this: usize) -> u32 {
+pub unsafe fn monty_mole_chase_angle_y_to_side_limit_80a36a50(this: usize) -> u32 {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: `rlwinm r0,r0,1,0,30` doubles the side byte for the i16 table.
     let target = read_i16(W139_TABLE_8042C1A4 + side * 2) as i32;
@@ -1807,7 +1807,7 @@ pub unsafe fn da_en_choropu_normal_vs_yoshi_hit_check(a: u32, b: u32, record: us
 /// medium - the mask, the half-plane tests, the `1e7` seed and the vtable byte
 /// are literal; the meaning of the returned byte (clip index) is `// inferred:`
 /// from the call site that uses it as a target selector.
-pub unsafe fn fn_80a37cb0(this: usize) -> i32 {
+pub unsafe fn monty_mole_find_nearest_facing_side_player_number_80a37cb0(this: usize) -> i32 {
     let mut best = -1i32;
     let mut nearest = read_f32(rel(0x80B2_C1F4));
     let right_side = crate::game::layouts::DActor::at(this as usize).facing() == 0;

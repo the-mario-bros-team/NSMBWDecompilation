@@ -380,7 +380,7 @@ pub unsafe fn rebuild_freefall_matrix_80689f40(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the C's comma expression and both branches are explicit.
-pub unsafe fn fn_8068a290(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_8068a290(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

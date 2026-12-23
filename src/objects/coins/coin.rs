@@ -2363,7 +2363,7 @@ pub unsafe fn release_if_active(this: usize) {
 ///
 /// # Arguments
 /// * `this` - the freshly allocated Fire Snake actor (`r3`), exactly the
-///   receiver of [`cloud_step_150_segments_with_player_thresholds_80a3a4a0`] and [`fn_80a2e7e0`].
+///   receiver of [`cloud_step_150_segments_with_player_thresholds_80a3a4a0`] and [`podoboo_update_live_tail_matrices_80a2e7e0`].
 ///
 /// # Returns
 /// `1` once the state record is installed, or `2` when the spawn cell is

@@ -585,7 +585,7 @@ pub unsafe fn decide_brick_hit_80a161b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a16d90(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn destruct_and_free_when_flagged_80a16d90(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -595,7 +595,7 @@ pub unsafe fn fn_80a16d90(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80a16d90`].
+/// Second, byte-identical copy of [`destruct_and_free_when_flagged_80a16d90`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a16df0` at `0x80A16DF0` (92 bytes)
@@ -610,14 +610,14 @@ pub unsafe fn fn_80a16d90(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80a16d90`].
+/// Same two calls as [`destruct_and_free_when_flagged_80a16d90`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a16d90`].
-pub unsafe fn fn_80a16df0(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence is identical to [`destruct_and_free_when_flagged_80a16d90`].
+pub unsafe fn destruct_and_free_when_flagged_80a16df0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -678,7 +678,7 @@ pub unsafe fn return_data_80352a34_80a16e60() -> u32 {
 /// "not ready" and returns the parent of the first ready child.
 ///
 /// The five unrolled checks plus the self-recursion in the export are the
-/// compiler's form of the loop below, exactly as in [`fn_80a13750`].
+/// compiler's form of the loop below, exactly as in [`icicle_big_find_chain_node_before_vslot_0c_hit_80a13750`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a16f50` at `0x80A16F50` (224 bytes)

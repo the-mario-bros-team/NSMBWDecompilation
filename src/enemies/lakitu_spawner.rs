@@ -1,9 +1,9 @@
 //! daEnWakiJugem_c: the Lakitu spawner unit (lakitu_spawner, file d_enemiesNP). It is a dEn_c-based object with one own state, WakiMove.
 //! Each frame da_en_waki_jugem_execute_state_waki_move looks up search_id in the base manager and checks the four player slots against the camera rectangle.
-//! When a player is inside, fn_80b19ee0 runs the respawn timer; otherwise fn_80b19f50 clears it and flags the found object.
-//! fn_80b19e30 spawns the class-0x53 marker that fn_80b19ee0 reads from when the timer runs out.
-//! fn_80b19da0 retires the spawner when every active player is on the other side.
-//! Start at da_en_waki_jugem_execute_state_waki_move, then fn_80b19ee0 and fn_80b19e30.
+//! When a player is inside, lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0 runs the respawn timer; otherwise lakitu_spawner_clear_timer_and_set_other_438_if_present_80b19f50 clears it and flags the found object.
+//! lakitu_spawner_spawn_actor_53_with_owner_id_80b19e30 spawns the class-0x53 marker that lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0 reads from when the timer runs out.
+//! lakitu_spawner_delete_if_differing_player_count_matches_global_80b19da0 retires the spawner when every active player is on the other side.
+//! Start at da_en_waki_jugem_execute_state_waki_move, then lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0 and lakitu_spawner_spawn_actor_53_with_owner_id_80b19e30.
 
 #![allow(unused_imports)]
 
@@ -19,8 +19,8 @@ const F_8: usize = EN81_DAT_80B3243C;
 
 
 /// Runs the WakiMove state: it looks up search_id in the base manager and scans the four player
-/// slots for one inside the camera rectangle. When a player is inside it runs fn_80b19ee0 with the
-/// found object; otherwise it runs fn_80b19f50.
+/// slots for one inside the camera rectangle. When a player is inside it runs lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0 with the
+/// found object; otherwise it runs lakitu_spawner_clear_timer_and_set_other_438_if_present_80b19f50.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b19fa0` at `0x80B19FA0` (176 bytes)
@@ -31,7 +31,7 @@ const F_8: usize = EN81_DAT_80B3243C;
 /// - `this`: actor; `+0x524` is the class word handed to `0x80162D00`.
 ///
 /// # Side effects
-/// Calls [`fn_80b19ee0`] when a player is inside, otherwise [`fn_80b19f50`].
+/// Calls [`lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0`] when a player is inside, otherwise [`lakitu_spawner_clear_timer_and_set_other_438_if_present_80b19f50`].
 ///
 /// # Safety
 /// The player table and the actor must be live.
@@ -55,9 +55,9 @@ pub unsafe fn da_en_waki_jugem_execute_state_waki_move(this: usize) {
     }
 
     if found {
-        platform::in_frame(rel(0x80B1_9EE0u32), || fn_80b19ee0(this, class as i32));
+        platform::in_frame(rel(0x80B1_9EE0u32), || lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0(this, class as i32));
     } else {
-        fn_80b19f50(this, class as usize);
+        lakitu_spawner_clear_timer_and_set_other_438_if_present_80b19f50(this, class as usize);
     }
 }
 
@@ -115,7 +115,7 @@ pub unsafe fn da_en_waki_jugem_c_class_init() -> usize {
 pub unsafe fn da_en_waki_jugem_execute(this: usize) -> u32 {
     let holder = this + 0x394;
     call1(vmethod(holder, 0, 0x10), holder as u32);
-    platform::in_frame(rel(0x80B1_9DA0u32), || fn_80b19da0(this));
+    platform::in_frame(rel(0x80B1_9DA0u32), || lakitu_spawner_delete_if_differing_player_count_matches_global_80b19da0(this));
     1
 }
 
@@ -141,7 +141,7 @@ pub unsafe fn da_en_waki_jugem_execute(this: usize) -> u32 {
 /// medium - the class test, the four rectangle reads and both comparisons are
 /// literal; which extent is width and which is height is inferred from the
 /// arithmetic.
-pub unsafe fn fn_80b19cb0(this: usize, other: usize) -> u32 {
+pub unsafe fn lakitu_spawner_is_other_in_slot_camera_rect_80b19cb0(this: usize, other: usize) -> u32 {
     let jugem = DaEnWakiJugem::at(this);
     if call2(DA_PL_BASE_IS_STATUS, other as u32, 0x53) != 0 {
         return 0;
@@ -195,7 +195,7 @@ pub unsafe fn fn_80b19cb0(this: usize, other: usize) -> u32 {
 /// # Confidence
 /// high - the four-slot loop, the byte comparison and the equality test are
 /// literal.
-pub unsafe fn fn_80b19da0(this: usize) {
+pub unsafe fn lakitu_spawner_delete_if_differing_player_count_matches_global_80b19da0(this: usize) {
     let mut different = 0u32;
     let mut index = 0u32;
     while index < 4 {
@@ -233,7 +233,7 @@ pub unsafe fn fn_80b19da0(this: usize) {
 /// medium - the position, flag expression and store are literal; the callee
 /// `0x80068BC0` returns a single-precision height that Ghidra prints as a
 /// `double`.
-pub unsafe fn fn_80b19e30(this: usize) -> u32 {
+pub unsafe fn lakitu_spawner_spawn_actor_53_with_owner_id_80b19e30(this: usize) -> u32 {
     let jugem = DaEnWakiJugem::at(this);
     let height = call1_ret_f32(
         D_ACTOR_CREATE_MNG_ADD_ZPOS_COUNT,
@@ -285,7 +285,7 @@ pub unsafe fn fn_80b19e30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both stores are literal.
-pub unsafe fn fn_80b19f50(this: usize, other: usize) {
+pub unsafe fn lakitu_spawner_clear_timer_and_set_other_438_if_present_80b19f50(this: usize, other: usize) {
     let jugem = DaEnWakiJugem::at(this);
     if other == 0 {
         return;
@@ -408,7 +408,7 @@ pub unsafe fn s_f_state_id_da_en_waki_jugem_finalize_state(first: u32, second: u
 }
 
 /// Counts down respawn_timer while the spawner's gate word is zero and the flag argument is zero.
-/// When the timer is already zero it spawns a marker with fn_80b19e30, copies the marker's first
+/// When the timer is already zero it spawns a marker with lakitu_spawner_spawn_actor_53_with_owner_id_80b19e30, copies the marker's first
 /// word into search_id and re-arms the timer to 0x80.
 ///
 /// # Original
@@ -431,7 +431,7 @@ pub unsafe fn s_f_state_id_da_en_waki_jugem_finalize_state(first: u32, second: u
 ///
 /// # Confidence
 /// high - both gates, the re-arm value and the decrement are literal.
-pub unsafe fn fn_80b19ee0(this: usize, flag: i32) {
+pub unsafe fn lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0(this: usize, flag: i32) {
     let jugem = DaEnWakiJugem::at(this);
     if platform::read_u16(this + 0x500) != 0 || flag != 0 {
         return;

@@ -241,7 +241,7 @@ pub unsafe fn rebind_nut_lane_807067f0(record: usize, source: usize) {
 
 /// Deleting destructor: `0x8015F800(this, 0)`, then the allocator release.
 ///
-/// Byte-identical to [`fn_806511d0`] and [`freezer_deleting_destructor`] except for the two `bl`
+/// Byte-identical to [`destruct_and_free_when_flagged_806511d0`] and [`freezer_deleting_destructor`] except for the two `bl`
 /// displacements; the class it belongs to is still `// unknown:`.
 ///
 /// # Original
@@ -651,7 +651,7 @@ pub unsafe fn init_nut_actor_80705c60(this: usize) -> u32 {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
+pub unsafe fn free_when_flagged_80705c20(this: usize, count: u32) -> usize {
     // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
     if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
@@ -860,7 +860,7 @@ pub unsafe fn update_nut_slots_80706440(this: usize) {
 /// `this` must be live and the holder at `+0x3F0` initialised.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as the already translated `fn_806b1970`
+/// high - byte-for-byte the same shape as the already translated `kazan_rock_rebuild_model_transform_806b1970`
 /// minus its snapshot call, with the holder at `+0x3F0`.
 pub unsafe fn rebuild_nut_transform_80706110(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [

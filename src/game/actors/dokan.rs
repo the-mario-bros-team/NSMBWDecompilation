@@ -663,11 +663,11 @@ pub unsafe fn da_kawanagare_obj_create(arg: usize) -> u32 {
 // mentions them.
 
 /// `0x8042B770` (`r2 - 0x7910`) - `0.00390625f` (`1/256`), the 16-bit angle
-/// scale used by [`fn_80041f00`].
+/// scale used by [`place_pipe_parts_80041f00`].
 const A292_F32_ANGLE_SCALE_8042B770: usize = 0x8042_B770;
 
 /// `0x8017A340` - element destructor handed to the array destructor
-/// [`crate::runtime::cpp::destroy_arr`] when [`fn_800423e0`] releases the
+/// [`crate::runtime::cpp::destroy_arr`] when [`destroy_members_and_free_when_flagged_800423e0`] releases the
 /// thirty-two `obj_dokan_B` part records at `+0x3C0`.
 const A292_PART_DTOR_8017A340: usize = 0x8017_A340;
 
@@ -689,7 +689,7 @@ unsafe fn a292_call_f32(addr: usize, value: f32) -> f32 {
 
 /// Builds the position/angle packet for one model and runs the model update.
 ///
-/// Reproduces the block shared by the three placements in [`fn_80041f00`]:
+/// Reproduces the block shared by the three placements in [`place_pipe_parts_80041f00`]:
 /// the three floats are written to a stack triple, the three halfword angles
 /// (with `angle` as the third) to a stack triple, `0x80064AF0` converts the
 /// packet, `0x801C0BD0` writes the translation matrix at `owner + 0x7C`, and
@@ -751,7 +751,7 @@ unsafe fn a292_place_part(
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80041EC0`.
 /// - Extent: `0x80041EC0..0x80041EFC` (60 bytes, 15 words); the next word is
-///   zero, then [`fn_80041f00`] at `0x80041F00`.
+///   zero, then [`place_pipe_parts_80041f00`] at `0x80041F00`.
 /// - Table: slot 6 of the `0x80306D68` array (header `0x80306D60`; word
 ///   `0x80306D80`, header offset `+0x20`).
 /// - Observed: `stwu r1,-16(r1)`; `mflr r0`; `stw r0,20(r1)`;
@@ -773,7 +773,7 @@ unsafe fn a292_place_part(
 ///
 /// # Confidence
 /// high - both callees and the `li r3,1` return are literal.
-pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
+pub unsafe fn fly_and_check_screen_out_80041ec0(actor: usize) -> u32 {
     da_fly_dokan_fly(actor);
     crate::game::player::d_actor_actor_scr_out_check(actor, 0);
     1
@@ -831,7 +831,7 @@ pub unsafe fn fn_80041ec0(actor: usize) -> u32 {
 /// placement uses `f29 - f28` as its radial offset, the part chain starts with
 /// `f29 - 8.0` and steps `f29` down by 16 per part (0x80041FD8/0x80041FE0/
 /// 0x80041FE4/0x80041FE8, 0x800420BC, 0x80042178).
-pub unsafe fn fn_80041f00(actor: usize) -> u32 {
+pub unsafe fn place_pipe_parts_80041f00(actor: usize) -> u32 {
     let phase = ActUnk80041ec0::at(actor).unk_104().wrapping_add(0x4000);
     let argument = phase as f32 * a292_read_f32(A292_F32_ANGLE_SCALE_8042B770);
     let cosine = a292_call_f32(0x8023_7C40, argument);
@@ -898,7 +898,7 @@ pub unsafe fn fn_80041f00(actor: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800422A0`.
 /// - Extent: `0x800422A0..0x800422A4` (4 bytes, 1 word); three zero words
-///   follow, then [`fn_800422b0`] at `0x800422B0`.
+///   follow, then [`release_models_if_heap_changed_800422b0`] at `0x800422B0`.
 /// - Table: slot 12 of the `0x80306D68` array (word `0x80306D98`, header offset
 ///   `+0x38`).
 /// - Observed: `4E800020` (`blr`).
@@ -956,7 +956,7 @@ pub unsafe fn noop_800422a0() {}
 /// # Confidence
 /// high - every offset, the equality test, the 32-iteration loop and both
 /// trailing virtual calls are literal.
-pub unsafe fn fn_800422b0(actor: usize) -> u32 {
+pub unsafe fn release_models_if_heap_changed_800422b0(actor: usize) -> u32 {
     let stream = crate::resource::registry::m_allocator_dummy_heap_get_instance();
     if ActUnk80041ec0::at(actor).unk_3a8() != stream {
         let mut part = actor + 0x3C0;
@@ -1018,7 +1018,7 @@ pub unsafe fn fn_800422b0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every offset, count (`0x20`), stride (`0xC`) and callee is literal.
-pub unsafe fn fn_800423e0(actor: usize, destroy: i32) -> usize {
+pub unsafe fn destroy_members_and_free_when_flagged_800423e0(actor: usize, destroy: i32) -> usize {
     if actor != 0 {
         crate::resource::registry::m3d_smdl_destroy(actor + 0x540, -1);
         crate::runtime::cpp::destroy_arr(actor + 0x3C0, A292_PART_DTOR_8017A340, 12, 32);

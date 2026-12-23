@@ -588,7 +588,7 @@ pub unsafe fn rebuild_lift_zen_shiro_matrix_806e5f30(this: usize) {
 /// high - four stores and one shared constant are literal. Both scalar
 /// arguments are loaded with `lfs` at the call sites, so they are single
 /// precision even though the unprototyped callee prints `double`.
-pub unsafe fn fn_806e5fc0(forward: f32, lateral: f32, this: usize) {
+pub unsafe fn set_travel_pair_and_clear_fields_806e5fc0(forward: f32, lateral: f32, this: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_BD20));
     crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_56c(f32::from_bits(zero));
     crate::game::layouts::DaLiftZenShiro::at(this as usize).set_unk_570(f32::from_bits(zero));

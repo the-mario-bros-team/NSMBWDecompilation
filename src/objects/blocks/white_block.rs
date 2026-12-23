@@ -532,7 +532,7 @@ pub unsafe fn bounce_armed_white_players_80b264c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single register pair and the tail call are literal.
-pub unsafe fn fn_80b265a0(this: usize) {
+pub unsafe fn call_virtual_slot_d4_with_state_80b265a0(this: usize) {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let _ = call2(
         platform::read_u32(vtable + 0xD4) as usize,
@@ -627,7 +627,7 @@ pub unsafe fn snap_white_block_up_80b26620(this: usize) -> u32 {
 /// - `this`: the actor.
 ///
 /// # Side effects
-/// [`snap_white_block_up_80b26620`] followed by [`fn_80b265a0`] when the clamp fired.
+/// [`snap_white_block_up_80b26620`] followed by [`call_virtual_slot_d4_with_state_80b265a0`] when the clamp fired.
 ///
 /// # Safety
 /// The `+0x60` class vtable must be live when the clamp fires.
@@ -858,7 +858,7 @@ pub unsafe fn return_data_80352a34_80b26fa0() -> u32 {
 
 /// Walks the `+0x30` owner chain and returns the object that stops it.
 ///
-/// Identical to [`fn_80b24960`]: five unrolled `+0xC` owner tests followed by
+/// Identical to [`piranha_plant_water_find_chain_node_80b24960`]: five unrolled `+0xC` owner tests followed by
 /// a recursive step.
 ///
 /// # Original

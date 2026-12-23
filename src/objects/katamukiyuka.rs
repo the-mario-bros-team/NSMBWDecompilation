@@ -291,7 +291,7 @@ pub unsafe fn call_at_806afb00(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the guard and the heading copy are literal.
-pub unsafe fn fn_806afb10(this: usize) -> usize {
+pub unsafe fn look_up_target_and_refresh_heading_806afb10(this: usize) -> usize {
     let target = abi_call1!(0x8016_2D00, DaKatamukiyuka::at(this).unk_430()) as usize;
     if target != 0 {
         call_at_806afb00(this, target);
@@ -347,7 +347,7 @@ pub unsafe fn adopt_tagged_target_806afb70(this: usize, tag: u32) -> usize {
 /// `1`, the C's constant.
 ///
 /// # Side effects
-/// With no target, or with a valid one from [`fn_806afb10`]: fires the
+/// With no target, or with a valid one from [`look_up_target_and_refresh_heading_806afb10`]: fires the
 /// `+0x394` virtual `+0x10`, copies the heading into `+0x474` and advances the
 /// `+0x434` helper. Otherwise calls `0x80064D10(this, 1)`.
 ///
@@ -359,7 +359,7 @@ pub unsafe fn adopt_tagged_target_806afb70(this: usize, tag: u32) -> usize {
 /// `0x80064D10` are `// inferred:` release/advance hooks.
 pub unsafe fn update_follow_state_806afd00(this: usize) -> u32 {
     let target = DaKatamukiyuka::at(this).unk_430();
-    if target == 0 || crate::platform::in_frame(crate::platform::rel(0x806A_FB10u32), || fn_806afb10(this)) != 0 {
+    if target == 0 || crate::platform::in_frame(crate::platform::rel(0x806A_FB10u32), || look_up_target_and_refresh_heading_806afb10(this)) != 0 {
         vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
         DaKatamukiyuka::at(this).set_unk_474(DBaseActor::at(this).angle().z() as u16);
         vmethod0(this + 0x434, 0xC);
@@ -428,7 +428,7 @@ pub unsafe fn forward_to_d_ride_ctr_release_806afe10(this: usize) -> u32 {
 /// # Confidence
 /// high - the null guard, the comma-sequenced teardown call and the
 /// `free_flag > 0` guard are literal in the export.
-pub unsafe fn fn_806b00f0(object: usize, free_flag: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806b00f0(object: usize, free_flag: i32) -> usize {
     if object != 0 {
         // unknown: 0x8015F800 is the in-place teardown pass of this class.
         abi_call2!(0x8015_F800, object, 0);

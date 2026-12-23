@@ -439,7 +439,7 @@ pub unsafe fn forward_to_d_bg_ctr_release_807193e0(this: usize) -> u32 {
 /// Rebuilds the model transform from the position, rotation and a patched
 /// frame byte.
 ///
-/// This is the sibling of [`fn_806b1970`] and [`build_koopa_ship_matrix_806bfd50`]: the position at
+/// This is the sibling of [`kazan_rock_rebuild_model_transform_806b1970`] and [`build_koopa_ship_matrix_806bfd50`]: the position at
 /// `+0xAC..+0xB4` and the three `s16` angles at `+0x100..+0x104` go through
 /// `0x80064AF0`, build the matrix at `+0x7C` with `0x801C0BD0`, set the three
 /// rotation components, and publish the matrix to the model holder at `+0x544`.

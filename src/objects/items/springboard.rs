@@ -1629,7 +1629,7 @@ pub unsafe fn get_dat_80a97f60() -> usize {
 /// Walks up to five `+0x30` owner links and returns the first node whose
 /// parent answers the virtual `+0x0C` query with a non-zero word.
 ///
-/// Same body as [`fn_80a95b60`]; the recursion makes this a separate export.
+/// Same body as [`lakitu_body_find_node_before_matching_link_80a95b60`]; the recursion makes this a separate export.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a98050` at `0x80A98050` (224 bytes)

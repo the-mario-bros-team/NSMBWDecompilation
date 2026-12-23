@@ -1,7 +1,7 @@
 //! daManta_c: the manjirou lift, a platform that carries players on two wheels.
 //! Its per-state functions are executeState_Fly_Rise (da_manta_execute_state_fly_rise), executeState_Fly_Wait (da_manta_execute_state_fly_wait) and executeState_Fly_Fall (da_manta_execute_state_fly_fall), entered through da_manta_initialize_state_fly_rise.
-//! Construction runs da_manta_c_class_init_806efef0 (vtables, model tables, wheel records); the placement callback da_manta_create_806f0140 then loads the BRRES through fn_806f03e0.
-//! Per frame, fn_806f0db0 handles the player contact timers, fn_806f0f20 projects the panes, and fn_806f1170 turns wheel travel into yaw deltas.
+//! Construction runs da_manta_c_class_init_806efef0 (vtables, model tables, wheel records); the placement callback da_manta_create_806f0140 then loads the BRRES through manta_load_manjirou_and_bind_parts_806f03e0.
+//! Per frame, manta_tick_timers_and_latch_wheel_players_806f0db0 handles the player contact timers, manta_compute_node_offsets_and_spreads_806f0f20 projects the panes, and manta_compute_four_angle_x_deltas_from_history_806f1170 turns wheel travel into yaw deltas.
 //! Start reading at da_manta_c_class_init_806efef0 and da_manta_create_806f0140.
 
 #![allow(unused_imports)]
@@ -181,7 +181,7 @@ pub unsafe fn da_manta_execute_state_fly_fall(actor: usize) {
 /// to `0x10`, stores the two per-frame rates `+0x6F4`/`+0x6F8` (the selected
 /// `0.6`/`-0.6` and `0.88`/`0.95` entries each divided by `16.0`), clears
 /// `+0x744`, stores `-0.002` at `+0x114`, the render flag `0xED00` at `+0x100`,
-/// calls [`fn_806f1110`] and finally writes `1` at `+0x360`.
+/// calls [`manta_fill_angle_x_history_806f1110`] and finally writes `1` at `+0x360`.
 ///
 /// # Safety
 /// `this` must be live; `+0x348` must be `0`/`1` and `+0x73C` must be `0`/`1`
@@ -215,7 +215,7 @@ pub unsafe fn da_manta_initialize_state_fly_rise(this: usize) {
     body.set_gravity(-0.002);
     body.angle().set_x((0xED00 as u16) as i16);
 
-    fn_806f1110(this);
+    manta_fill_angle_x_history_806f1110(this);
 
     act.set_action_state(1);
 }
@@ -487,7 +487,7 @@ pub unsafe fn da_manta_create_806f0140(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every string, offset and call is explicit.
-pub unsafe fn fn_806f03e0(actor: usize) {
+pub unsafe fn manta_load_manjirou_and_bind_parts_806f03e0(actor: usize) {
     let manta = DaManta::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -670,7 +670,7 @@ pub unsafe fn fn_806f03e0(actor: usize) {
 /// # Confidence
 /// medium - all stores are explicit, but the tail call `0x806F0F20` decodes to
 /// `halt_baddata` and is kept address-only.
-pub unsafe fn fn_806f0c10(actor: usize) {
+pub unsafe fn manta_update_model_matrix_and_node_offsets_806f0c10(actor: usize) {
     let manta = DaManta::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -775,7 +775,7 @@ pub unsafe fn da_manta_do_delete(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the stack layout (two 8-byte point pairs per call) is read from the
 /// instruction stream; the solver's meaning is `// unknown:`.
-pub unsafe fn fn_806f0d00(actor: usize) {
+pub unsafe fn manta_feed_point_pairs_to_wheel_records_806f0d00(actor: usize) {
     let manta = DaManta::at(actor);
     // observed: the C copies +0x710/+0x714 and +0x708/+0x70C into two adjacent
     // stack pairs, so the callee receives two 2-float points.
@@ -833,7 +833,7 @@ pub unsafe fn fn_806f0d00(actor: usize) {
 ///
 /// # Confidence
 /// high - the load, the loop bound and the store are literal.
-pub unsafe fn fn_806f1110(actor: usize) {
+pub unsafe fn manta_fill_angle_x_history_806f1110(actor: usize) {
     let manta = DaManta::at(actor);
     let body = DBaseActor::at(actor);
     let angle = body.angle().x() as u16;
@@ -865,7 +865,7 @@ pub unsafe fn fn_806f1110(actor: usize) {
 ///
 /// # Confidence
 /// high - the mask, the store and the returned value are literal.
-pub unsafe fn fn_806f1140(actor: usize) -> u32 {
+pub unsafe fn manta_push_angle_x_history_return_index_806f1140(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let index = platform::read_u16(actor + 0x954).wrapping_add(1) & 0xFF;
     platform::write_u16(actor + 0x954, index);
@@ -891,7 +891,7 @@ pub unsafe fn fn_806f1140(actor: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Pushes one history entry (through [`fn_806f1140`]) and writes four `i16`
+/// Pushes one history entry (through [`manta_push_angle_x_history_return_index_806f1140`]) and writes four `i16`
 /// deltas at `+0x74A..+0x750`.
 ///
 /// # Safety
@@ -900,9 +900,9 @@ pub unsafe fn fn_806f1140(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the division, the ring index and the four stores are literal; the
 /// float-to-int helper identity is inferred from its call shape.
-pub unsafe fn fn_806f1170(actor: usize) {
+pub unsafe fn manta_compute_four_angle_x_deltas_from_history_806f1170(actor: usize) {
     let body = DBaseActor::at(actor);
-    let pushed = fn_806f1140(actor) as i32;
+    let pushed = manta_push_angle_x_history_return_index_806f1140(actor) as i32;
     // observed: 0x807CBFF0 is 0.6f - the wheel circumference factor.
     let scale = platform::read_f32(rel(0x807C_BFF0));
     let mut distance = actor + 0x718;
@@ -978,7 +978,7 @@ pub unsafe fn s_f_state_virtual_id_da_manta_destruct(this: usize, amount: i32) -
 /// # Confidence
 /// high - the base call, the `lis`/`addi` vtable address and the `stw` are
 /// literal.
-pub unsafe fn fn_806f0060(this: usize) -> usize {
+pub unsafe fn manta_construct_base_and_set_vtable_806f0060(this: usize) -> usize {
     abi_call1!(0x8016_8D10, this);
     crate::game::layouts::FBase::at(this as usize).set_id(rel(0x807E_3E98));
     this
@@ -1015,7 +1015,7 @@ pub unsafe fn fn_806f0060(this: usize) -> usize {
 /// high - both decrement loops, the two list walks, the `+0x38C != 1` gate, the
 /// `< 4` index test, the `8`/`4` stores, the `0x1C` argument and the `stw` to
 /// `r4` are literal in the raw words.
-pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
+pub unsafe fn manta_tick_timers_and_latch_wheel_players_806f0db0(this: usize, flag_out: usize) -> u32 {
     let manta = DaManta::at(this);
     // observed: the two `do { if (*p) --*p; } while (p < end)` loops over the
     // four-byte arrays at +0x95C and +0x960.
@@ -1099,7 +1099,7 @@ pub unsafe fn fn_806f0db0(this: usize, flag_out: usize) -> u32 {
 /// `0x807CC0B0 = 12.0`, `0x807CC0B4 = 20.0`, `0x807CC0B8 = 0.5`,
 /// `0x807CC088 = 0.0`); the per-field roles (camera-relative X/Y, pane ids)
 /// are `// inferred:` from the transform calls and are not named by the REL.
-pub unsafe fn fn_806f0f20(this: usize) {
+pub unsafe fn manta_compute_node_offsets_and_spreads_806f0f20(this: usize) {
     let manta = DaManta::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

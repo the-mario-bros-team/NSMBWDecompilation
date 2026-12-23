@@ -135,7 +135,7 @@ pub unsafe fn da_wm_teresa_ctor(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - both slots and both receivers are literal.
-pub unsafe fn call_member_318_slot_14_807832b0(actor: usize) {
+pub unsafe fn call_member_1b0_slot_1c_and_318_slot_14_807832b0(actor: usize) {
     vmethod0(actor + 0x1B0, 0x1C);
     vmethod0(actor + 0x318, 0x14);
 }
@@ -188,7 +188,7 @@ pub unsafe fn set_unk_424_80783520(actor: usize) {
 ///
 /// # Confidence
 /// high - the call and the store are literal.
-pub unsafe fn call_indirect_80783540(actor: usize) {
+pub unsafe fn call_807837f0_and_set_unk_424_80783540(actor: usize) {
     let teresa = DaWmTeresa::at(actor);
     abi_call1!(crate::platform::rel(0x8078_37F0), actor);
     teresa.set_unk_424(1);
@@ -314,7 +314,7 @@ pub unsafe fn set_unk_450_80783cd0(actor: usize) {
 /// # Side effects
 /// Copies the pool word `0x808187A8` into the colour triple
 /// `+0xDC..+0xE4`, allocates the `0x281` model with `0x80162D50`, then runs
-/// one of three variant paths: the plain reset [`call_indirect_80783540`], the
+/// one of three variant paths: the plain reset [`call_807837f0_and_set_unk_424_80783540`], the
 /// position-shifted path (calls the truncated body `0x80783590`, offsets the
 /// position by `0x808187AC..0x808187B4`, sets the angle `0x808187CE`) or the
 /// reset [`set_unk_424_80783520`] that also clears `+0x124`.
@@ -338,7 +338,7 @@ pub unsafe fn setup_switch_variant_80783400(actor: usize) {
 
     match fbase.params() & 0xF {
         0 => {
-            crate::platform::in_frame(crate::platform::rel(0x8078_3540u32), || call_indirect_80783540(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_3540u32), || call_807837f0_and_set_unk_424_80783540(actor));
             teresa.set_unk_428((0) as i32);
         }
         1 => {
@@ -587,7 +587,7 @@ pub unsafe fn run_switch_opening_states_807839d0(actor: usize) {
 /// # Side effects
 /// Starts the closing clip, emits cue `0x61`, restores the panel through
 /// `0x800F6AB0`/`0x800F6CB0`, then waits the `0x808187C6` countdown while
-/// stepping the angle, and finally runs [`call_indirect_80783540`] and the `+0x60`
+/// stepping the angle, and finally runs [`call_807837f0_and_set_unk_424_80783540`] and the `+0x60`
 /// virtual exit.
 ///
 /// # Safety
@@ -710,7 +710,7 @@ pub unsafe fn run_switch_closing_states_80783ce0(actor: usize) {
             }
         }
         0x10 => {
-            crate::platform::in_frame(crate::platform::rel(0x8078_3540u32), || call_indirect_80783540(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_3540u32), || call_807837f0_and_set_unk_424_80783540(actor));
             actor_method0(actor, 0x68);
         }
         _ => {}

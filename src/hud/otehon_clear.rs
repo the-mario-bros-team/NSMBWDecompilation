@@ -98,7 +98,7 @@ pub unsafe fn otehon_clear_construct(screen: usize) -> usize {
 /// # Confidence
 /// high - one condition and one call; Ghidra drops the pointer argument at the
 /// call, but its role is the same release helper used by the other destructors.
-pub unsafe fn free_number_of_people_state_when_flagged_806357a0(state: usize, free: i32) -> usize {
+pub unsafe fn free_object_when_flagged_806357a0(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         // observed: Ghidra prints `func_0x802b9280()` with no argument.
         abi_call1!(0x802B_9280, state);

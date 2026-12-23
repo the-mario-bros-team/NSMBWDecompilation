@@ -533,7 +533,7 @@ pub unsafe fn big_hana_mgr_compute_scaled_float(actor: usize, descriptor: usize)
 
 /// Destroys one registered object and optionally frees it.
 ///
-/// Byte-identical to [`fn_80650020`]; the pair are two instantiations of the
+/// Byte-identical to [`destruct_and_free_when_flagged_80650020`]; the pair are two instantiations of the
 /// same registered destructor.
 ///
 /// # Original

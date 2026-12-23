@@ -676,7 +676,7 @@ pub unsafe fn chikuwa_set_cached_object_draw_flag_80a326f0(this: usize, enable: 
 ///
 /// # Confidence
 /// medium - the bit test, the XOR and the table read are literal; the global
-/// `0x8042A200` is treated as a controller word, as in [`fn_80ab1b10`]'s
+/// `0x8042A200` is treated as a controller word, as in [`kopone_try_acquire_target_player_80ab1b10`]'s
 /// siblings, but its exact owner is not printed.
 pub unsafe fn chikuwa_toggle_palette_index_on_frame_bit_2_80a32750(this: usize) {
     let chikuwa = DaEnChikuwa::at(this);

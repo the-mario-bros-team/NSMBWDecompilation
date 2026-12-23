@@ -320,7 +320,7 @@ pub unsafe fn bros_iceball_emit_point_effect_80667de0(actor: usize) {
 /// # Confidence
 /// medium - the two dispatches are literal; the slot roles are `// inferred:`
 /// from the surrounding material code.
-pub unsafe fn call_slot_18_80667e20(actor: usize) {
+pub unsafe fn call_actor_vslot98_then_state_mgr_slot18_80667e20(actor: usize) {
     actor_method0(actor, 0x98);
     vmethod1(actor + crate::enemies::common_ag::STATE_MGR, 0x18, crate::platform::rel(0x8082_9208));
 }

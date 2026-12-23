@@ -2,7 +2,7 @@
 //! Its base is dActor_c: the constructor calls the dActor_c base routine, not dEn_c.
 //! States: a wait state that shrinks the scale on a countdown and probes a target handle, and a move state that spins the yaw and pitch and spawns a slide effect.
 //! The move state is entered through da_hammer_initialize_state_move, which sets the speed, speed target and gravity.
-//! fn_8068f810 builds the model transform each frame; fn_8068f960 is the ground ceiling test used by fn_8068fda0.
+//! hammer_update_model_matrix_about_y6_pivot_8068f810 builds the model transform each frame; hammer_is_y_below_global_3c_minus_44_minus_32_8068f960 is the ground ceiling test used by hammer_call_80162510_if_y_below_global_bound_8068fda0.
 //! Start with the three state functions; da_hammer_create, da_hammer_draw and da_hammer_pre_draw belong to other classes.
 
 #![allow(unused_imports)]
@@ -232,15 +232,15 @@ pub unsafe fn da_hammer_create(owner: usize, free: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x80162510` only when [`fn_8068f960`] answers true.
+/// Calls `0x80162510` only when [`hammer_is_y_below_global_3c_minus_44_minus_32_8068f960`] answers true.
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_8068fda0(actor: usize) {
-    if fn_8068f960(actor) {
+pub unsafe fn hammer_call_80162510_if_y_below_global_bound_8068fda0(actor: usize) {
+    if hammer_is_y_below_global_3c_minus_44_minus_32_8068f960(actor) {
         abi_call1!(0x8016_2510, actor);
     }
 }
@@ -380,7 +380,7 @@ pub unsafe fn da_hammer_pre_draw(interface: usize, object: u32) -> u32 {
 /// high - both `0x801C0BD0`/`0x801C0540` pairs, the constants (`0x807C9C8C` =
 /// `0.0`, `0x807C9CB0` = `6.0`, `0x807C9CB4` = `-6.0`) and the setter order are
 /// literal.
-pub unsafe fn fn_8068f810(actor: usize) {
+pub unsafe fn hammer_update_model_matrix_about_y6_pivot_8068f810(actor: usize) {
     let hammer = DaHammer::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -468,7 +468,7 @@ pub unsafe fn fn_8068f810(actor: usize) {
 /// # Confidence
 /// high - the single comparison and its three terms are literal
 /// (`0x807C9CA0` = `32.0`).
-pub unsafe fn fn_8068f960(actor: usize) -> bool {
+pub unsafe fn hammer_is_y_below_global_3c_minus_44_minus_32_8068f960(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
     let ground = platform::read_u32(0x8042_9E00) as usize;
     body.pos().y()

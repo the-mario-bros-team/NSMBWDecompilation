@@ -239,10 +239,10 @@ pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
 /// allocator that owns it.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_806a93d0`]; second state vtable of the same
+/// high - identical shape to [`destruct_and_free_when_flagged_806a93d0`]; second state vtable of the same
 /// class cluster. Which of the two vtable slots belongs to `StateID_Burn` and
 /// which to `StateID_Vanish` is not proven, so no state name is claimed.
-pub unsafe fn fn_806a9430(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806a9430(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

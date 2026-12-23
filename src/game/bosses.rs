@@ -430,7 +430,7 @@
 //! EABI point this module's recoveries keep running into - a `float` first
 //! argument occupies `f1`, so the two integer arguments land in `r3` and `r4`
 //! and the `r5` reused as the float-literal base is *not* an argument. Read it
-//! next to [`forward_to_copy_route_transform_record_80c512f0`], which shows the same five-instruction
+//! next to [`copy_last_route_transform_record_of_slot_80c512f0`], which shows the same five-instruction
 //! load-and-tail-call shape with two plain integer arguments.
 //!
 //! For wave 117, read [`forward_to_f_manager_search_base_by_id_80c0b510`]: it is the whole `0x80C00000` remainder,
@@ -545,7 +545,7 @@
 //!   actor and consumes the published pointer. The export drops the argument
 //!   and return registers, so the caller signature is the evidence.
 //! * Deferred: `0x80C04C70` (the array constructor paired with
-//!   [`fn_80c00200`]) and the remaining action/model cluster after
+//!   [`free_when_flagged_80c00200`]) and the remaining action/model cluster after
 //!   `0x80C4E010`.
 //! * `// unknown:` `0x80C0A330` is passed as the element constructor of the
 //!   second array in [`da_en_boss_castle_ludwig_c_class_init`] but is not a separate entry in
@@ -1003,7 +1003,7 @@ pub(crate) unsafe fn vcall6(
 /// `this` at `bl 0x802B9280` (`0x80C00224`): it is never reloaded after entry
 /// (`mr r31,r3` at `0x80C00214` only copies it). `arc_heap_free_object` takes
 /// the block in `r3`.
-pub unsafe fn fn_80c00200(this: usize, free_it: i32) -> usize {
+pub unsafe fn free_when_flagged_80c00200(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {
         platform::call1(0x802B_9280, this as u32);
     }

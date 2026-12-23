@@ -913,7 +913,7 @@ pub unsafe fn sand_pillar_destroy_object(owner: usize, free: i32) -> usize {
 /// `actor` and the model holder at `+0x3F0` must be live.
 ///
 /// # Confidence
-/// high - identical instruction shape to [`fn_806b1970`], every call and
+/// high - identical instruction shape to [`kazan_rock_rebuild_model_transform_806b1970`], every call and
 /// offset literal.
 pub unsafe fn sand_pillar_rebuild_model_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);

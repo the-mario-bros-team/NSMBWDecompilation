@@ -327,7 +327,7 @@ pub unsafe fn class_init_806d5290() -> usize {
 ///
 /// # Confidence
 /// high - two literal byte stores.
-pub unsafe fn set_field_0_806d53f0(record: usize) {
+pub unsafe fn set_bytes_0_and_1_to_ff_806d53f0(record: usize) {
     ActUnk806d5290Record::at(record).set_unk_0(0xFF);
     DaLiftRideOffRecord::at(record).set_unk_1(0xFF);
 }
@@ -354,7 +354,7 @@ pub unsafe fn set_field_0_806d53f0(record: usize) {
 ///
 /// # Confidence
 /// high - three literal byte stores.
-pub unsafe fn fn_806d5400(record: usize, index: u8) {
+pub unsafe fn init_record_with_index_806d5400(record: usize, index: u8) {
     ActUnk806d5290Record::at(record).set_unk_0(index);
     DaLiftRideOffRecord::at(record).set_unk_1(index);
     DaLiftRideOffRecord::at(record).set_unk_2(0);
@@ -466,7 +466,7 @@ pub unsafe fn advance_ride_off_digit_806d5450(record: usize, panels: usize) {
 ///
 /// # Confidence
 /// high - the two literal stores are explicit.
-pub unsafe fn set_field_0_806d5540(slot: usize) {
+pub unsafe fn clear_word_0_and_byte_4_806d5540(slot: usize) {
     ActUnk806d5290Slot::at(slot).set_unk_0(0);
     DaLiftRideOffSlot::at(slot).set_unk_4(0);
 }
@@ -546,7 +546,7 @@ pub unsafe fn claim_ride_off_slot_806d5570(slot: usize, id: u32) {
 ///
 /// # Confidence
 /// high - the negate-and-shift is the compiler's `byte != 0` test.
-pub unsafe fn get_field_4_806d5580(slot: usize) -> u32 {
+pub unsafe fn is_field_4_nonzero_806d5580(slot: usize) -> u32 {
     let counter = DaLiftRideOffSlot::at(slot).unk_4() as u32;
     // observed: `-(uint)b >> 31`, i.e. the sign bit of `-b`.
     (0u32.wrapping_sub(counter)) >> 31
@@ -682,7 +682,7 @@ pub unsafe fn build_ride_off_panel_animation_806d5810(first: f32, second: f32, a
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`set_field_0_806d53f0`] for each record in `+0x784..+0x7B4` (stride 3).
+/// Calls [`set_bytes_0_and_1_to_ff_806d53f0`] for each record in `+0x784..+0x7B4` (stride 3).
 ///
 /// # Safety
 /// `actor` must own the digit array.
@@ -692,7 +692,7 @@ pub unsafe fn build_ride_off_panel_animation_806d5810(first: f32, second: f32, a
 pub unsafe fn clear_ride_off_digit_records_806d5bb0(actor: usize) {
     let mut record = actor + 0x784;
     loop {
-        set_field_0_806d53f0(record);
+        set_bytes_0_and_1_to_ff_806d53f0(record);
         record += 3;
         if record >= actor + 0x7B4 {
             break;
@@ -761,7 +761,7 @@ pub unsafe fn arm_ride_off_digit_806d5c60(actor: usize, index: u8) {
     let mut record = actor + 0x784;
     loop {
         if check_ride_off_digit_806d5420(record) == 0 {
-            fn_806d5400(record, index);
+            init_record_with_index_806d5400(record, index);
             break;
         }
         record += 3;
@@ -790,7 +790,7 @@ pub unsafe fn arm_ride_off_digit_806d5c60(actor: usize, index: u8) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`set_field_0_806d5540`] for each slot in `+0x7B4..+0xBB4` (stride 8).
+/// Calls [`clear_word_0_and_byte_4_806d5540`] for each slot in `+0x7B4..+0xBB4` (stride 8).
 ///
 /// # Safety
 /// `actor` must own the slot ring.
@@ -800,7 +800,7 @@ pub unsafe fn arm_ride_off_digit_806d5c60(actor: usize, index: u8) {
 pub unsafe fn clear_ride_off_slots_806d5d00(actor: usize) {
     let mut slot = actor + 0x7B4;
     loop {
-        set_field_0_806d5540(slot);
+        clear_word_0_and_byte_4_806d5540(slot);
         slot += 8;
         if slot >= actor + 0xBB4 {
             break;
@@ -866,7 +866,7 @@ pub unsafe fn refresh_ride_off_slot_806d5da0(actor: usize, id: u32) -> u32 {
     if id != 0 {
         let mut slot = actor + 0x7B4;
         loop {
-            if get_field_4_806d5580(slot) != 0 && id == ActUnk806d5290Slot::at(slot as usize).unk_0() {
+            if is_field_4_nonzero_806d5580(slot) != 0 && id == ActUnk806d5290Slot::at(slot as usize).unk_0() {
                 DaLiftRideOffSlot::at(slot as usize).set_unk_4(0x1E);
                 return 1;
             }
@@ -905,7 +905,7 @@ pub unsafe fn claim_ride_off_slot_806d5e30(actor: usize, id: u32) -> u32 {
     if id != 0 {
         let mut slot = actor + 0x7B4;
         loop {
-            if get_field_4_806d5580(slot) == 0 {
+            if is_field_4_nonzero_806d5580(slot) == 0 {
                 claim_ride_off_slot_806d5570(slot, id);
                 return 1;
             }
@@ -943,7 +943,7 @@ pub unsafe fn count_ride_off_live_slots_806d5eb0(actor: usize) -> i32 {
     let mut count = 0;
     let mut slot = actor + 0x7B4;
     loop {
-        if get_field_4_806d5580(slot) != 0 {
+        if is_field_4_nonzero_806d5580(slot) != 0 {
             count += 1;
         }
         slot += 8;
@@ -1651,7 +1651,7 @@ pub unsafe fn oscillate_ride_off_height_806d6530(this: usize) {
 ///
 /// # Confidence
 /// high - the call, `li r3,1` and the frame restore are literal.
-pub unsafe fn call_indirect_806d6e30(this: usize) -> u32 {
+pub unsafe fn release_ride_off_ride_colliders_thunk_806d6e30(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x806D_6270), this);
     1
 }

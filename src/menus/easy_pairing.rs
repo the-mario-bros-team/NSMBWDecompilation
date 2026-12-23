@@ -93,7 +93,7 @@ pub unsafe fn easy_pairing_construct(actor: usize) -> usize {
 /// # Confidence
 /// medium - the guard and the returned pointer are literal; `0x802B9280` is
 /// address-only.
-pub unsafe fn free_block_when_count_positive_80612c50(this: usize, count: i32) -> u32 {
+pub unsafe fn free_object_when_flagged_80612c50(this: usize, count: i32) -> u32 {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count as u32);
     }

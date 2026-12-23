@@ -139,7 +139,7 @@ pub unsafe fn da_floor_jr_c_mgr_da_floor_jr_c_mgr_c(actor: usize) {
 /// high - the two guards and the single call are explicit; the C prints the
 /// call without an argument, matching the `abi_call1!` fixups used elsewhere
 /// in this file.
-pub unsafe fn fn_806858b0(actor: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806858b0(actor: usize, free: i32) -> usize {
     if actor != 0 && free > 0 {
         abi_call1!(0x802B_9280, actor);
     }
@@ -818,7 +818,7 @@ pub unsafe fn construct_array_manager_80687380(this: usize, count: i32, heap: us
 ///
 /// # Confidence
 /// high - the null test, the `free > 0` test and both call targets are
-/// explicit; byte-identical in shape to [`fn_806511d0`].
+/// explicit; byte-identical in shape to [`destruct_and_free_when_flagged_806511d0`].
 pub unsafe fn release_state_object_806876d0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);

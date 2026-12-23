@@ -269,7 +269,7 @@ pub unsafe fn place_floor_coin_model_80a43910(actor: usize) {
 /// # Confidence
 /// medium - the slot and the constant return are literal; the slot's argument
 /// is implicit in the live `r3`.
-pub unsafe fn fn_80a435c0(object: usize) -> u32 {
+pub unsafe fn call_member_394_slot_10_80a435c0(object: usize) -> u32 {
     // `lwzu r12,0x394(r3)`: the holder is embedded at `+0x394` (vtable at its
     // first word) and is the receiver.
     let holder = object + 0x394;
@@ -342,7 +342,7 @@ pub unsafe fn find_matching_actor_80a43660(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the two calls, the `bgt` and the saved-register return are
-/// literal; the 22 words match the ledgered `fn_80a1f390` once the branch
+/// literal; the 22 words match the ledgered `destruct_and_free_when_flagged_80a1f390` once the branch
 /// displacements are normalised.
 pub unsafe fn destroy_state_id_80a43dc0(this: usize, free_count: i32) -> usize {
     if this != 0 {

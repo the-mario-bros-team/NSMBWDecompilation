@@ -97,7 +97,7 @@ pub unsafe fn set_unk_1a8_8075b8b0(this: usize) {
 ///
 /// # Confidence
 /// high - two literal stores.
-pub unsafe fn set_field_1a4_8075b8d0(this: usize) {
+pub unsafe fn set_unk_1a4_and_1a8_8075b8d0(this: usize) {
     let antlion_mng = DaWmAntlionMng::at(this);
     antlion_mng.set_unk_1a4(1);
     antlion_mng.set_unk_1a8(1);
@@ -125,7 +125,7 @@ pub unsafe fn set_field_1a4_8075b8d0(this: usize) {
 /// # Confidence
 /// high - `cmpi`/`bc 12,2` guard the second call, and both targets are direct
 /// branches.
-pub unsafe fn fn_8075b8e0(this: usize) {
+pub unsafe fn run_action_if_check_passes_8075b8e0(this: usize) {
     if abi_call1!(crate::platform::rel(0x8075_C070), this) != 0 {
         abi_call1!(crate::platform::rel(0x8075_B8B0), this);
     }

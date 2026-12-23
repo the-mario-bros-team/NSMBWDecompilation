@@ -47,7 +47,7 @@ pub unsafe fn class_init_806537e0() -> usize {
 
 /// Destroys one `0x398`-byte actor and optionally frees it.
 ///
-/// Byte-identical to [`fn_806529c0`].
+/// Byte-identical to [`destruct_and_fbase_delete_when_flagged_806529c0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80653A20` at `0x80653A20` (88 bytes)
@@ -70,7 +70,7 @@ pub unsafe fn class_init_806537e0() -> usize {
 ///
 /// # Confidence
 /// high - the guard, the base destructor call and the signed test are literal.
-pub unsafe fn fn_80653a20(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_fbase_delete_when_flagged_80653a20(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8006_42B0, object, 0);
         if free > 0 {

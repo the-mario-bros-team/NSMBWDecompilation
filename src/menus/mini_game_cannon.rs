@@ -630,7 +630,7 @@ pub unsafe fn mini_game_cannon_get_pos_pane_idx(this: usize, index: i32) -> u32 
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn free_block_when_count_positive_8061e710(this: usize, count: u32) -> usize {
+pub unsafe fn free_object_when_flagged_8061e710(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }

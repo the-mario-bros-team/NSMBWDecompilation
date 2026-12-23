@@ -1042,7 +1042,7 @@ pub unsafe fn call_interface_slot_24_80b08700(first: u32, second: u32) {
     crate::game::bases::interface_call3::<u32>(first as usize, second, 0x24, second, first);
 }
 
-/// Second effect-band thunk; identical to [`fn_80a0e160`] but reads `+0x6C2`.
+/// Second effect-band thunk; identical to [`mini_goomba_start_quake_shock_80a0e160`] but reads `+0x6C2`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80b07c90` at `0x80B07C90` (36 bytes)
@@ -1060,9 +1060,9 @@ pub unsafe fn call_interface_slot_24_80b08700(first: u32, second: u32) {
 /// The shared display object must exist.
 ///
 /// # Confidence
-/// high - instruction-for-instruction identical to [`fn_80a0e160`] except the
+/// high - instruction-for-instruction identical to [`mini_goomba_start_quake_shock_80a0e160`] except the
 /// byte offset, and both are decoded from the ELF.
-pub unsafe fn fn_80b07c90(this: usize) {
+pub unsafe fn start_shock_for_player_6c2_80b07c90(this: usize) {
     let player = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c2() as i8 as i32 as u32;
     let object = platform::read_u32(W139_DAT_8042A008);
     let _ = call6(W139_FN_800D8B00, object, player, 7, 2, 0, 0);

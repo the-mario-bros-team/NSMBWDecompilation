@@ -216,7 +216,7 @@ pub unsafe fn door_obj_play_sound_28d_80a52cc0(actor: usize) {
 
 /// Tests whether the actor's controller-side object reports `0x80353090`.
 ///
-/// Same body as [`fn_80ab0310`]: `+0x394` is dereferenced, the `+0x28` method
+/// Same body as [`koopa_door_is_current_state_80353090_80ab0310`]: `+0x394` is dereferenced, the `+0x28` method
 /// returns an inner object, and its `+0x14` method is called with the
 /// descriptor `0x80353090`. The export converts the result with
 /// `(-result | result) >> 31`, i.e. a plain `!= 0` test.

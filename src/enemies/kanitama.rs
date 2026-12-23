@@ -2,9 +2,9 @@
 //!
 //! Derived from `dEn_c` (constructor 0x80094E80); own fields start at 0x524 with a heap allocator,
 //! the archive resource word at 0x540 and a model holder at 0x544. Object size 0x5B0.
-//! Construction is `alloc_kanibo_actor`; the rock's transform is rebuilt in `fn_80a9ddb0`,
-//! its model is loaded in `fn_80a9de90`, and it breaks in `fn_80a9df40` (called from the state callback `forward_to_80a9df40_80a9e2f0`).
-//! `fn_80a9e090` is the per-frame base step, `fn_80a9e0d0` sets the mode bytes.
+//! Construction is `alloc_kanibo_actor`; the rock's transform is rebuilt in `kanitama_rebuild_transform_80a9ddb0`,
+//! its model is loaded in `kanitama_load_rock_model_80a9de90`, and it breaks in `kanitama_break_and_request_delete_80a9df40` (called from the state callback `forward_to_80a9df40_80a9e2f0`).
+//! `kanitama_call_80065970_then_add_8_to_y_80a9e090` is the per-frame base step, `kanitama_write_175_and_178_then_set_kind_3_80a9e0d0` sets the mode bytes.
 
 #![allow(unused_imports)]
 
@@ -80,7 +80,7 @@ pub unsafe fn alloc_kanibo_actor() -> usize {
 /// # Confidence
 /// high - the rotation, the matrix build, the three angle stores and the three
 /// holder calls are literal.
-pub unsafe fn fn_80a9ddb0(actor: usize) {
+pub unsafe fn kanitama_rebuild_transform_80a9ddb0(actor: usize) {
     let rock = DaEnKanitama::at(actor);
     let mut position = GuestLocal::new([
         DBaseActor::at(actor).pos().x(),
@@ -158,7 +158,7 @@ pub unsafe fn fn_80a9ddb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the asset strings, the id and every store are literal.
-pub unsafe fn fn_80a9de90(actor: usize) {
+pub unsafe fn kanitama_load_rock_model_80a9de90(actor: usize) {
     let rock = DaEnKanitama::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -215,7 +215,7 @@ pub unsafe fn fn_80a9de90(actor: usize) {
 /// # Confidence
 /// high - the sound id, the three names and the two argument shapes are
 /// literal.
-pub unsafe fn fn_80a9df40(actor: usize) {
+pub unsafe fn kanitama_break_and_request_delete_80a9df40(actor: usize) {
     let manager = platform::read_u32(MAP_SOUND);
     let mut sound_position = GuestLocal::new([0u32; 3]);
     call2(
@@ -286,7 +286,7 @@ pub unsafe fn fn_80a9df40(actor: usize) {
 /// medium - the add and the store are literal; the export prints the first call
 /// without arguments, but the body passes `r3 = actor` and the untouched `r4`
 /// (`work/wave234/laneB` disassembly of `0x80A9E090`).
-pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
+pub unsafe fn kanitama_call_80065970_then_add_8_to_y_80a9e090(actor: usize, other: usize) {
     // observed: `0x80065970(actor, other)`; `r3` and `r4` reach the base step
     // unchanged.
     call2(W118_FN_80065970, actor as u32, other as u32);
@@ -308,7 +308,7 @@ pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// Runs [`fn_80a9df40`], which breaks and retires the actor.
+/// Runs [`kanitama_break_and_request_delete_80a9df40`], which breaks and retires the actor.
 ///
 /// # Safety
 /// `actor` must be live.
@@ -317,7 +317,7 @@ pub unsafe fn fn_80a9e090(actor: usize, other: usize) {
 /// medium - the export prints the callee without arguments; the actor is passed
 /// in `r3` (`// inferred:`).
 pub unsafe fn forward_to_80a9df40_80a9e2f0(actor: usize) -> u32 {
-    platform::in_frame(rel(0x80A9_DF40u32), || fn_80a9df40(actor));
+    platform::in_frame(rel(0x80A9_DF40u32), || kanitama_break_and_request_delete_80a9df40(actor));
     1
 }
 
@@ -341,7 +341,7 @@ pub unsafe fn forward_to_80a9df40_80a9e2f0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two stores and the tail call are literal; the role of
 /// `0x800646E0` is not established.
-pub unsafe fn fn_80a9e0d0(this: usize) -> u32 {
+pub unsafe fn kanitama_write_175_and_178_then_set_kind_3_80a9e0d0(this: usize) -> u32 {
     platform::write_u8(this + 0x175, 9);
     platform::write_u32(this + 0x178, 0x8F);
     // observed: `li r4,3` immediately precedes the tail `b 0x800646E0`.

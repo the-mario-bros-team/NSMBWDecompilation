@@ -1195,7 +1195,7 @@ pub unsafe fn da2_d_player_execute_state_standby_wait(this: usize) {
 /// literal; the cue-binding role of `0x8019A490` is inferred from its three
 /// known callers, which fill the two eight-word tables. The exported `in_f31`
 /// and `CONCAT13` blocks are the `psq_st`/`ldexpf` GQR0 save noise, not inputs.
-pub unsafe fn bind_screen_cue_record_807583d0(this: usize, table: usize, id: u32) {
+pub unsafe fn start_cue_at_screen_position_807583d0(this: usize, table: usize, id: u32) {
     let screen = ptr_at(ptr_at(0x8042_A480));
     let width = PlUnk8042a480::at(screen as usize).unk_4() as f32;
     let height = PlUnk8042a480::at(screen as usize).unk_6() as f32;

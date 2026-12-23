@@ -940,7 +940,7 @@ pub unsafe fn return_data_80357bf4_80a15930() -> u32 {
 /// "not ready" and returns the parent of the first ready child.
 ///
 /// The five unrolled checks plus the self-recursion in the export are the
-/// compiler's form of the loop below, exactly as in [`fn_80a13750`].
+/// compiler's form of the loop below, exactly as in [`icicle_big_find_chain_node_before_vslot_0c_hit_80a13750`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a15a20` at `0x80A15A20` (224 bytes)

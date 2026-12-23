@@ -153,7 +153,7 @@ pub unsafe fn load_choropoo_model_806744f0(this: usize) {
 /// high - the guard, the `li r4,0` and the `ble` free test are literal; the
 /// body matches [`fall_fire_state_dtor_8067acd0`] byte for byte and the many already-translated
 /// `0x8015_F800` destructors.
-pub unsafe fn fn_80674840(this: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80674840(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

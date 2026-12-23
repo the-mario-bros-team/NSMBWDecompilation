@@ -2,7 +2,7 @@
 //! Model obj_turara_rakka; the variant at +0x610 picks one of three clip sets and one of two extent tables.
 //! States: ParentWait, ParentChildDel, ParentCreateWait, ParentDelete, AnmWait, DownWait, Vibration, DownMove.
 //! register_icicle_states installs all eight state records; ParentDelete has no execute function in this file.
-//! AnmWait ramps the scale up to 1.0 and then moves to DownWait; fn_80a7e780 is the break-and-retire path.
+//! AnmWait ramps the scale up to 1.0 and then moves to DownWait; icicle_break_spawn_effects_sound_retire_80a7e780 is the break-and-retire path.
 //! Start at da_en_icicle_c_class_init for construction, then the state functions.
 
 #![allow(unused_imports)]
@@ -76,7 +76,7 @@ pub unsafe fn da_en_icicle_execute_state_parent_wait(actor: usize) {
     let icicle = DaEnIcicle::at(actor);
     let en = DEn::at(actor);
     if icicle.effect_handle() == 0 {
-        platform::in_frame(rel(0x80A7_E720u32), || fn_80a7e720(actor, icicle.effect_mode() as i32));
+        platform::in_frame(rel(0x80A7_E720u32), || icicle_construct_actor_153_store_first_word_80a7e720(actor, icicle.effect_mode() as i32));
     } else if en.timer_0() == 0
         && call1(rel(FN_80A7E640), actor as u32) != 0
     {
@@ -171,7 +171,7 @@ pub unsafe fn da_en_icicle_execute_state_parent_create_wait(actor: usize) {
     let en = DEn::at(actor);
     if en.timer_0() == 0 {
         icicle.set_effect_mode(1);
-        platform::in_frame(rel(0x80A7_E720u32), || fn_80a7e720(actor, 1));
+        platform::in_frame(rel(0x80A7_E720u32), || icicle_construct_actor_153_store_first_word_80a7e720(actor, 1));
         en.set_timer_0(0xF0);
         call2(
             vmethod(actor, 0x60, 0xD4),
@@ -303,7 +303,7 @@ pub unsafe fn da_en_icicle_execute_state_vibration(this: usize) {
 }
 
 /// Runs the DownMove state. It calls a virtual method on the model object, then calculate_speed_y
-/// and the position move helper, then fn_80a7e780 when the foot-contact check passes. Finally it
+/// and the position move helper, then icicle_break_spawn_effects_sound_retire_80a7e780 when the foot-contact check passes. Finally it
 /// calls DoStuffAndMarkDead with 1.0 and the tail helper forward_to_800944c0_80a7e630.
 ///
 /// # Original
@@ -317,7 +317,7 @@ pub unsafe fn da_en_icicle_execute_state_vibration(this: usize) {
 ///
 /// # Side effects
 /// Calls sub-object slot `+0x1C`, then `0x8006CDE0`, `0x800955F0`, the
-/// conditional `fn_80a7e780`, `0x80097170(1.0, this, this+0xAC)` and the
+/// conditional `icicle_break_spawn_effects_sound_retire_80a7e780`, `0x80097170(1.0, this, this+0xAC)` and the
 /// `0x80A7E630` thunk, in that order.
 ///
 /// # Safety
@@ -337,7 +337,7 @@ pub unsafe fn da_en_icicle_execute_state_down_move(this: usize) {
     let _ = call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     let _ = call1(D_EN_POS_MOVE, this as u32);
     if call1(D_BC_CHECK_FOOT_ENM, (this + 0x1EC) as u32) != 0 {
-        platform::in_frame(rel(0x80A7_E780u32), || fn_80a7e780(this));
+        platform::in_frame(rel(0x80A7_E780u32), || icicle_break_spawn_effects_sound_retire_80a7e780(this));
     }
     let _ = call3_f64(
         DO_STUFF_AND_MARK_DEAD,
@@ -535,7 +535,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_icicle_destruct(state: usize, mode: i32
 ///
 /// # Confidence
 /// high - the packed argument and guarded store are explicit.
-pub unsafe fn fn_80a7e720(actor: usize, mode: i32) {
+pub unsafe fn icicle_construct_actor_153_store_first_word_80a7e720(actor: usize, mode: i32) {
     let icicle = DaEnIcicle::at(actor);
     let flags = platform::read_u32(actor + 4);
     let packed = ((mode as u32) << 24) | 0x1000_0000 | flags;
@@ -617,7 +617,7 @@ pub unsafe fn da_en_icicle_c_class_init() -> usize {
 /// # Confidence
 /// high - the null guard, both vtable slots and the argument order are
 /// explicit.
-pub unsafe fn fn_80a7e190(actor: usize, contact: usize) {
+pub unsafe fn icicle_call_vslot_3f4_on_contact_if_vslot_3f0_zero_80a7e190(actor: usize, contact: usize) {
     let other = IcicleContact::at(contact).other_actor() as usize;
     if other != 0 {
         let vtable = DBase::at(other).unk_60() as usize;
@@ -654,7 +654,7 @@ pub unsafe fn fn_80a7e190(actor: usize, contact: usize) {
 /// # Confidence
 /// high - the model name, path, variant indexing and every bind call are
 /// explicit.
-pub unsafe fn fn_80a7e3b0(actor: usize) {
+pub unsafe fn icicle_build_model_and_clips_80a7e3b0(actor: usize) {
     let icicle = DaEnIcicle::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -782,7 +782,7 @@ pub unsafe fn fn_80a7e3b0(actor: usize) {
 /// # Confidence
 /// high - both position structures, the variant branch and every call are
 /// explicit; the constants are read from the REL image.
-pub unsafe fn fn_80a7e780(actor: usize) {
+pub unsafe fn icicle_break_spawn_effects_sound_retire_80a7e780(actor: usize) {
     let icicle = DaEnIcicle::at(actor);
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y();
@@ -872,7 +872,7 @@ pub unsafe fn fn_80a7e780(actor: usize) {
 /// high - the mask byte, the `1,2,4,8` ladder, the single `x` comparison and
 /// the `64.0` bound are literal; the `+0xB0`/`+0xB4` copies are dead stack
 /// words and are not reproduced.
-pub unsafe fn fn_80a7e640(this: usize) -> u32 {
+pub unsafe fn icicle_is_player_within_x_64_80a7e640(this: usize) -> u32 {
     let mask = platform::read_u8(W134_MASK_80429CA8) as u32;
     let limit = ro_f32(F_64);
     let mut bit: u32 = 1;

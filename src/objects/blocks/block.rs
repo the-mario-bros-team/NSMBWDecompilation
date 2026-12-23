@@ -548,7 +548,7 @@ pub unsafe fn dispatch_block_state_80a1d130(this: usize) {
 /// # Confidence
 /// medium - the export prints `FUN_80a1cfe0()` without an argument; `r3` still
 /// holds `this`, which is what the callee reads.
-pub unsafe fn forward_to_dispatch_block_state_80a1d330(this: usize) {
+pub unsafe fn call_80a1cfe0_and_dispatch_block_state_80a1d330(this: usize) {
     // inferred: the export drops the argument of FUN_80a1cfe0; r3 holds `this`.
     call1(crate::platform::rel(EN116_FN_80A1CFE0), this as u32);
     crate::platform::in_frame(crate::platform::rel(0x80A1_D130u32), || dispatch_block_state_80a1d130(this));
@@ -573,7 +573,7 @@ pub unsafe fn forward_to_dispatch_block_state_80a1d330(this: usize) {
 /// # Confidence
 /// medium - the export prints `FUN_80a1cfe0()` without an argument; `r3` still
 /// holds `this`, which is what the callee reads.
-pub unsafe fn forward_to_f_base_delete_request_80a1d4f0(this: usize) {
+pub unsafe fn call_80a1cfe0_and_delete_request_80a1d4f0(this: usize) {
     // inferred: the export drops the argument of FUN_80a1cfe0; r3 holds `this`.
     call1(crate::platform::rel(EN116_FN_80A1CFE0), this as u32);
     call1(FN_80162510, this as u32);
@@ -1013,7 +1013,7 @@ pub unsafe fn bounce_block_on_hit_80a1c7a0(this: usize) -> u32 {
 /// # Confidence
 /// high - the zero guard, the comma-operator order and the returned object are
 /// literal.
-pub unsafe fn fn_80a1d950(this: u32, count: i32) -> u32 {
+pub unsafe fn destruct_and_free_when_flagged_80a1d950(this: u32, count: i32) -> u32 {
     if this != 0 {
         call2(FN_8015F800, this, 0);
         if count > 0 {

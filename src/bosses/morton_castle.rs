@@ -451,7 +451,7 @@ pub unsafe fn spawn_and_link_six_actors_80c0e4c0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the guard is literal; the export prints the release call without
 /// its receiver, reconstructed as `this`.
-pub unsafe fn fn_80c0e420(this: usize, free_it: i32) -> usize {
+pub unsafe fn free_when_flagged_80c0e420(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {
         platform::call1(0x802B_9280, this as u32);
     }

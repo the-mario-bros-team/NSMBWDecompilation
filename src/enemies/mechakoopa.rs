@@ -3,7 +3,7 @@
 //! Walk turns when the contact mask fires or a partner is probed behind it; Recover returns to Walk when the body animation stops.
 //! Kick and Slide leave for Recover when attack_timer runs out, or for Sleep when the horizontal speed reaches zero.
 //! Sleep leaves for Recover when attack_timer runs out; Turn hands over to the state the owner names.
-//! Start at fn_80ac16d0 (model and anims) and fn_80ac1800 (clip binder); the attack timer is fn_80ac1e10 and the contact pair handler is da_en_mecha_koopa_hit_callback_shell.
+//! Start at mechakoopa_create_body_model_and_anims_80ac16d0 (model and anims) and mechakoopa_bind_variant_anim_80ac1800 (clip binder); the attack timer is mechakoopa_tick_attack_timer_80ac1e10 and the contact pair handler is da_en_mecha_koopa_hit_callback_shell.
 
 #![allow(unused_imports)]
 
@@ -253,8 +253,8 @@ pub unsafe fn da_en_mecha_koopa_execute_state_turn(this: usize) {
 /// * `this` - `mecha_koopa` actor.
 ///
 /// # Side effects
-/// Releases `+0x5C0`/`+0x548`, runs [`fn_80ac1d50`], reads and decrements the
-/// `+0x5F8` countdown through [`fn_80ac1e10`], and may switch state.
+/// Releases `+0x5C0`/`+0x548`, runs [`mechakoopa_step_physics_with_foot_sound_80ac1d50`], reads and decrements the
+/// `+0x5F8` countdown through [`mechakoopa_tick_attack_timer_80ac1e10`], and may switch state.
 ///
 /// # Safety
 /// `this` and both holders must be live.
@@ -266,8 +266,8 @@ pub unsafe fn da_en_mecha_koopa_execute_state_sleep(this: usize) {
     release_via_slot(mecha.anm_tex_addr() as usize, 0x14);
     release_via_slot(mecha.body_addr() as usize, 0x1C);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
-    platform::in_frame(rel(0x80AC_1D50u32), || fn_80ac1d50(this));
-    if platform::in_frame(rel(0x80AC_1E10u32), || fn_80ac1e10(this)) == 0 {
+    platform::in_frame(rel(0x80AC_1D50u32), || mechakoopa_step_physics_with_foot_sound_80ac1d50(this));
+    if platform::in_frame(rel(0x80AC_1E10u32), || mechakoopa_tick_attack_timer_80ac1e10(this)) == 0 {
         switch_state(this, rel(STATE_RECOVER));
     }
 }
@@ -285,8 +285,8 @@ pub unsafe fn da_en_mecha_koopa_execute_state_sleep(this: usize) {
 /// * `this` - `mecha_koopa` actor.
 ///
 /// # Side effects
-/// Writes `+0x348`, `+0x102` and `+0xE8`; runs [`fn_80ac1d50`] and
-/// [`fn_80ac1e10`]; may switch state once.
+/// Writes `+0x348`, `+0x102` and `+0xE8`; runs [`mechakoopa_step_physics_with_foot_sound_80ac1d50`] and
+/// [`mechakoopa_tick_attack_timer_80ac1e10`]; may switch state once.
 ///
 /// # Safety
 /// `this` and both holders must be live; the `0x80B302B4` factor must be
@@ -303,7 +303,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_slide(this: usize) {
     release_via_slot(mecha.body_addr() as usize, 0x1C);
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
-    platform::in_frame(rel(0x80AC_1D50u32), || fn_80ac1d50(this));
+    platform::in_frame(rel(0x80AC_1D50u32), || mechakoopa_step_physics_with_foot_sound_80ac1d50(this));
 
     let side = act.facing() as u32;
     if (act.bc().unk_88() & (0x15u32 << side)) != 0 {
@@ -314,7 +314,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_slide(this: usize) {
         body.speed().set_x(speed);
     }
 
-    if platform::in_frame(rel(0x80AC_1E10u32), || fn_80ac1e10(this)) == 0 {
+    if platform::in_frame(rel(0x80AC_1E10u32), || mechakoopa_tick_attack_timer_80ac1e10(this)) == 0 {
         switch_state(this, rel(STATE_RECOVER));
     } else if body.speed().x() == ro_f32(F_0) {
         switch_state(this, rel(STATE_SLEEP));
@@ -335,7 +335,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_slide(this: usize) {
 ///
 /// # Side effects
 /// Writes `+0x120`, `+0xE8`, `+0xEC`, `+0xF0`, `+0x102`, `+0x114`, `+0x134`,
-/// `+0x175`, `+0x178` and calls [`fn_80ac1d00`].
+/// `+0x175`, `+0x178` and calls [`mechakoopa_bind_variant_1_and_set_attack_timer_80ac1d00`].
 ///
 /// # Safety
 /// `this` must be live and the sound manager at `0x80429D5C` valid.
@@ -371,7 +371,7 @@ pub unsafe fn da_en_mecha_koopa_initialize_state_kick(this: usize) {
     body.set_gravity(ro_f32(F_NEG_0_1875));
     act.cc().set_unk_2d(9);
     act.cc().set_unk_30(act.cc().unk_30() | 0x90);
-    platform::in_frame(rel(0x80AC_1D00u32), || fn_80ac1d00(this));
+    platform::in_frame(rel(0x80AC_1D00u32), || mechakoopa_bind_variant_1_and_set_attack_timer_80ac1d00(this));
 }
 
 /// Per-frame kick step. When the button mask is pressed it plays a sound, flips the facing and
@@ -395,7 +395,7 @@ pub unsafe fn da_en_mecha_koopa_initialize_state_kick(this: usize) {
 ///
 /// # Confidence
 /// medium - the mask, the flip and the two transitions are literal; the `0xFF`
-/// written to `+0x38D` is an "unset" marker inferred from [`fn_80ac2370`].
+/// written to `+0x38D` is an "unset" marker inferred from [`mechakoopa_enter_carried_state_80ac2370`].
 pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let act = DActor::at(this);
@@ -403,7 +403,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
     release_via_slot(mecha.anm_tex_addr() as usize, 0x14);
     release_via_slot(mecha.body_addr() as usize, 0x1C);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
-    platform::in_frame(rel(0x80AC_1D50u32), || fn_80ac1d50(this));
+    platform::in_frame(rel(0x80AC_1D50u32), || mechakoopa_step_physics_with_foot_sound_80ac1d50(this));
 
     let side = act.facing() as u32;
     if (act.bc().unk_88() & (0x15u32 << side)) != 0 {
@@ -428,7 +428,7 @@ pub unsafe fn da_en_mecha_koopa_execute_state_kick(this: usize) {
         body.speed().set_x(speed);
     }
 
-    if platform::in_frame(rel(0x80AC_1E10u32), || fn_80ac1e10(this)) == 0 {
+    if platform::in_frame(rel(0x80AC_1E10u32), || mechakoopa_tick_attack_timer_80ac1e10(this)) == 0 {
         act.set_owner_player((0xFF as u8) as i8);
         switch_state(this, rel(STATE_RECOVER));
     } else if body.speed().x() == ro_f32(F_0) {
@@ -677,7 +677,7 @@ pub unsafe fn return_data_80352db4_80ac44e0() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80ac45d0(node: usize) -> usize {
+pub unsafe fn mechakoopa_find_node_before_matching_link_80ac45d0(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = ChainNode::at(current).child() as usize;
@@ -804,7 +804,7 @@ pub unsafe fn s_f_state_id_da_en_mecha_koopa_finalize_state(param_1: u32, param_
 /// # Confidence
 /// high - both strings, the clip table, every holder offset and all six call
 /// shapes are literal.
-pub unsafe fn fn_80ac16d0(this: usize, variant: usize) {
+pub unsafe fn mechakoopa_create_body_model_and_anims_80ac16d0(this: usize, variant: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     mecha.set_variant(variant as u8);
     call5(
@@ -889,7 +889,7 @@ pub unsafe fn fn_80ac16d0(this: usize, variant: usize) {
 /// medium - every call and offset is literal; the semantics of the `+0x14`
 /// predicate and of `0x80097A20` are inferred from the surrounding matrix
 /// work.
-pub unsafe fn fn_80ac1920(this: usize) {
+pub unsafe fn mechakoopa_update_body_matrix_80ac1920(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let multi = DActorMultiState::at(this);
     let body = DBaseActor::at(this);
@@ -1001,7 +1001,7 @@ pub unsafe fn fn_80ac1920(this: usize) {
 ///
 /// # Confidence
 /// high - the table base, index expression and store are literal.
-pub unsafe fn set_field_1c_80ac1ae0(this: usize) {
+pub unsafe fn set_cc_unk_1c_from_facing_80ac1ae0(this: usize) {
     let act = DActor::at(this);
     let variant = act.facing() as usize;
     act.cc().set_unk_1c(f32::from_bits(platform::read_u32(rel(TBL_80B30280) + variant * 4)));
@@ -1027,7 +1027,7 @@ pub unsafe fn set_field_1c_80ac1ae0(this: usize) {
 ///
 /// # Confidence
 /// high - the effect name, the latch logic and every offset are literal.
-pub unsafe fn fn_80ac1b00(this: usize) {
+pub unsafe fn mechakoopa_spawn_comattack_effect_80ac1b00(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let mut frame = GuestLocal::new([0u8; 56]);
     let mut transform = GuestLocal::new([0u8; 16]);
@@ -1079,7 +1079,7 @@ pub unsafe fn fn_80ac1b00(this: usize) {
 ///
 /// # Confidence
 /// high - the effect name and both transform calls are literal.
-pub unsafe fn fn_80ac1b90(this: usize) {
+pub unsafe fn mechakoopa_spawn_hardhit_effect_80ac1b90(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let mut frame = GuestLocal::new([0u8; 56]);
     let mut transform = GuestLocal::new([0u8; 16]);
@@ -1126,7 +1126,7 @@ pub unsafe fn fn_80ac1b90(this: usize) {
 /// # Confidence
 /// medium - every constant and store is literal; the meaning of the accessor
 /// result is inferred from its position in the record.
-pub unsafe fn fn_80ac1bf0(this: usize, holder: usize) {
+pub unsafe fn mechakoopa_set_death_params_from_other_80ac1bf0(this: usize, holder: usize) {
     let en = DEn::at(this);
     let act = DActor::at(this);
     let variant = act.facing();
@@ -1193,7 +1193,7 @@ pub unsafe fn forward_to_d_actor_search_near_player_80ac1cd0(this: usize) -> u32
 /// # Confidence
 /// medium - the two constants and the store are literal; the binder body is
 /// untranslated, so the float argument ABI is inferred.
-pub unsafe fn fn_80ac1d00(this: usize) {
+pub unsafe fn mechakoopa_bind_variant_1_and_set_attack_timer_80ac1d00(this: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     call5_f64x2(
         rel(FN_80AC1800),
@@ -1229,7 +1229,7 @@ pub unsafe fn fn_80ac1d00(this: usize) {
 /// # Confidence
 /// medium - every call, offset and the threshold comparison is literal; the
 /// frame-helper roles are inferred from their position.
-pub unsafe fn fn_80ac1d50(this: usize) {
+pub unsafe fn mechakoopa_step_physics_with_foot_sound_80ac1d50(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     call1(D_EN_POS_MOVE, this as u32);
@@ -1288,7 +1288,7 @@ pub unsafe fn fn_80ac1d50(this: usize) {
 /// # Confidence
 /// medium - the arithmetic, the `0x61` boundary and the event id are literal;
 /// the binder body is untranslated.
-pub unsafe fn fn_80ac1e10(this: usize) -> u32 {
+pub unsafe fn mechakoopa_tick_attack_timer_80ac1e10(this: usize) -> u32 {
     let mecha = DaEnMechaKoopa::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -1351,7 +1351,7 @@ pub unsafe fn fn_80ac1e10(this: usize) -> u32 {
 /// # Confidence
 /// medium - every table base and store is literal; the record field roles are
 /// inferred from the template layout.
-pub unsafe fn fn_80ac1ed0(this: usize) {
+pub unsafe fn mechakoopa_play_hit_effect_and_set_death_params_80ac1ed0(this: usize) {
     let en = DEn::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1459,7 +1459,7 @@ pub unsafe fn da_en_mecha_koopa_do_delete(this: usize) -> u32 {
 /// # Confidence
 /// medium - every store and both vtable slots are literal; the identity of the
 /// `+0x6C` accessor result is inferred from its single-byte read.
-pub unsafe fn fn_80ac2370(this: usize, other: usize) {
+pub unsafe fn mechakoopa_enter_carried_state_80ac2370(this: usize, other: usize) {
     let mecha = DaEnMechaKoopa::at(this);
     let act = DActor::at(this);
     let vtable = platform::read_u32(other + DBaseActor::OFFSET_VPTR) as usize;
@@ -1508,7 +1508,7 @@ pub unsafe fn fn_80ac2370(this: usize, other: usize) {
 ///
 /// # Confidence
 /// medium - every store, table base and call is literal; the record field roles
-/// are taken from [`fn_80ac1ed0`] and the `0x80026C00`/`0x80065B80` semantics
+/// are taken from [`mechakoopa_play_hit_effect_and_set_death_params_80ac1ed0`] and the `0x80026C00`/`0x80065B80` semantics
 /// are inferred from the branch they guard.
 pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, this: usize) -> u32 {
     let partner = platform::read_u32(this + 4) as usize;
@@ -1601,7 +1601,7 @@ pub unsafe fn da_en_mecha_koopa_hit_callback_shell(owner: usize, token: u32, thi
 /// high - eight direct calls, the four-entry table and both float constants
 /// are literal; the only judgement call is naming `variant`, which the table
 /// supplies.
-pub unsafe fn fn_80ac1800(
+pub unsafe fn mechakoopa_bind_variant_anim_80ac1800(
     this: usize,
     variant: u32,
     loop_flag: u32,

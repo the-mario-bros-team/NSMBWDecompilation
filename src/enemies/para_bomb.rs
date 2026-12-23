@@ -4,8 +4,8 @@
 //! On contact it switches to ParaEnd (para_receive clip, deployed flag cleared on exit) and then to LandOn (walk clip).
 //! If the attached state probe does not match Fall, retry_timer counts down and the actor returns to the base bomb's Sleep state.
 //! Start at da_en_para_bomhei_c_class_init_80adc0f0 (constructor), then the Fall pair da_en_para_bomhei_initialize_state_fall/da_en_para_bomhei_execute_state_fall.
-//! The chute matrix is rebuilt each frame in fn_80adc440, using the node reads of fn_80adc570 and fn_80adc500.
-//! The lean and sway helpers are fn_80adc5f0, fn_80adc720 and fn_80adc790.
+//! The chute matrix is rebuilt each frame in para_bomb_update_model_and_deployed_chute_matrix_80adc440, using the node reads of para_bomb_copy_root_parachute_pos_80adc570 and para_bomb_copy_root_parachute_mtx_80adc500.
+//! The lean and sway helpers are para_bomb_step_lean_roll_yaw_80adc5f0, para_bomb_step_vertical_speed_80adc720 and para_bomb_shift_roll_history_80adc790.
 
 #![allow(unused_imports)]
 
@@ -110,7 +110,7 @@ pub unsafe fn da_en_para_bomhei_initialize_state_fall(this: usize) {
 ///
 /// # Confidence
 /// medium - every store and the ground probe are literal; the `f64` argument of
-/// [`fn_80adc720`] is the `+0xAC` value left in `f1` by the store above it, as
+/// [`para_bomb_step_vertical_speed_80adc720`] is the `+0xAC` value left in `f1` by the store above it, as
 /// the export prints the call without an argument.
 pub unsafe fn da_en_para_bomhei_execute_state_fall(this: usize) {
     let para = DaEnParaBomhei::at(this);
@@ -121,8 +121,8 @@ pub unsafe fn da_en_para_bomhei_execute_state_fall(this: usize) {
         para.chute_model_addr(),
     );
 
-    platform::in_frame(rel(0x80AD_C5F0u32), || fn_80adc5f0(this));
-    fn_80adc790(this, body.angle().z() as u16);
+    platform::in_frame(rel(0x80AD_C5F0u32), || para_bomb_step_lean_roll_yaw_80adc5f0(this));
+    para_bomb_shift_roll_history_80adc790(this, body.angle().z() as u16);
 
     let roll = f64::from(body.angle().z());
     let ratio = (roll as f32) / ro_f32(F_4096);
@@ -131,7 +131,7 @@ pub unsafe fn da_en_para_bomhei_execute_state_fall(this: usize) {
     body.pos().set_x(x);
 
     // observed: `f1` still holds the `fdivs` ratio, not the new x.
-    fn_80adc720(f64::from(ratio), this);
+    para_bomb_step_vertical_speed_80adc720(f64::from(ratio), this);
 
     call1(D_EN_POS_MOVE, this as u32);
     para.set_yaw_copy(body.angle().y() as u16);
@@ -371,7 +371,7 @@ pub unsafe fn da_en_para_bomhei_c_class_init_80adc0f0() -> usize {
 /// high - the latch, the three angle reads and all six holder calls are literal;
 /// the only unnamed part is the callee [`bomhei_update_carry_pos_and_model_matrix_80a26770`], which is translated in
 /// this module.
-pub unsafe fn fn_80adc440(this: usize) {
+pub unsafe fn para_bomb_update_model_and_deployed_chute_matrix_80adc440(this: usize) {
     let para = DaEnParaBomhei::at(this);
     platform::in_frame(rel(0x80A2_6770u32), || bomhei_update_carry_pos_and_model_matrix_80a26770(this));
     if para.deployed() == 0 {
@@ -382,7 +382,7 @@ pub unsafe fn fn_80adc440(this: usize) {
     // the three angle halves `r1+0x10`, `+0xC` and `+0x8`.
     let position = crate::platform::GuestLocal::at_frame_unwritten(0x14, [0f32; 3]);
     let position_ptr = position.as_mut_ptr() as usize;
-    platform::in_frame(rel(0x80AD_C570u32), || fn_80adc570(position_ptr, this));
+    platform::in_frame(rel(0x80AD_C570u32), || para_bomb_copy_root_parachute_pos_80adc570(position_ptr, this));
 
     let matrix = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 0x30]);
     call4_f64x3(
@@ -441,7 +441,7 @@ pub unsafe fn fn_80adc440(this: usize) {
 /// # Confidence
 /// medium - the call shape is literal, but the role of the node's `+0x0C` word
 /// (node index) is inferred from `0x80168180`'s use.
-pub unsafe fn fn_80adc500(out: usize, actor: usize) {
+pub unsafe fn para_bomb_copy_root_parachute_mtx_80adc500(out: usize, actor: usize) {
     // observed: `stw r3,0x8(r1)`: the model word sits in the original's slot.
     let model = crate::platform::GuestLocal::at_frame(0x8, call1(BMDL_GET_RES_MDL, (actor + 0x548) as u32));
     let node = call2(
@@ -476,12 +476,12 @@ pub unsafe fn fn_80adc500(out: usize, actor: usize) {
 ///
 /// # Confidence
 /// medium - the `actor` argument is recovered from the single caller
-/// [`fn_80adc440`]; the export's prototype omits it.
-pub unsafe fn fn_80adc570(out: usize, actor: usize) {
+/// [`para_bomb_update_model_and_deployed_chute_matrix_80adc440`]; the export's prototype omits it.
+pub unsafe fn para_bomb_copy_root_parachute_pos_80adc570(out: usize, actor: usize) {
     // observed: `addi r3,r1,8`: the 0x34-byte scratch is the original's slot.
     let scratch = crate::platform::GuestLocal::at_frame_unwritten(0x8, [0u8; 52]);
     let scratch_ptr = scratch.as_mut_ptr() as usize;
-    platform::in_frame(rel(0x80AD_C500u32), || fn_80adc500(scratch_ptr, actor));
+    platform::in_frame(rel(0x80AD_C500u32), || para_bomb_copy_root_parachute_mtx_80adc500(scratch_ptr, actor));
     call2(M_MTX_MULT_VEC_ZERO, scratch.as_mut_ptr() as u32, out as u32);
 }
 
@@ -504,7 +504,7 @@ pub unsafe fn fn_80adc570(out: usize, actor: usize) {
 ///
 /// # Confidence
 /// high - every constant, clamp and the direction flip are literal.
-pub unsafe fn fn_80adc5f0(this: usize) {
+pub unsafe fn para_bomb_step_lean_roll_yaw_80adc5f0(this: usize) {
     let para = DaEnParaBomhei::at(this);
     let body = DBaseActor::at(this);
     // observed: the export reads the direction as a signed byte; it only ever
@@ -568,7 +568,7 @@ pub unsafe fn fn_80adc5f0(this: usize) {
 /// medium - the two rates, both clamps and the `1.0` band are literal; the
 /// angle argument's producer is read from the calling register, not from an
 /// explicit argument list.
-pub unsafe fn fn_80adc720(angle: f64, this: usize) {
+pub unsafe fn para_bomb_step_vertical_speed_80adc720(angle: f64, this: usize) {
     let lower = ro_f32(F_NEG_0_4);
     let upper = ro_f32(F_NEG_0_32);
     let offset = DBaseActor::at(this).speed().y();
@@ -602,7 +602,7 @@ pub unsafe fn fn_80adc720(angle: f64, this: usize) {
 ///
 /// # Confidence
 /// high - the export spells out all twenty stores; the loop is the same shift.
-pub unsafe fn fn_80adc790(this: usize, value: u16) {
+pub unsafe fn para_bomb_shift_roll_history_80adc790(this: usize, value: u16) {
     let para = DaEnParaBomhei::at(this);
     let mut addr = 0x812usize;
     while addr > 0x7EC {
@@ -633,7 +633,7 @@ pub unsafe fn fn_80adc790(this: usize, value: u16) {
 /// # Confidence
 /// medium - the branch, both bytes, the constant `240` and both state words are
 /// literal; the meaning of the probe result is not established.
-pub unsafe fn fn_80adc830(this: usize) {
+pub unsafe fn para_bomb_clear_deployed_and_land_or_sleep_80adc830(this: usize) {
     let para = DaEnParaBomhei::at(this);
     let act = DActor::at(this);
     para.set_deployed(0);

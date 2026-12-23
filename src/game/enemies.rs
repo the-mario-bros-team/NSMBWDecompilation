@@ -212,7 +212,7 @@
 //!    (`0x80AC2220..0x80AC3B24`, `0x80AC4B50..0x80AC5D00` and
 //!    `0x80ACF450..0x80ACF7D0`): the `mecha_koopa` state steps (the four-player
 //!    contact report, the player-copy initialiser, the pair-contact record
-//!    builder that reuses the `+0x414` template of [`fn_80ac1ed0`], the
+//!    builder that reuses the `+0x414` template of [`mechakoopa_play_hit_effect_and_set_death_params_80ac1ed0`], the
 //!    region-triggered rebind, and the eight per-frame handlers that release
 //!    the three holders, emit the `0x20A`..`0x20E` sound events and flip the
 //!    `+0x348` side byte); the `g3d/met.brres` actor's binder, its
@@ -1447,7 +1447,7 @@
 //! grow sequence) and [`sledge_bro_bind_bros_mega_model_and_walk_80a735d0`] (the `daEnHanachan_c` `bros_mega` model
 //! binder). Wave 16 adds [`da_en_himan_bros_execute_state_walk`] (the `daEnHimanBros_c` walk handler
 //! that chooses `Turn` or `Attack`/`Jump_St`), [`da_en_himan_bros_execute_state_attack`] (its attack
-//! phase machine) and [`fn_80a78000`] (the `switch`-model loader). Wave 22
+//! phase machine) and [`hnswich_step_switch_effect_start_80a78000`] (the `switch`-model loader). Wave 22
 //! adds [`da_en_gesso_child_c_class_init`] (the `0x5C8`-byte `gessoMini` constructor) and
 //! [`da_en_gesso_child_execute_state_attack`] (its main per-frame handler). Wave 23 adds
 //! [`da_en_gokubuto_big_pile_upper_c_class_init`] (the second `daikonbouBig` constructor) and
@@ -1455,7 +1455,7 @@
 //! [`run_item_pop_phases_80a86750`] (the `daEnItem_c` pop/twirl state machine) and
 //! [`execute_state_kinoko_move`] (the item's per-frame input handler). Wave 33 adds
 //! [`s_f_state_virtual_id_da_en_kanon_super_id`] (the `daEnKanon_c` `+0x30` chain walker),
-//! [`kanon_head_bind_model_and_clip_80aa2310`] (the `karon_head` model binder) and [`fn_80aa3340`] (the
+//! [`kanon_head_bind_model_and_clip_80aa2310`] (the `karon_head` model binder) and [`keronpa_create_model_and_bind_clips_80aa3340`] (the
 //! `keronpa` model binder). Wave 46 adds [`da_en_big_icicle_c_class_init`] (the
 //! `obj_turara_rakka_Big` falling-icicle constructor) and [`da_en_big_icicle_execute_state_down_move`]
 //! (its main per-frame handler). Wave 47 adds [`da_en_toge_tekkyu_c_class_init`] (the `0x698`-byte
@@ -1463,16 +1463,16 @@
 //! Wave 48 adds [`da_en_roulet_block_c_class_init`] (the `0x7D8`-byte `daEnRotarionGhost_c`
 //! constructor) and [`bind_test_lift_model_80af5da0`] (the `daEnRotBlock_c` `test_lift` model
 //! binder). Wave 51 adds [`da_en_noko_execute_state_walk`] (the quicksand enemy's main walk
-//! step), [`fn_80ad0ab0`] (the fifteen-word quicksand parameter block) and
-//! [`fn_80ad01b0`] (the quicksand-column probe). Wave 53 adds
+//! step), [`koopa_troopa_create_ice_80ad0ab0`] (the fifteen-word quicksand parameter block) and
+//! [`koopa_troopa_is_ground_flag_kind3_80ad01b0`] (the quicksand-column probe). Wave 53 adds
 //! [`class_init_80b18940`] (the `0x3C0`-byte actor constructor), [`waki_iga_puku_spawn_projectile_80b193a0`] (the
 //! `+0x52C` actor's projectile spawner) and [`step_dokan_wakidashi_timer_80b18b00`] (its two-state
 //! timer step). Wave 54 adds [`da_en_big_met_c_class_init`] (the unnamed `g3d/met.brres`
 //! actor's `0x798`-byte constructor), [`da_en_big_togetekkyu_create`] (the `Wm_en_iron` spawn
 //! initialiser) and [`da_en_big_togetekkyu_execute_state_move`] (its main per-frame handler). Wave 55 adds
 //! [`da_en_maruta_c_class_init`] (the `0x5E8`-byte `lift_maruta` constructor),
-//! [`fn_80ac0e00`] (its twelve-slot rider update), [`fn_80ac16d0`] (the
-//! `mecha_koopa` variant binder) and [`fn_80ac1920`] (its matrix rebuild).
+//! [`maruta_update_slots_and_speed_80ac0e00`] (its twelve-slot rider update), [`mechakoopa_create_body_model_and_anims_80ac16d0`] (the
+//! `mecha_koopa` variant binder) and [`mechakoopa_update_body_matrix_80ac1920`] (its matrix rebuild).
 //! Wave 57 adds [`da_en_remocon_cannon_c_class_init_80af20f0`] (the `0xB60`-byte `Wm_en_burst_m`
 //! constructor), [`remocon_cannon_can_fire_80af3130`] (the four-controller ring predicate) and
 //! [`da_en_remocon_cannon_execute_state_control`] (the actor's main per-frame state step). Wave 67 adds
@@ -1507,7 +1507,7 @@
 //! first pass). Wave 80 adds [`da_en_op_needle_l_c_class_init`] (the `0x4D40`-byte constructor of
 //! the `0x4C30` container family), [`update_rotation_block_80ad83a0`] (that instance's frame
 //! step), [`da_en_oneway_gate_c_class_init`] (the `0x640`-byte `g3d/ben.brres` constructor) and
-//! [`fn_80ad9470`] (its animator install). Wave 81 adds [`da_en_walk_pakkun_c_class_init`] (the
+//! [`oneway_gate_install_bg_ctr_with_contact_callbacks_80ad9470`] (its animator install). Wave 81 adds [`da_en_walk_pakkun_c_class_init`] (the
 //! `0x5F8`-byte `pakkun_walk` constructor), [`da_en_walk_pakkun_execute_state_walk`] (its walk state
 //! step) and [`da_en_walk_pakkun_execute_state_attack_ed`] (the `AttackEd` frame step). Wave 82 adds
 //! [`class_init_80b06a50`] (the `0x6E0`-byte star-coin constructor),
@@ -1519,7 +1519,7 @@
 //! constructor of the third descriptor shell). Wave 88 adds
 //! [`rotarion_ghost_bind_models_and_anims_80af6ed0`] (the `teresa`/`fog` model and animation binder),
 //! [`da_en_sakasa_togezo_c_class_init`] (the `0x9D8`-byte `daEnSakasaTogezo_c` constructor) and
-//! [`ceiling_spiny_enter_state_80353a64_from_target_80af8cd0`] (its slide entry). Wave 89 adds [`fn_80ae0560`] (the
+//! [`ceiling_spiny_enter_state_80353a64_from_target_80af8cd0`] (its slide entry). Wave 89 adds [`para_beetle_create_body_model_80ae0560`] (the
 //! `met_pata` model binder) and [`da_en_pata_c_class_init`] (the `0xAB0`-byte
 //! `wing_pata` constructor). Wave 90 adds [`da_en_killer_c_class_init`] (the
 //! `0xA20`-byte `killer_mag` constructor), [`da_en_killer_create_80aa67a0`] (its spawn
@@ -1540,14 +1540,14 @@
 //! [`da_en_pair_obj_child_da_en_pair_obj_child_c`] (the `0x4BA0`-byte `daEnOnewayGate_c` constructor),
 //! [`da_en_pair_obj_child_execute_state_searchparent`] (its spawn initialiser) and [`da_en_pair_obj_parent_c_class_init`] (the
 //! `0x5A8`-byte `0x80B5E8A8` actor constructor). Wave 107 adds [`da_en_killer_execute_state_mag_move`]
-//! (the `daEnKiller_c` `MagMove` frame step) and [`fn_80aabf70`] (the
-//! multi-part `killer_houdai` model binder). Wave 111 adds [`fn_80adc5f0`] (the
+//! (the `daEnKiller_c` `MagMove` frame step) and [`kild_create_segmented_models_80aabf70`] (the
+//! multi-part `killer_houdai` model binder). Wave 111 adds [`para_bomb_step_lean_roll_yaw_80adc5f0`] (the
 //! parachute sway stepper), [`da_en_para_bomhei_execute_state_fall`] (its deployed frame step) and
 //! [`da_en_pata_kuribo_execute_state_pata_walk`] (the winged-Kuribo flap step). Wave 112 adds
-//! [`da_en_beans_kuribo_draw_80a0d5b0`] (the `kuriboMini` matrix refresh), [`fn_80a0ddd0`] (its
-//! `g3d/kuriboMini.brres` binder) and [`fn_80a0df00`] (the six-button stomp
+//! [`da_en_beans_kuribo_draw_80a0d5b0`] (the `kuriboMini` matrix refresh), [`mini_goomba_create_model_and_walk_anim_80a0ddd0`] (its
+//! `g3d/kuriboMini.brres` binder) and [`mini_goomba_is_button_count_limit_reached_after_update_80a0df00`] (the six-button stomp
 //! counter). Wave 114 adds [`da_en_mouse_c_class_init`] (the `0x5D8`-byte `mouse` chain
-//! actor constructor), [`fn_80acace0`] (its `g3d/mouse.brres` binder) and
+//! actor constructor), [`mouse_create_model_and_clip_80acace0`] (its `g3d/mouse.brres` binder) and
 //! [`da_en_mist_man_initialize_state_vanish`] (the huhu `dead_02` damage entry). Wave 115 adds
 //! [`da_en_testman_c_class_init`] (the `0x5C0`-byte `larry` constructor), [`testman_load_model_and_clip_80b0e5e0`]
 //! (its `g3d/larry.brres` binder) and [`da_en_toge_met_c_class_init_80b0fd70`] (the `0x7F8`-byte
@@ -1557,11 +1557,11 @@
 //! state dispatcher of the `0x730`-byte actor). Wave 117 adds
 //! [`can_run`] (the guard of the `0xA95`-state enemy actor),
 //! [`turn_yaw_and_flip`] (its `0x71C` yaw flip) and [`check_coin_guard_80a3fac0`] (its re-arm
-//! guard). Wave 118 adds [`fn_80a91bb0`] (the world-map cloud actor's matrix
-//! rebuild), [`fn_80a9de90`] (the `kanibo_rock` model binder) and
+//! guard). Wave 118 adds [`lakitu_rebuild_cloud_transform_80a91bb0`] (the world-map cloud actor's matrix
+//! rebuild), [`kanitama_load_rock_model_80a9de90`] (the `kanibo_rock` model binder) and
 //! [`kanon_bind_karon_model_and_part_holders_80a9faf0`] (the `karon` multi-part model binder). Wave 119 adds
-//! [`da_en_sanbo_el_c_class_init`] (the `0x618`-byte sanbo constructor), [`fn_80afcb50`] (its
-//! `sanbo_head` head-clip binder) and [`fn_80afd720`] (the position
+//! [`da_en_sanbo_el_c_class_init`] (the `0x618`-byte sanbo constructor), [`pokey_el_create_head_models_80afcb50`] (its
+//! `sanbo_head` head-clip binder) and [`pokey_el_step_vacume_blend_pos_80afd720`] (the position
 //! interpolator). Wave 120 adds [`da_en_manhole_choropu_c_class_init`] (the `0x710`-byte manhole
 //! choropu constructor), [`da_en_manhole_choropu_execute_state_appear_little`] (the `throw_1` step that reaches
 //! `StateID_Search`) and [`da_en_manhole_choropu_execute_state_attack`] (the `throw_4` step that reaches
@@ -1571,11 +1571,11 @@
 //! Wave 122 adds [`da_en_puku_execute_state_src_swim`] (the `daEnPuku_c` chase/return step),
 //! [`cheep_cheep_school_construct_child_actor_80aeab90`] (the afterimage-trail sample spawner) and [`da_en_rail_poly_child_c`]
 //! (the `0x730`-byte constructor of the bucket tail). Wave 123 adds
-//! [`da_en_bomhei_initialize_state_explode`] (the `daEnBomhei_c` `Explode` entry), [`fn_80a2dfe0`] (the
+//! [`da_en_bomhei_initialize_state_explode`] (the `daEnBomhei_c` `Explode` entry), [`podoboo_build_bubble_models_80a2dfe0`] (the
 //! 940-byte `bubble` model binder) and [`da_en_bubble_execute_state_up_move`] (the `bubble` main
 //! per-frame step). Wave 124 adds [`glpole_capture_players_then_change_state_80a684f0`] (the goal-set capture step),
 //! [`glpole_record_player_grab_and_award_score_80a67f40`] (its slot insert and item spawn) and [`da_en_glpole_execute_state_flagdown`] (the
-//! `-110.0` floor step). Wave 125 adds [`fn_80aad010`] (the killer shot
+//! `-110.0` floor step). Wave 125 adds [`kild_try_fire_shot_80aad010`] (the killer shot
 //! spawner), [`da_en_king_killer_c_class_init`] (the `0x1818`-byte `daEnKild_c` constructor) and
 //! [`da_en_king_killer_execute_state_move`] (the fifteen-segment cable broadcaster). Wave 126 adds
 //! [`execute_state_ice_wait`] (the `+0x554`-flag scene rebind), [`crowber_bind_brres_model_and_body_clip_80a4a8d0`] (the
@@ -1583,17 +1583,17 @@
 //! steering step). Wave 127 adds [`fire_bar_bind_center_firebar_model_80a564a0`] (the
 //! `g3d/center_firebar.brres` binder), [`fire_snake_emit_ice_hit_effects_80a58870`] (the ten-effect
 //! fire-snake ice-hit binder) and [`da_en_fire_snake_initialize_state_move`] (the `R_jump` entry and
-//! speed-table selection). Wave 128 adds [`fn_80a80470`] (the
+//! speed-table selection). Wave 128 adds [`iga_kuribo_raise_atitismoke_via_holder_80a80470`] (the
 //! `Wm_en_atitismoke` emitter), [`class_init_80a83de0`] (the `0xE68`-byte
 //! constructor of the descriptor skeleton) and [`select_item_speed_x_80a84ed0`] (the
 //! side-selected turn rate). Wave 129 adds [`da_en_choropu_execute_state_slip_turn`] (the six-state
-//! drop/bounce handler), [`fn_80aac870`] (the N-slot matrix emitter),
-//! [`fn_80ab5710`] (the two-actor bounce exchange), [`fn_80ab1510`] (the
+//! drop/bounce handler), [`kild_draw_models_at_own_pos_and_angle_80aac870`] (the N-slot matrix emitter),
+//! [`land_barrel_exchange_bounce_with_other_80ab5710`] (the two-actor bounce exchange), [`kopone_load_models_and_anims_80ab1510`] (the
 //! `fishbone` constructor), [`slip_penguin_ice_update_by_phase_80affc90`] (the `+0x8E3` timer machine) and
 //! [`da_en_yajirushi_c_class_init`] (the `0x550`-byte constructor of the `0x80B20000`
 //! bucket). Wave 130 adds [`da_en_remocon_cannon_c_calc_tilt_pos`] (the model-matrix refresh with its
 //! `+0x394` kind test), [`da_en_tobi_puku_execute_state_jump`] (the water-wave timer),
-//! [`fn_80a77c30`] (the two-arm pad gate returning `1` or `2`),
+//! [`hnswich_check_pad_change_to_wait_or_push_wait_80a77c30`] (the two-arm pad gate returning `1` or `2`),
 //! [`setup_pata_block_80add350`] (the `block_pata` spawn entry) and [`da_en_op_create_80ad5760`] (the
 //! 9-cell grid spawn). Wave 131 adds [`da_en_kopone_execute_state_attack_swim`] (the burst-water per-frame
 //! step), [`cheep_cheep_flying_bind_model_and_clips_80b0f5a0`] (the `pukupuku` model/damage binder),
@@ -1601,37 +1601,37 @@
 //! `walk_*` clip-pair selector) and [`da_en_unizoo_c_class_init`] (the first `0x670`-byte
 //! bucket constructor). Wave 132 adds [`da_en_kopone_initialize_state_die`] (the four-sample trail
 //! initialiser), [`bubble_ctrl_bind_model_and_seed_emitter_80a2fd40`] (the `env_underwater` binder),
-//! [`chain_chomp_build_render_matrix_with_offsets_80b1d090`] (the `+12`/`-12` matrix refresh), [`fn_80ad0960`] (the
+//! [`chain_chomp_build_render_matrix_with_offsets_80b1d090`] (the `+12`/`-12` matrix refresh), [`koopa_troopa_probe_both_sides_set_cc_byte_80ad0960`] (the
 //! `x +/- dz` ground probe) and [`wiggler_big_init_heap_and_segments_80a0f5a0`] (the `0x8016A960` holder
 //! wrapper). Wave 133 adds [`init_trampoline_variant_80ab9af0`] (the `lift_trampoline` variant
 //! init), [`da_en_icicle_execute_state_anm_wait`] (the ramp-driven scale block),
 //! [`da_en_chorobon_initialize_state_move`] (the `run` clip at a random frame offset),
-//! [`fn_80a2e970`] (the eight-slot respawn allocator) and [`class_init_80a1f510`] (the
-//! `0x7B0`-byte `block_cloud` constructor). Wave 134 adds [`fn_80a360d0`] (the
+//! [`podoboo_try_spawn_tail_segment_80a2e970`] (the eight-slot respawn allocator) and [`class_init_80a1f510`] (the
+//! `0x7B0`-byte `block_cloud` constructor). Wave 134 adds [`monty_mole_create_body_model_80a360d0`] (the
 //! Choropoo `walk` binder), [`da_en_noko_c_class_init`] (the `0xA18`-byte `nokonokoA`
 //! constructor), [`da_en_noko_create_80acf950`] (its spawn initialiser) and [`da_en_noko_pre_execute`]
 //! (the controller-mode gate). Wave 135 adds [`ibaramushi_box_contact_cooldown_and_coin_80a79750`] (the four-frame
 //! `EA9` flag/countdown), [`sanbo_bind_model_and_node_80aff0d0`] (the `sanbo` node binder),
 //! [`teresa_call_vslots_on_six_sub_objects_80b0cfd0`] (the six sub-object reset) and [`da_en_big_kanon_c_class_init`] (the
 //! `0x880`-byte actor constructor). Wave 136 adds [`s_f_state_id_da_en_sanbo_el_is_same_name`] (the
-//! `:`-suffix name comparison), [`fn_80a77bb0`] (the six-argument emitter tail
+//! `:`-suffix name comparison), [`hnswich_set_bg_box_top_by_side_and_bg_ctr_set_80a77bb0`] (the six-argument emitter tail
 //! call), [`teresa_emit_spindamage_effect_80b0d1b0`] (the `Wm_en_spindamage` emit) and [`s_f_state_id_da_en_sanbo_el_destruct`]
 //! (the `daEnSanboEl_c` state callback). Wave 137 adds [`da_en_kopone_initialize_state_attack_revival_wait`] (the
 //! pad reset that rebinds `0x80AB1780`), [`basa_search_peer_by_key_recursive_80a0b8a0`] (the `0x83` class-list
-//! walk), [`fn_80a6efb0`] (the three-band altitude machine) and [`da_en_wrturn_execute_state_move`]
+//! walk), [`hammer_bro_classify_altitude_band_80a6efb0`] (the three-band altitude machine) and [`da_en_wrturn_execute_state_move`]
 //! (the controller actor's full-turn relay). Wave 138 adds [`bounce_ball_negated_truncated_square_speed_x_80a2c2a0`] (the
 //! bounce-ball `-(i16)(x*x)` helper), [`teresa_both_patterns_stopped_80b0d150`] (the Teresa two-handle
 //! registry predicate), [`kanon_spawn_0xa5_with_flags_80aa0300`] (the `0xA5` six-argument spawn thunk)
 //! and [`da_en_icicle_execute_state_down_wait`] (the Icicle `Vibration` step). Wave 139 adds
-//! [`fn_80ab1830`] (the fishbone 64-frame effect timer) and [`fn_80a36a50`]
+//! [`kopone_tick_light_effect_timer_80ab1830`] (the fishbone 64-frame effect timer) and [`monty_mole_chase_angle_y_to_side_limit_80a36a50`]
 //! (the side facing gate toward the `{+0x2000, -0x2000}` table). Wave 140 adds
-//! [`fn_80ad0a90`] (the Ã‚±30Ã‚° side step over `0x80B30850`) and
+//! [`koopa_troopa_chase_side_angle_80ad0a90`] (the Ã‚±30Ã‚° side step over `0x80B30850`) and
 //! [`dispatch_on_params_bit0_to_callee_80aa0080`] (the bit-0 notice/ground-probe dispatcher). Wave 141 adds
 //! [`execute_state_rail_move_80aedd40`] (the 16-byte waypoint chase with its cached offset vector),
 //! [`execute_state_rail_move_80aef130`] (its `+0x670` sibling), [`bullet_bill_steer_toward_target_and_flip_side_80aa93f0`] (the side-flip
 //! steering latch), [`da_en_sanbo_el_execute_state_damage_jump`] (the vertical seek and arrival event),
-//! [`follow_coin_owner_80a429c0`] (the orbit/offset follow), [`fn_80aa4070`] (the four-corner
-//! contact probe), [`fn_80aa35e0`] (the angle-to-target velocity clamp),
+//! [`follow_coin_owner_80a429c0`] (the orbit/offset follow), [`keronpa_is_sweep_box_hitting_ground_80aa4070`] (the four-corner
+//! contact probe), [`keronpa_steer_toward_near_player_if_found_80aa35e0`] (the angle-to-target velocity clamp),
 //! [`da_en_sanbo_el_execute_state_move`] (the `+0x604` row-table fall), [`chain_chomp_compute_speed_factors_toward_anchor_offset_80b1d520`] (the trail
 //! normal), [`check_coin_anchor_tile_80a436c0`] (the screen-space rotate and clip) and
 //! [`update_water_bob_80a24ad0`] (the balloon rise). Wave 142 adds [`da_en_beans_kuribo_execute_state_around`] (the
@@ -1643,7 +1643,7 @@
 //! two-state sine envelope), the sanbo lean/pitch step and the coin bounce
 //! direction, plus the six `0x80B10000` bucket rows. Wave 144 adds
 //! [`ibaramushi_push_victim_down_80a79810`] (the contact push with its linked-actor arms),
-//! [`fn_80afd170`] (the mode-driven heading step) and the `block_pata` pair
+//! [`pokey_el_step_phase_sine_80afd170`] (the mode-driven heading step) and the `block_pata` pair
 //! [`update_pata_spring_80addac0`]/[`update_pata_bob_80adda40`]. Wave 145 adds [`collect_item`] (the one-shot
 //! shot resolver), [`togezo_init_by_variant_80b147d0`] (the `daEnTogeTekkyu_c` four-variant
 //! initialiser) and [`da_en_king_killer_create`] (the fifteen-segment ring constructor).
@@ -1668,26 +1668,26 @@
 //! occupancy flag), [`da_en_op_execute_state_vanish`] (the mask-gated two-state emitter),
 //! [`da_en_gesso_execute_state_swim_up`] (the `gesso` frame-`18.0` speed latch), [`award_items`] (the
 //! four-player proximity effect `60`), [`bubble_ctrl_allocate_and_construct_80a2fa30`] (the `0x6950`-byte array
-//! constructor) and [`fn_80ac8850`] (the side-based hit-record builder).
-//! Wave 151 adds [`fn_80a2ec00`] (the `Wm_en_magmawave` contact band),
+//! constructor) and [`mist_man_fill_death_record_scaled_speed_80ac8850`] (the side-based hit-record builder).
+//! Wave 151 adds [`podoboo_spawn_magmawave_if_surface_crossed_80a2ec00`] (the `Wm_en_magmawave` contact band),
 //! [`wrturn_reposition_child_slot_80b27ed0`] (the per-slot relay), [`clampy_pull_marked_players_to_actor_80a00d00`] (the `daEnBuku_c`
 //! four-player carry), [`buku_chase_nearest_player_80a04a90`] (the predicted-position speed triple),
-//! [`fn_80a37cb0`] (the nearest player on the actor's side), [`fn_80ab13e0`]
+//! [`monty_mole_find_nearest_facing_side_player_number_80a37cb0`] (the nearest player on the actor's side), [`kopone_create_break_piece_models_80ab13e0`]
 //! (the `fishbone` four-node binder), [`teresa_bind_body_clip_by_variant_80b0cd80`]/[`teresa_bind_tail_clip_by_variant_80b0ceb0`] (the
 //! Teresa body and tail binders), [`urchin_commit_pose_transform_80b16ba0`] (the node matrix commit),
 //! [`da_en_remocon_cannon_fire_player`] (the player-slot launch) and [`wiggler_big_sample_trail_ring_80a10220`] (the trail-record
-//! step). Wave 152 adds [`fn_80a8bd20`] (the `kurage` constructor),
-//! [`fn_80aad490`] (the shot/slide launch), [`fn_80ac0840`] (the `lift_maruta`
+//! step). Wave 152 adds [`jellybeam_build_light_block_80a8bd20`] (the `kurage` constructor),
+//! [`kild_try_fire_shot_at_height_offset_80aad490`] (the shot/slide launch), [`maruta_step_slot_partner_height_80ac0840`] (the `lift_maruta`
 //! collision phase), [`wiggler_build_extra_segments_80a707e0`] (the `0x278`-byte chain-segment builder),
 //! [`execute_state_move_80a969c0`] (the carrier contact test) and [`da_en_remocon_cannon_setup_guide`] (the
-//! `Wm_en_burst_m` cannon placement). Wave 153 adds [`fn_80ac1800`] (the
+//! `Wm_en_burst_m` cannon placement). Wave 153 adds [`mechakoopa_bind_variant_anim_80ac1800`] (the
 //! `daEnMechaKoopa_c` clip binder), [`urchin_node_callback_eye_mouth_80b16a80`] (the `daEnUnizoo_c`
 //! eye/mouth offset writer), [`wrturn_scale_factor_from_angle_80b27dc0`] (the per-slot angle -> speed
 //! factor), [`da_en_iga_kuribo_execute_state_sleep`] (the `daEnIgaKuribo_c` swing step),
 //! [`walk_pakkun_ice_hit_callback_with_ground_snap_80b1ad30`] (the `daEnWalkPakkun_c` ground snap), [`execute_state_move_80af5c60`] (the
 //! `daEnRotBlock_c` guide-angle placement), [`ibaramushi_move_to_probed_ground_row_or_turn_80a7aca0`] (the two-table
-//! ground probe), [`fn_80ae0780`] (the per-player effect burst),
-//! [`fn_80ab12e0`] (the per-section texcoord override) and [`fn_80ac0750`] (the
+//! ground probe), [`para_beetle_construct_actor_3c_above_players_80ae0780`] (the per-player effect burst),
+//! [`kopone_set_light_mask_tev_color_alpha_80ab12e0`] (the per-section texcoord override) and [`maruta_store_target_and_angle_in_slot_80ac0750`] (the
 //! launch-angle solver), plus [`register_jumpdai_rider_80a965d0`], [`da_en_gabon_initialize_state_move`]/[`gabon_bind_anm_chr_clip_80a5e1a0`]
 //! and the six `0x80AB0000` bucket bodies it closes. Wave 154 adds
 //! [`da_en_gesso_execute_state_set_up_normal`] (the `daEnGesso_c` near-player state select),
@@ -1703,7 +1703,7 @@
 //! [`bind_staff_roll_models_80a22820`] (the `staffRollBlock` model/clip binder), [`da_en_big_hanachan_execute_state_dush`]
 //! (the segmented-trail frame step), [`da_en_jugem_execute_state_cloud_move`] (the player-anchored
 //! chaser), [`snake_block_build_rail_direction_buffer_80b04e90`] (the stage-section direction buffer) and
-//! [`fn_80a9b3c0`] (the four-slot shot-record builder). Wave 157 closes the
+//! [`kaiten_houdai_step_slot_shot_cycle_80a9b3c0`] (the four-slot shot-record builder). Wave 157 closes the
 //! module with [`cloud_step_150_segments_with_player_thresholds_80a3a4a0`] (the Fire Snake body manager), [`init_from_kind`]
 //! (the sixteen-case constructor/dispatcher) and [`da_en_ibaramushi_execute_state_walk`] (the walker's
 //! clip sequence player).
@@ -3094,7 +3094,7 @@ pub(crate) const DAT_80B729E8: usize = 0x80B7_29E8;
 pub(crate) const STATE_80B72A28: usize = 0x80B7_2A28;
 /// State object entered when a body first touches this actor (`0x80358004`).
 pub(crate) const STATE_80358004: usize = 0x8035_8004;
-/// Descriptor compared by [`fn_80a6f7f0`].
+/// Descriptor compared by [`hammer_bro_set_timer_by_state_check_and_variant_80a6f7f0`].
 pub(crate) const DAT_80352CB4: usize = 0x8035_2CB4;
 /// Word returned by [`get_dat_80a70200`]; role unknown.
 pub(crate) const DAT_80352CF4: u32 = 0x8035_2CF4;
@@ -3159,7 +3159,7 @@ pub(crate) unsafe fn call6_f64x2(
     f(first, second, a, b, c, d)
 }
 
-/// One probe step of [`fn_80a70300`]: asks a chain entry's virtual `+0x0C`
+/// One probe step of [`hammer_bro_find_chain_node_passing_probe_80a70300`]: asks a chain entry's virtual `+0x0C`
 /// slot whether the entry is occupied.
 ///
 /// The `this` pointer is the entry itself, which Ghidra drops from the printed
@@ -3374,7 +3374,7 @@ pub(crate) const DESC_80B72BE8: usize = 0x80B7_2BE8;
 /// argument as a magic `2^52` expression, which is the integer-to-double bias.
 pub(crate) const FN_80A74570: usize = 0x80A7_4570;
 
-/// Untranslated sibling of [`fn_80a779e0`] (`0x80A77BB0`). Its export ends in
+/// Untranslated sibling of [`hnswich_move_if_side0_armed_and_zero_speed_y_on_foot_hit_80a779e0`] (`0x80A77BB0`). Its export ends in
 /// `halt_baddata()`, so it stays an address; the visible prefix writes
 /// `+0x72C` from the `+0x874`/`+0x88C` variant words.
 pub(crate) const FN_80A77BB0: usize = 0x80A7_7BB0;
@@ -3502,10 +3502,10 @@ pub(crate) const DESC_HIMAN_QUAKE: usize = 0x80B7_2CA8;
 /// `daEnHimanBros_c::StateID_Quake_Ed` (`0x80B72CE8`).
 pub(crate) const DESC_HIMAN_QUAKE_ED: usize = 0x80B7_2CE8;
 
-/// State descriptor used by [`fn_80a77970`] (`0x80B72E68`). `// unknown:` the
+/// State descriptor used by [`hnswich_if_touch_latch_change_state_else_clear_timer_80a77970`] (`0x80B72E68`). `// unknown:` the
 /// table that creates it is not in the export, so its `StateID` is unknown.
 pub(crate) const DESC_80B72E68: usize = 0x80B7_2E68;
-/// State descriptor used by [`fn_80a779b0`] (`0x80B72EA8`); same note.
+/// State descriptor used by [`hnswich_if_latched_copy_id_switch_state_80a779b0`] (`0x80B72EA8`); same note.
 pub(crate) const DESC_80B72EA8: usize = 0x80B7_2EA8;
 /// State descriptor used by [`da_en_hnswich_execute_state_del_wait`] in the `+0x878 == 0` branch
 /// (`0x80B72FA8`); same note.
@@ -3759,7 +3759,7 @@ pub(crate) const FN_8027A200: usize = 0x8027_A200;
 pub(crate) const FN_80092830: usize = 0x8009_2830;
 
 /// Base-actor retire/destroy walk (`0x80162510`, `main.dol`). It recurses over
-/// the child list and is the last call of [`fn_80a7e780`].
+/// the child list and is the last call of [`icicle_break_spawn_effects_sound_retire_80a7e780`].
 pub(crate) const FN_80162510: usize = 0x8016_2510;
 
 /// Segmented-matrix writer (`0x80A7A170`). Its export uses GQR conversion
@@ -4860,7 +4860,7 @@ pub(crate) const DAT_80B2E768: usize = 0x80B2_E768;
 //   +0x684..+0x68C start-of-dive reference position
 //   +0x690        bob direction latch, +0x694 bob step
 //   +0x698..+0x6A0 dive reference position
-//   +0x6A8        wave-26 blend block (`fn_80a8c1c0`/`fn_80a8c3b0`)
+//   +0x6A8        wave-26 blend block (`jellybeam_reset_light_anim_frames_to_zero_80a8c1c0`/`jellybeam_set_light_blend_params_80a8c3b0`)
 //   +0x77A        `u16 3`
 //   +0x828        accumulated swim offset
 //   +0x840/+0x85C ring sub-object and its vtable
@@ -4936,7 +4936,7 @@ pub(crate) const FN_8025C470: usize = 0x8025_C470;
 
 /// The `kurage` constructor's body, which the wave-26 pass deferred because
 /// its export loses the frame-pointer chain. It is called by
-/// [`fn_80a8c550`] with `(blend block, model holder)`.
+/// [`jellybeam_load_model_and_clips_80a8c550`] with `(blend block, model holder)`.
 pub(crate) const FN_80A8BD20: usize = 0x80A8_BD20;
 
 // --- Data used by this section --------------------------------------------
@@ -5321,7 +5321,7 @@ pub(crate) unsafe fn call0_ret_f64(addr: usize) -> f64 {
 }
 
 /// `f32 0.0` (`0x80B2EA78`): left side of the always-true compare in
-/// [`fn_80a923b0`].
+/// [`lakitu_aim_yaw_or_chase_step_80a923b0`].
 pub(crate) const DAT_80B2EA78: usize = 0x80B2_EA78;
 /// `f32 1.25` (`0x80B2EA7C`): speed cap used by the carrier steps.
 pub(crate) const DAT_80B2EA7C: usize = 0x80B2_EA7C;
@@ -5334,7 +5334,7 @@ pub(crate) const DAT_80B2EAB0: usize = 0x80B2_EAB0;
 /// `f32 -2.0` (`0x80B2EAB4`): second entry of the facing table.
 pub(crate) const DAT_80B2EAB4: usize = 0x80B2_EAB4;
 /// `f32 24.0` (`0x80B2EAE4`): half-width of the side test in
-/// [`fn_80a921f0`].
+/// [`lakitu_set_speed_target_x_by_side_80a921f0`].
 pub(crate) const DAT_80B2EAE4: usize = 0x80B2_EAE4;
 /// `f32 16.0` (`0x80B2EAE8`): height unit per level in [`da_en_jugem_initialize_state_entry_block`].
 pub(crate) const DAT_80B2EAE8: usize = 0x80B2_EAE8;
@@ -5386,7 +5386,7 @@ pub(crate) const DAT_80B2EBAC: usize = 0x80B2_EBAC;
 /// `f32 1.0` (`0x80B2EC34`): clip blend rate and fade step.
 pub(crate) const DAT_80B2EC34: usize = 0x80B2_EC34;
 /// Five `u32` clip loop flags (`0x80B2EC38`), indexed by the clip index
-/// passed to [`fn_80a94ad0`]: `0, 1, 0, 1, 0`.
+/// passed to [`lakitu_body_set_throw_clip_80a94ad0`]: `0, 1, 0, 1, 0`.
 pub(crate) const DAT_80B2EC38: usize = 0x80B2_EC38;
 /// `f32 16.0` (`0x80B2EC6C`): frame threshold for the `throw_wait` step.
 pub(crate) const DAT_80B2EC6C: usize = 0x80B2_EC6C;
@@ -5424,13 +5424,13 @@ pub(crate) const STATE_80B73FF8: usize = 0x80B7_3FF8;
 /// BSS state descriptor tested by [`da_en_jugem_body_execute_state_move`].
 // unknown: the class table that writes this descriptor is not in this export.
 pub(crate) const STATE_80B73F38: usize = 0x80B7_3F38;
-/// BSS state descriptor switched to by [`fn_80a94eb0`].
+/// BSS state descriptor switched to by [`lakitu_body_throw_state_machine_80a94eb0`].
 // unknown: the class table that writes this descriptor is not in this export.
 pub(crate) const STATE_80B740B8: usize = 0x80B7_40B8;
-/// BSS state descriptor switched to by [`fn_80a94bf0`].
+/// BSS state descriptor switched to by [`lakitu_body_tick_retry_or_throw_if_parent_in_move_80a94bf0`].
 // unknown: the class table that writes this descriptor is not in this export.
 pub(crate) const STATE_80B740F8: usize = 0x80B7_40F8;
-/// BSS state descriptor switched to by [`fn_80a93fb0`].
+/// BSS state descriptor switched to by [`lakitu_body_add_owner_score_and_enemy_down_then_switch_80a93fb0`].
 // unknown: the class table that writes this descriptor is not in this export.
 pub(crate) const STATE_80B74134: usize = 0x80B7_4134;
 
@@ -5441,7 +5441,7 @@ pub(crate) const DAT_80429FB0: usize = 0x8042_9FB0;
 /// returns the entry whose byte `+0xC` equals the second argument.
 pub(crate) const FN_8008E410: usize = 0x8008_E410;
 /// `0x8006CF10` (`main.dol`): contact/query probe used as the retry gate in
-/// [`fn_80a94bf0`]; returns an integer compared against `4`.
+/// [`lakitu_body_tick_retry_or_throw_if_parent_in_move_80a94bf0`]; returns an integer compared against `4`.
 // unknown: no `main.dol` export exists at this address.
 pub(crate) const FN_8006CF10: usize = 0x8006_CF10;
 /// `0x8015F2E0` (`main.dol`): writes an `s16` angle through a 4-argument
@@ -5849,7 +5849,7 @@ pub(crate) const DAT_80B2EFA8: usize = 0x80B2_EFA8;
 /// Two `f32` values `0.5, -0.5` (`0x80B2EFB0`): airborne speed pair.
 pub(crate) const DAT_80B2EFB0: usize = 0x80B2_EFB0;
 /// Two `i16` angles `0x4000, 0xC000` (`0x80B2EFDC`): the two facing targets
-/// tested by [`fn_80a9b870`].
+/// tested by [`kaiten_houdai_step_slot_angle_80a9b870`].
 pub(crate) const DAT_80B2EFDC: usize = 0x80B2_EFDC;
 
 /// Pointer to the object that owns the `+0x8C0` speed word (`0x8042A100`,
@@ -5867,7 +5867,7 @@ pub(crate) const VT_80B51720: usize = 0x80B5_1720;
 /// // inferred: the vtable follows the `killer_rot_houdai` model strings.
 pub(crate) const VT_80B51D10: usize = 0x80B5_1D10;
 /// Three-word descriptor (`0x80B51D04`..`0x80B51D0C`) copied into the
-/// `+0xB04` slot array by [`fn_80a9b870`] through [`FN_80A9B1B0`].
+/// `+0xB04` slot array by [`kaiten_houdai_step_slot_angle_80a9b870`] through [`FN_80A9B1B0`].
 pub(crate) const DAT_80B51D04: usize = 0x80B5_1D04;
 
 /// BSS descriptor of the `daEnJumpPuku_c` `Swim` state (`0x80B742C8`),
@@ -5910,7 +5910,7 @@ pub(crate) const FN_800665A0: usize = 0x8006_65A0;
 //
 // `0x80A111B0..0x80A12C80` is one self-contained actor: a large falling
 // icicle used by the world-map scenes. [`da_en_big_icicle_c_class_init`] allocates `0x9F0`
-// bytes and installs class vtable `0x80B356C0`; [`fn_80a11ee0`] binds
+// bytes and installs class vtable `0x80B356C0`; [`icicle_big_build_model_and_anims_80a11ee0`] binds
 // `g3d/obj_turara_rakka_Big.brres` and the `gura_anim` clip. The per-frame
 // handlers switch through the class vtable slot `+0xD4` to the state
 // descriptors at `0x80B6EFD8`, `0x80B6F018`, `0x80B6F098`, `0x80B6F0D8`,
@@ -6136,8 +6136,8 @@ pub(crate) const FN_800957B0: usize = 0x8009_57B0;
 // ---------------------------------------------------------------------------
 //
 // The export does not name this class. The only class-identifying evidence is
-// the effect strings the block spawns: `Wm_en_quicksand` ([`fn_80ad0240`]),
-// `Wm_en_landsmoke_s` / `Wm_en_sndlandsmk_s` ([`fn_80ad1010`]) and the `walkA`
+// the effect strings the block spawns: `Wm_en_quicksand` ([`koopa_troopa_spawn_quicksand_effect_80ad0240`]),
+// `Wm_en_landsmoke_s` / `Wm_en_sndlandsmk_s` ([`koopa_troopa_spawn_landing_smoke_80ad1010`]) and the `walkA`
 // clip argument ([`da_en_noko_initialize_state_walk`]). `// inferred:` therefore the block belongs
 // to a world-map enemy whose attack is the quicksand effect.
 //
@@ -6153,7 +6153,7 @@ pub(crate) const FN_800957B0: usize = 0x8009_57B0;
 // ---------------------------------------------------------------------------
 
 /// `// unknown:` engine entry with no exported parameters, called at the start
-/// of [`fn_80ad0440`]; the call site is followed by a matrix rebuild, so it is
+/// of [`koopa_troopa_rebuild_model_matrix_80ad0440`]; the call site is followed by a matrix rebuild, so it is
 /// kept by address only (`main.dol`).
 pub(crate) const FN_80038360: usize = 0x8003_8360;
 
@@ -6166,7 +6166,7 @@ pub(crate) const FN_800387D0: usize = 0x8003_87D0;
 pub(crate) const FN_8003A240: usize = 0x8003_A240;
 
 /// Signed-x direction helper (`main.dol`): takes two promoted `f32` values and
-/// returns a small direction/side code. [`fn_80ad0690`] uses it to choose the
+/// returns a small direction/side code. [`koopa_troopa_try_face_toward_other_80ad0690`] uses it to choose the
 /// facing byte and the per-direction angle.
 pub(crate) const FN_80064A30: usize = 0x8006_4A30;
 
@@ -6185,14 +6185,14 @@ pub(crate) const FN_8016EF50: usize = 0x8016_EF50;
 /// `(block, callback, 0x3C, 1)`.
 pub(crate) const FN_802DCA98: usize = 0x802D_CA98;
 
-/// Callback word handed to [`FN_802DCA98`] by [`fn_80ad0ab0`]
+/// Callback word handed to [`FN_802DCA98`] by [`koopa_troopa_create_ice_80ad0ab0`]
 /// (`0x80A0B5A0`, inside this module).
 pub(crate) const FN_80A0B5A0: usize = 0x80A0_B5A0;
 
 /// Per-direction speed table (`0x80B30810`, `f32` words) indexed by `+0x348`.
 pub(crate) const DAT_80B30810: usize = 0x80B3_0810;
 /// Per-direction angle table (`0x80B30818`, halfwords) read by
-/// [`fn_80ad0900`].
+/// [`koopa_troopa_get_facing_and_table_angle_80ad0900`].
 pub(crate) const DAT_80B30818: usize = 0x80B3_0818;
 /// Second per-direction angle table (`0x80B3081C`, halfwords) used by the
 /// turning steps.
@@ -6240,7 +6240,7 @@ pub(crate) const DAT_80B30894: usize = 0x80B3_0894;
 /// `f32` blend rate for the walk clip (`0x80B30898`).
 pub(crate) const DAT_80B30898: usize = 0x80B3_0898;
 
-/// `// inferred:` high-level state marker compared by [`fn_80ad07d0`] and the
+/// `// inferred:` high-level state marker compared by [`koopa_troopa_switch_turn_to_walk_else_negate_speed_x_80ad07d0`] and the
 /// handlers (`0x80B763B0`).
 pub(crate) const DAT_80B763B0: usize = 0x80B7_63B0;
 /// `// inferred:` alternate state marker (`0x80B763F0`).
@@ -6263,14 +6263,14 @@ pub(crate) const STR_WM_LANDSMOKE: usize = 0x80B5_B0A4;
 /// `BGM_anim_walkA_1` clip-name pointer table (`0x80B5B0F8`).
 pub(crate) const PTR_BGM_WALK_A: usize = 0x80B5_B0F8;
 
-/// Per-large-height table read by [`fn_80ad0920`] (`0x8042BB20`, `f32`).
+/// Per-large-height table read by [`koopa_troopa_set_z_by_layer_80ad0920`] (`0x8042BB20`, `f32`).
 /// // inferred: the index is the variant byte at `+0x391`; the values are
 /// `main.dol` constants.
 pub(crate) const DAT_8042BB20: usize = 0x8042_BB20;
 
-/// State/marker `0x80353A24`: compared by [`fn_80ad0c90`].
+/// State/marker `0x80353A24`: compared by [`koopa_troopa_latch_hit_and_stop_if_not_in_states_80ad0c90`].
 pub(crate) const STATE_80353A24: usize = 0x8035_3A24;
-/// State/marker `0x803539E4`: entered by [`fn_80ad0c90`].
+/// State/marker `0x803539E4`: entered by [`koopa_troopa_latch_hit_and_stop_if_not_in_states_80ad0c90`].
 pub(crate) const STATE_803539E4: usize = 0x8035_39E4;
 /// State/marker `0x80353A64`: entered by [`da_en_noko_execute_state_spit_out_ready`].
 pub(crate) const STATE_80353A64: usize = 0x8035_3A64;
@@ -6545,7 +6545,7 @@ pub(crate) const VT_80B58720: u32 = 0x80B5_8720;
 /// `functions.tsv`.
 pub(crate) const LB_80AC0700: usize = 0x80AC_0700;
 
-/// Second callback of the twelve-slot table; [`fn_80ac0710`].
+/// Second callback of the twelve-slot table; [`maruta_delete_if_mode_positive_80ac0710`].
 pub(crate) const FN_80AC0710: usize = 0x80AC_0710;
 
 /// Per-slot float step of the `lift_maruta` table. Not translated in this
@@ -6563,9 +6563,9 @@ pub(crate) const FN_80AC0840: usize = 0x80AC_0840;
 /// `work/ghidra/rel-d_enemiesNP/export/80ac1800_FUN_80ac1800.c`.
 pub(crate) const FN_80AC1800: usize = 0x80AC_1800;
 
-/// Position/probe snapshot used by [`fn_80ac1920`] (`main.dol`).
+/// Position/probe snapshot used by [`mechakoopa_update_body_matrix_80ac1920`] (`main.dol`).
 pub(crate) const FN_80097A20: usize = 0x8009_7A20;
-/// Sound/effect entry used by the `mecha_koopa` countdown [`fn_80ac1e10`].
+/// Sound/effect entry used by the `mecha_koopa` countdown [`mechakoopa_tick_attack_timer_80ac1e10`].
 pub(crate) const FN_80198660: usize = 0x8019_8660;
 
 /// Model name `lift_maruta` (`main.dol` data).
@@ -6576,22 +6576,22 @@ pub(crate) const STR_80B586FC: usize = 0x80B5_86FC;
 pub(crate) const STR_80B58CF8: usize = 0x80B5_8CF8;
 /// Archive path `g3d/mecha_koopa.brres` (`main.dol` data).
 pub(crate) const STR_80B58CE0: usize = 0x80B5_8CE0;
-/// Effect name `Wm_en_comattack` used by [`fn_80ac1b00`].
+/// Effect name `Wm_en_comattack` used by [`mechakoopa_spawn_comattack_effect_80ac1b00`].
 pub(crate) const STR_80B58D08: usize = 0x80B5_8D08;
-/// Effect name `Wm_mr_hardhit` used by [`fn_80ac1b90`].
+/// Effect name `Wm_mr_hardhit` used by [`mechakoopa_spawn_hardhit_effect_80ac1b90`].
 pub(crate) const STR_80B58D18: usize = 0x80B5_8D18;
 
-/// Variant-indexed table of clip-name pointers consumed by [`fn_80ac16d0`].
+/// Variant-indexed table of clip-name pointers consumed by [`mechakoopa_create_body_model_and_anims_80ac16d0`].
 pub(crate) const TBL_80B30210: usize = 0x80B3_0210;
-/// `f32` constant pair handed to [`fn_80ac1800`] as its two float arguments.
+/// `f32` constant pair handed to [`mechakoopa_bind_variant_anim_80ac1800`] as its two float arguments.
 pub(crate) const DAT_80B30224: usize = 0x80B3_0224;
 pub(crate) const DAT_80B30228: usize = 0x80B3_0228;
-/// Variant-indexed table of words written to `+0x164` by [`set_field_1c_80ac1ae0`].
+/// Variant-indexed table of words written to `+0x164` by [`set_cc_unk_1c_from_facing_80ac1ae0`].
 pub(crate) const TBL_80B30280: usize = 0x80B3_0280;
 /// Initial scale written to the three effect fields at `0x80B75B94`.
 pub(crate) const DAT_80B30288: usize = 0x80B3_0288;
 
-/// Six-word attack-record template copied by [`fn_80ac1bf0`].
+/// Six-word attack-record template copied by [`mechakoopa_set_death_params_from_other_80ac1bf0`].
 pub(crate) const DAT_80B30290: usize = 0x80B3_0290;
 pub(crate) const DAT_80B30294: usize = 0x80B3_0294;
 pub(crate) const DAT_80B30298: usize = 0x80B3_0298;
@@ -6600,19 +6600,19 @@ pub(crate) const DAT_80B302A0: usize = 0x80B3_02A0;
 pub(crate) const DAT_80B302A4: usize = 0x80B3_02A4;
 pub(crate) const DAT_80B302A8: usize = 0x80B3_02A8;
 
-/// Three `f32` constants passed to `0x800957B0` by [`fn_80ac1d50`].
+/// Three `f32` constants passed to `0x800957B0` by [`mechakoopa_step_physics_with_foot_sound_80ac1d50`].
 pub(crate) const DAT_80B302B0: usize = 0x80B3_02B0;
 pub(crate) const DAT_80B302B4: usize = 0x80B3_02B4;
-/// Vertical-speed threshold compared by [`fn_80ac1d50`].
+/// Vertical-speed threshold compared by [`mechakoopa_step_physics_with_foot_sound_80ac1d50`].
 pub(crate) const DAT_80B3027C: usize = 0x80B3_027C;
-/// Six-word attack-record template copied by [`fn_80ac1ed0`].
+/// Six-word attack-record template copied by [`mechakoopa_play_hit_effect_and_set_death_params_80ac1ed0`].
 pub(crate) const DAT_80B302C8: usize = 0x80B3_02C8;
 pub(crate) const DAT_80B302CC: usize = 0x80B3_02CC;
 pub(crate) const DAT_80B302D0: usize = 0x80B3_02D0;
 pub(crate) const DAT_80B302D4: usize = 0x80B3_02D4;
 pub(crate) const DAT_80B302D8: usize = 0x80B3_02D8;
 
-/// Triangle-index table used by the matrix rebuild [`fn_80ac1920`].
+/// Triangle-index table used by the matrix rebuild [`mechakoopa_update_body_matrix_80ac1920`].
 pub(crate) const TBL_8042C1B0: usize = 0x8042_C1B0;
 /// Angle/system constants read by `0x8016EDD0` and the matrix helpers.
 pub(crate) const DAT_80B75A5C: usize = 0x80B7_5A5C;
@@ -7207,11 +7207,11 @@ pub(crate) const EN65_FN_800D7980: usize = 0x800D_7980;
 
 /// `0x80B308C4` = `0.0` (f32): neutral scale used by the object-door helpers.
 pub(crate) const EN65_DAT_80B308C4: usize = 0x80B3_08C4;
-/// `0x80B308C8` = `1.0` (f32): scale written by [`fn_80ad2c80`].
+/// `0x80B308C8` = `1.0` (f32): scale written by [`obake_door_set_rate_one_mode_3_80ad2c80`].
 pub(crate) const EN65_DAT_80B308C8: usize = 0x80B3_08C8;
 /// `main.dol` word holding the sound manager passed to `0x80198C30`.
 pub(crate) const EN65_DAT_80429D60: usize = 0x8042_9D60;
-/// `"s_obj_obake_door"` - the clip name looked up by [`fn_80ad2b80`].
+/// `"s_obj_obake_door"` - the clip name looked up by [`obake_door_bind_door_clip_80ad2b80`].
 pub(crate) const EN65_STR_80B5B7C8: u32 = 0x80B5_B7C8;
 /// Intermediate vtable installed at `+0x60` before the final one.
 pub(crate) const EN65_VT_80303658: u32 = 0x8030_3658;
@@ -7235,7 +7235,7 @@ pub(crate) const EN65_FN_80AD5050: u32 = 0x80AD_5050;
 /// Array destructor called by [`da_en_op_c_class_init`] and [`da_en_op_destruct`].
 pub(crate) const EN65_FN_80AD51C0: u32 = 0x80AD_51C0;
 /// Four per-element callbacks registered by the `0x8007FA40` call in
-/// [`fn_80ad54a0`]. Their bodies are not part of this pass.
+/// [`op_install_bg_ctr_with_rect_shifted_by_side_offset_80ad54a0`]. Their bodies are not part of this pass.
 pub(crate) const EN65_FN_80AD5260: u32 = 0x80AD_5260;
 pub(crate) const EN65_FN_80AD52C0: u32 = 0x80AD_52C0;
 pub(crate) const EN65_FN_80AD5320: u32 = 0x80AD_5320;
@@ -7247,7 +7247,7 @@ pub(crate) const EN65_LAB_80AD5420: u32 = 0x80AD_5420;
 pub(crate) const EN65_FN_80377A04: u32 = 0x8037_7A04;
 /// `0x80B30958` = `0.0` (f32): neutral axis word for `+0x550`/`+0x554`.
 pub(crate) const EN65_DAT_80B30958: usize = 0x80B3_0958;
-/// `0x80B3095C` = `0.5` (f32): half-extent factor in [`fn_80ad5570`].
+/// `0x80B3095C` = `0.5` (f32): half-extent factor in [`op_set_half_extents_80ad5570`].
 pub(crate) const EN65_DAT_80B3095C: usize = 0x80B3_095C;
 /// Class vtable stored at `+0x60` by [`da_en_op_c_class_init`].
 pub(crate) const EN65_VT_80B5C250: u32 = 0x80B5_C250;
@@ -8779,7 +8779,7 @@ pub(crate) const EN80_FN_80AD8900: usize = 0x80AD_8900;
 /// carries `GQR0` pair-single noise on every float argument, so it is not
 /// translated; this copy keeps the caller's address.
 pub(crate) const EN80_FN_80AD98B0: usize = 0x80AD_98B0;
-/// Contact callbacks installed by [`fn_80ad9470`] (translated below).
+/// Contact callbacks installed by [`oneway_gate_install_bg_ctr_with_contact_callbacks_80ad9470`] (translated below).
 pub(crate) const EN80_FN_80AD9580: usize = 0x80AD_9580;
 pub(crate) const EN80_FN_80AD9660: usize = 0x80AD_9660;
 pub(crate) const EN80_FN_80AD9740: usize = 0x80AD_9740;
@@ -9413,7 +9413,7 @@ pub(crate) const EN83_DAT_80B2AD90: usize = 0x80B2_AD90;
 // unresolved `unaff_GQR0` paired-single artifacts, so the float arguments
 // cannot be reconstructed honestly. They are called from this pass by address
 // with a note, exactly as wave 55 did. `0x80AC0840` was resolved in wave 152 as
-// [`fn_80ac0840`] (`qr3` pinned to `GQR3 = 0x00050005`).
+// [`maruta_step_slot_partner_height_80ac0840`] (`qr3` pinned to `GQR3 = 0x00050005`).
 // ===========================================================================
 
 // --- Callees, cited by analysis address. ---
@@ -9671,7 +9671,7 @@ pub(crate) const EN85_WORD_80B2B4C0: usize = 0x80B2_B4C0;
 // 66. Wave 86 - the `Wm_en_burst_water` actor
 //
 // The first of the two wave-86 runs: `0x80AB1A10..0x80AB23F0` in the
-// `0x80AB0000` bucket. The two effect names bound by [`fn_80ab1e00`]
+// `0x80AB0000` bucket. The two effect names bound by [`kopone_break_spawn_effects_and_die_80ab1e00`]
 // (`Wm_en_burst_water01` and `Wm_en_burst_water02`) identify the class; the
 // rest of the run is the actor's spawn gate (a player lookup plus a 45-degree
 // window around the facing angle), the ground clamp, the three-axis speed
@@ -9753,7 +9753,7 @@ pub(crate) const EN86_TABLE_80B2FC58: usize = 0x80B2_FC58;
 pub(crate) const EN86_FLOAT_80B54BA4: usize = 0x80B5_4BA4;
 /// `f32` `128.0`, the horizontal gate of the spawn test.
 pub(crate) const EN86_FLOAT_80B54BAC: usize = 0x80B5_4BAC;
-/// Signed halfword `0x4000`; [`fn_80ab1b10`] scales it by `0.5` to get the
+/// Signed halfword `0x4000`; [`kopone_try_acquire_target_player_80ab1b10`] scales it by `0.5` to get the
 /// `8192` (45 degree) angular window.
 pub(crate) const EN86_HALF_80B54BB8: usize = 0x80B5_4BB8;
 /// Halfword table the facing angle is read from: two entries, one per side.
@@ -10191,7 +10191,7 @@ pub(crate) const W89_SOUND_TABLE_READY: usize = 0x80B7_6EBC;
 pub(crate) const W89_STATE_A: usize = 0x80B7_6F50;
 pub(crate) const W89_STATE_B: usize = 0x80B7_6F90;
 /// `0x80429F10`: four per-player counters at `+0x100`, stepped to `0`..`7` by
-/// [`fn_80ae0880`] and cleared by [`fn_80ae0a20`].
+/// [`para_beetle_step_contact_count_and_play_sound_80ae0880`] and cleared by [`para_beetle_clear_stale_contact_slots_80ae0a20`].
 pub(crate) const W89_PLAYER_COUNTERS: usize = 0x8042_9F10;
 
 /// `0x80056C70`: clears one player status flag (`player, flag`).
@@ -10204,7 +10204,7 @@ pub(crate) const W89_FN_80056CF0: usize = 0x8005_6CF0;
 pub(crate) const W89_FN_80AE2250: usize = 0x80AE_2250;
 /// `0x80AE0780`: the body actor's per-player "sweat" burst. **Not translated**
 /// in this pass (same `GQR` problem), so it is only called by address from
-/// [`fn_80ae0880`].
+/// [`para_beetle_step_contact_count_and_play_sound_80ae0880`].
 pub(crate) const W89_FN_80AE0780: usize = 0x80AE_0780;
 
 /// Returns the pointer to a player's character-type byte through class slot
@@ -10250,7 +10250,7 @@ pub(crate) unsafe fn w89_effect_slot(holder: usize, name: usize, target: usize) 
 /// Each node is `{next, player, ...}`: `+0` is the next link, `+4` the player
 /// object and `+0xC` the link stride. A player whose `+0x38C` byte is `1`
 /// contributes its character mask byte; a `2` contributes `0x80`, the "dead"
-/// bit. Every accepted player is also handed to [`fn_80ae0b30`].
+/// bit. Every accepted player is also handed to [`para_beetle_handle_player_contact_80ae0b30`].
 pub(crate) unsafe fn w89_sweep_contacts(actor: usize, head: usize) -> u8 {
     let mut mask = 0u8;
     let mut node = platform::read_u32(head) as usize;
@@ -10260,10 +10260,10 @@ pub(crate) unsafe fn w89_sweep_contacts(actor: usize, head: usize) -> u8 {
         if kind == 1 {
             let index = platform::read_u8(w89_player_kind(player)) as i8 as isize as usize; // extsb
             mask |= platform::read_u8(crate::platform::rel(W89_PLAYER_MASKS).wrapping_add(index));
-            fn_80ae0b30(actor, player);
+            para_beetle_handle_player_contact_80ae0b30(actor, player);
         } else if kind == 2 {
             mask |= 0x80;
-            fn_80ae0b30(actor, player);
+            para_beetle_handle_player_contact_80ae0b30(actor, player);
         }
         node = platform::read_u32(node + 0xC) as usize;
     }
@@ -10722,7 +10722,7 @@ pub(crate) unsafe fn w91_holder_release(holder: usize) {
 //   ids `0x537`/`0x538`, the one-shot flag setter ([`bounce_ball_latch_one_shot_80a2c210`]) and the
 //   `Carry` entry ([`da_en_bounce_ball_initialize_state_move`]).
 // * `0x80A2D940..0x80A2DCC0` - the embedded model-record pair
-//   ([`fn_80a2d940`]/[`fn_80a2d9b0`]) and the `fire snake` impact forwarders
+//   ([`podoboo_construct_model_record_80a2d940`]/[`podoboo_destroy_model_record_80a2d9b0`]) and the `fire snake` impact forwarders
 //   ([`da_en_bubble_normal_vs_pl_hit_check`]/[`da_en_bubble_normal_vs_yoshi_hit_check`]/[`da_en_bubble_hit_callback_ice`]), which raise the
 //   `Wm_en_firesnk_icehit_h`/`Wm_en_firesnk_icehitsmk_h` effects.
 //
@@ -11133,7 +11133,7 @@ pub(crate) const W95_FN_800D7880: usize = 0x800D_7880;
 pub(crate) const W95_FN_800D7980: usize = 0x800D_7980;
 pub(crate) const W95_FN_800D79B0: usize = 0x800D_79B0;
 pub(crate) const W95_FN_800D7820: usize = 0x800D_7820;
-/// Six-argument ride-record decoder of [`fn_80adb7e0`].
+/// Six-argument ride-record decoder of [`init_move_from_spawn_word_80adb7e0`].
 pub(crate) const W95_FN_800D77D0: usize = 0x800D_77D0;
 /// `+0x5CC` / `+0x638` sub-object constructors of the `0x840` actor.
 pub(crate) const W95_FN_8016A5E0: usize = 0x8016_A5E0;
@@ -11178,7 +11178,7 @@ pub(crate) const W95_VT_80329958: u32 = 0x8032_9958;
 
 // --- Callback descriptors of the rectangle animator. ---
 
-/// The six text pointers the `0x8007FA40` install of [`fn_80ada640`] receives.
+/// The six text pointers the `0x8007FA40` install of [`init_bg_ctr_from_extent_box_80ada640`] receives.
 pub(crate) const W95_DESC_80ADA350: u32 = 0x80AD_A350;
 pub(crate) const W95_DESC_80ADA3B0: u32 = 0x80AD_A3B0;
 pub(crate) const W95_DESC_80ADA410: u32 = 0x80AD_A410;
@@ -12039,11 +12039,11 @@ pub(crate) const W99_FN_80A35170: usize = 0x80A3_5170;
 // described by size, vtable and field offsets.
 // ===========================================================================
 
-/// `g3d/pakkun_black.brres`, the archive opened by [`fn_80a1b980`].
+/// `g3d/pakkun_black.brres`, the archive opened by [`muncher_create_model_and_anims_80a1b980`].
 pub(crate) const W100_STR_G3D_PAKKUN_BLACK: usize = 0x80B3_7F94;
 /// `pakkun_black`, the model node and animation node name.
 pub(crate) const W100_STR_PAKKUN_BLACK: usize = 0x80B3_7FAC;
-/// `attack`, the clip bound by [`fn_80a1b980`].
+/// `attack`, the clip bound by [`muncher_create_model_and_anims_80a1b980`].
 pub(crate) const W100_STR_ATTACK: usize = 0x80B3_7FBC;
 
 /// Class vtable installed at `+0x60` by [`da_en_birikyu_maker_c_class_init`].
@@ -12071,15 +12071,15 @@ pub(crate) const W100_DAT_80B2B58C: usize = 0x80B2_B58C;
 /// `f32` constant `1.0`, the first blend rate of the `+0x5BC` holder.
 pub(crate) const W100_DAT_80B2B590: usize = 0x80B2_B590;
 /// `f64` constant `2^52` used by the frame counter modulo in
-/// [`fn_80a1b910`].
+/// [`muncher_set_anim_frame_from_counter_80a1b910`].
 pub(crate) const W100_DAT_80B2B598: usize = 0x80B2_B598;
 /// Two-word holder-id table `0x20`, `0x23`, indexed by the `+0x5F4` variant.
 pub(crate) const W100_TABLE_80B2B5A0: usize = 0x80B2_B5A0;
 /// `f32` constant `16.0`, the z offset of the stage probe in
-/// [`fn_80a1bb30`].
+/// [`muncher_change_bg_unit_to_94_at_probe_point_80a1bb30`].
 pub(crate) const W100_DAT_80B2B5A8: usize = 0x80B2_B5A8;
 /// `f32` constant `8.0`, the x offset of the stage probe in
-/// [`fn_80a1bb30`].
+/// [`muncher_change_bg_unit_to_94_at_probe_point_80a1bb30`].
 pub(crate) const W100_DAT_80B2B5AC: usize = 0x80B2_B5AC;
 
 /// The `Move` state descriptor at `0x80B6F658`, registered by the adjacent
@@ -12283,13 +12283,13 @@ pub(crate) unsafe fn w101_call10_f64x5(
 pub(crate) const W102_STR_80B598A8: usize = 0x80B5_98A8;
 /// `split`, the clip started by [`da_en_middle_kuribo_initialize_state_born`].
 pub(crate) const W102_STR_80B598BC: usize = 0x80B5_98BC;
-/// `g3d/huhu.brres`, the archive opened by [`fn_80ac82b0`].
+/// `g3d/huhu.brres`, the archive opened by [`mist_man_load_model_and_anims_80ac82b0`].
 pub(crate) const W102_STR_80B59C7C: usize = 0x80B5_9C7C;
-/// `huhu`, the model node name of [`fn_80ac82b0`].
+/// `huhu`, the model node name of [`mist_man_load_model_and_anims_80ac82b0`].
 pub(crate) const W102_STR_80B59C8C: usize = 0x80B5_9C8C;
 /// `wait`, the idle clip bound by [`da_en_mist_man_initialize_state_wait`].
 pub(crate) const W102_STR_80B59C94: usize = 0x80B5_9C94;
-/// `dead_02`, the clip attached at `+0x5BC` by [`fn_80ac82b0`].
+/// `dead_02`, the clip attached at `+0x5BC` by [`mist_man_load_model_and_anims_80ac82b0`].
 pub(crate) const W102_STR_80B59CA0: usize = 0x80B5_9CA0;
 /// `Wm_en_huhuhaze`, the dust effect of [`da_en_mist_man_execute_state_wait`].
 pub(crate) const W102_STR_80B59D08: usize = 0x80B5_9D08;
@@ -12366,7 +12366,7 @@ pub(crate) const W102_DAT_80B30548: usize = 0x80B3_0548;
 pub(crate) const W102_DAT_80B3054C: usize = 0x80B3_054C;
 /// `f32` constant `1.0`, the animation rate of the binder and the clips.
 pub(crate) const W102_DAT_80B30550: usize = 0x80B3_0550;
-/// `f32` constant `1.15`, the first effect scale of [`fn_80ac8640`].
+/// `f32` constant `1.15`, the first effect scale of [`mist_man_create_ice_at_position_80ac8640`].
 pub(crate) const W102_DAT_80B30554: usize = 0x80B3_0554;
 /// First word of the first contact template (`0.0`).
 pub(crate) const W102_DAT_80B30588: usize = 0x80B3_0588;
@@ -12392,7 +12392,7 @@ pub(crate) const W102_DAT_80B305B4: usize = 0x80B3_05B4;
 pub(crate) const W102_PTR_80B305B8: usize = 0x80B3_05B8;
 /// Last word of the second contact template (`-1`).
 pub(crate) const W102_DAT_80B305C0: usize = 0x80B3_05C0;
-/// `f32` constant `7.0`, the node-snapshot z offset of [`fn_80ac8f70`].
+/// `f32` constant `7.0`, the node-snapshot z offset of [`mist_man_update_breath_float_haze_positions_80ac8f70`].
 pub(crate) const W102_DAT_80B305CC: usize = 0x80B3_05CC;
 
 /// `f32` constant `6.0`, the attack clip rate of the three wrappers.
@@ -12535,7 +12535,7 @@ pub(crate) const W102_FN_8016F130: usize = 0x8016_F130;
 pub(crate) const W102_FN_800B8700: usize = 0x800B_8700;
 /// Schedules a callback on an effect block (`main.dol`).
 pub(crate) const W102_FN_802DCA98: usize = 0x802D_CA98;
-/// Callback scheduled by [`fn_80ac8640`] (`0x80A0B5A0`).
+/// Callback scheduled by [`mist_man_create_ice_at_position_80ac8640`] (`0x80A0B5A0`).
 pub(crate) const W102_CALLBACK_80A0B5A0: u32 = 0x80A0_B5A0;
 
 /// Zeroes the six-word tail of one `0x128`-byte breath sub-object.
@@ -12601,9 +12601,9 @@ pub(crate) const W103_DAT_80B3163C: usize = 0x80B3_163C;
 pub(crate) const W103_DAT_80B31640: usize = 0x80B3_1640;
 /// `5500.0`: the third word of the sanbo contact positions.
 pub(crate) const W103_DAT_80B31658: usize = 0x80B3_1658;
-/// `1.25`: the base blend rate of [`fn_80afb670`].
+/// `1.25`: the base blend rate of [`pokey_respread_segments_around_slot_80afb670`].
 pub(crate) const W103_DAT_80B3165C: usize = 0x80B3_165C;
-/// `0.25`: the per-slot blend step of [`fn_80afb670`].
+/// `0.25`: the per-slot blend step of [`pokey_respread_segments_around_slot_80afb670`].
 pub(crate) const W103_DAT_80B3166C: usize = 0x80B3_166C;
 /// `8.0`: the per-live-slot effect height step.
 pub(crate) const W103_DAT_80B31690: usize = 0x80B3_1690;
@@ -12615,7 +12615,7 @@ pub(crate) const W103_DAT_80B31680: usize = 0x80B3_1680;
 pub(crate) const W103_DAT_80B316A8: usize = 0x80B3_16A8;
 /// Trailer word `0xFFFFFFFF` copied into the record's `+0x42C`.
 pub(crate) const W103_DAT_80B316B0: usize = 0x80B3_16B0;
-/// `f32` effect-scale table indexed by the live-slot count (see [`fn_80afbae0`]).
+/// `f32` effect-scale table indexed by the live-slot count (see [`pokey_update_sand_emitter_80afbae0`]).
 pub(crate) const W103_DAT_80B316D8: usize = 0x80B3_16D8;
 /// `(left, right)` `f32` speed pair per live-slot count, stride 8.
 pub(crate) const W103_DAT_80B315E0: usize = 0x80B3_15E0;
@@ -13314,21 +13314,21 @@ pub(crate) unsafe fn w107_lane_scan(value: f64, side: u8, out: u32) -> i32 {
 /// [`da_en_iga_puku_c_class_init`]; its `+0xD4` slot is the state switch used below.
 pub(crate) const W108_VT_80B4DD10: u32 = 0x80B4_DD10;
 /// `0x8042A038`: resource-manager pointer; its `+0x04` word is the archive
-/// loader argument of [`fn_80a82010`].
+/// loader argument of [`iga_puku_build_fugu_model_and_swim_80a82010`].
 pub(crate) const W108_DAT_8042A038: usize = 0x8042_A038;
 /// `0x80377C48`: `main.dol` word passed verbatim to the model-holder reset
-/// (`0x800690C0`) in [`fn_80a82010`].
+/// (`0x800690C0`) in [`iga_puku_build_fugu_model_and_swim_80a82010`].
 pub(crate) const W108_DAT_80377C48: usize = 0x8037_7C48;
 /// `0x80429E00`: the world-map reference object; `+0x38`/`+0x40` are the
-/// window's x origin and width tested by [`fn_80a82840`] and
-/// [`fn_80a82a90`].
+/// window's x origin and width tested by [`iga_puku_is_x_in_reference_window_80a82840`] and
+/// [`iga_puku_is_x_past_facing_edge_margin_96_80a82a90`].
 pub(crate) const W108_SCENE_REFERENCE: usize = 0x8042_9E00;
-/// `0x80429EE8`: the sound handle block read by [`fn_80a826f0`].
+/// `0x80429EE8`: the sound handle block read by [`iga_puku_splash_by_mode_80a826f0`].
 pub(crate) const W108_DAT_80429EE8: usize = 0x8042_9EE8;
 /// `0x80429DD0`: the stage effect manager passed to `0x80078410`.
 pub(crate) const W108_DAT_80429DD0: usize = 0x8042_9DD0;
 /// `0x8042A200`: `main.dol` frame/state word; its low nibble gates the water
-/// dash effect in [`fn_80a824c0`].
+/// dash effect in [`iga_puku_emit_water_dash_and_wave_80a824c0`].
 pub(crate) const W108_DAT_8042A200: usize = 0x8042_A200;
 /// `0x8042C1A0`: per-side sign-byte table used by [`da_en_iga_puku_execute_state_swim`].
 pub(crate) const W108_SIDE_SIGNS: usize = 0x8042_C1A0;
@@ -13625,14 +13625,14 @@ pub(crate) unsafe fn w109_side(actor: usize) -> usize {
 //
 // **`Wm_en_pakkun` (`0x80B22A20..0x80B23F00`).** The `0x858`-byte actor is
 // allocated by [`da_en_water_pakkun_c_class_init`], which installs the class vtable at `+0x060`
-// and two effect sub-objects at `+0x600`/`+0x728`; [`fn_80b22e00`] binds
+// and two effect sub-objects at `+0x600`/`+0x728`; [`piranha_plant_water_create_body_model_80b22e00`] binds
 // `g3d/pakkun_water.brres` and the `pakkun_water`/`foo` clips. The class name
-// survives only in two effect calls: [`fn_80b23650`] raises
+// survives only in two effect calls: [`piranha_plant_water_place_foo_effect_80b23650`] raises
 // `Wm_en_pakkun_foo` and [`da_en_water_pakkun_execute_state_hurry`] raises `Wm_en_pakkunsweat`.
 // The four frame handlers ([`da_en_water_pakkun_execute_state_foo_rise`], [`da_en_water_pakkun_execute_state_foo_rise_end`],
 // [`da_en_water_pakkun_execute_state_foo_fall`], [`da_en_water_pakkun_execute_state_foo_fall_end`]) share one shape: query the `+0x5F0`
 // target through `0x80162D00`, run the contact test once, then the common
-// `0x8006CD90` / `0x800955F0` / `0x80B23480` / [`fn_80b23650`] tail and a
+// `0x8006CD90` / `0x800955F0` / `0x80B23480` / [`piranha_plant_water_place_foo_effect_80b23650`] tail and a
 // countdown that switches state.
 //
 // **`block_jump` (`0x80B25830..0x80B264C0`).** The actor named by
@@ -13683,7 +13683,7 @@ pub(crate) unsafe fn w109_side(actor: usize) -> usize {
 // the evidence. They are named by address only and documented as "the state
 // the caller's branch selects".
 
-/// `0x80B328EC` = 1.0: neutral scale of [`fn_80b23650`].
+/// `0x80B328EC` = 1.0: neutral scale of [`piranha_plant_water_place_foo_effect_80b23650`].
 pub(crate) const W110_ONE: usize = 0x80B3_28EC;
 /// `0x80B328E0` = 0.0: the shared zero passed as the first `f64` argument of
 /// the `0x80B23890` state selector.
@@ -13751,7 +13751,7 @@ pub(crate) const W110_BLOCK_BRRES: usize = 0x80B6_D1F0;
 pub(crate) const W110_BLOCK_CLIPS: usize = 0x80B6_D1E8;
 
 /// `0x8016CFD0` (`main.dol`): rebuilds the effect sub-object after its
-/// placement arguments have changed. Called only by [`fn_80b23650`].
+/// placement arguments have changed. Called only by [`piranha_plant_water_place_foo_effect_80b23650`].
 pub(crate) const W110_FN_8016CFD0: usize = 0x8016_CFD0;
 /// `0x800568F0` (`main.dol`): releases the ability handle returned by
 /// `0x8005F900`/`0x8005FA60` (name inferred from its position at the end of
@@ -13843,10 +13843,10 @@ pub(crate) unsafe fn w110_switch_state(actor: usize, state: usize) {
 // - `para_drop` (`0x80B5EDD4`), `para_receive` (`0x80B5EDF0`), `walk`
 // (`0x80B5EE00`) - and the `root_parachute` joint (`0x80B5EDE0`) are what this
 // block is named after. The pass covers the two-holder matrix refresh
-// ([`fn_80adc440`]), the `root_parachute` node probe ([`fn_80adc500`],
-// [`fn_80adc570`]), the roll/yaw sway stepper and its twenty-sample history
-// ring ([`fn_80adc5f0`], [`fn_80adc790`]), the `+0xEC` vertical spring
-// ([`fn_80adc720`]), the named-state reaction ([`fn_80adc830`]), and the
+// ([`para_bomb_update_model_and_deployed_chute_matrix_80adc440`]), the `root_parachute` node probe ([`para_bomb_copy_root_parachute_mtx_80adc500`],
+// [`para_bomb_copy_root_parachute_pos_80adc570`]), the roll/yaw sway stepper and its twenty-sample history
+// ring ([`para_bomb_step_lean_roll_yaw_80adc5f0`], [`para_bomb_shift_roll_history_80adc790`]), the `+0xEC` vertical spring
+// ([`para_bomb_step_vertical_speed_80adc720`]), the named-state reaction ([`para_bomb_clear_deployed_and_land_or_sleep_80adc830`]), and the
 // drop/receive/walk state entries with their frame tails ([`da_en_para_bomhei_initialize_state_fall`],
 // [`da_en_para_bomhei_execute_state_fall`], [`da_en_para_bomhei_initialize_state_para_end`], [`da_en_para_bomhei_execute_state_para_end`], [`da_en_para_bomhei_initialize_state_land_on`]).
 //
@@ -13855,10 +13855,10 @@ pub(crate) unsafe fn w110_switch_state(actor: usize, state: usize) {
 // `walk` clip (`0x80B5F6B4`) name it. Its constructor is
 // [`da_en_pata_kuribo_c_class_init`]; the block also covers the release helper and the two
 // 48-byte forwarders ([`destroy_state_id_80ade970`], [`call_interface_slot_18_80adea90`], [`call_interface_slot_24_80adeac0`]), the
-// damage entry ([`fn_80adec50`]), the wing matrix step and its joint probe
-// ([`fn_80adede0`], [`fn_80adee60`]), the state re-check ([`fn_80adeed0`]),
-// the guard release ([`fn_80adefc0`]), the facing/state step
-// ([`fn_80adf030`]), the contact callback ([`da_en_pata_kuribo_hit_callback_ice`]), the walk entry
+// damage entry ([`paragoomba_setup_wing_box_and_walk_80adec50`]), the wing matrix step and its joint probe
+// ([`paragoomba_update_body_and_armed_wing_model_80adede0`], [`paragoomba_copy_jnt_wing_world_mtx_80adee60`]), the state re-check ([`paragoomba_enter_turn_state_for_wing_mode_80adeed0`]),
+// the guard release ([`paragoomba_disarm_wing_or_forward_80adefc0`]), the facing/state step
+// ([`paragoomba_set_side_from_other_and_leave_turn_80adf030`]), the contact callback ([`da_en_pata_kuribo_hit_callback_ice`]), the walk entry
 // ([`da_en_pata_kuribo_initialize_state_pata_walk`]), the flap step ([`da_en_pata_kuribo_execute_state_pata_walk`]), the turning step
 // ([`da_en_pata_kuribo_execute_state_pata_turn`]) and the closing release/forwarder trio
 // ([`s_f_state_virtual_id_da_en_pata_kuribo_destruct`], [`s_f_state_id_da_en_pata_kuribo_execute_state`], [`s_f_state_id_da_en_pata_kuribo_finalize_state`]).
@@ -13925,9 +13925,9 @@ pub(crate) const W111_ANIM_BANK_80B330E0: u32 = 0x80B3_30E0;
 
 /// `0x80B30AA0` = 0.0: the shared zero of the parachute block.
 pub(crate) const W111_PARA_ZERO: usize = 0x80B3_0AA0;
-/// `0x80B30AA4` = {27, -27}: per-side roll step of [`fn_80adc5f0`].
+/// `0x80B30AA4` = {27, -27}: per-side roll step of [`para_bomb_step_lean_roll_yaw_80adc5f0`].
 pub(crate) const W111_PARA_ROLL_STEP: usize = 0x80B3_0AA4;
-/// `0x80B30AA8` = {272, -272}: per-side roll limit of [`fn_80adc5f0`].
+/// `0x80B30AA8` = {272, -272}: per-side roll limit of [`para_bomb_step_lean_roll_yaw_80adc5f0`].
 pub(crate) const W111_PARA_ROLL_LIMIT: usize = 0x80B3_0AA8;
 /// `0x80B30AAC` = 1.0: neutral value of the parachute block.
 pub(crate) const W111_ONE: usize = 0x80B3_0AAC;
@@ -13959,7 +13959,7 @@ pub(crate) const W111_PARA_WALK_CLIP: usize = 0x80B5_EE00;
 /// `0x80B30B90` = {0.5, -0.5, 0.5, -0.5}: per-side x speed of the winged class.
 pub(crate) const W111_WING_SPEED: usize = 0x80B3_0B90;
 /// `0x80B30B68`, `0x80B30B78`, `0x80B30B84`: the three-word contact record
-/// handed to `0x8006D090` by [`fn_80adec50`].
+/// handed to `0x8006D090` by [`paragoomba_setup_wing_box_and_walk_80adec50`].
 pub(crate) const W111_WING_BOX: usize = 0x80B3_0B68;
 pub(crate) const W111_WING_BOX_FLAG: usize = 0x80B3_0B78;
 pub(crate) const W111_WING_BOX_RESPONSE: usize = 0x80B3_0B84;
@@ -13987,7 +13987,7 @@ pub(crate) const W111_WING_WALK_CLIP: usize = 0x80B5_F6B4;
 pub(crate) const W111_WING_NODE: usize = 0x80B5_F69C;
 /// `0x80B5F6A8`: the `jnt_wing` joint name.
 pub(crate) const W111_WING_JOINT: usize = 0x80B5_F6A8;
-/// `0x8042BB20`: `main.dol` per-variant height table of [`fn_80adec50`].
+/// `0x8042BB20`: `main.dol` per-variant height table of [`paragoomba_setup_wing_box_and_walk_80adec50`].
 pub(crate) const W111_WING_HEIGHT: usize = 0x8042_BB20;
 /// `0x8042C1A4`: `main.dol` per-side yaw table.
 pub(crate) const W111_WING_YAW: usize = 0x8042_C1A4;
@@ -13996,9 +13996,9 @@ pub(crate) const W111_WING_TURN_STEP: usize = 0x8042_B4C8;
 /// `0x8042B4D0`: `main.dol` gravity seed of the walk entry.
 pub(crate) const W111_WING_GRAVITY: usize = 0x8042_B4D0;
 
-/// `0x80B76C28`: state record tested by [`fn_80adc830`].
+/// `0x80B76C28`: state record tested by [`para_bomb_clear_deployed_and_land_or_sleep_80adc830`].
 pub(crate) const W111_STATE_80B76C28: usize = 0x80B7_6C28;
-/// `0x80B76CA8`: state record and switch target of [`fn_80adc830`].
+/// `0x80B76CA8`: state record and switch target of [`para_bomb_clear_deployed_and_land_or_sleep_80adc830`].
 pub(crate) const W111_STATE_80B76CA8: usize = 0x80B7_6CA8;
 /// `0x80B76C68`: state record 36 selected by [`da_en_para_bomhei_execute_state_fall`].
 pub(crate) const W111_STATE_80B76C68: usize = 0x80B7_6C68;
@@ -14006,7 +14006,7 @@ pub(crate) const W111_STATE_80B76C68: usize = 0x80B7_6C68;
 pub(crate) const W111_STATE_80B76DE8: usize = 0x80B7_6DE8;
 /// `0x80B76E28`: flap/turn state of the winged class.
 pub(crate) const W111_STATE_80B76E28: usize = 0x80B7_6E28;
-/// `0x80B6FB68`: the parachute's retry state, selected by [`fn_80adc830`].
+/// `0x80B6FB68`: the parachute's retry state, selected by [`para_bomb_clear_deployed_and_land_or_sleep_80adc830`].
 pub(crate) const W111_STATE_80B6FB68: usize = 0x80B6_FB68;
 /// `0x803534EC`: idle state of the winged class (`main.dol`).
 pub(crate) const W111_STATE_803534EC: usize = 0x8035_34EC;
@@ -14225,7 +14225,7 @@ pub(crate) const EN112_DAT_80B6EE98: usize = 0x80B6_EE98;
 ///
 /// # Confidence
 /// high - the guard, the release and the returned pointer are literal.
-pub unsafe fn fn_80a00200(this: usize, mode: i32) -> usize {
+pub unsafe fn free_when_flagged_80a00200(this: usize, mode: i32) -> usize {
     if this != 0 && mode > 0 {
         call1(FN_802B9280, this as u32);
     }
@@ -14253,8 +14253,8 @@ pub unsafe fn fn_80a00200(this: usize, mode: i32) -> usize {
 /// `this` must be a live object or null.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80a00200`].
-pub unsafe fn fn_80a00240(this: usize, mode: i32) -> usize {
+/// high - byte-identical to [`free_when_flagged_80a00200`].
+pub unsafe fn free_when_flagged_80a00240(this: usize, mode: i32) -> usize {
     if this != 0 && mode > 0 {
         call1(FN_802B9280, this as u32);
     }
@@ -14502,7 +14502,7 @@ pub(crate) const EN113_DAT_80B69E6A: usize = 0x80B6_9E6A;
 // * `0x80AC9C20..0x80ACA1D0` - the five damage/death handlers of the huhu
 //   actor whose constructor, model binder and per-frame steps landed in wave
 //   102 (section 83). Each one binds the `dead_01`/`dead_02` clips through
-//   [`fn_80ac9020`] and [`fn_80ac90b0`], spawns
+//   [`mist_man_play_chr_anim_80ac9020`] and [`mist_man_play_mat_clr_anim_80ac90b0`], spawns
 //   `Wm_en_huhudamage01`/`Wm_en_huhudamage02` through the `+0xAC8` breath
 //   sub-object and plays sound events `0x223`/`0x224` from the `+0xAC`
 //   position.
@@ -14551,50 +14551,50 @@ pub(crate) const EN114_DAT_8042CC88: usize = 0x8042_CC88;
 pub(crate) const EN114_DAT_8042CC8C: usize = 0x8042_CC8C;
 /// Third argument of the `0x800E20A0` effect call.
 pub(crate) const EN114_DAT_8042A050: usize = 0x8042_A050;
-/// `g3d/mouse.brres`, the archive opened by [`fn_80acace0`].
+/// `g3d/mouse.brres`, the archive opened by [`mouse_create_model_and_clip_80acace0`].
 pub(crate) const EN114_STR_80B5A308: usize = 0x80B5_A308;
-/// `mouse`, the model node name of [`fn_80acace0`].
+/// `mouse`, the model node name of [`mouse_create_model_and_clip_80acace0`].
 pub(crate) const EN114_STR_80B5A318: usize = 0x80B5_A318;
 /// Class vtable of the `0x5D8`-byte mouse chain actor.
 pub(crate) const EN114_VT_80B5A320: u32 = 0x80B5_A320;
-/// Clip-name word table indexed by the clip argument of [`fn_80acadd0`].
+/// Clip-name word table indexed by the clip argument of [`mouse_play_clip_at_rate_blend_80acadd0`].
 pub(crate) const EN114_PTR_80B30628: usize = 0x80B3_0628;
 /// Archive-manager block read by the `0x800DF180` loader.
 pub(crate) const EN114_DAT_8042A038: usize = 0x8042_A038;
-/// Argument of the `0x800690C0` animator reset in [`fn_80acace0`].
+/// Argument of the `0x800690C0` animator reset in [`mouse_create_model_and_clip_80acace0`].
 pub(crate) const EN114_DAT_80377C48: usize = 0x8037_7C48;
-/// First name word tested by [`fn_80acaed0`].
+/// First name word tested by [`mouse_is_in_walk_turn_or_panic_state_80acaed0`].
 pub(crate) const EN114_STR_80B76078: usize = 0x80B7_6078;
-/// Second name word tested by [`fn_80acaed0`].
+/// Second name word tested by [`mouse_is_in_walk_turn_or_panic_state_80acaed0`].
 pub(crate) const EN114_STR_80B760B8: usize = 0x80B7_60B8;
-/// Third name word tested by [`fn_80acaed0`].
+/// Third name word tested by [`mouse_is_in_walk_turn_or_panic_state_80acaed0`].
 pub(crate) const EN114_STR_80B76138: usize = 0x80B7_6138;
-/// Fourth name word tested by [`fn_80acaed0`].
+/// Fourth name word tested by [`mouse_is_in_walk_turn_or_panic_state_80acaed0`].
 pub(crate) const EN114_STR_80B76178: usize = 0x80B7_6178;
 /// Name word tested by [`da_en_mouse_execute`] before it walks the lists.
 pub(crate) const EN114_STR_80B760F8: usize = 0x80B7_60F8;
-/// Third word of the seven-word contact template of [`fn_80acb690`].
+/// Third word of the seven-word contact template of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_80B306D8: usize = 0x80B3_06D8;
-/// Fourth word of the contact template of [`fn_80acb690`].
+/// Fourth word of the contact template of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_80B306DC: usize = 0x80B3_06DC;
-/// Fifth word of the contact template of [`fn_80acb690`].
+/// Fifth word of the contact template of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_80B306E0: usize = 0x80B3_06E0;
 /// The `+0x431` byte of the contact template (`>> 16`).
 pub(crate) const EN114_DAT_80B306E4: usize = 0x80B3_06E4;
-/// Third coordinate of the contact probe point of [`fn_80acb690`].
+/// Third coordinate of the contact probe point of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_80B306E8: usize = 0x80B3_06E8;
-/// Per-side first word of the contact template of [`fn_80acb690`].
+/// Per-side first word of the contact template of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_8042C1B0: usize = 0x8042_C1B0;
-/// `+0x420` word of the contact template of [`fn_80acb690`].
+/// `+0x420` word of the contact template of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_8042C2D0: usize = 0x8042_C2D0;
-/// `+0x418` word of the contact template of [`fn_80acb690`].
+/// `+0x418` word of the contact template of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_8042C2D4: usize = 0x8042_C2D4;
-/// `+0x41C` word of the contact template of [`fn_80acb690`].
+/// `+0x41C` word of the contact template of [`mouse_hit_effect_sound_fill_death_80acb690`].
 pub(crate) const EN114_DAT_8042C2D8: usize = 0x8042_C2D8;
-/// Blend weight handed to [`fn_80acadd0`] by [`da_en_mouse_initialize_state_walk`] and
+/// Blend weight handed to [`mouse_play_clip_at_rate_blend_80acadd0`] by [`da_en_mouse_initialize_state_walk`] and
 /// [`da_en_mouse_initialize_state_panic_run`].
 pub(crate) const EN114_DAT_80B30644: usize = 0x80B3_0644;
-/// Rate handed to [`fn_80acadd0`] by [`da_en_mouse_initialize_state_walk`] and
+/// Rate handed to [`mouse_play_clip_at_rate_blend_80acadd0`] by [`da_en_mouse_initialize_state_walk`] and
 /// [`da_en_mouse_initialize_state_panic_run`].
 pub(crate) const EN114_DAT_80B30648: usize = 0x80B3_0648;
 /// Walk speed of [`da_en_mouse_initialize_state_panic_run`].
@@ -14956,8 +14956,8 @@ pub(crate) const EN116_FN_80A1C8F0: usize = 0x80A1_C8F0;
 pub(crate) const EN116_FN_80A1CBD0: usize = 0x80A1_CBD0;
 /// The `+0x800 == 0x1E` step, called by [`dispatch_block_state_80a1d130`].
 pub(crate) const EN116_FN_80A1CDF0: usize = 0x80A1_CDF0;
-/// The stage-position/message step, called by [`forward_to_dispatch_block_state_80a1d330`] and
-/// [`forward_to_f_base_delete_request_80a1d4f0`].
+/// The stage-position/message step, called by [`call_80a1cfe0_and_dispatch_block_state_80a1d330`] and
+/// [`call_80a1cfe0_and_delete_request_80a1d4f0`].
 pub(crate) const EN116_FN_80A1CFE0: usize = 0x80A1_CFE0;
 /// The `+0x800` state dispatcher.
 pub(crate) const EN116_FN_80A1D130: usize = 0x80A1_D130;
@@ -15038,7 +15038,7 @@ pub(crate) const W117_STR_80B3DE28: usize = 0x80B3_DE28;
 pub(crate) const W117_STATE_80B703D8: usize = 0x80B7_03D8;
 /// State descriptor entered by [`da_en_choropu_execute_state_appear`] when the clip object retires.
 pub(crate) const W117_STATE_80B70458: usize = 0x80B7_0458;
-/// State descriptor entered by [`fn_80a36a70`] after a side change.
+/// State descriptor entered by [`monty_mole_update_facing_and_slip_turn_if_changed_80a36a70`] after a side change.
 pub(crate) const W117_STATE_80B70558: usize = 0x80B7_0558;
 
 /// `0x80B2C158` = 1.0: blend weight of the `go_out_st` clip.
@@ -15241,10 +15241,10 @@ pub(crate) const W117_FN_80A00240: usize = 0x80A0_0240;
 // translated in section 117.
 // ===========================================================================
 
-/// `0x80B74078`: state descriptor compared by [`fn_80a91bb0`] and entered by
-/// [`fn_80a91da0`] after a successful contact store.
+/// `0x80B74078`: state descriptor compared by [`lakitu_rebuild_cloud_transform_80a91bb0`] and entered by
+/// [`lakitu_try_cloud_on_if_cloud_wait_80a91da0`] after a successful contact store.
 pub(crate) const W118_STATE_80B74078: usize = 0x80B7_4078;
-/// `0x80B74174`: state name that blocks the reset in [`fn_80a91f40`].
+/// `0x80B74174`: state name that blocks the reset in [`lakitu_reset_if_no_child_or_blocked_80a91f40`].
 pub(crate) const W118_STATE_80B74174: usize = 0x80B7_4174;
 /// `0x80B74648`: `Walk` of the `daEnKanon_c` table (see wave 89).
 pub(crate) const W118_STATE_80B74648: usize = 0x80B7_4648;
@@ -15297,7 +15297,7 @@ pub(crate) const W118_DAT_80B2F340: usize = 0x80B2_F340;
 
 /// `0x80B2F210`: uniform scale of the three `Wm_ob_cmn*` effects.
 pub(crate) const W118_DAT_80B2F210: usize = 0x80B2_F210;
-/// `0x80B2F220`: per-frame bob added to `+0xB0` by [`fn_80a9e090`].
+/// `0x80B2F220`: per-frame bob added to `+0xB0` by [`kanitama_call_80065970_then_add_8_to_y_80a9e090`].
 pub(crate) const W118_DAT_80B2F220: usize = 0x80B2_F220;
 /// `0x80B2EEE0`: z sentinel of the `Wm_mr_softhit` contact point.
 pub(crate) const W118_DAT_80B2EEE0: usize = 0x80B2_EEE0;
@@ -15436,7 +15436,7 @@ pub(crate) const W118_FN_802DCBFC: usize = 0x802D_CBFC;
 pub(crate) const W118_FN_802DCBC0: usize = 0x802D_CBC0;
 pub(crate) const W118_FN_802DCB90: usize = 0x802D_CB90;
 /// `0x80A91D10`: spawns the `Wm_mr_cloud_on` effect at `actor + 0x6EC`
-/// ([`fn_80a91d10`]).
+/// ([`lakitu_spawn_cloud_on_effect_80a91d10`]).
 pub(crate) const W118_FN_80A91D10: usize = 0x80A9_1D10;
 /// `0x80AA0080`: `daEnKanon_c` frame tail taking one `f64` and two words.
 pub(crate) const W118_FN_80AA0080: usize = 0x80AA_0080;
@@ -15479,7 +15479,7 @@ pub(crate) const W119_DAT_80377C48: usize = 0x8037_7C48;
 pub(crate) const W119_DAT_8042A038: usize = 0x8042_A038;
 /// Effect-manager id word passed to the `0x800E20A0` sparkle spawn.
 pub(crate) const W119_DAT_8042A050: usize = 0x8042_A050;
-/// Per-index word table read by [`fn_80afd550`]; its signed base is `-0x7FBD3E50`.
+/// Per-index word table read by [`pokey_el_enter_damage_fall_80afd550`]; its signed base is `-0x7FBD3E50`.
 pub(crate) const W119_DAT_8042C1B0: usize = 0x8042_C1B0;
 /// `f32` offset of the first `0x800E20A0` effect argument (`main.dol`).
 pub(crate) const W119_DAT_8042CC88: usize = 0x8042_CC88;
@@ -15490,19 +15490,19 @@ pub(crate) const W119_DAT_8042CC8C: usize = 0x8042_CC8C;
 pub(crate) const W119_DAT_80B317A4: usize = 0x80B3_17A4;
 /// `f32` zero/rest value stored into the scale triple; value read from the image.
 pub(crate) const W119_DAT_80B317A8: usize = 0x80B3_17A8;
-/// `f32` ramp rate of [`fn_80afcdd0`]; value read from the image.
+/// `f32` ramp rate of [`pokey_el_update_scale_ramp_80afcdd0`]; value read from the image.
 pub(crate) const W119_DAT_80B317AC: usize = 0x80B3_17AC;
-/// `f32` ramp plateau of [`fn_80afcdd0`]; value read from the image.
+/// `f32` ramp plateau of [`pokey_el_update_scale_ramp_80afcdd0`]; value read from the image.
 pub(crate) const W119_DAT_80B317B0: usize = 0x80B3_17B0;
-/// Word stored into the relative-offset pair of [`fn_80afd210`].
+/// Word stored into the relative-offset pair of [`pokey_el_record_parent_offset_80afd210`].
 pub(crate) const W119_DAT_80B317CC: usize = 0x80B3_17CC;
-/// Second word stored into the relative-offset pair of [`fn_80afd210`].
+/// Second word stored into the relative-offset pair of [`pokey_el_record_parent_offset_80afd210`].
 pub(crate) const W119_DAT_80B317D0: usize = 0x80B3_17D0;
-/// `f32` base added to the per-type scale in [`fn_80afd590`].
+/// `f32` base added to the per-type scale in [`pokey_el_enter_critical_fall_80afd590`].
 pub(crate) const W119_DAT_80B317E4: usize = 0x80B3_17E4;
-/// `f32` multiplier applied to the per-type table in [`fn_80afd590`].
+/// `f32` multiplier applied to the per-type table in [`pokey_el_enter_critical_fall_80afd590`].
 pub(crate) const W119_DAT_80B317E8: usize = 0x80B3_17E8;
-/// `f32` per-frame yaw step subtracted by [`fn_80afd860`].
+/// `f32` per-frame yaw step subtracted by [`pokey_el_shrink_uniform_scale_80afd860`].
 pub(crate) const W119_DAT_80B317EC: usize = 0x80B3_17EC;
 /// `i16` table indexed by the `+0x459` landing byte in [`da_en_sanbo_el_execute_state_critical_fall`].
 pub(crate) const W119_DAT_80B317FC: usize = 0x80B3_17FC;
@@ -15530,32 +15530,32 @@ pub(crate) const W119_DAT_80B77F30: usize = 0x80B7_7F30;
 pub(crate) const W119_DAT_80B77F34: usize = 0x80B7_7F34;
 /// Lazy-init byte for the three `+0x100` angle offsets.
 pub(crate) const W119_DAT_80B78178: usize = 0x80B7_8178;
-/// First lazy angle offset (`i16`) of [`fn_80afd060`].
+/// First lazy angle offset (`i16`) of [`pokey_el_build_pose_matrix_offset_80afd060`].
 pub(crate) const W119_DAT_80B7817C: usize = 0x80B7_817C;
-/// Second lazy angle offset (`i16`) of [`fn_80afd060`].
+/// Second lazy angle offset (`i16`) of [`pokey_el_build_pose_matrix_offset_80afd060`].
 pub(crate) const W119_DAT_80B7817E: usize = 0x80B7_817E;
-/// Third lazy angle offset (`i16`) of [`fn_80afd060`].
+/// Third lazy angle offset (`i16`) of [`pokey_el_build_pose_matrix_offset_80afd060`].
 pub(crate) const W119_DAT_80B78180: usize = 0x80B7_8180;
 
-/// Two-entry pointer table of the head clip names for [`fn_80afcb50`].
+/// Two-entry pointer table of the head clip names for [`pokey_el_create_head_models_80afcb50`].
 pub(crate) const W119_PTR_SANBO_HEAD: usize = 0x80B6_50E0;
 /// Two-entry pointer table of the orange head clip names.
 pub(crate) const W119_PTR_SANBO_HEAD_ORANGE: usize = 0x80B6_5110;
-/// `g3d/sanbo.brres`, the model loaded by [`fn_80afcb50`].
+/// `g3d/sanbo.brres`, the model loaded by [`pokey_el_create_head_models_80afcb50`].
 pub(crate) const W119_STR_SANBO_BRRES: usize = 0x80B6_5120;
 /// `sanbo`, the model node name.
 pub(crate) const W119_STR_SANBO: usize = 0x80B6_5130;
 /// Class vtable of the `0x618`-byte sanbo actor.
 pub(crate) const W119_VTABLE_80B65138: usize = 0x80B6_5138;
-/// State descriptor entered through vtable slot `+0xD4` by [`fn_80afd500`].
+/// State descriptor entered through vtable slot `+0xD4` by [`pokey_el_enter_damage_jump_80afd500`].
 pub(crate) const W119_STATE_80B78008: usize = 0x80B7_8008;
-/// State descriptor entered through vtable slot `+0xD4` by [`fn_80afd550`].
+/// State descriptor entered through vtable slot `+0xD4` by [`pokey_el_enter_damage_fall_80afd550`].
 pub(crate) const W119_STATE_80B78088: usize = 0x80B7_8088;
-/// State descriptor entered through vtable slot `+0xD4` by [`fn_80afd590`].
+/// State descriptor entered through vtable slot `+0xD4` by [`pokey_el_enter_critical_fall_80afd590`].
 pub(crate) const W119_STATE_80B780C8: usize = 0x80B7_80C8;
-/// State descriptor entered through vtable slot `+0xD4` by [`fn_80afd280`].
+/// State descriptor entered through vtable slot `+0xD4` by [`pokey_el_enter_state_if_flag_clear_80afd280`].
 pub(crate) const W119_STATE_80B78144: usize = 0x80B7_8144;
-/// State descriptor entered through vtable slot `+0xD4` by [`fn_80afd670`].
+/// State descriptor entered through vtable slot `+0xD4` by [`pokey_el_enter_vacume_state_80afd670`].
 pub(crate) const W119_STATE_80B77FC8: usize = 0x80B7_7FC8;
 /// Main-`dol` descriptor word returned by [`get_w119_const_80afece0`].
 pub(crate) const W119_CONST_80358004: u32 = 0x8035_8004;
@@ -15747,11 +15747,11 @@ pub(crate) const W120_VTABLE_80B580F8: usize = 0x80B5_80F8;
 /// Vtable of the `+0x588` clip-blend sub-object.
 pub(crate) const W120_VTABLE_80B330E0: usize = 0x80B3_30E0;
 
-/// `g3d/choropoo.brres`, the model loaded by [`fn_80abd950`].
+/// `g3d/choropoo.brres`, the model loaded by [`monty_mole_manhole_create_body_model_80abd950`].
 pub(crate) const W120_STR_80B58034: usize = 0x80B5_8034;
 /// `choropoo`, the model node name.
 pub(crate) const W120_STR_80B58048: usize = 0x80B5_8048;
-/// `walk`, the default clip bound by [`fn_80abd950`].
+/// `walk`, the default clip bound by [`monty_mole_manhole_create_body_model_80abd950`].
 pub(crate) const W120_STR_80B58054: usize = 0x80B5_8054;
 /// `manhole`, the node whose frame is cached at `+0x6F0`.
 pub(crate) const W120_STR_80B58060: usize = 0x80B5_8060;
@@ -15825,23 +15825,23 @@ pub(crate) const W120_DAT_80B30168: usize = 0x80B3_0168;
 
 /// Lazy-init byte of the `+0x30..+0x34` angle constants.
 pub(crate) const W120_DAT_80B75948: usize = 0x80B7_5948;
-/// First lazy angle word of [`fn_80abe130`].
+/// First lazy angle word of [`monty_mole_manhole_place_child_and_set_its_speed_80abe130`].
 pub(crate) const W120_DAT_80B75950: usize = 0x80B7_5950;
-/// Second lazy angle word of [`fn_80abe130`].
+/// Second lazy angle word of [`monty_mole_manhole_place_child_and_set_its_speed_80abe130`].
 pub(crate) const W120_DAT_80B75954: usize = 0x80B7_5954;
-/// Third lazy angle word of [`fn_80abe130`].
+/// Third lazy angle word of [`monty_mole_manhole_place_child_and_set_its_speed_80abe130`].
 pub(crate) const W120_DAT_80B75958: usize = 0x80B7_5958;
-/// Fourth lazy angle word of [`fn_80abe130`].
+/// Fourth lazy angle word of [`monty_mole_manhole_place_child_and_set_its_speed_80abe130`].
 pub(crate) const W120_DAT_80B7595C: usize = 0x80B7_595C;
 /// Lazy-init byte of the `+0x60..+0x74` angle constants.
 pub(crate) const W120_DAT_80B75960: usize = 0x80B7_5960;
-/// First lazy angle word of [`fn_80abe630`].
+/// First lazy angle word of [`monty_mole_manhole_try_copy_target_center_80abe630`].
 pub(crate) const W120_DAT_80B75968: usize = 0x80B7_5968;
-/// Second lazy angle word of [`fn_80abe630`].
+/// Second lazy angle word of [`monty_mole_manhole_try_copy_target_center_80abe630`].
 pub(crate) const W120_DAT_80B7596C: usize = 0x80B7_596C;
-/// Third lazy angle word of [`fn_80abe630`].
+/// Third lazy angle word of [`monty_mole_manhole_try_copy_target_center_80abe630`].
 pub(crate) const W120_DAT_80B75970: usize = 0x80B7_5970;
-/// Fourth lazy angle word of [`fn_80abe630`].
+/// Fourth lazy angle word of [`monty_mole_manhole_try_copy_target_center_80abe630`].
 pub(crate) const W120_DAT_80B75974: usize = 0x80B7_5974;
 
 /// `StateID_Hide` entry (`record 0x80B756C8 + 0x10`).
@@ -15857,13 +15857,13 @@ pub(crate) const W120_STATE_80B757D8: usize = 0x80B7_57D8;
 /// `StateID_Disappear` entry (`record 0x80B75808 + 0x10`).
 pub(crate) const W120_STATE_80B75818: usize = 0x80B7_5818;
 
-/// Signed-byte per-side table read by [`fn_80abe630`].
+/// Signed-byte per-side table read by [`monty_mole_manhole_try_copy_target_center_80abe630`].
 /// // unknown: a `main.dol` table; only its byte element size is established.
 pub(crate) const W120_TBL_8042C1A0: usize = 0x8042_C1A0;
 /// `s16` per-side target-angle table read by the throw steps.
 /// // unknown: a `main.dol` table; the entry values are not established here.
 pub(crate) const W120_TBL_8042C1A4: usize = 0x8042_C1A4;
-/// Active-player bit mask tested by [`fn_80abdf80`].
+/// Active-player bit mask tested by [`monty_mole_manhole_find_nearest_front_player_80abdf80`].
 pub(crate) const W120_DAT_80429CA8: usize = 0x8042_9CA8;
 /// Sound-manager pointer slot used by the two sound emitters.
 pub(crate) const W120_DAT_80429D5C: usize = 0x8042_9D5C;
@@ -16242,7 +16242,7 @@ pub(crate) const W123_WORD_8082C47C: u32 = 0x8082_C47C;
 /// tail label `LAB_80a28590` of [`bomhei_write_effect_cell_offset_80a284d0`]'s range, so it is kept raw.
 pub(crate) const W123_WORD_80A28590: u32 = 0x80A2_8590;
 
-/// Shared three-call matrix commit used by [`fn_80a2e450`].
+/// Shared three-call matrix commit used by [`podoboo_update_bubble_matrices_80a2e450`].
 ///
 /// Each pass reloads the actor's three angles and builds the matrix in the
 /// actor's own `+0x7C` matrix (`addi r3,r31,124`), as the original does.
@@ -17418,7 +17418,7 @@ pub(crate) unsafe fn w129_call_f32_6(
     f(f1 as f64, r3, r4, r5, r6, r7, r8)
 }
 
-/// The two-call vtable chain used twelve times by [`fn_80ab5710`]:
+/// The two-call vtable chain used twelve times by [`land_barrel_exchange_bounce_with_other_80ab5710`]:
 /// `obj = (*(base + 0x394))->vt[0x28](base + 0x394)`, then
 /// `(*(u32 *)obj)->vt[0x14](obj, token)`.
 #[inline]
@@ -17459,7 +17459,7 @@ pub(crate) unsafe fn w129_slot_trans_yaw(
     let _ = call1(platform::read_u32(vtable + 0x14) as usize, obj as u32);
 }
 
-/// The grounded variant of [`w129_slot_trans_yaw`] used by [`fn_80aac870`]:
+/// The grounded variant of [`w129_slot_trans_yaw`] used by [`kild_draw_models_at_own_pos_and_angle_80aac870`]:
 /// after the mid-angle rotation it applies the `+0x100` pitch between a `+8`
 /// and a `-8` vertical offset, exactly as the two translation matrices in the
 /// original show.
@@ -21198,10 +21198,10 @@ pub(crate) unsafe fn w144_actor_vcall1(obj: u32, slot: u32, payload: u32) -> u32
 
 // --- 127a. Wave-145 address constants ---------------------------------------
 
-/// `0x80B30DA4`: `1/256`, the angle pre-scale of [`fn_80ae2250`].
+/// `0x80B30DA4`: `1/256`, the angle pre-scale of [`koopa_paratroopa_bob_height_by_sine_80ae2250`].
 pub(crate) const W145_F32_80B30DA4: usize = 0x80B3_0DA4;
 
-/// `0x80B30DA8`: `1.5`, the wing amplitude of [`fn_80ae2250`].
+/// `0x80B30DA8`: `1.5`, the wing amplitude of [`koopa_paratroopa_bob_height_by_sine_80ae2250`].
 pub(crate) const W145_F32_80B30DA8: usize = 0x80B3_0DA8;
 
 /// `0x8005F900`: looks up a player object by slot (`main.dol`).
@@ -22066,7 +22066,7 @@ pub(crate) unsafe fn w148_call_f_u32x2(addr: usize, first: f32, second: u32, thi
 
 /// Runs the `0x80AB1D60` aim step and returns the `0x8015F4F0` verdict.
 ///
-/// [`fn_80ab1d60`] is the same four instructions typed `void`, because the
+/// [`kopone_step_angle_x_toward_direction_80ab1d60`] is the same four instructions typed `void`, because the
 /// export puts no return on it. The original's `r3` after the call is the
 /// interpolator's "arrived" flag, and `0x80AB26A0` uses exactly that, so the
 /// helper reproduces the body and keeps the value the stream still holds.
@@ -22481,7 +22481,7 @@ pub(crate) const W153_F32_80B2D1F4: usize = 0x80B2_D1F4;
 pub(crate) const W153_U32_80358004: u32 = 0x8035_8004;
 
 /// `0x80B54C90`: the three clip names `swim`, `attack_st`, `attack` used by
-/// [`fn_80ab1780`].
+/// [`kopone_set_body_clip_by_index_80ab1780`].
 pub(crate) const W153_U32_80B54C90: usize = 0x80B5_4C90;
 /// `0x80B2FB20`: the matching three loop flags, all `0`.
 pub(crate) const W153_U32_80B2FB20: usize = 0x80B2_FB20;
@@ -24832,12 +24832,12 @@ pub unsafe fn arm_player_slot_80097d30(this: usize, other: usize) -> u32 {
 /// high for the control flow - the mode test, the reload points, the position
 /// build, the `-1` test and the three callees are literal. medium for the
 /// `0x800B3540` role, for the reason recorded above.
-/// Delegates to [`crate::game::player::award_item_score_and_request_delete_80065880`], the canonical owner of this address.
-pub unsafe fn award_item_score_and_request_delete_80065880(this: usize, other: usize, player: u32) -> u32 {
-    // canonical: crate::game::player::award_item_score_and_request_delete_80065880 owns this address.
+/// Delegates to [`crate::game::player::award_score_and_request_delete_80065880`], the canonical owner of this address.
+pub unsafe fn award_score_and_request_delete_80065880(this: usize, other: usize, player: u32) -> u32 {
+    // canonical: crate::game::player::award_score_and_request_delete_80065880 owns this address.
     // note: the third argument is unused by this method; the canonical
     // signature is `(this, item)`.
-    crate::game::player::award_item_score_and_request_delete_80065880(this, other)
+    crate::game::player::award_score_and_request_delete_80065880(this, other)
 }
 // ===========================================================================
 // Wave 233 lane D - next ten untabled methods of the 0x80314060 vtable
@@ -24865,7 +24865,7 @@ pub unsafe fn award_item_score_and_request_delete_80065880(this: usize, other: u
 //
 // The ten bodies measure 1136 bytes. Slot 39 is the `+0xA4` entry wave 232
 // slot 33 calls with `(this, other)`, which fixes its two-argument shape; the
-// same address is also called with only `r3` from `fn_80a9e090` earlier in
+// same address is also called with only `r3` from `kanitama_call_80065970_then_add_8_to_y_80a9e090` earlier in
 // this file, which is a pre-existing argument-count mismatch reported in
 // `work/wave233/laneD_report.md`.
 //
@@ -34536,7 +34536,7 @@ pub unsafe fn get_bits_794_800aed00(this: usize) -> u32 {
 // `0x800AA7F0` kind predicate, 210 always uses `+0x08`. Slots 211 and 212 are
 // empty `bclr` stubs. Slots 213..215 are the `+0x544` motion-node tail calls
 // with the literal ids 1299, 1300 and 1305, i.e. the same 32-byte trampoline as
-// `crate::game::stage::fn_800abb60`'s 1286..1293 family.
+// `crate::game::stage::call_member_544_slot_30_with_id_1286_800abb60`'s 1286..1293 family.
 //
 // Reachability (`work/wave249/laneC_reach.txt`): no direct `b`/`bl`/`bc` in any
 // text segment names one of the ten targets, so every entry is reached only
@@ -34976,7 +34976,7 @@ pub unsafe fn play_sound_1300_80098fb0(this: usize) -> u32 {
 /// Tail-calls the `+0x544` `+0x30` slot with the literal id `1305` (`0x519`).
 ///
 /// [`play_sound_1299_80099020`] with `li r4,0x519`. The gap between this id and 213/214 is
-/// the same `0x506..0x51C` block `crate::game::stage::fn_800abb60`'s family
+/// the same `0x506..0x51C` block `crate::game::stage::call_member_544_slot_30_with_id_1286_800abb60`'s family
 /// uses, so these are more entries of the same motion-message table.
 ///
 /// # Original (untabled)
@@ -35582,7 +35582,7 @@ pub unsafe fn play_sound_entry9_800ab400(this: usize) -> u32 {
 // 12 follow its `bclr`; slot 228 is a lone stub with 12 zero bytes before it
 // and 12 after; slot 227 ends with 8 zero bytes; the 32 bytes after slot 229
 // hold the untabled `+0x544` trampoline `0x800ABB60` (id 1286, already
-// translated as `crate::game::stage::fn_800abb60`), then slot 231's stub and 12
+// translated as `crate::game::stage::call_member_544_slot_30_with_id_1286_800abb60`), then slot 231's stub and 12
 // zero bytes before slot 230; slot 230 ends exactly at tabled slot 232; slot
 // 233 ends with 8 zero bytes; slot 234 is a lone stub with 12 zero bytes before
 // it and 12 after; slot 235 ends with 8 zero bytes, the untabled stub `0x800ABF20`
@@ -42826,7 +42826,7 @@ pub(crate) const W273_FN_802B9280: usize = 0x802B_9280;
 ///
 /// # Confidence
 /// high - the two guards, the free call and the returned receiver are literal.
-pub unsafe fn fn_800987f0(this: usize, release: i32) -> usize {
+pub unsafe fn free_when_flagged_800987f0(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(W273_FN_802B9280, this as u32);
     }

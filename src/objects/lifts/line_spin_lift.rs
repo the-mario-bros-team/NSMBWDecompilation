@@ -331,7 +331,7 @@ pub unsafe fn hide_player_balloon_temporarily_806eac40(state: usize, pad: usize,
 ///
 /// # Confidence
 /// high - all four stores are explicit.
-pub unsafe fn fn_806eac90(state: usize) {
+pub unsafe fn clear_four_bytes_806eac90(state: usize) {
     ActUnk806eab20State::at(state).set_unk_0(0);
     DaLineSpinLiftState::at(state).set_unk_1(0);
     DaLineSpinLiftState::at(state).set_unk_2(0);
@@ -582,7 +582,7 @@ pub unsafe fn notify_line_spin_riders_806eaf80(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806eac90`] on the four words at `+0x5F4..+0x604`.
+/// Calls [`clear_four_bytes_806eac90`] on the four words at `+0x5F4..+0x604`.
 ///
 /// # Safety
 /// `actor` must be writable.
@@ -592,7 +592,7 @@ pub unsafe fn notify_line_spin_riders_806eaf80(actor: usize) {
 pub unsafe fn clear_line_spin_latches_806eb010(actor: usize) {
     let mut state = actor + 0x5F4;
     while state < actor + 0x604 {
-        fn_806eac90(state);
+        clear_four_bytes_806eac90(state);
         state += 4;
     }
 }

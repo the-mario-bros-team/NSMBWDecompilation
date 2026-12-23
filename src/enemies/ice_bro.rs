@@ -245,7 +245,7 @@ pub unsafe fn da_en_ice_bros_c_class_init() -> usize {
 /// # Confidence
 /// high - the matrix extraction, packed argument and guarded store are
 /// explicit.
-pub unsafe fn fn_80a7d5a0(record: usize) {
+pub unsafe fn ice_bro_construct_actor_76_at_spawn_mtx_80a7d5a0(record: usize) {
     let bro = DaEnIceBros::at(record);
     // observed: a global keeps this local's address; it is the original's `r1 + 8`.
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);

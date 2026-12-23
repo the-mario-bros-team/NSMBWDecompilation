@@ -263,7 +263,7 @@ pub unsafe fn return_data_80357bf4_80a35be0() -> u32 {
 /// "not ready" and returns the parent of the first ready child.
 ///
 /// The five unrolled checks plus the self-recursion in the export are the
-/// compiler's form of the loop below, exactly as in [`fn_80ac45d0`].
+/// compiler's form of the loop below, exactly as in [`mechakoopa_find_node_before_matching_link_80ac45d0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a35cd0` at `0x80A35CD0` (224 bytes)

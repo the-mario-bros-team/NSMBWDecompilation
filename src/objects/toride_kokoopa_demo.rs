@@ -49,7 +49,7 @@ pub unsafe fn class_init_80743f50() -> usize {
 }
 
 /// Reads the entry of a seven-halfword stack table selected by the word at `+0x3E0`.
-pub unsafe fn get_field_3e0_0_80744010(actor: usize) -> i32 {
+pub unsafe fn get_table_entry_by_unk_3e0_80744010(actor: usize) -> i32 {
     // observed: the seven halfwords are stored at `r1+8` and `lhax` reads
     // `r1 + 8 + index * 2` with no bounds check.
     let table = crate::platform::GuestLocal::at_frame(8, [0x11u16, 0x2D, 0x2D, 0x2D, 0x2D, 0x28, 0x2D]);
@@ -79,7 +79,7 @@ pub unsafe fn get_field_3e0_0_80744010(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80744750(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80744750(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -110,8 +110,8 @@ pub unsafe fn fn_80744750(state: usize, free: i32) -> usize {
 /// `state` must be null or a live descriptor.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_80744750`].
-pub unsafe fn fn_807447b0(state: usize, free: i32) -> usize {
+/// high - byte-for-byte the same shape as [`destruct_and_free_when_flagged_80744750`].
+pub unsafe fn destruct_and_free_when_flagged_807447b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

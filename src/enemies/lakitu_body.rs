@@ -1,9 +1,9 @@
 //! Unit lakitu_body: class daEnJugemBody_c (src/enemies/lakitu_body.rs), derived from dEn_c (layouts/actor/dEn_c.json); 0x830 bytes, constructed by da_en_jugem_body_c_class_init.
 //! It is the body of a jugem platform: it follows its owner daEnJugem_c (layouts/actor/daEnJugem_c.json) every frame, tilts with the owner's speed and carries one player object at a time.
-//! Class states: Move (update da_en_jugem_body_execute_state_move, wait step fn_80a94bf0) and ThrowActor (initialize da_en_jugem_body_initialize_state_throw_actor, update da_en_jugem_body_execute_state_throw_actor, throw machine fn_80a94eb0).
-//! Other class methods: da_en_jugem_body_do_delete (delete), da_en_jugem_body_hit_callback_yoshi_hip_attk (yoshi hip attack hit callback), da_en_jugem_body_hit_callback_shell (shell hit callback), fn_80a94d10 (lean applied to the carried player).
+//! Class states: Move (update da_en_jugem_body_execute_state_move, wait step lakitu_body_tick_retry_or_throw_if_parent_in_move_80a94bf0) and ThrowActor (initialize da_en_jugem_body_initialize_state_throw_actor, update da_en_jugem_body_execute_state_throw_actor, throw machine lakitu_body_throw_state_machine_80a94eb0).
+//! Other class methods: da_en_jugem_body_do_delete (delete), da_en_jugem_body_hit_callback_yoshi_hip_attk (yoshi hip attack hit callback), da_en_jugem_body_hit_callback_shell (shell hit callback), lakitu_body_set_target_lean_if_contact_80a94d10 (lean applied to the carried player).
 //! The word "jugem" comes from the model and clip strings; the cloud reading is inferred from the owner's name, not from the code.
-//! Start with da_en_jugem_body_c_class_init (construction), then da_en_jugem_body_execute_state_move and da_en_jugem_body_execute_state_throw_actor (per frame), then fn_80a94eb0 (throw machine).
+//! Start with da_en_jugem_body_c_class_init (construction), then da_en_jugem_body_execute_state_move and da_en_jugem_body_execute_state_throw_actor (per frame), then lakitu_body_throw_state_machine_80a94eb0 (throw machine).
 
 #![allow(unused_imports)]
 
@@ -72,8 +72,8 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A9_47F0u32), || fn_80a947f0(actor));
-    fn_80a950c0(actor);
+    platform::in_frame(rel(0x80A9_47F0u32), || lakitu_body_snap_to_owner_or_delete_80a947f0(actor));
+    lakitu_body_set_four_cc_floats_from_scale_80a950c0(actor);
 
     if jugem.alt_form() == 1 {
         let owner = call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
@@ -112,7 +112,7 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
         call1(D_CC_ENTRY, act.cc().addr);
     }
 
-    if platform::in_frame(rel(0x80A9_4BF0u32), || fn_80a94bf0(actor)) != 0 {
+    if platform::in_frame(rel(0x80A9_4BF0u32), || lakitu_body_tick_retry_or_throw_if_parent_in_move_80a94bf0(actor)) != 0 {
         call1(
             vmethod(jugem.model_addr() as usize, 0, 0x1C),
             jugem.model_addr(),
@@ -140,7 +140,7 @@ pub unsafe fn da_en_jugem_body_execute_state_move(actor: usize) {
 /// high - the clip index and the clear are explicit.
 pub unsafe fn da_en_jugem_body_initialize_state_throw_actor(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
-    platform::in_frame(rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 1));
+    platform::in_frame(rel(0x80A9_4AD0u32), || lakitu_body_set_throw_clip_80a94ad0(actor, 1));
     jugem.set_attached(0);
 }
 
@@ -156,7 +156,7 @@ pub unsafe fn da_en_jugem_body_initialize_state_throw_actor(actor: usize) {
 /// * `actor` - `jugem` object in the `throw_st` state.
 ///
 /// # Side effects
-/// Runs [`fn_80a947f0`] and [`fn_80a94eb0`], then the `+0x74C` animation.
+/// Runs [`lakitu_body_snap_to_owner_or_delete_80a947f0`] and [`lakitu_body_throw_state_machine_80a94eb0`], then the `+0x74C` animation.
 ///
 /// # Safety
 /// The owner and both holders must be valid.
@@ -165,8 +165,8 @@ pub unsafe fn da_en_jugem_body_initialize_state_throw_actor(actor: usize) {
 /// high - the three calls are explicit.
 pub unsafe fn da_en_jugem_body_execute_state_throw_actor(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
-    platform::in_frame(rel(0x80A9_47F0u32), || fn_80a947f0(actor));
-    platform::in_frame(rel(0x80A9_4EB0u32), || fn_80a94eb0(actor));
+    platform::in_frame(rel(0x80A9_47F0u32), || lakitu_body_snap_to_owner_or_delete_80a947f0(actor));
+    platform::in_frame(rel(0x80A9_4EB0u32), || lakitu_body_throw_state_machine_80a94eb0(actor));
     call1(
         vmethod(jugem.model_addr() as usize, 0, 0x1C),
         jugem.model_addr(),
@@ -249,7 +249,7 @@ pub unsafe fn da_en_jugem_body_c_class_init() -> usize {
 /// Always `1`.
 ///
 /// # Side effects
-/// Runs [`fn_80a94b70`].
+/// Runs [`lakitu_body_delete_carried_object_80a94b70`].
 ///
 /// # Safety
 /// `actor` must be the live `jugem` object.
@@ -258,7 +258,7 @@ pub unsafe fn da_en_jugem_body_c_class_init() -> usize {
 /// medium - the constant return is explicit; the receiver is recovered from
 /// the callee signature.
 pub unsafe fn da_en_jugem_body_do_delete(actor: usize) -> u32 {
-    platform::in_frame(rel(0x80A9_4B70u32), || fn_80a94b70(actor));
+    platform::in_frame(rel(0x80A9_4B70u32), || lakitu_body_delete_carried_object_80a94b70(actor));
     1
 }
 
@@ -283,7 +283,7 @@ pub unsafe fn da_en_jugem_body_do_delete(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both calls, their argument order and the state switch are explicit.
-pub unsafe fn fn_80a93fb0(actor: usize) {
+pub unsafe fn lakitu_body_add_owner_score_and_enemy_down_then_switch_80a93fb0(actor: usize) {
     let act = DActor::at(actor);
     if (act.owner_player() as u8) != 0xFF {
         // observed: r6 (`+0x38D`, `extsb`) is left set; the callee reads it.
@@ -329,7 +329,7 @@ pub unsafe fn fn_80a93fb0(actor: usize) {
 /// explicit.
 pub unsafe fn da_en_jugem_body_hit_callback_yoshi_hip_attk(actor: usize, first: u32, second: u32) {
     let act = DActor::at(actor);
-    platform::in_frame(rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 4));
+    platform::in_frame(rel(0x80A9_4AD0u32), || lakitu_body_set_throw_clip_80a94ad0(actor, 4));
     call1(D_CC_RELEASE, act.cc().addr);
     call3(D_EN_HIT_CALLBACK_YOSHI_HIP_ATTK, actor as u32, first, second);
 }
@@ -353,7 +353,7 @@ pub unsafe fn da_en_jugem_body_hit_callback_yoshi_hip_attk(actor: usize, first: 
 ///
 /// # Confidence
 /// high - the owner query and all nine copies are explicit.
-pub unsafe fn fn_80a947f0(actor: usize) {
+pub unsafe fn lakitu_body_snap_to_owner_or_delete_80a947f0(actor: usize) {
     let body = DBaseActor::at(actor);
     let owner = call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
     if owner == 0 {
@@ -392,7 +392,7 @@ pub unsafe fn fn_80a947f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the asset strings, ids, stores and helper calls are explicit.
-pub unsafe fn fn_80a949b0(actor: usize) {
+pub unsafe fn lakitu_body_load_model_and_wait_anm_80a949b0(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -475,7 +475,7 @@ pub unsafe fn fn_80a949b0(actor: usize) {
 /// # Confidence
 /// high - the table lookup, the loop-flag lookup and the three calls are
 /// explicit; the clip strings are read from the REL image.
-pub unsafe fn fn_80a94ad0(actor: usize, index: u32) {
+pub unsafe fn lakitu_body_set_throw_clip_80a94ad0(actor: usize, index: u32) {
     let jugem = DaEnJugemBody::at(actor);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         jugem.model_file_addr(),
@@ -523,7 +523,7 @@ pub unsafe fn fn_80a94ad0(actor: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the guard, both identical arms and the clear are explicit.
-pub unsafe fn fn_80a94b70(actor: usize) {
+pub unsafe fn lakitu_body_delete_carried_object_80a94b70(actor: usize) {
     let jugem = DaEnJugemBody::at(actor);
     let handle = jugem.carried_id();
     if handle == 0 {
@@ -569,7 +569,7 @@ pub unsafe fn fn_80a94b70(actor: usize) {
 /// # Confidence
 /// medium - the state test and the timer arithmetic are explicit; the
 /// `0x8006CF10` result range is only known from the `4` comparison.
-pub unsafe fn fn_80a94bf0(actor: usize) -> u32 {
+pub unsafe fn lakitu_body_tick_retry_or_throw_if_parent_in_move_80a94bf0(actor: usize) -> u32 {
     let jugem = DaEnJugemBody::at(actor);
     let fbase = FBase::at(actor);
     let owner = call1(F_BASE_GET_CONNECT_PARENT, actor as u32) as usize;
@@ -647,7 +647,7 @@ pub unsafe fn fn_80a94bf0(actor: usize) -> u32 {
 /// medium - the state flow is explicit and every call is kept by address, but
 /// the two spawn helpers have damaged exports and `0x80A94D10` is not
 /// modelled.
-pub unsafe fn fn_80a94eb0(actor: usize) -> u32 {
+pub unsafe fn lakitu_body_throw_state_machine_80a94eb0(actor: usize) -> u32 {
     let jugem = DaEnJugemBody::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -677,7 +677,7 @@ pub unsafe fn fn_80a94eb0(actor: usize) -> u32 {
 
         if call1(FANM_IS_STOP, jugem.anm_addr()) != 0 {
             jugem.set_wait_timer(0xF as i32);
-            platform::in_frame(rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 2));
+            platform::in_frame(rel(0x80A9_4AD0u32), || lakitu_body_set_throw_clip_80a94ad0(actor, 2));
             return 0;
         }
     } else if state == 2 {
@@ -687,7 +687,7 @@ pub unsafe fn fn_80a94eb0(actor: usize) -> u32 {
         }
         if jugem.wait_timer() == 0 {
             jugem.set_attached(0);
-            platform::in_frame(rel(0x80A9_4AD0u32), || fn_80a94ad0(actor, 3));
+            platform::in_frame(rel(0x80A9_4AD0u32), || lakitu_body_set_throw_clip_80a94ad0(actor, 3));
         }
     } else if state == 3 {
         let frame = call1_ret_f32(BANM_GET_FRAME, jugem.anm_addr()) as f64;
@@ -741,7 +741,7 @@ pub unsafe fn fn_80a94eb0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the four products are explicit.
-pub unsafe fn fn_80a950c0(actor: usize) {
+pub unsafe fn lakitu_body_set_four_cc_floats_from_scale_80a950c0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let x = body.scale().x();
@@ -771,7 +771,7 @@ pub unsafe fn fn_80a950c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single read-modify-write is explicit.
-pub unsafe fn set_x_80a95120(actor: usize) {
+pub unsafe fn rotate_angle_x_by_minus_44c_80a95120(actor: usize) {
     let body = DBaseActor::at(actor);
     let pitch = body.angle().x();
     body.angle().set_x((pitch.wrapping_sub(0x44C)) as i16);
@@ -910,7 +910,7 @@ pub unsafe fn return_data_80357bb4_80a95a70() -> u32 {
 ///
 /// # Confidence
 /// high - the five-step nesting and the recursive tail are explicit.
-pub unsafe fn fn_80a95b60(node: usize) -> usize {
+pub unsafe fn lakitu_body_find_node_before_matching_link_80a95b60(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let owner = ChainNode::at(current).child() as usize;
@@ -919,7 +919,7 @@ pub unsafe fn fn_80a95b60(node: usize) -> usize {
         }
         current = owner;
     }
-    platform::in_frame(rel(0x80A9_5B60u32), || fn_80a95b60(current))
+    platform::in_frame(rel(0x80A9_5B60u32), || lakitu_body_find_node_before_matching_link_80a95b60(current))
 }
 
 /// Compares the part of an object's name after the colon with a given name. It returns true when
@@ -1035,9 +1035,9 @@ pub unsafe fn s_f_state_id_da_en_jugem_body_finalize_state(param_1: u32, param_2
 ///
 /// # Confidence
 /// medium - every constant and store is literal and the single `qr3` site is
-/// the negated angle; the meaning of `fn_80a92320`'s first output is
+/// the negated angle; the meaning of `lakitu_search_near_player_write_two_words_80a92320`'s first output is
 /// `// inferred:` from the two comparison thresholds.
-pub unsafe fn fn_80a94d10(this: usize, target: usize) {
+pub unsafe fn lakitu_body_set_target_lean_if_contact_80a94d10(this: usize, target: usize) {
     let body = DBaseActor::at(this);
     let zero = ro_f32(F_0_3);
     let mut first = GuestLocal::new([0u32; 2]);
@@ -1045,7 +1045,7 @@ pub unsafe fn fn_80a94d10(this: usize, target: usize) {
     write_f32(first.as_mut_ptr() as usize, zero);
     write_f32(second.as_mut_ptr() as usize, zero);
 
-    let contact = platform::in_frame(rel(0x80A9_2320u32), || fn_80a92320(
+    let contact = platform::in_frame(rel(0x80A9_2320u32), || lakitu_search_near_player_write_two_words_80a92320(
         this,
         first.as_mut_ptr() as usize,
         second.as_mut_ptr() as usize,

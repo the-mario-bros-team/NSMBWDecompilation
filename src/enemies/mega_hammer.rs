@@ -304,7 +304,7 @@ pub unsafe fn s_f_state_id_da_mega_hammer_finalize_state(interface: usize, objec
 ///
 /// # Confidence
 /// high - both strings and every store are explicit.
-pub unsafe fn fn_806f46a0(actor: usize) {
+pub unsafe fn mega_hammer_load_brres_and_bind_model_806f46a0(actor: usize) {
     // unknown: 0x800DF180 is the main.dol BRRES loader.
     let resource = abi_call3!(
         0x800D_F180,
@@ -352,7 +352,7 @@ pub unsafe fn fn_806f46a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the copy and the three calls are explicit.
-pub unsafe fn fn_806f48a0(actor: usize, source: usize) {
+pub unsafe fn mega_hammer_copy_matrix_and_apply_806f48a0(actor: usize, source: usize) {
     let mut index = 0usize;
     while index < 12 {
         platform::write_u32(

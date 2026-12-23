@@ -297,7 +297,7 @@ pub unsafe fn cheep_cheep_flying_spawner_release_if_no_player_match_8074d940(act
 ///
 /// # Confidence
 /// high - the two loads and the subtraction are literal.
-pub unsafe fn get_field_38_0_8074d9d0() -> f64 {
+pub unsafe fn get_scene_field_38_minus_camera_ref_8074d9d0() -> f64 {
     (platform::read_f32(platform::read_u32(0x8042_9E00) as usize + 0x38)
         - platform::read_f32(platform::read_u32(0x8042_9DD0) as usize + 0x8FEA8)) as f64
 }

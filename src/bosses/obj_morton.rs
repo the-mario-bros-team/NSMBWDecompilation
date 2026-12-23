@@ -981,7 +981,7 @@ pub unsafe fn da_obj_morton_c_class_init() -> usize {
 /// # Confidence
 /// high - the null guard, the `0x8015_F800`/`0x802B_9280` pair and the
 /// `free > 0` test are literal, and the body is byte-for-byte the registered
-/// state-destructor template already translated as [`fn_80650980`] and
+/// state-destructor template already translated as [`destruct_and_free_when_flagged_80650980`] and
 /// [`destroy_state_object_80714150`].
 pub unsafe fn destroy_registered_object_80717960(object: usize, free: i32) -> usize {
     if object != 0 {

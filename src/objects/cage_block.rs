@@ -236,7 +236,7 @@ pub unsafe fn destroy_cage_block_80668840(actor: usize, free: i32) -> usize {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_80668ca0(this: usize, count: u32) -> usize {
+pub unsafe fn free_when_flagged_80668ca0(this: usize, count: u32) -> usize {
     // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
     if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);

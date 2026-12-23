@@ -509,7 +509,7 @@ pub unsafe fn destroy_arrow_state_object_80601be0(state: usize, free: i32) -> us
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`free_block_when_count_positive_80600a90`] except the `bl` displacement
+/// high - identical to [`free_object_when_flagged_80600a90`] except the `bl` displacement
 /// (`0x4BCB754D`).
 pub unsafe fn free_object_when_flagged_80601d10(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
@@ -657,7 +657,7 @@ pub unsafe fn construct_char_change_select_80600890(actor: usize) -> usize {
 /// # Confidence
 /// high - the two guards, the call and the `mr r3,r31` return are literal; the
 /// callee is the same `0x802B9280` free entry used by [`delete_state_80681480`].
-pub unsafe fn free_block_when_count_positive_80600990(this: usize, count: i32) -> usize {
+pub unsafe fn free_object_when_flagged_80600990(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         // unknown: 0x802B9280(this, count) frees the allocation.
         abi_call2!(0x802B_9280, this, count as u32);
@@ -667,7 +667,7 @@ pub unsafe fn free_block_when_count_positive_80600990(this: usize, count: i32) -
 
 /// Conditionally frees an object and returns it (delete wrapper 2 of 5).
 ///
-/// Byte-identical to [`free_block_when_count_positive_80600990`] apart from the relocated branch word.
+/// Byte-identical to [`free_object_when_flagged_80600990`] apart from the relocated branch word.
 ///
 /// # Original
 /// - Ghidra: `FUN_806009d0` at `0x806009D0` (64 bytes)
@@ -688,8 +688,8 @@ pub unsafe fn free_block_when_count_positive_80600990(this: usize, count: i32) -
 /// `this` must be null or an allocation owned by this allocator.
 ///
 /// # Confidence
-/// high - instruction-identical to [`free_block_when_count_positive_80600990`].
-pub unsafe fn free_block_when_count_positive_806009d0(this: usize, count: i32) -> usize {
+/// high - instruction-identical to [`free_object_when_flagged_80600990`].
+pub unsafe fn free_object_when_flagged_806009d0(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count as u32);
     }
@@ -698,7 +698,7 @@ pub unsafe fn free_block_when_count_positive_806009d0(this: usize, count: i32) -
 
 /// Conditionally frees an object and returns it (delete wrapper 3 of 5).
 ///
-/// Byte-identical to [`free_block_when_count_positive_80600990`] apart from the relocated branch word.
+/// Byte-identical to [`free_object_when_flagged_80600990`] apart from the relocated branch word.
 ///
 /// # Original
 /// - Ghidra: `FUN_80600a10` at `0x80600A10` (64 bytes)
@@ -719,8 +719,8 @@ pub unsafe fn free_block_when_count_positive_806009d0(this: usize, count: i32) -
 /// `this` must be null or an allocation owned by this allocator.
 ///
 /// # Confidence
-/// high - instruction-identical to [`free_block_when_count_positive_80600990`].
-pub unsafe fn free_block_when_count_positive_80600a10(this: usize, count: i32) -> usize {
+/// high - instruction-identical to [`free_object_when_flagged_80600990`].
+pub unsafe fn free_object_when_flagged_80600a10(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count as u32);
     }
@@ -729,7 +729,7 @@ pub unsafe fn free_block_when_count_positive_80600a10(this: usize, count: i32) -
 
 /// Conditionally frees an object and returns it (delete wrapper 4 of 5).
 ///
-/// Byte-identical to [`free_block_when_count_positive_80600990`] apart from the relocated branch word.
+/// Byte-identical to [`free_object_when_flagged_80600990`] apart from the relocated branch word.
 ///
 /// # Original
 /// - Ghidra: `FUN_80600a50` at `0x80600A50` (64 bytes)
@@ -750,8 +750,8 @@ pub unsafe fn free_block_when_count_positive_80600a10(this: usize, count: i32) -
 /// `this` must be null or an allocation owned by this allocator.
 ///
 /// # Confidence
-/// high - instruction-identical to [`free_block_when_count_positive_80600990`].
-pub unsafe fn free_block_when_count_positive_80600a50(this: usize, count: i32) -> usize {
+/// high - instruction-identical to [`free_object_when_flagged_80600990`].
+pub unsafe fn free_object_when_flagged_80600a50(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count as u32);
     }
@@ -760,7 +760,7 @@ pub unsafe fn free_block_when_count_positive_80600a50(this: usize, count: i32) -
 
 /// Conditionally frees an object and returns it (delete wrapper 5 of 5).
 ///
-/// Byte-identical to [`free_block_when_count_positive_80600990`] apart from the relocated branch word.
+/// Byte-identical to [`free_object_when_flagged_80600990`] apart from the relocated branch word.
 ///
 /// # Original
 /// - Ghidra: `FUN_80600a90` at `0x80600A90` (64 bytes)
@@ -781,8 +781,8 @@ pub unsafe fn free_block_when_count_positive_80600a50(this: usize, count: i32) -
 /// `this` must be null or an allocation owned by this allocator.
 ///
 /// # Confidence
-/// high - instruction-identical to [`free_block_when_count_positive_80600990`].
-pub unsafe fn free_block_when_count_positive_80600a90(this: usize, count: i32) -> usize {
+/// high - instruction-identical to [`free_object_when_flagged_80600990`].
+pub unsafe fn free_object_when_flagged_80600a90(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count as u32);
     }
@@ -810,7 +810,7 @@ pub unsafe fn free_block_when_count_positive_80600a90(this: usize, count: i32) -
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`free_block_when_count_positive_80600a90`] except the `bl` displacement
+/// high - identical to [`free_object_when_flagged_80600a90`] except the `bl` displacement
 /// (`0x4BCB878D`); the data word at `0x807D0FC0` opens the record
 /// `{0x80600AD0, 0x80601610, 0x80601670, 0}`.
 pub unsafe fn free_object_when_flagged_80600ad0(this: usize, free: i32) -> usize {
@@ -823,7 +823,7 @@ pub unsafe fn free_object_when_flagged_80600ad0(this: usize, free: i32) -> usize
 /// Destroys the embedded member at `+0x18`, then optionally releases the block.
 ///
 /// Belongs to the same registration family as the release-only wrappers
-/// [`free_block_when_count_positive_80600990`]..[`free_object_when_flagged_80600ad0`]; unlike those it first runs the `+0x18`
+/// [`free_object_when_flagged_80600990`]..[`free_object_when_flagged_80600ad0`]; unlike those it first runs the `+0x18`
 /// sub-object teardown.
 ///
 /// # Original

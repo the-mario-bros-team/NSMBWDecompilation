@@ -347,7 +347,7 @@ pub unsafe fn sink_until_below_water_80691ca0(actor: usize) -> bool {
 /// # Confidence
 /// high - both calls are literal; `0x80691D20` is the `GQR` conversion body
 /// and is invoked by address (see the coverage doc).
-pub unsafe fn call_indirect_80691f30(actor: usize) {
+pub unsafe fn call_member_394_slot10_then_80691d20_80691f30(actor: usize) {
     vmethod0(actor + 0x394, 0x10);
     abi_call1!(crate::platform::rel(0x8069_1D20), actor);
 }

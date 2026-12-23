@@ -448,7 +448,7 @@ pub unsafe fn da_foo_ball_execute_state_fall_wait(this: usize) {
 ///
 /// # Confidence
 /// high - the comma expression, both calls and the returned pointer are literal;
-/// the same shape as the wave-122 [`fn_806d1670`] family with the interface
+/// the same shape as the wave-122 [`free_when_flagged_806d1670`] family with the interface
 /// teardown included.
 pub unsafe fn foo_ball_release_teardown(object: usize, free: i32) -> usize {
     if object != 0 {

@@ -1893,7 +1893,7 @@ pub unsafe fn enter_sub_player_state_five_8077fb20(actor: usize) {
 ///
 /// # Confidence
 /// high - the two stores are literal.
-pub unsafe fn set_field_1d0_8077fd50(actor: usize) {
+pub unsafe fn set_fields_1d0_18c_8077fd50(actor: usize) {
     let sub_player = DaWmSubPlayer::at(actor);
     sub_player.set_unk_1d0(0xC);
     sub_player.set_unk_18c(0);

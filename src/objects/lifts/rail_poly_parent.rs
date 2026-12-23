@@ -231,7 +231,7 @@ pub unsafe fn destroy_state_id_80aee6d0(this: usize, free_count: i32) -> usize {
 /// medium - the receiver chain, the `lwzu` write-back and the `li r3,1` are
 /// literal, but slot `+0x10`'s argument list is not established: the port
 /// passes only the receiver and cannot model the original's live `r4..r10`.
-pub unsafe fn fn_80aedc90(this: usize) -> u32 {
+pub unsafe fn call_member_394_slot_10_80aedc90(this: usize) -> u32 {
     let sub = this + DActorMultiState::OFFSET_STATE_MGR;
     // observed: `lwzu r12,0x394(r3)` loads the pointer and leaves r3 = this+0x394.
     let object = ActUnk80aedb90Sub::at(sub).unk_0() as usize;

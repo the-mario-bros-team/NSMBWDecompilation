@@ -2,7 +2,7 @@
 //!
 //! States: `Wait` fires on a delay ([`da_en_kild_execute_state_wait`]); `Slide` is the cannon whose barrel moves down
 //! and up ([`da_en_kild_initialize_state_slide`], [`da_en_kild_execute_state_slide`]); `Fall` breaks it into sections that tumble away
-//! ([`da_en_kild_initialize_state_fall`], [`da_en_kild_execute_state_fall`]). Start at [`fn_80aabef0`] (models), then [`fn_80aad010`]
+//! ([`da_en_kild_initialize_state_fall`], [`da_en_kild_execute_state_fall`]). Start at [`kild_create_models_by_size_type_80aabef0`] (models), then [`kild_try_fire_shot_80aad010`]
 //! (firing).
 //!
 //! `size_type` 1 is built from `segment_count` sections, 2 has one, anything else is the
@@ -75,9 +75,9 @@ unsafe fn angle_words(angle: Ang3) -> [u16; 3] {
     [angle.x() as u16, angle.y() as u16, angle.z() as u16]
 }
 
-/// `executeState_Wait`: tries to fire ([`fn_80aad010`]) and, when a shot came out, arms `timer_0`
+/// `executeState_Wait`: tries to fire ([`kild_try_fire_shot_80aad010`]) and, when a shot came out, arms `timer_0`
 /// with
-/// 32 frames; then ticks the shot animation ([`fn_80aad6d0`]).
+/// 32 frames; then ticks the shot animation ([`kild_step_shot_anim_if_in_flight_80aad6d0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80aad770` at `0x80AAD770` (68 bytes)
@@ -94,15 +94,15 @@ unsafe fn angle_words(angle: Ang3) -> [u16; 3] {
 /// Writes `+0x500 = 0x20` when a shot was spawned and runs the holder tick.
 ///
 /// # Safety
-/// Same requirements as [`fn_80aad010`].
+/// Same requirements as [`kild_try_fire_shot_80aad010`].
 ///
 /// # Confidence
 /// high - the call order, return test and store are literal.
 pub unsafe fn da_en_kild_execute_state_wait(actor: usize) {
-    if platform::in_frame(rel(0x80AA_D010u32), || fn_80aad010(actor)) != 0 {
+    if platform::in_frame(rel(0x80AA_D010u32), || kild_try_fire_shot_80aad010(actor)) != 0 {
         DEn::at(actor).set_timer_0(0x20);
     }
-    platform::in_frame(rel(0x80AA_D6D0u32), || fn_80aad6d0(actor));
+    platform::in_frame(rel(0x80AA_D6D0u32), || kild_step_shot_anim_if_in_flight_80aad6d0(actor));
 }
 
 /// `initializeState_Slide`: snapshots the actor's position and scale for the section under the
@@ -122,7 +122,7 @@ pub unsafe fn da_en_kild_execute_state_wait(actor: usize) {
 ///
 /// # Side effects
 /// Writes six words at `+0xDC8`, `+0xE2C` and the fields touched by
-/// [`fn_80aacd20`].
+/// [`kild_set_snapshot_y_and_scale_80aacd20`].
 ///
 /// # Safety
 /// `actor` must be live through `+0xE2C`.
@@ -138,7 +138,7 @@ pub unsafe fn da_en_kild_initialize_state_slide(actor: usize) {
     kild.snapshot_scale().set_x(DBaseActor::at(actor).scale().x());
     kild.snapshot_scale().set_y(DBaseActor::at(actor).scale().y());
     kild.snapshot_scale().set_z(DBaseActor::at(actor).scale().z());
-    fn_80aacd20(actor);
+    kild_set_snapshot_y_and_scale_80aacd20(actor);
     kild.set_slide_wait(2);
 }
 
@@ -226,9 +226,9 @@ pub unsafe fn da_en_kild_execute_state_slide(actor: usize) {
         kild.height() as f64,
         kild.lift_collision_addr(),
     );
-    fn_80aacd20(actor);
+    kild_set_snapshot_y_and_scale_80aacd20(actor);
     kild.set_launch_latch(0);
-    platform::in_frame(rel(0x80AA_D6D0u32), || fn_80aad6d0(actor));
+    platform::in_frame(rel(0x80AA_D6D0u32), || kild_step_shot_anim_if_in_flight_80aad6d0(actor));
 }
 
 // --- 128c.6 `0x80AAD9B0` `daEnKild_c` segment fan ----------------------------
@@ -361,10 +361,10 @@ pub unsafe fn da_en_kild_execute_state_fall(this: usize) {
 
     kild.set_body_speed_x(kild.body_speed_x() + seed);
     kild.set_base_speed_x(kild.base_speed_x() + seed);
-    if fn_80aad680(kild.body_speed_x() as f64, this) != 0 {
+    if kild_is_value_ge_zero_side0_else_le_zero_80aad680(kild.body_speed_x() as f64, this) != 0 {
         kild.set_body_speed_x(zero);
     }
-    if fn_80aad680(kild.base_speed_x() as f64, this) != 0 {
+    if kild_is_value_ge_zero_side0_else_le_zero_80aad680(kild.base_speed_x() as f64, this) != 0 {
         kild.set_base_speed_x(zero);
     }
 
@@ -392,7 +392,7 @@ pub unsafe fn da_en_kild_execute_state_fall(this: usize) {
         let velocity = kild.segment_speed(index);
         let sway = velocity.x() + seed;
         velocity.set_x(sway);
-        if fn_80aad680(sway as f64, this) != 0 {
+        if kild_is_value_ge_zero_side0_else_le_zero_80aad680(sway as f64, this) != 0 {
             velocity.set_x(zero);
         }
         let speed = velocity.y() - decay;
@@ -514,7 +514,7 @@ pub unsafe fn s_f_state_id_da_en_kild_finalize_state(param_1: u32, param_2: u32)
 /// # Confidence
 /// high - the three-way switch, the guard constant and both holder calls are
 /// literal.
-pub unsafe fn fn_80aabef0(this: usize) {
+pub unsafe fn kild_create_models_by_size_type_80aabef0(this: usize) {
     let kild = DaEnKild::at(this);
     call5(
         FN_800690C0,
@@ -525,11 +525,11 @@ pub unsafe fn fn_80aabef0(this: usize) {
         0x20,
     );
     if kild.size_type() == 1 {
-        platform::in_frame(rel(0x80AA_BF70u32), || fn_80aabf70(this));
+        platform::in_frame(rel(0x80AA_BF70u32), || kild_create_segmented_models_80aabf70(this));
     } else if kild.size_type() == 2 {
-        platform::in_frame(rel(0x80AA_C110u32), || fn_80aac110(this));
+        platform::in_frame(rel(0x80AA_C110u32), || kild_create_single_segment_models_80aac110(this));
     } else {
-        platform::in_frame(rel(0x80AA_C270u32), || fn_80aac270(this));
+        platform::in_frame(rel(0x80AA_C270u32), || kild_create_top_model_and_shot_anim_80aac270(this));
     }
     call1(FN_800690E0, kild.allocator_addr());
 }
@@ -559,7 +559,7 @@ pub unsafe fn fn_80aabef0(this: usize) {
 /// # Confidence
 /// medium - every asset name, offset and call is literal; the element stride is
 /// read from the constructor of the class.
-pub unsafe fn fn_80aabf70(this: usize) {
+pub unsafe fn kild_create_segmented_models_80aabf70(this: usize) {
     let kild = DaEnKild::at(this);
 
     let model = call3(
@@ -670,7 +670,7 @@ pub unsafe fn fn_80aabf70(this: usize) {
 /// # Confidence
 /// medium - every asset name and call is literal; the `0x25` length word is
 /// reproduced as printed.
-pub unsafe fn fn_80aac110(this: usize) {
+pub unsafe fn kild_create_single_segment_models_80aac110(this: usize) {
     let kild = DaEnKild::at(this);
 
     let model = call3(
@@ -768,7 +768,7 @@ pub unsafe fn fn_80aac110(this: usize) {
 /// # Confidence
 /// medium - every asset name, offset and call is literal; the missing
 /// `0x80064BD0` finish call is reproduced as printed.
-pub unsafe fn fn_80aac270(this: usize) {
+pub unsafe fn kild_create_top_model_and_shot_anim_80aac270(this: usize) {
     let kild = DaEnKild::at(this);
     let model = call3(
         FN_800DF180,
@@ -845,7 +845,7 @@ pub unsafe fn fn_80aac270(this: usize) {
 ///
 /// # Confidence
 /// high - every field, constant and matrix call is literal in the export.
-pub unsafe fn fn_80aacc00(actor: usize) {
+pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let kild = DaEnKild::at(actor);
     let mut position = GuestLocal::new([
@@ -938,7 +938,7 @@ pub unsafe fn fn_80aacc00(actor: usize) {
 ///
 /// # Confidence
 /// high - the two stores and the `32.0`/`0.0625` factors are literal.
-pub unsafe fn fn_80aacd20(actor: usize) {
+pub unsafe fn kild_set_snapshot_y_and_scale_80aacd20(actor: usize) {
     let kild = DaEnKild::at(actor);
     let base = ro_f32(F32_32);
     kild.snapshot_pos().set_y(DBaseActor::at(actor).pos().y());
@@ -968,7 +968,7 @@ pub unsafe fn fn_80aacd20(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and every comparison are literal.
-pub unsafe fn fn_80aacd50(actor: usize) -> u32 {
+pub unsafe fn kild_is_within_screen_band_80aacd50(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let kild = DaEnKild::at(actor);
     // `lwz r6,0x80429E00`: the fields are read through the scene pointer.
@@ -1013,7 +1013,7 @@ pub unsafe fn fn_80aacd50(actor: usize) -> u32 {
 /// # Confidence
 /// high - the two passes and the `+0x28` stride are literal, and the flattened
 /// loop covers the same twenty words.
-pub unsafe fn fn_80aace90(actor: usize) -> i32 {
+pub unsafe fn kild_find_free_shot_slot_80aace90(actor: usize) -> i32 {
     let kild = DaEnKild::at(actor);
     for slot in 0..20 {
         if platform::read_u32(kild.shots_addr() as usize + slot * 4) == 0 {
@@ -1044,7 +1044,7 @@ pub unsafe fn fn_80aace90(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the loop bound and the release test are literal.
-pub unsafe fn fn_80aacfa0(actor: usize) {
+pub unsafe fn kild_clear_dead_shot_handles_80aacfa0(actor: usize) {
     let kild = DaEnKild::at(actor);
     for slot in 0..0x14 {
         // `lwz r3,0xB44(r30)`: the table starts at `+0xB44`.
@@ -1089,7 +1089,7 @@ pub unsafe fn fn_80aacfa0(actor: usize) {
 /// `0x80AAA3E0`/`0x80AAA480` callees are truncated in the export and are
 /// called by address, and the `2^52` pairs are modelled as the same
 /// integer-to-double bias the rest of the file uses.
-pub unsafe fn fn_80aad010(actor: usize) -> u32 {
+pub unsafe fn kild_try_fire_shot_80aad010(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let kild = DaEnKild::at(actor);
     if DEn::at(actor).timer_0() != 0 {
@@ -1106,11 +1106,11 @@ pub unsafe fn fn_80aad010(actor: usize) -> u32 {
     if kild.shot_delay() != 0 {
         return 0;
     }
-    if fn_80aacd50(actor) == 0 {
+    if kild_is_within_screen_band_80aacd50(actor) == 0 {
         return 0;
     }
 
-    let slot = fn_80aace90(actor);
+    let slot = kild_find_free_shot_slot_80aace90(actor);
     if slot == -1 {
         return 0;
     }
@@ -1309,7 +1309,7 @@ pub unsafe fn fn_80aad010(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both comparisons and the threshold word are literal.
-pub unsafe fn fn_80aad680(value: f64, actor: usize) -> u32 {
+pub unsafe fn kild_is_value_ge_zero_side0_else_le_zero_80aad680(value: f64, actor: usize) -> u32 {
     let kild = DaEnKild::at(actor);
     let threshold = ro_f32(ZERO) as f64;
     if kild.side() == 0 {
@@ -1342,7 +1342,7 @@ pub unsafe fn fn_80aad680(value: f64, actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the timer test and the virtual slot are literal.
-pub unsafe fn fn_80aad6d0(actor: usize) {
+pub unsafe fn kild_step_shot_anim_if_in_flight_80aad6d0(actor: usize) {
     let kild = DaEnKild::at(actor);
     if kild.shot_in_flight() != 0 {
         if call1(W125_FN_80169020, kild.shot_anim_addr()) != 0 {
@@ -1381,7 +1381,7 @@ pub unsafe fn fn_80aad6d0(actor: usize) {
 /// # Confidence
 /// high - the loop, the three blocks and every constant offset are literal in
 /// the export.
-pub unsafe fn fn_80aac870(this: usize) {
+pub unsafe fn kild_draw_models_at_own_pos_and_angle_80aac870(this: usize) {
     let kild = DaEnKild::at(this);
     let scale_xyz = [
         DBaseActor::at(this).scale().x(),
@@ -1454,7 +1454,7 @@ pub unsafe fn fn_80aac870(this: usize) {
 /// # Confidence
 /// high - the emitter is a straight-line sequence; only the `+0xE0` spread
 /// increment is repeated, and that repetition is literal in the export.
-pub unsafe fn fn_80aac360(this: usize) {
+pub unsafe fn kild_draw_models_stacked_from_actor_pos_80aac360(this: usize) {
     let kild = DaEnKild::at(this);
     let scale_xyz = [
         DBaseActor::at(this).scale().x(),
@@ -1557,7 +1557,7 @@ pub unsafe fn fn_80aac360(this: usize) {
 /// # Confidence
 /// high - the asymmetric absence of `0x8016A150` in the `+0x58C` block is
 /// literal (only the identity call follows the copy).
-pub unsafe fn fn_80aac610(this: usize) {
+pub unsafe fn kild_draw_base_top_at_height_and_snapshot_segment_80aac610(this: usize) {
     let kild = DaEnKild::at(this);
     let scale_xyz = [
         DBaseActor::at(this).scale().x(),
@@ -1637,7 +1637,7 @@ pub unsafe fn fn_80aac610(this: usize) {
 
 // --- 134b.2 `0x80AAD490` shot/slide launch -----------------------------------
 
-/// The Slide state's shot: like [`fn_80aad010`] but from the sliding barrel's height, with one kind
+/// The Slide state's shot: like [`kild_try_fire_shot_80aad010`] but from the sliding barrel's height, with one kind
 /// of
 /// shot. Returns 1 when it fired.
 ///
@@ -1666,16 +1666,16 @@ pub unsafe fn fn_80aac610(this: usize) {
 /// # Confidence
 /// high - the three sibling calls, the packed variant word, the height table
 /// and every store are literal in the export.
-pub unsafe fn fn_80aad490(actor: usize) -> u32 {
+pub unsafe fn kild_try_fire_shot_at_height_offset_80aad490(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let kild = DaEnKild::at(actor);
-    if fn_80aacd50(actor) == 0 {
+    if kild_is_within_screen_band_80aacd50(actor) == 0 {
         return 0;
     }
     if kild.launch_latch() != 0 {
         return 0;
     }
-    let slot = fn_80aace90(actor);
+    let slot = kild_find_free_shot_slot_80aace90(actor);
     if slot == -1 {
         return 0;
     }

@@ -163,7 +163,7 @@ pub unsafe fn da_fall_fire_execute_state_move(this: usize) {
 /// # Confidence
 /// high - every call, the `li r4,1310` sound id and the stack scratch block
 /// (declared 16 bytes by the C) are literal; the shape matches the translated
-/// [`fn_806b2930`].
+/// [`keronpa_fire_play_sound_effect_and_request_delete_806b2930`].
 pub unsafe fn da_fall_fire_initialize_state_hit(this: usize) {
     let body = DBaseActor::at(this);
     fall_fire_emit_effect_from_variant_table_8067a790(this);
@@ -606,7 +606,7 @@ pub unsafe fn fall_fire_emit_effect_from_variant_table_8067a790(this: usize) -> 
 /// `this` must be null or a live object with a `0x8015_F800`-compatible base.
 ///
 /// # Confidence
-/// high - byte-identical twin of [`fn_80674840`]; the guard, `li r4,0` and the
+/// high - byte-identical twin of [`destruct_and_free_when_flagged_80674840`]; the guard, `li r4,0` and the
 /// `ble` free test are literal.
 pub unsafe fn fall_fire_state_dtor_8067acd0(this: usize, free: i32) -> usize {
     if this != 0 {

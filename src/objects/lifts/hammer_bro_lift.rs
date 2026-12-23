@@ -230,7 +230,7 @@ pub unsafe fn step_hammer_bro_timer_80ab8a60(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two reads are literal; the role of the handle is inferred from
 /// the `0x800D9900` body.
-pub unsafe fn fn_80ab8d50(actor: usize) -> u32 {
+pub unsafe fn get_ride_handle_word_4_80ab8d50(actor: usize) -> u32 {
     let handle = call1(W72_FN_800D9900, (actor + DActor::OFFSET_RC) as u32) as usize;
     if handle == 0 {
         0

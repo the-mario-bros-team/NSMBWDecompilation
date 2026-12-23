@@ -342,7 +342,7 @@ pub unsafe fn stop_launcher_effect_80768f50(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// For variant 0 only, calls [`forward_to_check_projectile_can_arm_807695f0`] and then [`wait_for_cannon_to_fire_80769040`] when the
+/// For variant 0 only, calls [`forward_to_check_cannon_can_fire_807695f0`] and then [`wait_for_cannon_to_fire_80769040`] when the
 /// projectile is available.
 ///
 /// # Safety
@@ -350,9 +350,9 @@ pub unsafe fn stop_launcher_effect_80768f50(actor: usize) {
 ///
 /// # Confidence
 /// high - the variant guard and the two calls are literal.
-pub unsafe fn fn_80768fa0(actor: usize) {
+pub unsafe fn wait_for_cannon_if_can_arm_80768fa0(actor: usize) {
     let fbase = FBase::at(actor);
-    if fbase.params() >> 16 == 0 && forward_to_check_projectile_can_arm_807695f0(actor) != 0 {
+    if fbase.params() >> 16 == 0 && forward_to_check_cannon_can_fire_807695f0(actor) != 0 {
         crate::platform::in_frame(crate::platform::rel(0x8076_9040u32), || wait_for_cannon_to_fire_80769040(actor));
     }
 }
@@ -379,7 +379,7 @@ pub unsafe fn fn_80768fa0(actor: usize) {
 /// # Confidence
 /// medium - the state store is literal; Ghidra lost the argument list of
 /// `0x80769F00`, which the neighbouring call sites show takes `actor`.
-pub unsafe fn call_indirect_80768ff0(actor: usize) {
+pub unsafe fn set_unk_1b0_and_call_80769f00_80768ff0(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
     killer_bullet.set_unk_1b0(4);
     abi_call1!(crate::platform::rel(0x8076_9F00), actor);
@@ -404,7 +404,7 @@ pub unsafe fn call_indirect_80768ff0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`forward_to_check_projectile_can_arm_807695f0`], [`stop_launcher_effect_80768f50`], [`copy_cannon_muzzle_to_bullet_80769590`],
+/// Calls [`forward_to_check_cannon_can_fire_807695f0`], [`stop_launcher_effect_80768f50`], [`copy_cannon_muzzle_to_bullet_80769590`],
 /// [`get_params_80769600`], `0x801034E0` and `0x800F6CB0`; writes `+0x204`, `+0x1B0`,
 /// `+0x1B8`, `+0x1E4`.
 ///
@@ -416,7 +416,7 @@ pub unsafe fn call_indirect_80768ff0(actor: usize) {
 /// role of `0x800F6CB0` are inferred.
 pub unsafe fn wait_for_cannon_to_fire_80769040(actor: usize) {
     let killer_bullet = DaWmKillerBullet::at(actor);
-    if forward_to_check_projectile_can_arm_807695f0(actor) == 0 {
+    if forward_to_check_cannon_can_fire_807695f0(actor) == 0 {
         killer_bullet.set_unk_204(0);
         crate::platform::in_frame(crate::platform::rel(0x8076_8F50u32), || stop_launcher_effect_80768f50(actor));
     } else {
@@ -722,7 +722,7 @@ pub unsafe fn copy_cannon_muzzle_to_bullet_80769590(actor: usize) {
 ///
 /// # Confidence
 /// high - the single call and the `0` argument are literal.
-pub unsafe fn forward_to_check_projectile_can_arm_807695f0(actor: usize) -> u32 {
+pub unsafe fn forward_to_check_cannon_can_fire_807695f0(actor: usize) -> u32 {
     let killer_bullet = DaWmKillerBullet::at(actor);
     check_cannon_can_fire_80768590(killer_bullet.unk_1b4() as usize, 0)
 }
@@ -849,7 +849,7 @@ pub unsafe fn reset_slots_advance_armed_80769640(actor: usize) {
 /// the launcher position and variant into `0x80832720..0x8083273C`, stores the
 /// projectile-relative offset and plays `0x801016B0`. When `0x80101090`
 /// returns non-zero it hides the player through `0x80101230` and calls
-/// [`call_indirect_80768ff0`].
+/// [`set_unk_1b0_and_call_80769f00_80768ff0`].
 ///
 /// # Safety
 /// `actor` and the player at `0x8042A1A0` must be live.
@@ -921,7 +921,7 @@ pub unsafe fn trigger_bullet_encounter_in_zone_807696d0(actor: usize) {
         abi_call5!(0x8010_16B0, platform::read_u32(0x8042_A1AC), 0x28, 0, 0, 0x80);
     } else {
         abi_call2!(DA_WM_PLAYER_ATTACK_MAP_ENEMY, platform::read_u32(0x8042_A1A0), 1);
-        call_indirect_80768ff0(actor);
+        set_unk_1b0_and_call_80769f00_80768ff0(actor);
     }
 }
 

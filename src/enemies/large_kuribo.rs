@@ -2,7 +2,7 @@
 //! Built by da_en_large_kuribo_c_class_init on top of dEn_c; it owns a heap, a model, an animation holder, an allocator and an effect object.
 //! Its helpers spawn break effects (id 0x33), the named effect Wm_en_kuribobigsplit, and sound 0x200.
 //! Its walk helper starts the "walk" animation through the daEnLkuriboBase_c animation setters.
-//! Start with da_en_large_kuribo_c_class_init, then fn_80ab8290 for the walk clip.
+//! Start with da_en_large_kuribo_c_class_init, then large_kuribo_start_walk_anims_80ab8290 for the walk clip.
 
 #![allow(unused_imports)]
 
@@ -103,7 +103,7 @@ pub unsafe fn da_en_large_kuribo_c_class_init() -> usize {
 /// # Confidence
 /// high - the four vectors, the four flag words and both constants are literal
 /// (the constants were read from the REL data section).
-pub unsafe fn fn_80ab7e50(actor: usize) {
+pub unsafe fn large_kuribo_spawn_four_actor_33_at_corners_80ab7e50(actor: usize) {
     let dx = ro_f32(F_8); // 8.0
     let dy = ro_f32(F_16); // 16.0
     let x = DBaseActor::at(actor).pos().x();
@@ -157,7 +157,7 @@ pub unsafe fn fn_80ab7e50(actor: usize) {
 /// # Confidence
 /// high - the effect name at `0x80B55E80` and the five-argument call are
 /// literal (the string was read from the REL data section).
-pub unsafe fn fn_80ab7f40(actor: usize) {
+pub unsafe fn large_kuribo_spawn_bigsplit_effect_at_center_80ab7f40(actor: usize) {
     let mut position = GuestLocal::new([0f32; 3]);
     call2(D_BASE_ACTOR_GET_CENTER_POS, position.as_mut_ptr() as u32, actor as u32);
     call5(
@@ -192,7 +192,7 @@ pub unsafe fn fn_80ab7f40(actor: usize) {
 ///
 /// # Confidence
 /// high - the manager load, the id and the four-argument call are literal.
-pub unsafe fn fn_80ab8240(actor: usize) {
+pub unsafe fn large_kuribo_play_sound_200_at_pos_80ab8240(actor: usize) {
     let mut position = GuestLocal::new([0u32; 5]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
     call4(
@@ -226,7 +226,7 @@ pub unsafe fn fn_80ab8240(actor: usize) {
 ///
 /// # Confidence
 /// high - both name addresses and the rate constant are literal.
-pub unsafe fn fn_80ab8290(actor: usize) {
+pub unsafe fn large_kuribo_start_walk_anims_80ab8290(actor: usize) {
     call4_f64(
         DA_EN_LKURIBO_BASE_SET_ANM,
         ro_f32(F_0) as f64,

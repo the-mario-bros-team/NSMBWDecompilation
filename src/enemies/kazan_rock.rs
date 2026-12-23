@@ -1,9 +1,9 @@
 //! daKazanRock_c: the falling rock of the kazan (volcano) set; the unit is kazan_rock.
-//! Two states, Fall and BigFall, registered by fn_806b23f0; each has its own execute step (da_kazan_rock_execute_state_fall, da_kazan_rock_execute_state_big_fall) that rotates the rock, searches once for a landing point and sends it to the landing virtual.
+//! Two states, Fall and BigFall, registered by kazan_rock_register_two_states_806b23f0; each has its own execute step (da_kazan_rock_execute_state_fall, da_kazan_rock_execute_state_big_fall) that rotates the rock, searches once for a landing point and sends it to the landing virtual.
 //! da_kazan_rock_execute is the per-frame execute shared by both: interface and clip refresh, transform, landing dust, grounded latch, landing sound, drop check.
-//! Constructor da_kazan_rock_c_class_init; model and clip setup fn_806b1730; destructor da_kazan_rock_destruct.
-//! Collision callback fn_806b1da0 and target flag fn_806b1eb0; ground tests is_field_3c_0_set_806b1ab0 and fn_806b1ae0.
-//! Start at da_kazan_rock_execute (per-frame step) and fn_806b1b10 (activation).
+//! Constructor da_kazan_rock_c_class_init; model and clip setup kazan_rock_load_model_and_clip_806b1730; destructor da_kazan_rock_destruct.
+//! Collision callback kazan_rock_on_collision_806b1da0 and target flag kazan_rock_try_set_flag_on_target_by_object_id_806b1eb0; ground tests is_pos_y_le_global_3c_plus_size_y_806b1ab0 and kazan_rock_call_80064f50_if_below_threshold_y_806b1ae0.
+//! Start at da_kazan_rock_execute (per-frame step) and kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b10 (activation).
 
 #![allow(unused_imports)]
 
@@ -34,8 +34,8 @@ use crate::platform::rel;
 /// # Side effects
 /// Adds the delta angles `+0x45C..+0x460` to `+0x100..+0x104`, steps the
 /// collision object at `+0x1EC`, may call the `+0xCC` virtual with a landing
-/// position (writing `+0x46C = 1`), and otherwise calls [`fn_806b1b10`] and
-/// [`fn_806b1eb0`].
+/// position (writing `+0x46C = 1`), and otherwise calls [`kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b10`] and
+/// [`kazan_rock_try_set_flag_on_target_by_object_id_806b1eb0`].
 ///
 /// # Safety
 /// `actor` and its `+0x1EC` collision object must be live.
@@ -95,8 +95,8 @@ pub unsafe fn da_kazan_rock_execute_state_fall(actor: usize) {
             }
         }
     } else {
-        platform::in_frame(rel(0x806B_1B10u32), || fn_806b1b10(actor));
-        platform::in_frame(rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
+        platform::in_frame(rel(0x806B_1B10u32), || kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b10(actor));
+        platform::in_frame(rel(0x806B_1EB0u32), || kazan_rock_try_set_flag_on_target_by_object_id_806b1eb0(actor));
     }
 }
 
@@ -176,8 +176,8 @@ pub unsafe fn da_kazan_rock_execute_state_big_fall(actor: usize) {
             }
         }
     } else if (act.bc().unk_88() & 0x40_0000) == 0 {
-        platform::in_frame(rel(0x806B_1B10u32), || fn_806b1b10(actor));
-        platform::in_frame(rel(0x806B_1EB0u32), || fn_806b1eb0(actor));
+        platform::in_frame(rel(0x806B_1B10u32), || kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b10(actor));
+        platform::in_frame(rel(0x806B_1EB0u32), || kazan_rock_try_set_flag_on_target_by_object_id_806b1eb0(actor));
     }
 }
 
@@ -206,7 +206,7 @@ pub unsafe fn da_kazan_rock_execute_state_big_fall(actor: usize) {
 ///
 /// # Confidence
 /// high - both state strings and the repeated nine-word template are explicit.
-pub unsafe fn fn_806b23f0() {
+pub unsafe fn kazan_rock_register_two_states_806b23f0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     register_state_desc(
         rel(0x8082_C0C8),
@@ -304,7 +304,7 @@ pub unsafe fn da_kazan_rock_c_class_init() -> usize {
 /// # Confidence
 /// high - the resource strings, both tables and the binding offsets are
 /// explicit; the variant meaning is `// inferred:`.
-pub unsafe fn fn_806b1730(actor: usize) {
+pub unsafe fn kazan_rock_load_model_and_clip_806b1730(actor: usize) {
     let rock = DaKazanRock::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -390,14 +390,14 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
     vmethod0(rock.unk_394_addr() as usize, 0x10);
     vmethod0(rock.unk_430_addr() as usize, 0x14);
 
-    platform::in_frame(rel(0x806B_1970u32), || fn_806b1970(actor));
+    platform::in_frame(rel(0x806B_1970u32), || kazan_rock_rebuild_model_transform_806b1970(actor));
 
     if rock.unk_46c() == 0 {
-        platform::in_frame(rel(0x806B_1D40u32), || fn_806b1d40(actor));
+        platform::in_frame(rel(0x806B_1D40u32), || kazan_rock_call_80094600_or_80094630_by_variant_806b1d40(actor));
     }
 
     if rock.unk_468() == 0 {
-        let landed = is_field_3c_0_set_806b1ab0(actor);
+        let landed = is_pos_y_le_global_3c_plus_size_y_806b1ab0(actor);
         rock.set_unk_468(landed as u32);
         if landed {
             // observed: the C sizes this scratch block as 8 bytes; the callee
@@ -447,7 +447,7 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the matrix at `+0x7C`, the model transforms at `+0x3F0`, and the
-/// snapshot at `+0x470` (through [`fn_806b1a60`]).
+/// snapshot at `+0x470` (through [`kazan_rock_copy_node_0_world_position_to_470_806b1a60`]).
 ///
 /// # Safety
 /// `actor` must be live; the model holder at `+0x3F0` must be initialised.
@@ -455,7 +455,7 @@ pub unsafe fn da_kazan_rock_execute(actor: usize) -> u32 {
 /// # Confidence
 /// high - every call, offset and argument is explicit; the float arguments are
 /// single precision even though the C prints `(double)`.
-pub unsafe fn fn_806b1970(actor: usize) {
+pub unsafe fn kazan_rock_rebuild_model_transform_806b1970(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -494,7 +494,7 @@ pub unsafe fn fn_806b1970(actor: usize) {
     abi_call2!(0x8016_A170, rock.unk_3f0_addr() as usize, body.matrix_addr() as usize);
     abi_call2!(0x8016_A150, rock.unk_3f0_addr() as usize, body.scale().addr as usize);
     abi_call2!(0x8016_A1A0, rock.unk_3f0_addr() as usize, 0);
-    platform::in_frame(rel(0x806B_1A60u32), || fn_806b1a60(actor));
+    platform::in_frame(rel(0x806B_1A60u32), || kazan_rock_copy_node_0_world_position_to_470_806b1a60(actor));
 }
 
 /// Copies the current model transform into the effect position.
@@ -520,7 +520,7 @@ pub unsafe fn fn_806b1970(actor: usize) {
 /// # Confidence
 /// high - the two calls, their arguments and the 52-byte scratch block are
 /// explicit.
-pub unsafe fn fn_806b1a60(actor: usize) {
+pub unsafe fn kazan_rock_copy_node_0_world_position_to_470_806b1a60(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let mut transform = GuestLocal::new([0u8; 52]);
     abi_call3!(
@@ -555,7 +555,7 @@ pub unsafe fn fn_806b1a60(actor: usize) {
 ///
 /// # Confidence
 /// high - the single comparison and both offsets are explicit.
-pub unsafe fn is_field_3c_0_set_806b1ab0(actor: usize) -> bool {
+pub unsafe fn is_pos_y_le_global_3c_plus_size_y_806b1ab0(actor: usize) -> bool {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     body.pos().y()
@@ -580,14 +580,14 @@ pub unsafe fn is_field_3c_0_set_806b1ab0(actor: usize) -> bool {
 /// # Side effects
 /// Writes the one-time sound table at `0x8082C138..0x8082C140`, queues a sound
 /// through `0x80198C30` using the manager at `0x80429D60`, and spawns effects
-/// through [`fn_806b1be0`] and [`fn_806b1c90`].
+/// through [`kazan_rock_create_big_block_frag_effect_by_variant_806b1be0`] and [`kazan_rock_spawn_smoke_and_grain_806b1c90`].
 ///
 /// # Safety
 /// `actor` must be live; `+0x464` must index the two-word sound table.
 ///
 /// # Confidence
 /// high - the lazy-init guard, the table read and the branch are explicit.
-pub unsafe fn fn_806b1b10(actor: usize) {
+pub unsafe fn kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b10(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -610,8 +610,8 @@ pub unsafe fn fn_806b1b10(actor: usize) {
             sample.as_ptr() as u32,
             0
         );
-        platform::in_frame(rel(0x806B_1BE0u32), || fn_806b1be0(actor));
-        platform::in_frame(rel(0x806B_1C90u32), || fn_806b1c90(actor));
+        platform::in_frame(rel(0x806B_1BE0u32), || kazan_rock_create_big_block_frag_effect_by_variant_806b1be0(actor));
+        platform::in_frame(rel(0x806B_1C90u32), || kazan_rock_spawn_smoke_and_grain_806b1c90(actor));
         abi_call1!(0x8016_2510, actor);
     }
 }
@@ -640,7 +640,7 @@ pub unsafe fn fn_806b1b10(actor: usize) {
 /// # Confidence
 /// high - every constant and the two variant branches are explicit; the
 /// 6-float block is reconstructed from the contiguous stack locals.
-pub unsafe fn fn_806b1be0(actor: usize) {
+pub unsafe fn kazan_rock_create_big_block_frag_effect_by_variant_806b1be0(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
     let zero = platform::read_f32(rel(0x807C_A94C));
@@ -693,7 +693,7 @@ pub unsafe fn fn_806b1be0(actor: usize) {
 ///
 /// # Confidence
 /// high - both strings, both table reads and the vector order are explicit.
-pub unsafe fn fn_806b1c90(actor: usize) {
+pub unsafe fn kazan_rock_spawn_smoke_and_grain_806b1c90(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
     let variant = rock.unk_464() as usize;
@@ -750,7 +750,7 @@ pub unsafe fn fn_806b1c90(actor: usize) {
 /// # Confidence
 /// high - the branch and the record are explicit; the two callees stay
 /// unresolved addresses.
-pub unsafe fn fn_806b1d40(actor: usize) {
+pub unsafe fn kazan_rock_call_80094600_or_80094630_by_variant_806b1d40(actor: usize) {
     let rock = DaKazanRock::at(actor);
     let body = DBaseActor::at(actor);
     // observed: the record order in memory is x, z, y+0x807CA948.
@@ -794,7 +794,7 @@ pub unsafe fn fn_806b1d40(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches, the flag write and the virtual slots are explicit.
-pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
+pub unsafe fn kazan_rock_on_collision_806b1da0(record: usize, collision: usize) {
     let other = DCc::at(collision).owner() as usize;
     let owner = DCc::at(record).owner();
     let state = DActor::at(other).kind();
@@ -807,7 +807,7 @@ pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
             let respond = platform::read_u32(vtable + 0x3F4) as usize;
             abi_call3!(respond, other, owner, 0);
         } else {
-            platform::in_frame(rel(0x806B_1B10u32), || fn_806b1b10(owner as usize));
+            platform::in_frame(rel(0x806B_1B10u32), || kazan_rock_play_sound_spawn_effects_and_request_delete_once_806b1b10(owner as usize));
         }
     } else if state != 3 {
         let kind = DCc::at(collision).unk_2d();
@@ -858,7 +858,7 @@ pub unsafe fn fn_806b1da0(record: usize, collision: usize) {
 /// # Confidence
 /// high - the lookup chain, both ids and both stores are explicit; the ids are
 /// `// unknown:` class discriminators.
-pub unsafe fn fn_806b1eb0(actor: usize) {
+pub unsafe fn kazan_rock_try_set_flag_on_target_by_object_id_806b1eb0(actor: usize) {
     let act = DActor::at(actor);
     let holder = abi_call1!(0x800D_9900, act.rc().addr as usize) as usize;
     if holder != 0 {
@@ -934,7 +934,7 @@ pub unsafe fn da_kazan_rock_destruct(actor: usize, free: i32) -> usize {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - the body and both call sites in `fn_806b23f0` are explicit.
+/// high - the body and both call sites in `kazan_rock_register_two_states_806b23f0` are explicit.
 pub unsafe fn s_f_state_virtual_id_da_kazan_rock_destruct(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
@@ -969,7 +969,7 @@ pub unsafe fn s_f_state_virtual_id_da_kazan_rock_destruct(state: usize, free: i3
 /// # Confidence
 /// high - the two ground loads, the `fsubs`/`fcmpo` comparison and the
 /// `bclr` are literal; the export's truncation is the tail branch.
-pub unsafe fn fn_806b1ae0(actor: usize) -> u32 {
+pub unsafe fn kazan_rock_call_80064f50_if_below_threshold_y_806b1ae0(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let ground = platform::read_u32(0x8042_9E00) as usize;
     let threshold = KazanRockGround::at(ground).ground_y() - KazanRockGround::at(ground).drop_margin();

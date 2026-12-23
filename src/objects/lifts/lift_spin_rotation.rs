@@ -989,7 +989,7 @@ pub unsafe fn build_lift_spin_beam_panels_806df630(this: usize, y: f32) {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - the same word-for-word body as [`fn_806511d0`]; only the two `bl`
+/// high - the same word-for-word body as [`destruct_and_free_when_flagged_806511d0`]; only the two `bl`
 /// displacements differ (`0x4BA7F0B9`, `0x4BBD8B29`).
 pub unsafe fn destroy_state_object_806e0720(state: usize, free: i32) -> usize {
     if state != 0 {

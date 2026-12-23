@@ -39,7 +39,7 @@ const SPAWN_RING_END: usize = 0x8083_1780;
 /// medium - the call, its literal second argument and the constant result are
 /// explicit; the callee `0x807481B0` is left untranslated because its export
 /// prints the receiver through a register-save fragment.
-pub unsafe fn call_indirect_807482c0(actor: usize) -> u32 {
+pub unsafe fn forward_to_807481b0_807482c0(actor: usize) -> u32 {
     // unknown: 0x807481B0 walks the +0x3A0 pointer and spawns type 0x1C7;
     // see the coverage doc for why it has no body.
     abi_call2!(crate::platform::rel(0x8074_81B0), actor, 1);

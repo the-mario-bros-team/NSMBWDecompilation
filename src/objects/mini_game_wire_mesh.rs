@@ -453,7 +453,7 @@ pub unsafe fn execute_state_play_move(actor: usize) {
 
 /// Plays the panel-open animation frame for the current player.
 ///
-/// Maps the player variant from [`fn_806fc2a0`] to frames `1`..`9` (`0x13` when
+/// Maps the player variant from [`get_player_param_nibble_806fc2a0`] to frames `1`..`9` (`0x13` when
 /// the variant is unknown) and starts that frame on the pane animation at
 /// `+0x8D0` with the speed `0x807CC3B8`.
 ///
@@ -479,7 +479,7 @@ pub unsafe fn execute_state_play_move(actor: usize) {
 /// high - the nine-way mapping and both calls are literal. Ghidra prints the
 /// frame conversion as the `0x43300000` double trick, which is a u32→f32 cast.
 pub unsafe fn play_panel_open_frame_806fbcc0(actor: usize) {
-    let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
+    let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || get_player_param_nibble_806fc2a0(actor));
     let frame = match variant {
         0 => 1,
         1 => 2,
@@ -532,7 +532,7 @@ pub unsafe fn call_indirect_806fbda0(actor: usize) {
 
 /// Plays the panel-miss animation and its miss effect for the current player.
 ///
-/// Frames `10`..`18` are selected from [`fn_806fc2a0`] (`0x13` for an unknown
+/// Frames `10`..`18` are selected from [`get_player_param_nibble_806fc2a0`] (`0x13` for an unknown
 /// variant) and started on `+0x8D0`; [`spawn_panel_effect_806fbeb0`] then spawns the
 /// `Wm_mg_panelmiss*` effect that belongs to that variant.
 ///
@@ -557,7 +557,7 @@ pub unsafe fn call_indirect_806fbda0(actor: usize) {
 /// high - the nine-way mapping, the two animation calls and the tail call are
 /// literal.
 pub unsafe fn play_panel_animation_806fbdc0(actor: usize) {
-    let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
+    let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || get_player_param_nibble_806fc2a0(actor));
     let frame = match variant {
         0 => 10,
         1 => 11,
@@ -583,7 +583,7 @@ pub unsafe fn play_panel_animation_806fbdc0(actor: usize) {
 
 /// Spawns the `Wm_mg_itemget_*` / `Wm_mg_panelmiss*` effect for a player.
 ///
-/// The effect name is selected from [`fn_806fc2a0`]: variants `0`..`6` map to
+/// The effect name is selected from [`get_player_param_nibble_806fc2a0`]: variants `0`..`6` map to
 /// the seven character item-get effects, variant `7` to `Wm_mg_panelmiss` and
 /// variant `8` to `Wm_mg_panelmiss02`. The default (impossible for this class)
 /// passes a null name, exactly as the export does.
@@ -609,7 +609,7 @@ pub unsafe fn play_panel_animation_806fbdc0(actor: usize) {
 /// high - all nine names, the string table addresses and the spawn call are
 /// literal.
 pub unsafe fn spawn_panel_effect_806fbeb0(actor: usize) {
-    let name = match crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor)) {
+    let name = match crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || get_player_param_nibble_806fc2a0(actor)) {
         0 => crate::platform::rel(0x8080_2D78u32),
         1 => crate::platform::rel(0x8080_2D8C),
         2 => crate::platform::rel(0x8080_2DA0),
@@ -789,7 +789,7 @@ pub unsafe fn execute_state_show_rule_wait_806fc1a0(actor: usize) {
     if crate::game::layouts::DActor::at(actor as usize).action_state() == 1 {
         if manager != 0 {
             let player = FBase::at(actor).params() & 0xFF;
-            let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
+            let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || get_player_param_nibble_806fc2a0(actor));
             abi_call4!(crate::platform::rel(0x806F_CF90), manager, actor, player, variant);
             crate::game::layouts::DActor::at(actor as usize).set_action_state(2);
         }
@@ -1206,7 +1206,7 @@ pub unsafe fn rebuild_panel_matrix_806fae40(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the shifts and the fall-through are literal; the getter's receiver
 /// is not printed by Ghidra and is `// inferred:` as the manager global.
-pub unsafe fn fn_806fc2a0(actor: usize) -> u32 {
+pub unsafe fn get_player_param_nibble_806fc2a0(actor: usize) -> u32 {
     let packed = FBase::at(actor).params();
     let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
     if manager == 0 {
@@ -1271,7 +1271,7 @@ pub unsafe fn destroy_panel_object_806fc360(object: usize, free: i32) -> usize {
     object
 }
 
-/// Destroys one registered state object. Same template as [`fn_806f8720`].
+/// Destroys one registered state object. Same template as [`destruct_and_free_when_flagged_806f8720`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806fc840` at `0x806F_C840` (88 bytes)
@@ -1293,8 +1293,8 @@ pub unsafe fn destroy_panel_object_806fc360(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape, byte-for-byte the same
-/// sequence as [`fn_806f9b40`] and [`fn_806ff180`].
-pub unsafe fn fn_806fc840(state: usize, free: i32) -> usize {
+/// sequence as [`destruct_and_free_when_flagged_806f9b40`] and [`destruct_and_free_when_flagged_806ff180`].
+pub unsafe fn destruct_and_free_when_flagged_806fc840(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

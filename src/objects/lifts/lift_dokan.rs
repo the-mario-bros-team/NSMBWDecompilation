@@ -233,7 +233,7 @@ pub unsafe fn position_lift_dokan_parts_806c86b0(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches are one store each.
-pub unsafe fn fn_806c87b0(actor: usize) {
+pub unsafe fn set_field_564_from_pos_x_or_y_806c87b0(actor: usize) {
     if DaLiftDokan::at(actor).unk_47d() == 0 {
         DaLiftDokan::at(actor).set_unk_564(DBaseActor::at(actor).pos().x());
     } else {
@@ -364,7 +364,7 @@ pub unsafe fn change_lift_dokan_state_806c8810(this: usize, flags: u32) {
 ///
 /// # Confidence
 /// high - the `cmpwi`/`ble` pair and the single free call are literal.
-pub unsafe fn fn_806c84c0(state: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806c84c0(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         abi_call1!(0x802B_9280, state);
     }
@@ -478,7 +478,7 @@ pub unsafe fn init_lift_dokan_from_params_806c8880(this: usize) -> u32 {
         (word >> 20) & 0xF,
         (word >> 8) & 3
     );
-    fn_806c87b0(this);
+    set_field_564_from_pos_x_or_y_806c87b0(this);
     DActor::at(this).visible_offset().set_x(16.0);
     DActor::at(this).visible_offset().set_y(-312.0 + 8.0 * kind as f32);
     DActor::at(this).visible_size().set_x(48.0);

@@ -4,7 +4,7 @@
 //! It owns a state interface at 0x394 and a record of three recent drop x positions.
 //! States: the per-frame spawn loop (`da_waki_parabom_execute_state_waki`) and the
 //! interface thunks `s_f_state_id_*`. Start at `da_waki_parabom_execute_state_waki`.
-//! Spawn helpers: `fn_8074b8d0` (position), `fn_8074ba10` (clearance), `fn_8074b880` (cue 0x86).
+//! Spawn helpers: `para_bomb_spawner_pick_free_x_8074b8d0` (position), `para_bomb_spawner_is_x_free_8074ba10` (clearance), `para_bomb_spawner_construct_actor_86_at_pos_8074b880` (cue 0x86).
 
 #![allow(unused_imports)]
 
@@ -48,7 +48,7 @@ use crate::platform::rel;
 /// high - the table words, `0x807CE618 = 1500.0`, the `+0x3D4`/`+0x3D8`/`+0x3E0`
 /// offsets and the virtual slot are literal. The gate is the return register of
 /// `0x80064610`: the raw words at `0x8074BB7C..0x8074BB84` test `r3` right after
-/// the call, while `fn_8074b880` (the same sound call) discards it, so the call
+/// the call, while `para_bomb_spawner_construct_actor_86_at_pos_8074b880` (the same sound call) discards it, so the call
 /// is emitted here directly with the identical `(0x86, 0, &point, 0, 0)`
 /// argument list instead of through that void wrapper.
 pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
@@ -64,7 +64,7 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
         return;
     }
 
-    let x = platform::in_frame(rel(0x8074_B8D0u32), || fn_8074b8d0(this));
+    let x = platform::in_frame(rel(0x8074_B8D0u32), || para_bomb_spawner_pick_free_x_8074b8d0(this));
     // observed: the point is `r1 + 8` and goes to `bl 0x8074B880`, which
     // copies it to its own `r1 + 8` and spawns from there.
     let point = crate::platform::GuestLocal::at_frame(8, [
@@ -73,7 +73,7 @@ pub unsafe fn da_waki_parabom_execute_state_waki(this: usize) {
         platform::read_f32(rel(0x807C_E618)),
     ]);
     let point_ptr = point.as_ptr() as usize;
-    let played = platform::in_frame(rel(0x8074_B880u32), || fn_8074b880(this, point_ptr));
+    let played = platform::in_frame(rel(0x8074_B880u32), || para_bomb_spawner_construct_actor_86_at_pos_8074b880(this, point_ptr));
     if played == 0 {
         return;
     }
@@ -154,7 +154,7 @@ pub unsafe fn da_waki_parabom_c_class_init() -> usize {
 /// # Confidence
 /// medium - the arithmetic is literal; the rectangle's fourth float is used as
 /// a height (`top - height`), which is inferred from the call shape.
-pub unsafe fn fn_8074b770(actor: usize) -> u32 {
+pub unsafe fn para_bomb_spawner_is_any_player_in_rect_8074b770(actor: usize) -> u32 {
     let waki = DaWakiParabom::at(actor);
     let mut rect = GuestLocal::new([0f32; 4]);
     abi_call3!(
@@ -208,7 +208,7 @@ pub unsafe fn fn_8074b770(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the copy and the five call arguments are literal.
-pub unsafe fn fn_8074b880(_actor: usize, position: usize) -> u32 {
+pub unsafe fn para_bomb_spawner_construct_actor_86_at_pos_8074b880(_actor: usize, position: usize) -> u32 {
     let point = crate::platform::GuestLocal::at_frame(8, [
         platform::read_u32(position),
         platform::read_u32(position + 4),
@@ -242,7 +242,7 @@ pub unsafe fn fn_8074b880(_actor: usize, position: usize) -> u32 {
 /// # Confidence
 /// medium - the loop, constants and arithmetic are literal; the meaning of the
 /// three floats (spacing offsets) is inferred from the comparison.
-pub unsafe fn fn_8074ba10(actor: usize, x: usize) -> u32 {
+pub unsafe fn para_bomb_spawner_is_x_free_8074ba10(actor: usize, x: usize) -> u32 {
     let waki = DaWakiParabom::at(actor);
     let slots = 3 - waki.unk_3d4();
     if slots > 0 {
@@ -304,14 +304,14 @@ pub unsafe fn s_f_state_virtual_id_da_waki_parabom_destruct(state: usize, free: 
 ///
 /// # Arguments
 /// * `actor` - the owning actor; slot count at `+0x3D4` and the recorded
-///   distances at `+0x3E4` (read by [`fn_8074ba10`]).
+///   distances at `+0x3E4` (read by [`para_bomb_spawner_is_x_free_8074ba10`]).
 ///
 /// # Returns
 /// A world coordinate that does not fall inside any recorded slot distance, or
 /// the midpoint of the camera band when no draw succeeded.
 ///
 /// # Side effects
-/// Up to 50 calls to `0x800B_2EE0` (the RNG) and 50 calls to [`fn_8074ba10`];
+/// Up to 50 calls to `0x800B_2EE0` (the RNG) and 50 calls to [`para_bomb_spawner_is_x_free_8074ba10`];
 /// the candidate is staged in a stack slot whose address is passed on.
 ///
 /// # Safety
@@ -328,7 +328,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_parabom_destruct(state: usize, free: 
 /// the RNG result (the magic subtracts `0x807CE608` = `2^52 + 2^31`, which is
 /// exactly representable and cancels bit-for-bit). Only the role of the
 /// `+0x38`/`+0x40` camera fields is inferred from the neighbouring actors.
-pub unsafe fn fn_8074b8d0(actor: usize) -> f32 {
+pub unsafe fn para_bomb_spawner_pick_free_x_8074b8d0(actor: usize) -> f32 {
     let view = platform::read_u32(0x8042_9E00) as usize;
     let low = platform::read_f32(view + 0x38);
     let span = platform::read_f32(view + 0x40);
@@ -338,10 +338,10 @@ pub unsafe fn fn_8074b8d0(actor: usize) -> f32 {
     let bound = ((range / 48.0f32) as i32).wrapping_add(1) as u32;
     for _ in 0..50 {
         let slot = abi_call1!(0x800B_2EE0, bound);
-        // The candidate is stored to the stack slot passed to `fn_8074ba10`
+        // The candidate is stored to the stack slot passed to `para_bomb_spawner_is_x_free_8074ba10`
         // and reloaded from it on success, so model the reload.
         let mut candidate = crate::platform::GuestLocal::<f32>::new( 24.0f32 + (base + 48.0f32 * slot as f32));
-        if fn_8074ba10(actor, (candidate.as_mut_ptr() as *mut f32) as usize) != 0 {
+        if para_bomb_spawner_is_x_free_8074ba10(actor, (candidate.as_mut_ptr() as *mut f32) as usize) != 0 {
             return *candidate;
         }
     }

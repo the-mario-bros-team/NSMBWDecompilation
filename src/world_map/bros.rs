@@ -303,7 +303,7 @@ pub unsafe fn replay_offset_effect_8078c990(this: usize) {
 /// # Confidence
 /// high - the recomputed `-0x5E74` global, the `mr r4,r3` result forward and
 /// both direct calls are literal.
-pub unsafe fn forward_to_da_wm_map_get_index_8078d0a0(this: usize) {
+pub unsafe fn call_8078cfa0_then_wm_map_get_index_8078d0a0(this: usize) {
     let result = abi_call1!(crate::platform::rel(0x8078_CFA0), this);
     abi_call2!(DA_WM_MAP_GET_INDEX, platform::read_u32(0x8042_A18C), result);
 }

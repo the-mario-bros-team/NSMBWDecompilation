@@ -490,7 +490,7 @@ pub unsafe fn open_guide_second_half_raise_flag_807c3ac0(this: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn set_field_437_807c3af0(this: usize) {
+pub unsafe fn set_guide_unk_437_807c3af0(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.guide().set_unk_437(1);
 }
@@ -516,7 +516,7 @@ pub unsafe fn set_field_437_807c3af0(this: usize) {
 ///
 /// # Confidence
 /// high - a single `lbz` and `blr`.
-pub unsafe fn get_field_438_807c3b00(this: usize) -> u32 {
+pub unsafe fn get_guide_unk_438_807c3b00(this: usize) -> u32 {
     let manager = DCourseSelectManager::at(this);
     manager.guide().unk_438() as u32
 }
@@ -572,7 +572,7 @@ pub unsafe fn open_guide_state_pairs_807c3b10(this: usize) {
 ///
 /// # Confidence
 /// high - two stores.
-pub unsafe fn set_field_43f_807c3b30(this: usize) {
+pub unsafe fn set_fields_507_50f_807c3b30(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.guide().set_unk_43f(1);
     manager.guide().set_unk_447(1);
@@ -599,7 +599,7 @@ pub unsafe fn set_field_43f_807c3b30(this: usize) {
 ///
 /// # Confidence
 /// high - two stores.
-pub unsafe fn set_field_53d_807c3b40(this: usize) {
+pub unsafe fn set_53d_clear_540_807c3b40(this: usize) {
     let manager = DCourseSelectManager::at(this);
     manager.set_unk_53d(1);
     manager.set_unk_540(0);
@@ -882,7 +882,7 @@ pub unsafe fn d_course_select_manager_execute_state_interrupt_save_button_select
 ///
 /// # Confidence
 /// high - the null guard, the `addic.` member test and both direct calls are
-/// explicit; the shape matches the already-translated [`fn_806511d0`].
+/// explicit; the shape matches the already-translated [`destruct_and_free_when_flagged_806511d0`].
 pub unsafe fn destroy_member_and_release_807c1b20(object: usize, free: i32) -> usize {
     if object != 0 {
         if object + 0x18 != 0 {
@@ -1023,7 +1023,7 @@ pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x80195380(*(0x8042A488), 0x79, 1)`, then [`set_field_437_807c3af0`],
+/// Calls `0x80195380(*(0x8042A488), 0x79, 1)`, then [`set_guide_unk_437_807c3af0`],
 /// [`reset_guide_state_first_half_807c3a70`], and finally writes byte `1` at
 /// `*(*(this + 0xB4) + 0x8DD)`.
 ///
@@ -1036,7 +1036,7 @@ pub unsafe fn d_course_select_manager_execute_state_fade_end_wait(this: usize) {
 pub unsafe fn d_course_select_manager_initialize_state_stock_item_select_wait(this: usize) {
     let manager = DCourseSelectManager::at(this);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
-    set_field_437_807c3af0(this);
+    set_guide_unk_437_807c3af0(this);
     reset_guide_state_first_half_807c3a70(this);
     let object = manager.unk_b4() as usize;
     let object_obj = CourseSelectManagerUnkb4::at(object);
@@ -1136,7 +1136,7 @@ pub unsafe fn d_course_select_manager_initialize_state_interrupt_save_window_ope
 /// # Side effects
 /// Sets byte `1` at `*(*(this + 0xC0) + 0x2B3)` and at
 /// `*(*(*(this + 0xC0) + 0x26C) + 0x229)`, stores the low byte of
-/// `0x807714F0()` at `*(*(this + 0xC0) + 0x27C)`, runs [`set_field_437_807c3af0`] and
+/// `0x807714F0()` at `*(*(this + 0xC0) + 0x27C)`, runs [`set_guide_unk_437_807c3af0`] and
 /// [`reset_guide_state_first_half_807c3a70`], then `0x80195380(*(0x8042A488), 0x79, 1)`.
 ///
 /// # Safety
@@ -1158,7 +1158,7 @@ pub unsafe fn d_course_select_manager_initialize_state_world_select(this: usize)
     let controller = manager.unk_c0() as usize;
     let controller_obj = CourseSelectManagerUnkc0::at(controller);
     controller_obj.set_unk_27c((result & 0xFF) as u32);
-    set_field_437_807c3af0(this);
+    set_guide_unk_437_807c3af0(this);
     reset_guide_state_first_half_807c3a70(this);
     abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x79, 1);
 }

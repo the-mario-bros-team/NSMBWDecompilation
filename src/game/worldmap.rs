@@ -14611,7 +14611,7 @@ pub unsafe fn wm_player_destroy(this: usize, free_flag: i32) -> usize {
 /// `// unknown:` the sibling `0x80325420` layout keeps a float scale at
 /// `+0x1544`; here the word is compared against the integer `1`, so the two
 /// classes lay the field out differently and the exact meaning is not proven.
-pub unsafe fn fn_80150de0(this: usize) -> usize {
+pub unsafe fn get_attach_variant_byte_ptr_80150de0(this: usize) -> usize {
     let yoshi = DaYoshi::at(this);
     if yoshi.unk_1544() == 1 {
         if (yoshi.unk_1541() as i8) != -1 {
@@ -15729,7 +15729,7 @@ pub unsafe fn da_yoshi_get_foot_bg_point_data(this: usize) -> usize {
 // word: conditional branches and the intra-function `b` targets are followed,
 // `bctrl` (`0x4e800421`) is treated as a virtual call that falls through, and
 // the walk stops at `bclr 20,0`/`bcctr`/`rfi`. Several slots in the range were
-// already covered and are skipped: 34 (`0x80065880`, `award_item_score_and_request_delete_80065880` in
+// already covered and are skipped: 34 (`0x80065880`, `award_score_and_request_delete_80065880` in
 // `game::player`, the canonical owner; `game::enemies` delegates to it), 36/37/38/43 (`0x80066080`/`0x80066090`/`0x80065950`/
 // `0x80065B40` from the wave-232 player-vtable block), 45-47 (the three hooks
 // next to them) and 48-50 (`0x80065CC0`/`0x80065DC0`/`0x80065EC0`, translated by
@@ -37658,11 +37658,11 @@ pub unsafe fn d_ac_py_start_quake_action(this: usize, event_value: u32) {
 pub(crate) const B277_FUN_800643F0: usize = 0x8006_43F0;
 /// `0x800B81B0`: releases the four-float vector at `object + 0x620`.
 pub(crate) const B277_FUN_800B81B0: usize = 0x800B_81B0;
-/// `0x800B8110`: releases the `+0x620` vector head in [`fn_8011bc30`].
+/// `0x800B8110`: releases the `+0x620` vector head in [`shut_down_children_and_save_position_8011bc30`].
 pub(crate) const B277_FUN_800B8110: usize = 0x800B_8110;
 /// `0x8007F810`: releases the `+0x460` sub-object in [`destroy_ice_actor_members_80121df0`].
 pub(crate) const B277_FUN_8007F810: usize = 0x8007_F810;
-/// `0x800651C0`: posts the four-float cue built by [`fn_8011bc30`].
+/// `0x800651C0`: posts the four-float cue built by [`shut_down_children_and_save_position_8011bc30`].
 pub(crate) const B277_FUN_800651C0: usize = 0x8006_51C0;
 /// `0x80065FC0`: identity test used by [`check_contact_candidate_valid_8011bfb0`].
 pub(crate) const B277_FUN_80065FC0: usize = 0x8006_5FC0;
@@ -37761,7 +37761,7 @@ pub unsafe fn forward_to_diceefmaker_c_fin_void_8011be40(object: usize) -> u32 {
 /// # Confidence
 /// medium - the call order, offsets, cue ids and float arithmetic are literal;
 /// the "defeat" role is inferred from the sibling handlers.
-pub unsafe fn fn_8011bc30(object: usize) -> u32 {
+pub unsafe fn shut_down_children_and_save_position_8011bc30(object: usize) -> u32 {
     let ice = DaIce::at(object);
     let act = DActor::at(object);
     let body = DBaseActor::at(object);

@@ -253,7 +253,7 @@ pub unsafe fn da_wm_boss_base_dtor(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn set_field_334_807883e0(actor: usize) {
+pub unsafe fn set_fields_334_41c_807883e0(actor: usize) {
     let boss_base = DaWmBossBase::at(actor);
     boss_base.set_unk_334((0) as i32);
     boss_base.set_unk_41c(1);
@@ -421,7 +421,7 @@ pub unsafe fn start_boss_jump_in_place_807885d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the mask and the shift are literal.
-pub unsafe fn get_field_5f4_0_80789a60() -> u32 {
+pub unsafe fn is_global_8042a284_field_5f4_zero_80789a60() -> u32 {
     let manager = platform::read_u32(0x8042_A284) as usize;
     let wm_camera = DWCamera::at(manager);
     (wm_camera.unk_5f4() as u32).leading_zeros() >> 5
@@ -1473,7 +1473,7 @@ pub unsafe fn start_boss_jump_to_position_80788b50(
 /// part; state `2` transforms the anchor at `+0x340` through the scene matrix,
 /// spawns the `Wm_ro_pipeappear` effect with the truncated `+0x10` count of the
 /// model at `+0x420`, and hands the same point to `0x80789990` in mode `0`;
-/// state `3` waits for the ride update `0x80788CB0` and [`get_field_5f4_0_80789a60`]; state
+/// state `3` waits for the ride update `0x80788CB0` and [`is_global_8042a284_field_5f4_zero_80789a60`]; state
 /// `0xE` caches the lowered position `+0xAC/+0xB0-150.0/+0xB4` into
 /// `+0x374/+0x378/+0x37C`; state `0xF` advances that cached point with
 /// `0x80160D10` and, when it arrives, clears `+0x124` and re-publishes through
@@ -1555,7 +1555,7 @@ pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
             boss_base.set_unk_35c((3) as i32);
         }
         3 => {
-            if abi_call1!(crate::platform::rel(0x8078_8CB0), this) != 0 && get_field_5f4_0_80789a60() != 0 {
+            if abi_call1!(crate::platform::rel(0x8078_8CB0), this) != 0 && is_global_8042a284_field_5f4_zero_80789a60() != 0 {
                 boss_base.set_unk_35c((0x0E) as i32);
             }
         }
@@ -1586,7 +1586,7 @@ pub unsafe fn drive_pipe_appear_sequence_80789790(this: usize) {
             }
         }
         0x0B => {
-            if get_field_5f4_0_80789a60() != 0 {
+            if is_global_8042a284_field_5f4_zero_80789a60() != 0 {
                 demo.set_unk_139(1);
             }
         }

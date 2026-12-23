@@ -720,7 +720,7 @@ pub unsafe fn s_f_state_mgr_destroy(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - the two guards, the free and the return are exact and match
 /// [`s_state_id_chk_if_dtor`] word for word.
-pub unsafe fn fn_8000fe50(this: usize, release: i32) -> usize {
+pub unsafe fn free_when_flagged_8000fe50(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
     }
@@ -733,7 +733,7 @@ pub unsafe fn fn_8000fe50(this: usize, release: i32) -> usize {
 
 /// Deleting destructor; another emitted copy of `0x8000FE90`.
 ///
-/// Same contract as [`fn_8000fe50`], placed directly before [`s_state_if_dtor`]
+/// Same contract as [`free_when_flagged_8000fe50`], placed directly before [`s_state_if_dtor`]
 /// (which starts at `0x8000FFB0`). The descriptor table at `0x802FEB20` holds
 /// `0x8000FF70` at its first word and `0x8000FFB0` at `+0x18`.
 ///
@@ -744,7 +744,7 @@ pub unsafe fn fn_8000fe50(this: usize, release: i32) -> usize {
 ///   `0x8000FF68..0x8000FF70` and the next body starts at `0x8000FFB0`.
 /// - Reach: no `b` or `bl` targets it; the isolated word `0x802FEB20` (first
 ///   word of a `{code, 0, 0}` descriptor) names it.
-/// - Observed: the same sequence as [`fn_8000fe50`], with `bl 0x802B9280`
+/// - Observed: the same sequence as [`free_when_flagged_8000fe50`], with `bl 0x802B9280`
 ///   guarded by `this != 0` (`bc 12,2`) and `release > 0` (`bc 4,1`).
 ///
 /// # Arguments
@@ -758,11 +758,11 @@ pub unsafe fn fn_8000fe50(this: usize, release: i32) -> usize {
 /// Calls `0x802B9280(this)` on the guarded path.
 ///
 /// # Safety
-/// Same contract as [`fn_8000fe50`].
+/// Same contract as [`free_when_flagged_8000fe50`].
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8000fe50`].
-pub unsafe fn fn_8000ff70(this: usize, release: i32) -> usize {
+/// high - byte-identical to [`free_when_flagged_8000fe50`].
+pub unsafe fn free_when_flagged_8000ff70(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         call1(FN_802B9280, this as u32);
     }

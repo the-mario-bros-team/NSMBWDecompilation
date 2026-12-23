@@ -2,7 +2,7 @@
 //! A large icicle that is an aim target, is launched by a projectile, then falls in phases with a sway and a spin.
 //! States: ParentWait (aim), ParentChildDel (watch the projectile), AnmWait (growth), DownWait (hit check),
 //! Vibration (vanish), DownMove (fall), DownMoveAgain (sway).
-//! Start at da_en_big_icicle_execute_state_down_move (fall step) and da_en_big_icicle_execute_state_parent_wait (aim state); the model build is fn_80a11ee0.
+//! Start at da_en_big_icicle_execute_state_down_move (fall step) and da_en_big_icicle_execute_state_parent_wait (aim state); the model build is icicle_big_build_model_and_anims_80a11ee0.
 
 #![allow(unused_imports)]
 
@@ -72,7 +72,7 @@ pub unsafe fn da_en_big_icicle_execute_state_parent_wait(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let en = DEn::at(actor);
     if icicle.projectile_ref() == 0 {
-        platform::in_frame(rel(0x80A1_22F0u32), || fn_80a122f0(actor, icicle.spawn_mode()));
+        platform::in_frame(rel(0x80A1_22F0u32), || icicle_big_construct_actor_229_store_first_word_80a122f0(actor, icicle.spawn_mode()));
         return;
     }
 
@@ -81,9 +81,9 @@ pub unsafe fn da_en_big_icicle_execute_state_parent_wait(actor: usize) {
     }
 
     let ready = if icicle.aim_mode() == 0 {
-        platform::in_frame(rel(0x80A1_2120u32), || fn_80a12120(actor)) != 0
+        platform::in_frame(rel(0x80A1_2120u32), || icicle_big_is_player_within_x_128_80a12120(actor)) != 0
     } else {
-        platform::in_frame(rel(0x80A1_2240u32), || fn_80a12240(actor)) != 0
+        platform::in_frame(rel(0x80A1_2240u32), || icicle_big_is_found_actor_within_timer_scaled_x_80a12240(actor)) != 0
     };
     if ready {
         switch_state(actor, rel(STATE_PARENT_CHILD_DEL as usize));
@@ -286,7 +286,7 @@ pub unsafe fn da_en_big_icicle_execute_state_vibration(actor: usize) {
 ///
 /// # Side effects
 /// Writes fourteen motion/timer words, resets the holder at `+0x148` and calls
-/// [`fn_80a12070`] with clip `1`.
+/// [`icicle_big_bind_clip_by_index_80a12070`] with clip `1`.
 ///
 /// # Safety
 /// The actor and its holders must be initialised.
@@ -319,7 +319,7 @@ pub unsafe fn da_en_big_icicle_initialize_state_down_move(actor: usize) {
     icicle.set_effects_done(0);
     icicle.set_fall_phase(0);
 
-    platform::in_frame(rel(0x80A1_2070u32), || fn_80a12070(actor, 1));
+    platform::in_frame(rel(0x80A1_2070u32), || icicle_big_bind_clip_by_index_80a12070(actor, 1));
 }
 
 /// Falling state: runs the physics steps. With ground contact, it fires the landing effects once
@@ -419,7 +419,7 @@ pub unsafe fn da_en_big_icicle_execute_state_down_move(actor: usize) {
         );
     }
 
-    fn_80a12370(actor);
+    icicle_big_step_spin_if_spinning_80a12370(actor);
 
     if icicle.spinning() != 0 || icicle.sway_dir() != 1 {
         return;
@@ -452,7 +452,7 @@ pub unsafe fn da_en_big_icicle_execute_state_down_move(actor: usize) {
             let bounce = (icicle.fall_speed()).wrapping_neg();
             icicle.set_fall_speed(bounce as i16);
         }
-        fn_80a12350(actor);
+        icicle_big_copy_base_yaw_fields_80a12350(actor);
     } else if phase == 2 {
         let speed = (icicle.fall_speed()).wrapping_add(0x18);
         icicle.set_fall_speed(speed as i16);
@@ -467,7 +467,7 @@ pub unsafe fn da_en_big_icicle_execute_state_down_move(actor: usize) {
             icicle.set_base_yaw(0xEAABu16 as i16);
             icicle.set_fall_phase(3);
         }
-        fn_80a12350(actor);
+        icicle_big_copy_base_yaw_fields_80a12350(actor);
     }
 }
 
@@ -483,7 +483,7 @@ pub unsafe fn da_en_big_icicle_execute_state_down_move(actor: usize) {
 /// * `actor` - the falling big-icicle actor.
 ///
 /// # Side effects
-/// Writes `+0x100`, `+0x9D4`, the four yaw words via [`fn_80a12350`], and
+/// Writes `+0x100`, `+0x9D4`, the four yaw words via [`icicle_big_copy_base_yaw_fields_80a12350`], and
 /// calls one virtual holder step.
 ///
 /// # Safety
@@ -507,7 +507,7 @@ pub unsafe fn da_en_big_icicle_execute_state_down_move_again(actor: usize) {
             (icicle.base_yaw()).wrapping_add(0x100)
         };
         icicle.set_base_yaw(tilt as i16);
-        fn_80a12350(actor);
+        icicle_big_copy_base_yaw_fields_80a12350(actor);
     } else {
         let yaw = ((body.angle().x() as u16) as i16).wrapping_sub(0x80);
         body.angle().set_x((yaw as u16) as i16);
@@ -655,7 +655,7 @@ pub unsafe fn da_en_big_icicle_execute(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two vtable slots are explicit, their roles are inferred from
 /// the zero-test-then-notify shape.
-pub unsafe fn fn_80a11cb0(actor: usize, info: usize) {
+pub unsafe fn icicle_big_call_vslot_3f4_on_contact_if_vslot_3f0_zero_80a11cb0(actor: usize, info: usize) {
     let other = IcicleContact::at(info).other_actor() as usize;
     if other != 0 {
         let vtable = platform::read_u32(other + 0x60) as usize;
@@ -682,21 +682,21 @@ pub unsafe fn fn_80a11cb0(actor: usize, info: usize) {
 /// # Arguments
 /// * `actor` - the falling big-icicle actor.
 /// * `_unused` - second callback argument; the export never reads it.
-/// * `info` - contact record forwarded to [`fn_80a11cb0`].
+/// * `info` - contact record forwarded to [`icicle_big_call_vslot_3f4_on_contact_if_vslot_3f0_zero_80a11cb0`].
 ///
 /// # Returns
 /// Always `1`.
 ///
 /// # Side effects
-/// Same as [`fn_80a11cb0`].
+/// Same as [`icicle_big_call_vslot_3f4_on_contact_if_vslot_3f0_zero_80a11cb0`].
 ///
 /// # Safety
-/// Same as [`fn_80a11cb0`].
+/// Same as [`icicle_big_call_vslot_3f4_on_contact_if_vslot_3f0_zero_80a11cb0`].
 ///
 /// # Confidence
 /// high - the one forwarding call and the constant return are literal.
 pub unsafe fn da_en_big_icicle_hit_callback_hip_attk(actor: usize, _unused: u32, info: usize) -> u32 {
-    platform::in_frame(rel(0x80A1_1CB0u32), || fn_80a11cb0(actor, info));
+    platform::in_frame(rel(0x80A1_1CB0u32), || icicle_big_call_vslot_3f4_on_contact_if_vslot_3f0_zero_80a11cb0(actor, info));
     1
 }
 
@@ -722,7 +722,7 @@ pub unsafe fn da_en_big_icicle_hit_callback_hip_attk(actor: usize, _unused: u32,
 /// # Confidence
 /// high - both resource names, the node name, the clip name and every
 /// argument are explicit.
-pub unsafe fn fn_80a11ee0(actor: usize) {
+pub unsafe fn icicle_big_build_model_and_anims_80a11ee0(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -839,7 +839,7 @@ pub unsafe fn fn_80a11ee0(actor: usize) {
 /// # Confidence
 /// medium - the table and the two parallel data arrays are explicit, the
 /// clip names themselves are only named `gura_anim` in the export.
-pub unsafe fn fn_80a12070(actor: usize, clip_index: u32) {
+pub unsafe fn icicle_big_bind_clip_by_index_80a12070(actor: usize, clip_index: u32) {
     let icicle = DaEnBigIcicle::at(actor);
     let index = clip_index as usize;
     let animation = call2(
@@ -893,7 +893,7 @@ pub unsafe fn fn_80a12070(actor: usize, clip_index: u32) {
 /// # Confidence
 /// medium - the slot mask and the reach comparison are explicit; the reach
 /// constant's value lives in the relocated data image.
-pub unsafe fn fn_80a12120(actor: usize) -> u32 {
+pub unsafe fn icicle_big_is_player_within_x_128_80a12120(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let reach = ro_f32(F_128);
     let mut bit: u8 = 1;
@@ -966,7 +966,7 @@ pub unsafe fn forward_to_f_manager_search_base_by_prof_name_80a12200() -> u32 {
 /// # Confidence
 /// medium - the comparison and the scale are explicit; the timer role and the
 /// target's `+0x7A0` field are inferred.
-pub unsafe fn fn_80a12240(actor: usize) -> u32 {
+pub unsafe fn icicle_big_is_found_actor_within_timer_scaled_x_80a12240(actor: usize) -> u32 {
     let icicle = DaEnBigIcicle::at(actor);
     let body = DBaseActor::at(actor);
     let target = platform::in_frame(rel(0x80A1_2200u32), || forward_to_f_manager_search_base_by_prof_name_80a12200());
@@ -1003,7 +1003,7 @@ pub unsafe fn fn_80a12240(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every argument is literal; the effect id's meaning is inferred
 /// from the cluster.
-pub unsafe fn fn_80a122f0(actor: usize, mode: u32) {
+pub unsafe fn icicle_big_construct_actor_229_store_first_word_80a122f0(actor: usize, mode: u32) {
     let icicle = DaEnBigIcicle::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1041,7 +1041,7 @@ pub unsafe fn fn_80a122f0(actor: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the four stores and both offsets are literal.
-pub unsafe fn fn_80a12350(actor: usize) {
+pub unsafe fn icicle_big_copy_base_yaw_fields_80a12350(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let body = DBaseActor::at(actor);
     let yaw = icicle.base_yaw();
@@ -1064,14 +1064,14 @@ pub unsafe fn fn_80a12350(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0x500`, `+0x998`, `+0x9E0`, `+0x9E4`, `+0x9D4` and `+0x9EC`, then
-/// calls [`fn_80a12350`].
+/// calls [`icicle_big_copy_base_yaw_fields_80a12350`].
 ///
 /// # Safety
 /// The actor must be writable and both data tables readable.
 ///
 /// # Confidence
 /// high - the tables, the sixteen-entry limit and every store are literal.
-pub unsafe fn fn_80a12370(actor: usize) {
+pub unsafe fn icicle_big_step_spin_if_spinning_80a12370(actor: usize) {
     let icicle = DaEnBigIcicle::at(actor);
     let en = DEn::at(actor);
     if icicle.spinning() == 0 {
@@ -1099,7 +1099,7 @@ pub unsafe fn fn_80a12370(actor: usize) {
         icicle.set_base_yaw(0);
     }
 
-    fn_80a12350(actor);
+    icicle_big_copy_base_yaw_fields_80a12350(actor);
 }
 
 /// Descriptor normaliser: clears the descriptor's name object and, when mode is positive, calls the
@@ -1215,7 +1215,7 @@ pub unsafe fn return_data_80357bf4_80a13660() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a13750(node: usize) -> usize {
+pub unsafe fn icicle_big_find_chain_node_before_vslot_0c_hit_80a13750(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = ChainNode::at(current).child() as usize;

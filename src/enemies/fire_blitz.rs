@@ -347,7 +347,7 @@ pub unsafe fn call_slot_8_8067b140(this: usize) {
 /// `this + 0x394` receiver and the BSS pointer are literal. `observed:` Ghidra
 /// prints the first call with no arguments, but `r3` is never reloaded after the
 /// prologue, so the receiver is `this`.
-pub unsafe fn call_member_state_mgr_slot_18_8067b200(this: usize) {
+pub unsafe fn call_actor_vslot98_then_state_mgr_slot18_8067b200(this: usize) {
     actor_method0(this, 0x98);
     vmethod1(this + STATE_MGR, 0x18, crate::platform::rel(0x8082_A3D8));
 }

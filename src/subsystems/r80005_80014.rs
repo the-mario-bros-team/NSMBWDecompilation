@@ -127,7 +127,7 @@ pub unsafe fn release_object_800067e0(this: usize, flags: i32) -> u32 {
 /// # Confidence
 /// medium - the register moves, mask and both call targets are literal; the
 /// meaning of the byte passed between the two callees is unknown.
-pub unsafe fn forward_to_d_font_mng_get_font_80006a70(_this: u32, value: u32) -> u32 {
+pub unsafe fn get_font_by_res_font_name_80006a70(_this: u32, value: u32) -> u32 {
     let narrowed = platform::call1(0x800B_1410, value) & 0xFF;
     platform::call1(0x800B_1310, narrowed)
 }
@@ -4189,7 +4189,7 @@ pub unsafe fn course_select_guide_finalize_state_scroll_guide_exit_anime_end_che
 ///
 /// # Confidence
 /// high - every compared constant is literal.
-pub unsafe fn is_field_0_set_8000f7b0(_this: usize, tp: usize) -> u32 {
+pub unsafe fn is_vtable_one_of_three_8000f7b0(_this: usize, tp: usize) -> u32 {
     let tag = crate::platform::read_u32(tp);
     (tag == 0x802f_8fb8 || tag == 0x802f_8f98 || tag == 0x802f_86f0) as u32
 }

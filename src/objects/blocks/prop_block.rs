@@ -1272,7 +1272,7 @@ pub unsafe fn apply_plp_node_pose_807268c0(this: usize, node_index: u32, transfo
 /// # Confidence
 /// high - the exact sibling of `0x806E8990` with the second constant at
 /// `0x807CD278`, which is also `1.0f32`.
-pub unsafe fn fn_80727180(actor: usize) -> u32 {
+pub unsafe fn call_trigger_with_pos_and_constant_80727180(actor: usize) -> u32 {
     call_f32_u32x2(
         0x8009_7170,
         platform::read_f32(crate::platform::rel(0x807C_D278)),

@@ -13,7 +13,7 @@
 //! | `0x8015F620` | [`run_task_list`] | call a `u16`-indexed function table until a task returns something other than `1` |
 //! | `0x8015F6D0`/`0x8015F6E0` | [`task_callback`], [`invoke_task_callback`] | read and call the global task callback |
 //! | `0x8015F7C0..0x8015F9F0` | [`state_descriptor_init`], [`state_descriptor_release`], [`state_descriptor_id`], [`state_object_init`], [`state_object_release`] | state-descriptor/state-object construct and release |
-//! | `0x8015F840..0x8015F930` | [`get_number_8015f840`], [`compare_state_ids_8015f8c0`], [`state_ids_differ_8015f8d0`], [`get_name_8015f920`] | `0x8032269C` slots 1/3/4/6: id predicate, comparison forwarders and the name getter |
+//! | `0x8015F840..0x8015F930` | [`is_state_id_number_zero_8015f840`], [`compare_state_ids_8015f8c0`], [`state_ids_differ_8015f8d0`], [`get_name_8015f920`] | `0x8032269C` slots 1/3/4/6: id predicate, comparison forwarders and the name getter |
 //! | `0x8015F850` | [`keys_equal`] | compare two objects by the key from vtable slot `+0x24` |
 //!
 //! # Original address range
@@ -376,7 +376,7 @@ pub unsafe fn step_float_clamped(target: f64, step: f64, value: *mut f32) -> u32
 /// # Confidence
 /// high - `cntlzw(x) >> 5` is the canonical `x == 0` predicate and the
 /// `rlwinm` mask is literal.
-pub unsafe fn get_number_8015f840(this: usize) -> u32 {
+pub unsafe fn is_state_id_number_zero_8015f840(this: usize) -> u32 {
     let id = SStateID::at(this).number();
     id.leading_zeros() >> 5
 }

@@ -12162,7 +12162,7 @@ pub unsafe fn get_unk_20_80171ac0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the add and load are literal.
-pub unsafe fn get_field_4_80171a70(this: usize, index: u32) -> u8 {
+pub unsafe fn read_indexed_byte_80171a70(this: usize, index: u32) -> u8 {
     let address = this.wrapping_add(index as usize);
     let address_fields = UirMenuAddress::at(address);
     address_fields.unk_4()
@@ -12187,7 +12187,7 @@ pub unsafe fn get_field_4_80171a70(this: usize, index: u32) -> u8 {
 ///
 /// # Confidence
 /// high - the add and store are literal.
-pub unsafe fn set_field_4_80171ad0(this: usize, index: u32, value: u8) {
+pub unsafe fn write_indexed_byte_80171ad0(this: usize, index: u32, value: u8) {
     let address = this.wrapping_add(index as usize);
     let address_fields = UirMenuAddress::at(address);
     address_fields.set_unk_4(value);

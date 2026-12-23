@@ -281,7 +281,7 @@ pub unsafe fn sc_world9_de_mo_init_light(this: usize) {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn free_block_when_count_positive_807afb30(this: usize, count: u32) -> usize {
+pub unsafe fn free_object_when_flagged_807afb30(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }

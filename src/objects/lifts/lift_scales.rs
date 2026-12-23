@@ -739,7 +739,7 @@ pub unsafe fn scale_lift_scales_line_806d9870(this: usize, slot: u32) {
 ///
 /// # Confidence
 /// high - the two calls and both slot constants are literal.
-pub unsafe fn forward_to_place_lift_scales_player_806d9990(this: usize) {
+pub unsafe fn scale_lift_scales_lines_0_and_1_806d9990(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || scale_lift_scales_line_806d9870(this, 0));
     crate::platform::in_frame(crate::platform::rel(0x806D_9870u32), || scale_lift_scales_line_806d9870(this, 1));
 }

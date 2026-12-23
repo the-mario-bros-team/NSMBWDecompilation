@@ -2,7 +2,7 @@
 //! States: KyoroSt (0x80B733B8), Kyoro, Sleep, IgaWalk and IgaTurn, plus the Jump state whose entry is da_en_iga_kuribo_initialize_state_jump and step is da_en_iga_kuribo_execute_state_jump.
 //! Kyoro (da_en_iga_kuribo_execute_state_kyoro) watches the walk holder and goes to Sleep; Sleep (da_en_iga_kuribo_initialize_state_sleep entry, da_en_iga_kuribo_execute_state_sleep step) swings and returns to KyoroSt when its timer runs out.
 //! The two attack states are da_en_iga_kuribo_execute_state_iga_walk (to IgaTurn) and da_en_iga_kuribo_execute_state_iga_turn (to IgaWalk); the damage entry is da_en_iga_kuribo_initialize_state_die_fumi.
-//! Start at alloc_icicle_actor (the constructor) and fn_80a7f930 (the model and its four animation holders); da_en_iga_kuribo_create_ice_actor builds the effect request.
+//! Start at alloc_icicle_actor (the constructor) and iga_kuribo_build_model_and_holders_80a7f930 (the model and its four animation holders); da_en_iga_kuribo_create_ice_actor builds the effect request.
 
 #![allow(unused_imports)]
 
@@ -65,7 +65,7 @@ const F_10: usize = W131_DAT_80B2E300;
 /// - `actor`: the world-map enemy actor.
 ///
 /// # Side effects
-/// Runs the `damage` bind of [`fn_80a80710`]/[`fn_80a80780`], zeroes the three
+/// Runs the `damage` bind of [`iga_kuribo_bind_named_chr_clip_and_blend_80a80710`]/[`iga_kuribo_bind_vis_clip_and_commit_80a80780`], zeroes the three
 /// velocity words `+0xE8..+0xF0`, releases the `+0x148` holder and clears the
 /// tilt angle at `+0x102`.
 ///
@@ -77,8 +77,8 @@ const F_10: usize = W131_DAT_80B2E300;
 pub unsafe fn da_en_iga_kuribo_initialize_state_die_fumi(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A8_0710u32), || fn_80a80710(ro_f32(F_0) as f64, actor, rel(STR_DAMAGE), 1));
-    platform::in_frame(rel(0x80A8_0780u32), || fn_80a80780(actor, rel(STR_DAMAGE), 1));
+    platform::in_frame(rel(0x80A8_0710u32), || iga_kuribo_bind_named_chr_clip_and_blend_80a80710(ro_f32(F_0) as f64, actor, rel(STR_DAMAGE), 1));
+    platform::in_frame(rel(0x80A8_0780u32), || iga_kuribo_bind_vis_clip_and_commit_80a80780(actor, rel(STR_DAMAGE), 1));
 
     body.speed().set_x(ro_f32(F_0));
     body.speed().set_y(ro_f32(F_0));
@@ -144,10 +144,10 @@ pub unsafe fn da_en_iga_kuribo_execute_state_kyoro_st(actor: usize) {
 /// high - the four binds and the sound request are literal.
 pub unsafe fn da_en_iga_kuribo_initialize_state_kyoro(actor: usize) {
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A8_0710u32), || fn_80a80710(ro_f32(F_0) as f64, actor, rel(STR_LOOK), 1));
-    platform::in_frame(rel(0x80A8_0780u32), || fn_80a80780(actor, rel(STR_LOOK), 1));
-    platform::in_frame(rel(0x80A8_0860u32), || fn_80a80860(actor, rel(STR_LOOK), 1));
-    platform::in_frame(rel(0x80A8_07F0u32), || fn_80a807f0(actor, rel(STR_LOOK), 1));
+    platform::in_frame(rel(0x80A8_0710u32), || iga_kuribo_bind_named_chr_clip_and_blend_80a80710(ro_f32(F_0) as f64, actor, rel(STR_LOOK), 1));
+    platform::in_frame(rel(0x80A8_0780u32), || iga_kuribo_bind_vis_clip_and_commit_80a80780(actor, rel(STR_LOOK), 1));
+    platform::in_frame(rel(0x80A8_0860u32), || iga_kuribo_bind_tex_pat_clip_and_blend_80a80860(actor, rel(STR_LOOK), 1));
+    platform::in_frame(rel(0x80A8_07F0u32), || iga_kuribo_bind_mat_clr_clip_and_commit_80a807f0(actor, rel(STR_LOOK), 1));
 
     let mut point = GuestLocal::new([0u32; 4]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
@@ -338,8 +338,8 @@ pub unsafe fn da_en_iga_kuribo_execute_state_iga_turn(actor: usize) {
 /// # Side effects
 /// Binds `walk`/`wakeUp`, blends `3.0` onto `+0x584`, writes the velocity
 /// `{0.0, 6.0, 0.0}`, stores the side byte from `0x80096240`, sets `+0x114` to
-/// `-0.275` and `+0x100` to `0xE000`, then calls [`fn_80a803f0`] and
-/// [`fn_80a806b0`].
+/// `-0.275` and `+0x100` to `0xE000`, then calls [`iga_kuribo_set_164_to_170_clear_flag_200_play_sound_500_80a803f0`] and
+/// [`iga_kuribo_spawn_igafirehit_effect_80a806b0`].
 ///
 /// # Safety
 /// The clip holders, the sound manager and the `0x80096240` probe must be
@@ -351,15 +351,15 @@ pub unsafe fn da_en_iga_kuribo_initialize_state_jump(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A8_0710u32), || fn_80a80710(ro_f32(F_0) as f64, actor, rel(STR_WALK), 0));
+    platform::in_frame(rel(0x80A8_0710u32), || iga_kuribo_bind_named_chr_clip_and_blend_80a80710(ro_f32(F_0) as f64, actor, rel(STR_WALK), 0));
     call2_f64(
         BANM_SET_RATE,
         ro_f32(F_3) as f64,
         iga.walk_anm_addr(),
     );
-    platform::in_frame(rel(0x80A8_07F0u32), || fn_80a807f0(actor, rel(STR_WAKE_UP), 1));
-    platform::in_frame(rel(0x80A8_0860u32), || fn_80a80860(actor, rel(STR_WAKE_UP), 1));
-    platform::in_frame(rel(0x80A8_0780u32), || fn_80a80780(actor, rel(STR_WALK), 0));
+    platform::in_frame(rel(0x80A8_07F0u32), || iga_kuribo_bind_mat_clr_clip_and_commit_80a807f0(actor, rel(STR_WAKE_UP), 1));
+    platform::in_frame(rel(0x80A8_0860u32), || iga_kuribo_bind_tex_pat_clip_and_blend_80a80860(actor, rel(STR_WAKE_UP), 1));
+    platform::in_frame(rel(0x80A8_0780u32), || iga_kuribo_bind_vis_clip_and_commit_80a80780(actor, rel(STR_WALK), 0));
 
     body.speed().set_x(ro_f32(F_0));
     body.speed().set_y(ro_f32(F_6));
@@ -370,8 +370,8 @@ pub unsafe fn da_en_iga_kuribo_initialize_state_jump(actor: usize) {
     body.set_gravity(ro_f32(F_NEG_0_275));
     body.angle().set_x((0xE000 as u16) as i16);
 
-    platform::in_frame(rel(0x80A8_03F0u32), || fn_80a803f0(actor));
-    platform::in_frame(rel(0x80A8_06B0u32), || fn_80a806b0(actor));
+    platform::in_frame(rel(0x80A8_03F0u32), || iga_kuribo_set_164_to_170_clear_flag_200_play_sound_500_80a803f0(actor));
+    platform::in_frame(rel(0x80A8_06B0u32), || iga_kuribo_spawn_igafirehit_effect_80a806b0(actor));
 }
 
 // --- 131b.2 `0x80A81150` descent step that lands into `walk` ----------------
@@ -417,7 +417,7 @@ pub unsafe fn da_en_iga_kuribo_execute_state_jump(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
     call1(D_EN_POS_MOVE, this as u32);
     call1(D_EN_EN_BG_CHECK, this as u32);
-    platform::in_frame(rel(0x80A8_0470u32), || fn_80a80470(this));
+    platform::in_frame(rel(0x80A8_0470u32), || iga_kuribo_raise_atitismoke_via_holder_80a80470(this));
 
     let zero = ro_f32(F_0_2);
     let speed = body.speed().y();
@@ -443,7 +443,7 @@ pub unsafe fn da_en_iga_kuribo_execute_state_jump(this: usize) {
     if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
         body.speed().set_y(ro_f32(F_0_2));
         call2_f64(BANM_SET_RATE, ro_f32(F_2_2) as f64, iga.walk_anm_addr());
-        platform::in_frame(rel(0x80A8_0860u32), || fn_80a80860(this, rel(STR_WALK_2 as usize), 0));
+        platform::in_frame(rel(0x80A8_0860u32), || iga_kuribo_bind_tex_pat_clip_and_blend_80a80860(this, rel(STR_WALK_2 as usize), 0));
         let vtable = iga.wake_anm() as usize;
         let handle = call1(platform::read_u32(vtable + 0xC) as usize, (this + 0x5F4) as u32);
         call2(BMDL_REMOVE_ANM, (this + 0x544) as u32, handle);
@@ -550,8 +550,8 @@ pub unsafe fn da_en_iga_kuribo_execute_state_sleep(this: usize) {
 pub unsafe fn da_en_iga_kuribo_initialize_state_sleep(this: usize) {
     let iga = DaEnIgaKuribo::at(this);
     let body = DBaseActor::at(this);
-    platform::in_frame(rel(0x80A8_0710u32), || fn_80a80710(0.0, this, rel(STR_WALK), 0));
-    platform::in_frame(rel(0x80A8_0780u32), || fn_80a80780(this, rel(STR_LOOK), 1));
+    platform::in_frame(rel(0x80A8_0710u32), || iga_kuribo_bind_named_chr_clip_and_blend_80a80710(0.0, this, rel(STR_WALK), 0));
+    platform::in_frame(rel(0x80A8_0780u32), || iga_kuribo_bind_vis_clip_and_commit_80a80780(this, rel(STR_LOOK), 1));
     call2_f64(FANM_SET_FRAME, 0.0, iga.vis_anm_addr());
 
     let zero = ro_f32(F_0);
@@ -649,7 +649,7 @@ pub unsafe fn alloc_icicle_actor() -> usize {
 ///
 /// # Confidence
 /// high - the two asset strings and every holder store are explicit.
-pub unsafe fn fn_80a7f930(actor: usize) {
+pub unsafe fn iga_kuribo_build_model_and_holders_80a7f930(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -765,7 +765,7 @@ pub unsafe fn fn_80a7f930(actor: usize) {
 /// # Confidence
 /// high - the matrix read, the extraction offsets and the destination are
 /// explicit.
-pub unsafe fn fn_80a7fce0(actor: usize) {
+pub unsafe fn iga_kuribo_copy_node0_translation_80a7fce0(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let mut matrix = GuestLocal::new([0u32; 12]);
     call3(
@@ -891,7 +891,7 @@ pub unsafe fn return_data_80357bb4_80a81aa0() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are literal.
-pub unsafe fn fn_80a81b90(this: usize) -> usize {
+pub unsafe fn iga_kuribo_find_chain_node_before_vslot_0c_hit_80a81b90(this: usize) -> usize {
     let mut owner = this;
     let mut level = 0;
     while level < 5 {
@@ -902,7 +902,7 @@ pub unsafe fn fn_80a81b90(this: usize) -> usize {
         owner = child;
         level += 1;
     }
-    platform::in_frame(rel(0x80A8_1B90u32), || fn_80a81b90(owner))
+    platform::in_frame(rel(0x80A8_1B90u32), || iga_kuribo_find_chain_node_before_vslot_0c_hit_80a81b90(owner))
 }
 
 /// Name predicate: compares the part of an object's name after its last colon with the candidate
@@ -1015,7 +1015,7 @@ pub unsafe fn s_f_state_id_da_en_iga_kuribo_finalize_state(first: u32, second: u
 /// last pair also lands on `+0x174` with the untouched constant word `10.0`
 /// (`0x80B2E300`), which the body keeps as a comment because the export names
 /// only the quad `+0x164..+0x170`.
-pub unsafe fn fn_80a803f0(actor: usize) {
+pub unsafe fn iga_kuribo_set_164_to_170_clear_flag_200_play_sound_500_80a803f0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     write_f32(actor + 0x164, ro_f32(F_0));
@@ -1058,7 +1058,7 @@ pub unsafe fn fn_80a803f0(actor: usize) {
 /// high - the vtable slot, the name and the record words are literal. The
 /// fourth word comes from the `lfd` pair at `0x80B2E308`; the export prints the
 /// first three only.
-pub unsafe fn fn_80a80470(actor: usize) {
+pub unsafe fn iga_kuribo_raise_atitismoke_via_holder_80a80470(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let mut point = GuestLocal::new([0u32; 4]);
     point[0] = iga.effect_pos().x().to_bits();
@@ -1187,7 +1187,7 @@ pub unsafe fn da_en_iga_kuribo_create_ice_actor(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the name, the call shape and the record words are literal.
-pub unsafe fn fn_80a806b0(actor: usize) {
+pub unsafe fn iga_kuribo_spawn_igafirehit_effect_80a806b0(actor: usize) {
     let iga = DaEnIgaKuribo::at(actor);
     let mut point = GuestLocal::new([0u32; 4]);
     point[0] = iga.effect_pos().x().to_bits();
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_80a806b0(actor: usize) {
 /// # Confidence
 /// high - the raw `lwz`/`fmr` sequence shows `r3` is the actor, `r4` the name
 /// and `r5` the flag; all three calls are literal.
-pub unsafe fn fn_80a80710(blend: f64, actor: usize, name: usize, flag: u32) {
+pub unsafe fn iga_kuribo_bind_named_chr_clip_and_blend_80a80710(blend: f64, actor: usize, name: usize, flag: u32) {
     let iga = DaEnIgaKuribo::at(actor);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, iga.res_file_addr(), name as u32);
     let mut clip_ref = GuestLocal::new([clip]);
@@ -1270,7 +1270,7 @@ pub unsafe fn fn_80a80710(blend: f64, actor: usize, name: usize, flag: u32) {
 ///
 /// # Confidence
 /// high - the three calls and the two arguments are literal.
-pub unsafe fn fn_80a80780(actor: usize, name: usize, flag: u32) {
+pub unsafe fn iga_kuribo_bind_vis_clip_and_commit_80a80780(actor: usize, name: usize, flag: u32) {
     let iga = DaEnIgaKuribo::at(actor);
     let clip = call2(RES_FILE_GET_RES_ANM_VIS, iga.res_file_addr(), name as u32);
     let mut clip_ref = GuestLocal::new([clip]);
@@ -1311,7 +1311,7 @@ pub unsafe fn fn_80a80780(actor: usize, name: usize, flag: u32) {
 ///
 /// # Confidence
 /// high - the five-argument attach, the zero and the slot call are literal.
-pub unsafe fn fn_80a807f0(actor: usize, name: usize, flag: u32) {
+pub unsafe fn iga_kuribo_bind_mat_clr_clip_and_commit_80a807f0(actor: usize, name: usize, flag: u32) {
     let iga = DaEnIgaKuribo::at(actor);
     let clip = call2(RES_FILE_GET_RES_ANM_CLR, iga.res_file_addr(), name as u32);
     let mut clip_ref = GuestLocal::new([clip]);
@@ -1354,7 +1354,7 @@ pub unsafe fn fn_80a807f0(actor: usize, name: usize, flag: u32) {
 ///
 /// # Confidence
 /// high - the store, the attach and the blend are literal.
-pub unsafe fn fn_80a80860(actor: usize, name: usize, flag: u32) {
+pub unsafe fn iga_kuribo_bind_tex_pat_clip_and_blend_80a80860(actor: usize, name: usize, flag: u32) {
     let iga = DaEnIgaKuribo::at(actor);
     let clip = call2(RES_FILE_GET_RES_ANM_TEX_PAT, iga.res_file_addr(), name as u32);
     iga.set_texpat_clip(clip);
@@ -1399,7 +1399,7 @@ pub unsafe fn fn_80a80860(actor: usize, name: usize, flag: u32) {
 /// # Confidence
 /// medium - the instruction stream is literal; the two scale values are chosen
 /// by a `vt[0x28]`/`vt[0x14]` kind test whose token is only passed through.
-pub unsafe fn fn_80a7fb50(this: usize) {
+pub unsafe fn iga_kuribo_update_model_matrix_about_y_pivot_by_sleep_state_80a7fb50(this: usize) {
     let multi = DActorMultiState::at(this);
     let body = DBaseActor::at(this);
     let mut position = GuestLocal::new([

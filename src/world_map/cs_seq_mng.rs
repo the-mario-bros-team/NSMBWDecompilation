@@ -203,7 +203,7 @@ pub unsafe fn set_unk_154_807a7550(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears `+0x165`, stores state `1` at `+0x154`, then calls [`forward_to_reset_player_scan_807a7cf0`]
+/// Clears `+0x165`, stores state `1` at `+0x154`, then calls [`reset_player_scan_and_enter_state_6_807a7cf0`]
 /// only when `0x8042A1A0`, `0x8042A18C` and `0x8042A284` are all non-zero.
 ///
 /// # Safety
@@ -224,7 +224,7 @@ pub unsafe fn enter_camera_setup_state_807a7860(owner: usize) {
     if platform::read_u32(0x8042_A284) == 0 {
         return;
     }
-    forward_to_reset_player_scan_807a7cf0(owner);
+    reset_player_scan_and_enter_state_6_807a7cf0(owner);
 }
 
 /// Enters state `2`.
@@ -274,7 +274,7 @@ pub unsafe fn set_unk_154_807a78c0(owner: usize) {
 ///
 /// # Confidence
 /// high - the argument-less call keeps `r3 = owner`, which the callee uses.
-pub unsafe fn forward_to_reset_player_scan_807a7cf0(owner: usize) {
+pub unsafe fn reset_player_scan_and_enter_state_6_807a7cf0(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     // observed: FUN_807a7e60() is printed without arguments; r3 still holds
     // the owner.

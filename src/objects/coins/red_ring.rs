@@ -645,7 +645,7 @@ pub unsafe fn place_red_ring_holders_80af0010(actor: usize) {
 ///
 /// # Confidence
 /// high - both virtual calls and the constant return are literal.
-pub unsafe fn fn_80af0160(actor: usize) -> u32 {
+pub unsafe fn call_members_544_and_5ec_slot_14_80af0160(actor: usize) -> u32 {
     invoke_slot(actor + 0x544, 0x14);
     invoke_slot(actor + DaEnRedRing::OFFSET_UNK_5EC, 0x14);
     1

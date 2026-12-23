@@ -996,7 +996,7 @@ pub unsafe fn clear_if_nonnull_8025f270(this: usize) -> u32 {
 /// # Confidence
 /// medium - the conversion, clamp, stride and table base are literal; the
 /// table's meaning (a row of five `u16`) is inferred from the copy shape.
-pub unsafe fn set_global_80309028_80267800(scale: f32, destination: usize) {
+pub unsafe fn copy_table_80309028_row_80267800(scale: f32, destination: usize) {
     write_table_row(0x8030_9028, 111, scale, destination);
 }
 
@@ -1008,7 +1008,7 @@ pub unsafe fn set_global_80309028_80267800(scale: f32, destination: usize) {
 ///   `0x80267914`.
 /// - Table: slot `1` of `0x8034EA50` (word at `0x8034EA54`), role unknown.
 /// - Observed: the same `0x4330`/`xoris`/`fctiwz` sequence as
-///   [`set_global_80309028_80267800`], with `96.0` and `96` as the bound and the table based at
+///   [`copy_table_80309028_row_80267800`], with `96.0` and `96` as the bound and the table based at
 ///   `0x80309488`; five `lhz`/`sth` pairs copy ten bytes to `r5`.
 ///
 /// # Arguments
@@ -1019,18 +1019,18 @@ pub unsafe fn set_global_80309028_80267800(scale: f32, destination: usize) {
 /// Nothing.
 ///
 /// # Safety
-/// Same as [`set_global_80309028_80267800`].
+/// Same as [`copy_table_80309028_row_80267800`].
 ///
 /// # Confidence
 /// medium - the body is literal and matches the `111` sibling apart from the
 /// constant and table; the table's meaning is inferred.
-pub unsafe fn set_global_802f9488_80267890(_this: u32, _unused: u32, destination: usize, scale: f32) {
+pub unsafe fn copy_scaled_table_row_96_80267890(_this: u32, _unused: u32, destination: usize, scale: f32) {
     write_table_row(0x802F_9488, 96, scale, destination);
 }
 
 /// Converts `bound * scale` to a clamped row index and copies the row.
 ///
-/// Shared by [`set_global_80309028_80267800`] and [`set_global_802f9488_80267890`]; mirrors the shipped
+/// Shared by [`copy_table_80309028_row_80267800`] and [`copy_scaled_table_row_96_80267890`]; mirrors the shipped
 /// `fctiwz` (out-of-range and NaN give `0x80000000`), the signed `<= bound`
 /// test and the `srawi`/`andc` clamp to zero.
 ///
@@ -7367,7 +7367,7 @@ pub unsafe fn forward_to_vswprintf_80231b80(dst: usize, count: u32, fmt: u32, ar
 /// # Confidence
 /// high - the load and return are literal; the slot is named by the translated
 /// creator `create_console_heap_record_80235f50` and by `SCRIPT_RECORD_A` in `resource::bres`.
-pub unsafe fn get_field_0_80235f40() -> u32 {
+pub unsafe fn get_global_8042ac94_80235f40() -> u32 {
     read_u32(0x8042_F680 - 0x49EC)
 }
 
@@ -8327,7 +8327,7 @@ pub unsafe fn is_one_of_four_type_records_80243150(_this: usize, class: usize) -
 ///
 /// # Confidence
 /// high - the three constants are literal.
-pub unsafe fn is_field_0_set_802431c0(_this: usize, class: usize) -> u32 {
+pub unsafe fn is_vtable_one_of_three_802431c0(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8530 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
 }
@@ -8452,7 +8452,7 @@ pub unsafe fn return_data_803085c0_802460a0() -> u32 {
 ///
 /// # Confidence
 /// high - the three constants are literal.
-pub unsafe fn is_field_0_set_80247400(_this: usize, class: usize) -> u32 {
+pub unsafe fn is_vtable_one_of_three_80247400(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8628 || vtable == 0x8030_8700 || vtable == 0x8030_86F0) as u32
 }
@@ -8660,7 +8660,7 @@ pub unsafe fn skip_masked_task_80257f80(this: usize, index: u32, a: u32, b: u32)
 ///
 /// # Confidence
 /// high - both constants are literal.
-pub unsafe fn is_field_0_set_80258840(_this: usize, class: usize) -> u32 {
+pub unsafe fn is_vtable_one_of_two_80258840(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
 }
@@ -8682,7 +8682,7 @@ pub unsafe fn is_field_0_set_80258840(_this: usize, class: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three constants are literal.
-pub unsafe fn is_field_0_set_80258880(_this: usize, class: usize) -> u32 {
+pub unsafe fn is_vtable_one_of_three_80258880(_this: usize, class: usize) -> u32 {
     let vtable = platform::read_u32(class);
     (vtable == 0x8030_8FA8 || vtable == 0x8030_8F98 || vtable == 0x8030_86F0) as u32
 }
@@ -9021,7 +9021,7 @@ pub unsafe fn return_1_8022a530() -> u32 {
 /// # Confidence
 /// high - `addi reg,r13,imm` is a literal address; the chain role matches
 /// the sibling getter already documented in `src/runtime/bt.rs`.
-pub unsafe fn get_sda_base_8022a570() -> usize {
+pub unsafe fn get_addr_8042ac20_8022a570() -> usize {
     // r13 - 0x4A60, with r13 = 0x8042F680 (engine::startup::SDA_BASE).
     crate::engine::startup::SDA_BASE - 0x4A60
 }

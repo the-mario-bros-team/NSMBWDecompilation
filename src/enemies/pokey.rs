@@ -1,9 +1,9 @@
 //! Unit pokey: class daEnSanbo_c (src/enemies/pokey.rs), the parent actor of the enemy, derived from dEn_c (layouts/actor/dEn_c.json); 0x800 bytes, constructed by da_en_sanbo_c_class_init.
-//! The body is a column of child segments of class daEnSanboEl_c (layouts/actor/daEnSanboEl_c.json, spawned with kind 0x93 by fn_80afa2e0); live_mask records which slots are alive.
+//! The body is a column of child segments of class daEnSanboEl_c (layouts/actor/daEnSanboEl_c.json, spawned with kind 0x93 by pokey_spawn_segment_column_80afa2e0); live_mask records which slots are alive.
 //! Parent states: Move (initialize da_en_sanbo_initialize_state_move, update da_en_sanbo_execute_state_move), Damage (update da_en_sanbo_execute_state_damage), CriticalDie (initialize da_en_sanbo_initialize_state_critical_die, update da_en_sanbo_execute_state_critical_die), FreezeDie (update da_en_sanbo_execute_state_freeze_die).
-//! The contact callbacks fn_80afa680 and fn_80afa720 record the contact that the CriticalDie start reads; the child name test in fn_80afb7f0 drives the return from Damage to Move.
+//! The contact callbacks pokey_handle_child_contact_80afa680 and pokey_handle_contact_with_up_coin_by_count_80afa720 record the contact that the CriticalDie start reads; the child name test in pokey_are_all_live_children_jump_fin_80afb7f0 drives the return from Damage to Move.
 //! The name "sanbo" (cactus) suggests the Pokey enemy; this is inferred from the name, not from the code.
-//! Start with da_en_sanbo_c_class_init (construction), then fn_80afa2e0 (spawn) and fn_80afa3f0 (live mask), then the state functions above.
+//! Start with da_en_sanbo_c_class_init (construction), then pokey_spawn_segment_column_80afa2e0 (spawn) and pokey_rebuild_live_mask_80afa3f0 (live mask), then the state functions above.
 
 #![allow(unused_imports)]
 
@@ -80,7 +80,7 @@ pub unsafe fn da_en_sanbo_initialize_state_move(actor: usize) {
     let sanbo = DaEnSanbo::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    let count = fn_80afa480(actor);
+    let count = pokey_count_live_segments_80afa480(actor);
     let span = ro_f32(F_12)
         + ro_f32(F_16) * (count.wrapping_sub(1) as i32 as f32);
     let side = act.facing() as usize;
@@ -181,14 +181,14 @@ pub unsafe fn da_en_sanbo_execute_state_move(actor: usize) {
             }
             sanbo.set_damage_latch(1);
             // observed: the export prints the live r3 as an argument.
-            platform::in_frame(rel(0x80AF_B940u32), || fn_80afb940(actor));
+            platform::in_frame(rel(0x80AF_B940u32), || pokey_reset_child_timers_80afb940(actor));
             act.set_unk_36d(3);
         }
     } else {
         act.set_unk_36d(3);
     }
 
-    platform::in_frame(rel(0x80AF_BAE0u32), || fn_80afbae0(actor));
+    platform::in_frame(rel(0x80AF_BAE0u32), || pokey_update_sand_emitter_80afbae0(actor));
 
     if !turned && call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
         let side = act.facing() ^ 1;
@@ -231,9 +231,9 @@ pub unsafe fn da_en_sanbo_execute_state_damage(actor: usize) {
         body.speed().set_y(ro_f32(F_0_2));
     }
 
-    platform::in_frame(rel(0x80AF_BAE0u32), || fn_80afbae0(actor));
+    platform::in_frame(rel(0x80AF_BAE0u32), || pokey_update_sand_emitter_80afbae0(actor));
 
-    if platform::in_frame(rel(0x80AF_B7F0u32), || fn_80afb7f0(actor)) != 0 {
+    if platform::in_frame(rel(0x80AF_B7F0u32), || pokey_are_all_live_children_jump_fin_80afb7f0(actor)) != 0 {
         call2(
             vmethod(actor + DActor::OFFSET_VPTR, 0, 0xD4),
             actor as u32,
@@ -351,7 +351,7 @@ pub unsafe fn da_en_sanbo_initialize_state_critical_die(actor: usize) {
 /// medium - the guard and the retire call are literal; the call's role is
 /// inferred from its use in [`da_en_sanbo_execute_state_freeze_die`].
 pub unsafe fn da_en_sanbo_execute_state_critical_die(actor: usize) {
-    if platform::in_frame(rel(0x80AF_B8A0u32), || fn_80afb8a0(actor)) != 0 {
+    if platform::in_frame(rel(0x80AF_B8A0u32), || pokey_has_no_child_segments_80afb8a0(actor)) != 0 {
         call2(D_ACTOR_DELETE_ACTOR, actor as u32, 1);
     }
 }
@@ -389,7 +389,7 @@ pub unsafe fn da_en_sanbo_execute_state_freeze_die(actor: usize) {
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }
-    if platform::in_frame(rel(0x80AF_B8A0u32), || fn_80afb8a0(actor)) != 0 {
+    if platform::in_frame(rel(0x80AF_B8A0u32), || pokey_has_no_child_segments_80afb8a0(actor)) != 0 {
         call2(D_ACTOR_DELETE_ACTOR, actor as u32, 1);
     }
 }
@@ -475,7 +475,7 @@ pub unsafe fn da_en_sanbo_c_class_init() -> usize {
 /// # Confidence
 /// medium - the loop, the tag and the `16.0` ladder are literal; the first
 /// spawner argument `0x93` is only `// inferred:` to be the child kind.
-pub unsafe fn fn_80afa2e0(actor: usize) -> u32 {
+pub unsafe fn pokey_spawn_segment_column_80afa2e0(actor: usize) -> u32 {
     let sanbo = DaEnSanbo::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -531,7 +531,7 @@ pub unsafe fn fn_80afa2e0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the walk and the bit update are literal; `0x93` is `// inferred:`
 /// to be the `daEnSanboEl_c` kind.
-pub unsafe fn fn_80afa3f0(actor: usize) {
+pub unsafe fn pokey_rebuild_live_mask_80afa3f0(actor: usize) {
     let sanbo = DaEnSanbo::at(actor);
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut child = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
@@ -567,7 +567,7 @@ pub unsafe fn fn_80afa3f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the count, the mask and the loop bound are literal.
-pub unsafe fn fn_80afa480(actor: usize) -> u32 {
+pub unsafe fn pokey_count_live_segments_80afa480(actor: usize) -> u32 {
     let sanbo = DaEnSanbo::at(actor);
     let count = sanbo.slot_count();
     let mask = sanbo.live_mask();
@@ -601,7 +601,7 @@ pub unsafe fn fn_80afa480(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the two bounds and the store are literal; the kind is `// inferred:`.
-pub unsafe fn fn_80afa4c0(actor: usize) {
+pub unsafe fn pokey_store_live_above_count_80afa4c0(actor: usize) {
     let sanbo = DaEnSanbo::at(actor);
     let count = sanbo.slot_count();
     let mask = sanbo.live_mask();
@@ -644,7 +644,7 @@ pub unsafe fn fn_80afa4c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three literal stores are the whole body.
-pub unsafe fn fn_80afa570(out: usize) {
+pub unsafe fn pokey_fill_fixed_angles_80afa570(out: usize) {
     platform::write_u16(out, 0xF800);
     platform::write_u16(out + 2, 0);
     platform::write_u16(out + 4, 0xFC00);
@@ -676,7 +676,7 @@ pub unsafe fn fn_80afa570(out: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the `+0x90` triple and the
 /// signed code are only inferred to be position and animation from their use.
-pub unsafe fn fn_80afa680(actor: usize, other: usize, contact: usize) -> u32 {
+pub unsafe fn pokey_handle_child_contact_80afa680(actor: usize, other: usize, contact: usize) -> u32 {
     let mut position = GuestLocal::new([
         read_f32(other + 0x90),
         read_f32(other + 0x94),
@@ -688,7 +688,7 @@ pub unsafe fn fn_80afa680(actor: usize, other: usize, contact: usize) -> u32 {
     let code = call1(vmethod(child, 0x60, 0x3E8), child as u32) as u8;
     call3(D_ACTOR_SLIDE_COMBO_SE, child as u32, code as i8 as u32, 0);
     let handle = call1(D_EN_COMBO_CALC_PL_STAR_CNT, child as u32);
-    platform::in_frame(rel(0x80AF_B560u32), || fn_80afb560(actor, child, handle));
+    platform::in_frame(rel(0x80AF_B560u32), || pokey_set_death_info_from_child_80afb560(actor, child, handle));
     1
 }
 
@@ -720,7 +720,7 @@ pub unsafe fn fn_80afa680(actor: usize, other: usize, contact: usize) -> u32 {
 /// # Confidence
 /// medium - the branch and every call are literal; the effect arguments and
 /// the `+0x18` counter are inferred from their use.
-pub unsafe fn fn_80afa720(actor: usize, other: usize, contact: usize) {
+pub unsafe fn pokey_handle_contact_with_up_coin_by_count_80afa720(actor: usize, other: usize, contact: usize) {
     let body = DBaseActor::at(actor);
     let child = platform::read_u32(contact + 4) as usize;
     let count = platform::read_i32(other + 0x18);
@@ -761,7 +761,7 @@ pub unsafe fn fn_80afa720(actor: usize, other: usize, contact: usize) {
     let manager = platform::read_u32(W103_DAT_8042A050);
     if count == 0 {
         let handle = call1(D_EN_COMBO_GET_DAMAGE_SCORE, (actor + 0x510) as u32);
-        platform::in_frame(rel(0x80AF_B560u32), || fn_80afb560(actor, child, handle));
+        platform::in_frame(rel(0x80AF_B560u32), || pokey_set_death_info_from_child_80afb560(actor, child, handle));
     } else {
         let name = call1(vmethod(child, 0x60, 0x6C), child as u32) as usize;
         // `extsb r31,r0`, then `mr r6,r31`: the byte goes sign-extended.
@@ -776,7 +776,7 @@ pub unsafe fn fn_80afa720(actor: usize, other: usize, contact: usize) {
             handle,
             kind,
         );
-        platform::in_frame(rel(0x80AF_B670u32), || fn_80afb670(actor, child, count));
+        platform::in_frame(rel(0x80AF_B670u32), || pokey_respread_segments_around_slot_80afb670(actor, child, count));
         call2(
             vmethod(actor + DActor::OFFSET_VPTR, 0, 0xD4),
             actor as u32,
@@ -804,7 +804,7 @@ pub unsafe fn fn_80afa720(actor: usize, other: usize, contact: usize) {
 ///
 /// # Confidence
 /// high - the descending bit test and the bound are literal.
-pub unsafe fn fn_80afad80(actor: usize, index: i32) -> u32 {
+pub unsafe fn pokey_count_live_below_index_80afad80(actor: usize, index: i32) -> u32 {
     let sanbo = DaEnSanbo::at(actor);
     if index <= 0 {
         return 0;
@@ -842,7 +842,7 @@ pub unsafe fn fn_80afad80(actor: usize, index: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, the ascending bit test and the bound are literal.
-pub unsafe fn fn_80afadd0(actor: usize, index: i32) -> u32 {
+pub unsafe fn pokey_count_live_above_index_80afadd0(actor: usize, index: i32) -> u32 {
     let sanbo = DaEnSanbo::at(actor);
     let count = sanbo.slot_count();
     if count - 1 <= index {
@@ -885,7 +885,7 @@ pub unsafe fn fn_80afadd0(actor: usize, index: i32) -> u32 {
 /// # Confidence
 /// medium - the span, the two sweeps and the `-1` result are literal; the
 /// printed `&&` guard is a decompiler artefact that is flagged above.
-pub unsafe fn fn_80afae30(actor: usize, from: i32, to: i32) -> i32 {
+pub unsafe fn pokey_count_live_in_range_80afae30(actor: usize, from: i32, to: i32) -> i32 {
     let sanbo = DaEnSanbo::at(actor);
     let count = sanbo.slot_count();
     if from < 0 && count <= from {
@@ -949,7 +949,7 @@ pub unsafe fn da_en_sanbo_set_death_info_quake(actor: usize, mode: i32) {
     let en = DEn::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    let count = fn_80afa480(actor);
+    let count = pokey_count_live_segments_80afa480(actor);
     let mut position = GuestLocal::new([
         body.pos().x(),
         body.pos().y() + ro_f32(F_8) * count as f32,
@@ -1007,7 +1007,7 @@ pub unsafe fn da_en_sanbo_set_death_info_quake(actor: usize, mode: i32) {
 /// # Confidence
 /// medium - the call and all stores are literal; the `+0xD0` offsets and the
 /// `+0x6C` byte are only inferred to be horizontal extent and name kind.
-pub unsafe fn fn_80afb560(actor: usize, target: usize, handle: u32) {
+pub unsafe fn pokey_set_death_info_from_child_80afb560(actor: usize, target: usize, handle: u32) {
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
     let side = call2_f64_f64(
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_80afb560(actor: usize, target: usize, handle: u32) {
 /// medium - the loop and the rate are literal; the export re-reads its first
 /// two pointers through the `0x802DCD70` prologue thunk, which is modelled as
 /// the two parameters, and the slot writers are untranslated.
-pub unsafe fn fn_80afb670(actor: usize, child: usize, count: i32) {
+pub unsafe fn pokey_respread_segments_around_slot_80afb670(actor: usize, child: usize, count: i32) {
     let sanbo = DaEnSanbo::at(actor);
     let body = DBaseActor::at(actor);
     let side = call2_f64_f64(
@@ -1126,7 +1126,7 @@ pub unsafe fn fn_80afb670(actor: usize, child: usize, count: i32) {
 /// # Confidence
 /// medium - the walk and both virtual calls are literal; the identity of the
 /// `0x80B78048` BSS object is `// unknown:`.
-pub unsafe fn fn_80afb7f0(this: usize) -> u32 {
+pub unsafe fn pokey_are_all_live_children_jump_fin_80afb7f0(this: usize) -> u32 {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1165,7 +1165,7 @@ pub unsafe fn fn_80afb7f0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the walk and the kind test are literal; the kind is `// inferred:`
 /// to be `daEnSanboEl_c`.
-pub unsafe fn fn_80afb8a0(this: usize) -> u32 {
+pub unsafe fn pokey_has_no_child_segments_80afb8a0(this: usize) -> u32 {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1193,7 +1193,7 @@ pub unsafe fn fn_80afb8a0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the walk and the store are literal; the flag role is
 /// `// unknown:`.
-pub unsafe fn fn_80afb8f0(this: usize) {
+pub unsafe fn pokey_set_child_model_index_1_80afb8f0(this: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1221,7 +1221,7 @@ pub unsafe fn fn_80afb8f0(this: usize) {
 /// # Confidence
 /// medium - the three literals are explicit; the timer role is `// inferred:`
 /// from the matching update in [`da_en_sanbo_initialize_state_critical_die`].
-pub unsafe fn fn_80afb940(this: usize) {
+pub unsafe fn pokey_reset_child_timers_80afb940(this: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1248,8 +1248,8 @@ pub unsafe fn fn_80afb940(this: usize) {
 /// The actor list must be well formed and every actor writable.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80afb940`]; the duplicate exists in the export.
-pub unsafe fn fn_80afb9a0(this: usize) {
+/// medium - identical to [`pokey_reset_child_timers_80afb940`]; the duplicate exists in the export.
+pub unsafe fn pokey_reset_child_timers_alt_80afb9a0(this: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1278,7 +1278,7 @@ pub unsafe fn fn_80afb9a0(this: usize) {
 /// # Confidence
 /// medium - the walk and the slot offset are literal; the slot role is
 /// `// unknown:`.
-pub unsafe fn fn_80afba00(this: usize) {
+pub unsafe fn pokey_call_child_hook_98_80afba00(this: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1307,7 +1307,7 @@ pub unsafe fn fn_80afba00(this: usize) {
 /// # Confidence
 /// medium - the walk and the slot offset are literal; the slot role is
 /// `// unknown:`.
-pub unsafe fn fn_80afba70(this: usize) {
+pub unsafe fn pokey_call_child_hook_9c_80afba70(this: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
@@ -1342,10 +1342,10 @@ pub unsafe fn fn_80afba70(this: usize) {
 /// # Confidence
 /// medium - every call, offset and table index is literal; the export prints
 /// `FUN_80afa480()` without its argument, so `actor` is passed back in.
-pub unsafe fn fn_80afbae0(actor: usize) {
+pub unsafe fn pokey_update_sand_emitter_80afbae0(actor: usize) {
     let sanbo = DaEnSanbo::at(actor);
     let body = DBaseActor::at(actor);
-    let count = fn_80afa480(actor);
+    let count = pokey_count_live_segments_80afa480(actor);
     if (count as i32) <= 1 {
         return;
     }

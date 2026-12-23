@@ -299,7 +299,7 @@ pub unsafe fn compute_slot_spawn_position_806a8aa0(out: usize, owner: usize, pos
 /// high - the guard, teardown and free test are literal. Class attribution is
 /// inferred from the `daJrFloorFire_c::StateID_Burn`/`StateID_Vanish` names at
 /// `0x807F3810`/`0x807F3830` preceding this vtable.
-pub unsafe fn fn_806a93d0(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806a93d0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

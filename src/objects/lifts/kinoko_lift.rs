@@ -192,7 +192,7 @@ pub unsafe fn class_init_806b33c0() -> usize {
 /// # Confidence
 /// high - the guard and the single free are explicit; the decompiler omits the
 /// free's argument, which is still `r3`.
-pub unsafe fn fn_806b3530(element: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806b3530(element: usize, free: i32) -> usize {
     if element != 0 && free > 0 {
         abi_call1!(0x802B_9280, element);
     }

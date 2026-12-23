@@ -82,7 +82,7 @@ pub unsafe fn da_en_birikyu_maker_c_class_init() -> usize {
 ///
 /// # Confidence
 /// medium - the guard and the call are literal; the freed pointer is dropped by
-/// the export, exactly as recorded for [`fn_80abb5e0`].
+/// the export, exactly as recorded for [`free_when_flagged_80abb5e0`].
 pub unsafe fn release_object_and_free_80a1ae40(object: usize, free_flag: i32) -> usize {
     if object != 0 && free_flag > 0 {
         // unknown: the export prints 0x802B9280 with no argument.

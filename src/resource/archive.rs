@@ -47677,7 +47677,7 @@ pub unsafe fn egg_draw_path_base_dtor_thunk_14(this: usize, flag: i32) -> usize 
 // ===========================================================================
 
 /// `r2 - 0x3D2C` -> `0x8042F354`: `-1.0e-6`, the lower epsilon of
-/// [`recompute_child_pane_uv_alpha_802c3980`].
+/// [`recompute_child_fields_from_height_802c3980`].
 const SDA2_F_3D2C_E237: usize = SDA2_BASE - 0x3D2C;
 /// `r2 - 0x3D40` -> `0x8042F340`: `1.0`.
 const SDA2_F_3D40_E237: usize = SDA2_BASE - 0x3D40;
@@ -47704,7 +47704,7 @@ const TABLE_802FD1A4_E237: usize = 0x802F_D1A4;
 
 /// PowerPC branch-shaped `min`: returns `value` unless it compares greater than
 /// `limit`, in which case `limit` is returned. NaN therefore keeps `value`,
-/// matching the `fcmpo`/`cror`/`bc 4,2` sequence in [`recompute_child_pane_uv_alpha_802c3980`].
+/// matching the `fcmpo`/`cror`/`bc 4,2` sequence in [`recompute_child_fields_from_height_802c3980`].
 fn min_e237(value: f32, limit: f32) -> f32 {
     if value > limit {
         limit
@@ -47726,7 +47726,7 @@ fn clamp01_e237(value: f32) -> f32 {
     out
 }
 
-/// One bound of [`recompute_child_pane_uv_alpha_802c3980`]: the mode-1 affine arm or the plain `(a - lo)`
+/// One bound of [`recompute_child_fields_from_height_802c3980`]: the mode-1 affine arm or the plain `(a - lo)`
 /// ratio, with the sign of `value` restored.
 fn bound_e237(value: f32, mode: u32, lo: f32, hi: f32, span: f32) -> f32 {
     let raw = if mode == 1 {
@@ -48048,7 +48048,7 @@ pub unsafe fn return_3_80089e40(_this: usize) -> i32 {
 /// # Confidence
 /// high - all arithmetic and every store are literal; the only inferred point
 /// is that `+0x30`/`+0x34` are the height and kind fields.
-pub unsafe fn recompute_child_pane_uv_alpha_802c3980(this: usize, _x: f32, _y: f32) {
+pub unsafe fn recompute_child_fields_from_height_802c3980(this: usize, _x: f32, _y: f32) {
     let neg_eps = platform::read_f32(SDA2_F_3D2C_E237);
     let record = platform::read_u32(SDA_47B0_E237) as usize;
     let mode = ArcUnk802c3980Record::at(record).unk_0();
@@ -48194,7 +48194,7 @@ pub unsafe fn recompute_child_pane_uv_alpha_802c3980(this: usize, _x: f32, _y: f
 // `work/dol/main.elf` as evidence.
 // ===========================================================================
 
-/// `r13 - 0x5B00` -> `0x80429B80`: gate word tested by [`release_reset_pass_by_mode_802c3cb0`].
+/// `r13 - 0x5B00` -> `0x80429B80`: gate word tested by [`draw_dof_pass_by_mode_802c3cb0`].
 ///
 /// Bit 1 being set skips the `0x802D2270` sub-step. It sits immediately above
 /// the "descriptor owner active" word at `r13 - 0x5B08` (`0x80429B78`).
@@ -48254,7 +48254,7 @@ const FN_802C4700_E238: usize = 0x802C_4700;
 /// # Confidence
 /// high - every branch, mask and call is literal; only the meaning of the
 /// `+0x1C` bit and of the `0x80429B80` gate is inferred.
-pub unsafe fn release_reset_pass_by_mode_802c3cb0(this: usize, mode: u32) {
+pub unsafe fn draw_dof_pass_by_mode_802c3cb0(this: usize, mode: u32) {
     if mode == 0 {
         let gate = platform::read_u32(G_PANE_GATE_5B00_E238);
         if gate & 0x02 == 0 {
@@ -48616,9 +48616,9 @@ pub unsafe fn return_3_802c5ff0(_this: usize) -> i32 {
 /// mode-2 arm of [`render_object_mode_update_802c5760`] (bit 0 command flush, bit 3 the second pane
 /// pair, bit 4 the early-out before the projection pass).
 const G_RENDER_FLAGS_5B38_F240: usize = SDA_BASE - 0x5B38;
-/// `r2 - 0x3CD8` -> `0x8042F3A8`: `0.0f`, lower clamp of [`lerp_transform_colour_records_to_dest_802c6230`].
+/// `r2 - 0x3CD8` -> `0x8042F3A8`: `0.0f`, lower clamp of [`lerp_fog_records_to_dest_802c6230`].
 const SDA2_F_3CD8_F240: usize = SDA2_BASE - 0x3CD8;
-/// `r2 - 0x3CD4` -> `0x8042F3AC`: `1.0f`, upper clamp of [`lerp_transform_colour_records_to_dest_802c6230`].
+/// `r2 - 0x3CD4` -> `0x8042F3AC`: `1.0f`, upper clamp of [`lerp_fog_records_to_dest_802c6230`].
 const SDA2_F_3CD4_F240: usize = SDA2_BASE - 0x3CD4;
 /// `r2 - 0x3CEC` -> `0x8042F394`: `1.0f`, the unused third float argument of
 /// the projection block call in [`render_object_mode_update_802c5760`].
@@ -49257,7 +49257,7 @@ unsafe fn copy_default_tint_f240(child: usize) {
 ///
 /// # Confidence
 /// high - the guard and all ten stores are literal.
-pub unsafe fn arc_unk_apply_transform_colour_record_802c6170(this: usize, record: usize) {
+pub unsafe fn apply_fog_binary_record_802c6170(this: usize, record: usize) {
     if ArcUnk802c6170Record::at(record).unk_8() != 0 {
         return;
     }
@@ -49284,9 +49284,9 @@ pub unsafe fn arc_unk_apply_transform_colour_record_802c6170(this: usize, record
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802C61D0..0x802C621F`;
 ///   `bclr 20,0` at `0x802C6220`.
 /// - extent: 84 bytes (`0x54`); `0x802C6224..0x802C622F` is three zero words
-///   of padding before [`lerp_transform_colour_records_to_dest_802c6230`].
+///   of padding before [`lerp_fog_records_to_dest_802c6230`].
 /// - vtable evidence: the word at `0x80350304` (file offset `0x34C864`).
-/// - observed: the exact inverse of [`arc_unk_apply_transform_colour_record_802c6170`], with no guard test; the
+/// - observed: the exact inverse of [`apply_fog_binary_record_802c6170`], with no guard test; the
 ///   object's `+0x18` word is truncated to its low byte at record `+0x24`.
 ///
 /// # Arguments
@@ -49298,7 +49298,7 @@ pub unsafe fn arc_unk_apply_transform_colour_record_802c6170(this: usize, record
 ///
 /// # Confidence
 /// high - every load and store is literal.
-pub unsafe fn arc_unk_read_transform_colour_record_802c61d0(this: usize, record: usize) {
+pub unsafe fn read_fog_binary_record_802c61d0(this: usize, record: usize) {
     ArcUnk802c6170Record::at(record).set_unk_10(ArcUnk802c6170::at(this).unk_8());
     ArcUnk802c6170Record::at(record).set_unk_14(ArcUnk802c6170::at(this).unk_c());
     ArcUnk802c6170Record::at(record).set_unk_18(ArcUnk802c6170::at(this).unk_10());
@@ -49382,7 +49382,7 @@ pub unsafe fn return_48_802c6530(_this: usize) -> i32 {
 /// # Confidence
 /// high - every field offset, clamp and arithmetic step is literal; only the
 /// record's field meanings and the destination slot's ownership are inferred.
-pub unsafe fn lerp_transform_colour_records_to_dest_802c6230(dest: usize, from: usize, to: usize, t: f32) {
+pub unsafe fn lerp_fog_records_to_dest_802c6230(dest: usize, from: usize, to: usize, t: f32) {
     let mut record = crate::platform::GuestLocal::new( [0u8; 0x28]);
     let out = record.as_mut_ptr() as usize;
 
@@ -49500,7 +49500,7 @@ unsafe fn lerp_colour_f241(t: f32, from: u32, to: u32) -> u32 {
 /// - vtable evidence: the word at `0x80350320` (file offset `0x34C880`), slot 0
 ///   of the `0x80350318` table installed by [`egg_fog_manager_ctor`].
 /// - observed: `lbz r0,0x8(r4)` / `cmpi` / `bc 4,2` returns while the source
-///   record's guard byte is non-zero, exactly like [`arc_unk_apply_transform_colour_record_802c6170`].
+///   record's guard byte is non-zero, exactly like [`apply_fog_binary_record_802c6170`].
 /// - observed: the count is `min(*(u16 *)(record + 0x10), *(u16 *)(this +
 ///   0x0A))`; the loop reloads `*(this + 0x0C)` and passes
 ///   `(element + i * 0x20, record + 0x14 + i * 0x30)` to the element's `+0x08`
@@ -49608,7 +49608,7 @@ pub unsafe fn write_state_block_from_elements_802c6840(this: usize, block: usize
 ///
 /// # Confidence
 /// high - the five instructions are literal.
-pub unsafe fn get_field_a_802c68c0(this: usize) -> i32 {
+pub unsafe fn calc_size_from_count_at_a_802c68c0(this: usize) -> i32 {
     let count = ArcUnk802c66f0::at(this).unk_a() as i32;
     (count - 1) * 0x30 + 0x44
 }
@@ -49631,7 +49631,7 @@ pub unsafe fn get_field_a_802c68c0(this: usize) -> i32 {
 ///   `min(*(u16 *)(from + 0x10), *(u16 *)(this + 0x0A))`.
 /// - observed: the loop passes `(element + i * 0x20, from + 0x14 + i * 0x30,
 ///   to + 0x14 + i * 0x30)` and `f1 = t` to the `0x802C6A20` thunk, which
-///   tail-branches through the element's `+0x14` virtual ([`lerp_transform_colour_records_to_dest_802c6230`]).
+///   tail-branches through the element's `+0x14` virtual ([`lerp_fog_records_to_dest_802c6230`]).
 ///
 /// # Arguments
 /// - `this`: slot-array owner (`+0x0A` count, `+0x0C` element array).
@@ -49993,7 +49993,7 @@ pub unsafe fn row_table_transfer_block_size_802c9810(this: usize) -> i32 {
 ///   are `from + 0x10`/`from + 0x12`.
 /// - observed: the record loop passes `f1 = t` and
 ///   `(record, from + 0x28 + i * 0x50, to + 0x28 + i * 0x50)` to the record's
-///   `+0x14` virtual through `0x802C99F0`, mirroring [`lerp_transform_colour_records_to_dest_802c6230`].
+///   `+0x14` virtual through `0x802C99F0`, mirroring [`lerp_fog_records_to_dest_802c6230`].
 /// - observed: the tint at `from + 0x14`/`to + 0x14` and every packed row at
 ///   `from + 0x28 + *(u16 *)(from + 0x10) * 0x50` / `to + ...` (stride 8) are
 ///   blended as `from * (1 - t) + to * t`, keeping the source below 0 and the
@@ -50654,7 +50654,7 @@ pub unsafe fn instance_lerp_mode_records_and_apply_802cae00(this: usize, from: u
 /// # Confidence
 /// high - the guards, both vtable words, the three frees, the base destructor
 /// and the return value are literal.
-pub unsafe fn pane_record_dtor_deleting_802cbd90(this: usize, deleting: i32) -> usize {
+pub unsafe fn light_texture_dtor_deleting_802cbd90(this: usize, deleting: i32) -> usize {
     if this != 0 {
         ArcUnk802cbd90::at(this).set_unk_0(VTABLE_803503C0_F as u32);
         ArcUnk802cbd90::at(this).set_unk_2c(VTABLE_803503D0_F as u32);
@@ -50838,7 +50838,7 @@ pub unsafe fn noop_802ccdc0(_this: usize) {}
 /// - `deleting`: forwarded unchanged; only a positive value frees the pane.
 ///
 /// # Returns
-/// The adjusted `pane` pointer produced by [`pane_record_dtor_deleting_802cbd90`].
+/// The adjusted `pane` pointer produced by [`light_texture_dtor_deleting_802cbd90`].
 ///
 /// # Safety
 /// `this` must be the live `+0x2C` sub-object of a `0x803503C0` pane record.
@@ -50846,7 +50846,7 @@ pub unsafe fn noop_802ccdc0(_this: usize) {}
 /// # Confidence
 /// high - the adjustment, the tail branch and the forwarded return are literal.
 pub unsafe fn forward_to_802cbd90_802cce00(this: usize, deleting: i32) -> usize {
-    pane_record_dtor_deleting_802cbd90(this - 0x2C, deleting)
+    light_texture_dtor_deleting_802cbd90(this - 0x2C, deleting)
 }
 
 // ---------------------------------------------------------------------------
@@ -50901,7 +50901,7 @@ pub unsafe fn forward_to_802cbd90_802cce00(this: usize, deleting: i32) -> usize 
 /// high - the mode ladder, the clamps, both eight-byte layouts, every store and
 /// all three tails are literal; only the dead mode-0 `count == 0` test is
 /// reported rather than reproduced as source intent.
-pub unsafe fn pane_apply_transfer_block_802ccab0(this: usize, record: usize) {
+pub unsafe fn light_texture_apply_binary_block_802ccab0(this: usize, record: usize) {
     let mode = ArcUnk802ccab0Record::at(record).unk_8();
 
     if mode == 0 {
@@ -50993,14 +50993,14 @@ pub unsafe fn pane_apply_transfer_block_802ccab0(this: usize, record: usize) {
 // ---------------------------------------------------------------------------
 
 /// Serialises the pane record into a transfer block, the inverse of
-/// [`pane_apply_transfer_block_802ccab0`].
+/// [`light_texture_apply_binary_block_802ccab0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802CCCB0`.
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802CCCB0..0x802CCD9B`;
 ///   `bclr 20,0` at `0x802CCD98`.
 /// - extent: 236 bytes (`0xEC`); `0x802CCD9C..0x802CCD9F` is zero padding
-///   before [`get_bits_34_802ccda0`].
+///   before [`calc_size_from_count_at_34_802ccda0`].
 /// - vtable evidence: the word at `0x803503F0` (file offset `0x34C950`), slot 6
 ///   of [`VTABLE_803503D0_F`].
 /// - observed: `+0x34 = this+0x37`, `u16 +0x10 = this+0x34`, then
@@ -51024,7 +51024,7 @@ pub unsafe fn pane_apply_transfer_block_802ccab0(this: usize, record: usize) {
 /// # Confidence
 /// high - the header copy, the entry loop, the three index loads and the tail
 /// are literal.
-pub unsafe fn pane_write_transfer_block_802cccb0(this: usize, record: usize) {
+pub unsafe fn light_texture_write_binary_block_802cccb0(this: usize, record: usize) {
     ArcUnk802ccab0Record::at(record).set_unk_34(ArcUnk802ccab0::at(this).unk_37());
     ArcUnk802ccab0Record::at(record).set_unk_10(ArcUnk802ccab0::at(this).unk_34() as u16);
     platform::call3(
@@ -51087,7 +51087,7 @@ pub unsafe fn pane_write_transfer_block_802cccb0(this: usize, record: usize) {
 ///
 /// # Confidence
 /// high - the four arithmetic instructions are literal.
-pub unsafe fn get_bits_34_802ccda0(this: usize) -> i32 {
+pub unsafe fn calc_size_from_count_at_34_802ccda0(this: usize) -> i32 {
     let count = ArcUnk802ccab0::at(this).unk_34() as u32;
     (((count.wrapping_sub(1) << 3) & 0x1FFF_FFF8) + 0x50) as i32
 }
@@ -52152,12 +52152,12 @@ const VTABLE_80350538_F246: usize = 0x8035_0538;
 /// [`colour_record_draw_tev_stage_802d0890`].
 const SDA2_3B18_ONE_F246: usize = SDA2_BASE - 0x3B18;
 /// `r2 - 0x3B20` (`0x8042F560`) - `0.0078125f` (`1/128`), the quantisation unit
-/// [`four_pane_record_draw_802d01b0`] multiplies back after truncating.
+/// [`draw_post_effect_by_mode_802d01b0`] multiplies back after truncating.
 const SDA2_3B20_1_128_F246: usize = SDA2_BASE - 0x3B20;
 /// `r2 - 0x3B24` (`0x8042F55C`) - `128.0f`, the matching quantum.
 const SDA2_3B24_128_F246: usize = SDA2_BASE - 0x3B24;
 /// `r2 - 0x3B28` (`0x8042F558`) - `0.00390625f` (`1/256`), the scale word's
-/// first block component in [`four_pane_record_draw_802d01b0`].
+/// first block component in [`draw_post_effect_by_mode_802d01b0`].
 const SDA2_3B28_1_256_F246: usize = SDA2_BASE - 0x3B28;
 /// `r2 - 0x3B2C` (`0x8042F554`) - `0.9990234375f` (`1023/1024`), the
 /// normalisation ceiling.
@@ -52171,7 +52171,7 @@ const SDA2_3B4C_ZERO_F246: usize = SDA2_BASE - 0x3B4C;
 /// `r2 - 0x3B50` (`0x8042F530`) - `0.5f`.
 const SDA2_3B50_HALF_F246: usize = SDA2_BASE - 0x3B50;
 
-/// `0x802FD240` - the six-word default block [`four_pane_record_draw_802d01b0`]'s mode-2 arm copies
+/// `0x802FD240` - the six-word default block [`draw_post_effect_by_mode_802d01b0`]'s mode-2 arm copies
 /// to the stack before `0x801C7E00`.
 ///
 /// `// observed:` address from `0x802D076C` (`lis r3,0x8030`) + `0x802D0770`
@@ -52181,7 +52181,7 @@ const SDA2_3B50_HALF_F246: usize = SDA2_BASE - 0x3B50;
 /// `addi`-as-`ori` mis-decode.
 const TABLE_802FD240_F246: usize = 0x802F_D240;
 /// `0x801C7750` - `(a, b, c, d)`: the first FIFO range setter every
-/// [`four_pane_record_draw_802d01b0`] arm ends with.
+/// [`draw_post_effect_by_mode_802d01b0`] arm ends with.
 const FN_801C7750_F246: usize = 0x801C_7750;
 /// `0x801C77D0` - `(a, b, c)`: the matching range closer.
 const FN_801C77D0_F246: usize = 0x801C_77D0;
@@ -52309,7 +52309,7 @@ pub unsafe fn release_if_deleting_802c38a0(this: usize, deleting: i32) -> usize 
 /// `+0x14` dispatch is not loaded by this body (the binder reads only `r3`), so
 /// the helper receives `0`; the original forwards whatever the caller left in
 /// `r4`, which [`post_effect_bind_texture_pairs_802ce8f0`] discards.
-pub unsafe fn four_pane_record_draw_802d01b0(this: usize) {
+pub unsafe fn draw_post_effect_by_mode_802d01b0(this: usize) {
     call_draw_slot_u32_f245(this, 0x14, 0);
 
     platform::in_frame(0x802C_E940, || egg_post_effect_base_set_mat_color_channel());
@@ -52705,7 +52705,7 @@ pub unsafe fn release_if_deleting_802c3270(this: usize, deleting: i32) -> usize 
 /// # Confidence
 /// high - the duplicate guard, the base destructor, the free and the return are
 /// all literal; the widget role follows from the neighbouring `0x802D32F0`.
-pub unsafe fn widget_dtor_deleting_802d37b0(this: usize, deleting: i32) -> usize {
+pub unsafe fn cpu_texture_derived_dtor_deleting_802d37b0(this: usize, deleting: i32) -> usize {
     if this != 0 {
         platform::in_frame(0x802C_0AC0, || egg_cpu_texture_dtor(this, 0));
         if deleting > 0 {
@@ -52792,7 +52792,7 @@ pub unsafe fn tail_dispatch_vslot_18_802d4690(this: usize) -> u32 {
 /// # Confidence
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
-pub unsafe fn view_archive_lookup_160_failed_802d45e0(this: usize, name: u32, mode: u32) -> u32 {
+pub unsafe fn start_sound_succeeded_802d45e0(this: usize, name: u32, mode: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B160_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
@@ -52820,7 +52820,7 @@ pub unsafe fn view_archive_lookup_160_failed_802d45e0(this: usize, name: u32, mo
 ///   `cntlzw r0,r3` / `rlwinm r3,r0,27,5,31`; `blr` at `0x802D468C`.
 /// - extent: 112 bytes; the next body `0x802D4690` starts immediately.
 /// - table evidence: the `+0x40` slot of [`VTABLE_80350538_F246`], word
-///   `0x80350578`, between [`view_archive_lookup_160_failed_802d45e0`] (`+0x3C`) and the thunk
+///   `0x80350578`, between [`start_sound_succeeded_802d45e0`] (`+0x3C`) and the thunk
 ///   [`tail_dispatch_vslot_18_802d4690`] (`+0x1C` is the same table's earlier forwarder).
 /// - observed: `+0x08` is the view's busy pointer, the same word
 ///   `0x802D3810` clears and `egg_arc_player_set_steam_blocks` guards.
@@ -52844,7 +52844,7 @@ pub unsafe fn view_archive_lookup_160_failed_802d45e0(this: usize, name: u32, mo
 /// # Confidence
 /// high - the default `-1`, the null guard, the argument moves and the `clz`
 /// boolean are all literal.
-pub unsafe fn view_resolve_target_then_lookup_160_802d4620(this: usize, name: u32, value: u32) -> u32 {
+pub unsafe fn resolve_id_then_start_sound_802d4620(this: usize, name: u32, value: u32) -> u32 {
     let target = ArcUnk802d01b0::at(this).unk_8();
     let mode = if target != 0 {
         platform::call2(FN_80275730_F246, target, value)
@@ -52893,7 +52893,7 @@ pub unsafe fn view_resolve_target_then_lookup_160_802d4620(this: usize, name: u3
 /// # Confidence
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
-pub unsafe fn view_archive_lookup_270_failed_802d44f0(this: usize, name: u32, mode: u32) -> u32 {
+pub unsafe fn prepare_sound_succeeded_802d44f0(this: usize, name: u32, mode: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B270_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
@@ -52921,8 +52921,8 @@ pub unsafe fn view_archive_lookup_270_failed_802d44f0(this: usize, name: u32, mo
 // The first three words close the `0x4D4`-byte view table wave 246 was filling:
 // `+0x4C`/`+0x54`/`+0x58` are the third member of each lookup triple, next to
 // the already translated `+0x50` (`crate::runtime::cpp::egg_arc_player_hold_sound`, direct via
-// `0x8027B1C0`), `+0x48` ([`view_archive_lookup_270_failed_802d44f0`], direct via `0x8027B270`), `+0x40`
-// ([`view_resolve_target_then_lookup_160_802d4620`], target via `0x8027B160`) and `+0x3C` ([`view_archive_lookup_160_failed_802d45e0`]).
+// `0x8027B1C0`), `+0x48` ([`prepare_sound_succeeded_802d44f0`], direct via `0x8027B270`), `+0x40`
+// ([`resolve_id_then_start_sound_802d4620`], target via `0x8027B160`) and `+0x3C` ([`start_sound_succeeded_802d45e0`]).
 //
 // The other seven words belong to the `0x8AC`-byte sound/voice archive object
 // [`crate::runtime::cpp::egg_exp_audio_mgr_construct`] builds. That constructor installs three
@@ -52990,7 +52990,7 @@ const OS_RECEIVE_MESSAGE_F247: usize = 0x801B_24C0;
 /// the notification-free archive lookup [`FN_8027B270_F246`] with the resolved
 /// word as its mode.
 ///
-/// This is the `+0x4C` sibling of [`view_resolve_target_then_lookup_160_802d4620`]: same body, same `-1`
+/// This is the `+0x4C` sibling of [`resolve_id_then_start_sound_802d4620`]: same body, same `-1`
 /// fallback, only the lookup callee differs (`0x8027B270` instead of
 /// `0x8027B160`).
 ///
@@ -53005,7 +53005,7 @@ const OS_RECEIVE_MESSAGE_F247: usize = 0x801B_24C0;
 /// - extent: 112 bytes; the next body `0x802D45A0` (translated in
 ///   `crate::runtime::cpp`) starts immediately.
 /// - table evidence: the `+0x4C` slot of `0x80350538`, word `0x80350584`,
-///   between the already translated `0x802D43C0` (`+0x50`) and [`view_archive_lookup_1c0_failed_802d4400`]
+///   between the already translated `0x802D43C0` (`+0x50`) and [`hold_sound_succeeded_802d4400`]
 ///   (`+0x54`).
 /// - verified: `rlwinm r3,r0,27,5,31` is `clz(result) >> 5`, i.e. `1` exactly
 ///   when the lookup returned zero.
@@ -53028,9 +53028,9 @@ const OS_RECEIVE_MESSAGE_F247: usize = 0x801B_24C0;
 ///
 /// # Confidence
 /// high - the default `-1`, the null guard, the argument moves and the `clz`
-/// boolean are literal; the body is instruction-identical to [`view_resolve_target_then_lookup_160_802d4620`]
+/// boolean are literal; the body is instruction-identical to [`resolve_id_then_start_sound_802d4620`]
 /// except for the lookup address.
-pub unsafe fn view_resolve_target_then_lookup_270_802d4530(this: usize, name: u32, value: u32) -> u32 {
+pub unsafe fn resolve_id_then_prepare_sound_802d4530(this: usize, name: u32, value: u32) -> u32 {
     let target = ArcUnk802d01b0::at(this).unk_8();
     let mode = if target != 0 {
         platform::call2(FN_80275730_F246, target, value)
@@ -53055,9 +53055,9 @@ pub unsafe fn view_resolve_target_then_lookup_270_802d4530(this: usize, name: u3
 ///   `stwu r1,-0x10`; `mflr r0`; `li r6,0`; `lwz r3,0x4C4(r3)` /
 ///   `addi r3,r3,0x0C` / `bl 0x8027B1C0`; `cntlzw r0,r3` /
 ///   `rlwinm r3,r0,27,5,31`; `blr` at `0x802D4430`.
-/// - extent: 52 bytes; the next body [`view_resolve_target_then_lookup_1c0_802d4440`] starts immediately.
+/// - extent: 52 bytes; the next body [`resolve_id_then_hold_sound_802d4440`] starts immediately.
 /// - table evidence: the `+0x54` slot of `0x80350538`, word `0x8035058C`,
-///   between `0x802D43C0` (`+0x50`) and [`view_resolve_target_then_lookup_1c0_802d4440`] (`+0x58`).
+///   between `0x802D43C0` (`+0x50`) and [`resolve_id_then_hold_sound_802d4440`] (`+0x58`).
 /// - observed: instruction-identical to
 ///   [`crate::runtime::cpp::egg_arc_player_hold_sound`], which occupies the `+0x50` slot; only
 ///   the vtable word differs.
@@ -53079,7 +53079,7 @@ pub unsafe fn view_resolve_target_then_lookup_270_802d4530(this: usize, name: u3
 /// # Confidence
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
-pub unsafe fn view_archive_lookup_1c0_failed_802d4400(this: usize, name: u32, mode: u32) -> u32 {
+pub unsafe fn hold_sound_succeeded_802d4400(this: usize, name: u32, mode: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B1C0_F247, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
@@ -53095,13 +53095,13 @@ pub unsafe fn view_archive_lookup_1c0_failed_802d4400(this: usize, name: u32, mo
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D4440`.
 /// - Evidence: `work/dol/main.elf`, disassembly `0x802D4440..0x802D44AF`:
-///   the same frame and register moves as [`view_resolve_target_then_lookup_270_802d4530`], with
+///   the same frame and register moves as [`resolve_id_then_prepare_sound_802d4530`], with
 ///   `bl 0x8027B1C0` in place of `bl 0x8027B270`.
 /// - extent: 112 bytes; the next body `0x802D44B0` (translated in
 ///   `crate::runtime::cpp`) starts immediately.
 /// - table evidence: the `+0x58` slot of `0x80350538`, word `0x80350590`,
 ///   directly below the two null words `0x80350594`/`0x80350598`.
-/// - observed: the third member of the lookup triple; [`view_resolve_target_then_lookup_270_802d4530`] is the
+/// - observed: the third member of the lookup triple; [`resolve_id_then_prepare_sound_802d4530`] is the
 ///   same body with the `0x8027B270` callee.
 ///
 /// # Arguments
@@ -53121,9 +53121,9 @@ pub unsafe fn view_archive_lookup_1c0_failed_802d4400(this: usize, name: u32, mo
 /// and its inner object at `+0x34`.
 ///
 /// # Confidence
-/// high - every instruction matches [`view_resolve_target_then_lookup_270_802d4530`]; only the lookup address
+/// high - every instruction matches [`resolve_id_then_prepare_sound_802d4530`]; only the lookup address
 /// differs.
-pub unsafe fn view_resolve_target_then_lookup_1c0_802d4440(this: usize, name: u32, value: u32) -> u32 {
+pub unsafe fn resolve_id_then_hold_sound_802d4440(this: usize, name: u32, value: u32) -> u32 {
     let target = ArcUnk802d01b0::at(this).unk_8();
     let mode = if target != 0 {
         platform::call2(FN_80275730_F246, target, value)
@@ -53139,7 +53139,7 @@ pub unsafe fn view_resolve_target_then_lookup_1c0_802d4440(this: usize, name: u3
 // `0x801971A0` - erase-at-index thunk, `this - 8`
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this - 8` -> [`record_pool_truncate_checked_80196f40`].
+/// `this`-adjusting thunk: `this - 8` -> [`load_sound_heap_state_checked_80196f40`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x801971A0`.
@@ -53164,7 +53164,7 @@ pub unsafe fn view_resolve_target_then_lookup_1c0_802d4440(this: usize, name: u3
 /// `1` when `0x80196F40` removed the entry, otherwise `0`.
 ///
 /// # Side effects
-/// All of [`record_pool_truncate_checked_80196f40`]: one entry removal and its list fixups.
+/// All of [`load_sound_heap_state_checked_80196f40`]: one entry removal and its list fixups.
 ///
 /// # Safety
 /// `this` must be the `+0x08` sub-object of a live archive object, so
@@ -53172,9 +53172,9 @@ pub unsafe fn view_resolve_target_then_lookup_1c0_802d4440(this: usize, name: u3
 ///
 /// # Confidence
 /// high - both instructions and the target address are literal; the target
-/// body is translated below as [`record_pool_truncate_checked_80196f40`].
+/// body is translated below as [`load_sound_heap_state_checked_80196f40`].
 pub unsafe fn adjustor_thunk_801971a0(this: usize, index: u32) -> u32 {
-    record_pool_truncate_checked_80196f40(this.wrapping_sub(8), index)
+    load_sound_heap_state_checked_80196f40(this.wrapping_sub(8), index)
 }
 
 // ---------------------------------------------------------------------------
@@ -53546,7 +53546,7 @@ pub unsafe fn thunk_adjust_f8_forward_801972c0(this: usize, argument: u32, archi
 // `0x801972A0` - forward to `0x802D4A90` on the complete object
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this - 0xF8` -> [`load_effect_slot_or_reuse_handle_802d4a90`].
+/// `this`-adjusting thunk: `this - 0xF8` -> [`setup_memory_archive_or_reuse_handle_802d4a90`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x801972A0`.
@@ -53567,11 +53567,11 @@ pub unsafe fn thunk_adjust_f8_forward_801972c0(this: usize, argument: u32, archi
 /// - `argument2`: second forwarded word (`r5`).
 ///
 /// # Returns
-/// Whatever [`load_effect_slot_or_reuse_handle_802d4a90`] returns: the loader result or the cached
+/// Whatever [`setup_memory_archive_or_reuse_handle_802d4a90`] returns: the loader result or the cached
 /// `+0x5BC` word.
 ///
 /// # Side effects
-/// All of [`load_effect_slot_or_reuse_handle_802d4a90`]: one `0x802D65D0` voice update and one `S3DM`
+/// All of [`setup_memory_archive_or_reuse_handle_802d4a90`]: one `0x802D65D0` voice update and one `S3DM`
 /// record registration.
 ///
 /// # Safety
@@ -53579,9 +53579,9 @@ pub unsafe fn thunk_adjust_f8_forward_801972c0(this: usize, argument: u32, archi
 ///
 /// # Confidence
 /// high - both instructions and the target address are literal; the target
-/// body is translated directly below as [`load_effect_slot_or_reuse_handle_802d4a90`].
+/// body is translated directly below as [`setup_memory_archive_or_reuse_handle_802d4a90`].
 pub unsafe fn adjustor_thunk_801972a0(this: usize, argument: u32, argument2: u32) -> u32 {
-    load_effect_slot_or_reuse_handle_802d4a90(this.wrapping_sub(0xF8), argument, argument2)
+    setup_memory_archive_or_reuse_handle_802d4a90(this.wrapping_sub(0xF8), argument, argument2)
 }
 
 // ---------------------------------------------------------------------------
@@ -53594,7 +53594,7 @@ pub unsafe fn adjustor_thunk_801972a0(this: usize, argument: u32, argument2: u32
 /// `0x80196F30` is `lwz r12,0(r3); lwz r12,0x8C(r12); mtctr r12; bcctr`, so the
 /// `-0xF8` produces the archive object and the branch dispatches its own
 /// `+0x8C` slot with the original `r4`/`r5` still live. That slot is
-/// [`load_effect_slot_or_reuse_handle_802d4a90`] in the concrete table, but the dispatch is modelled so a
+/// [`setup_memory_archive_or_reuse_handle_802d4a90`] in the concrete table, but the dispatch is modelled so a
 /// derived object that replaces the table stays correct.
 ///
 /// # Original (untabled)
@@ -53620,7 +53620,7 @@ pub unsafe fn adjustor_thunk_801972a0(this: usize, argument: u32, argument2: u32
 ///
 /// # Side effects
 /// The selected `+0x8C` method's side effects (the concrete one is
-/// [`load_effect_slot_or_reuse_handle_802d4a90`]).
+/// [`setup_memory_archive_or_reuse_handle_802d4a90`]).
 ///
 /// # Safety
 /// `this` must be the `+0xF8` sub-object of a live archive object whose `+0`
@@ -53637,7 +53637,7 @@ pub unsafe fn adjustor_thunk_801972b0(this: usize, argument: u32, argument2: u32
 // `0x80197290` - forward to `0x802D4B60` on the complete object
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this - 0xF8` -> [`forward_to_egg_simple_audio_mgr_close_archive_802d4b60`].
+/// `this`-adjusting thunk: `this - 0xF8` -> [`close_archive_and_clear_8a4_802d4b60`].
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x80197290`.
@@ -53658,7 +53658,7 @@ pub unsafe fn adjustor_thunk_801972b0(this: usize, argument: u32, argument2: u32
 /// Nothing.
 ///
 /// # Side effects
-/// All of [`forward_to_egg_simple_audio_mgr_close_archive_802d4b60`]: one `0x802D65E0` voice teardown forward and a
+/// All of [`close_archive_and_clear_8a4_802d4b60`]: one `0x802D65E0` voice teardown forward and a
 /// zero store at `object + 0x8A4`.
 ///
 /// # Safety
@@ -53668,7 +53668,7 @@ pub unsafe fn adjustor_thunk_801972b0(this: usize, argument: u32, argument2: u32
 /// high - both instructions and the target address are literal; the target body
 /// is outside this band, so it is entered through `platform::call1`.
 pub unsafe fn adjustor_thunk_80197290(this: usize) {
-    forward_to_egg_simple_audio_mgr_close_archive_802d4b60(this.wrapping_sub(0xF8));
+    close_archive_and_clear_8a4_802d4b60(this.wrapping_sub(0xF8));
 }
 
 // ---------------------------------------------------------------------------
@@ -54090,7 +54090,7 @@ pub unsafe fn egg_arc_player_open_nand_archive_thunk(this: usize, argument: u32,
 /// # Confidence
 /// high - every load, call, argument move and store is literal, and the three
 /// registration callees are already translated.
-pub unsafe fn load_effect_slot_or_reuse_handle_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
+pub unsafe fn setup_memory_archive_or_reuse_handle_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
     let handle = ArcUnk802d01b0::at(this).unk_5bc();
     if crate::audio::seq::nw4r_snd_sound_archive_player_is_available(handle as usize) != 0 {
         return handle;
@@ -54135,7 +54135,7 @@ pub unsafe fn load_effect_slot_or_reuse_handle_802d4a90(this: usize, argument: u
 ///   covered `0x802D4BC0`/`0x802D4BD0` thunks follow those.
 /// - table evidence: word `0x80350628`, the `+0x90` method of the array at
 ///   `0x80350598` and the `+0x6C` method of the `+0xF8` view, directly behind
-///   [`load_effect_slot_or_reuse_handle_802d4a90`].
+///   [`setup_memory_archive_or_reuse_handle_802d4a90`].
 /// - observed: the `r4`/`r5` words the caller may pass are never read.
 ///
 /// # Arguments
@@ -54153,7 +54153,7 @@ pub unsafe fn load_effect_slot_or_reuse_handle_802d4a90(this: usize, argument: u
 ///
 /// # Confidence
 /// high - the frame, the single call and the zero store are literal.
-pub unsafe fn forward_to_egg_simple_audio_mgr_close_archive_802d4b60(this: usize) {
+pub unsafe fn close_archive_and_clear_8a4_802d4b60(this: usize) {
     crate::runtime::cpp::egg_simple_audio_mgr_close_archive(this);
     ArcUnk802d01b0::at(this).set_unk_8a4(0);
 }
@@ -54337,7 +54337,7 @@ pub unsafe fn egg_arc_player_load_group_4100_thunk(this: usize, argument: u32, m
 /// The same body is both method `+0xA8` of the array at `0x80350598` and the
 /// `+0x84` method of the `+0xF8` view, so it is written without any table
 /// adjustment: whatever object is passed dispatches its own `+0x8C` slot. On
-/// the complete archive object that slot is [`load_effect_slot_or_reuse_handle_802d4a90`] (word
+/// the complete archive object that slot is [`setup_memory_archive_or_reuse_handle_802d4a90`] (word
 /// `0x80350624`), which is why wave 248's [`adjustor_thunk_801972b0`] could model it as
 /// `this - 0xF8` followed by this trampoline.
 ///
@@ -54345,7 +54345,7 @@ pub unsafe fn egg_arc_player_load_group_4100_thunk(this: usize, argument: u32, m
 /// - Ghidra: no export and no `functions.tsv` row for `0x80196F30`.
 /// - Evidence: `work/dol/main.elf`, disassembly `0x80196F30..0x80196F3F`:
 ///   `lwz r12,0x0(r3)`; `lwz r12,0x8C(r12)`; `mtspr 0x9,r12`; `bcctr 20,0`.
-/// - extent: 16 bytes; [`record_pool_truncate_checked_80196f40`] starts immediately at `0x80196F40`.
+/// - extent: 16 bytes; [`load_sound_heap_state_checked_80196f40`] starts immediately at `0x80196F40`.
 /// - table evidence: word `0x80350640`, the `+0xA8` method of the array at
 ///   `0x80350598` and the `+0x84` method of the `+0xF8` view. The same address
 ///   is already named by [`adjustor_thunk_801972b0`], whose `-0xF8` thunk branches here.
@@ -54362,7 +54362,7 @@ pub unsafe fn egg_arc_player_load_group_4100_thunk(this: usize, argument: u32, m
 ///
 /// # Side effects
 /// The selected method's side effects. For the complete archive object that is
-/// all of [`load_effect_slot_or_reuse_handle_802d4a90`].
+/// all of [`setup_memory_archive_or_reuse_handle_802d4a90`].
 ///
 /// # Safety
 /// `this` must be readable at `+0x00`, the word there must be a readable table
@@ -54434,7 +54434,7 @@ pub unsafe fn dispatch_vslot_8c_forward_args_80196f30(this: usize, argument: u32
 /// high - the guards, the lock pair, the count call and the truncation call
 /// are literal, and the pool layout matches the already translated
 /// [`crate::audio::seq::nw4r_snd_sound_heap_load_state`].
-pub unsafe fn record_pool_truncate_checked_80196f40(this: usize, index: u32) -> u32 {
+pub unsafe fn load_sound_heap_state_checked_80196f40(this: usize, index: u32) -> u32 {
     platform::call1(OS_MUTEX_LOCK, (this + 0x10) as u32);
     let last = nw4r_snd_detail_frame_heap_get_current_level(this + 0x28);
     platform::call1(OS_MUTEX_UNLOCK, (this + 0x10) as u32);
@@ -54944,7 +54944,7 @@ pub unsafe fn release_chain_and_reset_slot_802d4eb8(this: usize, record: usize) 
 /// # Confidence
 /// high - the double indirection and the virtual call are literal; only the
 /// branch target's body is shared with [`release_chain_and_reset_slot_802d4eb8`].
-pub unsafe fn forward_to_802d4eb8_802d4dfc(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_then_release_rest_of_chain_802d4dfc(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -54954,7 +54954,7 @@ pub unsafe fn forward_to_802d4eb8_802d4dfc(this: usize, record: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases the current `0x802D4DA0` chain record and resumes the walk at
-/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`forward_to_802d4eb8_802d4dfc`].
+/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`release_record_then_release_rest_of_chain_802d4dfc`].
 ///
 /// Entry 2 of the nine-word table at `0x8035066C`. The arm's six words are
 /// byte-for-byte the same as entry 1 apart from the `b` displacement.
@@ -54985,7 +54985,7 @@ pub unsafe fn forward_to_802d4eb8_802d4dfc(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the double indirection and the virtual call are literal; only the
 /// branch target's body is shared with [`release_chain_and_reset_slot_802d4eb8`].
-pub unsafe fn forward_to_802d4eb8_802d4e14(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_then_release_rest_of_chain_802d4e14(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -55026,12 +55026,12 @@ pub unsafe fn forward_to_802d4eb8_802d4e14(this: usize, record: usize) -> u32 {
 // The remaining four words live in the two vtables that
 // [`crate::runtime::cpp::egg_simple_audio_mgr_construct`] installs on the same archive object:
 // `object + 0x08 <- 0x803506A0` and `object + 0xF8 <- 0x803506B4`. The `+0x08`
-// table's first virtual is the pool clamp [`view_record_pool_truncate_checked_80196fd0`]; the `+0xF8` table
+// table's first virtual is the pool clamp [`view_load_sound_heap_state_checked_80196fd0`]; the `+0xF8` table
 // binds the deleting destructor [`egg_simple_audio_mgr_destruct_thunk_f8`] (`+0x08`) and the two voice
 // relays [`egg_simple_audio_mgr_setup_memory_archive_thunk_f8`] (`+0x18`) and [`egg_simple_audio_mgr_close_archive_thunk_f8`] (`+0x20`). All four are
 // `this`-adjusting bodies whose `-0xF8` / `+0x08` offsets are literal.
 //
-// Measured extents: 5 x 24 + 20 (arms) + 140 ([`view_record_pool_truncate_checked_80196fd0`]) + 3 x 8 (thunks)
+// Measured extents: 5 x 24 + 20 (arms) + 140 ([`view_load_sound_heap_state_checked_80196fd0`]) + 3 x 8 (thunks)
 // = 304 bytes of distinct code. None of the ten has a `functions.tsv` row or a
 // Ghidra export, so every body carries an `# Original (untabled)` block
 // measured from `work/dol/main.elf`.
@@ -55042,7 +55042,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e14(this: usize, record: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases the current `0x802D4DA0` chain record and resumes the walk at
-/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`forward_to_802d4eb8_802d4dfc`].
+/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`release_record_then_release_rest_of_chain_802d4dfc`].
 ///
 /// Entry 3 of the nine-word table at `0x8035066C`, selected for a record tag of
 /// exactly `3`.
@@ -55074,7 +55074,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e14(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the double indirection and the virtual call are literal; only the
 /// branch target's body is shared with [`release_chain_and_reset_slot_802d4eb8`].
-pub unsafe fn forward_to_802d4eb8_802d4e2c(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_and_resume_chain_802d4e2c(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -55084,7 +55084,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e2c(this: usize, record: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases the current `0x802D4DA0` chain record and resumes the walk at
-/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`forward_to_802d4eb8_802d4e2c`].
+/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`release_record_and_resume_chain_802d4e2c`].
 ///
 /// Entry 4 of the nine-word table at `0x8035066C`, selected for a record tag of
 /// exactly `4`.
@@ -55098,7 +55098,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e2c(this: usize, record: usize) -> u32 {
 /// - extent: 24 bytes, `0x802D4E44..0x802D4E5C`; the next arm starts at
 ///   `0x802D4E5C`, and the tail from `0x802D4EB8` is [`release_chain_and_reset_slot_802d4eb8`].
 /// - table evidence: word `0x8035067C`, entry 4 of the `0x8035066C` table,
-///   between [`forward_to_802d4eb8_802d4e2c`] and [`forward_to_802d4eb8_802d4e5c`].
+///   between [`release_record_and_resume_chain_802d4e2c`] and [`release_record_and_resume_chain_802d4e5c`].
 /// - observed: byte-for-byte the same six words as entry 3 apart from the `b`
 ///   displacement.
 ///
@@ -55116,7 +55116,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e2c(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the double indirection and the virtual call are literal; only the
 /// branch target's body is shared with [`release_chain_and_reset_slot_802d4eb8`].
-pub unsafe fn forward_to_802d4eb8_802d4e44(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_and_resume_chain_802d4e44(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -55126,7 +55126,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e44(this: usize, record: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases the current `0x802D4DA0` chain record and resumes the walk at
-/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`forward_to_802d4eb8_802d4e44`].
+/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`release_record_and_resume_chain_802d4e44`].
 ///
 /// Entry 5 of the nine-word table at `0x8035066C`, selected for a record tag of
 /// exactly `5`.
@@ -55140,7 +55140,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e44(this: usize, record: usize) -> u32 {
 /// - extent: 24 bytes, `0x802D4E5C..0x802D4E74`; the next arm starts at
 ///   `0x802D4E74`, and the tail from `0x802D4EB8` is [`release_chain_and_reset_slot_802d4eb8`].
 /// - table evidence: word `0x80350680`, entry 5 of the `0x8035066C` table,
-///   between [`forward_to_802d4eb8_802d4e44`] and [`forward_to_802d4eb8_802d4e74`].
+///   between [`release_record_and_resume_chain_802d4e44`] and [`release_record_then_release_rest_of_chain_802d4e74`].
 /// - observed: byte-for-byte the same six words as entry 4 apart from the `b`
 ///   displacement.
 ///
@@ -55158,7 +55158,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e44(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the double indirection and the virtual call are literal; only the
 /// branch target's body is shared with [`release_chain_and_reset_slot_802d4eb8`].
-pub unsafe fn forward_to_802d4eb8_802d4e5c(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_and_resume_chain_802d4e5c(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -55168,7 +55168,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e5c(this: usize, record: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases the current `0x802D4DA0` chain record and resumes the walk at
-/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`forward_to_802d4eb8_802d4e5c`].
+/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`release_record_and_resume_chain_802d4e5c`].
 ///
 /// Entry 6 of the nine-word table at `0x8035066C`, selected for a record tag of
 /// exactly `6`.
@@ -55182,7 +55182,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e5c(this: usize, record: usize) -> u32 {
 /// - extent: 24 bytes, `0x802D4E74..0x802D4E8C`; the next arm starts at
 ///   `0x802D4E8C`, and the tail from `0x802D4EB8` is [`release_chain_and_reset_slot_802d4eb8`].
 /// - table evidence: word `0x80350684`, entry 6 of the `0x8035066C` table,
-///   between [`forward_to_802d4eb8_802d4e5c`] and [`forward_to_802d4eb8_802d4e8c`].
+///   between [`release_record_and_resume_chain_802d4e5c`] and [`release_record_then_release_rest_of_chain_802d4e8c`].
 /// - observed: byte-for-byte the same six words as entry 5 apart from the `b`
 ///   displacement.
 ///
@@ -55200,7 +55200,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e5c(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the double indirection and the virtual call are literal; only the
 /// branch target's body is shared with [`release_chain_and_reset_slot_802d4eb8`].
-pub unsafe fn forward_to_802d4eb8_802d4e74(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_then_release_rest_of_chain_802d4e74(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -55210,7 +55210,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e74(this: usize, record: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases the current `0x802D4DA0` chain record and resumes the walk at
-/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`forward_to_802d4eb8_802d4e74`].
+/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`release_record_then_release_rest_of_chain_802d4e74`].
 ///
 /// Entry 7 of the nine-word table at `0x8035066C`, selected for a record tag of
 /// exactly `7`.
@@ -55224,7 +55224,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e74(this: usize, record: usize) -> u32 {
 /// - extent: 24 bytes, `0x802D4E8C..0x802D4EA4`; the next arm starts at
 ///   `0x802D4EA4`, and the tail from `0x802D4EB8` is [`release_chain_and_reset_slot_802d4eb8`].
 /// - table evidence: word `0x80350688`, entry 7 of the `0x8035066C` table,
-///   between [`forward_to_802d4eb8_802d4e74`] and [`forward_to_802d4eb8_802d4ea4`].
+///   between [`release_record_then_release_rest_of_chain_802d4e74`] and [`release_record_then_release_rest_of_chain_802d4ea4`].
 /// - observed: byte-for-byte the same six words as entry 6 apart from the `b`
 ///   displacement.
 ///
@@ -55242,7 +55242,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e74(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the double indirection and the virtual call are literal; only the
 /// branch target's body is shared with [`release_chain_and_reset_slot_802d4eb8`].
-pub unsafe fn forward_to_802d4eb8_802d4e8c(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_then_release_rest_of_chain_802d4e8c(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -55252,7 +55252,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e8c(this: usize, record: usize) -> u32 {
 // ---------------------------------------------------------------------------
 
 /// Releases the current `0x802D4DA0` chain record and resumes the walk at
-/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`forward_to_802d4eb8_802d4e8c`] and the last table entry.
+/// [`release_chain_and_reset_slot_802d4eb8`]; the twin of [`release_record_then_release_rest_of_chain_802d4e8c`] and the last table entry.
 ///
 /// Entry 8 of the nine-word table at `0x8035066C`, selected for a record tag of
 /// exactly `8`. Because it is the final arm its `bcctr` is followed directly by
@@ -55269,7 +55269,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e8c(this: usize, record: usize) -> u32 {
 /// - extent: 20 bytes, `0x802D4EA4..0x802D4EB8`; the two zero words at
 ///   `0x80350690`/`0x80350694` then pad the table up to its next word.
 /// - table evidence: word `0x8035068C`, entry 8 of the `0x8035066C` table and
-///   its final word, directly behind [`forward_to_802d4eb8_802d4e8c`].
+///   its final word, directly behind [`release_record_then_release_rest_of_chain_802d4e8c`].
 /// - observed: the tag test is `cmpli cr0,0,r0,8` + `bc 12,1`, so `8` is the
 ///   highest tag that reaches this arm.
 /// - `bcctr 20,0l` (LK=1) is a *call*, not the tail `bcctr 20,0` the other arms
@@ -55292,7 +55292,7 @@ pub unsafe fn forward_to_802d4eb8_802d4e8c(this: usize, record: usize) -> u32 {
 /// # Confidence
 /// high - the double indirection, the virtual call and the fall-through into the
 /// increment are literal.
-pub unsafe fn forward_to_802d4eb8_802d4ea4(this: usize, record: usize) -> u32 {
+pub unsafe fn release_record_then_release_rest_of_chain_802d4ea4(this: usize, record: usize) -> u32 {
     release_chain_record(record);
     release_chain_and_reset_slot_802d4eb8(this, record)
 }
@@ -55305,7 +55305,7 @@ pub unsafe fn forward_to_802d4eb8_802d4ea4(this: usize, record: usize) -> u32 {
 /// records, rejecting indices outside `0 < index <= count`.
 ///
 /// The view keeps the pool's mutex at `+0x08`, its record container at `+0x20`
-/// and the pool itself at `+0x04`, i.e. exactly [`record_pool_truncate_checked_80196f40`]`(this - 8, ...)`
+/// and the pool itself at `+0x04`, i.e. exactly [`load_sound_heap_state_checked_80196f40`]`(this - 8, ...)`
 /// with the eight subtracted ahead of time. [`nw4r_snd_detail_frame_heap_get_current_level`] supplies the
 /// container count under the mutex and the accepted request runs
 /// [`crate::audio::seq::nw4r_snd_sound_heap_load_state`] on `this + 0x04`, which re-takes the same
@@ -55331,7 +55331,7 @@ pub unsafe fn forward_to_802d4eb8_802d4ea4(this: usize, record: usize) -> u32 {
 ///   `bc 12,0` is `blt`, so `count < index` also returns `0`; the accepted
 ///   range is exactly `0 < index <= count`.
 /// - observed: `0x801B2E60`/`0x801B2F40` are [`OS_MUTEX_LOCK`] and
-///   [`OS_MUTEX_UNLOCK`], the same pair [`record_pool_truncate_checked_80196f40`] uses.
+///   [`OS_MUTEX_UNLOCK`], the same pair [`load_sound_heap_state_checked_80196f40`] uses.
 ///
 /// # Arguments
 /// - `this`: the `+0x08` view inside the archive object (`r3`); `+0x08` is its
@@ -55352,8 +55352,8 @@ pub unsafe fn forward_to_802d4eb8_802d4ea4(this: usize, record: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guards, the lock pair, the count call and the truncation call are
-/// literal, and the offsets are the [`record_pool_truncate_checked_80196f40`] layout eight bytes lower.
-pub unsafe fn view_record_pool_truncate_checked_80196fd0(this: usize, index: u32) -> u32 {
+/// literal, and the offsets are the [`load_sound_heap_state_checked_80196f40`] layout eight bytes lower.
+pub unsafe fn view_load_sound_heap_state_checked_80196fd0(this: usize, index: u32) -> u32 {
     platform::call1(OS_MUTEX_LOCK, (this + 0x08) as u32);
     let count = nw4r_snd_detail_frame_heap_get_current_level(this + 0x20);
     platform::call1(OS_MUTEX_UNLOCK, (this + 0x08) as u32);
@@ -56652,7 +56652,7 @@ const FN_802DC250_D253: usize = 0x802D_C250;
 // ---------------------------------------------------------------------------
 
 /// `this`-adjusting thunk: `this + 0x7C` -> the `+0x60`/`+0x64` pair setter
-/// [`particle_manager_set_scale_pair_flag_802dc2b0`].
+/// [`ex_effect_param_set_pair_60_802dc2b0`].
 ///
 /// The target sets bit `0x00040000` through `0x802DC5D0(record, mask, mode)`
 /// and then copies two floats from `source` into `record + 0x60` and
@@ -56898,7 +56898,7 @@ pub unsafe fn thunk_offset7c_set_vector_8c_802d8220(this: usize, source: usize, 
 /// After building the pair the body reloads the vtable from `this` twice:
 /// first slot `+0x84` is called with `(this, direction, pair)`, then slot
 /// `+0x68` with `(this, &pair, 3)`. On the `0x803507B8` table those slots
-/// resolve to [`copy_vector_to_pos_and_flag4_802d8350`] and [`thunk_offset7c_set_pair_60_802d81e0`] respectively, so the first
+/// resolve to [`copy_vector_to_2c_and_flag4_802d8350`] and [`thunk_offset7c_set_pair_60_802d81e0`] respectively, so the first
 /// store lands in the object's `+0x2C` vector and the second in the `+0x7C`
 /// sub-record's `+0x60` pair.
 ///
@@ -56990,7 +56990,7 @@ pub unsafe fn build_reciprocal_pair_and_publish_802d8230(this: usize, direction:
 ///   `stw r0,0x28(r3)`; `stfs f1,0x30(r3)`; `stfs f1,0x34(r3)`;
 ///   `blr`.
 /// - extent: 28 bytes, `0x802D8330..0x802D834C`; one zero word `0x802D834C`
-///   pads up to [`copy_vector_to_pos_and_flag4_802d8350`].
+///   pads up to [`copy_vector_to_2c_and_flag4_802d8350`].
 /// - table evidence: word `0x80350838`, raw word 32 (slot 30) of
 ///   `0x803507B8`; also `0x80308B00`, `0x80310F58`, `0x80329878`,
 ///   `0x8032991C`, `0x803299D8` and `0x80329AA0`.
@@ -57049,7 +57049,7 @@ pub unsafe fn set_vector_uniform_and_flag4_802d8330(this: usize, value: f64) {
 ///
 /// # Confidence
 /// high - every load, the flag update and the three stores are literal.
-pub unsafe fn copy_vector_to_pos_and_flag4_802d8350(this: usize, source: usize) {
+pub unsafe fn copy_vector_to_2c_and_flag4_802d8350(this: usize, source: usize) {
     let flags = ArcUnk802d01b0::at(this).unk_28().to_bits();
     let x = ArcUnk802d01b0Source::at(source).unk_0();
     let y = ArcUnk802d01b0Source::at(source).unk_4();
@@ -57078,7 +57078,7 @@ pub unsafe fn copy_vector_to_pos_and_flag4_802d8350(this: usize, source: usize) 
 /// - table evidence: word `0x80350840`, raw word 34 (slot 32) of
 ///   `0x803507B8`; also `0x80308B08`, `0x80310F60`, `0x80329880`,
 ///   `0x80329924`, `0x803299E0` and `0x80329AA8`.
-/// - observed: same shape as [`copy_vector_to_pos_and_flag4_802d8350`] one vector later, with the
+/// - observed: same shape as [`copy_vector_to_2c_and_flag4_802d8350`] one vector later, with the
 ///   independent flag bit `0x1`.
 ///
 /// # Arguments
@@ -57249,7 +57249,7 @@ const FN_802DC490_D254: usize = 0x802D_C490;
 ///   `cmp cr0,r29,r31`, `bc 12,0` back to the body; then
 ///   `addi r11,r1,0x20`; `bl 0x802DCDC0` (register restore).
 /// - extent: 124 bytes, `0x802D8A90..0x802D8B0C`; the zero word `0x802D8B0C`
-///   pads up to [`effect_send_message_one_bucket_802d8b10`].
+///   pads up to [`calc_effects_one_group_802d8b10`].
 /// - table evidence: word `0x8035086C`, slot `+0x14` of `0x80350858`; also
 ///   `0x80311B90` in the sibling table.
 /// - constants: `r13 = 0x8042F680`, so `r13 - 0x46B0` is `0x8042AFD0`, the
@@ -57269,7 +57269,7 @@ const FN_802DC490_D254: usize = 0x802D_C490;
 /// # Confidence
 /// high - the loop bound, the OR, both calls and the two register-helper calls
 /// are literal. medium for the meaning of the `+0x14` base bits.
-pub unsafe fn effect_send_message_all_groups_802d8a90(this: usize, message: u32) {
+pub unsafe fn calc_effects_all_groups_802d8a90(this: usize, message: u32) {
     let effect_table = crate::render::gx_band::nw4r_ef_effect_system_get_instance();
     let manager = platform::read_u32(0x8042_AFD0) as usize;
     if manager == 0 {
@@ -57295,7 +57295,7 @@ pub unsafe fn effect_send_message_all_groups_802d8a90(this: usize, message: u32)
 /// call: the bucket index is `*(this + 0x14) | index` and the payload is
 /// `*(this + 0x14) | message`. The body makes a single
 /// [`crate::render::gx_band::nw4r_ef_effect_system_calc`] call, the same helper the
-/// [`effect_send_message_all_groups_802d8a90`] sweep drives.
+/// [`calc_effects_all_groups_802d8a90`] sweep drives.
 ///
 /// # Original (untabled)
 /// - Ghidra: no export and no `functions.tsv` row for `0x802D8B10`.
@@ -57324,7 +57324,7 @@ pub unsafe fn effect_send_message_all_groups_802d8a90(this: usize, message: u32)
 /// # Confidence
 /// high - the two ORs, the base load and the single call are literal; medium
 /// for the `+0x14` base role.
-pub unsafe fn effect_send_message_one_bucket_802d8b10(this: usize, index: u32, message: u32) {
+pub unsafe fn calc_effects_one_group_802d8b10(this: usize, index: u32, message: u32) {
     let effect_table = crate::render::gx_band::nw4r_ef_effect_system_get_instance();
     let base = ArcUnk802d01b0::at(this).unk_14();
     platform::in_frame(0x8028_6B70, || crate::render::gx_band::nw4r_ef_effect_system_calc(effect_table, base | index, base | message));
@@ -57363,7 +57363,7 @@ pub unsafe fn effect_send_message_one_bucket_802d8b10(this: usize, index: u32, m
 ///   `addi r4,r4,28416` (`0x80286F00`); `mr r5,r31`; `bl 0x80286D80`; the tail
 ///   `mr r3,r30`; `mr r4,r29`; `mr r5,r31`; `bl 0x80286C10`; epilogue.
 /// - extent: 444 bytes, `0x802D8B70..0x802D8D2C`; the zero word `0x802D8D2C`
-///   pads up to [`effect_create_node_by_material_name_802d8d30`].
+///   pads up to [`create_effect_by_emitter_name_802d8d30`].
 /// - table evidence: word `0x80350874`, slot `+0x1C` of `0x80350858`; also
 ///   `0x80311B98`.
 /// - constants: block `0x80417028`, comparator `0x80286F00`.
@@ -57469,7 +57469,7 @@ pub unsafe fn effect_install_state_and_draw_802d8b70(this: usize, source: usize,
 /// # Confidence
 /// high - the lookup, the byte pair, the `+0x0C` slot and the final call are
 /// literal; medium for the entry id's meaning.
-pub unsafe fn effect_create_node_by_material_name_802d8d30(this: usize, name: usize) -> usize {
+pub unsafe fn create_effect_by_emitter_name_802d8d30(this: usize, name: usize) -> usize {
     let list = crate::render::gx_band::nw4r_ef_resource_get_instance();
     let mut entry = crate::platform::GuestLocal::<u32>::new( 0u32);
     platform::in_frame(0x8029_4FD0, || crate::render::gx_band::nw4r_ef_resource_find_emitter(
@@ -58981,7 +58981,7 @@ unsafe fn vcall_node_d258(node: usize, slot: usize) {
     platform::call1(method, node as u32);
 }
 
-/// Runs the shared tail of the two settle passes of [`manager_draw_state_update_80285e40`]: releases
+/// Runs the shared tail of the two settle passes of [`calc_effect_nodes_by_flags_80285e40`]: releases
 /// the node's `+0xC0` child chain through
 /// [`crate::render::gx_band::nw4r_ef_particle_manager_end_calc`] and copies the three translation
 /// floats of the node matrix into `+0x108`/`+0x10C`/`+0x110`.
@@ -59051,7 +59051,7 @@ unsafe fn settle_node_d258(node: usize) {
 /// # Confidence
 /// high - the two loads, the virtual call, the argument reload and the tail
 /// call are literal.
-pub unsafe fn notify_owner_then_effect_initialize_802da670(this: usize, owner: usize, param_3: u32, credit: i16) -> u32 {
+pub unsafe fn call_vslot24_then_effect_initialize_802da670(this: usize, owner: usize, param_3: u32, credit: i16) -> u32 {
     let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
     let notify = platform::read_u32(vtable + 0x24) as usize;
     platform::call1(notify, this as u32);
@@ -59126,7 +59126,7 @@ pub unsafe fn notify_owner_then_effect_initialize_802da670(this: usize, owner: u
 /// # Confidence
 /// high - all five sweeps, both settle passes, the flag bits and the driver
 /// loop are literal; medium for the meaning of the `+0x50` bits.
-pub unsafe fn manager_draw_state_update_80285e40(this: usize, flags: u32) {
+pub unsafe fn calc_effect_nodes_by_flags_80285e40(this: usize, flags: u32) {
     if flags & 1 != 0 {
         let mut node = 0usize;
         loop {
@@ -59370,7 +59370,7 @@ pub unsafe fn forward_to_target_if_flag2_80286270(this: usize, _param: u32) -> u
 /// - Evidence: `work/dol/main.elf`, disassembly `0x80287260..0x8028726B`:
 ///   `mr r4,r3`; `lwz r3,r3+0xBC`; `b 0x80285A40`.
 /// - extent: 12 bytes, `0x80287260..0x8028726C`; the zero word `0x8028726C`
-///   pads up to [`node_per_frame_update_retire_80287270`].
+///   pads up to [`retire_emitter_particles_and_dependents_80287270`].
 /// - table evidence: word `0x80350970`, slot `+0x00` of the table based at
 ///   `0x80350970`; the sibling table based at `0x8034F3B8` holds the same word
 ///   at its `+0x00`.
@@ -59449,7 +59449,7 @@ pub unsafe fn forward_to_80285a40_d258_80287260(this: usize) -> u32 {
 /// # Confidence
 /// high - the guards, the two unconditional calls, the parent walk and the
 /// release call are literal.
-pub unsafe fn node_per_frame_update_retire_80287270(this: usize) {
+pub unsafe fn retire_emitter_particles_and_dependents_80287270(this: usize) {
     if ArcUnk80275630::at(this).unk_f0() != 0 {
         ArcUnk80275630::at(this).set_unk_f0(0);
     }
@@ -59539,7 +59539,7 @@ pub unsafe fn node_per_frame_update_retire_80287270(this: usize) {
 /// # Confidence
 /// high - the slot, the child pointer store and the forwarded argument set are
 /// literal.
-pub unsafe fn notify_owner_record_child_and_create_802daa20(this: usize, resource: usize, param_3: usize, param_4: u8) -> u32 {
+pub unsafe fn call_vslot2c_cache_ex_param_and_init_emitter_802daa20(this: usize, resource: usize, param_3: usize, param_4: u8) -> u32 {
     let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
     let notify = platform::read_u32(vtable + 0x2c) as usize;
     platform::call1(notify, this as u32);
@@ -59777,7 +59777,7 @@ pub unsafe fn copy_descriptor_fields_to_emitter_802daae0(this: usize) {
 ///   the array loop `lwzx r3,r30,r0` / `lwz r12,r3+0x1C` /
 ///   `lwz r12,r12+0x18` / `bcctr`; epilogue.
 /// - extent: 136 bytes, `0x80288AA0..0x80288B28`; the zero words
-///   `0x80288B28..0x80288B2F` pad up to [`emitter_start_pending_action_80288b30`].
+///   `0x80288B28..0x80288B2F` pad up to [`calc_emitter_once_and_emit_80288b30`].
 /// - table evidence: word `0x80350984`, slot `+0x14` of `0x80350970`; also
 ///   word `0x8034F3CC` in the sibling table `0x8034F3B8`.
 /// - constants: the collection frame is `0x1020` bytes with the array at
@@ -59869,7 +59869,7 @@ pub unsafe fn node_list_call_child_method_18_80288aa0(this: usize) {
 /// # Confidence
 /// high - the two guards, the state branch, the call order and the counter
 /// updates are literal; medium for the matrix role names.
-pub unsafe fn emitter_start_pending_action_80288b30(this: usize) {
+pub unsafe fn calc_emitter_once_and_emit_80288b30(this: usize) {
     if ArcUnk80275630::at(this).unk_20() & 0x0200 != 0 {
         return;
     }
@@ -61191,7 +61191,7 @@ pub unsafe fn particle_manager_derived_draw_802db590(this: usize, source: usize)
 /// # Confidence
 /// high - the phase compare, the vtable slot offset and the zero store are
 /// literal.
-pub unsafe fn lyt_state_record_stop_802db870(this: usize) {
+pub unsafe fn one_emitter_state_stop_802db870(this: usize) {
     if ArcUnk802d01b0::at(this).unk_8() == 1 {
         let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
@@ -61239,7 +61239,7 @@ pub unsafe fn lyt_state_record_stop_802db870(this: usize) {
 /// high - the phase guard and every load/store offset are literal. The `lha`
 /// sign extension is written with [`crate::platform::read_u16`] because the
 /// following `sth` stores the identical bit pattern.
-pub unsafe fn lyt_state_record_copy_value_block_802db910(this: usize, values: usize) {
+pub unsafe fn one_emitter_copy_value_block_if_phase2_802db910(this: usize, values: usize) {
     if ArcUnk802d01b0::at(this).unk_8() != 2 {
         return;
     }
@@ -61296,7 +61296,7 @@ pub unsafe fn lyt_state_record_copy_value_block_802db910(this: usize, values: us
 /// # Confidence
 /// high - the readiness test, both phase stores, the three virtual slots and the
 /// state test are literal.
-pub unsafe fn lyt_state_record_begin_802dba60(this: usize) -> u32 {
+pub unsafe fn one_emitter_state_begin_802dba60(this: usize) -> u32 {
     let object = ArcUnk802d01b0::at(this).unk_4() as usize;
     let vtable = platform::read_u32(object) as usize;
     let ready = platform::call1(platform::read_u32(vtable + 0x0c) as usize, object as u32);
@@ -62491,7 +62491,7 @@ unsafe fn w270_rlyt_quad(
 /// raw-verified; the per-corner position pairs are read from the stores of
 /// each block, with the third pair's first component (`offsets[0]` plus the
 /// template's u span) marked `// inferred:`.
-pub unsafe fn window_face_draw_four_bevels_802b0070(
+pub unsafe fn draw_window_frame_four_quads_802b0070(
     base: usize,
     anchor: usize,
     faces: usize,
@@ -62624,7 +62624,7 @@ pub unsafe fn window_face_draw_four_bevels_802b0070(
 /// `0x802B1828`/`0x802B1864`, `0x802B19E0`/`0x802B1A14`, `0x802B1BA0`/
 /// `0x802B1BCC`). The remaining difference is call order inside
 /// [`w270_rlyt_facet`]: here `0x802B4AE0` already ran when `0x802B6B90` is
-/// applied, the reverse of [`window_face_draw_four_bevels_802b0070`]; the two calls touch unrelated
+/// applied, the reverse of [`draw_window_frame_four_quads_802b0070`]; the two calls touch unrelated
 /// state.
 pub unsafe fn window_pane_draw_eight_facets_802b0dc0(
     base: usize,
@@ -62866,7 +62866,7 @@ pub unsafe fn get_d271_sda_802b1c70(_this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the load, increment and byte mask are literal.
-pub unsafe fn get_field_104_802b1bf0(window: usize) -> u32 {
+pub unsafe fn get_field_104_plus_1_802b1bf0(window: usize) -> u32 {
     let count = ArcUnk802b0dc0Window::at(window).unk_104();
     count.wrapping_add(1) as u32
 }
@@ -62935,7 +62935,7 @@ pub unsafe fn get_field_104_802b1bf0(window: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both arms and the `r4 - 1` adjustment are literal.
-pub unsafe fn window_dispatch_child_by_index_802b1c00(window: usize, index: u32) -> u32 {
+pub unsafe fn dispatch_vslot_74_or_78_by_index_802b1c00(window: usize, index: u32) -> u32 {
     let table = platform::read_u32(window) as usize;
     if index == 0 {
         platform::call2(
@@ -63140,7 +63140,7 @@ const FN_80194C50_D273: usize = 0x8019_4C50;
 /// `+0x6C8` table under the `S3DM` tag and the load handle is returned.
 ///
 /// This is the body the table's slot 1 thunk `0x801972E0` reaches after
-/// subtracting `0xF8`. Its only difference from [`load_effect_slot_or_reuse_handle_802d4a90`] (the wave-248
+/// subtracting `0xF8`. Its only difference from [`setup_memory_archive_or_reuse_handle_802d4a90`] (the wave-248
 /// base-object body) is the loader call: `0x802D3940` takes a fourth selector
 /// whereas the base uses the three-argument `0x802D3CE0`.
 ///
@@ -63161,7 +63161,7 @@ const FN_80194C50_D273: usize = 0x8019_4C50;
 ///   `bl 0x8027A3A0` / `mr r5,r3` / `mr r4,r31` / `mr r6,r30` /
 ///   `addi r3,r28,0x6C8` / `bl 0x802751B0`; `mr r3,r29` and the epilogue.
 /// - extent: 212 bytes, `0x802D49B0..0x802D4A84`; three zero words at
-///   `0x802D4A84..0x802D4A8F` pad up to the wave-248 [`load_effect_slot_or_reuse_handle_802d4a90`].
+///   `0x802D4A84..0x802D4A8F` pad up to the wave-248 [`setup_memory_archive_or_reuse_handle_802d4a90`].
 /// - table evidence: word `0x8032DF94`, slot 30 of `0x8032DF1C`; the slot 1
 ///   thunk `0x801972E0` (`0x8032DF20`) forwards to it with `this - 0xF8`.
 /// - verified: `0x5333`/`0x444D` spells `S3DM`; the
@@ -63438,7 +63438,7 @@ pub unsafe fn call_check_group_lookup_b270_801971e0(this: usize, first: u32, sec
 // `0x801971F0` - second `0x8027B270` lookup thunk
 // ---------------------------------------------------------------------------
 
-/// `this`-adjusting thunk: `this - 0xF8` -> [`crate::ui::lyt::check_window_group_lookup_absent_80195250`].
+/// `this`-adjusting thunk: `this - 0xF8` -> [`crate::ui::lyt::check_sound_group_lookup_absent_80195250`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x801971F0`.
@@ -63466,7 +63466,7 @@ pub unsafe fn call_check_group_lookup_b270_801971e0(this: usize, first: u32, sec
 /// # Confidence
 /// high - both instructions are literal and the target is translated.
 pub unsafe fn forward_to_80195250_801971f0(this: usize, first: u32, second: u32) -> u32 {
-    crate::ui::lyt::check_window_group_lookup_absent_80195250(this.wrapping_sub(0xF8) as u32, first, second)
+    crate::ui::lyt::check_sound_group_lookup_absent_80195250(this.wrapping_sub(0xF8) as u32, first, second)
 }
 
 // ---------------------------------------------------------------------------
@@ -63763,7 +63763,7 @@ pub unsafe fn deleting_dtor_release_if_positive_size_802be0c0(this: usize, size:
 ///
 /// # Confidence
 /// high - the mask, the call, both loads and both stores are literal.
-pub unsafe fn particle_manager_set_scale_pair_flag_802dc2b0(this: usize, source: usize, mode: u32) {
+pub unsafe fn ex_effect_param_set_pair_60_802dc2b0(this: usize, source: usize, mode: u32) {
     crate::runtime::cpp::egg_ex_effect_param_set_flag(this, 0x0004_0000, mode);
     ArcUnk802d01b0::at(this).set_unk_60(ArcUnk802d01b0Source::at(source).unk_0());
     ArcUnk802d01b0::at(this).set_unk_64(ArcUnk802d01b0Source::at(source).unk_4());

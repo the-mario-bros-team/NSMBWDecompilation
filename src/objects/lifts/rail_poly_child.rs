@@ -19,7 +19,7 @@ use crate::game::layouts::{DaEnRailPolyChildChild};
 /// the embedded holders.
 ///
 /// The export recovers `this` through the `0x802DCD60` prologue, so the Rust
-/// takes it as an argument (the same convention as [`fn_80a77820`]).
+/// takes it as an argument (the same convention as [`hnswich_call_virtual_3fc_on_flagged_slot_players_80a77820`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeba30` at `0x80AEBA30` (280 bytes)
@@ -114,7 +114,7 @@ pub unsafe fn da_en_rail_poly_child_c(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the free call and the returned pointer are literal.
-pub unsafe fn fn_80aebb90(actor: usize, free: u32) -> usize {
+pub unsafe fn free_when_flagged_80aebb90(actor: usize, free: u32) -> usize {
     if actor != 0 && (free as i32) > 0 {
         // observed: the export prints the free with no argument; `r3` still
         // holds the receiver at this point.

@@ -1376,8 +1376,8 @@ pub unsafe fn da_en_boss_castle_iggy_c_class_init() -> usize {
 ///
 /// # Confidence
 /// medium - the guards are exact, but the export prints a no-argument release
-/// call (the same pattern as [`fn_80c00200`]).
-pub unsafe fn fn_80c00380(this: usize, free_it: i32) -> usize {
+/// call (the same pattern as [`free_when_flagged_80c00200`]).
+pub unsafe fn free_when_flagged_80c00380(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {
         // the export shows `func_0x802b9280();`, but r3 still holds `this`
         // (as in the sibling release helpers).

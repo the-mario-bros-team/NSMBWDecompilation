@@ -1053,7 +1053,7 @@ pub unsafe fn destroy_80730ba0(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - the recomputed `-0x6040` global, the byte test, the two `li`
 /// results and the direct call are literal.
-pub unsafe fn fn_80731fb0(this: usize) -> u32 {
+pub unsafe fn run_callee_if_global_flag_18_80731fb0(this: usize) -> u32 {
     let record = platform::read_u32(0x8042_9FC0) as usize;
     if Unk80429FC0::at(record).unk_18() == 0 {
         return 0;

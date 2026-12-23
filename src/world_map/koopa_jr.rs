@@ -561,7 +561,7 @@ pub unsafe fn set_field_340_8076da10(this: usize, index: u32) {
 /// # Confidence
 /// high - `li r0,-1; stw r0,0x35C(r3)` then `b 0x8076D8B0`, which is the body
 /// just above.
-pub unsafe fn forward_to_reset_scale_state_8076d8a0(this: usize) {
+pub unsafe fn clear_unk_35c_and_reset_scale_state_8076d8a0(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     koopa_jr.set_unk_35c(-1);
     // observed: tail branch (b 0x8076D8B0), same receiver in r3.
@@ -589,7 +589,7 @@ pub unsafe fn forward_to_reset_scale_state_8076d8a0(this: usize) {
 ///
 /// # Confidence
 /// high - the call, the literal `1` and the `stw` are literal.
-pub unsafe fn call_indirect_8076d8e0(this: usize, index: u32) {
+pub unsafe fn call_8076da10_and_set_unk_33c_8076d8e0(this: usize, index: u32) {
     let koopa_jr = DaWmKoopaJr::at(this);
     // observed: `r4` (the index) passes straight through to 0x8076DA10.
     abi_call2!(crate::platform::rel(0x8076_DA10), this, index);

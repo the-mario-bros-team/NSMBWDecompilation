@@ -1,8 +1,8 @@
 //! daMantaMgr_c: the respawn spawner of the manta group (unit manta_mgr, file d_basesNP), a 0x4A0-byte object built on dActor_c. It is not an enemy itself.
 //! It keeps a collision plane and height, and a respawn timer armed from its flags word; when the timer expires it retires the matching spawns and creates one actor (profile 0x20F) per collected record.
-//! Its records are filled from the stage spawn specs by fn_806f2100, which keeps only the specs on the spawner's own side (character byte at +0x349).
-//! States: create (da_manta_mgr_create, the start) and execute (da_manta_mgr_execute, the per-frame step, with the timer step fn_806f1ea0).
-//! Start at fn_806f2100 for the record collection and at fn_806f1fd0 for the spawn.
+//! Its records are filled from the stage spawn specs by manta_mgr_collect_matching_specs_806f2100, which keeps only the specs on the spawner's own side (character byte at +0x349).
+//! States: create (da_manta_mgr_create, the start) and execute (da_manta_mgr_execute, the per-frame step, with the timer step manta_mgr_tick_timer_and_respawn_if_expired_806f1ea0).
+//! Start at manta_mgr_collect_matching_specs_806f2100 for the record collection and at manta_mgr_spawn_collected_records_806f1fd0 for the spawn.
 
 #![allow(unused_imports)]
 
@@ -83,7 +83,7 @@ pub unsafe fn da_manta_mgr_c_class_init() -> usize {
 ///
 /// # Confidence
 /// medium - every store and both branches are literal; the meaning of the
-/// `+0x394` countdown follows from [`fn_806f1ea0`].
+/// `+0x394` countdown follows from [`manta_mgr_tick_timer_and_respawn_if_expired_806f1ea0`].
 pub unsafe fn da_manta_mgr_create(actor: usize) -> bool {
     let mgr = DaMantaMgr::at(actor);
     let act = DActor::at(actor);
@@ -120,7 +120,7 @@ pub unsafe fn da_manta_mgr_create(actor: usize) -> bool {
 /// Always `1` (keep the actor alive).
 ///
 /// # Side effects
-/// Calls [`fn_806f1ea0`] and then `0x80064F50(actor, 0)`.
+/// Calls [`manta_mgr_tick_timer_and_respawn_if_expired_806f1ea0`] and then `0x80064F50(actor, 0)`.
 ///
 /// # Safety
 /// `actor` must be live.
@@ -129,7 +129,7 @@ pub unsafe fn da_manta_mgr_create(actor: usize) -> bool {
 /// medium - the call order and the constant return are literal; `0x80064F50`
 /// is a main.dol actor notification whose exact role is `// unknown:`.
 pub unsafe fn da_manta_mgr_execute(actor: usize) -> u32 {
-    platform::in_frame(rel(0x806F_1EA0u32), || fn_806f1ea0(actor));
+    platform::in_frame(rel(0x806F_1EA0u32), || manta_mgr_tick_timer_and_respawn_if_expired_806f1ea0(actor));
     abi_call2!(0x8006_4F50, actor, 0);
     1
 }
@@ -160,7 +160,7 @@ pub unsafe fn da_manta_mgr_execute(actor: usize) -> u32 {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_806f1d30(this: usize, count: u32) -> usize {
+pub unsafe fn manta_mgr_delete_if_flag_positive_806f1d30(this: usize, count: u32) -> usize {
     // `cmpwi r4,0; ble`: a signed test.
     if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
@@ -192,14 +192,14 @@ pub unsafe fn fn_806f1d30(this: usize, count: u32) -> usize {
 ///
 /// # Confidence
 /// high - the rlwinm mask, the compare and the two calls are literal.
-pub unsafe fn fn_806f1ea0(actor: usize) {
+pub unsafe fn manta_mgr_tick_timer_and_respawn_if_expired_806f1ea0(actor: usize) {
     let mgr = DaMantaMgr::at(actor);
     let timer = mgr.unk_394() - 1;
     mgr.set_unk_394(timer);
     if timer < 1 {
         mgr.set_unk_394(((platform::read_u32(actor + 4) >> 8) & 0xFFF0) as i32);
-        crate::platform::in_frame(rel(0x806F_1F40u32), || fn_806f1f40(actor));
-        crate::platform::in_frame(rel(0x806F_1FD0u32), || fn_806f1fd0(actor));
+        crate::platform::in_frame(rel(0x806F_1F40u32), || manta_mgr_release_children_matching_state_806f1f40(actor));
+        crate::platform::in_frame(rel(0x806F_1FD0u32), || manta_mgr_spawn_collected_records_806f1fd0(actor));
     }
 }
 
@@ -226,7 +226,7 @@ pub unsafe fn fn_806f1ea0(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop, the advance and the release call are literal.
-pub unsafe fn fn_806f1ef0(this: usize) {
+pub unsafe fn manta_mgr_release_all_connect_children_806f1ef0(this: usize) {
     let mut node = abi_call1!(0x8016_25B0, this);
     while node != 0 {
         abi_call1!(0x8016_2510, node);
@@ -258,7 +258,7 @@ pub unsafe fn fn_806f1ef0(this: usize) {
 /// # Confidence
 /// medium - the calls and the non-zero test are literal; the interface slot
 /// roles (`+0x28` owner, `+0x14` compare) are `// inferred:`.
-pub unsafe fn fn_806f1f40(this: usize) {
+pub unsafe fn manta_mgr_release_children_matching_state_806f1f40(this: usize) {
     let mut node = abi_call1!(0x8016_25B0, this);
     while node != 0 {
         let owner = vmethod0(node as usize + 0x394, 0x28) as usize;
@@ -297,7 +297,7 @@ pub unsafe fn fn_806f1f40(this: usize) {
 /// medium - the loop, the spawn call and the stores are literal; the
 /// paired-single scaffolding around the extents hides the exact `int -> float`
 /// conversion, which is the standard `2^52` bias idiom.
-pub unsafe fn fn_806f1fd0(actor: usize) {
+pub unsafe fn manta_mgr_spawn_collected_records_806f1fd0(actor: usize) {
     let mgr = DaMantaMgr::at(actor);
     let act = DActor::at(actor);
     // observed: 0x807CC0D4 is 2.0f.
@@ -370,7 +370,7 @@ pub unsafe fn fn_806f1fd0(actor: usize) {
 /// `0x807CC0E0 = -1800.0`, `0x807CC0E4 = 1500.0` and `0x807CC0E8 = 80.0` were
 /// read from the REL, and the `subf`/`neg` pair flips `spec[4] - originY` into
 /// `originY - spec[4]` exactly as in [`spawn_group_object_8068f220`].
-pub unsafe fn fn_806f2100(this: usize) {
+pub unsafe fn manta_mgr_collect_matching_specs_806f2100(this: usize) {
     let mgr = DaMantaMgr::at(this);
     let act = DActor::at(this);
     let stage_index = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;

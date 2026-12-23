@@ -23023,14 +23023,14 @@ pub(crate) const W229_F_1P8: usize = SDA2_BASE - 0x6C2C;
 pub(crate) const W229_F_1P2: usize = SDA2_BASE - 0x6C28;
 
 /// `r2 - 0x6C08` -> `0x8042C478`: `0x42000000` = `32.0f`, the value
-/// [`fn_800ad990`] hands to the animation range test.
+/// [`call_member_544_slot_34_with_id_1295_800ad990`] hands to the animation range test.
 ///
 /// observed: `lfs f1,-0x6C08(r2)` at `0x800ADA3C`, consumed by
 /// `fadds f0,f1,f2` / `fadds f0,f1,f5` / `fsubs f0,f31,f1`.
 pub(crate) const W229_F_32: usize = SDA2_BASE - 0x6C08;
 
 /// `r2 - 0x6C0C` -> `0x8042C474`: `0x3E99999A` = `0.3f`, the factor stored at
-/// `+0x11C` by [`fn_800ad990`].
+/// `+0x11C` by [`call_member_544_slot_34_with_id_1295_800ad990`].
 ///
 /// observed: `lfs f4,-0x6C0C(r2)` at `0x800ADA4C`, `stfs f4,0x11c(r31)`.
 pub(crate) const W229_F_0P3: usize = SDA2_BASE - 0x6C0C;
@@ -24827,7 +24827,7 @@ pub unsafe fn actor_const_0f_vs10() -> f32 {
 /// # Confidence
 /// high - the id and slot are literal; the id's meaning is not recoverable
 /// from this body.
-pub unsafe fn fn_800abb60(this: usize) -> u32 {
+pub unsafe fn call_member_544_slot_30_with_id_1286_800abb60(this: usize) -> u32 {
     let stage_fields = DEnStageFieldsS::at(this);
     let vtable = stage_fields.unk_544() as usize;
     let function = read_u32(vtable + 0x30) as usize;
@@ -24837,7 +24837,7 @@ pub unsafe fn fn_800abb60(this: usize) -> u32 {
 
 /// Tail-calls the `+0x544` `+0x30` slot with the literal id `1288`.
 ///
-/// The [`fn_800abb60`] twin with `li r4,0x508` and the next `functions.tsv`
+/// The [`call_member_544_slot_30_with_id_1286_800abb60`] twin with `li r4,0x508` and the next `functions.tsv`
 /// row far away (`0x800AC310`).
 ///
 /// # Original (untabled)
@@ -24856,11 +24856,11 @@ pub unsafe fn fn_800abb60(this: usize) -> u32 {
 /// One `+0x30` motion-slot call.
 ///
 /// # Safety
-/// Same as [`fn_800abb60`].
+/// Same as [`call_member_544_slot_30_with_id_1286_800abb60`].
 ///
 /// # Confidence
-/// high - identical to [`fn_800abb60`] apart from the id.
-pub unsafe fn fn_800ac080(this: usize) -> u32 {
+/// high - identical to [`call_member_544_slot_30_with_id_1286_800abb60`] apart from the id.
+pub unsafe fn call_member_544_slot_30_with_id_1288_800ac080(this: usize) -> u32 {
     let stage_fields = DEnStageFieldsS::at(this);
     let vtable = stage_fields.unk_544() as usize;
     let function = read_u32(vtable + 0x30) as usize;
@@ -24888,11 +24888,11 @@ pub unsafe fn fn_800ac080(this: usize) -> u32 {
 /// One `+0x30` motion-slot call.
 ///
 /// # Safety
-/// Same as [`fn_800abb60`].
+/// Same as [`call_member_544_slot_30_with_id_1286_800abb60`].
 ///
 /// # Confidence
 /// high - the id and slot are literal.
-pub unsafe fn fn_800ad6f0(this: usize) -> u32 {
+pub unsafe fn call_member_544_slot_30_with_id_1291_800ad6f0(this: usize) -> u32 {
     let stage_fields = DEnStageFieldsS::at(this);
     let vtable = stage_fields.unk_544() as usize;
     let function = read_u32(vtable + 0x30) as usize;
@@ -24920,11 +24920,11 @@ pub unsafe fn fn_800ad6f0(this: usize) -> u32 {
 /// One `+0x30` motion-slot call.
 ///
 /// # Safety
-/// Same as [`fn_800abb60`].
+/// Same as [`call_member_544_slot_30_with_id_1286_800abb60`].
 ///
 /// # Confidence
 /// high - the id and slot are literal.
-pub unsafe fn fn_800ad9b0(this: usize) -> u32 {
+pub unsafe fn call_member_544_slot_30_with_id_1293_800ad9b0(this: usize) -> u32 {
     let stage_fields = DEnStageFieldsS::at(this);
     let vtable = stage_fields.unk_544() as usize;
     let function = read_u32(vtable + 0x30) as usize;
@@ -24960,7 +24960,7 @@ pub unsafe fn fn_800ad9b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the id, the slot offset and the trampoline are literal.
-pub unsafe fn fn_800ad990(this: usize) -> u32 {
+pub unsafe fn call_member_544_slot_34_with_id_1295_800ad990(this: usize) -> u32 {
     let stage_fields = DEnStageFieldsS::at(this);
     let vtable = stage_fields.unk_544() as usize;
     let function = read_u32(vtable + 0x34) as usize;
@@ -24992,11 +24992,11 @@ pub unsafe fn fn_800ad990(this: usize) -> u32 {
 /// One `+0x30` motion-slot call.
 ///
 /// # Safety
-/// Same as [`fn_800abb60`].
+/// Same as [`call_member_544_slot_30_with_id_1286_800abb60`].
 ///
 /// # Confidence
 /// high - the id and slot are literal.
-pub unsafe fn fn_800ade20(this: usize) -> u32 {
+pub unsafe fn call_member_544_slot_30_with_id_1292_800ade20(this: usize) -> u32 {
     let stage_fields = DEnStageFieldsS::at(this);
     let vtable = stage_fields.unk_544() as usize;
     let function = read_u32(vtable + 0x30) as usize;
@@ -29036,7 +29036,7 @@ pub(crate) const W257_FN_NODE_MATCH: usize = 0x8029_67E0;
 pub(crate) const W257_DRAW_DESCRIPTOR: u32 = 0x8031_3728;
 
 /// `0x80357E5C`: the BSS word passed as the second argument of the `+0xD4`
-/// slot by [`fn_800a4930`] (`addi r4,r4,32348` at `0x800A4964`).
+/// slot by [`store_slot_30c_result_and_call_slot_d4_800a4930`] (`addi r4,r4,32348` at `0x800A4964`).
 pub(crate) const W257_BSS_80357E5C: u32 = 0x8035_7E5C;
 
 /// Calls a virtual method with the object in `r3`, a scalar in `f1` and one
@@ -29150,7 +29150,7 @@ pub unsafe fn actor_die_delay_select_random_frames(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - both slots, the store and the constant are literal.
-pub unsafe fn fn_800a4930(this: usize) {
+pub unsafe fn store_slot_30c_result_and_call_slot_d4_800a4930(this: usize) {
     let vtable = read_u32(this + DEn::OFFSET_VPTR) as usize;
     let value = platform::call1(read_u32(vtable + 0x30C) as usize, this as u32);
     DEnStageFieldsS::at(this).set_unk_d20(value);
@@ -35019,7 +35019,7 @@ pub(crate) const B279_NAME_TABLE_CLIP: usize = SDA_BASE - 0x7B00;
 ///
 /// # Confidence
 /// high - both loads, the CTR move and the tail `bcctr` are literal.
-pub unsafe fn fn_800b7ab0(this: usize) {
+pub unsafe fn call_member_240_slot_10_800b7ab0(this: usize) {
     let node = this + 0x240;
     let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x10) as usize, node as u32);
@@ -35993,7 +35993,7 @@ pub unsafe fn hanachan_big_head_bind_assets(this: usize, owner: u32) {
 /// - `this`: element object whose `+0x278` is the animation-node base.
 ///
 /// # Returns
-/// The callee's `r3`; dropped as in [`fn_800b7ab0`].
+/// The callee's `r3`; dropped as in [`call_member_240_slot_10_800b7ab0`].
 ///
 /// # Side effects
 /// One virtual call on the `+0x278` node.
@@ -36003,7 +36003,7 @@ pub unsafe fn hanachan_big_head_bind_assets(this: usize, owner: u32) {
 ///
 /// # Confidence
 /// high - both loads, the CTR move and the tail `bcctr` are literal.
-pub unsafe fn fn_800b7be0(this: usize) {
+pub unsafe fn call_member_278_slot_10_800b7be0(this: usize) {
     let node = this + 0x278;
     let vtable = SVtableObjectS::at(node as usize).vtable() as usize;
     platform::call1(read_u32(vtable + 0x10) as usize, node as u32);
@@ -36097,7 +36097,7 @@ pub unsafe fn hanachan_node278_frame_one(this: usize) {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x800B7BD0`.
 /// - Extent: `0x800B7BD0..0x800B7BDC` (12 bytes, 3 instructions), ending at the
-///   unconditional `b 0x80168FE0`; one zero word follows and [`fn_800b7be0`]
+///   unconditional `b 0x80168FE0`; one zero word follows and [`call_member_278_slot_10_800b7be0`]
 ///   starts at `0x800B7BE0`.
 /// - Table: slot 5 of both `0x803157D8` (word `0x803157F4`) and `0x8031588C`
 ///   (word `0x803158A8`).

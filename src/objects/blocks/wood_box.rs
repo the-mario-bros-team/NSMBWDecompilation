@@ -230,7 +230,7 @@ pub unsafe fn copy_wood_move_offset_80b29100(this: usize, other: usize) {
 /// # Confidence
 /// medium - the slot and the constant return are literal, but the receiver of
 /// the indirect call is `this + 0x6B8`, set by the `lwzu` that updates `r3`.
-pub unsafe fn fn_80b28f30(this: usize) -> u32 {
+pub unsafe fn call_member_6b8_slot_14_80b28f30(this: usize) -> u32 {
     // `lwzu r12,0x6B8(r3)`: the node is embedded at `+0x6B8` (its vtable is
     // its first word) and `r3` becomes `this + 0x6B8`, the receiver.
     let node = this + 0x6B8;

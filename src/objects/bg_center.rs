@@ -64,7 +64,7 @@ pub unsafe fn class_init_8064e5f0() -> usize {
 ///
 /// # Confidence
 /// high - the comma-expression guard, the reset and the release are literal.
-pub unsafe fn fn_8064e6c0(this: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_fbase_delete_when_flagged_8064e6c0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8006_42B0, this, 0);
         if free > 0 {

@@ -54269,7 +54269,7 @@ pub unsafe fn get_field_10_e_8022b7c0(object: usize) -> u32 {
 ///
 /// Slot 12 of [`VT_8034CDAC`] (word `0x8034CDE4`). The result is
 /// `(u16[+0x14] << 16) | (u8[+0x16] << 8)`; the two fields are the ones
-/// [`fn_8022b7f0`] writes.
+/// [`set_bytes_14_to_16_8022b7f0`] writes.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no export for `0x8022B7D0`.
@@ -54293,7 +54293,7 @@ pub unsafe fn get_field_10_e_8022b7c0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the rotate/mask pair is literal.
-pub unsafe fn fn_8022b7d0(object: usize) -> u32 {
+pub unsafe fn get_packed_bytes_14_to_16_8022b7d0(object: usize) -> u32 {
     let high = platform::read_u16(object + SdkCharWriter::OFFSET_UNK_14) as u32;
     let low = SdkCharWriter::at(object).unk_16() as u32;
     (high << 16) | (low << 8)
@@ -54328,7 +54328,7 @@ pub unsafe fn fn_8022b7d0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three loads and three stores are literal.
-pub unsafe fn fn_8022b7f0(object: usize, source: usize) {
+pub unsafe fn set_bytes_14_to_16_8022b7f0(object: usize, source: usize) {
     let sdk_char_writer = SdkCharWriter::at(object);
     sdk_char_writer.set_unk_14(platform::read_u8(source));
     sdk_char_writer.set_unk_15(platform::read_u8(source + 1));
@@ -54414,7 +54414,7 @@ pub unsafe fn try_set_alternate_code_8022b810(object: usize, value: u32) -> bool
 ///
 /// # Confidence
 /// high - two instructions and a return.
-pub unsafe fn set_field_e_8022b8a0(object: usize, value: u32) {
+pub unsafe fn set_field_10_e_8022b8a0(object: usize, value: u32) {
     let inner = SdkResFont::at(object).unk_10() as usize;
     platform::write_u16(inner + 0x0E, value as u16);
 }
@@ -54896,7 +54896,7 @@ unsafe fn b289_cell_source(model: usize, index: u32) -> usize {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn get_field_15_8022bc30(object: usize) -> u32 {
+pub unsafe fn get_field_14_15_8022bc30(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x15) as u32
 }
@@ -54929,7 +54929,7 @@ pub unsafe fn get_field_15_8022bc30(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn get_field_14_8022bc40(object: usize) -> u32 {
+pub unsafe fn get_field_14_14_8022bc40(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x14) as u32
 }
@@ -54962,7 +54962,7 @@ pub unsafe fn get_field_14_8022bc40(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two loads and a return.
-pub unsafe fn get_field_16_8022bc50(object: usize) -> u32 {
+pub unsafe fn get_field_14_16_8022bc50(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x16) as u32
 }
@@ -54997,7 +54997,7 @@ pub unsafe fn get_field_16_8022bc50(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both loads and the subtract are literal.
-pub unsafe fn get_field_14_16_8022bc60(object: usize) -> i32 {
+pub unsafe fn get_model_byte_14_minus_16_8022bc60(object: usize) -> i32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x14) as i32 - platform::read_u8(model + 0x16) as i32
 }
@@ -55032,7 +55032,7 @@ pub unsafe fn get_field_14_16_8022bc60(object: usize) -> i32 {
 /// # Confidence
 /// high - three loads, one sign extension and a return; the field's role is
 /// `// unknown:` beyond its signedness.
-pub unsafe fn fn_8022bc80(object: usize) -> i32 {
+pub unsafe fn get_sheet_signed_byte_2_8022bc80(object: usize) -> i32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet + 2) as i8 as i32
@@ -55067,7 +55067,7 @@ pub unsafe fn fn_8022bc80(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - three loads and a return.
-pub unsafe fn fn_8022bca0(object: usize) -> u32 {
+pub unsafe fn get_sheet_byte_1_8022bca0(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet + 1) as u32
@@ -55102,7 +55102,7 @@ pub unsafe fn fn_8022bca0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three loads and a return.
-pub unsafe fn fn_8022bcb0(object: usize) -> u32 {
+pub unsafe fn get_sheet_byte_0_8022bcb0(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet) as u32
@@ -55136,7 +55136,7 @@ pub unsafe fn fn_8022bcb0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three loads and a return.
-pub unsafe fn fn_8022bcc0(object: usize) -> u32 {
+pub unsafe fn get_sheet_byte_3_8022bcc0(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet + 3) as u32
@@ -55202,7 +55202,7 @@ pub unsafe fn return_2_8022bcd0() -> u32 {
 ///
 /// # Confidence
 /// high - three loads and a return.
-pub unsafe fn fn_8022bce0(object: usize) -> u32 {
+pub unsafe fn get_sheet_halfword_a_8022bce0(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u16(sheet + 0x0A) as u32
@@ -55236,7 +55236,7 @@ pub unsafe fn fn_8022bce0(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one load, one sign extension and a return.
-pub unsafe fn get_field_1_8022bcf0(object: usize) -> i32 {
+pub unsafe fn get_field_14_1_8022bcf0(object: usize) -> i32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 1) as i8 as i32
 }
@@ -55270,7 +55270,7 @@ pub unsafe fn get_field_1_8022bcf0(object: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the rotate/mask pair is literal.
-pub unsafe fn fn_8022bd00(object: usize) -> u32 {
+pub unsafe fn get_packed_model_bytes_4_to_6_8022bd00(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     let high = platform::read_u16(model + 4) as u32;
     let low = platform::read_u8(model + 6) as u32;
@@ -55280,7 +55280,7 @@ pub unsafe fn fn_8022bd00(object: usize) -> u32 {
 /// Copies three bytes from `source` into `model + 4..+6`.
 ///
 /// Slot 13 of both [`VT_8034CE74`] and [`VT_8034CED0`] (word `0x8034CEB0` /
-/// `0x8034CF0C`); the writer counterpart of [`fn_8022bd00`].
+/// `0x8034CF0C`); the writer counterpart of [`get_packed_model_bytes_4_to_6_8022bd00`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row or export for `0x8022BD20`.
@@ -55309,7 +55309,7 @@ pub unsafe fn fn_8022bd00(object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three loads and three stores are literal.
-pub unsafe fn fn_8022bd20(object: usize, source: usize) {
+pub unsafe fn set_model_bytes_4_to_6_8022bd20(object: usize, source: usize) {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::write_u8(model + 4, platform::read_u8(source));
     platform::write_u8(model + 5, platform::read_u8(source + 1));
@@ -55319,7 +55319,7 @@ pub unsafe fn fn_8022bd20(object: usize, source: usize) {
 /// Stores one byte at `model + 1`.
 ///
 /// Slot 15 of both [`VT_8034CE74`] and [`VT_8034CED0`] (word `0x8034CEB8` /
-/// `0x8034CF14`); the writer counterpart of [`get_field_1_8022bcf0`].
+/// `0x8034CF14`); the writer counterpart of [`get_field_14_1_8022bcf0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row or export for `0x8022BE00`.
@@ -55344,7 +55344,7 @@ pub unsafe fn fn_8022bd20(object: usize, source: usize) {
 ///
 /// # Confidence
 /// high - one store and a return.
-pub unsafe fn set_field_1_8022be00(object: usize, value: u32) {
+pub unsafe fn set_field_14_1_8022be00(object: usize, value: u32) {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::write_u8(model + 1, value as u8);
 }
@@ -55552,7 +55552,7 @@ pub unsafe fn forward_to_b289_select_8022c050(object: usize, value: u32) -> bool
 ///
 /// # Confidence
 /// high - one load and a return.
-pub unsafe fn get_field_7_8022c110(object: usize) -> u32 {
+pub unsafe fn get_field_14_7_8022c110(object: usize) -> u32 {
     let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 7) as u32
 }

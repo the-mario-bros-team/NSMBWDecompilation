@@ -166,7 +166,7 @@ pub unsafe fn da_en_large_barnar_c_class_init() -> usize {
 /// # Confidence
 /// high - `r4 = 0x80B2FDB0`, `r0 = *(object + 0x348)`, `mulli r0,r0,12`,
 /// `add r12,r4,r0`, `bl 0x802DCBFC` are all literal.
-pub unsafe fn fn_80ab6df0(object: u32) {
+pub unsafe fn large_barnar_dispatch_table_entry_by_byte_348_80ab6df0(object: u32) {
     // observed 0x80AB6DF8..0x80AB6E10: index +0x348, table 0x80B2FDB0 in r4.
     let _ = interface_call2::<u32>(
         rel(0x80B2_FDB0),
@@ -361,7 +361,7 @@ pub unsafe fn get_static_80b6e954_80ab7640() -> usize {
 /// # Confidence
 /// medium - the five-link unrolled window and the recursive fallback are
 /// literal; the `+0x30` role is inferred from the repeated access.
-pub unsafe fn fn_80ab7730(this: usize) -> usize {
+pub unsafe fn large_barnar_find_node_before_matching_link_80ab7730(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
         let child = ChainNode::at(node).child() as usize;
@@ -374,7 +374,7 @@ pub unsafe fn fn_80ab7730(this: usize) -> usize {
     // observed 0x80AB77E4/0x80AB77E8: the recursive call is entered with
     // `lwz r3,0x30(r31)` with r31 = the fourth link: the fifth link.
     platform::in_frame(rel(0x80AB_7730u32), || {
-        fn_80ab7730(node)
+        large_barnar_find_node_before_matching_link_80ab7730(node)
     })
 }
 

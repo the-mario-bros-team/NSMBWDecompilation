@@ -719,7 +719,7 @@ pub unsafe fn call_interface_slot_24_80750bc0(interface: usize, object: u32) -> 
 /// When the player is in state `1`, has live player data and passes
 /// [`test_warp_cannon_capture_8074f410`], probes `0x8013F9E0` at the cannon position plus its offset.
 /// On a hit it reads the player's character id through virtual slot `+0x6C`
-/// and sets the corresponding mask bit with [`fn_8074f550`].
+/// and sets the corresponding mask bit with [`set_player_bit_in_mask_6a4_8074f550`].
 ///
 /// # Safety
 /// Both objects must be live and their vtables valid.
@@ -740,7 +740,7 @@ pub unsafe fn capture_warp_cannon_player_8074f0d0(actor: usize, target: usize) {
         if abi_call3!(0x8013_F9E0, target, position.as_mut_ptr() as u32, 2) != 0 {
             // observed: the returned pointer is dereferenced as a character id.
             let character = actor_method0(target, 0x6C) as usize;
-            fn_8074f550(actor, ActUnk8074eff0Character::at(character).unk_0() as u32);
+            set_player_bit_in_mask_6a4_8074f550(actor, ActUnk8074eff0Character::at(character).unk_0() as u32);
         }
     }
 }
@@ -971,7 +971,7 @@ pub unsafe fn test_warp_cannon_capture_8074f410(actor: usize, target: usize) -> 
 ///
 /// # Confidence
 /// high - the bounds test and bit update are explicit.
-pub unsafe fn fn_8074f550(actor: usize, index: u32) {
+pub unsafe fn set_player_bit_in_mask_6a4_8074f550(actor: usize, index: u32) {
     if index > 3 {
         return;
     }

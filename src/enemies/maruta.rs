@@ -1,10 +1,10 @@
 //! Module: daEnMaruta_c, the lift_maruta lift actor that carries riders on a twelve-slot table.
 //! Main class: daEnMaruta_c, built on dEn_c (own fields start at 0x524).
 //! Constructor: da_en_maruta_c_class_init allocates the 0x5E8-byte actor and builds the heap, anim and slot table.
-//! Slots: each rider slot holds an occupancy handle, the owner id and a phase reference; fn_80ac0840 steps one slot.
-//! Speed: fn_80ac0e00 is the per-frame update; it adjusts speed, the angle and the sound event.
-//! Launch: fn_80ac0dd0 seeds an empty slot through the launch solver fn_80ac0750.
-//! Start reading at fn_80ac0e00, then fn_80ac0840.
+//! Slots: each rider slot holds an occupancy handle, the owner id and a phase reference; maruta_step_slot_partner_height_80ac0840 steps one slot.
+//! Speed: maruta_update_slots_and_speed_80ac0e00 is the per-frame update; it adjusts speed, the angle and the sound event.
+//! Launch: maruta_assign_target_to_first_empty_slot_80ac0dd0 seeds an empty slot through the launch solver maruta_store_target_and_angle_in_slot_80ac0750.
+//! Start reading at maruta_update_slots_and_speed_80ac0e00, then maruta_step_slot_partner_height_80ac0840.
 
 #![allow(unused_imports)]
 
@@ -101,7 +101,7 @@ pub unsafe fn da_en_maruta_c_class_init() -> usize {
 /// # Confidence
 /// high - the guard and the call are literal; the callee takes no visible
 /// argument in this export.
-pub unsafe fn fn_80ac0710(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn maruta_delete_if_mode_positive_80ac0710(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 && mode > 0 {
         call1(DL, descriptor as u32);
     }
@@ -129,7 +129,7 @@ pub unsafe fn fn_80ac0710(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the archive/node strings, both holders and every call are literal.
-pub unsafe fn fn_80ac0a90(this: usize) {
+pub unsafe fn maruta_load_res_and_create_smdl_80ac0a90(this: usize) {
     let lift = DaEnMaruta::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -180,7 +180,7 @@ pub unsafe fn fn_80ac0a90(this: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds and stride are literal.
-pub unsafe fn fn_80ac0d60(this: usize) {
+pub unsafe fn maruta_fill_slot_owner_ids_80ac0d60(this: usize) {
     let lift = DaEnMaruta::at(this);
     let value = platform::read_u32(this);
     let mut slot = lift.slots_addr() as usize;
@@ -213,7 +213,7 @@ pub unsafe fn fn_80ac0d60(this: usize) {
 ///
 /// # Confidence
 /// high - both loop bounds and the comparison are literal.
-pub unsafe fn fn_80ac0d90(this: usize, candidate: usize) -> u32 {
+pub unsafe fn maruta_is_handle_not_in_slots_80ac0d90(this: usize, candidate: usize) -> u32 {
     let lift = DaEnMaruta::at(this);
     let wanted = platform::read_u32(candidate);
     let mut slot = lift.slots_addr() as usize;
@@ -245,7 +245,7 @@ pub unsafe fn fn_80ac0d90(this: usize, candidate: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - the scan is literal; the callee body is untranslated.
-pub unsafe fn fn_80ac0dd0(this: usize, other: u32) {
+pub unsafe fn maruta_assign_target_to_first_empty_slot_80ac0dd0(this: usize, other: u32) {
     let lift = DaEnMaruta::at(this);
     let mut slot = lift.slots_addr() as usize;
     while slot < this + 0x5E0 {
@@ -282,7 +282,7 @@ pub unsafe fn fn_80ac0dd0(this: usize, other: u32) {
 /// # Confidence
 /// medium - the arithmetic, both clamps and the event id are literal; the
 /// slot step is untranslated and the event payload role is inferred.
-pub unsafe fn fn_80ac0e00(this: usize) {
+pub unsafe fn maruta_update_slots_and_speed_80ac0e00(this: usize) {
     let lift = DaEnMaruta::at(this);
     let mut occupied = false;
     let mut slot = lift.slots_addr() as usize;
@@ -371,7 +371,7 @@ pub unsafe fn fn_80ac0e00(this: usize) {
 /// medium - every guard, the `qr3` widen (`GQR3 = 0x00050005`, `W = 1`), the
 /// `1/256` scale and the `32.0` height are literal; the object roles come from
 /// the specification, and the `0x80237C40` result unit is inferred.
-pub unsafe fn fn_80ac0840(slot: usize) {
+pub unsafe fn maruta_step_slot_partner_height_80ac0840(slot: usize) {
     let first = call1(F_MANAGER_SEARCH_BASE_BY_ID, RideRecord::at(slot).owner_id()) as usize;
     let partner = call1(F_MANAGER_SEARCH_BASE_BY_ID, RideRecord::at(slot).handle()) as usize;
 
@@ -450,7 +450,7 @@ pub unsafe fn fn_80ac0840(slot: usize) {
 /// high - the `32^2` sphere, the `0.0` floor, the reciprocal square root and
 /// the negate/clamp are literal; the argument order `(|dx|, dy)` is the
 /// opposite of the wave-151 trail emitter and is kept as the stream has it.
-pub unsafe fn fn_80ac0750(this: usize, target: usize) {
+pub unsafe fn maruta_store_target_and_angle_in_slot_80ac0750(this: usize, target: usize) {
     let holder = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(this + 4)) as usize;
     platform::write_u32(this, platform::read_u32(target));
 

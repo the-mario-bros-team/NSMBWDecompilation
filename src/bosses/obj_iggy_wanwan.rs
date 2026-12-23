@@ -1338,7 +1338,7 @@ pub unsafe fn load_wanwan_model_8070b7f0(actor: usize) {
 /// # Confidence
 /// medium - the guard and the free test are literal, but the export prints
 /// `0x802B9280` with no argument and the `object` receiver is supplied here.
-pub unsafe fn fn_8070b300(object: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_8070b300(object: usize, free: i32) -> usize {
     if object != 0 && 0 < free {
         // observed: the export drops the free argument.
         abi_call1!(0x802B_9280, object);
@@ -1629,7 +1629,7 @@ pub unsafe fn compute_reference_axis_8070bde0(owner: usize) {
 /// # Confidence
 /// medium - the guard and the clear are literal; the export prints
 /// `FUN_8070beb0()` without its argument, which is supplied here.
-pub unsafe fn fn_8070be60(owner: usize) {
+pub unsafe fn clear_flag_620_when_angle_step_done_8070be60(owner: usize) {
     if DaObjIggyWanwan::at(owner).unk_620() != 0 && platform::in_frame(crate::platform::rel(0x8070_BEB0u32), || step_angle_y_to_limit_8070beb0(owner)) {
         DaObjIggyWanwan::at(owner).set_unk_620(0);
     }

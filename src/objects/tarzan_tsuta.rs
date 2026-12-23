@@ -337,7 +337,7 @@ pub unsafe fn advance_tsuta_stepper_807405a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guards and the release are literal.
-pub unsafe fn fn_8073f7d0(object: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_8073f7d0(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         // observed: the export drops the argument; the object is in r3.
         abi_call1!(0x802B_9280, object);

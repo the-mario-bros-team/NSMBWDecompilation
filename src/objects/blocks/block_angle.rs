@@ -142,7 +142,7 @@ pub unsafe fn execute_state_non_move_wait(this: usize) {
 /// # Confidence
 /// high - the null gate, the comma-separated release and the count test are
 /// literal.
-pub unsafe fn fn_80a1f390(this: u32, count: i32) -> u32 {
+pub unsafe fn destruct_and_free_when_flagged_80a1f390(this: u32, count: i32) -> u32 {
     if this != 0 {
         call2(W133_FN_8015F800, this, 0);
         if count > 0 {

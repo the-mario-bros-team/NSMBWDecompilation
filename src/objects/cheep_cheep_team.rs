@@ -72,7 +72,7 @@ pub unsafe fn execute_state_del_wait(actor: usize) {
 ///
 /// # Confidence
 /// high - the standard registered-state destructor shape.
-pub unsafe fn fn_80742800(owner: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80742800(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
         if free > 0 {
@@ -294,7 +294,7 @@ pub unsafe fn spawn_team_child_actor_807423e0(actor: usize, position: usize, fla
 /// # Confidence
 /// high - `cmpi`/`bclr 4,2` returns on non-zero, and the fall-through is
 /// `li r3,4` plus a tail branch to `0x800B2EE0`.
-pub unsafe fn fn_807422d0(this: usize) -> u32 {
+pub unsafe fn get_field_3e8_or_random_below_4_807422d0(this: usize) -> u32 {
     let value = DaTeamPukuPuku::at(this).unk_3e8();
     if value != 0 {
         value
@@ -333,7 +333,7 @@ pub unsafe fn fn_807422d0(this: usize) -> u32 {
 ///
 /// # Side effects
 /// Four [`spawn_team_child_actor_807423e0`] spawns, each preceded by [`lookup_variant_word_807422f0`] (spawn table
-/// word) and, on the first/only iteration count, [`fn_807422d0`] (table row) and
+/// word) and, on the first/only iteration count, [`get_field_3e8_or_random_below_4_807422d0`] (table row) and
 /// [`build_variant_mask_80742340`] (presence mask).
 ///
 /// # Safety
@@ -348,7 +348,7 @@ pub unsafe fn fn_807422d0(this: usize) -> u32 {
 /// registers come from the save-stub caller, and Ghidra's 64-bit return model
 /// swaps them (`iVar1` is `r3`, `(int)uVar12` is `r4`).
 pub unsafe fn spawn_team_child_actors_80742470(this: usize, mode: u32) {
-    let index = fn_807422d0(this) as usize;
+    let index = get_field_3e8_or_random_below_4_807422d0(this) as usize;
     let mask = crate::platform::in_frame(crate::platform::rel(0x8074_2340u32), || build_variant_mask_80742340(this));
     let base = crate::platform::rel(0x807C_E100) + index * 0x10;
     // `addi r4,r1,8`: 0x807423E0 hands it to 0x80064680, which keeps this

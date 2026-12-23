@@ -461,7 +461,7 @@ pub unsafe fn take_first_free_slot_806a6b10(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the single load and the `>> 5` of `countLeadingZeros` are literal.
-pub unsafe fn get_field_730_806a70c0(this: usize) -> u32 {
+pub unsafe fn is_field_730_zero_806a70c0(this: usize) -> u32 {
     DaJrFire::at(this).unk_730().leading_zeros() >> 5
 }
 

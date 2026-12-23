@@ -273,7 +273,7 @@ pub unsafe fn call_interface_slot_24_80abc4c0(first: u32, second: u32) {
 /// medium - the guard and the call are literal, but the export prints
 /// `0x802B9280` with no argument, so the freed pointer is `// unknown:` and the
 /// call is kept as `call0`.
-pub unsafe fn fn_80abb5e0(this: usize, free_flag: i32) -> usize {
+pub unsafe fn free_when_flagged_80abb5e0(this: usize, free_flag: i32) -> usize {
     if this != 0 && free_flag > 0 {
         // unknown: the export drops the argument; r3 is not tracked here.
         call1(FN_802B9280, this as u32);

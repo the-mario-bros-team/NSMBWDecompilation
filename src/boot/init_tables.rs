@@ -165,7 +165,7 @@ pub unsafe fn init_tables() {
 // | 10 | `0x802EDA08` | `0x800207A0` | 88 B | [`register_object_array_800207a0`] |
 // | 11 | `0x802EDA0C` | `0x800233B0` | 1,296 B | [`build_six_state_records_800233b0`] |
 // | 12 | `0x802EDA10` | `0x80026140` | 1,704 B | [`build_eight_state_records_80026140`] |
-// | 13 | `0x802EDA14` | `0x80026E20` | 292 B | [`fn_80026e20`] |
+// | 13 | `0x802EDA14` | `0x80026E20` | 292 B | [`build_shared_state_descriptor_80026e20`] |
 // | 14 | `0x802EDA18` | `0x80028150` | 112 B | [`write_float_vectors_80028150`] |
 //
 // Slots 2-7 already had translated bodies in `src/ui/hud.rs` when this lane
@@ -647,7 +647,7 @@ pub unsafe fn build_eight_state_records_80026140() {
 ///
 /// # Confidence
 /// high - the single block's bases are all literal.
-pub unsafe fn fn_80026e20() {
+pub unsafe fn build_shared_state_descriptor_80026e20() {
     w229b_build_state(
         0x8035_2DB4,
         0x8030_2C90,
@@ -2736,7 +2736,7 @@ pub unsafe fn copy_impulse_pair_800660a0() {
 ///
 /// # Confidence
 /// high - three data instructions, all literal.
-pub unsafe fn clear_word_80066360() {
+pub unsafe fn clear_global_pair_80429d38_80066360() {
     platform::write_u32(SDA1_BASE - 0x5948, 0);
     platform::write_u32(SDA1_BASE - 0x5944, 0);
 }
@@ -2812,7 +2812,7 @@ pub unsafe fn init_param_block_8006c020() {
 ///
 /// # Confidence
 /// high - three data instructions, all literal.
-pub unsafe fn clear_word_8006cf20() {
+pub unsafe fn clear_global_pair_80429da0_8006cf20() {
     platform::write_u32(SDA1_BASE - 0x58E0, 0);
     platform::write_u32(SDA1_BASE - 0x58DC, 0);
 }
@@ -4306,9 +4306,9 @@ const TABLE_803504E0_C231: usize = 0x8035_04E0;
 /// [`convert_u16_to_floats_800e2a50`].
 const SDA_5628_C231: usize = SDA1_BASE - 0x5628;
 /// `r13 - 0x6F38` (`0x80428748`): pair whose `+4` word is written by
-/// [`set_field_4_800e37e0`].
+/// [`copy_global_ptr_to_80428748_field_4_800e37e0`].
 const SDA_6F38_C231: usize = SDA1_BASE - 0x6F38;
-/// `r13 - 0x6A78` (`0x80428C08`): source word of [`set_field_4_800e37e0`].
+/// `r13 - 0x6A78` (`0x80428C08`): source word of [`copy_global_ptr_to_80428748_field_4_800e37e0`].
 const SDA_6A78_C231: usize = SDA1_BASE - 0x6A78;
 /// `0x80371AA0`: four-word record initialised by [`init_record_800e5330`].
 const RECORD_80371AA0_C231: usize = 0x8037_1AA0;
@@ -4660,7 +4660,7 @@ pub unsafe fn convert_u16_to_floats_800e2a50() {
 ///
 /// # Confidence
 /// high - one load and one store, no control flow.
-pub unsafe fn set_field_4_800e37e0() {
+pub unsafe fn copy_global_ptr_to_80428748_field_4_800e37e0() {
     platform::write_u32(SDA_6F38_C231 + 4, platform::read_u32(SDA_6A78_C231));
 }
 
@@ -7804,9 +7804,9 @@ pub unsafe fn init_header_and_register_8015f940() {
     );
 }
 
-/// `r13 - 0x52F0` (`0x8042A390`): first word stored by [`set_global_sda_52f0_b235_80161440`].
+/// `r13 - 0x52F0` (`0x8042A390`): first word stored by [`set_global_pair_100_101_80161440`].
 const SDA_52F0_B235: usize = SDA1_BASE - 0x52F0;
-/// `r13 - 0x52EC` (`0x8042A394`): second word stored by [`set_global_sda_52f0_b235_80161440`].
+/// `r13 - 0x52EC` (`0x8042A394`): second word stored by [`set_global_pair_100_101_80161440`].
 const SDA_52EC_B235: usize = SDA1_BASE - 0x52EC;
 
 /// Publishes the pair `(100, 101)` into two adjacent SDA words.
@@ -7833,7 +7833,7 @@ const SDA_52EC_B235: usize = SDA1_BASE - 0x52EC;
 ///
 /// # Confidence
 /// high - the whole body is five literal instructions.
-pub unsafe fn set_global_sda_52f0_b235_80161440() {
+pub unsafe fn set_global_pair_100_101_80161440() {
     platform::write_u32(SDA_52F0_B235, 100);
     platform::write_u32(SDA_52EC_B235, 101);
 }

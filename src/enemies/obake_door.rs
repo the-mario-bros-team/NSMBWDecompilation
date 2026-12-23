@@ -2,7 +2,7 @@
 //! Its base is dEn_c: the constructor calls the dEn_c base routine, and its own fields start at 0x524.
 //! It owns a heap, a model, and one animation holder bound to the door clip named obj_obake_door.
 //! The class has no state table here: the functions are the allocating constructor, the clip bind and rate helpers, a one-off sound, and the destructor.
-//! Start with da_en_obake_door_c_class_init, then fn_80ad2b80 for the clip binding.
+//! Start with da_en_obake_door_c_class_init, then obake_door_bind_door_clip_80ad2b80 for the clip binding.
 
 #![allow(unused_imports)]
 
@@ -78,7 +78,7 @@ pub unsafe fn da_en_obake_door_c_class_init() -> usize {
 /// # Confidence
 /// high - the string, the offsets and the two `double` calls are literal;
 /// the binder's argument roles are inferred from the call shape.
-pub unsafe fn fn_80ad2b80(this: usize) {
+pub unsafe fn obake_door_bind_door_clip_80ad2b80(this: usize) {
     let door = DaEnObakeDoor::at(this);
     let mut clip = GuestLocal::new([0u32; 4]);
     clip[0] = call2(
@@ -124,7 +124,7 @@ pub unsafe fn fn_80ad2b80(this: usize) {
 ///
 /// # Confidence
 /// high - the constant `0x80B308C8` is `1.0` and both writes are literal.
-pub unsafe fn fn_80ad2c80(this: usize) {
+pub unsafe fn obake_door_set_rate_one_mode_3_80ad2c80(this: usize) {
     let door = DaEnObakeDoor::at(this);
     call2_f64(
         BANM_SET_RATE,
@@ -152,7 +152,7 @@ pub unsafe fn fn_80ad2c80(this: usize) {
 ///
 /// # Confidence
 /// high - two literal `double` calls with the `0.0` word.
-pub unsafe fn fn_80ad2cc0(this: usize) {
+pub unsafe fn obake_door_reset_rate_and_frame_80ad2cc0(this: usize) {
     let door = DaEnObakeDoor::at(this);
     call2_f64(
         BANM_SET_RATE,
@@ -184,7 +184,7 @@ pub unsafe fn fn_80ad2cc0(this: usize) {
 ///
 /// # Confidence
 /// high - the buffer size, the id and the four arguments are literal.
-pub unsafe fn fn_80ad2d60(this: usize) {
+pub unsafe fn obake_door_play_sound_at_pos_80ad2d60(this: usize) {
     let mut position = GuestLocal::new([0u32; 5]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,

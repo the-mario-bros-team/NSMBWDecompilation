@@ -249,7 +249,7 @@ pub unsafe fn class_init_806cde60() -> usize {
 ///
 /// # Confidence
 /// high - the one branch and the constant return are explicit.
-pub unsafe fn fn_806ce290(actor: usize) -> u32 {
+pub unsafe fn call_member_3d4_helper_if_inactive_806ce290(actor: usize) -> u32 {
     if DaLiftObjbgVMove::at(actor).unk_9b14() == 0 {
         abi_call1!(0x800B_E550, actor + 0x3D4);
     }
@@ -277,7 +277,7 @@ pub unsafe fn fn_806ce290(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the return are explicit.
-pub unsafe fn fn_806ce2d0(actor: usize) -> u32 {
+pub unsafe fn update_model_and_release_bg_ctr_806ce2d0(actor: usize) -> u32 {
     abi_call1!(0x800B_E5F0, actor + 0x3D4);
     abi_call1!(0x8007_F950, actor + 0x9A10);
     1

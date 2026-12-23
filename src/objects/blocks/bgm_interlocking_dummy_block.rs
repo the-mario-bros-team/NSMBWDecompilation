@@ -651,7 +651,7 @@ pub unsafe fn execute_state_move_left_normal(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn fn_80650020(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80650020(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -921,7 +921,7 @@ pub unsafe fn reset_scale_and_angle_8064e7d0(this: usize) {
 /// `this` must be live and `+0x544` must hold an initialised model holder.
 ///
 /// # Confidence
-/// high - identical call shape to the already translated `fn_806b1970`
+/// high - identical call shape to the already translated `kazan_rock_rebuild_model_transform_806b1970`
 /// (`0x806B1970`) with the holder at `+0x544`; every offset and the literal
 /// third argument `1` of `0x80064AF0` are explicit, and the C's `(double)`
 /// prints come from the unprototyped callee while the loads are `lfs`.

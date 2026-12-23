@@ -81,7 +81,7 @@ pub unsafe fn execute_state_search_id_806e0ea0(this: usize) {
 ///
 /// # Confidence
 /// high - the name, descriptor, parameter block and vtable are explicit.
-pub unsafe fn fn_806e0fb0() {
+pub unsafe fn register_state_descriptor_806e0fb0() {
     register_state_desc(
         crate::platform::rel(0x8082_DFE8),
         crate::platform::rel(0x807F_C794),

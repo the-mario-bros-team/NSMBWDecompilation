@@ -488,7 +488,7 @@ pub unsafe fn water_move_update_model_transform(this: usize) {
 /// # Confidence
 /// high - the `psq_l` with GQR3 type 5 is an unsigned-halfword sample, so the
 /// dequantise is `u16 as f32`; `0x80237C40` is the cosine helper and
-/// `0x80237BD0` the sine helper, as established for `fn_806b1970`'s siblings.
+/// `0x80237BD0` the sine helper, as established for `kazan_rock_rebuild_model_transform_806b1970`'s siblings.
 pub unsafe fn water_move_recompute_wobble(this: usize) {
     let water_move = DaWaterMove::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_E84C));

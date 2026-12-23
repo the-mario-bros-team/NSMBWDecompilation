@@ -31,7 +31,7 @@ use crate::game::layouts::{DaBlockLight};
 ///
 /// # Confidence
 /// high - the guard, the two calls and the signed test are literal.
-pub unsafe fn fn_80653490(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80653490(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

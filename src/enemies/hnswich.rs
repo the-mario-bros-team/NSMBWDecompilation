@@ -1,7 +1,7 @@
 //! daEnHnswich_c: the switch enemy in src/enemies/hnswich.rs, built from the Wm_ko_switch model (variant 4) or the Wm_ob_switch model (other variants).
-//! Characters that touch it set its contact latch and per-character flags through the contact handlers fn_80a77540, fn_80a77680 and fn_80a77760.
+//! Characters that touch it set its contact latch and per-character flags through the contact handlers hnswich_contact_record_toucher_and_try_bg_press_80a77540, hnswich_contact_record_toucher_80a77680 and hnswich_contact_set_slot_flag_or_toucher_speed_y_80a77760.
 //! States: Wait, PushReserve, PushOn (cue and course command), PushWait (press input), MvOff (move-off with exit timer), DelWait, TimerDel and Del.
-//! Start at da_en_hnswich_execute_state_push_on (the pushed-on step) and da_en_hnswich_execute_state_mv_off (the move-off step); the model build is fn_80a78000 and the setup is fn_80a771d0.
+//! Start at da_en_hnswich_execute_state_push_on (the pushed-on step) and da_en_hnswich_execute_state_mv_off (the move-off step); the model build is hnswich_step_switch_effect_start_80a78000 and the setup is hnswich_build_switch_model_and_anims_80a771d0.
 
 #![allow(unused_imports)]
 
@@ -47,7 +47,7 @@ const F_NEG_8: usize = W136_DAT_80B2DD84;
 
 /// Arms the physics block when phys_armed is set: it sets the gravity, zeroes the speed, and runs
 /// the collision setup. For every variant but 4 it then selects the lower clip pair through
-/// fn_80a77420.
+/// hnswich_select_clip_set_by_upper_80a77420.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a77ec0` at `0x80A77EC0` (128 bytes)
@@ -93,9 +93,9 @@ pub unsafe fn da_en_hnswich_initialize_state_wait(actor: usize) {
     }
 }
 
-/// Per-frame dispatcher. For variant 4 it steps the mat_anm holder first. Side 0 runs fn_80a77970
+/// Per-frame dispatcher. For variant 4 it steps the mat_anm holder first. Side 0 runs hnswich_if_touch_latch_change_state_else_clear_timer_80a77970
 /// and, when phys_armed is set, the base update and a speed clear on contact. Side 1 runs
-/// fn_80a779b0.
+/// hnswich_if_latched_copy_id_switch_state_80a779b0.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a77f50` at `0x80A77F50` (164 bytes)
@@ -130,7 +130,7 @@ pub unsafe fn da_en_hnswich_execute_state_wait(actor: usize) {
 
     let variant = sw.side() as i32;
     if variant == 0 {
-        fn_80a77970(actor);
+        hnswich_if_touch_latch_change_state_else_clear_timer_80a77970(actor);
         if sw.phys_armed() != 0 {
             call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
             call1(D_EN_POS_MOVE, actor as u32);
@@ -139,7 +139,7 @@ pub unsafe fn da_en_hnswich_execute_state_wait(actor: usize) {
             }
         }
     } else if variant == 1 {
-        fn_80a779b0(actor);
+        hnswich_if_latched_copy_id_switch_state_80a779b0(actor);
     }
 }
 
@@ -165,7 +165,7 @@ pub unsafe fn da_en_hnswich_execute_state_wait(actor: usize) {
 /// # Confidence
 /// high - both modes and all six arguments are explicit; the mode word's
 /// meaning is `// inferred:` from the two-step pattern.
-pub unsafe fn fn_80a78000(actor: usize) {
+pub unsafe fn hnswich_step_switch_effect_start_80a78000(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let mode = sw.model_step();
     if mode == 2 {
@@ -230,7 +230,7 @@ pub unsafe fn fn_80a78000(actor: usize) {
 ///
 /// # Confidence
 /// high - the position, the offset and the null scale are explicit.
-pub unsafe fn fn_80a78140(actor: usize) {
+pub unsafe fn hnswich_spawn_burst_effect_at_pos_80a78140(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let body = DBaseActor::at(actor);
     let x = body.pos().x().to_bits();
@@ -250,7 +250,7 @@ pub unsafe fn fn_80a78140(actor: usize) {
 }
 
 /// Starts the push-on state. It plays a switch sound (a different one for variant 4) at the actor,
-/// runs the collision step fn_80a77bb0, clears latch_timer and model_step, and for variants 3 and 4
+/// runs the collision step hnswich_set_bg_box_top_by_side_and_bg_ctr_set_80a77bb0, clears latch_timer and model_step, and for variants 3 and 4
 /// schedules a cue effect using effect_id.
 ///
 /// # Original
@@ -339,8 +339,8 @@ pub unsafe fn da_en_hnswich_initialize_state_push_on(actor: usize) {
 pub unsafe fn da_en_hnswich_execute_state_del_wait(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let en = DEn::at(actor);
-    platform::in_frame(rel(0x80A7_79E0u32), || fn_80a779e0(actor));
-    platform::in_frame(rel(0x80A7_7E60u32), || fn_80a77e60(actor));
+    platform::in_frame(rel(0x80A7_79E0u32), || hnswich_move_if_side0_armed_and_zero_speed_y_on_foot_hit_80a779e0(actor));
+    platform::in_frame(rel(0x80A7_7E60u32), || hnswich_step_model_and_tex_anm_80a77e60(actor));
 
     if en.timer_0() == 0
         && call1(FANM_IS_STOP, sw.clip_anm_addr()) != 0
@@ -414,8 +414,8 @@ pub unsafe fn da_en_hnswich_initialize_state_del(actor: usize) {
 pub unsafe fn da_en_hnswich_execute_state_push_wait(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
-    platform::in_frame(rel(0x80A7_79E0u32), || fn_80a779e0(actor));
-    platform::in_frame(rel(0x80A7_7E60u32), || fn_80a77e60(actor));
+    platform::in_frame(rel(0x80A7_79E0u32), || hnswich_move_if_side0_armed_and_zero_speed_y_on_foot_hit_80a779e0(actor));
+    platform::in_frame(rel(0x80A7_7E60u32), || hnswich_step_model_and_tex_anm_80a77e60(actor));
 
     if platform::read_u8(actor + 0x355) == 0 {
         if call1(D_P_SW_MANAGER_CHECK_MOVE, platform::read_u32(DAT_8042A000)) == 0
@@ -507,8 +507,8 @@ pub unsafe fn da_en_hnswich_initialize_state_mv_off(actor: usize) {
             let mut point = GuestLocal::new([0u32; 2]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
             call4(SND_OBJCT_CMN_MAP_START_SOUND, sound, 0x28C, point.as_ptr() as u32, 0);
-            platform::in_frame(rel(0x80A7_7420u32), || fn_80a77420(actor, 1));
-            platform::in_frame(rel(0x80A7_8140u32), || fn_80a78140(actor));
+            platform::in_frame(rel(0x80A7_7420u32), || hnswich_select_clip_set_by_upper_80a77420(actor, 1));
+            platform::in_frame(rel(0x80A7_8140u32), || hnswich_spawn_burst_effect_at_pos_80a78140(actor));
         }
     } else {
         let index = sw.timer_mode() as usize;
@@ -516,7 +516,7 @@ pub unsafe fn da_en_hnswich_initialize_state_mv_off(actor: usize) {
     }
 }
 
-/// Ends the move-off state. It releases the collider, runs the emitter setup fn_80a778f0, and calls
+/// Ends the move-off state. It releases the collider, runs the emitter setup hnswich_write_box_and_bg_ctr_set_80a778f0, and calls
 /// the bg_ctr entry unless entry_skip is set.
 ///
 /// # Original
@@ -567,12 +567,12 @@ pub unsafe fn da_en_hnswich_finalize_state_mv_off(actor: usize) {
 ///
 /// # Confidence
 /// high - the comma-expression in the export is kept as an unconditional
-/// [`fn_80a77820`] step guarded only by the timer test.
+/// [`hnswich_call_virtual_3fc_on_flagged_slot_players_80a77820`] step guarded only by the timer test.
 pub unsafe fn da_en_hnswich_execute_state_mv_off(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    platform::in_frame(rel(0x80A7_79E0u32), || fn_80a779e0(actor));
+    platform::in_frame(rel(0x80A7_79E0u32), || hnswich_move_if_side0_armed_and_zero_speed_y_on_foot_hit_80a779e0(actor));
 
     if (sw.exit_timer() as i16) != 0 {
         let next = (sw.exit_timer() as i16).wrapping_sub(1);
@@ -597,15 +597,15 @@ pub unsafe fn da_en_hnswich_execute_state_mv_off(actor: usize) {
             let mut point = GuestLocal::new([0u32; 2]);
             call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
             call4(SND_OBJCT_CMN_MAP_START_SOUND, sound, 0x28C, point.as_ptr() as u32, 0);
-            platform::in_frame(rel(0x80A7_7420u32), || fn_80a77420(actor, 1));
-            platform::in_frame(rel(0x80A7_8140u32), || fn_80a78140(actor));
+            platform::in_frame(rel(0x80A7_7420u32), || hnswich_select_clip_set_by_upper_80a77420(actor, 1));
+            platform::in_frame(rel(0x80A7_8140u32), || hnswich_spawn_burst_effect_at_pos_80a78140(actor));
         }
     }
 
     if (sw.exit_timer() as i16) == 0 {
-        platform::in_frame(rel(0x80A7_7820u32), || fn_80a77820(actor));
+        platform::in_frame(rel(0x80A7_7820u32), || hnswich_call_virtual_3fc_on_flagged_slot_players_80a77820(actor));
         if sw.contact_flag() == 0 {
-            platform::in_frame(rel(0x80A7_7E60u32), || fn_80a77e60(actor));
+            platform::in_frame(rel(0x80A7_7E60u32), || hnswich_step_model_and_tex_anm_80a77e60(actor));
             if call1(FANM_IS_STOP, sw.clip_anm_addr()) != 0 {
                 if sw.variant() == 4 {
                     sw.set_tex_play_mode(1);
@@ -683,8 +683,8 @@ pub unsafe fn da_en_hnswich_initialize_state_timer_del(this: usize) {
 /// [`execute_state_akoya_link_wait`].
 pub unsafe fn da_en_hnswich_execute_state_push_on(this: usize) {
     let sw = DaEnHnswich::at(this);
-    platform::in_frame(rel(0x80A7_79E0u32), || fn_80a779e0(this));
-    platform::in_frame(rel(0x80A7_7E60u32), || fn_80a77e60(this));
+    platform::in_frame(rel(0x80A7_79E0u32), || hnswich_move_if_side0_armed_and_zero_speed_y_on_foot_hit_80a779e0(this));
+    platform::in_frame(rel(0x80A7_7E60u32), || hnswich_step_model_and_tex_anm_80a77e60(this));
 
     let frame = call1_ret_f32(BANM_GET_FRAME, sw.clip_anm_addr());
     let variant = sw.variant();
@@ -793,7 +793,7 @@ pub unsafe fn da_en_hnswich_execute_state_push_on(this: usize) {
 /// # Confidence
 /// medium - the field flow and damage call are explicit; the class identity
 /// and the exact meaning of the `+0x8A0` block are inferred.
-pub unsafe fn fn_80a77540(owner: usize, other: usize) {
+pub unsafe fn hnswich_contact_record_toucher_and_try_bg_press_80a77540(owner: usize, other: usize) {
     let sw = DaEnHnswich::at(owner);
     let multi = DActorMultiState::at(owner);
     let state = DActor::at(other).kind();
@@ -921,7 +921,7 @@ pub unsafe fn alloc_himan_bros_actor() -> usize {
 /// # Confidence
 /// medium - the loop is complete; the `0x802DCD74` return value is the hidden
 /// actor argument and the blend slot's role is inferred.
-pub unsafe fn fn_80a77820(actor: usize) {
+pub unsafe fn hnswich_call_virtual_3fc_on_flagged_slot_players_80a77820(actor: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let kind = platform::read_u8(actor + 0x8A9 + slot);
@@ -970,8 +970,8 @@ pub unsafe fn fn_80a77820(actor: usize) {
 /// # Confidence
 /// medium - the body is complete, but the export warns that it could not
 /// recover a jump table at `0x80A77998`; the visible indirect call is treated
-/// as the state switch, which matches the sibling at [`fn_80a779b0`].
-pub unsafe fn fn_80a77970(actor: usize) {
+/// as the state switch, which matches the sibling at [`hnswich_if_latched_copy_id_switch_state_80a779b0`].
+pub unsafe fn hnswich_if_touch_latch_change_state_else_clear_timer_80a77970(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     if sw.touch_latch() != 0 {
         sw.set_effect_id(sw.touch_id());
@@ -1000,8 +1000,8 @@ pub unsafe fn fn_80a77970(actor: usize) {
 /// The class vtable must be valid.
 ///
 /// # Confidence
-/// medium - same unrecovered-jump-table warning as [`fn_80a77970`].
-pub unsafe fn fn_80a779b0(actor: usize) {
+/// medium - same unrecovered-jump-table warning as [`hnswich_if_touch_latch_change_state_else_clear_timer_80a77970`].
+pub unsafe fn hnswich_if_latched_copy_id_switch_state_80a779b0(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     if sw.touch_latch() == 0 {
         return;
@@ -1032,7 +1032,7 @@ pub unsafe fn fn_80a779b0(actor: usize) {
 /// medium - complete flow; `0x8006CDE0` is printed without its actor argument
 /// here, so r3 is assumed to still hold the actor (as at the other call
 /// sites).
-pub unsafe fn fn_80a779e0(actor: usize) {
+pub unsafe fn hnswich_move_if_side0_armed_and_zero_speed_y_on_foot_hit_80a779e0(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1065,7 +1065,7 @@ pub unsafe fn fn_80a779e0(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the variant guard are explicit.
-pub unsafe fn fn_80a77e60(actor: usize) {
+pub unsafe fn hnswich_step_model_and_tex_anm_80a77e60(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     call1(vmethod(sw.switch_mdl_addr() as usize, 0, 0x1C), sw.switch_mdl_addr());
 
@@ -1102,7 +1102,7 @@ pub unsafe fn fn_80a77e60(actor: usize) {
 /// # Confidence
 /// high - every lookup, branch and argument is explicit; the class label stays
 /// `// inferred:` from the `switch` model names.
-pub unsafe fn fn_80a771d0(actor: usize) {
+pub unsafe fn hnswich_build_switch_model_and_anims_80a771d0(actor: usize) {
     let sw = DaEnHnswich::at(actor);
     let variant = sw.variant() as usize;
 
@@ -1270,7 +1270,7 @@ pub unsafe fn fn_80a771d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two table choices and the variant-4 guard are explicit.
-pub unsafe fn fn_80a77420(actor: usize, upper: i32) {
+pub unsafe fn hnswich_select_clip_set_by_upper_80a77420(actor: usize, upper: i32) {
     let sw = DaEnHnswich::at(actor);
     let variant = sw.variant() as usize;
     let clip_table = if upper == 0 {
@@ -1328,7 +1328,7 @@ pub unsafe fn fn_80a77420(actor: usize, upper: i32) {
 }
 
 /// Contact handler for variant 4. It records the touching character id, char_kind, and the touch
-/// latch the same way as fn_80a77540, but without the id normalisation and the damage call; for
+/// latch the same way as hnswich_contact_record_toucher_and_try_bg_press_80a77540, but without the id normalisation and the damage call; for
 /// side 1 it sets the other actor's speed.
 ///
 /// # Original
@@ -1350,8 +1350,8 @@ pub unsafe fn fn_80a77420(actor: usize, upper: i32) {
 ///
 /// # Confidence
 /// high - every branch, store and virtual slot is explicit; the sibling
-/// [`fn_80a77540`] corroborates the field meanings.
-pub unsafe fn fn_80a77680(actor: usize, other: usize) {
+/// [`hnswich_contact_record_toucher_and_try_bg_press_80a77540`] corroborates the field meanings.
+pub unsafe fn hnswich_contact_record_toucher_80a77680(actor: usize, other: usize) {
     let sw = DaEnHnswich::at(actor);
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
@@ -1405,7 +1405,7 @@ pub unsafe fn fn_80a77680(actor: usize, other: usize) {
 /// # Confidence
 /// high - the record indirection and all three paths are explicit; only the
 /// collision-record role is `// inferred:` from the `+4` actor pointer.
-pub unsafe fn fn_80a77760(owner: usize, other: usize) {
+pub unsafe fn hnswich_contact_set_slot_flag_or_toucher_speed_y_80a77760(owner: usize, other: usize) {
     let actor = platform::read_u32(owner + 4) as usize;
     let toucher = FBase::at(other).params() as usize;
     let state = DActor::at(toucher).kind();
@@ -1520,7 +1520,7 @@ pub unsafe fn s_f_state_id_da_en_hnswich_finalize_state(state: u32, object: u32)
 
 /// Pad gate. It reads the two pad masks for the arm chosen by arm_sel. With no matching input it
 /// switches to Wait and returns 1. With input but armed clear it returns 2. Otherwise it sets the
-/// level frame on clip_anm and the frame of tex_anm, runs fn_80a77bb0, switches to PushWait, and
+/// level frame on clip_anm and the frame of tex_anm, runs hnswich_set_bg_box_top_by_side_and_bg_ctr_set_80a77bb0, switches to PushWait, and
 /// returns 1.
 ///
 /// # Original
@@ -1550,7 +1550,7 @@ pub unsafe fn s_f_state_id_da_en_hnswich_finalize_state(state: u32, object: u32)
 /// `rlwinm 27,5,31` + `srawi 31` triple in arm B is the compiler's zero test
 /// (the mask is MSB-numbered, so the shift extracts bits 0..26 of the rotated
 /// word); it reduces to `both == 0` with a zero sign word.
-pub unsafe fn fn_80a77c30(this: usize) -> i32 {
+pub unsafe fn hnswich_check_pad_change_to_wait_or_push_wait_80a77c30(this: usize) -> i32 {
     let sw = DaEnHnswich::at(this);
     let pads = platform::read_u32(W130_PTR_8042A078) as usize;
     let pad0 = platform::read_u32(pads);
@@ -1625,7 +1625,7 @@ pub unsafe fn fn_80a77c30(this: usize) -> i32 {
 /// medium - every store and table index is literal; the two callback roles and
 /// the `+0x738`/`+0x73C` pairing are inferred from the state entry that uses
 /// them.
-pub unsafe fn fn_80a77a50(this: usize) {
+pub unsafe fn hnswich_init_scale_collider_callbacks_80a77a50(this: usize) {
     let sw = DaEnHnswich::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1708,7 +1708,7 @@ pub unsafe fn fn_80a77a50(this: usize) {
 /// # Confidence
 /// high - all four constants and both `cmpli` compare against `4`; the six
 /// argument registers are recovered from the six instructions the export lost.
-pub unsafe fn fn_80a77bb0(this: usize) -> u32 {
+pub unsafe fn hnswich_set_bg_box_top_by_side_and_bg_ctr_set_80a77bb0(this: usize) -> u32 {
     let sw = DaEnHnswich::at(this);
     let act = DActor::at(this);
     let variant = sw.side();
@@ -1765,7 +1765,7 @@ pub unsafe fn fn_80a77bb0(this: usize) -> u32 {
 /// high - all seven constants are in this REL image and the store order matches
 /// the four `lfs` loads; the export stops at `halt_baddata` before the tail,
 /// whose six instructions are plain code.
-pub unsafe fn fn_80a778f0(this: usize) -> u32 {
+pub unsafe fn hnswich_write_box_and_bg_ctr_set_80a778f0(this: usize) -> u32 {
     let sw = DaEnHnswich::at(this);
     let act = DActor::at(this);
     let type4 = (sw.variant() as u32) == 4;

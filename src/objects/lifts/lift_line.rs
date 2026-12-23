@@ -294,7 +294,7 @@ pub unsafe fn call_interface_slot_24_806cd020(interface: usize, object: u32) -> 
 ///
 /// # Confidence
 /// high - the one branch and the constant return are explicit.
-pub unsafe fn fn_806cc410(actor: usize) -> u32 {
+pub unsafe fn call_member_3d4_helper_if_active_806cc410(actor: usize) -> u32 {
     if DaLiftLine::at(actor).unk_65e() != 0 {
         abi_call1!(0x800C_07B0, actor + 0x3D4);
     }

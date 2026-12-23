@@ -142,7 +142,7 @@ pub unsafe fn init_player_camera_base_80c55db0(this: usize, owner: u32) -> usize
 ///
 /// # Side effects
 /// Releases the array at `+0x21C` then the array at `+0x1BC`, both with
-/// [`fn_80c00200`], stride `0x0C` and eight slots.
+/// [`free_when_flagged_80c00200`], stride `0x0C` and eight slots.
 ///
 /// # Safety
 /// `this` must be a live interval object or null.

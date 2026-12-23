@@ -714,7 +714,7 @@ pub unsafe fn set_collision_words_by_facing_80c19560(actor: usize) {
 ///
 /// # Confidence
 /// high - the sign extension and the arithmetic shift are literal.
-pub unsafe fn forward_to_class_call1_80c1b260(actor: usize) -> i32 {
+pub unsafe fn get_half_of_class_slot_4a4_result_80c1b260(actor: usize) -> i32 {
     let value = class_call1(actor, 0x4A4, actor as u32) as u16 as i16;
     (value >> 1) as i32
 }

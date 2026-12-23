@@ -143,7 +143,7 @@ pub unsafe fn init_bgm_dummy_mgr_806503d0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null checks and destructor calls are explicit.
-pub unsafe fn fn_80650600(actor: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_fbase_delete_when_flagged_80650600(actor: usize, free: i32) -> usize {
     if actor != 0 {
         // observed: the first check is the compiler's `actor + 0x394 != 0`
         // null guard, folded by Ghidra into `actor != -0x394`.
@@ -248,7 +248,7 @@ pub unsafe fn register_bgm_dummy_mgr_state_80650870() {
 /// # Confidence
 /// high - the callback is named by the adjacent registration and the body is
 /// fully explicit.
-pub unsafe fn fn_80650980(actor: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80650980(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -311,15 +311,15 @@ pub unsafe fn class_init_806501a0() -> usize {
 ///
 /// # Confidence
 /// medium - the guard and the signed test are literal, but Ghidra drops the
-/// free call's argument; it is restored as `object` as in [`fn_806511d0`].
-pub unsafe fn fn_80650350(object: usize, free: i32) -> usize {
+/// free call's argument; it is restored as `object` as in [`destruct_and_free_when_flagged_806511d0`].
+pub unsafe fn free_when_flagged_80650350(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }
     object
 }
 
-/// Second copy of the [`fn_80650350`] destructor.
+/// Second copy of the [`free_when_flagged_80650350`] destructor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80650390` at `0x80650390` (64 bytes)
@@ -340,8 +340,8 @@ pub unsafe fn fn_80650350(object: usize, free: i32) -> usize {
 /// `object` must be a live object or null.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80650350`]; Ghidra drops the free argument.
-pub unsafe fn fn_80650390(object: usize, free: i32) -> usize {
+/// medium - identical to [`free_when_flagged_80650350`]; Ghidra drops the free argument.
+pub unsafe fn free_when_flagged_80650390(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }

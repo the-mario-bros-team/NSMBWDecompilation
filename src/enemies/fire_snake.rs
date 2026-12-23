@@ -935,7 +935,7 @@ pub unsafe fn da_en_fire_snake_initialize_state_move(actor: usize) {
     snake.set_unk_798(body.pos().y());
     call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if (act.bc().unk_88() & 0x20_0000) != 0 {
-        snake.set_unk_794(platform::in_frame(crate::platform::rel(0x80A5_85D0u32), || forward_to_d_game_com_rnd_int_80a585d0(actor)) as u32);
+        snake.set_unk_794(platform::in_frame(crate::platform::rel(0x80A5_85D0u32), || roll_one_in_three_80a585d0(actor)) as u32);
     }
 
     let speed = platform::read_u32(crate::platform::rel(JUMP_SPEED_X_TABLE) + facing * 4);
@@ -3057,7 +3057,7 @@ pub unsafe fn fire_snake_seed_countdown_80a58960(actor: usize) {
 ///
 /// # Confidence
 /// high - the single call and the `== 0` test are literal.
-pub unsafe fn forward_to_d_game_com_rnd_int_80a585d0(_actor: usize) -> bool {
+pub unsafe fn roll_one_in_three_80a585d0(_actor: usize) -> bool {
     call1(D_GAME_COM_RND_INT, 3) == 0
 }
 

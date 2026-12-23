@@ -146,7 +146,7 @@ pub unsafe fn destroy_sc_movie_screen_807b4ee0(obj: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the call, the six key words and the continuation are literal; the
 /// meaning of the key words is `// inferred:` from the material helper.
-pub unsafe fn call_indirect_807b5bf0(screen: usize) {
+pub unsafe fn call_80007610_then_807b5c60_807b5bf0(screen: usize) {
     // inferred: (resource, 0x24, 8, 2, 1, 0) is a named-material key.
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 0);
     abi_call2!(crate::platform::rel(0x807B_5C60), screen, 0);

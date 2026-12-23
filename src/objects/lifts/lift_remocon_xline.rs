@@ -525,7 +525,7 @@ pub unsafe fn execute_state_wait_806d3b60(actor: usize) {
 /// medium - the six arguments and the virtual slot are literal, but Ghidra lost
 /// the callee's jump table (`Too many branches`), so the argument roles stay
 /// `// unknown:`.
-pub unsafe fn fn_806d3510(actor: usize) {
+pub unsafe fn spawn_spark_effect_806d3510(actor: usize) {
     let method = ptr_at(ptr_at(actor + DaLiftRemoconXline::OFFSET_SPARK_EFFECT) + 0xA0);
     abi_call6!(
         method,

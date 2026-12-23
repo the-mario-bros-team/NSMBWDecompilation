@@ -1722,7 +1722,7 @@ pub unsafe fn character_change_select_base_execute_state_exit_anime_end_wait(scr
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`free_block_when_count_positive_80600a90`] except the `bl` displacement
+/// high - identical to [`free_object_when_flagged_80600a90`] except the `bl` displacement
 /// (`0x4BCB73AD`).
 pub unsafe fn free_object_when_flagged_80601eb0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {

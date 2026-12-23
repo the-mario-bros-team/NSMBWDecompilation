@@ -1,7 +1,7 @@
 //! daKeronpaFire_c: the fire projectile actor of the keronpa enemy (unit keronpa_fire, file d_basesNP), a 0x510-byte object built on dActor_c.
 //! It flies in a direction set from its phase, grows or shrinks its scale, bobs while it recovers, and on a hit plays its hit sound and retires.
 //! States: move (da_keronpa_fire_initialize_state_move sets it up; da_keronpa_fire_execute_state_move is the step) and follow (da_keronpa_fire_execute_state_follow, the bobbing step).
-//! The class execute entry is da_keronpa_fire_execute, which moves the actor, creates its model and checks the collision probes fn_806b2890 and fn_806b2930.
+//! The class execute entry is da_keronpa_fire_execute, which moves the actor, creates its model and checks the collision probes keronpa_fire_is_screen_culled_or_out_of_zone_806b2890 and keronpa_fire_play_sound_effect_and_request_delete_806b2930.
 //! Start at da_keronpa_fire_c_class_init for the layout and at da_keronpa_fire_execute_state_move for the motion.
 
 #![allow(unused_imports)]
@@ -29,10 +29,10 @@ use crate::platform::rel;
 /// Nothing.
 ///
 /// # Side effects
-/// Decays the speed through [`fn_806b29c0`], advances `+0xAC`/`+0xB0` by the
+/// Decays the speed through [`keronpa_fire_decay_forward_speed_806b29c0`], advances `+0xAC`/`+0xB0` by the
 /// speed times `+0x3D0`/`+0x3D4`, grows the three scale floats at
 /// `+0xDC..+0xE4` while `+0x50C` is set, and reports a collision through
-/// [`fn_806b2930`].
+/// [`keronpa_fire_play_sound_effect_and_request_delete_806b2930`].
 ///
 /// # Safety
 /// `actor` and its `+0x1EC` collision object must be live.
@@ -45,7 +45,7 @@ pub unsafe fn da_keronpa_fire_execute_state_move(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     // observed: the C prints `FUN_806b29c0();`; `r3` still holds the actor.
-    fn_806b29c0(actor);
+    keronpa_fire_decay_forward_speed_806b29c0(actor);
 
     let speed = body.forward_speed();
     body.pos().set_x(body.pos().x() + speed * fire.unk_3d0());
@@ -72,7 +72,7 @@ pub unsafe fn da_keronpa_fire_execute_state_move(actor: usize) {
         body.pos().z(),
     ]);
     if abi_call1!(0x8006_DB30, act.bc().addr as usize) != 0 {
-        platform::in_frame(rel(0x806B_2930u32), || fn_806b2930(actor, position.as_ptr() as usize));
+        platform::in_frame(rel(0x806B_2930u32), || keronpa_fire_play_sound_effect_and_request_delete_806b2930(actor, position.as_ptr() as usize));
     }
 }
 
@@ -224,7 +224,7 @@ pub unsafe fn da_keronpa_fire_initialize_state_move(this: usize) {
 //
 // [`da_keronpa_fire_c_class_init`] allocates the `0x510`-byte object and installs vtable
 // `0x807F52B8`; [`da_keronpa_fire_execute`] spawns the model named
-// `Wm_en_keronpafire` (`0x807F52A0`) and [`fn_806b2930`] plays the matching
+// `Wm_en_keronpafire` (`0x807F52A0`) and [`keronpa_fire_play_sound_effect_and_request_delete_806b2930`] plays the matching
 // `Wm_mr_fireball_hit` sound. The class name is not in the module, so the
 // attribution is `// inferred:` from the resource strings.
 
@@ -298,7 +298,7 @@ pub unsafe fn da_keronpa_fire_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the filter words, both calls and the return mapping are explicit.
-pub unsafe fn fn_806b2890(actor: usize) -> u32 {
+pub unsafe fn keronpa_fire_is_screen_culled_or_out_of_zone_806b2890(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let mut filter = GuestLocal::new([
@@ -355,7 +355,7 @@ pub unsafe fn fn_806b2890(actor: usize) -> u32 {
 /// high - the sound id, string and call order are explicit; the second
 /// argument of `0x8006A4B0` is omitted by the decompiler but is still in `r4`
 /// at the call site, so the caller's position is passed.
-pub unsafe fn fn_806b2930(actor: usize, position: usize) {
+pub unsafe fn keronpa_fire_play_sound_effect_and_request_delete_806b2930(actor: usize, position: usize) {
     let mut sample = GuestLocal::new([0u32; 3]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, position);
     abi_call4!(
@@ -390,7 +390,7 @@ pub unsafe fn fn_806b2930(actor: usize, position: usize) {
 ///
 /// # Confidence
 /// high - the single update and the clamp are explicit.
-pub unsafe fn fn_806b29c0(actor: usize) {
+pub unsafe fn keronpa_fire_decay_forward_speed_806b29c0(actor: usize) {
     let body = DBaseActor::at(actor);
     let floor = platform::read_f32(rel(0x807C_A9F4));
     let speed = body.forward_speed() - platform::read_f32(rel(0x807C_A9F0));
@@ -418,7 +418,7 @@ pub unsafe fn fn_806b29c0(actor: usize) {
 /// # Side effects
 /// Pokes the `+0x394` interface (virtual `+0x10`), queries it (virtual `+0x28`)
 /// and the returned view (virtual `+0x14`); on a negative answer that
-/// [`fn_806b2890`] confirms, retires the actor. While `+0xB` is clear, calls
+/// [`keronpa_fire_is_screen_culled_or_out_of_zone_806b2890`] confirms, retires the actor. While `+0xB` is clear, calls
 /// the `+0x3DC` interface virtual `+0xA0` to create `Wm_en_keronpafire`.
 ///
 /// # Safety
@@ -435,7 +435,7 @@ pub unsafe fn da_keronpa_fire_execute(actor: usize) -> u32 {
     let result = vmethod1(view, 0x14, rel(0x8082_C1D8));
 
     // observed: `(int)(-u | u) < 0` is the sign bit of the result.
-    if (result as i32) < 0 && platform::in_frame(rel(0x806B_2890u32), || fn_806b2890(actor)) != 0 {
+    if (result as i32) < 0 && platform::in_frame(rel(0x806B_2890u32), || keronpa_fire_is_screen_culled_or_out_of_zone_806b2890(actor)) != 0 {
         abi_call1!(0x8016_2510, actor);
     }
 

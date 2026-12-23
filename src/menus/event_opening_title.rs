@@ -366,7 +366,7 @@ pub unsafe fn event_opening_title_execute_state_wipe_out_end_wait(this: usize) {
 
 /// Frees the object when both the pointer and the size word are valid.
 ///
-/// The twin of [`free_block_when_count_positive_80612c50`] on the same release helper.
+/// The twin of [`free_object_when_flagged_80612c50`] on the same release helper.
 ///
 /// # Original
 /// - Ghidra: `FUN_80614430` at `0x80614430` (64 bytes)
@@ -389,7 +389,7 @@ pub unsafe fn event_opening_title_execute_state_wipe_out_end_wait(this: usize) {
 /// # Confidence
 /// medium - the guard and the returned pointer are literal; `0x802B9280` is
 /// address-only.
-pub unsafe fn free_block_when_count_positive_80614430(this: usize, count: i32) -> u32 {
+pub unsafe fn free_object_when_flagged_80614430(this: usize, count: i32) -> u32 {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count as u32);
     }

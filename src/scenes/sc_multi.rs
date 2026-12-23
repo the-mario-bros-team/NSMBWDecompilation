@@ -718,7 +718,7 @@ pub unsafe fn init_multi_screen_view_807adc00(this: usize) {
 /// # Confidence
 /// high - the word stream is identical to `0x807ABEE0` except for the
 /// continuation target, and both keys are literal.
-pub unsafe fn call_indirect_807adb90(this: usize) {
+pub unsafe fn call_80007610_then_807adad0_807adb90(this: usize) {
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 1);
     abi_call2!(crate::platform::rel(0x807A_DAD0), this, 1);
 }

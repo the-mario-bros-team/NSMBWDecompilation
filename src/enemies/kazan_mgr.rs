@@ -1,8 +1,8 @@
 //! daKazanMgr_c: the Kazan spawner manager (unit kazan_mgr, file d_basesNP). It is not an enemy: it places one fixed actor kind from record tables at the stage origin, gated by the players' positions.
 //! Its states are Ready (da_kazan_mgr_execute_state_ready), Wait (da_kazan_mgr_initialize_state_wait entry, da_kazan_mgr_execute_state_wait step), Make (da_kazan_mgr_initialize_state_make entry, da_kazan_mgr_execute_state_make step), UsualWait (da_kazan_mgr_initialize_state_usual_wait entry, da_kazan_mgr_execute_state_usual_wait step) and UsualMake (da_kazan_mgr_initialize_state_usual_make entry, da_kazan_mgr_execute_state_usual_make step).
-//! The gates are fn_806b05a0 (players inside the stage rectangle) and fn_806b06b0 (free spawn point); the spawn itself is fn_806b04e0.
+//! The gates are kazan_mgr_is_any_player_in_stage_rect_806b05a0 (players inside the stage rectangle) and kazan_mgr_is_spawn_x_allowed_806b06b0 (free spawn point); the spawn itself is kazan_mgr_spawn_actor_if_gate_accepts_806b04e0.
 //! The draw entries are s_f_state_id_da_kazan_mgr_execute_state and s_f_state_id_da_kazan_mgr_finalize_state; the deleting destructor is s_f_state_virtual_id_da_kazan_mgr_destruct.
-//! Start at fn_806b04e0 and da_kazan_mgr_execute_state_usual_make for the spawn cycle.
+//! Start at kazan_mgr_spawn_actor_if_gate_accepts_806b04e0 and da_kazan_mgr_execute_state_usual_make for the spawn cycle.
 
 #![allow(unused_imports)]
 
@@ -37,7 +37,7 @@ use crate::platform::rel;
 /// medium - the gate, the clear and both slots are literal; the manager
 /// identity behind `0x80429D40` is unknown.
 pub unsafe fn da_kazan_mgr_execute_state_ready(actor: usize) {
-    if platform::in_frame(rel(0x806B_05A0u32), || fn_806b05a0(actor)) != 0 {
+    if platform::in_frame(rel(0x806B_05A0u32), || kazan_mgr_is_any_player_in_stage_rect_806b05a0(actor)) != 0 {
         let manager = platform::read_u32(platform::read_u32(0x8042_9D40) as usize + 0x1C) as usize;
         if manager != 0 && KazanGlobalMgr::at(manager).unk_3e8() != 0 {
             KazanGlobalMgr::at(manager).set_unk_3e8(0 as i32);
@@ -114,7 +114,7 @@ pub unsafe fn da_kazan_mgr_initialize_state_wait(actor: usize) {
 /// meaning of the two state descriptors is inferred.
 pub unsafe fn da_kazan_mgr_execute_state_wait(actor: usize) {
     let kazan = DaKazanMgr::at(actor);
-    if platform::in_frame(rel(0x806B_05A0u32), || fn_806b05a0(actor)) == 0 {
+    if platform::in_frame(rel(0x806B_05A0u32), || kazan_mgr_is_any_player_in_stage_rect_806b05a0(actor)) == 0 {
         set_actor_state(actor, rel(0x8082_BF08));
         actor_state_leave(actor);
         return;
@@ -198,7 +198,7 @@ pub unsafe fn da_kazan_mgr_execute_state_make(actor: usize) {
     let record = (rel(0x807C_A698usize) as isize
         + column as isize * 0xC
         + row as isize * 0x78) as usize;
-    platform::in_frame(rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
+    platform::in_frame(rel(0x806B_04E0u32), || kazan_mgr_spawn_actor_if_gate_accepts_806b04e0(actor, record));
 
     let next = kazan.unk_3d8() + 1;
     kazan.set_unk_3d8(next);
@@ -327,7 +327,7 @@ pub unsafe fn da_kazan_mgr_initialize_state_usual_make(actor: usize) {
 /// # Confidence
 /// medium - the table, the strides and the sixteen-entry bound are literal; the
 /// modulo expression is Ghidra's signed `% 16` sequence and is kept verbatim,
-/// and the record roles are inferred from [`fn_806b04e0`].
+/// and the record roles are inferred from [`kazan_mgr_spawn_actor_if_gate_accepts_806b04e0`].
 pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
     let kazan = DaKazanMgr::at(actor);
     if kazan.unk_3e8() == 0 {
@@ -352,7 +352,7 @@ pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
         - sign) as isize;
 
     let record = (rel(0x807C_A800usize) as isize + row as isize * 0xC0 + index * 0xC) as usize;
-    platform::in_frame(rel(0x806B_04E0u32), || fn_806b04e0(actor, record));
+    platform::in_frame(rel(0x806B_04E0u32), || kazan_mgr_spawn_actor_if_gate_accepts_806b04e0(actor, record));
 
     let next = kazan.unk_3d8() + 1;
     kazan.set_unk_3d8(next);
@@ -395,7 +395,7 @@ pub unsafe fn da_kazan_mgr_execute_state_usual_make(actor: usize) {
 /// # Confidence
 /// high - the guard, the `li r4,0` second argument and the
 /// `cmpi cr0,31,r31,0` / `ble` free test are literal; same body as the
-/// translated [`fn_806511d0`], only the registration differs.
+/// translated [`destruct_and_free_when_flagged_806511d0`], only the registration differs.
 pub unsafe fn s_f_state_virtual_id_da_kazan_mgr_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
@@ -523,7 +523,7 @@ pub unsafe fn s_f_state_id_da_kazan_mgr_finalize_state(interface: usize, object:
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806b04e0_FUN_806b04e0.c`
 ///
 /// # Arguments
-/// * `actor` - owner used by the rectangle gate [`fn_806b06b0`].
+/// * `actor` - owner used by the rectangle gate [`kazan_mgr_is_spawn_x_allowed_806b06b0`].
 /// * `record` - 12-byte table entry; the third word is the table index.
 ///
 /// # Returns
@@ -539,7 +539,7 @@ pub unsafe fn s_f_state_id_da_kazan_mgr_finalize_state(interface: usize, object:
 /// medium - every offset and the packing are literal; the third word is
 /// printed as `(int)param_2[2]` because Ghidra typed the record as `float *`,
 /// and the two table words are only known to be a packed pair.
-pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
+pub unsafe fn kazan_mgr_spawn_actor_if_gate_accepts_806b04e0(actor: usize, record: usize) -> u32 {
     // observed: the record is mixed - `*param_2` is a float, `param_2[2]` is an
     // integer index, so the index load is a word read at `+8`.
     let index = (KazanSpawnEntry::at(record).table_index() as i32) as isize;
@@ -560,7 +560,7 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
     position[2] = platform::read_f32(rel(0x807C_A8CC));
 
     let position_addr = position.as_mut_ptr() as usize;
-    if platform::in_frame(rel(0x806B_06B0u32), || fn_806b06b0(actor, position_addr)) == 0 {
+    if platform::in_frame(rel(0x806B_06B0u32), || kazan_mgr_is_spawn_x_allowed_806b06b0(actor, position_addr)) == 0 {
         return 0;
     }
 
@@ -600,7 +600,7 @@ pub unsafe fn fn_806b04e0(actor: usize, record: usize) -> u32 {
 /// high - the rectangle fill, the four-slot loop and all four comparisons are
 /// literal; the stage lookup is the same chain already modelled by
 /// [`big_hana_mgr_create_actor_from_sprite`].
-pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
+pub unsafe fn kazan_mgr_is_any_player_in_stage_rect_806b05a0(actor: usize) -> u32 {
     let kazan = DaKazanMgr::at(actor);
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
@@ -668,7 +668,7 @@ pub unsafe fn fn_806b05a0(actor: usize) -> u32 {
 /// medium - both bounds and the comparison direction are literal; the roles of
 /// the two `0x807CA8C8`/`0x807CA8D0` floats are inferred from their use as a
 /// margin and a clearance.
-pub unsafe fn fn_806b06b0(actor: usize, position: usize) -> u32 {
+pub unsafe fn kazan_mgr_is_spawn_x_allowed_806b06b0(actor: usize, position: usize) -> u32 {
     let act = DActor::at(actor);
     let stage_index =
         platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;

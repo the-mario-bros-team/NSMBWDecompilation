@@ -76,7 +76,7 @@ pub unsafe fn da_jr_clown_b_da_jr_clown_b_c(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the comparison, both field offsets and the constant are literal.
-pub unsafe fn is_field_0_set_8069a140(actor: usize) -> bool {
+pub unsafe fn is_pos_y_below_init_y_minus_807ca0b8_8069a140(actor: usize) -> bool {
     DBaseActor::at(actor as usize).pos().y()
         < DEnJrClownBase::at(actor).init_y() - platform::read_f32(crate::platform::rel(0x807C_A0B8))
 }
@@ -441,7 +441,7 @@ pub unsafe fn pick_count_from_queries_8069a7d0(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the arithmetic is a literal zero test.
-pub unsafe fn get_field_dbc_8069a8f0(actor: usize) -> u32 {
+pub unsafe fn is_field_dbc_positive_8069a8f0(actor: usize) -> u32 {
     let value = DaJrClownB::at(actor).unk_dbc();
     (value.wrapping_neg() & !value) >> 31
 }
@@ -643,7 +643,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_align_move(actor: usize) {
 ///
 /// The body stores `0x80699FE0`'s answer at `+0xDCC` (or `1` when the player
 /// interface answers slot `+0xC`), then either copies [`pick_count_from_queries_8069a7d0`] into
-/// `+0x500` or, when [`is_field_0_set_8069a140`] fires, clears `+0xDCC` and loads the
+/// `+0x500` or, when [`is_pos_y_below_init_y_minus_807ca0b8_8069a140`] fires, clears `+0xDCC` and loads the
 /// constant `DAT_807F13DC`. A one-shot byte `+0xDD8` then forces the timer to
 /// `0x14`.
 ///
@@ -660,7 +660,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_align_move(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Three direct virtual calls, the `is_field_0_set_8069a140`/`pick_count_from_queries_8069a7d0` helpers and four
+/// Three direct virtual calls, the `is_pos_y_below_init_y_minus_807ca0b8_8069a140`/`pick_count_from_queries_8069a7d0` helpers and four
 /// stores.
 ///
 /// # Safety
@@ -691,7 +691,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_escape_move(actor: usize) {
         DaJrClownB::at(actor).set_escape_mode(1);
     }
 
-    if !is_field_0_set_8069a140(actor) {
+    if !is_pos_y_below_init_y_minus_807ca0b8_8069a140(actor) {
         DEn::at(actor).set_timer_0(platform::in_frame(crate::platform::rel(0x8069_A7D0u32), || pick_count_from_queries_8069a7d0(actor)) as u16);
     } else {
         DaJrClownB::at(actor).set_escape_mode(0);

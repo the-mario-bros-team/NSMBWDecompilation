@@ -1,5 +1,5 @@
 //! Koopa Troopa actor, class daEnNoko_c (model g3d/nokonokoA.brres, with a shell variant).
-//! Spawn: da_en_noko_c_class_init allocates and constructs the actor; da_en_noko_create_80acf950 is the spawn initializer (variant from the spawn word); fn_80acfc20 binds the model and animations.
+//! Spawn: da_en_noko_c_class_init allocates and constructs the actor; da_en_noko_create_80acf950 is the spawn initializer (variant from the spawn word); koopa_troopa_load_model_and_anms_80acfc20 binds the model and animations.
 //! Controller states (names in the shared state table): Walk 0x80B763B0, Turn 0x80B763F0, WindTurn 0x80B76430, BgmDance 0x80B764B0, BgmDanceEd 0x80B764F0. Entry states without names: BlockAppear and SpitOut_Ready.
 //! Per-frame code: walk da_en_noko_execute_state_walk, turn da_en_noko_execute_state_turn, wind turn da_en_noko_execute_state_wind_turn, BGM dance da_en_noko_execute_state_bgm_dance, BGM dance end da_en_noko_execute_state_bgm_dance_ed; draw hook da_en_noko_draw_80ad0070.
 //! Start reading at da_en_noko_initialize_state_walk (walk entry), then da_en_noko_execute_state_walk (walk step).
@@ -132,7 +132,7 @@ pub unsafe fn da_en_noko_initialize_state_walk(this: usize) {
             0x18,
         ) != 0
     {
-        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(
+        platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(
             ro_f32(F_1) as f64,
             this,
             rel(STR_WALK_A) as u32,
@@ -195,7 +195,7 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
     );
 
     let direction = act.facing() as usize;
-    let distance = platform::in_frame(rel(0x80AD_0E00u32), || fn_80ad0e00(this));
+    let distance = platform::in_frame(rel(0x80AD_0E00u32), || koopa_troopa_read_f32_of_profile_121_80ad0e00(this));
     if distance.abs() <= ro_f32(F_0_475) {
         body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + direction * 4)));
     } else {
@@ -229,7 +229,7 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
         }
     } else {
         body.speed().set_y(ro_f32(F_0));
-        if koopa.variant() == 1 && platform::in_frame(rel(0x80AD_0F20u32), || fn_80ad0f20(this)) == 0 {
+        if koopa.variant() == 1 && platform::in_frame(rel(0x80AD_0F20u32), || koopa_troopa_is_ground_ahead_in_y_window_80ad0f20(this)) == 0 {
             switch_state(this, rel(STATE_TURN));
             return;
         }
@@ -355,7 +355,7 @@ pub unsafe fn da_en_noko_execute_state_wind_turn(this: usize) {
 
     call1(vmethod(this, 0x60, 0x2E4), this as u32);
 
-    if platform::in_frame(rel(0x80AD_0E00u32), || fn_80ad0e00(this)).abs() < ro_f32(F_0_25) {
+    if platform::in_frame(rel(0x80AD_0E00u32), || koopa_troopa_read_f32_of_profile_121_80ad0e00(this)).abs() < ro_f32(F_0_25) {
         switch_state(this, rel(STATE_TURN));
     }
 }
@@ -382,7 +382,7 @@ pub unsafe fn da_en_noko_execute_state_wind_turn(this: usize) {
 pub unsafe fn da_en_noko_initialize_state_block_appear(this: usize) {
     let en = DEn::at(this);
     let act = DActor::at(this);
-    platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(
+    platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(
         ro_f32(F_1) as f64,
         this,
         rel(STR_WALK_A) as u32,
@@ -458,7 +458,7 @@ pub unsafe fn da_en_noko_initialize_state_bgm_dance(this: usize) {
     let koopa = DaEnNoko::at(this);
     let body = DBaseActor::at(this);
     let index = koopa.clip_index() as usize;
-    platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(
+    platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(
         ro_f32(F_3) as f64,
         this,
         platform::read_u32(rel(PTR_BGM_WALK_A) + index * 4),
@@ -549,7 +549,7 @@ pub unsafe fn da_en_noko_initialize_state_bgm_dance_ed(this: usize) {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(
+    platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(
         ro_f32(F_4) as f64,
         this,
         rel(STR_WALK_A) as u32,
@@ -686,7 +686,7 @@ pub unsafe fn da_en_noko_draw_80ad0070(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask, the code compare and the early return are literal.
-pub unsafe fn fn_80ad01b0(this: usize) -> u32 {
+pub unsafe fn koopa_troopa_is_ground_flag_kind3_80ad01b0(this: usize) -> u32 {
     let act = DActor::at(this);
     let hit = call1(D_BC_IS_FOOT, act.bc().addr);
     if hit != 0 {
@@ -734,7 +734,7 @@ pub unsafe fn fn_80ad01b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the block layout, the string and the slot are literal.
-pub unsafe fn fn_80ad0240(this: usize) {
+pub unsafe fn koopa_troopa_spawn_quicksand_effect_80ad0240(this: usize) {
     let koopa = DaEnNoko::at(this);
     let mut position = GuestLocal::new([0f32; 2]);
     call2(
@@ -780,7 +780,7 @@ pub unsafe fn fn_80ad0240(this: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the roles of `0x8016EF50` and
 /// `0x80038360` follow their call shape only.
-pub unsafe fn fn_80ad0440(this: usize) {
+pub unsafe fn koopa_troopa_rebuild_model_matrix_80ad0440(this: usize) {
     let koopa = DaEnNoko::at(this);
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
@@ -863,7 +863,7 @@ pub unsafe fn fn_80ad0440(this: usize) {
 /// # Confidence
 /// medium - the stores are literal; `0x80064A30`'s exact direction encoding is
 /// inferred from its use as a table index.
-pub unsafe fn fn_80ad0690(this: usize, other: usize) -> u32 {
+pub unsafe fn koopa_troopa_try_face_toward_other_80ad0690(this: usize, other: usize) -> u32 {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -906,7 +906,7 @@ pub unsafe fn fn_80ad0690(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every constant and the single call are literal.
-pub unsafe fn fn_80ad0740(this: usize) {
+pub unsafe fn koopa_troopa_init_collision_blocks_80ad0740(this: usize) {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     koopa.set_unk_614(0);
@@ -950,7 +950,7 @@ pub unsafe fn fn_80ad0740(this: usize) {
 ///
 /// # Confidence
 /// high - the compare, the state word and the negation are literal.
-pub unsafe fn fn_80ad07d0(this: usize) {
+pub unsafe fn koopa_troopa_switch_turn_to_walk_else_negate_speed_x_80ad07d0(this: usize) {
     let multi = DActorMultiState::at(this);
     let body = DBaseActor::at(this);
     let state = controller_slot(multi.state_mgr_addr() as usize, 0x28);
@@ -985,7 +985,7 @@ pub unsafe fn fn_80ad07d0(this: usize) {
 /// # Confidence
 /// high - the delta add, the table lookup and the clamp compare are literal;
 /// `0x802DE514` is the documented integer absolute value.
-pub unsafe fn fn_80ad0860(this: usize) -> bool {
+pub unsafe fn koopa_troopa_step_angle_to_side_target_80ad0860(this: usize) -> bool {
     let body = DBaseActor::at(this);
     let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     let mut index = GuestLocal::new([0u32; 1]);
@@ -1029,7 +1029,7 @@ pub unsafe fn fn_80ad0860(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - the two stores are literal.
-pub unsafe fn fn_80ad0900(this: usize, out_index: usize, out_angle: usize) {
+pub unsafe fn koopa_troopa_get_facing_and_table_angle_80ad0900(this: usize, out_index: usize, out_angle: usize) {
     let act = DActor::at(this);
     let direction = act.facing();
     platform::write_u32(out_index, direction as u32);
@@ -1058,7 +1058,7 @@ pub unsafe fn fn_80ad0900(this: usize, out_index: usize, out_angle: usize) {
 ///
 /// # Confidence
 /// high - both branches and the table address are literal.
-pub unsafe fn fn_80ad0920(this: usize) {
+pub unsafe fn koopa_troopa_set_z_by_layer_80ad0920(this: usize) {
     let koopa = DaEnNoko::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -1095,7 +1095,7 @@ pub unsafe fn fn_80ad0920(this: usize) {
 /// # Confidence
 /// medium - the block layout is literal, but four table words are copied
 /// without a proven field role.
-pub unsafe fn fn_80ad0ab0(this: usize) -> u32 {
+pub unsafe fn koopa_troopa_create_ice_80ad0ab0(this: usize) -> u32 {
     let koopa = DaEnNoko::at(this);
     let multi = DActorMultiState::at(this);
     let body = DBaseActor::at(this);
@@ -1174,7 +1174,7 @@ pub unsafe fn fn_80ad0ab0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both name compares, the five stores and the branch are literal.
-pub unsafe fn fn_80ad0c90(this: usize) {
+pub unsafe fn koopa_troopa_latch_hit_and_stop_if_not_in_states_80ad0c90(this: usize) {
     let koopa = DaEnNoko::at(this);
     let multi = DActorMultiState::at(this);
     let body = DBaseActor::at(this);
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_80ad0c90(this: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the field and the fallback constant are literal.
-pub unsafe fn fn_80ad0e00(_this: usize) -> f32 {
+pub unsafe fn koopa_troopa_read_f32_of_profile_121_80ad0e00(_this: usize) -> f32 {
     let object = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x79, 0) as usize;
     if object != 0 {
         read_f32(object + 0x394)
@@ -1260,7 +1260,7 @@ pub unsafe fn fn_80ad0e00(_this: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the three calls and their argument shapes are literal.
-pub unsafe fn fn_80ad0e40(frame: f64, actor: usize, name: u32, flag: u32) {
+pub unsafe fn koopa_troopa_set_main_anm_clip_80ad0e40(frame: f64, actor: usize, name: u32, flag: u32) {
     let mut clip = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x7F8) as u32, name)]);
     call4(
         ANM_CHR_SET_ANM,
@@ -1298,8 +1298,8 @@ pub unsafe fn fn_80ad0e40(frame: f64, actor: usize, name: u32, flag: u32) {
 /// Both holders must be live.
 ///
 /// # Confidence
-/// high - identical to [`fn_80ad0e40`] with the second holder pair.
-pub unsafe fn fn_80ad0eb0(frame: f64, actor: usize, name: u32, flag: u32) {
+/// high - identical to [`koopa_troopa_set_main_anm_clip_80ad0e40`] with the second holder pair.
+pub unsafe fn koopa_troopa_set_alt_anm_clip_80ad0eb0(frame: f64, actor: usize, name: u32, flag: u32) {
     let mut clip = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x544) as u32, name)]);
     call4(
         ANM_CHR_SET_ANM,
@@ -1338,7 +1338,7 @@ pub unsafe fn fn_80ad0eb0(frame: f64, actor: usize, name: u32, flag: u32) {
 ///
 /// # Confidence
 /// high - both compares and the two ground calls are literal.
-pub unsafe fn fn_80ad0f20(this: usize) -> u32 {
+pub unsafe fn koopa_troopa_is_ground_ahead_in_y_window_80ad0f20(this: usize) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let direction = act.facing() as usize;
@@ -1396,7 +1396,7 @@ pub unsafe fn fn_80ad0f20(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two strings, the block layout and the code compare are literal.
-pub unsafe fn fn_80ad1010(this: usize) {
+pub unsafe fn koopa_troopa_spawn_landing_smoke_80ad1010(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let position = GuestLocal::new([
@@ -1439,7 +1439,7 @@ pub unsafe fn fn_80ad1010(this: usize) {
 ///
 /// # Confidence
 /// high - the single compare and state change are literal.
-pub unsafe fn fn_80ad1df0(this: usize) {
+pub unsafe fn koopa_troopa_switch_walk_to_turn_80ad1df0(this: usize) {
     let multi = DActorMultiState::at(this);
     if object_has_name(
         controller_slot(multi.state_mgr_addr() as usize, 0x28),
@@ -1576,7 +1576,7 @@ pub unsafe fn get_en65_state_80ad2730() -> u32 {
 /// # Confidence
 /// medium - the shape matches `0x80A05AC0` exactly, but the predicate's
 /// meaning and the owner class are not established.
-pub unsafe fn fn_80ad2820(object: usize) -> usize {
+pub unsafe fn koopa_troopa_find_chain_link_before_match_80ad2820(object: usize) -> usize {
     // observed: five inlined predicate checks, then one tail recursion.
     let mut current = object;
     for _ in 0..5 {
@@ -1588,7 +1588,7 @@ pub unsafe fn fn_80ad2820(object: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(rel(0x80AD_2820u32), || fn_80ad2820(current))
+    platform::in_frame(rel(0x80AD_2820u32), || koopa_troopa_find_chain_link_before_match_80ad2820(current))
 }
 
 /// Returns true when the part of an object's name after its colon equals the part of the given name
@@ -1699,7 +1699,7 @@ pub unsafe fn s_f_state_id_da_en_noko_finalize_state(first: u32, second: u32) {
 /// # Confidence
 /// high - both probes, the `0x400` bit test, the `>= 2` comparisons and the
 /// three result stores are literal; the only `psq` pairs are the `qr0` spills.
-pub unsafe fn fn_80ad0960(this: usize) {
+pub unsafe fn koopa_troopa_probe_both_sides_set_cc_byte_80ad0960(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let base_x = body.pos().x() + act.cc().unk_1c();
@@ -1814,7 +1814,7 @@ pub unsafe fn da_en_noko_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the two guards and the single call are the whole body.
-pub unsafe fn fn_80acf910(this: u32, flag: i32) -> u32 {
+pub unsafe fn koopa_troopa_free_if_flag_positive_80acf910(this: u32, flag: i32) -> u32 {
     if this != 0 && flag > 0 {
         let _ = call1(DL, this);
     }
@@ -1838,7 +1838,7 @@ pub unsafe fn fn_80acf910(this: u32, flag: i32) -> u32 {
 /// `1` on every path.
 ///
 /// # Side effects
-/// Binds the model (via [`fn_80acfc20`]), loads the shell nodes, writes the
+/// Binds the model (via [`koopa_troopa_load_model_and_anms_80acfc20`]), loads the shell nodes, writes the
 /// `+0xD0..+0xE4` and `+0x318..+0x324` extent words, seeds the position copies
 /// at `+0x8AC`, installs the `+0x5F0` collision record and registers the area at
 /// `+0x148`, writes the `+0x8C4` phase from the shared 4-bit counter, dispatches
@@ -1862,7 +1862,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     let variant = spawn & 1;
     koopa.set_variant(variant as u8);
 
-    platform::in_frame(rel(0x80AC_FC20u32), || fn_80acfc20(this));
+    platform::in_frame(rel(0x80AC_FC20u32), || koopa_troopa_load_model_and_anms_80acfc20(this));
 
     // observed: `2^52` idiom for `(f32)variant`, then `fsubs` into `f1`.
     let variant_f = (f64::from_bits(0x4330_0000_0000_0000 | variant as u64)
@@ -2014,7 +2014,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
 /// # Confidence
 /// high - the two record sizes (`0x23` and the `0x80166830` blend `1`), all
 /// three name lookups, the store order and the seven calls are literal.
-pub unsafe fn fn_80acfc20(this: usize) {
+pub unsafe fn koopa_troopa_load_model_and_anms_80acfc20(this: usize) {
     let koopa = DaEnNoko::at(this);
     let _ = call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -2153,7 +2153,7 @@ pub unsafe fn da_en_noko_pre_execute(this: usize) -> u32 {
 /// high - all eight words are decoded from the ELF, the tail target is the
 /// module-0 import addend `0x8015F4F0`, and the sibling at `0x80AE2530` uses
 /// the same shape with `{-16384, +16384}` and a `0x1000` step.
-pub unsafe fn fn_80ad0a90(this: usize) -> u32 {
+pub unsafe fn koopa_troopa_chase_side_angle_80ad0a90(this: usize) -> u32 {
     let act = DActor::at(this);
     let side = act.facing() as usize;
     // observed: `lhax r4,r4,r0` with r4 = 2 * side reads the s16 table entry.

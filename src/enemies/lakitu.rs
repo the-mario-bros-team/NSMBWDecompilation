@@ -1,7 +1,7 @@
 //! daEnJugem_c: the Lakitu cloud (jugem model, g3d/jugem.brres), a world-map cloud actor of 0x728 bytes.
 //! It attaches to a player (da_en_jugem_initialize_state_cloud_move) and releases it (da_en_jugem_finalize_state_cloud_move); the chaser step is da_en_jugem_execute_state_cloud_move.
 //! States named by the scan: EntryBlock, EntryJugem, Move, Escape, CloudWait, CloudMove.
-//! Dive and rise steps are da_en_jugem_execute_state_entry_jugem and da_en_jugem_execute_state_entry_block; the model and animation are built in fn_80a920d0.
+//! Dive and rise steps are da_en_jugem_execute_state_entry_jugem and da_en_jugem_execute_state_entry_block; the model and animation are built in lakitu_load_jugem_model_and_clip_80a920d0.
 //! Start reading at da_en_jugem_c_class_init (construction) and da_en_jugem_execute_state_cloud_move (per-frame chase).
 
 #![allow(unused_imports)]
@@ -88,7 +88,7 @@ const STR_WM_EN_MOVECLOUD: u32 = 0x80B5_08F8;
 ///
 /// # Side effects
 /// Writes `+0x6F8`, `+0x724`, `+0xEC`, `+0x718` and the yaw through
-/// [`fn_80a923b0`]; may retire the actor.
+/// [`lakitu_aim_yaw_or_chase_step_80a923b0`]; may retire the actor.
 ///
 /// # Safety
 /// The player table, the resolved entry and the actor must be valid.
@@ -129,12 +129,12 @@ pub unsafe fn da_en_jugem_initialize_state_entry_block(actor: usize) {
 
     let mut pair = GuestLocal::new([0u32; 2]);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    platform::in_frame(rel(0x80A9_2320u32), || fn_80a92320(
+    platform::in_frame(rel(0x80A9_2320u32), || lakitu_search_near_player_write_two_words_80a92320(
         actor,
         pair.as_mut_ptr() as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
     ));
-    platform::in_frame(rel(0x80A9_23B0u32), || fn_80a923b0(
+    platform::in_frame(rel(0x80A9_23B0u32), || lakitu_aim_yaw_or_chase_step_80a923b0(
         f32::from_bits(pair[0]) as f64,
         f32::from_bits(*second) as f64,
         actor,
@@ -188,7 +188,7 @@ pub unsafe fn da_en_jugem_execute_state_entry_block(actor: usize) {
 
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    platform::in_frame(rel(0x80A9_2320u32), || fn_80a92320(
+    platform::in_frame(rel(0x80A9_2320u32), || lakitu_search_near_player_write_two_words_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
@@ -198,7 +198,7 @@ pub unsafe fn da_en_jugem_execute_state_entry_block(actor: usize) {
     let delta = call0_ret_f64(rel(FN_80A91D70));
     body.pos().set_x((body.pos().x() as f64 + delta) as f32);
 
-    platform::in_frame(rel(0x80A9_23B0u32), || fn_80a923b0(
+    platform::in_frame(rel(0x80A9_23B0u32), || lakitu_aim_yaw_or_chase_step_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
@@ -311,7 +311,7 @@ pub unsafe fn da_en_jugem_execute_state_entry_jugem(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    platform::in_frame(rel(0x80A9_2320u32), || fn_80a92320(
+    platform::in_frame(rel(0x80A9_2320u32), || lakitu_search_near_player_write_two_words_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
@@ -345,7 +345,7 @@ pub unsafe fn da_en_jugem_execute_state_entry_jugem(actor: usize) {
         }
     }
 
-    platform::in_frame(rel(0x80A9_23B0u32), || fn_80a923b0(
+    platform::in_frame(rel(0x80A9_23B0u32), || lakitu_aim_yaw_or_chase_step_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
@@ -406,7 +406,7 @@ pub unsafe fn da_en_jugem_initialize_state_move(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let contact = platform::in_frame(rel(0x80A9_2320u32), || fn_80a92320(
+    let contact = platform::in_frame(rel(0x80A9_2320u32), || lakitu_search_near_player_write_two_words_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
@@ -429,7 +429,7 @@ pub unsafe fn da_en_jugem_initialize_state_move(actor: usize) {
         0,
         0,
     );
-    platform::in_frame(rel(0x80A9_21F0u32), || fn_80a921f0(actor, variant as i32));
+    platform::in_frame(rel(0x80A9_21F0u32), || lakitu_set_speed_target_x_by_side_80a921f0(actor, variant as i32));
     body.set_accel(ro_f32(F_0_02344));
 }
 
@@ -461,7 +461,7 @@ pub unsafe fn da_en_jugem_execute_state_move(actor: usize) {
     let fbase = FBase::at(actor);
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let contact = platform::in_frame(rel(0x80A9_2320u32), || fn_80a92320(
+    let contact = platform::in_frame(rel(0x80A9_2320u32), || lakitu_search_near_player_write_two_words_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
@@ -483,10 +483,10 @@ pub unsafe fn da_en_jugem_execute_state_move(actor: usize) {
     call1(D_BC_CHECK_FOOT, act.bc().addr);
 
     if body.speed().x() == body.speed_target().x() {
-        platform::in_frame(rel(0x80A9_21F0u32), || fn_80a921f0(actor, variant));
+        platform::in_frame(rel(0x80A9_21F0u32), || lakitu_set_speed_target_x_by_side_80a921f0(actor, variant));
     }
 
-    platform::in_frame(rel(0x80A9_23B0u32), || fn_80a923b0(
+    platform::in_frame(rel(0x80A9_23B0u32), || lakitu_aim_yaw_or_chase_step_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
@@ -533,7 +533,7 @@ pub unsafe fn da_en_jugem_execute_state_escape(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut first = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut second = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let contact = platform::in_frame(rel(0x80A9_2320u32), || fn_80a92320(
+    let contact = platform::in_frame(rel(0x80A9_2320u32), || lakitu_search_near_player_write_two_words_80a92320(
         actor,
         ((first.as_mut_ptr() as *mut u32)) as usize,
         ((second.as_mut_ptr() as *mut u32)) as usize,
@@ -553,7 +553,7 @@ pub unsafe fn da_en_jugem_execute_state_escape(actor: usize) {
     body.pos().set_x((body.pos().x() as f64 + delta) as f32);
     call1(D_BC_CHECK_FOOT, act.bc().addr);
 
-    platform::in_frame(rel(0x80A9_23B0u32), || fn_80a923b0(
+    platform::in_frame(rel(0x80A9_23B0u32), || lakitu_aim_yaw_or_chase_step_80a923b0(
         f32::from_bits(*first) as f64,
         f32::from_bits(*second) as f64,
         actor,
@@ -592,7 +592,7 @@ pub unsafe fn da_en_jugem_execute_state_escape(actor: usize) {
 pub unsafe fn da_en_jugem_execute_state_cloud_wait(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let body = DBaseActor::at(actor);
-    if fn_80a922c0(actor) != 0 {
+    if lakitu_tick_countdown_is_expired_80a922c0(actor) != 0 {
         call2(D_ACTOR_DELETE_ACTOR, actor as u32, 0);
         return;
     }
@@ -1145,7 +1145,7 @@ pub unsafe fn da_en_jugem_normal_vs_yoshi_hit_check(param_1: u32, _param_2: u32,
 ///
 /// # Confidence
 /// high - both node calls, the descriptor and all stores are explicit.
-pub unsafe fn fn_80a92050(actor: usize) {
+pub unsafe fn lakitu_reset_to_cloud_wait_80a92050(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     call3(
@@ -1182,7 +1182,7 @@ pub unsafe fn fn_80a92050(actor: usize) {
 ///
 /// # Confidence
 /// high - the asset strings, ids, stores and helper calls are explicit.
-pub unsafe fn fn_80a920d0(actor: usize) {
+pub unsafe fn lakitu_load_jugem_model_and_clip_80a920d0(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1265,7 +1265,7 @@ pub unsafe fn fn_80a920d0(actor: usize) {
 ///
 /// # Confidence
 /// high - every comparison, both tables and the store are explicit.
-pub unsafe fn fn_80a921f0(actor: usize, player_index: i32) {
+pub unsafe fn lakitu_set_speed_target_x_by_side_80a921f0(actor: usize, player_index: i32) {
     let body = DBaseActor::at(actor);
     let player = call1(DA_PY_MNG_GET_PLAYER, player_index as u32) as usize;
     let reference = call0_ret_f64(D_GAME_COM_GET_DISP_CENTER_X);
@@ -1306,7 +1306,7 @@ pub unsafe fn fn_80a921f0(actor: usize, player_index: i32) {
 ///
 /// # Confidence
 /// high - the two branches and all three stores are explicit.
-pub unsafe fn fn_80a922c0(actor: usize) -> u32 {
+pub unsafe fn lakitu_tick_countdown_is_expired_80a922c0(actor: usize) -> u32 {
     let jugem = DaEnJugem::at(actor);
     let body = DBaseActor::at(actor);
     let countdown = jugem.countdown() - 1;
@@ -1355,7 +1355,7 @@ pub unsafe fn fn_80a922c0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the flow is explicit; the return value is recovered from the
 /// caller shape, not from the callee signature.
-pub unsafe fn fn_80a92320(actor: usize, first_out: usize, second_out: usize) -> usize {
+pub unsafe fn lakitu_search_near_player_write_two_words_80a92320(actor: usize, first_out: usize, second_out: usize) -> usize {
     let mut scratch = GuestLocal::new([0u32; 2]);
     let contact = call2(D_ACTOR_SEARCH_NEAR_PLAYER, actor as u32, scratch.as_mut_ptr() as u32) as usize;
 
@@ -1401,7 +1401,7 @@ pub unsafe fn fn_80a92320(actor: usize, first_out: usize, second_out: usize) -> 
 /// # Confidence
 /// high - the compare, both branches and the two angle helpers are explicit;
 /// only the meaning of the two words is unknown.
-pub unsafe fn fn_80a923b0(first: f64, second: f64, actor: usize) {
+pub unsafe fn lakitu_aim_yaw_or_chase_step_80a923b0(first: f64, second: f64, actor: usize) {
     if ro_f32(F_0_2) == ro_f32(F_0) {
         let angle = call2_f64_f64(C_M_ATAN2S, first, -second);
         call4(
@@ -1478,7 +1478,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jugem_destruct(node: usize, count: i32)
 /// medium - every call, angle store and matrix index is literal; the
 /// `+0x70C == 1` pitch rule and the `+0x394` state test are inferred from the
 /// neighbouring contact helpers.
-pub unsafe fn fn_80a91bb0(actor: usize) {
+pub unsafe fn lakitu_rebuild_cloud_transform_80a91bb0(actor: usize) {
     let jugem = DaEnJugem::at(actor);
     let en = DEn::at(actor);
     let multi = DActorMultiState::at(actor);
@@ -1574,7 +1574,7 @@ pub unsafe fn fn_80a91bb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two pointer dereferences and the subtraction are explicit.
-pub unsafe fn fn_80a91d70() -> f64 {
+pub unsafe fn lakitu_get_region_x_min_minus_grid_8fea8_80a91d70() -> f64 {
     let reference = platform::read_u32(DAT_80429E00) as usize;
     let grid = platform::read_u32(DAT_80429DD0) as usize;
     (JugemRegion::at(reference).x_min() - JugemGrid::at(grid).unk_8fea8()) as f64
@@ -1601,7 +1601,7 @@ pub unsafe fn fn_80a91d70() -> f64 {
 ///
 /// # Side effects
 /// May clear one `+0x504` word, write `+0x726`/`+0x70C`, call
-/// [`fn_80a91d10`] and switch state.
+/// [`lakitu_spawn_cloud_on_effect_80a91d10`] and switch state.
 ///
 /// # Safety
 /// `target + 0x60` must hold a class vtable; `actor` must be writable.
@@ -1609,7 +1609,7 @@ pub unsafe fn fn_80a91d70() -> f64 {
 /// # Confidence
 /// medium - the flow and the class-byte indexing are literal; `0x8004A6A0`'s
 /// role is inferred from the latch it guards.
-pub unsafe fn fn_80a91da0(actor: usize, target: usize, mode: u32) -> u32 {
+pub unsafe fn lakitu_try_cloud_on_if_cloud_wait_80a91da0(actor: usize, target: usize, mode: u32) -> u32 {
     let jugem = DaEnJugem::at(actor);
     let multi = DActorMultiState::at(actor);
     if state_has_name(controller_state(multi.state_mgr_addr() as usize), rel(STATE_CLOUD_WAIT)) == 0 {
@@ -1632,7 +1632,7 @@ pub unsafe fn fn_80a91da0(actor: usize, target: usize, mode: u32) -> u32 {
     1
 }
 
-/// Reset check: calls the reset (fn_80a92050) when the cloud has no connected child, or when a
+/// Reset check: calls the reset (lakitu_reset_to_cloud_wait_80a92050) when the cloud has no connected child, or when a
 /// child is in one of two states or has its hold word set.
 ///
 /// # Original
@@ -1648,14 +1648,14 @@ pub unsafe fn fn_80a91da0(actor: usize, target: usize, mode: u32) -> u32 {
 ///
 /// # Side effects
 /// May rewrite the actor's state, node and three speed words through
-/// [`fn_80a92050`].
+/// [`lakitu_reset_to_cloud_wait_80a92050`].
 ///
 /// # Safety
 /// The list entries must be live actors with a `+0x394` controller.
 ///
 /// # Confidence
 /// medium - the loop, both name tests and the `+0x814` test are literal.
-pub unsafe fn fn_80a91f40(actor: usize) {
+pub unsafe fn lakitu_reset_if_no_child_or_blocked_80a91f40(actor: usize) {
     let mut any = false;
     let mut blocked = false;
 
@@ -1679,7 +1679,7 @@ pub unsafe fn fn_80a91f40(actor: usize) {
     }
 
     if !any || blocked {
-        platform::in_frame(rel(0x80A9_2050u32), || fn_80a92050(actor));
+        platform::in_frame(rel(0x80A9_2050u32), || lakitu_reset_to_cloud_wait_80a92050(actor));
     }
 }
 
@@ -1758,7 +1758,7 @@ pub unsafe fn s_f_state_id_da_en_jugem_finalize_state(param_1: u32, param_2: u32
 /// high - the name literal, the four zero/immediate arguments and the `+0x6EC`
 /// displacement are literal. Ghidra stopped at the out-of-REL tail `b`, which is
 /// why the export is `halt_baddata`; the stream itself is intact.
-pub unsafe fn fn_80a91d10(this: usize) {
+pub unsafe fn lakitu_spawn_cloud_on_effect_80a91d10(this: usize) {
     let jugem = DaEnJugem::at(this);
     // observed: tail `b 0x8016C890`; `r3` is the address of the name string.
     let _ = call5(
@@ -1794,7 +1794,7 @@ pub unsafe fn fn_80a91d10(this: usize) {
 /// # Confidence
 /// high - the two basic blocks and the `0x4E800420` tail branch are literal;
 /// Ghidra's "could not recover jumptable" warning is the tail `bcctr`.
-pub unsafe fn fn_80a91d30(this: usize) {
+pub unsafe fn lakitu_emit_movecloud_if_countdown_80a91d30(this: usize) {
     let jugem = DaEnJugem::at(this);
     let body = DBaseActor::at(this);
     if jugem.countdown() < 0x5A {

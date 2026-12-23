@@ -683,7 +683,7 @@ pub unsafe fn step_heading_toward_target_80c077c0(rate: f64, _actor: usize, head
 /// # Confidence
 /// high - the export prints `0x802B9280` without an argument, and the
 /// disassembly at `0x80C06C74` shows `r3` still holding `param_1`.
-pub unsafe fn fn_80c06c50(this: usize, free_it: i32) -> usize {
+pub unsafe fn free_when_flagged_80c06c50(this: usize, free_it: i32) -> usize {
     if this != 0 && free_it > 0 {
         platform::call1(0x802B_9280, this as u32);
     }

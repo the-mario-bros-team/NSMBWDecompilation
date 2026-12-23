@@ -274,7 +274,7 @@ pub unsafe fn boomerangbros_set_state_and_halve_counters_80a2b6d0(this: usize) {
 /// The `0x80B2BB18` double must be mapped.
 ///
 /// # Confidence
-/// high - the twelve words are decoded from the ELF and match [`fn_80a6f8c0`]
+/// high - the twelve words are decoded from the ELF and match [`hammer_bro_return_const_30_0_80a6f8c0`]
 /// word for word apart from the literal (`0x1B` instead of `0x1E`) and the bias
 /// address.
 pub unsafe fn boomerangbros_return_constant_27_80a2b490() -> f32 {

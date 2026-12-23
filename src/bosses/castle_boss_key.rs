@@ -678,7 +678,7 @@ pub unsafe fn da_castle_boss_key_execute_state_demo_waft(this: usize) {
 /// # Confidence
 /// high - the store, the recomputed `-0x67F8` descriptor and the `bctr` tail
 /// are literal.
-pub unsafe fn forward_to_actor_method1_8066c090(this: usize, value: u32) -> u32 {
+pub unsafe fn set_field_5ac_and_call_vslot_d4_8066c090(this: usize, value: u32) -> u32 {
     DaCastleBossKey::at(this as usize).set_unk_5ac(value);
     actor_method1(this, 0xD4, crate::platform::rel(0x8082_9808))
 }

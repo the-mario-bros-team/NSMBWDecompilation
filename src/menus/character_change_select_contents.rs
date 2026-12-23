@@ -267,7 +267,7 @@ pub unsafe fn write_contents_counter_row_third_80605b20(screen: usize, index: us
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`free_block_when_count_positive_80600a90`] except the `bl` displacement
+/// high - identical to [`free_object_when_flagged_80600a90`] except the `bl` displacement
 /// (`0x4BCB3D5D`).
 pub unsafe fn free_object_when_flagged_80605500(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {

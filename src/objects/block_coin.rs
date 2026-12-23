@@ -67,7 +67,7 @@ pub unsafe fn class_init_80652760() -> usize {
 ///
 /// # Confidence
 /// high - the guard, the base destructor call and the signed test are literal.
-pub unsafe fn fn_806529c0(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_fbase_delete_when_flagged_806529c0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8006_42B0, object, 0);
         if free > 0 {

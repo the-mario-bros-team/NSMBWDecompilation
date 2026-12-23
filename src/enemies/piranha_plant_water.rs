@@ -1,7 +1,7 @@
 //! daEnWaterPakkun_c: the water Pakkun (Wm_en_pakkun), a piranha plant that rises out of the water toward a target above it, bobs in place and sweats.
 //! States (from the scan's state tables): FooRise, FooRise_End, FooFall, FooFall_End, Hurry, DieFall.
-//! Start at da_en_water_pakkun_execute_state_foo_rise (FooRise frame) and da_en_water_pakkun_execute_state_foo_fall (FooFall frame). The constructor is da_en_water_pakkun_c_class_init; the model and animation bind is fn_80b22e00.
-//! The bob is fn_80b23480; the clip rebind shared by the states is fn_80b23890; the target name test is fn_80b23720.
+//! Start at da_en_water_pakkun_execute_state_foo_rise (FooRise frame) and da_en_water_pakkun_execute_state_foo_fall (FooFall frame). The constructor is da_en_water_pakkun_c_class_init; the model and animation bind is piranha_plant_water_create_body_model_80b22e00.
+//! The bob is piranha_plant_water_bob_height_and_yaw_80b23480; the clip rebind shared by the states is piranha_plant_water_set_body_clip_by_index_80b23890; the target name test is piranha_plant_water_check_target_state_ids_80b23720.
 
 #![allow(unused_imports)]
 
@@ -63,7 +63,7 @@ const F_1_2: usize = 0x80B3_28EC;
 ///
 /// # Side effects
 /// Writes `+0x5EC`, `+0x5C4`; invokes the `+0x544` and `+0x394` frame slots;
-/// may call [`fn_80b23610`] and switch state.
+/// may call [`piranha_plant_water_set_target_flag_554_80b23610`] and switch state.
 ///
 /// # Safety
 /// The actor, its target handle and both holders must be live.
@@ -98,12 +98,12 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_rise(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
     call1(rel(W110_FN_80B23480), actor as u32);
-    platform::in_frame(rel(0x80B2_3650u32), || fn_80b23650(actor, target));
+    platform::in_frame(rel(0x80B2_3650u32), || piranha_plant_water_place_foo_effect_80b23650(actor, target));
 
     let left = pakkun.rise_timer() - 1;
     pakkun.set_rise_timer(left);
     if left < 1 {
-        platform::in_frame(rel(0x80B2_3610u32), || fn_80b23610(actor));
+        platform::in_frame(rel(0x80B2_3610u32), || piranha_plant_water_set_target_flag_554_80b23610(actor));
         w110_switch_state(actor, rel(STATE_FOO_RISE_END));
         invoke_slot(multi.state_mgr_addr() as usize, 0x1C);
     }
@@ -151,7 +151,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_rise_end(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
     call1(rel(W110_FN_80B23480), actor as u32);
-    platform::in_frame(rel(0x80B2_3650u32), || fn_80b23650(actor, target));
+    platform::in_frame(rel(0x80B2_3650u32), || piranha_plant_water_place_foo_effect_80b23650(actor, target));
 
     if !w110_name_is(w110_name_object(target), rel(0x8082_AA30)) {
         w110_switch_state(actor, rel(STATE_FOO_FALL));
@@ -172,7 +172,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_rise_end(actor: usize) {
 /// - `actor` - the `Wm_en_pakkun` actor.
 ///
 /// # Side effects
-/// Writes `+0x5EC`, `+0x5C8`; may call [`fn_80b235d0`] and switch state.
+/// Writes `+0x5EC`, `+0x5C8`; may call [`piranha_plant_water_set_target_flag_550_80b235d0`] and switch state.
 ///
 /// # Safety
 /// The actor, its target handle and both holders must be live.
@@ -206,12 +206,12 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_fall(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
     call1(rel(W110_FN_80B23480), actor as u32);
-    platform::in_frame(rel(0x80B2_3650u32), || fn_80b23650(actor, target));
+    platform::in_frame(rel(0x80B2_3650u32), || piranha_plant_water_place_foo_effect_80b23650(actor, target));
 
     let left = pakkun.fall_timer() - 1;
     pakkun.set_fall_timer(left);
     if left < 1 {
-        platform::in_frame(rel(0x80B2_35D0u32), || fn_80b235d0(actor));
+        platform::in_frame(rel(0x80B2_35D0u32), || piranha_plant_water_set_target_flag_550_80b235d0(actor));
         w110_switch_state(actor, rel(STATE_FOO_FALL_END));
         invoke_slot(multi.state_mgr_addr() as usize, 0x1C);
     }
@@ -259,7 +259,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_foo_fall_end(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
     call1(rel(W110_FN_80B23480), actor as u32);
-    platform::in_frame(rel(0x80B2_3650u32), || fn_80b23650(actor, target));
+    platform::in_frame(rel(0x80B2_3650u32), || piranha_plant_water_place_foo_effect_80b23650(actor, target));
 
     if !w110_name_is(w110_name_object(target), rel(0x8082_A9B0)) {
         w110_switch_state(actor, rel(STATE_FOO_RISE));
@@ -531,7 +531,7 @@ pub unsafe fn return_data_80357bf4_80b24870() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; the `+0xC` slot's
 /// argument is `// inferred:` from the live `r3`.
-pub unsafe fn fn_80b24960(object: usize) -> usize {
+pub unsafe fn piranha_plant_water_find_chain_node_80b24960(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -545,7 +545,7 @@ pub unsafe fn fn_80b24960(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(rel(0x80B2_4960u32), || fn_80b24960(current))
+    platform::in_frame(rel(0x80B2_4960u32), || piranha_plant_water_find_chain_node_80b24960(current))
 }
 
 /// Compares an object's name with a candidate name, using only the part after the last colon on
@@ -654,7 +654,7 @@ pub unsafe fn s_f_state_id_da_en_water_pakkun_finalize_state(first: u32, second:
 /// # Confidence
 /// medium - both calls, the joint index and the buffer size are literal; the
 /// two callees' roles are `// inferred:` from the consumer of `+0x5F4`.
-pub unsafe fn fn_80b23200(actor: usize) {
+pub unsafe fn piranha_plant_water_copy_joint2_pos_80b23200(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let mut buffer = GuestLocal::new([0u32; 13]);
     call3(
@@ -719,7 +719,7 @@ pub unsafe fn da_en_water_pakkun_hit_callback_yoshi_hip_attk(actor: usize, _cont
 ///
 /// # Confidence
 /// high - the handle lookup, the guard and the store are literal.
-pub unsafe fn fn_80b235d0(actor: usize) {
+pub unsafe fn piranha_plant_water_set_target_flag_550_80b235d0(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, pakkun.target_id()) as usize;
     if target != 0 {
@@ -745,7 +745,7 @@ pub unsafe fn fn_80b235d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the handle lookup, the guard and the store are literal.
-pub unsafe fn fn_80b23610(actor: usize) {
+pub unsafe fn piranha_plant_water_set_target_flag_554_80b23610(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, pakkun.target_id()) as usize;
     if target != 0 {
@@ -838,7 +838,7 @@ pub unsafe fn da_en_water_pakkun_c_class_init() -> usize {
 /// # Confidence
 /// high - the archive, model, node list, clip binder and every field offset are
 /// literal.
-pub unsafe fn fn_80b22e00(actor: usize) {
+pub unsafe fn piranha_plant_water_create_body_model_80b22e00(actor: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -909,7 +909,7 @@ pub unsafe fn fn_80b22e00(actor: usize) {
 ///
 /// # Confidence
 /// high - the position copy, `48.0` lift and the two stores are literal.
-pub unsafe fn fn_80b23540(actor: usize) -> u32 {
+pub unsafe fn piranha_plant_water_spawn_child_actor_14d_above_80b23540(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let mut position = crate::platform::GuestLocal::at_frame(8, [
@@ -952,7 +952,7 @@ pub unsafe fn fn_80b23540(actor: usize) -> u32 {
 /// # Confidence
 /// high - the blend, the name argument and the three virtual slots are
 /// literal.
-pub unsafe fn fn_80b23650(actor: usize, target: usize) {
+pub unsafe fn piranha_plant_water_place_foo_effect_80b23650(actor: usize, target: usize) {
     let pakkun = DaEnWaterPakkun::at(actor);
     let body = DBaseActor::at(actor);
     let mut height = GuestLocal::new([ro_f32(F_1); 3]);
@@ -1010,7 +1010,7 @@ pub unsafe fn fn_80b23650(actor: usize, target: usize) {
 /// # Confidence
 /// medium - the branch structure is literal, but the four compared objects are
 /// unnamed `main.dol` BSS values, so their roles are unknown.
-pub unsafe fn fn_80b23720(actor: usize) -> u32 {
+pub unsafe fn piranha_plant_water_check_target_state_ids_80b23720(actor: usize) -> u32 {
     let pakkun = DaEnWaterPakkun::at(actor);
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, pakkun.target_id()) as usize;
     if target == 0 {
@@ -1066,7 +1066,7 @@ pub unsafe fn fn_80b23720(actor: usize) -> u32 {
 /// # Confidence
 /// high - the two steps, the `3.0` sink, the `16384.0`/`4096.0` pitch pair and
 /// the `fctiwz` truncation are literal; both `qr3` loads are u16 widenings.
-pub unsafe fn fn_80b23480(this: usize) {
+pub unsafe fn piranha_plant_water_bob_height_and_yaw_80b23480(this: usize) {
     let pakkun = DaEnWaterPakkun::at(this);
     let body = DBaseActor::at(this);
     let height_phase = pakkun.height_phase().wrapping_add(0x300);
@@ -1112,7 +1112,7 @@ pub unsafe fn fn_80b23480(this: usize) {
 /// read from `0x80B328B4 + index*8` as the export shows, while the raw
 /// `lwz r0,4(r5)` reads entry 0's word. All four entries hold `0`, so the two
 /// readings are behaviourally identical.
-pub unsafe fn fn_80b23890(this: usize, index: i32, scale: f32) {
+pub unsafe fn piranha_plant_water_set_body_clip_by_index_80b23890(this: usize, index: i32, scale: f32) {
     let pakkun = DaEnWaterPakkun::at(this);
     pakkun.set_clip_index(index);
 

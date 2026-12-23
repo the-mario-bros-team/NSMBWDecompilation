@@ -170,7 +170,7 @@ pub unsafe fn check_foot_wall_head_8067bc30(actor: usize) -> u32 {
 /// # Confidence
 /// high - the double null guard is a compiler duplicate (`0x8067C360` and
 /// `0x8067C364` both test the same `cr0` result) and the two calls are literal.
-pub unsafe fn fn_8067c340(actor: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_8067c340(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {

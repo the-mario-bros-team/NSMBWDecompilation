@@ -631,7 +631,7 @@ pub unsafe fn seed_track(this: usize) {
 ///
 /// # Confidence
 /// high - the two signed compares and the three call arguments are literal.
-pub unsafe fn fn_80ad42b0(this: usize) {
+pub unsafe fn advance_record_state_if_phase_0_or_2_80ad42b0(this: usize) {
     let mode = DaEnObjBlock::at(this).state_phase();
     // observed: `beq` accepts 0, the second `cmpwi` accepts 2, `bnelr` rejects
     // every other value.

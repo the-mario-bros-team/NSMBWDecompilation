@@ -64,7 +64,7 @@ pub unsafe fn class_init_806f5220() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return are explicit.
-pub unsafe fn fn_806f5f00(this: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806f5f00(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

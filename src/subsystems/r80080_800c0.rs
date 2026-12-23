@@ -5356,7 +5356,7 @@ unsafe fn p74_cos(angle: f32) -> f32 {
 /// medium - every load, store, branch and call target is literal; the meaning
 /// of the step table and of the dispatched `0x803155C8` record is inferred
 /// from their use.
-pub unsafe fn update_fountain_rider_and_effect_800b2d20(this: u32) {
+pub unsafe fn update_follower_and_quicksand_effect_800b2d20(this: u32) {
     let obj800b2d20 = Obj800b2d20::at(this as usize);
     let follow = platform::call1(0x8016_2D00, obj800b2d20.unk_0());
     let follow_view = Obj800b2d20::at(follow as usize);
@@ -5569,7 +5569,7 @@ pub unsafe fn project_rotated_point_800bc070(this: u32, src: u32, dst: u32) {
 /// # Confidence
 /// medium - every call, register and stack slot is literal; the roles of the
 /// two floats and of `0x802F0D70` are inferred from their callees.
-pub unsafe fn create_mushroom_stalk_lift_model_800bc950(this: u32, arg4: u32, arg5: u32, f1: f32, f2: f32) {
+pub unsafe fn create_lava_mushroom_lift_model_800bc950(this: u32, arg4: u32, arg5: u32, f1: f32, f2: f32) {
     let manager = platform::read_u32(0x8042_A038);
     let created = platform::call3(
         0x800D_F180,
@@ -6115,7 +6115,7 @@ pub unsafe fn find_record_by_kind_8008e890(this: u32, kind: u32, out: u32) -> u3
 /// # Confidence
 /// medium - every store, index and call is literal; the record's purpose and
 /// the template at `0x803741B0` are inferred from the layout.
-pub unsafe fn init_player_set_record_8008ef30(
+pub unsafe fn init_slot_record_8008ef30(
     this: u32,
     index: u32,
     arg5: u32,

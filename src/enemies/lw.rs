@@ -1,9 +1,9 @@
 //! Module: daEnLw_c, a lift actor whose model set is the test_lift archive.
 //! Main class: daEnLw_c, built on dActor_c (its constructor calls 0x80066FC0, not dEn_c); own fields start at 0x394.
 //! Constructor: da_en_lw_c_class_init allocates the actor and builds the accessor, model, scale and rail arrays.
-//! Rails: four 0x60-byte rail segments whose ring positions fn_806e3eb0 rewrites, and whose collision boxes fn_806e3c50 installs.
-//! Models: fn_806e3fc0 loads the test_lift set; fn_806e3ce0 and fn_806e3d80 release the slots and rails.
-//! Start reading at da_en_lw_c_class_init, then fn_806e3fc0.
+//! Rails: four 0x60-byte rail segments whose ring positions lw_set_rail_ring_positions_806e3eb0 rewrites, and whose collision boxes lw_init_four_rails_for_owner_806e3c50 installs.
+//! Models: lw_load_test_lift_models_806e3fc0 loads the test_lift set; lw_call_slot_vmethod_10_if_stale_then_rail_800daed0_806e3ce0 and lw_call_rail_vmethod_0c_806e3d80 release the slots and rails.
+//! Start reading at da_en_lw_c_class_init, then lw_load_test_lift_models_806e3fc0.
 
 #![allow(unused_imports)]
 
@@ -191,7 +191,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_lw_destruct(object: usize, mode: i32) -
 /// # Confidence
 /// high - the loop bounds, the `0x60` stride, the five float operands and the
 /// argument order are literal.
-pub unsafe fn fn_806e3c50(owner: usize) {
+pub unsafe fn lw_init_four_rails_for_owner_806e3c50(owner: usize) {
     let lift = DaEnLw::at(owner);
     let mut plank = lift.rails_addr() as usize;
     loop {
@@ -241,7 +241,7 @@ pub unsafe fn fn_806e3c50(owner: usize) {
 /// # Confidence
 /// medium - the strides, guards and calls are literal; `0x8016A5D0` is printed
 /// with no arguments, so its meaning is `// unknown:`.
-pub unsafe fn fn_806e3ce0(this: usize) {
+pub unsafe fn lw_call_slot_vmethod_10_if_stale_then_rail_800daed0_806e3ce0(this: usize) {
     let lift = DaEnLw::at(this);
     let mut slot = lift.unk_4b4_addr() as usize;
     let mut owner = this;
@@ -284,7 +284,7 @@ pub unsafe fn fn_806e3ce0(this: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds and the slot are literal.
-pub unsafe fn fn_806e3d80(this: usize) {
+pub unsafe fn lw_call_rail_vmethod_0c_806e3d80(this: usize) {
     let lift = DaEnLw::at(this);
     let mut rail = lift.rails_addr() as usize;
     while rail < lift.unk_770_addr() as usize {
@@ -330,7 +330,7 @@ pub unsafe fn fn_806e3d80(this: usize) {
 /// arithmetic remains once the `ldexpf` guards are dropped); the `r3` owner is
 /// modelled as an ordinary argument because `0x802DCD5C` is a `_savegpr_N`
 /// prologue fragment and preserves `r3`.
-pub unsafe fn fn_806e3fc0(this: usize) {
+pub unsafe fn lw_load_test_lift_models_806e3fc0(this: usize) {
     let lift = DaEnLw::at(this);
     // observed: 0x802DCD5C is a `_savegpr_N` fragment (never emitted); r3
     // survives it, so the actor is the plain first argument.
@@ -419,7 +419,7 @@ pub unsafe fn fn_806e3fc0(this: usize) {
 /// unsigned-16 sample, `0x807CBC48 = 0.00390625` and `0x807CBC4C = 96.0` are
 /// literal. `0x802DCD74` is a `_savegpr` helper (its `r3` survives), so the
 /// `int` base Ghidra recovered from its return value is the incoming argument.
-pub unsafe fn fn_806e3eb0(this: usize) {
+pub unsafe fn lw_set_rail_ring_positions_806e3eb0(this: usize) {
     let lift = DaEnLw::at(this);
     let body = DBaseActor::at(this);
     let mut angle = (body.angle().z() as u16);

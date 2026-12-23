@@ -103,7 +103,7 @@ pub unsafe fn register_big_shell_wait_state_806510c0() {
 ///
 /// # Confidence
 /// high - the null/free guards and both calls are explicit.
-pub unsafe fn fn_806511d0(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806511d0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -180,7 +180,7 @@ pub unsafe fn call_interface_slot_24_80651320(param_1: u32, param_2: u32) {
 
 /// Releases `state` through `0x802B9280` when it is not null and `free` is positive,
 /// and returns it.
-pub unsafe fn fn_80651350(state: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_80651350(state: usize, free: i32) -> usize {
     if state != 0 && free > 0 {
         // observed: the argument is missing in the C after the prologue thunk.
         abi_call1!(0x802B_9280, state);
@@ -210,7 +210,7 @@ pub unsafe fn fn_80651350(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both calls, their arguments and the signed test are literal.
-pub unsafe fn fn_80650b00(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80650b00(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x800D_AE00, object, 0);
         if free > 0 {

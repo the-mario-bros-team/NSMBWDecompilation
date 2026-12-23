@@ -92,7 +92,7 @@ pub unsafe fn da_manhole_initialize_state_move(this: usize) {
 
 
 /// Constructs the unnamed `0x458`-byte actor whose loader is
-/// [`fn_806f46a0`] (`g3d/bros_mega.brres`).
+/// [`mega_hammer_load_brres_and_bind_model_806f46a0`] (`g3d/bros_mega.brres`).
 ///
 /// # Original
 /// `FUN_806EF6A0`, `0x806EF6A0`, 136 bytes,

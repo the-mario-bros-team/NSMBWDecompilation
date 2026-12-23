@@ -586,7 +586,7 @@ pub unsafe fn follow_lift_huriko_handle_806cb210(this: usize) -> usize {
 
 /// Destroys a game::bases object and optionally frees it.
 ///
-/// Same 88-byte shape as [`fn_80650980`] and [`fn_806511d0`]: with a non-null
+/// Same 88-byte shape as [`destruct_and_free_when_flagged_80650980`] and [`destruct_and_free_when_flagged_806511d0`]: with a non-null
 /// `actor` it first runs the generic name/state destructor `0x8015F800` with a
 /// zero mode word, then releases the storage through `0x802B9280` when the
 /// caller's `free` flag is positive.

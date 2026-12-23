@@ -2508,7 +2508,7 @@ pub unsafe fn step_aim_frame_and_finish_ride_807c0eb0(this: usize) -> u32 {
 /// Pushes a zero vector to sound slot `0x6C` through `0x80105240`, writes
 /// `+0x6F8`, `+0x6FC`, `+0x700` and `+0x604`, stops the `+0x740` handle via
 /// `0x801055D0` and raises `+0x507`/`+0x50F` of the singleton with
-/// [`set_field_43f_807c3b30`].
+/// [`set_fields_507_50f_807c3b30`].
 ///
 /// # Safety
 /// `this` must be the live manager and `0x80834470` must point at it.
@@ -2541,7 +2541,7 @@ pub unsafe fn reset_course_select_view_state_807c0fd0(this: usize) {
     camera.set_unk_6fc(platform::read_f32(crate::platform::rel(0x807D_0A6C)));
     camera.set_unk_700(0);
     camera.set_unk_604((0) as i32);
-    set_field_43f_807c3b30(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize);
+    set_fields_507_50f_807c3b30(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize);
 }
 
 /// Steps the aim parameter and reports when it has stopped changing.
@@ -2801,7 +2801,7 @@ pub unsafe fn update_camera_shake_807c1220(this: usize) {
 /// high - the `li r0,1` store to `+0x72C`, the `lfs 0x724` / `lfd`+`fsubs` 60.0
 /// conversion of the `lha` at `0x808215D8` (= `60`), the `fdivs` and the
 /// `stfs 0x728` are literal, as is the `0x807C1220` mode-1 consumer.
-pub unsafe fn set_field_72c_807c1330(this: usize) {
+pub unsafe fn set_unk_72c_and_unk_728_807c1330(this: usize) {
     let camera = DWCamera::at(this);
     camera.set_unk_72c((1) as i32);
     // observed: `lha 0x98(0x80821540)` = s16 60 at 0x808215D8.

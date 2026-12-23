@@ -373,7 +373,7 @@ pub unsafe fn check_in_either_state_806573b0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the single load, the constant `0x807C89B0` = `24.0f` and the
 /// multiply are literal.
-pub unsafe fn get_global_807c89b0_80657fe0(actor: usize) -> f32 {
+pub unsafe fn global_807c89b0_times_scale_x_80657fe0(actor: usize) -> f32 {
     platform::read_f32(crate::platform::rel(0x807C_89B0)) * DBaseActor::at(actor as usize).scale().x()
 }
 
@@ -403,7 +403,7 @@ pub unsafe fn get_global_807c89b0_80657fe0(actor: usize) -> f32 {
 pub unsafe fn emit_landsmoke_puff_80657bb0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     position[0] = DBaseActor::at(actor as usize).pos().x().to_bits();
-    position[1] = (DBaseActor::at(actor as usize).pos().y() - get_global_807c89b0_80657fe0(actor)).to_bits();
+    position[1] = (DBaseActor::at(actor as usize).pos().y() - global_807c89b0_times_scale_x_80657fe0(actor)).to_bits();
     position[2] = DBaseActor::at(actor as usize).pos().z().to_bits();
     // observed: `0x807E6100` is "Wm_en_landsmoke".
     abi_call5!(
@@ -500,10 +500,10 @@ pub unsafe fn restart_bomb_fuse_effect_80657b30(actor: usize) {
 /// direction byte are literal. The export prints the first `0x80657FE0` call
 /// without arguments; `r3` still holds `actor` there.
 pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
-    let radius = get_global_807c89b0_80657fe0(actor);
+    let radius = global_807c89b0_times_scale_x_80657fe0(actor);
     // observed: 0.0f is `0x807C8988`.
     if DaBombJrC::at(actor).unk_680() + radius <= DBaseActor::at(actor as usize).pos().x() {
-        let radius = get_global_807c89b0_80657fe0(actor);
+        let radius = global_807c89b0_times_scale_x_80657fe0(actor);
         if DaBombJrC::at(actor).unk_67c() - radius < DBaseActor::at(actor as usize).pos().x() {
             let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -514,7 +514,7 @@ pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
                 position.as_ptr() as u32,
                 0
             );
-            let radius = get_global_807c89b0_80657fe0(actor);
+            let radius = global_807c89b0_times_scale_x_80657fe0(actor);
             let velocity = DBaseActor::at(actor as usize).speed().x();
             let flip = velocity <= 0.0;
             DBaseActor::at(actor as usize).pos().set_x(DaBombJrC::at(actor).unk_67c() - radius);
@@ -532,7 +532,7 @@ pub unsafe fn bounce_bomb_off_walls_80657ea0(actor: usize) {
             position.as_ptr() as u32,
             0
         );
-        let radius = get_global_807c89b0_80657fe0(actor);
+        let radius = global_807c89b0_times_scale_x_80657fe0(actor);
         let velocity = DBaseActor::at(actor as usize).speed().x();
         let flip = velocity <= 0.0;
         DBaseActor::at(actor as usize).pos().set_x(DaBombJrC::at(actor).unk_680() + radius);
@@ -948,7 +948,7 @@ pub unsafe fn da_bomb_jr_c_initialize_state_appear(this: usize) {
 ///
 /// # Arguments
 /// * `this` - fuse actor; direction byte `+0x348`, x velocity `+0xE8`, fuse step
-///   `+0x5F6`, scale `+0xDC` (read by [`get_global_807c89b0_80657fe0`]).
+///   `+0x5F6`, scale `+0xDC` (read by [`global_807c89b0_times_scale_x_80657fe0`]).
 ///
 /// # Returns
 /// Nothing.
@@ -967,7 +967,7 @@ pub unsafe fn da_bomb_jr_c_initialize_state_appear(this: usize) {
 /// `0x807C89A0` (`2^52 + 2^31`) is the compiler's signed-byte-to-double
 /// conversion, so `+0xE8` is `table[+0x348] as f32 * 0.7`.
 pub unsafe fn da_bomb_jr_c_initialize_state_roll_over(this: usize) {
-    let radius = get_global_807c89b0_80657fe0(this);
+    let radius = global_807c89b0_times_scale_x_80657fe0(this);
 
     // observed: 0x807C8978 = 2.0, 0x807C89B8 = 32768.0, 0x807C8930 = 0.7,
     // 0x807C89B4 = pi, 0x807C8938 = 1.5.
@@ -1032,7 +1032,7 @@ pub unsafe fn da_bomb_jr_c_post_execute(this: usize, mode: i32) {
 /// Runs the `+0x544` model tick (`+0x1C` slot), the shared `0x8006CDE0` and
 /// `0x800955F0` steps, and [`restart_bomb_fuse_effect_80657b30`], then measures the 3D distance to
 /// the player returned by `0x80162590`. When that distance exceeds `1.5` times
-/// the actor's own radius ([`get_global_807c89b0_80657fe0`]) plus the player's `+0x314` query,
+/// the actor's own radius ([`global_807c89b0_times_scale_x_80657fe0`]) plus the player's `+0x314` query,
 /// the `+0xD4` slot fires with the `0x808289E0` argument.
 ///
 /// # Original
@@ -1074,7 +1074,7 @@ pub unsafe fn da_bomb_jr_c_execute_state_appear(this: usize) {
     ]);
     let distance = call_f32_1(0x801C_14C0, delta.as_ptr() as u32);
 
-    let radius = get_global_807c89b0_80657fe0(this);
+    let radius = global_807c89b0_times_scale_x_80657fe0(this);
     let reach = actor_method0_f32(player, 0x314) + radius;
     if platform::read_f32(crate::platform::rel(0x807C_8980)) * reach < distance {
         actor_method1(this, 0xD4, crate::platform::rel(0x8082_89E0));

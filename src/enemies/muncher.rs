@@ -2,8 +2,8 @@
 //! Main class: daEnBlackPakkun_c, built on dEn_c (own fields start at 0x524).
 //! Constructor: da_en_black_pakkun_c_class_init allocates the 0x600-byte actor and builds its holders.
 //! States: IceWait (da_en_black_pakkun_execute_state_ice_wait) and Move, registered by register_black_pakkun_states.
-//! Model setup: fn_80a1b980 loads pakkun_black and binds its attack animation; fn_80a1b910 refreshes the frame.
-//! Start reading at da_en_black_pakkun_execute_state_ice_wait, then fn_80a1b980.
+//! Model setup: muncher_create_model_and_anims_80a1b980 loads pakkun_black and binds its attack animation; muncher_set_anim_frame_from_counter_80a1b910 refreshes the frame.
+//! Start reading at da_en_black_pakkun_execute_state_ice_wait, then muncher_create_model_and_anims_80a1b980.
 
 #![allow(unused_imports)]
 
@@ -92,8 +92,8 @@ pub unsafe fn da_en_black_pakkun_execute_state_ice_wait(actor: usize) {
             ((-pakkun.probe_y()) as i32 as u32) & 0xFFFF,
             crate::game::layouts::DActor::at(actor as usize).layer() as u32,
         );
-        platform::in_frame(rel(0x80A1_BB30u32), || fn_80a1bb30(actor));
-        platform::in_frame(rel(0x80A1_B910u32), || fn_80a1b910(actor));
+        platform::in_frame(rel(0x80A1_BB30u32), || muncher_change_bg_unit_to_94_at_probe_point_80a1bb30(actor));
+        platform::in_frame(rel(0x80A1_B910u32), || muncher_set_anim_frame_from_counter_80a1b910(actor));
 
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let switch = platform::read_u32(vtable + 0xD4) as usize;
@@ -160,7 +160,7 @@ pub unsafe fn register_black_pakkun_states() {
 ///
 /// # Confidence
 /// high - the size, vtable and every holder offset are literal; the holder
-/// roles are inherited from [`da_en_birikyu_c_class_init`] and [`fn_80a1b980`].
+/// roles are inherited from [`da_en_birikyu_c_class_init`] and [`muncher_create_model_and_anims_80a1b980`].
 pub unsafe fn da_en_black_pakkun_c_class_init() -> usize {
     let base = call1(F_BASE_NW, 0x600) as usize;
     let pakkun = DaEnBlackPakkun::at(base);
@@ -202,7 +202,7 @@ pub unsafe fn da_en_black_pakkun_c_class_init() -> usize {
 /// # Confidence
 /// medium - the arithmetic and the call are explicit; the two integer helpers
 /// are named only by address, exactly as in [`seed_fruit_frame_80a5c210`].
-pub unsafe fn fn_80a1b910(actor: usize) {
+pub unsafe fn muncher_set_anim_frame_from_counter_80a1b910(actor: usize) {
     let pakkun = DaEnBlackPakkun::at(actor);
     let period = call1_f64_ret_u32(CVT_FP2UNSIGNED, read_f32(actor + 0x5AC) as f64);
     // observed: `divwu`/`mullw`/`subf` with no zero guard; `divwu` by zero
@@ -236,7 +236,7 @@ pub unsafe fn fn_80a1b910(actor: usize) {
 /// # Confidence
 /// high - both asset strings, the holder table, the variant guard and every
 /// argument are explicit.
-pub unsafe fn fn_80a1b980(actor: usize) {
+pub unsafe fn muncher_create_model_and_anims_80a1b980(actor: usize) {
     let pakkun = DaEnBlackPakkun::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -373,7 +373,7 @@ pub unsafe fn fn_80a1b980(actor: usize) {
 /// # Confidence
 /// medium - the two constants, the mask and the call are literal; the effect
 /// meaning of selector `0x94` is not established.
-pub unsafe fn fn_80a1bb30(actor: usize) {
+pub unsafe fn muncher_change_bg_unit_to_94_at_probe_point_80a1bb30(actor: usize) {
     let pakkun = DaEnBlackPakkun::at(actor);
     let x = pakkun.probe_x() - ro_f32(F_8);
     let z = ro_f32(F_16) + pakkun.probe_y();

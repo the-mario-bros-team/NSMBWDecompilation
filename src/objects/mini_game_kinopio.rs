@@ -292,7 +292,7 @@ pub unsafe fn execute_state_wait_806fa500(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn fn_806fa9b0(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806fa9b0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

@@ -223,7 +223,7 @@ pub unsafe fn bind_waterbubble_animation_8064b5e0(this: usize) {
 ///
 /// # Confidence
 /// high - the two callees and both guards are literal.
-pub unsafe fn fn_8064b270(this: usize, amount: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_8064b270(this: usize, amount: i32) -> usize {
     if this != 0 {
         // unknown: 0x80168D80 is the animation-object destructor entry.
         abi_call2!(0x8016_8D80, this, 0);

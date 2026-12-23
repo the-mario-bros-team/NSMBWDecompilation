@@ -3,8 +3,8 @@
 //! Two phases: ramp (phase 0, a countdown and water probe seed the rise) and arming (phase 1, a hit pops it).
 //! After the rise, a fade (fade_ramp) steps the two fog alphas.
 //! Impacts: an ice impact (da_en_bubble_hit_callback_ice) and forwarders to a child's impact handler (da_en_bubble_normal_vs_pl_hit_check, da_en_bubble_normal_vs_yoshi_hit_check).
-//! Magma-wave band check (fn_80a2ec00) and water probe (fn_80a2eb40) sit beside the rise logic.
-//! Start at da_en_bubble_execute_state_up_move (per-frame update) and fn_80a2dfe0 (model build).
+//! Magma-wave band check (podoboo_spawn_magmawave_if_surface_crossed_80a2ec00) and water probe (podoboo_is_point_in_water_80a2eb40) sit beside the rise logic.
+//! Start at da_en_bubble_execute_state_up_move (per-frame update) and podoboo_build_bubble_models_80a2dfe0 (model build).
 
 #![allow(unused_imports)]
 
@@ -150,8 +150,8 @@ pub unsafe fn da_en_bubble_execute_state_up_move(actor: usize) {
             act.cc().set_unk_34(act.cc().unk_34() | 8);
         }
     }
-    fn_80a2ee70(actor);
-    platform::in_frame(rel(0x80A2_EDE0u32), || fn_80a2ede0(actor));
+    podoboo_step_fade_alphas_80a2ee70(actor);
+    platform::in_frame(rel(0x80A2_EDE0u32), || podoboo_play_bubble_anims_80a2ede0(actor));
     call1(rel(W123_FN_80A2EC00), actor as u32);
 }
 
@@ -213,7 +213,7 @@ pub unsafe fn da_en_bubble_initialize_state_die_fall(actor: usize) {
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are literal; the
 /// unroll is kept straight-line so the returned object stays the parent.
-pub unsafe fn fn_80a2f830(this: usize) -> usize {
+pub unsafe fn podoboo_find_chain_node_80a2f830(this: usize) -> usize {
     let mut node = this;
     if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
@@ -234,7 +234,7 @@ pub unsafe fn fn_80a2f830(this: usize) -> usize {
     if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    platform::in_frame(rel(0x80A2_F830u32), || fn_80a2f830(ChainNode::at(node).child() as usize))
+    platform::in_frame(rel(0x80A2_F830u32), || podoboo_find_chain_node_80a2f830(ChainNode::at(node).child() as usize))
 }
 
 /// Compares the part of a candidate name after its last colon with the same part of this object's
@@ -469,7 +469,7 @@ pub unsafe fn s_f_state_id_da_en_bubble_finalize_state(param_1: u32, param_2: u3
 /// # Confidence
 /// medium - every offset and vtable is literal; the record constructor's
 /// receiver is inferred from the dropped argument.
-pub unsafe fn fn_80a2d940(this: usize) -> usize {
+pub unsafe fn podoboo_construct_model_record_80a2d940(this: usize) -> usize {
     call1(MDL_CT, this as u32);
     platform::write_u32(this + 0x40, ANM_BASE_VTABLE as u32);
     platform::write_u32(this + 0x44, 0);
@@ -489,7 +489,7 @@ pub unsafe fn fn_80a2d940(this: usize) -> usize {
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
 /// # Arguments
-/// - `this`: record constructed by [`fn_80a2d940`]; may be null.
+/// - `this`: record constructed by [`podoboo_construct_model_record_80a2d940`]; may be null.
 /// - `mode`: positive values also free the storage.
 ///
 /// # Returns
@@ -500,7 +500,7 @@ pub unsafe fn fn_80a2d940(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - the guard, both releases and the free are literal.
-pub unsafe fn fn_80a2d9b0(this: usize, mode: i32) -> usize {
+pub unsafe fn podoboo_destroy_model_record_80a2d9b0(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(ANM_TEX_SRT_DT, (this + 0x40) as u32, 0xFFFF_FFFF);
         call2(MDL_DT, this as u32, 0xFFFF_FFFF);
@@ -683,7 +683,7 @@ pub unsafe fn da_en_bubble_hit_callback_ice(this: usize, _context: u32, holder: 
 ///
 /// # Confidence
 /// high - every node name, holder offset, size and blend weight is literal.
-pub unsafe fn fn_80a2dfe0(actor: usize) {
+pub unsafe fn podoboo_build_bubble_models_80a2dfe0(actor: usize) {
     let bubble = DaEnBubble::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -942,7 +942,7 @@ pub unsafe fn fn_80a2dfe0(actor: usize) {
 /// # Confidence
 /// high - every matrix call, angle store and offset is literal; the node-matrix
 /// words are read at the same indices the export uses.
-pub unsafe fn fn_80a2e450(actor: usize) {
+pub unsafe fn podoboo_update_bubble_matrices_80a2e450(actor: usize) {
     let bubble = DaEnBubble::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([body.pos().x(), body.pos().y(), body.pos().z()]);
@@ -967,12 +967,12 @@ pub unsafe fn fn_80a2e450(actor: usize) {
     let mut second = GuestLocal::new([float_from_bits(x), float_from_bits(y), float_from_bits(z) - drop]);
     rebuild_bubble_matrix(actor, &mut second, 0x58C);
     let patch_a = ((bubble.fog_alpha() as u16) & 0xFF) as u32;
-    platform::in_frame(rel(0x80A2_E710u32), || fn_80a2e710(actor, bubble.fog_mdl_addr() as usize, 2, patch_a));
+    platform::in_frame(rel(0x80A2_E710u32), || podoboo_patch_tev_color_low_byte_80a2e710(actor, bubble.fog_mdl_addr() as usize, 2, patch_a));
 
     let mut third = GuestLocal::new([float_from_bits(x), float_from_bits(y), float_from_bits(z) - drop]);
     rebuild_bubble_matrix(actor, &mut third, 0x5CC);
     let patch_b = (bubble.fog2_alpha() & 0xFF) as u32;
-    platform::in_frame(rel(0x80A2_E710u32), || fn_80a2e710(actor, bubble.fog2_mdl_addr() as usize, 2, patch_b));
+    platform::in_frame(rel(0x80A2_E710u32), || podoboo_patch_tev_color_low_byte_80a2e710(actor, bubble.fog2_mdl_addr() as usize, 2, patch_b));
 }
 
 /// Replaces the low byte of each material colour in a model holder with the given patch value, for
@@ -1002,9 +1002,9 @@ pub unsafe fn fn_80a2e450(actor: usize) {
 /// # Confidence
 /// medium - the loop, the payload resolution and both helpers are literal; the
 /// role of the unused `this` argument is not established by the export.
-pub unsafe fn fn_80a2e710(this: usize, holder: usize, mode: u32, patch: u32) {
+pub unsafe fn podoboo_patch_tev_color_low_byte_80a2e710(this: usize, holder: usize, mode: u32, patch: u32) {
     // observed: the export forwards `this` to neither helper; it is kept so the
-    // signature matches the two call sites in [`fn_80a2e450`].
+    // signature matches the two call sites in [`podoboo_update_bubble_matrices_80a2e450`].
     let _ = this;
     let mut handle = GuestLocal::new([call1(BMDL_GET_RES_MDL, holder as u32)]);
     let mut index = 0u32;
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80a2e710(this: usize, holder: usize, mode: u32, patch: u32) {
 /// # Confidence
 /// high - the loop bound, the live test and all six matrix calls are literal;
 /// the three angles are explicitly zeroed in the export.
-pub unsafe fn fn_80a2e7e0(actor: usize) {
+pub unsafe fn podoboo_update_live_tail_matrices_80a2e7e0(actor: usize) {
     let bubble = DaEnBubble::at(actor);
     for i in 0..8usize {
         let slot = actor + i * 0x88;
@@ -1125,7 +1125,7 @@ pub unsafe fn fn_80a2e7e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop, the live test and the slot are literal.
-pub unsafe fn fn_80a2e8f0(actor: usize) {
+pub unsafe fn podoboo_call_virtual_14_on_live_tail_models_80a2e8f0(actor: usize) {
     for i in 0..8usize {
         let slot = actor + i * 0x88;
         if BubbleTail::at(slot).live() == 1 {
@@ -1157,7 +1157,7 @@ pub unsafe fn fn_80a2e8f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the five slots and their offsets are literal.
-pub unsafe fn fn_80a2ede0(actor: usize) {
+pub unsafe fn podoboo_play_bubble_anims_80a2ede0(actor: usize) {
     let bubble = DaEnBubble::at(actor);
     call1(vmethod(bubble.body_anm_tex_addr() as usize, 0, 0x14), bubble.body_anm_tex_addr());
     call1(vmethod(bubble.fog_mdl_addr() as usize, 0, 0x1C), bubble.fog_mdl_addr());
@@ -1190,7 +1190,7 @@ pub unsafe fn fn_80a2ede0(actor: usize) {
 /// # Confidence
 /// high - every bound and store is literal; the signed / unsigned compares are
 /// preserved exactly.
-pub unsafe fn fn_80a2ee70(actor: usize) {
+pub unsafe fn podoboo_step_fade_alphas_80a2ee70(actor: usize) {
     let bubble = DaEnBubble::at(actor);
     if bubble.fade_active() == 0 {
         return;
@@ -1250,7 +1250,7 @@ pub unsafe fn fn_80a2ee70(actor: usize) {
 /// high - the cooldown, the eight-iteration loop, the stride, the raw `y`/`z`
 /// word copies and the `2^52` unsigned conversion are literal; `0x800B2EE0` is
 /// treated as a `0..n-1` PRNG because only its range is provable.
-pub unsafe fn fn_80a2e970(this: usize) {
+pub unsafe fn podoboo_try_spawn_tail_segment_80a2e970(this: usize) {
     let bubble = DaEnBubble::at(this);
     let body = DBaseActor::at(this);
     let cooldown = bubble.spawn_cooldown();
@@ -1308,7 +1308,7 @@ pub unsafe fn fn_80a2e970(this: usize) {
 /// step and the `0.0` test are literal; the two `psq_st` words are `f30`/`f31`
 /// saves. The mirrored stores re-read `+0x77C` in the stream, which is the same
 /// word that was just written.
-pub unsafe fn fn_80a2ea60(this: usize) {
+pub unsafe fn podoboo_tick_live_tail_segments_80a2ea60(this: usize) {
     let floor = ro_f32(F_0);
     let step = ro_f32(F_0_06);
 
@@ -1359,7 +1359,7 @@ pub unsafe fn fn_80a2ea60(this: usize) {
 /// medium - the min/max selection, both band arms and the two sound ids are
 /// literal in the export; the two manager field roles (`+0x9002C`,
 /// `+0x8FEC4`) live in `main.dol` and are `// inferred:`.
-pub unsafe fn fn_80a2ec00(this: usize) {
+pub unsafe fn podoboo_spawn_magmawave_if_surface_crossed_80a2ec00(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let upper = body.pos().y();
@@ -1466,8 +1466,8 @@ pub unsafe fn fn_80a2ec00(this: usize) {
 /// # Confidence
 /// medium - the two stores, both gates and the strict `<` are literal; the
 /// manager record layout and the two stage fields are `// inferred:` from the
-/// neighbouring [`fn_80a2ec00`].
-pub unsafe fn fn_80a2eb40(this: usize, dy: f32) -> u32 {
+/// neighbouring [`podoboo_spawn_magmawave_if_surface_crossed_80a2ec00`].
+pub unsafe fn podoboo_is_point_in_water_80a2eb40(this: usize, dy: f32) -> u32 {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let y = body.pos().y() + dy;

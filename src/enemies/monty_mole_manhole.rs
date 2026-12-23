@@ -1,8 +1,8 @@
 //! daEnManholeChoropu_c: the manhole choropoo enemy. It rises out of a manhole, turns toward the nearest player and throws a spanner in five throw variants, then sinks back.
 //! Its states are Hide, AppearLittle, Search, AppearFull, Attack and Disappear. Death, eat and ice states are registered with the death vtable in register_manhole_choropu_states.
-//! da_en_manhole_choropu_c_class_init is the factory, fn_80abd950 loads choropoo.brres and binds the walk clip, and da_en_manhole_choropu_do_delete is the delete hook.
+//! da_en_manhole_choropu_c_class_init is the factory, monty_mole_manhole_create_body_model_80abd950 loads choropoo.brres and binds the walk clip, and da_en_manhole_choropu_do_delete is the delete hook.
 //! The state step functions are da_en_manhole_choropu_initialize_state_hide to da_en_manhole_choropu_execute_state_disappear (init and exec pairs); the per-frame hook is da_en_manhole_choropu_execute_state_eat_in.
-//! The child object (spawned_id or child_id) is positioned by fn_80abe130, fn_80abe450, fn_80abe4a0 and fn_80abe630.
+//! The child object (spawned_id or child_id) is positioned by monty_mole_manhole_place_child_and_set_its_speed_80abe130, monty_mole_manhole_set_child_flag_434_and_word_454_80abe450, monty_mole_manhole_place_child_from_hand_80abe4a0 and monty_mole_manhole_try_copy_target_center_80abe630.
 //! Start reading at da_en_manhole_choropu_execute_state_appear_little (AppearLittle exec, throw_1 step), which shows the common throw pattern.
 
 #![allow(unused_imports)]
@@ -262,7 +262,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_appear_little(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
     call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
-    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    platform::in_frame(rel(0x80AB_DDC0u32), || monty_mole_manhole_try_swap_bg_ctr_for_cc_once_80abddc0(actor));
 
     let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     act.set_facing(side);
@@ -378,7 +378,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_search(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
     call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
-    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    platform::in_frame(rel(0x80AB_DDC0u32), || monty_mole_manhole_try_swap_bg_ctr_for_cc_once_80abddc0(actor));
 
     let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     act.set_facing(side);
@@ -502,7 +502,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_appear_full(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
     call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
-    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    platform::in_frame(rel(0x80AB_DDC0u32), || monty_mole_manhole_try_swap_bg_ctr_for_cc_once_80abddc0(actor));
 
     if (act.action_state() as i32) == 1 {
         let mut limit = ro_f32(F_14) + mole.ground_y();
@@ -581,17 +581,17 @@ pub unsafe fn da_en_manhole_choropu_initialize_state_attack(actor: usize) {
         mole.anim_addr(),
     );
 
-    let player = platform::in_frame(rel(0x80AB_DF80u32), || fn_80abdf80(actor));
+    let player = platform::in_frame(rel(0x80AB_DF80u32), || monty_mole_manhole_find_nearest_front_player_80abdf80(actor));
     mole.set_target_player(player);
-    let spawned = platform::in_frame(rel(0x80AB_E3C0u32), || fn_80abe3c0(actor));
+    let spawned = platform::in_frame(rel(0x80AB_E3C0u32), || monty_mole_manhole_construct_actor_174_at_hand_with_side_param_80abe3c0(actor));
     mole.set_spawned_id(spawned);
-    platform::in_frame(rel(0x80AB_E630u32), || fn_80abe630(actor));
+    platform::in_frame(rel(0x80AB_E630u32), || monty_mole_manhole_try_copy_target_center_80abe630(actor));
     let side = if act.facing() != 0 {
         1
     } else {
         0
     };
-    platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
+    platform::in_frame(rel(0x80AB_E4A0u32), || monty_mole_manhole_place_child_from_hand_80abe4a0(actor, side, 0));
     mole.set_follow_child(1);
     act.set_action_state(1);
 }
@@ -624,7 +624,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_attack(actor: usize) {
     let act = DActor::at(actor);
     call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
     call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
-    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    platform::in_frame(rel(0x80AB_DDC0u32), || monty_mole_manhole_try_swap_bg_ctr_for_cc_once_80abddc0(actor));
     let side = if act.facing() != 0 {
         1
     } else {
@@ -646,11 +646,11 @@ pub unsafe fn da_en_manhole_choropu_execute_state_attack(actor: usize) {
                     act.set_action_state(2);
                 }
             } else {
-                platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 1));
-                platform::in_frame(rel(0x80AB_E450u32), || fn_80abe450(actor, side));
+                platform::in_frame(rel(0x80AB_E4A0u32), || monty_mole_manhole_place_child_from_hand_80abe4a0(actor, side, 1));
+                platform::in_frame(rel(0x80AB_E450u32), || monty_mole_manhole_set_child_flag_434_and_word_454_80abe450(actor, side));
             }
         } else {
-            platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
+            platform::in_frame(rel(0x80AB_E4A0u32), || monty_mole_manhole_place_child_from_hand_80abe4a0(actor, side, 0));
             mole.set_follow_child(1);
         }
     } else if (act.action_state() as i32) == 2 {
@@ -747,7 +747,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_disappear(actor: usize) {
     let body = DBaseActor::at(actor);
     call1(vmethod(mole.body_addr() as usize, 0, 0x1C), mole.body_addr());
     call1(D_BG_CTR_CALC, mole.bg_ctr_addr());
-    platform::in_frame(rel(0x80AB_DDC0u32), || fn_80abddc0(actor));
+    platform::in_frame(rel(0x80AB_DDC0u32), || monty_mole_manhole_try_swap_bg_ctr_for_cc_once_80abddc0(actor));
 
     let limit = ro_f32(F_14) + mole.ground_y();
     if limit <= body.pos().y() && mole.landed() == 0 {
@@ -817,7 +817,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_disappear(actor: usize) {
 /// - `actor`: the manhole choropu actor.
 ///
 /// # Side effects
-/// Calls `0x800A81E0` and, when `+0x704 != 0`, [`fn_80abe4a0`] with mode `0`.
+/// Calls `0x800A81E0` and, when `+0x704 != 0`, [`monty_mole_manhole_place_child_from_hand_80abe4a0`] with mode `0`.
 ///
 /// # Safety
 /// The actor and the child handle must be live.
@@ -835,7 +835,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_eat_in(actor: usize) {
         } else {
             0
         };
-        platform::in_frame(rel(0x80AB_E4A0u32), || fn_80abe4a0(actor, side, 0));
+        platform::in_frame(rel(0x80AB_E4A0u32), || monty_mole_manhole_place_child_from_hand_80abe4a0(actor, side, 0));
     }
 }
 
@@ -1127,7 +1127,7 @@ pub unsafe fn return_data_80357bf4_80ac0370() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80ac0460(node: usize) -> usize {
+pub unsafe fn monty_mole_manhole_find_node_before_child_with_true_vfunc_0c_80ac0460(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = ChainNode::at(current).child() as usize;
@@ -1320,7 +1320,7 @@ pub unsafe fn da_en_manhole_choropu_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - both asset strings, the clip name and all six calls are literal.
-pub unsafe fn fn_80abd950(actor: usize) {
+pub unsafe fn monty_mole_manhole_create_body_model_80abd950(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1426,7 +1426,7 @@ pub unsafe fn da_en_manhole_choropu_do_delete(actor: usize) -> u32 {
 /// # Confidence
 /// high - the position/angle reads, the matrix calls and the three holder
 /// calls are all explicit.
-pub unsafe fn fn_80abdb70(actor: usize) {
+pub unsafe fn monty_mole_manhole_apply_body_transform_80abdb70(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -1500,7 +1500,7 @@ pub unsafe fn fn_80abdb70(actor: usize) {
 /// # Confidence
 /// medium - the lookup, the `+0xC` frame word and the extraction are literal;
 /// the `+0xC` field is only established as the node frame by its use.
-pub unsafe fn fn_80abdc50(actor: usize) {
+pub unsafe fn monty_mole_manhole_store_manhole_node_pos_80abdc50(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let mut holder = GuestLocal::new([call1(BMDL_GET_RES_MDL, mole.body_addr())]);
     let node = call2(
@@ -1547,8 +1547,8 @@ pub unsafe fn fn_80abdc50(actor: usize) {
 ///
 /// # Confidence
 /// medium - the two names and the side test are literal; the `+0xC` node
-/// frame is inferred from the sibling [`fn_80abdc50`].
-pub unsafe fn fn_80abdcc0(actor: usize) {
+/// frame is inferred from the sibling [`monty_mole_manhole_store_manhole_node_pos_80abdc50`].
+pub unsafe fn monty_mole_manhole_copy_arm_spanner_matrix_80abdcc0(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let mut holder = GuestLocal::new([call1(BMDL_GET_RES_MDL, mole.body_addr())]);
@@ -1595,7 +1595,7 @@ pub unsafe fn fn_80abdcc0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the two stores are literal.
-pub unsafe fn fn_80abddc0(actor: usize) {
+pub unsafe fn monty_mole_manhole_try_swap_bg_ctr_for_cc_once_80abddc0(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     if mole.unk_524() == 0 && mole.unk_6fc() == 0 {
@@ -1664,7 +1664,7 @@ pub unsafe fn da_en_manhole_choropu_normal_vs_yoshi_hit_check(first: u32, second
 /// medium - the loop, the bit mask and both signed comparisons are literal; the
 /// export drops the receiver of the vtable `+0x6C` call and its `GQR0`/`ldexpf`
 /// lines are paired-single artefacts that do not reach the comparisons.
-pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
+pub unsafe fn monty_mole_manhole_find_nearest_front_player_80abdf80(actor: usize) -> i32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let mut best = read_f32(rel(W120_DAT_80B30114));
@@ -1723,7 +1723,7 @@ pub unsafe fn fn_80abdf80(actor: usize) -> i32 {
 /// medium - the id, the owner store and the return are literal; the export
 /// extracts the `+0x5C0` translation into a scratch buffer it never reads and
 /// passes the cached `+0x6F0` point instead, which is kept as observed.
-pub unsafe fn fn_80abe0b0(actor: usize) -> u32 {
+pub unsafe fn monty_mole_manhole_construct_actor_177_at_spawn_pos_80abe0b0(actor: usize) -> u32 {
     let mole = DaEnManholeChoropu::at(actor);
     let fbase = FBase::at(actor);
     let mut translation = GuestLocal::new([0u32; 3]);
@@ -1772,7 +1772,7 @@ pub unsafe fn fn_80abe0b0(actor: usize) -> u32 {
 /// medium - every read and store is literal; the constant offset triple and
 /// the child field roles are inferred, and the second `0x8016F130` extraction
 /// is unused in the export.
-pub unsafe fn fn_80abe130(actor: usize, offset: usize) {
+pub unsafe fn monty_mole_manhole_place_child_and_set_its_speed_80abe130(actor: usize, offset: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1866,7 +1866,7 @@ pub unsafe fn fn_80abe130(actor: usize, offset: usize) {
 /// - `actor`: the manhole choropu actor.
 ///
 /// # Side effects
-/// Calls [`fn_80abe130`] with the `0x80B300F4`, `0x80B30120`, `0x80B30124`
+/// Calls [`monty_mole_manhole_place_child_and_set_its_speed_80abe130`] with the `0x80B300F4`, `0x80B30120`, `0x80B30124`
 /// words.
 ///
 /// # Safety
@@ -1874,13 +1874,13 @@ pub unsafe fn fn_80abe130(actor: usize, offset: usize) {
 ///
 /// # Confidence
 /// high - the two identical local triples and the single call are literal.
-pub unsafe fn fn_80abe2d0(actor: usize) {
+pub unsafe fn monty_mole_manhole_place_child_with_const_speed_80abe2d0(actor: usize) {
     let mut offset = GuestLocal::new([
         ro_u32(F_0),
         platform::read_u32(rel(W120_DAT_80B30120)),
         platform::read_u32(rel(W120_DAT_80B30124)),
     ]);
-    platform::in_frame(rel(0x80AB_E130u32), || fn_80abe130(actor, offset.as_mut_ptr() as usize));
+    platform::in_frame(rel(0x80AB_E130u32), || monty_mole_manhole_place_child_and_set_its_speed_80abe130(actor, offset.as_mut_ptr() as usize));
 }
 
 /// Positions the child with an offset chosen from the sign of the actor's X speed.
@@ -1894,7 +1894,7 @@ pub unsafe fn fn_80abe2d0(actor: usize) {
 /// - `actor`: the manhole choropu actor.
 ///
 /// # Side effects
-/// Calls [`fn_80abe130`] with `+0xE8` `== 0`, `> 0` or `< 0` selecting the
+/// Calls [`monty_mole_manhole_place_child_and_set_its_speed_80abe130`] with `+0xE8` `== 0`, `> 0` or `< 0` selecting the
 /// `+0x30` word and the x partner; the z word is always
 /// `0x80B30124` (`2.0`).
 ///
@@ -1904,7 +1904,7 @@ pub unsafe fn fn_80abe2d0(actor: usize) {
 /// # Confidence
 /// high - the three-way compare and the three constant words are literal; the
 /// export's fourth local is a dead stack store.
-pub unsafe fn fn_80abe320(actor: usize) {
+pub unsafe fn monty_mole_manhole_place_child_with_speed_by_speed_x_sign_80abe320(actor: usize) {
     let body = DBaseActor::at(actor);
     let height = body.speed().x();
     let zero = ro_f32(F_0);
@@ -1922,7 +1922,7 @@ pub unsafe fn fn_80abe320(actor: usize) {
         y = platform::read_u32(rel(W120_DAT_80B30120));
     }
     let offset = GuestLocal::new([x, y, platform::read_u32(rel(W120_DAT_80B30124))]);
-    platform::in_frame(rel(0x80AB_E130u32), || fn_80abe130(actor, offset.as_ptr() as usize));
+    platform::in_frame(rel(0x80AB_E130u32), || monty_mole_manhole_place_child_and_set_its_speed_80abe130(actor, offset.as_ptr() as usize));
 }
 
 /// Spawns effect 0x174 (plus the side) at the hand matrix's translation, records the actor as its
@@ -1948,7 +1948,7 @@ pub unsafe fn fn_80abe320(actor: usize) {
 /// # Confidence
 /// medium - the translation, the side-dependent id and the owner store are
 /// literal; the two effect ids have no established meaning.
-pub unsafe fn fn_80abe3c0(actor: usize) -> u32 {
+pub unsafe fn monty_mole_manhole_construct_actor_174_at_hand_with_side_param_80abe3c0(actor: usize) -> u32 {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let fbase = FBase::at(actor);
@@ -1995,7 +1995,7 @@ pub unsafe fn fn_80abe3c0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and the two stores are the whole body.
-pub unsafe fn fn_80abe450(actor: usize, value: u32) {
+pub unsafe fn monty_mole_manhole_set_child_flag_434_and_word_454_80abe450(actor: usize, value: u32) {
     let mole = DaEnManholeChoropu::at(actor);
     let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, mole.spawned_id()) as usize;
     if child != 0 {
@@ -2030,7 +2030,7 @@ pub unsafe fn fn_80abe450(actor: usize, value: u32) {
 /// medium - the stores and the two offset triples are visible, but the export
 /// drops the arguments of `0x801C0BD0` in the `value == 0` branch and its
 /// stack locals are the recovered arguments.
-pub unsafe fn fn_80abe4a0(actor: usize, value: u32, mode: i32) {
+pub unsafe fn monty_mole_manhole_place_child_from_hand_80abe4a0(actor: usize, value: u32, mode: i32) {
     let mole = DaEnManholeChoropu::at(actor);
     let body = DBaseActor::at(actor);
     let child = call1(F_MANAGER_SEARCH_BASE_BY_ID, mole.spawned_id()) as usize;
@@ -2130,7 +2130,7 @@ pub unsafe fn fn_80abe4a0(actor: usize, value: u32, mode: i32) {
 /// medium - the one-sided comparison and the store are literal; the export
 /// computes a `+0xAC + table[side]` local it never reads, and
 /// `0x8042C1A0` is a `main.dol` byte table whose contents are not established.
-pub unsafe fn fn_80abe630(actor: usize) {
+pub unsafe fn monty_mole_manhole_try_copy_target_center_80abe630(actor: usize) {
     let mole = DaEnManholeChoropu::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);

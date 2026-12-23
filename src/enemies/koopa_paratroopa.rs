@@ -2,7 +2,7 @@
 //! Its four registered states are UDfly (up-down flight), LRfly (left-right flight), PataJ (dive) and PataJTurn (jump turn); register_pata_states names them.
 //! The state word is 4 in UDfly, 3 in LRfly and 2 in the dive; each state's init function sets it.
 //! Models: a body model with the flyA clip and skl_root_shell node, plus a wing model with the wing_pata clip, each with an animation holder.
-//! Per-frame code: da_en_pata_execute_state_u_dfly (UDfly), da_en_pata_execute_state_l_rfly (LRfly), da_en_pata_execute_state_pata_j (dive) and da_en_pata_execute_state_pata_j_turn (jump turn); the speed steps are fn_80ae22c0, fn_80ae2330, fn_80ae23a0 and fn_80ae2410, and the wing swing is fn_80ae2250.
+//! Per-frame code: da_en_pata_execute_state_u_dfly (UDfly), da_en_pata_execute_state_l_rfly (LRfly), da_en_pata_execute_state_pata_j (dive) and da_en_pata_execute_state_pata_j_turn (jump turn); the speed steps are koopa_paratroopa_step_speed_x_to_side_limit_80ae22c0, koopa_paratroopa_step_speed_x_to_zero_80ae2330, koopa_paratroopa_step_speed_y_to_side_limit_80ae23a0 and koopa_paratroopa_step_speed_y_to_zero_80ae2410, and the wing swing is koopa_paratroopa_bob_height_by_sine_80ae2250.
 //! Start at da_en_pata_execute_state_u_dfly and da_en_pata_execute_state_pata_j for the state logic, and at da_en_pata_c_class_init for construction.
 
 #![allow(unused_imports)]
@@ -67,8 +67,8 @@ pub unsafe fn da_en_pata_initialize_state_u_dfly(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
-    platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
-    platform::in_frame(rel(0x80AE_2570u32), || fn_80ae2570(
+    platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+    platform::in_frame(rel(0x80AE_2570u32), || koopa_paratroopa_set_clip_by_name_with_blend_80ae2570(
         ro_f32(F_1) as f64,
         this,
         rel(STR_WING_PATA) as u32,
@@ -127,13 +127,13 @@ pub unsafe fn da_en_pata_execute_state_u_dfly(this: usize) {
     if pata.effect_latch() != 0
         && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
         pata.set_effect_latch(0);
     }
 
     let phase = act.action_state();
     if phase == 1 {
-        fn_80ae23a0(this);
+        koopa_paratroopa_step_speed_y_to_side_limit_80ae23a0(this);
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
         let timer = pata.timer() - 1;
         pata.set_timer(timer as i16);
@@ -141,7 +141,7 @@ pub unsafe fn da_en_pata_execute_state_u_dfly(this: usize) {
             act.set_action_state(2);
         }
     } else if phase == 2 {
-        fn_80ae2410(this);
+        koopa_paratroopa_step_speed_y_to_zero_80ae2410(this);
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
         if body.speed().y() == ro_f32(F_0) {
             en.set_timer_0(0x1E);
@@ -182,8 +182,8 @@ pub unsafe fn da_en_pata_initialize_state_l_rfly(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
-    platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
-    platform::in_frame(rel(0x80AE_2570u32), || fn_80ae2570(
+    platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+    platform::in_frame(rel(0x80AE_2570u32), || koopa_paratroopa_set_clip_by_name_with_blend_80ae2570(
         ro_f32(F_1) as f64,
         this,
         rel(STR_WING_PATA) as u32,
@@ -249,13 +249,13 @@ pub unsafe fn da_en_pata_execute_state_l_rfly(this: usize) {
     if pata.effect_latch() != 0
         && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
         pata.set_effect_latch(0);
     }
 
     let phase = act.action_state();
     if phase == 1 {
-        fn_80ae22c0(this);
+        koopa_paratroopa_step_speed_x_to_side_limit_80ae22c0(this);
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
         let timer = pata.timer() - 1;
         pata.set_timer(timer as i16);
@@ -263,7 +263,7 @@ pub unsafe fn da_en_pata_execute_state_l_rfly(this: usize) {
             act.set_action_state(2);
         }
     } else if phase == 2 {
-        fn_80ae2330(this);
+        koopa_paratroopa_step_speed_x_to_zero_80ae2330(this);
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
         if body.speed().x() == ro_f32(F_0) {
             act.set_action_state(3);
@@ -307,8 +307,8 @@ pub unsafe fn da_en_pata_initialize_state_pata_j(this: usize) {
     let body = DBaseActor::at(this);
     let node = controller_slot(multi.state_mgr_addr() as usize, 0x2C);
     if object_has_name(node, rel(STATE_PATA_JTURN), 0x18) != 0 {
-        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
-        platform::in_frame(rel(0x80AE_2570u32), || fn_80ae2570(
+        platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        platform::in_frame(rel(0x80AE_2570u32), || koopa_paratroopa_set_clip_by_name_with_blend_80ae2570(
             ro_f32(F_1) as f64,
             this,
             rel(STR_WING_PATA) as u32,
@@ -375,13 +375,13 @@ pub unsafe fn da_en_pata_execute_state_pata_j(this: usize) {
     call1(D_EN_EN_BG_CHECK_WALL, this as u32);
 
     if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
-        platform::in_frame(rel(0x80AD_1010u32), || fn_80ad1010(this));
+        platform::in_frame(rel(0x80AD_1010u32), || koopa_troopa_spawn_landing_smoke_80ad1010(this));
         body.speed().set_y(ro_f32(F_3_563)); // 3.5625
     }
     if pata.effect_latch() != 0
         && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
         pata.set_effect_latch(0);
     }
 
@@ -434,7 +434,7 @@ pub unsafe fn da_en_pata_execute_state_pata_j_turn(this: usize) {
     if pata.effect_latch() != 0
         && call1(FANM_IS_STOP, pata.anm_addr()) != 0
     {
-        platform::in_frame(rel(0x80AD_0E40u32), || fn_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
+        platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(ro_f32(F_1) as f64, this, rel(STR_FLY_A) as u32, 0));
         pata.set_effect_latch(0);
     }
 
@@ -645,7 +645,7 @@ pub unsafe fn da_en_pata_draw_80ae19b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two dispatches are the whole function.
-pub unsafe fn forward_to_invoke_slot_80ae1a00(this: usize) {
+pub unsafe fn invoke_slot_10_on_wing_anm_and_model_80ae1a00(this: usize) {
     let pata = DaEnPata::at(this);
     invoke_slot(pata.wing_anm_addr() as usize, 0x10);
     invoke_slot(pata.wing_model_addr() as usize, 0x10);
@@ -672,13 +672,13 @@ pub unsafe fn forward_to_invoke_slot_80ae1a00(this: usize) {
 ///
 /// # Confidence
 /// high - the vector, the three matrix calls and the state guard are literal.
-pub unsafe fn fn_80ae1a50(this: usize) {
+pub unsafe fn koopa_paratroopa_update_model_and_wing_if_state_above_1_80ae1a50(this: usize) {
     let pata = DaEnPata::at(this);
-    platform::in_frame(rel(0x80AD_0440u32), || fn_80ad0440(this));
+    platform::in_frame(rel(0x80AD_0440u32), || koopa_troopa_rebuild_model_matrix_80ad0440(this));
     if pata.state() > 1 {
         let mut scratch = GuestLocal::new([0u8; 52]);
         let scale = GuestLocal::new([ro_f32(F_1); 3]);
-        platform::in_frame(rel(0x80AE_1CC0u32), || fn_80ae1cc0(this, scratch.as_mut_ptr() as usize));
+        platform::in_frame(rel(0x80AE_1CC0u32), || koopa_paratroopa_get_root_shell_node_world_mtx_80ae1cc0(this, scratch.as_mut_ptr() as usize));
         call2(
             SCN_LEAF_SET_LOCAL_MTX,
             pata.wing_model_addr(),
@@ -711,7 +711,7 @@ pub unsafe fn fn_80ae1a50(this: usize) {
 /// # Confidence
 /// medium - the lookup and the frame read are literal, but the `+0xC` field is
 /// only established as the node frame by the shape of its use.
-pub unsafe fn fn_80ae1cc0(this: usize, out: usize) {
+pub unsafe fn koopa_paratroopa_get_root_shell_node_world_mtx_80ae1cc0(this: usize, out: usize) {
     let pata = DaEnPata::at(this);
     let mut holder = GuestLocal::new([call1(BMDL_GET_RES_MDL, pata.model_addr())]);
     let node = call2(
@@ -747,13 +747,13 @@ pub unsafe fn fn_80ae1cc0(this: usize, out: usize) {
 /// # Confidence
 /// medium - the dispatch chain is literal; the two BSS records are named only
 /// by address because the export never prints their symbols.
-pub unsafe fn fn_80ae1d30(this: usize) {
+pub unsafe fn koopa_paratroopa_switch_to_j_if_jturn_else_turn_or_reverse_80ae1d30(this: usize) {
     let multi = DActorMultiState::at(this);
     let state = controller_slot(multi.state_mgr_addr() as usize, 0x28);
     if object_has_name(state, rel(STATE_PATA_JTURN), 0x14) != 0 {
         switch_state(this, rel(STATE_PATA_J));
     } else {
-        platform::in_frame(rel(0x80AD_07D0u32), || fn_80ad07d0(this));
+        platform::in_frame(rel(0x80AD_07D0u32), || koopa_troopa_switch_turn_to_walk_else_negate_speed_x_80ad07d0(this));
     }
 }
 
@@ -776,7 +776,7 @@ pub unsafe fn fn_80ae1d30(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
-pub unsafe fn fn_80ae22c0(this: usize) {
+pub unsafe fn koopa_paratroopa_step_speed_x_to_side_limit_80ae22c0(this: usize) {
     let pata = DaEnPata::at(this);
     let body = DBaseActor::at(this);
     let step = ro_f32(F_0_01563); // 0.015625
@@ -813,7 +813,7 @@ pub unsafe fn fn_80ae22c0(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
-pub unsafe fn fn_80ae2330(this: usize) {
+pub unsafe fn koopa_paratroopa_step_speed_x_to_zero_80ae2330(this: usize) {
     let pata = DaEnPata::at(this);
     let body = DBaseActor::at(this);
     let step = ro_f32(F_0_01563); // 0.015625
@@ -851,7 +851,7 @@ pub unsafe fn fn_80ae2330(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
-pub unsafe fn fn_80ae23a0(this: usize) {
+pub unsafe fn koopa_paratroopa_step_speed_y_to_side_limit_80ae23a0(this: usize) {
     let pata = DaEnPata::at(this);
     let body = DBaseActor::at(this);
     let step = ro_f32(F_0_01563); // 0.015625
@@ -888,7 +888,7 @@ pub unsafe fn fn_80ae23a0(this: usize) {
 ///
 /// # Confidence
 /// high - both branches, the step and the two clamps are literal.
-pub unsafe fn fn_80ae2410(this: usize) {
+pub unsafe fn koopa_paratroopa_step_speed_y_to_zero_80ae2410(this: usize) {
     let pata = DaEnPata::at(this);
     let body = DBaseActor::at(this);
     let step = ro_f32(F_0_01563); // 0.015625
@@ -931,7 +931,7 @@ pub unsafe fn fn_80ae2410(this: usize) {
 /// medium - the export prints `0x8023A0B0` with only the holder argument, but
 /// the caller passes the clip-name pointer in this slot and the lookup cannot
 /// work without it, so it is forwarded; that is the one inference here.
-pub unsafe fn fn_80ae2570(frame: f64, actor: usize, name: u32, flag: u32) {
+pub unsafe fn koopa_paratroopa_set_clip_by_name_with_blend_80ae2570(frame: f64, actor: usize, name: u32, flag: u32) {
     let clip = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0xA18) as u32, name)]);
     call4(
         ANM_CHR_SET_ANM,
@@ -1081,7 +1081,7 @@ pub unsafe fn s_f_state_id_da_en_pata_finalize_state(actor: usize, free: u32) {
 /// # Confidence
 /// high - the `lha`/`sth` round-trip, the one `qr3` widen, the `0xC00` step and
 /// the `1.5` amplitude are literal in the raw stream.
-pub unsafe fn fn_80ae2250(this: usize) {
+pub unsafe fn koopa_paratroopa_bob_height_by_sine_80ae2250(this: usize) {
     let pata = DaEnPata::at(this);
     let body = DBaseActor::at(this);
     let angle = pata.wing_angle();

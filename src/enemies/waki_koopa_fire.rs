@@ -285,7 +285,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct_8074b250(state: u
 /// high - the four compare/branch folds in the raw words are
 /// `left <= x`, `x < left + width + shift`, `y < top` and
 /// `top - height <= y`; `0x807CE598 = 0.0`, `0x807CE5E4 = 160.0` and the
-/// `+0x4 & 0xF == 1` guard are literal. The twin `fn_8074b770` uses the same
+/// `+0x4 & 0xF == 1` guard are literal. The twin `para_bomb_spawner_is_any_player_in_rect_8074b770` uses the same
 /// rectangle shape. The dead `lfs`/`stfs` spill block at `0x8074A524..0x8074A55C`
 /// (globals `0x80429E00+0x38..0x44`) is compiler residue and is omitted.
 pub unsafe fn waki_koopa_fire_point_in_trigger_8074a4f0(x: f32, y: f32, this: usize) -> u32 {

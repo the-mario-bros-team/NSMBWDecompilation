@@ -184,7 +184,7 @@ pub unsafe fn load_penguin_glasses_model_8073a360(actor: usize) {
 ///
 /// # Confidence
 /// high - the body is identical to [`delete_slide_state_8073a170`].
-pub unsafe fn fn_8073aa10(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_8073aa10(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

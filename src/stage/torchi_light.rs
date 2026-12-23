@@ -376,7 +376,7 @@ pub unsafe fn torchi_light_build_model(actor: usize) {
 /// high - the copy, the three install calls and every displacement are literal;
 /// the `0x80064AF0` argument pair (`0`, `1`) is copied from the instruction
 /// stream, and its meaning is the same unknown vector-adjust helper used by
-/// `fn_806b1970`.
+/// `kazan_rock_rebuild_model_transform_806b1970`.
 pub unsafe fn torchi_light_rebuild_model_transform(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
@@ -386,7 +386,7 @@ pub unsafe fn torchi_light_rebuild_model_transform(this: usize) {
     ]);
 
     // unknown: 0x80064AF0 adjusts the vector in place; here the second
-    // argument (rotation source in fn_806b1970) is the null pointer.
+    // argument (rotation source in kazan_rock_rebuild_model_transform_806b1970) is the null pointer.
     abi_call3!(
         0x8006_4AF0,
         position.as_mut_ptr() as u32,

@@ -508,7 +508,7 @@ pub unsafe fn create_kinopio_actor_8076c360(this: usize) -> u32 {
 /// # Confidence
 /// high - the short-circuit order, the `li r3,0` argument and the two branch
 /// conditions are literal.
-pub unsafe fn fn_8076d280() -> u32 {
+pub unsafe fn is_first_check_set_and_second_clear_8076d280() -> u32 {
     let mut ready = 0u32;
     if call0_ret(0x800F_C9C0) != 0 && abi_call1!(0x800F_CA20, 0) == 0 {
         ready = 1;
@@ -521,7 +521,7 @@ pub unsafe fn fn_8076d280() -> u32 {
 /// Allocates a `0xC`-byte descriptor (`0x802B9210`), constructs it with
 /// `0x800D6CC0(size, 4)`, stores the result at `+0x188` and enables it with
 /// `0x800D6DF0(handle, 1, 1, 1)`. Then binds the `character_SV` /
-/// `g3d/model.brres` pair through `0x800F6710`, and when [`fn_8076d280`]
+/// `g3d/model.brres` pair through `0x800F6710`, and when [`is_first_check_set_and_second_clear_8076d280`]
 /// reports the ship route ready, creates the `0x28F` graphics object with
 /// flag `0x10000` and stores it at `+0x1B8`.
 ///
@@ -570,7 +570,7 @@ pub unsafe fn create_kinopio_model_8076c4e0(this: usize) {
         crate::platform::rel(STR_CHARACTER_SV),
         1
     );
-    if crate::platform::in_frame(crate::platform::rel(0x8076_D280u32), || fn_8076d280()) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8076_D280u32), || is_first_check_set_and_second_clear_8076d280()) != 0 {
         let object = abi_call5!(0x800F_2A00, 0x28F, this, 0x1_0000, 0, 0);
         kinopio.set_unk_1b8((object) as i32);
     }

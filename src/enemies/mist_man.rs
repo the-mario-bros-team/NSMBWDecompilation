@@ -1,8 +1,8 @@
 //! daEnMistMan_c: the Mist Man enemy (huhu model, g3d/huhu.brres), based on dEn_c. Its file holds 31 functions and the actor block is 0xBE0 bytes.
 //! States: Wait (wait clip, da_en_mist_man_initialize_state_wait/da_en_mist_man_execute_state_wait), Mist_St (da_en_mist_man_initialize_state_mist_st/da_en_mist_man_execute_state_mist_st), Mist (da_en_mist_man_initialize_state_mist/da_en_mist_man_execute_state_mist), Mist_Ed (da_en_mist_man_initialize_state_mist_ed/da_en_mist_man_execute_state_mist_ed).
 //! Death and damage states: FumiDmg (dead_01, da_en_mist_man_initialize_state_fumi_dmg/da_en_mist_man_execute_state_fumi_dmg), Vanish (dead_02, da_en_mist_man_initialize_state_vanish/da_en_mist_man_execute_state_vanish), IceBreak (dead_02 second entry, da_en_mist_man_initialize_state_ice_break/da_en_mist_man_execute_state_ice_break).
-//! Breath, haze and float effects are EGG::Effect sub-objects on the actor; the death record at +0x414 is filled by fn_80ac8850, fn_80ac8980 or fn_80ac8a90.
-//! Start at da_en_mist_man_create_80ac8140 (entry, enters Mist), da_en_mist_man_c_class_init (construction) and fn_80ac82b0 (resources).
+//! Breath, haze and float effects are EGG::Effect sub-objects on the actor; the death record at +0x414 is filled by mist_man_fill_death_record_scaled_speed_80ac8850, mist_man_fill_death_record_kind_80ac8980 or mist_man_fill_death_record_no_kind_80ac8a90.
+//! Start at da_en_mist_man_create_80ac8140 (entry, enters Mist), da_en_mist_man_c_class_init (construction) and mist_man_load_model_and_anims_80ac82b0 (resources).
 
 #![allow(unused_imports)]
 
@@ -82,7 +82,7 @@ const F_NEG_0_1875_2: usize = 0x80B3_056C;
 /// high - the name word, the rate and the timer value are literal.
 pub unsafe fn da_en_mist_man_initialize_state_wait(this: usize) {
     let mist = DaEnMistMan::at(this);
-    platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
+    platform::in_frame(rel(0x80AC_9020u32), || mist_man_play_chr_anim_80ac9020(
         ro_f32(F_5) as f64,
         this,
         rel(STR_WAIT) as u32,
@@ -202,7 +202,7 @@ pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
 /// restored from the `0.0` constant the sibling entries use.
 pub unsafe fn da_en_mist_man_initialize_state_mist_st(this: usize) {
     let body = DBaseActor::at(this);
-    platform::in_frame(rel(0x80AC_9230u32), || fn_80ac9230(ro_f32(F_0) as f64, this));
+    platform::in_frame(rel(0x80AC_9230u32), || mist_man_play_attack_st_clip_80ac9230(ro_f32(F_0) as f64, this));
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
     body.speed().set_y(zero);
@@ -247,7 +247,7 @@ pub unsafe fn da_en_mist_man_initialize_state_mist(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    platform::in_frame(rel(0x80AC_92A0u32), || fn_80ac92a0(ro_f32(F_0) as f64, this));
+    platform::in_frame(rel(0x80AC_92A0u32), || mist_man_play_attack_md_clip_80ac92a0(ro_f32(F_0) as f64, this));
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
     body.speed().set_y(zero);
@@ -278,7 +278,7 @@ pub unsafe fn da_en_mist_man_initialize_state_mist(this: usize) {
 /// from the `0.0` constant.
 pub unsafe fn da_en_mist_man_initialize_state_mist_ed(this: usize) {
     let body = DBaseActor::at(this);
-    platform::in_frame(rel(0x80AC_9310u32), || fn_80ac9310(ro_f32(F_0) as f64, this));
+    platform::in_frame(rel(0x80AC_9310u32), || mist_man_play_attack_ed_clip_80ac9310(ro_f32(F_0) as f64, this));
     let zero = ro_f32(F_0);
     body.speed().set_x(zero);
     body.speed().set_y(zero);
@@ -309,7 +309,7 @@ pub unsafe fn da_en_mist_man_initialize_state_fumi_dmg(this: usize) {
     let mist = DaEnMistMan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
+    platform::in_frame(rel(0x80AC_9020u32), || mist_man_play_chr_anim_80ac9020(
         ro_f32(F_0) as f64,
         this,
         rel(STR_DEAD_01) as u32,
@@ -408,13 +408,13 @@ pub unsafe fn da_en_mist_man_initialize_state_vanish(this: usize) {
     let en = DEn::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
+    platform::in_frame(rel(0x80AC_9020u32), || mist_man_play_chr_anim_80ac9020(
         ro_f32(F_0) as f64,
         this,
         rel(STR_DEAD_02) as u32,
         1,
     ));
-    platform::in_frame(rel(0x80AC_90B0u32), || fn_80ac90b0(this, rel(STR_DEAD_02) as u32, 1));
+    platform::in_frame(rel(0x80AC_90B0u32), || mist_man_play_mat_clr_anim_80ac90b0(this, rel(STR_DEAD_02) as u32, 1));
     mist.set_dead_flag(1);
 
     call1(vmethod(this, 0x60, 0x98), this as u32);
@@ -570,13 +570,13 @@ pub unsafe fn da_en_mist_man_initialize_state_ice_break(this: usize) {
     // observed 0x80ACA03C..0x80ACA080: both conversions pass the `li r29,0` zero
     // against the 0x43300000_80000000 bias at 0x80B30608, so the rate is 0.0.
     let rate = 0.0f64;
-    platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
+    platform::in_frame(rel(0x80AC_9020u32), || mist_man_play_chr_anim_80ac9020(
         ro_f32(F_0) as f64,
         this,
         rel(STR_DEAD_02) as u32,
         1,
     ));
-    platform::in_frame(rel(0x80AC_90B0u32), || fn_80ac90b0(this, rel(STR_DEAD_02) as u32, 1));
+    platform::in_frame(rel(0x80AC_90B0u32), || mist_man_play_mat_clr_anim_80ac90b0(this, rel(STR_DEAD_02) as u32, 1));
     call2_f64(FANM_SET_FRAME, rate, mist.anim_addr());
     call3_f64(ANM_MAT_CLR_SET_FRAME, rate, mist.mat_clr_addr(), 0);
 
@@ -809,7 +809,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     if previous_yaw.wrapping_mul(yaw) <= 0 {
         // observed: the frame 0x80168080 returns is still in f1 for 0x80AC9230.
         let frame = call1_ret_f32(BANM_GET_FRAME, mist.anim_addr());
-        platform::in_frame(rel(0x80AC_9230u32), || fn_80ac9230(frame as f64, this));
+        platform::in_frame(rel(0x80AC_9230u32), || mist_man_play_attack_st_clip_80ac9230(frame as f64, this));
     }
     if call1(FANM_IS_STOP, mist.anim_addr()) != 0 {
         w130_state_call(this, rel(STATE_MIST));
@@ -886,7 +886,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_ed(this: usize) {
     if product <= 0 {
         // observed: the frame is still in f1 for 0x80AC9310.
         let frame = call1_ret_f32(BANM_GET_FRAME, mist.anim_addr());
-        platform::in_frame(rel(0x80AC_9310u32), || fn_80ac9310(frame as f64, this));
+        platform::in_frame(rel(0x80AC_9310u32), || mist_man_play_attack_ed_clip_80ac9310(frame as f64, this));
     }
 
     if call1(FANM_IS_STOP, mist.anim_addr()) != 0 {
@@ -945,7 +945,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     if (previous as i32).wrapping_mul(angle as i32) <= 0 {
         // observed: the frame is still in f1 for 0x80AC92A0.
         let frame = call1_ret_f32(BANM_GET_FRAME, mist.anim_addr());
-        platform::in_frame(rel(0x80AC_92A0u32), || fn_80ac92a0(frame as f64, this));
+        platform::in_frame(rel(0x80AC_92A0u32), || mist_man_play_attack_md_clip_80ac92a0(frame as f64, this));
     }
 
     // The original's stack slots: `r1 + 8`, `r1 + 0x1C` and `r1 + 0x10`.
@@ -1148,7 +1148,7 @@ pub unsafe fn da_en_mist_man_create_80ac8140(this: usize) -> u32 {
 /// # Confidence
 /// high - both resource names, both node words and every holder offset are
 /// literal.
-pub unsafe fn fn_80ac82b0(this: usize) {
+pub unsafe fn mist_man_load_model_and_anims_80ac82b0(this: usize) {
     let mist = DaEnMistMan::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1254,7 +1254,7 @@ pub unsafe fn fn_80ac82b0(this: usize) {
 ///
 /// # Side effects
 /// Writes the `+0x7C` matrix, `+0xDC..+0xE4`, and the three snapshot vectors
-/// through [`fn_80ac8f70`].
+/// through [`mist_man_update_breath_float_haze_positions_80ac8f70`].
 ///
 /// # Safety
 /// `this` and the `+0x544` holder must be live.
@@ -1262,7 +1262,7 @@ pub unsafe fn fn_80ac82b0(this: usize) {
 /// # Confidence
 /// high - every call and store is literal; the setter order is the export's
 /// own and matches the convention used by [`da_en_gura_yuka_draw`].
-pub unsafe fn fn_80ac84d0(this: usize) {
+pub unsafe fn mist_man_rebuild_matrix_and_scale_80ac84d0(this: usize) {
     let body = DBaseActor::at(this);
     let mut position = GuestLocal::new([
         body.pos().x(),
@@ -1330,7 +1330,7 @@ pub unsafe fn fn_80ac84d0(this: usize) {
 /// # Confidence
 /// medium - all fifteen words and both calls are literal; the meaning of the
 /// six trailing zeros is not established by the export.
-pub unsafe fn fn_80ac8640(this: usize) -> u32 {
+pub unsafe fn mist_man_create_ice_at_position_80ac8640(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     let mut block = GuestLocal::new([0u32; 15]);
     block[0] = 1;
@@ -1382,7 +1382,7 @@ pub unsafe fn fn_80ac8640(this: usize) -> u32 {
 /// # Confidence
 /// medium - every store and the two callees are literal; the record field
 /// roles follow [`da_en_mecha_koopa_hit_callback_shell`], which builds the same layout.
-pub unsafe fn fn_80ac8980(this: usize, other: usize, kind: u32) {
+pub unsafe fn mist_man_fill_death_record_kind_80ac8980(this: usize, other: usize, kind: u32) {
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
     let side = call2_f64_f64(
@@ -1428,7 +1428,7 @@ pub unsafe fn fn_80ac8980(this: usize, other: usize, kind: u32) {
 /// # Confidence
 /// medium - every store and the two callees are literal; the record field
 /// roles follow [`da_en_mecha_koopa_hit_callback_shell`].
-pub unsafe fn fn_80ac8a90(this: usize, other: usize) {
+pub unsafe fn mist_man_fill_death_record_no_kind_80ac8a90(this: usize, other: usize) {
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
     let side = call2_f64_f64(
@@ -1473,7 +1473,7 @@ pub unsafe fn fn_80ac8a90(this: usize, other: usize) {
 /// # Confidence
 /// medium - every call is literal; that `0x8016F130` keeps only the position
 /// triple is taken from its `main.dol` export.
-pub unsafe fn fn_80ac8f70(this: usize) {
+pub unsafe fn mist_man_update_breath_float_haze_positions_80ac8f70(this: usize) {
     let mist = DaEnMistMan::at(this);
     call1(BMDL_GET_RES_MDL, (this + 0x544) as u32);
 
@@ -1540,7 +1540,7 @@ pub unsafe fn fn_80ac8f70(this: usize) {
 /// # Confidence
 /// medium - every call is literal; the name argument of `0x8023A0B0` is
 /// dropped by the export and recovered from the unused `param_3`.
-pub unsafe fn fn_80ac9020(rate: f64, this: usize, node_name: u32, flags: u32) {
+pub unsafe fn mist_man_play_chr_anim_80ac9020(rate: f64, this: usize, node_name: u32, flags: u32) {
     let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, node_name);
     let mut node_word = GuestLocal::new([node]);
     call4(
@@ -1585,7 +1585,7 @@ pub unsafe fn fn_80ac9020(rate: f64, this: usize, node_name: u32, flags: u32) {
 /// # Confidence
 /// medium - every call is literal; the name argument of `0x8023A190` is
 /// dropped by the export and recovered from the unused `param_2`.
-pub unsafe fn fn_80ac90b0(this: usize, node_name: u32, flags: u32) {
+pub unsafe fn mist_man_play_mat_clr_anim_80ac90b0(this: usize, node_name: u32, flags: u32) {
     let mist = DaEnMistMan::at(this);
     let anim = call2(RES_FILE_GET_RES_ANM_CLR, (this + 0x540) as u32, node_name);
     let mut anim_word = GuestLocal::new([anim]);
@@ -1632,8 +1632,8 @@ pub unsafe fn fn_80ac90b0(this: usize, node_name: u32, flags: u32) {
 /// # Confidence
 /// medium - the table, the index expression and both calls are literal; the
 /// `f64` rate is dropped from the Ghidra call site and restored by the caller.
-pub unsafe fn fn_80ac9230(rate: f64, this: usize) {
-    platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
+pub unsafe fn mist_man_play_attack_st_clip_80ac9230(rate: f64, this: usize) {
+    platform::in_frame(rel(0x80AC_9020u32), || mist_man_play_chr_anim_80ac9020(
         ro_f32(F_6) as f64,
         this,
         platform::read_u32(rel(W102_ATTACK_ST) + w102_attack_index(this)),
@@ -1661,10 +1661,10 @@ pub unsafe fn fn_80ac9230(rate: f64, this: usize) {
 /// `this` must be a live actor with bound animation holders.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80ac9230`] except for the table and the `0`
+/// medium - identical to [`mist_man_play_attack_st_clip_80ac9230`] except for the table and the `0`
 /// flag.
-pub unsafe fn fn_80ac92a0(rate: f64, this: usize) {
-    platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
+pub unsafe fn mist_man_play_attack_md_clip_80ac92a0(rate: f64, this: usize) {
+    platform::in_frame(rel(0x80AC_9020u32), || mist_man_play_chr_anim_80ac9020(
         ro_f32(F_6) as f64,
         this,
         platform::read_u32(rel(W102_ATTACK_MD) + w102_attack_index(this)),
@@ -1692,9 +1692,9 @@ pub unsafe fn fn_80ac92a0(rate: f64, this: usize) {
 /// `this` must be a live actor with bound animation holders.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80ac9230`] except for the table.
-pub unsafe fn fn_80ac9310(rate: f64, this: usize) {
-    platform::in_frame(rel(0x80AC_9020u32), || fn_80ac9020(
+/// medium - identical to [`mist_man_play_attack_st_clip_80ac9230`] except for the table.
+pub unsafe fn mist_man_play_attack_ed_clip_80ac9310(rate: f64, this: usize) {
+    platform::in_frame(rel(0x80AC_9020u32), || mist_man_play_chr_anim_80ac9020(
         ro_f32(F_6) as f64,
         this,
         platform::read_u32(rel(W102_ATTACK_ED) + w102_attack_index(this)),
@@ -1887,7 +1887,7 @@ pub unsafe fn s_f_state_id_da_en_mist_man_finalize_state(param_1: u32, param_2: 
 /// but `docs/SPEC_WAVE149_ENEMIES.md` attributes the speed to `this+0xE8`; the
 /// raw stream (`lfs f0,0xE8(r28)`, `r28 = r4`) reads `other+0xE8`, which is what
 /// this body does.
-pub unsafe fn fn_80ac8850(this: usize, other: usize, param: u32, scale: f32) {
+pub unsafe fn mist_man_fill_death_record_scaled_speed_80ac8850(this: usize, other: usize, param: u32, scale: f32) {
     let en = DEn::at(this);
     let body = DBaseActor::at(this);
     // observed: f1 = this.x + this.vx, f2 = other.x + other.vx.

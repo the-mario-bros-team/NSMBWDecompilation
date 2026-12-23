@@ -26358,7 +26358,7 @@ pub unsafe fn pump_state_manager_while_idle_8015fae0(state: usize) {
 ///
 /// In plain English: ask `descriptor`'s `+0x0C` query whether it is busy; when
 /// it replies zero, store it at `+0x14`, run the object's `+0x3C` slot (slot
-/// 13, [`forward_to_vcall0_8015fdf0`]) and set the `+0x0F` repeat byte.
+/// 13, [`finalize_then_initialize_state_8015fdf0`]) and set the `+0x0F` repeat byte.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8015FC10`.
@@ -26468,7 +26468,7 @@ pub unsafe fn store_value_80012880(state: usize) {
 ///
 /// # Confidence
 /// high - the load offset is literal.
-pub unsafe fn get_field_0_800128a0(state: usize) -> u32 {
+pub unsafe fn get_field_20_800128a0(state: usize) -> u32 {
     read_word(state, 0x20)
 }
 
@@ -26503,7 +26503,7 @@ pub unsafe fn get_field_0_800128a0(state: usize) -> u32 {
 /// # Confidence
 /// high - the load offset is literal; the holder role comes from
 /// [`acquire_descriptor_8015fc10`] and [`crate::game::task::state_object_init`].
-pub unsafe fn get_field_0_800128c0(state: usize) -> u32 {
+pub unsafe fn get_field_14_800128c0(state: usize) -> u32 {
     read_word(state, 0x14)
 }
 
@@ -26538,7 +26538,7 @@ pub unsafe fn get_field_0_800128c0(state: usize) -> u32 {
 /// # Confidence
 /// high - the load offset is literal; [`s_state_method_initialize_state_method`] publishes `+0x14` here
 /// and [`s_state_method_finalize_state_method`] copies it to `+0x18`.
-pub unsafe fn get_field_0_800128e0(state: usize) -> u32 {
+pub unsafe fn get_field_1c_800128e0(state: usize) -> u32 {
     read_word(state, 0x1C)
 }
 
@@ -26573,7 +26573,7 @@ pub unsafe fn get_field_0_800128e0(state: usize) -> u32 {
 /// # Confidence
 /// high - the load offset is literal; the base constructor seeds `+0x18` with
 /// `0x80377A04` and [`s_state_method_finalize_state_method`] replaces it with `+0x1C`.
-pub unsafe fn get_field_0_80012900(state: usize) -> u32 {
+pub unsafe fn get_field_18_80012900(state: usize) -> u32 {
     read_word(state, 0x18)
 }
 
@@ -26584,7 +26584,7 @@ pub unsafe fn get_field_0_80012900(state: usize) -> u32 {
 /// Builds the enter-step result object and publishes it at `+0x20`.
 ///
 /// In plain English: fetch the attached holder through the object's `+0x24`
-/// slot (slot 7, [`get_field_0_800128c0`]), pass it to the `+0x08` interface's `+0x0C`
+/// slot (slot 7, [`get_field_14_800128c0`]), pass it to the `+0x08` interface's `+0x0C`
 /// slot, store the returned object at `+0x20`, run that object's `+0x0C` slot
 /// and report success (`1`).
 ///
@@ -26760,7 +26760,7 @@ pub unsafe fn finalize_and_dispose_state_8015fd90(state: usize) {
 ///
 /// # Confidence
 /// high - the two offsets, the order and the receiver reload are literal.
-pub unsafe fn forward_to_vcall0_8015fdf0(state: usize) {
+pub unsafe fn finalize_then_initialize_state_8015fdf0(state: usize) {
     let _ = vcall0(state, 0x14);
     let _ = vcall0(state, 0x0C);
 }

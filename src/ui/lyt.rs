@@ -17678,7 +17678,7 @@ pub unsafe fn write_value_801850d0(text_box: usize, index: u32, source: usize) {
 ///
 /// # Confidence
 /// high - two `rlwinm` masks, one add and one byte load.
-pub unsafe fn get_addr_d8_80185110(text_box: usize, index: u32) -> u8 {
+pub unsafe fn get_byte_d8_80185110(text_box: usize, index: u32) -> u8 {
     let offset = (((index & 0x7FFF_FFFC) >> 1) + (index & 3)) as usize;
     read_u8(text_box + 0xD8 + offset)
 }
@@ -17692,7 +17692,7 @@ pub unsafe fn get_addr_d8_80185110(text_box: usize, index: u32) -> u8 {
 ///
 /// # Arguments
 /// * `text_box` - pane owning the table.
-/// * `index` - packed entry index, decoded like [`get_addr_d8_80185110`].
+/// * `index` - packed entry index, decoded like [`get_byte_d8_80185110`].
 /// * `value` - byte stored at `+0xD8 + offset`.
 ///
 /// # Returns
@@ -17992,7 +17992,7 @@ pub unsafe fn check_group_lookup_missing_80194e70(manager: u32, first: u32, seco
 ///   `0x80194F20` body starts immediately.
 /// - table evidence: word `0x8032DFA8`, slot 35; slot 14 (`0x8032DF54`) is
 ///   `0x80197230`, `addi r3,r3,-248; b 0x80194EB0`.
-/// - observed: same body as [`view_resolve_target_then_lookup_270_802d4530`] in
+/// - observed: same body as [`resolve_id_then_prepare_sound_802d4530`] in
 ///   `src/resource/archive.rs` except that the group table is reached through
 ///   the manager's `+0x5BC` word instead of a view `+0x4C4`.
 ///
@@ -18203,7 +18203,7 @@ pub unsafe fn check_group_lookup_b270_80195210(manager: u32, first: u32, second:
 ///
 /// # Confidence
 /// high - byte-identical to [`check_group_lookup_b270_80195210`].
-pub unsafe fn check_window_group_lookup_absent_80195250(manager: u32, first: u32, second: u32) -> u32 {
+pub unsafe fn check_sound_group_lookup_absent_80195250(manager: u32, first: u32, second: u32) -> u32 {
     let window_manager = LytWindowManager::at(manager as usize);
     let table = window_manager.unk_5bc().wrapping_add(0x0C);
     let result = platform::call4(FN_8027B270_D273, table, first, second, 0);

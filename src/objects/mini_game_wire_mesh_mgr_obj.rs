@@ -1339,7 +1339,7 @@ pub unsafe fn register_wire_mesh_mgr_states_806fed80() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806ff180(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806ff180(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1948,7 +1948,7 @@ pub unsafe fn reset_wire_mesh_mgr_state_806fcdf0(this: usize) -> u32 {
 /// high - word-for-word the merged [`destroy_member_then_free_when_flagged_806357e0`] plus one dead `beq` at
 /// `0x806FCCC4` (the compiler's duplicated `this == 0` test), which is not
 /// modelled because `cr0` still holds the first test's result there.
-pub unsafe fn fn_806fcca0(this: usize, free: i32) -> usize {
+pub unsafe fn destruct_member_and_free_when_flagged_806fcca0(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: `addic. r3,r3,24` at 0x806FCCC8 folds the sub-object into
         // the same null test; the guard is kept as the twin writes it.
@@ -1985,9 +1985,9 @@ pub unsafe fn fn_806fcca0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the two guards and the single call are literal, and the release
 /// helper receives entry `r3` (the only `r3` write is `or r31,r3,r3`).
-pub unsafe fn fn_806fcc60(this: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806fcc60(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
-        // observed: byte-for-byte twin of `fn_80651350`; only the `bl`
+        // observed: byte-for-byte twin of `free_when_flagged_80651350`; only the `bl`
         // displacement differs (`0x4BBBC5FD` here, `0x4BC67F0D` there).
         abi_call1!(0x802B_9280, this);
     }
@@ -2015,9 +2015,9 @@ pub unsafe fn fn_806fcc60(this: usize, free: i32) -> usize {
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`fn_806fcc60`] except the `bl` displacement
+/// high - identical to [`free_when_flagged_806fcc60`] except the `bl` displacement
 /// (`0x4BBBC4ED`), so it is a sibling table entry, not a relocated copy.
-pub unsafe fn fn_806fcd70(this: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806fcd70(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -2045,9 +2045,9 @@ pub unsafe fn fn_806fcd70(this: usize, free: i32) -> usize {
 /// `this` must be null or a live allocation owned by the calling allocator.
 ///
 /// # Confidence
-/// high - identical to [`fn_806fcc60`] except the `bl` displacement
+/// high - identical to [`free_when_flagged_806fcc60`] except the `bl` displacement
 /// (`0x4BBBC4AD`).
-pub unsafe fn fn_806fcdb0(this: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806fcdb0(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }

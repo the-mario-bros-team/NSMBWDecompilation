@@ -7055,7 +7055,7 @@ pub unsafe fn step_toad_help_course_select_800fcbb0() -> u32 {
 /// # Confidence
 /// high - every call, slot, argument and stack offset is literal; the
 /// descriptor/matrix sizes come from `0x802CDD00` and `0x802540B0`.
-pub unsafe fn draw_model_shadow_volume_800f2530(this: u32) {
+pub unsafe fn calc_shadow_volume_model_800f2530(this: u32) {
     let base = this as usize;
     let base_view = Obj800f2530::at(base);
     let descriptor = platform::GuestLocal::at_frame_unwritten(0x10, [0u32; 4]);
@@ -10313,7 +10313,7 @@ pub unsafe fn lay_out_nodes_800e98f0(this: u32) {
 /// # Confidence
 /// medium - calls, stores and loop guards are literal; the controller roles
 /// are inferred from the slot offsets and the `+0x40`/`+0x44` pair.
-pub unsafe fn find_line_y_at_x_800c12f0(this: u32, target: f32, step: f32) -> f32 {
+pub unsafe fn advance_line_until_x_800c12f0(this: u32, target: f32, step: f32) -> f32 {
     let obj800c12f0 = Obj800c12f0::at(this as usize);
     let restore = obj800c12f0.restore_value();
     let magnitude = step.abs();
@@ -10396,7 +10396,7 @@ pub unsafe fn find_line_y_at_x_800c12f0(this: u32, target: f32, step: f32) -> f3
 /// # Confidence
 /// medium - calls, offsets, constants and loop bounds are literal; the
 /// vertex-strip meaning is inferred from the `0x800E2D00` shape.
-pub unsafe fn update_spline_ring_points_800cb230(this: u32) {
+pub unsafe fn update_ring_strip_800cb230(this: u32) {
     let obj800cb230 = Obj800cb230::at(this as usize);
     let mut vertices = platform::GuestLocal::new([0u32; 30]);
     platform::call5(
@@ -13030,7 +13030,7 @@ pub unsafe fn record_level_completion_800fb9e0(is_secret: u32, is_super_guide: u
 ///
 /// # Confidence
 /// high - the two loads, two stores and the return are literal; `+0x40`/`+0x44`
-/// are the point pair of this line object per `change_line_state_by_left_unit_800c1580` and `find_line_y_at_x_800c12f0`.
+/// are the point pair of this line object per `change_line_state_by_left_unit_800c1580` and `advance_line_until_x_800c12f0`.
 pub unsafe fn copy_line_point_800c12d0(this: usize, source: usize) {
     let obj800c12d0 = Obj800c12d0::at(this);
     let x = crate::platform::read_f32(source);
@@ -13158,7 +13158,7 @@ pub unsafe fn forward_to_800cb810_800cb7e0(this: u32) -> u32 {
 /// high - every register move and the branch target are literal; the manager
 /// identity and the `0x120E` mode byte come from the callee's own use of
 /// `index * 944` and from its callers.
-pub unsafe fn forward_manager_mode_800d0010(this: u32, a: u32, b: u32) {
+pub unsafe fn init_record_cursor_for_current_index_800d0010(this: u32, a: u32, b: u32) {
     let manager = crate::platform::read_u32(0x8042_A1C8);
     let manager_view = Obj800d0100::at(manager as usize);
     let mode = manager_view.index() as u32;

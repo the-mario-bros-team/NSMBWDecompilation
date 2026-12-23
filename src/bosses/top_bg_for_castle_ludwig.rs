@@ -281,7 +281,7 @@ pub unsafe fn write_world_transform_80742f70(actor: usize) {
 /// `owner` must be live or `0`; `free` must match the allocation state.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_80742800`].
+/// high - byte-for-byte the same shape as [`destruct_and_free_when_flagged_80742800`].
 pub unsafe fn destroy_owner_80743260(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);

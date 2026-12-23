@@ -642,7 +642,7 @@ pub unsafe fn return_data_80353a64_80ac6c90() -> u32 {
 /// Walks the `+0x30` child chain while each child's vtable slot `+0xC` reports
 /// "not ready" and returns the parent of the first ready child.
 ///
-/// Byte-identical to [`fn_80ac45d0`].
+/// Byte-identical to [`mechakoopa_find_node_before_matching_link_80ac45d0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ac6d80` at `0x80AC6D80` (224 bytes)

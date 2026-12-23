@@ -171,7 +171,7 @@ pub unsafe fn load_kanban_arrow_806af450(actor: usize) {
 /// high - the guard, teardown and free test are literal. The class and state
 /// come from the single `daKanbanArrow_c::StateID_Wait` string at `0x807F4A1C`,
 /// which is the only name emitted for this vtable block.
-pub unsafe fn fn_806af740(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806af740(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

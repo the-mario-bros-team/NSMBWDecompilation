@@ -139,7 +139,7 @@ pub unsafe fn resolve_pole_position_marker_806f6a50(actor: usize) {
 ///
 /// # Confidence
 /// high - the guards and both callees are literal.
-pub unsafe fn fn_806f7280(this: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806f7280(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -375,7 +375,7 @@ pub unsafe fn class_init_806f6240() -> usize {
 ///
 /// # Confidence
 /// high - every offset, the `0x80064AF0(position, angles, 1)` call and the
-/// setter order match the already-translated `fn_806b1970` idiom; no branch.
+/// setter order match the already-translated `kazan_rock_rebuild_model_transform_806b1970` idiom; no branch.
 pub unsafe fn update_mini_game_balloon_transform_806f6700(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),

@@ -4333,7 +4333,7 @@ pub unsafe fn sinit_d_a_fireball_base_cpp() {
 /// medium - the mask loop, the six arguments and the bit extraction are
 /// literal; the row-7 record role is `// inferred:` from
 /// [`crate::engine::display::d_quake_start_shock`].
-pub unsafe fn apply_effect_band_to_masked_players_800439b0(_unused: u32, players: u32) {
+pub unsafe fn start_quake_shock_for_masked_players_800439b0(_unused: u32, players: u32) {
     let mut bit = 1u32;
     let mut slot = 0i32;
     while slot < 4 {
@@ -8307,7 +8307,7 @@ pub(crate) const BURST_Z_B_8042BBB4_F: usize = 0x8042_BBB4;
 /// In plain English: walk the record list through `+0x04`, take the payload
 /// pointer from `+0x08`, and for every non-null payload unlink it from the
 /// anchor `0x80429D38` with `0x80160F60` and free it. It is the drain that
-/// pairs with [`clear_word_80066360`]'s head clear and [`hash_d824959_f_6_ac811_a5`]'s push.
+/// pairs with [`clear_global_pair_80429d38_80066360`]'s head clear and [`hash_d824959_f_6_ac811_a5`]'s push.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x800660C0`.
@@ -10828,7 +10828,7 @@ pub(crate) unsafe fn w282_acquire_tagged(table: u32, id: u32, tag: u32, paramete
 /// # Confidence
 /// high - the null gate, stride pair, release call and positive-flag free are
 /// literal and match the already-translated `snd_objct_cmn_map_dtor`.
-pub unsafe fn effect_record_destroy_80069a60(record: u32, flag: i32) -> u32 {
+pub unsafe fn destroy_sound_object_rows_and_free_80069a60(record: u32, flag: i32) -> u32 {
     if record != 0 {
         platform::call4(
             W282_VECTOR_DESTROY_802DCA98,
@@ -13128,7 +13128,7 @@ pub unsafe fn return_1_8001d210() -> u32 {
 /// # Original (untabled)
 /// - Address: `0x8001D200`, 8 B (`addi r3,r3,909`; `bclr`)
 /// - Table: slot 25 of `0x803084D0`, i.e. vtable offset `+0x6C`
-/// - Reach: `vcall(actor, 0x6C)`, e.g. from [`award_item_score_and_request_delete_80065880`] and `0x800441E0`
+/// - Reach: `vcall(actor, 0x6C)`, e.g. from [`award_score_and_request_delete_80065880`] and `0x800441E0`
 /// - Not in `functions.tsv`; no Ghidra export
 ///
 /// # Arguments
@@ -13310,7 +13310,7 @@ pub unsafe fn noop_8001d1e0() {}
 ///
 /// # Confidence
 /// high - three loads, three stores, no arithmetic.
-pub unsafe fn copy_scale_to_effect_vector_80065830(this: usize) {
+pub unsafe fn save_scale_to_370_80065830(this: usize) {
     let scale_x = DBaseActor::at(this as usize).scale().x();
     let scale_y = DBaseActor::at(this as usize).scale().y();
     let scale_z = DBaseActor::at(this as usize).scale().z();
@@ -13473,7 +13473,7 @@ pub unsafe fn return_1_80065870() -> u32 {
 /// medium - every load, add, call, branch and store is literal; the "score
 /// award" reading rests on the 200/1000 table, the shared score adder
 /// [`da_py_mng_add_score`] and the colour-row sentinel of `0x800B3540`.
-pub unsafe fn award_item_score_and_request_delete_80065880(this: usize, item: usize) -> u32 {
+pub unsafe fn award_score_and_request_delete_80065880(this: usize, item: usize) -> u32 {
     let state = DActor::at(this as usize).unk_37c();
     if state != 2 {
         let mut anchor = crate::platform::GuestLocal::new( [
@@ -19004,7 +19004,7 @@ pub unsafe fn fireball_frame_update_80040bd0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the `lwzu` receiver and the single slot are literal.
-pub unsafe fn forward_to_call_interface_slot0_80040d90(this: usize) -> u32 {
+pub unsafe fn call_member_3ec_slot_10_80040d90(this: usize) -> u32 {
     let _ = call_interface_slot0(this + 0x3EC, 0x10);
     1
 }
@@ -19037,7 +19037,7 @@ pub unsafe fn forward_to_call_interface_slot0_80040d90(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both offsets and the descriptor address are literal.
-pub unsafe fn forward_to_call_interface_slot_80040f10(this: usize) {
+pub unsafe fn call_slot_98_and_change_state_eat_in_80040f10(this: usize) {
     let _ = call_actor_slot1(this, 0x98);
     let _ = call_interface_slot(this + 0x394, 0x18, E268_STATE_DESC_EAT_IN as u32);
 }
@@ -19069,7 +19069,7 @@ pub unsafe fn forward_to_call_interface_slot_80040f10(this: usize) {
 ///
 /// # Confidence
 /// high - the slot and the constant are literal.
-pub unsafe fn forward_to_call_actor_slot1_80041360(this: usize) {
+pub unsafe fn call_slot_98_and_set_timer_40c_80041360(this: usize) {
     let _ = call_actor_slot1(this, 0x98);
     PlUnk80323d38::at(this).set_unk_40c(10);
 }
@@ -19468,7 +19468,7 @@ pub unsafe fn noop_80041340() {}
 ///
 /// # Original (untabled)
 /// - Address: `0x80041350`, 4 B (one `bclr`; twelve zero bytes up to
-///   `0x80041360`, [`forward_to_call_actor_slot1_80041360`])
+///   `0x80041360`, [`call_slot_98_and_set_timer_40c_80041360`])
 /// - Table: slot 64 of `0x80323D40`, i.e. vtable offset `+0x108`
 /// - Reach: `vcall(object, 0x108)` through the actor's `+0x60` vtable
 /// - Not in `functions.tsv`; no Ghidra export
@@ -19529,7 +19529,7 @@ pub unsafe fn noop_800413a0() {}
 /// zero-or-negative tick the body falls through to the unconditional
 /// `b 0x80162510`, the finish helper used by [`fireball_actor_start_80040960`].
 ///
-/// Slot 57 ([`forward_to_call_actor_slot1_80041360`]) arms this timer with `10`.
+/// Slot 57 ([`call_slot_98_and_set_timer_40c_80041360`]) arms this timer with `10`.
 ///
 /// # Original (untabled)
 /// - Address: `0x800413B0`, 20 B (`b 0x80162510` at `0x800413C0`; `bclr` at
@@ -19891,7 +19891,7 @@ pub unsafe fn run_hook_then_forward_probe_alt_80044bf0(this: usize) {
 // method array `0x80305344..0x803055E4`, installed at object `+0x60` by the
 // two `d_enemiesNP` constructors `0x80ACD9A0` and `0x80ACE540`.
 
-/// `0x80095950`: callback installed at `+0x184` by [`flip_variant_bytes_arm_callback_80044b90`]; the shared
+/// `0x80095950`: callback installed at `+0x184` by [`flip_side_and_reverse_speed_80044b90`]; the shared
 /// transform-commit handler.
 pub(crate) const F270_FN_80095950: usize = 0x8009_5950;
 
@@ -20018,7 +20018,7 @@ pub unsafe fn set_unk_184_80044b80(this: usize) {
 /// # Confidence
 /// high - both table reads, the index derivation, the negation and every store
 /// are literal.
-pub unsafe fn flip_variant_bytes_arm_callback_80044b90(this: usize) {
+pub unsafe fn flip_side_and_reverse_speed_80044b90(this: usize) {
     let index = platform::read_u8(this + DActor::OFFSET_UNK_391) ^ 1;
     let other = DActor::at(this as usize).facing() ^ 1;
     let value = platform::read_f32(F270_TABLE_F32_8042BB20 + index as usize * 4);
@@ -20075,7 +20075,7 @@ pub unsafe fn flip_variant_bytes_arm_callback_80044b90(this: usize) {
 /// # Confidence
 /// high - the zero flag argument, the branch polarity and both callees are
 /// literal.
-pub unsafe fn hit_test_else_release_track_80045600(this: usize) -> u32 {
+pub unsafe fn check_screen_out_else_execute_pipe_80045600(this: usize) -> u32 {
     if d_actor_actor_scr_out_check(this, 0) != 0 {
         return 1;
     }
@@ -21740,7 +21740,7 @@ pub unsafe fn forward_to_d_bg_ctr_release_80045490(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the step call, the byte store and the constant return are literal.
-pub unsafe fn step_track_clear_state_80045450(this: usize) -> u32 {
+pub unsafe fn calc_bg_ctr_and_clear_3da_80045450(this: usize) -> u32 {
     platform::call1(D282_FN_8007FDA0, (this + D282_TRACK) as u32);
     PlUnk80307930::at(this).set_unk_3da(0);
     1
@@ -21780,7 +21780,7 @@ pub unsafe fn step_track_clear_state_80045450(this: usize) -> u32 {
 /// high - every guard, the `-1` keep flag, both calls and the conditional free
 /// are literal; the second `this == 0` test is redundant in the shipped code
 /// and is folded into the outer guard.
-pub unsafe fn actor_release_track_and_delete_80045520(this: usize, free: i32) -> usize {
+pub unsafe fn destruct_bg_ctr_and_free_actor_80045520(this: usize, free: i32) -> usize {
     if this != 0 {
         platform::call2(D282_FN_8007F810, (this + D282_TRACK) as u32, u32::MAX);
         platform::call2(D282_FN_800671B0, this as u32, 0);
@@ -21839,7 +21839,7 @@ pub unsafe fn noop_80042c70() {}
 /// # Confidence
 /// high - the compare, the guard direction, the two offsets and the state
 /// descriptor are literal.
-pub unsafe fn change_state_go_if_not_overshot_80042c90(this: usize) {
+pub unsafe fn change_state_go_unless_3da_above_3d9_80042c90(this: usize) {
     if PlUnk80307930::at(this).unk_3da() > PlUnk80307930::at(this).unk_3d9() {
         return;
     }
@@ -21980,7 +21980,7 @@ pub unsafe fn noop_80042d40() {}
 /// # Confidence
 /// high - both movers, the shared clamp, the compare and the two descriptors
 /// are literal.
-pub unsafe fn move_axis_targets_select_wait_go_80042d60(this: usize) {
+pub unsafe fn move_toward_target_select_wait_go_80042d60(this: usize) {
     let first = d282_move_toward(this + 0xAC, PlUnk80307930::at(this).unk_3d0());
     let second = d282_move_toward(this + 0xB0, PlUnk80307930::at(this).unk_3d4());
     if PlUnk80307930::at(this).unk_3da() > PlUnk80307930::at(this).unk_3d9() {
@@ -22034,7 +22034,7 @@ pub unsafe fn noop_80042e10() {}
 /// - Extent: `0x80042E30..0x80042E58` (40 bytes, 10 instructions); the `blr`
 ///   word at `0x80042E58` belongs to a separate stub outside the table.
 /// - Table: slot 64 of the `0x80307910` vtable (array word 63, `0x80307A18`).
-/// - This is [`change_state_go_if_not_overshot_80042c90`] with the descriptor `0x8035410C` instead of Go.
+/// - This is [`change_state_go_unless_3da_above_3d9_80042c90`] with the descriptor `0x8035410C` instead of Go.
 ///
 /// # Arguments
 /// - `this`: actor; `+0x394` state machine, `+0x3D9`/`+0x3DA` state bytes.
@@ -22049,8 +22049,8 @@ pub unsafe fn noop_80042e10() {}
 /// `this` must be a live actor with a readable state machine at `+0x394`.
 ///
 /// # Confidence
-/// high - the body is word-for-word [`change_state_go_if_not_overshot_80042c90`] apart from the descriptor.
-pub unsafe fn change_state_move_forever_if_not_overshot_80042e30(this: usize) {
+/// high - the body is word-for-word [`change_state_go_unless_3da_above_3d9_80042c90`] apart from the descriptor.
+pub unsafe fn change_state_move_forever_unless_3da_above_3d9_80042e30(this: usize) {
     if PlUnk80307930::at(this).unk_3da() > PlUnk80307930::at(this).unk_3d9() {
         return;
     }
@@ -22275,7 +22275,7 @@ pub unsafe fn noop_8006c650() {}
 /// high - the four-slot bound, the null guard, the two byte loads and both
 /// returns are literal; `+0x349` is the documented character byte used by the
 /// `d_basesNP` duplicate-character checks.
-pub unsafe fn any_player_shares_character_80064b50(this: usize) -> u32 {
+pub unsafe fn any_player_in_same_area_80064b50(this: usize) -> u32 {
     let character = DActor::at(this as usize).unk_349();
     for index in 0..4u32 {
         let player = da_py_mng_get_player(index as usize) as usize;
@@ -22581,7 +22581,7 @@ pub(crate) unsafe fn a292_call_entry(object: usize, offset: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80042700`.
 /// - Extent: `0x80042700..0x80042868` (360 bytes, 90 words); two zero words
-///   follow, then [`run_end_hook_and_calc_scroll_layer_80042870`] at `0x80042870`.
+///   follow, then [`call_vslot_e4_and_calc_bg_ctr_80042870`] at `0x80042870`.
 /// - Table: slot 0 of the `0x80306F80` array (header `0x80306F78`; word
 ///   `0x80306F80`, header offset `+0x08`).
 /// - Observed: `stwu r1,-48(r1)`; `mflr r0`; `stfd f31/psq_st f31` and the
@@ -22670,7 +22670,7 @@ pub unsafe fn ice_lift_init_80042700(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80042870`.
 /// - Extent: `0x80042870..0x800428B4` (68 bytes, 17 words); three zero words
-///   follow, then [`refresh_model_transform_and_anim_node_800428c0`] at `0x800428C0`.
+///   follow, then [`update_model_matrix_800428c0`] at `0x800428C0`.
 /// - Table: slot 6 of the `0x80306F80` array (word `0x80306F98`, header offset
 ///   `+0x20`).
 /// - Observed: `stwu r1,-16(r1)`; `mflr r0`; `stw r0,20(r1)`;
@@ -22692,7 +22692,7 @@ pub unsafe fn ice_lift_init_80042700(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the virtual displacement and both call targets are literal.
-pub unsafe fn run_end_hook_and_calc_scroll_layer_80042870(this: usize) -> u32 {
+pub unsafe fn call_vslot_e4_and_calc_bg_ctr_80042870(this: usize) -> u32 {
     call_actor_slot1(this, 0xE4);
     crate::game::stage::d_bg_ctr_calc(this + 0x3FC);
     1
@@ -22748,7 +22748,7 @@ pub unsafe fn run_end_hook_and_calc_scroll_layer_80042870(this: usize) -> u32 {
 /// # Confidence
 /// high - every offset and call target is literal; the two discarded loads
 /// (`+0x102` and the `sraw`) are compiler artifacts of the same sequence.
-pub unsafe fn refresh_model_transform_and_anim_node_800428c0(this: usize) -> u32 {
+pub unsafe fn update_model_matrix_800428c0(this: usize) -> u32 {
     crate::runtime::dvd::psmtx_trans(
         DBaseActor::at(this as usize).pos().x(),
         DBaseActor::at(this as usize).pos().y(),
@@ -22816,7 +22816,7 @@ pub unsafe fn refresh_model_transform_and_anim_node_800428c0(this: usize) -> u32
 ///
 /// # Confidence
 /// high - every offset and callee is literal.
-pub unsafe fn actor_destroy_scroll_layer_and_free_800429f0(this: usize, destroy: i32) -> usize {
+pub unsafe fn destruct_bg_ctr_and_model_actor_800429f0(this: usize, destroy: i32) -> usize {
     if this != 0 {
         crate::game::stage::d_bg_ctr_destruct(this + 0x3FC, -1);
         crate::resource::registry::m3d_smdl_destroy(this + 0x3F0, -1);
@@ -22920,7 +22920,7 @@ pub unsafe fn noop_800429e0() {}
 // no `lis`/`addi` and no raw word naming either `0x80309938` or `0x80309940`,
 // so every install site is REL-side. The sibling table at `0x80309A40` is the
 // base-class vtable: same slots except the deleting destructor, which is
-// [`da_rot_objs_base_destruct`] there and [`destroy_callback_records_and_free_800621c0`] here.
+// [`da_rot_objs_base_destruct`] there and [`destroy_member_arrays_and_free_800621c0`] here.
 //
 // The run was uncovered in four slots. They are translated below and are all
 // in this file's `0x80062xxx` base-actor band:
@@ -22983,7 +22983,7 @@ pub(crate) const C293_DTOR_8008F810: usize = 0x8008_F810;
 /// # Confidence
 /// high - both record bases, both strides, both counts and both guards are
 /// literal; the base reset is [`d_actor_state_dtor`].
-pub unsafe fn destroy_callback_records_and_free_800621c0(this: usize, destroy: i32) -> usize {
+pub unsafe fn destroy_member_arrays_and_free_800621c0(this: usize, destroy: i32) -> usize {
     if this != 0 {
         crate::runtime::cpp::destroy_arr(this + 0x4D0, C293_DTOR_80062260, 0x10, 1);
         crate::runtime::cpp::destroy_arr(this + 0x3EC, C293_DTOR_8008F810, 0xE4, 1);
@@ -23033,7 +23033,7 @@ pub unsafe fn destroy_callback_records_and_free_800621c0(this: usize, destroy: i
 /// # Confidence
 /// high - every slot, guard and call is literal; the interface slot's unused
 /// argument is `// inferred:` from the untouched `r4`.
-pub unsafe fn per_frame_update_with_model_check_800626a0(this: usize) -> u32 {
+pub unsafe fn execute_following_actor_3d8_800626a0(this: usize) -> u32 {
     if call_actor_slot1(this, 0xE4) != 0 {
         return 1;
     }
@@ -23076,7 +23076,7 @@ pub unsafe fn per_frame_update_with_model_check_800626a0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the predicate call and the non-zero idiom are literal.
-pub unsafe fn can_step_and_has_model_80062750(this: usize) -> u32 {
+pub unsafe fn check_pre_draw_and_actor_id_3d8_80062750(this: usize) -> u32 {
     if d_actor_pre_draw_80064540(this) == 0 {
         return 0;
     }
@@ -23113,7 +23113,7 @@ pub unsafe fn can_step_and_has_model_80062750(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the stride, bounds and post-tested loop are literal.
-pub unsafe fn release_layer_range_if_active_800627a0(this: usize) -> u32 {
+pub unsafe fn release_bg_ctr_array_800627a0(this: usize) -> u32 {
     if PlUnk80062600::at(this).unk_3d8() != 0 {
         let mut layer = PlUnk80062600::at(this).unk_3dc() as usize;
         let end = PlUnk80062600::at(this).unk_3e0() as usize;

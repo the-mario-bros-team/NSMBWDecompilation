@@ -1,9 +1,9 @@
 //! Module: daEnJimenPakkun_c, the Jimen Pakkun enemy (Piranha-style plant that spits a three-layer fire).
 //! Main class: daEnJimenPakkun_c, built on dEn_c (own fields start at 0x524).
 //! Constructor: da_en_jimen_pakkun_c_class_init allocates the actor and sets up its sub-objects.
-//! Fire: fn_80a90c20 is the only gameplay routine; it reads fire_kind, fire_x and fire_y.
+//! Fire: jimen_pakkun_call_80078470_for_positive_fire_kind_counts_80a90c20 is the only gameplay routine; it reads fire_kind, fire_x and fire_y.
 //! States: the state-ID helpers (is_same_name, execute_state, finalize_state) and the release callbacks are shared with the state vtables.
-//! Start reading at fn_80a90c20, then the constructor.
+//! Start reading at jimen_pakkun_call_80078470_for_positive_fire_kind_counts_80a90c20, then the constructor.
 
 #![allow(unused_imports)]
 
@@ -79,7 +79,7 @@ pub unsafe fn da_en_jimen_pakkun_c_class_init() -> usize {
 /// # Confidence
 /// medium - the three layer calls are explicit, but the layer meaning of
 /// `0x80078470` is inferred from the call shape because it has no export.
-pub unsafe fn fn_80a90c20(actor: usize) {
+pub unsafe fn jimen_pakkun_call_80078470_for_positive_fire_kind_counts_80a90c20(actor: usize) {
     let pakkun = DaEnJimenPakkun::at(actor);
     let record = pakkun.fire_kind() as usize * 0xC;
     let count0 = platform::read_u32(rel(DAT_80B2E9C0) + record);
@@ -233,7 +233,7 @@ pub unsafe fn return_data_8035346c_80a91350() -> usize {
 ///
 /// # Confidence
 /// high - the five unrolled tests and the recursion tail are explicit.
-pub unsafe fn fn_80a91440(node: usize) -> usize {
+pub unsafe fn jimen_pakkun_find_chain_node_with_passing_child_80a91440(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let parent = ChainNode::at(current).child() as usize;
@@ -246,7 +246,7 @@ pub unsafe fn fn_80a91440(node: usize) -> usize {
         }
         current = parent;
     }
-    platform::in_frame(rel(0x80A9_1440u32), || fn_80a91440(current))
+    platform::in_frame(rel(0x80A9_1440u32), || jimen_pakkun_find_chain_node_with_passing_child_80a91440(current))
 }
 
 /// Returns true when the object's own class name and the requested name match after their colon

@@ -291,7 +291,7 @@ pub unsafe fn execute_ice_lump_806939f0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the index, stride and call are literal, but the argument list of
 /// the slot is dropped by Ghidra and `this` is inferred to be the slot.
-pub unsafe fn fn_80693b50(actor: usize) -> u32 {
+pub unsafe fn call_current_model_slot_14_80693b50(actor: usize) -> u32 {
     let slot = DaIceLump::at(actor).unk_4a0() as usize;
     let object = actor + 0x3F0 + slot * 0x40;
     let step = platform::read_u32(platform::read_u32(object) as usize + 0x14) as usize;
@@ -577,7 +577,7 @@ pub unsafe fn change_nearby_actor_states_80693d50(this: usize, cursor: u32) {
 /// high - `rlwinm r0,r0,0,28,31` (low nibble), both `cmpli` state tests, the
 /// `+0x556` byte test and the two lookups are literal. `0x80162510` prints with
 /// no parameters in the export but `r3` still holds the resolved target at both
-/// call sites, so it is passed explicitly (same reading as `egg_play_hit_effect_and_sound_807a5410`).
+/// call sites, so it is passed explicitly (same reading as `play_yoshi_fire_hit_effect_807a5410`).
 pub unsafe fn retire_ice_lump_target_806940a0(this: usize) {
     let state = FBase::at(this).params() & 0xF;
 

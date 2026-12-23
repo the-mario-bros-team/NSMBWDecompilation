@@ -623,7 +623,7 @@ pub unsafe fn block_wind_tag_capture_profile_word(this: usize) -> bool {
 
 /// Destroys a callback state object and optionally frees it.
 ///
-/// Byte-identical to [`fn_806511d0`].
+/// Byte-identical to [`destruct_and_free_when_flagged_806511d0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80656b70` at `0x80656B70` (88 bytes)

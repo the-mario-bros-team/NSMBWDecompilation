@@ -130,7 +130,7 @@ const STR_WRIST_R1: usize = 0x8081_B840;
 ///
 /// # Confidence
 /// high - both stores are literal.
-pub unsafe fn set_field_254_807982a0(this: usize) {
+pub unsafe fn set_fields_254_228_807982a0(this: usize) {
     let player = DaWmPlayer::at(this);
     player.set_unk_254((5) as i32);
     player.set_unk_228((5) as i32);
@@ -2883,7 +2883,7 @@ pub unsafe fn check_activity_byte_clear_8079b160(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `cntlzw(x - 3) >> 5` is exactly this equality test.
-pub unsafe fn is_field_370_0_set_8079b240() -> u32 {
+pub unsafe fn is_manager_state_3_8079b240() -> u32 {
     // unknown: 0x80429F7C is a manager singleton; `+0x370` is its state word.
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     (Rec8079b240Manager::at(manager).unk_370() == 3) as u32
@@ -2910,7 +2910,7 @@ pub unsafe fn is_field_370_0_set_8079b240() -> u32 {
 ///
 /// # Confidence
 /// high - `cntlzw(x - 2) >> 5` is exactly this equality test.
-pub unsafe fn is_field_370_0_set_8079b700() -> u32 {
+pub unsafe fn is_manager_state_2_8079b700() -> u32 {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     (Rec8079b700Manager::at(manager).unk_370() == 2) as u32
 }
@@ -6021,7 +6021,7 @@ pub unsafe fn set_player_animation_80799960(this: usize, index: u32, forced: u32
 ///
 /// # Confidence
 /// high - both comparisons, the global pointer and the gate call are literal.
-pub unsafe fn fn_8079b1d0(this: usize) -> u32 {
+pub unsafe fn is_state_5_or_flag_370_or_check_clear_8079b1d0(this: usize) -> u32 {
     let player = DaWmPlayer::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
     let mut early = 0u32;
@@ -7359,7 +7359,7 @@ pub unsafe fn start_course_from_node_8079f390(this: usize) -> u32 {
 /// from its use as a row selector.
 pub unsafe fn offset_marker_by_area_anchor_8079b300(out: usize, actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8077_5860u32), || write_route_start_point_position_80775860(out, platform::read_u32(0x8042_A18C)));
-    if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || fn_8079b1d0(actor)) != 0 || is_field_370_0_set_8079b700() != 0 || is_field_370_0_set_8079b240() != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || is_state_5_or_flag_370_or_check_clear_8079b1d0(actor)) != 0 || is_manager_state_2_8079b700() != 0 || is_manager_state_3_8079b240() != 0 {
         let index = call0_ret(0x800F_C040) as usize;
         platform::write_f32(
             out,
@@ -7373,7 +7373,7 @@ pub unsafe fn offset_marker_by_area_anchor_8079b300(out: usize, actor: usize) {
             out + 8,
             platform::read_f32(out + 8) + platform::read_f32(TBL_8031D5C4 + index * 0xC),
         );
-        if is_field_370_0_set_8079b240() != 0 {
+        if is_manager_state_3_8079b240() != 0 {
             platform::write_f32(
                 out + 4,
                 platform::read_f32(out + 4) + platform::read_f32(TBL_8031D5D4 + index * 4),
@@ -7954,7 +7954,7 @@ pub unsafe fn dispatch_state_handler_8079c330(this: usize, state: i32) {
             );
         }
         0x40 => {
-            if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || fn_8079b1d0(this)) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || is_state_5_or_flag_370_or_check_clear_8079b1d0(this)) != 0 {
                 crate::platform::in_frame(crate::platform::rel(0x8079_B3F0u32), || seed_actor_pose_8079b3f0(this));
             }
         }
@@ -8590,7 +8590,7 @@ pub unsafe fn handle_player_cut_command_8079d3c0(this: usize, state: u32) {
 
         // 0x8079D7FC
         0x40 => {
-            if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || fn_8079b1d0(this)) == 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || is_state_5_or_flag_370_or_check_clear_8079b1d0(this)) == 0 {
                 actor_method0(this, 0x68);
             } else {
                 abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
@@ -9071,11 +9071,11 @@ pub unsafe fn da_wm_player_init_start_point(this: usize) {
         }
     }
 
-    if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || fn_8079b1d0(this)) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8079_B1D0u32), || is_state_5_or_flag_370_or_check_clear_8079b1d0(this)) != 0 {
         player.set_unk_27c((5) as i32);
-    } else if is_field_370_0_set_8079b700() != 0 {
+    } else if is_manager_state_2_8079b700() != 0 {
         player.set_unk_27c((6) as i32);
-    } else if is_field_370_0_set_8079b240() != 0 {
+    } else if is_manager_state_3_8079b240() != 0 {
         player.set_unk_27c((7) as i32);
     }
 
@@ -9153,7 +9153,7 @@ pub unsafe fn da_wm_player_init_start_point(this: usize) {
     body.scale().set_z(size);
 
     let effect = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
-    if get_field_438_807c3b00(effect) == 0 {
+    if get_guide_unk_438_807c3b00(effect) == 0 {
         open_guide_second_half_raise_flag_807c3ac0(effect);
     }
     if character != 11 && info.unk_50() == platform::read_u8(0x8042_A24D) as u32

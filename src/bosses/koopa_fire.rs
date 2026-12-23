@@ -605,7 +605,7 @@ pub unsafe fn noop_806bb220() {}
 /// # Confidence
 /// high - `sth`, `lwzu`, the recomputed `-0x3844` descriptor and `bctr` are
 /// literal.
-pub unsafe fn call_member_state_mgr_slot_18_806baeb0(this: usize, value: u16) -> u32 {
+pub unsafe fn set_field_6dc_and_call_state_mgr_slot18_806baeb0(this: usize, value: u16) -> u32 {
     DaKoopaFire::at(this).set_unk_6dc(value);
     vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C7BC))
 }

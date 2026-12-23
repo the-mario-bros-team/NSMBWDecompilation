@@ -147,7 +147,7 @@ pub unsafe fn hit_balloon(base: usize, index: u32, delta: i32) {
 
 /// Releases `this` through `0x802B9280` when it is not null and `free` is positive,
 /// and returns it.
-pub unsafe fn fn_806f8d50(this: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806f8d50(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -172,12 +172,12 @@ pub unsafe fn fn_806f8d50(this: usize, free: i32) -> usize {
 /// Optionally calls `0x802B9280`.
 ///
 /// # Safety
-/// Same as [`fn_806f8d50`].
+/// Same as [`free_when_flagged_806f8d50`].
 ///
 /// # Confidence
-/// medium - identical body to [`fn_806f8d50`], with the same dropped argument
+/// medium - identical body to [`free_when_flagged_806f8d50`], with the same dropped argument
 /// in the export.
-pub unsafe fn fn_806f8d90(this: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806f8d90(this: usize, free: i32) -> usize {
     if this != 0 && free > 0 {
         abi_call1!(0x802B_9280, this);
     }
@@ -767,7 +767,7 @@ pub unsafe fn register_gun_battery_states_806f98c0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806f9b40(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806f9b40(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

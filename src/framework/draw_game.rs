@@ -496,7 +496,7 @@ pub unsafe fn register_draw_states_80612740() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80612a80(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80612a80(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

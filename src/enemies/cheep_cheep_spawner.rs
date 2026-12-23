@@ -332,7 +332,7 @@ pub unsafe fn cheep_cheep_spawner_delete_if_no_player_matches_byte_349_8074c1f0(
 ///
 /// # Confidence
 /// medium - all four comparisons are literal; the rectangle field roles are
-/// inferred from the twin bodies [`waki_kokoopa_fire_refresh_rect_80749510`] and [`fn_8074b770`].
+/// inferred from the twin bodies [`waki_kokoopa_fire_refresh_rect_80749510`] and [`para_bomb_spawner_is_any_player_in_rect_8074b770`].
 pub unsafe fn cheep_cheep_spawner_player_in_view_rect_8074c280(actor: usize, player: usize) -> u32 {
     let panel_obj = DaWakiPukuPuku::at(actor);
     let player_body = DBaseActor::at(player);

@@ -1,9 +1,9 @@
 //! daEnLandBarrel_c: the land barrel enemy (class from the StateID strings in the scan and src/enemies/land_barrel.rs; the Rust doc comments say daEnKuribo_c, which is a copy error).
 //! States: Move (walking), Air and Air_1st (airborne), Break (da_en_land_barrel_initialize_state_break, which ends with a call to the removal helper).
-//! Model: g3d/lift_taru.brres, loaded by fn_80ab5350 into a frame heap; the smdl is built in place in alloc_kuribo_actor.
-//! Per-frame handlers: da_en_land_barrel_execute_state_air_1st (Air_1st), da_en_land_barrel_execute_state_air (Air), da_en_land_barrel_execute_state_move (Move); the shared tilt steps are fn_80ab5bd0 and fn_80ab5c70.
-//! Contact: da_en_land_barrel_hit_callback_shell is the collision predicate; fn_80ab5710 is the two-actor bounce exchange.
-//! Start at da_en_land_barrel_execute_state_air_1st and da_en_land_barrel_execute_state_move for the state logic, and at fn_80ab5350 for the model.
+//! Model: g3d/lift_taru.brres, loaded by land_barrel_load_lift_taru_smdl_80ab5350 into a frame heap; the smdl is built in place in alloc_kuribo_actor.
+//! Per-frame handlers: da_en_land_barrel_execute_state_air_1st (Air_1st), da_en_land_barrel_execute_state_air (Air), da_en_land_barrel_execute_state_move (Move); the shared tilt steps are land_barrel_wobble_angle_z_if_tilt_timer_80ab5bd0 and land_barrel_step_angle_y_to_4000_80ab5c70.
+//! Contact: da_en_land_barrel_hit_callback_shell is the collision predicate; land_barrel_exchange_bounce_with_other_80ab5710 is the two-actor bounce exchange.
+//! Start at da_en_land_barrel_execute_state_air_1st and da_en_land_barrel_execute_state_move for the state logic, and at land_barrel_load_lift_taru_smdl_80ab5350 for the model.
 
 #![allow(unused_imports)]
 
@@ -159,7 +159,7 @@ pub unsafe fn da_en_land_barrel_execute_state_air(actor: usize) {
 
     if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
         if ro_f32(F_0) <= body.speed().x().abs() {
-            fn_80ab5e50(actor);
+            land_barrel_set_death_params_80ab5e50(actor);
             return;
         }
         let speed_x = ro_f32(F_NEG_0_75) * body.speed().x();
@@ -248,7 +248,7 @@ pub unsafe fn da_en_land_barrel_execute_state_move(actor: usize) {
 
     if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
         if ro_f32(F_0) <= body.speed().x().abs() {
-            fn_80ab5e50(actor);
+            land_barrel_set_death_params_80ab5e50(actor);
             return;
         }
         let speed_x = ro_f32(F_NEG_0_75) * body.speed().x();
@@ -453,7 +453,7 @@ pub unsafe fn alloc_kuribo_actor() -> usize {
 /// # Confidence
 /// high - every source and destination offset is explicit; the semantic name
 /// of the block is unknown.
-pub unsafe fn fn_80ab5e50(actor: usize) {
+pub unsafe fn land_barrel_set_death_params_80ab5e50(actor: usize) {
     let en = DEn::at(actor);
     en.set_death_pending(1);
     en.set_death_speed_x(ro_f32(F_0_2));
@@ -493,7 +493,7 @@ pub unsafe fn fn_80ab5e50(actor: usize) {
 /// # Confidence
 /// high - every call, offset and the two surviving resource-name addresses
 /// are literal in the export.
-pub unsafe fn fn_80ab5350(actor: usize) {
+pub unsafe fn land_barrel_load_lift_taru_smdl_80ab5350(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -548,7 +548,7 @@ pub unsafe fn fn_80ab5350(actor: usize) {
 /// # Confidence
 /// high - the whole sequence is literal; the axis roles are inferred from the
 /// three setter call order (`0x8016EDD0`, `0x8016ECB0`, `0x8016EEF0`).
-pub unsafe fn fn_80ab54b0(actor: usize) {
+pub unsafe fn land_barrel_update_matrix_and_smdl_80ab54b0(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -606,7 +606,7 @@ pub unsafe fn fn_80ab54b0(actor: usize) {
 /// `true` when the contacted object's `u16` at `+0x08` differs from `0x156`.
 ///
 /// # Side effects
-/// On a `true` result, calls [`fn_80ab5e50`] to write the hit block.
+/// On a `true` result, calls [`land_barrel_set_death_params_80ab5e50`] to write the hit block.
 ///
 /// # Safety
 /// `contact + 4` must point at a readable object with a word at `+0x08`.
@@ -620,7 +620,7 @@ pub unsafe fn da_en_land_barrel_hit_callback_shell(actor: usize, _other: usize, 
     if different {
         // observed: the export prints FUN_80ab5e50() with no arguments; the
         // actor is still in r3 at that call.
-        fn_80ab5e50(actor);
+        land_barrel_set_death_params_80ab5e50(actor);
     }
     different
 }
@@ -649,7 +649,7 @@ pub unsafe fn da_en_land_barrel_hit_callback_shell(actor: usize, _other: usize, 
 /// medium - the flow is explicit, but the export renders the float load at
 /// `+0xE8` as an integer cast (`(float)param_1[0x3a]`); it is reconstructed
 /// as an `f32` read, consistent with every other speed field in the cluster.
-pub unsafe fn fn_80ab5b40(actor: usize) {
+pub unsafe fn land_barrel_add_speed_to_angle_x_and_hold_sound_80ab5b40(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let tag = fbase.id();
@@ -692,7 +692,7 @@ pub unsafe fn fn_80ab5b40(actor: usize) {
 /// medium - the GQR paired-single conversion artifacts were folded back to
 /// the standard signed-int-to-double trick the export encodes; the angle math
 /// itself is inferred.
-pub unsafe fn fn_80ab5bd0(actor: usize) {
+pub unsafe fn land_barrel_wobble_angle_z_if_tilt_timer_80ab5bd0(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     let body = DBaseActor::at(actor);
     let timer = barrel.tilt_timer();
@@ -727,7 +727,7 @@ pub unsafe fn fn_80ab5bd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the two-branch clamp is literal, including the `0x80` step.
-pub unsafe fn fn_80ab5c70(actor: usize) {
+pub unsafe fn land_barrel_step_angle_y_to_4000_80ab5c70(actor: usize) {
     let body = DBaseActor::at(actor);
     let angle = body.angle().y();
     if angle > 0x4000 {
@@ -771,7 +771,7 @@ pub unsafe fn fn_80ab5c70(actor: usize) {
 ///
 /// # Confidence
 /// high - the bit mask, both constants and the fallback call are literal.
-pub unsafe fn fn_80ab5cc0(actor: usize) {
+pub unsafe fn land_barrel_set_facing_from_spawn_bits_80ab5cc0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -815,7 +815,7 @@ pub unsafe fn fn_80ab5cc0(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit, but the export reuses one float temporary
 /// across four branches; the branch-local values are reconstructed by hand.
-pub unsafe fn fn_80ab5d30(actor: usize) {
+pub unsafe fn land_barrel_update_speed_x_and_facing_80ab5d30(actor: usize) {
     let barrel = DaEnLandBarrel::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -965,7 +965,7 @@ pub unsafe fn s_f_state_id_da_en_land_barrel_finalize_state(object: u32, state: 
 /// # Confidence
 /// high - every branch and both tokens are literal; only the names of the two
 /// `main.dol` type tokens are unknown, and they are used as operands only.
-pub unsafe fn fn_80ab5710(this: usize, other: usize) {
+pub unsafe fn land_barrel_exchange_bounce_with_other_80ab5710(this: usize, other: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let this_impulse = body.speed().y().abs();

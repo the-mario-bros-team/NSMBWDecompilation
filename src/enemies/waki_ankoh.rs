@@ -737,7 +737,7 @@ pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
 ///
 /// # Confidence
 /// high - the probe is the same `call_f32x2_u32x2(D_BC_CHECK_WATER, x, y, mode,
-/// &out)` shape already used at `fn_8074b770`; the `40.0` bound is
+/// &out)` shape already used at `para_bomb_spawner_is_any_player_in_rect_8074b770`; the `40.0` bound is
 /// `0x807CE480` and the clamp branch is the `fcmpo` + `bc` pair.
 pub unsafe fn waki_ankoh_spawn_actor_0x145_below_water_80747120(this: usize, position: usize) {
     let act = DActor::at(this);

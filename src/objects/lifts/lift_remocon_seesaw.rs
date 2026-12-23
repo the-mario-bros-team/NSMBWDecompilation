@@ -427,7 +427,7 @@ pub unsafe fn calculate_angle(actor: usize) -> u32 {
 /// # Confidence
 /// high - the two guards, the single call and the returned pointer are literal;
 /// the shape matches [`destroy_state_id_806d4330`] without the interface teardown.
-pub unsafe fn fn_806d1670(object: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806d1670(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }

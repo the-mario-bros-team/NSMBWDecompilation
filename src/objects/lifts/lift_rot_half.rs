@@ -485,7 +485,7 @@ pub unsafe fn update_lift_rot_half_radius_80aba950(this: usize) {
 /// medium - both guards, the call and the returned register are literal; the
 /// identity of `0x802B9280` as the allocator's free is inferred from its other
 /// call sites in this module.
-pub unsafe fn fn_80aba5b0(this: u32, count: i32) -> u32 {
+pub unsafe fn free_when_flagged_80aba5b0(this: u32, count: i32) -> u32 {
     if this != 0 && count > 0 {
         let _ = call2(FN_802B9280, this, count as u32);
     }
@@ -494,7 +494,7 @@ pub unsafe fn fn_80aba5b0(this: u32, count: i32) -> u32 {
 
 // --- 135c.4 `0x80ABA5F0` sized free helper (duplicate) -----------------------
 
-/// Second copy of the sized free helper at [`fn_80aba5b0`].
+/// Second copy of the sized free helper at [`free_when_flagged_80aba5b0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aba5f0` at `0x80ABA5F0` (64 bytes)
@@ -515,9 +515,9 @@ pub unsafe fn fn_80aba5b0(this: u32, count: i32) -> u32 {
 /// `this` must be a live allocation owned by the caller.
 ///
 /// # Confidence
-/// medium - the body is byte-identical to [`fn_80aba5b0`]; only the free
+/// medium - the body is byte-identical to [`free_when_flagged_80aba5b0`]; only the free
 /// callee's identity is inferred.
-pub unsafe fn fn_80aba5f0(this: u32, count: i32) -> u32 {
+pub unsafe fn free_when_flagged_80aba5f0(this: u32, count: i32) -> u32 {
     if this != 0 && count > 0 {
         let _ = call2(FN_802B9280, this, count as u32);
     }

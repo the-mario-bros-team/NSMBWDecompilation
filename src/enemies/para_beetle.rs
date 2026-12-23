@@ -1,9 +1,9 @@
 //! Class daEnPataMet_c: the winged Met enemy (Para Beetle), with models met_pata and met_pataBig selected by variant.
 //! Its only state is Move (StateID_Move), run each frame by da_en_pata_met_execute_state_move.
-//! Contact: fn_80ae0d30 sweeps the contact lists (the second and third only for variant 1) into a hit mask; fn_80ae0b30 reacts to each touching player (knock-back speeds, sound, clip phase, timer).
-//! Body clip phases are wait, ridden and rise; fn_80ae06d0 binds them. With no contact, the height snaps to the target height under the snap latch.
-//! Sweat effect and sounds: fn_80ae0780 emits the effect, fn_80ae0880 plays the per-slot sounds, fn_80ae0a20 clears stale slots.
-//! Start at da_en_pata_met_execute_state_move for movement and fn_80ae0d30 for contacts; fn_80ae0560 builds the model and alloc_pata_kuribo_actor constructs the object.
+//! Contact: para_beetle_update_contacts_and_height_snap_80ae0d30 sweeps the contact lists (the second and third only for variant 1) into a hit mask; para_beetle_handle_player_contact_80ae0b30 reacts to each touching player (knock-back speeds, sound, clip phase, timer).
+//! Body clip phases are wait, ridden and rise; para_beetle_set_phase_anim_80ae06d0 binds them. With no contact, the height snaps to the target height under the snap latch.
+//! Sweat effect and sounds: para_beetle_construct_actor_3c_above_players_80ae0780 emits the effect, para_beetle_step_contact_count_and_play_sound_80ae0880 plays the per-slot sounds, para_beetle_clear_stale_contact_slots_80ae0a20 clears stale slots.
+//! Start at da_en_pata_met_execute_state_move for movement and para_beetle_update_contacts_and_height_snap_80ae0d30 for contacts; para_beetle_create_body_model_80ae0560 builds the model and alloc_pata_kuribo_actor constructs the object.
 
 #![allow(unused_imports)]
 
@@ -72,7 +72,7 @@ pub unsafe fn da_en_pata_met_execute_state_move(actor: usize) {
     body.speed().set_y(speed);
 
     call1(D_BASE_ACTOR_POS_MOVE, actor as u32);
-    crate::platform::in_frame(rel(0x80AE_0D30u32), || fn_80ae0d30(actor));
+    crate::platform::in_frame(rel(0x80AE_0D30u32), || para_beetle_update_contacts_and_height_snap_80ae0d30(actor));
     invoke_slot(met.model_addr() as usize, 0x1C);
 }
 
@@ -184,7 +184,7 @@ pub unsafe fn s_f_state_id_da_en_pata_met_finalize_state(actor: usize, free: u32
 /// # Confidence
 /// high - the three pointer tables, the clip name and every call argument are
 /// literal.
-pub unsafe fn fn_80ae0560(this: usize) {
+pub unsafe fn para_beetle_create_body_model_80ae0560(this: usize) {
     let met = DaEnPataMet::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -289,7 +289,7 @@ pub unsafe fn fn_80ae0560(this: usize) {
 /// `GQR0`/`ldexpf` fragments in the export are quantiser fiction, and the
 /// `0`/`1`/`0` flag words are reproduced as raw words rather than as a
 /// named animation flag.
-pub unsafe fn fn_80ae06d0(frame: f64, actor: usize, phase: u32) {
+pub unsafe fn para_beetle_set_phase_anim_80ae06d0(frame: f64, actor: usize, phase: u32) {
     let clip = GuestLocal::new([call2(
         RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
@@ -341,7 +341,7 @@ pub unsafe fn fn_80ae06d0(frame: f64, actor: usize, phase: u32) {
 ///
 /// # Confidence
 /// medium - every store, id and call is literal.
-pub unsafe fn fn_80ae0880(actor: usize, player: u32, slot: i8) {
+pub unsafe fn para_beetle_step_contact_count_and_play_sound_80ae0880(actor: usize, player: u32, slot: i8) {
     let met = DaEnPataMet::at(actor);
     let body = DBaseActor::at(actor);
     if player == 0 || slot == -1 {
@@ -429,7 +429,7 @@ pub unsafe fn fn_80ae0880(actor: usize, player: u32, slot: i8) {
 ///
 /// # Confidence
 /// high - the four-iteration loop, every mask and both stores are literal.
-pub unsafe fn fn_80ae0a20(actor: usize) {
+pub unsafe fn para_beetle_clear_stale_contact_slots_80ae0a20(actor: usize) {
     let mut slot = 0usize;
     let mut base = actor;
     loop {
@@ -492,7 +492,7 @@ pub unsafe fn fn_80ae0a20(actor: usize) {
 /// # Confidence
 /// high - every constant, mask and call is literal; only the meaning of the
 /// `0x89`/`0x83` player flags is inferred from their use as clears.
-pub unsafe fn fn_80ae0b30(actor: usize, player: usize) {
+pub unsafe fn para_beetle_handle_player_contact_80ae0b30(actor: usize, player: usize) {
     let met = DaEnPataMet::at(actor);
     let body = DBaseActor::at(actor);
     let mut mask = 0x80u8;
@@ -527,9 +527,9 @@ pub unsafe fn fn_80ae0b30(actor: usize, player: usize) {
         body.set_gravity(ro_f32(F_0_0625)); // 0.0625
 
         let index = platform::read_u8(w89_player_kind(player));
-        platform::in_frame(rel(0x80AE_0880u32), || fn_80ae0880(actor, player as u32, index as i8));
+        platform::in_frame(rel(0x80AE_0880u32), || para_beetle_step_contact_count_and_play_sound_80ae0880(actor, player as u32, index as i8));
         if met.phase() == 0 {
-            platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_8) as f64, actor, 1)); // 8.0
+            platform::in_frame(rel(0x80AE_06D0u32), || para_beetle_set_phase_anim_80ae06d0(ro_f32(F_8) as f64, actor, 1)); // 8.0
         }
     }
 
@@ -539,10 +539,10 @@ pub unsafe fn fn_80ae0b30(actor: usize, player: usize) {
         let speed = body.speed().y();
         if met.variant() == 0 {
             if ro_f32(F_0) <= speed {
-                platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_1) as f64, actor, 2));
+                platform::in_frame(rel(0x80AE_06D0u32), || para_beetle_set_phase_anim_80ae06d0(ro_f32(F_1) as f64, actor, 2));
             }
         } else if speed <= ro_f32(F_0) {
-            platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_1) as f64, actor, 2));
+            platform::in_frame(rel(0x80AE_06D0u32), || para_beetle_set_phase_anim_80ae06d0(ro_f32(F_1) as f64, actor, 2));
         }
     }
 
@@ -581,7 +581,7 @@ pub unsafe fn fn_80ae0b30(actor: usize, player: usize) {
 /// medium - the loops, the masks and every store are literal; the roles of
 /// `+0x808` (target height) and `+0x831` (snap latch) are inferred from the
 /// comparisons, and the `0x80AE0780` burst is not translated.
-pub unsafe fn fn_80ae0d30(actor: usize) {
+pub unsafe fn para_beetle_update_contacts_and_height_snap_80ae0d30(actor: usize) {
     let met = DaEnPataMet::at(actor);
     let body = DBaseActor::at(actor);
     let mut mask = w89_sweep_contacts(actor, actor + 0x5D0);
@@ -620,7 +620,7 @@ pub unsafe fn fn_80ae0d30(actor: usize) {
             body.speed().set_y(ro_f32(F_0));
             body.set_gravity(ro_f32(F_0));
             if met.phase() != 0 {
-                platform::in_frame(rel(0x80AE_06D0u32), || fn_80ae06d0(ro_f32(F_8_2) as f64, actor, 0)); // 8.0
+                platform::in_frame(rel(0x80AE_06D0u32), || para_beetle_set_phase_anim_80ae06d0(ro_f32(F_8_2) as f64, actor, 0)); // 8.0
             }
             if met.variant() == 0 {
                 if met.target_height() <= body.pos().y() {
@@ -659,7 +659,7 @@ pub unsafe fn fn_80ae0d30(actor: usize) {
 /// medium - the mask test, the flag test and the exact six-float record are
 /// literal; `0x80064610` is outside this module and its record is only known
 /// from its five-argument call shape.
-pub unsafe fn fn_80ae0780() {
+pub unsafe fn para_beetle_construct_actor_3c_above_players_80ae0780() {
     let lift = ro_f32(F_2);
     let zero = ro_f32(F_0);
 

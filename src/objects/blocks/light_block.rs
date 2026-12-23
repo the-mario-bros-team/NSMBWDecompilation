@@ -309,7 +309,7 @@ pub unsafe fn initialize_state_throw_806e8fd0(this: usize) {
 ///
 /// # Confidence
 /// medium - every branch, constant and call is literal; the state id is named
-/// from the dispatch in [`fn_806e8780`] and the class itself stays
+/// from the dispatch in [`is_in_checked_actor_state_806e8780`] and the class itself stays
 /// `// unknown:`.
 pub unsafe fn execute_state_throw_806e90e0(this: usize) {
     if DaLightBlock::at(this).hold_timer() != 0 {
@@ -493,7 +493,7 @@ pub unsafe fn return_data_80358104_806e9b20() -> u32 {
 
 /// Destroys one block-actor state object.
 ///
-/// Same deleting-destructor wrapper as [`fn_806511d0`]: the generic
+/// Same deleting-destructor wrapper as [`destruct_and_free_when_flagged_806511d0`]: the generic
 /// state/name destructor `0x8015F800(object, 0)` runs when the pointer is
 /// non-null, and the storage is released through `0x802B9280` when the caller's
 /// free flag is positive.
@@ -518,7 +518,7 @@ pub unsafe fn return_data_80358104_806e9b20() -> u32 {
 /// owning allocator.
 ///
 /// # Confidence
-/// high - the raw words contain the same guard pair as [`fn_806511d0`]; this
+/// high - the raw words contain the same guard pair as [`destruct_and_free_when_flagged_806511d0`]; this
 /// copy keeps one extra, redundant `beq` at `0x806E9AE4` that the C folds
 /// away, and it does not change the branch targets.
 pub unsafe fn delete_block_state_806e9ac0(object: usize, free: i32) -> usize {
@@ -708,7 +708,7 @@ pub unsafe fn load_light_block_model_806e8140(actor: usize) {
 ///
 /// # Confidence
 /// high - the receiver chain and the sign test are literal.
-pub unsafe fn fn_806e8780(this: usize) -> u32 {
+pub unsafe fn is_in_checked_actor_state_806e8780(this: usize) -> u32 {
     if actor_state_is(this, crate::platform::rel(0x8082_E408)) {
         1
     } else {
@@ -1013,7 +1013,7 @@ pub unsafe fn sync_light_transform_806e81f0(this: usize) {
 /// # Confidence
 /// high - `lfs` of `0x807CBDFC` (exactly `1.0f32`), the `+0xAC` add and the
 /// tail `b` are literal.
-pub unsafe fn fn_806e8990(actor: usize) -> u32 {
+pub unsafe fn call_trigger_with_pos_and_constant_806e8990(actor: usize) -> u32 {
     call_f32_u32x2(
         0x8009_7170,
         platform::read_f32(crate::platform::rel(0x807C_BDFC)),

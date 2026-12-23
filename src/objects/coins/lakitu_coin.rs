@@ -302,7 +302,7 @@ pub unsafe fn destroy_state_id_80a446b0(this: usize, free_count: i32) -> usize {
 
 /// Emits the `0x192` position lookup on a point.
 ///
-/// The caller (`fn_80a94eb0`) treats the returned handle as a player pointer
+/// The caller (`lakitu_body_throw_state_machine_80a94eb0`) treats the returned handle as a player pointer
 /// and writes `player + 0x9F8` / `+0x9FC`.
 ///
 /// # Original

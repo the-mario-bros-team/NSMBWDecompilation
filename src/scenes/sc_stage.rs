@@ -39,7 +39,7 @@ mod from_bases {
 ///
 /// # Confidence
 /// high - the two guards, the free call and the return are literal.
-pub unsafe fn free_element_array_when_nonempty_807b7500(object: usize, count: i32) -> usize {
+pub unsafe fn free_object_when_flagged_807b7500(object: usize, count: i32) -> usize {
     if object != 0 && count > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -699,8 +699,8 @@ pub unsafe fn sc_stage_proc_exit_mode(this: usize) {
 /// # Confidence
 /// medium - the call, the key words and the continuation are literal; the key
 /// semantics are `// inferred:` from the material helper.
-pub unsafe fn call_indirect_807b8c50(screen: usize) {
-    // inferred: the sibling key of `call_indirect_807b5bf0` with the last two words zero.
+pub unsafe fn call_80007610_then_807b8cb0_807b8c50(screen: usize) {
+    // inferred: the sibling key of `call_80007610_then_807b5c60_807b5bf0` with the last two words zero.
     // observed 0x807B8C68: the fifth selector is 1 (.blight), not 0.
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 0);
     abi_call2!(crate::platform::rel(0x807B_8CB0), screen, 0);

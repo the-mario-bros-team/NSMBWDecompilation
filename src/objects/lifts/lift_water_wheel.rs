@@ -391,7 +391,7 @@ pub unsafe fn load_lift_water_wheel_block_806e3480(block: usize) {
 /// # Confidence
 /// high - three `lfs`/`stfs` pairs; Ghidra prints the operands as `undefined4`,
 /// but the raw words are float loads and stores.
-pub unsafe fn fn_806e3380(this: usize, src: usize) {
+pub unsafe fn copy_vec3_to_field_60_806e3380(this: usize, src: usize) {
     DaLiftWaterWheelPlank::at(this).set_unk_60(ActUnk806e3370Src::at(src).unk_0());
     platform::write_f32(this + DBase::OFFSET_OWNER_SET, DaLiftWaterWheelSrc::at(src).unk_4());
     DBase::at(this).set_kind_string(DaLiftWaterWheelSrc::at(src).unk_8().to_bits());
@@ -820,7 +820,7 @@ pub unsafe fn start_lift_water_wheel_806e2180(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the query and mask are literal; the callee's role is
 /// `// inferred:` from the two-coordinate prototype.
-pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
+pub unsafe fn check_unit_type_bit_0_at_point_806e2430(_actor: usize, point: usize) -> u32 {
     call_f32x2_u32(
         0x8007_0BA0,
         ActUnk806e20b0Point::at(point).unk_0(),
@@ -1206,7 +1206,7 @@ pub unsafe fn pick_lift_water_wheel_angle_806e2890(
 /// `1` when a probe hits, `0` when all four planks miss.
 ///
 /// # Side effects
-/// Two [`fn_806e2430`] probes per plank; nothing is stored.
+/// Two [`check_unit_type_bit_0_at_point_806e2430`] probes per plank; nothing is stored.
 ///
 /// # Safety
 /// `actor` must be live and the collision world queryable.
@@ -1224,11 +1224,11 @@ pub unsafe fn test_lift_water_wheel_ground_806e2b10(actor: usize) -> u32 {
             DaLiftWaterWheelPlank::at(plank as usize).unk_cc() - low,
             DaLiftWaterWheelPlank::at(plank as usize).unk_d0(),
         ]);
-        if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || fn_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || check_unit_type_bit_0_at_point_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
             return 1;
         }
         probe[0] += step;
-        if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || fn_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806E_2430u32), || check_unit_type_bit_0_at_point_806e2430(actor, probe.as_mut_ptr() as usize)) != 0 {
             return 1;
         }
         plank += 0xE0;
@@ -1332,7 +1332,7 @@ pub unsafe fn call_800dae80_on_lift_water_wheel_records_806e2ca0(actor: usize) {
 /// medium - all stores and callees are literal; the export prints only the
 /// matrix argument for `0x801C0BD0`, and the three position floats loaded
 /// immediately before it are restored from the shared call shape used by
-/// [`fn_806b1970`].
+/// [`kazan_rock_rebuild_model_transform_806b1970`].
 pub unsafe fn rebind_lift_water_wheel_model_806e2d00(actor: usize) {
     crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || update_lift_water_wheel_plank_models_806e2660(actor));
 

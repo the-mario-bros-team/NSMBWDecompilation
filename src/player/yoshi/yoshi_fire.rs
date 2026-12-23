@@ -72,7 +72,7 @@ pub unsafe fn da_yoshi_fire_c_class_init() -> usize {
 /// actors' virtual `+0x6C` name strings: equal names clear bit 0 of the
 /// record's `+0x98` word. Different names clear the same bit when the other
 /// actor's virtual `+0x3F0` returns non-zero; when it returns zero and the
-/// other actor's `+0x1090` word is not 3, it runs [`egg_play_hit_effect_and_sound_807a5410`] on the
+/// other actor's `+0x1090` word is not 3, it runs [`play_yoshi_fire_hit_effect_807a5410`] on the
 /// record owner.
 ///
 /// # Original
@@ -89,7 +89,7 @@ pub unsafe fn da_yoshi_fire_c_class_init() -> usize {
 ///
 /// # Side effects
 /// Writes `record + 0xA1` and may write `record + 0x98`; may call
-/// [`egg_play_hit_effect_and_sound_807a5410`].
+/// [`play_yoshi_fire_hit_effect_807a5410`].
 ///
 /// # Safety
 /// Both records, both actors and their vtables must be live.
@@ -97,7 +97,7 @@ pub unsafe fn da_yoshi_fire_c_class_init() -> usize {
 /// # Confidence
 /// medium - the flow and every virtual slot are explicit; the collision-record
 /// field roles are inferred from this cluster.
-pub unsafe fn egg_handle_contact_event_807a5230(record: usize, other_record: usize) {
+pub unsafe fn handle_yoshi_fire_contact_807a5230(record: usize, other_record: usize) {
     let other_actor = DCc::at(other_record).owner() as usize;
     let self_actor = DCc::at(record).owner() as usize;
 
@@ -112,7 +112,7 @@ pub unsafe fn egg_handle_contact_event_807a5230(record: usize, other_record: usi
             DCc::at(record).set_unk_98(DCc::at(record).unk_98() & 0xFFFE);
         } else if actor_method0(other_actor, 0x3F0) == 0 {
             if (DaPlBase::at(other_actor).powerup()) as i32 != 3 {
-                crate::platform::in_frame(crate::platform::rel(0x807A_5410u32), || egg_play_hit_effect_and_sound_807a5410(self_actor));
+                crate::platform::in_frame(crate::platform::rel(0x807A_5410u32), || play_yoshi_fire_hit_effect_807a5410(self_actor));
             }
         } else {
             DCc::at(record).set_unk_98(DCc::at(record).unk_98() & 0xFFFE);
@@ -148,7 +148,7 @@ pub unsafe fn egg_handle_contact_event_807a5230(record: usize, other_record: usi
 ///
 /// # Confidence
 /// high - both strings, both sound ids and the branch structure are explicit.
-pub unsafe fn egg_play_hit_effect_and_sound_807a5410(actor: usize) {
+pub unsafe fn play_yoshi_fire_hit_effect_807a5410(actor: usize) {
     let mut position_fire = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut position_ice = crate::platform::GuestLocal::new( [0u32; 2]);
 

@@ -350,7 +350,7 @@ pub unsafe fn register_cannon_pipe_states_8066a820() {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - standard registered destructor shape, identical to `fn_80650980`.
+/// high - standard registered destructor shape, identical to `destruct_and_free_when_flagged_80650980`.
 pub unsafe fn destroy_cannon_pipe_state_8066aec0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
@@ -907,7 +907,7 @@ pub unsafe fn set_cannon_pipe_ride_ctrs_80669560(this: usize) {
 ///
 /// # Confidence
 /// high - the same two-guard body as `0x80606A10`.
-pub unsafe fn fn_80668f60(this: usize, count: i32) -> usize {
+pub unsafe fn free_when_flagged_80668f60(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -936,7 +936,7 @@ pub unsafe fn fn_80668f60(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical to `0x80668F60`.
-pub unsafe fn fn_80668fa0(this: usize, count: i32) -> usize {
+pub unsafe fn free_when_flagged_80668fa0(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }

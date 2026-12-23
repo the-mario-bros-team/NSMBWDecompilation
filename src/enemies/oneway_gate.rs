@@ -1,8 +1,8 @@
 //! daEnOnewayGate_c: the one-way gate world enemy (unit oneway_gate; the archive is g3d/ben.brres, model "ben"). Its file holds 16 functions.
 //! States: CloseWait, Open, OpenWait and Close, registered by register_oneway_gate_states; the step functions are da_en_oneway_gate_execute_state_open, _open_wait and _close.
-//! Open and Close sweep angle_swing towards a per-side limit and set the z angle from angle_base; OpenWait switches to Close when no player is in the box (fn_80ad98b0).
-//! Three contact callbacks (fn_80ad9580, fn_80ad9660, fn_80ad9740) move a CloseWait gate to Open, depending on direction, facing side and the contacting actor's position.
-//! Start at da_en_oneway_gate_c_class_init (the constructor) and fn_80ad9130 (the model); fn_80ad9470 installs the contact animator.
+//! Open and Close sweep angle_swing towards a per-side limit and set the z angle from angle_base; OpenWait switches to Close when no player is in the box (oneway_gate_is_box_clear_of_players_80ad98b0).
+//! Three contact callbacks (oneway_gate_contact_open_if_dir2_side1_or_dir3_side0_80ad9580, oneway_gate_contact_open_if_dir2_side0_or_dir3_side1_80ad9660, oneway_gate_contact_open_if_x_order_80ad9740) move a CloseWait gate to Open, depending on direction, facing side and the contacting actor's position.
+//! Start at da_en_oneway_gate_c_class_init (the constructor) and oneway_gate_load_ben_model_80ad9130 (the model); oneway_gate_install_bg_ctr_with_contact_callbacks_80ad9470 installs the contact animator.
 
 #![allow(unused_imports)]
 
@@ -287,7 +287,7 @@ pub unsafe fn da_en_oneway_gate_c_class_init() -> usize {
 /// medium - the call order and the string addresses are literal; the argument
 /// roles of `0x800DF180` and the unwritten words of the binding record are
 /// `// inferred:`.
-pub unsafe fn fn_80ad9130(this: usize) {
+pub unsafe fn oneway_gate_load_ben_model_80ad9130(this: usize) {
     let gate = DaEnOnewayGate::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -345,7 +345,7 @@ pub unsafe fn fn_80ad9130(this: usize) {
 /// # Confidence
 /// high - the guard, all eight table words and both adds are literal; the
 /// values were read from the REL image.
-pub unsafe fn fn_80ad93c0(this: usize) {
+pub unsafe fn oneway_gate_step_position_by_direction_80ad93c0(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let gate = DaEnOnewayGate::at(this);
     if platform::read_u8(rel(EN80_BSS_80B76938)) == 0 {
@@ -385,7 +385,7 @@ pub unsafe fn fn_80ad93c0(this: usize) {
 ///
 /// # Confidence
 /// high - one indexed halfword load and one store.
-pub unsafe fn set_z_80ad9450(this: usize) {
+pub unsafe fn set_angle_z_from_direction_80ad9450(this: usize) {
     let gate = DaEnOnewayGate::at(this);
     let index = ((gate.direction() as u32) as i32) as usize;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((platform::read_u16(rel(EN80_DAT_80B30A18) + index * 2)) as i16);
@@ -412,7 +412,7 @@ pub unsafe fn set_z_80ad9450(this: usize) {
 /// # Confidence
 /// high - every table word, the four float arguments and the three callback
 /// addresses are literal.
-pub unsafe fn fn_80ad9470(this: usize) {
+pub unsafe fn oneway_gate_install_bg_ctr_with_contact_callbacks_80ad9470(this: usize) {
     let gate = DaEnOnewayGate::at(this);
     if platform::read_u8(rel(EN80_BSS_80B76960)) == 0 {
         write_f32(rel(EN80_BSS_80B76968), ro_f32(F_NEG_8));
@@ -477,7 +477,7 @@ pub unsafe fn fn_80ad9470(this: usize) {
 ///
 /// # Confidence
 /// high - every guard, the direction/side pairs and the state key are literal.
-pub unsafe fn fn_80ad9580(this: usize, other: usize) {
+pub unsafe fn oneway_gate_contact_open_if_dir2_side1_or_dir3_side0_80ad9580(this: usize, other: usize) {
     let gate = DaEnOnewayGate::at(this);
     let mode = DActor::at(other).kind();
     if mode != 1 && mode != 2 {
@@ -525,9 +525,9 @@ pub unsafe fn fn_80ad9580(this: usize, other: usize) {
 /// Both vtables and both name words must be valid.
 ///
 /// # Confidence
-/// high - identical to [`fn_80ad9580`] except for the two side values, which
+/// high - identical to [`oneway_gate_contact_open_if_dir2_side1_or_dir3_side0_80ad9580`] except for the two side values, which
 /// are literal.
-pub unsafe fn fn_80ad9660(this: usize, other: usize) {
+pub unsafe fn oneway_gate_contact_open_if_dir2_side0_or_dir3_side1_80ad9660(this: usize, other: usize) {
     let gate = DaEnOnewayGate::at(this);
     let mode = DActor::at(other).kind();
     if mode != 1 && mode != 2 {
@@ -577,7 +577,7 @@ pub unsafe fn fn_80ad9660(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - all four comparisons, both directions and the state key are literal.
-pub unsafe fn fn_80ad9740(this: usize, other: usize) {
+pub unsafe fn oneway_gate_contact_open_if_x_order_80ad9740(this: usize, other: usize) {
     let gate = DaEnOnewayGate::at(this);
     let mode = DActor::at(other).kind();
     if mode != 1 && mode != 2 {
@@ -732,7 +732,7 @@ pub unsafe fn s_f_state_id_da_en_oneway_gate_finalize_state(first: u32, second: 
 /// # Confidence
 /// high - the self-initialising tables, the `8.0` box and all four
 /// comparisons are literal; the five `stfd`/`psq_st` pairs are spills.
-pub unsafe fn fn_80ad98b0(this: usize) -> u32 {
+pub unsafe fn oneway_gate_is_box_clear_of_players_80ad98b0(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let gate = DaEnOnewayGate::at(this);
     if platform::read_u8(rel(0x80B7_69B0)) == 0 {

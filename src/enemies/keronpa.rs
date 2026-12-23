@@ -176,7 +176,7 @@ pub unsafe fn da_en_keronpa_initialize_state_move(actor: usize) {
     act.visible_size().set_y(bottom);
 
     if count < 0 {
-        platform::in_frame(rel(0x80AA_3580u32), || fn_80aa3580(actor));
+        platform::in_frame(rel(0x80AA_3580u32), || keronpa_set_chr_anim_4_and_tex_pat_frame_80aa3580(actor));
         let mut clip = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CLR, (actor + 0x540) as u32, rel(STR_PINCH))]);
         call5(
             ANM_MAT_CLR_SET_ANM,
@@ -199,7 +199,7 @@ pub unsafe fn da_en_keronpa_initialize_state_move(actor: usize) {
         );
         keronpa.set_pinch_flag(1);
     } else {
-        platform::in_frame(rel(0x80AA_34E0u32), || fn_80aa34e0(
+        platform::in_frame(rel(0x80AA_34E0u32), || keronpa_set_chr_anim_by_index_with_blend_and_rate_80aa34e0(
             ro_f32(F_16_2) as f64,
             ro_f32(F_1) as f64,
             actor,
@@ -320,7 +320,7 @@ pub unsafe fn da_en_keronpa_execute_state_move(actor: usize) {
 /// word of `AttackSt`, not whether it runs on entry or exit.
 pub unsafe fn da_en_keronpa_initialize_state_attack_st(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
-    platform::in_frame(rel(0x80AA_34E0u32), || fn_80aa34e0(
+    platform::in_frame(rel(0x80AA_34E0u32), || keronpa_set_chr_anim_by_index_with_blend_and_rate_80aa34e0(
         ro_f32(F_16_2) as f64,
         ro_f32(F_1) as f64,
         actor,
@@ -365,7 +365,7 @@ pub unsafe fn da_en_keronpa_execute_state_attack_st(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let holder = keronpa.body_addr() as usize;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
-    platform::in_frame(rel(0x80AA_38D0u32), || fn_80aa38d0(actor));
+    platform::in_frame(rel(0x80AA_38D0u32), || keronpa_ease_trail_toward_samples_80aa38d0(actor));
     if call1(FANM_IS_STOP, keronpa.anim_addr()) != 0 {
         call2(
             vmethod(actor, 0x60, 0xD4),
@@ -398,7 +398,7 @@ pub unsafe fn da_en_keronpa_initialize_state_attack_md(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let en = DEn::at(actor);
     en.set_timer_0(0x10);
-    platform::in_frame(rel(0x80AA_34E0u32), || fn_80aa34e0(
+    platform::in_frame(rel(0x80AA_34E0u32), || keronpa_set_chr_anim_by_index_with_blend_and_rate_80aa34e0(
         ro_f32(F_16_2) as f64,
         ro_f32(F_1) as f64,
         actor,
@@ -441,7 +441,7 @@ pub unsafe fn da_en_keronpa_execute_state_attack_md(actor: usize) {
     let en = DEn::at(actor);
     let holder = keronpa.body_addr() as usize;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
-    platform::in_frame(rel(0x80AA_38D0u32), || fn_80aa38d0(actor));
+    platform::in_frame(rel(0x80AA_38D0u32), || keronpa_ease_trail_toward_samples_80aa38d0(actor));
     if en.timer_0() == 0 {
         let next = keronpa.child_index() as i8 as i32 - 1;
         let class = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -521,7 +521,7 @@ pub unsafe fn da_en_keronpa_execute_state_attack_md_boyon(actor: usize) {
     let en = DEn::at(actor);
     let holder = keronpa.body_addr() as usize;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
-    platform::in_frame(rel(0x80AA_38D0u32), || fn_80aa38d0(actor));
+    platform::in_frame(rel(0x80AA_38D0u32), || keronpa_ease_trail_toward_samples_80aa38d0(actor));
     if en.timer_0() == 0 {
         let next = keronpa.saved_child_index() as i8 as i32 - 1;
         let class = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -569,7 +569,7 @@ pub unsafe fn da_en_keronpa_execute_state_attack(actor: usize) {
     let body = DBaseActor::at(actor);
     let holder = keronpa.body_addr() as usize;
     call1(vmethod(holder, 0, 0x1C), holder as u32);
-    platform::in_frame(rel(0x80AA_38D0u32), || fn_80aa38d0(actor));
+    platform::in_frame(rel(0x80AA_38D0u32), || keronpa_ease_trail_toward_samples_80aa38d0(actor));
     if call1(FANM_IS_STOP, keronpa.anim_addr()) == 0 {
         let clip_time = call1_ret_f64(BANM_GET_FRAME, keronpa.anim_addr());
         if clip_time == ro_f32(F_12) as f64 {
@@ -875,7 +875,7 @@ pub unsafe fn da_en_keronpa_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every asset name, holder and animation id is explicit.
-pub unsafe fn fn_80aa3340(actor: usize) {
+pub unsafe fn keronpa_create_model_and_bind_clips_80aa3340(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1003,7 +1003,7 @@ pub unsafe fn fn_80aa3340(actor: usize) {
 /// # Confidence
 /// medium - the argument roles follow the neighbouring binder; the export
 /// prints the two leading `undefined8` parameters without names.
-pub unsafe fn fn_80aa34e0(first: f64, second: f64, actor: usize, index: i32, flag: u32) {
+pub unsafe fn keronpa_set_chr_anim_by_index_with_blend_and_rate_80aa34e0(first: f64, second: f64, actor: usize, index: i32, flag: u32) {
     let keronpa = DaEnKeronpa::at(actor);
     let mut clip = GuestLocal::new([call2(
         RES_FILE_GET_RES_ANM_CHR,
@@ -1044,7 +1044,7 @@ pub unsafe fn fn_80aa34e0(first: f64, second: f64, actor: usize, index: i32, fla
 ///
 /// # Confidence
 /// high - the loop bound and the two stored words are literal.
-pub unsafe fn fn_80aa3780(actor: usize) {
+pub unsafe fn keronpa_fill_trail_with_position_80aa3780(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let body = DBaseActor::at(actor);
     let mut cursor = keronpa.trail_addr() as usize;
@@ -1073,7 +1073,7 @@ pub unsafe fn fn_80aa3780(actor: usize) {
 ///
 /// # Confidence
 /// high - the counter increment and the mask are literal.
-pub unsafe fn fn_80aa37b0(actor: usize) {
+pub unsafe fn keronpa_append_trail_position_80aa37b0(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let body = DBaseActor::at(actor);
     let count = keronpa.trail_count().wrapping_add(1);
@@ -1102,9 +1102,9 @@ pub unsafe fn fn_80aa37b0(actor: usize) {
 ///
 /// # Confidence
 /// high - both callees and all five arguments are literal in the export.
-pub unsafe fn fn_80aa3580(actor: usize) {
+pub unsafe fn keronpa_set_chr_anim_4_and_tex_pat_frame_80aa3580(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
-    platform::in_frame(rel(0x80AA_34E0u32), || fn_80aa34e0(
+    platform::in_frame(rel(0x80AA_34E0u32), || keronpa_set_chr_anim_by_index_with_blend_and_rate_80aa34e0(
         ro_f32(F_16_2) as f64,
         ro_f32(F_1) as f64,
         actor,
@@ -1142,7 +1142,7 @@ pub unsafe fn fn_80aa3580(actor: usize) {
 /// # Confidence
 /// medium - the loop bounds, the mask and the two `0x8015F140` calls are
 /// literal; the callee's four float arguments have no proven meaning.
-pub unsafe fn fn_80aa38d0(actor: usize) {
+pub unsafe fn keronpa_ease_trail_toward_samples_80aa38d0(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let mut cursor = keronpa.trail_count() as u32;
     let mut src = keronpa.samples_addr() as usize;
@@ -1192,7 +1192,7 @@ pub unsafe fn fn_80aa38d0(actor: usize) {
 /// # Confidence
 /// medium - the id, the 16.0 drop and the returned-word read are literal, but
 /// the id's object class is inferred from how the callers resolve it.
-pub unsafe fn fn_80aa3960(actor: usize) -> u32 {
+pub unsafe fn keronpa_construct_child_and_return_id_80aa3960(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::at_frame(8, [
         body.pos().x().to_bits(),
@@ -1227,8 +1227,8 @@ pub unsafe fn fn_80aa3960(actor: usize) -> u32 {
 /// # Confidence
 /// high - the loop, the guard and the three calls are literal; `+0x50B` is
 /// described as a "already released" flag because the sibling
-/// [`fn_80aa3b70`] tests the same byte before a different virtual call.
-pub unsafe fn fn_80aa3a10(actor: usize) {
+/// [`keronpa_call_virtual_98_on_unflagged_children_80aa3b70`] tests the same byte before a different virtual call.
+pub unsafe fn keronpa_delete_unflagged_children_and_clear_ids_80aa3a10(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let mut slot = keronpa.child_ids_addr() as usize;
     while slot < keronpa.effect_addr() as usize {
@@ -1266,7 +1266,7 @@ pub unsafe fn fn_80aa3a10(actor: usize) {
 /// medium - the slot index and the flag test are literal; the virtual slot's
 /// meaning and the receiver convention are inferred (Ghidra prints no
 /// arguments because the child is still in `r3`).
-pub unsafe fn fn_80aa3b70(actor: usize) {
+pub unsafe fn keronpa_call_virtual_98_on_unflagged_children_80aa3b70(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let mut slot = keronpa.child_ids_addr() as usize;
     while slot < keronpa.effect_addr() as usize {
@@ -1303,12 +1303,12 @@ pub unsafe fn fn_80aa3b70(actor: usize) {
 /// # Confidence
 /// high - the four-slot loop, the three zero stores and the state switch are
 /// literal; `Move` is the name `register_keronpa_states` gives `0x80B749D0`.
-pub unsafe fn fn_80aa3e30(actor: usize) {
+pub unsafe fn keronpa_spawn_four_children_and_enter_move_80aa3e30(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let body = DBaseActor::at(actor);
     let mut slot = keronpa.child_ids_addr() as usize;
     while slot < keronpa.effect_addr() as usize {
-        platform::write_u32(slot, platform::in_frame(rel(0x80AA_3960u32), || fn_80aa3960(actor)));
+        platform::write_u32(slot, platform::in_frame(rel(0x80AA_3960u32), || keronpa_construct_child_and_return_id_80aa3960(actor)));
         slot += 4;
     }
     let zero = ro_u32(F_0);
@@ -1341,14 +1341,14 @@ pub unsafe fn fn_80aa3e30(actor: usize) {
 ///
 /// # Confidence
 /// high - the signed byte, the loop bound and the switch are literal.
-pub unsafe fn fn_80aa3ec0(actor: usize) {
+pub unsafe fn keronpa_respawn_children_and_enter_move_80aa3ec0(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let count = keronpa.child_index() as i8 as i32 + 1;
     if count > 0 {
         let mut slot = keronpa.child_ids_addr() as usize;
         let end = actor + count as usize * 4 + 0x914;
         while slot < end {
-            platform::write_u32(slot, platform::in_frame(rel(0x80AA_3960u32), || fn_80aa3960(actor)));
+            platform::write_u32(slot, platform::in_frame(rel(0x80AA_3960u32), || keronpa_construct_child_and_return_id_80aa3960(actor)));
             slot += 4;
         }
     }
@@ -1382,7 +1382,7 @@ pub unsafe fn fn_80aa3ec0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three accepted codes and the two doubles are literal.
-pub unsafe fn fn_80aa4020(actor: usize, point: usize) -> u32 {
+pub unsafe fn keronpa_is_unit_type_at_point_not_ignored_80aa4020(actor: usize, point: usize) -> u32 {
     let act = DActor::at(actor);
     let result = call3_f64_f64(
         D_BC_GET_UNIT_TYPE,
@@ -1434,7 +1434,7 @@ pub unsafe fn da_en_keronpa_execute(actor: usize) -> u32 {
                 && keronpa_child_is(actor, rel(STATE_ATTACK_MD_BOYON as usize))
                 && keronpa_child_is(actor, rel(STATE_ATTACK as usize))
             {
-                fn_80aa37b0(actor);
+                keronpa_append_trail_position_80aa37b0(actor);
             }
             // partial: 0x80AA3A90 (216 bytes) is not translated; its export
             // carries `unaff_GQR0` conversions. It copies the trail sample onto
@@ -1680,7 +1680,7 @@ pub unsafe fn return_data_80357bb4_80aa5fb0() -> u32 {
 /// # Confidence
 /// high - byte-identical in shape to [`s_f_state_virtual_id_da_en_kanon_super_id`], which is already
 /// reconstructed from the same five-unrolled-probe pattern.
-pub unsafe fn fn_80aa60a0(node: usize) -> usize {
+pub unsafe fn keronpa_find_chain_node_with_passing_child_80aa60a0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let child = ChainNode::at(current).child() as usize;
@@ -1691,7 +1691,7 @@ pub unsafe fn fn_80aa60a0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(rel(0x80AA_60A0u32), || fn_80aa60a0(current))
+    platform::in_frame(rel(0x80AA_60A0u32), || keronpa_find_chain_node_with_passing_child_80aa60a0(current))
 }
 
 /// Returns whether an object's name, after its colon, equals the given state name, after its colon.
@@ -1808,7 +1808,7 @@ pub unsafe fn s_f_state_id_da_en_keronpa_finalize_state(param_1: u32, param_2: u
 /// high - `cmplwi r4,4` + `blt`, the scaled `lwz 0x914(r3)`, the null test and
 /// the `b 0x80162D00` tail branch are literal; the export truncates only at the
 /// tail branch.
-pub unsafe fn fn_80aa39d0(this: usize, index: u32) -> u32 {
+pub unsafe fn keronpa_get_child_by_slot_80aa39d0(this: usize, index: u32) -> u32 {
     if index >= 4 {
         return 0;
     }
@@ -1835,7 +1835,7 @@ pub unsafe fn fn_80aa39d0(this: usize, index: u32) -> u32 {
 /// `1` when any of the four probes hits, `0` when all four miss.
 ///
 /// # Side effects
-/// Calls `0x80AA3F50` and up to four times [`fn_80aa4020`]; no direct writes.
+/// Calls `0x80AA3F50` and up to four times [`keronpa_is_unit_type_at_point_not_ignored_80aa4020`]; no direct writes.
 ///
 /// # Safety
 /// The actor and its swept-box source data must be live.
@@ -1844,7 +1844,7 @@ pub unsafe fn fn_80aa39d0(this: usize, index: u32) -> u32 {
 /// medium - the sweep, the `Ã‚±1.0` expansion, the four probe order and the
 /// `neg`/`or`/`rlwinm` boolean are literal; `0x80AA3F50` is not translated in
 /// this file, so its record layout is taken from the specification.
-pub unsafe fn fn_80aa4070(this: usize) -> u32 {
+pub unsafe fn keronpa_is_sweep_box_hitting_ground_80aa4070(this: usize) -> u32 {
     let keronpa = DaEnKeronpa::at(this);
     let mut bx = GuestLocal::new([0.0f32; 4]);
     let _ = call2(rel(W141_FN_80AA3F50), this as u32, bx.as_mut_ptr() as u32);
@@ -1869,20 +1869,20 @@ pub unsafe fn fn_80aa4070(this: usize) -> u32 {
     let high = crate::platform::GuestLocal::at_frame(0x20, [max_x, max_y]);
     let low_ptr = low.as_ptr() as usize;
     let high_ptr = high.as_ptr() as usize;
-    if platform::in_frame(rel(0x80AA_4020u32), || fn_80aa4020(this, low_ptr)) != 0 {
+    if platform::in_frame(rel(0x80AA_4020u32), || keronpa_is_unit_type_at_point_not_ignored_80aa4020(this, low_ptr)) != 0 {
         return 1;
     }
-    if platform::in_frame(rel(0x80AA_4020u32), || fn_80aa4020(this, high_ptr)) != 0 {
+    if platform::in_frame(rel(0x80AA_4020u32), || keronpa_is_unit_type_at_point_not_ignored_80aa4020(this, high_ptr)) != 0 {
         return 1;
     }
     let cross = crate::platform::GuestLocal::at_frame(0x18, [max_x, min_y]);
     let cross_ptr = cross.as_ptr() as usize;
-    if platform::in_frame(rel(0x80AA_4020u32), || fn_80aa4020(this, cross_ptr)) != 0 {
+    if platform::in_frame(rel(0x80AA_4020u32), || keronpa_is_unit_type_at_point_not_ignored_80aa4020(this, cross_ptr)) != 0 {
         return 1;
     }
     let other = crate::platform::GuestLocal::at_frame(0x10, [min_x, max_y]);
     let other_ptr = other.as_ptr() as usize;
-    let hit = platform::in_frame(rel(0x80AA_4020u32), || fn_80aa4020(this, other_ptr));
+    let hit = platform::in_frame(rel(0x80AA_4020u32), || keronpa_is_unit_type_at_point_not_ignored_80aa4020(this, other_ptr));
     ((-(hit as i32) | hit as i32) as u32) >> 31
 }
 
@@ -1910,7 +1910,7 @@ pub unsafe fn fn_80aa4070(this: usize) -> u32 {
 /// high - the words and the export agree; the Q12 pair's `2^31` bias cancels
 /// modulo `2^16` after the `fctiwz`/`sth` truncation, so the port writes
 /// `4096.0 * sin` / `4096.0 * cos` directly.
-pub unsafe fn fn_80aa35e0(this: usize) {
+pub unsafe fn keronpa_steer_toward_near_player_if_found_80aa35e0(this: usize) {
     let keronpa = DaEnKeronpa::at(this);
     let body = DBaseActor::at(this);
     let mut probe = GuestLocal::new([0.0f32; 8]);
@@ -1986,7 +1986,7 @@ pub unsafe fn fn_80aa35e0(this: usize) {
 /// # Confidence
 /// high - the mirror formula and the `+0x814`/`+0x914` loop bounds are literal;
 /// the two `qr3` loads widen the same staged halfword.
-pub unsafe fn fn_80aa37e0(this: usize) {
+pub unsafe fn keronpa_refill_samples_along_mirrored_heading_80aa37e0(this: usize) {
     let keronpa = DaEnKeronpa::at(this);
     let body = DBaseActor::at(this);
     let mut angle16 = keronpa.heading();
@@ -2035,7 +2035,7 @@ pub unsafe fn fn_80aa37e0(this: usize) {
 /// # Confidence
 /// high - both trig calls, the `4.0` radius, the `32.0` height and the store
 /// order are literal; both `qr3` loads widen the same re-staged halfword.
-pub unsafe fn fn_80aa3f50(this: usize, out: *mut f32) {
+pub unsafe fn keronpa_write_point_ahead_80aa3f50(this: usize, out: *mut f32) {
     let keronpa = DaEnKeronpa::at(this);
     let body = DBaseActor::at(this);
     let heading = (keronpa.heading() as u16) as f32 * ro_f32(F_0_003906);
@@ -2071,7 +2071,7 @@ pub unsafe fn fn_80aa3f50(this: usize, out: *mut f32) {
 /// # Confidence
 /// medium - the stride, the `16.0` step and the `& 0x1F8` index mask are
 /// literal; the table role is inferred from the eight-byte record stride.
-pub unsafe fn fn_80aa3a90(actor: usize) {
+pub unsafe fn keronpa_place_children_on_trail_80aa3a90(actor: usize) {
     let keronpa = DaEnKeronpa::at(actor);
     let body = DBaseActor::at(actor);
     let count = keronpa.child_index() as i8 as i32;

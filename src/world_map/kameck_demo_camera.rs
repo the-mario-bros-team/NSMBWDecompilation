@@ -535,7 +535,7 @@ pub unsafe fn forward_80c51450(this: usize) {
 /// text, but `0x80103DB0` is one of the two `main.dol` addresses inside the gap
 /// between `FUN_80103d90` and `FUN_80103e20` that have no recovered body, so
 /// the meaning of both arguments is inferred from its call site only.
-pub unsafe fn forward_to_copy_route_transform_record_80c512f0(this: usize, index: u32) -> u32 {
+pub unsafe fn copy_last_route_transform_record_of_slot_80c512f0(this: usize, index: u32) -> u32 {
     // observed: rlwinm r0,r4,2,0,29 ; add r3,r3,r0
     let slot = this + index as usize * 4;
     // observed: lwz r3,0x14(r3)

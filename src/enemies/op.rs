@@ -101,7 +101,7 @@ pub unsafe fn da_en_op_execute_state_vanish(this: usize) {
         return;
     }
 
-    platform::in_frame(rel(0x80AD_54A0u32), || fn_80ad54a0(this));
+    platform::in_frame(rel(0x80AD_54A0u32), || op_install_bg_ctr_with_rect_shifted_by_side_offset_80ad54a0(this));
     let scale = ro_f32(F_16);
     let side_left = scale * (op.cols() as i8 as f32);
     let side_right = scale * (op.rows() as i8 as f32);
@@ -224,7 +224,7 @@ pub unsafe fn da_en_op_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the three calls and their slot counts are literal.
-pub unsafe fn fn_80ad5050(elements: usize) -> usize {
+pub unsafe fn op_construct_element_arrays_80ad5050(elements: usize) -> usize {
     call5(
         CONSTRUCT_ARRAY,
         elements as u32,
@@ -278,7 +278,7 @@ pub unsafe fn fn_80ad5050(elements: usize) -> usize {
 /// medium - every store is literal, but the export prints no argument for
 /// `0x80169CD0`; the element itself is used as the receiver (inferred from the
 /// matching `0x80169D20(element)` in the destructor).
-pub unsafe fn fn_80ad50e0(element: usize) -> usize {
+pub unsafe fn op_construct_element_80ad50e0(element: usize) -> usize {
     // inferred: r3 still holds the element; Ghidra dropped the argument.
     call1(MDL_CT, element as u32);
     platform::write_u32(OpElement::at(element).tex_pat_addr() as usize, EN65_VT_803295D8);
@@ -314,7 +314,7 @@ pub unsafe fn fn_80ad50e0(element: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two destructor calls and the flag test are literal.
-pub unsafe fn fn_80ad5150(element: usize, flags: i32) -> usize {
+pub unsafe fn op_destroy_element_free_if_flag_80ad5150(element: usize, flags: i32) -> usize {
     if element != 0 {
         call2(ANM_TEX_PAT_DT, OpElement::at(element).tex_pat_addr(), 0xFFFF_FFFF);
         call2(MDL_DT, element as u32, 0xFFFF_FFFF);
@@ -344,11 +344,11 @@ pub unsafe fn fn_80ad5150(element: usize, flags: i32) -> usize {
 /// array at `+0x4A4` and the `9`-slot array at `+0x000`, in that order.
 ///
 /// # Safety
-/// The storage must match the one built by [`fn_80ad5050`].
+/// The storage must match the one built by [`op_construct_element_arrays_80ad5050`].
 ///
 /// # Confidence
 /// high - the three calls, their order and their counts are literal.
-pub unsafe fn fn_80ad51c0(elements: usize, flags: i32) -> usize {
+pub unsafe fn op_destroy_element_arrays_free_if_flag_80ad51c0(elements: usize, flags: i32) -> usize {
     if elements != 0 {
         call4(
             DESTROY_ARR,
@@ -395,7 +395,7 @@ pub unsafe fn fn_80ad51c0(elements: usize, flags: i32) -> usize {
 /// # Confidence
 /// high - four stores and the `0.0` word are literal; the caller passes
 /// computed `double` values.
-pub unsafe fn fn_80ad5480(first: f64, second: f64, this: usize) {
+pub unsafe fn op_set_rect_80ad5480(first: f64, second: f64, this: usize) {
     let op = DaEnOP::at(this);
     let neutral = platform::read_u32(rel(EN65_DAT_80B30958));
     op.set_rect_a(f32::from_bits(neutral));
@@ -428,7 +428,7 @@ pub unsafe fn fn_80ad5480(first: f64, second: f64, this: usize) {
 /// # Confidence
 /// medium - every store and the call shape are literal, but the roles of the
 /// three callbacks and of the two axis pairs are inferred from the offsets.
-pub unsafe fn fn_80ad54a0(this: usize) {
+pub unsafe fn op_install_bg_ctr_with_rect_shifted_by_side_offset_80ad54a0(this: usize) {
     let op = DaEnOP::at(this);
     let offset = op.side_offset() as f64;
     let mut first = op.rect_a() as f64;
@@ -486,7 +486,7 @@ pub unsafe fn fn_80ad54a0(this: usize) {
 /// # Confidence
 /// high - the `0.0` and `0.5` words were read from the image and the four
 /// stores are literal.
-pub unsafe fn fn_80ad5570(first: f64, second: f64, this: usize) {
+pub unsafe fn op_set_half_extents_80ad5570(first: f64, second: f64, this: usize) {
     let op = DaEnOP::at(this);
     let neutral = platform::read_u32(rel(EN65_DAT_80B30958));
     let half = ro_f32(F_0_5) as f64;
@@ -521,7 +521,7 @@ pub unsafe fn fn_80ad5570(first: f64, second: f64, this: usize) {
 /// # Confidence
 /// high - both bit fields, the two writers and the two state addresses are
 /// literal.
-pub unsafe fn fn_80ad55a0(this: usize) {
+pub unsafe fn op_switch_to_still_or_move_state_by_params_80ad55a0(this: usize) {
     let op = DaEnOP::at(this);
     let spawn_word = crate::game::layouts::FBase::at(this as usize).params();
     let vtable = platform::read_u32(this + crate::game::layouts::DaEnOP::OFFSET_VPTR) as usize;
@@ -564,7 +564,7 @@ pub unsafe fn fn_80ad55a0(this: usize) {
 ///
 /// # Confidence
 /// high - the axis selection and the three stores are literal.
-pub unsafe fn fn_80ad5630(this: usize) {
+pub unsafe fn op_publish_position_with_side_offset_80ad5630(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let op = DaEnOP::at(this);
     let mut x = pos.x();
@@ -603,7 +603,7 @@ pub unsafe fn fn_80ad5630(this: usize) {
 /// # Confidence
 /// high - the branch and the two vector arguments are literal; only the
 /// holder-call roles are inferred from the call shape.
-pub unsafe fn fn_80ad5690(this: usize) {
+pub unsafe fn op_build_bg_corners_and_commit_80ad5690(this: usize) {
     let op = DaEnOP::at(this);
     let offset = op.side_offset();
     let mut first_x = op.unk_65c();

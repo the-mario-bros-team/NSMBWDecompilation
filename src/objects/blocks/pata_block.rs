@@ -108,7 +108,7 @@ pub unsafe fn execute_state_fly_8_loop(this: usize) {
 }
 
 
-/// Fourth deleting destructor of the bucket, identical to [`fn_80adbf70`].
+/// Fourth deleting destructor of the bucket, identical to [`destruct_and_free_when_flagged_80adbf70`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80ade970` at `0x80ADE970` (88 bytes)
@@ -126,7 +126,7 @@ pub unsafe fn execute_state_fly_8_loop(this: usize) {
 /// `object` must be null or a fully constructed object of this class.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_80adbf70`].
+/// high - the body is byte-identical to [`destruct_and_free_when_flagged_80adbf70`].
 pub unsafe fn destroy_state_id_80ade970(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(FN_8015F800, object as u32, 0);

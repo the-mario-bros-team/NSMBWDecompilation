@@ -1,8 +1,8 @@
 //! daMantaMgr2_c: the rider-count timer actor of the manta group (unit manta_mgr2, file d_basesNP), built on dActor_c; it is not an enemy itself.
 //! It counts down a timer in its ready and run states and, when the count expires, collects the rider records of the stage into a 64-entry ring and spawns one object per record.
-//! States: ready (da_manta_mgr2_execute_state_ready, with fn_806f2920 as the gate that checks for a flagged rider on the stage list) and run (da_manta_mgr2_execute_state_run).
-//! The create entry is da_manta_mgr2_create_806f2460: it collects records through fn_806f2710, starts the spawn through fn_806f25b0, or kills the actor when no record exists.
-//! Start at fn_806f2710 for the record collection and at fn_806f25b0 for the spawn.
+//! States: ready (da_manta_mgr2_execute_state_ready, with manta_mgr2_has_child_with_rider_flag_806f2920 as the gate that checks for a flagged rider on the stage list) and run (da_manta_mgr2_execute_state_run).
+//! The create entry is da_manta_mgr2_create_806f2460: it collects records through manta_mgr2_collect_matching_specs_806f2710, starts the spawn through manta_mgr2_spawn_riders_keep_max_metric_806f25b0, or kills the actor when no record exists.
+//! Start at manta_mgr2_collect_matching_specs_806f2710 for the record collection and at manta_mgr2_spawn_riders_keep_max_metric_806f25b0 for the spawn.
 
 #![allow(unused_imports)]
 
@@ -30,7 +30,7 @@ use crate::platform::rel;
 /// Nothing.
 ///
 /// # Side effects
-/// While [`fn_806f2920`] reports no flagged rider it decrements `+0x3D0`; on
+/// While [`manta_mgr2_has_child_with_rider_flag_806f2920`] reports no flagged rider it decrements `+0x3D0`; on
 /// expiry it reloads `(flags >> 20) & 0xFF0` and calls `0x806F2560` and
 /// `0x806F25B0`. Otherwise it posts event `0x8082E9F0`.
 ///
@@ -42,7 +42,7 @@ use crate::platform::rel;
 /// meaning of `+0x958` is `// inferred:` from this gate.
 pub unsafe fn da_manta_mgr2_execute_state_ready(actor: usize) {
     let mgr2 = DaMantaMgr2::at(actor);
-    if platform::in_frame(rel(0x806F_2920u32), || fn_806f2920(actor)) == 0 {
+    if platform::in_frame(rel(0x806F_2920u32), || manta_mgr2_has_child_with_rider_flag_806f2920(actor)) == 0 {
         let timer = mgr2.unk_3d0() - 1;
         mgr2.set_unk_3d0(timer);
         if timer < 1 {
@@ -346,7 +346,7 @@ pub unsafe fn da_manta_mgr2_create_806f2460(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the walk, the byte load and the two returns are literal.
-pub unsafe fn fn_806f2920(this: usize) -> u32 {
+pub unsafe fn manta_mgr2_has_child_with_rider_flag_806f2920(this: usize) -> u32 {
     let mut node = abi_call1!(0x8016_25B0, this);
     while node != 0 {
         if StageActorNode::at(node as usize).rider_flag() != 0 {
@@ -383,7 +383,7 @@ pub unsafe fn fn_806f2920(this: usize) -> u32 {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_806f2420(this: usize, count: u32) -> usize {
+pub unsafe fn manta_mgr2_delete_if_flag_positive_806f2420(this: usize, count: u32) -> usize {
     // `cmpwi r4,0; ble`: a signed test, so -1 skips the release.
     if this != 0 && (count as i32) > 0 {
         abi_call2!(0x802B_9280, this, count);
@@ -424,7 +424,7 @@ pub unsafe fn fn_806f2420(this: usize, count: u32) -> usize {
 /// `rlwinm r0,r23,20,20,31` = `(word >> 12) & 0xFFF` (verified against the raw
 /// word), and Ghidra's `iVar4` is the argument `this` surviving `_savegpr` at
 /// `0x802DCD64`.
-pub unsafe fn fn_806f25b0(this: usize) {
+pub unsafe fn manta_mgr2_spawn_riders_keep_max_metric_806f25b0(this: usize) {
     let mgr2 = DaMantaMgr2::at(this);
     let act = DActor::at(this);
     // observed: f31 = 2.0 (0x807CC0F0); f30 = 2^52 + 2^31 (0x807CC0F8).
@@ -506,9 +506,9 @@ pub unsafe fn fn_806f25b0(this: usize) {
 /// `this` must be the live list root; iteration invalidates nodes.
 ///
 /// # Confidence
-/// high - identical body to the already translated [`fn_806f1ef0`], which is
-/// adjacent to [`fn_806f25b0`]'s address range.
-pub unsafe fn fn_806f2560(this: usize) {
+/// high - identical body to the already translated [`manta_mgr_release_all_connect_children_806f1ef0`], which is
+/// adjacent to [`manta_mgr2_spawn_riders_keep_max_metric_806f25b0`]'s address range.
+pub unsafe fn manta_mgr2_release_child_list_806f2560(this: usize) {
     let mut node = platform::call1(F_BASE_GET_CONNECT_CHILD, this as u32);
     while node != 0 {
         abi_call1!(0x8016_2510, node);
@@ -536,7 +536,7 @@ pub unsafe fn fn_806f2560(this: usize) {
 /// candidate.
 ///
 /// # Safety
-/// Same requirements as [`fn_806f2100`]: live `this`, initialised
+/// Same requirements as [`manta_mgr_collect_matching_specs_806f2100`]: live `this`, initialised
 /// `0x8042A1C8`/`0x80429E98`, and a readable `+0x24`/`+0x94` spec block even
 /// when the stage record was cleared.
 ///
@@ -545,7 +545,7 @@ pub unsafe fn fn_806f2560(this: usize) {
 /// 0x3D8`, `0x39C -> 0x3DC` and `0x3A8 -> 0x3E8`; the constants live at
 /// `0x807CC0F8` (`2^52 + 2^31`), `0x807CC100 = -1800.0`,
 /// `0x807CC104 = 1500.0`, `0x807CC108 = 80.0` and were read from the REL.
-pub unsafe fn fn_806f2710(this: usize) {
+pub unsafe fn manta_mgr2_collect_matching_specs_806f2710(this: usize) {
     let mgr2 = DaMantaMgr2::at(this);
     let act = DActor::at(this);
     let stage_index = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
@@ -560,7 +560,7 @@ pub unsafe fn fn_806f2710(this: usize) {
     mgr2.set_unk_3d8(0 as i32);
 
     // observed: the same type-0xE0 record `0x8030A040 + 0xE0 * 40` as in
-    // fn_806f2100; +4/+8 are its world origin.
+    // manta_mgr_collect_matching_specs_806f2100; +4/+8 are its world origin.
     let origin_x = platform::read_u32(0x8030_C344u32 as usize) as i32;
     let origin_y = platform::read_u32(0x8030_C348u32 as usize) as i32;
 

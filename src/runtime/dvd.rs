@@ -33314,7 +33314,7 @@ pub unsafe fn sum_heap_free_size_801d47e0(heap: usize) -> u32 {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801c1ae0(index: u32) -> u32 {
+pub unsafe fn get_entry_ptr_or_null_below_20_801c1ae0(index: u32) -> u32 {
     if index >= 0x14 {
         return 0;
     }
@@ -33332,7 +33332,7 @@ pub unsafe fn fn_801c1ae0(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801cab00(result: u32, block: usize) {
+pub unsafe fn invoke_command_block_callback_801cab00(result: u32, block: usize) {
     let callback = DVDCommandBlock::at(block).unk_38() as usize;
     if callback != 0 {
         crate::platform::call2(callback, result, block as u32);
@@ -33468,7 +33468,7 @@ pub unsafe fn notify_dvd_result_hook_801cfcf0(result: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn store_value_801d0970(value: u32) {
+pub unsafe fn store_value_and_set_flag_801d0970(value: u32) {
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_B_SDA), value);
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_B_SET_SDA), 1);
 }
@@ -33497,7 +33497,7 @@ pub unsafe fn forward_to_801d0f20_801d0c00() {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn store_value_801d0c10(value: u32) {
+pub unsafe fn store_value_and_set_flag_801d0c10(value: u32) {
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_A_SDA), value);
     crate::platform::write_u32(crate::runtime::os::sda(DVD_SLOT_VALUE_A_SET_SDA), 1);
 }

@@ -1552,7 +1552,7 @@ pub unsafe fn walk_pakkun_check_state_names_and_clip_frame_80b1ae40(this: usize)
 /// Tail-branches to `0x8015F4F0(this + 0x102, target, 0x800)`.
 ///
 /// # Safety
-/// The actor must be live. As with [`fn_80ad0a90`] the index is not
+/// The actor must be live. As with [`koopa_troopa_chase_side_angle_80ad0a90`] the index is not
 /// bounds-checked, so an out-of-range byte reads past the table.
 ///
 /// # Confidence

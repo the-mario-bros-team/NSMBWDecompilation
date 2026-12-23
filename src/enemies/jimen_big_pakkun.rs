@@ -3,7 +3,7 @@
 //! The Rust comment calls the allocated actor a jellyfish-family (kurage) layout; the listing shows only the holder setup below.
 //! It owns a heap, a model, an animation holder, an allocator and two collision holders, like the sibling big fpakkun.
 //! da_en_jimen_big_pakkun_c_class_init is the allocating constructor and the only place the holders are built.
-//! fn_80a8fbc0 requests one sound at the actor position.
+//! jimen_big_pakkun_play_enemy_sound_80a8fbc0 requests one sound at the actor position.
 
 #![allow(unused_imports)]
 
@@ -77,8 +77,8 @@ pub unsafe fn da_en_jimen_big_pakkun_c_class_init() -> usize {
 /// The sound manager and the position block must be valid.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a8f470`].
-pub unsafe fn fn_80a8fbc0(actor: usize) {
+/// high - identical to [`jimen_big_fpakkun_play_enemy_sound_80a8f470`].
+pub unsafe fn jimen_big_pakkun_play_enemy_sound_80a8fbc0(actor: usize) {
     let mut position = GuestLocal::new([0u8; 20]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,

@@ -195,7 +195,7 @@ pub unsafe fn decrement_counters_and_tick_8014adb0(this: u32) -> u32 {
 /// # Confidence
 /// medium - both call targets and the `+0x0C` offset are literal; the class
 /// role comes only from the table slot.
-pub unsafe fn forward_to_m3d_bmdl_remove_80169ef0(this: usize) {
+pub unsafe fn remove_mdl_callback_and_bmdl_80169ef0(this: usize) {
     platform::call1(0x8016_9C20, (this + 0x0C) as u32);
     platform::call1(0x8016_8B20, this as u32);
 }
@@ -222,7 +222,7 @@ pub unsafe fn forward_to_m3d_bmdl_remove_80169ef0(this: usize) {
 /// # Confidence
 /// medium - the two calls are literal; the class role is inferred from the
 /// table run shared with `0x80169EF0`.
-pub unsafe fn forward_to_m3d_mdl_mdl_callback_calc_blend_80169f40(this: usize) {
+pub unsafe fn play_bmdl_and_calc_blend_80169f40(this: usize) {
     platform::call1(0x8016_83E0, this as u32);
     platform::call1(0x8016_9C90, (this + 0x0C) as u32);
 }
@@ -900,7 +900,7 @@ pub unsafe fn update_yoshi_eat_big_action_8014fbc0(this: usize) {
 /// # Confidence
 /// medium - the constants (`8.0f` at `0x8042DA74`, `9.0f` at `0x8042DAAC`) and
 /// all three calls are literal; the state-bit roles are inferred.
-pub unsafe fn update_yoshi_eat_attack_window_8014fcc0(this: usize) {
+pub unsafe fn update_yoshi_eat_fail_action_8014fcc0(this: usize) {
     let da_yoshi = DaYoshi::at(this);
     let anim = da_yoshi.unk_14d8() + 0x60;
     let frame = lane_p12_call_u32_f32(0x8016_8080, anim);
@@ -9403,6 +9403,6 @@ pub unsafe fn return_1_80160000() -> u32 {
 ///
 /// # Confidence
 /// high - the addend is literal and `r13` is `0x8042F680`.
-pub unsafe fn get_sda_base_80160ac0() -> u32 {
+pub unsafe fn get_base_string_addr_80160ac0() -> u32 {
     (crate::engine::globals::SDA_BASE - 0x6244) as u32
 }

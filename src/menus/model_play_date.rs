@@ -385,7 +385,7 @@ pub unsafe fn tick_model_play_date_counter_80626db0(this: usize) {
 /// # Confidence
 /// high - byte-identical to the twenty-one Wave 165 destructors after
 /// normalising the single `bl` displacement.
-pub unsafe fn free_block_when_count_positive_80626900(this: usize, count: u32) -> usize {
+pub unsafe fn free_object_when_flagged_80626900(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }

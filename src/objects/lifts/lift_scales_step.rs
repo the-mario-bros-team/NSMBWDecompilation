@@ -449,8 +449,8 @@ pub unsafe fn execute_state_disp(this: usize) {
 /// `object` must be a live heap block of this family.
 ///
 /// # Confidence
-/// high - byte-for-byte the same two guards as [`fn_806d1670`].
-pub unsafe fn fn_806db2c0(object: usize, free: i32) -> usize {
+/// high - byte-for-byte the same two guards as [`free_when_flagged_806d1670`].
+pub unsafe fn free_when_flagged_806db2c0(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
     }
@@ -610,7 +610,7 @@ pub unsafe fn create_lift_scales_step_806db340(actor: usize) -> u32 {
 /// high - the body is byte-identical to the other twenty members of this
 /// family: the two `cmpi` guards, the frame save/restore, the single
 /// `bl 0x802B9280` and the `mr r3,r31` return.
-pub unsafe fn fn_806db300(this: usize, count: u32) -> usize {
+pub unsafe fn free_when_flagged_806db300(this: usize, count: u32) -> usize {
     if this != 0 && count > 0 {
         abi_call2!(0x802B_9280, this, count);
     }

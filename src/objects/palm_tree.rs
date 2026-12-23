@@ -325,7 +325,7 @@ pub unsafe fn call_member_3b4_slot_14_8071f780(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call, `li r3,1`, `blr`.
-pub unsafe fn call_indirect_8071f7b0(this: usize) -> u32 {
+pub unsafe fn forward_to_8071f340_8071f7b0(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8071_F340), this);
     1
 }

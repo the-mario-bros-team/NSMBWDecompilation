@@ -87,7 +87,7 @@ pub unsafe fn advance_alternating_timer_806ff390(this: usize) {
 /// # Confidence
 /// high - the guard, both calls and the `li r4,0` are literal; the wire-mesh
 /// role is inferred from the callee pair used by the wave-11 analysis.
-pub unsafe fn fn_806ff3f0(this: usize, count: i32) -> usize {
+pub unsafe fn destruct_and_fbase_delete_when_flagged_806ff3f0(this: usize, count: i32) -> usize {
     if this != 0 {
         // unknown: 0x800642B0(this, 0) is the first release step.
         abi_call2!(0x8006_42B0, this, 0);

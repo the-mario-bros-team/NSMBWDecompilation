@@ -3,7 +3,7 @@
 //! It cycles through three states: `Wait` (bob in place), `MoveDown` (sink toward the dive
 //! depth, chasing a player below) and `MoveUp` (kick back to its home height). Each state's
 //! handlers use `action_state` for their own steps. Start at [`da_en_jelly_fish_create`] (create), then the
-//! state handlers; the eye tracking is [`fn_80a8d970`] to [`fn_80a8e190`]; the glowing light is
+//! state handlers; the eye tracking is [`jellybeam_update_has_target_and_eye_80a8d970`] to [`jellybeam_tick_eye_anim_timer_if_mode_0_80a8e190`]; the glowing light is
 //! the block `DaEnJellyFishLight` embedded at `+0x6A8` (the functions whose argument is called
 //! `actor` but that take `jelly.light()` work on that block).
 //!
@@ -162,9 +162,9 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.has_target()
         && jelly.eye_mode() == 1
-        && platform::in_frame(rel(0x80A8_DD80u32), || fn_80a8dd80(actor)) != 0
+        && platform::in_frame(rel(0x80A8_DD80u32), || jellybeam_step_eyes_toward_center_80a8dd80(actor)) != 0
     {
-        platform::in_frame(rel(0x80A8_DE20u32), || fn_80a8de20(actor));
+        platform::in_frame(rel(0x80A8_DE20u32), || jellybeam_reset_eyes_80a8de20(actor));
     }
 
     let draw = jelly.unk_8c4() + ro_f32(F0_2);
@@ -182,7 +182,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_up(actor: usize) {
         let total = jelly.light().blend_value() + step;
         jelly.light().set_blend_value(total);
         if total < ro_f32(ZERO) {
-            platform::in_frame(rel(0x80A8_C1C0u32), || fn_80a8c1c0(jelly.light().addr as usize));
+            platform::in_frame(rel(0x80A8_C1C0u32), || jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(jelly.light().addr as usize));
             DActor::at(actor).set_action_state(2);
         }
     } else if state == 2 {
@@ -272,16 +272,16 @@ pub unsafe fn da_en_jelly_fish_initialize_state_move_down(actor: usize) {
         speed.set_z(ro_f32(ZERO));
     }
     DActor::at(actor).set_action_state(1);
-    platform::in_frame(rel(0x80A8_C1C0u32), || fn_80a8c1c0(jelly.light().addr as usize));
+    platform::in_frame(rel(0x80A8_C1C0u32), || jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(jelly.light().addr as usize));
     if !jelly.chasing() {
-        fn_80a8c3b0(
+        jellybeam_set_light_blend_params_80a8c3b0(
             ro_f32(LIGHT_BLEND_TARGET) as f64,
             ro_f32(IDLE_BLEND_RATE) as f64,
             ro_f32(BLEND_DAMPING) as f64,
             jelly.light().addr as usize,
         );
     } else {
-        fn_80a8c3b0(
+        jellybeam_set_light_blend_params_80a8c3b0(
             ro_f32(LIGHT_BLEND_TARGET) as f64,
             ro_f32(CHASE_BLEND_RATE) as f64,
             ro_f32(BLEND_DAMPING) as f64,
@@ -318,7 +318,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.chasing() {
         if DActor::at(actor).action_state() == 1 {
-            let target = platform::in_frame(rel(0x80A8_DB70u32), || fn_80a8db70(actor));
+            let target = platform::in_frame(rel(0x80A8_DB70u32), || jellybeam_search_player_below_80a8db70(actor));
             jelly.set_has_target(target != 0);
             if target != 0 {
                 jelly.set_chasing(true);
@@ -328,14 +328,14 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
             }
         }
     } else {
-        platform::in_frame(rel(0x80A8_D970u32), || fn_80a8d970(actor));
+        platform::in_frame(rel(0x80A8_D970u32), || jellybeam_update_has_target_and_eye_80a8d970(actor));
     }
 
     call1(FN_800955F0, actor as u32);
 
     let state = DActor::at(actor).action_state();
     if state == 1 {
-        fn_80a8c310(jelly.light().addr as usize);
+        jellybeam_step_light_blend_toward_target_80a8c310(jelly.light().addr as usize);
         if pos.y()
             <= jelly.home_pos().y()
                 - ro_f32(HALF) * jelly.dive_depth()
@@ -368,7 +368,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
                     / (ro_f32(TWO) * gap));
         }
         let frame = call2_ret_f32(FN_80167B80, jelly.light().mask_anim_addr(), 0);
-        fn_80a8c3b0(
+        jellybeam_set_light_blend_params_80a8c3b0(
             ((frame as f64) - ro_f32(ONE) as f64) as f32 as f64,
             ro_f32(F2_4) as f64,
             ro_f32(F0_98) as f64,
@@ -399,7 +399,7 @@ pub unsafe fn da_en_jelly_fish_execute_state_move_down(actor: usize) {
             if draw <= ro_f32(ZERO) {
                 jelly.set_unk_8c4(ro_f32(ZERO));
             }
-            fn_80a8c310(jelly.light().addr as usize);
+            jellybeam_step_light_blend_toward_target_80a8c310(jelly.light().addr as usize);
         } else {
             speed.set_y(ro_f32(ZERO));
             pos.set_y(jelly.home_pos().y() - jelly.dive_depth());
@@ -487,7 +487,7 @@ pub unsafe fn da_en_jelly_fish_initialize_state_wait(actor: usize) {
 pub unsafe fn da_en_jelly_fish_execute_state_wait(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
-    platform::in_frame(rel(0x80A8_D970u32), || fn_80a8d970(actor));
+    platform::in_frame(rel(0x80A8_D970u32), || jellybeam_update_has_target_and_eye_80a8d970(actor));
 
     if !jelly.bob_up() {
         let next = pos.y() - ro_f32(F0_08);
@@ -616,13 +616,13 @@ pub unsafe fn da_en_jelly_fish_initialize_state_die_fall(actor: usize) {
 /// # Confidence
 /// medium - the branch structure is explicit; two virtual receivers are
 /// inferred from the surrounding call sites.
-pub unsafe fn fn_80a8d970(actor: usize) {
+pub unsafe fn jellybeam_update_has_target_and_eye_80a8d970(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if actor_state_is(actor, STATE_WAIT) != 0 {
-        let found = platform::in_frame(rel(0x80A8_DB70u32), || fn_80a8db70(actor));
+        let found = platform::in_frame(rel(0x80A8_DB70u32), || jellybeam_search_player_below_80a8db70(actor));
         jelly.set_has_target(found != 0);
     } else {
-        let found = platform::in_frame(rel(0x80A8_DAE0u32), || fn_80a8dae0(actor));
+        let found = platform::in_frame(rel(0x80A8_DAE0u32), || jellybeam_is_target_within_200_80a8dae0(actor));
         jelly.set_has_target(found != 0);
     }
 
@@ -632,9 +632,9 @@ pub unsafe fn fn_80a8d970(actor: usize) {
     {
         if !jelly.has_target()
             && jelly.eye_mode() == 1
-            && platform::in_frame(rel(0x80A8_DD80u32), || fn_80a8dd80(actor)) != 0
+            && platform::in_frame(rel(0x80A8_DD80u32), || jellybeam_step_eyes_toward_center_80a8dd80(actor)) != 0
         {
-            platform::in_frame(rel(0x80A8_DE20u32), || fn_80a8de20(actor));
+            platform::in_frame(rel(0x80A8_DE20u32), || jellybeam_reset_eyes_80a8de20(actor));
         }
     } else {
         jelly.set_eye_mode(1);
@@ -692,7 +692,7 @@ pub unsafe fn fn_80a8d970(actor: usize) {
 ///
 /// # Confidence
 /// high - the two distance tests and the limit are explicit.
-pub unsafe fn fn_80a8dae0(actor: usize) -> u32 {
+pub unsafe fn jellybeam_is_target_within_200_80a8dae0(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
@@ -733,7 +733,7 @@ pub unsafe fn fn_80a8dae0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the loop and every comparison are explicit; the virtual receiver
 /// and the first-byte store are inferred from the export's shape.
-pub unsafe fn fn_80a8db70(actor: usize) -> u32 {
+pub unsafe fn jellybeam_search_player_below_80a8db70(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     if jelly.target_locked() {
@@ -809,7 +809,7 @@ pub unsafe fn fn_80a8db70(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both guards and the three word copies are explicit.
-pub unsafe fn fn_80a8dd20(out: usize, actor: usize) {
+pub unsafe fn jellybeam_copy_target_pos_80a8dd20(out: usize, actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if jelly.target_slot() >= 0 {
         let target = call1(FN_8005F900, jelly.target_slot() as u32) as usize;
@@ -843,7 +843,7 @@ pub unsafe fn fn_80a8dd20(out: usize, actor: usize) {
 /// # Confidence
 /// high - the two calls, their limits and the combined result test are
 /// explicit.
-pub unsafe fn fn_80a8dd80(actor: usize) -> u32 {
+pub unsafe fn jellybeam_step_eyes_toward_center_80a8dd80(actor: usize) -> u32 {
     let jelly = DaEnJellyFish::at(actor);
     let yaw = call3_f64_f64(
         FN_8015F470,
@@ -857,7 +857,7 @@ pub unsafe fn fn_80a8dd80(actor: usize) -> u32 {
         ro_f32(EYE_PITCH_STEP) as f64,
         (actor + DaEnJellyFish::OFFSET_EYE_PITCH) as u32,
     );
-    platform::in_frame(rel(0x80A8_E0A0u32), || fn_80a8e0a0(
+    platform::in_frame(rel(0x80A8_E0A0u32), || jellybeam_write_eye_angles_to_material_80a8e0a0(
         jelly.eye_yaw() as f64,
         jelly.eye_pitch() as f64,
         actor,
@@ -888,11 +888,11 @@ pub unsafe fn fn_80a8dd80(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the flow is explicit, but the export prints the
 /// `FUN_80a8e0a0(dVar2,dVar2)` call without its actor argument.
-pub unsafe fn fn_80a8de20(actor: usize) {
+pub unsafe fn jellybeam_reset_eyes_80a8de20(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     jelly.set_eye_yaw(ro_f32(ZERO));
     jelly.set_eye_pitch(ro_f32(ZERO));
-    platform::in_frame(rel(0x80A8_E0A0u32), || fn_80a8e0a0(
+    platform::in_frame(rel(0x80A8_E0A0u32), || jellybeam_write_eye_angles_to_material_80a8e0a0(
         ro_f32(ZERO) as f64,
         ro_f32(ZERO) as f64,
         actor,
@@ -950,15 +950,15 @@ pub unsafe fn fn_80a8de20(actor: usize) {
 ///
 /// # Confidence
 /// medium - the arithmetic is explicit, but the export's two GQR blocks are
-/// artefacts and the first `fn_80a8dd20` output is only used for its X word.
-pub unsafe fn fn_80a8def0(actor: usize) {
+/// artefacts and the first `jellybeam_copy_target_pos_80a8dd20` output is only used for its X word.
+pub unsafe fn jellybeam_aim_eyes_at_target_if_mode_1_80a8def0(actor: usize) {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
     if jelly.eye_mode() == 1 && jelly.has_target() {
         let mut first = GuestLocal::new([0u32; 3]);
-        platform::in_frame(rel(0x80A8_DD20u32), || fn_80a8dd20(first.as_mut_ptr() as usize, actor));
+        platform::in_frame(rel(0x80A8_DD20u32), || jellybeam_copy_target_pos_80a8dd20(first.as_mut_ptr() as usize, actor));
         let mut second = GuestLocal::new([0u32; 3]);
-        platform::in_frame(rel(0x80A8_DD20u32), || fn_80a8dd20(second.as_mut_ptr() as usize, actor));
+        platform::in_frame(rel(0x80A8_DD20u32), || jellybeam_copy_target_pos_80a8dd20(second.as_mut_ptr() as usize, actor));
 
         let yaw_delta = ((ro_f32(F0_15)
             * (f32::from_bits(first[0]) - pos.x()))
@@ -1011,7 +1011,7 @@ pub unsafe fn fn_80a8def0(actor: usize) {
             ro_f32(EYE_PITCH_STEP) as f64,
             (actor + DaEnJellyFish::OFFSET_EYE_PITCH) as u32,
         );
-        platform::in_frame(rel(0x80A8_E0A0u32), || fn_80a8e0a0(
+        platform::in_frame(rel(0x80A8_E0A0u32), || jellybeam_write_eye_angles_to_material_80a8e0a0(
             jelly.eye_yaw() as f64,
             jelly.eye_pitch() as f64,
             actor,
@@ -1041,7 +1041,7 @@ pub unsafe fn fn_80a8def0(actor: usize) {
 /// # Confidence
 /// medium - all three material helpers are outside this REL and their exact
 /// record layout is inferred from the two writes.
-pub unsafe fn fn_80a8e0a0(yaw: f64, pitch: f64, actor: usize) {
+pub unsafe fn jellybeam_write_eye_angles_to_material_80a8e0a0(yaw: f64, pitch: f64, actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     let mut material_word = GuestLocal::new(call1(FN_80168400, jelly.model_addr()));
     let mut tag = GuestLocal::new([VT_802F8FF0 as u32]);
@@ -1097,7 +1097,7 @@ pub unsafe fn fn_80a8e0a0(yaw: f64, pitch: f64, actor: usize) {
 /// # Confidence
 /// medium - the branches are explicit; one `double` argument is missing from
 /// the export.
-pub unsafe fn fn_80a8e190(actor: usize) {
+pub unsafe fn jellybeam_tick_eye_anim_timer_if_mode_0_80a8e190(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if jelly.eye_mode() != 0 {
         return;
@@ -1149,7 +1149,7 @@ pub unsafe fn fn_80a8e190(actor: usize) {
 ///
 /// # Confidence
 /// high - both ramps and all three limits are explicit.
-pub unsafe fn fn_80a8e240(actor: usize) {
+pub unsafe fn jellybeam_ramp_glow_value_if_enabled_80a8e240(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     if !jelly.glow_enabled() {
         return;
@@ -1229,7 +1229,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jelly_fish_destruct(state: usize, mode:
 ///
 /// # Confidence
 /// high - byte-for-byte the same body as [`s_f_state_virtual_id_da_en_jelly_fish_destruct`].
-pub unsafe fn fn_80a8e870(state: usize, mode: i32) -> usize {
+pub unsafe fn jellybeam_destroy_state_id_and_free_if_requested_80a8e870(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -1311,7 +1311,7 @@ pub unsafe fn return_data_80357bf4_80a8e8e0() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled tests and the recursion tail are explicit.
-pub unsafe fn fn_80a8e9d0(node: usize) -> usize {
+pub unsafe fn jellybeam_find_chain_node_with_passing_child_80a8e9d0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let parent = ChainNode::at(current).child() as usize;
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_80a8e9d0(node: usize) -> usize {
         }
         current = parent;
     }
-    platform::in_frame(rel(0x80A8_E9D0u32), || fn_80a8e9d0(current))
+    platform::in_frame(rel(0x80A8_E9D0u32), || jellybeam_find_chain_node_with_passing_child_80a8e9d0(current))
 }
 
 /// Compares the class name after the last `:` with the requested suffix.
@@ -1437,7 +1437,7 @@ pub unsafe fn s_f_state_id_da_en_jelly_fish_finalize_state(param_1: u32, param_2
 ///
 /// # Confidence
 /// high - all five calls and the receiver of every one are explicit.
-pub unsafe fn fn_80a8bfa0(actor: usize) {
+pub unsafe fn jellybeam_set_light_anim_frames_and_call_virtual_14_80a8bfa0(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     call3_f64(
         FN_80167B20,
@@ -1486,7 +1486,7 @@ pub unsafe fn fn_80a8bfa0(actor: usize) {
 ///
 /// # Confidence
 /// high - every call, position word and unit scale is explicit.
-pub unsafe fn fn_80a8c030(actor: usize) {
+pub unsafe fn jellybeam_place_light_models_80a8c030(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     let mut position = GuestLocal::new([
         light.mask_pos().x().to_bits(),
@@ -1555,7 +1555,7 @@ pub unsafe fn fn_80a8c030(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and the three identical calls are explicit.
-pub unsafe fn fn_80a8c150(actor: usize) {
+pub unsafe fn jellybeam_call_virtual_14_on_light_models_if_visible_80a8c150(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     if !light.visible() {
         return;
@@ -1597,7 +1597,7 @@ pub unsafe fn fn_80a8c150(actor: usize) {
 /// medium - the export prints the first blend call with only two arguments;
 /// the missing `double` is the `+0x180` value stored on the line above, which
 /// the second call shows explicitly.
-pub unsafe fn fn_80a8c1c0(actor: usize) {
+pub unsafe fn jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     light.set_blend_value(ro_f32(ZERO));
     call3_f64(
@@ -1632,7 +1632,7 @@ pub unsafe fn fn_80a8c1c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the alpha arithmetic, the byte patch and both calls are explicit.
-pub unsafe fn fn_80a8c210(actor: usize) {
+pub unsafe fn jellybeam_fade_mask_light_out_80a8c210(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     let mut colour = GuestLocal::new([0u32; 1]);
     call4(
@@ -1680,7 +1680,7 @@ pub unsafe fn fn_80a8c210(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp and the byte patch are explicit.
-pub unsafe fn fn_80a8c290(actor: usize) {
+pub unsafe fn jellybeam_fade_mask_light_to_floor_100_80a8c290(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     let mut colour = GuestLocal::new([0u32; 1]);
     call4(
@@ -1728,7 +1728,7 @@ pub unsafe fn fn_80a8c290(actor: usize) {
 /// # Confidence
 /// high - every comparison and clamp is explicit; `0x80B2E788` is an 8-byte
 /// `double` holding `0.01` and is read with [`read_f64`].
-pub unsafe fn fn_80a8c310(actor: usize) {
+pub unsafe fn jellybeam_step_light_blend_toward_target_80a8c310(actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     let rate = light.blend_rate();
     if rate <= ro_f32(ZERO) {
@@ -1783,7 +1783,7 @@ pub unsafe fn fn_80a8c310(actor: usize) {
 ///
 /// # Confidence
 /// high - the three stores and the argument order are explicit.
-pub unsafe fn fn_80a8c3b0(target: f64, rate: f64, damping: f64, actor: usize) {
+pub unsafe fn jellybeam_set_light_blend_params_80a8c3b0(target: f64, rate: f64, damping: f64, actor: usize) {
     let light = DaEnJellyFishLight::at(actor);
     light.set_blend_target(target as f32);
     light.set_blend_rate(rate as f32);
@@ -1807,7 +1807,7 @@ pub unsafe fn fn_80a8c3b0(target: f64, rate: f64, damping: f64, actor: usize) {
 ///
 /// # Side effects
 /// Writes the movement, timer, depth and eye blocks and performs one virtual
-/// state switch; reloads the `kurage` model through [`fn_80a8c550`].
+/// state switch; reloads the `kurage` model through [`jellybeam_load_model_and_clips_80a8c550`].
 ///
 /// # Safety
 /// The actor must be constructed (`+0x524`, `+0x540`, `+0x544` live) and its
@@ -1819,7 +1819,7 @@ pub unsafe fn fn_80a8c3b0(target: f64, rate: f64, damping: f64, actor: usize) {
 pub unsafe fn da_en_jelly_fish_create(actor: usize) -> u32 {
     let pos = DBaseActor::at(actor).pos();
     let jelly = DaEnJellyFish::at(actor);
-    platform::in_frame(rel(0x80A8_C550u32), || fn_80a8c550(actor));
+    platform::in_frame(rel(0x80A8_C550u32), || jellybeam_load_model_and_clips_80a8c550(actor));
 
     let one = ro_u32(ONE);
     DBaseActor::at(actor).scale().set_x(f32::from_bits(one));
@@ -1900,7 +1900,7 @@ pub unsafe fn da_en_jelly_fish_create(actor: usize) -> u32 {
 /// # Confidence
 /// high - every call, clip name, index and store is explicit; the two pair
 /// pointers mirror the export's stack slots.
-pub unsafe fn fn_80a8c550(actor: usize) {
+pub unsafe fn jellybeam_load_model_and_clips_80a8c550(actor: usize) {
     let jelly = DaEnJellyFish::at(actor);
     call5(
         FN_800690C0,
@@ -2082,14 +2082,14 @@ pub unsafe fn fn_80a8c550(actor: usize) {
 ///
 /// # Confidence
 /// high - the two vtable slots and the release call are explicit.
-pub unsafe fn fn_80a8ca50(actor: usize) -> u32 {
+pub unsafe fn jellybeam_call_virtual_14_on_model_and_light_models_80a8ca50(actor: usize) -> u32 {
     let jelly = DaEnJellyFish::at(actor);
     let model_vtable = platform::read_u32(jelly.model_addr() as usize) as usize;
     call1(
         platform::read_u32(model_vtable + 0x14) as usize,
         jelly.model_addr(),
     );
-    platform::in_frame(rel(0x80A8_C150u32), || fn_80a8c150(jelly.light().addr as usize));
+    platform::in_frame(rel(0x80A8_C150u32), || jellybeam_call_virtual_14_on_light_models_if_visible_80a8c150(jelly.light().addr as usize));
     let ring_vtable = platform::read_u32(jelly.unk_85c_addr() as usize) as usize;
     call1(
         platform::read_u32(ring_vtable + 0x10) as usize,
@@ -2124,7 +2124,7 @@ pub unsafe fn fn_80a8ca50(actor: usize) -> u32 {
 /// # Confidence
 /// high - every model name, holder size, blend call and store is literal; the
 /// only indirect call targets a holder created two statements earlier.
-pub unsafe fn fn_80a8bd20(actor: usize, parent: u32) {
+pub unsafe fn jellybeam_build_light_block_80a8bd20(actor: usize, parent: u32) {
     let light = DaEnJellyFishLight::at(actor);
     let resource = call3(
         FN_800DF180,
@@ -2268,7 +2268,7 @@ pub unsafe fn fn_80a8bd20(actor: usize, parent: u32) {
         light.display_anim_addr(),
     );
 
-    platform::in_frame(rel(0x80A8_C1C0u32), || fn_80a8c1c0(actor));
+    platform::in_frame(rel(0x80A8_C1C0u32), || jellybeam_reset_light_anim_frames_to_zero_80a8c1c0(actor));
     light.set_alpha(0xFF as i32);
     light.set_visible(true);
 }

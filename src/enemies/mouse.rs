@@ -3,7 +3,7 @@
 //! States are StateID_Walk, StateID_Turn, StateID_PanicRun, StateID_PanicTurn and StateID_Slave, switched through the state vtable.
 //! Walk, Turn and PanicTurn are chosen from the facing side and the sensor word at 0x274 and the chain record.
 //! Slave follows a partner mouse found through the two chain slots and copies its facing.
-//! Start reading at da_en_mouse_c_class_init, then fn_80acace0 (model load), then the da_en_mouse_execute_state_* functions.
+//! Start reading at da_en_mouse_c_class_init, then mouse_create_model_and_clip_80acace0 (model load), then the da_en_mouse_execute_state_* functions.
 
 #![allow(unused_imports)]
 
@@ -54,7 +54,7 @@ const STATE_SLAVE_2: u32 = W141_MSG_80B760F8;
 /// - `this`: the mouse-family actor.
 ///
 /// # Side effects
-/// Binds clip `0` through [`fn_80acadd0`] and writes `+0xE8`.
+/// Binds clip `0` through [`mouse_play_clip_at_rate_blend_80acadd0`] and writes `+0xE8`.
 ///
 /// # Safety
 /// `this` must be live with the three holders bound.
@@ -63,7 +63,7 @@ const STATE_SLAVE_2: u32 = W141_MSG_80B760F8;
 /// high - the clip index, both blend constants and the per-side table are
 /// literal.
 pub unsafe fn da_en_mouse_initialize_state_walk(this: usize) {
-    platform::in_frame(rel(0x80AC_ADD0u32), || fn_80acadd0(
+    platform::in_frame(rel(0x80AC_ADD0u32), || mouse_play_clip_at_rate_blend_80acadd0(
         ro_f32(F_0) as f64,
         ro_f32(F_1) as f64,
         this,
@@ -85,7 +85,7 @@ pub unsafe fn da_en_mouse_initialize_state_walk(this: usize) {
 /// - `this`: the mouse-family actor.
 ///
 /// # Side effects
-/// Binds clip `1` through [`fn_80acadd0`] and writes `+0xE8` with the sign of
+/// Binds clip `1` through [`mouse_play_clip_at_rate_blend_80acadd0`] and writes `+0xE8` with the sign of
 /// the side byte.
 ///
 /// # Safety
@@ -94,7 +94,7 @@ pub unsafe fn da_en_mouse_initialize_state_walk(this: usize) {
 /// # Confidence
 /// high - the clip index and the sign flip are literal.
 pub unsafe fn da_en_mouse_initialize_state_panic_run(this: usize) {
-    platform::in_frame(rel(0x80AC_ADD0u32), || fn_80acadd0(
+    platform::in_frame(rel(0x80AC_ADD0u32), || mouse_play_clip_at_rate_blend_80acadd0(
         ro_f32(F_0) as f64,
         ro_f32(F_1) as f64,
         this,
@@ -128,7 +128,7 @@ pub unsafe fn da_en_mouse_initialize_state_panic_run(this: usize) {
 /// # Confidence
 /// high - every store is literal.
 pub unsafe fn da_en_mouse_initialize_state_panic_turn(this: usize) {
-    platform::in_frame(rel(0x80AC_ADD0u32), || fn_80acadd0(
+    platform::in_frame(rel(0x80AC_ADD0u32), || mouse_play_clip_at_rate_blend_80acadd0(
         ro_f32(F_0) as f64,
         ro_f32(F_1) as f64,
         this,
@@ -506,7 +506,7 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let mouse = DaEnMouse::at(this);
     let mut record = GuestLocal::new([0u32; 2]);
-    if platform::in_frame(rel(0x80AC_B280u32), || fn_80acb280(this, record.as_mut_ptr() as usize)) != 0 {
+    if platform::in_frame(rel(0x80AC_B280u32), || mouse_try_become_head_of_stale_chain_slot_80acb280(this, record.as_mut_ptr() as usize)) != 0 {
         if crate::game::layouts::DActor::at(this as usize).facing() as u32 != record[0] {
             crate::game::layouts::DActor::at(this as usize).set_facing(crate::game::layouts::DActor::at(this as usize).facing() ^ 1);
         }
@@ -514,7 +514,7 @@ pub unsafe fn da_en_mouse_execute_state_slave(this: usize) {
         return;
     }
 
-    let other = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(mouse.chain_head() as usize)) as usize;
+    let other = platform::in_frame(rel(0x80AC_B000u32), || mouse_try_resolve_chain_member_80acb000(mouse.chain_head() as usize)) as usize;
     if other == 0 {
         return;
     }
@@ -745,7 +745,7 @@ pub unsafe fn return_data_80357bb4_80acd6b0() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80acd7a0(node: usize) -> usize {
+pub unsafe fn mouse_find_node_before_child_with_true_vfunc_0c_80acd7a0(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = ChainNode::at(current).child() as usize;
@@ -902,7 +902,7 @@ pub unsafe fn da_en_mouse_c_class_init() -> usize {
 /// # Confidence
 /// high - both names, the loader, the node lookup and the clip pair are
 /// literal.
-pub unsafe fn fn_80acace0(this: usize) {
+pub unsafe fn mouse_create_model_and_clip_80acace0(this: usize) {
     let mouse = DaEnMouse::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -978,7 +978,7 @@ pub unsafe fn fn_80acace0(this: usize) {
 ///
 /// # Confidence
 /// high - the table index, the cache byte and both rate calls are literal.
-pub unsafe fn fn_80acadd0(rate: f64, blend: f64, this: usize, clip_index: usize, flags: u32) {
+pub unsafe fn mouse_play_clip_at_rate_blend_80acadd0(rate: f64, blend: f64, this: usize, clip_index: usize, flags: u32) {
     crate::game::layouts::DaEnMouse::at(this as usize).set_clip_index(clip_index as u8);
     let name = platform::read_u32(rel(EN114_PTR_80B30628) + clip_index * 4);
     let mut clip_word = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, name)]);
@@ -1017,7 +1017,7 @@ pub unsafe fn fn_80acadd0(rate: f64, blend: f64, this: usize, clip_index: usize,
 ///
 /// # Confidence
 /// high - the halving, the sign and the angle call are literal.
-pub unsafe fn fn_80acae70(this: usize, enabled: i32) {
+pub unsafe fn mouse_ease_ground_tilt_80acae70(this: usize, enabled: i32) {
     let target = if enabled == 0 {
         0
     } else {
@@ -1052,7 +1052,7 @@ pub unsafe fn fn_80acae70(this: usize, enabled: i32) {
 ///
 /// # Confidence
 /// high - all four names and the short-circuit order are literal.
-pub unsafe fn fn_80acaed0(this: usize) -> u32 {
+pub unsafe fn mouse_is_in_walk_turn_or_panic_state_80acaed0(this: usize) -> u32 {
     if en114_has_name(this, rel(STATE_WALK_2))
         || en114_has_name(this, rel(STATE_TURN_2))
         || en114_has_name(this, rel(STATE_PANIC_RUN_2))
@@ -1086,7 +1086,7 @@ pub unsafe fn fn_80acaed0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask, the walk and the byte test are literal.
-pub unsafe fn fn_80acb430(this: usize, slot: usize) -> u32 {
+pub unsafe fn mouse_is_side_flagged_in_chain_80acb430(this: usize, slot: usize) -> u32 {
     if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & ((0x15u64 << ((slot as u32 & 0xFF) & 63)) as u32)) != 0 {
         return 1;
     }
@@ -1121,7 +1121,7 @@ pub unsafe fn fn_80acb430(this: usize, slot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two-slot walk and the delete call are literal.
-pub unsafe fn fn_80acb540(this: usize) {
+pub unsafe fn mouse_delete_all_chain_links_80acb540(this: usize) {
     let mut base = this;
     let mut slot = 0usize;
     while slot < 2 {
@@ -1158,7 +1158,7 @@ pub unsafe fn fn_80acb540(this: usize) {
 ///
 /// # Confidence
 /// high - every source word and destination offset is literal.
-pub unsafe fn fn_80acb690(this: usize) {
+pub unsafe fn mouse_hit_effect_sound_fill_death_80acb690(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let en = DEn::at(this);
     let point = GuestLocal::new([
@@ -1223,7 +1223,7 @@ pub unsafe fn fn_80acb690(this: usize) {
 pub unsafe fn da_en_mouse_execute(this: usize) -> u32 {
     let mouse = DaEnMouse::at(this);
     if !en114_has_name(this, rel(STATE_SLAVE)) {
-        let alive = if platform::in_frame(rel(0x80AC_AED0u32), || fn_80acaed0(this)) == 0 {
+        let alive = if platform::in_frame(rel(0x80AC_AED0u32), || mouse_is_in_walk_turn_or_panic_state_80acaed0(this)) == 0 {
             call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 0)
         } else {
             call1(rel(EN114_FN_80ACB5D0), this as u32)
@@ -1246,7 +1246,7 @@ pub unsafe fn da_en_mouse_execute(this: usize) -> u32 {
     if call1(D_ACTOR_HASAMARE_BG_CHECK, this as u32) == 0 {
         mouse.set_splice_head(0);
     } else {
-        platform::in_frame(rel(0x80AC_B690u32), || fn_80acb690(this));
+        platform::in_frame(rel(0x80AC_B690u32), || mouse_hit_effect_sound_fill_death_80acb690(this));
     }
     1
 }
@@ -1363,7 +1363,7 @@ pub unsafe fn da_en_mouse_destruct(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - the `* 4` scale, the `+0x5C4` link and the two-register carry are
 /// literal; the callee's kind test is not reproduced here.
-pub unsafe fn fn_80acb0c0(this: usize, side: u32) -> u32 {
+pub unsafe fn mouse_walk_chain_slot_last_match_80acb0c0(this: usize, side: u32) -> u32 {
     let offset = (side as usize) * 4;
     let mut node = this;
     let mut result: u32 = 0;
@@ -1392,7 +1392,7 @@ pub unsafe fn fn_80acb0c0(this: usize, side: u32) -> u32 {
 /// `1` when the chain was re-linked, `0` when there was nothing to do.
 ///
 /// # Side effects
-/// Calls [`fn_80acb0c0`] on the head with the current side, then `0x80ACB130`
+/// Calls [`mouse_walk_chain_slot_last_match_80acb0c0`] on the head with the current side, then `0x80ACB130`
 /// with `side ^ 1`.
 ///
 /// # Safety
@@ -1401,7 +1401,7 @@ pub unsafe fn fn_80acb0c0(this: usize, side: u32) -> u32 {
 /// # Confidence
 /// high - the null test, the side byte, the walk and the flipped side argument
 /// are literal; the callee that does the splice is untranslated.
-pub unsafe fn fn_80acb200(this: usize) -> u32 {
+pub unsafe fn mouse_try_flip_splice_side_80acb200(this: usize) -> u32 {
     let mouse = DaEnMouse::at(this);
     let head = mouse.splice_head();
     if head == 0 {
@@ -1440,7 +1440,7 @@ pub unsafe fn fn_80acb200(this: usize) -> u32 {
 /// # Confidence
 /// high - the two-iteration bound, the four stores and the `i ^ 1` argument are
 /// literal.
-pub unsafe fn fn_80acb280(this: usize, out: usize) -> u32 {
+pub unsafe fn mouse_try_become_head_of_stale_chain_slot_80acb280(this: usize, out: usize) -> u32 {
     let mouse = DaEnMouse::at(this);
     let mut i: u32 = 0;
     while i < 2 {
@@ -1483,7 +1483,7 @@ pub unsafe fn fn_80acb280(this: usize, out: usize) -> u32 {
 /// medium - the `0x88` tag, both vtable slots and the `neg`/`or`/`rlwinm`
 /// boolean are literal; `0x80ACAED0` has no export, so its exact predicate is
 /// not established.
-pub unsafe fn fn_80acb000(id: usize) -> u32 {
+pub unsafe fn mouse_try_resolve_chain_member_80acb000(id: usize) -> u32 {
     if id == 0 {
         return 0;
     }
@@ -1533,7 +1533,7 @@ pub unsafe fn fn_80acb000(id: usize) -> u32 {
 /// medium - the two `rlwinm` slot strides, the `xori` other-slot index, the
 /// one-shot insert guard and the vtable chain are literal; the payload's meaning
 /// is inferred from the `0x80B760F8` BSS slot.
-pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
+pub unsafe fn mouse_relink_chain_slot_80acb130(this: usize, object: u32, slot: u32) {
     let mouse = DaEnMouse::at(this);
     let head = mouse.chain_head();
     let mut node = platform::read_u32(this + 0x5C4 + slot as usize * 4);
@@ -1542,7 +1542,7 @@ pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
     let mut prev = this;
     let mut inserted = 0u32;
     loop {
-        let hit = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(node as usize));
+        let hit = platform::in_frame(rel(0x80AC_B000u32), || mouse_try_resolve_chain_member_80acb000(node as usize));
         if hit != 0 {
             let hit = hit as usize;
             platform::write_u32(hit + 0x5C0, head);
@@ -1574,7 +1574,7 @@ pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
 /// - `this`: the chain owner; `+0xAC` is the anchor and `+0x5C4` the first slot.
 ///
 /// # Side effects
-/// Writes `+0xE8` of every node reached through [`fn_80acb000`].
+/// Writes `+0xE8` of every node reached through [`mouse_try_resolve_chain_member_80acb000`].
 ///
 /// # Safety
 /// The two chains must only contain live actors.
@@ -1582,16 +1582,16 @@ pub unsafe fn fn_80acb130(this: usize, object: u32, slot: u32) {
 /// # Confidence
 /// medium - the two table steps (`0x80B306B8`/`0x80B306BC`) and the
 /// `-3.0`/`+3.0` bounds (`0x80B306A8`/`0x80B306C0`) are literal and the two
-/// clamp arms are plain `fmr` copies of those constants; `fn_80acb000` is the
+/// clamp arms are plain `fmr` copies of those constants; `mouse_try_resolve_chain_member_80acb000` is the
 /// only inferred step.
-pub unsafe fn fn_80acb330(this: usize) {
+pub unsafe fn mouse_set_chain_speeds_toward_anchor_80acb330(this: usize) {
     let steps = [24.0f32, -24.0f32];
     for slot in 0..2usize {
         let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
         let step = steps[slot];
         let mut anchor = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
         loop {
-            let hit = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(node as usize));
+            let hit = platform::in_frame(rel(0x80AC_B000u32), || mouse_try_resolve_chain_member_80acb000(node as usize));
             if hit == 0 {
                 break;
             }
@@ -1627,7 +1627,7 @@ pub unsafe fn fn_80acb330(this: usize) {
 ///
 /// # Side effects
 /// Creates up to `count` objects and rewrites the chain; each successful spawn
-/// also relinks and notifies via [`fn_80acb130`].
+/// also relinks and notifies via [`mouse_relink_chain_slot_80acb130`].
 ///
 /// # Safety
 /// The factory must accept the caller's words and every created object must be a
@@ -1636,8 +1636,8 @@ pub unsafe fn fn_80acb330(this: usize) {
 /// # Confidence
 /// medium - the `0x88` kind, the `& 1`/`^ 1` side split, the position argument
 /// and the head advance are literal; the `+0x5C0` role is inferred from
-/// [`fn_80acb130`].
-pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
+/// [`mouse_relink_chain_slot_80acb130`].
+pub unsafe fn mouse_spawn_chain_members_80acb4b0(this: usize, count: u32) {
     let mouse = DaEnMouse::at(this);
     let mut head = mouse.chain_head();
     let side = crate::game::layouts::DActor::at(this as usize).facing();
@@ -1654,7 +1654,7 @@ pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
             0,
         );
         if obj != 0 {
-            platform::in_frame(rel(0x80AC_B130u32), || fn_80acb130(obj as usize, head, other));
+            platform::in_frame(rel(0x80AC_B130u32), || mouse_relink_chain_slot_80acb130(obj as usize, head, other));
             head = platform::read_u32(obj as usize + 0x5C0);
         }
         i += 1;
@@ -1680,21 +1680,21 @@ pub unsafe fn fn_80acb4b0(this: usize, count: u32) {
 /// and `0x80064D10(this, 0)`.
 ///
 /// # Safety
-/// Every node reached through [`fn_80acb000`] must be live; the two callees must
+/// Every node reached through [`mouse_try_resolve_chain_member_80acb000`] must be live; the two callees must
 /// be mapped.
 ///
 /// # Confidence
 /// medium - the gate argument (`2`), the two-slot loop, the pre-read of the next
 /// node and the final release pair are literal; `0x80064F50` has no export, so
 /// its accept/reject rule is not established.
-pub unsafe fn fn_80acb5d0(this: usize) -> u32 {
+pub unsafe fn mouse_try_delete_chain_if_all_screen_out_80acb5d0(this: usize) -> u32 {
     if call2(D_ACTOR_ACTOR_SCR_OUT_CHECK, this as u32, 2) == 0 {
         return 0;
     }
     for slot in 0..2usize {
         let mut node = platform::read_u32(this + 0x5C4 + slot * 4);
         loop {
-            let hit = platform::in_frame(rel(0x80AC_B000u32), || fn_80acb000(node as usize));
+            let hit = platform::in_frame(rel(0x80AC_B000u32), || mouse_try_resolve_chain_member_80acb000(node as usize));
             if hit == 0 {
                 break;
             }

@@ -149,7 +149,7 @@ pub unsafe fn class_init_80681600() -> usize {
 /// # Confidence
 /// high - the words match [`delete_state_80681480`] instruction for instruction; only the
 /// two branch displacements differ.
-pub unsafe fn fn_80681fa0(this: usize, count: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80681fa0(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if count > 0 {

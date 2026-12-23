@@ -2,7 +2,7 @@
 //! States: Swim (da_en_iga_puku_execute_state_swim), Turn (da_en_iga_puku_execute_state_turn), JumpReady (da_en_iga_puku_initialize_state_jump_ready and da_en_iga_puku_execute_state_jump_ready) and Jump (da_en_iga_puku_execute_state_jump).
 //! Swim moves along the water and switches to JumpReady when a player is near and the speed gate passes, or to Turn at the edge of the reference window. Turn steps the tilt and returns to Swim.
 //! JumpReady waits out its timer and switches to Jump; Jump rises, dives back under band_a and returns to Swim.
-//! Start at da_en_iga_puku_c_class_init (the constructor) and fn_80a82010 (the model and animation); fn_80a824c0 and fn_80a826f0 make the splash effects.
+//! Start at da_en_iga_puku_c_class_init (the constructor) and iga_puku_build_fugu_model_and_swim_80a82010 (the model and animation); iga_puku_emit_water_dash_and_wave_80a824c0 and iga_puku_splash_by_mode_80a826f0 make the splash effects.
 
 #![allow(unused_imports)]
 
@@ -85,16 +85,16 @@ pub unsafe fn da_en_iga_puku_execute_state_swim(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-    let delta = platform::in_frame(rel(0x80A8_2880u32), || forward_to_d_game_com_get_disp_center_x_80a82880(this)) as f32;
+    let delta = platform::in_frame(rel(0x80A8_2880u32), || get_disp_center_x_minus_ref_time_80a82880(this)) as f32;
     pos.set_x(pos.x() + delta);
 
-    if platform::in_frame(rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
+    if platform::in_frame(rel(0x80A8_28C0u32), || iga_puku_chase_rise_then_chase_y_80a828c0(this)) != 0 {
         puku.set_lift_mode(0);
-        platform::in_frame(rel(0x80A8_24C0u32), || fn_80a824c0(this));
+        platform::in_frame(rel(0x80A8_24C0u32), || iga_puku_emit_water_dash_and_wave_80a824c0(this));
         crate::game::layouts::DBaseActor::at(this as usize).set_accel(ro_f32(F_0_085)); // 0.085
     }
 
-    platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x180));
+    platform::in_frame(rel(0x80A8_2A30u32), || iga_puku_steer_angle_to_velocity_80a82a30(this, 0x180));
 
     if puku.swim_hold() == 0 {
         if puku.swim_mode() == 0 {
@@ -110,7 +110,7 @@ pub unsafe fn da_en_iga_puku_execute_state_swim(this: usize) {
                     w108_switch_state(this, rel(STATE_JUMP_READY));
                 }
             }
-        } else if fn_80a82a90(this) != 0 {
+        } else if iga_puku_is_x_past_facing_edge_margin_96_80a82a90(this) != 0 {
             w108_switch_state(this, rel(STATE_TURN));
         }
     }
@@ -144,18 +144,18 @@ pub unsafe fn da_en_iga_puku_execute_state_turn(this: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
-    let delta = platform::in_frame(rel(0x80A8_2880u32), || forward_to_d_game_com_get_disp_center_x_80a82880(this)) as f32;
+    let delta = platform::in_frame(rel(0x80A8_2880u32), || get_disp_center_x_minus_ref_time_80a82880(this)) as f32;
     pos.set_x(pos.x() + delta);
 
-    if platform::in_frame(rel(0x80A8_28C0u32), || fn_80a828c0(this)) != 0 {
+    if platform::in_frame(rel(0x80A8_28C0u32), || iga_puku_chase_rise_then_chase_y_80a828c0(this)) != 0 {
         puku.set_lift_mode(0);
-        platform::in_frame(rel(0x80A8_24C0u32), || fn_80a824c0(this));
+        platform::in_frame(rel(0x80A8_24C0u32), || iga_puku_emit_water_dash_and_wave_80a824c0(this));
         crate::game::layouts::DBaseActor::at(this as usize).set_accel(ro_f32(F_0_085)); // 0.085
     }
 
-    platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x180));
+    platform::in_frame(rel(0x80A8_2A30u32), || iga_puku_steer_angle_to_velocity_80a82a30(this, 0x180));
 
-    if platform::in_frame(rel(0x80A8_2C20u32), || fn_80a82c20(this)) {
+    if platform::in_frame(rel(0x80A8_2C20u32), || iga_puku_step_tilt_until_limit_80a82c20(this)) {
         w108_switch_state(this, rel(STATE_SWIM));
     }
 }
@@ -183,7 +183,7 @@ pub unsafe fn da_en_iga_puku_initialize_state_jump_ready(this: usize) {
     let puku = DaEnIgaPuku::at(this);
     puku.set_jump_timer(0x1E);
     puku.set_clip_timer(0);
-    platform::in_frame(rel(0x80A8_2BB0u32), || fn_80a82bb0(
+    platform::in_frame(rel(0x80A8_2BB0u32), || iga_puku_rebind_body_clip_blend_80a82bb0(
         ro_f32(F_4) as f64, // 4.0
         this,
         rel(STR_JUMP) as u32,
@@ -220,7 +220,7 @@ pub unsafe fn da_en_iga_puku_execute_state_jump_ready(this: usize) {
         let timer = puku.clip_timer() - 1;
         puku.set_clip_timer(timer);
         if timer == 0 {
-            platform::in_frame(rel(0x80A8_2BB0u32), || fn_80a82bb0(
+            platform::in_frame(rel(0x80A8_2BB0u32), || iga_puku_rebind_body_clip_blend_80a82bb0(
                 ro_f32(F_4) as f64, // 4.0
                 this,
                 rel(STR_JUMP) as u32,
@@ -241,7 +241,7 @@ pub unsafe fn da_en_iga_puku_execute_state_jump_ready(this: usize) {
         if crate::game::layouts::DBaseActor::at(this as usize).speed().y() == crate::game::layouts::DBaseActor::at(this as usize).fall_speed_limit() {
             crate::game::layouts::DBaseActor::at(this as usize).set_fall_speed_limit(ro_f32(F_4_875)); // 4.875
         }
-        platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x400));
+        platform::in_frame(rel(0x80A8_2A30u32), || iga_puku_steer_angle_to_velocity_80a82a30(this, 0x400));
     }
 }
 
@@ -279,9 +279,9 @@ pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
 
     if !(speed.y() > ro_f32(F_1_5)) {
         // 1.5
-        platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x60));
+        platform::in_frame(rel(0x80A8_2A30u32), || iga_puku_steer_angle_to_velocity_80a82a30(this, 0x60));
     } else {
-        platform::in_frame(rel(0x80A8_2A30u32), || fn_80a82a30(this, 0x200));
+        platform::in_frame(rel(0x80A8_2A30u32), || iga_puku_steer_angle_to_velocity_80a82a30(this, 0x200));
     }
 
     if (crate::game::layouts::DActor::at(this as usize).action_state() as i32) == 1 {
@@ -301,7 +301,7 @@ pub unsafe fn da_en_iga_puku_execute_state_jump(this: usize) {
         puku.set_lift_mode(1);
         speed.set_y(ro_f32(F_0)); // 0.0
         puku.set_swim_mode(2);
-        platform::in_frame(rel(0x80A8_2BB0u32), || fn_80a82bb0(
+        platform::in_frame(rel(0x80A8_2BB0u32), || iga_puku_rebind_body_clip_blend_80a82bb0(
             ro_f32(F_6) as f64, // 6.0
             this,
             rel(STR_SWIM) as u32,
@@ -397,7 +397,7 @@ pub unsafe fn da_en_iga_puku_c_class_init() -> usize {
 /// medium - every asset name, offset and call is literal; the role of the
 /// `0x80377C48` word is not established and the node/clip pair is passed as the
 /// export prints it.
-pub unsafe fn fn_80a82010(this: usize) {
+pub unsafe fn iga_puku_build_fugu_model_and_swim_80a82010(this: usize) {
     let puku = DaEnIgaPuku::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -482,14 +482,14 @@ pub unsafe fn da_en_iga_puku_normal_vs_yoshi_hit_check(first: u32, second: u32, 
 ///
 /// # Side effects
 /// Writes `+0x5C8..+0x5E4`, the node position reused by
-/// [`fn_80a824c0`] and [`fn_80a825f0`].
+/// [`iga_puku_emit_water_dash_and_wave_80a824c0`] and [`iga_puku_get_water_band_crossing_80a825f0`].
 ///
 /// # Safety
 /// The model record at `+0x544` must be live.
 ///
 /// # Confidence
 /// high - the node index, the 13-word buffer and both calls are literal.
-pub unsafe fn fn_80a82470(this: usize) {
+pub unsafe fn iga_puku_copy_node6_world_pos_80a82470(this: usize) {
     let puku = DaEnIgaPuku::at(this);
     let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
@@ -524,7 +524,7 @@ pub unsafe fn fn_80a82470(this: usize) {
 /// medium - every offset, name and constant is literal; the third sound
 /// argument is the actor's own first word as printed, and the gate word
 /// `0x8042A200` is only known to be a global.
-pub unsafe fn fn_80a824c0(this: usize) {
+pub unsafe fn iga_puku_emit_water_dash_and_wave_80a824c0(this: usize) {
     let puku = DaEnIgaPuku::at(this);
     let x = puku.node6_pos().x();
     let y = puku.band_a();
@@ -606,7 +606,7 @@ pub unsafe fn fn_80a824c0(this: usize) {
 /// # Confidence
 /// medium - the comparisons and the band are literal; the two BSS descriptors
 /// are only known from the switches that install them.
-pub unsafe fn fn_80a825f0(this: usize) -> u32 {
+pub unsafe fn iga_puku_get_water_band_crossing_80a825f0(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let puku = DaEnIgaPuku::at(this);
     let en = DEn::at(this);
@@ -660,7 +660,7 @@ pub unsafe fn fn_80a825f0(this: usize) -> u32 {
 /// # Confidence
 /// medium - every id, point and constant is literal; the two callees have no
 /// export row, so their roles are inferred from the argument shapes.
-pub unsafe fn fn_80a826f0(this: usize, mode: i32) {
+pub unsafe fn iga_puku_splash_by_mode_80a826f0(this: usize, mode: i32) {
     let puku = DaEnIgaPuku::at(this);
     let en = DEn::at(this);
     let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
@@ -734,7 +734,7 @@ pub unsafe fn fn_80a826f0(this: usize, mode: i32) {
 ///
 /// # Confidence
 /// high - both comparisons and the window offsets are literal.
-pub unsafe fn fn_80a82840(this: usize) -> u32 {
+pub unsafe fn iga_puku_is_x_in_reference_window_80a82840(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let reference = platform::read_u32(W108_SCENE_REFERENCE) as usize;
     let left = read_f32(reference + 0x38);
@@ -767,7 +767,7 @@ pub unsafe fn fn_80a82840(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the subtraction and the `f32` rounding are literal.
-pub unsafe fn forward_to_d_game_com_get_disp_center_x_80a82880(this: usize) -> f64 {
+pub unsafe fn get_disp_center_x_minus_ref_time_80a82880(this: usize) -> f64 {
     let puku = DaEnIgaPuku::at(this);
     let now = call0_ret_f64(D_GAME_COM_GET_DISP_CENTER_X);
     ((now - puku.ref_time() as f64) as f32) as f64
@@ -797,7 +797,7 @@ pub unsafe fn forward_to_d_game_com_get_disp_center_x_80a82880(this: usize) -> f
 /// # Confidence
 /// medium - the two calls and the constants are literal; the return type is
 /// inferred from [`da_en_iga_puku_execute_state_swim`], which tests the result.
-pub unsafe fn fn_80a828c0(this: usize) -> u32 {
+pub unsafe fn iga_puku_chase_rise_then_chase_y_80a828c0(this: usize) -> u32 {
     let puku = DaEnIgaPuku::at(this);
     call3_f64_f64(
         S_LIB_CHASE,
@@ -836,7 +836,7 @@ pub unsafe fn fn_80a828c0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the block layout and the constants are literal; the packed id and
 /// the two callees are named only by their call shape.
-pub unsafe fn fn_80a82920(this: usize) -> u32 {
+pub unsafe fn iga_puku_create_ice_28_below_pos_80a82920(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let mut block = GuestLocal::new([0u32; 15]);
     block[0] = 0x0001_1103;
@@ -883,7 +883,7 @@ pub unsafe fn fn_80a82920(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two calls, the negation and the step are literal.
-pub unsafe fn fn_80a82a30(this: usize, step: u32) {
+pub unsafe fn iga_puku_steer_angle_to_velocity_80a82a30(this: usize, step: u32) {
     let speed = DBaseActor::at(this).speed();
     let angle = call2_f64_f64(
         C_M_ATAN2S,
@@ -921,7 +921,7 @@ pub unsafe fn fn_80a82a30(this: usize, step: u32) {
 ///
 /// # Confidence
 /// high - both branches and the `96.0` margin are literal.
-pub unsafe fn fn_80a82a90(this: usize) -> u32 {
+pub unsafe fn iga_puku_is_x_past_facing_edge_margin_96_80a82a90(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let reference = platform::read_u32(W108_SCENE_REFERENCE) as usize;
     let left = read_f32(reference + 0x38);
@@ -961,7 +961,7 @@ pub unsafe fn fn_80a82a90(this: usize) -> u32 {
 /// # Confidence
 /// medium - the loop, the step and the limit are literal; the removed
 /// unreachable blocks in the export are `GQR` conversion noise.
-pub unsafe fn fn_80a82b00(this: usize) -> f64 {
+pub unsafe fn iga_puku_get_water_height_probing_down_80a82b00(this: usize) -> f64 {
     let pos = DBaseActor::at(this).pos();
     let x = pos.x() as f64;
     let mut y = pos.y();
@@ -1002,7 +1002,7 @@ pub unsafe fn fn_80a82b00(this: usize) -> f64 {
 /// * `this` - the `fugu` actor.
 /// * `name` - the clip string (`swim` or `jump`). `// inferred:` the export
 ///   prints the lookup `0x8023A0B0` with one argument here, but the same
-///   callee takes the clip name in [`fn_80a82010`] and this parameter has no
+///   callee takes the clip name in [`iga_puku_build_fugu_model_and_swim_80a82010`] and this parameter has no
 ///   other use, so it is restored as the lookup name.
 /// * `mode` - the fourth argument of `0x801651F0`.
 ///
@@ -1015,7 +1015,7 @@ pub unsafe fn fn_80a82b00(this: usize) -> f64 {
 /// # Confidence
 /// medium - the three calls and the attach order are literal; only the dropped
 /// lookup argument is inferred from the sibling call site.
-pub unsafe fn fn_80a82bb0(blend: f64, this: usize, name: u32, mode: u32) {
+pub unsafe fn iga_puku_rebind_body_clip_blend_80a82bb0(blend: f64, this: usize, name: u32, mode: u32) {
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, name);
     let mut clip_slot = GuestLocal::new([clip]);
     call4(
@@ -1055,7 +1055,7 @@ pub unsafe fn fn_80a82bb0(blend: f64, this: usize, name: u32, mode: u32) {
 ///
 /// # Confidence
 /// high - both tables, the clamp and the integer absolute value are literal.
-pub unsafe fn fn_80a82c20(this: usize) -> bool {
+pub unsafe fn iga_puku_step_tilt_until_limit_80a82c20(this: usize) -> bool {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize * 2;
     let limit = read_i16(rel(W108_TILT_LIMITS) + side);
     let step = read_i16(rel(W108_TILT_STEPS) + side);
@@ -1182,7 +1182,7 @@ pub unsafe fn get_w128_dat_80a83af0() -> u32 {
 /// # Confidence
 /// medium - the five steps and the recursion are literal; what the `+0xC` slot
 /// means is not printed by the export.
-pub unsafe fn fn_80a83be0(object: usize) -> usize {
+pub unsafe fn iga_puku_find_chain_node_before_vslot_0c_hit_80a83be0(object: usize) -> usize {
     let mut current = object;
     let mut step = 0;
     while step < 5 {
@@ -1193,7 +1193,7 @@ pub unsafe fn fn_80a83be0(object: usize) -> usize {
         current = owner;
         step += 1;
     }
-    platform::in_frame(rel(0x80A8_3BE0u32), || fn_80a83be0(current))
+    platform::in_frame(rel(0x80A8_3BE0u32), || iga_puku_find_chain_node_before_vslot_0c_hit_80a83be0(current))
 }
 
 /// Compares the object's name, after its colon suffix, with the candidate name after its colon

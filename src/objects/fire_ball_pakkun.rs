@@ -183,8 +183,8 @@ pub unsafe fn check_foot_wall_head_no_rc_8067cd10(actor: usize) -> u32 {
 /// `actor` must be null or live; `free` must describe the owning allocator.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_8067c340`] with one null guard.
-pub unsafe fn fn_8067d140(actor: usize, free: i32) -> usize {
+/// high - byte-for-byte the same shape as [`destruct_and_free_when_flagged_8067c340`] with one null guard.
+pub unsafe fn destruct_and_free_when_flagged_8067d140(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -215,8 +215,8 @@ pub unsafe fn fn_8067d140(actor: usize, free: i32) -> usize {
 /// `actor` must be null or live; `free` must describe the owning allocator.
 ///
 /// # Confidence
-/// high - identical to [`fn_8067c340`] including the duplicated null guard.
-pub unsafe fn fn_8067d1a0(actor: usize, free: i32) -> usize {
+/// high - identical to [`destruct_and_free_when_flagged_8067c340`] including the duplicated null guard.
+pub unsafe fn destruct_and_free_when_flagged_8067d1a0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {

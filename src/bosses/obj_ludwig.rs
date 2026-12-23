@@ -208,7 +208,7 @@ pub unsafe fn da_obj_ludwig_da_obj_ludwig_c(actor: usize) -> usize {
 /// # Confidence
 /// high - the two loads and the multiply are literal; the role of the product
 /// is `// unknown:`.
-pub unsafe fn get_global_807ccc40_80714640() -> f32 {
+pub unsafe fn get_product_of_globals_807ccc40_807ccc14_80714640() -> f32 {
     platform::read_f32(crate::platform::rel(0x807C_CC40)) * platform::read_f32(crate::platform::rel(0x807C_CC14))
 }
 

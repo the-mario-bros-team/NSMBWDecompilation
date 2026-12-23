@@ -866,7 +866,7 @@ pub unsafe fn select_item_clip_80a86540(actor: usize, clip_index: i32) {
 ///
 /// # Confidence
 /// high - the guard, the index and the call are explicit.
-pub unsafe fn fn_80a865e0(actor: usize) {
+pub unsafe fn select_wait_clip_80a865e0(actor: usize) {
     if DaEnItem::at(actor).clip_index() == 3 {
         return;
     }
@@ -1192,7 +1192,7 @@ pub unsafe fn execute_state_up_move(actor: usize) {
         call1(crate::platform::rel(0x80A8_5650), actor as u32);
     }
     if call1(FN_80169020, (actor + 0x804) as u32) != 0 {
-        fn_80a865e0(actor);
+        select_wait_clip_80a865e0(actor);
         crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
     }
 }
@@ -1551,7 +1551,7 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
             }
             if DaEnItem::at(actor).unk_e04() != 0 || DaEnItem::at(actor).unk_df4() == 0 {
                 crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(actor));
-                fn_80a865e0(actor);
+                select_wait_clip_80a865e0(actor);
             }
             DaEnItem::at(actor).set_on_floor(1);
             latch = 1;
@@ -1679,7 +1679,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
                     DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5E0))));
                 }
                 crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(actor));
-                fn_80a865e0(actor);
+                select_wait_clip_80a865e0(actor);
 
                 let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
                 call2(
@@ -1925,7 +1925,7 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
         if flags & 1 != 0 {
             DaEnItem::at(actor).set_unk_df4(1);
             crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(actor));
-            fn_80a865e0(actor);
+            select_wait_clip_80a865e0(actor);
             crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
         }
         crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
@@ -2014,7 +2014,7 @@ pub unsafe fn execute_state_obliquely_move(actor: usize) {
     }
     if DaEnItem::at(actor).unk_dd8() == 0 {
         crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
-        fn_80a865e0(actor);
+        select_wait_clip_80a865e0(actor);
         call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
     }
 }
@@ -2246,7 +2246,7 @@ pub unsafe fn execute_state_coin_jump(actor: usize) {
 /// high - the single guard and the three calls are explicit.
 pub unsafe fn execute_state_control_move(actor: usize) {
     if DaEnItem::at(actor).unk_dfe() != 0 {
-        fn_80a865e0(actor);
+        select_wait_clip_80a865e0(actor);
         crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
         call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
     }
@@ -2476,7 +2476,7 @@ pub unsafe fn execute_state_obliquely_jump_move(actor: usize) {
             DBaseActor::at(actor).speed().set_x(-DBaseActor::at(actor).speed().x());
         }
         if flags == 1 {
-            fn_80a865e0(actor);
+            select_wait_clip_80a865e0(actor);
             crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_gravity_state_80a85d60(actor));
         }
         crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
@@ -3375,7 +3375,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
                     || DaEnItem::at(this).unk_df4() == 0
                 {
                     crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(this));
-                    fn_80a865e0(this);
+                    select_wait_clip_80a865e0(this);
                 }
             }
             DaEnItem::at(this).set_unk_e04(0);
@@ -4582,7 +4582,7 @@ pub unsafe fn update_item_ten_models_80a84a00(this: usize) -> u32 {
 /// # Side effects
 /// Writes the state byte and the timer/latch words listed above; calls
 /// `0x80072BC0`, `0x800976B0`, `0x8006EF40`, [`spawn_item_landing_smoke_80a86070`],
-/// [`fn_80a865e0`] and [`set_item_gravity_state_80a85d60`].
+/// [`select_wait_clip_80a865e0`] and [`set_item_gravity_state_80a85d60`].
 ///
 /// # Safety
 /// The actor, its `+0x1EC` sub-object, the pointer at `0x80429E00` and the
@@ -4654,7 +4654,7 @@ pub unsafe fn update_item_fall_state_80a85260(this: usize, param_2: u32) {
         }
         // observed: `lfs f0,0x94(r29)` with r29 = 0x80B2E420.
         DBaseActor::at(this).speed().set_y(read_f32(crate::platform::rel(W155_F32_80B2E4B4)));
-        fn_80a865e0(this);
+        select_wait_clip_80a865e0(this);
         crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_gravity_state_80a85d60(this));
     }
 }

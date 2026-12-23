@@ -151,7 +151,7 @@ pub unsafe fn load_ladder_model_806c0e10(actor: usize, variant: u32) {
 /// medium - the guard is literal, but the export prints `0x802B9280` with no
 /// arguments; the object is still the first register, so the explicit
 /// argument is an `// inferred:` reconstruction.
-pub unsafe fn fn_806c0c30(object: usize, free: i32) -> usize {
+pub unsafe fn free_when_flagged_806c0c30(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         // observed: Ghidra drops the argument at the call site.
         abi_call1!(0x802B_9280, object);
@@ -185,7 +185,7 @@ pub unsafe fn fn_806c0c30(object: usize, free: i32) -> usize {
 /// without arguments because of the missing prototype, and its identity as the
 /// destructor paired with `0x800D2390` (the `+0x3FC` interface constructor in
 /// [`class_init_806c0b70`]) is `// inferred:`.
-pub unsafe fn fn_806c0c70(object: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806c0c70(object: usize, free: i32) -> usize {
     if object != 0 {
         ActUnk806c0c30::at(object).set_unk_0(crate::platform::rel(0x807F_7A80));
         // observed: the first register still holds the object at this call.
@@ -286,7 +286,7 @@ pub unsafe fn fill_ladder_window_806c1020(actor: usize, value: u16) {
 /// # Confidence
 /// medium - the guards, the vtable and both call targets are literal; the
 /// teardown callee's contract is not described by this REL.
-pub unsafe fn fn_806c0cd0(this: usize, size: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_806c0cd0(this: usize, size: i32) -> usize {
     if this != 0 {
         ActUnk806c0c30::at(this).set_unk_0(crate::platform::rel(0x807F_7A80));
         // unknown: 0x800D2400 is the base teardown; r3 still holds `this`.

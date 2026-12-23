@@ -3,7 +3,7 @@
 //! The Rust comment calls the allocated actor the kurage (jellyfish-family) actor; the listing shows only the holder setup and the calls below.
 //! It owns a heap, a model, an animation holder, an allocator and two collision holders.
 //! da_en_jimen_big_fpakkun_c_class_init is the allocating constructor and the only function that builds the actor.
-//! fn_80a8f2f0 is the teardown that releases the collision holders, da_en_jimen_big_fpakkun_final_update calls the two shared jimen pakkun base routines, and fn_80a8f470 requests one sound.
+//! jimen_big_fpakkun_release_three_collisions_80a8f2f0 is the teardown that releases the collision holders, da_en_jimen_big_fpakkun_final_update calls the two shared jimen pakkun base routines, and jimen_big_fpakkun_play_enemy_sound_80a8f470 requests one sound.
 
 #![allow(unused_imports)]
 
@@ -84,7 +84,7 @@ pub unsafe fn da_en_jimen_big_fpakkun_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the three receivers and the unlink helper are explicit.
-pub unsafe fn fn_80a8f2f0(actor: usize) {
+pub unsafe fn jimen_big_fpakkun_release_three_collisions_80a8f2f0(actor: usize) {
     let fpakkun = DaEnJimenBigFpakkun::at(actor);
     // observed: three absolute calls on +0x148, +0x5E8 and +0x68C.
     call1(D_CC_RELEASE, (actor + 0x148) as u32);
@@ -134,7 +134,7 @@ pub unsafe fn da_en_jimen_big_fpakkun_final_update(actor: usize) {
 ///
 /// # Confidence
 /// high - the whole call chain and the id are explicit.
-pub unsafe fn fn_80a8f470(actor: usize) {
+pub unsafe fn jimen_big_fpakkun_play_enemy_sound_80a8f470(actor: usize) {
     let mut position = GuestLocal::new([0u8; 20]);
     call2(
         D_AUDIO_CVT_SND_OBJCT_POS,

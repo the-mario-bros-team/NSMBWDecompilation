@@ -774,8 +774,8 @@ pub unsafe fn spawn_child_actor_806f8050(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal; this is the same
-/// shape as [`fn_806511d0`] and the sibling [`fn_806f8720`].
-pub unsafe fn fn_806f86c0(object: usize, free: i32) -> usize {
+/// shape as [`destruct_and_free_when_flagged_806511d0`] and the sibling [`destruct_and_free_when_flagged_806f8720`].
+pub unsafe fn destruct_and_free_when_flagged_806f86c0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -809,8 +809,8 @@ pub unsafe fn fn_806f86c0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the null guard, the two calls and the `free > 0` test are literal and
 /// the body is the same registered-state destructor template as
-/// [`fn_806f9b40`]; even the dead duplicate `r3` test Ghidra prints folds away.
-pub unsafe fn fn_806f8720(state: usize, free: i32) -> usize {
+/// [`destruct_and_free_when_flagged_806f9b40`]; even the dead duplicate `r3` test Ghidra prints folds away.
+pub unsafe fn destruct_and_free_when_flagged_806f8720(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

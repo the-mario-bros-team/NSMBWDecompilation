@@ -495,7 +495,7 @@ pub unsafe fn set_bc_sensor_records_806b53f0(actor: usize) {
 ///
 /// # Confidence
 /// high - the flag test and the single virtual call are explicit.
-pub unsafe fn fn_806b58e0(actor: usize) -> u32 {
+pub unsafe fn call_member_544_slot_14_if_flag_6d0_806b58e0(actor: usize) -> u32 {
     if DaKokoopaBall::at(actor).unk_6d0() != 0 {
         vmethod0(actor + DaKokoopaBall::OFFSET_UNK_544, 0x14);
     }

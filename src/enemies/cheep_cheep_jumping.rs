@@ -1031,7 +1031,7 @@ pub unsafe fn return_data_80357d74_80a9a510() -> u32 {
 
 /// Walks up to five `+0x30` owner links and returns the matching node.
 ///
-/// Same body as [`fn_80a95b60`]; each test asks the *parent* through its vtable
+/// Same body as [`lakitu_body_find_node_before_matching_link_80a95b60`]; each test asks the *parent* through its vtable
 /// slot `+0x0C` and returns the current node when the answer is non-zero.
 ///
 /// # Original

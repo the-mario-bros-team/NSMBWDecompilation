@@ -55,9 +55,9 @@ pub unsafe fn da_en_pair_obj_child_da_en_pair_obj_child_c(this: usize) -> usize 
 
 /// Positions the gate from its counter-party record and enters the walk state.
 ///
-/// The record search [`fn_80ada570`] gates the whole body; [`fn_80ada5d0`]
+/// The record search [`find_profile_1c0_by_param_top_byte_80ada570`] gates the whole body; [`copy_record_spawn_fields_80ada5d0`]
 /// copies the three spawn fields and yields the nibble that
-/// [`fn_80ada6f0`] turns into the extent block. `0x800BFC60` then receives a
+/// [`set_half_extents_and_visible_area_80ada6f0`] turns into the extent block. `0x800BFC60` then receives a
 /// `0.0` scale, the `+0x648` model block, the signed `+0x4B9A`/`+0x4B9B`
 /// cell offsets, the halfword answer of slot `+0x290` and the word answer of
 /// slot `+0x294`. The body ends with the shared tail: state `0x80B76A90`, the
@@ -83,17 +83,17 @@ pub unsafe fn da_en_pair_obj_child_da_en_pair_obj_child_c(this: usize) -> usize 
 /// medium - every store and call is literal; the two virtual slots' argument
 /// lists are lost in the export, and `0x80ADA6E0` cannot be decompiled.
 pub unsafe fn da_en_pair_obj_child_execute_state_searchparent(this: usize) {
-    let record = platform::in_frame(crate::platform::rel(0x80AD_A570u32), || fn_80ada570(this));
+    let record = platform::in_frame(crate::platform::rel(0x80AD_A570u32), || find_profile_1c0_by_param_top_byte_80ada570(this));
     if record == 0 {
         return;
     }
 
     let mut index = crate::platform::GuestLocal::<u32>::new( 0);
-    fn_80ada5d0(this, record, (index.as_mut_ptr() as *mut u32) as usize);
+    copy_record_spawn_fields_80ada5d0(this, record, (index.as_mut_ptr() as *mut u32) as usize);
 
     let dx = W95_CELL_PITCH as f64 * w95_signed_byte(this + 0x4B9A);
     let dy = W95_CELL_PITCH as f64 * w95_signed_byte(this + 0x4B9B);
-    fn_80ada6f0(dx, dy, this, *index);
+    set_half_extents_and_visible_area_80ada6f0(dx, dy, this, *index);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let wide = call1(platform::read_u32(vtable + 0x294) as usize, this as u32);
@@ -127,7 +127,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_searchparent(this: usize) {
 
 /// Second half of the gate's entry: animator, placement and descriptor swap.
 ///
-/// [`fn_80ada640`] installs the rectangle animator, the actor's `+0x284`
+/// [`init_bg_ctr_from_extent_box_80ada640`] installs the rectangle animator, the actor's `+0x284`
 /// virtual slot receives the two cell offsets and `this`, and the descriptor
 /// `{0, -1, 0x80ADAE40}` is written to `+0x63C..+0x644`.
 ///
@@ -150,7 +150,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_searchparent(this: usize) {
 /// `+0x284` slot's argument list is inferred from the two printed doubles and
 /// the actor.
 pub unsafe fn da_en_pair_obj_child_initialize_state_move(this: usize) {
-    platform::in_frame(crate::platform::rel(0x80AD_A640u32), || fn_80ada640(this));
+    platform::in_frame(crate::platform::rel(0x80AD_A640u32), || init_bg_ctr_from_extent_box_80ada640(this));
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call3_f64_f64(
@@ -376,7 +376,7 @@ pub unsafe fn alloc_oneway_gate_actor() -> usize {
 ///
 /// # Confidence
 /// high - the loop, the shift and the comparison are literal.
-pub unsafe fn fn_80ada570(this: usize) -> usize {
+pub unsafe fn find_profile_1c0_by_param_top_byte_80ada570(this: usize) -> usize {
     let wanted = crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_4b98() as u32;
     let mut record = 0u32;
     loop {
@@ -404,7 +404,7 @@ pub unsafe fn fn_80ada570(this: usize) -> usize {
 ///
 /// # Arguments
 /// - `this`: the gate actor.
-/// - `record`: the record found by [`fn_80ada570`].
+/// - `record`: the record found by [`find_profile_1c0_by_param_top_byte_80ada570`].
 /// - `out_index`: word-aligned destination of the nibble.
 ///
 /// # Side effects
@@ -415,7 +415,7 @@ pub unsafe fn fn_80ada570(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - every offset and the shift mask are literal.
-pub unsafe fn fn_80ada5d0(this: usize, record: usize, out_index: usize) {
+pub unsafe fn copy_record_spawn_fields_80ada5d0(this: usize, record: usize, out_index: usize) {
     platform::write_u32(this + 0x524, platform::read_u32(record));
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_544(platform::read_u32(record + 0x528));
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_4b99(platform::read_u8(record + 0x5A1));
@@ -451,7 +451,7 @@ pub unsafe fn fn_80ada5d0(this: usize, record: usize, out_index: usize) {
 /// # Confidence
 /// medium - the stores are literal; the receiver of the virtual call is
 /// `// inferred:` because the export prints no arguments for it.
-pub unsafe fn fn_80ada600(first: f64, second: f64, this: usize) {
+pub unsafe fn set_extent_box_and_call_slot_280_80ada600(first: f64, second: f64, this: usize) {
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_534(f32::from_bits(W95_ZERO_80B30A48));
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_538(f32::from_bits(W95_ZERO_80B30A48));
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_53c(first as f32);
@@ -485,7 +485,7 @@ pub unsafe fn fn_80ada600(first: f64, second: f64, this: usize) {
 /// # Confidence
 /// high - the twelve arguments, the three callback words and the arm flag are
 /// printed literally.
-pub unsafe fn fn_80ada640(this: usize) {
+pub unsafe fn init_bg_ctr_from_extent_box_80ada640(this: usize) {
     call12_f64x4(
         W95_FN_8007FA40,
         crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_534() as f64,
@@ -537,7 +537,7 @@ pub unsafe fn fn_80ada640(this: usize) {
 /// # Confidence
 /// medium - all constants were dumped from the image; the `2^52`-bias
 /// conversion is reproduced as a plain `u32 as f64`, which is its meaning.
-pub unsafe fn fn_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
+pub unsafe fn set_half_extents_and_visible_area_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
     let half = W95_EXTENT_SCALE as f64;
     write_f32(this + 0x62C, (first * half) as f32);
     write_f32(this + 0x630, (-second * half) as f32);
@@ -579,7 +579,7 @@ pub unsafe fn fn_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the body is byte-identical to [`s_f_state_virtual_id_da_en_oneway_gate_destruct`].
-pub unsafe fn fn_80adb3d0(object: usize, mode: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_80adb3d0(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(W95_FN_8015F800, object as u32, 0);
         if mode > 0 {

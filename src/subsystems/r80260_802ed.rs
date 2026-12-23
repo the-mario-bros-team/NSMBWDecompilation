@@ -5694,7 +5694,7 @@ pub unsafe fn flip_framebuffer_after_period_802badf0(this: u32) {
 /// # Confidence
 /// medium - both vtable words, slots and receivers are literal; the slot roles
 /// are inferred from the call order.
-pub unsafe fn forward_to_vcall0_802be830(this: u32, other: u32) {
+pub unsafe fn call_other_vslot18_then_self_vslot28_802be830(this: u32, other: u32) {
     vcall0(other, 0x18);
     vcall0(this, 0x28);
 }
@@ -6883,7 +6883,7 @@ unsafe fn build_effect_matrix(this: usize) {
 /// # Confidence
 /// medium - every store offset and arithmetic step is literal; the matrix and
 /// flag roles are inferred from the sibling `0x802BFB90`.
-pub unsafe fn forward_to_gxsetprojection_802bf9d0(this: usize) {
+pub unsafe fn build_effect_matrix_and_set_projection_802bf9d0(this: usize) {
     build_effect_matrix(this);
     platform::call2(FN_801C9840, (this + 0x04) as u32, 0);
 }
@@ -6926,7 +6926,7 @@ pub unsafe fn build_effect_matrix_thunk_802bfb90(this: usize) {
 const SDA2_802BF9D0_TWO: usize = 0x8042_F1DC;
 /// `r2 - 0x3EB0` -> `0x8042F1D0`: `0.5`, the half factor of the matrix seed.
 const SDA2_802BF9D0_HALF: usize = 0x8042_F1D0;
-/// `0x801C9840` - submits the built matrix (see [`forward_to_gxsetprojection_802bf9d0`]).
+/// `0x801C9840` - submits the built matrix (see [`build_effect_matrix_and_set_projection_802bf9d0`]).
 const FN_801C9840: usize = 0x801C_9840;
 
 // ===========================================================================
@@ -14726,7 +14726,7 @@ pub unsafe fn return_data_8042ad00_802677e0() -> usize {
 ///   `srawi`/`andc`, then five `lhz`/`sth` pairs from `0x80309854 + index*10`
 ///   to `r5`.
 /// - Ghidra: none - no `functions.tsv` row; it is a byte-for-byte twin of the
-///   translated `set_global_80309028_80267800`/`set_global_802f9488_80267890` with a different bound and table.
+///   translated `copy_table_80309028_row_80267800`/`copy_scaled_table_row_96_80267890` with a different bound and table.
 ///
 /// # Returns
 /// Nothing; `r5` receives five halfwords.
@@ -15820,7 +15820,7 @@ pub unsafe fn noop_80285590() {}
 ///
 /// # Confidence
 /// high - the boolean sequence is literal.
-pub unsafe fn get_mirror_flag_802855a0(this: usize) -> u32 {
+pub unsafe fn is_field_ce_set_802855a0(this: usize) -> u32 {
     let obj80284a40 = Obj80284a40::at(this);
     (obj80284a40.mirror_flag() != 0) as u32
 }

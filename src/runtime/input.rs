@@ -30832,7 +30832,7 @@ pub unsafe fn forward_to_osswitchfiberex_801df550(a: u32, b: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801e0e10(channel: u32, mode: i32) -> u32 {
+pub unsafe fn get_control_block_or_call_with_handle_801e0e10(channel: u32, mode: i32) -> u32 {
     let control = crate::platform::read_u32((0x803A_0000 - 0x1CD0 + (channel << 2)) as usize);
     if mode == -1 {
         return control;
@@ -30871,7 +30871,7 @@ pub unsafe fn latch_wpad_mode_byte_801e3980(channel: u32) -> u32 {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn store_value_801ee110(_unused: u32, value: u32) {
+pub unsafe fn set_is_zero_flag_4b6b_clear_4b6a_801ee110(_unused: u32, value: u32) {
     crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6B), (value == 0) as u8);
     crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6A), 0);
 }
@@ -30886,7 +30886,7 @@ pub unsafe fn store_value_801ee110(_unused: u32, value: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn store_value_801ee130(_unused: u32, value: u32) {
+pub unsafe fn set_is_zero_flag_4b6e_clear_4b6a_801ee130(_unused: u32, value: u32) {
     crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6E), (value == 0) as u8);
     crate::platform::write_u8(crate::runtime::os::sda(WUD_SDA_4B6A), 0);
 }
@@ -31123,7 +31123,7 @@ pub unsafe fn clear_report_state_801f5220(result: u32) {
 ///
 /// # Confidence
 /// high - transcribed from the listing.
-pub unsafe fn fn_801f8800(event: i32, value: u32) {
+pub unsafe fn forward_value_if_event_4_801f8800(event: i32, value: u32) {
     if event == 4 {
         crate::platform::call1(0x801F_9F30, value as i8 as u32);
     }

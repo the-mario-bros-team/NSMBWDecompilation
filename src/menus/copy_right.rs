@@ -248,7 +248,7 @@ pub unsafe fn load_copyright_brres_80652340(actor: usize) {
 
 /// Destroys one registered object and optionally frees it.
 ///
-/// Byte-identical to [`fn_80650020`].
+/// Byte-identical to [`destruct_and_free_when_flagged_80650020`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806525E0` at `0x806525E0` (88 bytes)

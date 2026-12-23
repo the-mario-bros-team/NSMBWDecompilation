@@ -101,7 +101,7 @@ pub unsafe fn da_en_sanbo_el_initialize_state_vacume(actor: usize) {
 /// - `actor`: the sanbo actor.
 ///
 /// # Side effects
-/// Calls [`fn_80afd860`] and [`fn_80afd880`].
+/// Calls [`pokey_el_shrink_uniform_scale_80afd860`] and [`pokey_el_add_angle_delta_xz_80afd880`].
 ///
 /// # Safety
 /// `actor` must be writable.
@@ -110,8 +110,8 @@ pub unsafe fn da_en_sanbo_el_initialize_state_vacume(actor: usize) {
 /// medium - both calls are literal; the export drops the argument of
 /// `0x80AFD860` even though that body reads `param_1`.
 pub unsafe fn da_en_sanbo_el_execute_state_vacume(actor: usize) {
-    fn_80afd860(actor);
-    platform::in_frame(rel(0x80AF_D880u32), || fn_80afd880(actor));
+    pokey_el_shrink_uniform_scale_80afd860(actor);
+    platform::in_frame(rel(0x80AF_D880u32), || pokey_el_add_angle_delta_xz_80afd880(actor));
 }
 
 /// Initialises the DamageFall state: releases the render block, sets facing from the sign of the y
@@ -427,7 +427,7 @@ pub unsafe fn da_en_sanbo_el_execute_state_damage_jump(this: usize) {
     }
 }
 
-/// Per-frame Move update: follows the connect parent's x with the heading offset from fn_80afd170,
+/// Per-frame Move update: follows the connect parent's x with the heading offset from pokey_el_step_phase_sine_80afd170,
 /// keeps the actor at or above the target height, steers the lean toward a side-dependent table
 /// value, and sways the bank.
 ///
@@ -714,7 +714,7 @@ pub unsafe fn da_en_sanbo_el_c_class_init() -> usize {
 /// # Confidence
 /// medium - the loader, the two clips and the bind arguments are literal; the
 /// exact meaning of the `uVar2` parity mask is `// observed:` only.
-pub unsafe fn fn_80afcb50(actor: usize) {
+pub unsafe fn pokey_el_create_head_models_80afcb50(actor: usize) {
     let segment = DaEnSanboEl::at(actor);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -792,7 +792,7 @@ pub unsafe fn fn_80afcb50(actor: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// One virtual call on `actor + 0x394`, [`fn_80afd210`], [`fn_80afcdd0`],
+/// One virtual call on `actor + 0x394`, [`pokey_el_record_parent_offset_80afd210`], [`pokey_el_update_scale_ramp_80afcdd0`],
 /// `0x8008C2C0` and possibly `0x80064F50(actor, 0)`.
 ///
 /// # Safety
@@ -807,7 +807,7 @@ pub unsafe fn da_en_sanbo_el_execute(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let sub = multi.state_mgr_addr() as usize;
     call1(vmethod(sub, 0, 0x10), sub as u32);
-    platform::in_frame(rel(0x80AF_D210u32), || fn_80afd210(actor));
+    platform::in_frame(rel(0x80AF_D210u32), || pokey_el_record_parent_offset_80afd210(actor));
     let rest = ro_f32(F_0);
     if segment.timer() < 1 {
         segment.set_scale_ramp_x(rest);
@@ -815,7 +815,7 @@ pub unsafe fn da_en_sanbo_el_execute(actor: usize) -> u32 {
         segment.set_scale_ramp_z(rest);
     } else {
         segment.set_timer(segment.timer() - 1);
-        fn_80afcdd0(actor);
+        pokey_el_update_scale_ramp_80afcdd0(actor);
     }
     call1(D_CC_CLEAR, act.cc().addr);
     if (segment.alive() as i32) == 0 {
@@ -846,7 +846,7 @@ pub unsafe fn da_en_sanbo_el_execute(actor: usize) -> u32 {
 /// medium - the two blends are literal; `(double)CONCAT44(0x43300000, x ^
 /// 0x80000000) - 0x80B317B8` is the Metrowerks unsigned-int-to-double idiom,
 /// so it is written as `x as f64`.
-pub unsafe fn fn_80afcdd0(actor: usize) {
+pub unsafe fn pokey_el_update_scale_ramp_80afcdd0(actor: usize) {
     let segment = DaEnSanboEl::at(actor);
     let rest = ro_f32(F_0_3);
     // observed 0x80AFCDE8/0x80AFCE20: both conversions are the signed
@@ -892,13 +892,13 @@ pub unsafe fn fn_80afcdd0(actor: usize) {
 /// # Confidence
 /// medium - the offset arithmetic is literal; `0x8016A170`'s exact role is
 /// inferred from the two matrix writers that follow it.
-pub unsafe fn fn_80afced0(actor: usize) {
+pub unsafe fn pokey_el_update_model_matrix_80afced0(actor: usize) {
     let segment = DaEnSanboEl::at(actor);
     let body = DBaseActor::at(actor);
     if (segment.model_index() as i32) == 0 || (segment.slot() as i32) == 0 {
-        platform::in_frame(rel(0x80AF_CFA0u32), || fn_80afcfa0(actor));
+        platform::in_frame(rel(0x80AF_CFA0u32), || pokey_el_build_pose_matrix_80afcfa0(actor));
     } else {
-        platform::in_frame(rel(0x80AF_D060u32), || fn_80afd060(actor));
+        platform::in_frame(rel(0x80AF_D060u32), || pokey_el_build_pose_matrix_offset_80afd060(actor));
     }
     let slot = (segment.model_index() as i32) as isize;
     let holder = (actor as isize + slot * 0x40 + 0x544) as usize;
@@ -937,7 +937,7 @@ pub unsafe fn fn_80afced0(actor: usize) {
 /// # Confidence
 /// medium - the copy and the three angle writers are literal; the roles of the
 /// axis words are inferred from their offsets.
-pub unsafe fn fn_80afcfa0(actor: usize) {
+pub unsafe fn pokey_el_build_pose_matrix_80afcfa0(actor: usize) {
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
         body.pos().x(),
@@ -983,7 +983,7 @@ pub unsafe fn fn_80afcfa0(actor: usize) {
     );
 }
 
-/// Builds the pose matrix like fn_80afcfa0, after adding three angle offsets that are seeded once
+/// Builds the pose matrix like pokey_el_build_pose_matrix_80afcfa0, after adding three angle offsets that are seeded once
 /// on first use.
 ///
 /// # Original
@@ -1003,7 +1003,7 @@ pub unsafe fn fn_80afcfa0(actor: usize) {
 /// # Confidence
 /// medium - the lazy seed and the three adds are literal; the offset roles are
 /// `// inferred:` from their use as angle deltas.
-pub unsafe fn fn_80afd060(actor: usize) {
+pub unsafe fn pokey_el_build_pose_matrix_offset_80afd060(actor: usize) {
     let body = DBaseActor::at(actor);
     if platform::read_u8(rel(W119_DAT_80B78178)) == 0 {
         platform::write_u16(rel(W119_DAT_80B7817C), 0x1333);
@@ -1082,7 +1082,7 @@ pub unsafe fn fn_80afd060(actor: usize) {
 /// # Confidence
 /// medium - the subtraction is literal; the two stored words have no proven
 /// meaning and are `// unknown:` beyond being a direction pair.
-pub unsafe fn fn_80afd210(actor: usize) {
+pub unsafe fn pokey_el_record_parent_offset_80afd210(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     // observed 0x80AFD224: `r3` still holds the actor when `0x80162590` runs,
@@ -1119,7 +1119,7 @@ pub unsafe fn fn_80afd210(actor: usize) {
 /// # Confidence
 /// medium - the table indices and the two flag bits are literal; the state
 /// descriptor `0x80B78144` is untranslated.
-pub unsafe fn fn_80afd280(actor: usize, side: u8) {
+pub unsafe fn pokey_el_enter_state_if_flag_clear_80afd280(actor: usize, side: u8) {
     let segment = DaEnSanboEl::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1164,7 +1164,7 @@ pub unsafe fn fn_80afd280(actor: usize, side: u8) {
 /// # Confidence
 /// medium - the comparison and stores are literal; the callee's jump table was
 /// not recovered, so the state descriptor role is from the call site only.
-pub unsafe fn fn_80afd500(rate: f64, actor: usize, code: u32) {
+pub unsafe fn pokey_el_enter_damage_jump_80afd500(rate: f64, actor: usize, code: u32) {
     let segment = DaEnSanboEl::at(actor);
     let body = DBaseActor::at(actor);
     let rest = ro_f32(F_0);
@@ -1200,7 +1200,7 @@ pub unsafe fn fn_80afd500(rate: f64, actor: usize, code: u32) {
 /// # Confidence
 /// medium - the table base is the folded literal `-0x7FBD3E50`; the state
 /// descriptor is untranslated.
-pub unsafe fn fn_80afd550(actor: usize, index: u32) {
+pub unsafe fn pokey_el_enter_damage_fall_80afd550(actor: usize, index: u32) {
     let segment = DaEnSanboEl::at(actor);
     let body = DBaseActor::at(actor);
     body.speed().set_x(f32::from_bits(platform::read_u32(W119_DAT_8042C1B0 + index as usize * 4)));
@@ -1230,7 +1230,7 @@ pub unsafe fn fn_80afd550(actor: usize, index: u32) {
 /// # Confidence
 /// medium - the stride-8 indexing and the multiply are literal; the state
 /// descriptor is untranslated.
-pub unsafe fn fn_80afd590(actor: usize, index: u32) {
+pub unsafe fn pokey_el_enter_critical_fall_80afd590(actor: usize, index: u32) {
     let segment = DaEnSanboEl::at(actor);
     let body = DBaseActor::at(actor);
     let offset = index as usize * 8;
@@ -1266,7 +1266,7 @@ pub unsafe fn fn_80afd590(actor: usize, index: u32) {
 /// # Confidence
 /// medium - the arithmetic is literal; the virtual slot `+0x1C` role is
 /// inferred.
-pub unsafe fn fn_80afd670(actor: usize, source: usize, count: u32) {
+pub unsafe fn pokey_el_enter_vacume_state_80afd670(actor: usize, source: usize, count: u32) {
     let segment = DaEnSanboEl::at(actor);
     let multi = DActorMultiState::at(actor);
     let act = DActor::at(actor);
@@ -1310,7 +1310,7 @@ pub unsafe fn fn_80afd670(actor: usize, source: usize, count: u32) {
 /// # Confidence
 /// medium - the blend is literal; `0x80152480`/`0x8016F130` are inferred to
 /// sample and extract the target point from the way they are paired.
-pub unsafe fn fn_80afd720(actor: usize) {
+pub unsafe fn pokey_el_step_vacume_blend_pos_80afd720(actor: usize) {
     let segment = DaEnSanboEl::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1368,7 +1368,7 @@ pub unsafe fn fn_80afd720(actor: usize) {
 ///
 /// # Confidence
 /// high - one subtract and three stores are the whole body.
-pub unsafe fn fn_80afd860(actor: usize) {
+pub unsafe fn pokey_el_shrink_uniform_scale_80afd860(actor: usize) {
     let body = DBaseActor::at(actor);
     let value = body.scale().x() - ro_f32(F_0_0235);
     body.scale().set_x(value);
@@ -1387,7 +1387,7 @@ pub unsafe fn fn_80afd860(actor: usize) {
 /// - `actor`: the sanbo actor.
 ///
 /// # Side effects
-/// Adds words `0` and `2` of the [`fn_80afa570`] triple to `+0x100`/`+0x104`.
+/// Adds words `0` and `2` of the [`pokey_fill_fixed_angles_80afa570`] triple to `+0x100`/`+0x104`.
 ///
 /// # Safety
 /// `actor` must be writable.
@@ -1395,14 +1395,14 @@ pub unsafe fn fn_80afd860(actor: usize) {
 /// # Confidence
 /// medium - the adds are literal; the export passes the player into
 /// `0x80AFA570` although its body ignores every argument but the output.
-pub unsafe fn fn_80afd880(actor: usize) {
+pub unsafe fn pokey_el_add_angle_delta_xz_80afd880(actor: usize) {
     let body = DBaseActor::at(actor);
     // observed: `bl 0x80162590` first; its result goes to 0x80AFA570 in r4,
     // which that body overwrites (`li r4,0`) without reading, so the Rust
     // body keeps its one argument.
     let _ = call1(F_BASE_GET_CONNECT_PARENT, actor as u32);
     let mut delta = GuestLocal::new([0i16; 3]);
-    fn_80afa570(delta.as_mut_ptr() as usize);
+    pokey_fill_fixed_angles_80afa570(delta.as_mut_ptr() as usize);
     body.angle().set_x(((body.angle().x()).wrapping_add(delta[0])) as i16);
     body.angle().set_z(((body.angle().z()).wrapping_add(delta[2])) as i16);
 }
@@ -1441,7 +1441,7 @@ pub unsafe fn get_w119_const_80afece0() -> u32 {
 /// - `this`: the head of a `+0x30` child chain.
 ///
 /// # Returns
-/// The same node [`fn_80a2f830`] would return.
+/// The same node [`podoboo_find_chain_node_80a2f830`] would return.
 ///
 /// # Side effects
 /// Five vtable slot `+0xC` dispatches per level.
@@ -1450,10 +1450,10 @@ pub unsafe fn get_w119_const_80afece0() -> u32 {
 /// Every `+0x30` link must be a live object with a valid vtable.
 ///
 /// # Confidence
-/// high - all 56 words are identical to [`fn_80a2f830`] except the two branch
+/// high - all 56 words are identical to [`podoboo_find_chain_node_80a2f830`] except the two branch
 /// displacements, which the relative `bl` re-encodes identically; the row is a
 /// separate function and recurses into itself.
-pub unsafe fn fn_80afedd0(this: usize) -> usize {
+pub unsafe fn pokey_el_find_chain_node_80afedd0(this: usize) -> usize {
     let mut node = this;
     if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
@@ -1474,7 +1474,7 @@ pub unsafe fn fn_80afedd0(this: usize) -> usize {
     if w133_vt0_ret(ChainNode::at(node).child() as usize, 0xC) != 0 {
         return node;
     }
-    platform::in_frame(rel(0x80AF_EDD0u32), || fn_80afedd0(ChainNode::at(node).child() as usize))
+    platform::in_frame(rel(0x80AF_EDD0u32), || pokey_el_find_chain_node_80afedd0(ChainNode::at(node).child() as usize))
 }
 
 /// Returns 1 when the text after the last colon of this object's own name matches the text after
@@ -1664,7 +1664,7 @@ pub unsafe fn s_f_state_id_da_en_sanbo_el_finalize_state(param_1: u32, param_2: 
 /// # Confidence
 /// high - the `lhax` with its `rlwinm` mask, both amplitude words, the `0x600`
 /// default and the return path are literal.
-pub unsafe fn fn_80afd170(this: usize) -> f32 {
+pub unsafe fn pokey_el_step_phase_sine_80afd170(this: usize) -> f32 {
     let segment = DaEnSanboEl::at(this);
     let mode = segment.slot();
     let step = if mode == 0 {

@@ -1178,7 +1178,7 @@ pub unsafe fn da_castle_lemmy_ball_destruct(this: usize, free: i32) -> usize {
 /// The current block state is read into a stack word with `0x8000D5B0`; the low
 /// byte is replaced with the actor's `+0x89D` slot byte, and the word is written
 /// back through `0x80168880` (`slot 0`, `count 2`). The shared interface refresh
-/// [`fn_806b58e0`] then runs.
+/// [`call_member_544_slot_14_if_flag_6d0_806b58e0`] then runs.
 ///
 /// # Original
 /// - Ghidra: `FUN_80670BB0` at `0x80670BB0` (108 bytes)
@@ -1193,7 +1193,7 @@ pub unsafe fn da_castle_lemmy_ball_destruct(this: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Rewrites the `+0x544` animation slot through `0x80168880` and calls
-/// [`fn_806b58e0`].
+/// [`call_member_544_slot_14_if_flag_6d0_806b58e0`].
 ///
 /// # Safety
 /// `this + 0x544` must hold a live animation object.
@@ -1221,7 +1221,7 @@ pub unsafe fn set_model_color_low_byte_80670bb0(this: usize) {
         value.as_mut_ptr() as u32,
         0
     );
-    platform::in_frame(crate::platform::rel(0x806B_58E0u32), || fn_806b58e0(this));
+    platform::in_frame(crate::platform::rel(0x806B_58E0u32), || call_member_544_slot_14_if_flag_6d0_806b58e0(this));
 }
 
 /// Returns the Lemmy-ball actor's ball-size multiplier.

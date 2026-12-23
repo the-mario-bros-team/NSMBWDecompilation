@@ -43,7 +43,7 @@ const F_0: usize = DAT_80B2FA44;
 /// # Confidence
 /// high - both the blend call and the mode write are literal; `1.0` was
 /// verified in the REL image at `0x80B2FA4C`.
-pub unsafe fn fn_80ab0180(actor: usize) {
+pub unsafe fn koopa_door_set_anm_rate_1_and_mode_3_80ab0180(actor: usize) {
     let door = DaEnKoopaDoor::at(actor);
     call2_f64(
         BANM_SET_RATE,
@@ -72,7 +72,7 @@ pub unsafe fn fn_80ab0180(actor: usize) {
 /// # Confidence
 /// high - the two calls and the shared `0.0` constant are explicit
 /// (`0x80B2FA44` is `0f32`).
-pub unsafe fn fn_80ab01c0(actor: usize) {
+pub unsafe fn koopa_door_clear_anm_rate_and_frame_80ab01c0(actor: usize) {
     let door = DaEnKoopaDoor::at(actor);
     let zero = ro_f32(F_0) as f64;
     call2_f64(BANM_SET_RATE, zero, door.anim_holder_addr());
@@ -98,7 +98,7 @@ pub unsafe fn fn_80ab01c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the id and the four-argument effect call are literal.
-pub unsafe fn fn_80ab0270(actor: usize) {
+pub unsafe fn koopa_door_play_sound_294_80ab0270(actor: usize) {
     let mut position = GuestLocal::new([0u8; 20]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
     call4(
@@ -129,7 +129,7 @@ pub unsafe fn fn_80ab0270(actor: usize) {
 ///
 /// # Confidence
 /// high - the id and the four-argument effect call are literal.
-pub unsafe fn fn_80ab02c0(actor: usize) {
+pub unsafe fn koopa_door_play_sound_292_80ab02c0(actor: usize) {
     let mut position = GuestLocal::new([0u8; 20]);
     call2(D_AUDIO_CVT_SND_OBJCT_POS, position.as_mut_ptr() as u32, (actor + 0xAC) as u32);
     call4(
@@ -164,7 +164,7 @@ pub unsafe fn fn_80ab02c0(actor: usize) {
 /// # Confidence
 /// medium - the condition is literal, but the two object layers are only
 /// identified from their method offsets.
-pub unsafe fn fn_80ab0310(actor: usize) -> u32 {
+pub unsafe fn koopa_door_is_current_state_80353090_80ab0310(actor: usize) -> u32 {
     let owner = actor + 0x394;
     let getter = platform::read_u32(platform::read_u32(owner) as usize + 0x28) as usize;
     let target = call1(getter, owner as u32) as usize;

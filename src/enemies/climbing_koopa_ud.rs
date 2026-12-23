@@ -536,7 +536,7 @@ pub unsafe fn get_word_80acf510() -> u32 {
 /// "not ready" and returns the parent of the first ready child.
 ///
 /// The five unrolled checks plus the self-recursion in the export are the
-/// compiler's form of the loop below, exactly as in [`fn_80ac0460`].
+/// compiler's form of the loop below, exactly as in [`monty_mole_manhole_find_node_before_child_with_true_vfunc_0c_80ac0460`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80acf600` at `0x80ACF600` (224 bytes)
@@ -559,7 +559,7 @@ pub unsafe fn get_word_80acf510() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the export prints the
 /// `+0xC` call without a receiver, which is modelled as the child object (the
-/// same shape as [`fn_80ac0460`]).
+/// same shape as [`monty_mole_manhole_find_node_before_child_with_true_vfunc_0c_80ac0460`]).
 pub unsafe fn s_f_state_virtual_id_da_en_net_noko_ud_super_id(node: usize) -> usize {
     let mut current = node;
     loop {

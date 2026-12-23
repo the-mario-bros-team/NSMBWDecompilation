@@ -168,7 +168,7 @@ pub unsafe fn setup_soroban_block_80a21470(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single virtual call and the constant result are literal.
-pub unsafe fn fn_80a21640(this: usize) -> u32 {
+pub unsafe fn call_model_node_slot_14_80a21640(this: usize) -> u32 {
     let update = platform::read_u32(DaEnBlockSoroban::at(this).model_node() as usize + 0x14) as usize;
     call1(update, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32);
     1

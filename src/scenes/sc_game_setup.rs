@@ -1273,7 +1273,7 @@ pub unsafe fn init_game_setup_pane_rects_807abf50(this: usize) {
 ///
 /// # Confidence
 /// high - the six key words and the `(this, 1)` continuation are literal and
-/// mirror the already-translated [`call_indirect_807b5bf0`] pair; the key semantics are
+/// mirror the already-translated [`call_80007610_then_807b5c60_807b5bf0`] pair; the key semantics are
 /// `// inferred:`.
 pub unsafe fn game_setup_load_scene(this: usize) {
     abi_call6!(0x8000_7610, platform::read_u32(0x8042_AE10), 0x24, 8, 2, 1, 1);

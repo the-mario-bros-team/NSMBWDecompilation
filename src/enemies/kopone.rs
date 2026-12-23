@@ -2,8 +2,8 @@
 //!
 //! It swims a span around its spawn point (`Swim`, `Turn`), lunges at a player ahead of it
 //! (`Attack_wait`, `Attack_swim`, `AttackRevivalWait`) and breaks into four pieces when it hits a
-//! wall (`Die`). Start at [`da_en_kopone_create`] (create), then the state handlers; [`fn_80ab1b10`]
-//! picks the target and [`fn_80ab1510`] builds the models.
+//! wall (`Die`). Start at [`da_en_kopone_create`] (create), then the state handlers; [`kopone_try_acquire_target_player_80ab1b10`]
+//! picks the target and [`kopone_load_models_and_anims_80ab1510`] builds the models.
 //!
 //! Fields: `layouts/enemies-hz/daEnKopone_c.json`.
 
@@ -130,7 +130,7 @@ impl DaEnKopone {
 /// toward `0` at rate `0x200`, dispatches `0x80B75010` when the actor has
 /// passed its X limit, asks the owner object at `+0x394` whether the actor is
 /// still relevant (dispatch `0x80B75050` when it is not), then runs
-/// [`fn_80ab1df0`] and the `0x40`-frame countdown.
+/// [`kopone_call_model_vslot_1c_80ab1df0`] and the `0x40`-frame countdown.
 ///
 /// # Safety
 /// `this` must be live, and the two holder vtable chains (`+0x394` and
@@ -144,7 +144,7 @@ pub unsafe fn da_en_kopone_execute_state_swim(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let kopone = DaEnKopone::at(this);
     call1(D_EN_POS_MOVE, this as u32);
-    if platform::in_frame(rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) != 0 {
+    if platform::in_frame(rel(0x80AB_1EC0u32), || kopone_try_break_on_bg_check_80ab1ec0(this)) != 0 {
         return;
     }
     let mut heading = GuestLocal::new(DBaseActor::at(this).angle().x());
@@ -157,10 +157,10 @@ pub unsafe fn da_en_kopone_execute_state_swim(this: usize) {
     } else if pos.x() < kopone.anchor_pos().x() + kopone.span_left() {
         change_actor_state(this, STATE_TURN);
     }
-    if actor_state_is(this, STATE_TURN) == 0 && platform::in_frame(rel(0x80AB_1B10u32), || fn_80ab1b10(this)) != 0 {
+    if actor_state_is(this, STATE_TURN) == 0 && platform::in_frame(rel(0x80AB_1B10u32), || kopone_try_acquire_target_player_80ab1b10(this)) != 0 {
         change_actor_state(this, STATE_ATTACK_WAIT);
     }
-    fn_80ab1df0(this);
+    kopone_call_model_vslot_1c_80ab1df0(this);
     call1(rel(EN86_FN_80AB1830), this as u32);
 }
 
@@ -533,7 +533,7 @@ pub unsafe fn da_en_kopone_initialize_state_attack_revival_wait(this: usize) {
 /// high - the probe gate, the `0.3` gain, the `0x80B74FD0` argument and the
 /// three-way sub-step branch are literal; the `qr3` load is the pinned widen.
 pub unsafe fn da_en_kopone_execute_state_turn(this: usize) {
-    if platform::in_frame(rel(0x80AB_1A10u32), || fn_80ab1a10(this)) != 0 {
+    if platform::in_frame(rel(0x80AB_1A10u32), || kopone_try_take_armed_contact_80ab1a10(this)) != 0 {
         change_actor_state(this, STATE_SWIM);
     }
 
@@ -542,10 +542,10 @@ pub unsafe fn da_en_kopone_execute_state_turn(this: usize) {
             * w141_sin16((yaw as u16) as f32 * ro_f32(ANGLE_SCALE)));
 
     let _ = call1(D_EN_POS_MOVE, this as u32);
-    if platform::in_frame(rel(0x80AB_1EC0u32), || fn_80ab1ec0(this)) == 0 {
-        fn_80ab1890(this);
-        fn_80ab1df0(this);
-        fn_80ab1830(this);
+    if platform::in_frame(rel(0x80AB_1EC0u32), || kopone_try_break_on_bg_check_80ab1ec0(this)) == 0 {
+        kopone_set_collision_offsets_from_yaw_80ab1890(this);
+        kopone_call_model_vslot_1c_80ab1df0(this);
+        kopone_tick_light_effect_timer_80ab1830(this);
     }
 }
 
@@ -572,7 +572,7 @@ pub unsafe fn da_en_kopone_execute_state_turn(this: usize) {
 ///
 /// # Confidence
 /// high - the two clauses, the `+-0.3` latch, the three-word snapshot and the
-/// `8.0` rebind are literal; `fn_80ab1d60`'s dropped return is recovered by
+/// `8.0` rebind are literal; `kopone_step_angle_x_toward_direction_80ab1d60`'s dropped return is recovered by
 /// [`w149_aim`].
 pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
     let pos = DBaseActor::at(this).pos();
@@ -588,7 +588,7 @@ pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
     } else {
         0
     };
-    fn_80ab1df0(this);
+    kopone_call_model_vslot_1c_80ab1df0(this);
 
     let mut direction = GuestLocal::new([0u32; 3]);
     let base = direction.as_mut_ptr() as usize;
@@ -605,7 +605,7 @@ pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
     if crate::platform::in_frame(rel(0x80AB_1D60u32), || w149_aim(this, base, rate)) != 0 {
         arrived += 1;
     }
-    platform::in_frame(rel(0x80AB_1900u32), || fn_80ab1900(this));
+    platform::in_frame(rel(0x80AB_1900u32), || kopone_place_collision_along_tilt_80ab1900(this));
 
     if arrived == 2 {
         if DActor::at(this).facing() == 0 {
@@ -625,7 +625,7 @@ pub unsafe fn da_en_kopone_execute_state_attack_revival_wait(this: usize) {
         call3_f64(rel(EN86_FN_80AB1780), read_f32(rel(EIGHT)) as f64, this as u32, 0);
         change_actor_state(this, STATE_SWIM);
     }
-    fn_80ab1830(this);
+    kopone_tick_light_effect_timer_80ab1830(this);
 }
 
 // --- 131b.10 `0x80AB29C0` 5-link chain integrator ---------------------------
@@ -666,8 +666,8 @@ pub unsafe fn da_en_kopone_execute_state_die(this: usize) {
         rotation.set_x(spin_x.wrapping_add(0x400));
         let spin_y = rotation.y();
         rotation.set_y(spin_y.wrapping_add(0x200));
-        fn_80ab1f70(this, axis);
-        fn_80ab1f10(this, axis);
+        kopone_add_piece_gravity_to_speed_y_clamped_80ab1f70(this, axis);
+        kopone_step_piece_speed_x_toward_target_80ab1f10(this, axis);
         if kopone.piece_velocity(piece).y() < zero {
             write_f32(kopone.piece_target_addr(piece), zero);
         }
@@ -805,7 +805,7 @@ pub unsafe fn s_f_state_id_da_en_kopone_finalize_state(object: u32, state: u32) 
 /// halfword `0x4000` followed by `oris r6,r6,0x8000` and the `1.5 * 2^52`
 /// subtraction, i.e. the signed-int-to-double idiom, so the limit is
 /// `16384 * 0.5 = 8192`. The field roles are inferred from the callers.
-pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
+pub unsafe fn kopone_try_acquire_target_player_80ab1b10(this: usize) -> u32 {
     let kopone = DaEnKopone::at(this);
     let mut scratch = GuestLocal::new([0u32; 2]);
     let player = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, scratch.as_mut_ptr() as u32) as usize;
@@ -816,7 +816,7 @@ pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
         return 0;
     }
     let mut delta = GuestLocal::new([0f32; 3]);
-    fn_80ab1a80(this, player, delta.as_mut_ptr() as usize);
+    kopone_write_offset_to_player_80ab1a80(this, player, delta.as_mut_ptr() as usize);
     let mut aim = call2_f64_f64(C_M_ATAN2S, delta[0].abs() as f64, -(delta[1] as f64)) as i16;
     aim = (aim as i32 - 0x4000) as i16;
     // observed: signed halfword 0x4000 scaled by 0.5 -> 8192 (45 degrees).
@@ -869,7 +869,7 @@ pub unsafe fn fn_80ab1b10(this: usize) -> u32 {
 /// # Confidence
 /// high - the twelve loads, six subtractions and three stores are literal; the
 /// `+0xD0` block is the player's probe offset, inferred from the callers.
-pub unsafe fn fn_80ab1a80(this: usize, other: usize, out: usize) {
+pub unsafe fn kopone_write_offset_to_player_80ab1a80(this: usize, other: usize, out: usize) {
     let pos = DBaseActor::at(this).pos();
     let x = (DBaseActor::at(other).pos().x() + DBaseActor::at(other).center_offset().x()) - pos.x();
     let y = (DBaseActor::at(other).pos().y() + DBaseActor::at(other).center_offset().y()) - pos.y();
@@ -902,7 +902,7 @@ pub unsafe fn fn_80ab1a80(this: usize, other: usize, out: usize) {
 /// # Confidence
 /// high - the guard order, the three-argument probe and the flag clear are
 /// literal.
-pub unsafe fn fn_80ab1a10(this: usize) -> u32 {
+pub unsafe fn kopone_try_take_armed_contact_80ab1a10(this: usize) -> u32 {
     let kopone = DaEnKopone::at(this);
     if !kopone.contact_armed() {
         return 0;
@@ -943,7 +943,7 @@ pub unsafe fn fn_80ab1a10(this: usize) -> u32 {
 /// # Confidence
 /// high - the compare, the store and the `16.0` subtraction are literal; the
 /// `+0x8FEC4` stage field is the one already recorded by waves 51 and 84.
-pub unsafe fn fn_80ab1ca0(this: usize) -> u32 {
+pub unsafe fn kopone_clamp_to_ceiling_if_above_80ab1ca0(this: usize) -> u32 {
     let pos = DBaseActor::at(this).pos();
     let stage = platform::read_u32(DAT_80429DD0) as usize;
     let ceiling = read_f32(stage + 0x8FEC4) - ro_f32(CEILING_MARGIN);
@@ -978,9 +978,9 @@ pub unsafe fn fn_80ab1ca0(this: usize) -> u32 {
 /// medium - the structure is literal. The export prints the player lookup
 /// `0x8005F900` without an argument; the preceding `lbz`/`extsb` of `+0x99C`
 /// leaves that index in `r3`, so the index is passed explicitly here.
-pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
+pub unsafe fn kopone_is_target_still_valid_80ab1ce0(this: usize) -> u32 {
     let kopone = DaEnKopone::at(this);
-    if fn_80ab1ca0(this) != 0 {
+    if kopone_clamp_to_ceiling_if_above_80ab1ca0(this) != 0 {
         kopone.set_target_player(0xFF);
         return 0;
     }
@@ -1021,7 +1021,7 @@ pub unsafe fn fn_80ab1ce0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the aim call, the `0x4000` quarter-turn offset and the
 /// interpolator call are literal; `rate` is the caller's constant.
-pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) -> u32 {
+pub unsafe fn kopone_step_angle_x_toward_direction_80ab1d60(this: usize, direction: usize, rate: i32) -> u32 {
     let dx = read_f32(direction) as f64;
     let dy = read_f32(direction + 4) as f64;
     let aim = if DActor::at(this).facing() == 0 {
@@ -1064,7 +1064,7 @@ pub unsafe fn fn_80ab1d60(this: usize, direction: usize, rate: i32) -> u32 {
 /// medium - the REL bytes are `lwz r12,0x544(r3); lwz r12,0x1c(r12); bctr`,
 /// so the slot is exact, but Ghidra could not recover the callee's body and
 /// types the call with no arguments.
-pub unsafe fn fn_80ab1df0(this: usize) {
+pub unsafe fn kopone_call_model_vslot_1c_80ab1df0(this: usize) {
     let kopone = DaEnKopone::at(this);
     let holder = platform::read_u32(kopone.model_addr() as usize) as usize;
     let slot = platform::read_u32(holder + 0x1C) as usize;
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_80ab1df0(this: usize) {
 /// # Confidence
 /// high - the sound id, both effect names and the dispatch argument are
 /// literal; `+0x8A8` is the effect origin record filled by the two spawns.
-pub unsafe fn fn_80ab1e00(this: usize) {
+pub unsafe fn kopone_break_spawn_effects_and_die_80ab1e00(this: usize) {
     let kopone = DaEnKopone::at(this);
     kopone.set_broken(true);
     let mut position = GuestLocal::new([0u8; 16]);
@@ -1133,7 +1133,7 @@ pub unsafe fn fn_80ab1e00(this: usize) {
 /// `1` when the query was non-zero, else `0`.
 ///
 /// # Side effects
-/// On a positive query, runs [`fn_80ab1e00`].
+/// On a positive query, runs [`kopone_break_spawn_effects_and_die_80ab1e00`].
 ///
 /// # Safety
 /// `this` must be live.
@@ -1141,10 +1141,10 @@ pub unsafe fn fn_80ab1e00(this: usize) {
 /// # Confidence
 /// high - the guard, the call and the returned predicate are literal. The
 /// export prints `0x80096E60` without an argument; `r3` still holds `this`.
-pub unsafe fn fn_80ab1ec0(this: usize) -> u32 {
+pub unsafe fn kopone_try_break_on_bg_check_80ab1ec0(this: usize) -> u32 {
     let visible = call1(D_EN_EN_BG_CHECK, this as u32);
     if visible != 0 {
-        platform::in_frame(rel(0x80AB_1E00u32), || fn_80ab1e00(this));
+        platform::in_frame(rel(0x80AB_1E00u32), || kopone_break_spawn_effects_and_die_80ab1e00(this));
     }
     (visible != 0) as u32
 }
@@ -1170,7 +1170,7 @@ pub unsafe fn fn_80ab1ec0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two branches, the step word and the clamp are literal.
-pub unsafe fn fn_80ab1f10(this: usize, axis: usize) {
+pub unsafe fn kopone_step_piece_speed_x_toward_target_80ab1f10(this: usize, axis: usize) {
     let kopone = DaEnKopone::at(this);
     let velocity = kopone.piece_velocity(axis - 1);
     let target = read_f32(kopone.piece_target_addr(axis - 1));
@@ -1212,7 +1212,7 @@ pub unsafe fn fn_80ab1f10(this: usize, axis: usize) {
 ///
 /// # Confidence
 /// high - the add, the floor compare and the store are literal.
-pub unsafe fn fn_80ab1f70(this: usize, axis: usize) {
+pub unsafe fn kopone_add_piece_gravity_to_speed_y_clamped_80ab1f70(this: usize, axis: usize) {
     let kopone = DaEnKopone::at(this);
     let velocity = kopone.piece_velocity(axis - 1);
     let mut value = kopone.piece_gravity() + velocity.y();
@@ -1243,7 +1243,7 @@ pub unsafe fn fn_80ab1f70(this: usize, axis: usize) {
 /// # Confidence
 /// high - both directions, the two clamps (`0x18E2` and `0xE71E`, the
 /// two's-complement form of `-0x18E2`) and the masked increment are literal.
-pub unsafe fn fn_80ab1fa0(this: usize) {
+pub unsafe fn kopone_sweep_angle_z_reverse_80ab1fa0(this: usize) {
     let kopone = DaEnKopone::at(this);
     let mut reversed = false;
     let mut angle = DBaseActor::at(this).angle().z();
@@ -1295,7 +1295,7 @@ pub unsafe fn fn_80ab1fa0(this: usize) {
 /// # Confidence
 /// high - every name is an in-REL string and each call's register order is
 /// literal; `0x80377C48` is the only external operand.
-pub unsafe fn fn_80ab1510(this: usize) {
+pub unsafe fn kopone_load_models_and_anims_80ab1510(this: usize) {
     let kopone = DaEnKopone::at(this);
     call5(
         D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
@@ -1520,7 +1520,7 @@ pub unsafe fn da_en_teresa_create_ice_actor(this: usize) -> u32 {
 /// # Confidence
 /// high - the `+32.0` operand is the third component only and all nine rotation
 /// arguments are literal zeros.
-pub unsafe fn fn_80ab1160(this: usize) {
+pub unsafe fn kopone_place_eye_light_models_80ab1160(this: usize) {
     let kopone = DaEnKopone::at(this);
     let mut position = GuestLocal::new([
         kopone.node_pos().x().to_bits(),
@@ -1598,7 +1598,7 @@ pub unsafe fn fn_80ab1160(this: usize) {
 /// # Confidence
 /// high - the `xoris` bias pair, both `lfs` constants and both stores are
 /// literal; the `s16` conversion is exact, so the two products round only once.
-pub unsafe fn fn_80ab1890(this: usize) {
+pub unsafe fn kopone_set_collision_offsets_from_yaw_80ab1890(this: usize) {
     let kopone = DaEnKopone::at(this);
     let value = DBaseActor::at(this).angle().y() as i32;
     // observed: `lis 0x4330` + `xoris` + the stacked word form the exact
@@ -1636,7 +1636,7 @@ pub unsafe fn fn_80ab1890(this: usize) {
 /// # Confidence
 /// high - the countdown, the `li r6,64` reload and the tail call are literal in
 /// the ELF (the Ghidra export truncates at the tail with `halt_baddata`).
-pub unsafe fn fn_80ab1830(this: usize) {
+pub unsafe fn kopone_tick_light_effect_timer_80ab1830(this: usize) {
     let kopone = DaEnKopone::at(this);
     let timer = kopone.light_effect_timer();
     if timer != 0 {
@@ -1703,7 +1703,7 @@ pub unsafe fn forward_to_8008c380_80ab1a00(this: usize) {
 /// # Confidence
 /// high - the `-0x4000` and the `-4.0`/`12.0` amplitudes are literal, and the
 /// export's four `qr3` loads all widen the same re-staged halfword.
-pub unsafe fn fn_80ab1900(this: usize) {
+pub unsafe fn kopone_place_collision_along_tilt_80ab1900(this: usize) {
     let kopone = DaEnKopone::at(this);
     let mut angle16 = DBaseActor::at(this).angle().x().wrapping_sub(0x4000);
     if DActor::at(this).facing() != 0 {
@@ -1773,7 +1773,7 @@ pub unsafe fn da_en_kopone_create(this: usize) -> u32 {
     kopone.anchor_pos().set_z(y);
     kopone.set_target_player(0xFF);
 
-    platform::in_frame(rel(0x80AB_1510u32), || fn_80ab1510(this));
+    platform::in_frame(rel(0x80AB_1510u32), || kopone_load_models_and_anims_80ab1510(this));
     DBaseActor::at(this).angle().set_y(
         platform::read_u16(rel(F32_80B2FA74) + DActor::at(this).facing() as usize * 2) as i16,
     );
@@ -1822,7 +1822,7 @@ pub unsafe fn da_en_kopone_create(this: usize) -> u32 {
     kopone.cc_2().set_unk_a0(platform::read_u8(0x8042_9D28));
     call1(D_CC_ENTRY, kopone.cc_2().addr);
 
-    fn_80ab1890(this);
+    kopone_set_collision_offsets_from_yaw_80ab1890(this);
     DActor::at(this).set_unk_36d(0);
     call5(
         D_BC_SET,
@@ -1887,7 +1887,7 @@ pub unsafe fn da_en_kopone_create(this: usize) -> u32 {
 /// are literal. The export's stack-slot names for the bone buffer are a
 /// Ghidra artefact: the raw stream passes `r1+0x78` (mode A) and `r1+0x48`
 /// (mode B) and reads the translation column at `+0xC/+0x1C/+0x2C`.
-pub unsafe fn fn_80ab0ee0(this: usize) {
+pub unsafe fn kopone_update_model_matrices_80ab0ee0(this: usize) {
     let pos = DBaseActor::at(this).pos();
     let kopone = DaEnKopone::at(this);
     let mut bone = GuestLocal::new([0u32; 12]);
@@ -2025,7 +2025,7 @@ pub unsafe fn fn_80ab0ee0(this: usize) {
 /// # Confidence
 /// high - the loop, the two constant tables, the descriptor words and the five
 /// animation calls are literal in the export.
-pub unsafe fn fn_80ab13e0(this: usize) {
+pub unsafe fn kopone_create_break_piece_models_80ab13e0(this: usize) {
     let kopone = DaEnKopone::at(this);
     for index in 0..4usize {
         let node = call2(
@@ -2095,7 +2095,7 @@ pub unsafe fn fn_80ab13e0(this: usize) {
 /// # Confidence
 /// high - nine direct calls, the `+0x3C`/`+0x20` pair and the byte patch
 /// (`stb r30,19(r1)` over the word at `16(r1)`) are literal.
-pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
+pub unsafe fn kopone_set_light_mask_tev_color_alpha_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
     let kopone = DaEnKopone::at(this);
     let mut dictionary = GuestLocal::new([call1(BMDL_GET_RES_MDL, kopone.light_mask_model_addr())]);
     let mut index = 0u32;
@@ -2174,10 +2174,10 @@ pub unsafe fn fn_80ab12e0(this: usize, tex_res: u32, color_res: u32, mode: u8) {
 /// # Confidence
 /// medium - the mode branches, the four-iteration stride and the four slot
 /// `+0x14` dispatches are literal; the role of each holder comes from the
-/// sibling [`fn_80ab0ee0`] / [`fn_80ab1160`] translations.
-pub unsafe fn fn_80ab0870(this: usize) -> u32 {
+/// sibling [`kopone_update_model_matrices_80ab0ee0`] / [`kopone_place_eye_light_models_80ab1160`] translations.
+pub unsafe fn kopone_update_matrices_and_draw_80ab0870(this: usize) -> u32 {
     let kopone = DaEnKopone::at(this);
-    platform::in_frame(rel(0x80AB_0EE0u32), || fn_80ab0ee0(this));
+    platform::in_frame(rel(0x80AB_0EE0u32), || kopone_update_model_matrices_80ab0ee0(this));
 
     if !kopone.broken() {
         w131_vt(kopone.model_addr() as usize, 0x14);
@@ -2190,7 +2190,7 @@ pub unsafe fn fn_80ab0870(this: usize) -> u32 {
     }
 
     if kopone.has_eye_light() == 1 {
-        platform::in_frame(rel(0x80AB_1160u32), || fn_80ab1160(this));
+        platform::in_frame(rel(0x80AB_1160u32), || kopone_place_eye_light_models_80ab1160(this));
         w131_vt(kopone.light_model_addr() as usize, 0x14);
         w131_vt(kopone.light_mask_model_addr() as usize, 0x14);
     }
@@ -2223,7 +2223,7 @@ pub unsafe fn fn_80ab0870(this: usize) -> u32 {
 /// medium - the three names, the zero loop flags, the `1.0f` frame and the
 /// `+0x98C` store are literal; the clip roles are inferred from the actor
 /// family that [`da_en_kopone_initialize_state_attack_revival_wait`] belongs to.
-pub unsafe fn fn_80ab1780(this: usize, index: u32, rate: f32) {
+pub unsafe fn kopone_set_body_clip_by_index_80ab1780(this: usize, index: u32, rate: f32) {
     let kopone = DaEnKopone::at(this);
     let name = platform::read_u32(rel(TABLE_CLIP_NAMES) + index as usize * 4);
     let mut animation = GuestLocal::new([call2(RES_FILE_GET_RES_ANM_CHR, kopone.res_file_addr(), name)]);

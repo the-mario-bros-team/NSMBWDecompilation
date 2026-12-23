@@ -883,7 +883,7 @@ pub unsafe fn destroy_with_members_80063770(this: u32, free_it: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the branch polarity and the `(-v | v) >> 31` idiom are literal.
-pub unsafe fn pre_draw_if_member3d0_set_80063b60(this: u32) -> u32 {
+pub unsafe fn check_pre_draw_and_member3d0_80063b60(this: u32) -> u32 {
     let t = this as usize;
     let t_view = Obj80063B60::at(t);
     if platform::call1(0x8006_4540, this) == 0 {
@@ -4288,7 +4288,7 @@ pub unsafe fn destroy_object_80077e30(this: u32, deleting: i32) -> u32 {
 /// # Confidence
 /// medium - the branches, offsets and call targets are literal; the callee
 /// roles are inferred from their argument shapes.
-pub unsafe fn draw_bg_tex_buffer_on_option6_800825e0(this: u32) {
+pub unsafe fn draw_bg_tex_buffer_unless_option6_800825e0(this: u32) {
     let obj800825_e0 = Obj800825E0::at(this as usize);
     let mut out = GuestLocal::at_frame(8, [0u32; 1]);
     let result = platform::call3(0x8016_A110, this, 6, out.as_mut_ptr() as u32);
@@ -4326,7 +4326,7 @@ pub unsafe fn draw_bg_tex_buffer_on_option6_800825e0(this: u32) {
 ///
 /// # Confidence
 /// medium - the two tests, the state compare and the call are literal.
-pub unsafe fn draw_bg_tex_buffer_on_option7_80082660(this: u32) {
+pub unsafe fn draw_bg_tex_buffer_unless_option7_80082660(this: u32) {
     let obj800825_e0 = Obj800825E0::at(this as usize);
     let mut out = GuestLocal::at_frame(8, [0u32; 1]);
     let result = platform::call3(0x8016_A110, this, 7, out.as_mut_ptr() as u32);

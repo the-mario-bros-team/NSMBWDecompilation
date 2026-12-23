@@ -217,7 +217,7 @@ pub unsafe fn scale_angle_by_facing_807216e0(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the six stores are literal.
-pub unsafe fn fn_80721790(this: usize) {
+pub unsafe fn clear_halfwords_604_to_60e_80721790(this: usize) {
     for index in 0..6usize {
         platform::write_u16(this + DaPeachForAirshipDemo::OFFSET_UNK_604 + index * 2, 0);
     }
@@ -624,7 +624,7 @@ pub unsafe fn da_peach_for_airship_demo_execute_state_demo_find(this: usize) {
 /// # Side effects
 /// Seeds both scale words from `0x807CD130`, computes the face byte, binds
 /// `s_carryaway_8080a25c`, plays sound `0x59A` through `0x80429D5C` and sound
-/// `0x445` through `0x80429D60`, clears the aim block with [`fn_80721790`] and
+/// `0x445` through `0x80429D60`, clears the aim block with [`clear_halfwords_604_to_60e_80721790`] and
 /// zeroes the yaw.
 ///
 /// # Safety
@@ -675,7 +675,7 @@ pub unsafe fn da_peach_for_airship_demo_initialize_state_carry_away(this: usize)
         0
     );
 
-    fn_80721790(this);
+    clear_halfwords_604_to_60e_80721790(this);
     DBaseActor::at(this as usize).angle().set_y((0) as i16);
 }
 
@@ -737,7 +737,7 @@ pub unsafe fn da_peach_for_airship_demo_execute_state_carry_away(this: usize) {
 /// # Confidence
 /// high - the store, the two-table load and the `bctr` are literal. The export's
 /// jump-table warning is the indirect tail branch, not a real table.
-pub unsafe fn forward_to_actor_method1_80721270(this: usize, value: u32) -> u32 {
+pub unsafe fn set_carry_target_and_call_slot_d4_80721270(this: usize, value: u32) -> u32 {
     DaPeachForAirshipDemo::at(this).set_carry_target(value);
     actor_method1(this, 0xD4, crate::platform::rel(0x8083_0290))
 }
@@ -790,7 +790,7 @@ pub unsafe fn set_aim_target_80721290(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the byte store, both literals and the tail branch are literal.
-pub unsafe fn forward_to_m3d_anm_tex_pat_set_play_mode_807211d0(this: usize) -> u32 {
+pub unsafe fn set_unk_5b8_and_set_tex_pat_play_mode_807211d0(this: usize) -> u32 {
     DaPeachForAirshipDemo::at(this).set_unk_5b8(1);
     abi_call3!(0x8016_6F40, this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 1, 0)
 }

@@ -2,7 +2,7 @@
 //! States: Wait, RockUp, Jump, BackMove, DieFumi and DieFall, registered by register_kanibo_states.
 //! Two body models share the actor: kanibo (holder at the body slot) and kanibo_rock (rock slot), driven by one anim holder.
 //! Wait (da_en_kanibo_execute_state_wait) runs the contact band and countdown; RockUp (da_en_kanibo_execute_state_rock_up) watches the anim frame; Jump (da_en_kanibo_execute_state_jump) and BackMove (da_en_kanibo_initialize_state_back_move) handle the hop.
-//! Jump step (da_en_kanibo_execute_state_back_move) clamps X and returns to Wait on ground contact. Start at da_en_kanibo_execute_state_wait for the state loop and fn_80a9c0d0 for the matrix build.
+//! Jump step (da_en_kanibo_execute_state_back_move) clamps X and returns to Wait on ground contact. Start at da_en_kanibo_execute_state_wait for the state loop and huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0 for the matrix build.
 
 #![allow(unused_imports)]
 
@@ -87,7 +87,7 @@ pub unsafe fn da_en_kanibo_execute_state_wait(actor: usize) {
         call3_f64(rel(0x80A9_C690), 1.0, actor as u32, 0);
     }
 
-    if platform::in_frame(rel(0x80A9_C520u32), || fn_80a9c520(actor, 0)) == 0 {
+    if platform::in_frame(rel(0x80A9_C520u32), || huckit_crab_is_near_player_in_dx_dy_range_by_facing_80a9c520(actor, 0)) == 0 {
         kanibo.set_contact_timer(0);
     } else {
         let timer = kanibo.contact_timer();
@@ -201,7 +201,7 @@ pub unsafe fn da_en_kanibo_execute_state_jump(actor: usize) {
             position.as_ptr() as u32,
             0,
         );
-        fn_80a9c080(actor, 1);
+        huckit_crab_set_600_608_by_mode_and_facing_80a9c080(actor, 1);
     }
 
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -247,7 +247,7 @@ pub unsafe fn da_en_kanibo_initialize_state_back_move(actor: usize) {
     } else {
         body.pos().x() + ro_f32(F_16)
     };
-    let clear = platform::in_frame(rel(0x80A9_C7C0u32), || fn_80a9c7c0(
+    let clear = platform::in_frame(rel(0x80A9_C7C0u32), || huckit_crab_is_bg_unit_type_or_kind_nonzero_80a9c7c0(
         probe_x as f64,
         (ro_f32(F_24) + kanibo.ref_y()) as f64,
         actor,
@@ -544,7 +544,7 @@ pub unsafe fn return_data_80357bb4_80a9d6a0() -> usize {
 ///
 /// # Confidence
 /// high - the five-step nesting and the recursive tail are explicit.
-pub unsafe fn fn_80a9d790(node: usize) -> usize {
+pub unsafe fn huckit_crab_find_chain_node_before_vslot_0c_hit_80a9d790(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let owner = ChainNode::at(current).child() as usize;
@@ -553,7 +553,7 @@ pub unsafe fn fn_80a9d790(node: usize) -> usize {
         }
         current = owner;
     }
-    platform::in_frame(rel(0x80A9_D790u32), || fn_80a9d790(current))
+    platform::in_frame(rel(0x80A9_D790u32), || huckit_crab_find_chain_node_before_vslot_0c_hit_80a9d790(current))
 }
 
 /// Compares the part of an object's name after the last colon with a given name and returns true on
@@ -703,7 +703,7 @@ pub unsafe fn forward_to_arm_player_slot_80a9be80(this: usize, other: usize) -> 
 ///
 /// # Confidence
 /// high - both arms and the three constant reads are explicit.
-pub unsafe fn fn_80a9c080(actor: usize, mode: i32) {
+pub unsafe fn huckit_crab_set_600_608_by_mode_and_facing_80a9c080(actor: usize, mode: i32) {
     let kanibo = DaEnKanibo::at(actor);
     let act = DActor::at(actor);
     if mode == 0 {
@@ -740,7 +740,7 @@ pub unsafe fn fn_80a9c080(actor: usize, mode: i32) {
 ///
 /// # Confidence
 /// high - every position/rotation read and both matrix paths are explicit.
-pub unsafe fn fn_80a9c0d0(actor: usize) {
+pub unsafe fn huckit_crab_rebuild_body_matrix_and_commit_80a9c0d0(actor: usize) {
     let kanibo = DaEnKanibo::at(actor);
     let body = DBaseActor::at(actor);
     let mut position = GuestLocal::new([
@@ -908,7 +908,7 @@ pub unsafe fn fn_80a9c0d0(actor: usize) {
 ///
 /// # Confidence
 /// high - both resource names, both clip names and every argument are explicit.
-pub unsafe fn fn_80a9c320(actor: usize) {
+pub unsafe fn huckit_crab_create_models_and_wait_anim_80a9c320(actor: usize) {
     let kanibo = DaEnKanibo::at(actor);
     let act = DActor::at(actor);
     call5(
@@ -1009,7 +1009,7 @@ pub unsafe fn fn_80a9c320(actor: usize) {
 ///
 /// # Confidence
 /// high - the point, the global store and the selector arithmetic are explicit.
-pub unsafe fn fn_80a9c490(actor: usize, _unused: u32, variant: u32) {
+pub unsafe fn huckit_crab_construct_actor_11f_below_node4_80a9c490(actor: usize, _unused: u32, variant: u32) {
     let kanibo = DaEnKanibo::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -1054,7 +1054,7 @@ pub unsafe fn fn_80a9c490(actor: usize, _unused: u32, variant: u32) {
 ///
 /// # Confidence
 /// high - all four comparisons and both side arms are explicit.
-pub unsafe fn fn_80a9c520(actor: usize, extended: u32) -> u32 {
+pub unsafe fn huckit_crab_is_near_player_in_dx_dy_range_by_facing_80a9c520(actor: usize, extended: u32) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let mut scratch = GuestLocal::new([0u32; 19]);
@@ -1101,20 +1101,20 @@ pub unsafe fn fn_80a9c520(actor: usize, extended: u32) -> u32 {
 ///
 /// # Arguments
 /// * `actor` - `daEnKanibo_c` actor.
-/// * `variant` - forwarded to [`fn_80a9c490`].
+/// * `variant` - forwarded to [`huckit_crab_construct_actor_11f_below_node4_80a9c490`].
 ///
 /// # Side effects
 /// May emit one effect and clears `+0x634`.
 ///
 /// # Safety
-/// Same requirements as [`fn_80a9c490`].
+/// Same requirements as [`huckit_crab_construct_actor_11f_below_node4_80a9c490`].
 ///
 /// # Confidence
 /// high - the flag test and the clear are explicit.
-pub unsafe fn fn_80a9c770(actor: usize, variant: u32) {
+pub unsafe fn huckit_crab_construct_pending_actor_11f_80a9c770(actor: usize, variant: u32) {
     let kanibo = DaEnKanibo::at(actor);
     if kanibo.effect_pending() != 0 {
-        platform::in_frame(rel(0x80A9_C490u32), || fn_80a9c490(actor, kanibo.node4_pos().addr, variant));
+        platform::in_frame(rel(0x80A9_C490u32), || huckit_crab_construct_actor_11f_below_node4_80a9c490(actor, kanibo.node4_pos().addr, variant));
         kanibo.set_effect_pending(0);
     }
 }
@@ -1141,7 +1141,7 @@ pub unsafe fn fn_80a9c770(actor: usize, variant: u32) {
 /// # Confidence
 /// medium - the probe result is reduced to its low byte, and the export loses
 /// the third argument; the bit reduction is preserved verbatim.
-pub unsafe fn fn_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
+pub unsafe fn huckit_crab_is_bg_unit_type_or_kind_nonzero_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
     // `fmr f30,f1` / `fmr f31,f2` / `li r3,0`: the first probe also takes x, z.
     if call3_f64_f64(D_BC_GET_UNIT_TYPE, x, z, 0) == 0 {
         let probe = call3_f64_f64(D_BC_GET_UNIT_KIND, x, z, 0);
@@ -1176,7 +1176,7 @@ pub unsafe fn fn_80a9c7c0(x: f64, z: f64, _actor: usize) -> u32 {
 /// # Confidence
 /// high - both four-entry tables and the four kinds were read from the cited
 /// addresses; the raw `fmr f31,f1` prologue confirms `f1` is the rate.
-pub unsafe fn fn_80a9c690(rate: f32, this: usize, index: usize) {
+pub unsafe fn huckit_crab_bind_side_clip_by_index_80a9c690(rate: f32, this: usize, index: usize) {
     let mut clip = GuestLocal::new([0u32; 1]);
     if DActor::at(this).facing() == 0 {
         clip[0] = call2(

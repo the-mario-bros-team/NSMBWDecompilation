@@ -73,7 +73,7 @@ pub unsafe fn destroy_house_light_8072d8f0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the name, descriptor, parameter block and vtable are explicit.
-pub unsafe fn fn_8072d970() {
+pub unsafe fn register_wait_state_descriptor_8072d970() {
     register_state_desc(
         crate::platform::rel(0x8083_0998),
         crate::platform::rel(0x8080_CB1C),
@@ -106,7 +106,7 @@ pub unsafe fn fn_8072d970() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8072da80(state: usize, free: i32) -> usize {
+pub unsafe fn destruct_and_free_when_flagged_8072da80(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

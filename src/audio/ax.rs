@@ -27315,7 +27315,7 @@ pub unsafe fn publish_cue_reuse_row_and_post_8019a580(this: usize, id: u32, para
 ///
 /// # Confidence
 /// high - the compare, the guarded call and the constant return are literal.
-pub unsafe fn fn_8019b9c0(sound: u32, mode: u32) -> u32 {
+pub unsafe fn load_base_snd_group_if_mode_one_8019b9c0(sound: u32, mode: u32) -> u32 {
     // observed: `cmpi r4,1` + `bc 4,2` skips the call when `mode != 1`, so
     // the call runs only for `mode == 1`.
     if mode == 1 {
@@ -27851,7 +27851,7 @@ pub unsafe fn publish_link_and_apply_seq_value_8006aa90(this: u32, id: u32, cont
 ///
 /// # Confidence
 /// high - the id comparison, lookup and publish calls are literal.
-pub unsafe fn forward_to_c287_alloc_and_publish_8006abb0(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn hold_sound_on_link_by_id_8006abb0(this: u32, id: u32, value: u32) -> u32 {
     let link = c287_find_link_by_id(this as usize, id);
     c287_alloc_and_publish(this, link, id, value, FN_8027B1C0)
 }
@@ -27859,7 +27859,7 @@ pub unsafe fn forward_to_c287_alloc_and_publish_8006abb0(this: u32, id: u32, val
 /// Reuses the id-matched link and arms its timer
 /// (base array `0x8030F0F8`, slot 9).
 ///
-/// The first half is [`forward_to_c287_alloc_and_publish_8006abb0`]; the tail is the timer block of
+/// The first half is [`hold_sound_on_link_by_id_8006abb0`]; the tail is the timer block of
 /// [`publish_link_and_apply_seq_value_8006aa90`] with `control` applied through `0x80272A10`.
 ///
 /// # Original (untabled)
@@ -27884,12 +27884,12 @@ pub unsafe fn forward_to_c287_alloc_and_publish_8006abb0(this: u32, id: u32, val
 /// May refill one link, publish one row and apply one sequence control pair.
 ///
 /// # Safety
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], plus the sound-manager SDA word and the sequence
+/// Same as [`hold_sound_on_link_by_id_8006abb0`], plus the sound-manager SDA word and the sequence
 /// helpers must be live.
 ///
 /// # Confidence
 /// high - identical call sequence to [`publish_link_and_apply_seq_value_8006aa90`] with the id-matched
-/// lookup of [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// lookup of [`hold_sound_on_link_by_id_8006abb0`].
 pub unsafe fn publish_reused_link_and_apply_seq_value_8006acf0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     let link = c287_find_link_by_id(this as usize, id);
     let link = c287_alloc_and_publish(this, link, id, override_value, FN_8027B1C0);
@@ -27965,25 +27965,25 @@ pub unsafe fn forward_8006af50(this: u32, id: u32, control: u32, override_value:
 /// - Extent: `0x8006B070..0x8006B1AC` (316 bytes, 79 words), ending at the
 ///   `blr` at `0x8006B1A8`; one zero word follows.
 /// - Table: slot 8, word `0x8030F1B0`.
-/// - Relation: word-for-word identical to [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// - Relation: word-for-word identical to [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Arguments
-/// - `this`, `id`, `value`: same as [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// - `this`, `id`, `value`: same as [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Returns
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// Same as [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Side effects
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// Same as [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Safety
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], for a class-B record.
+/// Same as [`hold_sound_on_link_by_id_8006abb0`], for a class-B record.
 ///
 /// # Confidence
 /// high - byte-identical twin.
 pub unsafe fn forward_8006b070(this: u32, id: u32, value: u32) -> u32 {
-    // canonical: forward_to_c287_alloc_and_publish_8006abb0 owns this address's byte-identical body.
-    forward_to_c287_alloc_and_publish_8006abb0(this, id, value)
+    // canonical: hold_sound_on_link_by_id_8006abb0 owns this address's byte-identical body.
+    hold_sound_on_link_by_id_8006abb0(this, id, value)
 }
 
 /// Reuses the id-matched link and arms its timer
@@ -28103,14 +28103,14 @@ pub unsafe fn gated_publish_link_and_arm_timer_801999f0(this: u32, id: u32, cont
 /// Gated reuse of an id-matched link (final array `0x8030F060`, slot 8).
 ///
 /// Same two gates as [`gated_publish_link_801998e0`], then the class-A id-matched publisher
-/// [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80199B40`.
 /// - Extent: `0x80199B40..0x80199CAC` (364 bytes, 91 words), ending at the
 ///   `blr` at `0x80199CA8`; one zero word follows.
 /// - Table: slot 8, word `0x8030F080`.
-/// - Observed: gate pair to `0x80199B98`, then the [`forward_to_c287_alloc_and_publish_8006abb0`] tail (the
+/// - Observed: gate pair to `0x80199B98`, then the [`hold_sound_on_link_by_id_8006abb0`] tail (the
 ///   `record->+0x9C` comparison, `0x8027B1C0`, `nm_snd_object_base_send_remote`).
 ///
 /// # Arguments
@@ -28125,7 +28125,7 @@ pub unsafe fn gated_publish_link_and_arm_timer_801999f0(this: u32, id: u32, cont
 /// Two status probes; on success one link refill and one publish.
 ///
 /// # Safety
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], plus the two gate globals must be live.
+/// Same as [`hold_sound_on_link_by_id_8006abb0`], plus the two gate globals must be live.
 ///
 /// # Confidence
 /// high - gate pair plus the literal base tail.
@@ -28136,7 +28136,7 @@ pub unsafe fn gated_reuse_link_80199b40(this: u32, id: u32, value: u32) -> u32 {
     if platform::in_frame(0x8019_DC90, || snd_scene_mgr_disable_start(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
-    forward_to_c287_alloc_and_publish_8006abb0(this, id, value)
+    hold_sound_on_link_by_id_8006abb0(this, id, value)
 }
 
 /// Gated reuse of an id-matched link plus timer (final array `0x8030F060`,
@@ -28252,27 +28252,27 @@ pub unsafe fn forward_8019ad20(this: u32, id: u32, control: u32, override_value:
 /// - Extent: `0x8019AE40..0x8019AF7C` (316 bytes, 79 words), ending at the
 ///   `blr` at `0x8019AF78`; one zero word follows.
 /// - Table: slot 8, word `0x8030F0B0`.
-/// - Relation: semantically identical to [`forward_to_c287_alloc_and_publish_8006abb0`] (same id-matched
+/// - Relation: semantically identical to [`hold_sound_on_link_by_id_8006abb0`] (same id-matched
 ///   scan, `0x8027B1C0` and publish; only the dead return arm's register
 ///   differs).
 ///
 /// # Arguments
-/// - `this`, `id`, `value`: same as [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// - `this`, `id`, `value`: same as [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Returns
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// Same as [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Side effects
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`].
+/// Same as [`hold_sound_on_link_by_id_8006abb0`].
 ///
 /// # Safety
-/// Same as [`forward_to_c287_alloc_and_publish_8006abb0`], for a class-B record.
+/// Same as [`hold_sound_on_link_by_id_8006abb0`], for a class-B record.
 ///
 /// # Confidence
 /// high - semantically identical twin.
 pub unsafe fn forward_publish_link_by_id_8019ae40(this: u32, id: u32, value: u32) -> u32 {
-    // canonical: forward_to_c287_alloc_and_publish_8006abb0 owns this address's shared body (dead-arm register allocation differs).
-    forward_to_c287_alloc_and_publish_8006abb0(this, id, value)
+    // canonical: hold_sound_on_link_by_id_8006abb0 owns this address's shared body (dead-arm register allocation differs).
+    hold_sound_on_link_by_id_8006abb0(this, id, value)
 }
 
 /// Reuses the id-matched link and arms its timer

@@ -261,7 +261,7 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
 /// high - Ghidra prints the first call without arguments, but the raw words are
 /// `mr r3,r31` from the prologue then `bl 0x806b9720`, so the actor pointer is
 /// passed; the `+0xE0` slot is loaded from `+0x60` and the release target is
-/// the same one used by [`fn_806b1be0`].
+/// the same one used by [`kazan_rock_create_big_block_frag_effect_by_variant_806b1be0`].
 pub unsafe fn da_kokoopa_search_fire_initialize_state_hit(this: usize) {
     forward_to_m_ef_create_effect_806b9720(this);
     actor_method0(this, 0xE0);

@@ -2,8 +2,8 @@
 //! Two states are registered by register_pata_kuribo_states: Pata_W (walk, state word 0x80B76DE8) and Pata_T (turn, state word 0x80B76E28).
 //! Walking runs a flap cycle: flap_phase runs 0 to 3, and phase 0 selects the fast lift and arms the base timer. facing_timer gates the facing check that switches to the turn state.
 //! Two models: model (the body) walks with the walk clip, and wing_model is bound to the wing_kuri clip and placed from the jnt_wing joint of the body.
-//! While wing_armed is clear, fn_80adeed0 and fn_80adf030 switch between the unarmed state words 0x8035352C and 0x803534EC; the contact callback da_en_pata_kuribo_hit_callback_ice disarms the wing.
-//! Per-frame code: da_en_pata_kuribo_execute_state_pata_walk (walk) and da_en_pata_kuribo_execute_state_pata_turn (turn). Entry points: da_en_pata_kuribo_initialize_state_pata_walk (enter walk) and fn_80adec50 (hit, enters walk).
+//! While wing_armed is clear, paragoomba_enter_turn_state_for_wing_mode_80adeed0 and paragoomba_set_side_from_other_and_leave_turn_80adf030 switch between the unarmed state words 0x8035352C and 0x803534EC; the contact callback da_en_pata_kuribo_hit_callback_ice disarms the wing.
+//! Per-frame code: da_en_pata_kuribo_execute_state_pata_walk (walk) and da_en_pata_kuribo_execute_state_pata_turn (turn). Entry points: da_en_pata_kuribo_initialize_state_pata_walk (enter walk) and paragoomba_setup_wing_box_and_walk_80adec50 (hit, enters walk).
 //! Start at da_en_pata_kuribo_execute_state_pata_walk for the flap logic and at da_en_pata_kuribo_c_class_init for construction.
 
 #![allow(unused_imports)]
@@ -380,7 +380,7 @@ pub unsafe fn da_en_pata_kuribo_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every constant, the table index and the state word are literal.
-pub unsafe fn fn_80adec50(this: usize) {
+pub unsafe fn paragoomba_setup_wing_box_and_walk_80adec50(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     body.scale().set_x(ro_f32(F_1));
@@ -431,7 +431,7 @@ pub unsafe fn fn_80adec50(this: usize) {
 /// # Confidence
 /// high - the latch and all four holder calls are literal; the leading
 /// `0x800315F0` call is shown without arguments and is passed none here.
-pub unsafe fn fn_80adede0(this: usize) {
+pub unsafe fn paragoomba_update_body_and_armed_wing_model_80adede0(this: usize) {
     let kuri = DaEnPataKuribo::at(this);
     call1(W111_FN_800315F0, this as u32);
     if kuri.wing_armed() == 0 {
@@ -439,7 +439,7 @@ pub unsafe fn fn_80adede0(this: usize) {
     }
 
     let mut matrix = GuestLocal::new([0u8; 52]);
-    platform::in_frame(rel(0x80AD_EE60u32), || fn_80adee60(this, matrix.as_mut_ptr() as usize));
+    platform::in_frame(rel(0x80AD_EE60u32), || paragoomba_copy_jnt_wing_world_mtx_80adee60(this, matrix.as_mut_ptr() as usize));
     call2(
         SCN_LEAF_SET_LOCAL_MTX,
         kuri.wing_model_addr(),
@@ -478,8 +478,8 @@ pub unsafe fn fn_80adede0(this: usize) {
 ///
 /// # Confidence
 /// medium - the call shape is literal; the node's `+0x0C` word is assumed to be
-/// the node index, as in [`fn_80adc500`].
-pub unsafe fn fn_80adee60(this: usize, out: usize) {
+/// the node index, as in [`para_bomb_copy_root_parachute_mtx_80adc500`].
+pub unsafe fn paragoomba_copy_jnt_wing_world_mtx_80adee60(this: usize, out: usize) {
     let kuri = DaEnPataKuribo::at(this);
     let model = GuestLocal::new(call1(BMDL_GET_RES_MDL, kuri.model_addr()));
     let node = call2(
@@ -516,7 +516,7 @@ pub unsafe fn fn_80adee60(this: usize, out: usize) {
 /// # Confidence
 /// medium - both probes, the comparison polarity and the delta are literal; the
 /// probe's meaning is not established.
-pub unsafe fn fn_80adeed0(this: usize) {
+pub unsafe fn paragoomba_enter_turn_state_for_wing_mode_80adeed0(this: usize) {
     let kuri = DaEnPataKuribo::at(this);
     let body = DBaseActor::at(this);
     if kuri.wing_armed() == 0 {
@@ -553,7 +553,7 @@ pub unsafe fn fn_80adeed0(this: usize) {
 /// # Confidence
 /// high - both branches and the state word are literal; the `+0x2D4` slot is
 /// printed without arguments and receives the actor in `r3`.
-pub unsafe fn fn_80adefc0(this: usize, r4: u32) {
+pub unsafe fn paragoomba_disarm_wing_or_forward_80adefc0(this: usize, r4: u32) {
     let kuri = DaEnPataKuribo::at(this);
     if kuri.wing_armed() == 0 {
         // r3 and the caller's r4 reach 0x80031950 unchanged.
@@ -589,7 +589,7 @@ pub unsafe fn fn_80adefc0(this: usize, r4: u32) {
 /// # Confidence
 /// medium - the two tables, the three stores and both probes are literal; the
 /// side helper's exact meaning is inferred from its documented role.
-pub unsafe fn fn_80adf030(this: usize, other: usize) {
+pub unsafe fn paragoomba_set_side_from_other_and_leave_turn_80adf030(this: usize, other: usize) {
     let kuri = DaEnPataKuribo::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
@@ -712,7 +712,7 @@ pub unsafe fn register_pata_kuribo_states() {
 /// `object` must be null or a fully constructed object of this class.
 ///
 /// # Confidence
-/// high - the body is byte-identical to [`fn_80adbf70`].
+/// high - the body is byte-identical to [`destruct_and_free_when_flagged_80adbf70`].
 pub unsafe fn s_f_state_virtual_id_da_en_pata_kuribo_destruct(object: usize, mode: i32) -> usize {
     if object != 0 {
         call2(S_STATE_ID_DT, object as u32, 0);

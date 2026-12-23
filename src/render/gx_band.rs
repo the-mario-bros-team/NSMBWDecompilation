@@ -34312,7 +34312,7 @@ pub unsafe fn get_field_28_802ac430(window: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the double guard, the one call and the `object` return are literal.
-pub unsafe fn fn_8029d1f0(object: usize, release: i32) -> usize {
+pub unsafe fn free_when_flagged_8029d1f0(object: usize, release: i32) -> usize {
     if object != 0 && release > 0 {
         call1(FN_802B9280, object as u32);
     }
@@ -36203,7 +36203,7 @@ pub unsafe fn is_field_28_set_802ac410(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the compare, both arms and the slot offset are literal.
-pub unsafe fn fn_802ac440(this: usize, param_2: u32) -> u32 {
+pub unsafe fn call_slot_68_if_arg_zero_802ac440(this: usize, param_2: u32) -> u32 {
     if param_2 == 0 {
         return call_vtable0_ret(this, 0x68);
     }
@@ -36430,7 +36430,7 @@ pub unsafe fn append_wide_chars_802aeec0(this: usize, source: u32, count: u32) -
 // | 22 | `0x802AC1E0` | [`nw4r_lyt_pane_set_animation_enable`] |
 // | 23 | `0x802AC410` | [`is_field_28_set_802ac410`] |
 // | 24 | `0x802AC430` | [`get_field_28_802ac430`] |
-// | 25 | `0x802AC440` | [`fn_802ac440`] |
+// | 25 | `0x802AC440` | [`call_slot_68_if_arg_zero_802ac440`] |
 // | 26 | `0x802AC2E0` | [`nw4r_lyt_pane_load_mtx`] |
 //
 // The six bodies below are the remaining slots, in table order. `bcctrl`

@@ -841,7 +841,7 @@ pub unsafe fn wait_boot_window_and_save_ready_8015c100(boot: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the constant `1` are literal.
-pub unsafe fn request_helper_record_and_bump_refcount_8015bcb0() -> u32 {
+pub unsafe fn create_warning_manager_and_forbid_warnings_8015bcb0() -> u32 {
     platform::call0(W228_FN_8010D190);
     platform::call0(W228_FN_8015BCE0);
     1
@@ -873,7 +873,7 @@ pub unsafe fn request_helper_record_and_bump_refcount_8015bcb0() -> u32 {
 ///
 /// # Confidence
 /// high - one `lbz` and the exact boolean fold are literal.
-pub unsafe fn is_field_0_set_8015c070() -> u32 {
+pub unsafe fn is_global_byte_8042a2dd_set_8015c070() -> u32 {
     // observed: `lbz r3,0xffffac5d(r13)`; `neg`/`or`/`rlwinm r3,r0,1,31,31`.
     (platform::read_u8(W228_G_PROGRESS_BYTE_53A3) != 0) as u32
 }
@@ -906,7 +906,7 @@ pub unsafe fn is_field_0_set_8015c070() -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the fold are literal.
-pub unsafe fn forward_to_positive_test_8015be20() -> u32 {
+pub unsafe fn is_80109480_step_done_8015be20() -> u32 {
     // observed: `bl 0x80109340` then `bl 0x80109480` with that result in `r3`.
     let manager = call0_r(W228_FN_80109340);
     positive_test(platform::call1(W228_FN_80109480, manager)) as u32
@@ -1253,7 +1253,7 @@ pub unsafe fn check_dyl_ids_ready_8015ba60() -> u32 {
 ///
 /// # Confidence
 /// high - `li r3,0`, the call and the fold are literal.
-pub unsafe fn forward_to_positive_test_8015baf0() -> u32 {
+pub unsafe fn is_dyl_link_async_0_result_1_8015baf0() -> u32 {
     // observed: `li r3,0`; `bl 0x8008f620`; `addi r0,r3,-1`; `cntlzw`;
     // `rlwinm r3,r0,27,5,31`.
     positive_test(platform::call1(FN_8008F620, 0)) as u32
@@ -1310,7 +1310,7 @@ pub unsafe fn return_1_8015bb20() -> u32 {
 ///
 /// # Confidence
 /// high - `li r3,4` and the same fold as slot 19 are literal.
-pub unsafe fn forward_to_positive_test_8015bb30() -> u32 {
+pub unsafe fn is_dyl_link_async_4_result_1_8015bb30() -> u32 {
     positive_test(platform::call1(FN_8008F620, 4)) as u32
 }
 
