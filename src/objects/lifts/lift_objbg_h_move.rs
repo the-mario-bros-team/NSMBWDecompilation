@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftObjbgHMove};
 
 
 /// Selects the next pose from the two-word table and republishes the default
@@ -42,7 +43,7 @@ pub unsafe fn fn_806cd950(actor: usize) {
     let next = index as u32 + 1;
     let mut selection = crate::platform::GuestLocal::new( [
         index as u32,
-        platform::read_u32(actor + 0x9B18),
+        DaLiftObjbgHMove::at(actor).unk_9b18(),
         platform::read_u32(actor + 0x9B04 + index as usize * 4),
         platform::read_u32(actor + 0x9B04 + ((next as usize * 4) & 4)),
     ]);
@@ -50,16 +51,16 @@ pub unsafe fn fn_806cd950(actor: usize) {
         0x800C_0260,
         actor + 0x9B00,
         selection.as_mut_ptr() as u32,
-        actor + 0x9B10
+        actor + DaLiftObjbgHMove::OFFSET_UNK_9B10
     ) != 0
     {
         DActor::at(actor).set_facing((next & 1) as u8);
     }
-    if platform::read_u32(actor + 0x9B30) != 0 {
+    if DaLiftObjbgHMove::at(actor).unk_9b30() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
-        if (input_a & platform::read_u32(actor + 0x35C)) == 0
+        if (input_a & DaLiftObjbgHMove::at(actor).unk_35c()) == 0
             && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
             vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D3D0));
@@ -308,7 +309,7 @@ pub unsafe fn fn_806cde30(interface: usize, object: u32) -> u32 {
 /// high - the probe inputs and the nonzero normalisation are explicit.
 pub unsafe fn fn_806cd760(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [
-        DBaseActor::at(actor).pos().x() + platform::read_f32(actor + 0x9B10),
+        DBaseActor::at(actor).pos().x() + DaLiftObjbgHMove::at(actor).unk_9b10(),
         DBaseActor::at(actor).pos().y(),
         DBaseActor::at(actor).pos().z(),
     ]);
