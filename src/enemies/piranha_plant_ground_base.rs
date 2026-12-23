@@ -888,7 +888,8 @@ pub unsafe fn da_en_jimen_pakkun_base_set_death_info_quake(this: usize, mode: u3
 
     // observed: the counter is re-read after 0x800A7C00 advanced it, and the
     // clamped result is not stored anywhere.
-    let _ = platform::call2(
+    // `stw r3,0x428`: the call's result is stored.
+    let kind = platform::call2(
         FN_8009F6F0_A,
         (this + 0x510) as u32,
         platform::read_u32(manager + 0x154),
@@ -900,7 +901,7 @@ pub unsafe fn da_en_jimen_pakkun_base_set_death_info_quake(this: usize, mode: u3
     crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(read_f32(F32_SDA2_6DA8));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(read_f32(F32_SDA2_6DB0));
     crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(BLOCK_802EE5E8_A + 0x10));
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(platform::read_u32(BLOCK_802EE5E8_A));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(kind);
     crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(BLOCK_802EE5E8_A + 0x18));
     crate::game::layouts::DEn::at(this as usize).set_death_variant(crate::game::layouts::DActor::at(this as usize).facing());
     crate::game::layouts::DEn::at(this as usize).set_death_killer_slot((platform::read_u32(BLOCK_802EE5E8_A + 0x1C) >> 16) as u8);
@@ -1091,7 +1092,7 @@ pub unsafe fn da_en_jimen_pakkun_base_initialize_state_die_ice_break(this: usize
     let f418 = crate::game::layouts::DEn::at(this as usize).death_speed_y();
     let f41c = crate::game::layouts::DEn::at(this as usize).death_fall_limit();
     let zero = read_f32(F32_SDA2_7C14_F);
-    crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(f41c.to_bits());
+    crate::game::layouts::DActor::at(this as usize).bc().set_unk_88(0); // `li r3,0` at 0x800306C0
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f414);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f418);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
