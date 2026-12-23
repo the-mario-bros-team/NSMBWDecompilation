@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DActorState, DaLiftDokan, FBase};
 
 
 /// Advances the `lift_dokan` offset and rotation.
@@ -36,7 +37,7 @@ use crate::game::layouts::{DActor, DBaseActor};
 pub unsafe fn fn_806c8ad0(actor: usize) {
     abi_call1!(0x800D_7820, actor + 0x408);
     fn_806c87e0(actor);
-    let step = (platform::read_f32(actor + 0x468) * platform::read_f32(crate::platform::rel(0x807C_B180))) as i32 as i16;
+    let step = (DaLiftDokan::at(actor).unk_468() * platform::read_f32(crate::platform::rel(0x807C_B180))) as i32 as i16;
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(step as u16)) as i16);
 }
 
@@ -141,13 +142,13 @@ pub unsafe fn fn_806c85d0(actor: usize) {
         crate::platform::rel(0x807F_93B8u32),
         crate::platform::rel(0x807F_93A0u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLiftDokan::at(actor).set_unk_3ec(resource);
 
     let mut slot = actor + 0x3F0;
     let mut index = 0usize;
     while slot < actor + 0x408 {
         let name = platform::read_u32(crate::platform::rel(0x807F_9398) + index * 4);
-        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + 0x3EC, name)]);
+        let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaLiftDokan::OFFSET_UNK_3EC, name)]);
         abi_call6!(
             0x8016_A3A0,
             slot,
@@ -233,10 +234,10 @@ pub unsafe fn fn_806c86b0(actor: usize) {
 /// # Confidence
 /// high - both branches are one store each.
 pub unsafe fn fn_806c87b0(actor: usize) {
-    if platform::read_u8(actor + 0x47D) == 0 {
-        platform::write_u32(actor + 0x564, DBaseActor::at(actor).pos().x().to_bits());
+    if DaLiftDokan::at(actor).unk_47d() == 0 {
+        DaLiftDokan::at(actor).set_unk_564(DBaseActor::at(actor).pos().x());
     } else {
-        platform::write_u32(actor + 0x564, DBaseActor::at(actor).pos().y().to_bits());
+        DaLiftDokan::at(actor).set_unk_564(DBaseActor::at(actor).pos().y());
     }
 }
 
@@ -264,8 +265,8 @@ pub unsafe fn fn_806c87b0(actor: usize) {
 /// # Confidence
 /// high - the sum and both stores are explicit.
 pub unsafe fn fn_806c87e0(actor: usize) {
-    let sum = platform::read_f32(actor + 0x564) + platform::read_f32(actor + 0x464);
-    if platform::read_u8(actor + 0x47D) == 0 {
+    let sum = DaLiftDokan::at(actor).unk_564() + DaLiftDokan::at(actor).unk_464();
+    if DaLiftDokan::at(actor).unk_47d() == 0 {
         DBaseActor::at(actor).pos().set_x(sum);
     } else {
         DBaseActor::at(actor).pos().set_y(sum);
@@ -329,14 +330,14 @@ pub unsafe fn fn_806c8a20(actor: usize) -> u32 {
 /// literal; the strings' contents are not shipped and their roles are inferred.
 pub unsafe fn fn_806c8810(this: usize, flags: u32) {
     if (flags >> 12) & 0xF == 0 {
-        let vtable = platform::read_u32(this + 0x394) as usize;
+        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
-        abi_call2!(method, (this + 0x394) as u32, crate::platform::rel(0x8082_D148u32));
+        abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D148u32));
     } else {
         abi_call1!(0x800D_7880, this + 0x408);
-        let vtable = platform::read_u32(this + 0x394) as usize;
+        let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
-        abi_call2!(method, (this + 0x394) as u32, crate::platform::rel(0x8082_D188u32));
+        abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D188u32));
     }
 }
 
@@ -466,7 +467,7 @@ pub unsafe fn fn_806c8560(state: usize, free: i32) -> usize {
 /// high - the five bitfield extracts, the `16`/`48`/`-312`/`8`/`624`
 /// constants and the `(0, 0, 32, -384)` spawn rectangle are literal.
 pub unsafe fn fn_806c8880(this: usize) -> u32 {
-    let word = platform::read_u32(this + 4);
+    let word = FBase::at(this).params();
     let kind = (word >> 12) & 0xF;
     abi_call6!(
         0x800D_77D0,
@@ -498,7 +499,7 @@ pub unsafe fn fn_806c8880(this: usize) -> u32 {
         0,
         0,
     );
-    platform::write_u32(this + 0x550, 1);
+    DaLiftDokan::at(this).set_unk_550(1);
     abi_call1!(0x8007_F900, (this + 0x480) as u32);
     crate::platform::in_frame(crate::platform::rel(0x806C_8810u32), || fn_806c8810(this, word));
     fn_806c87e0(this);
