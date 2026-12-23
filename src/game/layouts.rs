@@ -16277,6 +16277,50 @@ impl DaEnKingKiller {
     #[inline] pub unsafe fn set_pose_frozen(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_POSE_FROZEN, v) }
 }
 
+/// `daEnMet_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnMet { pub addr: u32 }
+impl DaEnMet {
+    pub const SIZE: usize = 0x880;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_UNK_484: usize = 0x484;
+    #[inline] pub fn unk_484_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_484 as u32 }
+    pub const OFFSET_UNK_614: usize = 0x614;
+    #[inline] pub unsafe fn unk_614(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_614) }
+    #[inline] pub unsafe fn set_unk_614(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_614, v) }
+    pub const OFFSET_UNK_620: usize = 0x620;
+    #[inline] pub unsafe fn unk_620(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_620) }
+    #[inline] pub unsafe fn set_unk_620(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_620, v) }
+    pub const OFFSET_UNK_630: usize = 0x630;
+    #[inline] pub unsafe fn unk_630(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_630) }
+    #[inline] pub unsafe fn set_unk_630(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_630, v) }
+    pub const OFFSET_UNK_640: usize = 0x640;
+    #[inline] pub unsafe fn unk_640(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_640) }
+    #[inline] pub unsafe fn set_unk_640(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_640, v) }
+    pub const OFFSET_RECORD_INDEX: usize = 0x77c;
+    #[inline] pub unsafe fn record_index(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RECORD_INDEX) }
+    #[inline] pub unsafe fn set_record_index(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RECORD_INDEX, v) }
+    pub const OFFSET_UNK_7C4: usize = 0x7c4;
+    #[inline] pub unsafe fn unk_7c4(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_7C4) }
+    #[inline] pub unsafe fn set_unk_7c4(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_7C4, v) }
+    pub const OFFSET_MODEL_HOLDER: usize = 0x7dc;
+    #[inline] pub fn model_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_HOLDER as u32 }
+    pub const OFFSET_MODEL_PTR: usize = 0x7f8;
+    #[inline] pub unsafe fn model_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_PTR) }
+    #[inline] pub unsafe fn set_model_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_PTR, v) }
+    pub const OFFSET_ANIM_HOLDER: usize = 0x7fc;
+    #[inline] pub fn anim_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_HOLDER as u32 }
+    pub const OFFSET_CLIP_HOLDER: usize = 0x83c;
+    #[inline] pub fn clip_holder_addr(&self) -> u32 { self.addr + Self::OFFSET_CLIP_HOLDER as u32 }
+    pub const OFFSET_UNK_874: usize = 0x874;
+    #[inline] pub unsafe fn unk_874(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_874) }
+    #[inline] pub unsafe fn set_unk_874(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_874, v) }
+}
+
 /// `daEnPukuPartner_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaEnPukuPartner { pub addr: u32 }
@@ -27699,6 +27743,23 @@ mod tests {
         assert_eq!(DaEnKingKiller::OFFSET_ROLL_RAMP, 0x1812);
         assert_eq!(DaEnKingKiller::OFFSET_ROLL_DIRECTION, 0x1814);
         assert_eq!(DaEnKingKiller::OFFSET_POSE_FROZEN, 0x1815);
+    }
+
+    #[test]
+    fn da_en_met_c_layout() {
+        assert_eq!(DaEnMet::SIZE, 0x880);
+        assert_eq!(DaEnMet::OFFSET_UNK_484, 0x484);
+        assert_eq!(DaEnMet::OFFSET_UNK_614, 0x614);
+        assert_eq!(DaEnMet::OFFSET_UNK_620, 0x620);
+        assert_eq!(DaEnMet::OFFSET_UNK_630, 0x630);
+        assert_eq!(DaEnMet::OFFSET_UNK_640, 0x640);
+        assert_eq!(DaEnMet::OFFSET_RECORD_INDEX, 0x77c);
+        assert_eq!(DaEnMet::OFFSET_UNK_7C4, 0x7c4);
+        assert_eq!(DaEnMet::OFFSET_MODEL_HOLDER, 0x7dc);
+        assert_eq!(DaEnMet::OFFSET_MODEL_PTR, 0x7f8);
+        assert_eq!(DaEnMet::OFFSET_ANIM_HOLDER, 0x7fc);
+        assert_eq!(DaEnMet::OFFSET_CLIP_HOLDER, 0x83c);
+        assert_eq!(DaEnMet::OFFSET_UNK_874, 0x874);
     }
 
     #[test]
