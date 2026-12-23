@@ -6,6 +6,43 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_A998`.
+const F32_80B2A998: usize = 0x80B2_A998;
+/// Module data at `0x80B2_A9B4`.
+const F32_80B2A9B4: usize = 0x80B2_A9B4;
+/// Module data at `0x80B2_AA38`.
+const F32_80B2AA38: usize = 0x80B2_AA38;
+/// Module data at `0x80B2_AA3C`.
+const F32_80B2AA3C: usize = 0x80B2_AA3C;
+/// Module data at `0x80B2_A9A4`.
+const F32_80B2A9A4: usize = 0x80B2_A9A4;
+/// Module data at `0x80B2_A9FC`.
+const F32_80B2A9FC: usize = 0x80B2_A9FC;
+/// Module data at `0x80B2_A9C0`.
+const F32_80B2A9C0: usize = 0x80B2_A9C0;
+/// Module data at `0x80B2_AA40`.
+const F32_80B2AA40: usize = 0x80B2_AA40;
+/// Module data at `0x80B2_AA44`.
+const F32_80B2AA44: usize = 0x80B2_AA44;
+/// Module data at `0x80B2_A9B8`.
+const F32_80B2A9B8: usize = 0x80B2_A9B8;
+/// Module data at `0x80B2_AA48`.
+const F32_80B2AA48: usize = 0x80B2_AA48;
+/// Module data at `0x80B2_A9B0`.
+const F32_80B2A9B0: usize = 0x80B2_A9B0;
+/// Module data at `0x80B2_A998`.
+const F32_80B2A998_A998: usize = 0x80B2_A998;
+/// Module data at `0x80B2_A994`.
+const F32_80B2A994: usize = 0x80B2_A994;
+/// Module data at `0x80B2_A994`.
+const F32_80B2A994_A994: usize = 0x80B2_A994;
+/// Module data at `0x80B2_A9BC`.
+const F32_80B2A9BC: usize = 0x80B2_A9BC;
+/// Module data at `0x80B2_A9C4`.
+const F32_80B2A9C4: usize = 0x80B2_A9C4;
+/// Module data at `0x80B2_A9A8`.
+const F32_80B2A9A8: usize = 0x80B2_A9A8;
 use super::common_ag::*;
 use crate::game::layouts::{AgHolder, AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnBuku};
 
@@ -246,31 +283,31 @@ pub unsafe fn fn_80a05000(this: usize) {
     let sound = platform::read_u32(DAT_80429D5C);
     let mut point = crate::platform::GuestLocal::new( [0u32; 4]);
 
-    if frame == read_f32(crate::platform::rel(W146_F32_80B2A998)) {
+    if frame == read_f32(crate::platform::rel(F32_80B2A998)) {
         call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
         call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x1D9, point.as_ptr() as u32, 0);
     }
-    if frame == read_f32(crate::platform::rel(W146_F32_80B2A9B4)) {
+    if frame == read_f32(crate::platform::rel(F32_80B2A9B4)) {
         call2(D_AUDIO_CVT_SND_OBJCT_POS, point.as_mut_ptr() as u32, body.pos().addr);
         call4(SND_OBJCT_CMN_EMY_START_SOUND, sound, 0x1DA, point.as_ptr() as u32, 0);
     }
 
-    if frame == read_f32(crate::platform::rel(W146_F32_80B2AA38)) && buku.unk_6dc() == 0 {
+    if frame == read_f32(crate::platform::rel(F32_80B2AA38)) && buku.unk_6dc() == 0 {
         buku.set_tail_timer(0x10);
         buku.set_unk_6dc(1);
     }
 
-    if frame < read_f32(crate::platform::rel(W146_F32_80B2AA38)) || read_f32(crate::platform::rel(W146_F32_80B2AA3C)) < frame {
-        let value = buku.swim_speed() - read_f32(crate::platform::rel(W146_F32_80B2A9A4));
-        let floor = read_f32(crate::platform::rel(W146_F32_80B2A9FC));
+    if frame < read_f32(crate::platform::rel(F32_80B2AA38)) || read_f32(crate::platform::rel(F32_80B2AA3C)) < frame {
+        let value = buku.swim_speed() - read_f32(crate::platform::rel(F32_80B2A9A4));
+        let floor = read_f32(crate::platform::rel(F32_80B2A9FC));
         buku.set_swim_speed(if value <= floor { floor } else { value });
     } else {
-        let value = buku.swim_speed() + read_f32(crate::platform::rel(W146_F32_80B2A9FC));
-        let ceiling = read_f32(crate::platform::rel(W146_F32_80B2A9C0));
+        let value = buku.swim_speed() + read_f32(crate::platform::rel(F32_80B2A9FC));
+        let ceiling = read_f32(crate::platform::rel(F32_80B2A9C0));
         buku.set_swim_speed(if ceiling <= value { ceiling } else { value });
     }
 
-    if frame >= read_f32(crate::platform::rel(W146_F32_80B2AA40)) {
+    if frame >= read_f32(crate::platform::rel(F32_80B2AA40)) {
         platform::in_frame(crate::platform::rel(0x80A0_4BF0u32), || fn_80a04bf0(this, buku.swim_speed()));
     } else {
         w132_call_fu(crate::platform::rel(W146_FN_80A04A90), buku.swim_speed(), this as u32);
@@ -278,7 +315,7 @@ pub unsafe fn fn_80a05000(this: usize) {
 
     platform::in_frame(crate::platform::rel(0x80A0_48D0u32), || fn_80a048d0(this));
 
-    if frame < read_f32(crate::platform::rel(W146_F32_80B2AA44)) || read_f32(crate::platform::rel(W146_F32_80B2A9B8)) < frame {
+    if frame < read_f32(crate::platform::rel(F32_80B2AA44)) || read_f32(crate::platform::rel(F32_80B2A9B8)) < frame {
         buku.set_unk_6dd(0);
         buku.set_pull_latch(0);
     } else {
@@ -303,7 +340,7 @@ pub unsafe fn fn_80a05000(this: usize) {
 
     platform::in_frame(crate::platform::rel(0x80A0_3FF0u32), || fn_80a03ff0(this, frame));
 
-    if frame == read_f32(crate::platform::rel(W146_F32_80B2AA48)) {
+    if frame == read_f32(crate::platform::rel(F32_80B2AA48)) {
         platform::in_frame(crate::platform::rel(0x80A0_3ED0u32), || fn_80a03ed0(this));
     }
     if buku.tail_timer() == 0 {
@@ -990,7 +1027,7 @@ pub unsafe fn fn_80a03b10(actor: usize) {
     );
     buku.set_model(model);
 
-    let animation = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (actor + 0x540) as u32, crate::platform::rel(STR_BAKUBAKU) as u32));
+    let animation = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_MDL, (actor + DaEnBuku::OFFSET_MODEL) as u32, crate::platform::rel(STR_BAKUBAKU) as u32));
     call6(
         MDL_CREATE,
         buku.anim_holder_addr(),
@@ -1002,7 +1039,7 @@ pub unsafe fn fn_80a03b10(actor: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, buku.anim_holder_addr());
 
-    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(STR_SWIM) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBuku::OFFSET_MODEL) as u32, crate::platform::rel(STR_SWIM) as u32);
     // observed: 0x801650D0 receives one pointer per word, so the pair is
     // materialised as two adjacent words and passed as `&pair[0]`, `&pair[1]`.
     let pair = crate::platform::GuestLocal::new( [*animation, clip]);
@@ -1308,7 +1345,7 @@ pub unsafe fn fn_80a04540(actor: usize, first: u32, second: u32) -> u32 {
 pub unsafe fn fn_80a045a0(actor: usize, animation_index: i32) {
     let buku = DaEnBuku::at(actor);
     let name = platform::read_u32(crate::platform::rel(PTR_TABLE_80B336B4) + animation_index as usize * 4);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, name)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnBuku::OFFSET_MODEL) as u32, name)]);
     call4(
         ANM_CHR_SET_ANM,
         buku.anim_clip_addr(),
@@ -1669,10 +1706,10 @@ pub unsafe fn fn_80a049d0(actor: usize) {
 pub unsafe fn fn_80a03c90(this: usize) {
     let body = DBaseActor::at(this);
     let buku = DaEnBuku::at(this);
-    let pre_scale = read_f32(crate::platform::rel(W144_F32_80B2A9B0));
+    let pre_scale = read_f32(crate::platform::rel(F32_80B2A9B0));
     let heading = (body.angle().x() as u16) as f32 * pre_scale;
-    let cos_term = read_f32(crate::platform::rel(W144_F32_80B2A998)) * w141_cos16(heading);
-    let sin_term = read_f32(crate::platform::rel(W144_F32_80B2A998)) * w141_sin16(heading);
+    let cos_term = read_f32(crate::platform::rel(F32_80B2A998_A998)) * w141_cos16(heading);
+    let sin_term = read_f32(crate::platform::rel(F32_80B2A998_A998)) * w141_sin16(heading);
     let pitch = (body.angle().y() as u16) as f32 * pre_scale;
 
     // observed: the third sine is *not* scaled by `16.0` before the product.
@@ -1718,7 +1755,7 @@ pub unsafe fn fn_80a04bf0(this: usize, weight: f32) {
     let mut direction = crate::platform::GuestLocal::new( [
         buku.neighbour_delta_x(),
         buku.neighbour_delta_y(),
-        read_f32(crate::platform::rel(W144_F32_80B2A994)),
+        read_f32(crate::platform::rel(F32_80B2A994)),
     ]);
     platform::in_frame(crate::platform::rel(0x80A0_4940u32), || fn_80a04940(this, direction.as_mut_ptr() as usize, 0x200));
     call1(0x8017_0A00, direction.as_mut_ptr() as u32);
@@ -1726,7 +1763,7 @@ pub unsafe fn fn_80a04bf0(this: usize, weight: f32) {
     body.speed().set_x(direction[0] * weight);
     body.speed().set_y(direction[1] * weight);
     // observed: `+0xF0` reloads the `0.0` word instead of using the scaled z.
-    body.speed().set_z(read_f32(crate::platform::rel(W144_F32_80B2A994)));
+    body.speed().set_z(read_f32(crate::platform::rel(F32_80B2A994)));
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 }
 
@@ -1793,9 +1830,9 @@ pub unsafe fn fn_80a03ff0(this: usize, frame: f32) {
             index += 1;
         }
 
-        if frame < read_f32(crate::platform::rel(W146_F32_80B2A9B4)) || read_f32(crate::platform::rel(W146_F32_80B2A9B8)) < frame {
-            let zero = read_f32(crate::platform::rel(W146_F32_80B2A994));
-            let pull = read_f32(crate::platform::rel(W146_F32_80B2A9C0));
+        if frame < read_f32(crate::platform::rel(F32_80B2A9B4)) || read_f32(crate::platform::rel(F32_80B2A9B8)) < frame {
+            let zero = read_f32(crate::platform::rel(F32_80B2A994_A994));
+            let pull = read_f32(crate::platform::rel(F32_80B2A9C0));
             let mut index = 0usize;
             while index < 4 {
                 let slot = platform::read_u8(this + index + DaEnBuku::OFFSET_UNK_6CC) as i8;
@@ -1835,7 +1872,7 @@ pub unsafe fn fn_80a03ff0(this: usize, frame: f32) {
                 index += 1;
             }
         } else {
-            body.pos().set_z(read_f32(crate::platform::rel(W146_F32_80B2A9BC)));
+            body.pos().set_z(read_f32(crate::platform::rel(F32_80B2A9BC)));
             if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || fn_80a03f40(this)) != 0 {
                 buku.set_saved_facing(act.facing());
                 switch_state(this, STATE_80B7E7B8);
@@ -1844,7 +1881,7 @@ pub unsafe fn fn_80a03ff0(this: usize, frame: f32) {
         }
     }
 
-    if frame >= read_f32(crate::platform::rel(W146_F32_80B2A9C4)) {
+    if frame >= read_f32(crate::platform::rel(F32_80B2A9C4)) {
         if platform::in_frame(crate::platform::rel(0x80A0_3F40u32), || fn_80a03f40(this)) != 0 {
             buku.set_saved_facing(act.facing());
             switch_state(this, STATE_80B7E7B8);
@@ -1979,7 +2016,7 @@ pub unsafe fn fn_80a03c30(this: usize) {
     }
 
     let side = act.facing() as usize;
-    let x = buku.effect_anchor_x() + read_f32(crate::platform::rel(W155_F32_80B2A9A8) + side * 4);
+    let x = buku.effect_anchor_x() + read_f32(crate::platform::rel(F32_80B2A9A8) + side * 4);
     let y = buku.effect_anchor_y();
     // observed: `stw r6,0x69C(r3)` with `r6 = 0x18`.
     buku.set_effect_timer(24);
