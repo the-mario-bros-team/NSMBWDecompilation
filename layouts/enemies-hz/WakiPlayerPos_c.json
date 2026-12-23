@@ -1,0 +1,20 @@
+{
+  "name": "WakiPlayerPos_c",
+  "size": 8,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "x",
+      "note": "fn_80749650 reads it as the x coordinate tested against the rectangle (point is player+0xAC)"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "y",
+      "note": "fn_80749650 reads it as the y coordinate tested against the rectangle (point is player+0xAC)"
+    }
+  ]
+}

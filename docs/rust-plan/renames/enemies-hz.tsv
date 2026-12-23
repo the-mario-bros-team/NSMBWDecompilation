@@ -302,3 +302,96 @@
 0x80A93990	daEnJugem_c::create	slot +0x8 of the vtable at 0x80B50D60
 0x80A93AB0	daEnJugem_c::draw	slot +0x2C of the vtable at 0x80B50D60
 0x80A93AE0	daEnJugem_c::preDraw	slot +0x30 of the vtable at 0x80B50D60
+0x8068C820	daGabonRock_c::initializeState_Bind	state table record next to the StateID name
+0x8068C8B0	daGabonRock_c::finalizeState_Bind	state table record next to the StateID name
+0x8068CA80	daGabonRock_c::initializeState_Fall	state table record next to the StateID name
+0x8068CC90	daGabonRock_c::initializeState_FallWater	state table record next to the StateID name
+0x8068CD70	daGabonRock_c::executeState_FallWater	state table record next to the StateID name
+0x8068CE50	daGabonRock_c::initializeState_FallWater2	state table record next to the StateID name
+0x8068CF30	daGabonRock_c::executeState_FallWater2	state table record next to the StateID name
+0x8068CF90	daGabonRock_c::initializeState_Roll	state table record next to the StateID name
+0x8068D330	daGabonRock_c::executeState_Drop	state table record next to the StateID name
+0x8068D450	daGabonRock_c::executeState_Crush	state table record next to the StateID name
+0x8068D510	daGabonRock_c::executeState_DropOut	state table record next to the StateID name
+0x8068D060	daGabonRock_c::executeState_Roll	state table record next to the StateID name
+0x8068CB40	daGabonRock_c::executeState_Fall	state table record next to the StateID name
+0x8068D2C0	daGabonRock_c::initializeState_Drop	state table record next to the StateID name
+0x8068C940	daGabonRock_c::executeState_Bind	state table record next to the StateID name
+0x8068DCA0	daGabonRock_c::create	slot +0x8 of the vtable at 0x807EF3C8
+0x8068DDC0	daGabonRock_c::draw	slot +0x2C of the vtable at 0x807EF3C8
+0x8068DDF0	daGabonRock_c::preDraw	slot +0x30 of the vtable at 0x807EF3C8
+0x80AC2DC0	daEnMechaKoopa_c::initializeState_Walk	state table record next to the StateID name
+0x80AC2E70	daEnMechaKoopa_c::executeState_Walk	state table record next to the StateID name
+0x80AC3020	daEnMechaKoopa_c::executeState_Turn	state table record next to the StateID name
+0x80AC31A0	daEnMechaKoopa_c::executeState_Sleep	state table record next to the StateID name
+0x80AC3770	daEnMechaKoopa_c::initializeState_Kick	state table record next to the StateID name
+0x80AC3870	daEnMechaKoopa_c::executeState_Kick	state table record next to the StateID name
+0x80AC39C0	daEnMechaKoopa_c::initializeState_Recover	state table record next to the StateID name
+0x80AC3A60	daEnMechaKoopa_c::executeState_Recover	state table record next to the StateID name
+0x80AC4410	daEnMechaKoopa_c::create	slot +0x8 of the vtable at 0x80B5922C
+0x80AC4470	daEnMechaKoopa_c::create	slot +0x8 of the vtable at 0x80B591F8
+0x80AC46B0	daEnMechaKoopa_c::postDelete	slot +0x1C of the vtable at 0x80B591F8
+0x80AC4770	daEnMechaKoopa_c::draw	slot +0x2C of the vtable at 0x80B591F8
+0x80AC47A0	daEnMechaKoopa_c::preDraw	slot +0x30 of the vtable at 0x80B591F8
+0x80AC2220	daEnMechaKoopa_c::doDelete	slot +0x14 of the vtable at 0x80B58D28
+0x80AC2A50	daEnMechaKoopa_c::hitCallback_Shell	slot +0x12C of the vtable at 0x80B58D28
+0x80ADF4B0	daEnPataKuribo_c::initializeState_Pata_Walk	state table record next to the StateID name
+0x80ADF620	daEnPataKuribo_c::executeState_Pata_Walk	state table record next to the StateID name
+0x80ADF850	daEnPataKuribo_c::executeState_Pata_Turn	state table record next to the StateID name
+0x80ADEAF0	daEnPataKuribo_c::postDraw	slot +0x34 of the vtable at 0x80B5F644
+0x80ADF160	daEnPataKuribo_c::hitCallback_Ice	slot +0x134 of the vtable at 0x80B5F6C0
+0x80ADFC50	daEnPataKuribo_c::create	slot +0x8 of the vtable at 0x80B5FA58
+0x80ADFD70	daEnPataKuribo_c::draw	slot +0x2C of the vtable at 0x80B5FA58
+0x80ADFDA0	daEnPataKuribo_c::preDraw	slot +0x30 of the vtable at 0x80B5FA58
+0x80B13C30	daEnTogeTekkyu_c::executeState_Wait	state table record next to the StateID name
+0x80B13CE0	daEnTogeTekkyu_c::executeState_Waki	state table record next to the StateID name
+0x80B13DB0	daEnTogeTekkyu_c::executeState_InIceLump	state table record next to the StateID name
+0x80B13E60	daEnTogeTekkyu_c::executeState_Move	state table record next to the StateID name
+0x80B14560	daEnTogeTekkyu_c::create	slot +0x8 of the vtable at 0x80B6947C
+0x80B12F80	daEnTogeTekkyu_c::create	slot +0x8 of the vtable at 0x80B69080
+0x80B13040	daEnTogeTekkyu_c::create	slot +0x8 of the vtable at 0x80B690E8
+0x80B14680	daEnTogeTekkyu_c::draw	slot +0x2C of the vtable at 0x80B6947C
+0x80B146B0	daEnTogeTekkyu_c::preDraw	slot +0x30 of the vtable at 0x80B6947C
+0x80A9C860	daEnKanibo_c::executeState_Wait	state table record next to the StateID name
+0x80A9C9A0	daEnKanibo_c::executeState_RockUp	state table record next to the StateID name
+0x80A9CAE0	daEnKanibo_c::executeState_Jump	state table record next to the StateID name
+0x80A9CBD0	daEnKanibo_c::initializeState_BackMove	state table record next to the StateID name
+0x80A9CCE0	daEnKanibo_c::executeState_BackMove	state table record next to the StateID name
+0x80A9D5D0	daEnKanibo_c::create	slot +0x8 of the vtable at 0x80B524DC
+0x80A9D630	daEnKanibo_c::create	slot +0x8 of the vtable at 0x80B524A8
+0x80A9D870	daEnKanibo_c::postDelete	slot +0x1C of the vtable at 0x80B524A8
+0x80A9D930	daEnKanibo_c::draw	slot +0x2C of the vtable at 0x80B524A8
+0x80A9D960	daEnKanibo_c::preDraw	slot +0x30 of the vtable at 0x80B524A8
+0x80AE1080	daEnPataMet_c::executeState_Move	state table record next to the StateID name
+0x80AE1430	daEnPataMet_c::create	slot +0x8 of the vtable at 0x80B5FE20
+0x80AE1550	daEnPataMet_c::draw	slot +0x2C of the vtable at 0x80B5FE20
+0x80AE1580	daEnPataMet_c::preDraw	slot +0x30 of the vtable at 0x80B5FE20
+0x80ADFDD0	daEnPataMet_c::create	slot +0x8 of the vtable at 0x80B5FA88
+0x80AF77B0	daEnRouletBlock_c::create	slot +0x8 of the vtable at 0x80B64388
+0x80AF7B20	daEnRouletBlock_c::draw	slot +0x2C of the vtable at 0x80B643F8
+0x80AF7B70	daEnRouletBlock_c::doDelete	slot +0x14 of the vtable at 0x80B643F8
+0x80AF8660	daEnRouletBlock_c::create	slot +0x8 of the vtable at 0x80B647B0
+0x80AF86C0	daEnRouletBlock_c::create	slot +0x8 of the vtable at 0x80B6477C
+0x80AF88E0	daEnRouletBlock_c::postDelete	slot +0x1C of the vtable at 0x80B6477C
+0x80AF89A0	daEnRouletBlock_c::draw	slot +0x2C of the vtable at 0x80B6477C
+0x80AF89D0	daEnRouletBlock_c::preDraw	slot +0x30 of the vtable at 0x80B6477C
+0x80749F60	daWakiKokoopaFire_c::executeState_Waki	state table record next to the StateID name
+0x8074A1B0	daWakiKokoopaFire_c::create	slot +0x8 of the vtable at 0x80811480
+0x80749180	daWakiKokoopaFire_c::postDraw	slot +0x34 of the vtable at 0x808112F4
+0x80749250	daWakiKokoopaFire_c::execute	slot +0x20 of the vtable at 0x80811358
+0x8074A2D0	daWakiKokoopaFire_c::draw	slot +0x2C of the vtable at 0x80811480
+0x8074A300	daWakiKokoopaFire_c::preDraw	slot +0x30 of the vtable at 0x80811480
+0x80A5E360	daEnGabon_c::initializeState_Appear	state table record next to the StateID name
+0x80A5E3E0	daEnGabon_c::executeState_Appear	state table record next to the StateID name
+0x80A5E6A0	daEnGabon_c::executeState_Move	state table record next to the StateID name
+0x80A5E8C0	daEnGabon_c::executeState_MoveEd	state table record next to the StateID name
+0x80A5EA90	daEnGabon_c::initializeState_Attack	state table record next to the StateID name
+0x80A5EB00	daEnGabon_c::executeState_Attack	state table record next to the StateID name
+0x80A5E590	daEnGabon_c::initializeState_Move	state table record next to the StateID name
+0x80A5D330	daEnGabon_c::create	slot +0x8 of the vtable at 0x80B47828
+0x80A5EE80	daEnGabon_c::finalUpdate	slot +0x5C of the vtable at 0x80B478D0
+0x80A5F450	daEnGabon_c::create	slot +0x8 of the vtable at 0x80B47D24
+0x80A5F4B0	daEnGabon_c::create	slot +0x8 of the vtable at 0x80B47CF0
+0x80A5F6F0	daEnGabon_c::postDelete	slot +0x1C of the vtable at 0x80B47CF0
+0x80A5F7B0	daEnGabon_c::draw	slot +0x2C of the vtable at 0x80B47CF0
+0x80A5F7E0	daEnGabon_c::preDraw	slot +0x30 of the vtable at 0x80B47CF0

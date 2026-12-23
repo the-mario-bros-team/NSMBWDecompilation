@@ -1,0 +1,115 @@
+{
+  "name": "daWakiKokoopaFire_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_394"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_3d4"
+    },
+    {
+      "offset": 988,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3dc"
+    },
+    {
+      "offset": 992,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e0"
+    },
+    {
+      "offset": 996,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e4"
+    },
+    {
+      "offset": 1000,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3e8"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f0"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f8"
+    },
+    {
+      "offset": 1020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3fc"
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1028,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_404"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_408"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40c"
+    },
+    {
+      "offset": 1040,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_410"
+    },
+    {
+      "offset": 1044,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_414"
+    }
+  ]
+}

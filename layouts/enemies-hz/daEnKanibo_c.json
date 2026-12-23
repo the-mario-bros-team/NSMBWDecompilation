@@ -1,0 +1,130 @@
+{
+  "name": "daEnKanibo_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1320,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap_alloc",
+      "note": "createFrmHeap and adjustFrmHeap in fn_80a9c320; passed as the allocator of the mdl and anmChr creates in fn_80a9c320; size from the next field at 0x544"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"kanibo\", \"g3d/kanibo.brres\") in fn_80a9c320; receiver of GetResMdl(\"kanibo\"), GetResMdl(\"kanibo_rock\") and GetResAnmChr(\"wait_L\"/\"wait_R\") in the same function"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "body_mdl",
+      "note": "mdl create, setSoftLight and setAnm in fn_80a9c320 and fn_80a9c690; setLocalMtx, setScale, calc and getNodeWorldMtx in fn_80a9c0d0; vtable slot +0x1C called as the holder update in fn_80a9c860, fn_80a9c9a0, fn_80a9cae0 and fn_80a9cce0; size from the next field at 0x588"
+    },
+    {
+      "offset": 1416,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "rock_mdl",
+      "note": "mdl create (\"kanibo_rock\") and setSoftLight in fn_80a9c320; setLocalMtx, setScale and calc in fn_80a9c0d0 when the second build runs; size from the next field at 0x5C8"
+    },
+    {
+      "offset": 1480,
+      "size": 56,
+      "type": "anmChr_c",
+      "name": "anm",
+      "note": "anmChr create in fn_80a9c320; setAnm in fn_80a9c320 and fn_80a9c690; setRate in fn_80a9c690; getFrame in fn_80a9c9a0; isStop in fn_80a9c860; size from the next field at 0x600"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_600"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_608"
+    },
+    {
+      "offset": 1552,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node4_pos",
+      "note": "translation words (matrix elements 3, 7, 11) of node index 4 stored in fn_80a9c0d0; read as the effect point X and Y in fn_80a9c490"
+    },
+    {
+      "offset": 1564,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "node2_pos",
+      "note": "translation words of node index 2 stored in fn_80a9c0d0 (no other reader in this file)"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "f32",
+      "name": "tilt",
+      "note": "read in fn_80a9c0d0 as the Y translation for the tilt, applied as +tilt and then -tilt"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "f32",
+      "name": "clamp_x",
+      "note": "X limit compared with the position X in fn_80a9cce0 (side-dependent test)"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "f32",
+      "name": "ref_y",
+      "note": "reference height: fn_80a9cae0 (+16.0 test), fn_80a9cbd0 (probe at +24.0), fn_80a9cce0 (fallen more than 1.0 below)"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "effect_pending",
+      "note": "set to 1 in fn_80a9c9a0 at the second anim threshold; fn_80a9c770 emits the effect and clears it"
+    },
+    {
+      "offset": 1592,
+      "size": 4,
+      "type": "u32",
+      "name": "anim_phase",
+      "note": "fn_80a9cae0 writes 0; fn_80a9c9a0 advances 0 to 1 at frame 17.0 and tests 1 for the 43.0 step; fn_80a9c0d0 builds the second model only when it is 1"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "u32",
+      "name": "clip_index",
+      "note": "written with the index by fn_80a9c690; fn_80a9c860 tests it for 2 before the isStop check; fn_80a9cce0 tests it non-zero before the clip 0 rebind"
+    },
+    {
+      "offset": 1608,
+      "size": 4,
+      "type": "u32",
+      "name": "jump_started",
+      "note": "fn_80a9cae0 runs its one-shot sound and speed setup while this is zero, then sets it to 1"
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64c"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_timer",
+      "note": "fn_80a9c860: zeroed when there is no contact, decremented on contact, reloaded to 80 at zero before the RockUp switch"
+    }
+  ]
+}

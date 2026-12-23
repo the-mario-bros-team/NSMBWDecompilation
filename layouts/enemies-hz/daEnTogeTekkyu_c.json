@@ -1,0 +1,63 @@
+{
+  "name": "daEnTogeTekkyu_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "model_heap",
+      "note": "createFrmHeap and adjustFrmHeap take it by address in fn_80b13370; constructed in fn_80b12f80; size inferred from the next field at 0x540"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "result of dRes_c::getRes(\"iron_ball\", \"g3d/iron_ball.brres\") in fn_80b13370; receiver of GetResMdl there; cleared in fn_80b12f80"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "smdl_c:0xC",
+      "name": "body_smdl",
+      "note": "constructed in fn_80b12f80; created with the node and model_heap, then setSoftLight, in fn_80b13370; size inferred from the next field at 0x55C"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "u32",
+      "name": "foot_prev",
+      "note": "stored from dBc_c::isFoot in fn_80b13040 and at the top of fn_80b13e60; fn_80b13e60 runs the landing block when it is zero and a later isFoot test is nonzero"
+    },
+    {
+      "offset": 1364,
+      "size": 1,
+      "type": "u8",
+      "name": "landing_latch",
+      "note": "written from a second isFoot test in fn_80b13040; set in fn_80b13e60 on the landing and bounce paths; cleared there when speed y is nonzero after Bound"
+    },
+    {
+      "offset": 1365,
+      "size": 1,
+      "type": "u8",
+      "name": "spawn_variant",
+      "note": "stored from bits 16-19 of the spawn flags in fn_80b13040 (variant path only); no reads in this unit"
+    },
+    {
+      "offset": 1366,
+      "size": 1,
+      "type": "u8",
+      "name": "release_flag",
+      "note": "set to 1 in fn_80b12f80; read in fn_80b13c30 (switch to Move) and fn_80b13db0 (advance dCc entry, switch to Move)"
+    },
+    {
+      "offset": 1372,
+      "size": 4,
+      "type": "TogeFxSlot_c",
+      "name": "effect",
+      "note": "polymorphic effect helper built in fn_80b12f80; its vtable slot 0xA0 is called in fn_80b138e0; the section below gives its fields"
+    }
+  ]
+}
