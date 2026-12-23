@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor};
+use crate::game::layouts::{DaLiftZenKaiheiKanaami};
 
 
 /// Loads `g3d/lift_zen_kaiten_kanaami.brres` and binds its `lift_zen_kaiten_kanaami`
@@ -49,9 +50,9 @@ pub unsafe fn fn_806e48d0(this: usize) {
         crate::platform::rel(0x807F_D0C0u32),
         crate::platform::rel(0x807F_D09Cu32)
     );
-    platform::write_u32(this + 0x408, archive);
+    DaLiftZenKaiheiKanaami::at(this).set_unk_408(archive);
     let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
-    binding[0] = abi_call2!(0x8023_9E30, this + 0x408, crate::platform::rel(0x807F_D0C0u32));
+    binding[0] = abi_call2!(0x8023_9E30, this + DaLiftZenKaiheiKanaami::OFFSET_UNK_408, crate::platform::rel(0x807F_D0C0u32));
     abi_call6!(
         0x8016_A3A0,
         this + 0x40C,
