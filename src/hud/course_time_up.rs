@@ -6,6 +6,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCourseTimeUp};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dCourseSelectMenu_c` screen in place.
@@ -38,37 +40,38 @@ use crate::game::bases::*;
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the adjacent `dCourseSelectMenu_c` table and vtable family.
 pub unsafe fn fn_8060e4b0(actor: usize) -> usize {
+    let course_time_up = DCourseTimeUp::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x807D_43D0));
-    abi_call1!(0x800C_8950, actor + 0x74);
+    platform::write_u32(actor + DCourseTimeUp::OFFSET_VPTR, crate::platform::rel(0x807D_43D0));
+    abi_call1!(0x800C_8950, actor + DCourseTimeUp::OFFSET_LAYOUT);
     // unknown: 0x802D7AA0 constructs the NW4R interface sub-object.
     abi_call1!(0x802D_7AA0, actor + 0x20C);
     // unknown: 0x80329958 is an imported main.dol vtable stored at +0x20C.
-    platform::write_u32(actor + 0x20C, 0x8032_9958);
+    course_time_up.set_unk_20c(0x8032_9958);
     // observed: the C spells this offset as decimal 800, i.e. 0x320.
-    platform::write_u32(actor + 0x320, 0);
-    platform::write_u32(actor + 0x324, 0);
-    platform::write_u8(actor + 0x328, 0);
-    platform::write_u8(actor + 0x329, 0);
-    platform::write_u32(actor + 0x32C, 0);
-    platform::write_u32(actor + 0x330, 0);
-    platform::write_u32(actor + 0x334, crate::platform::rel(0x807D_4450));
-    platform::write_u32(actor + 0x338, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + 0x33C, crate::platform::rel(0x807D_4480));
-    platform::write_u32(actor + 0x340, crate::platform::rel(0x807D_4498));
-    platform::write_u32(actor + 0x344, actor as u32);
-    platform::write_u32(actor + 0x348, 0);
+    course_time_up.set_unk_320(0);
+    course_time_up.set_unk_324(0);
+    course_time_up.set_unk_328(0);
+    course_time_up.set_unk_329(0);
+    course_time_up.set_unk_32c(0);
+    course_time_up.set_unk_330(0);
+    platform::write_u32(course_time_up.state_mgr_addr() as usize, crate::platform::rel(0x807D_4450));
+    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
+    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_4480));
+    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_4498));
+    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x10, actor as u32);
+    platform::write_u32(actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x14, 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
-        actor + 0x34C,
-        actor + 0x338,
-        actor + 0x33C,
+        actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x18,
+        actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x4,
+        actor + DCourseTimeUp::OFFSET_STATE_MGR + 0x8,
         crate::platform::rel(0x8082_3850u32)
     );
-    platform::write_u8(actor + 0x378, 0);
-    platform::write_u32(actor + 0x334, crate::platform::rel(0x807D_4420));
+    course_time_up.set_unk_378(0);
+    platform::write_u32(course_time_up.state_mgr_addr() as usize, crate::platform::rel(0x807D_4420));
     actor
 }
 
@@ -199,21 +202,22 @@ pub unsafe fn fn_8060e680(element: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the archive/layout/pane names and the animation id are literal.
 pub unsafe fn fn_8060e840(actor: usize) -> bool {
-    let loaded = abi_call3!(0x800C_8CB0, actor + 0x74, crate::platform::rel(0x807D_4388u32), 0);
+    let course_time_up = DCourseTimeUp::at(actor);
+    let loaded = abi_call3!(0x800C_8CB0, actor + DCourseTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807D_4388u32), 0);
     if loaded != 0 {
         // observed: the vtable word is at +0x7C while `this` is +0x74.
-        let vtable = platform::read_u32(actor + 0x7C) as usize;
+        let vtable = course_time_up.layout().sub_vtable() as usize;
         let load_layout = platform::read_u32(vtable + 0x14) as usize;
-        abi_call3!(load_layout, actor + 0x74, crate::platform::rel(0x807D_43A8u32), 0);
+        abi_call3!(load_layout, actor + DCourseTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807D_43A8u32), 0);
         // unknown: 0x800C8FB0 binds the `timeUp` layout animation.
-        abi_call3!(0x800C_8FB0, actor + 0x74, crate::platform::rel(0x807D_4354u32), 3);
+        abi_call3!(0x800C_8FB0, actor + DCourseTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807D_4354u32), 3);
         // unknown: 0x800C90F0 binds an animation group; 0x807C69E8 is shared.
-        abi_call4!(0x800C_90F0, actor + 0x74, crate::platform::rel(0x807D_436Cu32), crate::platform::rel(0x807C_69E8u32), 3);
+        abi_call4!(0x800C_90F0, actor + DCourseTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807D_436Cu32), crate::platform::rel(0x807C_69E8u32), 3);
         // unknown: 0x80007220 reads the current animation id.
-        let animation = abi_call1!(0x8000_7220, actor + 0x74);
-        platform::write_u32(actor + 0x370, animation);
+        let animation = abi_call1!(0x8000_7220, actor + DCourseTimeUp::OFFSET_LAYOUT);
+        course_time_up.set_banner_pane(animation);
         // unknown: 0x800C8EB0 binds the `T_timeUP_00` text pane.
-        abi_call4!(0x800C_8EB0, actor + 0x74, crate::platform::rel(0x807D_4384u32), actor + 0x374, 1);
+        abi_call4!(0x800C_8EB0, actor + DCourseTimeUp::OFFSET_LAYOUT, crate::platform::rel(0x807D_4384u32), actor + 0x374, 1);
     }
     loaded != 0
 }
@@ -284,27 +288,28 @@ pub unsafe fn fn_8060e900(this: u32) -> u32 {
 /// index 3 (matrix W slot) is never written in the export and starts as zero
 /// here, and the `0x800B37E0` post-processing is `// unknown:`.
 pub unsafe fn fn_8060ea50(actor: usize) {
-    let model = platform::read_u32(actor + 0x374) as usize;
+    let course_time_up = DCourseTimeUp::at(actor);
+    let model = course_time_up.unk_374() as usize;
     let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
-    record[0] = platform::read_u32(model + 0x90);
-    record[1] = platform::read_u32(model + 0xA0);
+    record[0] = LytPane::at(model as usize).glb_mtx_03().to_bits();
+    record[1] = LytPane::at(model as usize).glb_mtx_13().to_bits();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_69F4));
     // observed: index 3 is the untouched matrix W slot.
-    record[4] = platform::read_u32(model + 0x84);
-    record[5] = platform::read_u32(model + 0x88);
-    record[6] = platform::read_u32(model + 0x8C);
+    record[4] = LytPane::at(model as usize).glb_mtx_00().to_bits();
+    record[5] = LytPane::at(model as usize).glb_mtx_01().to_bits();
+    record[6] = LytPane::at(model as usize).glb_mtx_02().to_bits();
     record[7] = record[0];
-    record[8] = platform::read_u32(model + 0x94);
-    record[9] = platform::read_u32(model + 0x98);
-    record[10] = platform::read_u32(model + 0x9C);
+    record[8] = LytPane::at(model as usize).glb_mtx_10().to_bits();
+    record[9] = LytPane::at(model as usize).glb_mtx_11().to_bits();
+    record[10] = LytPane::at(model as usize).glb_mtx_12().to_bits();
     record[11] = record[1];
-    record[12] = platform::read_u32(model + 0xA4);
-    record[13] = platform::read_u32(model + 0xA8);
-    record[14] = platform::read_u32(model + 0xAC);
-    record[15] = platform::read_u32(model + 0xB0);
+    record[12] = LytPane::at(model as usize).glb_mtx_20().to_bits();
+    record[13] = LytPane::at(model as usize).glb_mtx_21().to_bits();
+    record[14] = LytPane::at(model as usize).glb_mtx_22().to_bits();
+    record[15] = LytPane::at(model as usize).glb_mtx_23().to_bits();
     // unknown: 0x800B37E0 post-processes the transform record.
     abi_call2!(0x800B_37E0, record.as_mut_ptr() as u32, 0);
-    let interface = platform::read_u32(actor + 0x20C) as usize;
+    let interface = course_time_up.unk_20c() as usize;
     abi_call6!(
         platform::read_u32(interface + 0xA0) as usize,
         actor + 0x20C,
@@ -343,24 +348,25 @@ pub unsafe fn fn_8060ea50(actor: usize) {
 /// `0x800CDC60` token source is `// unknown:` (same helper as the wave-53
 /// digit renderer).
 pub unsafe fn fn_8060eb50(actor: usize) {
-    platform::write_u32(actor + 0x380, 0x50);
-    platform::write_u8(actor + 0x37A, 0);
+    let course_time_up = DCourseTimeUp::at(actor);
+    course_time_up.set_countdown_limit(0x50);
+    course_time_up.set_unk_37a(0);
     // observed: decimal 900 in the export is the override word at +0x384.
-    if platform::read_i32(actor + 0x384) != 0 {
-        platform::write_u32(actor + 0x380, platform::read_u32(actor + 0x384));
+    if (course_time_up.unk_384() as i32) != 0 {
+        course_time_up.set_countdown_limit(course_time_up.unk_384());
     }
     // unknown: 0x800CDC60 returns the scene text token.
     let token = call0_ret(0x800C_DC60);
     // unknown: 0x800C9A60 starts a pane animation (id 0x66, speed 0x15).
     abi_call5!(
         0x800C_9A60,
-        platform::read_u32(actor + 0x374),
+        course_time_up.unk_374(),
         token,
         0x66,
         0x15,
         0
     );
-    vmethod1(actor + 0x334, 0x18, crate::platform::rel(0x8082_3890));
+    vmethod1(actor + DCourseTimeUp::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3890));
 }
 
 /// Hides the time-up banner and shows its base pane.
@@ -386,11 +392,12 @@ pub unsafe fn fn_8060eb50(actor: usize) {
 /// # Confidence
 /// high - the two layout calls and the bit change are literal.
 pub unsafe fn fn_8060ec00(actor: usize) {
-    abi_call1!(0x800C_9500, actor + 0x74);
-    abi_call3!(0x800C_92F0, actor + 0x74, 0, 0);
-    let banner = platform::read_u32(actor + 0x370) as usize;
-    let visible = platform::read_u8(banner + 0xBB);
-    platform::write_u8(banner + 0xBB, visible & 0xFE | 1);
+    let course_time_up = DCourseTimeUp::at(actor);
+    abi_call1!(0x800C_9500, actor + DCourseTimeUp::OFFSET_LAYOUT);
+    abi_call3!(0x800C_92F0, actor + DCourseTimeUp::OFFSET_LAYOUT, 0, 0);
+    let banner = course_time_up.banner_pane() as usize;
+    let visible = LytPane::at(banner).flags_bb();
+    LytPane::at(banner).set_flags_bb(visible & 0xFE | 1);
 }
 
 /// Posts the time-up open event when its animation has finished.
@@ -415,8 +422,8 @@ pub unsafe fn fn_8060ec00(actor: usize) {
 /// # Confidence
 /// high - the query, the compare and the event are literal.
 pub unsafe fn fn_8060ec60(actor: usize) {
-    if abi_call2!(0x800C_9610, actor + 0x74, 0xFFFF_FFFF) == 0 {
-        vmethod1(actor + 0x334, 0x18, crate::platform::rel(0x8082_38D0));
+    if abi_call2!(0x800C_9610, actor + DCourseTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        vmethod1(actor + DCourseTimeUp::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_38D0));
     }
 }
 
@@ -442,8 +449,9 @@ pub unsafe fn fn_8060ec60(actor: usize) {
 /// # Confidence
 /// high - the flag and the store are literal.
 pub unsafe fn fn_8060ecd0(actor: usize) {
-    abi_call2!(0x800C_9380, actor + 0x74, 1);
-    platform::write_u32(actor + 0x37C, 0);
+    let course_time_up = DCourseTimeUp::at(actor);
+    abi_call2!(0x800C_9380, actor + DCourseTimeUp::OFFSET_LAYOUT, 1);
+    course_time_up.set_scroll_speed(0);
 }
 
 /// Starts the time-up exit animation.
@@ -468,8 +476,8 @@ pub unsafe fn fn_8060ecd0(actor: usize) {
 /// # Confidence
 /// high - the flag, the pane id and the frame are literal.
 pub unsafe fn fn_8060ed60(actor: usize) {
-    abi_call2!(0x800C_9490, actor + 0x74, 1);
-    abi_call3!(0x800C_92F0, actor + 0x74, 2, 0);
+    abi_call2!(0x800C_9490, actor + DCourseTimeUp::OFFSET_LAYOUT, 1);
+    abi_call3!(0x800C_92F0, actor + DCourseTimeUp::OFFSET_LAYOUT, 2, 0);
 }
 
 /// Posts the time-up close event when the exit animation has finished.
@@ -497,13 +505,14 @@ pub unsafe fn fn_8060ed60(actor: usize) {
 /// high - the guard, the two flag writes, the bit clear and the event are
 /// literal.
 pub unsafe fn fn_8060edb0(actor: usize) {
-    if abi_call2!(0x800C_9610, actor + 0x74, 0xFFFF_FFFF) == 0 {
-        platform::write_u8(actor + 0x379, 0);
-        let banner = platform::read_u32(actor + 0x370) as usize;
-        let visible = platform::read_u8(banner + 0xBB);
-        platform::write_u8(banner + 0xBB, visible & 0xFE);
-        platform::write_u8(actor + 0x37A, 1);
-        vmethod1(actor + 0x334, 0x18, crate::platform::rel(0x8082_3850));
+    let course_time_up = DCourseTimeUp::at(actor);
+    if abi_call2!(0x800C_9610, actor + DCourseTimeUp::OFFSET_LAYOUT, 0xFFFF_FFFF) == 0 {
+        course_time_up.set_unk_379(0);
+        let banner = course_time_up.banner_pane() as usize;
+        let visible = LytPane::at(banner).flags_bb();
+        LytPane::at(banner).set_flags_bb(visible & 0xFE);
+        course_time_up.set_unk_37a(1);
+        vmethod1(actor + DCourseTimeUp::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3850));
     }
 }
 

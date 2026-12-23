@@ -430,7 +430,7 @@ pub(crate) unsafe fn vcall1(this_arg: usize, slot: usize, arg: u32) -> u32 {
     platform::call2(entry, this_arg as u32, arg)
 }
 
-/// `true` when `value > 0` for the Ghidra idiom
+/// `true` when `value == 1`, the Ghidra idiom
 /// `countLeadingZeros(value - 1) >> 5 != 0`.
 #[inline]
 pub(crate) fn positive_test(value: u32) -> bool {

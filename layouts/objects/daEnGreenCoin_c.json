@@ -1,0 +1,50 @@
+{
+  "name": "daEnGreenCoin_c",
+  "base": "dEn_c",
+  "size": 1584,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
+    },
+    {
+      "offset": 1568,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_620"
+    },
+    {
+      "offset": 1570,
+      "size": 1,
+      "type": "i8",
+      "name": "unk_622"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_628"
+    }
+  ]
+}

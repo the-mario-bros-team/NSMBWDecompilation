@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaChengeBlock};
 
 
 /// Constructs a `daCastleLemmyThrowBall_c` actor (`0x3C0` bytes).
@@ -73,37 +75,37 @@ pub unsafe fn fn_80673da0() -> usize {
 /// the `0x80673F50` prototype are inferred.
 pub unsafe fn fn_806741e0(this: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
-    let first = platform::read_u32(this + 0x358) & platform::read_u32(masks);
-    let second = platform::read_u32(this + 0x35C) & platform::read_u32(masks + 4);
-    let changed = second != platform::read_u32(this + 0x39C)
-        || first != platform::read_u32(this + 0x398);
+    let first = platform::read_u32(this + DActor::OFFSET_UNK_358) & platform::read_u32(masks);
+    let second = DaChengeBlock::at(this).unk_35c() & platform::read_u32(masks + 4);
+    let changed = second != DaChengeBlock::at(this).unk_39c()
+        || first != DaChengeBlock::at(this).unk_398();
 
-    if platform::read_i32(this + 0x3A8) == 0 {
+    if DaChengeBlock::at(this).unk_3a8() == 0 {
         if changed {
             if second == 0 && first == 0 {
                 abi_call3!(crate::platform::rel(0x8067_3F50), this, 1, 0);
-                platform::write_u16(this + 0x3B8, 0);
+                DaChengeBlock::at(this).set_unk_3b8(0);
             } else {
                 abi_call3!(crate::platform::rel(0x8067_3F50), this, 0, 0);
-                platform::write_u16(this + 0x3B8, 1);
+                DaChengeBlock::at(this).set_unk_3b8(1);
             }
-            platform::write_u32(this + 0x39C, second);
-            platform::write_u32(this + 0x398, first);
-            if platform::read_u32(this + 0x3B0) != 0 {
+            DaChengeBlock::at(this).set_unk_39c(second);
+            DaChengeBlock::at(this).set_unk_398(first);
+            if DaChengeBlock::at(this).unk_3b0() != 0 {
                 abi_call1!(0x8016_2510, this);
             }
         }
     } else if changed {
         if second == 0 && first == 0 {
             abi_call3!(crate::platform::rel(0x8067_3F50), this, 0, 0);
-            platform::write_u16(this + 0x3B8, 0);
+            DaChengeBlock::at(this).set_unk_3b8(0);
         } else {
             abi_call3!(crate::platform::rel(0x8067_3F50), this, 1, 0);
-            platform::write_u16(this + 0x3B8, 1);
+            DaChengeBlock::at(this).set_unk_3b8(1);
         }
-        platform::write_u32(this + 0x39C, second);
-        platform::write_u32(this + 0x398, first);
-        if platform::read_u32(this + 0x3B0) != 0 {
+        DaChengeBlock::at(this).set_unk_39c(second);
+        DaChengeBlock::at(this).set_unk_398(first);
+        if DaChengeBlock::at(this).unk_3b0() != 0 {
             abi_call1!(0x8016_2510, this);
         }
     }
@@ -144,13 +146,13 @@ pub unsafe fn fn_806741e0(this: usize) {
 pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
     // observed: `fctiwz` of the position, then `rlwinm ...,0,16,27` (mask the
     // low four bits) before the loop. The y term is the negated position.
-    let x_base = (platform::read_f32(this + 0xAC) as i32) & !0xF;
-    let mut y = (-(platform::read_f32(this + 0xB0)) as i32) & !0xF;
-    let toggled = platform::read_u32(this + 0x3B4) != 2;
+    let x_base = (DBaseActor::at(this).pos().x() as i32) & !0xF;
+    let mut y = (-(DBaseActor::at(this).pos().y()) as i32) & !0xF;
+    let toggled = DaChengeBlock::at(this).unk_3b4() != 2;
     let mut row_toggle = if toggled { 1u32 } else { 0 };
     let mut cell_toggle = row_toggle;
     let burst = if flag != 0 {
-        platform::read_u16(crate::platform::rel(0x807C_91E8) + platform::read_u32(this + 0x3AC) as usize * 2)
+        platform::read_u16(crate::platform::rel(0x807C_91E8) + DaChengeBlock::at(this).unk_3ac() as usize * 2)
     } else {
         0
     };
@@ -158,10 +160,10 @@ pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
     let gfx = platform::read_u32(0x8042_9DD0);
 
     let mut row = 0u32;
-    while (row & 0xFFFF) < platform::read_u32(this + 0x3A4) {
+    while (row & 0xFFFF) < DaChengeBlock::at(this).unk_3a4() {
         let mut col = 0u32;
         let mut x = x_base;
-        while (col & 0xFFFF) < platform::read_u32(this + 0x3A0) {
+        while (col & 0xFFFF) < DaChengeBlock::at(this).unk_3a0() {
             if cell_toggle != 0 {
                 draw_screen_line(gfx, x, y, burst as u32);
                 if mode == 0 {
@@ -169,11 +171,11 @@ pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
                     // `xoris ...,0x8000`, so the conversion is signed.
                     let neg_y = 0u32.wrapping_sub((y as u16) as u32) as i32;
                     if flag == 0 {
-                        if platform::read_u32(this + 0x3AC) != 2 {
+                        if DaChengeBlock::at(this).unk_3ac() != 2 {
                             let vec = crate::platform::GuestLocal::new( [
                                 eight + (x as u16) as f32,
                                 (neg_y as f32) - eight,
-                                platform::read_f32(this + 0xB4),
+                                DBaseActor::at(this).pos().z(),
                             ]);
                             abi_call5!(
                                 0x8016_C890,
@@ -201,9 +203,9 @@ pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
                         let vec = crate::platform::GuestLocal::new( [
                             eight + (x as u16) as f32,
                             eight + neg_y as f32,
-                            platform::read_f32(this + 0xB4),
+                            DBaseActor::at(this).pos().z(),
                         ]);
-                        if platform::read_u32(this + 0x3AC) != 2 {
+                        if DaChengeBlock::at(this).unk_3ac() != 2 {
                             abi_call5!(
                                 0x8016_C890,
                                 crate::platform::rel(0x807E_AA14u32),
@@ -216,13 +218,13 @@ pub unsafe fn fn_80673f50(this: usize, flag: usize, mode: i32) {
                     }
                 }
             }
-            if platform::read_u32(this + 0x3B4) != 0 {
+            if DaChengeBlock::at(this).unk_3b4() != 0 {
                 cell_toggle ^= 1;
             }
             x += 0x10;
             col += 1;
         }
-        if platform::read_u32(this + 0x3B4) != 0 {
+        if DaChengeBlock::at(this).unk_3b4() != 0 {
             row_toggle ^= 1;
             cell_toggle = row_toggle;
         }

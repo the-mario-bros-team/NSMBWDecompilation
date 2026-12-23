@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DActorState, DaItemKey};
 
 
 /// Runs the class update tail and, when the impact probe hit, emits the
@@ -53,7 +55,7 @@ pub unsafe fn fn_80696ea0(this: usize) {
             ((-crate::game::layouts::DaItemKey::at(this as usize).unk_434()) as i32 as u32) & 0xFFFF,
             crate::game::layouts::DActor::at(this as usize).layer() as u32
         );
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_B3A0));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B3A0));
     }
 }
 
@@ -93,7 +95,7 @@ pub unsafe fn fn_80696f70(this: usize) {
     if crate::game::layouts::DBaseActor::at(this as usize).speed().y() <= limit {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9FA4)));
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(limit);
-        vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_B3E0));
+        vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B3E0));
     }
 }
 
@@ -138,9 +140,9 @@ pub unsafe fn fn_80696d50(actor: usize) {
         crate::platform::rel(0x807F_0AACu32),
         crate::platform::rel(0x807F_0A94u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaItemKey::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_0AACu32));
+    let model = abi_call2!(0x8023_9E30, actor + DaItemKey::OFFSET_UNK_3EC, crate::platform::rel(0x807F_0AACu32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -201,7 +203,7 @@ pub unsafe fn fn_806969b0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_0AB8));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaItemKey::at(actor).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
     }
     actor
@@ -266,8 +268,8 @@ pub unsafe fn fn_80697550(object: usize, free: i32) -> usize {
 /// with the extra `+0x443` flag store; the independent `probe != 0` arm and the
 /// `0x8000` mask are literal.
 pub unsafe fn fn_80696e00(this: usize) {
-    let probe = abi_call1!(0x8006_DB30, this + 0x1EC);
-    let hit = abi_call4!(0x800D_9940, this + 0x2DC, probe, 0, 0);
+    let probe = abi_call1!(0x8006_DB30, this + DActor::OFFSET_BC);
+    let hit = abi_call4!(0x800D_9940, this + DActor::OFFSET_RC, probe, 0, 0);
 
     if hit != 0 {
         crate::game::layouts::DaItemKey::at(this as usize).set_unk_443(1);
@@ -303,59 +305,9 @@ pub unsafe fn fn_80696e00(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80697670` at `0x80697670` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80697670_FUN_80697670.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80697670(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806976a0` at `0x806976A0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806976a0_FUN_806976a0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

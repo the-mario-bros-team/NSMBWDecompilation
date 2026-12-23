@@ -1,0 +1,115 @@
+{
+  "name": "daEnWoodBox_c",
+  "base": "daEnBlockMain_c",
+  "size": 1864,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20c"
+    },
+    {
+      "offset": 528,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_210"
+    },
+    {
+      "offset": 532,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_214"
+    },
+    {
+      "offset": 716,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2cc"
+    },
+    {
+      "offset": 1716,
+      "size": 4,
+      "type": "u32",
+      "name": "model_handle",
+      "note": "fn_80b292d0 and fn_80b29390 store the 0x800DF180 model result there"
+    },
+    {
+      "offset": 1788,
+      "size": 4,
+      "type": "f32",
+      "name": "pivot_length",
+      "note": "fn_80b28f90 multiplies it by a constant to get the pivot offset"
+    },
+    {
+      "offset": 1796,
+      "size": 4,
+      "type": "f32",
+      "name": "stored_speed_x",
+      "note": "fn_80b299a0 moves it into speed x, then clears it"
+    },
+    {
+      "offset": 1808,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_710"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "f32",
+      "name": "effect_lift",
+      "note": "fn_80b29450 adds it to the effect position y"
+    },
+    {
+      "offset": 1828,
+      "size": 4,
+      "type": "u32",
+      "name": "contact_flag",
+      "note": "fn_80b297a0 stores the 0x80072BC0 result (0 or 1) here; fn_80b29910 clears it and sets it on a probe hit"
+    },
+    {
+      "offset": 1832,
+      "size": 4,
+      "type": "u32",
+      "name": "lift_armed",
+      "note": "fn_80b29910 and fn_80b297a0 set it to 1 when the 0x80072BC0 probe returns 0; fn_80b297a0 branches on it"
+    },
+    {
+      "offset": 1836,
+      "size": 4,
+      "type": "i32",
+      "name": "hit_state",
+      "note": "fn_80b29450 dispatches on 9, 0x0E and 10 and indexes the state table by it"
+    },
+    {
+      "offset": 1840,
+      "size": 4,
+      "type": "u32",
+      "name": "variant",
+      "note": "fn_80b292d0 indexes the name table with it; fn_80b29450 picks the 0.5 scale block when it is 0"
+    },
+    {
+      "offset": 1844,
+      "size": 4,
+      "type": "u32",
+      "name": "break_latch",
+      "note": "fn_80b29450 returns early when it is 1; fn_80b297a0 picks effect 0x280 over 0x27E when it is 1"
+    },
+    {
+      "offset": 1848,
+      "size": 4,
+      "type": "u32",
+      "name": "disarm_flag",
+      "note": "fn_80b29910 clears 0x728 instead of arming when it is nonzero"
+    },
+    {
+      "offset": 1854,
+      "size": 1,
+      "type": "u8",
+      "name": "shutdown_flag",
+      "note": "fn_80b29450 calls 0x80162510 and returns early when it is nonzero"
+    }
+  ]
+}

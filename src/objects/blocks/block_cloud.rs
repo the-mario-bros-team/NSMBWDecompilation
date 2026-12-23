@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActorMultiState, DBaseActor};
+use crate::game::layouts::{DaEnBlockCloud, DaEnBlockMain, FBase};
 
 
 /// Runs the impact step and the `+0x6B8` holder slot.
@@ -160,12 +162,12 @@ pub unsafe fn fn_80a1f510() -> u32 {
 /// high - the position arithmetic, both holder calls and the retire gate are
 /// literal.
 pub unsafe fn fn_80a1f760(this: usize) -> u32 {
-    w131_vt(this + 0x394, 0x10);
-    write_f32(this + 0xB0, read_f32(this + 0x78C) + read_f32(this + 0x61C));
+    w131_vt(this + DActorMultiState::OFFSET_STATE_MGR, 0x10);
+    write_f32(this + DBaseActor::OFFSET_POS + 4, DaEnBlockCloud::at(this).base_y() + DaEnBlockCloud::at(this).y_offset());
     call1(W133_FN_8007FDA0, (this + 0x534) as u32);
     call1(W133_FN_800217B0, this as u32);
 
-    let object = w133_vt0_ret(this + 0x394, 0x28) as usize;
+    let object = w133_vt0_ret(this + DActorMultiState::OFFSET_STATE_MGR, 0x28) as usize;
     if w133_vt1_ret(object, 0x14, crate::platform::rel(W133_TOKEN_80B6F7D8)) != 0 {
         call2(W133_FN_80064F50, this as u32, 0);
     }
@@ -210,9 +212,9 @@ pub unsafe fn fn_80a1f950(this: usize) {
         crate::platform::rel(W133_STR_BLOCK_CLOUD),
         crate::platform::rel(W133_STR_G3D_BLOCK_CLOUD),
     );
-    platform::write_u32(this + 0x6B4, model);
+    DaEnBlockCloud::at(this).set_resource(model);
 
-    let node = call2(W132_FN_80239E30, (this + 0x6B4) as u32, crate::platform::rel(W133_STR_BLOCK_CLOUD));
+    let node = call2(W132_FN_80239E30, (this + DaEnBlockCloud::OFFSET_RESOURCE) as u32, crate::platform::rel(W133_STR_BLOCK_CLOUD));
     let mut node_slot = crate::platform::GuestLocal::new( [node]);
     call6(
         W132_FN_80169D90,
@@ -225,7 +227,7 @@ pub unsafe fn fn_80a1f950(this: usize) {
     );
     call1(W132_FN_80064BF0, (this + 0x6B8) as u32);
 
-    let clip = call2(W132_FN_8023A0B0, (this + 0x6B4) as u32, crate::platform::rel(W133_STR_WAIT));
+    let clip = call2(W132_FN_8023A0B0, (this + DaEnBlockCloud::OFFSET_RESOURCE) as u32, crate::platform::rel(W133_STR_WAIT));
     let mut node_and_clip = crate::platform::GuestLocal::new( [node, clip]);
     let pair_ptr = node_and_clip.as_mut_ptr();
     call5(
@@ -283,7 +285,7 @@ pub unsafe fn fn_80a1f950(this: usize) {
 /// two mode bytes and of the splash nibbles are inferred from the sibling
 /// handlers.
 pub unsafe fn fn_80a1fa70(this: usize) {
-    let object = w133_vt0_ret(this + 0x394, 0x28) as usize;
+    let object = w133_vt0_ret(this + DActorMultiState::OFFSET_STATE_MGR, 0x28) as usize;
     if w133_vt1_ret(object, 0x14, crate::platform::rel(W133_TOKEN_80B6F7D8)) == 0 {
         return;
     }
@@ -294,12 +296,12 @@ pub unsafe fn fn_80a1fa70(this: usize) {
 
     if mode == 1 {
         w130_state_call(this, W133_WORD_80352AF4 as u32);
-        platform::write_u8(this + 0x68A, 2);
-        platform::write_u8(this + 0x689, 0);
+        DaEnBlockMain::at(this).set_foot_flags(2);
+        DaEnBlockMain::at(this).set_unk_689(0);
     } else {
         w130_state_call(this, W133_WORD_80352B34 as u32);
-        platform::write_u8(this + 0x68A, 1);
-        platform::write_u8(this + 0x689, 1);
+        DaEnBlockMain::at(this).set_foot_flags(1);
+        DaEnBlockMain::at(this).set_unk_689(1);
     }
 
     call5(
@@ -312,7 +314,7 @@ pub unsafe fn fn_80a1fa70(this: usize) {
     );
 
     let mut sound = crate::platform::GuestLocal::new( [0u32; 3]);
-    call2(W132_FN_8006A4B0, sound.as_mut_ptr() as u32, (this + 0xAC) as u32);
+    call2(W132_FN_8006A4B0, sound.as_mut_ptr() as u32, (this + DBaseActor::OFFSET_POS) as u32);
     call4(
         W133_FN_80198C30,
         platform::read_u32(W133_PTR_80429D60),
@@ -329,22 +331,22 @@ pub unsafe fn fn_80a1fa70(this: usize) {
         (this + 0x788) as u32,
         player_byte,
         0,
-        platform::read_u32(this + 0x7A8),
+        DaEnBlockCloud::at(this).unk_7a8(),
     );
-    platform::write_u32(this + 0x7AC, 4);
+    DaEnBlockCloud::at(this).set_unk_7ac(4);
 
     // observed: `r1 + 0x10`, which 0x80A933E0 hands to 0x80064610; it keeps
     // the address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x10, [0f32; 3]);
-    position[0] = read_f32(this + 0xAC);
-    position[1] = read_f32(this + 0xB0);
-    position[2] = read_f32(this + 0xB4);
+    position[0] = DBaseActor::at(this).pos().x();
+    position[1] = DBaseActor::at(this).pos().y();
+    position[2] = DBaseActor::at(this).pos().z();
     // observed: the z slot is replaced by the single-precision height probe,
     // then y is raised by 8.0.
     position[2] = call1_ret_f32(W133_FN_80068BC0, platform::read_u32(W133_PTR_80429D48));
     position[1] += read_f32(crate::platform::rel(W133_DAT_80B2B704));
 
-    let flags = platform::read_u32(this + 4);
+    let flags = FBase::at(this).params();
     call3(
         crate::platform::rel(W133_FN_80A933E0),
         position.as_mut_ptr() as u32,

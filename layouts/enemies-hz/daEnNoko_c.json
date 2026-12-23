@@ -1,0 +1,254 @@
+{
+  "name": "daEnNoko_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "ResFile",
+      "name": "alt_res_file",
+      "note": "fn_80ad0eb0 passes this+0x544 as the ResFile receiver of GetResAnmChr (0x8023A0B0)"
+    },
+    {
+      "offset": 1352,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "alt_model",
+      "note": "fn_80ad0eb0 uses it as the mdl receiver of mdl_c::setAnm (0x80169F80); size is the gap to 0x588"
+    },
+    {
+      "offset": 1416,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "alt_anm",
+      "note": "fn_80ad1490 calls fanm_c::setFrame on it (0x80168FE0); fn_80ad0eb0 passes it as the banm argument; size is the gap to 0x5C0 (unproven)"
+    },
+    {
+      "offset": 1520,
+      "size": 36,
+      "type": "sCcDatNewF",
+      "name": "cc_dat",
+      "note": "fn_80acf950 fills +0x5F0..+0x610 then passes &this+0x5F0 to dCc_c::set (0x8008C440)"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_614"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_618"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_61c"
+    },
+    {
+      "offset": 1568,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_620"
+    },
+    {
+      "offset": 1572,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_624"
+    },
+    {
+      "offset": 1576,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_628"
+    },
+    {
+      "offset": 1580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_62c"
+    },
+    {
+      "offset": 1584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_630"
+    },
+    {
+      "offset": 1588,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_634"
+    },
+    {
+      "offset": 1592,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_638"
+    },
+    {
+      "offset": 1596,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_63c"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "mode_flag",
+      "note": "set to 1 in fn_80ad10a0; zero picks the draw-only path in fn_80ad0070; used as a 0/1 table index in fn_80ad0ab0"
+    },
+    {
+      "offset": 2012,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "constructor 0x80069020 in fn_80acf800; createFrmHeap 0x800690C0 and adjustFrmHeap 0x800690E0 in fn_80acfc20; size is the gap to 0x7F8"
+    },
+    {
+      "offset": 2040,
+      "size": 4,
+      "type": "ResFile",
+      "name": "model_file",
+      "note": "value stored from dRes_c::getRes in fn_80acfc20; its address is the receiver of GetResMdl, GetResAnmChr and GetResAnmTexPat"
+    },
+    {
+      "offset": 2044,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "mdl_c::__ct in fn_80acf800; mdl_c::create in fn_80acfc20; its vtable is read in fn_80ad0070 and every walk/turn step; size is the gap to 0x83C"
+    },
+    {
+      "offset": 2108,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anm",
+      "note": "vtable constant stored in fn_80acf800; isStop test in fn_80ad1a50; setRate in fn_80ad0c90; banm argument of mdl_c::setAnm in fn_80ad0e40"
+    },
+    {
+      "offset": 2164,
+      "size": 4,
+      "type": "u32",
+      "name": "tex_clip",
+      "note": "written from GetResAnmTexPat (0x8023A200) in fn_80acfc20 and passed as the clip to 0x80166BD0 in the same function"
+    },
+    {
+      "offset": 2168,
+      "size": 4,
+      "type": "anmTexPat_c:0xC",
+      "name": "tex_anm",
+      "note": "create (0x80166830) and setAnm/setFrame/setRate in fn_80acfc20 and fn_80acf950; size is the gap to 0x884 (unproven)"
+    },
+    {
+      "offset": 2180,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "tex_allocator",
+      "note": "mAllocator::__ct (0x8016A5E0) in fn_80acf800; size is the gap to 0x8A0 (unproven)"
+    },
+    {
+      "offset": 2212,
+      "size": 4,
+      "type": "u32",
+      "name": "hit_latch",
+      "note": "set to 1 in fn_80ad0c90 on the hit path; not read in this file"
+    },
+    {
+      "offset": 2216,
+      "size": 2,
+      "type": "i16",
+      "name": "side_angle",
+      "note": "negated in fn_80ad0690; chaseAngle target and angle words in fn_80ad0a90 and fn_80ad0690"
+    },
+    {
+      "offset": 2218,
+      "size": 1,
+      "type": "u8",
+      "name": "variant",
+      "note": "set from bit 0 of the spawn word in fn_80acf950; compared with 1 in fn_80ad1240"
+    },
+    {
+      "offset": 2220,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_x",
+      "note": "copy of the +0xAC position made in fn_80acf950"
+    },
+    {
+      "offset": 2224,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_y",
+      "note": "copy of the +0xB0 position made in fn_80acf950"
+    },
+    {
+      "offset": 2228,
+      "size": 4,
+      "type": "f32",
+      "name": "spawn_z",
+      "note": "copy of the +0xB4 position made in fn_80acf950"
+    },
+    {
+      "offset": 2232,
+      "size": 4,
+      "type": "f32",
+      "name": "saved_speed_x",
+      "note": "fn_80ad0c90 copies the base forward speed here before zeroing it"
+    },
+    {
+      "offset": 2244,
+      "size": 4,
+      "type": "f32",
+      "name": "surface_height",
+      "note": "read in fn_80ad0920 (height = this + offset); set in fn_80acf950 to 16 times a 4-bit counter phase"
+    },
+    {
+      "offset": 2248,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8c8"
+    },
+    {
+      "offset": 2252,
+      "size": 4,
+      "type": "i32",
+      "name": "turn_steps",
+      "note": "set to 3 in fn_80ad19c0 and 4 in fn_80ad1b20; decremented in fn_80ad1a50 and fn_80ad1bb0"
+    },
+    {
+      "offset": 2256,
+      "size": 2,
+      "type": "i16",
+      "name": "turn_step",
+      "note": "|angle| divided by turn_steps, written in fn_80ad19c0 and fn_80ad1b20; chase step in fn_80ad1a50 and fn_80ad1bb0"
+    },
+    {
+      "offset": 2260,
+      "size": 4,
+      "type": "i32",
+      "name": "clip_index",
+      "note": "read in fn_80ad19c0 to index the walk clip name table at PTR_BGM_WALK_A"
+    },
+    {
+      "offset": 2264,
+      "size": 312,
+      "type": "EGG_Effect",
+      "name": "effect",
+      "note": "EGG::Effect::__ct on this+0x8D8 in fn_80acf800; spawn slot +0xA0 called in fn_80ad0240; size is the gap to 0xA10"
+    },
+    {
+      "offset": 2576,
+      "size": 8,
+      "type": "callback_c",
+      "name": "model_callback",
+      "note": "passed to mdl_c::setCallback (0x8016A000) in fn_80acf950; its back pointer at +0xA14 is set to the actor in fn_80acf800"
+    }
+  ]
+}

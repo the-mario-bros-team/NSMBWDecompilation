@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaEnItemIvy, FBase};
 
 
 /// Runs the `0x27B` effect at the actor position and arms the attach timer.
@@ -35,7 +37,7 @@ pub unsafe fn fn_80a8b370(actor: usize) {
     call2(
         FN_8006A4B0,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        (actor + DBaseActor::OFFSET_POS) as u32,
     );
     call4(
         FN_80198C30,
@@ -44,8 +46,8 @@ pub unsafe fn fn_80a8b370(actor: usize) {
         position.as_mut_ptr() as u32,
         0,
     );
-    platform::write_u32(actor + 0x6F4, 1);
-    platform::write_u32(actor + 0x6F8, 0x10);
+    DaEnItemIvy::at(actor).set_unk_6f4(1);
+    DaEnItemIvy::at(actor).set_unk_6f8(0x10);
 }
 
 /// Per-frame handler: animation updates, rate step, floor re-test and state
@@ -75,26 +77,26 @@ pub unsafe fn fn_80a8b370(actor: usize) {
 /// high - every call and the two timer paths are explicit; the export omits
 /// the receiver of the first virtual call, `r3` still carries `+0x54C`.
 pub unsafe fn fn_80a8b3f0(actor: usize) {
-    if platform::read_u32(actor + 0x6F8) != 0 {
-        platform::write_u32(actor + 0x6F8, platform::read_u32(actor + 0x6F8) - 1);
+    if DaEnItemIvy::at(actor).unk_6f8() != 0 {
+        platform::write_u32(actor + DaEnItemIvy::OFFSET_UNK_6F8, DaEnItemIvy::at(actor).unk_6f8() - 1);
     }
 
-    let animation_vtable = platform::read_u32(actor + 0x54C) as usize;
+    let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
     call1(
         platform::read_u32(animation_vtable + 0x1C) as usize,
-        (actor + 0x54C) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
     );
-    let sub_vtable = platform::read_u32(actor + 0x5C8) as usize;
+    let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
         platform::read_u32(sub_vtable + 0x14) as usize,
-        (actor + 0x5C8) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 
     fn_80a8b300(actor);
-    if platform::read_u32(actor + 0x6F8) == 0 {
+    if DaEnItemIvy::at(actor).unk_6f8() == 0 {
         if crate::platform::in_frame(crate::platform::rel(0x80A8_B230u32), || fn_80a8b230(actor)) == 0 {
-            platform::write_u32(actor + 0x6F4, 0);
-        } else if platform::read_u32(actor + 0x6F4) == 0 {
+            DaEnItemIvy::at(actor).set_unk_6f4(0);
+        } else if DaEnItemIvy::at(actor).unk_6f4() == 0 {
             switch_state(actor, crate::platform::rel(DESC_80B73C38));
         }
     }
@@ -132,16 +134,16 @@ pub unsafe fn fn_80a8b4d0(actor: usize) {
 
     let ticks = crate::platform::guest_fn!(FN_802DCC4C, fn(f32) -> u32)(frame);
     if (ticks & 0xF) != 0 {
-        let animation_vtable = platform::read_u32(actor + 0x54C) as usize;
+        let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
         call1(
             platform::read_u32(animation_vtable + 0x1C) as usize,
-            (actor + 0x54C) as u32,
+            (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
         );
     }
-    let sub_vtable = platform::read_u32(actor + 0x5C8) as usize;
+    let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
         platform::read_u32(sub_vtable + 0x14) as usize,
-        (actor + 0x5C8) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 }
 
@@ -164,15 +166,15 @@ pub unsafe fn fn_80a8b4d0(actor: usize) {
 /// # Confidence
 /// high - both calls and their receivers are explicit.
 pub unsafe fn fn_80a8b560(actor: usize) {
-    let animation_vtable = platform::read_u32(actor + 0x54C) as usize;
+    let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
     call1(
         platform::read_u32(animation_vtable + 0x1C) as usize,
-        (actor + 0x54C) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
     );
-    let sub_vtable = platform::read_u32(actor + 0x5C8) as usize;
+    let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
         platform::read_u32(sub_vtable + 0x14) as usize,
-        (actor + 0x5C8) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 }
 
@@ -269,36 +271,36 @@ pub unsafe fn fn_80a8a970() -> usize {
 /// high - every branch, constant and store is explicit; the stack vectors are
 /// modelled with the same word layout the export prints.
 pub unsafe fn fn_80a8aa90(actor: usize) -> u32 {
-    let setup = platform::read_u32(actor + 4);
+    let setup = FBase::at(actor).params();
     let variant = setup & 0xF;
-    platform::write_u32(actor + 0x6E8, variant);
-    platform::write_u32(actor + 0x6EC, (setup >> 4) & 0xF);
+    DaEnItemIvy::at(actor).set_unk_6e8(variant);
+    DaEnItemIvy::at(actor).set_unk_6ec((setup >> 4) & 0xF);
     if variant == 1 {
-        write_f32(actor + 0xB0, read_f32(actor + 0xB0) + read_f32(crate::platform::rel(DAT_80B2E744)));
+        write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2E744)));
     }
-    platform::write_u32(actor + 0x6E4, platform::read_u32(crate::platform::rel(DAT_80B2E748)));
-    platform::write_u16(actor + 0x100, 0);
-    platform::write_u16(actor + 0x102, 0);
-    platform::write_u16(actor + 0x104, 0);
+    DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E748))));
+    DBaseActor::at(actor).angle().set_x((0) as i16);
+    DBaseActor::at(actor).angle().set_y((0) as i16);
+    DBaseActor::at(actor).angle().set_z((0) as i16);
     crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || fn_80a8ae30(actor));
 
     // Seven words of probe scratch: words 0..3 are the near vector, words 4..6
     // a trailing zero used by the original stack layout.
     let mut probe = crate::platform::GuestLocal::new( [0u32; 7]);
-    if platform::read_u32(actor + 0x6E8) == 0 {
-        platform::write_u32(actor + 0x6F0, 0);
-        platform::write_u32(actor + 0x6E4, platform::read_u32(crate::platform::rel(DAT_80B2E74C)));
-        if platform::read_u32(actor + 0x6EC) == 3 {
-            platform::write_u16(actor + 0x104, 0x8000);
+    if DaEnItemIvy::at(actor).unk_6e8() == 0 {
+        DaEnItemIvy::at(actor).set_unk_6f0(0);
+        DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E74C))));
+        if DaEnItemIvy::at(actor).unk_6ec() == 3 {
+            DBaseActor::at(actor).angle().set_z((0x8000 as u16) as i16);
         }
         probe[1] = platform::read_u32(crate::platform::rel(DAT_80B2E74C));
         crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || fn_80a8acf0(actor));
         switch_state(actor, crate::platform::rel(DESC_80B73BF8));
     } else {
-        platform::write_u8(actor + 0x38E, platform::read_u8(actor + 0x38E) & 0xF7);
+        platform::write_u8(actor + DActor::OFFSET_EXEC_STOP_MASK, DActor::at(actor).exec_stop_mask() & 0xF7);
         switch_state(actor, crate::platform::rel(DESC_80B73C78));
         crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || fn_80a8acf0(actor));
-        probe[1] = (read_f32(actor + 0x6DC) - read_f32(actor + 0xB0)).to_bits();
+        probe[1] = (DaEnItemIvy::at(actor).unk_6dc() - DBaseActor::at(actor).pos().y()).to_bits();
     }
     probe[0] = platform::read_u32(crate::platform::rel(DAT_80B2E750));
     probe[2] = platform::read_u32(crate::platform::rel(DAT_80B2E754));
@@ -311,12 +313,12 @@ pub unsafe fn fn_80a8aa90(actor: usize) -> u32 {
         actor as u32,
         probe.as_mut_ptr() as u32,
         1,
-        platform::read_u8(actor + 0x38F) as u32,
+        DActor::at(actor).layer() as u32,
         extent.as_mut_ptr() as u32,
     );
 
-    platform::write_u32(actor + 0x6C0, 9);
-    platform::write_u32(actor + 0x6C4, 0xE000_0000);
+    DaEnItemIvy::at(actor).set_unk_6c0(9);
+    DaEnItemIvy::at(actor).set_unk_6c4(0xE000_0000);
     call1(FN_8007F900, (actor + 0x5F4) as u32);
     1
 }
@@ -377,20 +379,20 @@ pub unsafe fn fn_80a8acc0(actor: usize) -> u32 {
 /// 3x4 output are the translation by definition of `0x80168180`.
 pub unsafe fn fn_80a8acf0(actor: usize) {
     let mut position = [
-        platform::read_u32(actor + 0xAC),
-        platform::read_u32(actor + 0xB0),
-        platform::read_u32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x().to_bits(),
+        DBaseActor::at(actor).pos().y().to_bits(),
+        DBaseActor::at(actor).pos().z().to_bits(),
     ];
     let angles = [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        DBaseActor::at(actor).angle().x() as u16,
+        DBaseActor::at(actor).angle().y() as u16,
+        DBaseActor::at(actor).angle().z() as u16,
     ];
 
-    if platform::read_u32(actor + 0x6E8) == 0 {
+    if DaEnItemIvy::at(actor).unk_6e8() == 0 {
         let step = read_f32(crate::platform::rel(DAT_80B2E748));
         let y = f32::from_bits(position[1]);
-        position[1] = if platform::read_u32(actor + 0x6EC) == 3 {
+        position[1] = if DaEnItemIvy::at(actor).unk_6ec() == 3 {
             (y + step).to_bits()
         } else {
             (y - step).to_bits()
@@ -402,7 +404,7 @@ pub unsafe fn fn_80a8acf0(actor: usize) {
         f32::from_bits(position[0]) as f64,
         f32::from_bits(position[1]) as f64,
         f32::from_bits(position[2]) as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     // observed: the middle angle goes to 0x8016EDD0, the first to 0x8016ECB0
@@ -410,41 +412,41 @@ pub unsafe fn fn_80a8acf0(actor: usize) {
     let mut middle_angle = crate::platform::GuestLocal::new( [angles[1]]);
     call2(
         FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         middle_angle.as_mut_ptr() as u32,
     );
     let mut first_angle = crate::platform::GuestLocal::new( [angles[0]]);
     call2(
         FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         first_angle.as_mut_ptr() as u32,
     );
     let mut third_angle = crate::platform::GuestLocal::new( [angles[2]]);
     call2(
         FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(FN_8016A170, (actor + 0x54C) as u32, (actor + 0x7C) as u32);
+    call2(FN_8016A170, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
     let mut scale = crate::platform::GuestLocal::new( [platform::read_u32(crate::platform::rel(DAT_80B2E748)); 3]);
     call2(
         FN_8016A150,
-        (actor + 0x54C) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
         scale.as_mut_ptr() as u32,
     );
-    call2(FN_8016A1A0, (actor + 0x54C) as u32, 0);
+    call2(FN_8016A1A0, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, 0);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     call3(
         FN_80168180,
-        (actor + 0x54C) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
         0x1D,
         matrix.as_mut_ptr() as u32,
     );
-    platform::write_u32(actor + 0x6D8, matrix[3]);
-    platform::write_u32(actor + 0x6DC, matrix[7]);
-    platform::write_u32(actor + 0x6E0, matrix[11]);
+    DaEnItemIvy::at(actor).set_unk_6d8(matrix[3]);
+    DaEnItemIvy::at(actor).set_unk_6dc(f32::from_bits(matrix[7]));
+    DaEnItemIvy::at(actor).set_unk_6e0(matrix[11]);
 }
 
 /// Loads the `block_tsuta` model and both animation sets.
@@ -491,24 +493,24 @@ pub unsafe fn fn_80a8ae30(actor: usize) {
         crate::platform::rel(STR_BLOCK_TSUTA) as u32,
         crate::platform::rel(STR_G3D_BLOCK_TSUTA) as u32,
     );
-    platform::write_u32(actor + 0x548, resource);
+    DaEnItemIvy::at(actor).set_unk_548(resource);
 
-    let model = call2(FN_80239E30, (actor + 0x548) as u32, crate::platform::rel(STR_BLOCK_TSUTA) as u32);
+    let model = call2(FN_80239E30, (actor + DaEnItemIvy::OFFSET_UNK_548) as u32, crate::platform::rel(STR_BLOCK_TSUTA) as u32);
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     call6(
         FN_80169D90,
-        (actor + 0x54C) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
         model_slot.as_mut_ptr() as u32,
         (actor + 0x52C) as u32,
         0x224,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x54C) as u32);
+    call1(FN_80064BF0, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32);
 
-    if platform::read_u32(actor + 0x6E8) == 0 {
-        call2(FN_8016A000, (actor + 0x54C) as u32, (actor + 0x524) as u32);
-        let animation = call2(FN_8023A0B0, (actor + 0x548) as u32, crate::platform::rel(STR_UP_ANIM) as u32);
+    if DaEnItemIvy::at(actor).unk_6e8() == 0 {
+        call2(FN_8016A000, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, (actor + 0x524) as u32);
+        let animation = call2(FN_8023A0B0, (actor + DaEnItemIvy::OFFSET_UNK_548) as u32, crate::platform::rel(STR_UP_ANIM) as u32);
         let mut model_slot = crate::platform::GuestLocal::new( [model]);
         let mut animation_slot = crate::platform::GuestLocal::new( [animation]);
         call5(
@@ -523,20 +525,20 @@ pub unsafe fn fn_80a8ae30(actor: usize) {
         call4(
             FN_801651F0,
             (actor + 0x58C) as u32,
-            (actor + 0x54C) as u32,
+            (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
             clip.as_mut_ptr() as u32,
             1,
         );
         call3_f64(
             FN_80169F80,
             read_f32(crate::platform::rel(DAT_80B2E748)) as f64,
-            (actor + 0x54C) as u32,
+            (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
             (actor + 0x58C) as u32,
         );
     } else {
         let animation = call2(
             FN_8023A0B0,
-            (actor + 0x548) as u32,
+            (actor + DaEnItemIvy::OFFSET_UNK_548) as u32,
             crate::platform::rel(STR_WAIT_80B4EF00) as u32,
         );
         let mut model_slot = crate::platform::GuestLocal::new( [model]);
@@ -553,24 +555,24 @@ pub unsafe fn fn_80a8ae30(actor: usize) {
         call4(
             FN_801651F0,
             (actor + 0x58C) as u32,
-            (actor + 0x54C) as u32,
+            (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
             clip.as_mut_ptr() as u32,
             0,
         );
         call3_f64(
             FN_80169F80,
             read_f32(crate::platform::rel(DAT_80B2E748)) as f64,
-            (actor + 0x54C) as u32,
+            (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
             (actor + 0x58C) as u32,
         );
     }
 
-    let animation = call2(FN_8023A270, (actor + 0x548) as u32, crate::platform::rel(STR_UP_ANIM) as u32);
+    let animation = call2(FN_8023A270, (actor + DaEnItemIvy::OFFSET_UNK_548) as u32, crate::platform::rel(STR_UP_ANIM) as u32);
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     let mut animation_slot = crate::platform::GuestLocal::new( [animation]);
     call6(
         FN_80167420,
-        (actor + 0x5C8) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
         model_slot.as_mut_ptr() as u32,
         animation_slot.as_mut_ptr() as u32,
         (actor + 0x52C) as u32,
@@ -580,8 +582,8 @@ pub unsafe fn fn_80a8ae30(actor: usize) {
     let mut clip = crate::platform::GuestLocal::new( [animation]);
     call5(
         FN_80167800,
-        (actor + 0x5C8) as u32,
-        (actor + 0x54C) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
         clip.as_mut_ptr() as u32,
         0,
         0,
@@ -589,8 +591,8 @@ pub unsafe fn fn_80a8ae30(actor: usize) {
     call3_f64(
         FN_80169F80,
         read_f32(crate::platform::rel(DAT_80B2E748)) as f64,
-        (actor + 0x54C) as u32,
-        (actor + 0x5C8) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
+        (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
     call1(FN_800690E0, (actor + 0x52C) as u32);
 }
@@ -629,9 +631,9 @@ pub unsafe fn fn_80a8ae30(actor: usize) {
 /// `0x23` result are inferred from their use as side/blocked flags.
 pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + 0xAC),
-        ((read_f32(actor + 0x6DC) as f64 + dy) as f32).to_bits(),
-        platform::read_u32(actor + 0xB4),
+        DBaseActor::at(actor).pos().x().to_bits(),
+        ((DaEnItemIvy::at(actor).unk_6dc() as f64 + dy) as f32).to_bits(),
+        DBaseActor::at(actor).pos().z().to_bits(),
     ]);
 
     let player_index =
@@ -641,7 +643,7 @@ pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
         player = 0;
     }
 
-    let facing = platform::read_u8(actor + 0x349) as i8;
+    let facing = DActor::at(actor).unk_349() as i8;
     let side = call2(FN_8008E770, player as u32, probe.as_mut_ptr() as u32) as u8 as i8;
     if side != facing {
         return 1;
@@ -656,7 +658,7 @@ pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
         FN_80070BF0,
         x,
         y,
-        platform::read_u8(actor + 0x38F) as u32,
+        DActor::at(actor).layer() as u32,
     ) & 0xFF;
     if blocked != 0 {
         return 1;
@@ -700,8 +702,8 @@ pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
 /// # Confidence
 /// high - both threshold comparisons and all three probe offsets are explicit.
 pub unsafe fn fn_80a8b230(actor: usize) -> u32 {
-    let delta = read_f32(actor + 0x6DC) - read_f32(actor + 0xB0);
-    let reached = if platform::read_u32(actor + 0x6EC) == 3 {
+    let delta = DaEnItemIvy::at(actor).unk_6dc() - DBaseActor::at(actor).pos().y();
+    let reached = if DaEnItemIvy::at(actor).unk_6ec() == 3 {
         delta < read_f32(crate::platform::rel(DAT_80B2E750))
     } else {
         read_f32(crate::platform::rel(DAT_80B2E754)) < delta
@@ -710,13 +712,13 @@ pub unsafe fn fn_80a8b230(actor: usize) -> u32 {
         return 0;
     }
 
-    let probe = if platform::read_u32(actor + 0x6EC) == 3 {
+    let probe = if DaEnItemIvy::at(actor).unk_6ec() == 3 {
         crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E758)) as f64, actor))
     } else {
         crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E75C)) as f64, actor))
     };
     if probe != 0 {
-        platform::write_u32(actor + 0x6F0, 1);
+        DaEnItemIvy::at(actor).set_unk_6f0(1);
     }
     crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E74C)) as f64, actor))
 }
@@ -744,22 +746,22 @@ pub unsafe fn fn_80a8b230(actor: usize) -> u32 {
 /// # Confidence
 /// high - one branch, one constant and two clamps.
 pub unsafe fn fn_80a8b300(actor: usize) {
-    if platform::read_u32(actor + 0x6F0) != 0 {
-        let next = read_f32(actor + 0x6E4) - read_f32(crate::platform::rel(DAT_80B2E760));
-        write_f32(actor + 0x6E4, next);
+    if DaEnItemIvy::at(actor).unk_6f0() != 0 {
+        let next = DaEnItemIvy::at(actor).unk_6e4() - read_f32(crate::platform::rel(DAT_80B2E760));
+        DaEnItemIvy::at(actor).set_unk_6e4(next);
         if 0.0 < next {
             return;
         }
-        write_f32(actor + 0x6E4, read_f32(crate::platform::rel(DAT_80B2E74C)));
+        DaEnItemIvy::at(actor).set_unk_6e4(read_f32(crate::platform::rel(DAT_80B2E74C)));
         return;
     }
 
-    let next = read_f32(actor + 0x6E4) + read_f32(crate::platform::rel(DAT_80B2E760));
-    write_f32(actor + 0x6E4, next);
+    let next = DaEnItemIvy::at(actor).unk_6e4() + read_f32(crate::platform::rel(DAT_80B2E760));
+    DaEnItemIvy::at(actor).set_unk_6e4(next);
     if next < 1.0 {
         return;
     }
-    write_f32(actor + 0x6E4, read_f32(crate::platform::rel(DAT_80B2E748)));
+    DaEnItemIvy::at(actor).set_unk_6e4(read_f32(crate::platform::rel(DAT_80B2E748)));
 }
 
 /// Destructor: releases the collision object, the holders and the actor.
@@ -792,11 +794,11 @@ pub unsafe fn fn_80a8b300(actor: usize) {
 pub unsafe fn fn_80a8b5b0(actor: usize, mode: i32) -> usize {
     if actor != 0 {
         call2(FN_8007F810, (actor + 0x5F4) as u32, 0xFFFF_FFFF);
-        call2(FN_801676A0, (actor + 0x5C8) as u32, 0xFFFF_FFFF);
+        call2(FN_801676A0, (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32, 0xFFFF_FFFF);
         if actor + 0x58C != 0 {
             call2(FN_80168D80, (actor + 0x58C) as u32, 0);
         }
-        call2(FN_80169D20, (actor + 0x54C) as u32, 0xFFFF_FFFF);
+        call2(FN_80169D20, (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32, 0xFFFF_FFFF);
         call2(FN_80069060, (actor + 0x52C) as u32, 0xFFFF_FFFF);
         call2(FN_80095130, actor as u32, 0);
         if mode > 0 {
@@ -870,17 +872,17 @@ pub unsafe fn fn_80a8b8d0(state: usize, mode: i32) -> usize {
 /// `f1 < f0`) and `bclr 4,1` (return unless `f1 > f0`), and the callee's role
 /// is inferred from its disassembly.
 pub unsafe fn fn_80a8b0c0(this: usize) {
-    if platform::read_u32(this + 0x6E8) != 0 {
+    if DaEnItemIvy::at(this).unk_6e8() != 0 {
         return;
     }
 
     // observed: `fsubs f1,f2,f1` - target height minus current height.
-    let diff = read_f32(this + 0x6DC) - read_f32(this + 0xB0);
+    let diff = DaEnItemIvy::at(this).unk_6dc() - DBaseActor::at(this).pos().y();
     let limit = read_f32(crate::platform::rel(W139_DAT_80B2E74C));
 
     // observed: `bclr 4,0` (0x80A8B0F0) and `bclr 4,1` (0x80A8B118) branch when
     // the CR bit is CLEAR, i.e. they return on `diff >= limit` / `diff <= limit`.
-    let delta = if platform::read_u32(this + 0x6EC) == 3 {
+    let delta = if DaEnItemIvy::at(this).unk_6ec() == 3 {
         if !(diff < limit) {
             return;
         }

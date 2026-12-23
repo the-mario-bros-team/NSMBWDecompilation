@@ -7,6 +7,8 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DActorState, DaLiftRideHMove, FBase};
 
 
 /// Tears down the `+0x57C` motion block and the `+0x508` holder.
@@ -66,11 +68,11 @@ pub unsafe fn fn_806d4b50(actor: usize) {
     let masks = platform::read_u32(0x8042_A078) as usize;
     let input_a = platform::read_u32(masks + 4);
     let input_b = platform::read_u32(masks);
-    if (input_a & platform::read_u32(actor + 0x35C)) != 0
-        || (input_b & platform::read_u32(actor + 0x358)) != 0
+    if (input_a & DaLiftRideHMove::at(actor).unk_35c()) != 0
+        || (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) != 0
     {
         abi_call1!(0x800B_FF90, actor + 0x57C);
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D6D0));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D6D0));
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_588()));
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_58c().to_bits()));
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_590()));
@@ -129,10 +131,10 @@ pub unsafe fn fn_806d4c10(actor: usize) {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
         let input_b = platform::read_u32(masks);
-        if (input_a & platform::read_u32(actor + 0x35C)) == 0
-            && (input_b & platform::read_u32(actor + 0x358)) == 0
+        if (input_a & DaLiftRideHMove::at(actor).unk_35c()) == 0
+            && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
-            vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_D690));
+            vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D690));
             abi_call1!(crate::platform::rel(0x806D_4A20), actor);
         }
     }
@@ -168,7 +170,7 @@ pub unsafe fn fn_806d4c10(actor: usize) {
 pub unsafe fn fn_806d4d30(this: usize) {
     abi_call1!(0x8006_CDE0, this);
     // observed: 0x807CB66C = 16.0 and 0x807CB640 = 0.5.
-    let steps = ((platform::read_u32(this + 4) & 0xF) + 1) as f32;
+    let steps = ((FBase::at(this).params() & 0xF) + 1) as f32;
     crate::game::layouts::DaLiftRideHMove::at(this as usize).set_unk_58c(crate::game::layouts::DaLiftRideHMove::at(this as usize).unk_58c() + crate::game::layouts::DBaseActor::at(this as usize).speed().y());
     let reach = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + 0.5 * (16.0 * steps);
     let slot = ptr_at(ptr_at(this + 0x60) + 0xE0);
@@ -260,10 +262,10 @@ pub unsafe fn fn_806d44b0() -> usize {
         // r3 still holds the new object, which is what the sibling
         // constructors in this file pass.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u8(actor + 0x3D0, 0);
+        DaLiftRideHMove::at(actor).set_unk_3d0(0);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_AE94));
         abi_call1!(0x8006_9020, actor + 0x3D4);
-        platform::write_u32(actor + 0x3F0, 0);
+        DaLiftRideHMove::at(actor).set_unk_3f0(0);
         abi_call5!(
             0x802D_C9A0,
             actor + 0x3F4,
@@ -343,59 +345,9 @@ pub unsafe fn fn_806d4a20(this: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806d5230` at `0x806D5230` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d5230_FUN_806d5230.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806d5230(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806d5260` at `0x806D5260` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806d5260_FUN_806d5260.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

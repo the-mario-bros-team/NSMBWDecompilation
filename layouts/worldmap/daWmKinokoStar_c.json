@@ -1,0 +1,14 @@
+{
+  "name": "daWmKinokoStar_c",
+  "base": "daWmKinokoBase_c",
+  "size": 660,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 656,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_290"
+    }
+  ]
+}

@@ -1,11 +1,25 @@
-//! `daWmPeach_c`: 7 functions.
+//! `daWmPeach_c`: Princess Peach on the world map, 7 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807769f0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmPeach`] view of guest memory
+//! (`layouts/worldmap/daWmPeach_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmPeach};
+
+/// `"peach"`
+const STR_PEACH: usize = 0x8081_74B0;
+/// `"g3d/peach.brres"`
+const STR_G3D_PEACH_BRRES: usize = 0x8081_74A0;
+/// `daWmPeach_c`'s vtable.
+const VTABLE: u32 = 0x8081_74B8;
 
 
 /// Constructs a course-side actor in caller-provided storage.
@@ -36,15 +50,16 @@ use crate::game::bases::*;
 /// literal. The `r4` descriptor is still live at the `0x80069020` call, so it
 /// is forwarded exactly as the sibling constructor [`fn_807760b0`] does.
 pub unsafe fn fn_80776750(actor: usize) -> usize {
+    let peach = DaWmPeach::at(actor);
     // observed: 0x800F5FD0 is the shared actor base constructor; Ghidra loses
     // its `this` argument, so the actor is passed explicitly.
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_74B8));
-    abi_call2!(0x8006_9020, actor + 0x184, crate::platform::rel(0x8081_74B8u32));
-    platform::write_u32(actor + 0x1A0, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x1A4);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    platform::write_u32(actor + DaWmPeach::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call2!(D_HEAP_ALLOCATOR_CT, actor + 0x184, crate::platform::rel(VTABLE));
+    peach.set_unk_1a0(0);
+    abi_call1!(MDL_CT, peach.model_addr());
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         actor + 0x1E4,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
@@ -85,26 +100,27 @@ pub unsafe fn fn_80776750(actor: usize) -> usize {
 /// # Confidence
 /// high - every address, pool size and loop bound is literal.
 pub unsafe fn fn_807769f0(this: usize) {
+    let peach = DaWmPeach::at(this);
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         this + 0x184,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let archive = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_74B0u32),
-        crate::platform::rel(0x8081_74A0u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_PEACH),
+        crate::platform::rel(STR_G3D_PEACH_BRRES)
     );
-    platform::write_u32(this + 0x1A0, archive);
-    let model = abi_call2!(0x8023_9E30, this + 0x1A0, crate::platform::rel(0x8081_74B0u32));
+    peach.set_unk_1a0(archive);
+    let model = abi_call2!(RES_FILE_GET_RES_MDL, this + 0x1A0, crate::platform::rel(STR_PEACH));
     let mut model_word = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
-        0x8016_9D90,
-        this + 0x1A4,
+        MDL_CREATE,
+        peach.model_addr(),
         model_word.as_mut_ptr() as u32,
         this + 0x184,
         0x20,
@@ -113,12 +129,12 @@ pub unsafe fn fn_807769f0(this: usize) {
     );
     for index in 0..2usize {
         let name = platform::read_u32(crate::platform::rel(0x8081_7488) + index * 4);
-        let pane = abi_call2!(0x8023_A0B0, this + 0x1A0, name);
+        let pane = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1A0, name);
         let mut model_arg = crate::platform::GuestLocal::new( [model]);
         let mut pane_arg = crate::platform::GuestLocal::new( [pane]);
         let record = this + 0x1E4 + index * 0x38;
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             record,
             model_arg.as_mut_ptr() as u32,
             pane_arg.as_mut_ptr() as u32,
@@ -127,20 +143,20 @@ pub unsafe fn fn_807769f0(this: usize) {
         );
         platform::write_u8(record + 0x34, platform::read_u8(crate::platform::rel(0x807C_F4B8) + index));
         call_f32_u32(
-            0x8016_80E0,
+            BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4C0)),
             record as u32,
         );
         call_f32_u32(
-            0x8016_8FE0,
+            FANM_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_F4C0)),
             record as u32,
         );
     }
     vmethod1(this + 0x1A4, 0x18, (this + 0x1E4) as u32);
     crate::platform::in_frame(crate::platform::rel(0x8077_6B50u32), || fn_80776b50(this));
-    abi_call1!(0x800F_2A30, this + 0x1A4);
-    abi_call1!(0x8006_90E0, this + 0x184);
+    abi_call1!(0x800F_2A30, peach.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, this + 0x184);
 }
 
 /// Places the `peach` actor's model from its position and three Euler angles.
@@ -170,27 +186,29 @@ pub unsafe fn fn_807769f0(this: usize) {
 /// high - the position words are the lost `f32` arguments of `0x801C0BD0`
 /// (the same shape as [`fn_80650d40`]); all other calls are literal.
 pub unsafe fn fn_80776b50(this: usize) {
+    let peach = DaWmPeach::at(this);
+    let body = DBaseActor::at(this);
     // observed: the three position words are the lost arguments of 0x801C0BD0.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(this + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(this + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(this + 0x104));
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32
     );
-    abi_call2!(0x8016_A170, this + 0x1A4, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1A4, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1A4, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, peach.model_addr(), body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, peach.model_addr(), body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, peach.model_addr(), 0);
 }
 
 /// Clears the secondary pane pointer at `+0x258`.
@@ -216,7 +234,8 @@ pub unsafe fn fn_80776b50(this: usize) {
 /// # Confidence
 /// high - one literal store.
 pub unsafe fn fn_80776c10(this: usize) {
-    platform::write_u32(this + 0x258, 0);
+    let peach = DaWmPeach::at(this);
+    peach.set_unk_258(0);
 }
 
 /// Tail-branches to [`fn_80776c10`].
@@ -306,16 +325,17 @@ pub unsafe fn fn_80776c80(
     part_rate: f32,
     part_step: f32,
 ) {
+    let peach = DaWmPeach::at(this);
     let part_object = this + part as usize * 0x38 + 0x1E4;
 
     // unknown: 0x8016_80E0/0x8016_8FE0 set the two animation speeds.
-    call_f32_u32(0x8016_80E0, part_rate, part_object as u32);
-    call_f32_u32(0x8016_8FE0, part_step, part_object as u32);
-    abi_call2!(0x8016_8520, this + 0x1A4, 0);
+    call_f32_u32(BANM_SET_RATE, part_rate, part_object as u32);
+    call_f32_u32(FANM_SET_FRAME, part_step, part_object as u32);
+    abi_call2!(BMDL_REMOVE_ANM, peach.model_addr(), 0);
     call_f32_u32x2(
-        0x8016_9F80,
+        MDL_SET_ANM,
         clip_rate,
-        (this + 0x1A4) as u32,
+        peach.model_addr(),
         part_object as u32,
     );
 }

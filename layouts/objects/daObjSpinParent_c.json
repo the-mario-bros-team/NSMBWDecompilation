@@ -1,0 +1,19 @@
+{
+  "name": "daObjSpinParent_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0"
+    },
+    {
+      "offset": 976,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d0"
+    }
+  ]
+}

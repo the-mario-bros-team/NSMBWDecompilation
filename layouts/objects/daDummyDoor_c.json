@@ -1,0 +1,19 @@
+{
+  "name": "daDummyDoor_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 944,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b0"
+    },
+    {
+      "offset": 1012,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3f4"
+    }
+  ]
+}

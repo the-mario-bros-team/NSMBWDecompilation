@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::player::*;
+use crate::game::layouts::{DaMovePipe};
 
 
 // ---------------------------------------------------------------------------
@@ -113,15 +114,15 @@ pub unsafe fn fn_80044460(this: usize) {
     let mut first = crate::platform::GuestLocal::new( [0u8; 4]);
     let mut second = crate::platform::GuestLocal::new( [0u8; 4]);
     platform::call1(W92_ID_FIRST_8010A2C0, first.as_mut_ptr() as u32);
-    platform::write_u8(this + 0x3F0, first[0]);
-    platform::write_u8(this + 0x3F1, first[1]);
-    platform::write_u8(this + 0x3F2, first[2]);
-    platform::write_u8(this + 0x3F3, first[3]);
+    DaMovePipe::at(this).set_unk_3f0(first[0]);
+    DaMovePipe::at(this).set_unk_3f1(first[1]);
+    DaMovePipe::at(this).set_unk_3f2(first[2]);
+    DaMovePipe::at(this).set_unk_3f3(first[3]);
     platform::call1(W92_ID_SECOND_8010A350, second.as_mut_ptr() as u32);
-    platform::write_u8(this + 0x3F4, second[0]);
-    platform::write_u8(this + 0x3F5, second[1]);
-    platform::write_u8(this + 0x3F6, second[2]);
-    platform::write_u8(this + 0x3F7, second[3]);
+    DaMovePipe::at(this).set_unk_3f4(second[0]);
+    DaMovePipe::at(this).set_unk_3f5(second[1]);
+    DaMovePipe::at(this).set_unk_3f6(second[2]);
+    DaMovePipe::at(this).set_unk_3f7(second[3]);
 
     platform::call1(W92_SCENE_CLOSE_8016A9B0, (this + 0x3A8) as u32);
 }

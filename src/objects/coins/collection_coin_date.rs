@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DCollectionCoinDate};
 
 
 // ---------------------------------------------------------------------------
@@ -61,7 +62,7 @@ pub unsafe fn fn_80608f20(actor: usize) -> usize {
         actor + 0x210,
         crate::platform::rel(0x8082_3200u32)
     );
-    platform::write_u8(actor + 0x288, 0);
+    DCollectionCoinDate::at(actor).set_unk_288(0);
     crate::game::layouts::DActor::at(actor as usize).bc().set_unk_1c(crate::platform::rel(0x807D_2AE0));
     actor
 }
@@ -222,13 +223,13 @@ pub unsafe fn fn_80609440(this: usize) {
     }
 
     // observed: flag block - a negative word hides all six paired panes.
-    if platform::read_i32(this + 0x284) < 0 {
+    if DCollectionCoinDate::at(this).unk_284() < 0 {
         for offset in [0x24Cu32, 0x258, 0x250, 0x25C, 0x254, 0x260] {
             let pane = platform::read_u32(this + offset as usize) as usize;
             platform::write_u8(pane + 0xBB, platform::read_u8(pane + 0xBB) & 0xFE);
         }
     } else {
-        let flags = platform::read_u32(this + 0x284);
+        let flags = DCollectionCoinDate::at(this).unk_284() as u32;
         for bit in 0..3usize {
             let low_offset = [0x24Cu32, 0x250, 0x254][bit];
             let high_offset = [0x258u32, 0x25C, 0x260][bit];
@@ -415,7 +416,7 @@ pub unsafe fn fn_806090b0(this: usize, count: i32) -> usize {
 /// high - both byte tests, both slots and the constant `1` are literal in the
 /// raw words (`lwzu r12,0x208(r3)`, `lwz r12,0x78(r31)`, `addi r3,r31,112`).
 pub unsafe fn fn_80609370(this: usize) -> u32 {
-    if platform::read_u8(this + 0x288) != 0 && crate::game::layouts::DActor::at(this as usize).bc().unk_9d() != 0 {
+    if DCollectionCoinDate::at(this).unk_288() != 0 && crate::game::layouts::DActor::at(this as usize).bc().unk_9d() != 0 {
         // observed: `lwzu r12,0x208(r3)` makes r3 = this+0x208 for the call.
         vmethod0(this + 0x208, 0x10);
         // observed: vtable word is at +0x78 while the receiver is +0x70.
@@ -772,59 +773,9 @@ pub unsafe fn fn_80609e70(this: usize, amount: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_80609b10` at `0x80609B10` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80609b10_FUN_80609b10.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_80609b10(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0xC`.
-///
-/// # Original
-/// - Ghidra: `FUN_80609b40` at `0x80609B40` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/80609b40_FUN_80609b40.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0xC` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0xC` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0xC` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0xC`.

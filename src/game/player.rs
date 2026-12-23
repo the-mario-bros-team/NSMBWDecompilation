@@ -1525,7 +1525,7 @@ pub unsafe fn fn_800579c0(player: usize, param_2: u32, param_3: u32) -> u32 {
         return 0;
     }
 
-    let sub = crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize;
+    let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let actor_object = platform::read_u32(sub + 4) as usize;
     if (platform::read_u32(actor_object + 0x160) & 1) != 0
         && platform::call1(0x8004_7EE0, player as u32) != 0
@@ -1739,7 +1739,7 @@ pub unsafe fn fn_80052220(player: usize, value: u32) -> u32 {
     if crate::game::layouts::DaPlBase::at(player as usize).unk_3f4() != 2 {
         return 0;
     }
-    let sub = crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize;
+    let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let inner = platform::read_u32(sub + 4) as usize;
     u32::from(platform::read_u32(inner + 0x154) == value)
 }
@@ -2304,7 +2304,7 @@ pub(crate) const W22_EFFECT_SLOT_4: usize = 0x1350;
 /// Every effect call in this section uses that object and its virtual `+0x5C`
 /// three-float method.
 pub(crate) unsafe fn w22_effect_interface(player: usize) -> usize {
-    platform::read_u32(DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4) as usize
+    platform::read_u32(DaPlBase::at(player as usize).model_mng() as usize + 4) as usize
 }
 
 /// Calls `0x800728C0`, the ground query used by [`fn_80049c70`].
@@ -15160,7 +15160,7 @@ pub unsafe fn fn_800481c0(player: usize) {
         1 => {
             DBaseActor::at(player as usize).set_forward_speed_target(ACTOR_ZERO);
             let interface =
-                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4)
+                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize + 4)
                     as usize;
             if platform::in_frame(0x8016_9020, || crate::resource::registry::fn_80169020(interface + 0x28)) {
                 call_actor_slot3(player, 0x294, W22_ANIM_NAME_8035439C as u32, 1);
@@ -15169,7 +15169,7 @@ pub unsafe fn fn_800481c0(player: usize) {
         // observed 0x800483B4..0x800483D4
         2 => {
             let interface =
-                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize + 4)
+                platform::read_u32(crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize + 4)
                     as usize;
             if platform::in_frame(0x8016_9020, || crate::resource::registry::fn_80169020(interface + 0x28)) {
                 platform::in_frame(0x8004_88F0, || fn_800488f0(player, 1));
@@ -18778,9 +18778,9 @@ pub unsafe fn fn_80040960(this: usize) -> u32 {
     }
 
     // observed: `lbz` at `+0x120E`, `mulli 944`, `add` onto the table base.
-    let player = platform::read_u32(E268_SDA_54B8_PLAYER) as usize;
+    let stage = platform::read_u32(E268_SDA_54B8_PLAYER) as usize;
     let table = platform::read_u32(E268_SDA_57E8_TABLE) as usize;
-    let entry = table + DaPlBase::at(player as usize).unk_120e() as usize * 0x3B0;
+    let entry = table + crate::game::layouts::DScStage::at(stage).unk_120e() as usize * 0x3B0;
     let owner_source = if platform::read_u32(entry + 0x2C) != 0 {
         entry
     } else {
@@ -21128,7 +21128,7 @@ pub unsafe fn fn_80066380(this: usize) -> usize {
 ///
 /// Symbol: `daPlBase_c::HipAction_Ready()`
 pub unsafe fn fn_800491f0(player: usize) {
-    let sub = crate::game::layouts::DaPlBase::at(player as usize).terrain_query_ptr() as usize;
+    let sub = crate::game::layouts::DaPlBase::at(player as usize).model_mng() as usize;
     let inner = platform::read_u32(sub + 4) as usize;
     if platform::call1(0x8016_9020, (inner + 0x28) as u32) == 0 {
         return;

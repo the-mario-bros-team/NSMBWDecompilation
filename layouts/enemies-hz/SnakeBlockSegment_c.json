@@ -1,0 +1,167 @@
+{
+  "name": "SnakeBlockSegment_c",
+  "size": 440,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "stored by ctors and dtors (fn_80b03bf0/cc0, fn_80b03d80/e20)"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "model",
+      "note": "fn_80b03ed0 stores 0x800DF180 result; &+4 passed to clip lookups 0x8023A190/A270/39E30; zeroed by ctors"
+    },
+    {
+      "offset": 8,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "body",
+      "note": "ctor 0x80169CD0, dtor 0x80169D20; vtable +0x10 (fn_80b04060), +0x14 (fn_80b041a0), +0x18 (fn_80b03ed0, fn_80b04120)"
+    },
+    {
+      "offset": 72,
+      "size": 4,
+      "type": "anmMatClr_c",
+      "name": "anim_clr",
+      "note": "bind 0x80165FD0/0x80165C30; setRate 0x80166310; vtable +0x10/+0x14 (fn_80b04060, fn_80b040d0); dtor 0x80165E70"
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c",
+      "note": "zeroed by ctor"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "note": "zeroed by ctor"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "unk_54",
+      "note": "ctor 0x8016A5E0 (fn_80b03bf0, fn_80b03cc0)"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70",
+      "note": "zeroed by ctor"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "clip",
+      "note": "stored from 0x8023A270 in fn_80b03ed0, reloaded as pointer for 0x80167800"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "anmTexSrt_c",
+      "name": "anim_texsrt",
+      "note": "bind 0x80167420 (fn_80b03ed0); vtable +0x10/+0x14 (fn_80b04060, fn_80b040d0); dtor 0x801676A0"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c",
+      "note": "zeroed by ctor"
+    },
+    {
+      "offset": 128,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_80",
+      "note": "zeroed by ctor"
+    },
+    {
+      "offset": 132,
+      "size": 4,
+      "type": "mAllocator_c:0x1C",
+      "name": "unk_84",
+      "note": "ctor 0x8016A5E0 (fn_80b03bf0, fn_80b03cc0)"
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a0",
+      "note": "zeroed by ctor"
+    },
+    {
+      "offset": 164,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "pos",
+      "note": "fn_80b054d0 copies x,y from source to target and sets z to 0x80B31A9C"
+    },
+    {
+      "offset": 176,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "vel",
+      "note": "added to pos in fn_80b043f0; fn_80b043c0 changes y (+0xB4); fn_80b05f00 integrates"
+    },
+    {
+      "offset": 188,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "committed",
+      "note": "last committed point; written by fn_80b043f0 and fn_80b04740, read by fn_80b04680"
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "dBg_ctr_c:0xD0",
+      "name": "ctrl",
+      "note": "ctor 0x8007F7A0, dtor 0x8007F810; passed to 0x8007FA40/FBF0/FDA0/F900 (fn_80b04270, fn_80b04340); release 0x8007F950 (fn_80b043f0)"
+    },
+    {
+      "offset": 408,
+      "size": 4,
+      "type": "u32",
+      "name": "follow_flags",
+      "note": "set to 4 (fn_80b04270), OR 2 (fn_80b04340)"
+    },
+    {
+      "offset": 420,
+      "size": 1,
+      "type": "u8",
+      "name": "settle",
+      "note": "lbz; nonzero releases ctrl (fn_80b043f0, fn_80b05f00)"
+    },
+    {
+      "offset": 428,
+      "size": 4,
+      "type": "u32",
+      "name": "rail_index",
+      "note": "read/written by fn_80b043f0 and fn_80b04740, read by fn_80b04680"
+    },
+    {
+      "offset": 432,
+      "size": 4,
+      "type": "u32",
+      "name": "follow_target",
+      "note": "latched to the main actor by fn_80b04270; read by fn_80b04270 and fn_80b04340"
+    },
+    {
+      "offset": 436,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1b4",
+      "note": "zeroed by ctor"
+    }
+  ]
+}

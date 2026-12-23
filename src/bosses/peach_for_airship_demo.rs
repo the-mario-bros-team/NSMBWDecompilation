@@ -42,23 +42,23 @@ pub unsafe fn fn_80721030(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x80094E80.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaPeachForAirshipDemo::OFFSET_VPTR, crate::platform::rel(0x8080_A270));
-    abi_call1!(0x8006_9020, actor + DaPeachForAirshipDemo::OFFSET_UNK_524);
-    DaPeachForAirshipDemo::at(actor).set_unk_540(0);
+    abi_call1!(0x8006_9020, actor + DaPeachForAirshipDemo::OFFSET_ALLOCATOR_524);
+    DaPeachForAirshipDemo::at(actor).set_res_file(0);
     // unknown: 0x80169CD0 initialises an embedded motion sub-object.
-    abi_call1!(0x8016_9CD0, actor + DaPeachForAirshipDemo::OFFSET_UNK_544);
-    abi_call1!(0x8016_8D10, actor + DaPeachForAirshipDemo::OFFSET_UNK_584);
-    DaPeachForAirshipDemo::at(actor).set_unk_584(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8016_9CD0, actor + DaPeachForAirshipDemo::OFFSET_MODEL);
+    abi_call1!(0x8016_8D10, actor + DaPeachForAirshipDemo::OFFSET_CHR_ANIM);
+    DaPeachForAirshipDemo::at(actor).set_chr_anim(crate::platform::rel(0x807E_3E98));
     DaPeachForAirshipDemo::at(actor).set_unk_5bc(0);
-    DaPeachForAirshipDemo::at(actor).set_unk_5c0(0x8032_95D8);
+    DaPeachForAirshipDemo::at(actor).set_tex_pat_anim(0x8032_95D8);
     DaPeachForAirshipDemo::at(actor).set_unk_5c4(0);
     DaPeachForAirshipDemo::at(actor).set_unk_5c8(0);
-    abi_call1!(0x8016_A5E0, actor + DaPeachForAirshipDemo::OFFSET_UNK_5CC);
-    DaPeachForAirshipDemo::at(actor).set_unk_5c0(0x8032_9548);
+    abi_call1!(0x8016_A5E0, actor + DaPeachForAirshipDemo::OFFSET_ALLOCATOR_5CC);
+    DaPeachForAirshipDemo::at(actor).set_tex_pat_anim(0x8032_9548);
     DaPeachForAirshipDemo::at(actor).set_unk_5e8(0);
-    DaPeachForAirshipDemo::at(actor).set_unk_638(0);
-    DaPeachForAirshipDemo::at(actor).set_unk_63c(0);
+    DaPeachForAirshipDemo::at(actor).set_aim_target(0);
+    DaPeachForAirshipDemo::at(actor).set_carry_target(0);
     DaPeachForAirshipDemo::at(actor).set_unk_644(crate::platform::rel(0x8080_A518));
-    DaPeachForAirshipDemo::at(actor).set_unk_648(actor as u32);
+    DaPeachForAirshipDemo::at(actor).set_self_ref(actor as u32);
     // unknown: 0x80721790 is the untranslated late-init routine for this class.
     abi_call1!(crate::platform::rel(0x8072_1790), actor);
     actor
@@ -97,13 +97,13 @@ pub unsafe fn fn_80721030(actor: usize) -> usize {
 /// reproduced verbatim even though a nonzero offset always satisfies it.
 pub unsafe fn fn_80721140(this: usize, free: i32) -> usize {
     if this != 0 {
-        abi_call2!(0x8016_6A70, this + DaPeachForAirshipDemo::OFFSET_UNK_5C0, 0xFFFF_FFFF);
+        abi_call2!(0x8016_6A70, this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 0xFFFF_FFFF);
         // observed: `param_1 + 0x584 != 0` is always true; kept for fidelity.
-        if this + DaPeachForAirshipDemo::OFFSET_UNK_584 != 0 {
-            abi_call2!(0x8016_8D80, this + DaPeachForAirshipDemo::OFFSET_UNK_584, 0);
+        if this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM != 0 {
+            abi_call2!(0x8016_8D80, this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM, 0);
         }
-        abi_call2!(0x8016_9D20, this + DaPeachForAirshipDemo::OFFSET_UNK_544, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + DaPeachForAirshipDemo::OFFSET_UNK_524, 0xFFFF_FFFF);
+        abi_call2!(0x8016_9D20, this + DaPeachForAirshipDemo::OFFSET_MODEL, 0xFFFF_FFFF);
+        abi_call2!(0x8006_9060, this + DaPeachForAirshipDemo::OFFSET_ALLOCATOR_524, 0xFFFF_FFFF);
         abi_call2!(0x8009_5130, this, 0);
         if free > 0 {
             abi_call1!(0x8016_2920, this);
@@ -158,9 +158,9 @@ pub unsafe fn fn_807215e0(this: usize) {
     let mut angle_y = crate::platform::GuestLocal::new( [(DBaseActor::at(this as usize).angle().y() as u16)]);
     abi_call2!(0x8016_EDD0, this + DBaseActor::OFFSET_MATRIX, angle_y.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, this + DaPeachForAirshipDemo::OFFSET_UNK_544, this + DBaseActor::OFFSET_MATRIX);
-    abi_call2!(0x8016_A150, this + DaPeachForAirshipDemo::OFFSET_UNK_544, this + DBaseActor::OFFSET_SCALE);
-    abi_call2!(0x8016_A1A0, this + DaPeachForAirshipDemo::OFFSET_UNK_544, 0);
+    abi_call2!(0x8016_A170, this + DaPeachForAirshipDemo::OFFSET_MODEL, this + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, this + DaPeachForAirshipDemo::OFFSET_MODEL, this + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, this + DaPeachForAirshipDemo::OFFSET_MODEL, 0);
 }
 
 /// Scales a virtual angle by the per-face byte table at `0x8042C1A0`.
@@ -248,10 +248,10 @@ pub unsafe fn fn_80721790(this: usize) {
 /// `// inferred:` as a bounded angle approach from its use here and in the
 /// translated jump-state bodies.
 pub unsafe fn fn_807217b0(this: usize) {
-    let target_y = DaPeachForAirshipDemo::at(this).unk_60c() as i16 as i32 as u32;
-    abi_call3!(0x8015_F4F0, this + DaPeachForAirshipDemo::OFFSET_UNK_606, target_y, 0x400);
-    let target_x = DaPeachForAirshipDemo::at(this).unk_60e() as i16 as i32 as u32;
-    abi_call3!(0x8015_F4F0, this + DaPeachForAirshipDemo::OFFSET_UNK_608, target_x, 0x200);
+    let target_y = DaPeachForAirshipDemo::at(this).aim_yaw_target() as i32 as u32;
+    abi_call3!(0x8015_F4F0, this + DaPeachForAirshipDemo::OFFSET_AIM_YAW, target_y, 0x400);
+    let target_x = DaPeachForAirshipDemo::at(this).aim_pitch_target() as i32 as u32;
+    abi_call3!(0x8015_F4F0, this + DaPeachForAirshipDemo::OFFSET_AIM_PITCH, target_x, 0x200);
 }
 
 /// Copies the named `face_1` bone transform into the aim block.
@@ -279,7 +279,7 @@ pub unsafe fn fn_807217b0(this: usize) {
 /// # Confidence
 /// high - the pane name, every offset and all four callees are literal.
 pub unsafe fn fn_807219f0(this: usize) {
-    let mut handle = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, this + DaPeachForAirshipDemo::OFFSET_UNK_544)]);
+    let mut handle = crate::platform::GuestLocal::new( [abi_call1!(0x8016_8400, this + DaPeachForAirshipDemo::OFFSET_MODEL)]);
     let bone = abi_call2!(0x8023_B200, handle.as_mut_ptr() as u32, crate::platform::rel(0x8080_A238u32));
     let value = if bone == 0 {
         0
@@ -290,17 +290,17 @@ pub unsafe fn fn_807219f0(this: usize) {
     // observed: the export sizes the matrix block by the four `f32` slots it
     // reads at -0x38/-0x28/-0x18, i.e. the first column of a 4x4 matrix.
     let mut matrix = crate::platform::GuestLocal::at_frame_unwritten(0x18, [0u32; 12]);
-    abi_call3!(0x8016_8180, this + DaPeachForAirshipDemo::OFFSET_UNK_544, value, matrix.as_mut_ptr() as u32);
-    abi_call2!(0x8016_F130, matrix.as_mut_ptr() as u32, this + DaPeachForAirshipDemo::OFFSET_UNK_610);
+    abi_call3!(0x8016_8180, this + DaPeachForAirshipDemo::OFFSET_MODEL, value, matrix.as_mut_ptr() as u32);
+    abi_call2!(0x8016_F130, matrix.as_mut_ptr() as u32, this + DaPeachForAirshipDemo::OFFSET_NODE_POS_X);
     // observed: `+0x61C..+0x624` take the matrix's first column (r1+0x18,
     // +0x28, +0x38) after 0x8016F130, not the `+0x610` vector.
     // observed: the column is also stored to the stack copy at r1+0xC..0x14.
     let column = crate::platform::GuestLocal::at_frame(0xC, [matrix[0], matrix[4], matrix[8]]);
     let _ = column.as_ptr();
-    DaPeachForAirshipDemo::at(this).set_unk_61c(f32::from_bits(matrix[0]));
-    DaPeachForAirshipDemo::at(this).set_unk_620(f32::from_bits(matrix[4]));
-    DaPeachForAirshipDemo::at(this).set_unk_624(f32::from_bits(matrix[8]));
-    abi_call1!(0x8017_0980, this + DaPeachForAirshipDemo::OFFSET_UNK_61C);
+    DaPeachForAirshipDemo::at(this).set_node_axis_x(f32::from_bits(matrix[0]));
+    DaPeachForAirshipDemo::at(this).set_node_axis_y(f32::from_bits(matrix[4]));
+    DaPeachForAirshipDemo::at(this).set_node_axis_z(f32::from_bits(matrix[8]));
+    abi_call1!(0x8017_0980, this + DaPeachForAirshipDemo::OFFSET_NODE_AXIS_X);
 }
 
 /// Plays the lock-on cue when the aim flag rises while the target is a `0x138`.
@@ -328,10 +328,10 @@ pub unsafe fn fn_807219f0(this: usize) {
 /// # Confidence
 /// high - the type constant, flags and sound id are literal.
 pub unsafe fn fn_80721a90(this: usize) {
-    let target = DaPeachForAirshipDemo::at(this).unk_638() as usize;
+    let target = DaPeachForAirshipDemo::at(this).aim_target() as usize;
     if target != 0 && platform::read_u16(target + 8) == 0x138 {
         let newly_aimed =
-            DaPeachForAirshipDemo::at(this).unk_634() != 0 && DaPeachForAirshipDemo::at(this).unk_635() == 0;
+            DaPeachForAirshipDemo::at(this).in_window() != 0 && DaPeachForAirshipDemo::at(this).prev_in_window() == 0;
         if newly_aimed {
             let mut sample = crate::platform::GuestLocal::new( [0u32; 5]);
             let position = crate::platform::GuestLocal::new( [
@@ -388,38 +388,38 @@ pub unsafe fn fn_80721b20(this: usize) {
     let face = abi_call2!(0x8009_6240, this, this + DBaseActor::OFFSET_POS) as u8;
     DActor::at(this as usize).set_facing(face);
 
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A22Cu32))]);
-    abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_UNK_584, this + DaPeachForAirshipDemo::OFFSET_UNK_544, clip.as_mut_ptr() as u32, 0);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_RES_FILE, crate::platform::rel(0x8080_A22Cu32))]);
+    abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM, this + DaPeachForAirshipDemo::OFFSET_MODEL, clip.as_mut_ptr() as u32, 0);
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_D130)),
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_544) as u32,
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_MODEL) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32,
     );
-    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_D0F4)), (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32);
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32);
+    call_f32_u32(0x8016_8FE0, platform::read_f32(crate::platform::rel(0x807C_D0F4)), (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32);
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32);
 
-    let mut bone = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaPeachForAirshipDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A22Cu32))]);
+    let mut bone = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaPeachForAirshipDemo::OFFSET_RES_FILE, crate::platform::rel(0x8080_A22Cu32))]);
     DaPeachForAirshipDemo::at(this).set_unk_5bc(bone[0]);
     abi_call5!(
         0x8016_6BD0,
-        this + DaPeachForAirshipDemo::OFFSET_UNK_5C0,
-        this + DaPeachForAirshipDemo::OFFSET_UNK_544,
+        this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM,
+        this + DaPeachForAirshipDemo::OFFSET_MODEL,
         bone.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(this + DaPeachForAirshipDemo::OFFSET_UNK_544, 0x18, (this + DaPeachForAirshipDemo::OFFSET_UNK_5C0) as u32);
+    vmethod1(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x18, (this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_6EF0,
         platform::read_f32(crate::platform::rel(0x807C_D0F4)),
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_5C0) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
     call_f32_u32x2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x807C_D12C)),
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_5C0) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
     DBaseActor::at(this as usize).angle().set_y((0) as i16);
@@ -453,34 +453,34 @@ pub unsafe fn fn_80721d10(this: usize) {
     let face = abi_call2!(0x8009_6240, this, this + DBaseActor::OFFSET_POS) as u8;
     DActor::at(this as usize).set_facing(face);
 
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A240u32))]);
-    abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_UNK_584, this + DaPeachForAirshipDemo::OFFSET_UNK_544, clip.as_mut_ptr() as u32, 1);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_RES_FILE, crate::platform::rel(0x8080_A240u32))]);
+    abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM, this + DaPeachForAirshipDemo::OFFSET_MODEL, clip.as_mut_ptr() as u32, 1);
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_D130)),
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_544) as u32,
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_MODEL) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32,
     );
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32);
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32);
 
-    let mut bone = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaPeachForAirshipDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A240u32))]);
+    let mut bone = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaPeachForAirshipDemo::OFFSET_RES_FILE, crate::platform::rel(0x8080_A240u32))]);
     DaPeachForAirshipDemo::at(this).set_unk_5bc(bone[0]);
     abi_call5!(
         0x8016_6BD0,
-        this + DaPeachForAirshipDemo::OFFSET_UNK_5C0,
-        this + DaPeachForAirshipDemo::OFFSET_UNK_544,
+        this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM,
+        this + DaPeachForAirshipDemo::OFFSET_MODEL,
         bone.as_mut_ptr() as u32,
         0,
         0
     );
-    vmethod1(this + DaPeachForAirshipDemo::OFFSET_UNK_544, 0x18, (this + DaPeachForAirshipDemo::OFFSET_UNK_5C0) as u32);
+    vmethod1(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x18, (this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM) as u32);
     call_f32_u32x2(
         0x8016_6F10,
         platform::read_f32(crate::platform::rel(0x807C_D12C)),
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_5C0) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM) as u32,
         0,
     );
-    DaPeachForAirshipDemo::at(this).set_unk_640(0);
+    DaPeachForAirshipDemo::at(this).set_anim_stopped(0);
 }
 
 /// Per-frame update of the `ship_find`/`ship_kyoro` actor.
@@ -512,20 +512,20 @@ pub unsafe fn fn_80721d10(this: usize) {
 /// kept as an address-only call because its own decompilation is not part of
 /// this pass.
 pub unsafe fn fn_80721e20(this: usize) {
-    vmethod0(this + DaPeachForAirshipDemo::OFFSET_UNK_544, 0x1C);
-    vmethod0(this + DaPeachForAirshipDemo::OFFSET_UNK_5C0, 0x14);
+    vmethod0(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x1C);
+    vmethod0(this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 0x14);
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
         DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_D130)));
     }
 
-    if DaPeachForAirshipDemo::at(this).unk_640() == 0 {
+    if DaPeachForAirshipDemo::at(this).anim_stopped() == 0 {
         let mut sample = crate::platform::GuestLocal::new( [0u32; 5]);
         if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_D140)),
-            (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32,
+            (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32,
         ) != 0
         {
             let position = crate::platform::GuestLocal::new( [
@@ -548,7 +548,7 @@ pub unsafe fn fn_80721e20(this: usize) {
         } else if call_f32_u32(
             0x8016_90E0,
             platform::read_f32(crate::platform::rel(0x807C_D144)),
-            (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32,
+            (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32,
         ) != 0
         {
             let position = crate::platform::GuestLocal::new( [
@@ -571,33 +571,33 @@ pub unsafe fn fn_80721e20(this: usize) {
         }
     }
 
-    if abi_call1!(0x8016_9020, this + DaPeachForAirshipDemo::OFFSET_UNK_584) != 0 {
-        DaPeachForAirshipDemo::at(this).set_unk_640(1);
-        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A24Cu32))]);
-        abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_UNK_584, this + DaPeachForAirshipDemo::OFFSET_UNK_544, clip.as_mut_ptr() as u32, 0);
+    if abi_call1!(0x8016_9020, this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) != 0 {
+        DaPeachForAirshipDemo::at(this).set_anim_stopped(1);
+        let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_RES_FILE, crate::platform::rel(0x8080_A24Cu32))]);
+        abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM, this + DaPeachForAirshipDemo::OFFSET_MODEL, clip.as_mut_ptr() as u32, 0);
         call_f32_u32x2(
             0x8016_9F80,
             platform::read_f32(crate::platform::rel(0x807C_D130)),
-            (this + DaPeachForAirshipDemo::OFFSET_UNK_544) as u32,
-            (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32,
+            (this + DaPeachForAirshipDemo::OFFSET_MODEL) as u32,
+            (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32,
         );
-        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32);
+        call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32);
 
-        let mut bone = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaPeachForAirshipDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A24Cu32))]);
+        let mut bone = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A200, this + DaPeachForAirshipDemo::OFFSET_RES_FILE, crate::platform::rel(0x8080_A24Cu32))]);
         DaPeachForAirshipDemo::at(this).set_unk_5bc(bone[0]);
         abi_call5!(
             0x8016_6BD0,
-            this + DaPeachForAirshipDemo::OFFSET_UNK_5C0,
-            this + DaPeachForAirshipDemo::OFFSET_UNK_544,
+            this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM,
+            this + DaPeachForAirshipDemo::OFFSET_MODEL,
             bone.as_mut_ptr() as u32,
             0,
             0
         );
-        vmethod1(this + DaPeachForAirshipDemo::OFFSET_UNK_544, 0x18, (this + DaPeachForAirshipDemo::OFFSET_UNK_5C0) as u32);
+        vmethod1(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x18, (this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM) as u32);
         call_f32_u32x2(
             0x8016_6F10,
             platform::read_f32(crate::platform::rel(0x807C_D12C)),
-            (this + DaPeachForAirshipDemo::OFFSET_UNK_5C0) as u32,
+            (this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM) as u32,
             0,
         );
     }
@@ -639,15 +639,15 @@ pub unsafe fn fn_80722000(this: usize) {
     let face = abi_call2!(0x8009_6240, this, this + DBaseActor::OFFSET_POS) as u8;
     DActor::at(this as usize).set_facing(face);
 
-    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_UNK_540, crate::platform::rel(0x8080_A25Cu32))]);
-    abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_UNK_584, this + DaPeachForAirshipDemo::OFFSET_UNK_544, clip.as_mut_ptr() as u32, 0);
+    let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaPeachForAirshipDemo::OFFSET_RES_FILE, crate::platform::rel(0x8080_A25Cu32))]);
+    abi_call4!(0x8016_51F0, this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM, this + DaPeachForAirshipDemo::OFFSET_MODEL, clip.as_mut_ptr() as u32, 0);
     call_f32_u32x2(
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_D130)),
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_544) as u32,
-        (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_MODEL) as u32,
+        (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32,
     );
-    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_UNK_584) as u32);
+    call_f32_u32(0x8016_80E0, platform::read_f32(crate::platform::rel(0x807C_D12C)), (this + DaPeachForAirshipDemo::OFFSET_CHR_ANIM) as u32);
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 5]);
     let position = crate::platform::GuestLocal::new( [
@@ -702,8 +702,8 @@ pub unsafe fn fn_80722000(this: usize) {
 /// # Confidence
 /// high - the six loads/target stores and the virtual tick are literal.
 pub unsafe fn fn_80722110(this: usize) {
-    vmethod0(this + DaPeachForAirshipDemo::OFFSET_UNK_544, 0x1C);
-    let target = DaPeachForAirshipDemo::at(this).unk_63c() as usize;
+    vmethod0(this + DaPeachForAirshipDemo::OFFSET_MODEL, 0x1C);
+    let target = DaPeachForAirshipDemo::at(this).carry_target() as usize;
     DBaseActor::at(this as usize).pos().set_x(f32::from_bits(platform::read_u32(target + 0xAC)));
     DBaseActor::at(this as usize).pos().set_y(f32::from_bits(platform::read_u32(target + 0xB0)));
     DBaseActor::at(this as usize).pos().set_z(f32::from_bits(platform::read_u32(target + 0xB4)));
@@ -738,7 +738,7 @@ pub unsafe fn fn_80722110(this: usize) {
 /// high - the store, the two-table load and the `bctr` are literal. The export's
 /// jump-table warning is the indirect tail branch, not a real table.
 pub unsafe fn fn_80721270(this: usize, value: u32) -> u32 {
-    DaPeachForAirshipDemo::at(this).set_unk_63c(value);
+    DaPeachForAirshipDemo::at(this).set_carry_target(value);
     actor_method1(this, 0xD4, crate::platform::rel(0x8083_0290))
 }
 
@@ -765,7 +765,7 @@ pub unsafe fn fn_80721270(this: usize, value: u32) -> u32 {
 /// # Confidence
 /// high - `stw` and `blr`.
 pub unsafe fn fn_80721290(this: usize, value: u32) {
-    DaPeachForAirshipDemo::at(this).set_unk_638(value);
+    DaPeachForAirshipDemo::at(this).set_aim_target(value);
 }
 
 /// Sets `+0x5B8` and starts the `+0x5C0` effect.
@@ -792,7 +792,7 @@ pub unsafe fn fn_80721290(this: usize, value: u32) {
 /// high - the byte store, both literals and the tail branch are literal.
 pub unsafe fn fn_807211d0(this: usize) -> u32 {
     DaPeachForAirshipDemo::at(this).set_unk_5b8(1);
-    abi_call3!(0x8016_6F40, this + DaPeachForAirshipDemo::OFFSET_UNK_5C0, 1, 0)
+    abi_call3!(0x8016_6F40, this + DaPeachForAirshipDemo::OFFSET_TEX_PAT_ANIM, 1, 0)
 }
 
 /// Aims the ship's two attack angles at its stored target.
@@ -838,7 +838,7 @@ pub unsafe fn fn_807211d0(this: usize) -> u32 {
 /// target, so `vmethod*` would pass the arguments in the wrong order; the exact
 /// meaning of slot `+0x70` is not recovered.
 pub unsafe fn fn_80721800(this: usize) {
-    let target = DaPeachForAirshipDemo::at(this).unk_638() as usize;
+    let target = DaPeachForAirshipDemo::at(this).aim_target() as usize;
     if target == 0 {
         return;
     }
@@ -851,12 +851,12 @@ pub unsafe fn fn_80721800(this: usize) {
     abi_call2!(slot, sample.as_mut_ptr().add(2) as u32, target as u32);
     abi_call2!(slot, sample.as_mut_ptr() as u32, target as u32);
 
-    DaPeachForAirshipDemo::at(this).set_unk_62c(sample[1] - DaPeachForAirshipDemo::at(this).unk_614());
-    DaPeachForAirshipDemo::at(this).set_unk_628(sample[2] - DaPeachForAirshipDemo::at(this).unk_610());
-    DaPeachForAirshipDemo::at(this).set_unk_630(platform::read_f32(crate::platform::rel(0x807C_D130)));
-    abi_call1!(0x8017_0980, this + DaPeachForAirshipDemo::OFFSET_UNK_628);
+    DaPeachForAirshipDemo::at(this).set_delta_y(sample[1] - DaPeachForAirshipDemo::at(this).node_pos_y());
+    DaPeachForAirshipDemo::at(this).set_delta_x(sample[2] - DaPeachForAirshipDemo::at(this).node_pos_x());
+    DaPeachForAirshipDemo::at(this).set_delta_z(platform::read_f32(crate::platform::rel(0x807C_D130)));
+    abi_call1!(0x8017_0980, this + DaPeachForAirshipDemo::OFFSET_DELTA_X);
 
-    DaPeachForAirshipDemo::at(this).set_unk_635(DaPeachForAirshipDemo::at(this).unk_634());
+    DaPeachForAirshipDemo::at(this).set_prev_in_window(DaPeachForAirshipDemo::at(this).in_window());
 
     // observed: `0x80237C40` is the sine/cosine helper used elsewhere in this
     // file; its single `f32` argument is the product of the two constants.
@@ -865,17 +865,17 @@ pub unsafe fn fn_80721800(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_D138)) * platform::read_f32(crate::platform::rel(0x807C_D0F0)),
     );
 
-    let delta_x = DaPeachForAirshipDemo::at(this).unk_628();
-    let delta_y = DaPeachForAirshipDemo::at(this).unk_62c();
-    let delta_z = DaPeachForAirshipDemo::at(this).unk_630();
+    let delta_x = DaPeachForAirshipDemo::at(this).delta_x();
+    let delta_y = DaPeachForAirshipDemo::at(this).delta_y();
+    let delta_z = DaPeachForAirshipDemo::at(this).delta_z();
     // observed: the accumulation order is `x*+0x61C`, then `y*+0x620`, then
     // `z*+0x624`.
-    let dot = delta_x * DaPeachForAirshipDemo::at(this).unk_61c()
-        + delta_y * DaPeachForAirshipDemo::at(this).unk_620()
-        + delta_z * DaPeachForAirshipDemo::at(this).unk_624();
+    let dot = delta_x * DaPeachForAirshipDemo::at(this).node_axis_x()
+        + delta_y * DaPeachForAirshipDemo::at(this).node_axis_y()
+        + delta_z * DaPeachForAirshipDemo::at(this).node_axis_z();
 
     if dot >= window {
-        DaPeachForAirshipDemo::at(this).set_unk_634(1);
+        DaPeachForAirshipDemo::at(this).set_in_window(1);
 
         // observed: `0x802BE470` is the single-precision square root helper.
         let horizontal = f32_of_f32(0x802B_E470, delta_x * delta_x + delta_z * delta_z);
@@ -890,7 +890,7 @@ pub unsafe fn fn_80721800(this: usize) {
         } else if pitch > 0x2000 {
             pitch = 0x2000;
         }
-        DaPeachForAirshipDemo::at(this).set_unk_60e(pitch as u16);
+        DaPeachForAirshipDemo::at(this).set_aim_pitch_target(pitch as i16);
 
         let mut yaw = (call_f32x2(0x8016_11C0, delta_x, delta_z) as u16 as i16 as i32
             - (DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32)
@@ -912,9 +912,9 @@ pub unsafe fn fn_80721800(this: usize) {
         } else if yaw > upper {
             yaw = upper;
         }
-        DaPeachForAirshipDemo::at(this).set_unk_60c(yaw as u16);
+        DaPeachForAirshipDemo::at(this).set_aim_yaw_target(yaw as i16);
     } else {
-        DaPeachForAirshipDemo::at(this).set_unk_634(0);
+        DaPeachForAirshipDemo::at(this).set_in_window(0);
     }
 }
 

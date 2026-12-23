@@ -1,11 +1,29 @@
-//! `daWmPuku_c`: 12 functions.
+//! `daWmPuku_c`: the Cheep Cheep of the world map (`puku` model), 12 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8079fe20`] (it loads the model resources). The fields are
+//! typed by the [`DaWmPuku`] view of guest memory
+//! (`layouts/worldmap/daWmPuku_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmPuku, FBase};
+
+/// `"fugu"`
+const STR_FUGU: usize = 0x8081_BF90;
+/// `"g3d/fugu.brres"`
+const STR_G3D_FUGU_BRRES: usize = 0x8081_BF80;
+/// `"character_SV"`
+const STR_CHARACTER_SV: usize = 0x8081_BF98;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_BFA8;
+/// `"tail"`
+const STR_TAIL: usize = 0x8081_BFC4;
 
 
 /// Builds the `g3d/fugu.brres` actor in caller-provided storage.
@@ -33,14 +51,15 @@ use crate::game::bases::*;
 /// high - every store and call matches the sibling constructor
 /// [`fn_80790470`], with only the class table changed.
 pub unsafe fn fn_8079fbd0(this: usize) -> usize {
+    let puku = DaWmPuku::at(this);
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, 0x8031_BF68);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmPuku::OFFSET_VPTR, 0x8031_BF68);
     abi_call1!(0x800F_6F40, this + 0x184);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_BFD0));
-    abi_call1!(0x8006_9020, this + 0x6E8);
-    abi_call1!(0x8016_9CD0, this + 0x704);
-    abi_call5!(0x802D_C9A0, this + 0x744, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
+    platform::write_u32(this + DaWmPuku::OFFSET_VPTR, crate::platform::rel(0x8081_BFD0));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, puku.heap_allocator_addr());
+    abi_call1!(MDL_CT, puku.model_addr());
+    abi_call5!(CONSTRUCT_ARRAY, this + 0x744, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 1);
     this
 }
 
@@ -143,13 +162,14 @@ pub unsafe fn fn_807a1170() {
 /// high - the null guard, the four teardown calls and the free condition are
 /// literal.
 pub unsafe fn fn_8079fc50(this: usize, flags: i32) -> usize {
+    let puku = DaWmPuku::at(this);
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x744, crate::platform::rel(0x8064_B270u32), 0x38, 1);
-        abi_call2!(0x8016_9D20, this + 0x704, 0xFFFF_FFFF);
-        abi_call2!(0x8006_9060, this + 0x6E8, 0xFFFF_FFFF);
+        abi_call2!(MDL_DT, puku.model_addr(), 0xFFFF_FFFF);
+        abi_call2!(D_HEAP_ALLOCATOR_DT, puku.heap_allocator_addr(), 0xFFFF_FFFF);
         abi_call2!(0x800F_74A0, this, 0);
         if flags > 0 {
-            abi_call1!(0x8016_2920, this);
+            abi_call1!(F_BASE_DL, this);
         }
     }
     this
@@ -177,66 +197,67 @@ pub unsafe fn fn_8079fc50(this: usize, flags: i32) -> usize {
 /// attaches the model, and finally binds the `character_SV` base table.
 ///
 /// # Safety
-/// The actor, its holders and the resource manager `0x8042A038` must be live.
+/// The actor, its holders and the resource manager `G_RES_MNG` must be live.
 ///
 /// # Confidence
 /// medium - the loader shape matches [`fn_80790840`] exactly; the two-element
 /// pair passed to `0x801650D0` is rebuilt from the two locals, which Ghidra
 /// printed non-adjacently.
 pub unsafe fn fn_8079fe20(actor: usize) {
+    let puku = DaWmPuku::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x6E8,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        puku.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let mut archive = crate::platform::GuestLocal::new( [abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_BF90u32), // observed: "fugu"
-        crate::platform::rel(0x8081_BF80u32)  // observed: "g3d/fugu.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_FUGU),
+        crate::platform::rel(STR_G3D_FUGU_BRRES)
     )]);
-    let mut model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, archive.as_mut_ptr() as u32, crate::platform::rel(0x8081_BF90u32)));
+    let mut model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, archive.as_mut_ptr() as u32, crate::platform::rel(STR_FUGU)));
     abi_call6!(
-        0x8016_9D90,
-        actor + 0x704,
+        MDL_CREATE,
+        puku.model_addr(),
         (model.as_mut_ptr() as *mut u32) as u32,
-        actor + 0x6E8,
+        puku.heap_allocator_addr(),
         0x20,
         1,
         0
     );
     let mut animation = abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         archive.as_mut_ptr() as u32,
         platform::read_u32(crate::platform::rel(0x8081_BF7C)) // observed: pane name pointer
     );
     let mut pair = crate::platform::GuestLocal::new( [*model, animation]);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         actor + 0x744,
         (pair.as_mut_ptr().add(0) as *mut u32) as u32,
         (pair.as_mut_ptr().add(1) as *mut u32) as u32,
-        actor + 0x6E8,
+        puku.heap_allocator_addr(),
         0
     );
-    platform::write_u8(actor + 0x778, 0);
+    puku.set_unk_778(0);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807D_029C)),
         (actor + 0x744) as u32,
     );
     vmethod1(actor + 0x704, 0x18, (actor + 0x744) as u32);
-    abi_call1!(0x800F_2A30, actor + 0x704);
-    abi_call1!(0x8006_90E0, actor + 0x6E8);
+    abi_call1!(0x800F_2A30, puku.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, puku.heap_allocator_addr());
     abi_call5!(
         0x800F_6710,
         actor,
-        crate::platform::rel(0x8081_BF98u32), // observed: "character_SV"
-        crate::platform::rel(0x8081_BFA8u32), // observed: "g3d/model.brres"
-        crate::platform::rel(0x8081_BF98u32),
+        crate::platform::rel(STR_CHARACTER_SV),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_CHARACTER_SV),
         1
     );
 }
@@ -287,6 +308,7 @@ pub unsafe fn fn_8079fe20(actor: usize) {
 /// # Confidence
 /// high - the guard order, the two literals and the store are literal.
 pub unsafe fn fn_807a06b0(actor: usize, code: i32, flag: i32) {
+    let demo = DWmDemoActor::at(actor);
     if platform::call3(0x800F_8230, actor as u32, code as u32, flag as u32) == 0 && code != -1 {
         if flag != 0 && code == 0x5B {
             crate::platform::in_frame(crate::platform::rel(0x807A_0BD0u32), || fn_807a0bd0(actor, 0));
@@ -297,7 +319,7 @@ pub unsafe fn fn_807a06b0(actor: usize, code: i32, flag: i32) {
                 actor_method0(actor, 0x68);
             }
         } else {
-            platform::write_u8(actor + 0x139, 1);
+            demo.set_unk_139(1);
         }
     }
 }
@@ -324,9 +346,10 @@ pub unsafe fn fn_807a06b0(actor: usize, code: i32, flag: i32) {
 /// # Confidence
 /// high - one call and two stores are literal.
 pub unsafe fn fn_807a07a0(actor: usize) {
+    let puku = DaWmPuku::at(actor);
     platform::call1(0x800F_84C0, actor as u32);
-    platform::write_u32(actor + 0x6C8, 1);
-    platform::write_u32(actor + 0x6CC, 1);
+    puku.set_unk_6c8(1);
+    puku.set_unk_6cc(1);
 }
 
 /// Spawns the `0x8081BEC4`/`0x8081BED8` effect and captures its handle.
@@ -360,17 +383,19 @@ pub unsafe fn fn_807a07a0(actor: usize) {
 /// is reconstructed from its eight arguments and the effect row meaning is
 /// inferred from the surrounding actor.
 pub unsafe fn fn_807a0bd0(actor: usize, variant: i32) {
+    let puku = DaWmPuku::at(actor);
+    let body = DBaseActor::at(actor);
     let mut origin = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x800F_8130, origin.as_mut_ptr() as u32, actor);
 
-    let offset_fn = ptr_at(ptr_at(actor + 0x60) + 0xAC);
+    let offset_fn = ptr_at(ptr_at(actor + DaWmPuku::OFFSET_VPTR) + 0xAC);
     let read_offset = crate::platform::guest_fn!(offset_fn, fn(u32, u32, u32) -> u32);
     let mut offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
     // observed: the export keeps the output pointer in r3 and the actor in r4.
     read_offset(
         offset.as_mut_ptr() as u32,
         actor as u32,
-        platform::read_u32(platform::read_u32(actor + 0x688) as usize + 4),
+        platform::read_u32(puku.unk_688() as usize + 4),
     );
 
     origin[0] = (origin[0] - offset[0]) + platform::read_f32(crate::platform::rel(0x8081_BEA4));
@@ -396,9 +421,9 @@ pub unsafe fn fn_807a0bd0(actor: usize, variant: i32) {
     );
 
     let mut aim = crate::platform::GuestLocal::new( [
-        origin[0] - platform::read_f32(actor + 0xAC),
-        origin[1] - platform::read_f32(actor + 0xB0),
-        origin[2] - platform::read_f32(actor + 0xB4),
+        origin[0] - body.pos().x(),
+        origin[1] - body.pos().y(),
+        origin[2] - body.pos().z(),
     ]);
     // observed: the C passes local_38, i.e. the first of the three deltas.
     abi_call2!(0x800F_6410, actor, aim.as_mut_ptr() as u32);
@@ -407,12 +432,12 @@ pub unsafe fn fn_807a0bd0(actor: usize, variant: i32) {
         0x8010_3410,
         platform::read_u32(0x8042_A26C),
         0x10,
-        actor + 0x704,
-        crate::platform::rel(0x8081_BFC4u32),
+        puku.model_addr(),
+        crate::platform::rel(STR_TAIL),
         0,
         0
     );
-    platform::write_u32(actor + 0x780, handle);
+    puku.set_unk_780(handle);
 }
 
 /// Probes the landing/collision state of the `0x807A` ground actor.
@@ -437,12 +462,13 @@ pub unsafe fn fn_807a0bd0(actor: usize, variant: i32) {
 /// # Confidence
 /// high - the probe, the guarded release and the returned flag are literal.
 pub unsafe fn fn_807a0d30(actor: usize) -> u32 {
-    let hit = platform::call1(0x800F_6AB0, actor as u32);
+    let puku = DaWmPuku::at(actor);
+    let hit = platform::call1(D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE, actor as u32);
     if hit != 0 {
         abi_call2!(
-            0x8010_34E0,
+            D_WM_EFFECT_MANAGER_END_EFFECT,
             platform::read_u32(0x8042_A26C),
-            platform::read_u32(actor + 0x780)
+            puku.unk_780()
         );
     }
     (hit != 0) as u32
@@ -472,6 +498,8 @@ pub unsafe fn fn_807a0d30(actor: usize) -> u32 {
 /// medium - every constant and store is literal; the `0x800F69F0` and vtable
 /// slot meanings are inferred from shape.
 pub unsafe fn fn_807a0d80(actor: usize) {
+    let puku = DaWmPuku::at(actor);
+    let body = DBaseActor::at(actor);
     let scale = platform::read_f32(crate::platform::rel(0x8081_BE44));
     call_f32x3_u32x5(
         0x800F_69F0,
@@ -479,7 +507,7 @@ pub unsafe fn fn_807a0d80(actor: usize) {
         platform::read_f32(crate::platform::rel(0x8081_BE70)) * scale,
         platform::read_f32(crate::platform::rel(0x8081_BE74)) * scale,
         actor as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
         0,
         platform::read_u16(crate::platform::rel(0x8081_BE6C)) as i16 as i32 as u32,
         0x8037_7DE0,
@@ -487,11 +515,11 @@ pub unsafe fn fn_807a0d80(actor: usize) {
 
     // observed: r3 = actor (`mr r3,r31`); r4 is left over from `0x800F69F0`.
     let frame = actor_method0(actor, 0xB0);
-    platform::write_u16(actor + 0x102, frame as u16);
-    platform::write_u16(actor + 0x6B0, platform::read_u16(actor + 0x100));
-    platform::write_u16(actor + 0x6B2, frame as u16);
-    platform::write_u16(actor + 0x6B4, platform::read_u16(actor + 0x104));
-    platform::write_u8(actor + 0x790, 1);
+    body.angle().set_y((frame) as i16);
+    puku.set_unk_6b0(body.angle().x() as u16);
+    puku.set_unk_6b2(frame as u16);
+    puku.set_unk_6b4(body.angle().z() as u16);
+    puku.set_unk_790(1);
 }
 
 /// Moves the actor model and stops its effect when the frame runs out.
@@ -517,12 +545,13 @@ pub unsafe fn fn_807a0d80(actor: usize) {
 /// # Confidence
 /// high - the two calls and both arguments are literal.
 pub unsafe fn fn_807a10b0(actor: usize) {
+    let puku = DaWmPuku::at(actor);
     call_f64_u32(
-        0x8010_2DB0,
-        platform::read_f32(actor + 0x76C) as f64,
-        platform::read_u32(actor + 0x6D0),
+        D_WM_BGM_SYNC_GET_ANM_RATE,
+        puku.unk_76c() as f64,
+        puku.unk_6d0(),
     );
-    abi_call1!(0x8016_80E0, actor + 0x744);
+    abi_call1!(BANM_SET_RATE, actor + 0x744);
 }
 
 /// Recomputes the world-map rail vehicle's position and the aim point it steers
@@ -560,9 +589,12 @@ pub unsafe fn fn_807a10b0(actor: usize) {
 /// zero constants are literal; the semantic role of the `0x8081BE40` block
 /// passed to slot `+0xC0` is `// inferred:` because its callee is unclaimed.
 pub unsafe fn fn_807a0090(this: usize) {
+    let puku = DaWmPuku::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     // observed: 0x8031BEFC points at the "Fa00".."Fa08" tags and 0x8031BF20 at
     // the "Fb00" family; the low nibble of `+0x04` picks the rail group.
-    let rail = platform::read_u32(this + 4) & 0xF;
+    let rail = fbase.params() & 0xF;
     if rail == 0 {
         abi_call4!(0x800F_7560, this, 0x8031_BEFC, 0xFFFF_FFFF, 0);
     } else if rail == 1 {
@@ -571,37 +603,37 @@ pub unsafe fn fn_807a0090(this: usize) {
 
     // unknown: 0x800FC140 is the world-mode predicate; 0x8042A24D is its byte.
     let world_mode = platform::read_u8(0x8042_A24D);
-    if abi_call2!(0x800F_C140, world_mode as u32, 0) != 0 {
+    if abi_call2!(D_WM_LIB_GET_ENEMY_REVIVAL_COUNT, world_mode as u32, 0) != 0 {
         // unknown: 0x800F8130 writes the `+0x688` scene-node world position.
         let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x800F_8130, position.as_mut_ptr() as u32, this as u32);
-        platform::write_f32(this + 0xAC, position[0]);
-        platform::write_f32(this + 0xB0, position[1]);
-        platform::write_f32(this + 0xB4, position[2]);
+        body.pos().set_x(position[0]);
+        body.pos().set_y(position[1]);
+        body.pos().set_z(position[2]);
 
         // observed: the `+0xAC` slot takes (out, owner, node word).
         let mut offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
-        let vtable = platform::read_u32(this + 0x60) as usize;
+        let vtable = platform::read_u32(this + DaWmPuku::OFFSET_VPTR) as usize;
         let function = platform::read_u32(vtable + 0xAC) as usize;
-        let node_word = platform::read_u32(platform::read_u32(this + 0x688) as usize + 4);
+        let node_word = platform::read_u32(puku.unk_688() as usize + 4);
         platform::call3(function, offset.as_mut_ptr() as u32, this as u32, node_word);
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) - offset[0]);
-        platform::write_f32(this + 0xB0, platform::read_f32(this + 0xB0) - offset[1]);
-        platform::write_f32(this + 0xB4, platform::read_f32(this + 0xB4) - offset[2]);
+        body.pos().set_x(body.pos().x() - offset[0]);
+        body.pos().set_y(body.pos().y() - offset[1]);
+        body.pos().set_z(body.pos().z() - offset[2]);
         // observed: 0x8081BEA4/A8/AC are 0, 20, 0.
-        platform::write_f32(this + 0xAC, platform::read_f32(this + 0xAC) + platform::read_f32(crate::platform::rel(0x8081_BEA4)));
-        platform::write_f32(this + 0xB0, platform::read_f32(this + 0xB0) + platform::read_f32(crate::platform::rel(0x8081_BEA8)));
-        platform::write_f32(this + 0xB4, platform::read_f32(this + 0xB4) + platform::read_f32(crate::platform::rel(0x8081_BEAC)));
+        body.pos().set_x(body.pos().x() + platform::read_f32(crate::platform::rel(0x8081_BEA4)));
+        body.pos().set_y(body.pos().y() + platform::read_f32(crate::platform::rel(0x8081_BEA8)));
+        body.pos().set_z(body.pos().z() + platform::read_f32(crate::platform::rel(0x8081_BEAC)));
     }
 
     // observed: 0x800F71A0 selects one 20-byte element of the `+0x184` table.
-    abi_call2!(0x800F_71A0, this + 0x184, 0);
+    abi_call2!(D_WM_EN_PATH_SET_START_POINT, this + 0x184, 0);
     // unknown: 0x800F8050 writes that element's scene-node world position.
     let mut node = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    abi_call2!(0x800F_8050, node.as_mut_ptr() as u32, this as u32);
-    let element = abi_call2!(0x800F_7270, this + 0x184, 0) as usize;
+    abi_call2!(D_WM_ENEMY_GET_NEXT_POINT_INFO, node.as_mut_ptr() as u32, this as u32);
+    let element = abi_call2!(D_WM_EN_PATH_GET_NEXT_POINT_INFO, this + 0x184, 0) as usize;
     let mut element_offset = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    let vtable = platform::read_u32(this + 0x60) as usize;
+    let vtable = platform::read_u32(this + DaWmPuku::OFFSET_VPTR) as usize;
     let function = platform::read_u32(vtable + 0xAC) as usize;
     let element_word = platform::read_u32(element + 4);
     platform::call3(
@@ -616,22 +648,22 @@ pub unsafe fn fn_807a0090(this: usize) {
     let aim_x = (node[0] - element_offset[0]) + platform::read_f32(crate::platform::rel(0x8081_BEF0));
     let aim_y = (node[1] - element_offset[1]) + platform::read_f32(crate::platform::rel(0x8081_BEF4));
     let aim_z = (node[2] - element_offset[2]) + platform::read_f32(crate::platform::rel(0x8081_BEF8));
-    platform::write_f32(this + 0x784, aim_x);
-    platform::write_f32(this + 0x788, aim_y);
-    platform::write_f32(this + 0x78C, aim_z);
+    puku.set_unk_784(aim_x);
+    puku.set_unk_788(aim_y);
+    puku.set_unk_78c(aim_z);
 
     // observed: slot `+0xC0` takes (owner, 0x8081BE40) and returns the element
     // index the motion table should select.
     let index = actor_method1(this, 0xC0, crate::platform::rel(0x8081_BE40));
-    abi_call2!(0x800F_71A0, this + 0x184, index);
+    abi_call2!(D_WM_EN_PATH_SET_START_POINT, this + 0x184, index);
 
     let mut delta = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    delta[0] = platform::read_f32(this + 0x784) - platform::read_f32(this + 0xAC);
-    delta[1] = platform::read_f32(this + 0x788) - platform::read_f32(this + 0xB0);
-    delta[2] = platform::read_f32(this + 0x78C) - platform::read_f32(this + 0xB4);
+    delta[0] = puku.unk_784() - body.pos().x();
+    delta[1] = puku.unk_788() - body.pos().y();
+    delta[2] = puku.unk_78c() - body.pos().z();
     abi_call2!(0x800F_6410, this, delta.as_ptr() as u32);
     // unknown: 0x800F78E0 clears the `+0x6C4` motion word.
-    abi_call1!(0x800F_78E0, this);
+    abi_call1!(D_WM_ENEMY_INIT_EXEC, this);
 }
 
 /// Re-aims the actor at its scene node and re-derives the facing halfword.
@@ -669,10 +701,12 @@ pub unsafe fn fn_807a0090(this: usize) {
 /// second delta triple and reading `0x801611C0` as `(dx, dz)` follow the
 /// translated siblings [`fn_806955d0`] and [`fn_80762ce0`] rather than a proof.
 pub unsafe fn fn_807a02c0(this: usize) {
+    let puku = DaWmPuku::at(this);
+    let body = DBaseActor::at(this);
     // observed: 0x800F8050 writes the scene-node world position into the
     // three-float destination, with `this` as the second argument.
     let mut node = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    abi_call2!(0x800F_8050, node.as_mut_ptr() as u32, this as u32);
+    abi_call2!(D_WM_ENEMY_GET_NEXT_POINT_INFO, node.as_mut_ptr() as u32, this as u32);
 
     // observed: 0x8081BE40 is the effect table; +0x4 is the shared scale
     // (1.5), +0x74/+0x7C/+0x80 the three factors, +0x78 the effect id (60).
@@ -689,9 +723,9 @@ pub unsafe fn fn_807a02c0(this: usize) {
         0x8037_7DE0,
     );
 
-    let x = platform::read_f32(this + 0xAC);
-    let y = platform::read_f32(this + 0xB0);
-    let z = platform::read_f32(this + 0xB4);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
     let moved = node[0] != x || node[1] != y || node[2] != z;
 
     let (delta_x, delta_z);
@@ -702,18 +736,18 @@ pub unsafe fn fn_807a02c0(this: usize) {
         let mut record = crate::platform::GuestLocal::new( [delta_x, delta_y, delta_z]);
         abi_call2!(0x800F_6410, this, record.as_mut_ptr() as u32);
     } else {
-        delta_x = platform::read_f32(this + 0x784) - x;
-        let delta_y = platform::read_f32(this + 0x788) - y;
-        delta_z = platform::read_f32(this + 0x78C) - z;
+        delta_x = puku.unk_784() - x;
+        let delta_y = puku.unk_788() - y;
+        delta_z = puku.unk_78c() - z;
         let mut record = crate::platform::GuestLocal::new( [delta_x, delta_y, delta_z]);
         abi_call2!(0x800F_6410, this, record.as_mut_ptr() as u32);
     }
 
     // observed: 0x801611C0 takes only the x/z pair; the y delta is spilled and
     // never read by it.
-    let facing = call_f32x2(0x8016_11C0, delta_x, delta_z) as u16;
-    platform::write_u16(this + 0x6B2, facing);
-    platform::write_u32(this + 0x77C, 0);
+    let facing = call_f32x2(C_M_ATAN2S, delta_x, delta_z) as u16;
+    puku.set_unk_6b2(facing);
+    puku.set_unk_77c(0);
     // observed: `lha`/`sth` make this a plain 16-bit copy.
-    platform::write_u16(this + 0x6B0, platform::read_u16(this + 0x100));
+    puku.set_unk_6b0(body.angle().x() as u16);
 }

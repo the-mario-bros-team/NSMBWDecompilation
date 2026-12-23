@@ -1,0 +1,219 @@
+{
+  "name": "daEnHanachan_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "render_heap",
+      "note": "ctor 0x80069020 on it in fn_80a70500; frame create/restore 0x8016A960/0x8016A9B0 in fn_80a70770; size from layouts/enemies-ag/daEnPuku_c.json"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "i32",
+      "name": "extra_segment_count",
+      "note": "lwz; fn_80a707e0 loops this many new segments; fn_80a70b00 sizes (count+1) elements; fn_80a71d60 and fn_80a715e0 loop count+1"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "HeadSegment",
+      "name": "head",
+      "note": "inline first segment: vtable stored in fn_80a70500, +0x238 link walked in every chain loop; 0x278 is the size fn_80a707e0 allocates for extra segments"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58c"
+    },
+    {
+      "offset": 1476,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "root_pos",
+      "note": "lfs x3 in fn_80a707e0 (chain origin); written from the actor's position in fn_80a70500; inside root_segment (segment +0x80)"
+    },
+    {
+      "offset": 1488,
+      "size": 6,
+      "type": "mAng3_c",
+      "name": "root_ang",
+      "note": "three u16 zeroed in fn_80a70500 and passed as the angle argument of 0x800B6830; inside root_segment (segment +0x8C)"
+    },
+    {
+      "offset": 1896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_768"
+    },
+    {
+      "offset": 1900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_76c"
+    },
+    {
+      "offset": 1908,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_774"
+    },
+    {
+      "offset": 1912,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_778"
+    },
+    {
+      "offset": 1916,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_77c"
+    },
+    {
+      "offset": 1920,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "effect_pos",
+      "note": "lfs x3 in fn_80a71c60, copied to the stack and passed to mEf::createEffect 0x8016C890"
+    },
+    {
+      "offset": 1980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7bc"
+    },
+    {
+      "offset": 2036,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7f4"
+    },
+    {
+      "offset": 2312,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_908"
+    },
+    {
+      "offset": 2316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90c"
+    },
+    {
+      "offset": 2320,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_910"
+    },
+    {
+      "offset": 2321,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_911"
+    },
+    {
+      "offset": 2324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_914"
+    },
+    {
+      "offset": 2328,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_918"
+    },
+    {
+      "offset": 2332,
+      "size": 4,
+      "type": "u32",
+      "name": "segment_container",
+      "note": "zeroed in fn_80a70500; fn_80a70b00 stores the new container handle here"
+    },
+    {
+      "offset": 2336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_920"
+    },
+    {
+      "offset": 2340,
+      "size": 4,
+      "type": "i32",
+      "name": "turn_speed",
+      "note": "fn_80a71820 writes turn word times side sign (mullw); fn_80a71aa0 and fn_80a71f40 negate it on a side flip; fn_80a71c60 scales it by 1.5"
+    },
+    {
+      "offset": 2344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_928"
+    },
+    {
+      "offset": 2348,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_92c"
+    },
+    {
+      "offset": 2352,
+      "size": 4,
+      "type": "i32",
+      "name": "turn_timer",
+      "note": "fn_80a71820 writes 0xA000; fn_80a71c60 scales it by 1.5 (role inferred, not proven)"
+    },
+    {
+      "offset": 2356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_934"
+    },
+    {
+      "offset": 2360,
+      "size": 4,
+      "type": "i32",
+      "name": "grow_index",
+      "note": "fn_80a71d60 walks to this segment, runs its +0x18 slot, increments it; fn_80a71c60 zeroes it"
+    },
+    {
+      "offset": 2364,
+      "size": 4,
+      "type": "i32",
+      "name": "attack_index",
+      "note": "zeroed by fn_80a72150 and fn_80a72500; fn_80a721f0 bounds the attacking segments by it and increments it in phase 1"
+    },
+    {
+      "offset": 2368,
+      "size": 4,
+      "type": "i32",
+      "name": "react_index",
+      "note": "fn_80a723f0 bounds the reacting segments by it and increments it in phase 1"
+    },
+    {
+      "offset": 2372,
+      "size": 4,
+      "type": "i32",
+      "name": "turn_countdown",
+      "note": "fn_80a71f40 decrements it, flips on reaching zero, reloads 75"
+    },
+    {
+      "offset": 2376,
+      "size": 4,
+      "type": "SlotArray:0x3C",
+      "name": "slot_array",
+      "note": "five 0xC-byte elements built by __construct_array in fn_80a70500 (header size not counted)"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "name": "dModelPlayBase_c",
+  "base": "dBase_c",
+  "size": null,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 112,
+      "size": 60,
+      "type": "u8[60]",
+      "name": "state_mgr",
+      "evidence": "state manager; its sStateMethodUsr_FI_c at +0x18 is built by 0x8015FC90"
+    },
+    {
+      "offset": 172,
+      "size": 408,
+      "type": "LytBase_c",
+      "name": "layout",
+      "evidence": "constructed by LytBase_c::LytBase_c (0x800C8950)"
+    },
+    {
+      "offset": 580,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_244"
+    },
+    {
+      "offset": 584,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_248"
+    },
+    {
+      "offset": 636,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_27c"
+    },
+    {
+      "offset": 639,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_27f"
+    },
+    {
+      "offset": 644,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_284"
+    },
+    {
+      "offset": 648,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_288"
+    }
+  ]
+}

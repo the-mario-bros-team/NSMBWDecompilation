@@ -42,18 +42,18 @@ pub unsafe fn fn_806bf680(actor: usize) {
     // incoming object pointer in r3; the C uses that value as `iVar1`.
     abi_call1!(0x8009_4E80, actor);
     platform::write_u32(actor + DaKoopaShipForCastleDemo::OFFSET_VPTR, crate::platform::rel(0x807F_74A8));
-    abi_call1!(0x8006_9020, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_524);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_540(0);
-    abi_call1!(0x8016_9CD0, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544);
-    abi_call1!(0x8016_8D10, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_584);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_584(crate::platform::rel(0x807E_3E98));
+    abi_call1!(0x8006_9020, actor + DaKoopaShipForCastleDemo::OFFSET_ALLOCATOR);
+    DaKoopaShipForCastleDemo::at(actor).set_res_file(0);
+    abi_call1!(0x8016_9CD0, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL);
+    abi_call1!(0x8016_8D10, actor + DaKoopaShipForCastleDemo::OFFSET_CHR_ANIM);
+    DaKoopaShipForCastleDemo::at(actor).set_chr_anim(crate::platform::rel(0x807E_3E98));
 
     DaKoopaShipForCastleDemo::at(actor).set_unk_5c8(0x8035_0068);
     DaKoopaShipForCastleDemo::at(actor).set_unk_5c4((actor + DaKoopaShipForCastleDemo::OFFSET_UNK_5C8) as u32);
     DaKoopaShipForCastleDemo::at(actor).set_unk_5c0(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_5cc((actor + DaKoopaShipForCastleDemo::OFFSET_UNK_5BC) as u32);
     DaKoopaShipForCastleDemo::at(actor).set_unk_5d0(0);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_5d4(0);
+    DaKoopaShipForCastleDemo::at(actor).set_entry_count_a(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_5bc(crate::platform::rel(0x807E_DF98));
     // unknown: 0x802DC9A0 builds a callback table (stride 0x18).
     abi_call5!(
@@ -71,7 +71,7 @@ pub unsafe fn fn_806bf680(actor: usize) {
     DaKoopaShipForCastleDemo::at(actor).set_unk_624(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_630((actor + DaKoopaShipForCastleDemo::OFFSET_UNK_620) as u32);
     DaKoopaShipForCastleDemo::at(actor).set_unk_634(0);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_638(0);
+    DaKoopaShipForCastleDemo::at(actor).set_entry_count_b(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_620(crate::platform::rel(0x807E_63F4));
     abi_call5!(
         0x802D_C9A0,
@@ -88,7 +88,7 @@ pub unsafe fn fn_806bf680(actor: usize) {
     DaKoopaShipForCastleDemo::at(actor).set_unk_68c((actor + DaKoopaShipForCastleDemo::OFFSET_UNK_690) as u32);
     DaKoopaShipForCastleDemo::at(actor).set_unk_688(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_698(0);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_69c(0);
+    DaKoopaShipForCastleDemo::at(actor).set_entry_count_c(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_684(crate::platform::rel(0x807E_DF98));
     abi_call5!(
         0x802D_C9A0,
@@ -105,7 +105,7 @@ pub unsafe fn fn_806bf680(actor: usize) {
     DaKoopaShipForCastleDemo::at(actor).set_unk_720((actor + DaKoopaShipForCastleDemo::OFFSET_UNK_724) as u32);
     DaKoopaShipForCastleDemo::at(actor).set_unk_71c(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_72c(0);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_730(0);
+    DaKoopaShipForCastleDemo::at(actor).set_entry_count_d(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_718(crate::platform::rel(0x807E_DF98));
     abi_call5!(
         0x802D_C9A0,
@@ -122,7 +122,7 @@ pub unsafe fn fn_806bf680(actor: usize) {
     DaKoopaShipForCastleDemo::at(actor).set_unk_7b4((actor + DaKoopaShipForCastleDemo::OFFSET_UNK_7B8) as u32);
     DaKoopaShipForCastleDemo::at(actor).set_unk_7b0(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_7c0(0);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_7c4(0);
+    DaKoopaShipForCastleDemo::at(actor).set_entry_count_e(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_7ac(crate::platform::rel(0x807E_63F4));
     abi_call5!(
         0x802D_C9A0,
@@ -139,7 +139,7 @@ pub unsafe fn fn_806bf680(actor: usize) {
     DaKoopaShipForCastleDemo::at(actor).set_unk_848((actor + DaKoopaShipForCastleDemo::OFFSET_UNK_84C) as u32);
     DaKoopaShipForCastleDemo::at(actor).set_unk_844(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_854(0);
-    DaKoopaShipForCastleDemo::at(actor).set_unk_858(0);
+    DaKoopaShipForCastleDemo::at(actor).set_entry_count_f(0);
     DaKoopaShipForCastleDemo::at(actor).set_unk_840(crate::platform::rel(0x807E_63F4));
     abi_call5!(
         0x802D_C9A0,
@@ -181,7 +181,7 @@ pub unsafe fn fn_806bf680(actor: usize) {
 pub unsafe fn fn_806bfb80(actor: usize) {
     abi_call5!(
         0x8006_90C0,
-        actor + DaKoopaShipForCastleDemo::OFFSET_UNK_524,
+        actor + DaKoopaShipForCastleDemo::OFFSET_ALLOCATOR,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -193,34 +193,34 @@ pub unsafe fn fn_806bfb80(actor: usize) {
         crate::platform::rel(0x807F_7480u32),
         crate::platform::rel(0x807F_746Cu32)
     );
-    DaKoopaShipForCastleDemo::at(actor).set_unk_540(resource);
+    DaKoopaShipForCastleDemo::at(actor).set_res_file(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_540, crate::platform::rel(0x807F_7480u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKoopaShipForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_7480u32));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544,
+        actor + DaKoopaShipForCastleDemo::OFFSET_MODEL,
         binding.as_mut_ptr() as u32,
-        actor + DaKoopaShipForCastleDemo::OFFSET_UNK_524,
+        actor + DaKoopaShipForCastleDemo::OFFSET_ALLOCATOR,
         299,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544);
+    abi_call1!(0x8006_4BF0, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL);
 
-    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_540, crate::platform::rel(0x807F_7480u32)));
+    let mut clip = crate::platform::GuestLocal::new( abi_call2!(0x8023_A0B0, actor + DaKoopaShipForCastleDemo::OFFSET_RES_FILE, crate::platform::rel(0x807F_7480u32)));
     let mut pair_model = crate::platform::GuestLocal::new( model);
     // observed: the C passes &local_24 (model) and &local_28 (clip) in that
     // order, so the model word comes first.
     abi_call5!(
         0x8016_50D0,
-        actor + DaKoopaShipForCastleDemo::OFFSET_UNK_584,
+        actor + DaKoopaShipForCastleDemo::OFFSET_CHR_ANIM,
         (pair_model.as_mut_ptr() as *mut u32) as u32,
         (clip.as_mut_ptr() as *mut u32) as u32,
-        actor + DaKoopaShipForCastleDemo::OFFSET_UNK_524,
+        actor + DaKoopaShipForCastleDemo::OFFSET_ALLOCATOR,
         0
     );
-    abi_call1!(0x8006_90E0, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_524);
+    abi_call1!(0x8006_90E0, actor + DaKoopaShipForCastleDemo::OFFSET_ALLOCATOR);
 }
 
 /// Builds the shared `KoopaShip` model matrix from the position and angles.
@@ -275,9 +275,9 @@ pub unsafe fn fn_806bfd50(actor: usize) {
         (y_rotation.as_mut_ptr() as *mut u16) as u32
     );
 
-    abi_call2!(0x8016_A170, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544, position);
-    abi_call2!(0x8016_A150, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544, actor + DBaseActor::OFFSET_SCALE);
-    abi_call2!(0x8016_A1A0, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544, 0);
+    abi_call2!(0x8016_A170, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL, position);
+    abi_call2!(0x8016_A150, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
+    abi_call2!(0x8016_A1A0, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL, 0);
 }
 
 /// Copies the player's `Position_Peach` bone into the ship object.
@@ -312,14 +312,14 @@ pub unsafe fn fn_806bfdf0(actor: usize) {
     platform::in_frame(crate::platform::rel(0x806B_FD50u32), || fn_806bfd50(actor));
 
     let mut name = crate::platform::GuestLocal::new( [0u32; 5]);
-    name[0] = abi_call1!(0x8016_8400, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544);
+    name[0] = abi_call1!(0x8016_8400, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL);
     let bone = abi_call2!(0x8023_B200, name.as_mut_ptr() as u32, crate::platform::rel(0x807F_748Cu32));
     let value = if bone == 0 {
         0
     } else {
         platform::read_u32(bone as usize + 0xC)
     };
-    abi_call3!(0x8016_8180, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544, value, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_8E0);
+    abi_call3!(0x8016_8180, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL, value, actor + DaKoopaShipForCastleDemo::OFFSET_BONE_MTX_A);
 }
 
 /// Initialises the two `2`-entry callback arrays of the jump actor.
@@ -361,7 +361,7 @@ pub unsafe fn fn_806bff00(actor: usize) {
     for _ in 0..2 {
         abi_call2!(0x802B_E800, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_5C8, entry);
         entry += 0x18;
-        DaKoopaShipForCastleDemo::at(actor).set_unk_5d4(DaKoopaShipForCastleDemo::at(actor).unk_5d4() + 1);
+        DaKoopaShipForCastleDemo::at(actor).set_entry_count_a(DaKoopaShipForCastleDemo::at(actor).entry_count_a() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -379,7 +379,7 @@ pub unsafe fn fn_806bff00(actor: usize) {
     for _ in 0..2 {
         abi_call2!(0x802B_E800, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_62C, entry);
         entry += 0x18;
-        DaKoopaShipForCastleDemo::at(actor).set_unk_638(DaKoopaShipForCastleDemo::at(actor).unk_638() + 1);
+        DaKoopaShipForCastleDemo::at(actor).set_entry_count_b(DaKoopaShipForCastleDemo::at(actor).entry_count_b() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -464,7 +464,7 @@ pub unsafe fn fn_806c0010(actor: usize) {
     for _ in 0..4 {
         abi_call2!(0x802B_E800, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_690, entry);
         entry += 0x18;
-        DaKoopaShipForCastleDemo::at(actor).set_unk_69c(DaKoopaShipForCastleDemo::at(actor).unk_69c() + 1);
+        DaKoopaShipForCastleDemo::at(actor).set_entry_count_c(DaKoopaShipForCastleDemo::at(actor).entry_count_c() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -477,7 +477,7 @@ pub unsafe fn fn_806c0010(actor: usize) {
     for _ in 0..4 {
         abi_call2!(0x802B_E800, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_724, entry);
         entry += 0x18;
-        DaKoopaShipForCastleDemo::at(actor).set_unk_730(DaKoopaShipForCastleDemo::at(actor).unk_730() + 1);
+        DaKoopaShipForCastleDemo::at(actor).set_entry_count_d(DaKoopaShipForCastleDemo::at(actor).entry_count_d() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -490,7 +490,7 @@ pub unsafe fn fn_806c0010(actor: usize) {
     for _ in 0..4 {
         abi_call2!(0x802B_E800, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_7B8, entry);
         entry += 0x18;
-        DaKoopaShipForCastleDemo::at(actor).set_unk_7c4(DaKoopaShipForCastleDemo::at(actor).unk_7c4() + 1);
+        DaKoopaShipForCastleDemo::at(actor).set_entry_count_e(DaKoopaShipForCastleDemo::at(actor).entry_count_e() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -503,7 +503,7 @@ pub unsafe fn fn_806c0010(actor: usize) {
     for _ in 0..4 {
         abi_call2!(0x802B_E800, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_84C, entry);
         entry += 0x18;
-        DaKoopaShipForCastleDemo::at(actor).set_unk_858(DaKoopaShipForCastleDemo::at(actor).unk_858() + 1);
+        DaKoopaShipForCastleDemo::at(actor).set_entry_count_f(DaKoopaShipForCastleDemo::at(actor).entry_count_f() + 1);
     }
     call_f32x2_u32(
         0x800E_81A0,
@@ -760,14 +760,14 @@ pub unsafe fn fn_806bfe60(actor: usize) {
     platform::in_frame(crate::platform::rel(0x806B_FD50u32), || fn_806bfd50(actor));
 
     let mut name = crate::platform::GuestLocal::new( [0u32; 5]);
-    name[0] = abi_call1!(0x8016_8400, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544);
+    name[0] = abi_call1!(0x8016_8400, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL);
     let bone = abi_call2!(0x8023_B200, name.as_mut_ptr() as u32, crate::platform::rel(0x807F_749Cu32));
     let value = if bone == 0 {
         0
     } else {
         platform::read_u32(bone as usize + 0xC)
     };
-    abi_call3!(0x8016_8180, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_544, value, actor + DaKoopaShipForCastleDemo::OFFSET_UNK_910);
+    abi_call3!(0x8016_8180, actor + DaKoopaShipForCastleDemo::OFFSET_MODEL, value, actor + DaKoopaShipForCastleDemo::OFFSET_BONE_MTX_B);
 }
 
 /// Forwards both register arguments to the interface embedded at

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DaEnLiftBuranko};
 
 
 /// Binds the `lift_buranko` model from `g3d/lift_buranko.brres` to the actor.
@@ -51,10 +52,10 @@ pub unsafe fn fn_80ab85d0(actor: usize) {
         crate::platform::rel(0x80B5_61C4), // "lift_buranko"
         crate::platform::rel(0x80B5_61AC), // "g3d/lift_buranko.brres"
     );
-    platform::write_u32(actor + 0x540, model);
+    DaEnLiftBuranko::at(actor).set_unk_540(model);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-    record[0] = call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(0x80B5_61C4));
+    record[0] = call2(FN_80239E30, (actor + DaEnLiftBuranko::OFFSET_UNK_540) as u32, crate::platform::rel(0x80B5_61C4));
     call6(
         FN_8016A3A0,
         (actor + 0x544) as u32,

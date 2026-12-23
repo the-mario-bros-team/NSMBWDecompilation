@@ -7,6 +7,8 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaDokanWakidashi, FBase};
 
 
 // ---------------------------------------------------------------------------
@@ -51,7 +53,7 @@ pub unsafe fn fn_80b18940() -> usize {
     // scope is the freshly allocated object.
     call1(FN_80064110, actor as u32);
     platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(VTABLE_80B6A63C) as u32);
-    platform::write_u16(actor + 0x392, 0x3C);
+    platform::write_u16(actor + DActor::OFFSET_UNK_392, 0x3C);
     platform::write_u16(actor + 0x394, 0);
     platform::write_u32(actor + 0x3B0, platform::read_u32(0x802F_D328));
     platform::write_u32(actor + 0x3B4, platform::read_u32(0x802F_D32C));
@@ -91,14 +93,14 @@ pub unsafe fn fn_80b189c0(this: usize) {
         return;
     }
 
-    let direction = platform::read_u8(this + 0x348) as usize;
+    let direction = DActor::at(this).facing() as usize;
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    position[0] = (read_f32(this + 0xAC) + read_f32(crate::platform::rel(DAT_80B32360) + direction * 4)).to_bits();
-    position[1] = (read_f32(this + 0xB0) + read_f32(crate::platform::rel(DAT_80B32370) + direction * 4)).to_bits();
+    position[0] = (DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(DAT_80B32360) + direction * 4)).to_bits();
+    position[1] = (DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(DAT_80B32370) + direction * 4)).to_bits();
     position[2] = platform::read_u32(crate::platform::rel(DAT_80B32380));
 
-    let flags = (platform::read_u32(this + 0x3A8) << 24)
-        | ((platform::read_u8(this + 0x348) as u32) << 4)
+    let flags = (DaDokanWakidashi::at(this).unk_3a8() << 24)
+        | ((DActor::at(this).facing() as u32) << 4)
         | 2;
     call5(
         FN_80064610,
@@ -140,15 +142,15 @@ pub unsafe fn fn_80b18a60(this: usize) {
         return;
     }
 
-    let direction = platform::read_u8(this + 0x348) as usize;
+    let direction = DActor::at(this).facing() as usize;
     // `addi r5,r1,8`: `0x80064610` keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
-    position[0] = (read_f32(this + 0xAC) + read_f32(crate::platform::rel(DAT_80B32388) + direction * 4)).to_bits();
-    position[1] = (read_f32(this + 0xB0) + read_f32(crate::platform::rel(DAT_80B32398) + direction * 4)).to_bits();
+    position[0] = (DBaseActor::at(this).pos().x() + read_f32(crate::platform::rel(DAT_80B32388) + direction * 4)).to_bits();
+    position[1] = (DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(DAT_80B32398) + direction * 4)).to_bits();
     position[2] = platform::read_u32(crate::platform::rel(DAT_80B32380));
 
-    let flags = (platform::read_u32(this + 0x3A8) << 24)
-        | platform::read_u8(this + 0x348) as u32
+    let flags = (DaDokanWakidashi::at(this).unk_3a8() << 24)
+        | DActor::at(this).facing() as u32
         | 0x1000_0000;
     call5(
         FN_80064610,
@@ -187,25 +189,25 @@ pub unsafe fn fn_80b18a60(this: usize) {
 /// medium - the countdown and the table indexes are literal; the bit roles are
 /// inferred from their use as mode/variant selectors.
 pub unsafe fn fn_80b18b00(this: usize) {
-    let mut timer = read_i16(this + 0x392) - 1;
-    platform::write_u16(this + 0x392, timer as u16);
+    let mut timer = read_i16(this + DActor::OFFSET_UNK_392) - 1;
+    platform::write_u16(this + DActor::OFFSET_UNK_392, timer as u16);
     if timer != 0 {
         return;
     }
 
-    if (platform::read_u32(this + 4) >> 4) & 1 == 1 {
-        platform::write_u16(this + 0x392, 0x153);
+    if (FBase::at(this).params() >> 4) & 1 == 1 {
+        platform::write_u16(this + DActor::OFFSET_UNK_392, 0x153);
         platform::in_frame(crate::platform::rel(0x80B1_8A60u32), || fn_80b18a60(this));
     } else {
-        let step = (platform::read_u16(this + 0x394).wrapping_add(1)) % 3;
-        platform::write_u16(this + 0x394, step);
-        let row = step as usize * 2 + (platform::read_u32(this + 0x3AC) & 1) as usize * 6;
+        let step = (DaDokanWakidashi::at(this).unk_394().wrapping_add(1)) % 3;
+        DaDokanWakidashi::at(this).set_unk_394(step);
+        let row = step as usize * 2 + (DaDokanWakidashi::at(this).unk_3ac() & 1) as usize * 6;
         timer = platform::read_u16(crate::platform::rel(DAT_80B323A8) + row) as i16;
-        platform::write_u16(this + 0x392, timer as u16);
+        platform::write_u16(this + DActor::OFFSET_UNK_392, timer as u16);
         platform::in_frame(crate::platform::rel(0x80B1_89C0u32), || fn_80b189c0(this));
     }
 
-    platform::write_u32(this + 0x3A8, platform::read_u32(this + 0x3A8).wrapping_add(1) & 0xF);
+    platform::write_u32(this + DaDokanWakidashi::OFFSET_UNK_3A8, DaDokanWakidashi::at(this).unk_3a8().wrapping_add(1) & 0xF);
 }
 
 /// Queries the player side through `0x80064740` and resolves it with the
@@ -272,10 +274,10 @@ pub unsafe fn fn_80b18cc0(this: usize) -> u32 {
 /// medium - the stores and the inverted test are literal; `0x80B18F20` is not
 /// translated in this pass, so its return convention is inferred.
 pub unsafe fn fn_80b18d90(this: usize) -> u32 {
-    platform::write_u32(this + 0x398, platform::read_u32(crate::platform::rel(DAT_80B323F0)));
-    platform::write_u32(this + 0x39C, platform::read_u32(crate::platform::rel(DAT_80B323EC)));
-    platform::write_u32(this + 0x3A0, platform::read_u32(crate::platform::rel(DAT_80B323FC)));
-    platform::write_u32(this + 0x3A4, platform::read_u32(crate::platform::rel(DAT_80B32400)));
+    DaDokanWakidashi::at(this).set_unk_398(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B323F0))));
+    DaDokanWakidashi::at(this).set_unk_39c(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B323EC))));
+    DaDokanWakidashi::at(this).set_unk_3a0(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B323FC))));
+    DaDokanWakidashi::at(this).set_unk_3a4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B32400))));
 
     if call2(crate::platform::rel(FN_80B18F20), this as u32, 0) == 0 {
         1
@@ -322,10 +324,10 @@ pub unsafe fn fn_80b18f20(this: usize, cursor: u32) -> u32 {
     let pmaxy = read_f32(probe + 0xB0) + read_f32(probe + 0x5B8);
     let pcy = read_f32(probe + 0xB0);
 
-    let tminx = read_f32(this + 0xAC) + read_f32(this + 0x398);
-    let tmaxx = read_f32(this + 0xAC) + read_f32(this + 0x3A0);
-    let tmaxy = read_f32(this + 0xB0) + read_f32(this + 0x3A4);
-    let tminy = read_f32(this + 0xB0) + read_f32(this + 0x39C);
+    let tminx = DBaseActor::at(this).pos().x() + DaDokanWakidashi::at(this).unk_398();
+    let tmaxx = DBaseActor::at(this).pos().x() + DaDokanWakidashi::at(this).unk_3a0();
+    let tmaxy = DBaseActor::at(this).pos().y() + DaDokanWakidashi::at(this).unk_3a4();
+    let tminy = DBaseActor::at(this).pos().y() + DaDokanWakidashi::at(this).unk_39c();
 
     if pmaxx < tminx || tmaxx < pminx || pmaxy < tmaxy || tminy < pcy {
         return platform::in_frame(crate::platform::rel(0x80B1_8F20u32), || fn_80b18f20(this, probe as u32));

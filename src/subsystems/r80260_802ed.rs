@@ -4643,8 +4643,8 @@ pub unsafe fn fn_802c0150(source: usize, target: usize) {
 /// high - the two calls, both masks, all four registers and the three float
 /// stores are literal.
 pub unsafe fn fn_802dc3f0(this: usize, position: usize, value: u32, mode: u32) {
-    platform::call3(0x802D_C5D0, this as u32, 0x1000, mode);
-    platform::call4(0x802D_C620, this as u32, 0x2000, value, mode);
+    platform::call3(0x802D_C5D0, this as u32, 0x1000_0000, mode);
+    platform::call4(0x802D_C620, this as u32, 0x2000_0000, value, mode);
     write_f32(this + 0x80, read_f32(position));
     write_f32(this + 0x84, read_f32(position + 0x04));
     write_f32(this + 0x88, read_f32(position + 0x08));
@@ -9153,12 +9153,12 @@ pub unsafe fn fn_802972f0(
         let scaled = platform::fmuls(2.0, value as f64);
         let phase = platform::fsubs(scaled as f64, 1.0);
         let shaped = if phase >= 0.0 {
-            let t = platform::fmuls(0.34, phase as f64);
-            let t = platform::fadds(0.66, t as f64);
+            let t = platform::fmuls(0.34_f32 as f64, phase as f64);
+            let t = platform::fadds(0.66_f32 as f64, t as f64);
             platform::fmuls(t as f64, phase as f64)
         } else {
-            let t = platform::fmuls(0.34, phase as f64);
-            let t = platform::fsubs(0.66, t as f64);
+            let t = platform::fmuls(0.34_f32 as f64, phase as f64);
+            let t = platform::fsubs(0.66_f32 as f64, t as f64);
             platform::fmuls(t as f64, phase as f64)
         };
         let square = platform::fmuls(shaped as f64, shaped as f64);
@@ -9231,7 +9231,7 @@ pub unsafe fn fn_802972f0(
         write_u32(frame_ptr as usize + 0x5C, extsb_bits);
         let raw_extsb = f64::from_bits(0x4330_0000_0000_0000 | extsb_bits as u64);
         let bias = platform::fsubs(raw_extsb, two52_31);
-        let bias = platform::fmuls(0.01, bias as f64);
+        let bias = platform::fmuls(0.01_f32 as f64, bias as f64);
         let bias = platform::fmuls(bias as f64, ratio as f64);
         let f1 = platform::fadds(1.0, bias as f64);
         let callback = read_u32(arg5 as usize + 0x1C);
@@ -9439,7 +9439,7 @@ pub unsafe fn fn_80297640(
         write_u32(frame_ptr as usize + 0x6C, extsb_bits);
         let raw_extsb = f64::from_bits(0x4330_0000_0000_0000 | extsb_bits as u64);
         let bias = platform::fsubs(raw_extsb, two52_31);
-        let bias = platform::fmuls(0.01, bias as f64);
+        let bias = platform::fmuls(0.01_f32 as f64, bias as f64);
         let bias = platform::fmuls(bias as f64, ratio as f64);
         let f1 = platform::fadds(1.0, bias as f64);
         let callback = read_u32(arg5 as usize + 0x1C);

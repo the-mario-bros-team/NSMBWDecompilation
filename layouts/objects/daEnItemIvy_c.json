@@ -1,0 +1,92 @@
+{
+  "name": "daEnItemIvy_c",
+  "base": "dEn_c",
+  "size": 1792,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_548"
+    },
+    {
+      "offset": 1356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54c"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1728,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c0"
+    },
+    {
+      "offset": 1732,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c4"
+    },
+    {
+      "offset": 1752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6d8"
+    },
+    {
+      "offset": 1756,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6dc"
+    },
+    {
+      "offset": 1760,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e0"
+    },
+    {
+      "offset": 1764,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6e4"
+    },
+    {
+      "offset": 1768,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6e8"
+    },
+    {
+      "offset": 1772,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6ec"
+    },
+    {
+      "offset": 1776,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f0"
+    },
+    {
+      "offset": 1780,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f4"
+    },
+    {
+      "offset": 1784,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6f8"
+    }
+  ]
+}

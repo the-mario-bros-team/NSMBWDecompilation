@@ -1,0 +1,195 @@
+{
+  "name": "daEnLiftRotHalf_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "brres_resource",
+      "note": "fn_80aba8a0 stores the 0x800DF180 archive handle here and looks the test_lift model up from it"
+    },
+    {
+      "offset": 1476,
+      "size": 2,
+      "type": "u16",
+      "name": "heading_quarter_turn",
+      "note": "fn_80abab50 stores the child heading plus 0x4000 into it"
+    },
+    {
+      "offset": 1486,
+      "size": 1,
+      "type": "u8",
+      "name": "layer_copy",
+      "note": "fn_80abac40 copies the actor's layer byte into it"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "f32",
+      "name": "radius_cos",
+      "note": "fn_80aba950 stores radius times cos of the heading into it"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "f32",
+      "name": "radius_sin",
+      "note": "fn_80aba950 stores radius times sin of the heading into it"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "cached_point_x",
+      "note": "fn_80abab50 reads the child x word into it and adds radius times cos to it for the actor x; fn_80abac40 writes it from the rig record"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "f32",
+      "name": "cached_point_y",
+      "note": "fn_80abab50 reads the child +0xB0 word into it and adds radius times sin to it for the actor y; fn_80abac40 writes it from the rig record"
+    },
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "f32",
+      "name": "cached_point_z",
+      "note": "fn_80abab50 reads the child +0xB4 word into it; fn_80abac40 writes it from the rig record"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "u32",
+      "name": "child_id",
+      "note": "fn_80abab50 passes it to 0x80162D00 to resolve the followed child; fn_80abac40 stores the rig record's first word here and fn_80abaad0 tests it"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "f32",
+      "name": "period",
+      "note": "fn_80aba630 derives it from the count and fn_80abac40 scales it into the animator rate"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "f32",
+      "name": "radius",
+      "note": "fn_80abac40 stores the horizontal distance to the rig here; fn_80abab50 and fn_80aba950 use it as the orbit radius"
+    },
+    {
+      "offset": 1532,
+      "size": 2,
+      "type": "i16",
+      "name": "heading_offset",
+      "note": "fn_80abac40 stores the heading relative to the copied child heading; fn_80abab50 adds it to the child heading"
+    },
+    {
+      "offset": 1534,
+      "size": 2,
+      "type": "i16",
+      "name": "child_heading",
+      "note": "fn_80abac40 copies the rig heading +0x104 into it and fn_80abab50 writes the child heading into it"
+    },
+    {
+      "offset": 1536,
+      "size": 1,
+      "type": "u8",
+      "name": "variant",
+      "note": "fn_80aba630 stores the spawn word low byte here and fn_80aba9f0 compares it as the search keyword"
+    },
+    {
+      "offset": 1537,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_601"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_604"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_608"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60c"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_610"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_614"
+    },
+    {
+      "offset": 1560,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_618"
+    },
+    {
+      "offset": 1564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_61c"
+    },
+    {
+      "offset": 1604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_644"
+    },
+    {
+      "offset": 1608,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_648"
+    },
+    {
+      "offset": 1612,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64c"
+    },
+    {
+      "offset": 1616,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_650"
+    },
+    {
+      "offset": 1620,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_654"
+    },
+    {
+      "offset": 1624,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_658"
+    },
+    {
+      "offset": 1664,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_680"
+    }
+  ]
+}

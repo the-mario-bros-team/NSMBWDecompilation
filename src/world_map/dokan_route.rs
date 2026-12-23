@@ -1,11 +1,26 @@
-//! `daWmDokanRoute_c`: 12 functions.
+//! `daWmDokanRoute_c`: the pipe route actor (`cobDokanRoute`) that draws a
+//! warp-pipe connection, 12 functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80762970`] (it loads the model and builds its two clips). The
+//! fields are typed by the [`DaWmDokanRoute`] view of guest memory
+//! (`layouts/worldmap/daWmDokanRoute_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DaWmDokanRoute, FBase};
+
+/// `"cobDokanRoute"`
+const STR_COBDOKANROUTE: usize = 0x8081_5550;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_5540;
+/// `daWmDokanRoute_c`'s vtable.
+const VTABLE: u32 = 0x8081_5560;
 
 
 /// Constructs the two-array variant of the course actor.
@@ -33,14 +48,15 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - both array descriptors and every store are literal.
 pub unsafe fn fn_807626a0(actor: usize) -> usize {
-    abi_call1!(0x800F_5FD0, actor);
-    platform::write_u32(actor + 0x184, 0xFFFF_FFFF);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_5560));
-    abi_call1!(0x8006_9020, actor + 0x18C);
-    platform::write_u32(actor + 0x1A8, 0);
-    abi_call1!(0x8016_9CD0, actor + 0x1AC);
+    let dokan_route = DaWmDokanRoute::at(actor);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, actor);
+    dokan_route.set_unk_184(0xFFFF_FFFF);
+    platform::write_u32(actor + DaWmDokanRoute::OFFSET_VPTR, crate::platform::rel(VTABLE));
+    abi_call1!(D_HEAP_ALLOCATOR_CT, dokan_route.heap_allocator_addr());
+    dokan_route.set_unk_1a8(0);
+    abi_call1!(MDL_CT, dokan_route.model_addr());
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         actor + 0x1EC,
         crate::platform::rel(0x806F_0060u32),
         crate::platform::rel(0x8064_B270u32),
@@ -48,7 +64,7 @@ pub unsafe fn fn_807626a0(actor: usize) -> usize {
         1
     );
     abi_call5!(
-        0x802D_C9A0,
+        CONSTRUCT_ARRAY,
         actor + 0x224,
         crate::platform::rel(0x806F_3010u32),
         0x8016_76A0,
@@ -132,9 +148,10 @@ pub unsafe fn fn_807626a0(actor: usize) -> usize {
 /// `main.elf`, and the `state == 0` entry at `0x807CEE4C` decodes to
 /// `{0, -1, 0x80762C50}`, which is consistent with that guard.
 pub unsafe fn fn_80762890(actor: usize) -> u32 {
+    let dokan_route = DaWmDokanRoute::at(actor);
     let players = platform::read_u32(0x8042_A1AC) as usize;
-    let current = abi_call1!(0x8010_15E0, players as u32);
-    let dispatch = ptr_at(ptr_at(actor + 0x60) + 0x60);
+    let current = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, players as u32);
+    let dispatch = ptr_at(ptr_at(actor + DaWmDokanRoute::OFFSET_VPTR) + 0x60);
     abi_call3!(
         dispatch,
         actor as u32,
@@ -143,7 +160,7 @@ pub unsafe fn fn_80762890(actor: usize) -> u32 {
     );
 
     // 0x802DCBFC: r12 = 0x807CEE4C + 12 * [actor+0x254], r3 = actor.
-    let state = platform::read_u32(actor + 0x254);
+    let state = dokan_route.unk_254();
     let descriptor = crate::platform::rel(0x807C_EE4Cusize).wrapping_add(state.wrapping_mul(12) as usize);
     let self_adjust = platform::read_u32(descriptor);
     let index = platform::read_i32(descriptor + 4);
@@ -189,25 +206,26 @@ pub unsafe fn fn_80762890(actor: usize) -> u32 {
 /// high - every offset and store is literal; the transform builders are the
 /// family used by the neighbouring bodies.
 pub unsafe fn fn_80762b30(actor: usize, part: usize) {
-    let x = platform::read_f32(actor + 0xAC);
-    let y = platform::read_f32(actor + 0xB0);
-    let z = platform::read_f32(actor + 0xB4);
-    let mut angle_x = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x100));
-    let mut angle_y = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x102));
-    let mut angle_z = crate::platform::GuestLocal::new( platform::read_u16(actor + 0x104));
+    let body = DBaseActor::at(actor);
+    let x = body.pos().x();
+    let y = body.pos().y();
+    let z = body.pos().z();
+    let mut angle_x = crate::platform::GuestLocal::new(body.angle().x() as u16);
+    let mut angle_y = crate::platform::GuestLocal::new(body.angle().y() as u16);
+    let mut angle_z = crate::platform::GuestLocal::new(body.angle().z() as u16);
 
-    call_f32x3_u32(0x801C_0BD0, x, y, z, (actor + 0x7C) as u32);
+    call_f32x3_u32(PSMTX_TRANS, x, y, z, body.matrix_addr());
     abi_call4!(
-        0x8016_EF50,
-        (actor + 0x7C) as u32,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         (angle_x.as_mut_ptr() as *mut u16) as u32,
         (angle_y.as_mut_ptr() as *mut u16) as u32,
         (angle_z.as_mut_ptr() as *mut u16) as u32
     );
 
-    abi_call2!(0x8016_A170, part as u32, actor + 0x7C);
-    abi_call2!(0x8016_A150, part as u32, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, part as u32, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, part as u32, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, part as u32, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, part as u32, 0);
 }
 
 /// Places a spawned actor from the 24-byte record table and installs its facing.
@@ -244,21 +262,15 @@ pub unsafe fn fn_80762b30(actor: usize, part: usize) {
 /// addresses are known, and the record's `+0x1A` field overlaps the next 24-byte
 /// entry.
 pub unsafe fn fn_80762ce0(this: usize) {
+    let dokan_route = DaWmDokanRoute::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807C_EE5C)); // 0.0
-    let index = (platform::read_u32(this + 4) & 0xFF) as usize;
+    let index = (fbase.params() & 0xFF) as usize;
     let record = crate::platform::rel(0x8081_5494) + index * 24;
-    platform::write_f32(
-        this + 0xB4,
-        platform::read_f32(this + 0x268) + platform::read_f32(record + 0xC),
-    );
-    platform::write_f32(
-        this + 0xAC,
-        platform::read_f32(this + 0x260) + platform::read_f32(record + 4),
-    );
-    platform::write_f32(
-        this + 0xB0,
-        platform::read_f32(this + 0x264) + platform::read_f32(record + 8),
-    );
+    body.pos().set_z(dokan_route.unk_268() + platform::read_f32(record + 0xC));
+    body.pos().set_x(dokan_route.unk_260() + platform::read_f32(record + 4));
+    body.pos().set_y(dokan_route.unk_264() + platform::read_f32(record + 8));
 
     // observed: the record's halfword lies 2 bytes past a 24-byte entry, so the
     // read overlaps the next record's `+2` field; reproduced literally.
@@ -288,10 +300,10 @@ pub unsafe fn fn_80762ce0(this: usize) {
         _ => {}
     }
 
-    let angle = call_f32x2(0x8016_11C0, x, z) as u16;
-    platform::write_u16(this + 0x102, angle);
-    platform::write_u16(this + 0x108, angle);
-    call_f32_u32x2(0x8016_7B20, rate, (this + 0x224) as u32, 0);
+    let angle = call_f32x2(C_M_ATAN2S, x, z) as u16;
+    body.angle().set_y((angle) as i16);
+    body.move_angle().set_y((angle) as i16);
+    call_f32_u32x2(ANM_TEX_SRT_SET_FRAME, rate, (this + 0x224) as u32, 0);
 }
 
 /// Clears the `+0x254` word of a menu/actor record.
@@ -316,7 +328,8 @@ pub unsafe fn fn_80762ce0(this: usize) {
 /// # Confidence
 /// high - `li r0,0; stw r0,0x254(r3); blr`.
 pub unsafe fn fn_80762c40(this: usize) {
-    platform::write_u32(this + 0x254, 0);
+    let dokan_route = DaWmDokanRoute::at(this);
+    dokan_route.set_unk_254(0);
 }
 
 /// Returns the World-6 course node's scaled ramp mean.
@@ -351,7 +364,8 @@ pub unsafe fn fn_80762c40(this: usize) {
 /// constants (`1.0f` at `0x807CEE64`, the `2^52 + 2^31` double at `0x807CEE68`)
 /// were read from the image.
 pub unsafe fn fn_80763290(this: usize) -> f32 {
-    course_ramp_mean(platform::read_u32(this + 4), crate::platform::rel(0x8081_5494), 0x18, 0x14)
+    let fbase = FBase::at(this);
+    course_ramp_mean(fbase.params(), crate::platform::rel(0x8081_5494), 0x18, 0x14)
 }
 
 /// Tail-calls slot `+0x1C` on the `+0x1AC` interface.
@@ -408,7 +422,7 @@ pub unsafe fn fn_80762b20(this: usize) -> u32 {
 /// `+0x220` and both clips.
 ///
 /// # Safety
-/// `actor` and the main.dol resource manager at `0x8042A038` must be live; the
+/// `actor` and the main.dol resource manager at `G_RES_MNG` must be live; the
 /// NW4R/animation constructors must be initialised.
 ///
 /// # Confidence
@@ -419,93 +433,94 @@ pub unsafe fn fn_80762b20(this: usize) -> u32 {
 /// `0x807CEE5C` is `0.0`; both were read from the ELF. The class name is
 /// `// inferred:` from the loaded resource.
 pub unsafe fn fn_80762970(actor: usize) {
+    let dokan_route = DaWmDokanRoute::at(actor);
     abi_call5!(
-        0x8006_90C0,
-        actor + 0x18C,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        dokan_route.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
 
     // unknown: 0x800DF180 loads a BRRES from the current stage archive.
     let resource = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_5550u32),
-        crate::platform::rel(0x8081_5540u32)
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBDOKANROUTE),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(actor + 0x1A8, resource);
+    dokan_route.set_unk_1a8(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x1A8, crate::platform::rel(0x8081_5550u32));
+    let model = abi_call2!(RES_FILE_GET_RES_MDL, actor + 0x1A8, crate::platform::rel(STR_COBDOKANROUTE));
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
-        0x8016_9D90,
-        actor + 0x1AC,
+        MDL_CREATE,
+        dokan_route.model_addr(),
         binding.as_mut_ptr() as u32,
-        actor + 0x18C,
+        dokan_route.heap_allocator_addr(),
         0x224,
         1,
         0
     );
 
     let pane = abi_call2!(
-        0x8023_A0B0,
+        RES_FILE_GET_RES_ANM_CHR,
         actor + 0x1A8,
         platform::read_u32(crate::platform::rel(0x8081_5538))
     );
     let mut model_word = crate::platform::GuestLocal::new( [model]);
     let mut pane_word = crate::platform::GuestLocal::new( [pane]);
     abi_call5!(
-        0x8016_50D0,
+        ANM_CHR_CREATE,
         actor + 0x1EC,
         model_word.as_mut_ptr() as u32,
         pane_word.as_mut_ptr() as u32,
-        actor + 0x18C,
+        dokan_route.heap_allocator_addr(),
         0
     );
 
     // observed: 0x801680E0/0x80168FE0 are the two-argument form (f1, object);
     // 0x80167B40/0x80167B20 take (f1, object, 0).
     let flag = platform::read_u32(crate::platform::rel(0x807C_EE58));
-    platform::write_u8(actor + 0x220, flag as u8);
+    dokan_route.set_unk_220(flag as u8);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_EE5C)),
         (actor + 0x1EC) as u32,
     );
     call_f32_u32(
-        0x8016_8FE0,
+        FANM_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_EE5C)),
         (actor + 0x1EC) as u32,
     );
 
     let pane2 = abi_call2!(
-        0x8023_A270,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
         actor + 0x1A8,
         platform::read_u32(crate::platform::rel(0x8081_5538))
     );
     let mut model_word2 = crate::platform::GuestLocal::new( [model]);
     let mut pane_word2 = crate::platform::GuestLocal::new( [pane2]);
     abi_call6!(
-        0x8016_7420,
+        ANM_TEX_SRT_CREATE,
         actor + 0x224,
         model_word2.as_mut_ptr() as u32,
         pane_word2.as_mut_ptr() as u32,
-        actor + 0x18C,
+        dokan_route.heap_allocator_addr(),
         0,
         1
     );
 
-    abi_call3!(0x8016_7B60, actor + 0x224, flag, 0);
+    abi_call3!(ANM_TEX_SRT_SET_PLAY_MODE, actor + 0x224, flag, 0);
     call_f32_u32x2(
-        0x8016_7B40,
+        ANM_TEX_SRT_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_EE5C)),
         (actor + 0x224) as u32,
         0,
     );
     call_f32_u32x2(
-        0x8016_7B20,
+        ANM_TEX_SRT_SET_FRAME,
         platform::read_f32(crate::platform::rel(0x807C_EE5C)),
         (actor + 0x224) as u32,
         0,
@@ -513,8 +528,8 @@ pub unsafe fn fn_80762970(actor: usize) {
 
     vmethod1(actor + 0x1AC, 0x18, (actor + 0x1EC) as u32);
     vmethod1(actor + 0x1AC, 0x18, (actor + 0x224) as u32);
-    abi_call1!(0x800F_2A10, actor + 0x1AC);
-    abi_call1!(0x8006_90E0, actor + 0x18C);
+    abi_call1!(0x800F_2A10, dokan_route.model_addr());
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, dokan_route.heap_allocator_addr());
 }
 
 /// Advances the five-state appear/wait/fade machine of the current slot.
@@ -554,44 +569,47 @@ pub unsafe fn fn_80762970(actor: usize) {
 /// `(1.0 - ratio) * amplitude`: `0x807631F4 lfs f1,-0x119C(r4)` with
 /// `r4 = 0x807D0000` loads `0x807CEE64`, which is `1.0` (`3F800000`).
 pub unsafe fn fn_807630c0(this: usize) {
-    let index = (platform::read_u32(this + 4) & 0xFF) as usize;
+    let dokan_route = DaWmDokanRoute::at(this);
+    let body = DBaseActor::at(this);
+    let fbase = FBase::at(this);
+    let index = (fbase.params() & 0xFF) as usize;
     let record = crate::platform::rel(0x8081_5494) + index * 0x18;
 
-    match platform::read_u32(this + 0x25C) {
+    match dokan_route.unk_25c() {
         0 => {
             actor_method0(this, 0x68);
         }
         1 => {
-            let timer = platform::read_u32(this + 0x258) as i32;
+            let timer = dokan_route.unk_258() as i32;
             if timer < 1 {
-                platform::write_u32(this + 0x25C, 2);
+                dokan_route.set_unk_25c(2);
             } else {
-                platform::write_u32(this + 0x258, (timer - 1) as u32);
+                dokan_route.set_unk_258((timer - 1) as u32);
             }
         }
         2 => {
             abi_call4!(
-                0x8010_5240,
+                D_WM_SE_MANAGER_PLAY_SOUND,
                 platform::read_u32(0x8042_A27C),
                 0x2D,
-                this + 0xAC,
+                body.pos().addr,
                 1
             );
             let amplitude = platform::read_f32(record + 0x10);
-            call_f32_u32(0x8016_80E0, amplitude, (this + 0x1EC) as u32);
+            call_f32_u32(BANM_SET_RATE, amplitude, (this + 0x1EC) as u32);
 
             let low = platform::read_u16(record + 0x14) as i16 as i32;
             let high = platform::read_u16(record + 0x16) as i16 as i32;
-            platform::write_u32(this + 0x258, (high - low) as u32);
-            platform::write_u32(this + 0x25C, 3);
+            dokan_route.set_unk_258((high - low) as u32);
+            dokan_route.set_unk_25c(3);
         }
         3 => {
-            let timer = platform::read_u32(this + 0x258) as i32;
+            let timer = dokan_route.unk_258() as i32;
             if timer < 1 {
-                platform::write_u32(this + 0x25C, 4);
+                dokan_route.set_unk_25c(4);
             } else {
                 let next = timer - 1;
-                platform::write_u32(this + 0x258, next as u32);
+                dokan_route.set_unk_258(next as u32);
                 let fade = platform::read_u16(record + 0x18) as i16 as i32;
                 if next <= fade {
                     // observed 0x807631F4: `lfs f1,-0x119C(r4)` with r4 = 0x807D0000
@@ -600,7 +618,7 @@ pub unsafe fn fn_807630c0(this: usize) {
                     let one = platform::read_f32(crate::platform::rel(0x807C_EE64)); // 1.0
                     let amplitude = platform::read_f32(record + 0x10);
                     call_f32_u32(
-                        0x8016_80E0,
+                        BANM_SET_RATE,
                         (one - ratio) * amplitude,
                         (this + 0x1EC) as u32,
                     );
@@ -609,7 +627,7 @@ pub unsafe fn fn_807630c0(this: usize) {
         }
         4 => {
             call_f32_u32(
-                0x8016_80E0,
+                BANM_SET_RATE,
                 platform::read_f32(crate::platform::rel(0x807C_EE5C)), // 0.0
                 (this + 0x1EC) as u32,
             );
@@ -645,12 +663,13 @@ pub unsafe fn fn_807630c0(this: usize) {
 /// the final call are literal; `0x80762EA0` has no Rust body yet, so it is
 /// called by address.
 pub unsafe fn fn_80762bf0(this: usize) {
+    let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8076_2CE0u32), || fn_80762ce0(this));
     crate::platform::in_frame(crate::platform::rel(0x8076_2EA0u32), || fn_80762ea0(this));
     let one = platform::read_f32(crate::platform::rel(0x8081_5494)); // 1.0
-    platform::write_f32(this + 0xDC, one);
-    platform::write_f32(this + 0xE0, one);
-    platform::write_f32(this + 0xE4, one);
+    body.scale().set_x(one);
+    body.scale().set_y(one);
+    body.scale().set_z(one);
     fn_80762c40(this);
 }
 
@@ -686,24 +705,26 @@ pub unsafe fn fn_80762bf0(this: usize) {
 /// high - the `rlwinm` byte extraction, both query branches, the `0x18` stride
 /// and the sign-extending `lha` are all literal.
 pub unsafe fn fn_80762fe0(this: usize) {
-    let state = platform::read_u32(this + 4);
+    let dokan_route = DaWmDokanRoute::at(this);
+    let fbase = FBase::at(this);
+    let state = fbase.params();
     let index = state as u8;
     let name = platform::read_u32(crate::platform::rel(0x8081_5470) + index as usize * 4);
-    let resolved = abi_call1!(0x800F_9530, name);
+    let resolved = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, name);
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let owner = platform::read_u32(manager + 0x44);
     let flag = platform::read_u8(crate::platform::rel(0x807C_EE40) + index as usize);
     let mode = platform::read_u8(0x8042_A24D);
-    platform::write_u32(this + 0x25C, 0);
+    dokan_route.set_unk_25c(0);
     let matched = if flag != 0 {
-        abi_call3!(0x800F_AE80, mode, resolved, owner) != 0
+        abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, mode, resolved, owner) != 0
     } else {
-        abi_call3!(0x800F_AF70, mode, resolved, owner) != 0
+        abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, mode, resolved, owner) != 0
     };
     if matched {
         let value = platform::read_u16(crate::platform::rel(0x8081_5494) + index as usize * 0x18 + 0x14) as i16;
-        platform::write_u32(this + 0x258, value as i32 as u32);
-        platform::write_u32(this + 0x25C, 1);
+        dokan_route.set_unk_258(value as i32 as u32);
+        dokan_route.set_unk_25c(1);
     }
 }
 
@@ -744,9 +765,10 @@ pub unsafe fn fn_80762fe0(this: usize) {
 /// noise is absent from the machine code (the `psq_st` pair is a plain `f32`
 /// spill).
 pub unsafe fn fn_80762ea0(this: usize) {
-    let variant = (platform::read_u32(this + 4) & 0xFF) as usize;
+    let fbase = FBase::at(this);
+    let variant = (fbase.params() & 0xFF) as usize;
     let name = abi_call1!(
-        0x800F_9530,
+        D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME,
         platform::read_u32(crate::platform::rel(0x8081_5470) + variant * 4)
     );
     let mut value = platform::read_f32(crate::platform::rel(0x807C_EE5C));
@@ -754,20 +776,20 @@ pub unsafe fn fn_80762ea0(this: usize) {
     let player = platform::read_u8(0x8042_A24D) as u32;
     let kind = platform::read_u8(crate::platform::rel(0x807C_EE40) + variant);
     if kind == 1 {
-        if abi_call2!(0x800F_AD60, player, name) != 0
-            && abi_call3!(0x800F_AE80, player, name, platform::read_u32(board + 0x44)) == 0
+        if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
+            && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
         {
             value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
         }
     } else if kind == 0
-        && abi_call2!(0x800F_ADB0, player, name) != 0
-        && abi_call3!(0x800F_AF70, player, name, platform::read_u32(board + 0x44)) == 0
+        && abi_call2!(D_WM_LIB_IS_COURSE_URA_CLEAR, player, name) != 0
+        && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, platform::read_u32(board + 0x44)) == 0
     {
         value = crate::platform::in_frame(crate::platform::rel(0x8076_3290u32), || fn_80763290(this));
     }
-    call_f32_u32(0x8016_8FE0, value, (this + 0x1EC) as u32);
+    call_f32_u32(FANM_SET_FRAME, value, (this + 0x1EC) as u32);
     call_f32_u32(
-        0x8016_80E0,
+        BANM_SET_RATE,
         platform::read_f32(crate::platform::rel(0x807C_EE5C)),
         (this + 0x1EC) as u32,
     );

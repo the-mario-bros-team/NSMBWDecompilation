@@ -7,6 +7,9 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DActorState, DaLineKinokoBlock, FBase};
 
 
 /// Places the bolt on its mover and raises the release event when it is gone.
@@ -42,7 +45,7 @@ pub unsafe fn fn_806ea410(actor: usize) {
 
     let mover = vmethod0(actor + 0x54C, 0x28) as usize;
     if vmethod1(mover, 0x10, 0x8035_8E50) == 0 {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E588));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E588));
     }
 }
 
@@ -75,7 +78,7 @@ pub unsafe fn fn_806ea4e0(actor: usize) {
     let count = fn_806ea0f0(mask);
     let limit = platform::read_u32(0x8042_9CA0);
     if limit != 0 && limit <= count {
-        vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E5C8));
+        vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E5C8));
     }
 }
 
@@ -107,7 +110,7 @@ pub unsafe fn fn_806ea550(actor: usize) {
     platform::call7(
         0x800E_41C0,
         platform::read_u32(0x8042_A078),
-        platform::read_u8(actor + 0x355).wrapping_sub(1) as u32,
+        platform::read_u8(actor + DActor::OFFSET_UNK_354 + 1).wrapping_sub(1) as u32,
         0,
         1,
         0,
@@ -116,7 +119,7 @@ pub unsafe fn fn_806ea550(actor: usize) {
     );
     call_f32_u32(
         0x800C_1510,
-        platform::read_f32(actor + 0x5CC),
+        DaLineKinokoBlock::at(actor).mover_speed(),
         (actor + 0x4E0) as u32,
     );
 }
@@ -192,9 +195,9 @@ pub unsafe fn fn_806e9e90(actor: usize) {
         crate::platform::rel(0x807F_E09Cu32),
         crate::platform::rel(0x807F_E084u32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLineKinokoBlock::at(actor).set_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_E0A8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLineKinokoBlock::OFFSET_RESOURCE, crate::platform::rel(0x807F_E0A8u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -243,7 +246,7 @@ pub unsafe fn fn_806e9f40(actor: usize, entry: usize) -> u32 {
     // Actors: the vtable is at `+0x60`. The active-player mask at `0x80429CA8`
     // is a byte (`lbz`), read again after the rider lookup. `cmplwi r4,4` on the
     // sign-extended id is unsigned, so a negative id fails.
-    if other != 0 && platform::read_u8(other + 0x38C) == 1 {
+    if other != 0 && DActor::at(other).kind() == 1 {
         let character = platform::read_u8(actor_method0(other, 0x6C) as usize) as i8 as i32 as u32;
         if character < 4 && (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << character)) != 0 {
             mask = 1u32 << character;
@@ -287,19 +290,19 @@ pub unsafe fn fn_806e9f40(actor: usize, entry: usize) -> u32 {
 pub unsafe fn fn_806ea030(actor: usize) -> u32 {
     let mut mask = 0u32;
 
-    let mut entry = platform::read_u32(actor + 0x408) as usize;
+    let mut entry = DaLineKinokoBlock::at(actor).collision_list_a() as usize;
     while entry != 0 {
         mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
         entry = platform::read_u32(entry + 0x6C) as usize;
     }
 
-    let mut entry = platform::read_u32(actor + 0x40C) as usize;
+    let mut entry = DaLineKinokoBlock::at(actor).collision_list_b() as usize;
     while entry != 0 {
         mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
         entry = platform::read_u32(entry + 0x70) as usize;
     }
 
-    let mut entry = platform::read_u32(actor + 0x410) as usize;
+    let mut entry = DaLineKinokoBlock::at(actor).collision_list_c() as usize;
     while entry != 0 {
         mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
         entry = abi_call2!(0x8007_5230, entry, actor + 0x3FC) as usize;
@@ -360,23 +363,23 @@ pub unsafe fn fn_806ea0f0(mask: u32) -> u32 {
 /// `CONCAT44` block is the integer-to-double idiom and is folded to
 /// `((flags >> 8) & 0xF) + 1`, with the `0x807CBE68` word as its `2^52` bias.
 pub unsafe fn fn_806ea110(actor: usize) -> u32 {
-    let flags = platform::read_u32(actor + 4);
+    let flags = FBase::at(actor).params();
     let scale = platform::read_f32(crate::platform::rel(0x807C_BE44));
 
-    platform::write_f32(actor + 0xD0, platform::read_f32(crate::platform::rel(0x807C_BE48)) * scale);
-    platform::write_f32(actor + 0xD8, platform::read_f32(crate::platform::rel(0x807C_BE50)));
-    platform::write_f32(actor + 0xD4, platform::read_f32(crate::platform::rel(0x807C_BE4C)) * scale);
+    DBaseActor::at(actor).center_offset().set_x(platform::read_f32(crate::platform::rel(0x807C_BE48)) * scale);
+    DBaseActor::at(actor).center_offset().set_z(platform::read_f32(crate::platform::rel(0x807C_BE50)));
+    DBaseActor::at(actor).center_offset().set_y(platform::read_f32(crate::platform::rel(0x807C_BE4C)) * scale);
     let zero = platform::read_u32(crate::platform::rel(0x807C_BE54));
-    platform::write_u32(actor + 0xDC, zero);
-    platform::write_u32(actor + 0xE0, zero);
-    platform::write_u32(actor + 0xE4, zero);
+    DBaseActor::at(actor).scale().set_x(f32::from_bits(zero));
+    DBaseActor::at(actor).scale().set_y(f32::from_bits(zero));
+    DBaseActor::at(actor).scale().set_z(f32::from_bits(zero));
 
     crate::platform::in_frame(crate::platform::rel(0x806E_9E90u32), || fn_806e9e90(actor));
 
-    platform::write_u32(actor + 0x320, platform::read_u32(crate::platform::rel(0x807C_BE5C)));
-    platform::write_u32(actor + 0x324, platform::read_u32(crate::platform::rel(0x807C_BE60)));
-    platform::write_f32(actor + 0x318, scale * platform::read_f32(crate::platform::rel(0x807C_BE58)));
-    platform::write_f32(actor + 0x31C, scale * platform::read_f32(crate::platform::rel(0x807C_BE58)));
+    DActor::at(actor).visible_offset().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE5C))));
+    DActor::at(actor).visible_offset().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_BE60))));
+    DActor::at(actor).visible_size().set_x(scale * platform::read_f32(crate::platform::rel(0x807C_BE58)));
+    DActor::at(actor).visible_size().set_y(scale * platform::read_f32(crate::platform::rel(0x807C_BE58)));
 
     let base = platform::read_f32(crate::platform::rel(0x807C_BE50));
     call_f64x4_u32x8(
@@ -394,15 +397,15 @@ pub unsafe fn fn_806ea110(actor: usize) -> u32 {
         0,
         0,
     );
-    platform::write_u32(actor + 0x4CC, 1);
+    DaLineKinokoBlock::at(actor).set_unk_4cc(1);
     abi_call1!(0x8007_F900, actor + 0x3FC);
 
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + platform::read_f32(actor + 0xD0),
-        platform::read_f32(actor + 0xB0) + platform::read_f32(actor + 0xD4),
+        DBaseActor::at(actor).pos().x() + DBaseActor::at(actor).center_offset().x(),
+        DBaseActor::at(actor).pos().y() + DBaseActor::at(actor).center_offset().y(),
     ]);
     let count = ((flags >> 8) & 0xF) + 1;
-    platform::write_f32(actor + 0x5CC, platform::read_f32(crate::platform::rel(0x807C_BE64)) * count as f32);
+    DaLineKinokoBlock::at(actor).set_mover_speed(platform::read_f32(crate::platform::rel(0x807C_BE64)) * count as f32);
     call_f32_u32x4(
         0x800C_10F0,
         platform::read_f32(crate::platform::rel(0x807C_BE50)),
@@ -414,9 +417,9 @@ pub unsafe fn fn_806ea110(actor: usize) -> u32 {
 
     let size = (((flags >> 0xC) & 0xF) + 1) as i32;
     let signed = platform::read_u8(crate::platform::rel(0x807C_BE40) + (flags & 1) as usize) as i8 as i32;
-    platform::write_u16(actor + 0x5D0, (size * signed) as u16);
+    DaLineKinokoBlock::at(actor).set_size((size * signed) as u16);
 
-    vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E548));
+    vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E548));
     1
 }
 
@@ -452,13 +455,13 @@ pub unsafe fn fn_806ea330(actor: usize) -> u32 {
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
-    let mut angle = crate::platform::GuestLocal::new( [platform::read_u16(actor + 0x104), 0u16]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle.as_mut_ptr() as u32);
-    abi_call2!(0x8016_A170, actor + 0x3F0, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F0, actor + 0xDC);
+    let mut angle = crate::platform::GuestLocal::new( [DBaseActor::at(actor).angle().z() as u16, 0u16]);
+    abi_call2!(0x8016_EEF0, actor + DBaseActor::OFFSET_MATRIX, angle.as_mut_ptr() as u32);
+    abi_call2!(0x8016_A170, actor + 0x3F0, actor + DBaseActor::OFFSET_MATRIX);
+    abi_call2!(0x8016_A150, actor + 0x3F0, actor + DBaseActor::OFFSET_SCALE);
     vmethod0(actor + 0x3F0, 0x14);
     1
 }
@@ -531,7 +534,7 @@ pub unsafe fn fn_806e9e10() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_E0B8));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaLineKinokoBlock::at(actor).set_resource(0);
         abi_call1!(0x8016_A2F0, actor + 0x3F0);
         abi_call1!(0x8007_F7A0, actor + 0x3FC);
         abi_call1!(0x800C_0D70, actor + 0x4E0);
@@ -563,59 +566,9 @@ pub unsafe fn fn_806e9e10() -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806eaac0` at `0x806EAAC0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806eaac0_FUN_806eaac0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806eaac0(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806eaaf0` at `0x806EAAF0` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806eaaf0_FUN_806eaaf0.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

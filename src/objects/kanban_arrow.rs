@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DaKanbanArrow};
 
 
 /// Allocates `0x470` bytes and constructs an actor with an accessor, a model
@@ -42,10 +43,10 @@ pub unsafe fn fn_806af1b0() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_4900));
         abi_call1!(0x8006_9020, actor + 0x3D0);
-        platform::write_u32(actor + 0x3EC, 0);
+        DaKanbanArrow::at(actor).set_unk_3ec(0);
         abi_call1!(0x8016_9CD0, actor + 0x3F0);
-        abi_call1!(0x8016_8D10, actor + 0x430);
-        platform::write_u32(actor + 0x430, crate::platform::rel(0x807E_3E98));
+        abi_call1!(0x8016_8D10, actor + DaKanbanArrow::OFFSET_UNK_430);
+        DaKanbanArrow::at(actor).set_unk_430(crate::platform::rel(0x807E_3E98));
     }
     actor
 }
@@ -95,9 +96,9 @@ pub unsafe fn fn_806af450(actor: usize) {
         crate::platform::rel(0x807F_48E8u32),
         crate::platform::rel(0x807F_48CCu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaKanbanArrow::at(actor).set_unk_3ec(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_48E8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaKanbanArrow::OFFSET_UNK_3EC, crate::platform::rel(0x807F_48E8u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
@@ -110,12 +111,12 @@ pub unsafe fn fn_806af450(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
-    let animation = abi_call2!(0x8023_A0B0, actor + 0x3EC, crate::platform::rel(0x807F_48E8u32));
+    let animation = abi_call2!(0x8023_A0B0, actor + DaKanbanArrow::OFFSET_UNK_3EC, crate::platform::rel(0x807F_48E8u32));
     let mut clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [animation]);
     abi_call5!(
         0x8016_50D0,
-        actor + 0x430,
+        actor + DaKanbanArrow::OFFSET_UNK_430,
         clip_binding.as_mut_ptr() as u32,
         clip_source.as_mut_ptr() as u32,
         actor + 0x3D0,
@@ -124,7 +125,7 @@ pub unsafe fn fn_806af450(actor: usize) {
     let mut clip_slot = crate::platform::GuestLocal::new( [animation]);
     abi_call4!(
         0x8016_51F0,
-        actor + 0x430,
+        actor + DaKanbanArrow::OFFSET_UNK_430,
         actor + 0x3F0,
         clip_slot.as_mut_ptr() as u32,
         1
@@ -133,13 +134,13 @@ pub unsafe fn fn_806af450(actor: usize) {
         0x8016_9F80,
         platform::read_f32(crate::platform::rel(0x807C_A63C)),
         (actor + 0x3F0) as u32,
-        (actor + 0x430) as u32,
+        (actor + DaKanbanArrow::OFFSET_UNK_430) as u32,
     );
     // unknown: 0x80168FE0 applies the clip speed stored at +0x468.
     call_f32_u32(
         0x8016_8FE0,
-        platform::read_f32(actor + 0x468),
-        (actor + 0x430) as u32,
+        DaKanbanArrow::at(actor).unk_468(),
+        (actor + DaKanbanArrow::OFFSET_UNK_430) as u32,
     );
     abi_call1!(0x8006_90E0, actor + 0x3D0);
 }
@@ -204,59 +205,9 @@ pub unsafe fn fn_806af740(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x18`.
-///
-/// # Original
-/// - Ghidra: `FUN_806af860` at `0x806AF860` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806af860_FUN_806af860.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x18` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x18` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 pub unsafe fn fn_806af860(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
-
-/// Forwards both register arguments to the interface embedded at
-/// `interface + 0x24`.
-///
-/// # Original
-/// - Ghidra: `FUN_806af890` at `0x806AF890` (48 bytes)
-/// - Synthetic base: `0x80600000`; this is not a runtime address.
-/// - Evidence: `work/ghidra/rel-d_basesNP/export/806af890_FUN_806af890.c`
-///
-/// # Arguments
-/// * `interface` - object whose `+0x24` descriptor is read.
-/// * `object` - receiver forwarded in `r4`.
-///
-/// # Returns
-/// The dispatched method's `r3`.
-///
-/// # Side effects
-/// Tail-calls the interface method once.
-///
-/// # Safety
-/// `interface + 0x24` must hold a valid descriptor.
-///
-/// # Confidence
-/// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
-/// body; the callee is the shipped `0x802DCBFC` dispatcher.
 
 /// Forwards both register arguments to the interface embedded at
 /// `interface + 0x24`.

@@ -606,10 +606,10 @@ pub unsafe fn fn_806629f0() -> usize {
         // observed: Ghidra drops 0x80066FC0's `this`; every sibling
         // constructor in this file passes the new object.
         abi_call1!(0x8006_6FC0, actor);
-        DaBossKoopaJrDemo::at(actor).set_unk_3d8(0);
+        DaBossKoopaJrDemo::at(actor).set_base_id(0);
         platform::write_u32(actor + DaBossKoopaJrDemo::OFFSET_VPTR, crate::platform::rel(0x807E_79A4));
         // unknown: 0x800E7BA0 constructs the embedded object at +0x43C.
-        abi_call1!(0x800E_7BA0, actor + DaBossKoopaJrDemo::OFFSET_UNK_43C);
+        abi_call1!(0x800E_7BA0, actor + DaBossKoopaJrDemo::OFFSET_DISP);
     }
     actor
 }
@@ -1051,7 +1051,7 @@ pub unsafe fn fn_806639a0(this: usize) {
                 DaBossKoopaJrDemo::at(this as usize).set_unk_480(DaBossKoopaJrDemo::at(this as usize).unk_47c() - (high - y));
                 // observed: f1 is the value just stored to `+0x480`.
                 let f = crate::platform::guest_fn!(0x800E_80C0, fn(u32, f32) -> u32);
-                f((this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32, DaBossKoopaJrDemo::at(this as usize).unk_480());
+                f((this + DaBossKoopaJrDemo::OFFSET_DISP) as u32, DaBossKoopaJrDemo::at(this as usize).unk_480());
                 DaBossKoopaJrDemo::at(this as usize).set_unk_460(DaBossKoopaJrDemo::at(this as usize).unk_480());
             }
 
@@ -1084,7 +1084,7 @@ pub unsafe fn fn_806639a0(this: usize) {
 
             if all && abi_call1!(0x8005_CDD0, player_state) != 0 {
                 if call0_ret(crate::platform::rel(0x8066_3290)) != 0 {
-                    let object = abi_call1!(0x8016_2D00, DaBossKoopaJrDemo::at(this as usize).unk_3d8());
+                    let object = abi_call1!(0x8016_2D00, DaBossKoopaJrDemo::at(this as usize).base_id());
                     abi_call1!(crate::platform::rel(0x80C3_27E0), object);
                 }
                 DActor::at(this as usize).set_action_state(((DActor::at(this as usize).action_state() as i32) + 1) as u32);
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_806639a0(this: usize) {
         3 => {
             // observed: three virtual hops object -> +0x60[0x3F0] ->
             // +0x394[0x28] -> [0][0x14](name).
-            let object = abi_call1!(0x8016_2D00, DaBossKoopaJrDemo::at(this as usize).unk_3d8()) as usize;
+            let object = abi_call1!(0x8016_2D00, DaBossKoopaJrDemo::at(this as usize).base_id()) as usize;
             let class_vtable = platform::read_u32(object + 0x60) as usize;
             let node = abi_call1!(ptr_at(class_vtable + 0x3F0), object) as usize;
             let interface_vtable = platform::read_u32(node + 0x394) as usize;
@@ -1244,15 +1244,15 @@ pub unsafe fn fn_80663df0(value: f32, this: usize) {
     // observed: each 0x8065C210 result is left in f1, which the following
     // setter stores.
     let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_448, this + DaBossKoopaJrDemo::OFFSET_UNK_44C);
-    call_f32_u32(0x800E_7DE0, value, (this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32);
+    call_f32_u32(0x800E_7DE0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);
 
     let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_460, this + DaBossKoopaJrDemo::OFFSET_UNK_464);
-    call_f32_u32(0x800E_80C0, value, (this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32);
+    call_f32_u32(0x800E_80C0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);
 
     if DaBossKoopaJrDemo::at(this).unk_3e0() == 2 && fn_80663290() == 0 {
         DaBossKoopaJrDemo::at(this).set_unk_454(DaBossKoopaJrDemo::at(this).unk_474() - platform::read_f32(crate::platform::rel(0x807C_8C08)));
         let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_450, this + DaBossKoopaJrDemo::OFFSET_UNK_454);
-        call_f32_u32(0x800E_7ED0, value, (this + DaBossKoopaJrDemo::OFFSET_UNK_43C) as u32);
+        call_f32_u32(0x800E_7ED0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);
     }
 }
 

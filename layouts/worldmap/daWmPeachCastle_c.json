@@ -1,0 +1,58 @@
+{
+  "name": "daWmPeachCastle_c",
+  "base": "dWmDemoActor_c",
+  "size": 700,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 392,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020 in the constructor"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 424,
+      "size": 64,
+      "type": "m3d::mdl_c",
+      "name": "model",
+      "note": "constructed by 0x80169CD0 in the constructor"
+    },
+    {
+      "offset": 656,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_290"
+    },
+    {
+      "offset": 660,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_294"
+    },
+    {
+      "offset": 664,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_298"
+    },
+    {
+      "offset": 696,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2b8"
+    }
+  ]
+}

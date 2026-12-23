@@ -7,6 +7,9 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
+use crate::game::layouts::{DActor};
+use crate::game::layouts::{DBaseActor, DEn};
+use crate::game::layouts::{DaEnGreenCoin};
 
 
 /// Spawns the balloon's burst effect.
@@ -33,7 +36,7 @@ use crate::game::layouts::DBase;
 /// # Confidence
 /// high - the guard, vector, effect ids and state record are explicit.
 pub unsafe fn fn_80a6c2f0(actor: usize) {
-    if platform::read_u32(actor + 0x628) != 0 {
+    if DaEnGreenCoin::at(actor).unk_628() != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         let base = position.as_mut_ptr() as usize;
         platform::write_u32(base, crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits());
@@ -95,20 +98,20 @@ pub unsafe fn fn_80a6c2f0(actor: usize) {
 pub unsafe fn fn_80a6c3e0(actor: usize) {
     call1(crate::platform::rel(DAT_80A6BE90), actor as u32);
     if platform::read_u8(DAT_80429CFA) & 8 == 0 {
-        let vtable = platform::read_u32(actor + 0x544) as usize;
+        let vtable = DaEnGreenCoin::at(actor).unk_544() as usize;
         call1(
             platform::read_u32(vtable + 0x1C) as usize,
-            (actor + 0x544) as u32,
+            (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
         );
-        let vtable = platform::read_u32(actor + 0x5BC) as usize;
+        let vtable = DaEnGreenCoin::at(actor).unk_5bc() as usize;
         call1(
             platform::read_u32(vtable + 0x14) as usize,
-            (actor + 0x5BC) as u32,
+            (actor + DaEnGreenCoin::OFFSET_UNK_5BC) as u32,
         );
-        let vtable = platform::read_u32(actor + 0x5E8) as usize;
+        let vtable = DaEnGreenCoin::at(actor).unk_5e8() as usize;
         call1(
             platform::read_u32(vtable + 0x14) as usize,
-            (actor + 0x5E8) as u32,
+            (actor + DaEnGreenCoin::OFFSET_UNK_5E8) as u32,
         );
     }
 }
@@ -272,14 +275,14 @@ pub unsafe fn fn_80a6ba60() -> usize {
 pub unsafe fn fn_80a6bd30(actor: usize) {
     let mut vector = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = vector.as_mut_ptr() as usize;
-    write_f32(base, read_f32(actor + 0xAC));
-    write_f32(base + 4, read_f32(actor + 0xB0));
-    write_f32(base + 8, read_f32(actor + 0xB4));
+    write_f32(base, DBaseActor::at(actor).pos().x());
+    write_f32(base + 4, DBaseActor::at(actor).pos().y());
+    write_f32(base + 8, DBaseActor::at(actor).pos().z());
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = platform::read_u16(actor + 0x100);
-    angles[1] = platform::read_u16(actor + 0x102);
-    angles[2] = platform::read_u16(actor + 0x104);
+    angles[0] = DBaseActor::at(actor).angle().x() as u16;
+    angles[1] = DBaseActor::at(actor).angle().y() as u16;
+    angles[2] = DBaseActor::at(actor).angle().z() as u16;
     call3(
         FN_80064AF0,
         base as u32,
@@ -291,41 +294,41 @@ pub unsafe fn fn_80a6bd30(actor: usize) {
         read_f32(base) as f64,
         (read_f32(crate::platform::rel(DAT_80B2D880)) + read_f32(base + 4)) as f64,
         read_f32(base + 8) as f64,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
 
     let mut angle = crate::platform::GuestLocal::new( [0u16; 1]);
     angle[0] = angles[1];
     call2(
         FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle.as_ptr() as usize as u32,
     );
     angle[0] = angles[0];
     call2(
         FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle.as_ptr() as usize as u32,
     );
     angle[0] = angles[2];
     call2(
         FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        (actor + DBaseActor::OFFSET_MATRIX) as u32,
         angle.as_ptr() as usize as u32,
     );
-    call2(FN_8016A170, (actor + 0x544) as u32, (actor + 0x7C) as u32);
+    call2(FN_8016A170, (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let position_base = position.as_mut_ptr() as usize;
-    platform::write_u32(position_base, platform::read_u32(actor + 0x464));
-    platform::write_u32(position_base + 4, platform::read_u32(actor + 0x468));
-    platform::write_u32(position_base + 8, platform::read_u32(actor + 0x46C));
+    platform::write_u32(position_base, DEn::at(actor).boyo_scale().x().to_bits());
+    platform::write_u32(position_base + 4, DEn::at(actor).boyo_scale().y().to_bits());
+    platform::write_u32(position_base + 8, DEn::at(actor).boyo_scale().z().to_bits());
     call2(
         FN_8016A150,
-        (actor + 0x544) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
         position.as_ptr() as usize as u32,
     );
-    call2(FN_8016A1A0, (actor + 0x544) as u32, 0);
+    call2(FN_8016A1A0, (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32, 0);
 }
 
 /// Copies the player type byte into the balloon's `+0x622` field.
@@ -355,7 +358,7 @@ pub unsafe fn fn_80a6bd30(actor: usize) {
 /// the two indirections.
 pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
     let other = platform::read_u32(target + 4) as usize;
-    let state = platform::read_u8(other + 0x38C);
+    let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let destination = platform::read_u32(owner + 4) as usize;
         let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
@@ -401,7 +404,7 @@ pub unsafe fn fn_80a6be30(owner: usize, target: usize) {
 /// high - every branch, table entry and call is explicit; the counter's role
 /// as a slot index is inferred from the clamp to `8`.
 pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
-    if platform::read_u8(actor + 0x622) as i8 == -1 {
+    if DaEnGreenCoin::at(actor).unk_622() == -1 {
         return 0;
     }
 
@@ -409,15 +412,15 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
     let counter = platform::read_u32(counter_manager + 0x134).wrapping_add(1);
     platform::write_u32(counter_manager + 0x134, counter);
     let mut slot = counter as u16;
-    platform::write_u16(actor + 0x620, slot);
+    DaEnGreenCoin::at(actor).set_unk_620(slot);
     if slot > 7 {
         slot = 8;
-        platform::write_u16(actor + 0x620, slot);
+        DaEnGreenCoin::at(actor).set_unk_620(slot);
     }
 
     let mut sparkle = crate::platform::GuestLocal::new( [0u32; 3]);
-    write_f32(sparkle.as_mut_ptr() as usize, read_f32(actor + 0xAC));
-    write_f32(sparkle.as_mut_ptr() as usize + 4, read_f32(actor + 0xB0));
+    write_f32(sparkle.as_mut_ptr() as usize, DBaseActor::at(actor).pos().x());
+    write_f32(sparkle.as_mut_ptr() as usize + 4, DBaseActor::at(actor).pos().y());
     platform::write_u32(
         sparkle.as_mut_ptr() as usize + 8,
         platform::read_u32(crate::platform::rel(DAT_80B2D8A8)),
@@ -433,26 +436,26 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
-    platform::write_u32(base, platform::read_u32(actor + 0xAC));
-    write_f32(base + 4, read_f32(actor + 0xB0) + read_f32(crate::platform::rel(DAT_80B2D8AC)));
-    platform::write_u32(base + 8, platform::read_u32(actor + 0xB4));
+    platform::write_u32(base, DBaseActor::at(actor).pos().x().to_bits());
+    write_f32(base + 4, DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2D8AC)));
+    platform::write_u32(base + 8, DBaseActor::at(actor).pos().z().to_bits());
     call3(
         FN_800B34D0,
         base as u32,
         platform::read_u32(crate::platform::rel(DAT_80B2D888) + (slot.wrapping_sub(1) as usize) * 4),
-        platform::read_u8(actor + 0x622) as i8 as i32 as u32,
+        DaEnGreenCoin::at(actor).unk_622() as i32 as u32,
     );
     call1(FN_80162510, actor as u32);
 
     // observed: the export re-reads +0x620 after the retire call.
-    let slot = platform::read_u16(actor + 0x620);
+    let slot = DaEnGreenCoin::at(actor).unk_620();
     let effect_manager = platform::read_u32(DAT_80429D60);
     if slot == 8 {
         let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
         call2(
             FN_8006A4B0,
             out.as_mut_ptr() as usize as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             FN_80198C30,
@@ -499,7 +502,7 @@ pub unsafe fn fn_80a6be90(actor: usize) -> u32 {
         call2(
             FN_8006A4B0,
             out.as_mut_ptr() as usize as u32,
-            (actor + 0xAC) as u32,
+            (actor + DBaseActor::OFFSET_POS) as u32,
         );
         call4(
             FN_80198C30,
@@ -553,20 +556,20 @@ pub unsafe fn fn_80a6c0e0(actor: usize) {
         crate::platform::rel(DAT_80B4A0E8) as u32,
         crate::platform::rel(DAT_80B4A0C8) as u32,
     );
-    platform::write_u32(actor + 0x540, model);
-    let model_root = crate::platform::GuestLocal::new( call2(FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(DAT_80B4A0E8) as u32));
+    DaEnGreenCoin::at(actor).set_unk_540(model);
+    let model_root = crate::platform::GuestLocal::new( call2(FN_80239E30, (actor + DaEnGreenCoin::OFFSET_UNK_540) as u32, crate::platform::rel(DAT_80B4A0E8) as u32));
     call6(
         FN_80169D90,
-        (actor + 0x544) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
         (model_root.as_ptr() as *const u32) as usize as u32,
         (actor + 0x524) as u32,
         299,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x544) as u32);
+    call1(FN_80064BF0, (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32);
 
-    let wait = crate::platform::GuestLocal::new( call2(FN_8023A0B0, (actor + 0x540) as u32, crate::platform::rel(DAT_80B4A0F8) as u32));
+    let wait = crate::platform::GuestLocal::new( call2(FN_8023A0B0, (actor + DaEnGreenCoin::OFFSET_UNK_540) as u32, crate::platform::rel(DAT_80B4A0F8) as u32));
     call5(
         FN_801650D0,
         (actor + 0x584) as u32,
@@ -579,21 +582,21 @@ pub unsafe fn fn_80a6c0e0(actor: usize) {
     call4(
         FN_801651F0,
         (actor + 0x584) as u32,
-        (actor + 0x544) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
         wait_handle.as_mut_ptr() as usize as u32,
         0,
     );
     call3_f64(
         FN_80169F80,
         read_f32(crate::platform::rel(DAT_80B2D878)) as f64,
-        (actor + 0x544) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
         (actor + 0x584) as u32,
     );
 
-    let wait_model = crate::platform::GuestLocal::new( call2(FN_8023A200, (actor + 0x540) as u32, crate::platform::rel(DAT_80B4A0F8) as u32));
+    let wait_model = crate::platform::GuestLocal::new( call2(FN_8023A200, (actor + DaEnGreenCoin::OFFSET_UNK_540) as u32, crate::platform::rel(DAT_80B4A0F8) as u32));
     call6(
         FN_80166830,
-        (actor + 0x5BC) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_5BC) as u32,
         (model_root.as_ptr() as *const u32) as usize as u32,
         (wait_model.as_ptr() as *const u32) as usize as u32,
         (actor + 0x524) as u32,
@@ -603,46 +606,46 @@ pub unsafe fn fn_80a6c0e0(actor: usize) {
     let mut wait_model_handle = crate::platform::GuestLocal::new( [*wait_model]);
     call5(
         FN_80166BD0,
-        (actor + 0x5BC) as u32,
-        (actor + 0x544) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_5BC) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
         wait_model_handle.as_mut_ptr() as usize as u32,
         0,
         0,
     );
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let vtable = DaEnGreenCoin::at(actor).unk_544() as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
-        (actor + 0x544) as u32,
-        (actor + 0x5BC) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_5BC) as u32,
     );
     call3_f64(
         FN_80166F10,
         read_f32(crate::platform::rel(DAT_80B2D878)) as f64,
-        (actor + 0x5BC) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_5BC) as u32,
         0,
     );
 
-    let wait_damage = crate::platform::GuestLocal::new( call2(FN_8023A190, (actor + 0x540) as u32, crate::platform::rel(DAT_80B4A0F8) as u32));
+    let wait_damage = crate::platform::GuestLocal::new( call2(FN_8023A190, (actor + DaEnGreenCoin::OFFSET_UNK_540) as u32, crate::platform::rel(DAT_80B4A0F8) as u32));
     call6(
         FN_80165C30,
-        (actor + 0x5E8) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_5E8) as u32,
         (model_root.as_ptr() as *const u32) as usize as u32,
         (wait_damage.as_ptr() as *const u32) as usize as u32,
         (actor + 0x524) as u32,
         0,
         1,
     );
-    let vtable = platform::read_u32(actor + 0x544) as usize;
+    let vtable = DaEnGreenCoin::at(actor).unk_544() as usize;
     call2(
         platform::read_u32(vtable + 0x18) as usize,
-        (actor + 0x544) as u32,
-        (actor + 0x5E8) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_544) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_5E8) as u32,
     );
-    call3(FN_80166340, (actor + 0x5E8) as u32, 0, 0);
+    call3(FN_80166340, (actor + DaEnGreenCoin::OFFSET_UNK_5E8) as u32, 0, 0);
     call3_f64(
         FN_80166310,
         read_f32(crate::platform::rel(DAT_80B2D878)) as f64,
-        (actor + 0x5E8) as u32,
+        (actor + DaEnGreenCoin::OFFSET_UNK_5E8) as u32,
         0,
     );
     call1(FN_800690E0, (actor + 0x524) as u32);

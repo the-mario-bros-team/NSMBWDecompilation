@@ -1,0 +1,43 @@
+{
+  "name": "daLiftObjbgVMove_c",
+  "base": "",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_35c"
+    },
+    {
+      "offset": 39436,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9a0c"
+    },
+    {
+      "offset": 39680,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b00"
+    },
+    {
+      "offset": 39688,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9b08"
+    },
+    {
+      "offset": 39700,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9b14"
+    },
+    {
+      "offset": 39701,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9b15"
+    }
+  ]
+}

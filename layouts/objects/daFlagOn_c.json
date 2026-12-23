@@ -1,0 +1,7 @@
+{
+  "name": "daFlagOn_c",
+  "base": "dActorState_c",
+  "size": 1016,
+  "vptr": 96,
+  "fields": []
+}

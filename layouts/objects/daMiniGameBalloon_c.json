@@ -1,0 +1,26 @@
+{
+  "name": "daMiniGameBalloon_c",
+  "base": "dEn_c",
+  "size": 2136,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1324,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_52c"
+    },
+    {
+      "offset": 1404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_57c"
+    }
+  ]
+}

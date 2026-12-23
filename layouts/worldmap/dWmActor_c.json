@@ -3,7 +3,44 @@
   "base": "dBaseActor_c",
   "vptr": 96,
   "fields": [
-    { "offset": 296, "size": 12, "type": "mVec3_c", "name": "saved_pos", "note": "constructor 0x800F2710 fills it from 0x80377DC8; vtable 0x8031BF68 slots 7 and 10 copy pos into it" },
-    { "offset": 308, "size": 4, "type": "f32", "name": "unk_134", "note": "constructor 0x800F2710 stores 0.0; each class uses it differently" }
-  ]
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 296,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "saved_pos",
+      "note": "constructor 0x800F2710 fills it from 0x80377DC8; vtable 0x8031BF68 slots 7 and 10 copy pos into it"
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_128"
+    },
+    {
+      "offset": 300,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_12c"
+    },
+    {
+      "offset": 304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_130"
+    },
+    {
+      "offset": 308,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_134",
+      "note": "constructor 0x800F2710 stores 0.0; each class uses it differently"
+    }
+  ],
+  "size": 312
 }

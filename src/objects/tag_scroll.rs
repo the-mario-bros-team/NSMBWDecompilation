@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::{DaTagScroll};
 
 
 /// Advances the `+0x398` angle and writes its sine-scaled value into the scene's
@@ -39,10 +40,10 @@ use crate::game::bases::*;
 /// constants are `0.00390625` at `0x807C_DEE0` and `12.5` at `0x807C_DEE4`.
 pub unsafe fn fn_8073f000(this: usize) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let angle = platform::read_u16(this + 0x398);
+    let angle = DaTagScroll::at(this).unk_398();
     let radians = platform::read_f32(crate::platform::rel(0x807C_DEE0)) * angle as f32;
     let sine = f32_of_f32(0x8023_7BD0, radians);
     platform::write_f32(scene + 0x7C, platform::read_f32(crate::platform::rel(0x807C_DEE4)) * sine);
-    platform::write_u16(this + 0x398, angle.wrapping_add(100));
+    DaTagScroll::at(this).set_unk_398(angle.wrapping_add(100));
     1
 }
