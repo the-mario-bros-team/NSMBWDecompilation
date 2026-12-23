@@ -1,7 +1,7 @@
 {
   "name": "sStateID_c",
   "base": null,
-  "size": 12,
+  "size": 16,
   "vptr": 0,
   "fields": [
     {
@@ -30,6 +30,13 @@
       "type": "u32",
       "name": "number",
       "note": "0 is the null state, 0x8015f840"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c_by_4",
+      "stride": 4
     }
   ]
 }

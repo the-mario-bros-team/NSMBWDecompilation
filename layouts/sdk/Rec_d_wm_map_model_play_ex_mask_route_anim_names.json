@@ -1,0 +1,15 @@
+{
+  "name": "Rec_d_wm_map_model_play_ex_mask_route_anim_names",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_by_4",
+      "stride": 4
+    }
+  ]
+}

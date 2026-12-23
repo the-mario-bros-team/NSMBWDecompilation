@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatTableBatteryPowerPanes, RecHomebuttonHomeButtonInitBatteryPlayers};
 use crate::game::layouts::{HbBatteryState, HbLayoutOwner, HbLytPane};
 use crate::game::layouts::{HomebuttonHomeButton};
 use crate::ui::hud::*;
@@ -66,7 +67,7 @@ pub unsafe fn homebutton_home_button_init_volume(this: usize) {
     let normalized = value / platform::read_f32(DAT_802F5DBC);
 
     for player in 0..4usize {
-        let widget = platform::read_u32(this + 0x2AC + player * 4);
+        let widget = HomebuttonHomeButton::at(this).unk_2ac_by_4(player);
         call_f64_u32(FN_80173500, normalized as f64, widget);
         platform::call1(FN_801734E0, widget);
     }
@@ -191,11 +192,11 @@ pub unsafe fn homebutton_home_button_init_sound(this: usize) {
 pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
     let homebutton_home_button = HomebuttonHomeButton::at(this);
     for player in 0..4usize {
-        let connected = platform::read_u32(players + player * 4) != 0;
+        let connected = RecHomebuttonHomeButtonInitBatteryPlayers::at(players).unk_0_by_4(player) != 0;
 
         // observed: `iVar4` advances by one word per player, so the owner is
         // `this + 0x23C + player * 4`.
-        let layout_owner = platform::read_u32(this + 0x23C + player * 4) as usize;
+        let layout_owner = HomebuttonHomeButton::at(this).unk_23c_by_4(player) as usize;
         let layout_owner_view = HbLayoutOwner::at(layout_owner);
         let layout = layout_owner_view.unk_10() as usize;
 
@@ -222,12 +223,12 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
         platform::call1(FN_80171400, p32(pane));
         HbLytPane::at(pane).set_unk_14(1);
 
-        platform::write_u8(this + 0x80 + player, show);
+        HomebuttonHomeButton::at(this).set_unk_80_by_1(player, show);
 
         if connected {
             platform::call2(
                 FN_80173920,
-                platform::read_u32(this + 0x2AC + player * 4),
+                HomebuttonHomeButton::at(this).unk_2ac_by_4(player),
                 p32(this + 0x1AC + player * 0x18),
             );
         }
@@ -238,7 +239,7 @@ pub unsafe fn homebutton_home_button_init_battery(this: usize, players: usize) {
     let battery_owner_view = HbLayoutOwner::at(battery_owner);
     let battery_layout = battery_owner_view.unk_10() as usize;
     for i in 0..16usize {
-        let name = platform::read_u32(TABLE_BATTERY_POWER_PANES + i * 4);
+        let name = DatTableBatteryPowerPanes::at(TABLE_BATTERY_POWER_PANES).unk_0_by_4(i);
         let pane = platform::call3(
             vtable_method(battery_layout, 0, 0x3C),
             p32(battery_layout),
@@ -292,9 +293,7 @@ pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
     let layout = layout_owner_view.unk_10() as usize;
 
     for segment in 0..4u32 {
-        let name = platform::read_u32(
-            TABLE_BATTERY_POWER_PANES + (player as usize * 4 + segment as usize) * 4,
-        );
+        let name = DatTableBatteryPowerPanes::at(TABLE_BATTERY_POWER_PANES).unk_0_by_4((player as usize * 4 + segment as usize));
         let pane = platform::call3(
             vtable_method(layout, 0, 0x3C),
             p32(layout),
@@ -321,7 +320,7 @@ pub unsafe fn homebutton_home_button_calc_battery(this: usize, player: u32) {
 
     platform::call1(
         FN_80173A10,
-        platform::read_u32(this + 0x2AC + player as usize * 4),
+        HomebuttonHomeButton::at(this).unk_2ac_by_4(player as usize),
     );
 }
 
@@ -370,7 +369,7 @@ pub unsafe fn homebutton_home_button_draw(this: usize) {
     if platform::read_u32(homebutton_home_button.unk_4() as usize + 0x20) == 0 {
         // observed: offsets 0x248, 0x244, 0x240, 0x23C (four players).
         for offset in [0x248usize, 0x244, 0x240, 0x23C] {
-            let player_owner = platform::read_u32(this + offset) as usize;
+            let player_owner = HomebuttonHomeButton::at(this).unk_0_by_1(offset) as usize;
             platform::call2(
                 vtable_method(player_owner, 0, 0x28),
                 p32(player_owner),

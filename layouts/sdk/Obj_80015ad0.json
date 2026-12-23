@@ -5,6 +5,13 @@
   "vptr": null,
   "fields": [
     {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_by_1",
+      "stride": 1
+    },
+    {
       "offset": 424,
       "size": 4,
       "type": "f32",
@@ -45,6 +52,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_1d4"
+    },
+    {
+      "offset": 472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1d8_by_4",
+      "stride": 4
     },
     {
       "offset": 488,

@@ -1,7 +1,7 @@
 {
   "name": "Obj_80008c50_g",
   "base": null,
-  "size": 12,
+  "size": 29110,
   "vptr": null,
   "fields": [
     {
@@ -9,6 +9,41 @@
       "size": 4,
       "type": "u32",
       "name": "unk_8"
+    },
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_6c_by_8",
+      "stride": 8
+    },
+    {
+      "offset": 6108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_17dc_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 6111,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17df_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 8108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1fac_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 29108,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_71b4_by_2",
+      "stride": 2
     }
   ]
 }

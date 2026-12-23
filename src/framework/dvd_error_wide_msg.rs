@@ -5,23 +5,24 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDDvdErrorWideMsgInitializeSource, RecSetStringSlotStringsAddr, RecSetTitleTitlesAddr, RecStringStringsAddr};
 use crate::game::layouts::DDvdErrorWideMsg;
 use crate::game::worldmap::*;
 
 impl DDvdErrorWideMsg {
     /// Stores the title string of column set `set` (14 sets).
     pub unsafe fn set_title(&self, set: usize, title: u32) {
-        platform::write_u32(self.titles_addr() as usize + set * 4, title);
+        RecSetTitleTitlesAddr::at(self.titles_addr() as usize).set_unk_0_by_4(set, title);
     }
 
     /// Returns the built string of message type `kind` in column set `set` (14 x 3 table).
     pub unsafe fn string(&self, set: usize, kind: usize) -> u32 {
-        platform::read_u32(self.strings_addr() as usize + set * 0xC + kind * 4)
+        RecStringStringsAddr::at(self.strings_addr() as usize + set * 0xc).unk_0_by_4(kind)
     }
 
     /// Stores a string by its flat index into the 14 x 3 table.
     pub unsafe fn set_string_slot(&self, slot: usize, string: u32) {
-        platform::write_u32(self.strings_addr() as usize + slot * 4, string);
+        RecSetStringSlotStringsAddr::at(self.strings_addr() as usize).set_unk_0_by_4(slot, string);
     }
 }
 
@@ -103,7 +104,7 @@ pub unsafe fn d_dvd_error_wide_msg_initialize(param_1: u32, param_2: u32) {
     let source = param_2 as usize;
     let mut i = 0usize;
     while i < 0x0E {
-        let value = platform::read_u32(source + i * 4);
+        let value = RecDDvdErrorWideMsgInitializeSource::at(source).unk_0_by_4(i);
         msg.set_title(i, value);
         let mut column = 0u32;
         while column < 3 {

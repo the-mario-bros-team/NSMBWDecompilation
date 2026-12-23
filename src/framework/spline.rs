@@ -71,7 +71,7 @@ pub unsafe fn spline_construct(first: f32, second: f32, this: usize, source: usi
     let zero = read_u32(W85_F_6738);
     // observed: the twenty stores cover +0x14..+0x60 without a gap.
     for offset in (Spline::OFFSET_WORK..Spline::OFFSET_UNK_64).step_by(4) {
-        write_u32(this + offset, zero);
+        Spline::at(this).set_unk_0_by_1(offset, zero);
     }
     this
 }

@@ -76,6 +76,7 @@
 //! `ledger/agents/r80080_800c0.csv`. The untabled bodies below have no ledger
 //! row by design.
 
+use crate::game::layouts::{Dat802f0420, Dat802f0458, Dat8042c560, Obj80097b30Table, Obj800a79a0This, Obj800aaf80Table, Obj800b59b0This};
 use crate::game::layouts::{Obj8008a770, Obj8008cc50, Obj80095950Slot, Obj80097b30Band, Obj800a79a0, Obj800b1100, Obj800b1100Slot, Obj800b32e0, Obj800b32e0This, Obj800b4ca0, Obj800b6520, Obj800b66f0Block, Obj800b6790Block, Obj800bbf70, Obj800bca60Position, Obj800bff90};
 use crate::game::layouts::{DAcPy, DActor, DCapture, DCc, DDarkMask, DEffIceFrag, DEffWaterSplash, DEn, DEnBoss, DEnBossKoopaJrBase, DEnJrClownBase, DEnemyCarry, DIggyWanKusariPiece, DKADr, DMaskMng, DNandThread, DaPlBase, EGGCpuTexture, Obj8008fd20Effect, HeapAllocatorRec, M3dBmdl, Nw4rG3dResNode, Obj80081e90, Obj800834d0, Obj800882e0, Obj800882e0Actor, Obj800882e0Object, Obj80088dd0, Obj8008a690, Obj8008a6b0, Obj8008b110, Obj8008b2f0, Obj8008b520, Obj8008b520Display, Obj8008e890, Obj8008e890Record, Obj8008ef30, Obj8008f750, Obj8008fd20Object, Obj800903c0, Obj80091230, Obj80092cb0, Obj80092da0, Obj80092db0, Obj80093440, Obj80095950, Obj80095950Object, Obj80095950Second, Obj80097800, Obj80097b30, Obj80098120, Obj80098140, Obj800981c0, Obj80098230, Obj80098250, Obj80098270, Obj8009a9c0, Obj8009da80, Obj8009da80Holder, Obj8009e750, Obj8009ebf0, Obj8009edb0, Obj8009efd0, Obj8009f310, Obj800a2590, Obj800a2bf0, Obj800a2bf0Other, Obj800a2bf0ThisFields, Obj800a2d20, Obj800a6810, Obj800a6810Owner, Obj800a7170, Obj800a76e0, Obj800a7740, Obj800aaf80, Obj800aaf80Owner, Obj800b04d0, Obj800b0800Context, Obj800b0800Inner, Obj800b0800Owner, Obj800b0840, Obj800b0840Actor, Obj800b0840Chain, Obj800b0840Holder, Obj800b0840Record, Obj800b2030, Obj800b2030Inner, Obj800b21e0, Obj800b21f0, Obj800b2720, Obj800b2790, Obj800b27b0, Obj800b27d0, Obj800b2d20, Obj800b32e0Object, Obj800b48f0Object, Obj800b4ca0Context, Obj800b4ca0Owner, Obj800b4ca0Record, Obj800b66f0, Obj800b66f0Child, Obj800b6790, Obj800b6790Child, Obj800b76e0, Obj800b76e0Base, Obj800b7970, Obj800b7970Base, Obj800b9e40, Obj800b9e40Obj, Obj800bc070, Obj800bca60, Obj800c7220, Obj800c72b0, Obj800cc8e0, Obj800cca40, Obj800cca80, Obj800ccd00, Obj800ccd60, Obj800cd060, Obj800d4e90};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6};
@@ -1355,7 +1356,7 @@ pub unsafe fn destroy_object_800b59b0(this: u32, deleting: i32) -> u32 {
     if this != 0 {
         platform::write_u32(this as usize, 0x8031_5600);
         for index in 0..4usize {
-            let child = platform::read_u32(this as usize + 4 + index * 4);
+            let child = Obj800b59b0This::at(this as usize).unk_4_by_4(index);
             if child != 0 {
                 vcall1(child, 0x08, 1);
             }
@@ -5375,7 +5376,7 @@ pub unsafe fn update_follower_and_quicksand_effect_800b2d20(this: u32) {
         let remaining = obj800b2d20.unk_18();
         if (remaining as i32) > 0 {
             let index = obj800b2d20.unk_14() as usize;
-            let step = platform::read_f32(0x8042_C560 + index * 4);
+            let step = Dat8042c560::at(0x8042_C560).unk_0_by_4(index);
             let speed = obj800b2d20.unk_4();
             obj800b2d20.set_unk_18(remaining.wrapping_sub(1));
             obj800b2d20.set_unk_c(0.0);
@@ -6193,7 +6194,7 @@ pub unsafe fn init_slot_record_8008ef30(
 pub unsafe fn request_dvd_load_from_table_a_80092fd0(index: u32, arg4: u32, arg5: u32) -> u32 {
     let mut record = platform::GuestLocal::at_frame(8, [0u32; 14]);
     for (word, item) in record.iter_mut().enumerate() {
-        *item = platform::read_u32(0x802F_0420 + word * 4);
+        *item = Dat802f0420::at(0x802F_0420).unk_0_by_4(word);
     }
     let dispatch = platform::read_u32(
         record.as_ptr() as usize + ((index << 2) & 0xFFFF_FFFC) as usize,
@@ -6230,7 +6231,7 @@ pub unsafe fn request_dvd_load_from_table_a_80092fd0(index: u32, arg4: u32, arg5
 pub unsafe fn request_dvd_load_from_table_b_800930a0(index: u32, arg4: u32, arg5: u32) -> u32 {
     let mut record = platform::GuestLocal::at_frame(8, [0u32; 14]);
     for (word, item) in record.iter_mut().enumerate() {
-        *item = platform::read_u32(0x802F_0458 + word * 4);
+        *item = Dat802f0458::at(0x802F_0458).unk_0_by_4(word);
     }
     let dispatch = platform::read_u32(
         record.as_ptr() as usize + ((index << 2) & 0xFFFF_FFFC) as usize,
@@ -8222,7 +8223,7 @@ pub unsafe fn spawn_effect_at_wall_check_hit_800aaf80(this: u32) {
         platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6C44),
     );
     let table = crate::boot::entry::SDA2_BASE - 0x6C38;
-    let entry = platform::read_u16(table + below as usize * 2) as i16;
+    let entry = Obj800aaf80Table::at(table).unk_0_by_2(below as usize) as i16;
     platform::write_u16(tail.as_ptr() as usize, 0);
     platform::write_u16(tail.as_ptr() as usize + 2, entry as u16);
     platform::write_u16(tail.as_ptr() as usize + 4, 0);
@@ -8289,7 +8290,7 @@ pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance:
     let mut slot = 0xFFFF_FFFFu32;
     let mut index = 0u32;
     while index < 32 {
-        if platform::read_u32(this as usize + (index as usize) * 4) == 0 {
+        if Obj800a79a0This::at(this as usize).unk_0_by_4((index as usize)) == 0 {
             slot = index;
             break;
         }
@@ -8328,14 +8329,8 @@ pub unsafe fn claim_free_slot_800a79a0(this: u32, out: u32, seed: u32, distance:
         platform::fmuls(80.0, chosen as f64) as f64,
     );
     platform::write_f32(out as usize, position);
-    platform::write_u32(
-        this as usize + (slot as usize) * 4 + 0x80,
-        chosen as u32,
-    );
-    platform::write_u32(
-        this as usize + (slot as usize) * 4,
-        seed.wrapping_add(1),
-    );
+    Obj800a79a0This::at(this as usize).set_unk_80_by_4((slot as usize), chosen as u32);
+    Obj800a79a0This::at(this as usize).set_unk_0_by_4((slot as usize), seed.wrapping_add(1));
     slot
 }
 
@@ -9371,7 +9366,7 @@ pub unsafe fn step_within_band_80097b30(this: usize, band: usize, table: usize) 
     let obj80097b30 = Obj80097b30::at(this);
     let index = usize::from(obj80097b30.unk_348());
     let low = i32::from(band_view.unk_0() as i16);
-    let step = i32::from(read_u16(table + index * 2) as i16);
+    let step = i32::from(Obj80097b30Table::at(table).unk_0_by_2(index) as i16);
     let stepped = i32::from(obj80097b30.unk_102() as i16).wrapping_add(step);
     obj80097b30.set_unk_102(stepped as u16);
     let stepped = i32::from(stepped as i16);
@@ -9381,7 +9376,7 @@ pub unsafe fn step_within_band_80097b30(this: usize, band: usize, table: usize) 
             return 0;
         }
     }
-    let limit = i32::from(read_u16(band + index * 2) as i16);
+    let limit = i32::from(Obj80097b30Band::at(band).unk_0_by_2(index) as i16);
     obj80097b30.set_unk_102(limit as u16);
     1
 }

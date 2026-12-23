@@ -38,6 +38,7 @@
 //! `0x80102DB0` and `0x80103B40` were never translated, so they are not
 //! promoted; they remain future targets in the coverage doc.
 
+use crate::game::layouts::{Dat8042d648, Dat8042d6a8, Obj80115ec0Table, RecDWarningManagerCreateSource};
 use crate::game::layouts::{Obj80100da0, Obj80100da0Table, Obj80103ca0, Obj80105fd0Slot, Obj801062b0Cur, Obj801062b0PCur, Obj801062b0PNext, Obj801062b0Prev, Obj801062b0Pts, Obj80115ec0, Obj80118a20MtxAddr, Obj80118a20Name, Obj80118a20TmpAddr};
 use crate::game::layouts::{Obj801045a0, Obj801045a0Leaf, Obj801045a0Node, Obj801045a0Parent, Obj801045a0Secondary};
 use crate::game::layouts::{DActor, DCsvData, DHbmManage, DResetManage, DWarningManager, DaFarBG, DaIce, DaIceBall, Nw4rG3dResNode, Nw4rSndDetailBasicSound, Nw4rSndSoundArchiveSoundInfo, Obj80100030, Obj80100390, Obj80100da0Arg, Obj80100da0Object, Obj80100da0Record, Obj801012f0, Obj80101990, Obj80101990Entry, Obj80101990Record, Obj80102ca0, Obj801037c0, Obj801038f0Record, Obj80103ca0Source, Obj80105370, Obj80105fd0, Obj80105fd0Row, Obj80106200, Obj801062b0, Obj801072b0, Obj801072c0, Obj801072d0, Obj80108370, Obj8010b510, Obj8010b560, Obj8010b560Object, Obj8010b6c0, Obj8010b730, Obj8010b750, Obj8010b770, Obj8010d4a0, Obj8010e6e0, Obj8010e700, Obj8010e720, Obj8010fe90, Obj80113ab0, Obj80113c80, Obj80114000, Obj80114020, Obj80115e20, Obj80118a20, Obj80118a20Bg, Obj8011a470, Obj8011b220, Obj8011d720, Obj8011d980, Obj8011e720, Obj8011e720P, Obj8011ed10, Obj8011ed10Arg, Obj8011f6d0, Obj8011fca0, Obj80121060, Obj80123a10, Obj80123a10This, Obj80124c70, Obj80124d70, ObjUpdateSoundHandles, ObjUpdateSoundHandlesState};
@@ -940,12 +941,9 @@ pub unsafe fn d_warning_manager_create(this: u32) -> u32 {
     let source = platform::read_u32(0x8042_A028) as usize;
     if source != 0 {
         for i in 0..4 {
-            let object = platform::read_u32(source + 4 + i * 4) as usize;
+            let object = RecDWarningManagerCreateSource::at(source).unk_4_by_4(i) as usize;
             let object_view = Obj8010d4a0::at(object);
-            platform::write_u32(
-                this as usize + 0xB54 + i * 4,
-                object_view.unk_10(),
-            );
+            DWarningManager::at(this as usize).set_unk_b54_by_4(i, object_view.unk_10());
         }
     }
     d_warning_manager.set_unk_b7c(4);
@@ -3967,7 +3965,7 @@ pub unsafe fn refresh_grid_cell_objects_80115ec0(this: u32) -> u32 {
                 if platform::read_u32(table) != 0 {
                     for index in 0..4 {
                         let table = Obj80115ec0::at(cell).unk_3c4() as usize;
-                        let object = platform::read_u32(table + index * 4);
+                        let object = Obj80115ec0Table::at(table).unk_0_by_4(index);
                         if object != 0 {
                             let vtable = platform::read_u32(object as usize) as usize;
                             platform::call1(
@@ -3985,7 +3983,7 @@ pub unsafe fn refresh_grid_cell_objects_80115ec0(this: u32) -> u32 {
         if base_view.unk_430() != 0 {
             for index in 0..4 {
                 let table = base_view.unk_430() as usize;
-                let object = platform::read_u32(table + index * 4);
+                let object = Obj80115ec0Table::at(table).unk_0_by_4(index);
                 if object == 0 {
                     if index == 0 {
                         break;
@@ -9141,7 +9139,7 @@ pub unsafe fn da_ice_initialize_state_drop(this: usize) {
     let fall = read_f32(0x8042_D52C);
     obj80114020.set_unk_498(0);
     obj80114020.set_unk_530(obj80114020.unk_530() | 0x1000);
-    obj80114020.set_unk_e8(read_f32(0x8042_D648 + mode * 4));
+    obj80114020.set_unk_e8(Dat8042d648::at(0x8042_D648).unk_0_by_4(mode));
     obj80114020.set_unk_ec(fall);
     obj80114020.set_unk_f0(fall);
     if speed > limit {
@@ -9422,7 +9420,7 @@ pub unsafe fn da_ice_ball_initialize_state_fire_move(this: usize) {
     let mode = obj80114020.unk_348() as usize;
     let a = read_f32(0x8042_D6B0);
     let b = read_f32(0x8042_D6B4);
-    let c = read_f32(0x8042_D6A8 + mode * 4);
+    let c = Dat8042d6a8::at(0x8042_D6A8).unk_0_by_4(mode);
     let d = read_f32(0x8042_D6B8);
     let e = read_f32(0x8042_D670);
     obj80114020.set_unk_114(a);

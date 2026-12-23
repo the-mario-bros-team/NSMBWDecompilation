@@ -2385,7 +2385,7 @@ pub unsafe fn push_byte_list_head_80043f10(this: usize, value: u32) {
     let da_lift_remocon_main = DaLiftRemoconMain::at(this);
     platform::call2(0x8004_3EB0, this as u32, value);
     let mut index = 0usize;
-    while index < 8 && platform::read_u8(this + 0x442 + index) as i8 != -1 {
+    while index < 8 && DaLiftRemoconMain::at(this).unk_442_by_1(index) as i8 != -1 {
         index += 1;
     }
     if index < 6 {

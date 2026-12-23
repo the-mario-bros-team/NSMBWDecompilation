@@ -39,9 +39,9 @@ pub unsafe fn d_draw_game_d_draw_game_c(actor: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x8006C420.
     let screen = DDrawGame::at(actor);
     abi_call1!(0x8006_C420, actor);
-    platform::write_u32(actor + DDrawGame::OFFSET_VPTR, crate::platform::rel(0x807D_51F8));
+    DDrawGame::at(actor).set_unk_0_by_1(DDrawGame::OFFSET_VPTR, crate::platform::rel(0x807D_51F8));
     abi_call1!(0x800C_8950, screen.layout_addr() as usize);
-    platform::write_u32(actor + DDrawGame::OFFSET_STATE_MGR_VTABLE, crate::platform::rel(0x807D_5278));
+    DDrawGame::at(actor).set_unk_0_by_1(DDrawGame::OFFSET_STATE_MGR_VTABLE, crate::platform::rel(0x807D_5278));
     screen.set_state_check_vtable(crate::platform::rel(0x807D_1018));
     screen.set_state_factory_vtable(crate::platform::rel(0x807D_52A8));
     screen.set_state_method_vtable(crate::platform::rel(0x807D_52C0));
@@ -56,7 +56,7 @@ pub unsafe fn d_draw_game_d_draw_game_c(actor: usize) -> usize {
         crate::platform::rel(0x8082_3C30u32)
     );
     screen.set_unk_24c(0);
-    platform::write_u32(actor + DDrawGame::OFFSET_STATE_MGR_VTABLE, crate::platform::rel(0x807D_5248));
+    DDrawGame::at(actor).set_unk_0_by_1(DDrawGame::OFFSET_STATE_MGR_VTABLE, crate::platform::rel(0x807D_5248));
     actor
 }
 

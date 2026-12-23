@@ -1,0 +1,15 @@
+{
+  "name": "Rec_d_wm_map_ex_route_anim_create_anim_list_node",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0_by_1",
+      "stride": 1
+    }
+  ]
+}

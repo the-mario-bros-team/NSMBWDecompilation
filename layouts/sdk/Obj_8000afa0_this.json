@@ -1,0 +1,50 @@
+{
+  "name": "Obj_8000afa0_this",
+  "base": null,
+  "size": 836,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 392,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_188_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 396,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_18c_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 632,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_278_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 732,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2dc_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 752,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2f0_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 832,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_340_by_4",
+      "stride": 4
+    }
+  ]
+}

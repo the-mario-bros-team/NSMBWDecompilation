@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatW31EffectPool};
 use crate::game::layouts::{RecEffectManagerDraw, RecEffectManagerDrawDbase};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
 use crate::game::stage::*;
@@ -52,7 +53,7 @@ pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
             if entry != 0 {
                 handle = platform::call3(0x802D_A310, entry as u32, 0, 0);
             }
-            write_u32(W31_EFFECT_POOL + index * 4, handle);
+            DatW31EffectPool::at(W31_EFFECT_POOL).set_unk_0_by_4(index, handle);
             index += 1;
         }
         platform::call2(0x8016_DA50, W31_SLOT_COINKIRA as u32, W31_NAME_COINKIRA as u32);

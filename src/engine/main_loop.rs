@@ -283,6 +283,7 @@
 //! * **NDEV / GDEV** - the two devkit hardware revisions the debugger supports.
 //! * **DOL** - the Wii executable container (`sys/main.dol`).
 
+use crate::game::layouts::{Dat802fe320, Dat802fe368, Dat8035162c, Dat804256d0, Dat80425720, Dat804272c0, Dat80427538, RecCopySpecSp, RecCtypeFlagsTable, RecCtypeUpperTable, RecSnprintfBuf, RecSprintfBuf, RecWideCtypeFlagsTable, RecWordToF64Ipio2};
 use crate::game::layouts::{RecFetchInteger, RecFetchWideInteger, RecHandleCloseFileSupportRequest, RecHandleOpenFileSupportRequest, RecHandlePositionFileSupportRequest, RecReadF64Addr2, RecRoundDecimal, RecTrkDoConnect, RecTrkSuppAccessFile, RecTrkdestructEvent, RecTrkdoDisconnect, RecTrkdoOverride, RecTrkdoReadRegisters, RecTrkdoReset, RecTrkdoStep, RecTrkdoWriteRegisters, RecTrkpostEvent, RecTrkppcaccessSpecialReg, RecTrktargetAddExceptionInfo, RecTrktargetAddStopInfo, RecWriteF64, TRKReply};
 use crate::game::layouts::{CircleBuffer, Obj802e44f8, Obj802e8e90, Obj802e9624, Obj802ec9cc, TRKBuffer};
 use crate::platform;
@@ -2491,8 +2492,8 @@ pub unsafe fn trk_message_send(buf: usize) -> u32 {
 /// high - three stores; the three addresses are exactly `base + n*0x88C`.
 pub unsafe fn trk_initialize_message_buffers() -> u32 {
     platform::write_u32(TRK_BUFFER_POOL, 0);
-    platform::write_u32(TRK_BUFFER_POOL + TRK_BUFFER_STRIDE, 0);
-    platform::write_u32(TRK_BUFFER_POOL + 2 * TRK_BUFFER_STRIDE, 0);
+    Dat80425720::at(TRK_BUFFER_POOL).set_unk_0_by_1(TRK_BUFFER_STRIDE, 0);
+    Dat80425720::at(TRK_BUFFER_POOL).set_unk_0_by_2(TRK_BUFFER_STRIDE, 0);
     0
 }
 
@@ -5965,13 +5966,13 @@ unsafe fn ctype_flags(c: u32) -> u16 {
         return 0;
     }
     let table = platform::read_u32(platform::read_u32(PTR_CTYPE_80350E68) as usize + 8) as usize;
-    platform::read_u16(table + (c as usize) * 2)
+    RecCtypeFlagsTable::at(table).unk_0_by_2((c as usize))
 }
 
 /// Map one character through the MSL lowercase -> uppercase table.
 unsafe fn ctype_upper(c: u32) -> u32 {
     let table = platform::read_u32(platform::read_u32(PTR_CTYPE_80350E68) as usize + 0x0C) as usize;
-    platform::read_u8(table + c as usize) as u32
+    RecCtypeUpperTable::at(table).unk_0_by_1(c as usize) as u32
 }
 
 /// Write one digit position of a decimal `printf` field: round the digit,
@@ -7088,15 +7089,15 @@ pub unsafe fn init_metro_trkcomm_table(hardware_id: u32) -> u32 {
     if hardware_id == 1 {
         let _ = platform::call1(FN_8015F730, STR_NDEV_80351432 as u32);
         platform::write_u32(G_TRK_HANDLER_TABLE, 0x802E_892Cusize as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x04, 0x802E_8B80usize as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x08, LAB_802E8968 as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x0C, 0x802E_8B0Cusize as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x10, 0x802E_899Cusize as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x14, 0x802E_8A50usize as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x18, LAB_802E8970 as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x1C, LAB_802E8994 as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x20, 0x802E_8AC4usize as u32);
-        platform::write_u32(G_TRK_HANDLER_TABLE + 0x24, 0x802E_8AE8usize as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_4(0x802E_8B80usize as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_8(LAB_802E8968 as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_c(0x802E_8B0Cusize as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_10(0x802E_899Cusize as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_14(0x802E_8A50usize as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_18(LAB_802E8970 as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_1c(LAB_802E8994 as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_20(0x802E_8AC4usize as u32);
+        Dat804256d0::at(G_TRK_HANDLER_TABLE).set_unk_24(0x802E_8AE8usize as u32);
         return 0;
     }
     let _ = platform::call2(FN_8015F730, STR_UNKNOWN_HW_80351453 as u32, hardware_id);
@@ -9132,10 +9133,10 @@ pub unsafe fn trktarget_add_stop_info(channel: usize) -> i32 {
             gpr += 4;
         }
         let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0)));
-        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 4)));
-        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 8)));
-        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 0xC)));
-        result = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, platform::read_u32(G_804272C0 + 0x10)));
+        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_4()));
+        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_8()));
+        let _ = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_c()));
+        result = platform::in_frame(0x802E_AB18, || trkappend_buffer1_ui32(channel, Dat804272c0::at(G_804272C0).unk_10()));
     }
 
     if result == 0 {
@@ -9208,7 +9209,7 @@ pub unsafe fn trktarget_access_default(
     let saved2c = platform::read_u32(G_8035162C);
     // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
     // G_8035162C+1 is cleared, not the whole word.
-    platform::write_u8(G_8035162C + 1, 0);
+    Dat8035162c::at(G_8035162C).set_unk_1(0);
 
     let mut result;
     if last < 0x25 {
@@ -9283,7 +9284,7 @@ pub unsafe fn trktarget_access_extended1(
     let saved2c = platform::read_u32(G_8035162C);
     // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
     // G_8035162C+1 is cleared, not the whole word.
-    platform::write_u8(G_8035162C + 1, 0);
+    Dat8035162c::at(G_8035162C).set_unk_1(0);
 
     let mut result;
     if last < 0x61 {
@@ -10090,7 +10091,7 @@ pub unsafe fn trktarget_access_memory(
     let saved2c = platform::read_u32(G_8035162C);
     // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
     // G_8035162C+1 is cleared, not the whole word.
-    platform::write_u8(G_8035162C + 1, 0);
+    Dat8035162c::at(G_8035162C).set_unk_1(0);
 
     let mapped = trktarget_translate(source);
     let which = (size as u32).leading_zeros() >> 5;
@@ -10174,7 +10175,7 @@ pub unsafe fn trkppcaccess_fpregister(buf: usize, spr: u32, write: i32) -> u32 {
     let mut words = crate::platform::GuestLocal::new( [0_u32; 10]);
     let mut i = 0;
     while i < 10 {
-        words[i] = platform::read_u32(0x802F_E368 + i * 4);
+        words[i] = Dat802fe368::at(0x802F_E368).unk_0_by_4(i);
         i += 1;
     }
 
@@ -10206,7 +10207,7 @@ pub unsafe fn trkppcaccess_fpregister(buf: usize, spr: u32, write: i32) -> u32 {
         }
         let mut j = 0;
         while j < 8 {
-            words[2 + j] = platform::read_u32(0x802F_E320 + j * 4);
+            words[2 + j] = Dat802fe320::at(0x802F_E320).unk_0_by_4(j);
             j += 1;
         }
         if write == 0 {
@@ -10872,7 +10873,7 @@ pub unsafe fn snprintf(
 
     if buf != 0 {
         if written < size {
-            platform::write_u8(buf + written as usize, 0);
+            RecSnprintfBuf::at(buf).set_unk_0_by_1(written as usize, 0);
         } else if size != 0 {
             platform::write_u8(buf + size as usize - 1, 0);
         }
@@ -10957,7 +10958,7 @@ pub unsafe fn sprintf(
         if written == -1 {
             platform::write_u8(buf - 2, 0);
         } else {
-            platform::write_u8(buf + written as usize, 0);
+            RecSprintfBuf::at(buf).set_unk_0_by_1(written as usize, 0);
         }
     }
     written
@@ -11052,7 +11053,7 @@ pub unsafe fn trktarget_access_fp(
         let saved2c = platform::read_u32(G_8035162C);
         // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
         // G_8035162C+1 is cleared, not the whole word.
-        platform::write_u8(G_8035162C + 1, 0);
+        Dat8035162c::at(G_8035162C).set_unk_1(0);
 
         let msr = trk_get_msr();
         trk_set_msr(msr | 0x2000);
@@ -11136,7 +11137,7 @@ pub unsafe fn trktarget_access_extended2(
         let saved2c = platform::read_u32(G_8035162C);
         // observed `stb r0,0xd(r12)` on the 0x80351620 base: only the byte at
         // G_8035162C+1 is cleared, not the whole word.
-        platform::write_u8(G_8035162C + 1, 0);
+        Dat8035162c::at(G_8035162C).set_unk_1(0);
 
         let mut patch = crate::platform::GuestLocal::new( [0_u32; 10]);
         platform::in_frame(0x802E_D520, || trkppcaccess_spr(patch.as_mut_ptr() as u32, 0x398, 1));
@@ -11902,7 +11903,7 @@ unsafe fn wide_ctype_flags(c: u32) -> u16 {
         return 0;
     }
     let table = platform::read_u32(platform::read_u32(PTR_CTYPE_80350E68) as usize + 0x14) as usize;
-    platform::read_u16(table + (c as usize) * 2)
+    RecWideCtypeFlagsTable::at(table).unk_0_by_2((c as usize))
 }
 
 /// Formats one `double` for the wide-character `printf` driver (MSL `__cvt`).
@@ -13192,7 +13193,7 @@ pub unsafe fn parse_format_802e21fc(fmt: u32, ap: u32, spec: u32) -> u32 {
 unsafe fn copy_spec(out: &[u8; 16], sp: usize) {
     // `sp` is a guest address: store through the platform.
     for (i, byte) in out.iter().enumerate() {
-        platform::write_u8(sp + i, *byte);
+        RecCopySpecSp::at(sp).set_unk_0_by_1(i, *byte);
     }
 }
 
@@ -14393,7 +14394,7 @@ pub unsafe fn kernel_rem_pio2(
         f[i as usize] = if j < 0 {
             zero
         } else {
-            word_to_f64(platform::read_u32(ipio2 + j as usize * 4), two52p31)
+            word_to_f64(RecWordToF64Ipio2::at(ipio2).unk_0_by_4(j as usize), two52p31)
         };
         i += 1;
         j += 1;
@@ -14498,7 +14499,7 @@ pub unsafe fn kernel_rem_pio2(
                 let mut i = jz + 1;
                 while i <= jz + k {
                     f[(jx + i) as usize] = word_to_f64(
-                        platform::read_u32(ipio2 + (jv + i) as usize * 4),
+                        RecWordToF64Ipio2::at(ipio2).unk_0_by_4((jv + i) as usize),
                         two52p31,
                     );
                     let mut fw = zero;
@@ -14850,7 +14851,7 @@ pub unsafe fn trk_interrupt_handler(
             write_spr::<26>(read_spr::<26>().wrapping_add(4));
         }
         // observed 0x802ECBD8..0x802ECBE4: `li r3,1; stb r3,13(0x80351620)`.
-        platform::write_u8(G_8035162C + 1, 1);
+        Dat8035162c::at(G_8035162C).set_unk_1(1);
         // partial: 0x802ECBE8..0x802ECBF8 restores CR from SPRG3, r2 from
         // SPRG1 and r3 from SPRG2, then `rfi`.
         return 0;
@@ -14863,7 +14864,7 @@ pub unsafe fn trk_interrupt_handler(
     //
     // observed 0x802ECACC..0x802ECAD0: the exception number twice at 0x80427538.
     platform::write_u16(G_80427538, exception as u16);
-    platform::write_u16(G_80427538 + 2, exception as u16);
+    Dat80427538::at(G_80427538).set_unk_2(exception as u16);
 
     // observed 0x802ECAF8: `bl 0x802EA4F8` dumps the SPRs.
     trksave_extended1_block();

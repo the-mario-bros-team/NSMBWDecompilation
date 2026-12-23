@@ -1,0 +1,15 @@
+{
+  "name": "Rec_init_150_node_array_floats_d0",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0_by_4",
+      "stride": 4
+    }
+  ]
+}

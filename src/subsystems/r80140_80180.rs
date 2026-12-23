@@ -81,6 +81,7 @@
 //! pool `work/phase15/deferred/d05.tsv` between `0x8014A410` and `0x80169A30`
 //! (`work/phase15/lane-P94.md`).
 
+use crate::game::layouts::{Obj801639a0Base, Obj801648b0Table, Obj80164d60Pool, Obj80164d60Table, Obj8016aa70From, Obj8016aa70Out, Obj8016aa70To, Obj8017d7d0Array, Obj8017d7d0Base, Obj8017d920Base, Obj801848f0Record};
 use crate::game::layouts::{Obj80159630Base, Obj80160ae0, Obj80160ae0Target, Obj80163b00, Obj80163b00BoundsPtr, Obj80163b00CameraPtr, Obj8016f050Arg4, Obj80170a00, Obj80170a90, Obj80170b40, Obj8017fab0ResSetPtr};
 use crate::game::layouts::{DWarningManager, DaYoshi, Obj80123a10, Obj8014a410, Obj8014adb0, Obj8014fcc0Owner, Obj80152130, Obj80154470, Obj80158e10, Obj80159630, Obj80159630First, Obj80159630Second, Obj80159630Source, Obj80159d50, Obj80159dc0, Obj80159de0, Obj80159e00, Obj8015a610Object, Obj8015a810, Obj8015b150, Obj8015b1c0, Obj8015b1e0, Obj8015b200, Obj8015bc90, Obj8015bc90Object, Obj8015cd90, Obj8015cd90State, Obj8015d160Sub, Obj8015d730Sub, Obj8015dad0Source, Obj8015dc40, Obj8015dcb0, Obj8015dcd0, Obj8015dcf0, Obj80163390, Obj801639a0, Obj80165780, Obj80165780Target, Obj80168de0, Obj80169a30, Obj80169a30Slot, Obj8016a540, Obj8016ac40, Obj8016ac80, Obj8016b960, Obj8016be80, Obj8016be80Member, Obj8016c070, Obj8016c110, Obj8016d820, Obj8016d820Source, Obj8016d9a0, Obj8016f050, Obj8016f840, Obj8016f870, Obj80170d30, Obj80170d80, Obj80170e60, Obj80170f40, Obj80171420, Obj80173d90, Obj8017d110, Obj8017d110Arg6, Obj8017d740, Obj8017d7d0, Obj8017d7d0Record, Obj8017d7d0Source, Obj8017d920Entry, Obj8017dae0, Obj8017dae0Anim, Obj8017dae0Block, Obj8017dae0Pane, Obj8017dae0Res, Obj8017dae0Target, Obj8017e420Arg4, Obj8017f560, Obj8017fab0, Obj8017fab0Buf, Obj8017fab0Mem, Obj8017fab0Pane, Obj8017fab0Sec, Obj8017fdc0, Obj8017fdc0Entry, Obj8017ff10, Obj801848f0, Obj801848f0Info};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6, call7};
@@ -1467,11 +1468,11 @@ pub unsafe fn build_record_arrays_8017d7d0(this: u32, source: u32, sink: u32) {
             while index < read_u16(obj8017d7d0.unk_c() as usize + 0x0C) as u32 {
                 let list = obj8017d7d0.unk_c();
                 let base = list.wrapping_add(0x14);
-                let entry = base.wrapping_add(read_u32((base as usize) + index as usize * 4));
+                let entry = base.wrapping_add(Obj8017d7d0Base::at((base as usize)).unk_0_by_4(index as usize));
                 let vtable = read_u32(sink as usize);
                 let method = read_u32(vtable as usize + 0x0C);
                 let value = platform::call4(method as usize, sink, 0x7469_6D67, entry, 0);
-                write_u32((array as usize) + index as usize * 4, value);
+                Obj8017d7d0Array::at((array as usize)).set_unk_0_by_4(index as usize, value);
                 index += 1;
             }
         }
@@ -1541,7 +1542,7 @@ pub unsafe fn dispatch_entries_by_flag_8017d920(this: u32, object: u32, arg5: u3
     let base = list.wrapping_add(list_view.unk_10());
     let mut index = 0u32;
     while index < list_view.record_count() as u32 {
-        let entry = list.wrapping_add(read_u32((base as usize) + index as usize * 4));
+        let entry = list.wrapping_add(Obj8017d920Base::at((base as usize)).unk_0_by_4(index as usize));
         let entry_view = Obj8017d920Entry::at(entry as usize);
         let flag = entry_view.unk_15();
         let vtable = read_u32(object as usize);
@@ -5081,10 +5082,7 @@ pub unsafe fn rebuild_transform_matrix_801639a0(this: u32) {
     );
     let base = this as usize;
     for i in 0..12u32 {
-        write_u32(
-            base + 0x34 + (i as usize) * 4,
-            read_u32(matrix.as_ptr() as usize + (i as usize) * 4),
-        );
+        Obj801639a0Base::at(base).set_unk_34_by_4((i as usize), read_u32(matrix.as_ptr() as usize + (i as usize) * 4));
     }
     platform::call1(0x8016_3A90, this);
 }
@@ -5127,7 +5125,7 @@ pub unsafe fn release_table_entry_801648b0(index: i32) {
     let table = read_u32(0x8042_A3D4);
     if table != 0 {
         let slot = (index as u32) << 2;
-        let entry = read_u32(table as usize + slot as usize);
+        let entry = Obj801648b0Table::at(table as usize).unk_0_by_1(slot as usize);
         if entry != 0 {
             if index < 0 {
                 let count = read_u32(0x8042_A3D0);
@@ -5151,7 +5149,7 @@ pub unsafe fn release_table_entry_801648b0(index: i32) {
             } else {
                 let vtable = read_u32(entry as usize);
                 platform::call2(read_u32(vtable as usize + 0x18) as usize, entry, 1);
-                write_u32(table as usize + slot as usize, 0);
+                Obj801648b0Table::at(table as usize).set_unk_0_by_1(slot as usize, 0);
             }
         }
     }
@@ -5197,7 +5195,7 @@ pub unsafe fn release_table_entry_801648b0(index: i32) {
 pub unsafe fn calc_scene_view_for_draw_80164d60(index: i32) {
     let table = read_u32(0x8042_A3D4);
     let slot = ((index as u32) << 2) as usize;
-    if table != 0 && read_u32(table as usize + slot) != 0 {
+    if table != 0 && Obj80164d60Table::at(table as usize).unk_0_by_1(slot) != 0 {
         let key = crate::platform::guest_fn!(0x8016_4B30, fn() -> u32)();
         let key_slot = GuestLocal::at_frame(8, [key]);
         let mut matrix = GuestLocal::at_frame_unwritten(0x10, [0u32; 12]);
@@ -5207,7 +5205,7 @@ pub unsafe fn calc_scene_view_for_draw_80164d60(index: i32) {
             matrix.as_mut_ptr() as u32,
         );
         let flag = crate::platform::guest_fn!(0x8016_4B40, fn() -> u32)() as u8;
-        let object = read_u32(table as usize + slot);
+        let object = Obj80164d60Table::at(table as usize).unk_0_by_1(slot);
         let vtable = read_u32(object as usize);
         platform::call4(
             read_u32(vtable as usize + 0x24) as usize,
@@ -5219,7 +5217,7 @@ pub unsafe fn calc_scene_view_for_draw_80164d60(index: i32) {
     }
     let pool = read_u32(0x8042_A3DC);
     if pool != 0 {
-        let object = read_u32(pool as usize + slot);
+        let object = Obj80164d60Pool::at(pool as usize).unk_0_by_1(slot);
         if object != 0 {
             platform::call2(0x802C_6660, object, read_u32(0x8042_A3CC));
         }
@@ -6062,7 +6060,7 @@ pub unsafe fn append_material_texture_801848f0(this: u32, value: u32) {
     platform::call2(0x8018_2190, info, count);
     let record = platform::call1(0x8018_2080, info);
     let offset = ((index << 2) & 0x3FC) as usize;
-    platform::write_u32(record as usize + offset, 0x0104_3C00);
+    Obj801848f0Record::at(record as usize).set_unk_0_by_1(offset, 0x0104_3C00);
     platform::call2(0x8017_E6D0, this + 0xE4, count);
     let marker = platform::read_f32(0x802F_5EA0);
     if obj801848f0.unk_4c() != marker {
@@ -6129,10 +6127,10 @@ pub unsafe fn lerp_four_bytes_8016aa70(out: u32, from: u32, to: u32, t: f32) {
     let keep = 1.0f32 - t;
     let mut index = 0usize;
     while index < 4 {
-        let a = read_u8(from as usize + index) as f32;
-        let b = read_u8(to as usize + index) as f32;
+        let a = Obj8016aa70From::at(from as usize).unk_0_by_1(index) as f32;
+        let b = Obj8016aa70To::at(to as usize).unk_0_by_1(index) as f32;
         let blended = (a * keep + b * t) as i32;
-        write_u8(out as usize + index, blended as u8);
+        Obj8016aa70Out::at(out as usize).set_unk_0_by_1(index, blended as u8);
         index += 1;
     }
 }

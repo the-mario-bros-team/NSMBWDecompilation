@@ -52,7 +52,7 @@ pub unsafe fn ddyl_global_init(priority: u32, heap_a: u32, heap_b: u32) {
 /// high - vtable and four field stores are explicit.
 pub unsafe fn ddyl_slot_construct(this: usize) -> usize {
     let loader = DDvdLoader::at(this);
-    write_u32(this + DDvdLoader::OFFSET_VPTR, DDYL_SLOT_VTABLE as u32);
+    DDvdLoader::at(this).set_unk_0_by_1(DDvdLoader::OFFSET_VPTR, DDYL_SLOT_VTABLE as u32);
     loader.set_command(0);
     loader.set_file_size(0xffff_ffff);
     loader.set_heap(0);
@@ -220,7 +220,7 @@ pub unsafe fn ddyl_slot_poll_release(this: usize) -> u32 {
     let loader = DDvdLoader::at(this);
     let ok = ddyl_slot_release_if_loaded(this);
     if ok != 0 {
-        let vtable = read_u32(this + DDvdLoader::OFFSET_VPTR) as usize;
+        let vtable = DDvdLoader::at(this).unk_0_by_1(DDvdLoader::OFFSET_VPTR) as usize;
         let slot = read_u32(vtable + 0xc) as usize;
         platform::call1(slot, this as u32);
         loader.set_data(0);
@@ -263,7 +263,7 @@ pub unsafe fn ddyl_slot_release_if_loaded(this: usize) -> u32 {
         if value == 0 {
             return 0;
         }
-        let vtable = read_u32(this + DDvdLoader::OFFSET_VPTR) as usize;
+        let vtable = DDvdLoader::at(this).unk_0_by_1(DDvdLoader::OFFSET_VPTR) as usize;
         let slot = read_u32(vtable + 0xc) as usize;
         platform::call1(slot, this as u32);
     }

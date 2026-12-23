@@ -1,7 +1,7 @@
 {
   "name": "Obj_800086c0_this",
   "base": null,
-  "size": 56,
+  "size": 212,
   "vptr": null,
   "fields": [
     {
@@ -15,6 +15,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_34"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d0_by_4",
+      "stride": 4
     }
   ]
 }

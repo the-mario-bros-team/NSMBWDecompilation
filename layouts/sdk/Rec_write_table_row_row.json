@@ -1,0 +1,15 @@
+{
+  "name": "Rec_write_table_row_row",
+  "base": null,
+  "size": 2,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0_by_2",
+      "stride": 2
+    }
+  ]
+}

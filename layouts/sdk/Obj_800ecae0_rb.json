@@ -1,0 +1,36 @@
+{
+  "name": "Obj_800ecae0_rb",
+  "base": null,
+  "size": 56441,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 54028,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d30c_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 54828,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_d62c_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 55632,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d950_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 56440,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_dc78_by_1",
+      "stride": 1
+    }
+  ]
+}
