@@ -1,0 +1,11 @@
+{
+  "name": "fProfile",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 4, "type": "u32", "name": "class_init", "note": "pointer: fBase_c *(*)(); called by fBase_c::fBase_make 0x80162a70" },
+    { "offset": 4, "size": 2, "type": "u16", "name": "execute_order", "note": "read by fBase_c::__ct 0x80161ad0" },
+    { "offset": 6, "size": 2, "type": "u16", "name": "draw_order", "note": "read by fBase_c::__ct 0x80161ad0" }
+  ]
+}

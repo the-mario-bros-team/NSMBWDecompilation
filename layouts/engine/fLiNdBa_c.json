@@ -1,0 +1,11 @@
+{
+  "name": "fLiNdBa_c",
+  "base": "cLineNd_c",
+  "size": 12,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 4, "type": "u32", "name": "prev", "note": "pointer: cLineNd_c *" },
+    { "offset": 4, "size": 4, "type": "u32", "name": "next", "note": "pointer: cLineNd_c *" },
+    { "offset": 8, "size": 4, "type": "u32", "name": "owner", "note": "pointer: fBase_c *; fBase_c::__ct 0x80161ad0" }
+  ]
+}

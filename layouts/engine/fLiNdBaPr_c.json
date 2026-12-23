@@ -1,0 +1,13 @@
+{
+  "name": "fLiNdBaPr_c",
+  "base": "fLiNdBa_c",
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 4, "type": "u32", "name": "prev", "note": "pointer: cLineNd_c *" },
+    { "offset": 4, "size": 4, "type": "u32", "name": "next", "note": "pointer: cLineNd_c *" },
+    { "offset": 8, "size": 4, "type": "u32", "name": "owner", "note": "pointer: fBase_c *" },
+    { "offset": 12, "size": 2, "type": "u16", "name": "order", "note": "sort key; fLiMgBaFuPr_c::insertLineNodePriority 0x80162b40" },
+    { "offset": 14, "size": 2, "type": "u16", "name": "new_order", "note": "applied by fBase_c::connectProc 0x801622e0" }
+  ]
+}

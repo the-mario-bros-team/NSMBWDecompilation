@@ -1,0 +1,12 @@
+{
+  "name": "cTreeNd_c",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 4, "type": "u32", "name": "parent", "note": "pointer: cTreeNd_c *; set by cTreeMg_c::addTreeNode 0x80161580" },
+    { "offset": 4, "size": 4, "type": "u32", "name": "child", "note": "pointer: first child; 0x80161580" },
+    { "offset": 8, "size": 4, "type": "u32", "name": "prev", "note": "pointer: previous sibling; 0x80161620" },
+    { "offset": 12, "size": 4, "type": "u32", "name": "next", "note": "pointer: next sibling; 0x80161700" }
+  ]
+}
