@@ -219,7 +219,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     } else {
         platform::read_f32(crate::platform::rel(0x807C_AB54))
     };
-    DaKokoopaRing::at(this as usize).set_unk_100c(rate);
+    DaKokoopaRing::at(this as usize).set_weight(rate);
 
     // Block R - `(120 - period) % 120` for the five slot periods. The stream
     // uses the signed `% 120` idiom (`mulhw 0x88888889`, `srawi 6`, sign fix),
@@ -233,7 +233,7 @@ pub unsafe fn fn_806b7cd0(this: usize) {
     ];
     for (index, cell) in periods.iter().enumerate() {
         let period = platform::read_u32(*cell) as i32;
-        platform::write_u32(this + DaKokoopaRing::OFFSET_UNK_CC0 + index * 4, ((120 - period) % 120) as u32);
+        platform::write_u32(this + DaKokoopaRing::OFFSET_CURSORS + index * 4, ((120 - period) % 120) as u32);
     }
 
     // Block S - fifteen unrolled groups of eight slots, i.e. 120 pose vectors
@@ -243,13 +243,13 @@ pub unsafe fn fn_806b7cd0(this: usize) {
         DBaseActor::at(this as usize).pos().y(),
         DBaseActor::at(this as usize).pos().z(),
     ];
-    let weight = DaKokoopaRing::at(this as usize).unk_100c();
+    let weight = DaKokoopaRing::at(this as usize).weight();
     for slot in 0..120usize {
-        let vector = this + DaKokoopaRing::OFFSET_UNK_540 + slot * 12;
+        let vector = this + DaKokoopaRing::OFFSET_POINTS + slot * 12;
         platform::write_f32(vector, position[0]);
         platform::write_f32(vector + 4, position[1]);
         platform::write_f32(vector + 8, position[2]);
-        platform::write_f32(this + DaKokoopaRing::OFFSET_UNK_AE0 + slot * 4, weight);
+        platform::write_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + slot * 4, weight);
     }
 
     // Block T - the ring direction. `fn_806b7800` returns 0 or 1 and indexes the
@@ -275,15 +275,15 @@ pub unsafe fn fn_806b7cd0(this: usize) {
 
     // Block U - one 0xA4-byte record per `+0x53C` entry, with the weight table at
     // `0x807CAB84` (0.75, 0.70, 0.42, 0.28, 0.20) scaled by 10.0.
-    let records = DaKokoopaRing::at(this as usize).unk_53c();
+    let records = (DaKokoopaRing::at(this as usize).record_count() as u32);
     for record in 0..records as usize {
-        let base = this + DaKokoopaRing::OFFSET_UNK_CD4 + record * 0xA4;
+        let base = this + DaKokoopaRing::OFFSET_RECORDS + record * 0xA4;
         abi_call3!(0x8008_C3E0, base, this, crate::platform::rel(0x807F_5D94u32));
-        let table = platform::read_u32(this + DaKokoopaRing::OFFSET_UNK_CC0 + record * 4) as usize;
+        let table = platform::read_u32(this + DaKokoopaRing::OFFSET_CURSORS + record * 4) as usize;
         let scale =
             platform::read_f32(crate::platform::rel(0x807C_AB84) + record * 4) * platform::read_f32(crate::platform::rel(0x807C_ABCC));
-        let value = platform::read_f32(this + DaKokoopaRing::OFFSET_UNK_AE0 + table * 4) * scale;
-        platform::write_f32(this + DaKokoopaRing::OFFSET_UNK_CF8 + record * 0xA4, value);
+        let value = platform::read_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + table * 4) * scale;
+        platform::write_f32(this + DaKokoopaRing::OFFSET_OFFSET + record * 0xA4, value);
         platform::write_f32(this + DaKokoopaRing::OFFSET_UNK_CFC + record * 0xA4, value);
         abi_call1!(0x8008_C330, base);
     }
@@ -456,7 +456,7 @@ pub unsafe fn fn_806b8380(this: usize) {
     DBaseActor::at(this as usize).speed().set_y(f32::from_bits(saved[1]));
     DBaseActor::at(this as usize).speed().set_z(f32::from_bits(saved[2]));
 
-    let mut target = crate::platform::GuestLocal::new( (platform::read_f32(crate::platform::rel(0x807C_AB54)) - DaKokoopaRing::at(this as usize).unk_100c())
+    let mut target = crate::platform::GuestLocal::new( (platform::read_f32(crate::platform::rel(0x807C_AB54)) - DaKokoopaRing::at(this as usize).weight())
         * platform::read_f32(crate::platform::rel(0x807C_ABC4)));
     if probe == 1 {
         *target *= platform::read_f32(crate::platform::rel(0x807C_ABD0));
@@ -464,38 +464,38 @@ pub unsafe fn fn_806b8380(this: usize) {
     let spacing = call_f32_u32x2_f32(
         crate::platform::rel(0x8065_C210),
         platform::read_f32(crate::platform::rel(0x807C_ABBC)),
-        (this + DaKokoopaRing::OFFSET_UNK_1008) as u32,
+        (this + DaKokoopaRing::OFFSET_SPACING) as u32,
         (target.as_mut_ptr() as *mut f32) as u32,
     );
-    DaKokoopaRing::at(this as usize).set_unk_1008(spacing);
+    DaKokoopaRing::at(this as usize).set_spacing(spacing);
 
-    let mut blended = crate::platform::GuestLocal::new( DaKokoopaRing::at(this as usize).unk_100c() + spacing);
+    let mut blended = crate::platform::GuestLocal::new( DaKokoopaRing::at(this as usize).weight() + spacing);
     let normalised = call_f32_u32x2_f32(
         crate::platform::rel(0x8065_C210),
         platform::read_f32(crate::platform::rel(0x807C_ABC0)),
-        (this + DaKokoopaRing::OFFSET_UNK_100C) as u32,
+        (this + DaKokoopaRing::OFFSET_WEIGHT) as u32,
         (blended.as_mut_ptr() as *mut f32) as u32,
     );
     for k in 0..5usize {
-        let next = platform::read_u32(this + DaKokoopaRing::OFFSET_UNK_CC0 + k * 4).wrapping_add(1);
-        platform::write_u32(this + DaKokoopaRing::OFFSET_UNK_CC0 + k * 4, next % 120);
+        let next = platform::read_u32(this + DaKokoopaRing::OFFSET_CURSORS + k * 4).wrapping_add(1);
+        platform::write_u32(this + DaKokoopaRing::OFFSET_CURSORS + k * 4, next % 120);
     }
-    DaKokoopaRing::at(this as usize).set_unk_100c(normalised);
+    DaKokoopaRing::at(this as usize).set_weight(normalised);
 
-    let cursor0 = DaKokoopaRing::at(this as usize).unk_cc0() as usize;
-    let sample = this + DaKokoopaRing::OFFSET_UNK_540 + cursor0 * 12;
+    let cursor0 = DaKokoopaRing::at(this as usize).cursors() as usize;
+    let sample = this + DaKokoopaRing::OFFSET_POINTS + cursor0 * 12;
     platform::write_u32(sample, DBaseActor::at(this as usize).pos().x().to_bits());
     platform::write_u32(sample + 4, DBaseActor::at(this as usize).pos().y().to_bits());
     platform::write_u32(sample + 8, DBaseActor::at(this as usize).pos().z().to_bits());
-    platform::write_u32(this + DaKokoopaRing::OFFSET_UNK_AE0 + cursor0 * 4, DaKokoopaRing::at(this as usize).unk_100c().to_bits());
+    platform::write_u32(this + DaKokoopaRing::OFFSET_WEIGHTS + cursor0 * 4, DaKokoopaRing::at(this as usize).weight().to_bits());
 
     let mut node = this;
     let mut cursor = this;
-    let count = DaKokoopaRing::at(this as usize).unk_53c() as usize;
+    let count = (DaKokoopaRing::at(this as usize).record_count() as u32) as usize;
     for i in 0..count {
         let index = platform::read_u32(cursor + 0xCC0) as usize;
         cursor += 4;
-        let history = this + DaKokoopaRing::OFFSET_UNK_540 + index * 12;
+        let history = this + DaKokoopaRing::OFFSET_POINTS + index * 12;
         let dx = platform::read_f32(history) - DBaseActor::at(this as usize).pos().x();
         let dy = platform::read_f32(history + 4) - DBaseActor::at(this as usize).pos().y();
         // observed: the z difference is computed into a stack slot but never
@@ -503,7 +503,7 @@ pub unsafe fn fn_806b8380(this: usize) {
         let dz = platform::read_f32(history + 8) - DBaseActor::at(this as usize).pos().z();
         platform::write_f32(node + 0xCF0, dx);
         platform::write_f32(node + 0xCF4, dy);
-        let scaled = platform::read_f32(this + DaKokoopaRing::OFFSET_UNK_AE0 + index * 4)
+        let scaled = platform::read_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + index * 4)
             * platform::read_f32(crate::platform::rel(0x807C_ABCC))
             * platform::read_f32(crate::platform::rel(0x807C_AB84) + i * 4);
         platform::write_f32(node + 0xCF8, scaled);
@@ -523,10 +523,10 @@ pub unsafe fn fn_806b8380(this: usize) {
             && abi_call1!(0x8006_DB30, this + DActor::OFFSET_BC) != 0);
     if bounced {
         let negated = -DBaseActor::at(this as usize).speed().y();
-        let next = DaKokoopaRing::at(this as usize).unk_1008() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
+        let next = DaKokoopaRing::at(this as usize).spacing() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
         DBaseActor::at(this as usize).speed().set_y(negated);
-        DaKokoopaRing::at(this as usize).set_unk_1008(next);
-        let mut offset = DaKokoopaRing::at(this as usize).unk_cf8();
+        DaKokoopaRing::at(this as usize).set_spacing(next);
+        let mut offset = DaKokoopaRing::at(this as usize).offset();
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= negated {
             offset = -offset;
         }
@@ -560,11 +560,11 @@ pub unsafe fn fn_806b8380(this: usize) {
     let wall = abi_call2!(0x8006_FA40, this + DActor::OFFSET_BC, 0);
     if wall != 0 {
         let old = DBaseActor::at(this as usize).speed().x();
-        let next = DaKokoopaRing::at(this as usize).unk_1008() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
+        let next = DaKokoopaRing::at(this as usize).spacing() + platform::read_f32(crate::platform::rel(0x807C_ABB8));
         DActor::at(this as usize).set_facing(DActor::at(this as usize).facing() ^ 1);
         DBaseActor::at(this as usize).speed().set_x(-old);
-        DaKokoopaRing::at(this as usize).set_unk_1008(next);
-        let mut offset = DaKokoopaRing::at(this as usize).unk_cf8();
+        DaKokoopaRing::at(this as usize).set_spacing(next);
+        let mut offset = DaKokoopaRing::at(this as usize).offset();
         if platform::read_f32(crate::platform::rel(0x807C_AB48)) <= -old {
             offset = -offset;
         }
@@ -691,7 +691,7 @@ pub unsafe fn fn_806b6de0() -> usize {
         // 120 position records of 0xC bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + DaKokoopaRing::OFFSET_UNK_540,
+            actor + DaKokoopaRing::OFFSET_POINTS,
             crate::platform::rel(0x8060_1E60u32),
             crate::platform::rel(0x8060_1CD0u32),
             0x0C,
@@ -701,7 +701,7 @@ pub unsafe fn fn_806b6de0() -> usize {
         // 5 effect objects of 0xA4 bytes.
         abi_call5!(
             0x802D_C9A0,
-            actor + DaKokoopaRing::OFFSET_UNK_CD4,
+            actor + DaKokoopaRing::OFFSET_RECORDS,
             0x8008_C200,
             0x8008_C260,
             0xA4,
@@ -788,7 +788,7 @@ pub unsafe fn fn_806b7170(actor: usize) {
 
     let mut holder = actor + DaKokoopaRing::OFFSET_UNK_3F0;
     let mut index = 0;
-    while (index as i32) < (DaKokoopaRing::at(actor).unk_53c() as i32) {
+    while (index as i32) < (DaKokoopaRing::at(actor).record_count()) {
         let model = abi_call2!(0x8023_9E30, actor + DaKokoopaRing::OFFSET_RES_FILE, crate::platform::rel(0x807F_5E00u32));
         let mut model_binding = crate::platform::GuestLocal::new( [model]);
         abi_call6!(
@@ -841,7 +841,7 @@ pub unsafe fn fn_806b7170(actor: usize) {
 /// GQR-rejected but is called by address, as the C does.
 pub unsafe fn fn_806b6f10(actor: usize) -> u32 {
     let variant = abi_call1!(crate::platform::rel(0x806B_7800), actor);
-    DaKokoopaRing::at(actor as usize).set_unk_53c(platform::read_u32(crate::platform::rel(0x807C_ABAC) + variant as usize * 4));
+    DaKokoopaRing::at(actor as usize).set_record_count((platform::read_u32(crate::platform::rel(0x807C_ABAC) + variant as usize * 4)) as i32);
     platform::in_frame(crate::platform::rel(0x806B_7170u32), || fn_806b7170(actor));
 
     let shared_scale = platform::read_u32(crate::platform::rel(0x807C_AB84));
@@ -863,7 +863,7 @@ pub unsafe fn fn_806b6f10(actor: usize) -> u32 {
     DBaseActor::at(actor as usize).set_flags_120(DBaseActor::at(actor as usize).flags_120() | 0x80);
     DaKokoopaRing::at(actor as usize).set_unk_534(platform::read_u32(0x8042_A200));
 
-    DaKokoopaRing::at(actor as usize).set_unk_cc0(0);
+    DaKokoopaRing::at(actor as usize).set_cursors(0);
     DaKokoopaRing::at(actor as usize).set_unk_cc4(0);
     DaKokoopaRing::at(actor as usize).set_unk_cc8(0);
     DaKokoopaRing::at(actor as usize).set_unk_ccc(0);
@@ -876,8 +876,8 @@ pub unsafe fn fn_806b6f10(actor: usize) -> u32 {
     let position_z = DBaseActor::at(actor as usize).pos().z().to_bits();
     let mut block = 0;
     while block < 15 {
-        let positions = actor + DaKokoopaRing::OFFSET_UNK_540 + block * 0x60;
-        let speeds = actor + DaKokoopaRing::OFFSET_UNK_AE0 + block * 0x20;
+        let positions = actor + DaKokoopaRing::OFFSET_POINTS + block * 0x60;
+        let speeds = actor + DaKokoopaRing::OFFSET_WEIGHTS + block * 0x20;
         let mut entry = 0;
         while entry < 8 {
             platform::write_u32(positions + entry * 0xC, position_x);
@@ -937,7 +937,7 @@ pub unsafe fn fn_806b74b0(actor: usize) -> u32 {
     if (result as i32) >= 0 {
         let mut holder = actor + DaKokoopaRing::OFFSET_UNK_3F0;
         let mut index = 0;
-        while (index as i32) < (DaKokoopaRing::at(actor as usize).unk_53c() as i32) {
+        while (index as i32) < (DaKokoopaRing::at(actor as usize).record_count()) {
             vmethod0(holder, 0x14);
             holder += 0x40;
             index += 1;
@@ -1146,11 +1146,11 @@ pub unsafe fn fn_806b7860(actor: usize) -> u32 {
 /// the third argument of `0x80064AF0` has no visible meaning.
 pub unsafe fn fn_806b7340(this: usize) {
     let threshold = platform::read_f32(crate::platform::rel(0x807C_AB58)); // 0.1
-    let count = DaKokoopaRing::at(this as usize).unk_53c() as i32;
+    let count = DaKokoopaRing::at(this as usize).record_count();
     let mut index = 0i32;
     while index < count {
-        let sel = platform::read_i32(this + DaKokoopaRing::OFFSET_UNK_CC0 + index as usize * 4) as usize;
-        let weight = platform::read_f32(this + DaKokoopaRing::OFFSET_UNK_AE0 + sel * 4);
+        let sel = platform::read_i32(this + DaKokoopaRing::OFFSET_CURSORS + index as usize * 4) as usize;
+        let weight = platform::read_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + sel * 4);
         if threshold < weight {
             let entry = this + 12 * sel;
             let mut value = crate::platform::GuestLocal::new( [
@@ -1328,7 +1328,7 @@ pub unsafe fn fn_806b7890(this: usize) {
 /// five-argument effect contract and the role of the index array are inferred.
 pub unsafe fn fn_806b7690(this: usize) {
     let lifetime = platform::read_f32(crate::platform::rel(0x807C_AB5C)); // 5500.0
-    let count = DaKokoopaRing::at(this as usize).unk_53c();
+    let count = (DaKokoopaRing::at(this as usize).record_count() as u32);
     let mut slot = 0u32;
     while slot < count {
         let index = platform::read_u32(this + slot as usize * 4 + 0xCC0) as usize;

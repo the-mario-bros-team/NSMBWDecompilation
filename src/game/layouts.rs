@@ -11603,17 +11603,17 @@ impl DaKokoopaRing {
     pub const OFFSET_UNK_534: usize = 0x534;
     #[inline] pub unsafe fn unk_534(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_534) }
     #[inline] pub unsafe fn set_unk_534(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_534, v) }
-    pub const OFFSET_UNK_53C: usize = 0x53c;
-    #[inline] pub unsafe fn unk_53c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_53C) }
-    #[inline] pub unsafe fn set_unk_53c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_53C, v) }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub fn unk_540_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_540 as u32 }
-    pub const OFFSET_UNK_AE0: usize = 0xae0;
-    #[inline] pub unsafe fn unk_ae0(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_AE0) }
-    #[inline] pub unsafe fn set_unk_ae0(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_AE0, v) }
-    pub const OFFSET_UNK_CC0: usize = 0xcc0;
-    #[inline] pub unsafe fn unk_cc0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_CC0) }
-    #[inline] pub unsafe fn set_unk_cc0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_CC0, v) }
+    pub const OFFSET_RECORD_COUNT: usize = 0x53c;
+    #[inline] pub unsafe fn record_count(&self) -> i32 { platform::read_i32(self.addr as usize + Self::OFFSET_RECORD_COUNT) }
+    #[inline] pub unsafe fn set_record_count(&self, v: i32) { platform::write_i32(self.addr as usize + Self::OFFSET_RECORD_COUNT, v) }
+    pub const OFFSET_POINTS: usize = 0x540;
+    #[inline] pub fn points_addr(&self) -> u32 { self.addr + Self::OFFSET_POINTS as u32 }
+    pub const OFFSET_WEIGHTS: usize = 0xae0;
+    #[inline] pub unsafe fn weights(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_WEIGHTS) }
+    #[inline] pub unsafe fn set_weights(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_WEIGHTS, v) }
+    pub const OFFSET_CURSORS: usize = 0xcc0;
+    #[inline] pub unsafe fn cursors(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CURSORS) }
+    #[inline] pub unsafe fn set_cursors(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CURSORS, v) }
     pub const OFFSET_UNK_CC4: usize = 0xcc4;
     #[inline] pub unsafe fn unk_cc4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_CC4) }
     #[inline] pub unsafe fn set_unk_cc4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_CC4, v) }
@@ -11626,20 +11626,20 @@ impl DaKokoopaRing {
     pub const OFFSET_UNK_CD0: usize = 0xcd0;
     #[inline] pub unsafe fn unk_cd0(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_CD0) }
     #[inline] pub unsafe fn set_unk_cd0(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_CD0, v) }
-    pub const OFFSET_UNK_CD4: usize = 0xcd4;
-    #[inline] pub fn unk_cd4_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_CD4 as u32 }
-    pub const OFFSET_UNK_CF8: usize = 0xcf8;
-    #[inline] pub unsafe fn unk_cf8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_CF8) }
-    #[inline] pub unsafe fn set_unk_cf8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_CF8, v) }
+    pub const OFFSET_RECORDS: usize = 0xcd4;
+    #[inline] pub fn records_addr(&self) -> u32 { self.addr + Self::OFFSET_RECORDS as u32 }
+    pub const OFFSET_OFFSET: usize = 0xcf8;
+    #[inline] pub unsafe fn offset(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_OFFSET) }
+    #[inline] pub unsafe fn set_offset(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_OFFSET, v) }
     pub const OFFSET_UNK_CFC: usize = 0xcfc;
     #[inline] pub unsafe fn unk_cfc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_CFC) }
     #[inline] pub unsafe fn set_unk_cfc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_CFC, v) }
-    pub const OFFSET_UNK_1008: usize = 0x1008;
-    #[inline] pub unsafe fn unk_1008(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_1008) }
-    #[inline] pub unsafe fn set_unk_1008(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_1008, v) }
-    pub const OFFSET_UNK_100C: usize = 0x100c;
-    #[inline] pub unsafe fn unk_100c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_100C) }
-    #[inline] pub unsafe fn set_unk_100c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_100C, v) }
+    pub const OFFSET_SPACING: usize = 0x1008;
+    #[inline] pub unsafe fn spacing(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_SPACING) }
+    #[inline] pub unsafe fn set_spacing(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_SPACING, v) }
+    pub const OFFSET_WEIGHT: usize = 0x100c;
+    #[inline] pub unsafe fn weight(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_WEIGHT) }
+    #[inline] pub unsafe fn set_weight(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_WEIGHT, v) }
     pub const OFFSET_UNK_1010: usize = 0x1010;
     #[inline] pub unsafe fn unk_1010(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1010) }
     #[inline] pub unsafe fn set_unk_1010(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1010, v) }
@@ -23215,19 +23215,19 @@ mod tests {
         assert_eq!(DaKokoopaRing::OFFSET_UNK_3F0, 0x3f0);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_530, 0x530);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_534, 0x534);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_53C, 0x53c);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_AE0, 0xae0);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_CC0, 0xcc0);
+        assert_eq!(DaKokoopaRing::OFFSET_RECORD_COUNT, 0x53c);
+        assert_eq!(DaKokoopaRing::OFFSET_POINTS, 0x540);
+        assert_eq!(DaKokoopaRing::OFFSET_WEIGHTS, 0xae0);
+        assert_eq!(DaKokoopaRing::OFFSET_CURSORS, 0xcc0);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_CC4, 0xcc4);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_CC8, 0xcc8);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_CCC, 0xccc);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_CD0, 0xcd0);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_CD4, 0xcd4);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_CF8, 0xcf8);
+        assert_eq!(DaKokoopaRing::OFFSET_RECORDS, 0xcd4);
+        assert_eq!(DaKokoopaRing::OFFSET_OFFSET, 0xcf8);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_CFC, 0xcfc);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_1008, 0x1008);
-        assert_eq!(DaKokoopaRing::OFFSET_UNK_100C, 0x100c);
+        assert_eq!(DaKokoopaRing::OFFSET_SPACING, 0x1008);
+        assert_eq!(DaKokoopaRing::OFFSET_WEIGHT, 0x100c);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_1010, 0x1010);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_1020, 0x1020);
         assert_eq!(DaKokoopaRing::OFFSET_UNK_1030, 0x1030);
