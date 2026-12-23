@@ -64,6 +64,7 @@ pub use from_path::*;
 /// The functions that came from `src/game/path.rs`.
 mod from_path {
     use crate::game::path::*;
+    use crate::game::layouts::WmWordCell;
     use crate::game::layouts::RecDCourseSelectGuideControllerConnectCheckManager;
     use crate::game::layouts::RecDCourseSelectGuideRestAlphaDispElement;
     use crate::game::layouts::RecDCourseSelectGuideScissorMaskSetRecord;
@@ -322,7 +323,7 @@ pub unsafe fn d_course_select_guide_rest_alpha_disp(this: usize) {
     // observed 0x80010908..0x80010948: eight `stb ...,0xB8(...)`.
     let byte = new_value as u8;
     for &offset in &[0x384usize, 0x3F0, 0x388, 0x3F4, 0x38C, 0x3F8, 0x390, 0x3FC] {
-        let element = platform::read_u32(this + offset) as usize;
+        let element = WmWordCell::at(this + DCourseSelectGuide::OFFSET_UNK_0 + offset).value() as usize;
         RecDCourseSelectGuideRestAlphaDispElement::at(element).set_unk_b8(byte);
     }
 }
@@ -733,6 +734,8 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
+    use crate::game::layouts::WmWordCell;
+    use crate::game::layouts::RecDCourseSelectGuideWaKuPosSetRoot;
     use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetGlobal;
     use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetInner;
     use crate::game::layouts::RecDCourseSelectGuideCollectionCoinSetPane;
@@ -1415,7 +1418,7 @@ pub unsafe fn d_course_select_guide_initialize_state_scroll_guide_on_stage_anime
     guide.set_unk_404((3) as i32);
     guide.set_unk_445(1);
     for slot in [0x3A4usize, 0x3A8, 0x3AC] {
-        let pane = platform::read_u32(this + slot) as usize;
+        let pane = WmWordCell::at(this + DCourseSelectGuide::OFFSET_UNK_0 + slot).value() as usize;
         RecDCourseSelectGuideInitializeStateScrollGuideOnStageAnimeEndCheckPane::at(pane).set_unk_bb(RecDCourseSelectGuideInitializeStateScrollGuideOnStageAnimeEndCheckPane::at(pane).unk_bb() & 0xFE);
     }
     platform::call3(LYT_BASE_ANIME_START_SETUP, p32(this + 8), 0, 0);
@@ -1548,7 +1551,7 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
 
     // observed: the four panes at +0x3F0..+0x3FC are hidden before the loop.
     for offset in [0x3F0usize, 0x3F4, 0x3F8, 0x3FC] {
-        let pane = platform::read_u32(root + offset) as usize;
+        let pane = WmWordCell::at(root + RecDCourseSelectGuideWaKuPosSetRoot::OFFSET_UNK_0 + offset).value() as usize;
         RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideWaKuPosSetPane::at(pane).unk_bb() & 0xFE);
     }
 
@@ -1568,7 +1571,7 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
             let z = RecDCourseSelectGuideWaKuPosSetWidget::at(widget).unk_34();
             last_connected += 1;
             let slot = platform::read_u32(TABLE_PANEL_PANES + channel * 4) as usize;
-            let pane = platform::read_u32(root + 0x3D4 + slot * 4) as usize;
+            let pane = WmWordCell::at(root + RecDCourseSelectGuideWaKuPosSetRoot::OFFSET_UNK_3D4 + slot * 4).value() as usize;
             RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_2c(x);
             RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_30(y);
             RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_34(z);
@@ -1580,7 +1583,7 @@ pub unsafe fn d_course_select_guide_wa_ku_pos_set(param_1: usize) {
     // player's pane is shown again. With no connected player the index is `-1`,
     // which reads the word just before `+0x384` exactly as the original does.
     for offset in [0x384usize, 0x388, 0x38C, 0x390] {
-        let pane = platform::read_u32(root + offset) as usize;
+        let pane = WmWordCell::at(root + RecDCourseSelectGuideWaKuPosSetRoot::OFFSET_UNK_0 + offset).value() as usize;
         RecDCourseSelectGuideWaKuPosSetPane::at(pane).set_unk_bb(RecDCourseSelectGuideWaKuPosSetPane::at(pane).unk_bb() & 0xFE);
     }
     let last = (root as isize + 0x384 + last_connected as isize * 4) as usize;
@@ -1632,7 +1635,7 @@ pub unsafe fn d_course_select_guide_rest_number_disp(param_1: usize) {
                 D_GAME_COM_LAYOUT_DISP_NUMBER,
                 p32(state.as_mut_ptr() as usize),
                 p32(G_SDA2_54D0),
-                platform::read_u32(root + 0x3B0 + slot * 4),
+                WmWordCell::at(root + RecDCourseSelectGuideRestNumberDispRoot::OFFSET_UNK_3B0 + slot * 4).value(),
                 1,
             );
         }

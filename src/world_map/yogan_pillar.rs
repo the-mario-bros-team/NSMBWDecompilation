@@ -14,6 +14,33 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmYoganPillar, FBase, Rec80786980Curve, Ret802B9210, WmYoganPillarUnk2b8};
 use super::engine::*;
 
+/// Data table at `0x807C_F960`, indexed by `fn_80786980`.
+const TBL_807CF960: usize = 0x807C_F960;
+
+/// Data table at `0x807C_F962`, indexed by `fn_80786980`.
+const TBL_807CF962: usize = 0x807C_F962;
+
+/// Data table at `0x807C_F96C`, indexed by `da_wm_yogan_pillar_initialize_state_wait`.
+const TBL_807CF96C: usize = 0x807C_F96C;
+
+/// Data table at `0x807C_F984`, indexed by `fn_80786980`.
+const TBL_807CF984: usize = 0x807C_F984;
+
+/// Data table at `0x807C_F990`, indexed by `da_wm_yogan_pillar_initialize_state_wait`.
+const TBL_807CF990: usize = 0x807C_F990;
+
+/// Data table at `0x807C_F99C`, indexed by `da_wm_yogan_pillar_execute_state_wait`.
+const TBL_807CF99C: usize = 0x807C_F99C;
+
+/// Data table at `0x807C_F9B4`, indexed by `da_wm_yogan_pillar_execute_state_wait`.
+const TBL_807CF9B4: usize = 0x807C_F9B4;
+
+/// Data table at `0x807C_F9C0`, indexed by `da_wm_yogan_pillar_execute_state_wait`.
+const TBL_807CF9C0: usize = 0x807C_F9C0;
+
+/// Data table at `0x807C_F9CC`, indexed by `fn_80786980`.
+const TBL_807CF9CC: usize = 0x807C_F9CC;
+
 /// `"cobfirepillar"`
 const STR_COBFIREPILLAR: usize = 0x8081_8E78;
 /// `"g3d/model.brres"`
@@ -284,8 +311,8 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
 
     let index = (fbase.params() & 0xFF) as usize * 4;
     yogan_pillar.set_unk_254(body.pos().x().to_bits());
-    let high = platform::read_f32(crate::platform::rel(0x807C_F984) + index);
-    let low = platform::read_f32(crate::platform::rel(0x807C_F9CC) + index);
+    let high = platform::read_f32(crate::platform::rel(TBL_807CF984) + index);
+    let low = platform::read_f32(crate::platform::rel(TBL_807CF9CC) + index);
     yogan_pillar.set_unk_25c(body.pos().z().to_bits());
     yogan_pillar.set_unk_515(0);
     body.pos().set_y(high - low);
@@ -306,9 +333,9 @@ pub unsafe fn fn_80786980(actor: usize) -> u32 {
     yogan_pillar.set_unk_2b4(record as u32);
 
     let index = (fbase.params() & 0xFF) as usize * 4;
-    let first = platform::read_u16(crate::platform::rel(0x807C_F960) + index) as i16;
+    let first = platform::read_u16(crate::platform::rel(TBL_807CF960) + index) as i16;
     record_obj.set_unk_18((crate::platform::rel(0x807C_F960) + index) as u32);
-    let second = platform::read_u16(crate::platform::rel(0x807C_F962) + index) as i16;
+    let second = platform::read_u16(crate::platform::rel(TBL_807CF962) + index) as i16;
     record_obj.set_unk_4((first as i32 - 1) as u32);
     record_obj.set_unk_8(second as i32 as u32);
 
@@ -500,12 +527,12 @@ pub unsafe fn da_wm_yogan_pillar_initialize_state_wait(actor: usize) {
     let index = (fbase.params() & 0xFF) as usize;
     call_f32_u32(
         0x8010_3A10,
-        platform::read_f32(crate::platform::rel(0x807C_F96C) + index * 8),
+        platform::read_f32(crate::platform::rel(TBL_807CF96C) + index * 8),
         yogan_pillar.unk_2b8(),
     );
     call_f32_u32(
         0x8010_3A20,
-        platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
+        platform::read_f32(crate::platform::rel(TBL_807CF990) + index * 4),
         yogan_pillar.unk_2b8(),
     );
     yogan_pillar.set_unk_510((1) as i32);
@@ -555,14 +582,14 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
 
     // observed: spin - run to the per-index target angle, or step by the speed.
     if yogan_pillar.unk_515() != 0 {
-        let target = platform::read_f32(crate::platform::rel(0x807C_F984) + index * 4);
+        let target = platform::read_f32(crate::platform::rel(TBL_807CF984) + index * 4);
         let angle = yogan_pillar.unk_258();
         if target <= angle {
             yogan_pillar.set_unk_258(target);
         } else {
             let angular_speed = call_u32_f64(0x8010_2E00, yogan_pillar.unk_2b4());
             let step =
-                platform::read_f32(crate::platform::rel(0x807C_F9CC) + index * 4) as f64 / angular_speed;
+                platform::read_f32(crate::platform::rel(TBL_807CF9CC) + index * 4) as f64 / angular_speed;
             yogan_pillar.set_unk_258(angle + step as f32);
         }
     }
@@ -579,7 +606,7 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
         yogan_pillar.set_unk_510(frame);
     }
 
-    let base_angle = platform::read_f32(crate::platform::rel(0x807C_F96C) + index * 8);
+    let base_angle = platform::read_f32(crate::platform::rel(TBL_807CF96C) + index * 8);
     if yogan_pillar.unk_514() != 0 {
         if yogan_pillar.unk_50c() == 0 {
             // observed: 270-degree window, angle A (0.8 / 1.0 / 2.25).
@@ -591,7 +618,7 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
                 yogan_pillar.set_unk_514(0);
                 call_f32_u32(
                     0x8010_3A20,
-                    platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
+                    platform::read_f32(crate::platform::rel(TBL_807CF990) + index * 4),
                     object as u32,
                 );
             }
@@ -605,7 +632,7 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
                 yogan_pillar.set_unk_514(0);
                 call_f32_u32(
                     0x8010_3A20,
-                    platform::read_f32(crate::platform::rel(0x807C_F99C) + index * 4),
+                    platform::read_f32(crate::platform::rel(TBL_807CF99C) + index * 4),
                     object as u32,
                 );
             }
@@ -613,13 +640,13 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
     }
 
     if yogan_pillar.unk_514() == 0 {
-        let step = (platform::read_f32(crate::platform::rel(0x807C_F99C) + index * 4)
-            - platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4))
+        let step = (platform::read_f32(crate::platform::rel(TBL_807CF99C) + index * 4)
+            - platform::read_f32(crate::platform::rel(TBL_807CF990) + index * 4))
             * platform::read_f32(crate::platform::rel(0x807C_F9EC)); // observed: 0.5
         if yogan_pillar.unk_50c() != 0 {
             // observed: frame table {2, 1, 2} at +0x54, 90-degree window.
             if yogan_pillar.unk_510()
-                == platform::read_u32(crate::platform::rel(0x807C_F9B4) + index * 4) as i32
+                == platform::read_u32(crate::platform::rel(TBL_807CF9B4) + index * 4) as i32
             {
                 let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E4));
                 let top = object_obj.unk_38();
@@ -631,7 +658,7 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
                     yogan_pillar.set_unk_514(1);
                     call_f32_u32(
                         0x8010_3A20,
-                        step + platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
+                        step + platform::read_f32(crate::platform::rel(TBL_807CF990) + index * 4),
                         object as u32,
                     );
                 }
@@ -639,7 +666,7 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
         } else {
             // observed: frame table {2, 3, 2} at +0x60, 270-degree window.
             if yogan_pillar.unk_510()
-                == platform::read_u32(crate::platform::rel(0x807C_F9C0) + index * 4) as i32
+                == platform::read_u32(crate::platform::rel(TBL_807CF9C0) + index * 4) as i32
             {
                 let threshold = platform::read_f32(crate::platform::rel(0x807C_F9E8));
                 let top = object_obj.unk_38();
@@ -651,7 +678,7 @@ pub unsafe fn da_wm_yogan_pillar_execute_state_wait(this: usize) {
                     yogan_pillar.set_unk_514(1);
                     call_f32_u32(
                         0x8010_3A20,
-                        step + platform::read_f32(crate::platform::rel(0x807C_F990) + index * 4),
+                        step + platform::read_f32(crate::platform::rel(TBL_807CF990) + index * 4),
                         object as u32,
                     );
                 }

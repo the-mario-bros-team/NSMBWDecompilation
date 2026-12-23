@@ -16,6 +16,18 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DWmDemoActor, DaWmBossKameck, Rec8078a8f0P};
 use super::engine::*;
 
+/// Data table at `0x807C_FB68`, indexed by `fn_8078a8f0`.
+const TBL_807CFB68: usize = 0x807C_FB68;
+
+/// Data table at `0x8081_9658`, indexed by `fn_8078a8f0`.
+const TBL_80819658: usize = 0x8081_9658;
+
+/// Data table at `0x8081_9690`, indexed by `fn_8078a8f0`.
+const TBL_80819690: usize = 0x8081_9690;
+
+/// Data table at `0x8081_96D8`, indexed by `fn_8078a8f0`.
+const TBL_808196D8: usize = 0x8081_96D8;
+
 /// `"kameck"`
 const STR_KAMECK: usize = 0x8081_9704;
 /// `"g3d/kameck.brres"`
@@ -125,7 +137,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
         let mut anim = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x60C,
-            platform::read_u32(crate::platform::rel(0x8081_9658) + i * 4),
+            platform::read_u32(crate::platform::rel(TBL_80819658) + i * 4),
         ));
         if *anim != 0 {
             let mut model = crate::platform::GuestLocal::new( *broom);
@@ -138,7 +150,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
                 0,
             );
             WmByteCell::at(this + DaWmBossKameck::OFFSET_UNK_480 + i * 0x38).set_value(
-                platform::read_u32(crate::platform::rel(0x807C_FB68) + i * 4) as u8,
+                platform::read_u32(crate::platform::rel(TBL_807CFB68) + i * 4) as u8,
             );
             call_f32_u32(FANM_SET_FRAME, 0.0, entry as u32);
             call_f32_u32(BANM_SET_RATE, 1.0, entry as u32);
@@ -169,7 +181,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
         let mut map_anim = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A0,
-            platform::read_u32(crate::platform::rel(0x8081_9690) + i * 4),
+            platform::read_u32(crate::platform::rel(TBL_80819690) + i * 4),
         ));
         if *map_anim != 0 {
             let target = this + 0x4BC + i * 0x38;
@@ -190,7 +202,7 @@ pub unsafe fn fn_8078a8f0(this: usize) {
         let mut broom_anim = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x60C,
-            platform::read_u32(crate::platform::rel(0x8081_96D8) + i * 4),
+            platform::read_u32(crate::platform::rel(TBL_808196D8) + i * 4),
         ));
         if *broom_anim != 0 {
             let target = this + 0x564 + i * 0x38;
@@ -361,7 +373,7 @@ pub unsafe fn fn_8078b120(this: usize, flag: u32) {
     crate::platform::in_frame(crate::platform::rel(0x8078_9B80u32), || fn_80789b80(5.0, this, index as i32));
 
     // observed: `lwzx` over the pointer table at 0x80819658.
-    let name = platform::read_u32(crate::platform::rel(0x8081_9658) + 4 * index);
+    let name = platform::read_u32(crate::platform::rel(TBL_80819658) + 4 * index);
     let mut handle = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x60C, name));
     if *handle == 0 {
         return;

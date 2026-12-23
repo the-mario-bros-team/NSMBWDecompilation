@@ -16,6 +16,9 @@ use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{CourseSelectMenuUnk244, DCourseSelectMenu, RecDCourseSelectMenuExecuteStatePauseDispPad};
 use super::engine::*;
 
+/// Data table at `0x807C_69C0`, indexed by `fn_8060d6f0`.
+const TBL_807C69C0: usize = 0x807C_69C0;
+
 /// `"corseSelectMenu/corseSelectMenu.arc"`
 const STR_CORSESELECTMENU_CORSESELECTMENU_ARC: usize = 0x807D_3F14;
 /// `"corseSelectMenu_11.brlyt"`
@@ -606,7 +609,7 @@ pub unsafe fn fn_8060d6f0(this: usize) -> u32 {
         menu.set_unk_274(0);
     }
     let index = (menu.unk_268() as u32) as usize;
-    let offset = platform::read_u32(crate::platform::rel(0x807C_69C0) + index * 4) << 2;
+    let offset = platform::read_u32(crate::platform::rel(TBL_807C69C0) + index * 4) << 2;
     let pane = WmWordCell::at(this + DCourseSelectMenu::OFFSET_UNK_248 + offset as usize).value() as usize;
     abi_call3!(D_GAME_COM_SELECT_CURSOR_SETUP, pane, 4, 0)
 }

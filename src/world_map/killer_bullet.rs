@@ -15,6 +15,9 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmKillerBullet, FBase, Rec80769040Entry, Rec80769290Entry, Rec807694b0Candidate, Rec807698a0Record, WmKillerBulletUnk1b4, WmKillerBulletUnk1fc};
 use super::engine::*;
 
+/// Data table at `0x8081_6088`, indexed by `fn_80768a80`.
+const TBL_80816088: usize = 0x8081_6088;
+
 /// `"killer"`
 const STR_KILLER: usize = 0x8081_6180;
 /// `"g3d/killer.brres"`
@@ -123,7 +126,7 @@ pub unsafe fn fn_80768a80(actor: usize) {
             body.scale().set_z(f32::from_bits(colour));
 
             let index = platform::read_u32(crate::platform::rel(0x8083_2738));
-            body.set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(0x8081_6088) + index as usize * 0x18)));
+            body.set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(TBL_80816088) + index as usize * 0x18)));
             killer_bullet.set_unk_1ec(platform::read_u32(crate::platform::rel(0x8083_272C)));
             killer_bullet.set_unk_1f0(platform::read_u32(crate::platform::rel(0x8083_2730)));
             killer_bullet.set_unk_1f4(platform::read_u32(crate::platform::rel(0x8083_2734)));

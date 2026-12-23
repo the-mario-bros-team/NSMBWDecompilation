@@ -56,6 +56,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_78"
+    },
+    {
+      "offset": 636,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_27c",
+      "note": "array; elements are read through WmByteCell"
     }
   ]
 }

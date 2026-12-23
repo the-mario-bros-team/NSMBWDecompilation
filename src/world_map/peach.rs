@@ -14,6 +14,12 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DaWmPeach, RecDaWmPeachCreateModelRecord};
 use super::engine::*;
 
+/// Data table at `0x807C_F4B8`, indexed by `da_wm_peach_create_model`.
+const TBL_807CF4B8: usize = 0x807C_F4B8;
+
+/// Data table at `0x8081_7488`, indexed by `da_wm_peach_create_model`.
+const TBL_80817488: usize = 0x8081_7488;
+
 /// `"peach"`
 const STR_PEACH: usize = 0x8081_74B0;
 /// `"g3d/peach.brres"`
@@ -128,7 +134,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
         0
     );
     for index in 0..2usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_7488) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_80817488) + index * 4);
         let pane = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1A0, name);
         let mut model_arg = crate::platform::GuestLocal::new( [model]);
         let mut pane_arg = crate::platform::GuestLocal::new( [pane]);
@@ -141,7 +147,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
             this + 0x184,
             0
         );
-        RecDaWmPeachCreateModelRecord::at(record).set_unk_34(platform::read_u8(crate::platform::rel(0x807C_F4B8) + index));
+        RecDaWmPeachCreateModelRecord::at(record).set_unk_34(platform::read_u8(crate::platform::rel(TBL_807CF4B8) + index));
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4C0)),

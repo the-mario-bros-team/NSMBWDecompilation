@@ -988,6 +988,24 @@
 //! clear are `high`; the bodies whose virtual receiver, `r13` object role or
 //! callee identity is inferred are `medium` (fourteen of the thirty).
 pub(crate) use crate::engine::globals::SDA_BASE;
+use crate::game::layouts::WmIntCell;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::WmByteCell;
+use crate::game::layouts::RecWriteMotionGroupBase;
+use crate::game::layouts::RecWmSetSoundByModeTable;
+use crate::game::layouts::RecW100RailStepThis;
+use crate::game::layouts::RecUpdateStateBitObject;
+use crate::game::layouts::RecHash3D248Ee66804765AObject;
+use crate::game::layouts::RecHash391030056B6Bb680Base;
+use crate::game::layouts::RecFlagTestActor;
+use crate::game::layouts::RecFlagSetActor;
+use crate::game::layouts::RecFlagClearActor;
+use crate::game::layouts::RecDaIceBallCreateInfo;
+use crate::game::layouts::RecDAcPySetWaitActionAnmTable;
+use crate::game::layouts::RecDAcPySetVirusStarThis;
+use crate::game::layouts::RecDAcPySetVirusStarOther;
+use crate::game::layouts::RecDAcPyIsCarryMamePlayerRider;
+use crate::game::layouts::Rec8010c420This;
 use crate::game::layouts::WmWordCell;
 pub(crate) use crate::game::bases::{interface_call2, interface_call3};
 pub(crate) use crate::platform;
@@ -1042,22 +1060,22 @@ pub(crate) const AUDIO_LONG_ANIM_STOP: usize = 0x8006_0750;
 /// Tests status bit `bit` (0..=255) of `actor`. Mirrors `0x80056CF0`.
 pub(crate) unsafe fn flag_test(actor: usize, bit: u32) -> bool {
     let offset = STATUS_WORDS + ((bit >> 5) as usize) * 4;
-    let word = platform::read_u32(actor + offset);
+    let word = WmWordCell::at(actor + RecFlagTestActor::OFFSET_UNK_0 + offset).value();
     (word >> (bit & 31)) & 1 != 0
 }
 
 /// Sets status bit `bit` (0..=255) of `actor`. Mirrors `0x80056C70`.
 pub(crate) unsafe fn flag_set(actor: usize, bit: u32) {
     let offset = STATUS_WORDS + ((bit >> 5) as usize) * 4;
-    let word = platform::read_u32(actor + offset);
-    platform::write_u32(actor + offset, word | (1u32 << (bit & 31)));
+    let word = WmWordCell::at(actor + RecFlagSetActor::OFFSET_UNK_0 + offset).value();
+    WmWordCell::at(actor + RecFlagSetActor::OFFSET_UNK_0 + offset).set_value(word | (1u32 << (bit & 31)));
 }
 
 /// Clears status bit `bit` (0..=255) of `actor`. Mirrors `0x80056CB0`.
 pub(crate) unsafe fn flag_clear(actor: usize, bit: u32) {
     let offset = STATUS_WORDS + ((bit >> 5) as usize) * 4;
-    let word = platform::read_u32(actor + offset);
-    platform::write_u32(actor + offset, word & !(1u32 << (bit & 31)));
+    let word = WmWordCell::at(actor + RecFlagClearActor::OFFSET_UNK_0 + offset).value();
+    WmWordCell::at(actor + RecFlagClearActor::OFFSET_UNK_0 + offset).set_value(word & !(1u32 << (bit & 31)));
 }
 
 /// Calls virtual slot `slot` (a byte offset) of `object`, whose vtable pointer
@@ -1100,7 +1118,7 @@ pub unsafe fn wm_set_controller_slot(wm: usize, slot: u32) -> u32 {
         return 0;
     }
     RecWmSetControllerSlotWm::at(wm).set_unk_14e0(slot);
-    let own = platform::read_u32(wm + PLAYER_INDEX);
+    let own = WmWordCell::at(wm + RecWmSetControllerSlotWm::OFFSET_UNK_0 + PLAYER_INDEX).value();
     // observed: `(slot - own | own - slot) >> 31` = "slot != own".
     (slot.wrapping_sub(own) | own.wrapping_sub(slot)) >> 31
 }
@@ -1906,7 +1924,7 @@ pub unsafe fn wm_set_sound_by_mode(actor: usize, mode: u32) {
     if mode == 2 && platform::call1(FUN_8005E740, (actor + 0xEA4) as u32) == 0 {
         mode = 0;
     }
-    let player = platform::read_u32(actor + PLAYER_INDEX);
+    let player = WmWordCell::at(actor + FBase::OFFSET_ID + PLAYER_INDEX).value();
     // observed 0x80145F90: `lwz r0,0x1564(r29)` + `rlwinm r0,r0,2,0,29`, i.e. the
     // index is scaled as an unsigned word and never sign-extends.
     let index = (DAcPy::at(actor).unk_1564() as i32) as u32 as usize;
@@ -1918,7 +1936,7 @@ pub unsafe fn wm_set_sound_by_mode(actor: usize, mode: u32) {
         } else {
             SOUND_TABLE_OTHER
         };
-        let id = platform::read_u32(table + index * 4);
+        let id = WmWordCell::at(table + RecWmSetSoundByModeTable::OFFSET_UNK_0 + index * 4).value();
         platform::call3(FUN_80057E70, actor as u32, id, 1);
     } else if mode == 2 {
         let id = if player == 0 {
@@ -2167,7 +2185,7 @@ pub unsafe fn wm_effect_pool_alloc_a(
     RecWmEffectPoolAllocAEntry::at(entry).set_unk_44(ptr_value);
     RecWmEffectPoolAllocAEntry::at(entry).set_unk_48(4);
     RecWmEffectPoolAllocAEntry::at(entry).set_unk_4c(7);
-    platform::write_u8(entry + EFFECT_POOL_ACTIVE, 1);
+    WmByteCell::at(entry + RecWmEffectPoolAllocAEntry::OFFSET_UNK_0 + EFFECT_POOL_ACTIVE).set_value(1);
     RecWmEffectPoolAllocAEntry::at(entry).set_unk_54(p7);
     index as u32
 }
@@ -2216,7 +2234,7 @@ pub unsafe fn wm_effect_pool_alloc_b(base: usize, tag: u32, p3: u32, p4: u32, p5
     RecWmEffectPoolAllocBEntry::at(entry).set_unk_44(1);
     RecWmEffectPoolAllocBEntry::at(entry).set_unk_48(p4);
     RecWmEffectPoolAllocBEntry::at(entry).set_unk_4c(p5);
-    platform::write_u8(entry + EFFECT_POOL_ACTIVE, 1);
+    WmByteCell::at(entry + RecWmEffectPoolAllocBEntry::OFFSET_UNK_0 + EFFECT_POOL_ACTIVE).set_value(1);
     RecWmEffectPoolAllocBEntry::at(entry).set_unk_54(1);
     index as u32
 }
@@ -4803,7 +4821,7 @@ pub(crate) const R2_5E18_HALF: usize = SDA2_BASE - 0x5E18;
 pub unsafe fn hash_39103005_6_b6_bb680(owner: usize, slot: u32, column: u32) {
     let base = owner;
     let index = slot as usize;
-    let source = platform::read_u32(base + index * 4 + 0xA8);
+    let source = WmWordCell::at(base + RecHash391030056B6Bb680Base::OFFSET_UNK_A8 + index * 4).value();
     let shared = platform::read_u32(STRING_TABLE_80322130 + (index * 3 + column as usize) * 4);
     if d_dvd_error_wide_msg_is_msg_include_title(owner, column) == 0 {
         platform::write_u32(column as usize * 4 + base + index * 0xC, shared);
@@ -4812,7 +4830,7 @@ pub unsafe fn hash_39103005_6_b6_bb680(owner: usize, slot: u32, column: u32) {
             .wrapping_add(platform::call1(FUN_802DC69C, shared))
             .wrapping_add(1);
         let buffer = platform::call1(FUN_802B9250, length) as usize;
-        platform::write_u32(base + index * 0xC + column as usize * 4, buffer as u32);
+        WmWordCell::at(base + RecHash391030056B6Bb680Base::OFFSET_UNK_0 + index * 0xC + column as usize * 4).set_value(buffer as u32);
         platform::call3(FUN_800046B4, buffer as u32, 0, length);
         platform::call4(FUN_802E16E8, buffer as u32, length, shared, source);
     }
@@ -5635,8 +5653,8 @@ pub(crate) unsafe fn u32_as_double(value: u32, base: usize) -> f64 {
 /// `object + offset` must be a writable word.
 #[inline]
 pub(crate) unsafe fn update_state_bit(object: usize, offset: usize, mask: u32, on: bool) {
-    let word = platform::read_u32(object + offset);
-    platform::write_u32(object + offset, if on { word | mask } else { word & !mask });
+    let word = WmWordCell::at(object + RecUpdateStateBitObject::OFFSET_UNK_0 + offset).value();
+    WmWordCell::at(object + RecUpdateStateBitObject::OFFSET_UNK_0 + offset).set_value(if on { word | mask } else { word & !mask });
 }
 
 /// Reports whether a stop request can be accepted and records it.
@@ -6128,14 +6146,14 @@ pub unsafe fn hash_9_f038_c8_a_aeac8976(
             platform::call3(
                 ANIM_TABLE_SELECT,
                 player as u32,
-                platform::read_u32(actor + PLAYER_INDEX),
+                WmWordCell::at(actor + FBase::OFFSET_ID + PLAYER_INDEX).value(),
                 0,
             )
         } else {
             platform::call3(
                 ANIM_TABLE_SELECT,
                 player as u32,
-                platform::read_u32(actor + PLAYER_INDEX),
+                WmWordCell::at(actor + FBase::OFFSET_ID + PLAYER_INDEX).value(),
                 1,
             )
         } as usize;
@@ -6302,7 +6320,7 @@ pub unsafe fn hash_3_d248_ee6_6804765_a(object: usize, shared: usize, layout: us
     let entry = platform::call3(
         ANIM_TABLE_SELECT,
         object as u32,
-        platform::read_u32(object + PLAYER_INDEX),
+        WmWordCell::at(object + RecHash3D248Ee66804765AObject::OFFSET_UNK_0 + PLAYER_INDEX).value(),
         0,
     ) as usize;
     if (RecHash3D248Ee66804765AShared::at(shared).unk_c() as i32) < RecHash3D248Ee66804765AEntry::at(entry).unk_2c() as i32 {
@@ -8548,7 +8566,7 @@ pub(crate) unsafe fn w100_rail_step(
     slow_speed: usize,
     direction: i32,
 ) {
-    let value = read_f32(this + position);
+    let value = WmFloatCell::at(this + RecW100RailStepThis::OFFSET_UNK_0 + position).value();
     let fast = if direction < 0 {
         0.0 <= value
     } else {
@@ -8559,8 +8577,8 @@ pub(crate) unsafe fn w100_rail_step(
     } else {
         (read_f32(slow_position), read_f32(slow_speed))
     };
-    write_f32(this + position, value + direction as f32 * step_position);
-    write_f32(this + speed, read_f32(this + speed) + direction as f32 * step_speed);
+    WmFloatCell::at(this + RecW100RailStepThis::OFFSET_UNK_0 + position).set_value(value + direction as f32 * step_position);
+    WmFloatCell::at(this + RecW100RailStepThis::OFFSET_UNK_0 + speed).set_value(WmFloatCell::at(this + RecW100RailStepThis::OFFSET_UNK_0 + speed).value() + direction as f32 * step_speed);
 }
 
 /// Stores one 4-word grid cell (`x`, `y`, `z`, flag word).
@@ -11517,7 +11535,7 @@ pub(crate) const W107_STR_80375E2C: usize = 0x8037_5E2C;
 /// `base` must be a writable four-word block.
 pub(crate) unsafe fn write_motion_group(base: usize, group: &[u32; 4]) {
     for word in 0..4usize {
-        platform::write_u32(base + word * 4, group[word]);
+        WmWordCell::at(base + RecWriteMotionGroupBase::OFFSET_UNK_0 + word * 4).set_value(group[word]);
     }
 }
 
@@ -31026,7 +31044,7 @@ pub unsafe fn d_ac_py_set_wait_action_anm(this: usize, arg: u32) {
     } else {
         D243_ID_TABLE_8042D810
     };
-    let event = platform::read_u32(table + facing * 4);
+    let event = WmWordCell::at(table + RecDAcPySetWaitActionAnmTable::OFFSET_UNK_0 + facing * 4).value();
     let descriptor = D240_PARAM_TABLE + (event & 0xFF) as usize * 12;
     let mut pitch = read_f32(R2_5928_ZERO);
     if nonzero {
@@ -32059,8 +32077,8 @@ pub unsafe fn d_ac_py_set_virus_star(this: usize, other: usize) {
     if other == 0 {
         return;
     }
-    let own = platform::read_i32(this + ANIM_ID);
-    let theirs = platform::read_i32(other + ANIM_ID);
+    let own = WmIntCell::at(this + RecDAcPySetVirusStarThis::OFFSET_UNK_0 + ANIM_ID).value();
+    let theirs = WmIntCell::at(other + RecDAcPySetVirusStarOther::OFFSET_UNK_0 + ANIM_ID).value();
     if own == theirs {
         return;
     }
@@ -32339,7 +32357,7 @@ pub(crate) const D246_R2_76E4_NEG1_9: usize = SDA2_BASE - 0x76E4;
 pub unsafe fn d_ac_py_set_damage(this: usize, a: u32, b: u32) -> u32 {
     let py = DAcPy::at(this);
     let act = DActor::at(this);
-    if platform::read_i32(this + PLAYER_INDEX) != (py.unk_14e0() as i32) {
+    if WmIntCell::at(this + FBase::OFFSET_ID + PLAYER_INDEX).value() != (py.unk_14e0() as i32) {
         return 0;
     }
     if vcall60_2(this, 0x120, a, b) != 0 {
@@ -33052,7 +33070,7 @@ pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u
         }
         _ => {}
     }
-    let player = platform::read_u32(this + PLAYER_INDEX);
+    let player = WmWordCell::at(this + FBase::OFFSET_ID + PLAYER_INDEX).value();
     if player == 0 || player == 3 {
         let interface = if message == 8 {
             D247_MSG_803767B0
@@ -33114,7 +33132,7 @@ pub unsafe fn d_ac_py_set_damage2(this: usize, target: usize, message: u32) -> u
 /// are literal.
 pub unsafe fn d_ac_py_is_carry_mame_player(this: usize) -> u32 {
     let rider = platform::call1(D240_FN_8012DBE0, this as u32) as usize;
-    if rider != 0 && platform::read_u32(rider + PLAYER_INDEX) == 3 {
+    if rider != 0 && WmWordCell::at(rider + RecDAcPyIsCarryMamePlayerRider::OFFSET_UNK_0 + PLAYER_INDEX).value() == 3 {
         1
     } else {
         0
@@ -39045,7 +39063,7 @@ pub unsafe fn fn_8010c380(this: usize) -> u32 {
 /// high - the guard, the stride and the tail-branch target are literal.
 pub unsafe fn fn_8010c420(this: usize) -> u32 {
     for index in 0..5usize {
-        if platform::read_u8(this + index * 0x264 + 0x304) != 0 {
+        if WmByteCell::at(this + Rec8010c420This::OFFSET_UNK_304 + index * 0x264).value() != 0 {
             platform::call1(
                 W286_FUN_80006EA0,
                 (this + 0x144 + index * 0x264) as u32,
@@ -39621,7 +39639,7 @@ pub unsafe fn da_ice_ball_create(this: usize) -> u32 {
 
     let info = platform::read_u32(W286_SDA_COURSE_INFO) as usize;
     let table = platform::read_u32(W286_SDA_COURSE_TABLE) as usize;
-    let index = platform::read_u8(info + W286_COURSE_INDEX) as usize;
+    let index = WmByteCell::at(info + RecDaIceBallCreateInfo::OFFSET_UNK_0 + W286_COURSE_INDEX).value() as usize;
     let record = table + index * W286_COURSE_STRIDE;
     let course = if platform::read_u32(record + 0x2C) != 0 {
         record
@@ -41190,7 +41208,7 @@ pub unsafe fn d_bg_gm_execute(this: usize) -> u32 {
         let mut col = 0u32;
         while col < 16 {
             let cell = 0x1078 + player_row + row as usize * 0x440 + col as usize * 0x44;
-            let record = platform::read_u32(scene + cell) as usize + col as usize * 0x44;
+            let record = WmWordCell::at(scene + Rec80154f60Scene::OFFSET_UNK_0 + cell).value() as usize + col as usize * 0x44;
             if bg_gm.unk_90110() != read_f32(W287_F_ZERO) {
                 let mut out_a = crate::platform::GuestLocal::<f32>::new( 0.0f32);
                 let mut out_b = crate::platform::GuestLocal::<f32>::new( 0.0f32);

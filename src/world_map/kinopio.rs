@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::Obj80429F50;
 use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, Rec8076c900Record, Rec8076c900Reference, Rec8076d140Object, Rec8076d1f0Record, Ret80100530, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
 use super::engine::*;
 
@@ -188,7 +190,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                 kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
             let index = platform::read_i32(0x8042_A464);
-            let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
+            let record = WmWordCell::at(platform::read_u32(0x8042_9F50) as usize + Obj80429F50::OFFSET_UNK_4 + index as usize * 4).value() as usize;
             let flagged = Rec8076c900Record::at(record).unk_1c() & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
@@ -239,7 +241,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                 kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
             let index = platform::read_i32(0x8042_A464);
-            let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
+            let record = WmWordCell::at(platform::read_u32(0x8042_9F50) as usize + Obj80429F50::OFFSET_UNK_4 + index as usize * 4).value() as usize;
             let flagged = Rec8076c900Record::at(record).unk_1c() & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;

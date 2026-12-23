@@ -11,6 +11,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::Rec8075c550Target;
+use crate::game::layouts::Rec8075c550Slots;
 use crate::game::layouts::{DBaseActor, DCsSeqMng, DWmDemoActor, DaWmBoard, FBase, RecDaWmBoardCreateModelBoard, Ret80100530, WmBoardUnk1ac, WmBoardUnk1b8, WmBoardUnk1ec};
 use super::engine::*;
 
@@ -422,8 +425,8 @@ pub unsafe fn fn_8075c550(this: usize) -> u32 {
         let function = if index < 0 {
             table
         } else {
-            let slots = platform::read_u32(target + table) as usize;
-            platform::read_u32(slots + index as usize) as usize
+            let slots = WmWordCell::at(target + Rec8075c550Target::OFFSET_UNK_0 + table).value() as usize;
+            WmWordCell::at(slots + Rec8075c550Slots::OFFSET_UNK_0 + index as usize).value() as usize
         };
         abi_call1!(function, target as u32);
     } else {

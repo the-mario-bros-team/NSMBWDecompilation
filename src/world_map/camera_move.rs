@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DWmCameraMove};
 
 
@@ -111,7 +112,7 @@ pub unsafe fn fn_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
     if camera_move.unk_29() == 0 {
         let zero = platform::read_u32(crate::platform::rel(0x80C5_9298));
         for index in [0usize, 1, 2, 3, 4, 5, 9] {
-            platform::write_u32(block + index * 4, zero);
+            WmWordCell::at(block + DWmCameraMove::OFFSET_UNK_0 + index * 4).set_value(zero);
         }
         camera_move.set_unk_2c(a as f32);
         camera_move.set_unk_30(b as f32);

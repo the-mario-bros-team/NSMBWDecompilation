@@ -1,0 +1,12 @@
+{
+  "name": "Rec80762890Slots",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_0",
+      "note": "array; elements are read through WmWordCell"
+    }
+  ]
+}

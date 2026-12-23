@@ -11,9 +11,16 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::Rec80c51430Owner;
 use crate::game::layouts::WmWordCell;
 use super::engine::*;
 use crate::game::layouts::{DWmKameckDemoCamera, Rec80c512f0Slot, Rec80c51520Slot, Rec80c516e0Slot, WmKameckDemoCameraUnk8};
+
+/// Data table at `0x80C6_C1A8`, indexed by `fn_80c51520`.
+const TBL_80C6C1A8: usize = 0x80C6_C1A8;
+
+/// Data table at `0x80C7_1128`, indexed by `fn_80c51460`.
+const TBL_80C71128: usize = 0x80C7_1128;
 
 
 /// Destroys the two effect-slot pairs and optionally releases the object.
@@ -53,7 +60,7 @@ pub unsafe fn fn_80c50b10(this: usize, free_it: i32) -> usize {
             if owner != 0 {
                 platform::call2(0x8010_6200, owner as u32, 1);
             }
-            let child = platform::read_u32(this + 0x14 + index * 4) as usize;
+            let child = WmWordCell::at(this + DWmKameckDemoCamera::OFFSET_UNK_14 + index * 4).value() as usize;
             if child != 0 {
                 vcall2(child, 0x08, child as u32, 1);
             }
@@ -184,7 +191,7 @@ pub unsafe fn fn_80c51460(this: usize) {
 
     let mut index = 0usize;
     while index < 2 {
-        let path = platform::read_u32(crate::platform::rel(0x80C7_1128) + index * 4);
+        let path = platform::read_u32(crate::platform::rel(TBL_80C71128) + index * 4);
         platform::call3(crate::platform::rel(0x80C5_1520), this as u32, index as u32, path);
         platform::in_frame(crate::platform::rel(0x80C5_16E0u32), || fn_80c516e0(
             this,
@@ -398,7 +405,7 @@ pub unsafe fn fn_80c51520(owner: usize, index: u32, route_name: u32) {
         let animation = if memory != 0 {
             call_f64_3(
                 0x8010_5FD0,
-                platform::read_f32(crate::platform::rel(0x80C6_C1A8) + index as usize * 4) as f64,
+                platform::read_f32(crate::platform::rel(TBL_80C6C1A8) + index as usize * 4) as f64,
                 memory,
                 (count - 2) as u32,
                 platform::read_u32(crate::platform::rel(0x80C6_C390)),
@@ -586,7 +593,7 @@ pub unsafe fn fn_80c512f0(this: usize, index: u32) -> u32 {
 /// proven by a second, Ghidra-decompiled call site in `d_basesNP`.
 pub unsafe fn fn_80c51430(out: usize, owner: usize, index: u32) -> u32 {
     // observed: rlwinm r0,r5,2,0,29 ; add r4,r4,r0 ; lwz r4,0xC(r4)
-    let route = platform::read_u32(owner + index as usize * 4 + 0x0C);
+    let route = WmWordCell::at(owner + Rec80c51430Owner::OFFSET_UNK_C + index as usize * 4).value();
     // observed: lis r5,0x80C6 ; lfs f1,-0x6D60(r5)
     let t = platform::read_f32(crate::platform::rel(ROUTE_SAMPLE_START)) as f64;
     // observed: b 0x80106B40 - (f1 = t, r3 = out, r4 = route)

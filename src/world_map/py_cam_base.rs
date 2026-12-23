@@ -12,6 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::WmIntCell;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::Rec80c56e00Base;
 use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCamBase, DaWmPlayer, Rec80c56ec0Slot, SceneA18C};
@@ -723,33 +726,27 @@ pub unsafe fn fn_80c56b90(_unused: u32, mask: u32) -> u32 {
 pub unsafe fn fn_80c56e00(base: usize) {
     let mut index = 0usize;
     while index < 8 {
-        platform::write_i32(base + 0x194 + index * 4, -1);
-        platform::write_u8(base + 0x1B4 + index, 0);
-        platform::write_f32(
-            base + 0x1BC + index * 0x0C,
+        WmIntCell::at(base + Rec80c56e00Base::OFFSET_UNK_194 + index * 4).set_value(-1);
+        WmByteCell::at(base + Rec80c56e00Base::OFFSET_UNK_1B4 + index).set_value(0);
+        WmFloatCell::at(base + Rec80c56e00Base::OFFSET_UNK_1BC + index * 0x0C).set_value(
             platform::read_f32(0x8037_7DC8),
         );
-        platform::write_f32(
-            base + 0x1C0 + index * 0x0C,
+        WmFloatCell::at(base + Rec80c56e00Base::OFFSET_UNK_1C0 + index * 0x0C).set_value(
             platform::read_f32(0x8037_7DCC),
         );
-        platform::write_f32(
-            base + 0x1C4 + index * 0x0C,
+        WmFloatCell::at(base + Rec80c56e00Base::OFFSET_UNK_1C4 + index * 0x0C).set_value(
             platform::read_f32(0x8037_7DD0),
         );
-        platform::write_f32(
-            base + 0x21C + index * 0x0C,
+        WmFloatCell::at(base + Rec80c56e00Base::OFFSET_UNK_21C + index * 0x0C).set_value(
             platform::read_f32(0x8037_7DC8),
         );
-        platform::write_f32(
-            base + 0x220 + index * 0x0C,
+        WmFloatCell::at(base + Rec80c56e00Base::OFFSET_UNK_220 + index * 0x0C).set_value(
             platform::read_f32(0x8037_7DCC),
         );
-        platform::write_f32(
-            base + 0x224 + index * 0x0C,
+        WmFloatCell::at(base + Rec80c56e00Base::OFFSET_UNK_224 + index * 0x0C).set_value(
             platform::read_f32(0x8037_7DD0),
         );
-        platform::write_u8(base + 0x27C + index, 0);
+        WmByteCell::at(base + Rec80c56e00Base::OFFSET_UNK_27C + index).set_value(0);
         index += 1;
     }
 }

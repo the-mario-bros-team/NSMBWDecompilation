@@ -12,11 +12,42 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmIntCell;
+use crate::game::layouts::RecDMultiCourseSelectFinalizeStateDispWaitScreen;
+use crate::game::layouts::Rec8062c650Screen;
+use crate::game::layouts::FBase;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::WmFloatCell;
 use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DInfo, DMultiCourseSelect, Obj80429F50, Obj80429F50Unk4, Obj8042A040, Rec8062b5c0Pane, Rec8062b5c0Screen, Rec8062c270Pane, Rec8062c270Target, Rec8062c4b0Context, RecDMultiCourseSelectExecuteStateDispWaitPane, RecDMultiCourseSelectExecuteStateExitAnimeEndWaitPane, RecDMultiCourseSelectExecuteStateKeyWaitPerPlayer, RecDMultiCourseSelectExecuteStateNextPageBeforeButtonReturnPane, RecDMultiCourseSelectExecuteStateSuccessionKeyWaitPerPlayer, RecDMultiCourseSelectExecuteStateSuccessionWorldSelectPerPlayer, RecDMultiCourseSelectExecuteStateWorldSelectBeforeButtonReturnPane, RecDMultiCourseSelectExecuteStateWorldSelectPerPlayer, RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitArrows, RecDMultiCourseSelectFinalizeStateCrossMarkToReturnArrowArrows, RecDMultiCourseSelectFinalizeStateNextPageScrollEntry, RecDMultiCourseSelectFinalizeStateNextPageScrollFirst, RecDMultiCourseSelectFinalizeStateNextPageScrollPane, RecDMultiCourseSelectFinalizeStateNextPageScrollSecond, RecDMultiCourseSelectFinalizeStateWorldSelectBeforeButtonReturnArrows, RecDMultiCourseSelectGetContentCourseNoRecord, RecDMultiCourseSelectInitializeStateArrowOnStageExitAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateChangeAnimeEndWaitPane, RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrow, RecDMultiCourseSelectInitializeStateCrossMarkToReturnArrowArrows, RecDMultiCourseSelectInitializeStateDispWaitCell, RecDMultiCourseSelectInitializeStateDispWaitRecord, RecDMultiCourseSelectInitializeStateDispWaitSelected, RecDMultiCourseSelectInitializeStateNextPageBeforeButtonReturnPane, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrow, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnArrows, RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnPane, RecDMultiCourseSelectSetContentCourseNoEntry, RecDMultiCourseSelectSetFavoriteCourseRecord, RecDMultiCourseSelectSetFavoriteCourseSlot, RecDMultiCourseSelectSetPlayerPosPane, RecDMultiCourseSelectSetPlayerPosTarget};
 use super::engine::*;
+
+/// Data table at `0x807C_7A00`, indexed by `d_multi_course_select_set_player_pos`.
+const TBL_807C7A00: usize = 0x807C_7A00;
+
+/// Data table at `0x807C_7A18`, indexed by `fn_8062ba30`.
+const TBL_807C7A18: usize = 0x807C_7A18;
+
+/// Data table at `0x807C_7AE0`, indexed by `d_multi_course_select_finalize_state_disp_wait`.
+const TBL_807C7AE0: usize = 0x807C_7AE0;
+
+/// Data table at `0x807C_7AF0`, indexed by `fn_8062ed60`.
+const TBL_807C7AF0: usize = 0x807C_7AF0;
+
+/// Data table at `0x807C_7AFC`, indexed by `fn_8062ed70`.
+const TBL_807C7AFC: usize = 0x807C_7AFC;
+
+/// Data table at `0x807C_7B58`, indexed by `d_multi_course_select_get_content_course_no`.
+const TBL_807C7B58: usize = 0x807C_7B58;
+
+/// Data table at `0x807C_7B59`, indexed by `d_multi_course_select_get_content_course_no`.
+const TBL_807C7B59: usize = 0x807C_7B59;
+
+/// Data table at `0x807C_7B6C`, indexed by `d_multi_course_select_get_content_course_no`.
+const TBL_807C7B6C: usize = 0x807C_7B6C;
+
+/// Data table at `0x807C_7B6D`, indexed by `d_multi_course_select_get_content_course_no`.
+const TBL_807C7B6D: usize = 0x807C_7B6D;
 
 /// `"Layout/MultiCourseSelectContents/MultiCourseSelectContents.arc"`
 const STR_LAYOUT_MULTICOURSESELECTCONTENTS_MULTICOURSESELECTCONTENTS_ARC: usize = 0x807D_BDD8;
@@ -175,9 +206,9 @@ pub unsafe fn fn_8062c5f0(screen: usize) {
     select.set_unk_504(0);
     for i in 0..11 {
         if platform::read_u8(save + i + 0xAE0) == 0 {
-            platform::write_u8(screen + i + 0x515, 0);
+            WmByteCell::at(screen + DMultiCourseSelect::OFFSET_UNK_515 + i).set_value(0);
         } else {
-            platform::write_u8(screen + i + 0x515, 1);
+            WmByteCell::at(screen + DMultiCourseSelect::OFFSET_UNK_515 + i).set_value(1);
             select.set_unk_504(select.unk_504() + 1);
         }
     }
@@ -211,7 +242,7 @@ pub unsafe fn fn_8062c650(screen: usize, start: i32) -> u32 {
     let mut left = 11 - start;
     if start < 11 {
         loop {
-            if platform::read_u8(screen + index as usize + 0x515) != 0 {
+            if WmByteCell::at(screen + Rec8062c650Screen::OFFSET_UNK_515 + index as usize).value() != 0 {
                 return 1;
             }
             index += 1;
@@ -514,12 +545,12 @@ pub unsafe fn d_multi_course_select_initialize_state_change_anime_end_wait(scree
     let select = DMultiCourseSelect::at(screen);
     let previous = select.unk_4f8();
     if previous >= 0 {
-        let pane = platform::read_u32(screen + previous as usize * 4 + 0x2DC) as usize;
+        let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + previous as usize * 4).value() as usize;
         RecDMultiCourseSelectInitializeStateChangeAnimeEndWaitPane::at(pane).set_unk_28c(3);
         abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x78, 1);
     }
     let cursor = select.unk_4f4();
-    let pane = platform::read_u32(screen + cursor as usize * 4 + 0x2DC) as usize;
+    let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + cursor as usize * 4).value() as usize;
     RecDMultiCourseSelectInitializeStateChangeAnimeEndWaitPane::at(pane).set_unk_28c(1);
 }
 
@@ -600,7 +631,7 @@ pub unsafe fn d_multi_course_select_execute_state_key_wait(screen: usize) {
                 vmethod1(screen + 0x32C, 0x18, crate::platform::rel(0x8082_63C8)); // StateID_PauseWait
             }
         } else if select.unk_500() == 10
-            && platform::read_i32(screen + cursor as usize * 0x10 + 0x440) == 10
+            && WmIntCell::at(screen + DMultiCourseSelect::OFFSET_UNK_440 + cursor as usize * 0x10).value() == 10
         {
             abi_call3!(SND_AUDIO_MGR_START_SYSTEM_SE, platform::read_u32(0x8042_A488), 0x7B, 1);
         } else {
@@ -719,7 +750,7 @@ pub unsafe fn d_multi_course_select_initialize_state_world_select_before_button_
     let select = DMultiCourseSelect::at(screen);
     select.set_unk_520(1);
     let cursor = select.unk_4f4() as usize;
-    let pane = platform::read_u32(screen + cursor * 4 + 0x2DC) as usize;
+    let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + cursor * 4).value() as usize;
     RecDMultiCourseSelectInitializeStateWorldSelectBeforeButtonReturnPane::at(pane).set_unk_28c(3);
 
     if select.unk_513() != 0 {
@@ -770,7 +801,7 @@ pub unsafe fn d_multi_course_select_initialize_state_world_select_before_button_
 pub unsafe fn d_multi_course_select_execute_state_world_select_before_button_return(screen: usize) {
     let select = DMultiCourseSelect::at(screen);
     let cursor = select.unk_4f4() as usize;
-    let pane = platform::read_u32(screen + cursor * 4 + 0x2DC) as usize;
+    let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + cursor * 4).value() as usize;
     if RecDMultiCourseSelectExecuteStateWorldSelectBeforeButtonReturnPane::at(pane).unk_293() == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 7) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 9) == 0
@@ -1133,7 +1164,7 @@ pub unsafe fn d_multi_course_select_initialize_state_next_page_before_button_ret
         abi_call3!(LYT_BASE_ANIME_START_SETUP, select.layout().addr(), 0x13, 0);
     }
     let previous = select.unk_4f8() as usize;
-    let pane = platform::read_u32(screen + previous * 4 + 0x2DC) as usize;
+    let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + previous * 4).value() as usize;
     RecDMultiCourseSelectInitializeStateNextPageBeforeButtonReturnPane::at(pane).set_unk_28c(3);
 }
 
@@ -1169,7 +1200,7 @@ pub unsafe fn d_multi_course_select_execute_state_next_page_before_button_return
     } else {
         cursor - 4
     };
-    let pane = platform::read_u32(screen + target as usize * 4 + 0x2DC) as usize;
+    let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + target as usize * 4).value() as usize;
     if RecDMultiCourseSelectExecuteStateNextPageBeforeButtonReturnPane::at(pane).unk_293() == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x14) == 0
         && abi_call2!(LYT_BASE_IS_ANIME, select.layout().addr(), 0x13) == 0
@@ -1347,7 +1378,7 @@ pub unsafe fn d_multi_course_select_execute_state_exit_anime_end_wait(screen: us
     }
     select.set_unk_50d(0);
     for i in 0..20usize {
-        let pane = platform::read_u32(screen + 0x2DC + i * 4) as usize;
+        let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + i * 4).value() as usize;
         RecDMultiCourseSelectExecuteStateExitAnimeEndWaitPane::at(pane).set_unk_291(0);
     }
 }
@@ -1375,7 +1406,7 @@ pub unsafe fn d_multi_course_select_execute_state_exit_anime_end_wait(screen: us
 /// # Confidence
 /// high - the body is a single table read.
 pub unsafe fn fn_8062ed60(_screen: usize, index: i32) -> u8 {
-    platform::read_u8(crate::platform::rel(0x807C_7AF0) + index as usize)
+    platform::read_u8(crate::platform::rel(TBL_807C7AF0) + index as usize)
 }
 
 /// Returns one byte from the two-dimensional course table.
@@ -1402,7 +1433,7 @@ pub unsafe fn fn_8062ed60(_screen: usize, index: i32) -> u8 {
 /// # Confidence
 /// high - the body is a single indexed table read.
 pub unsafe fn fn_8062ed70(_screen: usize, row: i32, column: i32) -> u8 {
-    platform::read_u8(crate::platform::rel(0x807C_7AFC) + (column + row * 10) as usize)
+    platform::read_u8(crate::platform::rel(TBL_807C7AFC) + (column + row * 10) as usize)
 }
 
 /// Returns one word of the `0x807C7A18` board-descriptor table.
@@ -1428,7 +1459,7 @@ pub unsafe fn fn_8062ed70(_screen: usize, row: i32, column: i32) -> u8 {
 /// # Confidence
 /// high - one `lwzx` and a return.
 pub unsafe fn fn_8062ba30(index: i32) -> u32 {
-    platform::read_u32(crate::platform::rel(0x807C_7A18) + index as usize * 4)
+    platform::read_u32(crate::platform::rel(TBL_807C7A18) + index as usize * 4)
 }
 
 /// Destroys one `0x8062b` screen object.
@@ -1697,7 +1728,7 @@ pub unsafe fn d_multi_course_select_initialize_state_disp_wait(this: usize) {
 pub unsafe fn fn_8062b5c0(screen: usize) -> u32 {
     let select = DMultiCourseSelect::at(screen);
     for index in 0..20usize {
-        if platform::read_u32(screen + 0x2DC + index * 4) == 0 {
+        if WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + index * 4).value() == 0 {
             return 0;
         }
     }
@@ -1716,7 +1747,7 @@ pub unsafe fn fn_8062b5c0(screen: usize) -> u32 {
         }
         let parent = screen + 0x208;
         for index in 0..20usize {
-            let pane = platform::read_u32(screen + 0x2DC + index * 4) as usize;
+            let pane = WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_2DC + index * 4).value() as usize;
             Rec8062b5c0Pane::at(pane).set_unk_f4(parent as u32);
         }
         select.set_unk_512(1);
@@ -1732,7 +1763,7 @@ pub unsafe fn fn_8062b5c0(screen: usize) -> u32 {
     let selector = platform::read_u32(0x8042_9F80);
     let bit_clear = selector & 0x20 == 0;
     let show = |offset: usize, visible: bool| {
-        let pane = platform::read_u32(screen + offset) as usize;
+        let pane = WmWordCell::at(screen + FBase::OFFSET_ID + offset).value() as usize;
         let flags = Rec8062b5c0Pane::at(pane).unk_bb();
         Rec8062b5c0Pane::at(pane).set_unk_bb((flags & 0xFE) | visible as u8);
     };
@@ -1767,9 +1798,8 @@ pub unsafe fn fn_8062b5c0(screen: usize) -> u32 {
     select.set_unk_50d(0);
     select.set_unk_510(0);
     for (index, offset) in [0x380usize, 0x384, 0x388, 0x38C].iter().enumerate() {
-        let pane = platform::read_u32(screen + offset) as usize;
-        platform::write_u32(
-            screen + 0x4E0 + index * 4,
+        let pane = WmWordCell::at(screen + FBase::OFFSET_ID + offset).value() as usize;
+        WmWordCell::at(screen + DMultiCourseSelect::OFFSET_UNK_4E0 + index * 4).set_value(
             Rec8062b5c0Pane::at(pane).unk_2c(),
         );
     }
@@ -1947,7 +1977,7 @@ pub unsafe fn fn_8062c360(this: usize, player: u32, entry: u32) {
     let renderer = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_40C + player as usize * 4).value() as usize;
     vmethod2(renderer, 0x28, 0, (first.as_mut_ptr() as *mut u32) as u32);
     let mut second = crate::platform::GuestLocal::new( platform::read_u32(crate::platform::rel(TABLE_B) + 4 + entry as usize * 4));
-    let renderer = platform::read_u32(this + player as usize * 4 + 0x40C) as usize;
+    let renderer = WmWordCell::at(this + DMultiCourseSelect::OFFSET_UNK_40C + player as usize * 4).value() as usize;
     vmethod2(renderer, 0x28, 2, (second.as_mut_ptr() as *mut u32) as u32);
 }
 
@@ -2172,7 +2202,7 @@ pub unsafe fn d_multi_course_select_finalize_state_arrow_on_stage_exit_anime_end
 pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
     let mut present = 0u32;
     for player in 0..4 {
-        let slot = platform::read_u32(crate::platform::rel(0x807C_7A00) + player * 4);
+        let slot = platform::read_u32(crate::platform::rel(TBL_807C7A00) + player * 4);
         let number = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, slot);
         let pane = ptr_at(this + slot as usize * 4 + 0x380);
         if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, number) == 0 {
@@ -2190,7 +2220,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
             .wrapping_add(present.wrapping_sub(1).wrapping_mul(16)) as usize;
         let mut entry = 0usize;
         for player in 0..4 {
-            let slot = platform::read_u32(crate::platform::rel(0x807C_7A00) + player * 4);
+            let slot = platform::read_u32(crate::platform::rel(TBL_807C7A00) + player * 4);
             let number = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, slot);
             if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, number) != 0 {
                 let source_index = platform::read_u32(row + entry * 4) as usize;
@@ -2337,12 +2367,12 @@ pub unsafe fn d_multi_course_select_finalize_state_disp_wait(screen: usize) {
     let save = platform::read_u32(0x8042_9F7C) as usize;
     let mut index = 0usize;
     while index < 4 {
-        let selector = platform::read_i32(crate::platform::rel(0x807C_7A00) + index * 4) as usize;
+        let selector = platform::read_i32(crate::platform::rel(TBL_807C7A00) + index * 4) as usize;
         // observed 0x8062d168: `lwzx r0,r31,r0` indexes the pane table with the
         // selector word, not with the loop counter.
-        let pane = platform::read_i32(crate::platform::rel(0x807C_7AE0) + selector * 4) as usize;
+        let pane = platform::read_i32(crate::platform::rel(TBL_807C7AE0) + selector * 4) as usize;
         let mut value = crate::platform::GuestLocal::new( platform::read_u32(save + selector * 4 + 0x3EC));
-        let field = platform::read_u32(screen + pane * 4 + 0x40C);
+        let field = WmWordCell::at(screen + RecDMultiCourseSelectFinalizeStateDispWaitScreen::OFFSET_UNK_40C + pane * 4).value();
         // unknown: 0x800B3BE0 binds the progress word to the entry field.
         crate::platform::in_frame(0x800B_3BE0, || crate::game::stage::count_decimal_digits_and_dispatch((value.as_mut_ptr() as *mut u32) as usize, field, 0));
         index += 1;
@@ -2569,11 +2599,11 @@ pub unsafe fn d_multi_course_select_get_content_course_no(this: usize, page: usi
     if mode == 0 {
         let offset = index.wrapping_mul(2) as usize;
         if platform::read_u32(0x8042_9F80) & 0x20 == 0 {
-            platform::write_u8(page, platform::read_u8(crate::platform::rel(0x807C_7B6C) + offset));
-            platform::write_u8(column, platform::read_u8(crate::platform::rel(0x807C_7B6D) + offset));
+            platform::write_u8(page, platform::read_u8(crate::platform::rel(TBL_807C7B6C) + offset));
+            platform::write_u8(column, platform::read_u8(crate::platform::rel(TBL_807C7B6D) + offset));
         } else {
-            platform::write_u8(page, platform::read_u8(crate::platform::rel(0x807C_7B58) + offset));
-            platform::write_u8(column, platform::read_u8(crate::platform::rel(0x807C_7B59) + offset));
+            platform::write_u8(page, platform::read_u8(crate::platform::rel(TBL_807C7B58) + offset));
+            platform::write_u8(column, platform::read_u8(crate::platform::rel(TBL_807C7B59) + offset));
         }
     } else if mode == 10 {
         let record = this + index as usize * 0x10;

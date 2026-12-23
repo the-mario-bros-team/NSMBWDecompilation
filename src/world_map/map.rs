@@ -6,8 +6,20 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::RecDaWmMapCreateMapActorsRecordPtr;
+use crate::game::layouts::RecDaWmMapCreateMapActorsOwnerPtr;
+use crate::game::layouts::Rec80774a60Record;
+use crate::game::layouts::Rec80774880Record;
+use crate::game::layouts::Rec80774880Committed;
 use crate::game::layouts::{DBaseActor, DCsvData, DInfo, DPnt, DWmMapModel, DaWmMap, DaWmPlayer, Rec80773bb0Player, WmMapModelAnim, WmNameList, WmPlayerUnk29c, WmPointLink, WmSpawnedActor, WmViewClipOwner};
 use super::engine::*;
+
+/// Data table at `0x807C_F3C0`, indexed by `fn_80774880`.
+const TBL_807CF3C0: usize = 0x807C_F3C0;
+
+/// Data table at `0x807C_F418`, indexed by `fn_80774a60`.
+const TBL_807CF418: usize = 0x807C_F418;
 
 /// `"Rstone"`
 const STR_RSTONE: usize = 0x8081_7248;
@@ -1190,10 +1202,10 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
     let mut index = 0usize;
     let mut length = 0u32;
     while index < 8 {
-        let name = platform::read_u32(crate::platform::rel(0x807C_F418) + index * 8) as usize;
+        let name = platform::read_u32(crate::platform::rel(TBL_807CF418) + index * 8) as usize;
         length = abi_call1!(STRLEN, name);
         let record = platform::read_u32(record_slot) as usize;
-        let offset = platform::read_u32(record + NODE_NAME);
+        let offset = WmWordCell::at(record + Rec80774a60Record::OFFSET_UNK_0 + NODE_NAME).value();
         let text = if offset != 0 {
             record + offset as usize
         } else {
@@ -1210,7 +1222,7 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
 
     let record = platform::read_u32(record_slot) as usize;
     let id_word = if record != 0 {
-        platform::read_u32(record + NODE_ID)
+        WmWordCell::at(record + Rec80774a60Record::OFFSET_UNK_0 + NODE_ID).value()
     } else {
         0
     };
@@ -1226,7 +1238,7 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
 
     let record = platform::read_u32(record_slot) as usize;
     let mut flags = 0u32;
-    let offset = platform::read_u32(record + NODE_NAME);
+    let offset = WmWordCell::at(record + Rec80774a60Record::OFFSET_UNK_0 + NODE_NAME).value();
     let text = if offset != 0 {
         record + offset as usize
     } else {
@@ -1247,7 +1259,7 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
         flags |= 0x1_0000;
     }
 
-    let profile = platform::read_u16(crate::platform::rel(0x807C_F418) + index * 8 + 4) as u32;
+    let profile = platform::read_u16(crate::platform::rel(TBL_807CF418) + index * 8 + 4) as u32;
     let spawn = abi_call5!(
         0x800F_2A00,
         profile,
@@ -1259,9 +1271,8 @@ pub unsafe fn fn_80774a60(owner: usize, record_slot: usize) -> u32 {
 
     let record = platform::read_u32(record_slot) as usize;
     if record != 0 {
-        platform::write_u32(
-            record + NODE_FLAGS,
-            platform::read_u32(record + NODE_FLAGS) & !NODE_FLAG_PENDING,
+        WmWordCell::at(record + Rec80774a60Record::OFFSET_UNK_0 + NODE_FLAGS).set_value(
+            WmWordCell::at(record + Rec80774a60Record::OFFSET_UNK_0 + NODE_FLAGS).value() & !NODE_FLAG_PENDING,
         );
     }
     spawn
@@ -1466,10 +1477,10 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     let mut index = 0usize;
     let mut length = 0u32;
     while index < 11 {
-        let name = platform::read_u32(crate::platform::rel(0x807C_F3C0) + index * 8) as usize;
+        let name = platform::read_u32(crate::platform::rel(TBL_807CF3C0) + index * 8) as usize;
         length = abi_call1!(STRLEN, name);
         let record = platform::read_u32(record_slot) as usize;
-        let offset = platform::read_u32(record + NODE_NAME);
+        let offset = WmWordCell::at(record + Rec80774880Record::OFFSET_UNK_0 + NODE_NAME).value();
         let text = if offset != 0 {
             record + offset as usize
         } else {
@@ -1485,14 +1496,14 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     }
 
     let record = platform::read_u32(record_slot) as usize;
-    let committed_offset = platform::read_u32(record + NODE_USER_DATA);
+    let committed_offset = WmWordCell::at(record + Rec80774880Record::OFFSET_UNK_0 + NODE_USER_DATA).value();
     let committed = if committed_offset != 0 {
         (record + committed_offset as usize) & 0xFFFF_FFFF
     } else {
         0
     };
     let id_word = if record != 0 {
-        platform::read_u32(record + NODE_ID)
+        WmWordCell::at(record + Rec80774880Record::OFFSET_UNK_0 + NODE_ID).value()
     } else {
         0
     };
@@ -1503,7 +1514,7 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     abi_call3!(DA_WM_MAP_GET_NODE_POS_BY_INDEX, this, id_word, position.as_mut_ptr() as u32);
 
-    let committed_name_offset = platform::read_u32(committed + NODE_NAME);
+    let committed_name_offset = WmWordCell::at(committed + Rec80774880Committed::OFFSET_UNK_0 + NODE_NAME).value();
     let committed_name = if committed_name_offset != 0 {
         committed + committed_name_offset as usize
     } else {
@@ -1514,7 +1525,7 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     // observed: `rlwinm r5,r3,0,24,31` then `rlwimi r5,r30,8,16,23`.
     let flags = ((variant & 0xFF) << 8) | (resource & 0xFF);
 
-    let profile = platform::read_u16(crate::platform::rel(0x807C_F3C0) + index * 8 + 4) as u32;
+    let profile = platform::read_u16(crate::platform::rel(TBL_807CF3C0) + index * 8 + 4) as u32;
     let spawn = abi_call5!(
         0x800F_2A00,
         profile,
@@ -1527,7 +1538,7 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
     if spawn != 0 {
         let record = platform::read_u32(record_slot) as usize;
         let id_word = if record != 0 {
-            platform::read_u32(record + NODE_ID)
+            WmWordCell::at(record + Rec80774880Record::OFFSET_UNK_0 + NODE_ID).value()
         } else {
             0
         };
@@ -1536,9 +1547,8 @@ pub unsafe fn fn_80774880(this: usize, record_slot: usize, variant: u32) -> u32 
 
     let record = platform::read_u32(record_slot) as usize;
     if record != 0 {
-        platform::write_u32(
-            record + NODE_FLAGS,
-            platform::read_u32(record + NODE_FLAGS) & !NODE_FLAG_PENDING,
+        WmWordCell::at(record + Rec80774880Record::OFFSET_UNK_0 + NODE_FLAGS).set_value(
+            WmWordCell::at(record + Rec80774880Record::OFFSET_UNK_0 + NODE_FLAGS).value() & !NODE_FLAG_PENDING,
         );
     }
 
@@ -1734,13 +1744,13 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
         }
         let mut record = crate::platform::GuestLocal::new( abi_call2!(RES_MDL_GET_RES_NODE_8023B2A0, (list.as_ptr() as *const u32) as u32, index));
         let record_ptr = *record as usize;
-        let owner = platform::read_u32(record_ptr + NODE_USER_DATA);
+        let owner = WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_USER_DATA).value();
         let owner_ptr = if owner != 0 {
             record_ptr + owner as usize
         } else {
             0
         };
-        let name_offset = platform::read_u32(record_ptr + NODE_NAME);
+        let name_offset = WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_NAME).value();
         let name = if name_offset != 0 {
             record_ptr + name_offset as usize
         } else {
@@ -1754,9 +1764,8 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
         let mut spawned: u32 = 0;
         if first == 0x4B {
             if *record != 0 {
-                platform::write_u32(
-                    record_ptr + NODE_FLAGS,
-                    platform::read_u32(record_ptr + NODE_FLAGS) & !NODE_FLAG_PENDING,
+                WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_FLAGS).set_value(
+                    WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_FLAGS).value() & !NODE_FLAG_PENDING,
                 );
             }
         } else if first == 0x46 {
@@ -1798,9 +1807,8 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                 );
             }
             if *record != 0 {
-                platform::write_u32(
-                    record_ptr + NODE_FLAGS,
-                    platform::read_u32(record_ptr + NODE_FLAGS) & !NODE_FLAG_PENDING,
+                WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_FLAGS).set_value(
+                    WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_FLAGS).value() & !NODE_FLAG_PENDING,
                 );
             }
         } else {
@@ -1885,9 +1893,8 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                         }
                     }
                     if *record != 0 {
-                        platform::write_u32(
-                            record_ptr + NODE_FLAGS,
-                            platform::read_u32(record_ptr + NODE_FLAGS) & !NODE_FLAG_PENDING,
+                        WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_FLAGS).set_value(
+                            WmWordCell::at(record_ptr + RecDaWmMapCreateMapActorsRecordPtr::OFFSET_UNK_0 + NODE_FLAGS).value() & !NODE_FLAG_PENDING,
                         );
                     }
                     handled = true;
@@ -1897,7 +1904,7 @@ pub unsafe fn da_wm_map_create_map_actors(this: usize) {
                 if owner_ptr == 0 {
                     crate::platform::in_frame(crate::platform::rel(0x8077_4A60u32), || fn_80774a60(this, (record.as_mut_ptr() as *mut u32) as usize));
                 } else {
-                    let sub_offset = platform::read_u32(owner_ptr + NODE_NAME);
+                    let sub_offset = WmWordCell::at(owner_ptr + RecDaWmMapCreateMapActorsOwnerPtr::OFFSET_UNK_0 + NODE_NAME).value();
                     let sub = if sub_offset != 0 {
                         owner_ptr + sub_offset as usize
                     } else {

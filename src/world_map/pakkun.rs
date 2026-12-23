@@ -15,6 +15,12 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DaWmPakkun, FBase, Rec80793bc0Node};
 use super::engine::*;
 
+/// Data table at `0x807C_FF90`, indexed by `da_wm_pakkun_create_model`.
+const TBL_807CFF90: usize = 0x807C_FF90;
+
+/// Data table at `0x8081_B2EC`, indexed by `da_wm_pakkun_create_model`.
+const TBL_8081B2EC: usize = 0x8081_B2EC;
+
 /// `"pakkun_walk"`
 const STR_PAKKUN_WALK: usize = 0x8081_B318;
 /// `"g3d/pakkun_walk.brres"`
@@ -177,7 +183,7 @@ pub unsafe fn da_wm_pakkun_create_model(this: usize) {
         let mut clip = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x864,
-            platform::read_u32(crate::platform::rel(0x8081_B2EC) + index * 4) // observed: pane names
+            platform::read_u32(crate::platform::rel(TBL_8081B2EC) + index * 4) // observed: pane names
         ));
         let mut pair = crate::platform::GuestLocal::new( [*model, *clip]);
         abi_call5!(
@@ -189,7 +195,7 @@ pub unsafe fn da_wm_pakkun_create_model(this: usize) {
             0
         );
         WmByteCell::at(this + DaWmPakkun::OFFSET_UNK_780 + index * 0x38).set_value(
-            platform::read_u32(crate::platform::rel(0x807C_FF90) + index * 4) as u8,
+            platform::read_u32(crate::platform::rel(TBL_807CFF90) + index * 4) as u8,
         );
         call_f32_u32(
             BANM_SET_RATE,

@@ -12,8 +12,22 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
+use crate::game::layouts::Rec80630bf0Entry;
 use crate::game::layouts::{DMultiCourseSelectContents, FBase, MultiCourseSelectContentsUnk288, RecDMultiCourseSelectContentsInitializeStateClearAnimeEndWaitThis};
 use super::engine::*;
+
+/// Data table at `0x807C_7BA8`, indexed by `fn_80630660`.
+const TBL_807C7BA8: usize = 0x807C_7BA8;
+
+/// Data table at `0x807C_7BF0`, indexed by `fn_806306c0`.
+const TBL_807C7BF0: usize = 0x807C_7BF0;
+
+/// Data table at `0x807D_D420`, indexed by `fn_80630800`.
+const TBL_807DD420: usize = 0x807D_D420;
+
+/// Data table at `0x807D_D5D8`, indexed by `fn_80630820`.
+const TBL_807DD5D8: usize = 0x807D_D5D8;
 
 /// `"MultiCourseSelectContents_03.brlyt"`
 const STR_MULTICOURSESELECTCONTENTS_03_BRLYT: usize = 0x807D_CFB0;
@@ -331,7 +345,7 @@ pub unsafe fn fn_80630660(this: usize, index: i32) -> u32 {
     if (index as u32).wrapping_sub(0x17) < 2 && contents.unk_29c() == 8 {
         return 0x2F;
     }
-    platform::read_u32(crate::platform::rel(0x807C_7BA8) + ((index - 0x14) as usize) * 4)
+    platform::read_u32(crate::platform::rel(TBL_807C7BA8) + ((index - 0x14) as usize) * 4)
 }
 
 /// Refreshes the preview panes for the currently selected course.
@@ -372,7 +386,7 @@ pub unsafe fn fn_806306c0(this: usize) {
     }
     // observed 0x806306fc: r4 is the table word itself; the else arm forwards it
     // unchanged to 0x80630660 (which subtracts 0x14), not the course index.
-    let kind = platform::read_i32(crate::platform::rel(0x807C_7BF0) + index as usize * 4);
+    let kind = platform::read_i32(crate::platform::rel(TBL_807C7BF0) + index as usize * 4);
     if kind < 0x14 {
         pane_selected(contents.unk_274() as usize, true);
         pane_selected(contents.unk_268() as usize, false);
@@ -422,7 +436,7 @@ pub unsafe fn fn_806306c0(this: usize) {
 /// medium - the address arithmetic is literal; the exact table extent is
 /// `// unknown:`.
 pub unsafe fn fn_80630800(_this: usize, row: i32, column: i32) -> u32 {
-    platform::read_u32(crate::platform::rel(0x807D_D420) + (row * 10 + column) as usize * 4)
+    platform::read_u32(crate::platform::rel(TBL_807DD420) + (row * 10 + column) as usize * 4)
 }
 
 /// Clears the pending cursor sound/effect latch at `+0x2A4`.
@@ -1020,7 +1034,7 @@ pub unsafe fn fn_80630820(this: usize) {
     } else {
         // observed: pointer table 0x807DD5D8; entries 5 and 6 are NULL, hence
         // the `course < 5` gate in `special`.
-        let name = platform::read_u32(crate::platform::rel(0x807D_D5D8) + course as usize * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_807DD5D8) + course as usize * 4);
         pane_selected(contents.unk_260() as usize, true);
         abi_call3!(STRNCAT, path.as_mut_ptr() as u32, name, 99u32);
     }
@@ -1189,8 +1203,8 @@ pub unsafe fn fn_80630bf0(this: usize) -> u32 {
 
     if column != 0 {
         let entry = table + index as usize * 8;
-        let next = platform::read_u8(entry + link) as i32;
-        let wanted = platform::read_u8(entry + key);
+        let next = WmByteCell::at(entry + Rec80630bf0Entry::OFFSET_UNK_0 + link).value() as i32;
+        let wanted = WmByteCell::at(entry + Rec80630bf0Entry::OFFSET_UNK_0 + key).value();
 
         // observed: the scan starts at the first of the ten entries and walks
         // +8 per step inside the row; a miss leaves `next * 10 + 10`.

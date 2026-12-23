@@ -14,6 +14,9 @@ use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DCourseSelectManager, DWCamera, DWmDemoActor, DaWmPlayer, FBase, Rec807be750Row, Rec807bea40State, Rec807bef60Frame, Rec807bf760Offset, Rec807bffa0Area, Rec807c0600Pad, Rec807c0a80Record, Rec807c1130Display, RetFManagerSearchBaseById, SceneA18C, WCameraUnk71c, WmPlayerUnk29c};
 use super::engine::*;
 
+/// Data table at `0x8082_152C`, indexed by `fn_807c09b0`.
+const TBL_8082152C: usize = 0x8082_152C;
+
 
 /// Constructs the object registered at `0x8042A284` (the player class).
 ///
@@ -2134,7 +2137,7 @@ pub unsafe fn fn_807c09b0(_unused: u32, id: u32) -> u32 {
     // (`lwz r0,0x1538(r31)` sits at the loop condition).
     let mut slot = 0usize;
     while slot < platform::read_u32(crate::platform::rel(0x8082_1538)) as usize {
-        let candidate = platform::read_u32(crate::platform::rel(0x8082_152C) + slot * 4);
+        let candidate = platform::read_u32(crate::platform::rel(TBL_8082152C) + slot * 4);
         if abi_call3!(0x802E_1BD0, name, candidate, 4) == 0 {
             let token = abi_call1!(D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME, candidate);
             if abi_call2!(D_WM_LIB_IS_COURSE_OPENED, platform::read_u8(0x8042_A24D), token) == 0 {

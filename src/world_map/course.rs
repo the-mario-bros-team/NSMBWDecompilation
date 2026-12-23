@@ -14,6 +14,12 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DCsSeqMng, DInfo, DWmActor, DWmDemoActor, DaWmCourse, FBase, Rec80761260Door, Rec807616e0Manager, Ret800F9BE0};
 use super::engine::*;
 
+/// Data table at `0x807C_EDC4`, indexed by `da_wm_course_create_model`.
+const TBL_807CEDC4: usize = 0x807C_EDC4;
+
+/// Data table at `0x8081_5070`, indexed by `da_wm_course_create_model`.
+const TBL_80815070: usize = 0x8081_5070;
+
 /// `"cobCourse"`
 const STR_COBCOURSE: usize = 0x8081_5090;
 /// `"g3d/model.brres"`
@@ -224,7 +230,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
         let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
             RES_FILE_GET_RES_ANM_CLR,
             door + 0x1A4,
-            platform::read_u32(crate::platform::rel(0x8081_5070) + index * 4)
+            platform::read_u32(crate::platform::rel(TBL_80815070) + index * 4)
         )]);
         let mut part_copy = crate::platform::GuestLocal::new( [part]);
         abi_call6!(
@@ -251,7 +257,7 @@ pub unsafe fn da_wm_course_create_model(door: usize) {
         abi_call3!(
             ANM_MAT_CLR_SET_PLAY_MODE,
             slot as u32,
-            platform::read_u32(crate::platform::rel(0x807C_EDC4) + index * 4),
+            platform::read_u32(crate::platform::rel(TBL_807CEDC4) + index * 4),
             0
         );
     }

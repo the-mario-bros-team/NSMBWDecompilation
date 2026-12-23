@@ -1,0 +1,12 @@
+{
+  "name": "Rec807980f0Ability",
+  "fields": [
+    {
+      "offset": 636,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_27c",
+      "note": "array; elements are read through WmByteCell"
+    }
+  ]
+}

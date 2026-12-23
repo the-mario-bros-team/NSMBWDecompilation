@@ -15,6 +15,12 @@ use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmToride, FBase};
 
+/// Data table at `0x807C_F8F8`, indexed by `da_wm_toride_create_model`.
+const TBL_807CF8F8: usize = 0x807C_F8F8;
+
+/// Data table at `0x8081_8B10`, indexed by `da_wm_toride_create_model`.
+const TBL_80818B10: usize = 0x8081_8B10;
+
 /// `"cobToride"`
 const STR_COBTORIDE: usize = 0x8081_8B30;
 /// `"g3d/model.brres"`
@@ -213,7 +219,7 @@ pub unsafe fn da_wm_toride_create_model(actor: usize) {
         0
     );
     for index in 0..4usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_8B10) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_80818B10) + index * 4);
         let mut binding = crate::platform::GuestLocal::new( root_pane);
         let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, actor + 0x1A4, name));
         let slot = actor + 0x1B4 + index * 0x38;
@@ -226,7 +232,7 @@ pub unsafe fn da_wm_toride_create_model(actor: usize) {
             0
         );
         WmByteCell::at(actor + DaWmToride::OFFSET_UNK_1E8 + index * 0x38).set_value(
-            platform::read_u32(crate::platform::rel(0x807C_F8F8) + index * 4) as u8,
+            platform::read_u32(crate::platform::rel(TBL_807CF8F8) + index * 4) as u8,
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F908)), slot as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F908)), slot as u32);

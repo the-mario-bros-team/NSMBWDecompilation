@@ -15,6 +15,27 @@ use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DInfo, DWmDemoActor, DaWmPakkunHead, FBase};
 use super::engine::*;
 
+/// Data table at `0x807D_0038`, indexed by `fn_807948a0`.
+const TBL_807D0038: usize = 0x807D_0038;
+
+/// Data table at `0x807D_004C`, indexed by `da_wm_pakkun_head_create_model`.
+const TBL_807D004C: usize = 0x807D_004C;
+
+/// Data table at `0x8081_B4D4`, indexed by `fn_807948a0`.
+const TBL_8081B4D4: usize = 0x8081_B4D4;
+
+/// Data table at `0x8081_B504`, indexed by `fn_807948a0`.
+const TBL_8081B504: usize = 0x8081_B504;
+
+/// Data table at `0x8081_B564`, indexed by `da_wm_pakkun_head_create_model`.
+const TBL_8081B564: usize = 0x8081_B564;
+
+/// Data table at `0x8081_B584`, indexed by `da_wm_pakkun_head_create_model`.
+const TBL_8081B584: usize = 0x8081_B584;
+
+/// Data table at `0x8081_B5BC`, indexed by `fn_80794630`.
+const TBL_8081B5BC: usize = 0x8081_B5BC;
+
 /// `"cobTsuta"`
 const STR_COBTSUTA: usize = 0x8081_B5A0;
 /// `"g3d/model.brres"`
@@ -211,7 +232,7 @@ pub unsafe fn da_wm_pakkun_head_create_model(this: usize) {
         let mut clip = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A8,
-            platform::read_u32(crate::platform::rel(0x8081_B564) + index * 4)
+            platform::read_u32(crate::platform::rel(TBL_8081B564) + index * 4)
         ));
         let mut pair = crate::platform::GuestLocal::new( [*model, *clip]);
         abi_call5!(
@@ -223,7 +244,7 @@ pub unsafe fn da_wm_pakkun_head_create_model(this: usize) {
             0
         );
         WmByteCell::at(this + DaWmPakkunHead::OFFSET_UNK_260 + index * 0x38).set_value(
-            platform::read_u32(crate::platform::rel(0x807D_004C) + index * 4) as u8,
+            platform::read_u32(crate::platform::rel(TBL_807D004C) + index * 4) as u8,
         );
         call_f32_u32(
             BANM_SET_RATE,
@@ -235,7 +256,7 @@ pub unsafe fn da_wm_pakkun_head_create_model(this: usize) {
             platform::read_f32(crate::platform::rel(0x807D_0058)),
             animation as u32,
         );
-        let body = platform::read_u32(crate::platform::rel(0x8081_B584) + index * 4);
+        let body = platform::read_u32(crate::platform::rel(TBL_8081B584) + index * 4);
         if body != 0 {
             abi_call1!(DS_CHR_LIB_RELEASE_ANIM, animation);
             abi_call4!(DS_CHR_LIB_BIND_ANIM_TO_NODE, pakkun_head.model_addr(), animation, body, 1);
@@ -465,7 +486,7 @@ pub unsafe fn fn_80794630(this: usize) {
     abi_call3!(
         DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
-        platform::read_u32(crate::platform::rel(0x8081_B5BC) + index * 4), // unknown: name pointer
+        platform::read_u32(crate::platform::rel(TBL_8081B5BC) + index * 4), // unknown: name pointer
         this + 0xAC
     );
     let base = crate::platform::rel(0x8081_B4F0) + index * 0x1C;
@@ -512,11 +533,11 @@ pub unsafe fn fn_807948a0(actor: usize) {
     let variant = (fbase.params() & 0xFF) as usize;
     let name = abi_call1!(
         D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME,
-        platform::read_u32(crate::platform::rel(0x8081_B4D4) + variant * 4)
+        platform::read_u32(crate::platform::rel(TBL_8081B4D4) + variant * 4)
     );
     let board = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(board);
-    let per_player = platform::read_u8(crate::platform::rel(0x807D_0038) + variant) != 0;
+    let per_player = platform::read_u8(crate::platform::rel(TBL_807D0038) + variant) != 0;
     pakkun_head.set_unk_344((0) as i32);
     let key = info.unk_44();
     let player = platform::read_u8(0x8042_A24D) as u32;
@@ -526,7 +547,7 @@ pub unsafe fn fn_807948a0(actor: usize) {
         abi_call3!(D_WM_LIB_IS_COURSE_FIRST_URA_CLEAR, player, name, key) != 0
     };
     if hit {
-        let count = platform::read_u16(crate::platform::rel(0x8081_B504) + variant * 0x1C) as i16 as i32;
+        let count = platform::read_u16(crate::platform::rel(TBL_8081B504) + variant * 0x1C) as i16 as i32;
         pakkun_head.set_unk_330(count);
         pakkun_head.set_unk_344((1) as i32);
     }
@@ -820,14 +841,14 @@ pub unsafe fn fn_807946d0(this: usize) {
     let variant = (fbase.params() & 0xFF) as usize;
     let name = abi_call1!(
         D_WM_LIB_GET_COURSE_NO_FROM_POINT_NAME,
-        platform::read_u32(crate::platform::rel(0x8081_B4D4) + variant * 4)
+        platform::read_u32(crate::platform::rel(TBL_8081B4D4) + variant * 4)
     );
     let mut ramp = platform::read_f32(crate::platform::rel(0x807D_0058));
     let mut growth = ramp;
     let board = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(board);
     let player = platform::read_u8(0x8042_A24D) as u32;
-    let kind = platform::read_u8(crate::platform::rel(0x807D_0038) + variant);
+    let kind = platform::read_u8(crate::platform::rel(TBL_807D0038) + variant);
     if kind == 1 {
         if abi_call2!(D_WM_LIB_IS_COURSE_OMOTE_CLEAR, player, name) != 0
             && abi_call3!(D_WM_LIB_IS_COURSE_FIRST_OMOTE_CLEAR, player, name, info.unk_44()) == 0
