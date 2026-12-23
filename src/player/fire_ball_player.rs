@@ -18,6 +18,7 @@ use crate::game::worldmap::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8011A680` at `0x8011A680` (300 bytes)
+/// - Symbol: `daFireBall_Player_c::initialize()`
 /// - Evidence: `work/ghidra/main-gb/export/8011a680_FUN_8011a680.c`
 ///
 /// # Arguments
@@ -97,6 +98,7 @@ pub unsafe fn wm_fireball_hit_update(actor: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011AD90` at `0x8011AD90` (144 bytes)
+/// - Symbol: `daFireBall_Player_c::killcheck_Bg()`
 /// - Evidence: `work/ghidra/main-gb/export/8011ad90_FUN_8011ad90.c`
 ///
 /// # Arguments
@@ -142,6 +144,7 @@ pub unsafe fn fn_8011ad90(object: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011AE20` at `0x8011AE20` (88 bytes)
+/// - Symbol: `daFireBall_Player_c::killcheck_Ride()`
 /// - Evidence: `work/ghidra/main-gb/export/8011ae20_FUN_8011ae20.c`
 ///
 /// # Arguments
@@ -171,6 +174,7 @@ pub unsafe fn fn_8011ae20(object: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011AE80` at `0x8011AE80` (12 bytes)
+/// - Symbol: `daFireBall_Player_c::boundCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/8011ae80_FUN_8011ae80.c`
 ///
 /// # Arguments
@@ -195,6 +199,7 @@ pub unsafe fn fn_8011ae80(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011AF20` at `0x8011AF20` (76 bytes)
+/// - Symbol: `daFireBall_Player_c::isFireBallEnable(int, daFireBall_Player_c::CreateKind_e)`
 /// - Evidence: `work/ghidra/main-gb/export/8011af20_FUN_8011af20.c`
 ///
 /// # Arguments
@@ -229,6 +234,7 @@ pub unsafe fn fn_8011af20(index: usize, mode: i32) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011B1B0` at `0x8011B1B0` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<daFireBall_Player_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/8011b1b0_FUN_8011b1b0.c`
 ///
 /// # Arguments
@@ -261,6 +267,7 @@ pub unsafe fn fn_8011b1b0(entry: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011B3E0` at `0x8011B3E0` (136 bytes)
+/// - Symbol: `sFStateID_c<daFireBall_Player_c>::isSameName(const char*) const`
 /// - Evidence: `work/ghidra/main-gb/export/8011b3e0_FUN_8011b3e0.c`
 ///
 /// # Arguments
@@ -293,6 +300,7 @@ pub unsafe fn fn_8011b3e0(object: usize, name: u32) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011B4A0` at `0x8011B4A0` (48 bytes)
+/// - Symbol: `sFStateID_c<daFireBall_Player_c>::executeState(daFireBall_Player_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/8011b4a0_FUN_8011b4a0.c`
 ///
 /// # Arguments
@@ -318,6 +326,7 @@ pub unsafe fn fn_8011b4a0(a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011B4D0` at `0x8011B4D0` (48 bytes)
+/// - Symbol: `sFStateID_c<daFireBall_Player_c>::finalizeState(daFireBall_Player_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/8011b4d0_FUN_8011b4d0.c`
 ///
 /// # Arguments
@@ -343,6 +352,7 @@ pub unsafe fn fn_8011b4d0(a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011B300` at `0x8011B300` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<daFireBall_Player_c>::superID() const`
 /// - Evidence: `work/ghidra/main-gb/export/8011b300_FUN_8011b300.c`
 ///
 /// # Arguments
@@ -382,6 +392,7 @@ pub unsafe fn fn_8011b300(object: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011A800` at `0x8011A800` (176 bytes)
+/// - Symbol: `daFireBall_Player_c::checkInitVanish()`
 /// - Evidence: `work/ghidra/main-gb/export/8011a800_FUN_8011a800.c`
 ///
 /// # Arguments
@@ -434,6 +445,7 @@ pub unsafe fn fn_8011a800(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011A8B0` at `0x8011A8B0` (180 bytes)
+/// - Symbol: `daFireBall_Player_c::checkInitLine(float&)`
 /// - Evidence: `work/ghidra/main-gb/export/8011a8b0_FUN_8011a8b0.c`
 ///
 /// # Arguments
@@ -484,6 +496,7 @@ pub unsafe fn fn_8011a8b0(object: usize, out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011AA50` at `0x8011AA50` (248 bytes)
+/// - Symbol: `daFireBall_Player_c::fireball_collcheck(dCc_c*, dCc_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8011aa50_FUN_8011aa50.c`
 ///
 /// # Arguments
@@ -550,6 +563,7 @@ pub unsafe fn fn_8011aa50(object: usize, event: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8011AE90` at `0x8011AE90` (132 bytes)
+/// - Symbol: `daFireBall_Player_c::setSakaSpeed(unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8011ae90_FUN_8011ae90.c`
 ///
 /// # Arguments

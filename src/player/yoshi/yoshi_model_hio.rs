@@ -16,6 +16,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DEA0` at `0x8005DEA0` (48 bytes)
+/// - Symbol: `dYoshiModel_HIO_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/8005dea0_FUN_8005dea0.c`
 ///
 /// # Arguments
@@ -46,6 +47,7 @@ pub unsafe fn fn_8005dea0(record: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005DED0` at `0x8005DED0` (36 bytes)
+/// - Symbol: `dYoshiModel_HIO_c::resetParam()`
 /// - Evidence: `work/ghidra/main-gb/export/8005ded0_FUN_8005ded0.c`
 ///
 /// # Arguments

@@ -28,6 +28,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_800661c0` at `0x800661C0` (84 bytes)
+/// - Symbol: `dActorGroupIdMng_c::process(sMapActorData*, int, unsigned char, int)`
 /// - Evidence: `work/ghidra/main-gb/export/800661c0_FUN_800661c0.c`
 /// - observed: the body ends on `b 0x80066120` at `0x80066210`, exactly 84
 ///   bytes in. The `blr` at `0x80066214` is unreachable and is not part of the

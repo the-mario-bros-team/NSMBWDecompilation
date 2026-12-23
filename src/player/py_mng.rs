@@ -21,6 +21,7 @@ use crate::game::player::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_8005E9A0` at `0x8005E9A0` (184 bytes)
+/// - Symbol: `daPyMng_c::createYoshi(mVec3_c&, int, dAcPy_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8005e9a0_FUN_8005e9a0.c`
 ///
 /// # Arguments
@@ -84,6 +85,7 @@ pub unsafe fn fn_8005e9a0(object: usize, mode: u32, source: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005EA60` at `0x8005EA60` (164 bytes)
+/// - Symbol: `daPyMng_c::initGame()`
 /// - Evidence: `work/ghidra/main-gb/export/8005ea60_FUN_8005ea60.c`
 ///
 /// # Arguments
@@ -143,6 +145,7 @@ pub unsafe fn fn_8005ea60() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005ECE0` at `0x8005ECE0` (164 bytes)
+/// - Symbol: `daPyMng_c::setDefaultParam()`
 /// - Evidence: `work/ghidra/main-gb/export/8005ece0_FUN_8005ece0.c`
 ///
 /// # Arguments
@@ -202,6 +205,7 @@ pub unsafe fn fn_8005ece0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005EEE0` at `0x8005EEE0` (100 bytes)
+/// - Symbol: `daPyMng_c::create(int, mVec3_c*, int, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005eee0_FUN_8005eee0.c`
 ///
 /// # Arguments
@@ -242,6 +246,7 @@ pub unsafe fn fn_8005eee0(index: u32, arg2: u32, arg3: u32, arg4: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F880` at `0x8005F880` (60 bytes)
+/// - Symbol: `daPyMng_c::isPlayerPauseEnable(signed char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005f880_FUN_8005f880.c`
 ///
 /// # Arguments
@@ -282,6 +287,7 @@ pub unsafe fn fn_8005f880(bit: u8) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F8C0` at `0x8005F8C0` (56 bytes)
+/// - Symbol: `daPyMng_c::setPlayer(int, dAcPy_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8005f8c0_FUN_8005f8c0.c`
 ///
 /// # Arguments
@@ -317,6 +323,7 @@ pub unsafe fn fn_8005f8c0(index: usize, source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F900` at `0x8005F900` (20 bytes)
+/// - Symbol: `daPyMng_c::getPlayer(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005f900_FUN_8005f900.c`
 ///
 /// # Arguments
@@ -348,6 +355,7 @@ pub unsafe fn fn_8005f900(index: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F920` at `0x8005F920` (100 bytes)
+/// - Symbol: `daPyMng_c::decideCtrlPlrNo()`
 /// - Evidence: `work/ghidra/main-gb/export/8005f920_FUN_8005f920.c`
 ///
 /// # Arguments
@@ -395,6 +403,7 @@ pub unsafe fn fn_8005f920() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F990` at `0x8005F990` (100 bytes)
+/// - Symbol: `daPyMng_c::setYoshi(daPlBase_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8005f990_FUN_8005f990.c`
 ///
 /// # Arguments
@@ -440,6 +449,7 @@ pub unsafe fn fn_8005f990(source: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FA00` at `0x8005FA00` (88 bytes)
+/// - Symbol: `daPyMng_c::releaseYoshi(daPlBase_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fa00_FUN_8005fa00.c`
 ///
 /// # Arguments
@@ -481,6 +491,7 @@ pub unsafe fn fn_8005fa00(source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FA60` at `0x8005FA60` (156 bytes)
+/// - Symbol: `daPyMng_c::getYoshi(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fa60_FUN_8005fa60.c`
 ///
 /// # Arguments
@@ -527,6 +538,7 @@ pub unsafe fn fn_8005fa60(id: u8) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FB00` at `0x8005FB00` (108 bytes)
+/// - Symbol: `daPyMng_c::getYoshiNum()`
 /// - Evidence: `work/ghidra/main-gb/export/8005fb00_FUN_8005fb00.c`
 ///
 /// # Arguments
@@ -564,6 +576,7 @@ pub unsafe fn fn_8005fb00() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FB70` at `0x8005FB70` (20 bytes)
+/// - Symbol: `daPyMng_c::getYoshiDirectP(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fb70_FUN_8005fb70.c`
 ///
 /// # Arguments
@@ -596,6 +609,7 @@ pub unsafe fn fn_8005fb70(index: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FB90` at `0x8005FB90` (80 bytes)
+/// - Symbol: `daPyMng_c::getCtrlPlayer(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fb90_FUN_8005fb90.c`
 ///
 /// # Arguments
@@ -637,6 +651,7 @@ pub unsafe fn fn_8005fb90(index: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FBE0` at `0x8005FBE0` (64 bytes)
+/// - Symbol: `daPyMng_c::getCourseInPlayerModelType(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fbe0_FUN_8005fbe0.c`
 ///
 /// # Arguments
@@ -671,6 +686,7 @@ pub unsafe fn fn_8005fbe0(index: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FC20` at `0x8005FC20` (28 bytes)
+/// - Symbol: `daPyMng_c::setCarryOverYoshiInfo(unsigned char, unsigned char, int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fc20_FUN_8005fc20.c`
 ///
 /// # Arguments
@@ -702,6 +718,7 @@ pub unsafe fn fn_8005fc20(index: u32, value: u8, word: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FC40` at `0x8005FC40` (12 bytes)
+/// - Symbol: `daPyMng_c::getYoshiColor(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fc40_FUN_8005fc40.c`
 ///
 /// # Arguments
@@ -730,6 +747,7 @@ pub unsafe fn fn_8005fc40(index: u32) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FC50` at `0x8005FC50` (20 bytes)
+/// - Symbol: `daPyMng_c::getYoshiFruit(unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fc50_FUN_8005fc50.c`
 ///
 /// # Arguments
@@ -759,6 +777,7 @@ pub unsafe fn fn_8005fc50(index: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FC70` at `0x8005FC70` (168 bytes)
+/// - Symbol: `daPyMng_c::getActScrollInfo()`
 /// - Evidence: `work/ghidra/main-gb/export/8005fc70_FUN_8005fc70.c`
 ///
 /// # Arguments
@@ -808,6 +827,7 @@ pub unsafe fn fn_8005fc70() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FD20` at `0x8005FD20` (140 bytes)
+/// - Symbol: `daPyMng_c::getScrollNum()`
 /// - Evidence: `work/ghidra/main-gb/export/8005fd20_FUN_8005fd20.c`
 ///
 /// # Arguments
@@ -848,6 +868,7 @@ pub unsafe fn fn_8005fd20() -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FEB0` at `0x8005FEB0` (24 bytes)
+/// - Symbol: `daPyMng_c::addNum()`
 /// - Evidence: `work/ghidra/main-gb/export/8005feb0_FUN_8005feb0.c`
 ///
 /// # Arguments
@@ -880,6 +901,7 @@ pub unsafe fn fn_8005feb0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FED0` at `0x8005FED0` (24 bytes)
+/// - Symbol: `daPyMng_c::decNum()`
 /// - Evidence: `work/ghidra/main-gb/export/8005fed0_FUN_8005fed0.c`
 ///
 /// # Arguments
@@ -916,6 +938,7 @@ pub unsafe fn fn_8005fed0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FEF0` at `0x8005FEF0` (184 bytes)
+/// - Symbol: `daPyMng_c::getNumInGame()`
 /// - Evidence: `work/ghidra/main-gb/export/8005fef0_FUN_8005fef0.c`
 ///
 /// # Arguments
@@ -957,6 +980,7 @@ pub unsafe fn fn_8005fef0() -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FFB0` at `0x8005FFB0` (88 bytes)
+/// - Symbol: `daPyMng_c::getEntryNum()`
 /// - Evidence: `work/ghidra/main-gb/export/8005ffb0_FUN_8005ffb0.c`
 ///
 /// # Arguments
@@ -997,6 +1021,7 @@ pub unsafe fn fn_8005ffb0() -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005ED90` at `0x8005ED90` (220 bytes)
+/// - Symbol: `daPyMng_c::getPlayerSetPos(unsigned char, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/8005ed90_FUN_8005ed90.c`
 ///
 /// # Arguments
@@ -1059,6 +1084,7 @@ pub unsafe fn fn_8005ed90(out: usize, index: u32, slot: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005EE90` at `0x8005EE90` (80 bytes)
+/// - Symbol: `daPyMng_c::getPlayerCreateAction()`
 /// - Evidence: `work/ghidra/main-gb/export/8005ee90_FUN_8005ee90.c`
 ///
 /// # Arguments
@@ -1105,6 +1131,7 @@ pub unsafe fn fn_8005ee90() -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FDB0` at `0x8005FDB0` (116 bytes)
+/// - Symbol: `daPyMng_c::addNum(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fdb0_FUN_8005fdb0.c`
 ///
 /// # Arguments
@@ -1152,6 +1179,7 @@ pub unsafe fn fn_8005fdb0(slot: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005FE30` at `0x8005FE30` (124 bytes)
+/// - Symbol: `daPyMng_c::decNum(int)`
 /// - Evidence: `work/ghidra/main-gb/export/8005fe30_FUN_8005fe30.c`
 ///
 /// # Arguments
@@ -1204,6 +1232,7 @@ pub unsafe fn fn_8005fe30(slot: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005F5C0` at `0x8005F5C0` (696 bytes)
+/// - Symbol: `daPyMng_c::update()`
 /// - Evidence: `work/ghidra/main-gb/export/8005f5c0_FUN_8005f5c0.c`
 ///
 /// # Arguments
@@ -1356,6 +1385,7 @@ pub unsafe fn fn_8005f5c0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_8005EF50` at `0x8005EF50` (1408 bytes)
+/// - Symbol: `daPyMng_c::createCourseInit()`
 /// - Evidence: `work/ghidra/main-gb/export/8005ef50_FUN_8005ef50.c`
 /// - observed: the `FUN_802DCD74()` prologue is the `__savegprlr_26` save stub
 ///   and the `psq_l` pair at the head only writes dead float locals.
@@ -1528,6 +1558,7 @@ pub unsafe fn fn_8005ef50() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060110` at `0x80060110` (92 bytes)
+/// - Symbol: `daPyMng_c::getPlayerIndex(PLAYER_TYPE_e)`
 /// - Evidence: `work/ghidra/main-gb/export/80060110_FUN_80060110.c`
 ///
 /// # Arguments
@@ -1569,6 +1600,7 @@ pub unsafe fn fn_80060110(character: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060170` at `0x80060170` (100 bytes)
+/// - Symbol: `daPyMng_c::changeItemKinopioPlrNo(int&)`
 /// - Evidence: `work/ghidra/main-gb/export/80060170_FUN_80060170.c`
 ///
 /// # Arguments
@@ -1613,6 +1645,7 @@ pub unsafe fn fn_80060170(handle: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060200` at `0x80060200` (80 bytes)
+/// - Symbol: `daPyMng_c::getCoinAll()`
 /// - Evidence: `work/ghidra/main-gb/export/80060200_FUN_80060200.c`
 ///
 /// # Arguments
@@ -1657,6 +1690,7 @@ pub unsafe fn fn_80060200() -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060250` at `0x80060250` (520 bytes)
+/// - Symbol: `daPyMng_c::incCoin(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80060250_FUN_80060250.c`
 ///
 /// # Arguments
@@ -1822,6 +1856,7 @@ pub unsafe fn fn_80060250(slot: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060460` at `0x80060460` (296 bytes)
+/// - Symbol: `daPyMng_c::addRest(int, int, bool)`
 /// - Evidence: `work/ghidra/main-gb/export/80060460_FUN_80060460.c`
 ///
 /// # Arguments
@@ -1911,6 +1946,7 @@ pub unsafe fn fn_80060460(slot: u32, amount: i32, flag: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060590` at `0x80060590` (112 bytes)
+/// - Symbol: `daPyMng_c::incRestAll(bool)`
 /// - Evidence: `work/ghidra/main-gb/export/80060590_FUN_80060590.c`
 ///
 /// # Arguments
@@ -1948,6 +1984,7 @@ pub unsafe fn fn_80060590(flag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060600` at `0x80060600` (144 bytes)
+/// - Symbol: `daPyMng_c::decRest(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80060600_FUN_80060600.c`
 ///
 /// # Arguments
@@ -2006,6 +2043,7 @@ pub unsafe fn fn_80060600(slot: u32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060690` at `0x80060690` (104 bytes)
+/// - Symbol: `daPyMng_c::addScore(int, int)`
 /// - Evidence: `work/ghidra/main-gb/export/80060690_FUN_80060690.c`
 ///
 /// # Arguments
@@ -2058,6 +2096,7 @@ pub unsafe fn fn_80060690(amount: i32, slot: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060700` at `0x80060700` (24 bytes)
+/// - Symbol: `daPyMng_c::setCourseInStarBGM()`
 /// - Evidence: `work/ghidra/main-gb/export/80060700_FUN_80060700.c`
 ///
 /// # Arguments
@@ -2098,6 +2137,7 @@ pub unsafe fn fn_80060700() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060720` at `0x80060720` (32 bytes)
+/// - Symbol: `daPyMng_c::startStarBGM()`
 /// - Evidence: `work/ghidra/main-gb/export/80060720_FUN_80060720.c`
 ///
 /// # Arguments
@@ -2145,6 +2185,7 @@ pub unsafe fn fn_80060720() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060750` at `0x80060750` (116 bytes)
+/// - Symbol: `daPyMng_c::stopStarBGM()`
 /// - Evidence: `work/ghidra/main-gb/export/80060750_FUN_80060750.c`
 ///
 /// # Arguments
@@ -2194,6 +2235,7 @@ pub unsafe fn fn_80060750() {
 ///
 /// # Original
 /// - Ghidra: `FUN_800607d0` at `0x800607D0` (96 bytes)
+/// - Symbol: `daPyMng_c::startMissBGM(int)`
 /// - Evidence: `work/ghidra/main-gb/export/800607d0_FUN_800607d0.c`
 ///
 /// # Arguments
@@ -2235,6 +2277,7 @@ pub unsafe fn fn_800607d0(index: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060830` at `0x80060830` (32 bytes)
+/// - Symbol: `daPyMng_c::startYoshiBGM()`
 /// - Evidence: `work/ghidra/main-gb/export/80060830_FUN_80060830.c`
 ///
 /// # Arguments
@@ -2271,6 +2314,7 @@ pub unsafe fn fn_80060830() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060860` at `0x80060860` (120 bytes)
+/// - Symbol: `daPyMng_c::stopYoshiBGM()`
 /// - Evidence: `work/ghidra/main-gb/export/80060860_FUN_80060860.c`
 ///
 /// # Arguments
@@ -2322,6 +2366,7 @@ pub unsafe fn fn_80060860() {
 ///
 /// # Original
 /// - Ghidra: `FUN_800608e0` at `0x800608E0` (136 bytes)
+/// - Symbol: `daPyMng_c::checkLastAlivePlayer()`
 /// - Evidence: `work/ghidra/main-gb/export/800608e0_FUN_800608e0.c`
 ///
 /// # Arguments
@@ -2377,6 +2422,7 @@ pub unsafe fn fn_800608e0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060ab0` at `0x80060AB0` (344 bytes)
+/// - Symbol: `daPyMng_c::deleteCullingYoshi()`
 /// - Evidence: `work/ghidra/main-gb/export/80060ab0_FUN_80060ab0.c`
 ///
 /// # Arguments
@@ -2448,6 +2494,7 @@ pub unsafe fn fn_80060ab0() -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060c10` at `0x80060C10` (416 bytes)
+/// - Symbol: `daPyMng_c::setHipAttackQuake(int, unsigned char)`
 /// - Evidence: `work/ghidra/main-gb/export/80060c10_FUN_80060c10.c`
 ///
 /// # Arguments
@@ -2558,6 +2605,7 @@ pub unsafe fn fn_80060c10(mode: i32, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060db0` at `0x80060DB0` (312 bytes)
+/// - Symbol: `daPyMng_c::setHipAttackSpecialEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80060db0_FUN_80060db0.c`
 ///
 /// # Arguments
@@ -2648,6 +2696,7 @@ pub unsafe fn fn_80060db0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060ef0` at `0x80060EF0` (36 bytes)
+/// - Symbol: `daPyMng_c::checkBonusNoCap()`
 /// - Evidence: `work/ghidra/main-gb/export/80060ef0_FUN_80060ef0.c`
 ///
 /// # Arguments
@@ -2689,6 +2738,7 @@ pub unsafe fn fn_80060ef0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060f20` at `0x80060F20` (184 bytes)
+/// - Symbol: `daPyMng_c::initYoshiPriority(daPlBase_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80060f20_FUN_80060f20.c`
 ///
 /// # Arguments
@@ -2751,6 +2801,7 @@ pub unsafe fn fn_80060f20(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060FE0` at `0x80060FE0` (152 bytes)
+/// - Symbol: `daPyMng_c::setYoshiPriority(daPlBase_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80060fe0_FUN_80060fe0.c`
 ///
 /// # Arguments
@@ -2806,6 +2857,7 @@ pub unsafe fn fn_80060fe0(player: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80061080` at `0x80061080` (92 bytes)
+/// - Symbol: `daPyMng_c::isEffectStop(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80061080_FUN_80061080.c`
 /// - register note: the export declares no parameters, but `r3` is never
 ///   written before the `0x8005F900` call, so it is a live-in slot index and is
@@ -2859,6 +2911,7 @@ pub unsafe fn fn_80061080(index: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800610E0` at `0x800610E0` (36 bytes)
+/// - Symbol: `daPyMng_c::isAcceptQuake(int)`
 /// - Evidence: `work/ghidra/main-gb/export/800610e0_FUN_800610e0.c`
 ///
 /// # Arguments
@@ -2900,6 +2953,7 @@ pub unsafe fn fn_800610e0(index: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80061110` at `0x80061110` (72 bytes)
+/// - Symbol: `daPyMng_c::isCreateBalloon(int)`
 /// - Evidence: `work/ghidra/main-gb/export/80061110_FUN_80061110.c`
 ///
 /// # Arguments
@@ -2951,6 +3005,7 @@ pub unsafe fn fn_80061110(index: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80061160` at `0x80061160` (420 bytes)
+/// - Symbol: `daPyMng_c::checkCorrectCreateInfo()`
 /// - Evidence: `work/ghidra/main-gb/export/80061160_FUN_80061160.c`
 ///
 /// # Arguments
@@ -3029,6 +3084,7 @@ pub unsafe fn fn_80061160() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80060010` at `0x80060010` (116 bytes)
+/// - Symbol: `daPyMng_c::getItemKinopioNum()`
 /// - Evidence: `work/ghidra/main-gb/export/80060010_FUN_80060010.c`
 /// - observed: `stwu`/`mfspr`/`stw` + two `stw`, the `blr` at `0x80060080`;
 ///   the 116 bytes are exact.
@@ -3089,6 +3145,8 @@ pub unsafe fn fn_80060010() -> u8 {
 /// # Confidence
 /// high - every store, loop and call is literal; the callees with no
 /// argument set their own `r3`/`r4` before reading them.
+///
+/// Symbol: `daPyMng_c::initStage()`
 pub unsafe fn fn_8005eb10() {
     crate::platform::call0(0x8006_1160);
     crate::platform::write_u32(0x8042_9CA0, 0); // r13-0x59E0
@@ -3161,6 +3219,8 @@ pub unsafe fn fn_8005eb10() {
 ///
 /// # Confidence
 /// high - one `blr`.
+///
+/// Symbol: `daPyMng_c::exitStage()`
 pub unsafe fn fn_8005eca0() {}
 
 /// Returns entry `index` of the word table `0x80354E30`.
@@ -3173,6 +3233,8 @@ pub unsafe fn fn_8005eca0() {}
 ///
 /// # Confidence
 /// high - literal.
+///
+/// Symbol: `daPyMng_c::getCourseInListPlrNo(int)`
 pub unsafe fn fn_800601e0(index: u32) -> u32 {
     crate::platform::read_u32(0x8035_4E30u32.wrapping_add(index << 2) as usize)
 }
@@ -3189,6 +3251,8 @@ pub unsafe fn fn_800601e0(index: u32) -> u32 {
 ///
 /// # Confidence
 /// high - literal.
+///
+/// Symbol: `daPyMng_c::executeLastPlayer()`
 pub unsafe fn fn_80060970() {
     for i in 0..4usize {
         let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));
@@ -3216,6 +3280,8 @@ pub unsafe fn fn_80060970() {
 ///
 /// # Confidence
 /// high - literal.
+///
+/// Symbol: `daPyMng_c::executeLastAll()`
 pub unsafe fn fn_80060a10() {
     for i in 0..4usize {
         let actor = crate::platform::call1(0x8016_2D00, crate::platform::read_u32(0x8035_4E20 + i * 4));

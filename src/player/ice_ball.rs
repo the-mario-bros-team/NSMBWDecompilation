@@ -12,6 +12,7 @@ use crate::game::worldmap::*;
 ///
 /// # Original
 /// - Ghidra: `FUN_80123740` at `0x80123740` (176 bytes)
+/// - Symbol: `daIceBall_c::checkInitVanish()`
 /// - Evidence: `work/ghidra/main-gb/export/80123740_FUN_80123740.c`
 ///
 /// # Arguments
@@ -67,6 +68,7 @@ pub unsafe fn fn_80123740(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801237f0` at `0x801237F0` (180 bytes)
+/// - Symbol: `daIceBall_c::checkInitLine(float&)`
 /// - Evidence: `work/ghidra/main-gb/export/801237f0_FUN_801237f0.c`
 ///
 /// # Arguments
@@ -116,6 +118,7 @@ pub unsafe fn fn_801237f0(object: usize, out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801238b0` at `0x801238B0` (96 bytes)
+/// - Symbol: `daIceBall_c::lightProc()`
 /// - Evidence: `work/ghidra/main-gb/export/801238b0_FUN_801238b0.c`
 ///
 /// # Arguments
@@ -145,6 +148,7 @@ pub unsafe fn fn_801238b0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123910` at `0x80123910` (84 bytes)
+/// - Symbol: `daIceBall_c::setEatTongue(dActor_c*)`
 /// - Evidence: `work/ghidra/main-gb/export/80123910_FUN_80123910.c`
 ///
 /// # Arguments
@@ -171,6 +175,7 @@ pub unsafe fn fn_80123910(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123970` at `0x80123970` (144 bytes)
+/// - Symbol: `daIceBall_c::bgCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80123970_FUN_80123970.c`
 ///
 /// # Arguments
@@ -206,6 +211,7 @@ pub unsafe fn fn_80123970(object: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123a00` at `0x80123A00` (8 bytes)
+/// - Symbol: `daIceBall_c::setDeleteEffect()`
 /// - Evidence: `work/ghidra/main-gb/export/80123a00_FUN_80123a00.c`
 ///
 /// # Arguments
@@ -230,6 +236,7 @@ pub unsafe fn fn_80123a00(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123b70` at `0x80123B70` (144 bytes)
+/// - Symbol: `daIceBall_c::chgZpos()`
 /// - Evidence: `work/ghidra/main-gb/export/80123b70_FUN_80123b70.c`
 ///
 /// # Arguments
@@ -275,6 +282,7 @@ pub unsafe fn fn_80123b70(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123c00` at `0x80123C00` (88 bytes)
+/// - Symbol: `daIceBall_c::cullCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80123c00_FUN_80123c00.c`
 ///
 /// # Arguments
@@ -312,6 +320,7 @@ pub unsafe fn fn_80123c00(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123ca0` at `0x80123CA0` (208 bytes)
+/// - Symbol: `daIceBall_c::checkDeleteBg()`
 /// - Evidence: `work/ghidra/main-gb/export/80123ca0_FUN_80123ca0.c`
 ///
 /// # Arguments
@@ -366,6 +375,7 @@ pub unsafe fn fn_80123ca0(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123d70` at `0x80123D70` (228 bytes)
+/// - Symbol: `daIceBall_c::waterlineCheck()`
 /// - Evidence: `work/ghidra/main-gb/export/80123d70_FUN_80123d70.c`
 ///
 /// # Arguments
@@ -424,6 +434,7 @@ pub unsafe fn fn_80123d70(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123e60` at `0x80123E60` (204 bytes)
+/// - Symbol: `daIceBall_c::waterSplash(float)`
 /// - Evidence: `work/ghidra/main-gb/export/80123e60_FUN_80123e60.c`
 ///
 /// # Arguments
@@ -496,6 +507,7 @@ pub unsafe fn fn_80123e60(height: f64, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123f30` at `0x80123F30` (184 bytes)
+/// - Symbol: `daIceBall_c::yoganSplash(float)`
 /// - Evidence: `work/ghidra/main-gb/export/80123f30_FUN_80123f30.c`
 ///
 /// # Arguments
@@ -560,6 +572,7 @@ pub unsafe fn fn_80123f30(height: f64, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80123ff0` at `0x80123FF0` (184 bytes)
+/// - Symbol: `daIceBall_c::poisonSplash(float)`
 /// - Evidence: `work/ghidra/main-gb/export/80123ff0_FUN_80123ff0.c`
 ///
 /// # Arguments
@@ -625,6 +638,7 @@ pub unsafe fn fn_80123ff0(height: f64, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124100` at `0x80124100` (328 bytes)
+/// - Symbol: `daIceBall_c::executeState_FireMove()`
 /// - Evidence: `work/ghidra/main-gb/export/80124100_FUN_80124100.c`
 ///
 /// # Arguments
@@ -680,6 +694,7 @@ pub unsafe fn fn_80124100(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124250` at `0x80124250` (224 bytes)
+/// - Symbol: `daIceBall_c::initializeState_Move()`
 /// - Evidence: `work/ghidra/main-gb/export/80124250_FUN_80124250.c`
 ///
 /// # Arguments
@@ -732,6 +747,7 @@ pub unsafe fn fn_80124250(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124340` at `0x80124340` (356 bytes)
+/// - Symbol: `daIceBall_c::executeState_Move()`
 /// - Evidence: `work/ghidra/main-gb/export/80124340_FUN_80124340.c`
 ///
 /// # Arguments
@@ -784,6 +800,7 @@ pub unsafe fn fn_80124340(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801244d0` at `0x801244D0` (88 bytes)
+/// - Symbol: `daIceBall_c::executeState_EatIn()`
 /// - Evidence: `work/ghidra/main-gb/export/801244d0_FUN_801244d0.c`
 ///
 /// # Arguments
@@ -812,6 +829,7 @@ pub unsafe fn fn_801244d0(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124560` at `0x80124560` (64 bytes)
+/// - Symbol: `daIceBall_c::initializeState_Kill()`
 /// - Evidence: `work/ghidra/main-gb/export/80124560_FUN_80124560.c`
 ///
 /// # Arguments
@@ -837,6 +855,7 @@ pub unsafe fn fn_80124560(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_801245c0` at `0x801245C0` (76 bytes)
+/// - Symbol: `daIceBall_c::isIceBallEnable(int, daIceBall_c::CreateKind_e)`
 /// - Evidence: `work/ghidra/main-gb/export/801245c0_FUN_801245c0.c`
 ///
 /// # Arguments
@@ -874,6 +893,7 @@ pub unsafe fn fn_801245c0(player: i32, kind: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124a80` at `0x80124A80` (88 bytes)
+/// - Symbol: `sFStateID_c<daIceBall_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80124a80_FUN_80124a80.c`
 ///
 /// # Arguments
@@ -906,6 +926,7 @@ pub unsafe fn fn_80124a80(actor: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124ba0` at `0x80124BA0` (48 bytes)
+/// - Symbol: `sFStateID_c<daIceBall_c>::executeState(daIceBall_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80124ba0_FUN_80124ba0.c`
 ///
 /// # Arguments
@@ -931,6 +952,7 @@ pub unsafe fn fn_80124ba0(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80124bd0` at `0x80124BD0` (48 bytes)
+/// - Symbol: `sFStateID_c<daIceBall_c>::finalizeState(daIceBall_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80124bd0_FUN_80124bd0.c`
 ///
 /// # Arguments

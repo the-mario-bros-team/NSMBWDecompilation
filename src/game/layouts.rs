@@ -7474,9 +7474,9 @@ impl DaPlBase {
     pub const OFFSET_UNK_108C: usize = 0x108c;
     #[inline] pub unsafe fn unk_108c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_108C) }
     #[inline] pub unsafe fn set_unk_108c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_108C, v) }
-    pub const OFFSET_TERRAIN_KIND: usize = 0x1090;
-    #[inline] pub unsafe fn terrain_kind(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TERRAIN_KIND) }
-    #[inline] pub unsafe fn set_terrain_kind(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TERRAIN_KIND, v) }
+    pub const OFFSET_POWERUP: usize = 0x1090;
+    #[inline] pub unsafe fn powerup(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_POWERUP) }
+    #[inline] pub unsafe fn set_powerup(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_POWERUP, v) }
     pub const OFFSET_UNK_1094: usize = 0x1094;
     #[inline] pub unsafe fn unk_1094(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_1094) }
     #[inline] pub unsafe fn set_unk_1094(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_1094, v) }
@@ -12049,7 +12049,7 @@ mod tests {
         assert_eq!(DaPlBase::OFFSET_UNK_1084, 0x1084);
         assert_eq!(DaPlBase::OFFSET_UNK_1088, 0x1088);
         assert_eq!(DaPlBase::OFFSET_UNK_108C, 0x108c);
-        assert_eq!(DaPlBase::OFFSET_TERRAIN_KIND, 0x1090);
+        assert_eq!(DaPlBase::OFFSET_POWERUP, 0x1090);
         assert_eq!(DaPlBase::OFFSET_UNK_1094, 0x1094);
         assert_eq!(DaPlBase::OFFSET_UNK_1098, 0x1098);
         assert_eq!(DaPlBase::OFFSET_UNK_109C, 0x109c);

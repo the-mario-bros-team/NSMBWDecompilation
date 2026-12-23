@@ -1,7 +1,11 @@
-//! `dActorState_c`: 8 functions.
+//! `dActorState_c`, an actor driven by a state machine.
 //!
-//! Moved from `src/game/player.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! It adds one state manager at `+0x394` to `dActor_c` (`actor.rs`), and holds
+//! the template code that calls a state's methods on the actor and walks the
+//! chain of state IDs a subclass overrides.
+//!
+//! Start at [`fn_80066fc0`], the constructor, then [`fn_80067770`] (entering a
+//! state). Original address range `0x80066FC0..0x80067F20`.
 
 #![allow(unused_imports)]
 
@@ -12,22 +16,12 @@ use crate::game::player::*;
 // 0x80066FC0 - construct the interface-owning actor
 // ---------------------------------------------------------------------------
 
-/// Constructs the actor that owns a `+0x394` interface group, returning it.
-///
-/// The base constructor [`W92_BASE_CTOR_80064110`] initialises the whole
-/// object (including its own `+0x60` vtable `0x80309F6C`), then this body
-/// overrides the vtable with [`VTABLE_8030ECA0_B`] and lays out the interface
-/// group exactly the way [`W92_INTERFACE_BUILD_8015FC90`] expects it:
-///
-/// * `+0x394` vtable, `+0x398` descriptor, `+0x39C` descriptor, `+0x3A0`
-///   descriptor, `+0x3A4` back-pointer to `this`, `+0x3A8` zero;
-/// * `0x8015FC90(+0x3AC, +0x398, +0x39C, 0x80377A04)` builds the interface
-///   object at `+0x3AC` from the two descriptors and the default handler;
-/// * `+0x394` is finally re-pointed at [`VTABLE_8030ED80_B`], the "built"
-///   vtable.
+/// Constructs a `dActorState_c`: a `dActor_c` with a state machine (`+0x394`)
+/// that runs one state at a time.
 ///
 /// # Original
 /// - Ghidra: `FUN_80066FC0` at `0x80066FC0` (156 bytes)
+/// - Symbol: `dActorState_c::__ct()`
 /// - Evidence: `work/ghidra/main-gb/export/80066fc0_FUN_80066fc0.c`
 ///
 /// # Arguments
@@ -75,15 +69,11 @@ pub unsafe fn fn_80066fc0(this: usize) -> usize {
 // 0x800670A0 - releaser without a member
 // ---------------------------------------------------------------------------
 
-/// Frees `this` when `count > 0` and returns it unchanged.
-///
-/// The `this != 0` test and the signed `0 < count` test are separate, and the
-/// free is a plain [`DEALLOC_802B9280`] call with `this` as its only argument
-/// (`r3` is never reloaded, so the original's `param_1` is what the callee
-/// sees).
+/// Destructs the state factory, freeing it when `count` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_800670A0` at `0x800670A0` (64 bytes)
+/// - Symbol: `sFStateFct_c<dActorState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800670a0_FUN_800670a0.c`
 ///
 /// # Arguments
@@ -113,20 +103,12 @@ pub unsafe fn fn_800670a0(this: usize, count: i32) -> usize {
 // 0x800671B0 - base reset: drop +0x3AC, reset the actor, free
 // ---------------------------------------------------------------------------
 
-/// The base-class scalar deleting destructor: release the `+0x3AC` interface,
-/// reset the actor through [`W72_MEMBER_RESET_800642B0`], and free `this` when
-/// `count > 0`.
-///
-/// The interface release is guarded by two `addic.` tests: the address
-/// `this + 0x394` must be non-zero and so must `this + 0x3AC`. Both are
-/// tautologies once `this != 0`, but they are how the compiler emitted the
-/// `if (member) release(member)` source shape, so they are kept.
-///
-/// This is the `0x800671B0` entry that `fn_800622a0` calls as the base reset of
-/// the same family.
+/// Destructs a `dActorState_c`: releases its state machine, then the `dActor_c`
+/// part, freeing it when `count` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_800671B0` at `0x800671B0` (120 bytes)
+/// - Symbol: `dActorState_c::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/800671b0_FUN_800671b0.c`
 ///
 /// # Arguments
@@ -176,19 +158,21 @@ pub unsafe fn fn_800671b0(this: usize, count: i32) -> usize {
 // `0x802DCBFC` reads the three-word descriptor at `r12`
 // (`lwz r0,0(r12)` / `lwz r11,4(r12)` / `lwz r12,8(r12)`), adds word 0 to the
 // incoming `r3` (the this-adjust), then jumps through `*(*(r3+word2)+word1)`
-// when the slot index `word1` is non-zero, or straight through `word2` when it
-// is zero. So each thunk invokes the member function described by the
-// descriptor at `first + offset`, on object `second`, with `first` as its only
-// visible argument.
+// when the slot index `word1` is zero or positive (a virtual member), or
+// straight through `word2` when it is negative (`0x802DCC0C`). So each thunk
+// invokes the member function described by the descriptor at `first + offset`,
+// on object `second`, with `first` as its only visible argument.
 //
 // The register file has no way to pass `r12` through `platform::call3`, so -
 // exactly as the wave-106 forwarders in this module do - only the `r3`/`r4`/`r5`
 // triple is modelled and the descriptor pointer is recorded in prose.
 
-/// Pointer-to-member forwarder with the descriptor at `first + 0x18`.
+/// Runs a state's execute method on an actor (`sFStateID_c::executeState`),
+/// through the member function pointer stored in the state ID.
 ///
 /// # Original
 /// - Ghidra: `FUN_80067740` at `0x80067740` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorState_c>::executeState(dActorState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80067740_FUN_80067740.c`
 /// - Prologue 16 bytes, `blr` at `0x8006776C`; real extent 0x30 = 48 bytes.
 ///
@@ -215,10 +199,12 @@ pub unsafe fn fn_80067740(first: u32, second: u32) {
     interface_call3::<u32>(first as usize, second, 0x18, second, first);
 }
 
-/// Pointer-to-member forwarder with the descriptor at `first + 0x0C`.
+/// Runs a state's initialize method on an actor
+/// (`sFStateID_c::initializeState`).
 ///
 /// # Original
 /// - Ghidra: `FUN_80067770` at `0x80067770` (48 bytes)
+/// - Symbol: `sFStateID_c<dActorState_c>::initializeState(dActorState_c&) const`
 /// - Evidence: `work/ghidra/main-gb/export/80067770_FUN_80067770.c`
 /// - Prologue 16 bytes, `blr` at `0x8006779C`; real extent 0x30 = 48 bytes.
 ///
@@ -245,19 +231,12 @@ pub unsafe fn fn_80067770(first: u32, second: u32) {
 // 0x80067A80 - release the state object, then free the block
 // ---------------------------------------------------------------------------
 
-/// Releases the object's state descriptor and frees the block when the delete
-/// flag is positive.
-///
-/// The body is the destructor registered for the first descriptor by
-/// [`fn_80067830`]; `0x80067A80` is also the `+0x08` slot of the
-/// `0x8030EF8C` vtable. Two `beq`s test the same `cmpi cr0,3,r3,0` result at
-/// `0x80067AA0` and `0x80067AA4`, so the second one is dead code emitted by the
-/// compiler: once `this != 0` the `0x8015F800` call always runs. The sibling at
-/// `0x80067AE0` is the same shape with only one such branch, which supports
-/// reading the pair as an artifact rather than a second null test.
+/// Destructs a state ID that a subclass can override (`sFStateVirtualID_c`),
+/// freeing it when `delete_flag` is positive.
 ///
 /// # Original
 /// - Ghidra: `FUN_80067A80` at `0x80067A80` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<dActorState_c>::__dt()`
 /// - Evidence: `work/ghidra/main-gb/export/80067a80_FUN_80067a80.c`
 /// - Prologue 16 bytes, `blr` at `0x80067AD8`; real extent 0x5C = 92 bytes.
 ///
@@ -292,13 +271,8 @@ pub unsafe fn fn_80067a80(this: usize, delete_flag: i32) -> usize {
 // 0x80067D60 - five-deep walker, recurse elsewhere, then release
 // ---------------------------------------------------------------------------
 
-/// Same five-deep `+0x30` chain walk as [`fn_80067c80`], but the sixth link is
-/// handed to [`fn_80067e40`] and the returned node is passed to
-/// `0x8015F930` (which reads `node + 0x08`).
-///
-/// The result word is left in `r3` by the last call; Ghidra types the function
-/// `void`, and no caller in the export set reads it, so the body is written as
-/// `void` and the residue is documented rather than invented as a return.
+/// The number of a virtual state ID: the number of the last state in its
+/// `+0x30` chain of base IDs that is not the null ID.
 ///
 /// # Original
 /// - Ghidra: FUN_80067d60 at 0x80067D60 (220 bytes)
@@ -318,6 +292,8 @@ pub unsafe fn fn_80067a80(this: usize, delete_flag: i32) -> usize {
 /// high - the five stages, the `bl 0x80067E40` at `0x80067E18` and the
 /// `bl 0x8015F930` at `0x80067E24` are literal. Prologue 16 bytes, `blr` at
 /// `0x80067E38` (real body 216 bytes; 220 in `functions.tsv` with the pad).
+///
+/// Symbol: `sFStateVirtualID_c<dActorState_c>::number() const`
 pub unsafe fn fn_80067d60(object: usize) {
     let mut parent = object;
     let mut stage = 0u32;
@@ -339,12 +315,8 @@ pub unsafe fn fn_80067d60(object: usize) {
 // 0x80067E40 - five-deep `+0x30` chain walker (self-recursive)
 // ---------------------------------------------------------------------------
 
-/// Second copy of the self-recursive five-deep walker.
-///
-/// The instruction stream is byte-identical to [`fn_80067c80`] apart from the
-/// displacement of its own `bl` at `0x80067EF8`, which targets `0x80067E40`
-/// itself. It is kept as its own body because [`fn_80067d60`] calls it and the
-/// original really does carry two separate copies.
+/// The root of a virtual state ID's chain of base IDs (`superID`): follows
+/// `+0x30` until the next link is the null ID.
 ///
 /// # Original
 /// - Ghidra: FUN_80067e40 at 0x80067E40 (224 bytes)
@@ -361,6 +333,8 @@ pub unsafe fn fn_80067d60(object: usize) {
 /// high - same literal stage pattern as [`fn_80067c80`], with the recursion
 /// target `0x80067E40`. Prologue 16 bytes, `blr` at `0x80067F1C` (real body
 /// 220 bytes; 224 in `functions.tsv` with the pad).
+///
+/// Symbol: `sFStateVirtualID_c<dActorState_c>::superID() const`
 pub unsafe fn fn_80067e40(object: usize) -> usize {
     let mut parent = object;
     let mut stage = 0u32;
