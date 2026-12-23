@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftZenKaihei};
 
 
 /// Per-frame composite for the `lift_zen_kaihei` actor.
@@ -175,9 +176,9 @@ pub unsafe fn fn_806e4da0(actor: usize) {
         crate::platform::rel(0x807F_D208u32),
         crate::platform::rel(0x807F_D1ECu32)
     );
-    platform::write_u32(actor + 0x3EC, resource);
+    DaLiftZenKaihei::at(actor).set_brres_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, crate::platform::rel(0x807F_D208u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftZenKaihei::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_D208u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
@@ -190,7 +191,7 @@ pub unsafe fn fn_806e4da0(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
 
-    let clip = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x807F_D208u32));
+    let clip = abi_call2!(0x8023_A190, actor + DaLiftZenKaihei::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_D208u32));
     let mut clip_binding = crate::platform::GuestLocal::new( [model]);
     let mut clip_source = crate::platform::GuestLocal::new( [clip]);
     abi_call6!(
@@ -239,7 +240,7 @@ pub unsafe fn fn_806e4da0(actor: usize) {
 /// # Confidence
 /// high - the string, the five arguments and the virtual call are literal.
 pub unsafe fn fn_806e4e90(actor: usize, mode: u32) {
-    let clip = abi_call2!(0x8023_A190, actor + 0x3EC, crate::platform::rel(0x807F_D208u32));
+    let clip = abi_call2!(0x8023_A190, actor + DaLiftZenKaihei::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_D208u32));
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
         0x8016_5FD0,
@@ -275,10 +276,10 @@ pub unsafe fn fn_806e4e90(actor: usize, mode: u32) {
 /// # Confidence
 /// high - the one flag and the two word copies are literal.
 pub unsafe fn fn_806e52a0(actor: usize) {
-    if platform::read_u8(actor + 0x49D) == 0 {
-        platform::write_u32(actor + 0x584, DBaseActor::at(actor).pos().x().to_bits());
+    if DaLiftZenKaihei::at(actor).axis_y_flag() == 0 {
+        DaLiftZenKaihei::at(actor).set_saved_axis_pos(DBaseActor::at(actor).pos().x());
     } else {
-        platform::write_u32(actor + 0x584, DBaseActor::at(actor).pos().y().to_bits());
+        DaLiftZenKaihei::at(actor).set_saved_axis_pos(DBaseActor::at(actor).pos().y());
     }
 }
 
@@ -307,8 +308,8 @@ pub unsafe fn fn_806e52a0(actor: usize) {
 /// # Confidence
 /// high - the branch, the add and both stores are literal.
 pub unsafe fn fn_806e52d0(actor: usize) {
-    let position = platform::read_f32(actor + 0x584) + platform::read_f32(actor + 0x484);
-    if platform::read_u8(actor + 0x49D) == 0 {
+    let position = DaLiftZenKaihei::at(actor).saved_axis_pos() + DaLiftZenKaihei::at(actor).axis_offset();
+    if DaLiftZenKaihei::at(actor).axis_y_flag() == 0 {
         DBaseActor::at(actor).pos().set_x(position);
     } else {
         DBaseActor::at(actor).pos().set_y(position);
@@ -374,7 +375,7 @@ pub unsafe fn fn_806e5300(actor: usize, flags: u32) {
 /// the dispatch is `this+0x3FC` because `lwzu` updates `r3`.
 pub unsafe fn fn_806e4f10(this: usize) {
     // observed: `bclr 12,2` (beqlr) returns when the byte is zero.
-    if platform::read_u8(this + 0x588) == 0 {
+    if DaLiftZenKaihei::at(this).clip_state() == 0 {
         return;
     }
     vmethod0(this + 0x3FC, 0x14);
@@ -418,8 +419,8 @@ pub unsafe fn fn_806e4f30(this: usize) {
     let end = call_u32x2_f32(0x8016_6360, clip as u32, 0u32);
     let span = end - start;
     // observed: the `2^52` ladder at 0x807CBCB0 converts `+0x48C` as unsigned.
-    let counter = platform::read_u32(this + 0x48C) as f32;
-    let state = platform::read_u8(this + 0x588);
+    let counter = DaLiftZenKaihei::at(this).approach_counter() as f32;
+    let state = DaLiftZenKaihei::at(this).clip_state();
 
     // observed: `(*(*(this+0x428)+0x28))(this+0x428)` and then slot `+0x14`
     // with the `main.dol` BSS type tag at 0x803717E0.
@@ -435,46 +436,46 @@ pub unsafe fn fn_806e4f30(this: usize) {
     let set_time = |value: f32| call_u32x2_f32_arg(0x8016_62F0, clip as u32, 0u32, value);
 
     if state == 1 {
-        if has && platform::read_u8(this + 0x49C) == 0 && counter < span {
+        if has && DaLiftZenKaihei::at(this).direction() == 0 && counter < span {
             abi_call2!(crate::platform::rel(0x806E_4E90), this, 3u32);
             set_time(start + counter);
-            platform::write_u8(this + 0x588, 2);
+            DaLiftZenKaihei::at(this).set_clip_state(2);
         }
     } else if state == 2 {
         // observed: `counter <= 35.0` is the `fcmpo` + `cror 2,0,2` idiom.
-        if has && platform::read_u8(this + 0x49C) == 1 && counter <= 35.0 {
+        if has && DaLiftZenKaihei::at(this).direction() == 1 && counter <= 35.0 {
             abi_call2!(crate::platform::rel(0x806E_4E90), this, 1u32);
             set_time((35.0 - counter) + start);
-            platform::write_u8(this + 0x588, 1);
+            DaLiftZenKaihei::at(this).set_clip_state(1);
         }
     } else if has {
-        if platform::read_u8(this + 0x49C) == 1 {
+        if DaLiftZenKaihei::at(this).direction() == 1 {
             if counter <= 35.0 {
                 abi_call2!(crate::platform::rel(0x806E_4E90), this, 1u32);
                 set_time((35.0 - counter) + start);
-                platform::write_u8(this + 0x588, 1);
+                DaLiftZenKaihei::at(this).set_clip_state(1);
             } else {
                 abi_call2!(crate::platform::rel(0x806E_4E90), this, 3u32);
                 set_time(start);
-                platform::write_u8(this + 0x588, 2);
+                DaLiftZenKaihei::at(this).set_clip_state(2);
             }
         } else if counter < span {
             abi_call2!(crate::platform::rel(0x806E_4E90), this, 3u32);
             set_time(counter + start);
-            platform::write_u8(this + 0x588, 2);
+            DaLiftZenKaihei::at(this).set_clip_state(2);
         } else {
             abi_call2!(crate::platform::rel(0x806E_4E90), this, 1u32);
             set_time(end);
-            platform::write_u8(this + 0x588, 1);
+            DaLiftZenKaihei::at(this).set_clip_state(1);
         }
-    } else if platform::read_u8(this + 0x49C) == 1 {
+    } else if DaLiftZenKaihei::at(this).direction() == 1 {
         abi_call2!(crate::platform::rel(0x806E_4E90), this, 3u32);
         set_time(start);
-        platform::write_u8(this + 0x588, 2);
+        DaLiftZenKaihei::at(this).set_clip_state(2);
     } else {
         abi_call2!(crate::platform::rel(0x806E_4E90), this, 1u32);
         set_time(end);
-        platform::write_u8(this + 0x588, 1);
+        DaLiftZenKaihei::at(this).set_clip_state(1);
     }
 }
 
@@ -566,10 +567,10 @@ pub unsafe fn fn_806e5370(this: usize) -> u32 {
         0,
         0,
     );
-    platform::write_u32(this + 0x4EC, crate::platform::rel(0x806E_4D60));
-    platform::write_u32(this + 0x4F0, crate::platform::rel(0x806E_4D80));
-    platform::write_u32(this + 0x4F4, 0);
-    platform::write_u32(this + 0x570, 1);
+    DaLiftZenKaihei::at(this).set_anim_callback_a(crate::platform::rel(0x806E_4D60));
+    DaLiftZenKaihei::at(this).set_anim_callback_b(crate::platform::rel(0x806E_4D80));
+    DaLiftZenKaihei::at(this).set_unk_4f4(0);
+    DaLiftZenKaihei::at(this).set_unk_570(1);
 
     abi_call1!(0x8007_F900, this + 0x4A0);
     crate::platform::in_frame(crate::platform::rel(0x806E_5300u32), || fn_806e5300(this, flags));
