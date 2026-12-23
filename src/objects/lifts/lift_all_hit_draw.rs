@@ -8,6 +8,7 @@
 use crate::game::stage::*;
 use crate::game::layouts::{DaLiftAllHitDraw};
 use crate::game::layouts::{DaLiftAllHitDrawBase, DaLiftAllHitDrawCell};
+use crate::game::layouts::{FBase};
 
 
 // ---------------------------------------------------------------------------
@@ -189,12 +190,12 @@ pub unsafe fn fn_800bd7a0(top: f64, bottom: f64, this: usize, index: i32, mode: 
 pub unsafe fn fn_800be000(this: usize) {
     let mut index = 0usize;
     while index < 0x100 {
-        write_u32(this + 0x9228 + index * 4, 0);
+        write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + index * 4, 0);
         index += 1;
     }
     let mut index = 0usize;
     while index < 0x100 {
-        write_u16(this + 0x9028 + index * 2, 0);
+        write_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + index * 2, 0);
         index += 1;
     }
     let archive = read_u32(G_ARC_MANAGER) as usize;
@@ -287,9 +288,9 @@ pub unsafe fn fn_800be390(this: usize, point: usize) {
     while row < 0x10 {
         let mut column = 0usize;
         while column < 0x10 {
-            if read_u32(this + 0x9228 + row * 4 + column * 0x40) != 0 {
-                let cell = this + 0x6020 + row * 0x30 + column * 0x300;
-                let node = this + 0x1c + row * 0x60 + column * 0x600;
+            if read_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + row * 4 + column * 0x40) != 0 {
+                let cell = this + DaLiftAllHitDraw::OFFSET_UNK_6020 + row * 0x30 + column * 0x300;
+                let node = this + FBase::OFFSET_MANAGER + 12 + row * 0x60 + column * 0x600;
                 let cell_x = read_f32(cell);
                 let cell_y = DaLiftAllHitDrawCell::at(cell as usize).unk_4();
                 let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -328,7 +329,7 @@ pub unsafe fn fn_800be390(this: usize, point: usize) {
                     to_cell.as_ptr() as u32,
                     matrix.as_mut_ptr() as u32,
                 );
-                let mut angle = crate::platform::GuestLocal::new( [read_u16(this + 0x9028 + row * 2 + column * 0x20); 1]);
+                let mut angle = crate::platform::GuestLocal::new( [read_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + row * 2 + column * 0x20); 1]);
                 platform::call2(
                     W29_MTX_ROTATE_C,
                     matrix.as_mut_ptr() as u32,
@@ -467,10 +468,10 @@ pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
         platform::call2(
             W104_NODE_BIND,
             node as u32,
-            (this + 0x6020 + index * 0x30) as u32,
+            (this + DaLiftAllHitDraw::OFFSET_UNK_6020 + index * 0x30) as u32,
         );
-        write_u16(this + 0x9028 + index * 2, 0x4000);
-        write_u32(this + 0x9228 + index * 4, 1);
+        write_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + index * 2, 0x4000);
+        write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + index * 4, 1);
         layer = 1;
     }
 
@@ -589,7 +590,7 @@ pub unsafe fn fn_800bd970(x: f64, y: f64, this: usize, index: i32, mode: i32) {
             cells,
             W104_S_SAMPLE_NAME as u32,
         );
-        write_u16(this + 0x9028 + (layer_cursor + 1) * 0x20 + index * 2, 0xc000);
-        write_u32(this + 0x9228 + (layer_cursor + 1) * 0x40 + index * 4, 1);
+        write_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + (layer_cursor + 1) * 0x20 + index * 2, 0xc000);
+        write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + (layer_cursor + 1) * 0x40 + index * 4, 1);
     }
 }
