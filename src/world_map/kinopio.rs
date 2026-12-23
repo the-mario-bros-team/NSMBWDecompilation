@@ -1,11 +1,26 @@
-//! `daWmKinopio_c`: 10 functions.
+//! `daWmKinopio_c`: the Toad who stands on the world map (`kinopio` model), 10
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_8076c270`] (the constructor). The fields are typed by the
+//! [`DaWmKinopio`] view of guest memory
+//! (`layouts/worldmap/daWmKinopio_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmKinopio};
+
+/// `"kinopio_all_root"`
+const STR_KINOPIO_ALL_ROOT: usize = 0x8081_6900;
+/// `"character_SV"`
+const STR_CHARACTER_SV: usize = 0x8081_68CC;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_68E0;
 
 
 /// Runs the base constructor and installs the `0x8081_6968` vtable at
@@ -32,8 +47,9 @@ use crate::game::bases::*;
 /// high - the base call, the `lis`/`addi` vtable address and the `stw` are
 /// literal.
 pub unsafe fn fn_8076c270(this: usize) -> usize {
-    abi_call1!(0x800F_5FD0, this);
-    platform::write_u32(this + 0x60, crate::platform::rel(0x8081_6968));
+    let kinopio = DaWmKinopio::at(this);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, this);
+    platform::write_u32(this + DaWmKinopio::OFFSET_VPTR, crate::platform::rel(0x8081_6968));
     this
 }
 
@@ -75,22 +91,24 @@ pub unsafe fn fn_8076c270(this: usize) -> usize {
 /// `0x8076AF60`, `0x80792A10`/`0x80792A20` and `0x807999D0` are unclaimed
 /// helpers invoked with the shapes shown.
 pub unsafe fn fn_8076c900(this: usize) {
+    let kinopio = DaWmKinopio::at(this);
+    let body = DBaseActor::at(this);
     let world = platform::read_u32(0x8042_A27C) as usize;
     let manager = platform::read_u32(0x8042_A26C) as usize;
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let players = platform::read_u32(0x8042_A284) as usize;
     let path = platform::read_u32(crate::platform::rel(0x8081_68BC));
 
-    abi_call1!(0x8006_CC00, this);
-    abi_call1!(0x8006_CD40, this);
+    abi_call1!(D_BASE_ACTOR_CALC_SPEED, this);
+    abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
 
-    let holder = platform::read_u32(this + 0x188) as usize;
+    let holder = kinopio.unk_188() as usize;
     let sub = platform::read_u32(holder + 4) as usize;
-    if abi_call1!(0x800D_6AB0, platform::read_u32(holder + 4)) != 0 {
+    if abi_call1!(D_PY_MDL_BASE_IS_FOOT_STEP_TIMING, platform::read_u32(holder + 4)) != 0 {
         let sub152 = platform::read_u8(sub + 0x152) as u32;
         call_f32_u32x4(
-            0x8010_5060,
-            platform::read_f32(this + 0x10C),
+            D_WM_SE_MANAGER_PLAY_PLY_SOUND,
+            body.forward_speed(),
             world as u32,
             0x10,
             2,
@@ -98,18 +116,15 @@ pub unsafe fn fn_8076c900(this: usize) {
         );
     }
 
-    match platform::read_i32(this + 0x1A8) {
+    match kinopio.unk_1a8() {
         0 => {
-            if platform::read_f32(this + 0x19C) - platform::read_f32(crate::platform::rel(0x807C_F110))
-                < platform::read_f32(this + 0xAC)
+            if kinopio.unk_19c() - platform::read_f32(crate::platform::rel(0x807C_F110))
+                < body.pos().x()
             {
                 // observed: the two `0x43300000` ladders convert the literal 15,
                 // so the rate is divided by 15 twice.
-                let distance = platform::read_f32(this + 0x19C) - platform::read_f32(this + 0xAC);
-                platform::write_f32(
-                    this + 0x194,
-                    (platform::read_f32(crate::platform::rel(0x807C_F168)) * distance / 15.0f32) / 15.0f32,
-                );
+                let distance = kinopio.unk_19c() - body.pos().x();
+                kinopio.set_unk_194((platform::read_f32(crate::platform::rel(0x807C_F168)) * distance / 15.0f32) / 15.0f32);
                 let call = ptr_at(ptr_at(sub) + 0x5C);
                 call_f32x3_u32x2(
                     call,
@@ -120,20 +135,14 @@ pub unsafe fn fn_8076c900(this: usize) {
                     2,
                 );
                 let view = abi_call1!(ptr_at(ptr_at(sub) + 0x28), sub);
-                platform::write_u32(
-                    this + 0x1B0,
-                    abi_call6!(0x8010_3410, manager, 2, view, crate::platform::rel(0x8081_6900u32), 0, 0),
-                );
-                platform::write_i32(this + 0x1A8, 1);
+                kinopio.set_unk_1b0(abi_call6!(0x8010_3410, manager, 2, view, crate::platform::rel(STR_KINOPIO_ALL_ROOT), 0, 0));
+                kinopio.set_unk_1a8(1);
             }
         }
         1 => {
-            platform::write_f32(
-                this + 0x10C,
-                platform::read_f32(this + 0x194) + platform::read_f32(this + 0x10C),
-            );
-            if platform::read_i32(this + 0x198) < 1 {
-                platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x807C_F150)));
+            body.set_forward_speed(kinopio.unk_194() + body.forward_speed());
+            if kinopio.unk_198() < 1 {
+                body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_F150)));
                 let call = ptr_at(ptr_at(sub) + 0x5C);
                 call_f32x2_u32x2(
                     call,
@@ -142,41 +151,41 @@ pub unsafe fn fn_8076c900(this: usize) {
                     sub as u32,
                     0xAB,
                 );
-                platform::write_i32(this + 0x198, 10);
-                platform::write_i32(this + 0x1A8, 2);
-                platform::write_i32(this + 0x1AC, 0);
-                abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x1B0));
-                abi_call4!(0x8010_5240, world, 0x35, this + 0xAC, 1);
+                kinopio.set_unk_198(10);
+                kinopio.set_unk_1a8(2);
+                kinopio.set_unk_1ac(0);
+                abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, kinopio.unk_1b0());
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x35, body.pos().addr, 1);
             } else {
-                platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+                kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
         }
         2 => {
-            if platform::read_i32(this + 0x1AC) > 1 {
-                platform::write_i32(this + 0x198, 0xB4);
+            if kinopio.unk_1ac() > 1 {
+                kinopio.set_unk_198(0xB4);
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 platform::write_u8(g + 0x544, 1);
                 platform::write_u8(g + 0x546, 1);
                 platform::write_u32(g + 0x55C, 0xD);
-                platform::write_i32(this + 0x1A8, 4);
+                kinopio.set_unk_1a8(4);
             }
         }
         4 => {
-            if platform::read_i32(this + 0x198) < 1 {
-                platform::write_i32(this + 0x198, 0x78);
-                platform::write_i32(this + 0x1A8, 5);
+            if kinopio.unk_198() < 1 {
+                kinopio.set_unk_198(0x78);
+                kinopio.set_unk_1a8(5);
             } else {
-                platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+                kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
         }
         5 => {
-            if platform::read_i32(this + 0x198) > 0 {
-                platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+            if kinopio.unk_198() > 0 {
+                kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
             let index = platform::read_i32(0x8042_A464);
             let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
             let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
-            if platform::read_i32(this + 0x198) == 0 || flagged {
+            if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 platform::write_u8(g + 0x545, 1);
                 // observed: both arms of this branch write the same cells.
@@ -187,13 +196,13 @@ pub unsafe fn fn_8076c900(this: usize) {
                     platform::write_u32(child + 0x254, 1);
                 }
                 platform::write_u8(g + 0x54D, 1);
-                platform::write_i32(this + 0x1A8, 6);
+                kinopio.set_unk_1a8(6);
             }
         }
         6 => {
             let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             if platform::read_u8(g + 0x54D) == 0 {
-                platform::write_i32(this + 0x198, 0xB4);
+                kinopio.set_unk_198(0xB4);
                 let call = ptr_at(ptr_at(sub) + 0x5C);
                 call_f32x2_u32x2(
                     call,
@@ -205,45 +214,45 @@ pub unsafe fn fn_8076c900(this: usize) {
                 platform::write_u8(g + 0x544, 1);
                 platform::write_u8(g + 0x546, 1);
                 platform::write_u32(g + 0x55C, 0xE);
-                platform::write_i32(this + 0x1A8, 7);
+                kinopio.set_unk_1a8(7);
             }
         }
         7 => {
-            if platform::read_i32(this + 0x198) < 1 {
-                platform::write_i32(this + 0x198, 0x78);
-                platform::write_i32(this + 0x1A8, 8);
-                platform::write_i32(this + 0x1AC, 0);
+            if kinopio.unk_198() < 1 {
+                kinopio.set_unk_198(0x78);
+                kinopio.set_unk_1a8(8);
+                kinopio.set_unk_1ac(0);
             } else {
-                platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+                kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
         }
         8 => {
-            if platform::read_i32(this + 0x198) > 0 {
-                platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+            if kinopio.unk_198() > 0 {
+                kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
             let index = platform::read_i32(0x8042_A464);
             let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
             let flagged = platform::read_u32(record + 0x1C) & 0x900 != 0;
-            if platform::read_i32(this + 0x198) == 0 || flagged {
+            if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 platform::write_u8(g + 0x545, 1);
-                platform::write_i32(this + 0x1A8, 9);
+                kinopio.set_unk_1a8(9);
             }
         }
         9 => {
-            platform::write_i32(this + 0x198, 0x1E);
-            platform::write_i32(this + 0x1A8, 0xA);
+            kinopio.set_unk_198(0x1E);
+            kinopio.set_unk_1a8(0xA);
         }
         0xA => {
-            if platform::read_i32(this + 0x198) < 1 {
-                if platform::read_i32(this + 0x1B8) == 0 {
+            if kinopio.unk_198() < 1 {
+                if kinopio.unk_1b8() == 0 {
                     let approach = crate::platform::GuestLocal::new( [
                         platform::read_f32(crate::platform::rel(0x807C_F174)),
                         platform::read_f32(crate::platform::rel(0x807C_F150)),
                         platform::read_f32(crate::platform::rel(0x807C_F150)),
                     ]);
                     abi_call2!(0x800F_6410, this, approach.as_ptr() as u32);
-                    platform::write_f32(this + 0x10C, platform::read_f32(crate::platform::rel(0x807C_F178)));
+                    body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_F178)));
                     let call = ptr_at(ptr_at(sub) + 0x5C);
                     call_f32x3_u32x2(
                         call,
@@ -254,22 +263,19 @@ pub unsafe fn fn_8076c900(this: usize) {
                         2,
                     );
                     let view = abi_call1!(ptr_at(ptr_at(sub) + 0x28), sub);
-                    platform::write_u32(
-                        this + 0x1B0,
-                        abi_call6!(0x8010_3410, manager, 2, view, crate::platform::rel(0x8081_6900u32), 0, 0),
-                    );
-                    platform::write_i32(this + 0x1A8, 0xB);
+                    kinopio.set_unk_1b0(abi_call6!(0x8010_3410, manager, 2, view, crate::platform::rel(STR_KINOPIO_ALL_ROOT), 0, 0));
+                    kinopio.set_unk_1a8(0xB);
                 } else {
-                    platform::write_i32(this + 0x1A8, 0x11);
+                    kinopio.set_unk_1a8(0x11);
                 }
             } else {
-                platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+                kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
         }
         0xB => {
-            if platform::read_f32(this + 0xAC) < platform::read_f32(crate::platform::rel(0x807C_F148)) {
+            if body.pos().x() < platform::read_f32(crate::platform::rel(0x807C_F148)) {
                 abi_call1!(0x800F_6CB0, this);
-                abi_call2!(0x8010_34E0, manager, platform::read_u32(this + 0x1B0));
+                abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, manager, kinopio.unk_1b0());
                 let call = ptr_at(ptr_at(sub) + 0x5C);
                 call_f32x3_u32x2(
                     call,
@@ -279,10 +285,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                     sub as u32,
                     0,
                 );
-                platform::write_i32(
-                    this + 0x1A8,
-                    if abi_call1!(crate::platform::rel(0x8076_D280), this) != 0 { 0xE } else { 0x13 },
-                );
+                kinopio.set_unk_1a8(if abi_call1!(crate::platform::rel(0x8076_D280), this) != 0 { 0xE } else { 0x13 });
             }
         }
         0xC => {
@@ -294,16 +297,16 @@ pub unsafe fn fn_8076c900(this: usize) {
             abi_call2!(0x800F_1160, camera_record, cam.as_mut_ptr() as u32);
             let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
             abi_call3!(
-                0x8010_0270,
+                DA_WM_MAP_GET_POS,
                 point.as_mut_ptr() as u32,
                 scene as u32,
                 path
             );
-            platform::write_f32(this + 0x19C, point[0]);
-            platform::write_f32(this + 0x1A0, point[1]);
-            platform::write_f32(this + 0x1A4, point[2]);
-            platform::write_f32(this + 0x1A0, cam[1]);
-            platform::write_f32(this + 0x1A4, cam[2]);
+            kinopio.set_unk_19c(point[0]);
+            kinopio.set_unk_1a0(point[1]);
+            kinopio.set_unk_1a4(point[2]);
+            kinopio.set_unk_1a0(cam[1]);
+            kinopio.set_unk_1a4(cam[2]);
 
             platform::write_u32(players + 0x604, 2);
             platform::write_u32(players + 0x5F4, (this + 0x19C) as u32);
@@ -311,21 +314,21 @@ pub unsafe fn fn_8076c900(this: usize) {
             platform::write_u8(players + 0x624, 0);
             platform::write_u32(players + 0x608, 0);
             platform::write_u32(players + 0x71C, crate::platform::rel(0x807C_F120));
-            platform::write_i32(this + 0x198, 0x3C);
-            platform::write_i32(this + 0x1A8, 0xD);
+            kinopio.set_unk_198(0x3C);
+            kinopio.set_unk_1a8(0xD);
         }
         0xD => {
             if platform::read_u32(players + 0x5F4) == 0 {
-                if platform::read_i32(this + 0x198) < 1 {
-                    platform::write_i32(this + 0x1A8, 0xE);
+                if kinopio.unk_198() < 1 {
+                    kinopio.set_unk_1a8(0xE);
                 } else {
-                    platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+                    kinopio.set_unk_198(kinopio.unk_198() - 1);
                 }
             }
         }
         0xE => {
             let _ = call0_ret(0x800F_CA00);
-            let actor = abi_call2!(0x8016_2D50, 0x2A7, 0) as usize;
+            let actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, 0) as usize;
             if actor != 0 {
                 let found = abi_call3!(0x8010_0530, scene as u32, path, 0) as usize;
                 platform::write_u32(
@@ -338,7 +341,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                 );
                 let mut point = crate::platform::GuestLocal::new( [0.0f32; 3]);
                 abi_call3!(
-                    0x8010_0270,
+                    DA_WM_MAP_GET_POS,
                     point.as_mut_ptr() as u32,
                     scene as u32,
                     path
@@ -349,34 +352,34 @@ pub unsafe fn fn_8076c900(this: usize) {
             }
             platform::call0(crate::platform::rel(0x8076_AF60));
             abi_call1!(crate::platform::rel(0x8079_99D0), platform::read_u32(0x8042_A1A0));
-            platform::write_i32(this + 0x198, 0x3C);
-            platform::write_i32(this + 0x1A8, 0xF);
+            kinopio.set_unk_198(0x3C);
+            kinopio.set_unk_1a8(0xF);
         }
         0xF => {
-            if platform::read_i32(this + 0x198) < 1 {
-                platform::write_i32(this + 0x1A8, 0x13);
+            if kinopio.unk_198() < 1 {
+                kinopio.set_unk_1a8(0x13);
             } else {
-                platform::write_i32(this + 0x198, platform::read_i32(this + 0x198) - 1);
+                kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
         }
         0x10 => {
             if platform::read_u32(players + 0x5F4) == 0 {
-                platform::write_i32(this + 0x1A8, 0x13);
+                kinopio.set_unk_1a8(0x13);
             }
         }
         0x11 => {
-            abi_call1!(crate::platform::rel(0x8079_2A10), platform::read_u32(this + 0x1B8));
-            platform::write_i32(this + 0x1A8, 0x12);
+            abi_call1!(crate::platform::rel(0x8079_2A10), (kinopio.unk_1b8() as u32));
+            kinopio.set_unk_1a8(0x12);
         }
         0x12 => {
-            let reference = platform::read_u32(this + 0x1B8) as usize;
-            if platform::read_u8(this + 0x1B4) == 0
-                && platform::read_f32(reference + 0xAC) <= platform::read_f32(this + 0xAC)
+            let reference = (kinopio.unk_1b8() as u32) as usize;
+            if kinopio.unk_1b4() == 0
+                && platform::read_f32(reference + 0xAC) <= body.pos().x()
             {
-                abi_call4!(0x8010_5240, world, 0x67, this + 0xAC, 1);
-                platform::write_u8(this + 0x1B4, 1);
+                abi_call4!(D_WM_SE_MANAGER_PLAY_SOUND, world, 0x67, body.pos().addr, 1);
+                kinopio.set_unk_1b4(1);
             }
-            if platform::read_u8(this + 0x1B4) != 0 {
+            if kinopio.unk_1b4() != 0 {
                 let call = ptr_at(ptr_at(sub) + 0x5C);
                 call_f32x3_u32x2(
                     call,
@@ -386,18 +389,15 @@ pub unsafe fn fn_8076c900(this: usize) {
                     sub as u32,
                     0x54,
                 );
-                platform::write_f32(
-                    this + 0xAC,
-                    platform::read_f32(reference + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_F170)),
-                );
+                body.pos().set_x(platform::read_f32(reference + 0xAC) - platform::read_f32(crate::platform::rel(0x807C_F170)));
             }
-            if abi_call1!(crate::platform::rel(0x8079_2A20), platform::read_u32(this + 0x1B8)) != 0 {
-                platform::write_u8(this + 0x124, 0);
-                platform::write_i32(this + 0x1A8, 0xE);
+            if abi_call1!(crate::platform::rel(0x8079_2A20), (kinopio.unk_1b8() as u32)) != 0 {
+                body.set_draw_enabled(false);
+                kinopio.set_unk_1a8(0xE);
             }
         }
         0x13 => {
-            let exit = ptr_at(ptr_at(this + 0x60) + 0x68);
+            let exit = ptr_at(ptr_at(this + DaWmKinopio::OFFSET_VPTR) + 0x68);
             abi_call1!(exit, this);
         }
         _ => {}
@@ -426,7 +426,8 @@ pub unsafe fn fn_8076c900(this: usize) {
 /// # Confidence
 /// high - `li r0,0; stw r0,0x190(r3); blr`.
 pub unsafe fn fn_8076c6b0(this: usize) {
-    platform::write_u32(this + 0x190, 0);
+    let kinopio = DaWmKinopio::at(this);
+    kinopio.set_unk_190(0);
 }
 
 /// Seeds the ship actor's cached transform and its three `+0xDC` floats.
@@ -457,17 +458,19 @@ pub unsafe fn fn_8076c6b0(this: usize) {
 /// high - the two constant addresses were re-read from the ELF (`100.0` and
 /// `1.9`) and every store displacement is explicit in the raw words.
 pub unsafe fn fn_8076c360(this: usize) -> u32 {
+    let wm = DWmActor::at(this);
+    let body = DBaseActor::at(this);
     abi_call1!(crate::platform::rel(0x8076_C4E0), this);
-    platform::write_f32(this + 0x128, platform::read_f32(this + 0xAC));
-    platform::write_f32(this + 0x12C, platform::read_f32(this + 0xB0));
-    platform::write_f32(this + 0x130, platform::read_f32(this + 0xB4));
-    platform::write_f32(this + 0x134, platform::read_f32(crate::platform::rel(0x807C_F12C)));
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(platform::read_f32(crate::platform::rel(0x807C_F12C)));
     abi_call1!(crate::platform::rel(0x8076_C580), this);
     abi_call1!(crate::platform::rel(0x8076_C620), this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_F130));
-    platform::write_f32(this + 0xDC, scale);
-    platform::write_f32(this + 0xE0, scale);
-    platform::write_f32(this + 0xE4, scale);
+    body.scale().set_x(scale);
+    body.scale().set_y(scale);
+    body.scale().set_z(scale);
     1
 }
 
@@ -541,24 +544,25 @@ pub unsafe fn fn_8076d280() -> u32 {
 /// high - the allocation size, the `4` alignment hint, all five
 /// `0x800F6710` arguments and the `0x28F`/`0x10000` pair are literal.
 pub unsafe fn fn_8076c4e0(this: usize) {
+    let kinopio = DaWmKinopio::at(this);
     let storage = abi_call1!(0x802B_9210, 0x0C) as usize;
     let mut handle = 0u32;
     if storage != 0 {
-        handle = abi_call2!(0x800D_6CC0, storage, 4);
+        handle = abi_call2!(D_PY_MDL_MNG_CT, storage, 4);
     }
-    platform::write_u32(this + 0x188, handle);
-    abi_call4!(0x800D_6DF0, handle, 1, 1, 1);
+    kinopio.set_unk_188(handle);
+    abi_call4!(D_PY_MDL_MNG_CREATE, handle, 1, 1, 1);
     abi_call5!(
         0x800F_6710,
         this,
-        crate::platform::rel(0x8081_68CCu32),
-        crate::platform::rel(0x8081_68E0u32),
-        crate::platform::rel(0x8081_68CCu32),
+        crate::platform::rel(STR_CHARACTER_SV),
+        crate::platform::rel(STR_G3D_MODEL_BRRES),
+        crate::platform::rel(STR_CHARACTER_SV),
         1
     );
     if crate::platform::in_frame(crate::platform::rel(0x8076_D280u32), || fn_8076d280()) != 0 {
         let object = abi_call5!(0x800F_2A00, 0x28F, this, 0x1_0000, 0, 0);
-        platform::write_u32(this + 0x1B8, object);
+        kinopio.set_unk_1b8((object) as i32);
     }
 }
 
@@ -598,6 +602,8 @@ pub unsafe fn fn_8076c4e0(this: usize) {
 /// high - the argument order of `0x800D6F40` (`r4` position, `r5` angles, `r6`
 /// scale) and both constants were re-read from the ELF.
 pub unsafe fn fn_8076c580(this: usize) {
+    let kinopio = DaWmKinopio::at(this);
+    let body = DBaseActor::at(this);
     // observed 0x8076C59C..0x8076C5A4: r3 is still `this`
     // (`dWmDemoActor_c::CalcShadow(float, float)`).
     crate::platform::guest_fn!(0x800F_6910usize, fn(u32, f32, f32))(
@@ -607,29 +613,29 @@ pub unsafe fn fn_8076c580(this: usize) {
     );
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
-    position[0] = platform::read_f32(this + 0xAC);
-    position[1] = platform::read_f32(this + 0xB0);
-    position[2] = platform::read_f32(this + 0xB4);
+    position[0] = body.pos().x();
+    position[1] = body.pos().y();
+    position[2] = body.pos().z();
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = platform::read_u16(this + 0x100);
-    angles[1] = platform::read_u16(this + 0x102);
-    angles[2] = platform::read_u16(this + 0x104);
+    angles[0] = (body.angle().x() as u16);
+    angles[1] = (body.angle().y() as u16);
+    angles[2] = (body.angle().z() as u16);
 
     let mut scale = crate::platform::GuestLocal::new( [0f32; 3]);
-    scale[0] = platform::read_f32(this + 0xDC);
-    scale[1] = platform::read_f32(this + 0xE0);
-    scale[2] = platform::read_f32(this + 0xE4);
+    scale[0] = body.scale().x();
+    scale[1] = body.scale().y();
+    scale[2] = body.scale().z();
 
-    let handle = platform::read_u32(this + 0x188);
+    let handle = kinopio.unk_188();
     abi_call4!(
-        0x800D_6F40,
+        D_PY_MDL_MNG_CALC,
         handle,
         position.as_ptr() as u32,
         angles.as_ptr() as u32,
         scale.as_ptr() as u32
     );
-    abi_call1!(0x800D_6E90, handle);
+    abi_call1!(D_PY_MDL_MNG_PLAY, handle);
 }
 
 /// Resets the ship transform and issues the model's `0x5C` parameter call.
@@ -673,12 +679,14 @@ pub unsafe fn fn_8076c580(this: usize) {
 /// constants were re-read from the ELF; the `-500.0` override of `+0xAC` is
 /// written after the `0x80377DC8` default, exactly as in the raw words.
 pub unsafe fn fn_8076c620(this: usize) {
-    platform::write_f32(this + 0xAC, platform::read_f32(0x8037_7DC8));
-    platform::write_f32(this + 0xB0, platform::read_f32(0x8037_7DCC));
-    platform::write_f32(this + 0xB4, platform::read_f32(0x8037_7DD0));
-    platform::write_f32(this + 0xAC, platform::read_f32(crate::platform::rel(0x807C_F148))); // -500.0
+    let kinopio = DaWmKinopio::at(this);
+    let body = DBaseActor::at(this);
+    body.pos().set_x(platform::read_f32(0x8037_7DC8));
+    body.pos().set_y(platform::read_f32(0x8037_7DCC));
+    body.pos().set_z(platform::read_f32(0x8037_7DD0));
+    body.pos().set_x(platform::read_f32(crate::platform::rel(0x807C_F148))); // -500.0
 
-    let sub = platform::read_u32(platform::read_u32(this + 0x188) as usize + 4) as usize;
+    let sub = platform::read_u32(kinopio.unk_188() as usize + 4) as usize;
     let amount = platform::read_f32(crate::platform::rel(0x807C_F14C)); // 5.0
     vmethod_f32x3_u32(
         sub,
@@ -689,7 +697,7 @@ pub unsafe fn fn_8076c620(this: usize) {
         4,
     );
 
-    platform::write_u8(this + 0x1B4, 0);
+    kinopio.set_unk_1b4(0);
     fn_8076c6b0(this);
 }
 
@@ -728,21 +736,22 @@ pub unsafe fn fn_8076c620(this: usize) {
 /// high - the state window, both float constants, the `0x50`/`0x28` field
 /// offsets, the `+0x84` slot and the `1000` wrap are all literal.
 pub unsafe fn fn_8076d140(this: usize) {
-    if platform::read_u32(this + 0x1A8).wrapping_sub(2) < 8 {
-        let object = platform::read_u32(platform::read_u32(this + 0x188) as usize + 4) as usize;
+    let kinopio = DaWmKinopio::at(this);
+    if (kinopio.unk_1a8() as u32).wrapping_sub(2) < 8 {
+        let object = platform::read_u32(kinopio.unk_188() as usize + 4) as usize;
         let end = platform::read_f32(object + 0x50);
-        let current = call_f32_1(0x8016_8080, (object + 0x28) as u32);
+        let current = call_f32_1(BANM_GET_FRAME, (object + 0x28) as u32);
         if current == end - 1.0f32 {
             let slot = platform::read_u32(platform::read_u32(object) as usize + 0x84);
             // observed: r3 = object (`lwz r3,0x4(r4)`) at the `bctrl`.
             let set_frame = crate::platform::guest_fn!(slot as usize, fn(u32, f32));
             set_frame(object as u32, 0.0);
-            let next = platform::read_i32(this + 0x1AC) + 1;
-            platform::write_i32(this + 0x1AC, next);
+            let next = kinopio.unk_1ac() + 1;
+            kinopio.set_unk_1ac(next);
         }
     }
-    if platform::read_i32(this + 0x1AC) > 1000 {
-        platform::write_u32(this + 0x1AC, 0);
+    if kinopio.unk_1ac() > 1000 {
+        kinopio.set_unk_1ac((0) as i32);
     }
 }
 
@@ -785,11 +794,12 @@ pub unsafe fn fn_8076d140(this: usize) {
 /// hand-built stack buffer and the `0x80377DD4` address are literal; the
 /// meaning of the callee is `// unknown:` beyond its argument shape.
 pub unsafe fn fn_8076d1f0(this: usize, name: u32, record: usize) {
+    let kinopio = DaWmKinopio::at(this);
     let world = platform::read_u32(0x8042_A18C);
     // observed: Ghidra prints a 16-byte local; 0x801006E0 writes the vec3.
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 4]);
     abi_call3!(
-        0x8010_06E0,
+        DA_WM_MAP_GET_NODE_POS,
         world,
         name,
         position.as_mut_ptr() as u32
@@ -806,5 +816,5 @@ pub unsafe fn fn_8076d1f0(this: usize, name: u32, record: usize) {
         (platform::read_u16(record + 8) as i16) as u32,
         0x8037_7DD4,
     );
-    platform::write_u8(this + 0x1B4, 0);
+    kinopio.set_unk_1b4(0);
 }
