@@ -8,6 +8,11 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DBase};
+
+/// Class vtable installed at +0x60 by da_waki_search_mag_killer_c_class_init.
+const CLASS_VT: usize = 0x8081_1A70;
+
 /// Allocates and constructs a member of the `0x3D8`-byte family.
 ///
 /// Requests `0x3D8` bytes, runs `0x80066FC0` and installs vtable `0x80811A70`
@@ -34,9 +39,10 @@ use crate::game::bases::*;
 /// high - size, vtable and the null guard are explicit.
 pub unsafe fn da_waki_search_mag_killer_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3D8) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_1A70));
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }
