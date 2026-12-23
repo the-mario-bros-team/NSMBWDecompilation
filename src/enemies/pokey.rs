@@ -241,7 +241,7 @@ pub unsafe fn fn_80afbeb0(actor: usize) {
         let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
         while node != 0 {
             if FBase::at(node).profile_name() == 0x93
-                && DaEnSanboEl::at(node).unk_5d0() != 0
+                && DaEnSanboEl::at(node).alive() != 0
             {
                 call2(
                     vmethod(node, 0x60, 0xD4),
@@ -311,9 +311,9 @@ pub unsafe fn fn_80afbff0(actor: usize) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93
-            && DaEnSanboEl::at(node).unk_5d0() != 0
+            && DaEnSanboEl::at(node).alive() != 0
         {
-            let slot = (DaEnSanboEl::at(node).unk_604() as i32);
+            let slot = (DaEnSanboEl::at(node).slot() as i32);
             let mut live = 0i32;
             let mut bit = 1u32;
             let mut remaining = slot;
@@ -381,7 +381,7 @@ pub unsafe fn fn_80afc190(actor: usize) {
     // observed: `r3` (this) passes straight through to 0x801625B0.
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while node != 0 {
-        if FBase::at(node).profile_name() == 0x93 && (DaEnSanboEl::at(node).unk_604() as i32) == 0 {
+        if FBase::at(node).profile_name() == 0x93 && (DaEnSanboEl::at(node).slot() as i32) == 0 {
             body.pos().set_x(DBaseActor::at(node).pos().x());
             body.pos().set_y(DBaseActor::at(node).pos().y());
             body.pos().set_z(DBaseActor::at(node).pos().z());
@@ -535,9 +535,9 @@ pub unsafe fn fn_80afa3f0(actor: usize) {
     let mut child = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while child != 0 {
         if FBase::at(child).profile_name() == 0x93 {
-            let bit = 1u32.wrapping_shl((DaEnSanboEl::at(child).unk_604() as i32) as u32);
+            let bit = 1u32.wrapping_shl((DaEnSanboEl::at(child).slot() as i32) as u32);
             let mask = sanbo.live_mask();
-            if DaEnSanboEl::at(child).unk_5d0() == 0 {
+            if DaEnSanboEl::at(child).alive() == 0 {
                 sanbo.set_live_mask(mask & !bit);
             } else {
                 sanbo.set_live_mask(mask | bit);
@@ -607,9 +607,9 @@ pub unsafe fn fn_80afa4c0(actor: usize) {
     let mut child = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while child != 0 {
         if FBase::at(child).profile_name() == 0x93
-            && DaEnSanboEl::at(child).unk_5d0() != 0
+            && DaEnSanboEl::at(child).alive() != 0
         {
-            let mut slot = (DaEnSanboEl::at(child).unk_604() as i32) + 1;
+            let mut slot = (DaEnSanboEl::at(child).slot() as i32) + 1;
             let mut above = 0i32;
             while slot < count {
                 if mask & 1u32.wrapping_shl(slot as u32) != 0 {
@@ -617,7 +617,7 @@ pub unsafe fn fn_80afa4c0(actor: usize) {
                 }
                 slot += 1;
             }
-            DaEnSanboEl::at(child).set_unk_608(above as u32);
+            DaEnSanboEl::at(child).set_above_count((above as u32) as i32);
         }
         child = call1(W103_FN_801625D0, child as u32) as usize;
     }
@@ -1065,9 +1065,9 @@ pub unsafe fn fn_80afb670(actor: usize, child: usize, count: i32) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, actor as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93
-            && DaEnSanboEl::at(node).unk_5d0() != 0
+            && DaEnSanboEl::at(node).alive() != 0
         {
-            let slot = (DaEnSanboEl::at(node).unk_604() as i32);
+            let slot = (DaEnSanboEl::at(node).slot() as i32);
             if slot < count {
                 let mut bit = 1u32;
                 let mut live_before = -1i32;
@@ -1129,7 +1129,7 @@ pub unsafe fn fn_80afb7f0(this: usize) -> u32 {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93
-            && DaEnSanboEl::at(node).unk_5d0() != 0
+            && DaEnSanboEl::at(node).alive() != 0
         {
             let holder = DActorMultiState::at(node).state_mgr_addr();
             let object = call1(vmethod(DActorMultiState::at(node).state_mgr_addr() as usize, 0, 0x28), holder) as usize;
@@ -1224,7 +1224,7 @@ pub unsafe fn fn_80afb940(this: usize) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
-            DaEnSanboEl::at(node).set_unk_60c(0x18 as i32);
+            DaEnSanboEl::at(node).set_timer(0x18 as i32);
             platform::write_u32(node + 0x610, 0x18);
             platform::write_u32(node + 0x614, 0);
         }
@@ -1252,7 +1252,7 @@ pub unsafe fn fn_80afb9a0(this: usize) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
-            DaEnSanboEl::at(node).set_unk_60c(0x18 as i32);
+            DaEnSanboEl::at(node).set_timer(0x18 as i32);
             platform::write_u32(node + 0x610, 0x18);
             platform::write_u32(node + 0x614, 0);
         }
@@ -1281,7 +1281,7 @@ pub unsafe fn fn_80afba00(this: usize) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93
-            && DaEnSanboEl::at(node).unk_5d0() != 0
+            && DaEnSanboEl::at(node).alive() != 0
         {
             call1(vmethod(node, 0x60, 0x98), node as u32);
         }
@@ -1310,7 +1310,7 @@ pub unsafe fn fn_80afba70(this: usize) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93
-            && DaEnSanboEl::at(node).unk_5d0() != 0
+            && DaEnSanboEl::at(node).alive() != 0
         {
             call1(vmethod(node, 0x60, 0x9C), node as u32);
         }

@@ -109,3 +109,83 @@
 0x80AA6180	daEnKeronpa_c::postDelete	slot +0x1C of the vtable at 0x80B538C4
 0x80AA6240	daEnKeronpa_c::draw	slot +0x2C of the vtable at 0x80B538C4
 0x80AA6270	daEnKeronpa_c::preDraw	slot +0x30 of the vtable at 0x80B538C4
+0x80A95150	daEnJugemBody_c::executeState_Move	state table record next to the StateID name
+0x80A95280	daEnJugemBody_c::initializeState_ThrowActor	state table record next to the StateID name
+0x80A952D0	daEnJugemBody_c::executeState_ThrowActor	state table record next to the StateID name
+0x80A93B10	daEnJugemBody_c::create	slot +0x8 of the vtable at 0x80B50D90
+0x80A93E20	daEnJugemBody_c::doDelete	slot +0x14 of the vtable at 0x80B50E10
+0x80A940A0	daEnJugemBody_c::hitCallback_YoshiHipAttk	slot +0x11C of the vtable at 0x80B50E10
+0x80A959A0	daEnJugemBody_c::create	slot +0x8 of the vtable at 0x80B511F8
+0x80A95A00	daEnJugemBody_c::create	slot +0x8 of the vtable at 0x80B511C4
+0x80A95C40	daEnJugemBody_c::postDelete	slot +0x1C of the vtable at 0x80B511C4
+0x80A95D00	daEnJugemBody_c::draw	slot +0x2C of the vtable at 0x80B511C4
+0x80A95D30	daEnJugemBody_c::preDraw	slot +0x30 of the vtable at 0x80B511C4
+0x80A94100	daEnJugemBody_c::hitCallback_Shell	slot +0x12C of the vtable at 0x80B50E10
+0x80ABE790	daEnManholeChoropu_c::initializeState_Hide	state table record next to the StateID name
+0x80ABE840	daEnManholeChoropu_c::executeState_Hide	state table record next to the StateID name
+0x80ABE8B0	daEnManholeChoropu_c::initializeState_AppearLittle	state table record next to the StateID name
+0x80ABE990	daEnManholeChoropu_c::executeState_AppearLittle	state table record next to the StateID name
+0x80ABEB00	daEnManholeChoropu_c::initializeState_Search	state table record next to the StateID name
+0x80ABEB90	daEnManholeChoropu_c::executeState_Search	state table record next to the StateID name
+0x80ABEC70	daEnManholeChoropu_c::initializeState_AppearFull	state table record next to the StateID name
+0x80ABED70	daEnManholeChoropu_c::executeState_AppearFull	state table record next to the StateID name
+0x80ABEEB0	daEnManholeChoropu_c::initializeState_Attack	state table record next to the StateID name
+0x80ABEF90	daEnManholeChoropu_c::executeState_Attack	state table record next to the StateID name
+0x80ABF0E0	daEnManholeChoropu_c::initializeState_Disappear	state table record next to the StateID name
+0x80ABF1A0	daEnManholeChoropu_c::executeState_Disappear	state table record next to the StateID name
+0x80AC0280	daEnManholeChoropu_c::create	slot +0x8 of the vtable at 0x80B586BC
+0x80AC02E0	daEnManholeChoropu_c::create	slot +0x8 of the vtable at 0x80B58688
+0x80AC0540	daEnManholeChoropu_c::postDelete	slot +0x1C of the vtable at 0x80B58688
+0x80AC0600	daEnManholeChoropu_c::draw	slot +0x2C of the vtable at 0x80B58688
+0x80AC0630	daEnManholeChoropu_c::preDraw	slot +0x30 of the vtable at 0x80B58688
+0x80ABDB00	daEnManholeChoropu_c::doDelete	slot +0x14 of the vtable at 0x80B580F8
+0x80ABDEF0	daEnManholeChoropu_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B580F8
+0x80A2EF70	daEnBubble_c::executeState_UpMove	state table record next to the StateID name
+0x80A2F170	daEnBubble_c::initializeState_DieFall	slot +0x178 of the vtable at 0x80B3C388
+0x80A2F910	daEnBubble_c::postDelete	slot +0x1C of the vtable at 0x80B3C720
+0x80A2F670	daEnBubble_c::create	slot +0x8 of the vtable at 0x80B3C754
+0x80A2F6D0	daEnBubble_c::create	slot +0x8 of the vtable at 0x80B3C720
+0x80A2F9D0	daEnBubble_c::draw	slot +0x2C of the vtable at 0x80B3C720
+0x80A2FA00	daEnBubble_c::preDraw	slot +0x30 of the vtable at 0x80B3C720
+0x80A2DC00	daEnBubble_c::Normal_VsPlHitCheck	slot +0xF8 of the vtable at 0x80B3C388
+0x80A2DC30	daEnBubble_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B3C388
+0x80A2DCC0	daEnBubble_c::hitCallback_Ice	slot +0x134 of the vtable at 0x80B3C388
+0x80AFDCA0	daEnSanboEl_c::initializeState_Vacume	state table record next to the StateID name
+0x80AFDCF0	daEnSanboEl_c::executeState_Vacume	state table record next to the StateID name
+0x80AFDE80	daEnSanboEl_c::initializeState_DamageFall	state table record next to the StateID name
+0x80AFDF20	daEnSanboEl_c::initializeState_CriticalFall	state table record next to the StateID name
+0x80AFDFB0	daEnSanboEl_c::executeState_CriticalFall	state table record next to the StateID name
+0x80AFE1D0	daEnSanboEl_c::initializeState_FreezeFall	state table record next to the StateID name
+0x80AFE2C0	daEnSanboEl_c::executeState_FreezeFall	state table record next to the StateID name
+0x80AFDAC0	daEnSanboEl_c::executeState_DamageJump	state table record next to the StateID name
+0x80AFD910	daEnSanboEl_c::executeState_Move	state table record next to the StateID name
+0x80AFDD50	daEnSanboEl_c::executeState_DamageJump_Fin	state table record next to the StateID name
+0x80AFC990	daEnSanboEl_c::postDraw	slot +0x34 of the vtable at 0x80B65084
+0x80AFCC50	daEnSanboEl_c::execute	slot +0x20 of the vtable at 0x80B65138
+0x80AFEEB0	daEnSanboEl_c::postDelete	slot +0x1C of the vtable at 0x80B655E8
+0x80AFEC20	daEnSanboEl_c::create	slot +0x8 of the vtable at 0x80B6561C
+0x80AFEC80	daEnSanboEl_c::create	slot +0x8 of the vtable at 0x80B655E8
+0x80AFEF70	daEnSanboEl_c::draw	slot +0x2C of the vtable at 0x80B655E8
+0x80AFEFA0	daEnSanboEl_c::preDraw	slot +0x30 of the vtable at 0x80B655E8
+0x80A746E0	daEnHimanBros_c::executeState_Walk	state table record next to the StateID name
+0x80A748C0	daEnHimanBros_c::executeState_Turn	state table record next to the StateID name
+0x80A74AC0	daEnHimanBros_c::executeState_Attack	state table record next to the StateID name
+0x80A74CB0	daEnHimanBros_c::executeState_AttackEd	state table record next to the StateID name
+0x80A74E20	daEnHimanBros_c::executeState_Jump_St	state table record next to the StateID name
+0x80A74FC0	daEnHimanBros_c::executeState_JumpAttack	state table record next to the StateID name
+0x80A75210	daEnHimanBros_c::executeState_JumpAttack_Ed	state table record next to the StateID name
+0x80A75360	daEnHimanBros_c::executeState_Quake	state table record next to the StateID name
+0x80A75520	daEnHimanBros_c::executeState_Quake_Ed	state table record next to the StateID name
+0x80A74600	daEnHimanBros_c::initializeState_Walk	state table record next to the StateID name
+0x80A74A20	daEnHimanBros_c::initializeState_Attack	state table record next to the StateID name
+0x80A74DA0	daEnHimanBros_c::initializeState_Jump_St	state table record next to the StateID name
+0x80A74F20	daEnHimanBros_c::initializeState_JumpAttack	state table record next to the StateID name
+0x80A75190	daEnHimanBros_c::initializeState_JumpAttack_Ed	state table record next to the StateID name
+0x80A752E0	daEnHimanBros_c::initializeState_Quake	state table record next to the StateID name
+0x80A754B0	daEnHimanBros_c::initializeState_Quake_Ed	state table record next to the StateID name
+0x80A76090	daEnHimanBros_c::create	slot +0x8 of the vtable at 0x80B4BE54
+0x80A760F0	daEnHimanBros_c::create	slot +0x8 of the vtable at 0x80B4BE20
+0x80A76330	daEnHimanBros_c::postDelete	slot +0x1C of the vtable at 0x80B4BE20
+0x80A763F0	daEnHimanBros_c::draw	slot +0x2C of the vtable at 0x80B4BE20
+0x80A76420	daEnHimanBros_c::preDraw	slot +0x30 of the vtable at 0x80B4BE20
+0x80A73B60	daEnHimanBros_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B4B878

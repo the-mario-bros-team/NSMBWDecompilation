@@ -1,0 +1,169 @@
+{
+  "name": "daEnSanboEl_c",
+  "base": "dEn_c",
+  "size": 1560,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "fn_80afc990 calls the dHeapAllocator_c ctor (0x80069020) on it; fn_80afcb50 calls its createFrmHeap (0x800690C0) and adjustFrmHeap (0x800690E0); size is the gap to 0x540, not proven"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "ResFile",
+      "name": "res_file",
+      "note": "fn_80afcb50 stores the dRes_c::getRes result here and passes the field's own address as this to nw4r::g3d::ResFile::GetResMdl (0x80239E30)"
+    },
+    {
+      "offset": 1348,
+      "size": 128,
+      "type": "ModelArray",
+      "name": "models",
+      "note": "two m3d::mdl_c elements of 0x40 bytes built by __construct_array (0x802DC9A0) in fn_80afc990; element 0 is the head model (fn_80afcb50), element 1 the orange head; fn_80afced0 picks one by slot"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "model_index",
+      "note": "index into models: 0 the head, 1 the orange head; toggled once by fn_80afcdd0 and used by fn_80afced0"
+    },
+    {
+      "offset": 1480,
+      "size": 2,
+      "type": "i16",
+      "name": "phase",
+      "note": "fn_80afc990 clears it; fn_80afd170 lha, adds the mode step and sth back; returns amplitude * sin(phase)"
+    },
+    {
+      "offset": 1482,
+      "size": 2,
+      "type": "i16",
+      "name": "bank",
+      "note": "lha/sth in fn_80afdac0 (+/-0xE00 by row bit 0), fn_80afd910 (+/-0x800), fn_80afdd50 (+0x800 as spin); read as the sine phase"
+    },
+    {
+      "offset": 1484,
+      "size": 2,
+      "type": "i16",
+      "name": "lean",
+      "note": "lha in fn_80afdac0, fn_80afd910, fn_80afdd50 as the sway anchor; stepped toward a table value by 0x8015F4F0 (sLib::chaseAngle on a short*)"
+    },
+    {
+      "offset": 1488,
+      "size": 4,
+      "type": "u32",
+      "name": "alive",
+      "note": "fn_80afc990 sets 1; cleared in fn_80afdca0, fn_80afd280, fn_80afd550, fn_80afd590; read in fn_80afcc50"
+    },
+    {
+      "offset": 1492,
+      "size": 4,
+      "type": "i32",
+      "name": "event_index",
+      "note": "stored by fn_80afd500 from its code argument; fn_80afdac0 tests it >= 0 and passes it to 0x80198290 as the event index"
+    },
+    {
+      "offset": 1496,
+      "size": 4,
+      "type": "u32",
+      "name": "arrived",
+      "note": "fn_80afd500 stores 1 when the rate is <= 0; fn_80afdac0 sets 1 on the snap and tests it before switching state"
+    },
+    {
+      "offset": 1504,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_ramp_x",
+      "note": "fn_80afcdd0 writes it (all three equal); fn_80afcc50 zeroes it; fn_80afced0 adds it to the scale before the setScale call (0x8016A150)"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_ramp_y",
+      "note": "as scale_ramp_x, for the y scale (fn_80afced0 adds it to +0xE0)"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "f32",
+      "name": "scale_ramp_z",
+      "note": "as scale_ramp_x, for the z scale (fn_80afced0 adds it to +0xE4)"
+    },
+    {
+      "offset": 1520,
+      "size": 4,
+      "type": "i32",
+      "name": "hor_left",
+      "note": "fn_80afd670 sets it to the count; fn_80afd720 decrements it, floored at 0"
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "i32",
+      "name": "hor_total",
+      "note": "fn_80afd670 stores the count; divisor in fn_80afd720"
+    },
+    {
+      "offset": 1528,
+      "size": 4,
+      "type": "i32",
+      "name": "ver_left",
+      "note": "fn_80afd670 sets it to three quarters of the count; fn_80afd720 decrements it, floored at 0"
+    },
+    {
+      "offset": 1532,
+      "size": 4,
+      "type": "i32",
+      "name": "ver_total",
+      "note": "fn_80afd670 stores three quarters of the count; divisor in fn_80afd720"
+    },
+    {
+      "offset": 1536,
+      "size": 4,
+      "type": "u32",
+      "name": "source_left",
+      "note": "fn_80afd670 stores 1 when source.x < actor x (fcmpo at 0x80AFD68C)"
+    },
+    {
+      "offset": 1540,
+      "size": 4,
+      "type": "u32",
+      "name": "slot",
+      "note": "the segment's slot in the body, 0 being the head; daEnSanbo_c sets the live-mask bit 1 << slot; read as zero versus non-zero and as (slot - 1) & 3 here"
+    },
+    {
+      "offset": 1544,
+      "size": 4,
+      "type": "i32",
+      "name": "above_count",
+      "note": "segments above this one, written by daEnSanbo_c; the height is 8 + y + 16 * above_count"
+    },
+    {
+      "offset": 1548,
+      "size": 4,
+      "type": "i32",
+      "name": "timer",
+      "note": "fn_80afcc50 decrements it while > 0; fn_80afcdd0 uses total - timer as elapsed"
+    },
+    {
+      "offset": 1552,
+      "size": 4,
+      "type": "i32",
+      "name": "timer_total",
+      "note": "read in fn_80afcdd0 as the ramp total"
+    },
+    {
+      "offset": 1556,
+      "size": 4,
+      "type": "u32",
+      "name": "slot_latch",
+      "note": "fn_80afcdd0 sets it to 1 once when elapsed reaches the ramp, together with the slot flip"
+    }
+  ]
+}

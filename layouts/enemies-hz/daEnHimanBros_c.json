@@ -1,0 +1,138 @@
+{
+  "name": "daEnHimanBros_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "heap",
+      "note": "fn_80a735d0 passes it as `this` to createFrmHeap (0x800690C0) and adjustFrmHeap (0x800690E0), and as the allocator to the mdl and anmChr create calls; size is the gap to 0x540, not proven"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "res_file",
+      "note": "fn_80a735d0 stores the dRes_c::getRes result (0x800DF180); later passed as `this` to nw4r ResFile GetResMdl (0x80239E30) and GetResAnmChr (0x8023A0B0) in fn_80a735d0 and fn_80a74570"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "bmdl_c",
+      "name": "model",
+      "note": "passed by address to setSoftLight_Enemy (0x80064BD0), mdl create (0x80169D90), mdl setAnm (0x80169F80), setLocalMtx/setScale/calc (0x8016A170, 0x8016A150, 0x8016A1A0) and getNodeWorldMtx (0x80168180); its first word is the vtable, read in every state handler; size is the gap to 0x584, not proven"
+    },
+    {
+      "offset": 1412,
+      "size": 84,
+      "type": "anmChr_c",
+      "name": "anim",
+      "note": "passed by address to anmChr create (0x801650D0) and setAnm (0x801651F0) in fn_80a735d0 and fn_80a74570; read by the frame helpers in the state handlers (0x80168080, 0x801680E0, 0x80169020, 0x801690E0); size is the gap to 0x5D8, not proven"
+    },
+    {
+      "offset": 1496,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_5d8"
+    },
+    {
+      "offset": 1660,
+      "size": 4,
+      "type": "i32",
+      "name": "walk_countdown",
+      "note": "fn_80a74600 seeds it (random 15 plus 48); fn_80a746e0 decrements it (lwz/addic./stw) and at zero calls fn_80a73fd0"
+    },
+    {
+      "offset": 1664,
+      "size": 4,
+      "type": "i32",
+      "name": "jump_countdown",
+      "note": "fn_80a73fd0 decrements it (lwz/addic./stw); at zero it reloads it from a random value plus 1"
+    },
+    {
+      "offset": 1668,
+      "size": 4,
+      "type": "i32",
+      "name": "jump_kind",
+      "note": "fn_80a73fd0 writes 0, 1 or 2 (lwz/stw); fn_80a74e20 tests 1 (spawn hit effect) and 2 (enter Quake); fn_80a73fd0 picks Jump_St for 1 or 2"
+    },
+    {
+      "offset": 1672,
+      "size": 1,
+      "type": "u8",
+      "name": "speed_variant",
+      "note": "lbz in fn_80a74600, index into the walk speed table (lfsx); no store to it in this file"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "i32",
+      "name": "target_latched",
+      "note": "lwz/stw; fn_80a73ed0 returns no target while it is 0; set to 1 when fn_80a74ac0 or fn_80a74e20 links an effect, cleared when the attack or jump attack ends"
+    },
+    {
+      "offset": 1680,
+      "size": 4,
+      "type": "i32",
+      "name": "player_latch_timer",
+      "note": "stw 120 in fn_80a740a0 when a player is latched; not read in this file"
+    },
+    {
+      "offset": 1684,
+      "size": 4,
+      "type": "SlotFlags",
+      "name": "quake_slots",
+      "note": "one byte per player slot (stb/lbz); fn_80a740a0 clears each slot and sets it when a player is latched; fn_80a74140 ends the quake action for each set slot"
+    },
+    {
+      "offset": 1688,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "step_pos_a",
+      "note": "written as a translation by fn_80a739c0 (through fn_80a73f80); x and y are passed to the ground smoke at clip frame 12 in fn_80a746e0 and fn_80a748c0"
+    },
+    {
+      "offset": 1700,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "step_pos_b",
+      "note": "written as a translation by fn_80a739c0 (through fn_80a73f80); x and y are passed to the ground smoke at clip frame 29 in fn_80a746e0 and fn_80a748c0"
+    },
+    {
+      "offset": 1712,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "landing_pos",
+      "note": "written by fn_80a739c0; x is read by the landing smoke in fn_80a75210 and by fn_80a744d0 (lfs)"
+    },
+    {
+      "offset": 1724,
+      "size": 4,
+      "type": "Block",
+      "name": "unk_6bc"
+    },
+    {
+      "offset": 1748,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_x",
+      "note": "lfs in fn_80a746e0: the walker's x must stay within 10.0 of it or it flips its horizontal speed"
+    },
+    {
+      "offset": 1760,
+      "size": 96,
+      "type": "MTX34",
+      "name": "side_mtx",
+      "note": "array of two 0x30 matrices indexed by the side byte; fn_80a739c0 writes block 0 from holder matrix 4 and block 1 from holder matrix 8; fn_80a73a50 copies the target's matrix into its side block; fn_80a73f20 reads the side block to place the hit effect"
+    },
+    {
+      "offset": 1856,
+      "size": 4,
+      "type": "u32",
+      "name": "target_id",
+      "note": "stw/lwz; fn_80a74ac0 and fn_80a74e20 store the effect's first word here; fn_80a73ed0 passes it to searchBaseByID (0x80162D00)"
+    }
+  ]
+}

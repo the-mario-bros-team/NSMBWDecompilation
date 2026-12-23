@@ -1,0 +1,40 @@
+{
+  "name": "CarriedByJugem_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "id",
+      "note": "read in fn_80a94eb0 at spawn and stored into carried_id"
+    },
+    {
+      "offset": 2516,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9d4",
+      "note": "non-alternate spawn: written with the body's first word"
+    },
+    {
+      "offset": 2520,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9d8",
+      "note": "non-alternate spawn: set to 1 at spawn and cleared at release"
+    },
+    {
+      "offset": 2552,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9f8",
+      "note": "alternate spawn: written with the body's first word"
+    },
+    {
+      "offset": 2556,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9fc",
+      "note": "alternate spawn: set to 1 at spawn and cleared at release"
+    }
+  ]
+}

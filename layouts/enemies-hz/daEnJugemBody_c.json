@@ -1,0 +1,91 @@
+{
+  "name": "daEnJugemBody_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1836,
+      "size": 4,
+      "type": "dHeapAllocator_c:0x1C",
+      "name": "model_heap",
+      "note": "fn_80a949b0 passes +0x72C to createFrmHeap (0x800690C0) and adjustFrmHeap (0x800690E0) and as the allocator of mdl_c::create and anmChr::create; constructed in fn_80a93b10; size is the gap to 0x748"
+    },
+    {
+      "offset": 1864,
+      "size": 4,
+      "type": "ResFile",
+      "name": "model_file",
+      "note": "stored from dRes_c::getRes in fn_80a949b0; receiver of GetResMdl (0x80239E30) in fn_80a949b0 and of GetResAnmChr (0x8023A0B0) in fn_80a949b0 and fn_80a94ad0"
+    },
+    {
+      "offset": 1868,
+      "size": 64,
+      "type": "mdl_c",
+      "name": "model",
+      "note": "mdl_c::__ct in fn_80a93b10; mdl_c::create, setSoftLight and setAnm in fn_80a949b0; setAnm in fn_80a94ad0; its slot +0x1C is called in fn_80a95150 and fn_80a952d0; size is the gap to 0x78C"
+    },
+    {
+      "offset": 1932,
+      "size": 56,
+      "type": "fanm_c",
+      "name": "anm",
+      "note": "fanm_c::__ct and vtable store in fn_80a93b10; banm getFrame, fanm isStop and banm setRate in fn_80a94eb0, fn_80a94bf0 and fn_80a94ad0; size is the gap to 0x7F4 (unproven)"
+    },
+    {
+      "offset": 2036,
+      "size": 4,
+      "type": "u32",
+      "name": "carried_id",
+      "note": "set in fn_80a94eb0 from the carried object's first word; looked up by searchBaseByID and cleared in fn_80a94b70 and fn_80a94eb0"
+    },
+    {
+      "offset": 2064,
+      "size": 4,
+      "type": "f32",
+      "name": "fade",
+      "note": "fn_80a95150 raises it by 1.0 per frame towards 0.0 in the alternate form"
+    },
+    {
+      "offset": 2072,
+      "size": 4,
+      "type": "i32",
+      "name": "throw_state",
+      "note": "written in fn_80a94ad0 with the clip index (1 to 3); read as the state number in fn_80a94eb0"
+    },
+    {
+      "offset": 2076,
+      "size": 4,
+      "type": "i32",
+      "name": "alt_form",
+      "note": "compared with 1 in fn_80a95150, fn_80a94bf0, fn_80a94b70 and fn_80a94eb0; picks the alternate spawn, release and retry branches"
+    },
+    {
+      "offset": 2080,
+      "size": 4,
+      "type": "i32",
+      "name": "retry_timer",
+      "note": "set to 0x2D, 0x8C or 0x118 in fn_80a94bf0 and decremented there"
+    },
+    {
+      "offset": 2084,
+      "size": 4,
+      "type": "u32",
+      "name": "attached",
+      "note": "set in fn_80a94eb0 at spawn and at release; cleared in fn_80a95280 and in state 2 of fn_80a94eb0"
+    },
+    {
+      "offset": 2088,
+      "size": 4,
+      "type": "i32",
+      "name": "wait_timer",
+      "note": "set to 15 in fn_80a94eb0 state 1 and decremented in state 2"
+    },
+    {
+      "offset": 2092,
+      "size": 4,
+      "type": "i32",
+      "name": "armed",
+      "note": "set to 1 once in fn_80a95150, just before dCc_c::entry on the body link at +0x148"
+    }
+  ]
+}

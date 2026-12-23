@@ -1,0 +1,12 @@
+{
+  "name": "StateMgr_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "vtable",
+      "note": "read in fn_80a95150 and fn_80a94bf0 to call slot +0x14, which answers whether the owner's state matches the given state id"
+    }
+  ]
+}
