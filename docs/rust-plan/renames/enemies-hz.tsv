@@ -1,0 +1,23 @@
+0x80A8D370	daEnJellyFish_c::initializeState_Wait	handler table entry at 0x80B4F960; binds wait
+0x80A8D430	daEnJellyFish_c::executeState_Wait	handler table entry at 0x80B4F954
+0x80A8CC20	daEnJellyFish_c::initializeState_MoveUp	handler table entry at 0x80B4F984
+0x80A8CCD0	daEnJellyFish_c::executeState_MoveUp	handler table entry at 0x80B4F978
+0x80A8CF60	daEnJellyFish_c::initializeState_MoveDown	handler table entry at 0x80B4F9A8
+0x80A8D020	daEnJellyFish_c::executeState_MoveDown	handler table entry at 0x80B4F99C
+0x80A8C3C0	daEnJellyFish_c::create	loads the model and enters StateID_Wait
+0x80AB2050	daEnKopone_c::executeState_Swim	handler table 0x80B54F74
+0x80AB21D0	daEnKopone_c::executeState_Turn	handler table 0x80B54F98
+0x80AB2280	daEnKopone_c::initializeState_Attack_wait	handler table 0x80B54FC8
+0x80AB22D0	daEnKopone_c::executeState_Attack_wait	handler table 0x80B54FBC
+0x80AB23F0	daEnKopone_c::initializeState_Attack_swim	handler table 0x80B54FEC
+0x80AB2460	daEnKopone_c::executeState_Attack_swim	handler table 0x80B54FE0
+0x80AB2620	daEnKopone_c::initializeState_AttackRevivalWait	handler table 0x80B55010
+0x80AB26A0	daEnKopone_c::executeState_AttackRevivalWait	handler table 0x80B55004
+0x80AB2840	daEnKopone_c::initializeState_Die	handler table 0x80B55034
+0x80AB29C0	daEnKopone_c::executeState_Die	handler table 0x80B55028
+0x80AB0570	daEnKopone_c::create	enters StateID_Swim
+0x80AAD770	daEnKild_c::executeState_Wait	handler table record 0x80B543BC (triples are finalize, execute, initialize)
+0x80AAD840	daEnKild_c::executeState_Slide	handler table record 0x80B543E0
+0x80AAD7C0	daEnKild_c::initializeState_Slide	handler table record 0x80B543EC
+0x80AADC50	daEnKild_c::executeState_Fall	handler table record 0x80B54404
+0x80AAD9B0	daEnKild_c::initializeState_Fall	handler table record 0x80B54410

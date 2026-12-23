@@ -1,0 +1,371 @@
+{
+  "name": "daEnKild_c",
+  "base": "dEn_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1320,
+      "size": 28,
+      "type": "mHeapAllocator_c",
+      "name": "allocator",
+      "evidence": "passed to 0x800690C0 / 0x800690E0 around model setup (0x80AABEF0)"
+    },
+    {
+      "offset": 1348,
+      "size": 4,
+      "type": "g3d::ResFile",
+      "name": "res_file",
+      "evidence": "result of loading the killer_houdai archive (0x80AABF70)"
+    },
+    {
+      "offset": 1352,
+      "size": 4,
+      "type": "g3d::ResFile",
+      "name": "res_file_2",
+      "evidence": "second copy of the archive handle (0x80AABF70)"
+    },
+    {
+      "offset": 1356,
+      "size": 64,
+      "type": "u32[16]",
+      "name": "segment_res",
+      "evidence": "per-segment model handle (0x80AABF70, 0x80AAC110)"
+    },
+    {
+      "offset": 1420,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "top_model",
+      "evidence": "first cannon model (0x80AABF70)"
+    },
+    {
+      "offset": 1484,
+      "size": 64,
+      "type": "m3d::smdl_c",
+      "name": "base_model",
+      "evidence": "second cannon model (0x80AABF70)"
+    },
+    {
+      "offset": 1548,
+      "size": 1024,
+      "type": "m3d::smdl_c[16]",
+      "name": "segment_models",
+      "evidence": "one model per segment (0x80AABF70)"
+    },
+    {
+      "offset": 2572,
+      "size": 44,
+      "type": "m3d::anm_c",
+      "name": "shot_anim",
+      "evidence": "restarted when a shot leaves, tested for its end (0x80AAD490, 0x80AAD6D0)"
+    },
+    {
+      "offset": 2656,
+      "size": 228,
+      "type": "unk",
+      "name": "lift_collision",
+      "evidence": "object set up by 0x8007F950 and given the height by 0x8007FD10 (0x80AAD9B0, 0x80AAD840)"
+    },
+    {
+      "offset": 2884,
+      "size": 80,
+      "type": "u32[20]",
+      "name": "shots",
+      "evidence": "handle of the shot in each slot, 0 when free (0x80AACE90, 0x80AACFA0)"
+    },
+    {
+      "offset": 2976,
+      "size": 4,
+      "type": "f32",
+      "name": "body_x",
+      "evidence": "position while falling (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 2980,
+      "size": 4,
+      "type": "f32",
+      "name": "body_y",
+      "evidence": "position while falling (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 2984,
+      "size": 4,
+      "type": "f32",
+      "name": "body_z",
+      "evidence": "position while falling (0x80AADC50)"
+    },
+    {
+      "offset": 2988,
+      "size": 4,
+      "type": "f32",
+      "name": "base_x",
+      "evidence": "base model position while falling (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 2992,
+      "size": 4,
+      "type": "f32",
+      "name": "base_y",
+      "evidence": "base model position while falling (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 2996,
+      "size": 4,
+      "type": "f32",
+      "name": "base_z",
+      "evidence": "base model position while falling (0x80AADC50)"
+    },
+    {
+      "offset": 3000,
+      "size": 192,
+      "type": "mVec3_c[16]",
+      "name": "segment_pos",
+      "evidence": "position of each falling segment (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3192,
+      "size": 4,
+      "type": "f32",
+      "name": "body_speed_x",
+      "evidence": "falling speed of the top (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3196,
+      "size": 4,
+      "type": "f32",
+      "name": "body_speed_y",
+      "evidence": "falling speed of the top (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3200,
+      "size": 4,
+      "type": "f32",
+      "name": "body_speed_z",
+      "evidence": "never set by this class (0x80AADC50)"
+    },
+    {
+      "offset": 3204,
+      "size": 4,
+      "type": "f32",
+      "name": "base_speed_x",
+      "evidence": "falling speed of the base (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3208,
+      "size": 4,
+      "type": "f32",
+      "name": "base_speed_y",
+      "evidence": "falling speed of the base (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3212,
+      "size": 4,
+      "type": "f32",
+      "name": "base_speed_z",
+      "evidence": "never set by this class (0x80AADC50)"
+    },
+    {
+      "offset": 3216,
+      "size": 192,
+      "type": "mVec3_c[16]",
+      "name": "segment_speed",
+      "evidence": "falling speed of each segment (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3408,
+      "size": 6,
+      "type": "mAng3_c",
+      "name": "body_angle",
+      "evidence": "rotation of the top model (0x80AAC870, 0x80AADC50)"
+    },
+    {
+      "offset": 3414,
+      "size": 6,
+      "type": "mAng3_c",
+      "name": "base_angle",
+      "evidence": "rotation of the base model (0x80AAC870, 0x80AADC50)"
+    },
+    {
+      "offset": 3420,
+      "size": 96,
+      "type": "mAng3_c[16]",
+      "name": "segment_angle",
+      "evidence": "rotation of each segment (0x80AAC870, 0x80AADC50)"
+    },
+    {
+      "offset": 3516,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "top_scale",
+      "evidence": "scale given to the top model (0x80AAC360, 0x80AAC610)"
+    },
+    {
+      "offset": 3528,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "snapshot_pos",
+      "evidence": "position when a slide started (0x80AAD7C0)"
+    },
+    {
+      "offset": 3540,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "snapshot_scale",
+      "evidence": "scale when a slide started (0x80AAD7C0, 0x80AACD20)"
+    },
+    {
+      "offset": 3552,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "muzzle_pos",
+      "evidence": "translation of node 2 of the top model (0x80AACC00)"
+    },
+    {
+      "offset": 3576,
+      "size": 4,
+      "type": "f32",
+      "name": "sway_seed",
+      "evidence": "added to the falling x speeds (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3580,
+      "size": 4,
+      "type": "f32",
+      "name": "slide_top",
+      "evidence": "upper limit of the slide (0x80AAD840)"
+    },
+    {
+      "offset": 3584,
+      "size": 4,
+      "type": "f32",
+      "name": "slide_bottom",
+      "evidence": "lower limit of the slide (0x80AAD840)"
+    },
+    {
+      "offset": 3588,
+      "size": 4,
+      "type": "f32",
+      "name": "height",
+      "evidence": "current height of the cannon (0x80AAD840, 0x80AAD010)"
+    },
+    {
+      "offset": 3592,
+      "size": 4,
+      "type": "f32",
+      "name": "slide_speed",
+      "evidence": "slide step per frame (0x80AAD840)"
+    },
+    {
+      "offset": 3596,
+      "size": 4,
+      "type": "u32",
+      "name": "shot_delay_reload",
+      "evidence": "copied to shot_delay (0x80AAD010)"
+    },
+    {
+      "offset": 3600,
+      "size": 4,
+      "type": "u32",
+      "name": "shot_variant",
+      "evidence": "0 or 1, selects the spawner and the sound (0x80AACD50, 0x80AAD010)"
+    },
+    {
+      "offset": 3604,
+      "size": 4,
+      "type": "u32",
+      "name": "shot_variant_tag",
+      "evidence": "shifted into the spawn settings when shot_variant is set (0x80AAD010)"
+    },
+    {
+      "offset": 3608,
+      "size": 4,
+      "type": "u32",
+      "name": "size_type",
+      "evidence": "row of the height table; 1 multi, 2 single, otherwise the magnum cannon (0x80AABEF0)"
+    },
+    {
+      "offset": 3612,
+      "size": 4,
+      "type": "u32",
+      "name": "shot_delay",
+      "evidence": "frames until the next shot (0x80AAD010, 0x80AAD730)"
+    },
+    {
+      "offset": 3616,
+      "size": 4,
+      "type": "u32",
+      "name": "segment_count",
+      "evidence": "number of body segments (0x80AABF70, 0x80AAD9B0)"
+    },
+    {
+      "offset": 3620,
+      "size": 4,
+      "type": "u32",
+      "name": "aim_mode",
+      "evidence": "0 aim at the player, 1 right, otherwise left (0x80AAD010, 0x80AAD490)"
+    },
+    {
+      "offset": 3624,
+      "size": 4,
+      "type": "u32",
+      "name": "shot_limit",
+      "evidence": "low half is the limit given to the spawner (0x80AAD010)"
+    },
+    {
+      "offset": 3628,
+      "size": 4,
+      "type": "u32",
+      "name": "slide_wait",
+      "evidence": "frames to wait at the end of a slide (0x80AAD840)"
+    },
+    {
+      "offset": 3632,
+      "size": 4,
+      "type": "u32",
+      "name": "launch_latch",
+      "evidence": "blocks launching while set (0x80AAD490, 0x80AAD840)"
+    },
+    {
+      "offset": 3636,
+      "size": 2,
+      "type": "u16",
+      "name": "shot_in_flight",
+      "evidence": "set when a shot leaves, cleared when the animation ends (0x80AAD6D0)"
+    },
+    {
+      "offset": 3638,
+      "size": 2,
+      "type": "u16",
+      "name": "fall_timer",
+      "evidence": "frames before the falling cannon retires, 600 (0x80AAD9B0, 0x80AADC50)"
+    },
+    {
+      "offset": 3640,
+      "size": 1,
+      "type": "u8",
+      "name": "slide_phase",
+      "evidence": "phase 0..3 of the slide (0x80AAD840)"
+    },
+    {
+      "offset": 3642,
+      "size": 1,
+      "type": "bool",
+      "name": "falling_seeded",
+      "evidence": "set once the fall pieces are seeded (0x80AAD9B0)"
+    },
+    {
+      "offset": 3646,
+      "size": 1,
+      "type": "u8",
+      "name": "side",
+      "evidence": "row of the sway and speed tables (0x80AAD9B0)"
+    },
+    {
+      "offset": 3647,
+      "size": 1,
+      "type": "u8",
+      "name": "launch_flags",
+      "evidence": "bit 1 launches in phase 0, bit 0 in phase 2 (0x80AAD840)"
+    }
+  ]
+}
