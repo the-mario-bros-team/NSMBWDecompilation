@@ -15129,6 +15129,28 @@ impl DaEnBounceBall {
     #[inline] pub unsafe fn set_one_shot_value(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ONE_SHOT_VALUE, v) }
 }
 
+/// `daEnBrickBlock_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnBrickBlock { pub addr: u32 }
+impl DaEnBrickBlock {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_PATH: usize = 0x534;
+    #[inline] pub fn path_addr(&self) -> u32 { self.addr + Self::OFFSET_PATH as u32 }
+    pub const OFFSET_CATEGORY: usize = 0x666;
+    #[inline] pub unsafe fn category(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_CATEGORY) }
+    #[inline] pub unsafe fn set_category(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_CATEGORY, v) }
+    pub const OFFSET_COUNTDOWN: usize = 0x6c0;
+    #[inline] pub unsafe fn countdown(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_COUNTDOWN) }
+    #[inline] pub unsafe fn set_countdown(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_COUNTDOWN, v) }
+    pub const OFFSET_PATH_UPDATE_GATE: usize = 0x6c4;
+    #[inline] pub unsafe fn path_update_gate(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_PATH_UPDATE_GATE) }
+    #[inline] pub unsafe fn set_path_update_gate(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_PATH_UPDATE_GATE, v) }
+}
+
 /// `daEnBubbleCtrl_c` : `dEn_c`
 #[derive(Clone, Copy)]
 pub struct DaEnBubbleCtrl { pub addr: u32 }
@@ -53077,6 +53099,14 @@ mod tests {
         assert_eq!(DaEnBounceBall::OFFSET_UNK_6D8, 0x6d8);
         assert_eq!(DaEnBounceBall::OFFSET_ONE_SHOT, 0x6f7);
         assert_eq!(DaEnBounceBall::OFFSET_ONE_SHOT_VALUE, 0x6f8);
+    }
+
+    #[test]
+    fn da_en_brick_block_c_layout() {
+        assert_eq!(DaEnBrickBlock::OFFSET_PATH, 0x534);
+        assert_eq!(DaEnBrickBlock::OFFSET_CATEGORY, 0x666);
+        assert_eq!(DaEnBrickBlock::OFFSET_COUNTDOWN, 0x6c0);
+        assert_eq!(DaEnBrickBlock::OFFSET_PATH_UPDATE_GATE, 0x6c4);
     }
 
     #[test]
