@@ -13,7 +13,7 @@ use crate::ui::hud::*;
 // ===========================================================================
 
 use super::common_ag::*;
-use crate::game::layouts::{DBaseActor, DEn, DaEnLkuriboBase, GoombaLargeBaseContact, GoombaLargeBaseContactObject, GoombaLargeBaseNode};
+use crate::game::layouts::{AgBoyoRecord, DBaseActor, DEn, DaEnLkuriboBase, GoombaLargeBaseContact, GoombaLargeBaseContactObject, GoombaLargeBaseNode};
 
 /// Builds the `kuriboBig` model and both animation records of the scene.
 ///
@@ -718,14 +718,15 @@ pub unsafe fn da_en_lkuribo_base_set_death_info_hasami(this: usize) {
 /// of the three words are inferred from [`DAT_80304DF8_E`]
 /// (`{0, -1, 0x80034120}`).
 pub unsafe fn da_en_lkuribo_base_set_boyo_func(this: usize, record: usize) {
+    let rec_record = AgBoyoRecord::at(record);
     if platform::call1(FN_802DCB90_E, (this + DaEnLkuriboBase::OFFSET_UNK_74C) as u32) != 0 {
         crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_758(2);
         interface_call(this, this as u32, 0x74C);
     }
 
-    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_750(platform::read_u32(record + 0x04));
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_750(rec_record.unk_4());
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_74c(platform::read_u32(record));
-    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_754(platform::read_u32(record + 0x08));
+    crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_754(rec_record.unk_8());
     crate::game::layouts::DaEnLkuriboBase::at(this as usize).set_unk_758(0);
     interface_call(this, this as u32, 0x74C);
 }

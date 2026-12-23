@@ -27,7 +27,7 @@ const DATA_80B66480: usize = 0x80B6_6480;
 const PTR_8042A1C8: usize = 0x8042_A1C8;
 /// Module data at `0x8042_9E98`.
 const PTR_80429E98: usize = 0x8042_9E98;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnSnakeBlock, FBase, SnakeBlockArea, SnakeBlockFollow, SnakeBlockFrame, SnakeBlockHead, SnakeBlockSection, SnakeBlockSegment};
+use crate::game::layouts::{AgRailPoint, DActor, DActorMultiState, DBaseActor, DaEnSnakeBlock, FBase, SnakeBlockArea, SnakeBlockFollow, SnakeBlockFrame, SnakeBlockHead, SnakeBlockSection, SnakeBlockSegment};
 
 /// `dBg_ctr_c::__ct( void )`.
 const D_BG_CTR_CT: usize = 0x8007_F7A0;
@@ -2008,10 +2008,10 @@ pub unsafe fn snake_block_build_rail_direction_buffer_80b04e90(this: usize) {
     let mut total = 0i32;
     let mut point = points;
     for _ in start..(count - 1) {
-        let dx = ((read_i16(point + 0x10) as i32) >> 4)
+        let dx = ((AgRailPoint::at(point as usize).unk_10() as i32) >> 4)
             - ((read_i16(point) as i32) >> 4);
-        let dy = ((read_i16(point + 0x12) as i32) >> 4)
-            - ((read_i16(point + 2) as i32) >> 4);
+        let dy = ((AgRailPoint::at(point as usize).unk_12() as i32) >> 4)
+            - ((AgRailPoint::at(point as usize).unk_2() as i32) >> 4);
         // observed: two `bl 0x802DE514` calls, results added as `s16`.
         let ax = call1(ABS, dx as u32) as u16 as i16 as i32;
         let ay = call1(ABS, dy as u32) as u16 as i16 as i32;
@@ -2032,10 +2032,10 @@ pub unsafe fn snake_block_build_rail_direction_buffer_80b04e90(this: usize) {
     let mut point = points;
     for _ in start..(count - 1) {
         // observed: `lha`/`srawi 4`/`subf` then the `(short)` truncation.
-        let dx = (((read_i16(point + 0x10) as i32) >> 4)
+        let dx = (((AgRailPoint::at(point as usize).unk_10() as i32) >> 4)
             - ((read_i16(point) as i32) >> 4)) as i16;
-        let dy = (((read_i16(point + 0x12) as i32) >> 4)
-            - ((read_i16(point + 2) as i32) >> 4)) as i16;
+        let dy = (((AgRailPoint::at(point as usize).unk_12() as i32) >> 4)
+            - ((AgRailPoint::at(point as usize).unk_2() as i32) >> 4)) as i16;
         let ax = call1(ABS, dx as i32 as u32) as u16 as i16 as i32;
         let ay = call1(ABS, dy as i32 as u32) as u16 as i16 as i32;
         // observed: three-way sign selects into the hdir/vdir bytes.

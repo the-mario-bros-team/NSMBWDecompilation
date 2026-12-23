@@ -9,7 +9,7 @@ use crate::game::bases::*;
 
 
 use super::common_ag::*;
-use crate::game::layouts::{AgContactRecord, DBase, DaEndingMain, EndingMainCursor, EndingMainScene, EndingMainSpawned};
+use crate::game::layouts::{AgContactRecord, AgSceneInfo, DBase, DaEndingMain, EndingMainCursor, EndingMainScene, EndingMainSpawned};
 
 /// Ticks the `daYoshiEgg_c` exit timer and dispatches when it reaches zero.
 ///
@@ -377,7 +377,8 @@ pub unsafe fn ending_main_maybe_set_next_scene_807a57f0(this: usize) -> u32 {
     let record = platform::read_u32(0x8042_9F50) as usize;
     let info_record = AgContactRecord::at(record as usize);
     let info = info_record.owner();
-    let flags = platform::read_u32(info as usize + 0x1C);
+    let rec_info = AgSceneInfo::at(info as usize);
+    let flags = rec_info.unk_1c();
     if flags & 0x10 == 0 {
         return info;
     }

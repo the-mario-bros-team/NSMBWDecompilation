@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnZoom, ZoomModeMgr, ZoomScene};
+use crate::game::layouts::{AgZoomTarget, DaEnZoom, ZoomModeMgr, ZoomScene};
 
 /// Float 16.0; the x band width is this value times the actor band_scale (zoom_mark_player_in_band_80b2a360).
 const BAND_UNIT: usize = 0x80B3_2DB0;
@@ -70,8 +70,9 @@ pub unsafe fn zoom_mark_player_in_band_80b2a360(this: usize) -> u32 {
             let mut inside = 0u32;
             for slot in 0..4u32 {
                 let player = call1(DA_PY_MNG_GET_PLAYER, slot) as usize;
+                let rec_player = AgZoomTarget::at(player as usize);
                 if player != 0 {
-                    let x = read_f32(player + 0x152C);
+                    let x = rec_player.unk_152c();
                     if x >= low && x <= high {
                         inside += 1;
                     }

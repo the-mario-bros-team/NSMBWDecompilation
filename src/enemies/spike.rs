@@ -18,7 +18,7 @@ const F32_80B2D1BC: usize = 0x80B2_D1BC;
 const U32_80358004: u32 = 0x8035_8004;
 /// Module data at `0x80B2_D190`.
 const TABLE_80B2D190: usize = 0x80B2_D190;
-use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DaEnGabon, FBase, GabonSpawnedItem, SpikeReference};
+use crate::game::layouts::{AgBgStage, AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DaEnGabon, FBase, GabonSpawnedItem, SpikeReference};
 
 /// `dBc_c::getFootAttr( void )`.
 const D_BC_GET_FOOT_ATTR: usize = 0x8007_0720;
@@ -179,7 +179,8 @@ pub unsafe fn da_en_gabon_execute_state_appear(actor: usize) {
     let reference_obj = SpikeReference::at(reference as usize);
     let origin = reference_obj.unk_38();
     let field = platform::read_u32(DAT_80429DD0) as usize;
-    if origin - read_f32(field + 0x8FEA8) < ro_f32(F_0) {
+    let rec_field = AgBgStage::at(field as usize);
+    if origin - rec_field.unk_8fea8() < ro_f32(F_0) {
         if origin <= ro_f32(F_16) + body.pos().x() {
             call2(
                 vmethod(actor, 0x60, 0xD4),

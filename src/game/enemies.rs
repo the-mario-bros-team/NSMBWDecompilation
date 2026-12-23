@@ -1863,7 +1863,7 @@
 //! `docs/COVERAGE_WAVE157_ENEMIES.md`.
 //! `docs/COVERAGE_REL_d_enemiesNP.md`.
 
-use crate::game::layouts::{AgBgColliderOwner80114e60, AgBlitzSupport, AgBreathSlot, AgCcDescSource, AgChainNode, AgChildAnimOwner, AgChildListEntry, AgChildNode, AgContactEvent, AgContactNode, AgEffectChild, AgEffectHolder, AgEffectOwner802d7b80, AgHeapOwner801627f0, AgRateActor80022dc0, AgRowOwner802dc250, AgRowRecord802dc1d0, AgSpinHolder, AgStateDesc, AgStateHolder, AgStateParams, AgVecOwner800aed20, DEnBossCUnk544, DEnBossCUnk5f8Unk0, DEnTorideKokoopaCUnk544, DEnTorideKokoopaCUnk6a4, DEnTorideKokoopaCUnk750, DEnTorideKokoopaCUnk754, DEnTorideKokoopaCUnk760, DEnTorideKokoopaCUnke6c};
+use crate::game::layouts::{AgBgColliderOwner80114e60, AgBlitzSupport, AgBreathSlot, AgCcDescSource, AgChainNode, AgChildAnimOwner, AgChildListEntry, AgChildNode, AgContactEvent, AgContactNode, AgContactOther, AgEffectChild, AgEffectHolder, AgEffectOwner802d7b80, AgHeapOwner801627f0, AgRateActor80022dc0, AgRowOwner802dc250, AgRowRecord802dc1d0, AgSpinHolder, AgStateDesc, AgStateHolder, AgStateParams, AgStateToken, AgVecOwner800aed20, DEnBossCUnk544, DEnBossCUnk5f8Unk0, DEnTorideKokoopaCUnk544, DEnTorideKokoopaCUnk6a4, DEnTorideKokoopaCUnk750, DEnTorideKokoopaCUnk754, DEnTorideKokoopaCUnk760, DEnTorideKokoopaCUnke6c};
 use crate::game::layouts::{DActor, DActorMultiState, DActorState, DBaseActor, DEn, DEnBoss, DEnBossCUnk5f8, DEnBossCVtable, DEnCUnk5f8, DEnCUnk5f8Unk0, DEnCVtable, DEnCUnk6a4, DEnTorideKokoopa, DEnTorideKokoopaCUnk5f8, DEnTorideKokoopaCUnk5f8Unk0, DEnTorideKokoopaCVtable, DEnTorideKokoopaCUnk604, DEnTorideKokoopaCUnk758, DEnTorideKokoopaCUnk75c, DEnTorideKokoopaCUnkaf0, DaEnBlockMain, DaEnCrasher, DaEnIbaramushi, DaEnIgaPuku, DaEnKiller, DaEnObjCoinBlock, DaEnPata, DaEnWaterPakkun, GlobalE254List2Sentinel, GlobalScene80429e00C241, GlobalSharedActorManager80429d40C247, GlobalSharedActorManager80429d40C247Unk18, GlobalSharedActorManager80429d40C247Unk18Unk60, GlobalStateListHead, GlobalW157Ptr80429d14};
 
 pub(crate) use crate::game::bases::interface_call;
@@ -21274,16 +21274,16 @@ pub(crate) const W145_FN_8006D090: usize = 0x8006_D090;
 pub(crate) unsafe fn w145_copy_collision_descriptor(this: usize) {
     let source = W145_DAT_802EE810;
     let rec_source = AgCcDescSource::at(source as usize);
-    write_f32(this + 0x5F0, read_f32(source));
-    write_f32(this + 0x5F4, rec_source.unk_4());
-    write_f32(this + 0x5F8, rec_source.unk_8());
-    write_f32(this + 0x5FC, rec_source.unk_c());
-    platform::write_u8(this + 0x600, rec_source.unk_10());
-    platform::write_u8(this + 0x601, rec_source.unk_11());
-    platform::write_u32(this + 0x604, rec_source.unk_14());
-    platform::write_u32(this + 0x608, rec_source.unk_18());
-    platform::write_u16(this + 0x60C, rec_source.unk_1c());
-    platform::write_u32(this + 0x610, rec_source.unk_20());
+    write_f32(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC, read_f32(source));
+    write_f32(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 4, rec_source.unk_4());
+    write_f32(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 8, rec_source.unk_8());
+    write_f32(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 12, rec_source.unk_c());
+    platform::write_u8(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 16, rec_source.unk_10());
+    platform::write_u8(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 17, rec_source.unk_11());
+    platform::write_u32(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 20, rec_source.unk_14());
+    platform::write_u32(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 24, rec_source.unk_18());
+    platform::write_u16(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 28, rec_source.unk_1c());
+    platform::write_u32(this + crate::game::layouts::DaEnTogezo::OFFSET_COLLISION_DESC + 32, rec_source.unk_20());
 }
 
 /// Copies the eleven-word animation block into `+0x614..+0x63C`.
@@ -21300,7 +21300,7 @@ pub(crate) unsafe fn w145_copy_anim_block(this: usize, base: usize) {
     let mut index = 0;
     while index < OFFSETS.len() {
         let value = platform::read_u32(base + OFFSETS[index]);
-        platform::write_u32(this + 0x614 + index * 4, value);
+        platform::write_u32(this + crate::game::layouts::DaEnTogezo::OFFSET_BC_SENSOR_2 + index * 4, value);
         index += 1;
     }
 }
@@ -22005,8 +22005,9 @@ pub(crate) unsafe fn w148_emit(obj: usize, name: usize, position: *const u32, sc
 pub(crate) unsafe fn w148_state_has(actor: usize, token: usize) -> bool {
     let vtable = platform::read_u32(actor + crate::game::layouts::DActorState::OFFSET_STATE_MGR) as usize;
     let state = call1(platform::read_u32(vtable + 0x28) as usize, (actor + crate::game::layouts::DActorState::OFFSET_STATE_MGR) as u32) as usize;
+    let rec_state = AgStateToken::at(state as usize);
     call2(
-        platform::read_u32(state + 0x14) as usize,
+        rec_state.unk_14() as usize,
         state as u32,
         token as u32,
     ) != 0
@@ -23195,9 +23196,9 @@ pub(crate) unsafe fn w157_set_state(this: usize, token: usize) {
 /// Copies the actor's position into a three-word destination.
 #[inline]
 pub(crate) unsafe fn w157_copy_position(this: usize, dst: usize) {
-    platform::write_u32(dst, platform::read_u32(this + 0xAC));
-    platform::write_u32(dst + 4, platform::read_u32(this + 0xB0));
-    platform::write_u32(dst + 8, platform::read_u32(this + 0xB4));
+    platform::write_u32(dst, platform::read_u32(this + crate::game::layouts::DBaseActor::OFFSET_POS));
+    platform::write_u32(dst + 4, platform::read_u32(this + crate::game::layouts::DBaseActor::OFFSET_POS + 4));
+    platform::write_u32(dst + 8, platform::read_u32(this + crate::game::layouts::DBaseActor::OFFSET_POS + 8));
 }
 
 /// Raises the "spawn refused" flag behind `0x80429D14`.
@@ -25699,6 +25700,7 @@ pub unsafe fn gate_event_type_9_80095ce0(this: usize, _other: u32, event: usize)
 /// # Confidence
 /// high - every arm, gate and slot offset is literal.
 pub unsafe fn dispatch_contact_events_80095d30(this: usize, other: usize, event: usize) -> u32 {
+    let rec_other = AgContactOther::at(other);
     let rec_event = AgContactEvent::at(event);
     let actor = rec_event.unk_4() as usize;
     if platform::read_u8(actor + crate::game::layouts::DActor::OFFSET_KIND) != 1 {
@@ -25721,7 +25723,7 @@ pub unsafe fn dispatch_contact_events_80095d30(this: usize, other: usize, event:
             return 1;
         }
     }
-    if rec_event.unk_2d() == 5 && (platform::read_u32(other + 0x34) & 0x20) != 0 {
+    if rec_event.unk_2d() == 5 && (rec_other.unk_34() & 0x20) != 0 {
         let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
         let callback = DEnCVtable::at(vtable).unk_104() as usize;
         if call3(callback, this as u32, other as u32, event as u32) != 0 {
@@ -25806,6 +25808,7 @@ pub unsafe fn dispatch_contact_events_80095d30(this: usize, other: usize, event:
 /// # Confidence
 /// high - the three arms and their gates are literal.
 pub unsafe fn dispatch_contact_events_mode2_80095f50(this: usize, other: usize, event: usize) -> u32 {
+    let rec_other = AgContactOther::at(other);
     let rec_event = AgContactEvent::at(event);
     let actor = rec_event.unk_4() as usize;
     if platform::read_u8(actor + crate::game::layouts::DActor::OFFSET_KIND) != 2 {
@@ -25825,7 +25828,7 @@ pub unsafe fn dispatch_contact_events_mode2_80095f50(this: usize, other: usize, 
             return 1;
         }
     }
-    if rec_event.unk_2d() == 5 && (platform::read_u32(other + 0x34) & 0x20) != 0 {
+    if rec_event.unk_2d() == 5 && (rec_other.unk_34() & 0x20) != 0 {
         let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
         let callback = DEnCVtable::at(vtable).unk_104() as usize;
         if call3(callback, this as u32, other as u32, event as u32) != 0 {
@@ -25900,8 +25903,9 @@ pub unsafe fn dispatch_contact_events_mode2_80095f50(this: usize, other: usize, 
 /// # Confidence
 /// high - all seven arms, the five bits and the six slots are literal.
 pub unsafe fn dispatch_base_contact_events_80096060(this: usize, other: usize, event: usize) -> u32 {
+    let rec_other = AgContactOther::at(other);
     let rec_event = AgContactEvent::at(event);
-    let actor = platform::read_u32(other + 4) as usize;
+    let actor = rec_other.unk_4() as usize;
     if rec_event.unk_2d() == 9 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let callback = platform::read_u32(vtable + 0x12C) as usize;
@@ -25909,14 +25913,14 @@ pub unsafe fn dispatch_base_contact_events_80096060(this: usize, other: usize, e
             return 1;
         }
     }
-    if rec_event.unk_2d() == 1 && (platform::read_u32(other + 0x34) & 0x2) != 0 {
+    if rec_event.unk_2d() == 1 && (rec_other.unk_34() & 0x2) != 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let callback = platform::read_u32(vtable + 0x130) as usize;
         if call3(callback, actor as u32, other as u32, event as u32) != 0 {
             return 1;
         }
     }
-    if rec_event.unk_2d() == 20 && (platform::read_u32(other + 0x34) & 0x100000) != 0 {
+    if rec_event.unk_2d() == 20 && (rec_other.unk_34() & 0x100000) != 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let callback = platform::read_u32(vtable + 0x13C) as usize;
         if call3(callback, actor as u32, other as u32, event as u32) != 0 {
@@ -25930,9 +25934,9 @@ pub unsafe fn dispatch_base_contact_events_80096060(this: usize, other: usize, e
             return 1;
         }
     }
-    let type_2_or_21 = (rec_event.unk_2d() == 2 && (platform::read_u32(other + 0x34) & 0x4) != 0)
+    let type_2_or_21 = (rec_event.unk_2d() == 2 && (rec_other.unk_34() & 0x4) != 0)
         || (rec_event.unk_2d() == 21
-            && (platform::read_u32(other + 0x34) & 0x200000) != 0);
+            && (rec_other.unk_34() & 0x200000) != 0);
     if type_2_or_21 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let callback = platform::read_u32(vtable + 0x134) as usize;
@@ -25940,7 +25944,7 @@ pub unsafe fn dispatch_base_contact_events_80096060(this: usize, other: usize, e
             return 1;
         }
     }
-    if rec_event.unk_2d() == 19 && (platform::read_u32(other + 0x34) & 0x80000) != 0 {
+    if rec_event.unk_2d() == 19 && (rec_other.unk_34() & 0x80000) != 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let callback = platform::read_u32(vtable + 0x138) as usize;
         if call3(callback, actor as u32, other as u32, event as u32) != 0 {
@@ -26373,12 +26377,12 @@ pub unsafe fn return_0_8009a0d0() -> u32 {
 pub unsafe fn fill_death_record_from_side_speed_8009fe40(this: usize, _other: u32, event: usize) {
     let actor = platform::read_u32(event + 4) as usize;
     let this_centre = DBaseActor::at(this).pos().x() + DBaseActor::at(this).center_offset().x();
-    let actor_centre = read_f32(actor + 0xAC) + read_f32(actor + 0xD0);
+    let actor_centre = read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_POS) + read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_CENTER_OFFSET);
     let side = (crate::game::player::d_actor_get_trg_to_src_dir_main(this_centre, actor_centre) & 0xFF) as usize;
     let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let name = call1(platform::read_u32(actor_vtable + 0x6C) as usize, actor as u32) as usize;
     let side_offset = (platform::read_u8(W235F_SIDE_TABLE_8042_C1A0 + side) as i8) as f32;
-    let delta = side_offset + (read_f32(actor + 0xE8) - DBaseActor::at(this).speed().x());
+    let delta = side_offset + (read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_SPEED) - DBaseActor::at(this).speed().x());
     let clamped = if delta > read_f32(W235F_CLAMP_MAX_8042_C2E8) {
         read_f32(W235F_CLAMP_MAX_8042_C2E8)
     } else if delta < read_f32(W235F_CLAMP_MIN_8042_C2EC) {
@@ -26941,9 +26945,10 @@ pub unsafe fn forward_event_mode_800a9140(this: usize, _other: u32, event: usize
 /// high - every source field, constant and destination offset is literal; the
 /// record layout is the same shape as slot 64 with a different template.
 pub unsafe fn fill_hit_record_8009f9d0(this: usize, other: usize, event: usize) {
+    let rec_other = AgContactOther::at(other);
     let actor = platform::read_u32(event + 4) as usize;
     let this_centre = DBaseActor::at(this).pos().x() + DBaseActor::at(this).center_offset().x();
-    let actor_centre = read_f32(actor + 0xAC) + read_f32(actor + 0xD0);
+    let actor_centre = read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_POS) + read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_CENTER_OFFSET);
     let side = (crate::game::player::d_actor_get_trg_to_src_dir_main(this_centre, actor_centre) & 0xFF) as usize;
 
     let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -26951,8 +26956,8 @@ pub unsafe fn fill_hit_record_8009f9d0(this: usize, other: usize, event: usize) 
     let name_byte = platform::read_u8(name);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = platform::read_u32(other + 0x90);
-    point[1] = platform::read_u32(other + 0x94);
+    point[0] = rec_other.unk_90();
+    point[1] = rec_other.unk_94();
     point[2] = platform::read_u32(W236F_POINT_Z_8042_C2E0);
     platform::in_frame(0x8009_54D0u32, || crate::game::stage::d_en_hitdamage_effect(this as u32, point.as_ptr() as usize));
 
@@ -27434,9 +27439,10 @@ pub(crate) const DESC_803585C4_D237: usize = 0x8035_85C4;
 /// high - every source field, constant and destination offset is literal; the
 /// record layout is the same shape as slot 72 with a different template.
 pub unsafe fn fill_death_record_spawn_coin_800a03c0(this: usize, other: usize, event: usize) -> u32 {
+    let rec_other = AgContactOther::at(other);
     let actor = platform::read_u32(event + 4) as usize;
     let this_centre = DBaseActor::at(this).pos().x() + DBaseActor::at(this).center_offset().x();
-    let actor_centre = read_f32(actor + 0xAC) + read_f32(actor + 0xD0);
+    let actor_centre = read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_POS) + read_f32(actor + crate::game::layouts::DBaseActor::OFFSET_CENTER_OFFSET);
     let side = (crate::game::player::d_actor_get_trg_to_src_dir_main(this_centre, actor_centre) & 0xFF) as usize;
 
     let actor_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -27447,8 +27453,8 @@ pub unsafe fn fill_death_record_spawn_coin_800a03c0(this: usize, other: usize, e
     call1(DEnCVtable::at(vtable).unk_15c() as usize, this as u32);
 
     let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
-    point[0] = platform::read_u32(other + 0x90);
-    point[1] = platform::read_u32(other + 0x94);
+    point[0] = rec_other.unk_90();
+    point[1] = rec_other.unk_94();
     point[2] = platform::read_u32(W236F_POINT_Z_8042_C2E0);
     platform::in_frame(0x8009_54D0u32, || crate::game::stage::d_en_hitdamage_effect(this as u32, point.as_ptr() as usize));
 
