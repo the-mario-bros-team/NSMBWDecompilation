@@ -1,0 +1,14 @@
+{
+  "name": "RecDaStrongBoxInitializeStateOpenActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 2292,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8f4",
+      "evidence": "accessed as u32 in strong_box.rs"
+    }
+  ]
+}

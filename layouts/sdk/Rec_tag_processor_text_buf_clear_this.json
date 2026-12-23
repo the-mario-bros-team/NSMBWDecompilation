@@ -1,0 +1,15 @@
+{
+  "name": "Rec_tag_processor_text_buf_clear_this",
+  "base": null,
+  "size": 6,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4_by_2",
+      "stride": 2
+    }
+  ]
+}

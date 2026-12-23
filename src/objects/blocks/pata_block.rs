@@ -944,7 +944,7 @@ pub unsafe fn create_pata_block_item_80ade060(actor: usize, mode: i8) {
 
     let players = call0_ret_u32(W152_FN_8005FEF0);
     let selector = DaEnPataBlock::at(actor).effect_kind();
-    let id = platform::read_u32(crate::platform::rel(W152_U32_80B30AF0) + selector as usize * 4);
+    let id = crate::game::layouts::W152U3280b30af0Record::at(crate::platform::rel(W152_U32_80B30AF0)).entry(selector as usize);
     DaEnBlockMain::at(actor).set_move_dir(mode.wrapping_add(2) as u8);
 
     let mut record = crate::platform::GuestLocal::new( [0u8; 24]);

@@ -1,0 +1,9 @@
+{
+  "name": "Rec80c33a90Rig",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":3456,"size":2,"type":"s16","name":"unk_d80"}
+  ]
+}

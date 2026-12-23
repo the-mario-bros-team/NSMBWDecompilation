@@ -408,6 +408,7 @@
 //! copy, 24 corner stores, four plane builds, an eight-iteration transform loop
 //! and the axis-aligned box around the eight rebuilt corners.
 
+use crate::game::layouts::{Obj80237610, Obj80238750, RecArcFindIndex, RecArcFindIndexName, RecArcReadDir, RecMdlPolygonTexture, RecNw4rDbDbgPrintBaseFlush, RecNw4rDbDrawCharToXfb, RecNw4rG3dResAnmTexPatGetAnmResult, RecNw4rUtTextWriterBaseCalcLineRectImpl, RecNw4rUtTextWriterBaseGetLineHeight, RecNw4rUtTextWriterBasePrint, RecNw4rUtTextWriterBasePrintImpl, RecReadF64Addr3, RecReadF64Be, RecResColorEmit, RecResTexcoordEmit};
 use crate::game::layouts::{ARCFileInfo, BrresSectionEntry, CtypeLocale, DRes, DbgPrintQueueRecord, FrustumPlane, G3dClrAnmEntry, G3dClrAnmTrack, G3dIndMtxSlot, G3dKeyFrameKey, G3dMatChanEntry, G3dTevKColorEntry, G3dTevRegEntry, G3dTexCoordGenEntry, G3dTexPatAnmEntry, G3dTexPatKey, G3dTexPatKeySample, G3dTexSrtAnmNode, G3dTexSrtStage, GXRenderModeObj, Nw4rDbDbgPrintBaseChar, Nw4rDbDbgPrintBaseWchar, Nw4rDbDetailConsoleHead, Nw4rDbExceptionCallbackParam, Nw4rDbMapFile, Nw4rG3dChrAnmResult, Nw4rG3dResAnmChrNodeData, Nw4rG3dResAnmChrNodeDataAnmData, Nw4rG3dResAnmClr, Nw4rG3dResAnmTexPatAnmData, Nw4rG3dResAnmTexSrt, Nw4rG3dResGenMode, Nw4rG3dResKeyFrameAnmData, Nw4rG3dResMat, Nw4rG3dResMatFur, Nw4rG3dResMatMisc, Nw4rG3dResNode, Nw4rG3dResPltt, Nw4rG3dResShp, Nw4rG3dResTev, Nw4rG3dResTex, Nw4rG3dResTexPlttInfo, Nw4rG3dResTexSrt, Nw4rG3dResVtxClr, Nw4rG3dResVtxFurPos, Nw4rG3dResVtxNrm, Nw4rG3dResVtxPos, Nw4rG3dResVtxTexCoord, Nw4rMathAABB, Nw4rMathFRUSTUM, Nw4rMathMTX33, Nw4rMathMTX34, Nw4rMathSEGMENT3, Nw4rMathVEC3, Nw4rUtRect, Nw4rUtTextWriterBaseWcharT, OSContext, PpcStackFrame};
 use crate::game::layouts::{EGGArchive};
 use crate::platform;
@@ -1198,7 +1199,7 @@ pub unsafe fn arc_find_index(handle: usize, path: usize) -> u32 {
     'component: loop {
         // observed: each leading '/' resets the walk to the root.
         loop {
-            let ch = platform::read_u8(cursor);
+            let ch = RecArcFindIndex::at(cursor).unk_0();
             if ch == 0 {
                 return index;
             }
@@ -1210,10 +1211,10 @@ pub unsafe fn arc_find_index(handle: usize, path: usize) -> u32 {
         }
 
         // observed: "." and ".." are handled before the ordinary name scan.
-        if platform::read_u8(cursor) == b'.' {
-            let second = platform::read_u8(cursor + 1);
+        if RecArcFindIndex::at(cursor).unk_0() == b'.' {
+            let second = RecArcFindIndex::at(cursor).unk_1();
             if second == b'.' {
-                let third = platform::read_u8(cursor + 2);
+                let third = RecArcFindIndex::at(cursor).unk_2();
                 if third == b'/' {
                     cursor += 3;
                     index = platform::read_u32(
@@ -1259,9 +1260,10 @@ pub unsafe fn arc_find_index(handle: usize, path: usize) -> u32 {
             let flags = platform::read_u32(node + U8_NODE_FLAGS_NAME);
             let is_file = flags & U8_DIRECTORY_MASK == 0;
             let name = strings + (flags & U8_NAME_MASK) as usize;
+            let name_view = RecArcFindIndexName::at(name);
 
             // observed: a file cannot satisfy a path that still has components.
-            let is_dot = platform::read_u8(name) == b'.' && platform::read_u8(name + 1) == 0;
+            let is_dot = name_view.unk_0() == b'.' && name_view.unk_1() == 0;
             if !(is_file && more) && !is_dot {
                 if arc_name_matches(name, cursor) {
                     if !more {
@@ -1461,12 +1463,12 @@ unsafe fn arc_warning_dir(handle: usize, out: usize) -> u32 {
 
     if len == 0x80 {
         // observed: `local_19` is the byte at index 0x7F of the 128-byte buffer.
-        platform::write_u8(out + 0x7F, 0);
+        crate::game::layouts::RecArcWarningDirOut::at(out as usize).set_unk_7f( 0);
     } else {
         if platform::read_u32(nodes + directory as usize * U8_NODE_SIZE) & U8_DIRECTORY_MASK != 0
         {
             if len == 0x7F {
-                platform::write_u8(out + 0x7F, 0);
+                crate::game::layouts::RecArcWarningDirOut::at(out as usize).set_unk_7f( 0);
                 return len;
             }
             platform::write_u8(out + len as usize, b'/');
@@ -1697,6 +1699,7 @@ pub unsafe fn arc_read_dir(iterator: usize, entry: usize) -> u32 {
         let node = nodes + cursor as usize * U8_NODE_SIZE;
         let flags = platform::read_u32(node + U8_NODE_FLAGS_NAME);
         let name = strings + (flags & U8_NAME_MASK) as usize;
+        let name_view = RecArcReadDir::at(name);
 
         platform::write_u32(entry + ARC_ENTRY_ARCHIVE, handle as u32);
         platform::write_u32(entry + ARC_ENTRY_INDEX, cursor);
@@ -1707,7 +1710,7 @@ pub unsafe fn arc_read_dir(iterator: usize, entry: usize) -> u32 {
         platform::write_u32(entry + ARC_ENTRY_NAME, name as u32);
 
         // observed: skip a member whose name is exactly ".".
-        if platform::read_u8(name) != b'.' || platform::read_u8(name + 1) != 0 {
+        if name_view.unk_0() != b'.' || name_view.unk_1() != 0 {
             break;
         }
         cursor += 1;
@@ -2109,7 +2112,7 @@ pub unsafe fn egg_archive_unmount(object: usize) {
 /// high - the virtual call shape is explicit.
 unsafe fn res_archive_destroy(object: usize) {
     let vtable = platform::read_u32(object + RES_ARCHIVE_VTABLE) as usize;
-    let destructor = platform::read_u32(vtable + 8) as usize;
+    let destructor = platform::read_u32(vtable + crate::game::vslot::EGG_ARCHIVE_REMOVE_FROM_LIST_AND_RELEASE) as usize;
     platform::call2(destructor, object as u32, 1);
 }
 
@@ -2162,8 +2165,7 @@ pub unsafe fn egg_archive_get_file(object: usize, path: usize, size_out: usize) 
                 size_out,
                 platform::call1(ARC_FILE_OFFSET_GET, info.as_ptr() as u32),
             );
-            platform::write_u32(
-                size_out + 4,
+            crate::game::layouts::RecEggArchiveGetFileSizeOut::at(size_out as usize).set_unk_4(
                 platform::call1(ARC_FILE_SIZE_GET, info.as_ptr() as u32),
             );
         }
@@ -2242,8 +2244,7 @@ pub unsafe fn egg_archive_get_file_fast(object: usize, index: u32, size_out: usi
                     size_out,
                     platform::call1(ARC_FILE_OFFSET_GET, info.as_ptr() as u32),
                 );
-                platform::write_u32(
-                    size_out + 4,
+                crate::game::layouts::RecEggArchiveGetFileFastSizeOut::at(size_out as usize).set_unk_4(
                     platform::call1(ARC_FILE_SIZE_GET, info.as_ptr() as u32),
                 );
             }
@@ -4751,7 +4752,8 @@ pub unsafe fn mdl_polygon_shader(this: usize) -> u32 {
 pub unsafe fn mdl_polygon_texture(this: usize, slot: u32) -> u32 {
     let polygon = platform::read_u32(this) as usize;
     let field = polygon + slot as usize * 2;
-    let index = platform::read_u16(field + 0x4C) as i16;
+    let field_view = RecMdlPolygonTexture::at(field);
+    let index = field_view.unk_4c() as i16;
     if index == -1 {
         return 0;
     }
@@ -5470,8 +5472,9 @@ pub unsafe fn anm_tex_pat_clear_slots(this: usize) {
 /// # Confidence
 /// high - mechanical wrapper.
 unsafe fn read_f64(addr: usize) -> f64 {
-    let hi = platform::read_u32(addr) as u64;
-    let lo = platform::read_u32(addr + 4) as u64;
+    let addr_view = RecReadF64Addr3::at(addr);
+    let hi = addr_view.unk_0() as u64;
+    let lo = addr_view.unk_4() as u64;
     f64::from_bits((hi << 32) | lo)
 }
 
@@ -5679,7 +5682,7 @@ pub unsafe fn res_record_copy_40(this: usize, out: usize) -> u32 {
     let src = platform::read_u32(this) as usize;
     let mut index = 0usize;
     while index < 10 {
-        platform::write_u32(out + index * 4, platform::read_u32(src + index * 4));
+        crate::game::layouts::RecResRecordCopy40Out::at(out as usize).set_unk_0(index, crate::game::layouts::RecResRecordCopy40Src::at(src as usize).unk_0(index));
         index += 1;
     }
     out as u32
@@ -5794,7 +5797,7 @@ pub unsafe fn res_palette_table_copy(context: usize, dst: usize) {
 
     let mut bits = platform::read_u32(src);
     platform::write_u32(dst, bits);
-    platform::write_u32(dst + 4, src_view.unk_4());
+    crate::game::layouts::RecResPaletteTableCopyDst::at(dst as usize).set_unk_4( src_view.unk_4());
 
     let mut src_words = src + 8;
     let mut dst_words = dst + 8;
@@ -5804,17 +5807,15 @@ pub unsafe fn res_palette_table_copy(context: usize, dst: usize) {
         if (bits & 0xF) != 0 {
             let mut word = 0usize;
             while word < 5 {
-                platform::write_u32(
-                    dst_words + word * 4,
-                    platform::read_u32(src_words + word * 4),
+                crate::game::layouts::RecResPaletteTableCopyDstWords::at(dst_words as usize).set_unk_0(word,
+                    crate::game::layouts::RecResPaletteTableCopySrcWords::at(src_words as usize).unk_0(word),
                 );
                 word += 1;
             }
             platform::write_u8(dst_bytes, platform::read_u8(src_bytes));
-            platform::write_u8(dst_bytes + 1, platform::read_u8(src_bytes + 1));
-            platform::write_u8(dst_bytes + 2, platform::read_u8(src_bytes + 2));
-            platform::write_u8(
-                dst_bytes + 3,
+            crate::game::layouts::RecResPaletteTableCopyDstBytes::at(dst_bytes as usize).set_unk_1( crate::game::layouts::RecResPaletteTableCopySrcBytes::at(src_bytes as usize).unk_1());
+            crate::game::layouts::RecResPaletteTableCopyDstBytes::at(dst_bytes as usize).set_unk_2( crate::game::layouts::RecResPaletteTableCopySrcBytes::at(src_bytes as usize).unk_2());
+            crate::game::layouts::RecResPaletteTableCopyDstBytes::at(dst_bytes as usize).set_unk_3(
                 (platform::read_u32(src_bytes) & 0xFF) as u8,
             );
             platform::call2(
@@ -6051,11 +6052,11 @@ pub unsafe fn res_texcoord_copy(this: usize, out: usize) -> u32 {
     let record_view = Nw4rG3dResMatMisc::at(record);
     let mut index = 0usize;
     while index < 4 {
-        platform::write_u8(out + index, platform::read_u8(record + index));
+        crate::game::layouts::RecResTexcoordCopyOut::at(out as usize).set_unk_0(index, platform::read_u8(record + index));
         index += 1;
     }
-    platform::write_u32(out + 4, record_view.unk_4());
-    platform::write_u32(out + 8, record_view.unk_8());
+    crate::game::layouts::RecResTexcoordCopyOut::at(out as usize).set_unk_4( record_view.unk_4());
+    crate::game::layouts::RecResTexcoordCopyOut::at(out as usize).set_unk_8( record_view.unk_8());
     out as u32
 }
 
@@ -6149,13 +6150,11 @@ pub unsafe fn res_texcoord_get(this: usize, index: i32, out: usize) -> bool {
         let high1 = record_view.unk_2();
         let low1 = record_view.unk_3();
         platform::write_u8(out, record_view.unk_4());
-        platform::write_u8(
-            out + 1,
+        crate::game::layouts::RecResTexcoordGetOut::at(out as usize).set_unk_1(
             (((high0 as u32) << 16 | (low0 as u32) << 8) >> 12) as u8,
         );
-        platform::write_u8(out + 2, record_view.unk_9());
-        platform::write_u8(
-            out + 3,
+        crate::game::layouts::RecResTexcoordGetOut::at(out as usize).set_unk_2( record_view.unk_9());
+        crate::game::layouts::RecResTexcoordGetOut::at(out as usize).set_unk_3(
             (((high1 as u32) << 16 | (low1 as u32) << 8) >> 12) as u8,
         );
     }
@@ -6185,16 +6184,17 @@ pub unsafe fn res_texcoord_get(this: usize, index: i32, out: usize) -> bool {
 /// # Confidence
 /// medium - the command construction is literal, the register roles inferred.
 pub unsafe fn res_texcoord_emit(this: usize, index: i32, values: usize) {
+    let values_view = RecResTexcoordEmit::at(values);
     let offset = index.wrapping_sub(1).wrapping_mul(0x14);
     let record = ((platform::read_u32(this) as i32).wrapping_add(offset) as u32) as usize;
     let first = index.wrapping_mul(2).wrapping_add(0xE0) as u32;
     let second = index.wrapping_mul(2).wrapping_add(0xE1) as u32;
     let word0 = (first << 24)
-        | ((platform::read_u8(values + 3) as u32) << 12)
-        | platform::read_u8(values) as u32;
+        | ((values_view.unk_3() as u32) << 12)
+        | values_view.unk_0() as u32;
     let word1 = (second << 24)
-        | ((platform::read_u8(values + 1) as u32) << 12)
-        | platform::read_u8(values + 2) as u32;
+        | ((values_view.unk_1() as u32) << 12)
+        | values_view.unk_2() as u32;
     platform::call2(GX_BP_WRITE, record as u32, word0);
     platform::call2(GX_BP_WRITE, (record + 5) as u32, word1);
     platform::call2(GX_BP_WRITE, (record + 10) as u32, word1);
@@ -6239,13 +6239,11 @@ pub unsafe fn res_color_get(this: usize, index: i32, out: usize) -> bool {
         let high1 = record_view.unk_42();
         let low1 = record_view.unk_43();
         platform::write_u8(out, record_view.unk_44());
-        platform::write_u8(
-            out + 1,
+        crate::game::layouts::RecResColorGetOut::at(out as usize).set_unk_1(
             (((high0 as u32) << 16 | (low0 as u32) << 8) >> 12) as u8,
         );
-        platform::write_u8(out + 2, record_view.unk_49());
-        platform::write_u8(
-            out + 3,
+        crate::game::layouts::RecResColorGetOut::at(out as usize).set_unk_2( record_view.unk_49());
+        crate::game::layouts::RecResColorGetOut::at(out as usize).set_unk_3(
             (((high1 as u32) << 16 | (low1 as u32) << 8) >> 12) as u8,
         );
     }
@@ -6275,17 +6273,18 @@ pub unsafe fn res_color_get(this: usize, index: i32, out: usize) -> bool {
 /// # Confidence
 /// medium - the command construction is literal, the register roles inferred.
 pub unsafe fn res_color_emit(this: usize, index: i32, values: usize) {
+    let values_view = RecResColorEmit::at(values);
     let offset = index.wrapping_mul(10);
     let record = ((platform::read_u32(this) as i32).wrapping_add(offset) as u32) as usize;
     let first = index.wrapping_mul(2).wrapping_add(0xE0) as u32;
     let second = index.wrapping_mul(2).wrapping_add(0xE1) as u32;
     let word0 = (first << 24)
-        | ((platform::read_u8(values + 3) as u32) << 12)
-        | platform::read_u8(values) as u32
+        | ((values_view.unk_3() as u32) << 12)
+        | values_view.unk_0() as u32
         | 0x0080_0000;
     let word1 = (second << 24)
-        | ((platform::read_u8(values + 1) as u32) << 12)
-        | platform::read_u8(values + 2) as u32
+        | ((values_view.unk_1() as u32) << 12)
+        | values_view.unk_2() as u32
         | 0x0080_0000;
     platform::call2(GX_BP_WRITE, (record + 0x40) as u32, word0);
     platform::call2(GX_BP_WRITE, (record + 0x45) as u32, word1);
@@ -6784,8 +6783,8 @@ pub unsafe fn res_block_copy_200(this: usize, dst: usize) -> u32 {
     let src = platform::read_u32(this) as usize;
     platform::call3(MEMCPY_BLOCKS_32, dst as u32, src as u32, 0x200);
     let delta = (dst as i32).wrapping_sub(src as i32) as u32;
-    let rebased = platform::read_u32(dst + 4).wrapping_sub(delta);
-    platform::write_u32(dst + 4, rebased);
+    let rebased = crate::game::layouts::RecResBlockCopy200Dst::at(dst as usize).unk_4().wrapping_sub(delta);
+    crate::game::layouts::RecResBlockCopy200Dst::at(dst as usize).set_unk_4( rebased);
     let size = platform::read_u32(dst);
     platform::call2(DC_STORE, dst as u32, size);
     dst as u32
@@ -7269,10 +7268,10 @@ pub unsafe fn res_record_copy_8(this: usize, dst: usize) -> u32 {
     let src_view = Nw4rG3dResGenMode::at(src);
     let mut index = 0usize;
     while index < 4 {
-        platform::write_u8(dst + index, platform::read_u8(src + index));
+        crate::game::layouts::RecResRecordCopy8Dst::at(dst as usize).set_unk_0(index, crate::game::layouts::RecResRecordCopy8Src::at(src as usize).unk_0(index));
         index += 1;
     }
-    platform::write_u32(dst + 4, src_view.unk_4());
+    crate::game::layouts::RecResRecordCopy8Dst::at(dst as usize).set_unk_4( src_view.unk_4());
     dst as u32
 }
 
@@ -7410,7 +7409,7 @@ pub unsafe fn res_texcoord_variant_copy(this: usize, selector: u32, dst: usize) 
     let record = platform::read_u32(this).wrapping_add((selector & 1).wrapping_mul(0x14)) as usize;
     let mut index = 0usize;
     while index < 4 {
-        platform::write_u8(dst + index, platform::read_u8(record + 4 + index));
+        crate::game::layouts::RecResTexcoordVariantCopyDst::at(dst as usize).set_unk_0(index, platform::read_u8(record + 4 + index));
         index += 1;
     }
     1
@@ -8111,8 +8110,8 @@ pub unsafe fn nw4r_math_vec3_transform_normal(out: usize, matrix: usize, vector:
     // observed 0x80238464..0x80238494: `x*m0 + y*m1` is summed first, then the
     // `z` term is added to it.
     platform::write_f32(out, m2 * vz + (m0 * vx + m1 * vy));
-    platform::write_f32(out + 4, m6 * vz + (m4 * vx + m5 * vy));
-    platform::write_f32(out + 8, m10 * vz + (m8 * vx + m9 * vy));
+    crate::game::layouts::RecNw4rMathVec3TransformNormalOut::at(out as usize).set_unk_4( m6 * vz + (m4 * vx + m5 * vy));
+    crate::game::layouts::RecNw4rMathVec3TransformNormalOut::at(out as usize).set_unk_8( m10 * vz + (m8 * vx + m9 * vy));
 }
 
 /// `0x80238690` - expand an axis-aligned box over an array of points.
@@ -8140,11 +8139,11 @@ pub unsafe fn nw4r_math_aabb_set(out: usize, points: usize, count: u32) {
     let y = points_view.unk_4();
     let z = points_view.unk_8();
     platform::write_f32(out, x);
-    platform::write_f32(out + 4, y);
-    platform::write_f32(out + 8, z);
-    platform::write_f32(out + 0x0C, x);
-    platform::write_f32(out + 0x10, y);
-    platform::write_f32(out + 0x14, z);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_4( y);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_8( z);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_c( x);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_10( y);
+    crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_14( z);
     if count < 2 {
         return;
     }
@@ -8153,27 +8152,27 @@ pub unsafe fn nw4r_math_aabb_set(out: usize, points: usize, count: u32) {
     while remaining != 0 {
         let px = Nw4rMathVEC3::at(point).unk_0();
         if platform::read_f32(out) <= px {
-            if platform::read_f32(out + 0x0C) < px {
-                platform::write_f32(out + 0x0C, px);
+            if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_c() < px {
+                crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_c( px);
             }
         } else {
             platform::write_f32(out, px);
         }
         let py = Nw4rMathVEC3::at(point).unk_4();
-        if platform::read_f32(out + 4) <= py {
-            if platform::read_f32(out + 0x10) < py {
-                platform::write_f32(out + 0x10, py);
+        if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_4() <= py {
+            if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_10() < py {
+                crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_10( py);
             }
         } else {
-            platform::write_f32(out + 4, py);
+            crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_4( py);
         }
         let pz = Nw4rMathVEC3::at(point).unk_8();
-        if platform::read_f32(out + 8) <= pz {
-            if platform::read_f32(out + 0x14) < pz {
-                platform::write_f32(out + 0x14, pz);
+        if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_8() <= pz {
+            if crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).unk_14() < pz {
+                crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_14( pz);
             }
         } else {
-            platform::write_f32(out + 8, pz);
+            crate::game::layouts::RecNw4rMathAabbSetOut::at(out as usize).set_unk_8( pz);
         }
         remaining -= 1;
         point += 0x0C;
@@ -8213,10 +8212,11 @@ pub unsafe fn nw4r_math_aabb_set_80238750(out: usize, box_ptr: usize, matrix: us
     let mut axis = 0usize;
     while axis < 3 {
         let row = matrix + axis * 0x10;
-        let translation = platform::read_f32(row + 0x0C);
-        let scale_x = platform::read_f32(row);
-        let scale_y = platform::read_f32(row + 4);
-        let scale_z = platform::read_f32(row + 8);
+        let row_view = Obj80238750::at(row);
+        let translation = row_view.unk_c();
+        let scale_x = row_view.unk_0();
+        let scale_y = row_view.unk_4();
+        let scale_z = row_view.unk_8();
 
         let ax = translation + scale_x * min_x;
         let bx = translation + scale_x * max_x;
@@ -8235,11 +8235,11 @@ pub unsafe fn nw4r_math_aabb_set_80238750(out: usize, box_ptr: usize, matrix: us
     }
 
     platform::write_f32(out, minimums[0]);
-    platform::write_f32(out + 4, minimums[1]);
-    platform::write_f32(out + 8, minimums[2]);
-    platform::write_f32(out + 0x0C, maximums[0]);
-    platform::write_f32(out + 0x10, maximums[1]);
-    platform::write_f32(out + 0x14, maximums[2]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_4( minimums[1]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_8( minimums[2]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_c( maximums[0]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_10( maximums[1]);
+    crate::game::layouts::RecNw4rMathAabbSet80238750Out::at(out as usize).set_unk_14( maximums[2]);
 }
 
 /// `0x80239710` - tests two axis-aligned boxes for overlap.
@@ -8716,17 +8716,17 @@ pub unsafe fn nw4r_g3d_res_mat_ind_mtx_and_scale_gxget_ind_tex_mtx(this: usize, 
     }
 
     platform::write_f32(out, scale * fields[0] as f32);
-    platform::write_f32(out + 4, scale * fields[2] as f32);
-    platform::write_f32(out + 8, scale * fields[4] as f32);
-    platform::write_f32(out + 0x0C, 0.0);
-    platform::write_f32(out + 0x10, scale * fields[1] as f32);
-    platform::write_f32(out + 0x14, scale * fields[3] as f32);
-    platform::write_f32(out + 0x18, scale * fields[5] as f32);
-    platform::write_f32(out + 0x1C, 0.0);
-    platform::write_f32(out + 0x20, 0.0);
-    platform::write_f32(out + 0x24, 0.0);
-    platform::write_f32(out + 0x28, 1.0);
-    platform::write_f32(out + 0x2C, 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_4( scale * fields[2] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_8( scale * fields[4] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_c( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_10( scale * fields[1] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_14( scale * fields[3] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_18( scale * fields[5] as f32);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_1c( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_20( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_24( 0.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_28( 1.0);
+    crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtxOut::at(out as usize).set_unk_2c( 0.0);
     1
 }
 
@@ -8769,17 +8769,17 @@ pub unsafe fn nw4r_g3d_res_mat_ind_mtx_and_scale_gxget_ind_tex_mtx_8023d8b0(this
     if out != 0 {
         let scale = PACKED_MTX_DECODE_SCALE;
         platform::write_f32(out, scale * fields[0] as f32);
-        platform::write_f32(out + 4, scale * fields[2] as f32);
-        platform::write_f32(out + 8, scale * fields[4] as f32);
-        platform::write_f32(out + 0x0C, 0.0);
-        platform::write_f32(out + 0x10, scale * fields[1] as f32);
-        platform::write_f32(out + 0x14, scale * fields[3] as f32);
-        platform::write_f32(out + 0x18, scale * fields[5] as f32);
-        platform::write_f32(out + 0x1C, 0.0);
-        platform::write_f32(out + 0x20, 0.0);
-        platform::write_f32(out + 0x24, 0.0);
-        platform::write_f32(out + 0x28, 1.0);
-        platform::write_f32(out + 0x2C, 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_4( scale * fields[2] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_8( scale * fields[4] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_c( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_10( scale * fields[1] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_14( scale * fields[3] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_18( scale * fields[5] as f32);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_1c( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_20( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_24( 0.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_28( 1.0);
+        crate::game::layouts::RecNw4rG3dResMatIndMtxAndScaleGxgetIndTexMtx8023d8b0Out::at(out as usize).set_unk_2c( 0.0);
     }
     1
 }
@@ -9181,7 +9181,7 @@ pub unsafe fn nw4r_g3d_res_anm_clr_get_anm_result(context: usize, out: usize, in
             if (remaining & 1) != 0 {
                 let bits = platform::read_u32(out);
                 platform::write_u32(out, bits | (1 << index));
-                platform::write_u32(dst + 0x30, G3dClrAnmTrack::at(block).unk_0());
+                crate::game::layouts::RecNw4rG3dResAnmClrGetAnmResultDst::at(dst as usize).set_unk_30( G3dClrAnmTrack::at(block).unk_0());
                 let value = if (remaining & 2) == 0 {
                     let offset = G3dClrAnmTrack::at(block).unk_4() as usize;
                     let key = block + offset + 4;
@@ -9189,7 +9189,7 @@ pub unsafe fn nw4r_g3d_res_anm_clr_get_anm_result(context: usize, out: usize, in
                 } else {
                     G3dClrAnmTrack::at(block).unk_4()
                 };
-                platform::write_u32(dst + 4, value);
+                crate::game::layouts::RecNw4rG3dResAnmClrGetAnmResultDst::at(dst as usize).set_unk_4( value);
                 block += 8;
             }
             index += 1;
@@ -9240,7 +9240,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_pat_get_anm_result(context: usize, out: usize
     let palette_table = section_or_zero(model, 0x20);
 
     platform::write_u8(out, 0);
-    platform::write_u8(out + 1, 0);
+    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultOut::at(out as usize).set_unk_1( 0);
 
     let mut remaining = mask;
     let mut slot = 0usize;
@@ -9248,7 +9248,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_pat_get_anm_result(context: usize, out: usize
     while slot < 8 {
         if (remaining & 1) != 0 {
             let (texture_index, palette_index) = if (remaining & 2) == 0 {
-                let offset = platform::read_u32(block) as usize;
+                let offset = RecNw4rG3dResAnmTexPatGetAnmResult::at(block).unk_0() as usize;
                 let key = entry + offset;
                 let sampled =
                     call_f64_u32(ANM_KEY_SAMPLE, time, key as u32) as usize;
@@ -9260,7 +9260,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_pat_get_anm_result(context: usize, out: usize
             } else {
                 (
                     platform::read_u16(block) as u32,
-                    platform::read_u16(block + 2) as u32,
+                    RecNw4rG3dResAnmTexPatGetAnmResult::at(block).unk_2() as u32,
                 )
             };
 
@@ -9268,15 +9268,15 @@ pub unsafe fn nw4r_g3d_res_anm_tex_pat_get_anm_result(context: usize, out: usize
             if (remaining & 4) != 0 {
                 let handle = platform::read_u32(texture_table + texture_index as usize * 4);
                 if handle != 0 {
-                    platform::write_u32(dst + 4, handle);
+                    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultDst::at(dst as usize).set_unk_4( handle);
                     platform::write_u8(out, platform::read_u8(out) | bit);
                 }
             }
             if (remaining & 8) != 0 {
                 let handle = platform::read_u32(palette_table + palette_index as usize * 4);
                 if handle != 0 {
-                    platform::write_u32(dst + 0x24, handle);
-                    platform::write_u8(out + 1, platform::read_u8(out + 1) | bit);
+                    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultDst::at(dst as usize).set_unk_24( handle);
+                    crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultOut::at(out as usize).set_unk_1( crate::game::layouts::RecNw4rG3dResAnmTexPatGetAnmResultOut::at(out as usize).unk_1() | bit);
                 }
             }
             block += 4;
@@ -9888,7 +9888,7 @@ pub unsafe fn nw4r_db_draw_string_line_to_xfb(x: i32, y: i32, text: usize, max_c
     }
 
     // `// observed:` `if (param_3[1] == '\n') param_3 = param_3 + 1;`
-    if platform::read_u8(src + 1) == b'\n' {
+    if crate::game::layouts::RecNw4rDbDrawStringLineToXfbSrc::at(src as usize).unk_1() == b'\n' {
         src += 1;
     }
     src as u32
@@ -10187,7 +10187,7 @@ pub unsafe fn nw4r_db_print_to_buffer(record: usize, text: usize) {
                     record_view.set_cursor_col((cursor + width) as u16);
                     let mut index = 0usize;
                     while index < width {
-                        platform::write_u8(pen + index, platform::read_u8(src + index));
+                        platform::write_u8(pen + index, crate::game::layouts::RecNw4rDbPrintToBufferSrc::at(src as usize).unk_0(index));
                         index += 1;
                     }
                 }
@@ -11356,8 +11356,9 @@ const SDA2_G3D_SCALE: usize = SDA2_BASE - 0x4BB0;
 /// `addr` must be readable for 8 bytes.
 #[inline]
 unsafe fn read_f64_be(addr: usize) -> f64 {
-    let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let addr_view = RecReadF64Be::at(addr);
+    let high = addr_view.unk_0() as u64;
+    let low = addr_view.unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 
@@ -11594,7 +11595,8 @@ pub unsafe fn nw4r_ut_text_writer_base_get_line_height(stream: usize) -> f64 {
         0
     } else {
         let table = platform::read_u32(source) as usize;
-        let method = platform::read_u32(table + 0x34) as usize;
+        let table_view = RecNw4rUtTextWriterBaseGetLineHeight::at(table);
+        let method = table_view.unk_34() as usize;
         platform::call1(method, source as u32)
     };
     let origin = stream_view.unk_54();
@@ -11638,6 +11640,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print(stream: usize, text: usize, len: u3
     let stream_view = Nw4rUtTextWriterBaseWcharT::at(stream);
     let mut snapshot = crate::platform::GuestLocal::new( [0_u32; 0x19]);
     let base = snapshot.as_mut_ptr() as usize;
+    let base_view = RecNw4rUtTextWriterBasePrint::at(base);
     for offset in 0..0x64 {
         platform::write_u8(base + offset, platform::read_u8(stream + offset));
     }
@@ -11649,8 +11652,8 @@ pub unsafe fn nw4r_ut_text_writer_base_print(stream: usize, text: usize, len: u3
         len,
         0,
     );
-    stream_view.set_unk_2c(f32::from_bits((platform::read_u32(base + 0x2C)) as u32));
-    stream_view.set_unk_30(f32::from_bits((platform::read_u32(base + 0x30)) as u32));
+    stream_view.set_unk_2c(f32::from_bits((base_view.unk_2c()) as u32));
+    stream_view.set_unk_30(f32::from_bits((base_view.unk_30()) as u32));
     platform::call2(RES_OBJECT_DISPOSE, base as u32, 0);
     result
 }
@@ -12639,15 +12642,16 @@ pub unsafe fn nw4r_db_dbg_print_base_flush(queue: usize) {
     let queue_view = Nw4rDbDbgPrintBaseChar::at(queue);
     let mut stream = crate::platform::GuestLocal::new( [0_u32; 0x19]);
     let base = stream.as_mut_ptr() as usize;
+    let base_view = RecNw4rDbDbgPrintBaseFlush::at(base);
     platform::call1(MSG_STREAM_CTOR, base as u32);
     if platform::read_u32(queue) == 0 {
         platform::call2(MSG_STREAM_END, base as u32, 0xFFFF_FFFF);
         return;
     }
 
-    platform::write_u32(base + 0x18, queue_view.unk_10());
+    base_view.set_unk_18(queue_view.unk_10());
     // observed: `stw r0,0x54(r1)` with base = r1+0x0C -> base+0x48.
-    platform::write_u32(base + 0x48, platform::read_u32(queue));
+    base_view.set_unk_48(platform::read_u32(queue));
     platform::call1(MSG_STREAM_BEGIN, base as u32);
     // `lfs f1,0x14(r28)`: the `+0x14` field is a float, and it stays in f1
     // for the call.
@@ -12662,8 +12666,8 @@ pub unsafe fn nw4r_db_dbg_print_base_flush(queue: usize) {
     while item != 0 {
         let next = platform::call2(LIST_NEXT, list, item as u32) as usize;
         if queue_view.unk_18() != 0 {
-            platform::write_f32(base + 0x2C, DbgPrintQueueRecord::at(item).unk_0() as i32 as f32);
-            platform::write_f32(base + 0x30, DbgPrintQueueRecord::at(item).unk_4() as i32 as f32);
+            base_view.set_unk_2c(DbgPrintQueueRecord::at(item).unk_0() as i32 as f32);
+            base_view.set_unk_30(DbgPrintQueueRecord::at(item).unk_4() as i32 as f32);
             platform::call3(
                 MSG_STREAM_RUN,
                 base as u32,
@@ -12807,15 +12811,16 @@ pub unsafe fn nw4r_db_dbg_print_base_flush_80237610(queue: usize) {
     let queue_view = Nw4rDbDbgPrintBaseWchar::at(queue);
     let mut stream = crate::platform::GuestLocal::new( [0_u32; 0x19]);
     let base = stream.as_mut_ptr() as usize;
+    let base_view = Obj80237610::at(base);
     platform::in_frame(0x8023_0780, || nw4r_ut_text_writer_base_ctor(base));
     if platform::read_u32(queue) == 0 {
         platform::in_frame(0x8023_07E0, || nw4r_ut_text_writer_base_dtor(base, -1));
         return;
     }
 
-    platform::write_u32(base + 0x18, queue_view.unk_10());
+    base_view.set_unk_18(queue_view.unk_10());
     // observed: `stw r0,0x54(r1)` with base = r1+0x0C -> base+0x48.
-    platform::write_u32(base + 0x48, platform::read_u32(queue));
+    base_view.set_unk_48(platform::read_u32(queue));
     platform::call1(MSG_STREAM_BEGIN, base as u32);
     // `lfs f1,0x14(r28)`: the `+0x14` field is a float, and it stays in f1
     // for the call.
@@ -12830,8 +12835,8 @@ pub unsafe fn nw4r_db_dbg_print_base_flush_80237610(queue: usize) {
     while item != 0 {
         let next = platform::call2(LIST_NEXT, list, item as u32) as usize;
         if queue_view.unk_18() != 0 {
-            platform::write_f32(base + 0x2C, DbgPrintQueueRecord::at(item).unk_0() as i32 as f32);
-            platform::write_f32(base + 0x30, DbgPrintQueueRecord::at(item).unk_4() as i32 as f32);
+            base_view.set_unk_2c(DbgPrintQueueRecord::at(item).unk_0() as i32 as f32);
+            base_view.set_unk_30(DbgPrintQueueRecord::at(item).unk_4() as i32 as f32);
             platform::in_frame(0x8023_1870, || nw4r_ut_text_writer_base_print(
                 base,
                 item + QUEUE_RECORD_PAYLOAD,
@@ -14353,7 +14358,7 @@ pub unsafe fn nw4r_math_plane_set(out: usize, a: usize, b: usize, c: usize, _gqr
     let zz = platform::fmuls(nz as f64, az as f64) as f64;
     let distance = -platform::fadds(platform::fmadds(nx as f64, ax as f64, yy) as f64, zz);
     // observed: the plane offset is a plain f32 store, not a quantised one.
-    platform::write_f32(out + 12, distance);
+    crate::game::layouts::RecNw4rMathPlaneSetOut::at(out as usize).set_unk_c( distance);
 }
 
 /// Classifies an axis-aligned box against six planes.
@@ -14816,8 +14821,8 @@ pub unsafe fn nw4r_g3d_g3d_resanmchr_cpp_get_anm_scale(time: f64, out: usize, de
         }
     }
     platform::write_f32(out, values[0]);
-    platform::write_f32(out + 4, values[1]);
-    platform::write_f32(out + 8, values[2]);
+    crate::game::layouts::RecNw4rG3dG3dResanmchrCppGetAnmScaleOut::at(out as usize).set_unk_4( values[1]);
+    crate::game::layouts::RecNw4rG3dG3dResanmchrCppGetAnmScaleOut::at(out as usize).set_unk_8( values[2]);
     ptr
 }
 
@@ -14909,7 +14914,7 @@ pub unsafe fn nw4r_db_draw_char_to_xfb(x: i32, y: i32, code: i32) {
                 | (if bit_30 == 0 { 0x40 } else { colour_0 })
                     .wrapping_add(if bit_29 == 0 { 0x20 } else { colour_1 })
                     .wrapping_add(if bit_31 == 0 { 0x20 } else { colour_1 });
-            platform::write_u16(ptr, first as u16);
+            RecNw4rDbDrawCharToXfb::at(ptr).set_unk_0(first as u16);
             if x_scale > 1 {
                 platform::write_u16(ptr + stride as usize * 2, first as u16);
             }
@@ -14917,7 +14922,7 @@ pub unsafe fn nw4r_db_draw_char_to_xfb(x: i32, y: i32, code: i32) {
                 | (if bit_29 == 0 { 0x40 } else { colour_2 })
                     .wrapping_add(if bit_30 == 0 { 0x20 } else { colour_3 })
                     .wrapping_add(if bit_28 == 0 { 0x20 } else { colour_3 });
-            platform::write_u16(ptr + 2, second as u16);
+            RecNw4rDbDrawCharToXfb::at(ptr).set_unk_2(second as u16);
             if x_scale > 1 {
                 platform::write_u16(ptr + 2 + stride as usize * 2, second as u16);
             }
@@ -15519,8 +15524,8 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
     let mut offsets = node + 0x0C;
 
     platform::write_u32(out, 0);
-    platform::write_u32(out + 4, 0);
-    platform::write_u32(out + 8, root_view.unk_24());
+    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).set_unk_4( 0);
+    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).set_unk_8( root_view.unk_24());
     let mut dst = out + 12;
     let mut shift = 0_u32;
     let mut mask = mask_a;
@@ -15555,14 +15560,14 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                     } else {
                         platform::read_f32(at)
                     };
-                    platform::write_f32(dst + 4, second);
+                    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_4( second);
                     lane = 2;
                 } else {
-                    platform::write_f32(dst + 4, value);
+                    crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_4( value);
                 }
             } else {
                 platform::write_f32(dst, zero);
-                platform::write_f32(dst + 4, zero);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_4( zero);
             }
             if flags & 4 == 0 {
                 let at = record + lane * 4 + 4;
@@ -15575,10 +15580,10 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 } else {
                     platform::read_f32(at)
                 };
-                platform::write_f32(dst + 8, value);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_8( value);
                 lane += 1;
             } else {
-                platform::write_f32(dst + 8, one);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_8( one);
             }
             if flags & 8 == 0 {
                 let at = record + lane * 4 + 4;
@@ -15591,7 +15596,7 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 } else {
                     platform::read_f32(at)
                 };
-                platform::write_f32(dst + 12, value);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_c( value);
                 let at = record + (lane + 1) * 4 + 4;
                 let second = if (flags >> 9) & 1 == 0 {
                     nw4r_g3d_detail_get_res_key_frame_anm_result(
@@ -15602,10 +15607,10 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 } else {
                     platform::read_f32(at)
                 };
-                platform::write_f32(dst + 16, second);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_10( second);
             } else {
-                platform::write_f32(dst + 12, one);
-                platform::write_f32(dst + 16, one);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_c( one);
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultDst::at(dst as usize).set_unk_10( one);
             }
             platform::write_u32(
                 out,
@@ -15705,9 +15710,8 @@ pub unsafe fn nw4r_g3d_res_anm_tex_srt_get_anm_result(time: f64, resource: usize
                 platform::write_f32(out + (row * 5 + 6) * 4, one);
                 platform::write_f32(out + (row * 5 + 7) * 4, one);
             }
-            platform::write_u32(
-                out + 4,
-                platform::read_u32(out + 4) | (flags & 0xF).wrapping_shl(shift),
+            crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).set_unk_4(
+                crate::game::layouts::RecNw4rG3dResAnmTexSrtGetAnmResultOut::at(out as usize).unk_4() | (flags & 0xF).wrapping_shl(shift),
             );
         }
         shift += 4;
@@ -15825,10 +15829,10 @@ const CONSOLE_FRAME_MILLISECONDS: u64 = 200;
 /// expressed as a byte loop instead of the export's mixed word/u16/byte stores.
 unsafe fn copy_text_stream_without_pen(dst: usize, src: usize) {
     for offset in 0..0x64 {
-        platform::write_u8(dst + offset, platform::read_u8(src + offset));
+        crate::game::layouts::RecCopyTextStreamWithoutPenDst::at(dst as usize).set_unk_0(offset, crate::game::layouts::RecCopyTextStreamWithoutPenSrc::at(src as usize).unk_0(offset));
     }
-    platform::write_f32(dst + TEXT_STREAM_PEN_X, platform::read_f32(SDA2_TEXT_ZERO));
-    platform::write_f32(dst + TEXT_STREAM_PEN_Y, platform::read_f32(SDA2_TEXT_ZERO));
+    crate::game::layouts::RecCopyTextStreamWithoutPenDst::at(dst as usize).set_text_stream_pen_x( platform::read_f32(SDA2_TEXT_ZERO));
+    crate::game::layouts::RecCopyTextStreamWithoutPenDst::at(dst as usize).set_text_stream_pen_y( platform::read_f32(SDA2_TEXT_ZERO));
 }
 
 /// Anchors a measured engine-text run in its box and publishes the pen.
@@ -16246,7 +16250,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
     } else {
         let slot = platform::read_u32(source) as usize;
         // observed: r3 = source (`lwz r3,0x48(r22)`) at the `bctrl`.
-        platform::call1(platform::read_u32(slot + 0x34) as usize, source as u32)
+        platform::call1(RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_34() as usize, source as u32)
     };
     // observed: `xoris r3,0x8000` at 0x80231DC8 - the slot result is signed.
     let extent = stream_view.unk_54() + (first as i32 as f32) * stream_view.unk_28();
@@ -16258,7 +16262,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
     } else {
         let slot = platform::read_u32(source) as usize;
         // observed: r3 = source (`lwz r3,0x48(r22)`) at the `bctrl`.
-        platform::call1(platform::read_u32(slot + 0x34) as usize, source as u32)
+        platform::call1(RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_34() as usize, source as u32)
     };
     let extent = stream_view.unk_54() + (second as i32 as f32) * stream_view.unk_28();
     rect_view.set_unk_c(if 0.0 < extent { extent } else { 0.0 });
@@ -16301,7 +16305,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
                 let mut probe = crate::platform::GuestLocal::new( [zero as f32; 4]);
                 let probe_ptr = probe.as_mut_ptr() as usize;
                 let slot = platform::read_u32(layout) as usize;
-                let method = platform::read_u32(slot + 0x10) as usize;
+                let method = RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_10() as usize;
                 platform::call4(
                     method,
                     layout as u32,
@@ -16332,7 +16336,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
                 let mut glyph = crate::platform::GuestLocal::new( [pen as f32, zero as f32, zero as f32, zero as f32]);
                 let glyph_ptr = glyph.as_mut_ptr() as usize;
                 let slot = platform::read_u32(layout) as usize;
-                let method = platform::read_u32(slot + 0x10) as usize;
+                let method = RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_10() as usize;
                 let kind = platform::call4(
                     method,
                     layout as u32,
@@ -16394,7 +16398,7 @@ pub unsafe fn nw4r_ut_text_writer_base_calc_line_rect_impl(stream: usize, rect: 
         if stream_view.unk_43() == 0 {
             let scale = stream_view.unk_24();
             let slot = platform::read_u32(source) as usize;
-            let method = platform::read_u32(slot + 0x48) as usize;
+            let method = RecNw4rUtTextWriterBaseCalcLineRectImpl::at(slot).unk_48() as usize;
             // observed: `xoris r0,r3,0x8000` at 0x802321B8 - signed.
             let steps = platform::call2(method, source as u32, ch);
             advance += (steps as i32 as f32) * scale;
@@ -16572,7 +16576,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
                 ]);
                 let probe_block_ptr = probe_block.as_mut_ptr() as usize;
                 let slot = platform::read_u32(layout) as usize;
-                let method = platform::read_u32(slot + 0x10) as usize;
+                let method = RecNw4rUtTextWriterBasePrintImpl::at(slot).unk_10() as usize;
                 platform::call4(
                     method,
                     layout as u32,
@@ -16597,7 +16601,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             let glyph_ptr = glyph.as_mut_ptr() as usize;
             let block_ptr = block.as_mut_ptr() as usize;
             let slot = platform::read_u32(layout) as usize;
-            let method = platform::read_u32(slot + 0x0C) as usize;
+            let method = RecNw4rUtTextWriterBasePrintImpl::at(slot).unk_c() as usize;
             let kind = platform::call3(method, layout as u32, ch, block_ptr as u32);
 
             if kind == 3 {
@@ -16700,7 +16704,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
             let advance = if stream_view.unk_43() == 0 {
                 let scale = stream_view.unk_24();
                 let slot = platform::read_u32(source) as usize;
-                let method = platform::read_u32(slot + 0x48) as usize;
+                let method = RecNw4rUtTextWriterBasePrintImpl::at(slot).unk_48() as usize;
                 // observed: `xoris r0,r3,0x8000` at 0x80232A44 - signed.
                 let steps = platform::call2(method, source as u32, ch);
                 (steps as i32 as f32) * scale
@@ -16725,7 +16729,7 @@ pub unsafe fn nw4r_ut_text_writer_base_print_impl(stream: usize, text: usize, le
 
         let scale = stream_view.unk_28();
         let slot = platform::read_u32(source) as usize;
-        let method = platform::read_u32(slot + 0x1C) as usize;
+        let method = RecNw4rUtTextWriterBasePrintImpl::at(slot).unk_1c() as usize;
         // observed: r3 = source (`lwz r3,0x48(r21)`) at the `bctrl`.
         let steps = platform::call1(method, source as u32) as i32;
         // observed: `neg r0,r3` then `xoris r0,r0,0x8000` at 0x80232AB8/0x80232AC0.
@@ -17589,13 +17593,13 @@ unsafe fn build_plane(out: usize, base: usize, first: usize, second: usize) {
     platform::call2(G3D_NORMALIZE3, cross.as_ptr() as u32, out as u32);
 
     let nx = platform::read_f32(out);
-    let ny = platform::read_f32(out + 0x04);
-    let nz = platform::read_f32(out + 0x08);
+    let ny = crate::game::layouts::RecBuildPlaneOut::at(out as usize).unk_4();
+    let nz = crate::game::layouts::RecBuildPlaneOut::at(out as usize).unk_8();
     // observed: `ps_mul`/`ps_madd`/`ps_sum0`, then `fneg` and a plain `stfs`;
     // the `ps_madd` is fused (one rounding).
     let yy = platform::fmuls(ny as f64, by as f64) as f64;
     let zz = platform::fmuls(nz as f64, bz as f64) as f64;
-    platform::write_f32(out + 0x0C, -platform::fadds(platform::fmadds(nx as f64, bx as f64, yy) as f64, zz));
+    crate::game::layouts::RecBuildPlaneOut::at(out as usize).set_unk_c( -platform::fadds(platform::fmadds(nx as f64, bx as f64, yy) as f64, zz));
 }
 
 /// Fills the beam / shadow-volume record from a matrix and six parameters.

@@ -313,7 +313,7 @@ pub unsafe fn da_bullet_hit_proc_reflect(this: usize) -> u32 {
     crate::game::layouts::DaBullet::at(this as usize).set_unk_3f0(flag);
 
     let mut scale = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    scale[0] = read_f32(SDA_ACTOR_SCALE_X) * read_f32(SDA_SIGN_TABLE + flag as usize * 4);
+    scale[0] = read_f32(SDA_ACTOR_SCALE_X) * crate::game::layouts::AgTblSdaSignTable::at(SDA_SIGN_TABLE).item_0_f32(flag as usize);
     scale[1] = read_f32(SDA_ACTOR_SCALE_Y_ALT);
     scale[2] = read_f32(SDA_ZERO_F32_B);
 

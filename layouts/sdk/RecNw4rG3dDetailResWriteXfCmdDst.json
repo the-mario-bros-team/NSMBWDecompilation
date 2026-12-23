@@ -1,0 +1,63 @@
+{
+  "name": "RecNw4rG3dDetailResWriteXfCmdDst",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 7,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8",
+      "evidence": "accessed as u8 in bt.rs"
+    }
+  ]
+}

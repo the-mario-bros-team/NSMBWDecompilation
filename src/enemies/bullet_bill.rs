@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnKiller, FBase, KillerContact, KillerModelNode, KillerReference};
@@ -276,7 +277,7 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
             let level = w90_u32_to_f32(crate::game::layouts::DaEnKiller::at(this as usize).loop_count());
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(W107_F32_HEIGHT_LOW)) - read_f32(crate::platform::rel(W107_F32_LEVEL_STEP)) * level);
         }
-        let speed = read_f32(crate::platform::rel(W107_SIDE_SPEEDS) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 4);
+        let speed = crate::game::layouts::AgTblW107SideSpeeds::at(crate::platform::rel(W107_SIDE_SPEEDS)).item_0_f32(crate::game::layouts::DActor::at(this as usize).facing() as usize);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(speed);
         call1(D_BASE_ACTOR_POS_MOVE, this as u32);
@@ -350,7 +351,7 @@ pub unsafe fn da_en_killer_execute_state_search_mag_move(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnKiller::at(this as usize).target_x());
             crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(crate::game::layouts::DaEnKiller::at(this as usize).target_y());
             crate::game::layouts::DaEnKiller::at(this as usize).set_arrived(1);
-            crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(read_f32(crate::platform::rel(W107_SIDE_SPEEDS) + crate::game::layouts::DActor::at(this as usize).facing() as usize * 4));
+            crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(crate::game::layouts::AgTblW107SideSpeeds::at(crate::platform::rel(W107_SIDE_SPEEDS)).item_0_f32(crate::game::layouts::DActor::at(this as usize).facing() as usize));
             crate::game::layouts::DBaseActor::at(this as usize).set_accel(read_f32(crate::platform::rel(W107_ARRIVAL_RATE)));
         }
     } else if crate::game::layouts::DaEnKiller::at(this as usize).arrived() == 1 {
@@ -1318,7 +1319,7 @@ pub unsafe fn da_en_killer_create_80aa67a0(this: usize) -> u32 {
             crate::game::layouts::DActor::at(this as usize).set_facing(side);
         }
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let x_speed = read_f32(crate::platform::rel(W90_SIDE_SPEEDS) + side * 4);
+        let x_speed = crate::game::layouts::AgTblW90SideSpeeds::at(crate::platform::rel(W90_SIDE_SPEEDS)).item_0_f32((side) as usize);
         let zero = read_f32(crate::platform::rel(ZERO)); // 0.0
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(x_speed);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
@@ -1326,7 +1327,7 @@ pub unsafe fn da_en_killer_create_80aa67a0(this: usize) -> u32 {
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(x_speed);
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_y(read_f32(crate::platform::rel(SPAWN_TARGET_SPEED_Y))); // -0.125
         crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_z(zero);
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(W90_SIDE_ANGLES) + side * 2)) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblW90SideAngles::at(crate::platform::rel(W90_SIDE_ANGLES)).item_0_u16((side) as usize)) as i16);
         if crate::game::layouts::DaEnKiller::at(this as usize).killer_variant() == 0 {
             crate::game::layouts::DaEnKiller::at(this as usize).set_descent_countdown(0x4A);
             crate::game::layouts::DaEnKiller::at(this as usize).set_smoke_countdown(0x40);
@@ -1342,7 +1343,7 @@ pub unsafe fn da_en_killer_create_80aa67a0(this: usize) -> u32 {
             return 2;
         }
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(W90_SIDE_ANGLES) + side * 2)) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblW90SideAngles::at(crate::platform::rel(W90_SIDE_ANGLES)).item_0_u16((side) as usize)) as i16);
         // observed 0x80AA6AF4..0x80AA6B00: f3 (0xF5F8 = 0.0) -> +0x320, f2
         // (0xF5FC = 0.0) -> +0x324, f1 (0xF600 = 128.0) -> +0x318, f0
         // (0xF604 = 300.0) -> +0x31C.
@@ -1838,9 +1839,9 @@ pub unsafe fn da_en_killer_hit_callback_shell(this: usize, other: usize, node: u
     }
 
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblW90SideWords::at(W90_SIDE_WORDS).item_0((side & 0xFF) as usize)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_4()));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_8()));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE)));
     crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(0x80B2_F778)));
     crate::game::layouts::DEn::at(this as usize).set_death_unk_428(combo);
@@ -1902,13 +1903,13 @@ pub unsafe fn bullet_bill_build_player_hit_record_vslot164_80aa8170(this: usize,
     let value = call2(D_EN_COMBO_GET_COMBO_SCORE, killer.unk_510_addr(), action);
 
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblW90SideWords::at(W90_SIDE_WORDS).item_0((side & 0xFF) as usize)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_4()));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_8()));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE)));
     crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_A)));
     crate::game::layouts::DEn::at(this as usize).set_death_unk_428(value);
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_A) + 8));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(crate::game::layouts::AgTblW90AttackTailA::at(crate::platform::rel(W90_ATTACK_TAIL_A)).word_8());
     crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
     crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind);
 }
@@ -1964,13 +1965,13 @@ pub unsafe fn bullet_bill_build_player_hit_record_vslot158_80aa82f0(this: usize,
     let value = call2(D_EN_COMBO_GET_COMBO_SCORE, killer.unk_510_addr(), action);
 
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(platform::read_u32(W90_SIDE_WORDS + (side & 0xFF) as usize * 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE + 8)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblW90SideWords::at(W90_SIDE_WORDS).item_0((side & 0xFF) as usize)));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_4()));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblW90GlobalTriple::at(W90_GLOBAL_TRIPLE).word_8()));
     crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(platform::read_u32(W90_GLOBAL_TRIPLE)));
     crate::game::layouts::DEn::at(this as usize).set_death_state(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_B)));
     crate::game::layouts::DEn::at(this as usize).set_death_unk_428(value);
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(platform::read_u32(crate::platform::rel(W90_ATTACK_TAIL_B) + 8));
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(crate::game::layouts::AgTblW90AttackTailB::at(crate::platform::rel(W90_ATTACK_TAIL_B)).word_8());
     crate::game::layouts::DEn::at(this as usize).set_death_variant(side as u8);
     crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind);
 }
@@ -2107,7 +2108,7 @@ pub unsafe fn bullet_bill_killer_bind_model_and_search_clip_80aa86c0(this: usize
             );
             let model_vtable = platform::read_u32(crate::game::layouts::DaEnKiller::at(this as usize).model_record_addr() as usize) as usize;
             call2(
-                platform::read_u32(model_vtable + 0x18) as usize,
+                platform::read_u32(model_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
                 killer.model_record_addr(),
                 killer.killer_anim_addr(),
             );
@@ -2142,7 +2143,7 @@ pub unsafe fn bullet_bill_killer_bind_model_and_search_clip_80aa86c0(this: usize
             );
             let model_vtable = platform::read_u32(crate::game::layouts::DaEnKiller::at(this as usize).model_record_addr() as usize) as usize;
             call2(
-                platform::read_u32(model_vtable + 0x18) as usize,
+                platform::read_u32(model_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
                 killer.model_record_addr(),
                 killer.mag_anim_addr(),
             );

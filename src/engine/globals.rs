@@ -63,6 +63,9 @@
 //! `docs/COVERAGE_r80100_80140.md`, `docs/COVERAGE_WAVE7_ENGINE.md` and
 //! `docs/COVERAGE_WAVE7_ENGINE2.md`.
 
+use crate::game::layouts::{RecHash9B3838C46Cfeab03Dst};
+use crate::game::layouts::{Dat802f49d0, Dat802f49f0, Dat80315b90, Dat8031c8b0, Dat8031c9b0, Dat8031d8b4, Dat80320840, Dat80354e60, Dat80354e80, Dat80354e90, Dat80373d88, Dat80373dc8, Dat803740e8, Dat803741bc, Dat80377c88};
+use crate::game::layouts::{RecHash2Bad7B7E4Ccc349D};
 use crate::game::layouts::{CourseNameEntry, CutDataRow, CutSlotRecord, DCsSeqMng, DDvdErr, DInfo, DInfoSlot, DScStage, DaWmMap, DaWmPlayer, DisplayInfo, Obj801005c0Elem, Obj801005c0First, Obj80100f90, SaveImageRecord, WmMapRow};
 use crate::platform;
 
@@ -1028,7 +1031,7 @@ pub unsafe fn d_cs_seq_mng_get_cut_data_p(param_1: u32) -> u32 {
     if index < 0 {
         return 0;
     }
-    let base = platform::read_u32(TABLE_8031D8B4 + (index as usize) * 4);
+    let base = Dat8031d8b4::at(TABLE_8031D8B4).unk_0_by_4((index as usize));
     let row = d_cs_seq_mng.unk_158();
     base.wrapping_add(row.wrapping_mul(8))
 }
@@ -1134,10 +1137,11 @@ pub unsafe fn get_cut_data_value_80101630(param_1: u32) -> u32 {
 /// high - the four `stw` instructions are explicit; the callers' argument
 /// mapping is documented at [`fill_free_cut_slot_801016b0`].
 pub unsafe fn hash_9_b3838_c4_6_cfeab03(dst: u32, a: u32, b: u32, c: u32, d: u32) {
-    platform::write_u32(dst as usize, a);
-    platform::write_u32(dst as usize + 4, d);
-    platform::write_u32(dst as usize + 8, b);
-    platform::write_u32(dst as usize + 0xC, c);
+    let dst_view = RecHash9B3838C46Cfeab03Dst::at(dst as usize);
+    dst_view.set_unk_0(a);
+    dst_view.set_unk_4(d);
+    dst_view.set_unk_8(b);
+    dst_view.set_unk_c(c);
 }
 
 /// Scans four `0x10`-byte records for a negative word at `+0x168` and fills the
@@ -1235,11 +1239,11 @@ pub unsafe fn fill_free_cut_slot_801016b0(
 pub unsafe fn d_sc_restart_crsin_start_title(param_1: i32, param_2: u32) {
     if param_1 != 0 {
         let index = platform::read_u32(SDA_5488_INDEX) as usize;
-        let row = platform::read_u8(ARRAY_803741BC + index) as usize;
-        platform::write_u8(STATE_6C, platform::read_u8(TABLE_802F49D0 + row * 2));
+        let row = Dat803741bc::at(ARRAY_803741BC).unk_0_by_1(index) as usize;
+        platform::write_u8(STATE_6C, Dat802f49d0::at(TABLE_802F49D0).unk_0_by_2(row));
         platform::write_u8(
             STATE_6D,
-            platform::read_u8(TABLE_802F49D0 + row * 2 + 1),
+            Dat802f49d0::at(TABLE_802F49D0).unk_1_by_2(row),
         );
         platform::write_u32(STATE_68, 3);
         platform::write_u8(STATE_67, 1);
@@ -1361,7 +1365,7 @@ pub unsafe fn d_sc_stage_set_next_scene(param_1: u32, param_2: u32, param_3: i32
             platform::in_frame(0x8010_17D0, || d_sc_restart_crsin_start_title(0, 0));
         }
     } else if (platform::read_u32(SDA_5700_FLAGS) & 0x10) == 0 {
-        if platform::read_u32(OBJECT_80315B90 + 8) == 4 {
+        if Dat80315b90::at(OBJECT_80315B90).unk_8() == 4 {
             platform::write_u32(SDA_6674_MODE, 2);
             platform::in_frame(0x8010_18C0, || d_sc_restart_crsin_re_start_peach_castle());
         } else {
@@ -1379,9 +1383,7 @@ pub unsafe fn d_sc_stage_set_next_scene(param_1: u32, param_2: u32, param_3: i32
             {
                 platform::call3(FUN_800E1E60, 8, 2, 0);
             } else if param_1 == 3 {
-                let table_value = platform::read_u32(
-                    TABLE_802F49F0 + (course_byte_120c as usize) * 4,
-                );
+                let table_value = Dat802f49f0::at(TABLE_802F49F0).unk_0_by_4((course_byte_120c as usize));
                 if course_byte_120d == 0x23 && param_3 == 0 && table_value != 10 {
                     let course_object = platform::read_u32(SDA_5704_OBJECT);
                     let course_object_view = DInfo::at(course_object as usize);
@@ -1404,8 +1406,8 @@ pub unsafe fn d_sc_stage_set_next_scene(param_1: u32, param_2: u32, param_3: i32
         if object != 0 {
             let mut index: u32 = 0;
             loop {
-                let slot = platform::read_u32(TABLE_80354E60 + (index as usize) * 4) as usize;
-                let argument = platform::read_u32(TABLE_80354E90 + slot * 4);
+                let slot = Dat80354e60::at(TABLE_80354E60).unk_0_by_4((index as usize)) as usize;
+                let argument = Dat80354e90::at(TABLE_80354E90).unk_0_by_4(slot);
                 platform::call3(FUN_800CE940, object, argument, index);
                 index += 1;
                 if index >= 4 {
@@ -2153,17 +2155,14 @@ pub unsafe fn da_wm_map_get_node_count(scene: u32, mode: i32) -> i32 {
 /// # Confidence
 /// high - all live stores and the guard match the instruction stream.
 pub unsafe fn sinit_d_a_wm_map_static_cpp() {
-    platform::write_u32(
-        STATE_8031C8B0 + 0x0C,
-        platform::read_u32(SDA2_BASE - 0x6114),
-    );
+    Dat8031c8b0::at(STATE_8031C8B0).set_unk_c(platform::read_u32(SDA2_BASE - 0x6114));
 
     let f2 = platform::read_f32(SDA2_BASE - 0x5FE0);
     let f1 = platform::read_f32(SDA2_BASE - 0x5FDC);
     let f0 = platform::read_f32(SDA2_BASE - 0x5FD8);
-    platform::write_f32(STATE_8031C8B0 + 0x18, f2);
-    platform::write_f32(STATE_8031C8B0 + 0x1C, f1);
-    platform::write_f32(STATE_8031C8B0 + 0x20, f0);
+    Dat8031c8b0::at(STATE_8031C8B0).set_unk_18(f2);
+    Dat8031c8b0::at(STATE_8031C8B0).set_unk_1c(f1);
+    Dat8031c8b0::at(STATE_8031C8B0).set_unk_20(f0);
 
     platform::call3(FUN_802DC780, 0, FUN_801008E0 as u32, DATA_80373D30 as u32);
 
@@ -2171,9 +2170,9 @@ pub unsafe fn sinit_d_a_wm_map_static_cpp() {
 
     if platform::read_u8(SDA_54F0_BYTE) == 0 {
         let value = platform::read_f32(SDA2_BASE - 0x5FD4);
-        platform::write_f32(STATE_8031C9B0 + 0x20, value);
-        platform::write_f32(STATE_8031C9B0 + 0x24, value);
-        platform::write_f32(STATE_8031C9B0 + 0x28, value);
+        Dat8031c9b0::at(STATE_8031C9B0).set_unk_20(value);
+        Dat8031c9b0::at(STATE_8031C9B0).set_unk_24(value);
+        Dat8031c9b0::at(STATE_8031C9B0).set_unk_28(value);
         platform::write_u8(SDA_54F0_BYTE, 1);
     }
 }
@@ -2336,9 +2335,10 @@ pub unsafe fn hash_2_bad7_b7_e_4_ccc349_d(caller_arg: u32, n: i32) {
     }
 
     let table = (TABLE_8031D39C as isize + (n as isize) * 8) as usize;
-    let value = platform::read_f32(table + 0x26C);
-    let half = platform::read_u16(table + 0x270) as i16 as i32;
-    let byte = platform::read_u8(table + 0x272);
+    let table_view = RecHash2Bad7B7E4Ccc349D::at(table);
+    let value = table_view.unk_26c();
+    let half = table_view.unk_270() as i16 as i32;
+    let byte = table_view.unk_272();
 
     let mut i: u32 = 0;
     let mut array_offset: u32 = 0;
@@ -2351,7 +2351,7 @@ pub unsafe fn hash_2_bad7_b7_e_4_ccc349_d(caller_arg: u32, n: i32) {
             );
             if Obj80100f90::at(object as usize).unk_55() != 0 {
                 let index = Obj80100f90::at(object as usize).unk_4() as usize;
-                let entry = platform::read_u32(TABLE_80377C88 + index * 4);
+                let entry = Dat80377c88::at(TABLE_80377C88).unk_0_by_4(index);
                 call_f32_3(FUN_802BC9A0, value, entry, half, byte);
             }
         }
@@ -2434,7 +2434,7 @@ pub unsafe fn da_wm_player_start_bridge_motor(caller_arg: u32) {
 /// high - single indexed load and mask.
 pub unsafe fn da_wm_player_is_player_star_mode() -> u32 {
     let index = platform::read_u32(TABLE_80354E60) as usize;
-    platform::read_u32(MASK_TABLE_80354E80 + index * 4) & 1
+    Dat80354e80::at(MASK_TABLE_80354E80).unk_0_by_4(index) & 1
 }
 
 /// Returns one word from the table at `0x80320840` using a 16-bit index.
@@ -2460,7 +2460,7 @@ pub unsafe fn da_wm_player_is_player_star_mode() -> u32 {
 /// high - direct indexed load.
 pub unsafe fn d_prof_get_name(index: u32) -> u32 {
     let element = (index & 0xFFFF) as usize;
-    platform::read_u32(TABLE_80320840 + element * 4)
+    Dat80320840::at(TABLE_80320840).unk_0_by_4(element)
 }
 
 // ---------------------------------------------------------------------------
@@ -2902,7 +2902,7 @@ pub unsafe fn release_names_80101ce0() {
         }
         let index = count - 1;
         platform::write_i32(E282_COUNT_8042A20C, index);
-        let entry = platform::read_u32(E282_NAMES_80373D88 + index as usize * 4);
+        let entry = Dat80373d88::at(E282_NAMES_80373D88).unk_0_by_4(index as usize);
         platform::call1(E282_FN_802B9290, entry);
     }
 }
@@ -2946,7 +2946,7 @@ pub unsafe fn release_names_80101dc0() {
         }
         let index = count - 1;
         platform::write_i32(E282_COUNT_8042A210, index);
-        let entry = platform::read_u32(E282_NAMES_80373DC8 + index as usize * 4);
+        let entry = Dat80373dc8::at(E282_NAMES_80373DC8).unk_0_by_4(index as usize);
         platform::call1(E282_FN_802B9290, entry);
     }
 }
@@ -2991,7 +2991,7 @@ pub unsafe fn release_names_80101ea0() {
         }
         let index = count - 1;
         platform::write_i32(E282_COUNT_8042A214, index);
-        let entry = platform::read_u32(E282_NAMES_803740E8 + index as usize * 4);
+        let entry = Dat803740e8::at(E282_NAMES_803740E8).unk_0_by_4(index as usize);
         platform::call1(E282_FN_802B9290, entry);
     }
 }
@@ -3145,7 +3145,7 @@ pub unsafe fn append_name_to_list_80101c60(name: u32) -> u32 {
     let length = platform::call1(FUN_802DC69C, name);
     let size = length.wrapping_add(1);
     let copy = crate::resource::archive::nwa_802b9250(size);
-    platform::write_u32(E282_NAMES_80373D88 + index as usize * 4, copy);
+    Dat80373d88::at(E282_NAMES_80373D88).set_unk_0_by_4(index as usize, copy);
     crate::engine::main_loop::strcpy(copy as usize, name as usize);
     let count = platform::read_u32(E282_COUNT_8042A20C);
     platform::write_u32(E282_COUNT_8042A20C, count.wrapping_add(1));
@@ -3200,7 +3200,7 @@ pub unsafe fn append_name_to_list_80101d40(name: u32) -> u32 {
     let length = platform::call1(FUN_802DC69C, name);
     let size = length.wrapping_add(1);
     let copy = crate::resource::archive::nwa_802b9250(size);
-    platform::write_u32(E282_NAMES_80373DC8 + index as usize * 4, copy);
+    Dat80373dc8::at(E282_NAMES_80373DC8).set_unk_0_by_4(index as usize, copy);
     crate::engine::main_loop::strcpy(copy as usize, name as usize);
     let count = platform::read_u32(E282_COUNT_8042A210);
     platform::write_u32(E282_COUNT_8042A210, count.wrapping_add(1));
@@ -3276,7 +3276,7 @@ pub unsafe fn append_name_to_list_80101e20(name: u32) -> u32 {
     let length = platform::call1(FUN_802DC69C, name);
     let size = length.wrapping_add(1);
     let copy = crate::resource::archive::nwa_802b9250(size);
-    platform::write_u32(E282_NAMES_803740E8 + index as usize * 4, copy);
+    Dat803740e8::at(E282_NAMES_803740E8).set_unk_0_by_4(index as usize, copy);
     crate::engine::main_loop::strcpy(copy as usize, name as usize);
     let count = platform::read_u32(E282_COUNT_8042A214);
     platform::write_u32(E282_COUNT_8042A214, count.wrapping_add(1));

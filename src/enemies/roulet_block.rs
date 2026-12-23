@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DaEnRouletBlock};
 
@@ -422,7 +423,7 @@ pub unsafe fn roulet_block_handle_bg_hit_and_send_request_80af7e80(actor: usize)
             let class_vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
             if mode == 1 {
                 call2(
-                    platform::read_u32(class_vtable + 0xD4) as usize,
+                    platform::read_u32(class_vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                     actor as u32,
                     0x8035_2A34,
                 );
@@ -430,7 +431,7 @@ pub unsafe fn roulet_block_handle_bg_hit_and_send_request_80af7e80(actor: usize)
                 roulet.set_unk_689(0);
             } else {
                 call2(
-                    platform::read_u32(class_vtable + 0xD4) as usize,
+                    platform::read_u32(class_vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                     actor as u32,
                     0x8035_2A74,
                 );

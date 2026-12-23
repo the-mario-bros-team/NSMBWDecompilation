@@ -1,0 +1,142 @@
+{
+  "name": "AXFXReverbHiExpDpl2",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "stride": 4
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30_x4",
+      "stride": 4
+    },
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c_xc",
+      "stride": 12
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50_xc",
+      "stride": 12
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54_xc",
+      "stride": 12
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c_x4",
+      "stride": 4
+    },
+    {
+      "offset": 136,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_88_x4",
+      "stride": 4
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_94_x4",
+      "stride": 4
+    },
+    {
+      "offset": 160,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_a0_x4",
+      "stride": 4
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac_x8",
+      "stride": 8
+    },
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b0_x8",
+      "stride": 8
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc_x4",
+      "stride": 4
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4_x4",
+      "stride": 4
+    },
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f4_u32"
+    },
+    {
+      "offset": 244,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f4_x4",
+      "stride": 4
+    },
+    {
+      "offset": 260,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_104_u32"
+    },
+    {
+      "offset": 260,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_104_x4",
+      "stride": 4
+    },
+    {
+      "offset": 276,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_114_x4",
+      "stride": 4
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_128_u32"
+    },
+    {
+      "offset": 296,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_128_x4",
+      "stride": 4
+    }
+  ]
+}

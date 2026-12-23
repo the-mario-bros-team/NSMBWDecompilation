@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDaObjIggySledUnk6d8};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaObjIggySled};
 use crate::game::bases::*;
 
@@ -434,8 +435,8 @@ pub unsafe fn follow_liftbrake_effect_8070a680(owner: usize) {
 /// high - both unsigned range tests and the mode comparison are literal.
 pub unsafe fn check_sled_phase_8070a6e0(owner: usize) -> u32 {
     let source = DaObjIggySled::at(owner as usize).unk_6d8() as usize;
-    let mode = platform::read_i32(source + 0x6DC);
-    let phase = platform::read_u32(source + 0x6E0);
+    let mode = RecDaObjIggySledUnk6d8::at(source).unk_6dc();
+    let phase = (RecDaObjIggySledUnk6d8::at(source).unk_6e0() as u32);
 
     if mode == 0 && phase.wrapping_sub(1) < 3 {
         return 1;
@@ -526,13 +527,13 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
     vmethod0(owner + DaObjIggySled::OFFSET_MODEL, 0x1C);
 
     let source = DaObjIggySled::at(owner as usize).unk_6d8() as usize;
-    let engaged = platform::read_u8(source + 0x790);
+    let engaged = RecDaObjIggySledUnk6d8::at(source).unk_790();
     if engaged == 0 {
         DaObjIggySled::at(owner as usize).set_unk_6fc(0);
         return;
     }
 
-    let mode = platform::read_i32(source + 0x6DC);
+    let mode = RecDaObjIggySledUnk6d8::at(source).unk_6dc();
     let sample_scale = platform::read_f32(crate::platform::rel(0x807C_C8D8));
 
     // observed: `local_30[4]`, `local_20` and `local_1c` are contiguous, so the
@@ -550,7 +551,7 @@ pub unsafe fn da_obj_iggy_sled_execute_state_move(owner: usize) {
         (DaObjIggySled::at(owner as usize).unk_6c8() + DaObjIggySled::at(owner as usize).unk_6cc()) * sample_scale;
     samples[5] = DaObjIggySled::at(owner as usize).unk_6cc();
 
-    let slot = (platform::read_i32(source + 0x6E0) - (mode * -2 + -5)) % 6;
+    let slot = (RecDaObjIggySledUnk6d8::at(source).unk_6e0() - (mode * -2 + -5)) % 6;
     let mut switched = false;
     let current_slot = DaObjIggySled::at(owner as usize).unk_6f0() as i32;
 

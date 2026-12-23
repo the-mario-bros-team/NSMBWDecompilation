@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x8042_9D60`.
@@ -192,11 +193,11 @@ pub unsafe fn da_en_king_killer_initialize_state_move(actor: usize) {
     let act = DActor::at(actor);
     let king = DaEnKingKiller::at(actor);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let x_factor = read_f32(crate::platform::rel(F32_80B2F9F0) + side * 4);
-    let y_factor = read_f32(crate::platform::rel(F32_80B2FA00) + side * 4);
-    let euler_x = platform::read_u16(crate::platform::rel(U16_80B2F9D8) + side * 2);
-    let euler_y = platform::read_u16(crate::platform::rel(U16_80B2F9E0) + side * 2);
-    let euler_z = platform::read_u16(crate::platform::rel(U16_80B2F9E8) + side * 2);
+    let x_factor = crate::game::layouts::AgTblF3280b2f9f0::at(crate::platform::rel(F32_80B2F9F0)).item_0_f32((side) as usize);
+    let y_factor = crate::game::layouts::AgTblF3280b2fa00::at(crate::platform::rel(F32_80B2FA00)).item_0_f32((side) as usize);
+    let euler_x = crate::game::layouts::AgTblU1680b2f9d8::at(crate::platform::rel(U16_80B2F9D8)).item_0_u16((side) as usize);
+    let euler_y = crate::game::layouts::AgTblU1680b2f9e0::at(crate::platform::rel(U16_80B2F9E0)).item_0_u16((side) as usize);
+    let euler_z = crate::game::layouts::AgTblU1680b2f9e8::at(crate::platform::rel(U16_80B2F9E8)).item_0_u16((side) as usize);
 
     king.set_pose_frozen(0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_x((euler_x) as i16);
@@ -724,7 +725,7 @@ pub unsafe fn king_killer_bind_brres_model_and_clip_80aaf050(actor: usize) {
     );
     let vtable = platform::read_u32(king.pose_node_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         king.pose_node_addr(),
         king.holder_addr(),
     );
@@ -825,7 +826,7 @@ pub unsafe fn king_killer_aim_cable_angles_80aaf1c0(actor: usize) {
 /// high - the fifteen stores and the `0xF0` stride are literal.
 pub unsafe fn king_killer_clear_15_record_words_80aaf320(actor: usize) {
     for segment in 0..15 {
-        platform::write_u32(actor + DaEnKingKiller::OFFSET_UNK_994 + segment * 0xF0, 0);
+        crate::game::layouts::DaEnKingKiller::at(actor).set_unk_994_at_byf0(segment, 0);
     }
 }
 

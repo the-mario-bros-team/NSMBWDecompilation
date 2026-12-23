@@ -1,0 +1,70 @@
+{
+  "name": "Obj_800ebbe0_tbl",
+  "base": null,
+  "size": 876,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 336,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_150_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 448,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c0_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 564,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_234_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_258_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 648,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_288_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_368"
+    },
+    {
+      "offset": 872,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_368_by_4",
+      "stride": 4
+    }
+  ]
+}

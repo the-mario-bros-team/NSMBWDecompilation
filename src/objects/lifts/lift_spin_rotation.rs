@@ -1087,29 +1087,29 @@ pub unsafe fn track_lift_spin_players_806df820(actor: usize) -> u32 {
     }
 
     for i in 0..4usize {
-        let state = platform::read_u32(actor + DaLiftSpinRotation::OFFSET_UNK_678 + i * 4);
+        let state = crate::game::layouts::DaLiftSpinRotation::at(actor).arr_678(i);
         let flag = platform::read_u32(flags_at as usize + i * 4);
         if state != 2 && flag == 2 {
-            let counter = platform::read_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4) + 1;
-            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4, counter);
+            let counter = crate::game::layouts::DaLiftSpinRotation::at(actor).arr_688(i) + 1;
+            crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_688(i, counter);
             if counter > 1 {
-                platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4, 2);
-                platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 0);
+                crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_688(i, 2);
+                crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_698(i, 0);
                 abi_call3!(0x800B_3720, i as u32, 9, 0);
             }
         }
         if state == 0 && (1..=2).contains(&flag) {
-            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 1);
+            crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_698(i, 1);
         }
         if (state == 1 || state == 2) && flag == 0 {
-            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_688 + i * 4, 0);
-            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 0);
+            crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_688(i, 0);
+            crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_698(i, 0);
             abi_call3!(0x800B_3750, i as u32, 9, 60);
         }
         if flag == 0 {
-            platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_698 + i * 4, 0);
+            crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_698(i, 0);
         }
-        platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_678 + i * 4, flag);
+        crate::game::layouts::DaLiftSpinRotation::at(actor).set_arr_678(i, flag);
     }
 
     crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || signal_lift_spin_player_slots_806df770(actor));
@@ -1159,8 +1159,8 @@ pub unsafe fn recount_lift_spin_seats_806dfa60(this: usize) {
     let mut occupied = [0u32; 4];
 
     for table_index in 0..2usize {
-        let slot = platform::read_u32(crate::platform::rel(0x807C_BA88) + table_index * 4) as usize;
-        let mut node = platform::read_u32(this + slot * 0x60 + 0x484) as usize;
+        let slot = crate::game::layouts::Rel807CBA88Record::at(crate::platform::rel(0x807C_BA88)).entry(table_index) as usize;
+        let mut node = crate::game::layouts::DaLiftSpinRotation::at(this).arr_484(slot) as usize;
         while node != 0 {
             let actor = DaLiftSpinRotationNode::at(node).unk_4() as usize;
             let kind = DActor::at(actor).kind();

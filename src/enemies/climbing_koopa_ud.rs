@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DaEnNetNoko, DaEnNetNokoUD};
@@ -86,7 +87,7 @@ pub unsafe fn da_en_net_noko_ud_execute_state_turn_st(this: usize) {
     let net_noko_u_d = DaEnNetNokoUD::at(this);
     let holder = net_noko_u_d.unk_548_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, holder as u32);
     if call1(FANM_IS_STOP, (this + DaEnNetNokoUD::OFFSET_UNK_588) as u32) != 0 {
         call2(
             vmethod(this, VPTR, 0xD4),
@@ -195,7 +196,7 @@ pub unsafe fn da_en_net_noko_ud_initialize_state_turn_st(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing();
     let other = platform::read_u8(this + DActor::OFFSET_UNK_391);
     let y = crate::game::layouts::DBaseActor::at(this as usize).pos().y();
-    let flag = platform::read_u8(TABLE_8042BB18 + (other ^ 1) as usize);
+    let flag = crate::game::layouts::AgTblTable8042bb18::at(TABLE_8042BB18).item_0_u8((other ^ 1) as usize);
 
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(DATA_80B307A8)));
     crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
@@ -296,7 +297,7 @@ pub unsafe fn da_en_net_noko_ud_initialize_state_move(this: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let table_word = platform::read_u32(crate::platform::rel(DATA_80B30780) + side * 4);
+    let table_word = crate::game::layouts::AgTblData80b30780::at(crate::platform::rel(DATA_80B30780)).item_0((side) as usize);
     let _ = call4_f64(
         crate::platform::rel(W134_FN_80ACE690),
         read_f32(crate::platform::rel(DATA_80B307A8)) as f64,
@@ -306,9 +307,9 @@ pub unsafe fn da_en_net_noko_ud_initialize_state_move(this: usize) {
     );
 
     if sup.unk_5f0() == 1 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(TABLE_8042B538 + side * 4));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(crate::game::layouts::AgTblTable8042b538::at(TABLE_8042B538).item_0_f32((side) as usize));
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(TABLE_8042B530 + side * 4));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(crate::game::layouts::AgTblTable8042b530::at(TABLE_8042B530).item_0_f32((side) as usize));
     }
 
     let other = platform::read_u8(this + DActor::OFFSET_UNK_391) as usize;
@@ -352,7 +353,7 @@ pub unsafe fn da_en_net_noko_ud_execute_state_turn_ed(this: usize) {
     let sup = DaEnNetNoko::at(this);
     let holder = net_noko_u_d.unk_548_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, holder as u32);
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, holder as u32);
 
     let facing = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let slot = platform::read_u8(this + DActor::OFFSET_UNK_391) as usize;

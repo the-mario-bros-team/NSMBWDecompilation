@@ -1,0 +1,20 @@
+{
+  "name": "daWakiPukuPuku_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1016,
+      "size": 4,
+      "type": "f32",
+      "name": "anchor_0_at_f32",
+      "stride": 4
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "f32",
+      "name": "travel_0_at_f32",
+      "stride": 4
+    }
+  ]
+}

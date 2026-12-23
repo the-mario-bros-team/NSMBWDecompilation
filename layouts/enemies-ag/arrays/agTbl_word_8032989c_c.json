@@ -1,0 +1,12 @@
+{
+  "name": "agTbl_word_8032989c_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "word_98"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ pub unsafe fn stage_block_waterwave_step(this: usize) {
     stage_block_waterwave_ground_snap(this);
     let owner = this + DEffWaterSplash::OFFSET_UNK_68;
     let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-    let slot = read_u32(vtable + 0xB0) as usize;
+    let slot = read_u32(vtable + crate::game::vslot::D_EF_FOLLOW_EFFECT_FOLLOW) as usize;
     let result = platform::call4(
         slot,
         owner as u32,
@@ -86,7 +86,7 @@ pub unsafe fn stage_block_waterwave_effect(this: usize) -> u32 {
     let eff_water_splash = DEffWaterSplash::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         eff_water_splash.unk_4(),
-        read_u32(this + DEffWaterSplash::OFFSET_UNK_8),
+        crate::game::layouts::RecStageBlockWaterwaveEffectThis::at(this as usize).unk_8(),
         eff_water_splash.unk_c(),
     ]);
     let mut offset = crate::platform::GuestLocal::new( [
@@ -103,16 +103,16 @@ pub unsafe fn stage_block_waterwave_effect(this: usize) -> u32 {
             offset[2] *= scale;
         }
         if eff_water_splash.unk_60() == 5 {
-            write_u32(this + DEffWaterSplash::OFFSET_UNK_60, 4);
+            crate::game::layouts::RecStageBlockWaterwaveEffectThis::at(this as usize).set_unk_60( 4);
         }
     }
     let mode = eff_water_splash.unk_60();
-    let name = read_u32(W29_WATERWAVE_NAMES + mode as usize * 4);
+    let name = crate::game::layouts::GlbW29WaterwaveNamesAt803115c8::at(W29_WATERWAVE_NAMES as usize).unk_0(mode as usize);
     let direct = (mode as u32).wrapping_sub(6) <= 1;
     if !direct {
         let owner = this + DEffWaterSplash::OFFSET_UNK_68;
         let vtable = SVtableObjectS::at(owner as usize).vtable() as usize;
-        let slot = read_u32(vtable + 0xA0) as usize;
+        let slot = read_u32(vtable + crate::game::vslot::D_EF_FOLLOW_EFFECT_CREATE_EFFECT) as usize;
         platform::call6(
             slot,
             owner as u32,
@@ -174,7 +174,7 @@ pub unsafe fn stage_block_waterwave_ground_snap(this: usize) {
         let probe_y = y as f64;
         let status = call_f32x2_u32x2(
             0x8007_5270,
-            read_f32(this + DEffWaterSplash::OFFSET_UNK_4),
+            crate::game::layouts::RecStageBlockWaterwaveGroundSnapThis::at(this as usize).unk_4(),
             y,
             eff_water_splash.unk_64() & 0xFF,
             result.as_mut_ptr() as u32,

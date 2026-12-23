@@ -31,6 +31,10 @@
 //! command stream at `0xCC008000`. See `docs/GLOSSARY.md`.
 
 use crate::platform;
+use crate::game::layouts::RecD3dDrawScreenBaseBottomLeft;
+use crate::game::layouts::RecD3dDrawScreenBaseTopLeft;
+use crate::game::layouts::RecD3dDrawScreenProjMapBottomLeft;
+use crate::game::layouts::RecD3dDrawScreenProjMapTopLeft;
 use crate::platform::{call3, call6};
 
 // ---------------------------------------------------------------------------
@@ -226,9 +230,9 @@ pub unsafe fn d3d_draw_screen_base(
     let mut a = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut b = crate::platform::GuestLocal::new( [0u32; 2]);
     b[0] = platform::read_u32(top_left);
-    b[1] = platform::read_u32(top_left + 4);
+    b[1] = RecD3dDrawScreenBaseTopLeft::at(top_left).unk_4();
     a[0] = platform::read_u32(bottom_left);
-    a[1] = platform::read_u32(bottom_left + 4);
+    a[1] = RecD3dDrawScreenBaseBottomLeft::at(bottom_left).unk_4();
 
     call_f32_u32x4(
         FN_8000E910,
@@ -281,9 +285,9 @@ pub unsafe fn d3d_draw_screen_proj_map(
     let mut a = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut b = crate::platform::GuestLocal::new( [0u32; 2]);
     b[0] = platform::read_u32(top_left);
-    b[1] = platform::read_u32(top_left + 4);
+    b[1] = RecD3dDrawScreenProjMapTopLeft::at(top_left).unk_4();
     a[0] = platform::read_u32(bottom_left);
-    a[1] = platform::read_u32(bottom_left + 4);
+    a[1] = RecD3dDrawScreenProjMapBottomLeft::at(bottom_left).unk_4();
 
     // observed 0x8000EF34: r4 = 1, so the quad builder is told "uv present".
     call_f32_u32x4(

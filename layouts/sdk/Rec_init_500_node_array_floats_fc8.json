@@ -1,0 +1,22 @@
+{
+  "name": "Rec_init_500_node_array_floats_fc8",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0_by_8",
+      "stride": 8
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4_by_8",
+      "stride": 8
+    }
+  ]
+}

@@ -85,7 +85,7 @@ for (const f of files) {
   for (const field of c.fields) {
     const prior = m.fields.find((x) => fieldIdent(x.name) === fieldIdent(field.name));
     if (!prior) m.fields.push(field);
-    else if (prior.offset !== field.offset || prior.type !== field.type)
+    else if (prior.offset !== field.offset || prior.type !== field.type || prior.stride !== field.stride)
       console.warn(`layout clash in ${c.name}: ${fieldIdent(field.name)} is ${prior.type}@${prior.offset}, ${path.relative(ROOT, f)} says ${field.type}@${field.offset}`);
   }
 }
@@ -143,6 +143,26 @@ for (const c of classes) {
     const id = fieldIdent(f.name);
     const off = `0x${f.offset.toString(16)}`;
     src += `    pub const OFFSET_${id.toUpperCase()}: usize = ${off};\n`;
+
+    // A field with a `stride` is an array: its accessors take an index (no bounds check, as in the game).
+    if (f.stride != null) {
+      const at = `self.addr as usize + Self::OFFSET_${id.toUpperCase()} + index * 0x${f.stride.toString(16)}`;
+      src += `    pub const STRIDE_${id.toUpperCase()}: usize = 0x${f.stride.toString(16)};\n`;
+      if (PRIM[f.type]) {
+        const [ty, rd, wr] = PRIM[f.type];
+        const signed = ['s8', 'i8', 's16', 'i16'].includes(f.type);
+        const get = f.type === 'bool' ? `platform::${rd}(${at}) != 0` : signed ? `platform::${rd}(${at}) as ${ty}` : `platform::${rd}(${at})`;
+        const v = f.type === 'bool' ? 'if v { 1 } else { 0 }' : signed ? `v as u${ty === 'i8' ? 8 : 16}` : 'v';
+        src += `    #[inline] pub unsafe fn ${id}(&self, index: usize) -> ${ty} { ${get} }\n`;
+        src += `    #[inline] pub unsafe fn set_${id}(&self, index: usize, v: ${ty}) { platform::${wr}(${at}, ${v}) }\n`;
+      } else if (VEC[f.type] || byName.has(f.type)) {
+        const v = VEC[f.type] ? VEC[f.type].ty : structIdent(f.type);
+        src += `    #[inline] pub fn ${id}(&self, index: usize) -> ${v} { ${v} { addr: (${at}) as u32 } }\n`;
+      } else {
+        src += `    #[inline] pub fn ${id}${/[*]/.test(f.type) ? '' : '_addr'}(&self, index: usize) -> u32 { (${at}) as u32 }\n`;
+      }
+      continue;
+    }
 
     if (VEC[f.type]) {
       const v = VEC[f.type];

@@ -93,7 +93,7 @@ pub unsafe fn stage_effect_entry_destroy(entry: usize, size: i32) -> usize {
 pub unsafe fn m_ef_level_effect_construct(this: usize) -> usize {
     platform::call1(W29_SUBOBJECT_CTOR, this as u32);
     let effect = LevelEffect::at(this);
-    write_u32(this + LevelEffect::OFFSET_VPTR, W88_VT_80329958 as u32);
+    LevelEffect::at(this).set_unk_0_by_1(LevelEffect::OFFSET_VPTR, W88_VT_80329958 as u32);
     effect.set_unk_114(0);
     effect.set_unk_118(0);
     effect.set_unk_11c(0);
@@ -108,6 +108,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::{RecMEfLevelEffectDestroyThis, RecMEfLevelOneEffectDestroyThis};
     use crate::ui::hud::*;
     use crate::game::layouts::LevelEffect;
 
@@ -147,7 +148,7 @@ mod from_hud {
 /// `0x80329958`).
 pub unsafe fn m_ef_level_effect_destroy(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
+        RecMEfLevelEffectDestroyThis::at(this).set_unk_0_by_1(LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
         platform::call1(FN_8016D4B0, p32(this));
         if this != 0 {
             platform::call2(FN_802D7B20, p32(this), 0);
@@ -199,7 +200,7 @@ pub unsafe fn m_ef_level_effect_destroy(this: usize, mode: i32) -> usize {
 /// `// unknown:` which class owns `0x80329958`.
 pub unsafe fn m_ef_level_one_effect_destroy(this: usize, mode: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
+        RecMEfLevelOneEffectDestroyThis::at(this).set_unk_0_by_1(LevelEffect::OFFSET_VPTR, p32(DAT_80329958));
         platform::call1(FN_8016D4B0, p32(this));
         if this != 0 {
             platform::call2(FN_802D7B20, p32(this), 0);

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatTileHeap, DatW31BlockIndexTable, DatW31EffectIds, DatW31EffectSelectors, RecStageCaptureSetupBlockProcs, RecStageCaptureSetupCapture, RecStageCaptureSetupCaptureObje, RecStageCaptureSetupEffectProcs, RecStageCaptureSetupLast, RecStageCaptureSetupObject, RecStageCaptureSetupTexObjAddr, RecStageEnvConstructEffectProcs, RecStageEnvDestroyBlockProcs, RecStageEnvReleaseChildrenBlockProcs, RecStageEnvReleaseChildrenEffectProcs};
+use crate::game::layouts::{RecStageEnvConstruct};
 use crate::game::layouts::{DCaptureDrawProc, DCaptureEffect, DCaptureMng};
 use crate::game::stage::*;
 
@@ -42,7 +44,7 @@ use crate::game::stage::*;
 /// high - every cleared index is listed in the evidence.
 pub unsafe fn stage_env_construct(this: usize) -> usize {
     let mng = DCaptureMng::at(this);
-    write_u32(this + DCaptureMng::OFFSET_VPTR, STAGE_ENV_VTABLE as u32);
+    DCaptureMng::at(this).set_unk_0_by_1(DCaptureMng::OFFSET_VPTR, STAGE_ENV_VTABLE as u32);
     platform::call1(CAMERA_BASE_CONSTRUCT, mng.allocator().addr());
     mng.set_draw_proc_model(0);
     mng.set_draw_proc_map(0);
@@ -56,11 +58,12 @@ pub unsafe fn stage_env_construct(this: usize) -> usize {
     mng.set_special_proc_90(0);
     mng.set_has_special(0);
     let block_procs = mng.block_procs_addr() as usize;
-    write_u32(block_procs, 0);
-    write_u32(block_procs + 4, 0);
+    let block_procs_view = RecStageEnvConstruct::at(block_procs);
+    block_procs_view.set_unk_0(0);
+    block_procs_view.set_unk_4(0);
     let effect_procs = mng.effect_procs_addr() as usize;
     for index in 0..12 {
-        write_u32(effect_procs + index * 4, 0);
+        RecStageEnvConstructEffectProcs::at(effect_procs).set_unk_0_by_4(index, 0);
     }
     mng.set_scene_group(0);
     mng.set_scene_group_2(0);
@@ -106,10 +109,10 @@ pub unsafe fn stage_env_construct(this: usize) -> usize {
 pub unsafe fn stage_env_destroy(this: usize, size: i32) -> usize {
     if this != 0 {
         let mng = DCaptureMng::at(this);
-        write_u32(this + DCaptureMng::OFFSET_VPTR, STAGE_ENV_VTABLE as u32);
+        DCaptureMng::at(this).set_unk_0_by_1(DCaptureMng::OFFSET_VPTR, STAGE_ENV_VTABLE as u32);
         if mng.allocator().heap() != call0_ret(CAMERA_CURRENT_QUERY) {
             for index in 0..2usize {
-                let child = read_u32(mng.block_procs_addr() as usize + index * 4) as usize;
+                let child = RecStageEnvDestroyBlockProcs::at(mng.block_procs_addr() as usize).unk_0_by_4(index) as usize;
                 if child != 0 {
                     call_vtable_slot1(child, 0x10);
                 }
@@ -162,7 +165,7 @@ pub unsafe fn stage_env_release_children(this: usize) {
     let mng = DCaptureMng::at(this);
     let camera = read_u32(G_CAMERA_OWNER);
     for index in 0..2usize {
-        call_vtable_slot1(read_u32(mng.block_procs_addr() as usize + index * 4) as usize, 0x14);
+        call_vtable_slot1(RecStageEnvReleaseChildrenBlockProcs::at(mng.block_procs_addr() as usize).unk_0_by_4(index) as usize, 0x14);
     }
     if platform::call2(STAGE_ENV_CAMERA_LOOKUP, camera, 2) != 0 {
         call_vtable_slot1(mng.draw_proc_model() as usize, 0x14);
@@ -178,7 +181,7 @@ pub unsafe fn stage_env_release_children(this: usize) {
         platform::call2(STAGE_ENV_ANIM_SET, mng.capture_effect() + 8, frame);
     }
     for index in 0..0xcusize {
-        let child = read_u32(mng.effect_procs_addr() as usize + index * 4) as usize;
+        let child = RecStageEnvReleaseChildrenEffectProcs::at(mng.effect_procs_addr() as usize).unk_0_by_4(index) as usize;
         if child != 0 {
             call_vtable_slot1(child, 0x14);
         }
@@ -204,7 +207,7 @@ pub unsafe fn stage_env_release_children(this: usize) {
             DCaptureMng::OFFSET_SPECIAL_PROC_90,
             DCaptureMng::OFFSET_SPECIAL_PROC_98,
         ] {
-            call_vtable_slot1(read_u32(this + offset) as usize, 0x14);
+            call_vtable_slot1(DCaptureMng::at(this).unk_0_by_1(offset) as usize, 0x14);
         }
     }
 }
@@ -274,7 +277,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
         0x8016_A960,
         mng.allocator().addr(),
         0xC000,
-        platform::read_u32(TILE_HEAP + 8),
+        DatTileHeap::at(TILE_HEAP).unk_8(),
         W31_CAPTURE_ALLOCATOR_NAME as u32,
         0x20,
         0,
@@ -283,7 +286,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
     let mut object = platform::call1(0x802B_9210, 0x10) as usize;
     if object != 0 {
         platform::call1(0x8016_A010, object as u32);
-        write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_10 as u32);
+        RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_10 as u32);
         DCaptureDrawProc::at(object).set_unk_08(0);
         DCaptureDrawProc::at(object).set_unk_0c(0);
     }
@@ -293,7 +296,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
         object = platform::call1(0x802B_9210, 0x10) as usize;
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_10 as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_10 as u32);
             DCaptureDrawProc::at(object).set_unk_08(0);
             DCaptureDrawProc::at(object).set_unk_0c(0);
         }
@@ -303,7 +306,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
     object = platform::call1(0x802B_9210, 0x14) as usize;
     if object != 0 {
         platform::call1(0x8016_A010, object as u32);
-        write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_14 as u32);
+        RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_14 as u32);
         DCaptureDrawProc::at(object).set_unk_0c(0);
     }
     mng.set_draw_proc_map(object as u32);
@@ -311,7 +314,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
     object = platform::call1(0x802B_9210, 0x14) as usize;
     if object != 0 {
         platform::call1(0x8016_A010, object as u32);
-        write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_14 as u32);
+        RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_14 as u32);
         DCaptureDrawProc::at(object).set_unk_0c(0);
     }
     mng.set_draw_proc_map_2(object as u32);
@@ -319,7 +322,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
     object = platform::call1(0x802B_9210, 0x18) as usize;
     if object != 0 {
         platform::call1(0x8016_A010, object as u32);
-        write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_18 as u32);
+        RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_18 as u32);
         DCaptureDrawProc::at(object).set_color(0xFF);
     }
     mng.set_capture_draw_proc(object as u32);
@@ -335,7 +338,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
     object = platform::call1(0x802B_9210, 0x18) as usize;
     if object != 0 {
         platform::call1(0x8016_A010, object as u32);
-        write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_18 as u32);
+        RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_18 as u32);
         DCaptureDrawProc::at(object).set_color(0xFF);
     }
     mng.set_capture_draw_proc_2(object as u32);
@@ -352,23 +355,23 @@ pub unsafe fn stage_capture_setup(this: usize) {
  4]);
     platform::call1(0x800C_D330, colour.as_mut_ptr() as u32);
     let capture = mng.capture_draw_proc_2() as usize;
-    write_u8(capture + DCaptureDrawProc::OFFSET_COLOR + 0, colour[0]);
-    write_u8(capture + DCaptureDrawProc::OFFSET_COLOR + 1, colour[1]);
-    write_u8(capture + DCaptureDrawProc::OFFSET_COLOR + 2, colour[2]);
-    write_u8(capture + DCaptureDrawProc::OFFSET_COLOR + 3, colour[3]);
+    RecStageCaptureSetupCapture::at(capture).set_unk_0_by_1(DCaptureDrawProc::OFFSET_COLOR, colour[0]);
+    RecStageCaptureSetupCapture::at(capture).set_unk_1_by_1(DCaptureDrawProc::OFFSET_COLOR, colour[1]);
+    RecStageCaptureSetupCapture::at(capture).set_unk_2_by_1(DCaptureDrawProc::OFFSET_COLOR, colour[2]);
+    RecStageCaptureSetupCapture::at(capture).set_unk_3_by_1(DCaptureDrawProc::OFFSET_COLOR, colour[3]);
     let mut index = 0usize;
     while index < 2 {
         object = platform::call1(0x802B_9210, 0x28) as usize;
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_28 as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_28 as u32);
             platform::call1(0x8016_A2F0, (object + DCaptureDrawProc::OFFSET_UNK_08) as u32);
         }
-        write_u32(mng.block_procs_addr() as usize + index * 4, object as u32);
+        RecStageCaptureSetupBlockProcs::at(mng.block_procs_addr() as usize).set_unk_0_by_4(index, object as u32);
         stage_block_init(
             object,
             mng.allocator().addr(),
-            read_u32(W31_BLOCK_INDEX_TABLE + index * 4),
+            DatW31BlockIndexTable::at(W31_BLOCK_INDEX_TABLE).unk_0_by_4(index),
         );
         index += 1;
     }
@@ -378,7 +381,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
         DCaptureEffect::at(capture_object).set_vtable_04(W31_CAPTURE_VTABLE_4 as u32);
         DCaptureEffect::at(capture_object).set_vtable_10(W31_CAPTURE_VTABLE_10 as u32);
         DCaptureEffect::at(capture_object).set_vtable_14(W31_CAPTURE_VTABLE_14 as u32);
-        write_u32(capture_object + DCaptureEffect::OFFSET_VPTR, W31_CAPTURE_VTABLE_18 as u32);
+        RecStageCaptureSetupCaptureObje::at(capture_object).set_unk_0_by_1(DCaptureEffect::OFFSET_VPTR, W31_CAPTURE_VTABLE_18 as u32);
     }
     mng.set_capture_effect(capture_object as u32);
     platform::call2(0x802C_32B0, capture_object as u32, mng.allocator().addr());
@@ -399,7 +402,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
     effect.set_flags_1c(effect.flags_1c() | 8);
     let mut word = 0usize;
     while word < 8 {
-        write_u32(effect.tex_obj_addr() as usize + word * 4, shimmer[word]);
+        RecStageCaptureSetupTexObjAddr::at(effect.tex_obj_addr() as usize).set_unk_0_by_4(word, shimmer[word]);
         word += 1;
     }
     let kind = stage_type_code();
@@ -461,17 +464,17 @@ pub unsafe fn stage_capture_setup(this: usize) {
         object = platform::call1(0x802B_9210, 0x0C) as usize;
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_EFFECT_WRAPPER_VTABLE as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_EFFECT_WRAPPER_VTABLE as u32);
             DCaptureDrawProc::at(object).set_unk_08(0xFFFF_FFFF);
         }
-        write_u32(mng.effect_procs_addr() as usize + wrapper * 4, object as u32);
+        RecStageCaptureSetupEffectProcs::at(mng.effect_procs_addr() as usize).set_unk_0_by_4(wrapper, object as u32);
         call_vtable_slot4(
             object,
             0x20,
             mng.allocator().addr(),
             0xFFFF_FFFF,
-            read_u32(W31_EFFECT_IDS + wrapper * 4),
-            read_u32(W31_EFFECT_SELECTORS + wrapper * 4),
+            DatW31EffectIds::at(W31_EFFECT_IDS).unk_0_by_4(wrapper),
+            DatW31EffectSelectors::at(W31_EFFECT_SELECTORS).unk_0_by_4(wrapper),
         );
         wrapper += 1;
     }
@@ -485,7 +488,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
             object = platform::call1(0x802B_9210, 0x28) as usize;
             if object != 0 {
                 platform::call1(0x8016_A010, object as u32);
-                write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_LETTERBOX_VTABLE as u32);
+                RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_LETTERBOX_VTABLE as u32);
                 platform::call1(0x8016_A5E0, (object + DCaptureDrawProc::OFFSET_UNK_08) as u32);
                 DCaptureDrawProc::at(object).set_unk_24(0);
             }
@@ -503,7 +506,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
         object = platform::call1(0x802B_9210, 0x10) as usize;
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_10 as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_10 as u32);
             DCaptureDrawProc::at(object).set_unk_08(0);
             DCaptureDrawProc::at(object).set_unk_0c(0);
         }
@@ -512,14 +515,14 @@ pub unsafe fn stage_capture_setup(this: usize) {
         object = platform::call1(0x802B_9210, 0x0C) as usize;
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_CB0 as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_CB0 as u32);
         }
         mng.set_special_proc_84(object as u32);
         stage_block_resources_ready(object, mng.allocator().addr(), 0x0B);
         object = platform::call1(0x802B_9210, 0x14) as usize;
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_14 as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_14 as u32);
             DCaptureDrawProc::at(object).set_unk_0c(0);
         }
         mng.set_special_proc_88(object as u32);
@@ -528,7 +531,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
             DCaptureDrawProc::at(object).set_color(0xFF);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_CF4 as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_CF4 as u32);
         }
         mng.set_special_proc_8c(object as u32);
         // observed: the original calls the 0x8008B2E0 thunk, whose body is
@@ -549,7 +552,7 @@ pub unsafe fn stage_capture_setup(this: usize) {
         if object != 0 {
             platform::call1(0x8016_A010, object as u32);
             DCaptureDrawProc::at(object).set_color(0xFF);
-            write_u32(object + DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_CD0 as u32);
+            RecStageCaptureSetupObject::at(object).set_unk_0_by_1(DCaptureDrawProc::OFFSET_VPTR, W31_SUBOBJECT_VTABLE_CD0 as u32);
         }
         mng.set_special_proc_90(object as u32);
         // observed: 0x8008B500 is the same thunk as 0x8008B2E0 - `lfs` of
@@ -565,10 +568,10 @@ pub unsafe fn stage_capture_setup(this: usize) {
         );
         let capture_colour = read_u32(W31_CAPTURE_COLOUR);
         let last = mng.special_proc_90() as usize;
-        write_u8(last + DCaptureDrawProc::OFFSET_COLOR + 0, (capture_colour >> 24) as u8);
-        write_u8(last + DCaptureDrawProc::OFFSET_COLOR + 1, (capture_colour >> 16) as u8);
-        write_u8(last + DCaptureDrawProc::OFFSET_COLOR + 2, (capture_colour >> 8) as u8);
-        write_u8(last + DCaptureDrawProc::OFFSET_COLOR + 3, capture_colour as u8);
+        RecStageCaptureSetupLast::at(last).set_unk_0_by_1(DCaptureDrawProc::OFFSET_COLOR, (capture_colour >> 24) as u8);
+        RecStageCaptureSetupLast::at(last).set_unk_1_by_1(DCaptureDrawProc::OFFSET_COLOR, (capture_colour >> 16) as u8);
+        RecStageCaptureSetupLast::at(last).set_unk_2_by_1(DCaptureDrawProc::OFFSET_COLOR, (capture_colour >> 8) as u8);
+        RecStageCaptureSetupLast::at(last).set_unk_3_by_1(DCaptureDrawProc::OFFSET_COLOR, capture_colour as u8);
         mng.set_has_special(1);
     }
     platform::call1(0x8016_A9B0, mng.allocator().addr());

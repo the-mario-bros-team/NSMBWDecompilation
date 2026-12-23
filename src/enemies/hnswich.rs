@@ -5,8 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Tbl80B2DD0C, Tbl80B2DD88, Tbl80B2DDCC, Tbl80B4BEE8, Tbl80B4BF28, Tbl80B4BF68, Tbl80B4BFD8, Tbl80B4BFEC};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnHnswich};
+use crate::game::layouts::{DaEnHnswich};
+use crate::game::layouts::{DActor};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `daPyMng_c::getYoshi( int )`.
@@ -184,7 +187,7 @@ pub unsafe fn hnswich_step_switch_effect_start_80a78000(actor: usize) {
             rel(STR_WM_OB_SWITCH)
         };
         call6(
-            platform::read_u32(vtable + 0xA0) as usize,
+            platform::read_u32(vtable + vslot::M_EF_EFFECT_CREATE_EFFECT) as usize,
             sw.effect_addr(),
             name as u32,
             0,
@@ -199,7 +202,7 @@ pub unsafe fn hnswich_step_switch_effect_start_80a78000(actor: usize) {
             params[2] = -0x8000;
         }
         let ready = call4(
-            platform::read_u32(vtable + 0xB0) as usize,
+            platform::read_u32(vtable + vslot::M_EF_EFFECT_FOLLOW) as usize,
             sw.effect_addr(),
             sw.unk_850_addr(),
             params.as_ptr() as u32,
@@ -512,7 +515,7 @@ pub unsafe fn da_en_hnswich_initialize_state_mv_off(actor: usize) {
         }
     } else {
         let index = sw.timer_mode() as usize;
-        sw.set_exit_timer(platform::read_u16(rel(DAT_80B2DDCC) + index * 2));
+        sw.set_exit_timer(Tbl80B2DDCC::at(rel(DAT_80B2DDCC)).arr_0(index));
     }
 }
 
@@ -799,7 +802,7 @@ pub unsafe fn hnswich_contact_record_toucher_and_try_bg_press_80a77540(owner: us
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let other_vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_id = platform::read_u32(other_vtable + 0x6C) as usize;
+        let get_id = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
         let id_ptr = call1(get_id, other as u32) as usize;
         let mut id = platform::read_u8(id_ptr) as i8;
         if id == -1 {
@@ -809,7 +812,7 @@ pub unsafe fn hnswich_contact_record_toucher_and_try_bg_press_80a77540(owner: us
         // observed: the original re-reads the vtable pointer here rather than
         // reusing the one loaded for the id query.
         let other_vtable2 = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_mode = platform::read_u32(other_vtable2 + 0xE0) as usize;
+        let get_mode = platform::read_u32(other_vtable2 + vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize;
         let mode = call1(get_mode, other as u32);
 
         if mode == 0 {
@@ -1118,15 +1121,15 @@ pub unsafe fn hnswich_build_switch_model_and_anims_80a771d0(actor: usize) {
     let model = call3(
         D_RES_GET_RES,
         platform::read_u32(RES_MANAGER) + 4,
-        platform::read_u32(rel(PTR_SWITCH_MODEL_80B4BEE8) + variant * 4),
-        platform::read_u32(rel(PTR_G3D_SWITCH_80B4BF28) + variant * 4),
+        Tbl80B4BEE8::at(rel(PTR_SWITCH_MODEL_80B4BEE8)).arr_0(variant),
+        Tbl80B4BF28::at(rel(PTR_G3D_SWITCH_80B4BF28)).arr_0(variant),
     );
     platform::write_u32(sw.res_file_addr() as usize, model);
 
     let hatena = call2(
         RES_FILE_GET_RES_MDL,
         sw.res_file_addr(),
-        platform::read_u32(rel(PTR_SWITCH_HATENA_80B4BF68) + variant * 4),
+        Tbl80B4BF68::at(rel(PTR_SWITCH_HATENA_80B4BF68)).arr_0(variant),
     );
 
     let mut hatena_slot = GuestLocal::new([hatena]);
@@ -1135,7 +1138,7 @@ pub unsafe fn hnswich_build_switch_model_and_anims_80a771d0(actor: usize) {
         sw.switch_mdl_addr(),
         hatena_slot.as_mut_ptr() as u32,
         sw.heap_addr(),
-        platform::read_u32(rel(DAT_80B2DD88) + variant * 4),
+        Tbl80B2DD88::at(rel(DAT_80B2DD88)).arr_0(variant),
         1,
         0,
     );
@@ -1144,7 +1147,7 @@ pub unsafe fn hnswich_build_switch_model_and_anims_80a771d0(actor: usize) {
     let base_clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
         sw.res_file_addr(),
-        platform::read_u32(rel(PTR_DOWN_SWITCH_80B4BFD8) + variant * 4),
+        Tbl80B4BFD8::at(rel(PTR_DOWN_SWITCH_80B4BFD8)).arr_0(variant),
     );
     let mut base_slot = GuestLocal::new([base_clip]);
     let mut hatena_first = GuestLocal::new([hatena]);
@@ -1161,7 +1164,7 @@ pub unsafe fn hnswich_build_switch_model_and_anims_80a771d0(actor: usize) {
         let second_clip = call2(
             RES_FILE_GET_RES_ANM_TEX_SRT,
             sw.res_file_addr(),
-            platform::read_u32(rel(PTR_DOWN_SWITCH_80B4BFEC) + variant * 4),
+            Tbl80B4BFEC::at(rel(PTR_DOWN_SWITCH_80B4BFEC)).arr_0(variant),
         );
         let mut second_slot = GuestLocal::new([second_clip]);
         let mut hatena_second = GuestLocal::new([hatena]);
@@ -1356,12 +1359,12 @@ pub unsafe fn hnswich_contact_record_toucher_80a77680(actor: usize, other: usize
     let state = DActor::at(other).kind();
     if state == 1 || state == 2 {
         let other_vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_id = platform::read_u32(other_vtable + 0x6C) as usize;
+        let get_id = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
         let id_ptr = call1(get_id, other as u32) as usize;
         let id = platform::read_u8(id_ptr) as i8;
 
         let other_vtable2 = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
-        let get_mode = platform::read_u32(other_vtable2 + 0xE0) as usize;
+        let get_mode = platform::read_u32(other_vtable2 + vslot::DA_PL_BASE_IS_ITEM_KINOPIO) as usize;
         let mode = call1(get_mode, other as u32);
 
         if mode == 0 {
@@ -1412,7 +1415,7 @@ pub unsafe fn hnswich_contact_set_slot_flag_or_toucher_speed_y_80a77760(owner: u
 
     if state == 1 || state == 2 {
         let vtable = platform::read_u32(toucher + DActor::OFFSET_VPTR) as usize;
-        let get_id = platform::read_u32(vtable + 0x6C) as usize;
+        let get_id = platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
         let id_ptr = call1(get_id, toucher as u32) as usize;
         let id = platform::read_u8(id_ptr) as i8;
         let slot = actor
@@ -1420,12 +1423,12 @@ pub unsafe fn hnswich_contact_set_slot_flag_or_toucher_speed_y_80a77760(owner: u
             .wrapping_add((id as isize * 2) as usize);
 
         if platform::read_u16(slot) == 0 {
-            if platform::read_i32(actor + 0x874) == 1 {
+            if (DaEnHnswich::at(actor).side() as i32) == 1 {
                 platform::write_u16(slot, 1);
                 DBaseActor::at(toucher).speed().set_y(ro_f32(F_NEG_3));
             } else {
                 platform::write_u16(slot, 1);
-                platform::write_u16(actor + 0x89C, 1);
+                DaEnHnswich::at(actor).set_contact_flag(1);
             }
         }
     } else if state == 3 {
@@ -1585,7 +1588,7 @@ pub unsafe fn hnswich_check_pad_change_to_wait_or_push_wait_80a77c30(this: usize
     if index == 4 {
         // observed: the four-arm level table is a five-entry `1.0` array, and
         // both `0x80167B20` calls pass `r4 = 0` (not the index).
-        let level = read_f32(rel(W130_TABLE_80B2DD0C) + 4 * index as usize);
+        let level = Tbl80B2DD0C::at(rel(W130_TABLE_80B2DD0C)).arr_0(index as usize);
         call2_f64(FANM_SET_FRAME, level as f64, sw.clip_anm_addr());
         call3_f64(ANM_TEX_SRT_SET_FRAME, level as f64, sw.tex_anm_addr(), 0);
     } else {
@@ -1660,8 +1663,8 @@ pub unsafe fn hnswich_init_scale_collider_callbacks_80a77a50(this: usize) {
 
     // 0x80A77AF8: the four-word scratch copy of the `+0x744` block.
     for index in 0..4 {
-        let value = platform::read_u32(this + 0x744 + index * 4);
-        platform::write_u32(this + 0x164 + index * 4, value);
+        let value = DaEnHnswich::at(this).arr_744(index);
+        DaEnHnswich::at(this).set_arr_164(index, value);
     }
 
     sw.bg_scale().set_x(one);

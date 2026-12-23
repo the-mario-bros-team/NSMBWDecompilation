@@ -219,7 +219,7 @@ pub unsafe fn set_noboribou_tile_column_80705890(this: usize, count: u32) {
 ///
 /// # Confidence
 /// high - every call, argument register and the `0x802F_8FF0` type tag are
-/// literal; it matches the already translated `rotate_lift_huriko_node_806caad0` shape.
+/// literal; it matches the already translated `scale_lift_huriko_texture_806caad0` shape.
 pub unsafe fn apply_position_to_object_807057c0(this: usize, position: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
     let mut object = DaNoboribouObake::at(this).unk_3b8() as usize;

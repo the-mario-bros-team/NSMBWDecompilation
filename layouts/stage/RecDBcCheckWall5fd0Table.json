@@ -1,0 +1,23 @@
+{
+  "name": "RecDBcCheckWall5fd0Table",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in bc.rs",
+      "stride": 1
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in bc.rs",
+      "stride": 1
+    }
+  ]
+}

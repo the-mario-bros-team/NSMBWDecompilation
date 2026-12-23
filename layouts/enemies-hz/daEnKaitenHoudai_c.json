@@ -59,6 +59,27 @@
       "name": "unk_c24"
     },
     {
+      "offset": 3128,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_c38",
+      "stride": 2
+    },
+    {
+      "offset": 3152,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_c50",
+      "stride": 1
+    },
+    {
+      "offset": 3160,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_c58",
+      "stride": 1
+    },
+    {
       "offset": 3200,
       "size": 1,
       "type": "u8",
@@ -104,6 +125,13 @@
       "size": 1,
       "type": "u8",
       "name": "unk_c86"
+    },
+    {
+      "offset": 3208,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_c88",
+      "stride": 1
     }
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "name": "Obj_80100da0_table",
+  "base": null,
+  "size": 128,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 124,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7c"
+    }
+  ]
+}

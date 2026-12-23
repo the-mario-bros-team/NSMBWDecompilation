@@ -7,12 +7,15 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Tbl8042BB18, Tbl8042BB20, Tbl8042C1A0, Tbl80B30818, Tbl80B3081C, Tbl80B30850, Tbl80B5B0F8};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnNoko};
-use crate::game::layouts::{DActorMultiState, DEn, FBase};
+use crate::game::layouts::{DActorMultiState, FBase};
 
 /// `daEnShell_c::createShell( const char*, const char*, const char*, const char*, float )`.
 const DA_EN_SHELL_CREATE_SHELL: usize = 0x8003_81B0;
@@ -200,7 +203,7 @@ pub unsafe fn da_en_noko_execute_state_walk(this: usize) {
         body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_0_5) + direction * 4)));
     } else {
         // observed: signed-byte to double, biased by 2^52 (0x80B30840).
-        let sign = platform::read_u8(DAT_8042C1A0 + direction) as i8 as i32 as u32;
+        let sign = Tbl8042C1A0::at(DAT_8042C1A0).arr_0(direction) as i8 as i32 as u32;
         let biased = f64::from_bits(
             (0x4330_0000u64 << 32) | ((sign ^ 0x8000_0000) as u64),
         ) - read_f64(rel(DAT_80B30840));
@@ -461,7 +464,7 @@ pub unsafe fn da_en_noko_initialize_state_bgm_dance(this: usize) {
     platform::in_frame(rel(0x80AD_0E40u32), || koopa_troopa_set_main_anm_clip_80ad0e40(
         ro_f32(F_3) as f64,
         this,
-        platform::read_u32(rel(PTR_BGM_WALK_A) + index * 4),
+        Tbl80B5B0F8::at(rel(PTR_BGM_WALK_A)).arr_0(index),
         1,
     ));
     body.speed().set_x(ro_f32(F_0));
@@ -558,7 +561,7 @@ pub unsafe fn da_en_noko_initialize_state_bgm_dance_ed(this: usize) {
     body.speed().set_x(ro_f32(F_0));
 
     let direction = act.facing() as usize;
-    let target = read_i16(rel(DAT_80B3081C) + direction * 2);
+    let target = Tbl80B3081C::at(rel(DAT_80B3081C)).arr_0_i16x2(direction);
     koopa.set_turn_steps(4 as i32);
 
     let magnitude = call1(ABS, target as i32 as u32) as i32;
@@ -607,7 +610,7 @@ pub unsafe fn da_en_noko_execute_state_bgm_dance_ed(this: usize) {
         koopa.set_turn_steps(remaining);
 
         let direction = act.facing() as usize;
-        let target = read_i16(rel(DAT_80B3081C) + direction * 2);
+        let target = Tbl80B3081C::at(rel(DAT_80B3081C)).arr_0_i16x2(direction);
         call3(
             S_LIB_CHASE_ANGLE,
             (this + 0x102) as u32,
@@ -790,7 +793,7 @@ pub unsafe fn koopa_troopa_rebuild_model_matrix_80ad0440(this: usize) {
     let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
     let mut position = GuestLocal::new([0f32; 3]);
     call2(
-        platform::read_u32(vtable + 0x330) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_NOKO_GET_POS) as usize,
         position.as_mut_ptr() as u32,
         this as u32,
     );
@@ -880,7 +883,7 @@ pub unsafe fn koopa_troopa_try_face_toward_other_80ad0690(this: usize, other: us
     }
 
     act.set_facing(side);
-    body.angle().set_y((platform::read_u16(rel(DAT_80B3081C) + side as usize * 2)) as i16);
+    body.angle().set_y((Tbl80B3081C::at(rel(DAT_80B3081C)).arr_0(side as usize)) as i16);
     let flipped = koopa.side_angle().wrapping_neg();
     koopa.set_side_angle(flipped as i16);
     call1(vmethod(this + DActor::OFFSET_VPTR, 0, 0x30C), this as u32);
@@ -991,7 +994,7 @@ pub unsafe fn koopa_troopa_step_angle_to_side_target_80ad0860(this: usize) -> bo
     let mut index = GuestLocal::new([0u32; 1]);
     let mut delta = GuestLocal::new([0u16; 1]);
     call3(
-        platform::read_u32(vtable + 0x304) as usize,
+        platform::read_u32(vtable + vslot::DA_EN_NOKO_GET_FACING_AND_TABLE_ANGLE) as usize,
         this as u32,
         index.as_mut_ptr() as u32,
         delta.as_mut_ptr() as u32,
@@ -1000,7 +1003,7 @@ pub unsafe fn koopa_troopa_step_angle_to_side_target_80ad0860(this: usize) -> bo
     let current = body.angle().y().wrapping_add(delta[0] as i16);
     body.angle().set_y(current as i16);
 
-    let target = read_i16(rel(DAT_80B3081C) + index[0] as usize * 2);
+    let target = Tbl80B3081C::at(rel(DAT_80B3081C)).arr_0_i16x2(index[0] as usize);
     let target_abs = call1(ABS, target as i32 as u32) as i32;
     let current_abs = call1(ABS, current as i32 as u32) as i32;
     if target_abs <= current_abs {
@@ -1035,7 +1038,7 @@ pub unsafe fn koopa_troopa_get_facing_and_table_angle_80ad0900(this: usize, out_
     platform::write_u32(out_index, direction as u32);
     platform::write_u16(
         out_angle,
-        platform::read_u16(rel(DAT_80B30818) + direction as usize * 2),
+        Tbl80B30818::at(rel(DAT_80B30818)).arr_0(direction as usize),
     );
 }
 
@@ -1063,9 +1066,7 @@ pub unsafe fn koopa_troopa_set_z_by_layer_80ad0920(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     if act.layer() == 0 {
-        let offset = read_f32(
-            DAT_8042BB20 + platform::read_u8(this + 0x391) as usize * 4,
-        );
+        let offset = Tbl8042BB20::at(DAT_8042BB20).arr_0(platform::read_u8(this + 0x391) as usize);
         body.pos().set_z(koopa.surface_height() + offset);
     } else {
         body.pos().set_z(ro_f32(F_NEG_2500));
@@ -1901,7 +1902,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
     // observed: `+4` is re-read here and again for the `z` index below.
     let other = ((fbase.params() >> 16) & 1) as u8;
-    let yaw = platform::read_u16(rel(W134_TABLE_80B3081C) + 2 * side as usize);
+    let yaw = Tbl80B3081C::at(rel(W134_TABLE_80B3081C)).arr_0(side as usize);
     // observed: `lfsx` of the per-spawn `z`, index `(spawn >> 14) & 4`.
     let z_index = (fbase.params() >> 14) & 4;
     let z = read_f32(W134_TABLE_8042BB20 + z_index as usize);
@@ -1910,7 +1911,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     let y = body.pos().y();
     let old_z = body.pos().z();
 
-    platform::write_u32(this + 0x4FC, platform::read_u32(this + 0x4FC) | 0x1_0000);
+    DEn::at(this).set_unk_4fc(DEn::at(this).unk_4fc() | 0x1_0000);
     act.set_facing(side);
     platform::write_u8(this + 0x391, other);
     body.angle().set_y(yaw as i16);
@@ -1944,7 +1945,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
 
     write_f32(koopa.cc_dat_addr() as usize, ro_f32(F_0_2));
     write_f32(this + 0x5F4, ro_f32(F_8_2));
-    write_f32(this + 0x5F8, ro_f32(F_9));
+    DEn::at(this).set_unk_5f8((ro_f32(F_9)).to_bits());
     write_f32(this + 0x5FC, ro_f32(F_8_3));
     platform::write_u8(this + 0x600, 3);
     platform::write_u8(this + 0x601, 0);
@@ -1953,7 +1954,7 @@ pub unsafe fn da_en_noko_create_80acf950(this: usize) -> u32 {
     platform::write_u16(this + 0x60C, 0);
     platform::write_u32(this + 0x610, platform::read_u32(rel(W134_WORD_80B30808)));
 
-    let kind = platform::read_u8(W134_TABLE_8042BB18 + other as usize) as u32;
+    let kind = Tbl8042BB18::at(W134_TABLE_8042BB18).arr_0(other as usize) as u32;
     let _ = call4(
         D_CC_SET_8008C440,
         act.cc().addr,
@@ -2157,7 +2158,7 @@ pub unsafe fn koopa_troopa_chase_side_angle_80ad0a90(this: usize) -> u32 {
     let act = DActor::at(this);
     let side = act.facing() as usize;
     // observed: `lhax r4,r4,r0` with r4 = 2 * side reads the s16 table entry.
-    let target = read_i16(rel(W140_TABLE_80B30850) + side * 2) as i32;
+    let target = Tbl80B30850::at(rel(W140_TABLE_80B30850)).arr_0(side) as i32;
     call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x8A8) as u32,

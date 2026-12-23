@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDdylResourceTableBuildIds};
+use crate::game::layouts::{RecDdylResourceTableBuild};
 use crate::game::layouts::{DDylDynamicNameT, MDvdToMainRam};
 use crate::game::stage::*;
 
@@ -145,26 +147,27 @@ pub unsafe fn ddyl_resource_table_build(count: u32, entries: usize, extra: u32, 
         if name != 0 {
             let mut probe = 0i32;
             while probe < count as i32 {
-                let existing = read_u32(ids as usize + probe as usize * 4) as usize;
+                let existing = RecDdylResourceTableBuildIds::at(ids as usize).unk_0_by_4(probe as usize) as usize;
+                let existing_view = RecDdylResourceTableBuild::at(existing);
                 if existing != 0 {
-                    let vtable = read_u32(existing + 0xc) as usize;
-                    let getter = read_u32(vtable + 0xc) as usize;
+                    let vtable = existing_view.unk_c() as usize;
+                    let getter = read_u32(vtable + crate::game::vslot::DYNAMIC_MODULE_CONTROL_GET_MODULE_NAME) as usize;
                     let existing_name = platform::call1(getter, existing as u32);
                     if platform::call2(STRCMP, name, existing_name) == 0 {
-                        let value = read_u32(ids as usize + probe as usize * 4);
-                        write_u32(ids as usize + id * 4, value);
+                        let value = RecDdylResourceTableBuildIds::at(ids as usize).unk_0_by_4(probe as usize);
+                        RecDdylResourceTableBuildIds::at(ids as usize).set_unk_0_by_4(id, value);
                         break;
                     }
                 }
                 probe += 1;
             }
-            if read_u32(ids as usize + id * 4) == 0 {
+            if RecDdylResourceTableBuildIds::at(ids as usize).unk_0_by_4(id) == 0 {
                 let object = platform::call1(NEW_DEFAULT, 0x48) as usize;
                 let mut handle = 0u32;
                 if object != 0 {
                     handle = platform::call3(DDYL_BASE_CONSTRUCT, object as u32, name, 0);
                 }
-                write_u32(ids as usize + id * 4, handle);
+                RecDdylResourceTableBuildIds::at(ids as usize).set_unk_0_by_4(id, handle);
             }
         }
         index += 1;

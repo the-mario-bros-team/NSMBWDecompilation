@@ -1,0 +1,19 @@
+{
+  "name": "RecNw4rLytWindowCtorArray",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0",
+      "stride": 8
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "stride": 8
+    }
+  ]
+}

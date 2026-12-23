@@ -1,7 +1,7 @@
 {
   "name": "Obj_80199E90",
   "base": null,
-  "size": 92,
+  "size": 104,
   "vptr": null,
   "fields": [
     {
@@ -15,6 +15,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_58"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_64_by_4",
+      "stride": 4
     }
   ]
 }

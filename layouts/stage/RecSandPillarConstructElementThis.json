@@ -1,0 +1,35 @@
+{
+  "name": "RecSandPillarConstructElementThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "f32",
+      "name": "manager",
+      "evidence": "accessed as f32 in intermittent.rs"
+    },
+    {
+      "offset": 304,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_130",
+      "evidence": "accessed as u32 in intermittent.rs"
+    },
+    {
+      "offset": 312,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_138",
+      "evidence": "accessed as u8 in intermittent.rs"
+    },
+    {
+      "offset": 320,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_140",
+      "evidence": "accessed as u32 in intermittent.rs"
+    }
+  ]
+}

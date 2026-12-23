@@ -5,6 +5,6 @@
   "vptr": null,
   "fields": [
     {"offset":4,"size":null,"type":"object","name":"unk_4"},
-    {"offset":12,"size":1,"type":"u8","name":"unk_c"}
+    {"offset":12,"size":1,"type":"u8","name":"is_enqueued"}
   ]
 }

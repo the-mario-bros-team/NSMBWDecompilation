@@ -7,9 +7,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{DBaseActor};
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DaEnIceBros};
+use crate::game::layouts::{DActor, FBase};
+use crate::game::layouts::{DaEnIceBros};
 use crate::game::layouts::{SpawnedFx};
 use super::common_ag::*;
 use crate::platform::rel;
@@ -143,13 +145,13 @@ pub unsafe fn da_en_ice_bros_execute_state_jump_attack(actor: usize) {
 
         let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let length = call1_ret_f32(
-            platform::read_u32(class_vtable + 0x2CC) as usize,
+            platform::read_u32(class_vtable + vslot::DA_EN_ICE_BROS_RETURN_FRAME_CONSTANT) as usize,
             actor as u32,
         );
         let frame = call1_ret_f32(BANM_GET_FRAME, bro.anim_addr());
         if frame == length {
             call1(
-                platform::read_u32(class_vtable + 0x2F0) as usize,
+                platform::read_u32(class_vtable + vslot::DA_EN_ICE_BROS_SPAWN_PROFILE_118_AT_HAND) as usize,
                 actor as u32,
             );
             crate::game::layouts::DActor::at(actor as usize).set_action_state(3 as u32);
@@ -254,8 +256,8 @@ pub unsafe fn ice_bro_construct_actor_76_at_spawn_mtx_80a7d5a0(record: usize) {
         bro.spawn_mtx_addr(),
         position.as_mut_ptr() as u32,
     );
-    let effect_arg = ((platform::read_u8(record + 0x38F) as u32) & 3)
-        | ((platform::read_u8(record + 0x348) as u32) << 4);
+    let effect_arg = ((DActor::at(record).layer() as u32) & 3)
+        | ((DActor::at(record).facing() as u32) << 4);
     let effect = call5(
         D_ACTOR_CONSTRUCT,
         0x76,
@@ -265,7 +267,7 @@ pub unsafe fn ice_bro_construct_actor_76_at_spawn_mtx_80a7d5a0(record: usize) {
         0,
     ) as usize;
     if effect != 0 {
-        SpawnedFx::at(effect).set_spawner_first_word(platform::read_u32(record));
+        SpawnedFx::at(effect).set_spawner_first_word(FBase::at(record).id());
     }
 }
 

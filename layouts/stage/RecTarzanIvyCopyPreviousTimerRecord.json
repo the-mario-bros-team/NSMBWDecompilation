@@ -1,0 +1,21 @@
+{
+  "name": "RecTarzanIvyCopyPreviousTimerRecord",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "value",
+      "evidence": "accessed as u32 in tarzan_ivy.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "prev_value",
+      "evidence": "accessed as u32 in tarzan_ivy.rs"
+    }
+  ]
+}

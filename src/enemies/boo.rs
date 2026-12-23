@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B7_89C8`.
@@ -1176,7 +1177,7 @@ pub unsafe fn teresa_bind_brres_and_anim_sets_80b0c900(this: usize) {
     let holder = teresa.matrix_node_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         holder as u32,
         teresa.srt_a_addr(),
     );
@@ -1278,7 +1279,7 @@ pub unsafe fn teresa_bind_brres_and_anim_sets_80b0c900(this: usize) {
     let holder = teresa.matrix_node_b_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         holder as u32,
         teresa.srt_b_addr(),
     );
@@ -1646,8 +1647,8 @@ pub unsafe fn teresa_check_front_players_facing_80b0d4d0(this: usize) -> u32 {
 /// caller's `call2(..., 1)` / `call2(..., 0)` sites.
 pub unsafe fn teresa_bind_body_clip_by_variant_80b0cd80(this: usize, variant: u32) {
     let teresa = DaEnTeresa::at(this);
-    let name = platform::read_u32(crate::platform::rel(0x80B6_7FD0) + variant as usize * 4);
-    let flag = platform::read_u32(crate::platform::rel(0x80B3_1E60) + variant as usize * 4);
+    let name = crate::game::layouts::AgTbl80b67fd0::at(crate::platform::rel(0x80B6_7FD0)).item_0(variant as usize);
+    let flag = crate::game::layouts::AgTbl80b31e60::at(crate::platform::rel(0x80B3_1E60)).item_0(variant as usize);
     let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, name);
     let mut descriptor = crate::platform::GuestLocal::new( [node]);
     call4(
@@ -1679,7 +1680,7 @@ pub unsafe fn teresa_bind_body_clip_by_variant_80b0cd80(this: usize, variant: u3
         );
         let vtable = platform::read_u32(teresa.matrix_node_addr() as usize) as usize;
         call2(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
             teresa.matrix_node_addr(),
             teresa.srt_a_addr(),
         );
@@ -1728,7 +1729,7 @@ pub unsafe fn teresa_bind_body_clip_by_variant_80b0cd80(this: usize, variant: u3
 /// (per-variant rate) and the holder numbers are `// inferred:`.
 pub unsafe fn teresa_bind_tail_clip_by_variant_80b0ceb0(this: usize, variant: u32) {
     let teresa = DaEnTeresa::at(this);
-    let name = platform::read_u32(crate::platform::rel(0x80B6_8000) + variant as usize * 4);
+    let name = crate::game::layouts::AgTbl80b68000::at(crate::platform::rel(0x80B6_8000)).item_0(variant as usize);
     let node = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTeresa::OFFSET_BRRES) as u32, name);
     let mut descriptor = crate::platform::GuestLocal::new( [node]);
     call4(
@@ -1753,7 +1754,7 @@ pub unsafe fn teresa_bind_tail_clip_by_variant_80b0ceb0(this: usize, variant: u3
     );
     let vtable = platform::read_u32(teresa.matrix_node_b_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         teresa.matrix_node_b_addr(),
         teresa.srt_b_addr(),
     );

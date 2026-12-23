@@ -351,7 +351,7 @@ pub unsafe fn da_en_bros_base_hit_callback_hip_attk(this: usize, _arg: u32, targ
 
     // observed: `+0x414` receives the first colour word bit-for-bit through an
     // `lwzx`/`stfs` pair, so the table entry is reinterpreted as an `f32`.
-    let colour = platform::read_f32(TABLE_HIT_COLOURS + side as usize * 4);
+    let colour = crate::game::layouts::AgTblTableHitColours::at(TABLE_HIT_COLOURS).item_0_f32(side as usize);
     let shared_424 = platform::read_u32(DAT_802EE420);
     let key = platform::call1(D_EN_COMBO_CALC_PL_FUMI_CNT, p32(player));
     let resolved = platform::call2(D_EN_COMBO_GET_COMBO_SCORE, p32(this + DEn::OFFSET_UNK_510), key);

@@ -1,0 +1,29 @@
+{
+  "name": "ActUnk8005ddc0ThisArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_4_x4",
+      "stride": 4
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_14_x4",
+      "stride": 4
+    },
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_34_x4",
+      "stride": 4
+    }
+  ]
+}

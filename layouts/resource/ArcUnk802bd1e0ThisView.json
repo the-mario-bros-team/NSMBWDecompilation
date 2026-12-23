@@ -1,0 +1,38 @@
+{
+  "name": "ArcUnk802bd1e0ThisView",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b20"
+    },
+    {
+      "offset": 2852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b24"
+    },
+    {
+      "offset": 2856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b28"
+    },
+    {
+      "offset": 2860,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b2c"
+    },
+    {
+      "offset": 2864,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b30"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Tbl80B77F30_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 8,
+      "type": "u32",
+      "name": "arr_0",
+      "stride": 8
+    }
+  ]
+}

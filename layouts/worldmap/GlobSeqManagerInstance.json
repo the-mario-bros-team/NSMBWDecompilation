@@ -1,0 +1,71 @@
+{
+  "name": "GlobSeqManagerInstance",
+  "fields": [
+    {
+      "offset": 848,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_350"
+    },
+    {
+      "offset": 876,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_36c"
+    },
+    {
+      "offset": 880,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_370"
+    },
+    {
+      "offset": 888,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_378"
+    },
+    {
+      "offset": 892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_37c"
+    },
+    {
+      "offset": 896,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_380"
+    },
+    {
+      "offset": 900,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_384"
+    },
+    {
+      "offset": 904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_388"
+    },
+    {
+      "offset": 908,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38c"
+    },
+    {
+      "offset": 916,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_394"
+    },
+    {
+      "offset": 917,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_395"
+    }
+  ]
+}

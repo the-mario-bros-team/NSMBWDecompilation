@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B2_DB50`.
@@ -139,7 +140,7 @@ pub unsafe fn da_en_hanachan_execute_state_angry(actor: usize) {
         let vtable = platform::read_u32(segment) as usize;
         // inferred: the receiver is still live in r3 although the export
         // prints an empty argument list.
-        call1(platform::read_u32(vtable + 0x30) as usize, segment as u32);
+        call1(platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_ANGRY_PROC) as usize, segment as u32);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
@@ -470,7 +471,7 @@ pub unsafe fn da_en_hanachan_execute_state_walk(actor: usize) {
     // observed: the probe point is the signed {+1, -1} entry of the side
     // table, converted from `int` to `f32` by the usual 2^52 bias trick.
     let side = act.facing() as usize;
-    let sign = platform::read_u8(DAT_8042C1A0 + side) as i8;
+    let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8;
     let mut probe = GuestLocal::new([0u32; 4]);
     probe[0] = (sign as f32).to_bits();
 
@@ -494,7 +495,7 @@ pub unsafe fn da_en_hanachan_execute_state_walk(actor: usize) {
     while index < count {
         let vtable = platform::read_u32(segment) as usize;
         call3_f64(
-            platform::read_u32(vtable + 0x28) as usize,
+            platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_MOVE_PROC) as usize,
             frame,
             segment as u32,
             previous as u32,
@@ -625,7 +626,7 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
             wiggler.set_turn_countdown(0x4B);
         } else {
             let side = act.facing() as usize;
-            let sign = platform::read_u8(DAT_8042C1A0 + side) as i8;
+            let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8;
             let mut probe = GuestLocal::new([0u32; 4]);
             probe[0] = (sign as f32).to_bits();
 
@@ -650,7 +651,7 @@ pub unsafe fn da_en_hanachan_execute_state_dush(actor: usize) {
     while index < count {
         let vtable = platform::read_u32(segment) as usize;
         call3_f64(
-            platform::read_u32(vtable + 0x28) as usize,
+            platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_MOVE_PROC) as usize,
             frame,
             segment as u32,
             previous as u32,
@@ -908,11 +909,11 @@ pub unsafe fn wiggler_run_segment_hooks_80a70a70(actor: usize) {
     while index < count {
         let vtable = platform::read_u32(segment) as usize;
         call2(
-            platform::read_u32(vtable + 0x0C) as usize,
+            platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_LOAD_BIND_ASSETS) as usize,
             segment as u32,
             wiggler.render_heap_addr(),
         );
-        call1(platform::read_u32(vtable + 0x14) as usize, segment as u32);
+        call1(platform::read_u32(vtable + vslot::D_HANA_BODY_BASE_ANIM_SPEED_ZERO) as usize, segment as u32);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
@@ -1069,9 +1070,9 @@ pub unsafe fn wiggler_forward_ledge_probe_80a70fe0(actor: usize) -> u32 {
 
     let variant = act.facing() as usize;
     let probe_x = if marked != 0 {
-        body.pos().x() + read_f32(rel(F_10) + variant * 4)
+        body.pos().x() + crate::game::layouts::AgTblF10::at(rel(F_10)).item_0_f32((variant) as usize)
     } else {
-        body.pos().x() + read_f32(rel(F_14) + variant * 4)
+        body.pos().x() + crate::game::layouts::AgTblF14::at(rel(F_14)).item_0_f32((variant) as usize)
     };
     let probe_y = ro_f32(F_4) + body.pos().y();
 
@@ -1138,14 +1139,14 @@ pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize
 
     if landed {
         let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        call1(platform::read_u32(vtable + 0x224) as usize, actor as u32);
+        call1(platform::read_u32(vtable + vslot::D_EN_ARM_BOYO_SCALE) as usize, actor as u32);
         call2(
-            platform::read_u32(vtable + 0x24C) as usize,
+            platform::read_u32(vtable + vslot::D_EN_FORWARD_SHARED_STUB_24C) as usize,
             actor as u32,
             other as u32,
         );
         call2(
-            platform::read_u32(vtable + 0x260) as usize,
+            platform::read_u32(vtable + vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR) as usize,
             actor as u32,
             other as u32,
         );
@@ -1162,7 +1163,7 @@ pub unsafe fn da_en_hanachan_normal_vs_yoshi_hit_check(actor: usize, info: usize
         );
         if marked != 0 {
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 rel(STATE_ANGRY_2) as u32,
             );
@@ -1224,9 +1225,9 @@ pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, c
         platform::write_u16((actor as isize + 0x504 + index * 2) as usize, 8);
 
         let vtable = platform::read_u32(actor + DActor::OFFSET_VPTR) as usize;
-        call1(platform::read_u32(vtable + 0x224) as usize, actor as u32);
+        call1(platform::read_u32(vtable + vslot::D_EN_ARM_BOYO_SCALE) as usize, actor as u32);
         call2(
-            platform::read_u32(vtable + 0x260) as usize,
+            platform::read_u32(vtable + vslot::DA_EN_HANACHAN_FORWARD_TO_STATE_MGR) as usize,
             actor as u32,
             other as u32,
         );
@@ -1254,7 +1255,7 @@ pub unsafe fn da_en_hanachan_hit_callback_hip_attk(actor: usize, _unused: u32, c
         );
         if marked != 0 {
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 rel(STATE_ANGRY_2) as u32,
             );
@@ -1295,7 +1296,7 @@ pub unsafe fn wiggler_setup_bg_collision_and_turn_fields_80a71820(actor: usize) 
     let act = DActor::at(actor);
     // observed: the side byte indexes the signed {+1, -1} table at 0x8042C1A0.
     let side = act.facing() as usize;
-    let sign = platform::read_u8(DAT_8042C1A0 + side) as i8 as i32;
+    let sign = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as i32;
     let turn = platform::read_i32(rel(DAT_80B2DAF0));
 
     wiggler.set_unk_920(platform::read_u32(rel(DAT_80B2DAEC)));
@@ -1850,7 +1851,7 @@ pub unsafe fn wiggler_build_extra_segments_80a707e0(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
-    let halved = (platform::read_u16(rel(H_4000) + side * 2) as i16) / 2;
+    let halved = (crate::game::layouts::AgTblH4000::at(rel(H_4000)).item_0_u16((side) as usize) as i16) / 2;
 
     let mut angles = GuestLocal::new([0u16; 3]);
     angles[1] = halved as u16;
@@ -1866,7 +1867,7 @@ pub unsafe fn wiggler_build_extra_segments_80a707e0(actor: usize) {
     let mut x = wiggler.root_pos().x();
     let y = wiggler.root_pos().y();
     let z = wiggler.root_pos().z();
-    let direction = platform::read_u8(TABLE_8042C1A0 + (side ^ 1)) as i8 as f32;
+    let direction = crate::game::layouts::AgTblTable8042c1a0::at(TABLE_8042C1A0).item_0_u8((side ^ 1) as usize) as i8 as f32;
     let step = direction * ro_f32(STR_A_FF);
     let count = (wiggler.extra_segment_count() as u32) as i32;
 

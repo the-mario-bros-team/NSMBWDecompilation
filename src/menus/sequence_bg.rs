@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{SequenceBgRelArray};
 use crate::game::bases::*;
 use crate::game::layouts::{DSequenceBG};
 use crate::game::layouts::{SequenceBgRow4};
@@ -84,7 +85,7 @@ pub unsafe fn load_sequence_bg_layout_80640180(screen: usize) -> bool {
     if loaded != 0 {
         // observed: vtable word is at +0x7C while `this` is +0x74.
         let vtable = sequence_bg.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_18ECu32), 0);
         abi_call3!(0x800C_8FB0, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_16CCu32), 9);
         abi_call4!(
@@ -148,7 +149,7 @@ pub unsafe fn apply_sequence_bg_masks_80640240(screen: usize) {
     let mut index = 0usize;
 
     loop {
-        let texture_name = platform::read_u32(crate::platform::rel(0x807E_1970) + index * 4);
+        let texture_name = SequenceBgRelArray::at(crate::platform::rel(0x807E_1970)).unk_0(index as usize);
         if texture_name == 0 {
             break;
         }
@@ -174,7 +175,7 @@ pub unsafe fn apply_sequence_bg_masks_80640240(screen: usize) {
             name.as_mut_ptr() as u32
         );
 
-        let pane_index = platform::read_u32(crate::platform::rel(0x807C_81A4) + index * 4) as usize;
+        let pane_index = SequenceBgRelArray::at(crate::platform::rel(0x807C_81A4)).unk_0(index as usize) as usize;
         let pane = SequenceBgRow4::at(screen + pane_index * 4).unk_210() as usize;
         let material = vmethod0(pane, 0x68);
 

@@ -1,0 +1,14 @@
+{
+  "name": "ActUnk80045a10RecordArr",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    }
+  ]
+}

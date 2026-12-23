@@ -1,0 +1,13 @@
+{
+  "name": "agTbl_dat_80b71eb0_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "item_0_by8",
+      "stride": 8
+    }
+  ]
+}

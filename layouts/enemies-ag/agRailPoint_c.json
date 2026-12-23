@@ -1,0 +1,24 @@
+{
+  "name": "agRailPoint_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_10"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_12"
+    }
+  ]
+}

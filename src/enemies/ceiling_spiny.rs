@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DaEnSakasaTogezo, FBase, SakasaManager};
@@ -110,9 +111,9 @@ pub unsafe fn da_en_sakasa_togezo_initialize_state_sakasa_walk(this: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(crate::platform::rel(ANGLE_Y_BY_SIDE) + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblAngleYBySide::at(crate::platform::rel(ANGLE_Y_BY_SIDE)).item_0_u16((side) as usize)) as i16);
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_x((0x8000 as u16) as i16);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(TBL_8042B6B0 + side * 4)));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTblTbl8042b6b0::at(TBL_8042B6B0).item_0((side) as usize)));
     let zero = platform::read_u32(crate::platform::rel(FLOAT_80B3158C));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
@@ -183,7 +184,7 @@ pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_walk(this: usize) {
             } else {
                 let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
                 let mut point = crate::platform::GuestLocal::new( [
-                    crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(PROBE_X_OFFSET_BY_SIDE) + side * 4),
+                    crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::AgTblProbeXOffsetBySide::at(crate::platform::rel(PROBE_X_OFFSET_BY_SIDE)).item_0_f32((side) as usize),
                     crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(FLOAT_80B315B4)),
                     crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
                 ]);
@@ -241,7 +242,7 @@ pub unsafe fn da_en_sakasa_togezo_execute_state_sakasa_turn(this: usize) {
     let finished = call1(vmethod(this, VPTR, 0x2E4), this as u32);
     if finished != 0 {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(platform::read_u32(TBL_8042B6B0 + side * 4)));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTblTbl8042b6b0::at(TBL_8042B6B0).item_0((side) as usize)));
         switch_state(this, crate::platform::rel(STATE_SAKASA_WALK));
     }
 }
@@ -346,7 +347,7 @@ pub unsafe fn da_en_sakasa_togezo_c_class_init() -> usize {
         saka.set_unk_9c0(0);
         platform::write_u32(saka.helper_addr() as usize, WORD_8032989C as u32);
         let helper_vtable = platform::read_u32(saka.helper_addr() as usize) as usize;
-        let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
+        let helper_init = platform::read_u32(helper_vtable + vslot::EGG_EFFECT_RESET) as usize;
         call1(helper_init, saka.helper_addr());
         platform::write_u32(this + VPTR, crate::platform::rel(SAKA_VTABLE) as u32);
     }

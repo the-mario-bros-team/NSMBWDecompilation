@@ -1,0 +1,14 @@
+{
+  "name": "ActUnkCallActorPosFVtableView",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    }
+  ]
+}

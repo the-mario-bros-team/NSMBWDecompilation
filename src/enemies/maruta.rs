@@ -9,6 +9,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{FBase};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnMaruta};
 use crate::game::layouts::{RideRecord};
@@ -452,9 +453,9 @@ pub unsafe fn maruta_step_slot_partner_height_80ac0840(slot: usize) {
 /// opposite of the wave-151 trail emitter and is kept as the stream has it.
 pub unsafe fn maruta_store_target_and_angle_in_slot_80ac0750(this: usize, target: usize) {
     let holder = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(this + 4)) as usize;
-    platform::write_u32(this, platform::read_u32(target));
+    platform::write_u32(this, FBase::at(target).id());
 
-    let dy = read_f32(target + 0xB0) - DBaseActor::at(holder).pos().y();
+    let dy = DBaseActor::at(target).pos().y() - DBaseActor::at(holder).pos().y();
     let radius = ro_f32(F_32);
     let zero = ro_f32(F_0);
     let mut dx2 = radius * radius - dy * dy;

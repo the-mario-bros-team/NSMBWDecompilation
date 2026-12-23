@@ -1,0 +1,11 @@
+{
+  "name": "RecNw4rSndSeqPlayerParseNextTickTrack",
+  "fields": [
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_5"
+    }
+  ]
+}

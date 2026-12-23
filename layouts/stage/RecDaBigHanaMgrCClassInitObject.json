@@ -1,0 +1,14 @@
+{
+  "name": "RecDaBigHanaMgrCClassInitObject",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3d4",
+      "evidence": "accessed as u32 in big_hana_mgr.rs"
+    }
+  ]
+}

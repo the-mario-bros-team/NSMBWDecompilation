@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{NumberOfPeopleChangePermutationArray, NumberOfPeopleChangeSeatsArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DNumberOfPeopleChange};
@@ -21,6 +22,7 @@ use crate::game::layouts::{NumberOfPeopleHigh};
 use crate::game::layouts::{UirNumberOfPeopleChangePad};
 use crate::game::layouts::{UirNumberOfPeopleChangeObject};
 use crate::game::layouts::{NumberOfPeopleChangeRow4};
+use crate::game::layouts::{NumberOfPeopleSelected};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -1505,11 +1507,11 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
         if (number_of_people_change.unk_6c8() as i32) == 1
             && platform::read_u16(0x8042_8732) as i32 == 10
         {
-            let value = platform::read_i32(permutation + slot * 4);
+            let value = NumberOfPeopleChangePermutationArray::at(permutation).unk_0(slot as usize);
             NumberOfPeopleScreen::at(record).set_unk_6e0(value);
-            platform::write_i32(seats + slot * 4, value);
+            NumberOfPeopleChangeSeatsArray::at(seats).set_unk_0(slot as usize, value);
         }
-        let seat = platform::read_i32(seats + slot * 4) as usize;
+        let seat = NumberOfPeopleChangeSeatsArray::at(seats).unk_0(slot as usize) as usize;
         let model = NumberOfPeopleChangeRow4::at(screen + seat * 4).unk_64c() as usize;
         let icon = NumberOfPeopleModel::at(model);
         if icon.unk_261() != 0 {
@@ -1652,8 +1654,8 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x64C + 8 * step);
             let icon_2 = NumberOfPeopleModel::at(object);
-            icon_2.set_unk_220(platform::read_u32(origin + 0x44));
-            icon_2.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_2.set_unk_220(NumberOfPeopleOrigin::at(origin).unk_44());
+            icon_2.set_unk_224(NumberOfPeopleOrigin::at(origin).unk_48());
             icon_2.set_unk_228(one);
             icon_2.set_unk_25c(fifty);
 
@@ -1668,8 +1670,8 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
             let origin = ptr_at(base + 0x5DC);
             let object = ptr_at(this + 0x650 + 8 * step);
             let icon_4 = NumberOfPeopleModel::at(object);
-            icon_4.set_unk_220(platform::read_u32(origin + 0x44));
-            icon_4.set_unk_224(platform::read_u32(origin + 0x48));
+            icon_4.set_unk_220(NumberOfPeopleOrigin::at(origin).unk_44());
+            icon_4.set_unk_224(NumberOfPeopleOrigin::at(origin).unk_48());
             icon_4.set_unk_228(one);
             icon_4.set_unk_25c(fifty);
             step += 1;
@@ -1810,7 +1812,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
         }
         let selected = NumberOfPeopleChangeRow4::at(this + index * 4).unk_a4() as usize;
         maximum = if abi_call2!(0x800C_9610, selected + 0x70, 0) != 0 {
-            let record = platform::read_u32(selected + 0x1F4) as usize;
+            let record = NumberOfPeopleSelected::at(selected).unk_1f4() as usize;
             platform::read_f32(platform::read_u32(record) as usize + 8)
         } else {
             107.0f32

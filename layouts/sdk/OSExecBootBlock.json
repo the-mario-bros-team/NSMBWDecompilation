@@ -1,0 +1,10 @@
+{
+  "name": "OSExecBootBlock",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":388,"size":4,"type":"u32","name":"rom_high"},
+    {"offset":392,"size":4,"type":"u32","name":"rom_low"}
+  ]
+}

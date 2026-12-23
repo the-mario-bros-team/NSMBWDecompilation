@@ -78,7 +78,7 @@ pub unsafe fn class_init_806ee630() -> usize {
         DaCastleLudwigBlitz::at(actor).set_unk_6cd(0);
         DaCastleLudwigBlitz::at(actor).set_unk_6d0(0);
         DaCastleLudwigBlitz::at(actor).set_unk_6d4(0);
-        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_E8B8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_E8B8));
     }
     actor
 }

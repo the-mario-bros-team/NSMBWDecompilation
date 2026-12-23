@@ -51,7 +51,7 @@ pub unsafe fn d_fader_start_fade_in(value: u32) {
         platform::call2(0x8016_DCE0, scene, 1);
     }
     let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
-    platform::call1(read_u32(vtable + 0x14) as usize, scene);
+    platform::call1(read_u32(vtable + crate::game::vslot::M_FADER_BASE_FADE_IN) as usize, scene);
 }
 
 // ---------------------------------------------------------------------------
@@ -88,7 +88,7 @@ pub unsafe fn d_fader_start_fade_out(value: u32) -> u32 {
         platform::call2(0x8016_DCE0, scene, 1);
     }
     let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
-    platform::call1(read_u32(vtable + 0x18) as usize, scene)
+    platform::call1(read_u32(vtable + crate::game::vslot::M_FADER_BASE_FADE_OUT) as usize, scene)
 }
 
 // ---------------------------------------------------------------------------
@@ -125,7 +125,7 @@ pub unsafe fn d_fader_start_fade_out(value: u32) -> u32 {
 pub unsafe fn d_fader_calc() {
     let scene = read_u32(W50_G_SCENE);
     let vtable = SVtableObjectS::at(scene as usize).vtable() as usize;
-    platform::call1(read_u32(vtable + 0x1C) as usize, scene);
+    platform::call1(read_u32(vtable + crate::game::vslot::M_FADER_BASE_CALC) as usize, scene);
 }
 
 // ---------------------------------------------------------------------------

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDDvdErrDraw};
 use crate::engine::dsys::d_sys_set_black;
 use crate::game::layouts::{DDvdErr, DResetManage};
 use crate::game::worldmap::*;
@@ -70,6 +71,7 @@ pub unsafe fn d_dvd_err_draw(this: usize) {
     let mode_ptr = mode.as_mut_ptr() as u32;
     let camera_ptr = camera.as_mut_ptr() as u32;
     let text_ptr = text.as_mut_ptr() as usize;
+    let text_ptr_view = RecDDvdErrDraw::at(text_ptr);
 
     platform::call1(FUN_802BFF30, mode_ptr);
     platform::call1(FUN_802BF3D0, camera_ptr);
@@ -126,7 +128,7 @@ pub unsafe fn d_dvd_err_draw(this: usize) {
     // White text colour at `+0x00..+0x03`.
     let mut index = 0;
     while index < 4 {
-        platform::write_u8(text_ptr + index, 0xFF);
+        RecDDvdErrDraw::at(text_ptr).set_unk_0_by_1(index, 0xFF);
         index += 1;
     }
     text_writer_set_font_size(
@@ -165,7 +167,7 @@ pub unsafe fn d_dvd_err_draw(this: usize) {
     // observed: the record's `+0x18` word is the `0x80321BD8` vtable written by
     // [`text_writer_construct`]; slot `+0x18` is the `0x801072D0` float setter, which
     // stores `f1` at `+0x04`/`+0x0C` and `f2` at `+0x08`.
-    let vtable = platform::read_u32(text_ptr + 0x18) as usize;
+    let vtable = text_ptr_view.unk_18() as usize;
     let setter = platform::read_u32(vtable + 0x18) as usize;
     call_f64_f64_u32(setter, -(half_width as f64), height as f64, text_ptr as u32);
 

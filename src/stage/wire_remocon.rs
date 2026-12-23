@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaPlBase, DaWireRemocon, FBase, SWireRemoconSlotS};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaPlBase, DaWireRemocon, FBase, SFStateMgrRef, SWireRemoconSlotS};
 use crate::game::bases::*;
 
 
@@ -100,7 +100,7 @@ pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
             }
             wire_remocon.set_unk_624(velocity as u16);
             wire_remocon.set_unk_620(offset as u32);
-            platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, base.wrapping_sub(offset as i16) as u16);
+            crate::game::layouts::RecDaWireRemoconExecuteStateMoveThis::at(this as usize).set_angle( base.wrapping_sub(offset as i16) as u16);
         }
     } else if wire_remocon.unk_63c() == 0 {
         // observed: normal scroll - target from the input helper, then a ramp.
@@ -172,7 +172,7 @@ pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
             );
         }
 
-        platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, base.wrapping_sub(offset as i16) as u16);
+        crate::game::layouts::RecDaWireRemoconExecuteStateMoveThis::at(this as usize).set_angle( base.wrapping_sub(offset as i16) as u16);
         let amplitude = abi_call1!(0x802D_E514, velocity as i32 as u32) as u16 as i16;
         let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr(), this + DBaseActor::OFFSET_POS);
@@ -193,12 +193,12 @@ pub unsafe fn da_wire_remocon_execute_state_move(this: usize) {
         }
         let index = wire_remocon.unk_62e() as usize
             + wire_remocon.unk_62c() as usize * 4;
-        let step = platform::read_i32(crate::platform::rel(0x807C_E9E0) + index * 4);
+        let step = crate::game::layouts::RecDaWireRemoconExecuteStateMoveBlock::at(crate::platform::rel(0x807C_E9E0)).unk_0(index);
         offset = offset.wrapping_add(step);
         wire_remocon.set_unk_620(offset as u32);
         let next = (wire_remocon.unk_62e() + 1) & 3;
         wire_remocon.set_unk_62e(next);
-        platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, base.wrapping_sub(offset as i16) as u16);
+        crate::game::layouts::RecDaWireRemoconExecuteStateMoveThis::at(this as usize).set_angle( base.wrapping_sub(offset as i16) as u16);
         if wire_remocon.unk_62d() == 0 {
             wire_remocon.set_unk_63c(0);
             abi_call1!(crate::platform::rel(0x8075_7220), this);
@@ -298,15 +298,15 @@ pub unsafe fn wire_remocon_init_actor(actor: usize) -> u32 {
     platform::call1(0x8004_3CA0, actor as u32);
 
     let flags = FBase::at(actor).params();
-    let table_word = platform::read_i32(crate::platform::rel(0x807C_E998) + ((flags >> 6) & 0x3C) as usize);
-    let angle = platform::read_u16(crate::platform::rel(0x807C_E990) + ((flags & 0xF) * 2) as usize);
-    let table_scale = platform::read_u32(crate::platform::rel(0x807C_E998) + ((flags >> 2) & 0x3C) as usize);
+    let table_word = crate::game::layouts::RecWireRemoconInitActorBlock::at(crate::platform::rel(0x807C_E998)).unk_0(((flags >> 6) & 0x3C) as usize);
+    let angle = crate::game::layouts::RecWireRemoconInitActorBlock::at(crate::platform::rel(0x807C_E990)).unk_0_x1(((flags & 0xF) * 2) as usize);
+    let table_scale = crate::game::layouts::RecWireRemoconInitActorBlock::at(crate::platform::rel(0x807C_E998)).unk_0_x1_u32_arr(((flags >> 2) & 0x3C) as usize);
 
     wire_remocon.set_unk_610(flags & 0xF);
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, angle);
+    crate::game::layouts::RecWireRemoconInitActorActor::at(actor as usize).set_angle( angle);
     wire_remocon.set_unk_614(angle);
     wire_remocon.set_unk_618(table_scale);
-    platform::write_i32(actor + DaWireRemocon::OFFSET_UNK_61C, table_word.wrapping_neg());
+    crate::game::layouts::RecWireRemoconInitActorActor::at(actor as usize).set_unk_61c( table_word.wrapping_neg());
 
     crate::platform::in_frame(crate::platform::rel(0x8075_6C70u32), || wire_remocon_load_model(actor));
     wire_remocon.set_unk_63d(0xFF);
@@ -343,8 +343,8 @@ pub unsafe fn wire_remocon_init_actor(actor: usize) -> u32 {
     wire_remocon.set_unk_434(0);
     wire_remocon.set_unk_43c(1);
 
-    let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
-    let slot = platform::read_u32(state as usize + 0x18);
+    let state = crate::game::layouts::RecWireRemoconInitActorActor::at(actor as usize).state_mgr();
+    let slot = SFStateMgrRef::at(state as usize).unk_18();
     abi_call2!(slot as usize, actor + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8083_2280u32));
     1
 }
@@ -373,8 +373,8 @@ pub unsafe fn wire_remocon_init_actor(actor: usize) -> u32 {
 /// # Confidence
 /// high - the virtual slot and all three teardown calls are explicit.
 pub unsafe fn remo_kanaami_release(actor: usize) -> u32 {
-    let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
-    let slot = platform::read_u32(state as usize + 0x10);
+    let state = crate::game::layouts::RecRemoKanaamiReleaseActor::at(actor as usize).state_mgr();
+    let slot = SFStateMgrRef::at(state as usize).unk_10();
     abi_call1!(slot as usize, actor + DActorState::OFFSET_STATE_MGR);
     crate::platform::in_frame(crate::platform::rel(0x8075_6E90u32), || wire_remocon_update_rider_anim(actor));
     abi_call1!(0x8007_FDA0, actor + DaWireRemocon::OFFSET_UNK_524);
@@ -493,7 +493,7 @@ pub unsafe fn wire_remocon_load_model(actor: usize) {
     );
 
     let model_vtable = wire_remocon.unk_47c();
-    let slot = platform::read_u32(model_vtable as usize + 0x18);
+    let slot = platform::read_u32(model_vtable as usize + crate::game::vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE);
     abi_call2!(slot as usize, actor + DaWireRemocon::OFFSET_UNK_47C, actor + DaWireRemocon::OFFSET_UNK_4F8);
     call_f32_u32x2(
         0x8016_6EF0,
@@ -534,8 +534,8 @@ pub unsafe fn wire_remocon_load_model(actor: usize) {
 /// high - the effect name, position words and arguments are explicit.
 pub unsafe fn wire_remocon_spawn_burst_effect(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_u32(actor + DBaseActor::OFFSET_POS),
-        platform::read_u32(actor + DBaseActor::OFFSET_POS + 4),
+        crate::game::layouts::RecWireRemoconSpawnBurstEffectActor::at(actor as usize).pos(),
+        crate::game::layouts::RecWireRemoconSpawnBurstEffectActor::at(actor as usize).unk_b0(),
         platform::read_u32(crate::platform::rel(0x807C_E9C8)),
     ]);
     abi_call5!(
@@ -602,7 +602,7 @@ pub unsafe fn wire_remocon_update_rider_anim(actor: usize) {
         }
     }
 
-    if platform::read_i32(actor + DaWireRemocon::OFFSET_UNK_634) != 2 {
+    if crate::game::layouts::RecWireRemoconUpdateRiderAnimActor::at(actor as usize).unk_634() != 2 {
         // observed: unsigned-to-double conversion, then a single-precision
         // animation rate.
         let bits = 0x4330_0000_0000_0000u64 | (count as u64 ^ 0x8000_0000u64);
@@ -612,13 +612,13 @@ pub unsafe fn wire_remocon_update_rider_anim(actor: usize) {
 
     wire_remocon.set_unk_638(count as u8);
 
-    if platform::read_i32(actor + DaWireRemocon::OFFSET_UNK_634) != 0 {
+    if crate::game::layouts::RecWireRemoconUpdateRiderAnimActor::at(actor as usize).unk_634() != 0 {
         let model_vtable = wire_remocon.unk_47c();
-        let slot = platform::read_u32(model_vtable as usize + 0x1C);
+        let slot = platform::read_u32(model_vtable as usize + crate::game::vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND);
         abi_call1!(slot as usize, actor + DaWireRemocon::OFFSET_UNK_47C);
 
         if abi_call1!(0x8016_9020, actor + DaWireRemocon::OFFSET_UNK_4BC) != 0 {
-            if platform::read_i32(actor + DaWireRemocon::OFFSET_UNK_634) == 2 {
+            if crate::game::layouts::RecWireRemoconUpdateRiderAnimActor::at(actor as usize).unk_634() == 2 {
                 call_f32_u32x2(
                     0x8016_6EF0,
                     platform::read_f32(crate::platform::rel(0x807C_E9B8)),
@@ -667,7 +667,7 @@ pub unsafe fn wire_remocon_start_interaction(actor: usize, player: i8) -> u32 {
 
     if wire_remocon.unk_630() == 0 {
         if player != -1 {
-            platform::write_u32(actor + DaWireRemocon::OFFSET_UNK_608, 0);
+            crate::game::layouts::RecWireRemoconStartInteractionActor::at(actor as usize).set_unk_608( 0);
             abi_call3!(0x800B_3750, player as i32 as u32, 0xE, 0x3C);
             wire_remocon.set_unk_60c(0);
             let sound_context = abi_call1!(0x8006_9530, player as i32 as u32);
@@ -952,7 +952,7 @@ pub unsafe fn wire_remocon_build_availability_mask(this: usize, out: usize) -> u
     let mut flags = 0u8;
     for slot in 0..4u32 {
         if abi_call2!(0x8008_0490, this + DaWireRemocon::OFFSET_UNK_524, slot) != 0 {
-            flags |= platform::read_u8(crate::platform::rel(0x807C_E9D0) + slot as usize);
+            flags |= crate::game::layouts::RecWireRemoconBuildAvailabilityMaskBlock::at(crate::platform::rel(0x807C_E9D0)).unk_0(slot as usize);
         }
     }
 

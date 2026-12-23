@@ -111,7 +111,7 @@ pub unsafe fn execute_state_move_80701390(player: usize) {
         }
 
         if DaNextGotoBlockPlayer::at(player).unk_413() == 0 {
-            if platform::read_u32(player + slot * 4 + 0x3E0) != 0 {
+            if crate::game::layouts::DaNextGotoBlockPlayer::at(player).arr_3e0(slot) != 0 {
                 let handle = abi_call1!(0x8005_FB90, slot as u32) as usize;
                 if handle != 0 {
                     abi_call4!(

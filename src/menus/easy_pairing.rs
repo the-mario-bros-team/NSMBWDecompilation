@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{EasyPairingRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DEasyPairing};
@@ -291,7 +292,7 @@ pub unsafe fn load_easy_pairing_layout_80612ec0(this: usize) -> u32 {
         // observed: the layout interface is read from `+0x78`, while the callee
         // receiver is `+0x70`; 0x807D5724 is "easyPairing_11.brlyt".
         let vtable = easy_pairing.layout().sub_vtable() as usize;
-        let function = platform::read_u32(vtable + 0x14) as usize;
+        let function = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(function, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5724u32), 0);
         // observed: 0x807D5540 is the `easyPairing_11_inWindow.brlan` slot.
         abi_call3!(0x800C_8FB0, this + DEasyPairing::OFFSET_LAYOUT, crate::platform::rel(0x807D_5540u32), 4);
@@ -792,7 +793,7 @@ pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
 pub unsafe fn start_pairing_arrow_slot_80613290(this: usize, slot: u32) {
     let easy_pairing = DEasyPairing::at(this);
     // observed: `_savegpr`/`_restgpr` thunks are compiler helpers and are omitted.
-    let new_index = platform::read_u32(crate::platform::rel(0x807C_6AB8) + slot as usize * 4);
+    let new_index = EasyPairingRelArray::at(crate::platform::rel(0x807C_6AB8)).unk_0(slot as usize);
     let mut value = platform::read_f32(crate::platform::rel(0x807C_6AC8));
     for index in 0..4usize {
         let current = EasyPairingRow4::at(this + index * 4).unk_29c();

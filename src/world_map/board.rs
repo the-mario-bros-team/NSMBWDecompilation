@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDaWmBoardCreateModelNode;
+use crate::game::layouts::RecUpdateBoardFrameDescriptor;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::Rec8075c550Target;
 use crate::game::layouts::Rec8075c550Slots;
@@ -338,7 +340,7 @@ pub unsafe fn da_wm_board_create_model(board: usize) {
         );
         let node = abi_call2!(RES_MDL_GET_RES_NODE, (model.as_mut_ptr() as *mut u32) as u32, name.as_ptr() as u32);
         if node != 0 {
-            let value = platform::read_u32(node as usize + 0xC);
+            let value = RecDaWmBoardCreateModelNode::at(node as usize).unk_c();
             if i as u32 == active {
                 abi_call3!(D3D_SET_NODE_VISIBILITY, board + 0x1AC, value, 1);
             } else {
@@ -420,8 +422,8 @@ pub unsafe fn update_board_frame_8075c550(this: usize) -> u32 {
         // (record 0 is `{0, -1, 0x8075_CA50}`, a `blr` stub).
         let descriptor = crate::platform::rel(0x807C_EC20) + board.unk_1e8() as usize * 12;
         let target = this.wrapping_add(platform::read_u32(descriptor) as usize);
-        let index = platform::read_u32(descriptor + 4) as i32;
-        let table = platform::read_u32(descriptor + 8) as usize;
+        let index = RecUpdateBoardFrameDescriptor::at(descriptor).unk_4() as i32;
+        let table = RecUpdateBoardFrameDescriptor::at(descriptor).unk_8() as usize;
         let function = if index < 0 {
             table
         } else {

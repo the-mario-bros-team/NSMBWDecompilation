@@ -382,6 +382,13 @@
       "name": "unk_165"
     },
     {
+      "offset": 357,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_165",
+      "stride": 56
+    },
+    {
       "offset": 1212,
       "size": 4,
       "type": "u32",

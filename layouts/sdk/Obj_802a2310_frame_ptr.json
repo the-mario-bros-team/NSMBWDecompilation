@@ -1,0 +1,15 @@
+{
+  "name": "Obj_802a2310_frame_ptr",
+  "base": null,
+  "size": 92,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_58_by_1",
+      "stride": 1
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "RecBeltNeedleProbeCardinalOffsetsBlock",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 8,
+      "type": "f32",
+      "name": "unk_0",
+      "evidence": "accessed as f32 in belt_needle.rs",
+      "stride": 8
+    },
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u32",
+      "name": "unk_0_x1",
+      "evidence": "accessed as u32 in belt_needle.rs",
+      "stride": 1
+    },
+    {
+      "offset": 4,
+      "size": 8,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in belt_needle.rs",
+      "stride": 8
+    }
+  ]
+}

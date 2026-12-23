@@ -1,0 +1,21 @@
+{
+  "name": "RecDaWaterXinfinitMoveExecuteStateSwitchMoveThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_358",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    },
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "u32",
+      "name": "state_mgr",
+      "evidence": "accessed as u32 in water_xinfinit_move.rs"
+    }
+  ]
+}

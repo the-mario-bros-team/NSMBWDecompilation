@@ -767,7 +767,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_attack(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
-    let clip = platform::read_u32(rel(TBL_THROW) + side * 4) as usize;
+    let clip = crate::game::layouts::AgTblTblThrow::at(rel(TBL_THROW)).item_0((side) as usize) as usize;
 
     // observed: `4503601774854148.0 - 0x80B2DCC0`, where the subtrahend is the
     // 2^52 + 2^31 integer bias, i.e. exactly 4.0.
@@ -832,7 +832,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_jump_attack(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
-    let clip = platform::read_u32(rel(TBL_JUMP_THROW) + side * 4) as usize;
+    let clip = crate::game::layouts::AgTblTblJumpThrow::at(rel(TBL_JUMP_THROW)).item_0((side) as usize) as usize;
 
     // observed: `4503601774854144.0 - 0x80B2DCC0` is exactly 0.0.
     platform::in_frame(rel(0x80A7_4570u32), || sledge_bro_play_clip_with_blend_80a74570(0.0, actor, clip, 1));
@@ -1808,7 +1808,7 @@ pub unsafe fn sledge_bro_start_quake_on_grounded_players_80a740a0(actor: usize) 
     let act = DActor::at(actor);
     let mut slot = 0usize;
     while slot < 4 {
-        platform::write_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS, 0);
+        crate::game::layouts::DaEnHimanBros::at(actor).set_quake_slots_at_u8(slot as usize, 0);
 
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
         let player_act = DActor::at(player as usize);
@@ -1818,7 +1818,7 @@ pub unsafe fn sledge_bro_start_quake_on_grounded_players_80a740a0(actor: usize) 
         {
             call2(D_AC_PY_START_QUAKE_ACTION, player as u32, 0);
             bros.set_player_latch_timer(0x78);
-            platform::write_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS, 1);
+            crate::game::layouts::DaEnHimanBros::at(actor).set_quake_slots_at_u8(slot as usize, 1);
         }
 
         slot += 1;
@@ -1848,7 +1848,7 @@ pub unsafe fn sledge_bro_end_quake_on_latched_players_80a74140(actor: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
-        if player != 0 && platform::read_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS) != 0 {
+        if player != 0 && crate::game::layouts::DaEnHimanBros::at(actor).quake_slots_at_u8(slot as usize) != 0 {
             // inferred: the fetched player is the only candidate receiver.
             call1(D_AC_PY_END_QUAKE_ACTION, player);
         }

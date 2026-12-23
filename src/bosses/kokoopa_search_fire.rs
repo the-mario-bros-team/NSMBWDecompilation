@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec806b9420Entry, Rec806b9420Record, RecResultOf80162590KokoopaSearchFire, RecResultOf8023b200KokoopaSearchFire};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaKokoopaSearchFire};
 use crate::game::bases::*;
@@ -459,7 +460,7 @@ pub unsafe fn execute_state_checking_parent_806b9170(actor: usize) -> u32 {
     let player_count = if player == 0 {
         0
     } else {
-        platform::read_i32(platform::read_u32(player + 0x5F8) as usize + 4)
+        platform::read_i32(RecResultOf80162590KokoopaSearchFire::at(player).unk_5f8() as usize + 4)
     };
     if player_count < 1 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C700));
@@ -563,7 +564,7 @@ pub unsafe fn snapshot_model_transform_806b93b0(actor: usize) {
     let value = if node == 0 {
         0
     } else {
-        platform::read_u32(node as usize + 0xC)
+        RecResultOf8023b200KokoopaSearchFire::at(node as usize).unk_c()
     };
 
     // 60-byte transform scratch block.
@@ -604,16 +605,16 @@ pub unsafe fn snapshot_model_transform_806b93b0(actor: usize) {
 /// # Confidence
 /// high - both branches and the bit mask are explicit.
 pub unsafe fn handle_collision_806b9420(record: usize, entry: usize) {
-    let other = platform::read_u32(entry + 4) as usize;
-    let owner = platform::read_u32(record + 4) as usize;
+    let other = Rec806b9420Entry::at(entry).unk_4() as usize;
+    let owner = Rec806b9420Record::at(record).unk_4() as usize;
 
     if DActor::at(other).kind() == 1 {
         let function = actor_method(other, 0x3F4);
         abi_call3!(function, other, owner, 0);
         vmethod1(owner + 0x394, 0x18, crate::platform::rel(0x8082_C6C0));
-        platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
-    } else if DActor::at(other).kind() != 3 && platform::read_u8(entry + 0x2D) == 2 {
-        platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
+        Rec806b9420Record::at(record).set_unk_a1(Rec806b9420Record::at(record).unk_a1() | 2);
+    } else if DActor::at(other).kind() != 3 && Rec806b9420Entry::at(entry).unk_2d() == 2 {
+        Rec806b9420Record::at(record).set_unk_a1(Rec806b9420Record::at(record).unk_a1() | 2);
         platform::in_frame(crate::platform::rel(0x806B_9580u32), || play_burst_and_retire_806b9580(owner));
     }
 }

@@ -492,7 +492,7 @@ unsafe fn n_800077a0(
     })
 }
 
-/// `untabled init_textures_and_nodes_80007bc0` (`0x80007bc0`).
+/// `untabled init_nodes_and_scene_sub_objects_80007bc0` (`0x80007bc0`).
 unsafe fn n_80007bc0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -500,11 +500,11 @@ unsafe fn n_80007bc0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::init_textures_and_nodes_80007bc0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
+        nsmbw::subsystems::r80005_80014::init_nodes_and_scene_sub_objects_80007bc0(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
     })
 }
 
-/// `untabled init_textures_and_nodes_80008a70` (`0x80008a70`).
+/// `untabled init_nodes_and_colour_arrays_80008a70` (`0x80008a70`).
 unsafe fn n_80008a70(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -512,11 +512,11 @@ unsafe fn n_80008a70(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::init_textures_and_nodes_80008a70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
+        nsmbw::subsystems::r80005_80014::init_nodes_and_colour_arrays_80008a70(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
     })
 }
 
-/// `untabled init_textures_and_nodes_80009220` (`0x80009220`).
+/// `untabled init_nodes_and_colour_arrays_80009220` (`0x80009220`).
 unsafe fn n_80009220(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -524,7 +524,7 @@ unsafe fn n_80009220(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::init_textures_and_nodes_80009220(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
+        nsmbw::subsystems::r80005_80014::init_nodes_and_colour_arrays_80009220(gprs[3] as usize, gprs[4] as usize, gprs[5] as usize, gprs[6] as usize, gprs[7] as i32, gprs[8] as u32, gprs[9] as u32) as u32
     })
 }
 
@@ -540,7 +540,7 @@ unsafe fn n_8000d500(
     })
 }
 
-/// `untabled draw_textured_quad_8000ab50` (`0x8000ab50`).
+/// `untabled draw_four_textured_quads_8000ab50` (`0x8000ab50`).
 unsafe fn n_8000ab50(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -548,7 +548,7 @@ unsafe fn n_8000ab50(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80005_80014::draw_textured_quad_8000ab50(gprs[3] as usize);
+        nsmbw::subsystems::r80005_80014::draw_four_textured_quads_8000ab50(gprs[3] as usize);
         0
     })
 }
@@ -30043,7 +30043,7 @@ unsafe fn n_802bad00(
     })
 }
 
-/// `untabled flip_framebuffer_after_period_802badf0` (`0x802badf0`).
+/// `untabled toggle_video_black_after_period_802badf0` (`0x802badf0`).
 unsafe fn n_802badf0(
     runtime: &mut (dyn GuestRuntime + 'static),
     gprs: &[u32; 32],
@@ -30051,7 +30051,7 @@ unsafe fn n_802badf0(
 ) -> u32 {
     let _ = (gprs, fprs);
     nsmbw::platform::with_guest_runtime(runtime, || {
-        nsmbw::subsystems::r80260_802ed::flip_framebuffer_after_period_802badf0(gprs[3] as u32);
+        nsmbw::subsystems::r80260_802ed::toggle_video_black_after_period_802badf0(gprs[3] as u32);
         0
     })
 }

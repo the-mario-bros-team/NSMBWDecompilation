@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatW59PathTemplate, RecLytBaseAnimePlayFlags, RecLytBaseAnimeResRegisterIds, RecLytBaseGroupRegisterIds, RecLytBaseGroupRegisterIndices, RecLytBaseIsAllAnimeGroupActive};
 use crate::game::layouts::{LytBase, LytPane, LytTextBox, M2dAnmGroup, M2dFrameCtrl};
 use crate::game::stage::*;
 
@@ -183,7 +184,7 @@ pub unsafe fn lyt_base_find_text_box(this: usize, arg: u32) -> usize {
 pub unsafe fn lyt_base_alloc_string_buffer(_this: usize, node: usize) {
     if node != 0 {
         let vtable = read_u32(node) as usize;
-        let mut cursor = platform::call1(read_u32(vtable + 0xC) as usize, node as u32) as usize;
+        let mut cursor = platform::call1(read_u32(vtable + crate::game::vslot::NW4R_LYT_PANE_GET_RUNTIME_TYPE_INFO) as usize, node as u32) as usize;
         let mut member = false;
         while cursor != 0 {
             if cursor == W59_NODE_KIND_A {
@@ -195,11 +196,11 @@ pub unsafe fn lyt_base_alloc_string_buffer(_this: usize, node: usize) {
         if member {
             let state = LytTextBox::at(node).text_buffer() as usize;
             let vtable = read_u32(node) as usize;
-            platform::call2(read_u32(vtable + 0x74) as usize, node as u32, 0x1FF);
+            platform::call2(read_u32(vtable + crate::game::vslot::NW4R_LYT_TEXT_BOX_ALLOC_STRING_BUFFER) as usize, node as u32, 0x1FF);
             if state != 0 {
                 let vtable = read_u32(node) as usize;
                 platform::call3(
-                    read_u32(vtable + 0x7C) as usize,
+                    read_u32(vtable + crate::game::vslot::NW4R_LYT_TEXT_BOX_SET_STRING_2) as usize,
                     node as u32,
                     state as u32,
                     0,
@@ -272,7 +273,7 @@ pub unsafe fn lyt_base_read_resource_ex(this: usize, name: u32, mode: u32, alter
     } else {
         let mut i = 0usize;
         while i < 100 {
-            leaf[i] = read_u8(W59_PATH_TEMPLATE + 4 + i);
+            leaf[i] = DatW59PathTemplate::at(W59_PATH_TEMPLATE).unk_4_by_1(i);
             i += 1;
         }
         platform::call3(W59_STRNCAT, leaf_ptr as u32, name, 99);
@@ -581,7 +582,7 @@ pub unsafe fn lyt_base_anime_res_register(this: usize, ids: usize, count: i32) {
         platform::call5(
             W59_RECORD_LOAD,
             table.wrapping_add(offset as u32),
-            read_u32(ids + i as usize * 4),
+            RecLytBaseAnimeResRegisterIds::at(ids).unk_0_by_4(i as usize),
             accessor,
             lyt.layout_addr(),
             1,
@@ -649,12 +650,12 @@ pub unsafe fn lyt_base_group_register(this: usize, ids: usize, indices: usize, c
     let mut i = 0i32;
     let mut offset = 0usize;
     while i < count {
-        let source = channels.wrapping_add(read_u32(indices + i as usize * 4).wrapping_mul(0x1C));
+        let source = channels.wrapping_add(RecLytBaseGroupRegisterIndices::at(indices).unk_0_by_4(i as usize).wrapping_mul(0x1C));
         platform::call3(
             W59_DESCRIPTOR_BIND,
             table.wrapping_add(offset as u32),
             source,
-            read_u32(ids + i as usize * 4),
+            RecLytBaseGroupRegisterIds::at(ids).unk_0_by_4(i as usize),
         );
         offset += 0x28;
         i += 1;
@@ -974,7 +975,7 @@ pub unsafe fn lyt_base_anime_play(this: usize) {
     let mut offset = 0usize;
     while index < count {
         let flags = lyt.group_active() as usize;
-        if read_u8(flags + index as usize) != 0 {
+        if RecLytBaseAnimePlayFlags::at(flags).unk_0_by_1(index as usize) != 0 {
             let table = lyt.groups() as usize;
             let record = table.wrapping_add(offset);
             let channel = M2dAnmGroup::at(record).frame_ctrl() as usize;
@@ -1061,7 +1062,7 @@ pub unsafe fn lyt_base_is_all_anime(this: usize) -> u32 {
     let mut remaining = lyt.group_count();
     let mut index = 0i32;
     while remaining > 0 {
-        if read_u8(lyt.group_active() as usize + index as usize) != 0 {
+        if RecLytBaseIsAllAnimeGroupActive::at(lyt.group_active() as usize).unk_0_by_1(index as usize) != 0 {
             return 1;
         }
         index += 1;

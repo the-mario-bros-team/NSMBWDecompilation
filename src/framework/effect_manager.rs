@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatW31EffectPool};
+use crate::game::layouts::{RecEffectManagerDraw, RecEffectManagerDrawDbase};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
 use crate::game::stage::*;
 
@@ -51,7 +53,7 @@ pub unsafe fn stage_effect_pool_init(heap: usize, r10: u32) {
             if entry != 0 {
                 handle = platform::call3(0x802D_A310, entry as u32, 0, 0);
             }
-            write_u32(W31_EFFECT_POOL + index * 4, handle);
+            DatW31EffectPool::at(W31_EFFECT_POOL).set_unk_0_by_4(index, handle);
             index += 1;
         }
         platform::call2(0x8016_DA50, W31_SLOT_COINKIRA as u32, W31_NAME_COINKIRA as u32);
@@ -724,33 +726,34 @@ pub unsafe fn effect_manager_draw(pane: u32, mode: u32) {
     // original frame offsets relative to it.
     let mut record = crate::platform::GuestLocal::new( [0u8; 0xA8]);
     let base = record.as_mut_ptr() as usize;
+    let base_view = RecEffectManagerDraw::at(base);
     platform::call1(W113_CALL_801C04D0, base as u32);
     platform::call1(W113_CALL_801C04D0, (base + 0x30) as u32);
 
     let top = read_u32(W113_W_6F18);
     let bottom = read_u32(W113_W_6F14);
-    write_u32(base + 0x74, top);
-    write_u32(base + 0x78, bottom);
-    write_u8(base + 0x60, 0);
-    write_u32(base + 0x64, 0);
-    write_u32(base + 0x68, 0);
-    write_u8(base + 0x6C, 1);
-    write_u32(base + 0x70, 0);
+    base_view.set_unk_74(top);
+    base_view.set_unk_78(bottom);
+    base_view.set_unk_60(0);
+    base_view.set_unk_64(0);
+    base_view.set_unk_68(0);
+    base_view.set_unk_6c(1);
+    base_view.set_unk_70(0);
     // observed: the eight byte stores spell two RGBA colours, white then black.
-    write_u8(base + 0x9A, 0xFF);
-    write_u8(base + 0x99, 0xFF);
-    write_u8(base + 0x98, 0xFF);
-    write_u8(base + 0x9B, 0xFF);
-    write_u8(base + 0x9E, 0);
-    write_u8(base + 0x9D, 0);
-    write_u8(base + 0x9C, 0);
-    write_u8(base + 0x9F, 0xFF);
-    write_u32(base + 0x7C, top);
-    write_u32(base + 0x80, bottom);
-    write_u32(base + 0x88, top);
-    write_u32(base + 0x8C, top);
-    write_u32(base + 0x90, top);
-    write_u32(base + 0x94, top);
+    base_view.set_unk_9a(0xFF);
+    base_view.set_unk_99(0xFF);
+    base_view.set_unk_98(0xFF);
+    base_view.set_unk_9b(0xFF);
+    base_view.set_unk_9e(0);
+    base_view.set_unk_9d(0);
+    base_view.set_unk_9c(0);
+    base_view.set_unk_9f(0xFF);
+    base_view.set_unk_7c(top);
+    base_view.set_unk_80(bottom);
+    base_view.set_unk_88(top);
+    base_view.set_unk_8c(top);
+    base_view.set_unk_90(top);
+    base_view.set_unk_94(top);
 
     // observed: `local_218 = FUN_80164b30();` - sampled for every mode, and
     // `0x802540b0` reads the object pointer out of the word it is stored in.
@@ -834,18 +837,19 @@ pub unsafe fn effect_manager_draw(pane: u32, mode: u32) {
             } else {
                 let mut draw = crate::platform::GuestLocal::new( [0u8; 0x38]);
                 let dbase = draw.as_mut_ptr() as usize;
+                let dbase_view = RecEffectManagerDrawDbase::at(dbase);
                 platform::call1(W113_CALL_802D0CC0, dbase as u32);
-                write_u32(dbase, 0);
-                if read_u32(dbase + 4) != 0 {
-                    write_u32(dbase + 4, 0);
-                    write_u16(dbase + 0x34, read_u16(dbase + 0x34) | 1);
+                dbase_view.set_unk_0(0);
+                if dbase_view.unk_4() != 0 {
+                    dbase_view.set_unk_4(0);
+                    dbase_view.set_unk_34(dbase_view.unk_34() | 1);
                 }
                 let scale = read_f32(W113_F_6EF4) as f64;
-                write_f32(dbase + 8, (scale * x_extent) as f32);
-                write_u32(dbase + 0x18, read_u32(W113_W_6EFC));
-                write_f32(dbase + 0x0C, (scale * y_extent) as f32);
-                write_u32(dbase + 0x1C, read_u32(W113_W_6EF8));
-                write_u16(dbase + 0x34, read_u16(dbase + 0x34) | 1);
+                dbase_view.set_unk_8((scale * x_extent) as f32);
+                dbase_view.set_unk_18(read_u32(W113_W_6EFC));
+                dbase_view.set_unk_c((scale * y_extent) as f32);
+                dbase_view.set_unk_1c(read_u32(W113_W_6EF8));
+                dbase_view.set_unk_34(dbase_view.unk_34() | 1);
                 platform::call1(W113_CALL_802D0F40, dbase as u32);
             }
             if mode == 3 {

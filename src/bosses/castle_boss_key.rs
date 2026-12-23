@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8066bea0Target};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaCastleBossKey};
 use crate::bosses::boss::actor_method;
@@ -724,8 +725,8 @@ pub unsafe fn hand_key_to_target_8066bea0(sender: usize, other: usize) {
 
     let target = object_method(0x8042_9D40, 0x18);
     if target != 0 {
-        platform::write_u32(target + 0x454, 1);
-        platform::write_u32(target + 0x458, target_word);
+        Rec8066bea0Target::at(target).set_unk_454(1);
+        Rec8066bea0Target::at(target).set_unk_458(target_word);
         abi_call2!(crate::platform::rel(0x8066_C090), actor, target_word);
         abi_call2!(0x8005_6C70, target_word, 0x56);
     }

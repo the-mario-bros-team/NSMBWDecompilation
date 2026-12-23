@@ -8,6 +8,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ResetTableArray};
 use crate::game::worldmap::*;
 use crate::game_data::nand_thread::{ERROR_CORRUPT, ERROR_FATAL};
 use crate::game::layouts::{DHbmManage, DNandThread, DResetManage, GXRenderModeObj};
@@ -793,7 +794,7 @@ pub unsafe fn manage_motor_cancel_on(_this: usize) {
     let mut i = 0usize;
     while i < 4 {
         let table = platform::read_u32(SDA_5658_ARRAY) as usize;
-        let entry = platform::read_u32(table + i * 4 + 4);
+        let entry = ResetTableArray::at(table).unk_4(i as usize);
         platform::call1(FUN_800DC9A0, entry);
         i += 1;
     }

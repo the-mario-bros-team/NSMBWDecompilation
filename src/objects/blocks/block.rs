@@ -263,7 +263,7 @@ pub unsafe fn create_sub_item(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(EN116_DAT_80B2B678) + side * 4)).to_bits(),
+        (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::En116Dat80b2b678Record::at(crate::platform::rel(EN116_DAT_80B2B678)).entry(side)).to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B680))).to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
     ]);
@@ -301,7 +301,7 @@ pub unsafe fn spawn_side_actor_80a1cf30(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     // observed: `r1 + 8`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(EN116_DAT_80B2B688) + side * 4)).to_bits(),
+        (crate::game::layouts::DBaseActor::at(this as usize).pos().x() + crate::game::layouts::En116Dat80b2b688Record::at(crate::platform::rel(EN116_DAT_80B2B688)).entry(side)).to_bits(),
         (crate::game::layouts::DBaseActor::at(this as usize).pos().y() + read_f32(crate::platform::rel(EN116_DAT_80B2B680))).to_bits(),
         crate::game::layouts::DBaseActor::at(this as usize).pos().z().to_bits(),
     ]);
@@ -406,7 +406,7 @@ pub unsafe fn set_block_tile_80a1cfe0(this: usize) {
         y & 0xFFFF,
         0,
         // `lhzx`: a table of halfwords.
-        platform::read_u16(crate::platform::rel(EN116_DAT_80B2B690) + selector as usize * 2) as u32,
+        crate::game::layouts::En116Dat80b2b690Record::at(crate::platform::rel(EN116_DAT_80B2B690)).entry(selector as usize) as u32,
     );
 }
 
@@ -605,7 +605,7 @@ pub unsafe fn call_80a1cfe0_and_delete_request_80a1d4f0(this: usize) {
 pub unsafe fn initialize_state_egg_move(this: usize) {
     DaEnBlock::at(this).set_base_y(crate::game::layouts::DBaseActor::at(this as usize).pos().y());
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let lift = read_f32(crate::platform::rel(EN116_DAT_80B2B6B0) + side * 4);
+    let lift = crate::game::layouts::En116Dat80b2b6b0Record::at(crate::platform::rel(EN116_DAT_80B2B6B0)).entry(side);
     DaEnBlock::at(this).set_working_angle(0);
     DaEnBlock::at(this).set_swing_angle(0);
     DaEnBlock::at(this).set_base_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + lift);

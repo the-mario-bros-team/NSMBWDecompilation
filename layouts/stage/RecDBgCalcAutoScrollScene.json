@@ -1,0 +1,49 @@
+{
+  "name": "RecDBgCalcAutoScrollScene",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 589432,
+      "size": 4,
+      "type": "f32",
+      "name": "screen_width",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589436,
+      "size": 4,
+      "type": "f32",
+      "name": "screen_height",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589996,
+      "size": 4,
+      "type": "f32",
+      "name": "auto_scroll_x",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 590000,
+      "size": 4,
+      "type": "f32",
+      "name": "auto_scroll_y",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 590060,
+      "size": 4,
+      "type": "u32",
+      "name": "auto_scroll_point",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 590064,
+      "size": 4,
+      "type": "u32",
+      "name": "auto_scroll_section",
+      "evidence": "accessed as u32 in bg.rs"
+    }
+  ]
+}

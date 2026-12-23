@@ -1,0 +1,28 @@
+{
+  "name": "RecNw4rG3dChrAnmResultGetRotTransOut",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c",
+      "evidence": "accessed as u32 in os.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c",
+      "evidence": "accessed as u32 in os.rs"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "evidence": "accessed as u32 in os.rs"
+    }
+  ]
+}

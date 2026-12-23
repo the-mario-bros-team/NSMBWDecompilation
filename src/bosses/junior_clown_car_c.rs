@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Rec8069ea30Interface, Rec806a13c0Current, RecJuniorClownCarCSlot2dc};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnJrClownBase, DaJrClownC};
 use crate::bosses::boss::actor_method;
@@ -325,7 +327,7 @@ pub unsafe fn count_live_0x130_actors_8069e370() -> u32 {
 /// are `// unknown:` role-wise (`+0xD7C` is clearly a cap).
 pub unsafe fn check_can_spawn_0x130_8069e3d0(actor: usize) -> u32 {
     let holder = abi_call1!(actor_method(actor, 0x2DC), actor) as usize;
-    let interface = platform::read_u32(holder + 0x5F8) as usize;
+    let interface = RecJuniorClownCarCSlot2dc::at(holder).unk_5f8() as usize;
     let idle = abi_call1!(object_method(interface, 0x0C), interface);
 
     if idle == 0 && DaJrClownC::at(actor).unk_d94() > 0 {
@@ -369,7 +371,7 @@ pub unsafe fn select_state_2_or_3_8069e6c0(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + DaJrClownC::OFFSET_VPTR) as usize;
     if abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) != 0 {
         let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
-        let interface = platform::read_u32(holder + 0x5F8) as usize;
+        let interface = RecJuniorClownCarCSlot2dc::at(holder).unk_5f8() as usize;
         if abi_call1!(object_method(interface, 0x14), interface) != 0 {
             return 3;
         }
@@ -440,7 +442,7 @@ pub unsafe fn set_target_near_nearby_actor_8069e880(actor: usize) {
     DActor::at(actor as usize).set_facing(flag as u8);
 
     let holder = abi_call1!(actor_method(actor, 0x2DC), actor) as usize;
-    platform::write_u8(holder + 0x348, flag as u8);
+    RecJuniorClownCarCSlot2dc::at(holder).set_unk_348(flag as u8);
 }
 
 /// Copies a three-point transform out of the model and spawns an `0x130` actor.
@@ -481,7 +483,7 @@ pub unsafe fn spawn_0x130_actor_8069e9b0(actor: usize) {
     );
 
     let holder = abi_call1!(actor_method(actor, 0x2DC), actor) as usize;
-    let interface = platform::read_u32(holder + 0x5F8) as usize;
+    let interface = RecJuniorClownCarCSlot2dc::at(holder).unk_5f8() as usize;
     let flags = abi_call1!(object_method(interface, 0x14), interface);
 
     // unknown: 0x80064680 is the actor factory; 0x130 is the spawned kind.
@@ -527,7 +529,7 @@ pub unsafe fn spawn_0x130_actor_8069e9b0(actor: usize) {
 pub unsafe fn switch_state_on_name_match_8069ea30(actor: usize, value: u32) -> bool {
     let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let holder = abi_call1!(
-        platform::read_u32(interface + 0x28) as usize,
+        Rec8069ea30Interface::at(interface).unk_28() as usize,
         actor + DActorMultiState::OFFSET_STATE_MGR
     ) as usize;
     let matches = abi_call2!(
@@ -542,7 +544,7 @@ pub unsafe fn switch_state_on_name_match_8069ea30(actor: usize, value: u32) -> b
         // unknown: 0x80C33C60 takes the actor-like object and `value`.
         abi_call2!(crate::platform::rel(0x80C3_3C60), target, value);
         abi_call2!(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor,
             0x8035_7E9C
         );
@@ -624,7 +626,7 @@ pub unsafe fn ease_x_toward_target_8069eae0(actor: usize) {
 pub unsafe fn da_jr_clown_c_initialize_state_move(actor: usize) {
     let vtable = platform::read_u32(actor + DaJrClownC::OFFSET_VPTR) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
-    let interface = platform::read_u32(holder + 0x5F8) as usize;
+    let interface = RecJuniorClownCarCSlot2dc::at(holder).unk_5f8() as usize;
     let alive = abi_call1!(object_method(interface, 0x14), interface);
     abi_call2!(
         platform::read_u32(vtable + 0x378) as usize,
@@ -633,7 +635,7 @@ pub unsafe fn da_jr_clown_c_initialize_state_move(actor: usize) {
     );
 
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
-    let interface = platform::read_u32(holder + 0x5F8) as usize;
+    let interface = RecJuniorClownCarCSlot2dc::at(holder).unk_5f8() as usize;
     if abi_call1!(object_method(interface, 0x0C), interface) == 0 {
         abi_call1!(object_method(interface, 0x10), interface);
     }
@@ -1004,7 +1006,7 @@ pub unsafe fn da_jr_clown_c_execute_state_damaged(this: usize) {
     if state == 1 {
         DaJrClownC::at(this).set_unk_d8c(DaJrClownC::at(this).unk_d8c() - 1);
         let owner = actor_method0(this, 0x2DC) as usize;
-        let quiet = platform::read_i32(platform::read_u32(owner + 0x5F8) as usize + 4) < 1;
+        let quiet = platform::read_i32(RecJuniorClownCarCSlot2dc::at(owner).unk_5f8() as usize + 4) < 1;
         let pressed = abi_call3!(0x8015_F4F0, this + DBaseActor::OFFSET_ANGLE + 0x2, 0, 0x1000) != 0;
         if quiet && pressed && DaJrClownC::at(this).unk_d8c() == 0 {
             let owner = actor_method0(this, 0x2DC) as usize;
@@ -1065,13 +1067,13 @@ pub unsafe fn da_jr_clown_c_execute_state_damaged(this: usize) {
         let owner = actor_method0(this, 0x2DC) as usize;
         // inferred: the export drops the receiver of the `+0x28` slot; the
         // natural receiver is the object whose vtable is read, `owner + 0x394`.
-        let sub = owner + 0x394;
+        let sub = owner + RecJuniorClownCarCSlot2dc::OFFSET_UNK_394;
         let factory = ptr_at(ptr_at(sub) + 0x28);
         let model = abi_call1!(factory, sub) as usize;
         let test = ptr_at(ptr_at(model) + 0x14);
         if abi_call2!(test, model, 0x8035_79F4) != 0 {
             let owner = actor_method0(this, 0x2DC) as usize;
-            if abi_call1!(0x8016_9020, owner + 0x644) != 0 {
+            if abi_call1!(0x8016_9020, owner + RecJuniorClownCarCSlot2dc::OFFSET_UNK_644) != 0 {
                 actor_method1(this, 0xD4, crate::platform::rel(0x8082_B734));
                 let owner = actor_method0(this, 0x2DC) as usize;
                 actor_method1(owner, 0xD4, 0x8035_78F4);
@@ -1245,7 +1247,7 @@ pub unsafe fn da_jr_clown_c_execute_state_bombard(this: usize) {
     vmethod0(this + DEnJrClownBase::OFFSET_MODEL, 0x1C);
 
     let owner = actor_method0(this, 0x2DC) as usize;
-    let inner = platform::read_u32(owner + 0x5F8) as usize;
+    let inner = RecJuniorClownCarCSlot2dc::at(owner).unk_5f8() as usize;
     let mut flag = true;
     if vmethod0(inner, 0x0C) == 0 && vmethod0(inner, 0x10) == 0 {
         flag = false;
@@ -1661,7 +1663,7 @@ pub unsafe fn find_ancestor_with_child_806a13c0(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec806a13c0Current::at(current).unk_30() as usize;
         // observed: Ghidra prints `(**(code **)(*child + 0xc))()` with no
         // arguments; the receiver is the child itself.
         if abi_call1!(object_method(child, 0x0C), child) != 0 {

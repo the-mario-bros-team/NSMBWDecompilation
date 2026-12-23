@@ -9,6 +9,9 @@ pub use from_bases::*;
 
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
+    use crate::game::layouts::{ScStageReadU32Array, ScStageRelArray, ScStageScreenArray};
+    use crate::game::layouts::{ScStagePanesArray};
+    use crate::game::layouts::ScStageAreaRecord;
     use crate::game::layouts::{ScStageRow4};
     use crate::game::bases::*;
     use crate::game::layouts::{DCdFile, DInfo, DScStage, DScene, FBase, GXRenderModeObj};
@@ -95,7 +98,7 @@ pub unsafe fn tear_down_stage_scene_807b77e0(this: usize) -> u32 {
     if platform::read_u8(0x8042_A21F) != 0 {
         let panes = platform::read_u32(0x8042_A028) as usize;
         for i in 0..4usize {
-            let pane = platform::read_u32(panes + 4 + 4 * i) as usize;
+            let pane = ScStagePanesArray::at(panes).unk_4(i as usize) as usize;
             let pane_fields = UirScStagePane::at(pane);
             let on = platform::read_u32(0x8035_4E50 + 4 * i) != 0;
             pane_fields.set_unk_54(on as u8);
@@ -107,7 +110,7 @@ pub unsafe fn tear_down_stage_scene_807b77e0(this: usize) -> u32 {
 
     let panes = platform::read_u32(0x8042_A028) as usize;
     for i in 0..4usize {
-        abi_call1!(0x800D_C9A0, platform::read_u32(panes + 4 + 4 * i));
+        abi_call1!(0x800D_C9A0, ScStagePanesArray::at(panes).unk_4(i as usize));
     }
 
     platform::call0(0x8006_9510);
@@ -321,7 +324,7 @@ pub unsafe fn sc_stage_exit_restore() {
     DInfo::at(screen).set_unk_18(src_fields.unk_10());
     DInfo::at(screen).set_unk_1c(src_fields.unk_14());
     for i in 0..5usize {
-        platform::write_u8(screen + 0x20 + i, platform::read_u8(src + 0x18 + i));
+        ScStageScreenArray::at(screen).set_unk_20(i as usize, UirScStageSrc::at(src).unk_18(i as usize));
     }
     DInfo::at(screen).set_unk_28(src_fields.unk_20());
     DInfo::at(screen).set_unk_2c(src_fields.unk_24());
@@ -338,7 +341,7 @@ pub unsafe fn sc_stage_exit_restore() {
         platform::write_u32(0x8035_4E60 + slot * 4, k as u32);
         platform::write_u32(
             0x8035_4E50 + slot * 4,
-            platform::read_u8(src + 0x68 + k) as u32,
+            UirScStageSrc::at(src).unk_68(k as usize) as u32,
         );
     }
 
@@ -653,7 +656,7 @@ pub unsafe fn sc_stage_proc_exit_mode(this: usize) {
                         handle,
                         x,
                         y,
-                        platform::read_u8(crate::platform::rel(0x807D_0810) + index)
+                        ScStageRelArray::at(crate::platform::rel(0x807D_0810)).unk_0(index as usize)
                     );
                 }
                 index += 1;
@@ -784,14 +787,14 @@ pub unsafe fn setup_stage_scene_807b84c0(this: usize) {
         for i in 0..4usize {
             abi_call1!(
                 0x800D_C990,
-                platform::read_u32(platform::read_u32(0x8042_A028) as usize + 4 + i * 4)
+                ScStageReadU32Array::at(platform::read_u32(0x8042_A028) as usize).unk_4(i as usize)
             );
         }
     } else {
         for i in 0..4usize {
             abi_call1!(
                 0x800D_C9A0,
-                platform::read_u32(platform::read_u32(0x8042_A028) as usize + 4 + i * 4)
+                ScStageReadU32Array::at(platform::read_u32(0x8042_A028) as usize).unk_4(i as usize)
             );
         }
         platform::call0(0x8006_9500);
@@ -810,7 +813,7 @@ pub unsafe fn setup_stage_scene_807b84c0(this: usize) {
     abi_call1!(0x800C_FC10, platform::read_u32(0x8037_7C48));
 
     // observed: `lha` of the stage record's `+0xC` block, `+10`.
-    let base = platform::read_u16(platform::read_u32(stage + 0xC) as usize + 10) as i16 as i32;
+    let base = platform::read_u16(ScStageAreaRecord::at(stage).unk_c() as usize + 10) as i16 as i32;
     let bookmark = stage_view.unk_120d();
     let mut frame = base;
     if platform::read_i32(platform::read_u32(0x8042_9F7C) as usize + 0xAF4) < 0
@@ -1186,7 +1189,7 @@ pub unsafe fn seed_world_map_bookmark_807b8a90(this: usize) {
                 0
             };
             selection =
-                platform::read_u8(platform::read_u32(stage_obj + 0xC) as usize + 0x10) as u32;
+                platform::read_u8(ScStageAreaRecord::at(stage_obj).unk_c() as usize + 0x10) as u32;
         }
     }
 

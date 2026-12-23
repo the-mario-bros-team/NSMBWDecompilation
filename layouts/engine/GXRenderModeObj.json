@@ -4,43 +4,16 @@
   "size": 60,
   "vptr": null,
   "fields": [
-    {
-      "offset": 4,
-      "size": 2,
-      "type": "u16",
-      "name": "fb_width",
-      "note": "GXRenderModeObj::fbWidth"
-    },
-    {
-      "offset": 6,
-      "size": 2,
-      "type": "u16",
-      "name": "efb_height",
-      "note": "GXRenderModeObj::efbHeight"
-    },
-    {
-      "offset": 8,
-      "size": 2,
-      "type": "u16",
-      "name": "unk_8"
-    },
-    {
-      "offset": 16,
-      "size": 2,
-      "type": "u16",
-      "name": "unk_10"
-    },
-    {
-      "offset": 24,
-      "size": 1,
-      "type": "u8",
-      "name": "unk_18"
-    },
-    {
-      "offset": 25,
-      "size": 1,
-      "type": "u8",
-      "name": "unk_19"
-    }
+    {"offset":0,"size":4,"type":"u32","name":"vi_tv_mode"},
+    {"offset":4,"size":2,"type":"u16","name":"fb_width","note":"GXRenderModeObj::fbWidth"},
+    {"offset":6,"size":2,"type":"u16","name":"efb_height","note":"GXRenderModeObj::efbHeight"},
+    {"offset":8,"size":2,"type":"u16","name":"unk_8"},
+    {"offset":10,"size":2,"type":"u16","name":"vi_x_origin"},
+    {"offset":12,"size":2,"type":"u16","name":"vi_y_origin"},
+    {"offset":14,"size":2,"type":"u16","name":"vi_width"},
+    {"offset":16,"size":2,"type":"u16","name":"unk_10"},
+    {"offset":20,"size":4,"type":"u32","name":"xfb_mode"},
+    {"offset":24,"size":1,"type":"u8","name":"unk_18"},
+    {"offset":25,"size":1,"type":"u8","name":"unk_19"}
   ]
 }

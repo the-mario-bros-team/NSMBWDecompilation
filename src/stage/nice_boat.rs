@@ -50,7 +50,7 @@ pub unsafe fn nice_boat_place_beams(owner: usize) {
         position.as_mut_ptr() as u32
     );
 
-    let mut yaw = platform::read_u16(owner + DaNiceBoat::OFFSET_UNK_E04) as i16;
+    let mut yaw = crate::game::layouts::RecNiceBoatPlaceBeamsOwner::at(owner as usize).unk_e04() as i16;
     let zero = platform::read_f32(crate::platform::rel(0x807C_C594)); // 0.0f
     let mut beam = owner + DaNiceBoat::OFFSET_UNK_574;
     loop {
@@ -160,7 +160,7 @@ pub unsafe fn nice_boat_reset_player_sound_records(owner: usize) {
 pub unsafe fn nice_boat_update_player_sound_records(owner: usize) {
     let nice_boat = DaNiceBoat::at(owner);
     let mut mask = nice_boat.unk_e11() as u32;
-    let current = platform::read_u16(owner + DaNiceBoat::OFFSET_UNK_E04) as i16 as i32;
+    let current = crate::game::layouts::RecNiceBoatUpdatePlayerSoundRecordsOwner::at(owner as usize).unk_e04() as i16 as i32;
     let previous = nice_boat.unk_e06() as i16 as i32;
     let delta = current - previous;
 
@@ -180,7 +180,7 @@ pub unsafe fn nice_boat_update_player_sound_records(owner: usize) {
         mask >>= 1;
         record += 2;
     }
-    nice_boat.set_unk_e06(platform::read_u16(owner + DaNiceBoat::OFFSET_UNK_E04));
+    nice_boat.set_unk_e06(crate::game::layouts::RecNiceBoatUpdatePlayerSoundRecordsOwner::at(owner as usize).unk_e04());
 }
 
 /// Prepares the four two-byte player sound records.
@@ -255,7 +255,7 @@ pub unsafe fn nice_boat_copy_bone3_to_effect_slot(owner: usize) {
     nice_boat.set_unk_55c(translation[0]);
     nice_boat.set_unk_560(translation[1]);
     nice_boat.set_unk_564(translation[2]);
-    platform::write_f32(owner + DaNiceBoat::OFFSET_UNK_568, platform::read_f32(crate::platform::rel(0x807C_C5B4))); // 80.0f
+    crate::game::layouts::RecNiceBoatCopyBone3ToEffectSlotOwner::at(owner as usize).set_unk_568( platform::read_f32(crate::platform::rel(0x807C_C5B4))); // 80.0f
     vmethod0(owner + DaNiceBoat::OFFSET_UNK_558, 0x0C);
 }
 
@@ -368,7 +368,7 @@ pub unsafe fn da_nice_boat_execute_state_wait(owner: usize) {
 /// `// unknown:`.
 pub unsafe fn da_nice_boat_execute_state_move(owner: usize) {
     platform::call1(crate::platform::rel(0x8070_3DC0), owner as u32);
-    platform::write_u32(owner + DBaseActor::OFFSET_SPEED, platform::read_u32(crate::platform::rel(0x807C_C588)));
+    crate::game::layouts::RecDaNiceBoatExecuteStateMoveOwner::at(owner as usize).set_speed( platform::read_u32(crate::platform::rel(0x807C_C588)));
     abi_call1!(0x8006_CD40, owner);
 }
 
@@ -433,8 +433,7 @@ pub unsafe fn nice_boat_quantise_phase_to_sine(this: usize) {
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_C5E8)),
     );
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 4,
+    crate::game::layouts::RecNiceBoatQuantisePhaseToSineThis::at(this as usize).set_angle(
         (sine * platform::read_f32(crate::platform::rel(0x807C_C590))) as i32 as u16,
     );
 }
@@ -581,11 +580,11 @@ pub unsafe fn da_nice_boat_calc_player_on_ride(this: usize) -> u32 {
                 if state == 1 {
                     let kind = actor_kind_byte(best);
                     if (kind as u32) < 4
-                        && platform::read_u8(this + DaNiceBoat::OFFSET_UNK_E0A + kind as usize) == 0
+                        && crate::game::layouts::RecDaNiceBoatCalcPlayerOnRideThis::at(this as usize).unk_e0a(kind as usize) == 0
                         && abi_call2!(0x8005_6CF0, best, 0x1C) != 0
                     {
                         abi_call2!(crate::platform::rel(0x8070_2EA0), this, band as u32);
-                        platform::write_u8(this + DaNiceBoat::OFFSET_UNK_E0A + kind as usize, 4);
+                        crate::game::layouts::RecDaNiceBoatCalcPlayerOnRideThis::at(this as usize).set_unk_e0a(kind as usize, 4);
                     }
                 }
             }
@@ -677,9 +676,9 @@ pub unsafe fn nice_boat_create_boat_light(actor: usize) -> u32 {
     vmethod2(actor + DaNiceBoat::OFFSET_UNK_558, 0x08, (actor + DaNiceBoat::OFFSET_UNK_53C) as u32, 2);
 
     if flags & 1 != 0 {
-        nice_boat.set_unk_df0(platform::read_u32(actor + DBaseActor::OFFSET_POS));
-        nice_boat.set_unk_df4(platform::read_u32(actor + DBaseActor::OFFSET_POS + 4));
-        nice_boat.set_unk_df8(platform::read_u32(actor + DBaseActor::OFFSET_POS + 8));
+        nice_boat.set_unk_df0(crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).pos());
+        nice_boat.set_unk_df4(crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).unk_b0());
+        nice_boat.set_unk_df8(crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).unk_b4());
         // observed: `rlwinm r4,r31,12,28,31` = `(flags >> 20) & 0xF`;
         // `rlwinm r8,r31,8,24,31` = `(flags >> 24) & 0xFF`;
         // `rlwinm r9,r31,16,31,31` = `(flags >> 16) & 1`.
@@ -693,13 +692,13 @@ pub unsafe fn nice_boat_create_boat_light(actor: usize) -> u32 {
             (flags >> 24) & 0xFF,
             (flags >> 16) & 1,
         );
-        platform::write_u32(actor + DBaseActor::OFFSET_POS, nice_boat.unk_df0());
-        platform::write_u32(actor + DBaseActor::OFFSET_POS + 4, nice_boat.unk_df4());
-        platform::write_u32(actor + DBaseActor::OFFSET_POS + 8, nice_boat.unk_df8());
+        crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).set_pos( nice_boat.unk_df0());
+        crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).set_unk_b0( nice_boat.unk_df4());
+        crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).set_unk_b4( nice_boat.unk_df8());
     }
 
     nice_boat_clear_palette(actor + DaNiceBoat::OFFSET_UNK_A14);
-    platform::write_u32(actor + DaNiceBoat::OFFSET_UNK_DFC, platform::read_u32(actor + DBaseActor::OFFSET_POS + 4));
+    crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).set_unk_dfc( crate::game::layouts::RecNiceBoatCreateBoatLightActor::at(actor as usize).unk_b0());
     // unknown: 0x800B2EE0 advances the r13 scale record and returns the draw;
     // the return value is live even though its own body declares `()`.
     nice_boat.set_unk_e00(abi_call1!(0x800B_2EE0, 0x10000) as u16);
@@ -839,10 +838,10 @@ pub unsafe fn da_nice_boat_execute_state_rail(this: usize) {
     crate::platform::in_frame(crate::platform::rel(0x8070_3DC0u32), || da_nice_boat_calc_player_on_ride(this));
     let index = abi_call1!(0x800D_9560, this + DaNiceBoat::OFFSET_UNK_DBC) as i32;
 
-    base_actor.pos().set_x(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF0));
-    base_actor.pos().set_y(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF4));
-    base_actor.pos().set_z(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF8));
-    nice_boat.set_unk_dfc(platform::read_f32(this + DaNiceBoat::OFFSET_UNK_DF4));
+    base_actor.pos().set_x(crate::game::layouts::RecDaNiceBoatExecuteStateRailThis::at(this as usize).unk_df0());
+    base_actor.pos().set_y(crate::game::layouts::RecDaNiceBoatExecuteStateRailThis::at(this as usize).unk_df4());
+    base_actor.pos().set_z(crate::game::layouts::RecDaNiceBoatExecuteStateRailThis::at(this as usize).unk_df8());
+    nice_boat.set_unk_dfc(crate::game::layouts::RecDaNiceBoatExecuteStateRailThis::at(this as usize).unk_df4());
 
     if index != 0 {
         let mut byte = crate::platform::rel(0x807C_C600usize);
@@ -1232,12 +1231,12 @@ pub unsafe fn nice_boat_construct_light_element_e8(object: usize) -> usize {
     abi_call1!(0x8016_A740, object + DaNiceBoat::OFFSET_UNK_54);
     DBaseActor::at(object).set_actor_link_prev(0);
     abi_call1!(0x8016_9CD0, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT);
-    platform::write_u32(object + DBaseActor::OFFSET_PREV_POS, 0);
-    platform::write_u32(object + DBaseActor::OFFSET_POS + 8, 0x8032_95D8);
-    platform::write_u32(object + DBaseActor::OFFSET_PREV_POS + 4, 0);
+    crate::game::layouts::RecNiceBoatConstructLightElementE8Object::at(object as usize).set_prev_pos( 0);
+    crate::game::layouts::RecNiceBoatConstructLightElementE8Object::at(object as usize).set_pos( 0x8032_95D8);
+    crate::game::layouts::RecNiceBoatConstructLightElementE8Object::at(object as usize).set_unk_bc( 0);
     abi_call1!(0x8016_A5E0, object + DBaseActor::OFFSET_PREV_POS + 8);
-    platform::write_u32(object + DBaseActor::OFFSET_SCALE, 0);
-    platform::write_u32(object + DBaseActor::OFFSET_POS + 8, 0x8032_9578);
+    crate::game::layouts::RecNiceBoatConstructLightElementE8Object::at(object as usize).set_scale( 0);
+    crate::game::layouts::RecNiceBoatConstructLightElementE8Object::at(object as usize).set_pos( 0x8032_9578);
     object
 }
 
@@ -1398,10 +1397,10 @@ pub unsafe fn nice_boat_rebind_interface_74(object: usize) {
 pub unsafe fn nice_boat_init_palette(palette: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let colour = platform::read_u32(crate::platform::rel(0x807C_C544));
-    platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_UNK_0, colour);
+    crate::game::layouts::RecNiceBoatInitPalettePalette::at(palette as usize).set_unk_0( colour);
     s_nice_boat_palette_s.set_value_g(colour);
     s_nice_boat_palette_s.set_value_b(colour);
-    platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_SPEED, platform::read_u32(crate::platform::rel(0x807C_C548)));
+    crate::game::layouts::RecNiceBoatInitPalettePalette::at(palette as usize).set_speed( platform::read_u32(crate::platform::rel(0x807C_C548)));
     s_nice_boat_palette_s.set_fading(1);
     s_nice_boat_palette_s.set_ready(1);
     s_nice_boat_palette_s.set_flag_12(1);
@@ -1432,7 +1431,7 @@ pub unsafe fn nice_boat_init_palette(palette: usize) {
 pub unsafe fn nice_boat_clear_palette(palette: usize) {
     let s_nice_boat_palette_s = SNiceBoatPaletteS::at(palette);
     let colour = platform::read_u32(crate::platform::rel(0x807C_C544));
-    platform::write_u32(palette + SNiceBoatPaletteS::OFFSET_UNK_0, colour);
+    crate::game::layouts::RecNiceBoatClearPalettePalette::at(palette as usize).set_unk_0( colour);
     s_nice_boat_palette_s.set_value_g(colour);
     s_nice_boat_palette_s.set_value_b(colour);
     s_nice_boat_palette_s.set_fading(0);
@@ -1489,8 +1488,8 @@ pub unsafe fn nice_boat_switch_palette_index(palette: usize, index: u32) {
         }
     } else if (previous as u32) < 4 {
         s_nice_boat_palette_s.set_unk_0(baseline);
-        platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_G, baseline);
-        platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_B, baseline);
+        crate::game::layouts::RecNiceBoatSwitchPaletteIndexPalette::at(palette as usize).set_value_g( baseline);
+        crate::game::layouts::RecNiceBoatSwitchPaletteIndexPalette::at(palette as usize).set_value_b( baseline);
         s_nice_boat_palette_s.set_fading(0);
         s_nice_boat_palette_s.set_ready(1);
         s_nice_boat_palette_s.set_flag_13(1);
@@ -1507,8 +1506,8 @@ pub unsafe fn nice_boat_switch_palette_index(palette: usize, index: u32) {
             value = platform::read_f32(crate::platform::rel(0x807C_C550));
         }
         s_nice_boat_palette_s.set_unk_0(value);
-        platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_G, value);
-        platform::write_f32(palette + SNiceBoatPaletteS::OFFSET_VALUE_B, value);
+        crate::game::layouts::RecNiceBoatSwitchPaletteIndexPalette::at(palette as usize).set_value_g( value);
+        crate::game::layouts::RecNiceBoatSwitchPaletteIndexPalette::at(palette as usize).set_value_b( value);
     }
 }
 
@@ -1771,7 +1770,7 @@ pub unsafe fn nice_boat_place_beam(object: usize, position: usize, heading: i16)
     let mut colour = crate::platform::GuestLocal::new( [0u32; 1]);
     abi_call4!(0x8000_D500, colour.as_mut_ptr() as u32, object + DBaseActor::OFFSET_ACTOR_LINK_NEXT, 0, 2);
     // observed 0x80702290: `stb r0,0x13(r1)`, the word's last (low) byte.
-    colour[0] = (colour[0] & 0xFFFF_FF00) | platform::read_u8(object + DBaseActor::OFFSET_SCALE + 8) as u32;
+    colour[0] = (colour[0] & 0xFFFF_FF00) | crate::game::layouts::RecNiceBoatPlaceBeamObject::at(object as usize).scale() as u32;
     abi_call5!(
         0x8016_85E0,
         object + DBaseActor::OFFSET_ACTOR_LINK_NEXT,
@@ -2126,9 +2125,9 @@ pub unsafe fn nice_boat_debounce_switch_record(
 /// literal.
 pub unsafe fn nice_boat_set_light_position(height: f32, light: usize, position: usize) {
     let s_nice_boat_light_s = SNiceBoatLightS::at(light);
-    s_nice_boat_light_s.set_pos_x(platform::read_u32(position + MVec3::OFFSET_X));
-    s_nice_boat_light_s.set_pos_y(platform::read_u32(position + MVec3::OFFSET_Y));
-    s_nice_boat_light_s.set_pos_z(platform::read_u32(position + MVec3::OFFSET_Z));
+    s_nice_boat_light_s.set_pos_x(crate::game::layouts::RecNiceBoatSetLightPositionPosition::at(position as usize).x());
+    s_nice_boat_light_s.set_pos_y(crate::game::layouts::RecNiceBoatSetLightPositionPosition::at(position as usize).y());
+    s_nice_boat_light_s.set_pos_z(crate::game::layouts::RecNiceBoatSetLightPositionPosition::at(position as usize).z());
     s_nice_boat_light_s.set_height(height);
     vmethod0(light + SNiceBoatLightS::OFFSET_EFFECT_OBJECT, 0x0C);
 }
@@ -2937,7 +2936,7 @@ pub unsafe fn nice_boat_run_player_mode_machine(owner: usize) -> i32 {
 
     if mode == 1 {
         let mask_a = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & nice_boat.unk_35c();
-        let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(owner + DActor::OFFSET_UNK_358);
+        let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & crate::game::layouts::RecNiceBoatRunPlayerModeMachineOwner::at(owner as usize).unk_358();
         if (mask_a != 0 || mask_b != 0) && crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || nice_boat_create_fog_pair(owner)) {
             let index = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_6c8() as i8 as i32;
             if (index as u32) < 4 {
@@ -2946,7 +2945,7 @@ pub unsafe fn nice_boat_run_player_mode_machine(owner: usize) -> i32 {
         }
     } else if mode == 2 {
         let mask_a = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_4() & nice_boat.unk_35c();
-        let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & platform::read_u32(owner + DActor::OFFSET_UNK_358);
+        let mask_b = SInputMaskRecordS::at(platform::read_u32(0x8042_A078) as usize).unk_0() & crate::game::layouts::RecNiceBoatRunPlayerModeMachineOwner::at(owner as usize).unk_358();
         if mask_a == 0 && mask_b == 0 {
             crate::platform::in_frame(crate::platform::rel(0x8070_3540u32), || nice_boat_release_fog_pair(owner));
         } else if crate::platform::in_frame(crate::platform::rel(0x8070_3460u32), || nice_boat_create_fog_pair(owner)) {

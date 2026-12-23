@@ -160,7 +160,7 @@ pub unsafe fn load_bg_units(manager: usize) {
                 arc_file,
                 path.as_mut_ptr() as u32,
             );
-            write_u32(base + slot, handle);
+            crate::game::layouts::RecLoadBgUnitsBase::at(base as usize).set_unk_0(slot, handle);
         }
         for unit in 0..4u32 {
             let name = unit_name(manager, stage, unit);
@@ -288,15 +288,15 @@ pub unsafe fn create_bg_unit_models(manager: usize) {
 pub unsafe fn refresh_bg_unit_models(manager: usize, stage: u32) {
     let base = manager + (stage as usize) * 0xc;
     for unit in 0..3usize {
-        if read_u32(base + SBgLayerRecordS::OFFSET_UNK_4 + unit * 4) != 0 {
+        if crate::game::layouts::RecRefreshBgUnitModelsBase::at(base as usize).unk_4(unit) != 0 {
             let model = call4(
                 CREATE_BG_UNIT_MODEL,
-                read_u32(base + SBgLayerRecordS::OFFSET_UNK_34 + unit * 4),
+                crate::game::layouts::RecRefreshBgUnitModelsBase::at(base as usize).unk_34(unit),
                 0,
                 stage,
                 unit as u32,
             );
-            write_u32(base + SBgLayerRecordS::OFFSET_UNK_34 + unit * 4, model);
+            crate::game::layouts::RecRefreshBgUnitModelsBase::at(base as usize).set_unk_34(unit, model);
         }
     }
 }
@@ -368,7 +368,7 @@ pub unsafe fn init_stage_resources(manager: usize, archive: u32) -> u32 {
 /// # Confidence
 /// high - single load, offset matches [`create_bg_unit_models`].
 pub unsafe fn bg_unit_model(manager: usize, stage: u32, unit: u32) -> u32 {
-    read_u32(manager + (stage as usize) * 0xc + (unit as usize) * 4 + DBgGlobal::OFFSET_UNK_34)
+    crate::game::layouts::RecBgUnitModelManager::at(manager as usize).unk_34((stage as usize)).unk_34((unit as usize))
 }
 
 /// Returns one `u16` entry of a unit's texture/material index block.
@@ -396,8 +396,8 @@ pub unsafe fn bg_unit_model(manager: usize, stage: u32, unit: u32) -> u32 {
 /// high - pure address arithmetic; the block is written by [`load_bg_units`].
 pub unsafe fn bg_unit_u16(manager: usize, stage: u32, unit: u32, index: u32) -> u16 {
     let table =
-        read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + DBgGlobal::OFFSET_UNK_64) as usize;
-    read_u16(table + (index & 0xffff) as usize * 2)
+        crate::game::layouts::RecBgUnitU16Manager::at(manager as usize).unk_64((stage as usize)).unk_64((unit as usize)) as usize;
+    crate::game::layouts::RecBgUnitU16Table::at(table as usize).unk_0((index & 0xffff) as usize)
 }
 
 /// Returns a byte offset into a unit's mesh block.
@@ -422,7 +422,7 @@ pub unsafe fn bg_unit_u16(manager: usize, stage: u32, unit: u32, index: u32) -> 
 /// # Confidence
 /// high - single add.
 pub unsafe fn bg_unit_mesh_offset(manager: usize, stage: u32, unit: u32, offset: i32) -> usize {
-    let base = read_u32(manager + (stage as usize) * 0x10 + (unit as usize) * 4 + DBgGlobal::OFFSET_UNK_A4);
+    let base = crate::game::layouts::RecBgUnitMeshOffsetManager::at(manager as usize).unk_a4((stage as usize)).unk_a4((unit as usize));
     // A 32-bit `add` (0x800818A4): the sum is a guest address.
     base.wrapping_add(offset as u32) as usize
 }
@@ -474,18 +474,18 @@ pub unsafe fn bg_manager_construct(manager: usize) -> usize {
  // puVar2
         // observed: puVar1[1..3], puVar1[0xD..0xF] per stage.
         for unit in 0..3usize {
-            write_u32(stage_c + SBgLayerRecordS::OFFSET_UNK_4 + unit * 4, 0);
+            crate::game::layouts::RecBgManagerConstructStageC::at(stage_c as usize).set_unk_4(unit, 0);
  // BG-layer handle
-            write_u32(stage_c + SBgLayerRecordS::OFFSET_UNK_34 + unit * 4, 0);
+            crate::game::layouts::RecBgManagerConstructStageC::at(stage_c as usize).set_unk_34(unit, 0);
  // model handle
-            write_u32(stage_10 + SBgStageRecordS::OFFSET_RESOURCE + unit * 4, 0);
+            crate::game::layouts::RecBgManagerConstructStage10::at(stage_10 as usize).set_resource(unit, 0);
  // resource handle
         }
         // observed: puVar2[0x19..0x1C] and puVar2[0x29..0x2C] per stage.
         for unit in 0..4usize {
-            write_u32(stage_10 + SBgStageRecordS::OFFSET_UNK_64 + unit * 4, 0);
+            crate::game::layouts::RecBgManagerConstructStage10::at(stage_10 as usize).set_unk_64(unit, 0);
  // texture handle
-            write_u32(stage_10 + SBgStageRecordS::OFFSET_UNK_A4 + unit * 4, 0);
+            crate::game::layouts::RecBgManagerConstructStage10::at(stage_10 as usize).set_unk_a4(unit, 0);
  // mesh pointer
         }
         // observed: puVar3 advances 0x20 undefined4 slots (= 0x80 bytes) and
@@ -493,7 +493,7 @@ pub unsafe fn bg_manager_construct(manager: usize) -> usize {
         let mut name = manager + DBgGlobal::OFFSET_UNK_E4 + stage * 0x80;
         for _unit in 0..4usize {
             for byte in 0..0x20usize {
-                write_u8(name + byte, 0);
+                crate::game::layouts::RecBgManagerConstructName::at(name as usize).set_unk_0(byte, 0);
             }
             name += 0x20;
         }

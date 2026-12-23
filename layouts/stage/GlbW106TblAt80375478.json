@@ -1,0 +1,15 @@
+{
+  "name": "GlbW106TblAt80375478",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 128,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in far_bg.rs",
+      "stride": 128
+    }
+  ]
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8005b780ThisArr, ActUnk8005b8a0ManagerArr, ActUnk8005bcf0ThisArr, ActUnk8005c1a0ThisArr, ActUnk8005c2b0PositionAddrArr, ActUnk8005d050ObjectArr, ActUnk8005d100ThisArr, RecW103SlotOrder80354e30};
 use crate::game::layouts::{FBase};
 use crate::game::layouts::{PlUnk8005c830, PlUnk8042a1f0};
 use crate::game::layouts::{DInfo, PlUnk8042a070};
@@ -42,8 +43,8 @@ use crate::game::player::*;
 pub unsafe fn da_py_demo_mng_set_course_out_list(object: usize, value: u32) {
     let mut slot = 0usize;
     loop {
-        if platform::read_u32(object + 0x70 + slot * 4) == 0xFFFF_FFFF {
-            platform::write_u32(object + 0x70 + slot * 4, value);
+        if ActUnk8005d050ObjectArr::at(object).arr_70_x4(slot) == 0xFFFF_FFFF {
+            ActUnk8005d050ObjectArr::at(object).set_arr_70_x4(slot, value);
             return;
         }
         slot += 1;
@@ -1166,8 +1167,8 @@ pub unsafe fn da_py_demo_mng_calc_not_goal_player(this: usize) {
 pub unsafe fn da_py_demo_mng_set_goal_demo_list(this: usize, id: i32) -> i32 {
     let mut index = 0usize;
     while index < 4 {
-        if platform::read_i32(this + 0x20 + index * 4) == -1 {
-            platform::write_i32(this + 0x20 + index * 4, id);
+        if ActUnk8005b780ThisArr::at(this).arr_20_x4(index) == -1 {
+            ActUnk8005b780ThisArr::at(this).set_arr_20_x4(index, id);
             return index as i32;
         }
         index += 1;
@@ -1313,7 +1314,7 @@ pub unsafe fn da_py_demo_mng_execute_goal_demo_pole_down(this: usize) {
     DaPyDemoMng::at(this).set_unk_8(2);
     let mut index = 0usize;
     while index < 4 {
-        let id = platform::read_i32(this + 0x20 + index * 4);
+        let id = ActUnk8005bcf0ThisArr::at(this).arr_20_x4(index);
         if id != -1 {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, id as u32) as usize;
             if actor != 0 {
@@ -1556,7 +1557,7 @@ pub unsafe fn da_py_demo_mng_set_goal_demo_run_castle(this: usize) {
     da_py_demo_mng_set_demo_mode(this, 0, 0);
     let mut index = 0usize;
     while index < 4 {
-        let id = platform::read_i32(this + 0x20 + index * 4);
+        let id = ActUnk8005c1a0ThisArr::at(this).arr_20_x4(index);
         if id != -1 {
             let actor = platform::call1(SLOT_LOOKUP_8005FB90, id as u32) as usize;
             if actor != 0 {
@@ -1706,11 +1707,8 @@ pub unsafe fn da_py_demo_mng_set_hanabi_effect(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     let position_addr = position.as_mut_ptr() as usize;
     write_f32(position_addr, DaPyDemoMng::at(this).unk_48() + f32::from_bits(FBase::at(offset as usize).id()));
-    write_f32(
-        position_addr + 4,
-        DaPyDemoMng::at(this).unk_4c() + f32::from_bits(FBase::at(offset as usize).params()),
-    );
-    platform::write_u32(position_addr + 8, DaPyDemoMng::at(this).unk_50());
+    ActUnk8005c2b0PositionAddrArr::at(position_addr).set_unk_4(DaPyDemoMng::at(this).unk_4c() + f32::from_bits(FBase::at(offset as usize).params()));
+    ActUnk8005c2b0PositionAddrArr::at(position_addr).set_unk_8(DaPyDemoMng::at(this).unk_50());
 
     let (name, cue) = if index == 0 {
         if count < 10 {
@@ -1989,16 +1987,16 @@ pub unsafe fn da_py_demo_mng_clear_demo_no(this: usize, removed: i8) {
     let mut kept = 0usize;
     let mut index = 0usize;
     while index < 4 {
-        let word = platform::read_i32(this + 0x60 + index * 4);
+        let word = ActUnk8005d100ThisArr::at(this).arr_60_x4_i32(index);
         if word != -1 && word != key {
-            platform::write_u32(this + 0x60 + kept * 4, word as u32);
+            ActUnk8005d100ThisArr::at(this).set_arr_60_x4(kept, word as u32);
             kept += 1;
         }
         index += 1;
     }
     // observed: `if (3 < kept) return` - four survivors skip the fill.
     while kept < 4 {
-        platform::write_u32(this + 0x60 + kept * 4, u32::MAX);
+        ActUnk8005d100ThisArr::at(this).set_arr_60_x4(kept, u32::MAX);
         kept += 1;
     }
 }
@@ -2239,18 +2237,9 @@ pub unsafe fn da_py_demo_mng_gen_course_in_list(manager: usize) {
         W103_SLOT_ORDER_80354E30,
         DaPyDemoMng::at(manager).unk_60(),
     );
-    platform::write_u32(
-        W103_SLOT_ORDER_80354E30 + 4,
-        DaPyDemoMng::at(manager).unk_64(),
-    );
-    platform::write_u32(
-        W103_SLOT_ORDER_80354E30 + 8,
-        DaPyDemoMng::at(manager).unk_68(),
-    );
-    platform::write_u32(
-        W103_SLOT_ORDER_80354E30 + 0xC,
-        DaPyDemoMng::at(manager).unk_6c(),
-    );
+    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30).set_unk_4(DaPyDemoMng::at(manager).unk_64());
+    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30).set_unk_8(DaPyDemoMng::at(manager).unk_68());
+    RecW103SlotOrder80354e30::at(W103_SLOT_ORDER_80354E30).set_unk_c(DaPyDemoMng::at(manager).unk_6c());
     DaPyDemoMng::at(manager).set_unk_70(0xFFFFFFFF);
     DaPyDemoMng::at(manager).set_unk_74(0xFFFFFFFF);
     DaPyDemoMng::at(manager).set_unk_78(0xFFFFFFFF);
@@ -2398,7 +2387,7 @@ pub unsafe fn da_py_demo_mng_execute_goal_demo_pole(manager: usize) {
         let mut i = 0usize;
         while i < 4 {
             let id = order[i];
-            platform::write_u32(manager + 0x20 + i * 4, id as u32);
+            ActUnk8005b8a0ManagerArr::at(manager).set_arr_20_x4(i, id as u32);
             if id != -1 {
                 DaPyDemoMng::at(manager).set_unk_1c(DaPyDemoMng::at(manager).unk_1c() + 1);
                 let actor = da_py_mng_get_ctrl_player(id as usize);

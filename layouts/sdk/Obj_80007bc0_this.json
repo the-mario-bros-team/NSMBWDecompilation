@@ -17,6 +17,48 @@
       "name": "unk_6c"
     },
     {
+      "offset": 120,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_78_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 320,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_140_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_460_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 1920,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_780_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 1924,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_784_by_c",
+      "stride": 12
+    },
+    {
+      "offset": 1928,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_788_by_c",
+      "stride": 12
+    },
+    {
       "offset": 4720,
       "size": 2,
       "type": "u16",

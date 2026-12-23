@@ -1,0 +1,28 @@
+{
+  "name": "RecDBgCtrCalcLast",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "x",
+      "evidence": "accessed as u32 in bg_ctr.rs"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "y",
+      "evidence": "accessed as u32 in bg_ctr.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "z",
+      "evidence": "accessed as u32 in bg_ctr.rs"
+    }
+  ]
+}

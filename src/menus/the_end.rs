@@ -109,7 +109,7 @@ pub unsafe fn load_the_end_layout_80645200(this: usize) -> bool {
         // observed: the layout vtable lives at `+0x78`, eight bytes past the
         // context, so the receiver stays `this + 0x70`.
         let vtable = the_end.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, this + DTheEnd::OFFSET_LAYOUT, crate::platform::rel(0x807E_2E28u32), 0);
         abi_call3!(0x800C_8FB0, this + DTheEnd::OFFSET_LAYOUT, crate::platform::rel(0x807E_2DE0u32), 2);
         abi_call4!(0x800C_90F0, this + DTheEnd::OFFSET_LAYOUT, crate::platform::rel(0x807E_2DF8u32), crate::platform::rel(0x807C_8418u32), 2);

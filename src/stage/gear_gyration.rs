@@ -44,10 +44,10 @@ pub unsafe fn da_gear_gyration_execute_state_search_id(actor: usize) {
     }
 
     gear_gyration_latch_target(actor, target);
-    platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, gear_gyration.unk_c7e());
+    crate::game::layouts::RecDaGearGyrationExecuteStateSearchIdActor::at(actor as usize).set_angle( gear_gyration.unk_c7e());
 
     let mut offset = crate::platform::rel(0x807C_9BF6usize);
-    let count = platform::read_i32(actor + DaGearGyration::OFFSET_UNK_C68);
+    let count = crate::game::layouts::RecDaGearGyrationExecuteStateSearchIdActor::at(actor as usize).unk_c68();
     let yaw = gear_gyration.unk_c7e();
     for index in 1..count {
         let delta = platform::read_u16(offset) as i16;
@@ -107,7 +107,7 @@ pub unsafe fn gear_gyration_load_gear_model(actor: usize) {
     gear_gyration.set_unk_bf0(resource);
 
     let variant = gear_gyration.unk_c38() as usize;
-    let pane = platform::read_u32(crate::platform::rel(0x807E_F490) + variant * 4);
+    let pane = crate::game::layouts::RecGearGyrationLoadGearModelBlock::at(crate::platform::rel(0x807E_F490)).unk_0(variant);
     let model = abi_call2!(0x8023_9E30, actor + DaGearGyration::OFFSET_UNK_BF0, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
@@ -202,7 +202,7 @@ pub unsafe fn gear_gyration_mark_rider_slot(actor: usize, other: usize) {
         let vtable = platform::read_u32(other + DActor::OFFSET_VPTR) as usize;
         let function = platform::read_u32(vtable + 0x6C) as usize;
         let slot = platform::read_u8(abi_call1!(function, other as u32) as usize) as i8 as isize;
-        platform::write_u8((actor as isize + slot) as usize + 0xC60, 1);
+        crate::game::layouts::RecGearGyrationMarkRiderSlotSlot::at((actor as isize + slot) as usize).set_unk_c60( 1);
     }
 }
 
@@ -321,8 +321,8 @@ pub unsafe fn gear_gyration_unpack_spawn_word(this: usize) -> u32 {
     let word = FBase::at(this).params();
     // observed 0x8068E0F4: `rlwinm 26,26,29` extracts bits 8..11, not 6..9.
     let index = ((word >> 8) & 0xF) as usize;
-    let table_word = platform::read_u32(crate::platform::rel(0x807C_9C08) + index * 4);
-    let table_float = platform::read_f32(crate::platform::rel(0x807C_9C10) + index * 4);
+    let table_word = crate::game::layouts::RecGearGyrationUnpackSpawnWordBlock::at(crate::platform::rel(0x807C_9C08)).unk_0(index);
+    let table_float = crate::game::layouts::RecGearGyrationUnpackSpawnWordBlock::at(crate::platform::rel(0x807C_9C10)).unk_0_f32(index);
 
     let ten = platform::read_f32(crate::platform::rel(0x807C_9C18));
     let one = platform::read_f32(crate::platform::rel(0x807C_9C1C));
@@ -336,7 +336,7 @@ pub unsafe fn gear_gyration_unpack_spawn_word(this: usize) -> u32 {
     base_actor.pos().set_z(platform::read_f32(crate::platform::rel(0x807C_9C24)));
     actor.set_facing(((word >> 12) & 1) as u8);
     gear_gyration.set_unk_c3c(word & 0xFF);
-    platform::write_u32(this + DaGearGyration::OFFSET_UNK_C38, (word >> 8) & 0xF);
+    crate::game::layouts::RecGearGyrationUnpackSpawnWordThis::at(this as usize).set_unk_c38( (word >> 8) & 0xF);
     gear_gyration.set_unk_c68(table_word);
     gear_gyration.set_unk_c4c(table_float);
     // observed: `fctiwz` then `sth` of the low word.
@@ -365,10 +365,10 @@ pub unsafe fn gear_gyration_unpack_spawn_word(this: usize) -> u32 {
         }
     }
 
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, gear_gyration.unk_c7e());
+    crate::game::layouts::RecGearGyrationUnpackSpawnWordThis::at(this as usize).set_angle( gear_gyration.unk_c7e());
     let mut vector = crate::platform::GuestLocal::new( [0u32; 4]);
-    vector[0] = platform::read_u32(this + DBaseActor::OFFSET_POS);
-    vector[1] = platform::read_u32(this + DBaseActor::OFFSET_POS + 4);
+    vector[0] = crate::game::layouts::RecGearGyrationUnpackSpawnWordThis::at(this as usize).pos();
+    vector[1] = crate::game::layouts::RecGearGyrationUnpackSpawnWordThis::at(this as usize).unk_b0();
     vector[2] = spread.to_bits();
     vector[3] = 0;
     let resource = abi_call2!(
@@ -504,7 +504,7 @@ pub unsafe fn gear_gyration_reset_panes_regroup(this: usize) -> u32 {
     if gear_gyration.unk_c44() != 0 {
         let mut slot = 0u32;
         while slot < 4 {
-            let value = platform::read_f32(this + DaGearGyration::OFFSET_UNK_C50 + 4 * slot as usize);
+            let value = crate::game::layouts::RecGearGyrationResetPanesRegroupThis::at(this as usize).unk_c50(slot as usize);
             // observed: `fcmpu` + `beq` skips the call only on equality.
             if value != 0.0 {
                 // unknown: 0x8005F900 returns the player actor for `slot`.
@@ -560,12 +560,12 @@ pub unsafe fn gear_gyration_recompute_pivot_offsets(this: usize) {
 
     gear_gyration.set_unk_c44(0);
     for slot in 0..4usize {
-        platform::write_f32(this + DaGearGyration::OFFSET_UNK_C50 + slot * 4, zero);
+        crate::game::layouts::RecGearGyrationRecomputePivotOffsetsThis::at(this as usize).set_unk_c50(slot, zero);
     }
 
     for slot in 0..4usize {
-        if platform::read_u8(this + DaGearGyration::OFFSET_UNK_C64 + slot) == 1
-            && platform::read_u8(this + DaGearGyration::OFFSET_UNK_C60 + slot) == 0
+        if crate::game::layouts::RecGearGyrationRecomputePivotOffsetsThis::at(this as usize).unk_c64(slot) == 1
+            && crate::game::layouts::RecGearGyrationRecomputePivotOffsetsThis::at(this as usize).unk_c60(slot) == 0
         {
             let angle = gear_gyration.unk_c48();
             let sine = f32_of_f32(0x8023_7BD0, angle as f32 * inverse256);
@@ -573,18 +573,17 @@ pub unsafe fn gear_gyration_recompute_pivot_offsets(this: usize) {
             if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + DaGearGyration::OFFSET_UNK_C50 + slot * 4, half * value);
+            crate::game::layouts::RecGearGyrationRecomputePivotOffsetsThis::at(this as usize).set_unk_c50(slot, half * value);
             gear_gyration.set_unk_c44(1);
         }
     }
 
     // observed: four copies followed by four clears of the source bytes.
     for slot in 0..4usize {
-        platform::write_u8(
-            this + DaGearGyration::OFFSET_UNK_C64 + slot,
-            platform::read_u8(this + DaGearGyration::OFFSET_UNK_C60 + slot),
+        crate::game::layouts::RecGearGyrationRecomputePivotOffsetsThis::at(this as usize).set_unk_c64(slot,
+            crate::game::layouts::RecGearGyrationRecomputePivotOffsetsThis::at(this as usize).unk_c60(slot),
         );
-        platform::write_u8(this + DaGearGyration::OFFSET_UNK_C60 + slot, 0);
+        crate::game::layouts::RecGearGyrationRecomputePivotOffsetsThis::at(this as usize).set_unk_c60(slot, 0);
     }
 }
 

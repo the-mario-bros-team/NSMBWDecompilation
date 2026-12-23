@@ -231,7 +231,7 @@ pub unsafe fn d_rail_scn_group_g3d_proc(
     let mut offset: u32 = 0;
     while index < count {
         // observed: `piVar2 = *(int **)(*(int *)(this + 0xDC) + iVar4)`.
-        let entry_object = platform::read_u32(array + offset as usize) as usize;
+        let entry_object = crate::game::layouts::RecDRailScnGroupG3dProcArray::at(array as usize).unk_0(offset as usize) as usize;
 
         if (*local_44 & 4) == 0 {
             let vtable = SVtableObjectS::at(entry_object as usize).vtable() as usize;

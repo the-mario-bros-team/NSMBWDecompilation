@@ -1,0 +1,12 @@
+{
+  "name": "Tbl80B30610_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "i16",
+      "name": "arr_0",
+      "stride": 2
+    }
+  ]
+}

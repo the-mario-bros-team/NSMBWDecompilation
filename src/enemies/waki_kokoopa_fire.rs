@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DBaseActor, DaWakiKokoopaFire, FBase, WakiFireSpawn, WakiPlayerPos};
+use crate::game::layouts::{AgSlotOwner, DBaseActor, DaWakiKokoopaFire, FBase, WakiFireSpawn, WakiPlayerPos};
 use crate::platform::GuestLocal;
 use crate::game::bases::*;
 use crate::platform::rel;
@@ -618,7 +618,7 @@ pub unsafe fn waki_kokoopa_fire_nearest_axis_player_80749d00(actor: usize) -> i3
     for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
-            platform::read_u32(actor + index as usize * 4 + DaWakiKokoopaFire::OFFSET_UNK_3DC)
+            crate::game::layouts::DaWakiKokoopaFire::at(actor).unk_3dc_at(index as usize)
         ) as usize;
         let axis = if wk.unk_400() == 1 {
             DBaseActor::at(player).pos().y() - camera_y
@@ -666,7 +666,7 @@ pub unsafe fn waki_kokoopa_fire_max_axis_player_80749de0(actor: usize) -> i32 {
     for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
-            platform::read_u32(actor + index as usize * 4 + DaWakiKokoopaFire::OFFSET_UNK_3DC)
+            crate::game::layouts::DaWakiKokoopaFire::at(actor).unk_3dc_at(index as usize)
         ) as usize;
         let axis = if wk.unk_400() == 1 {
             DBaseActor::at(player).pos().y()
@@ -714,7 +714,7 @@ pub unsafe fn waki_kokoopa_fire_min_axis_player_80749e90(actor: usize) -> i32 {
     for index in 0..wk.unk_3d4() {
         let player = abi_call1!(
             0x8005_F900,
-            platform::read_u32(actor + index as usize * 4 + DaWakiKokoopaFire::OFFSET_UNK_3DC)
+            crate::game::layouts::DaWakiKokoopaFire::at(actor).unk_3dc_at(index as usize)
         ) as usize;
         let axis = if wk.unk_400() == 1 {
             DBaseActor::at(player).pos().y()
@@ -828,10 +828,11 @@ pub unsafe fn waki_kokoopa_fire_rank_players_80749750(this: usize) -> u32 {
 /// `r3`, the adjusted `r4`, the caller's `r5` (both targets `0x80749350` and
 /// `0x80749430` read it) and `r6` (the table base) set.
 pub unsafe fn waki_kokoopa_fire_dispatch_slot_80749310(param_1: u32, param_2: u32, param_3: u32) {
+    let rec_param_2 = AgSlotOwner::at(param_2 as usize);
     // observed: `lis r6,0x807d` / `addi r6,r6,-6904`, `lwz r0,0x400(r4)`,
     // `mulli r0,r0,12`, `add r12,r6,r0`, `bl 0x802DCC24`.
     let table = rel(0x807C_E508u32);
-    let desc = table.wrapping_add(platform::read_u32(param_2 as usize + 0x400).wrapping_mul(12)) as usize;
+    let desc = table.wrapping_add(rec_param_2.unk_400().wrapping_mul(12)) as usize;
     let delta = platform::read_u32(desc);
     let index = platform::read_i32(desc + 4);
     let mut target = platform::read_u32(desc + 8);

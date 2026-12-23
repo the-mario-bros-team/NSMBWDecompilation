@@ -14,6 +14,7 @@ pub use from_bases::*;
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
     use crate::game::bases::*;
+    use crate::game::layouts::RecLoadWorldRouteInfo807bac40Data;
     use crate::game::layouts::Obj8042A028;
     use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DInfo, DScWMap, DScene, Rec807b9f40Scene, Rec807b9f40This, Rec807ba750Screen, Rec807ba810Manager, Rec807ba830Manager, Rec807ba850Manager, Rec807bab20Object, Rec807bab20Owner, Rec807bae90Token, Rec807baf50Object, RecWorldMapDrawFuncScreen, RetM3dGetLightMgr};
@@ -287,7 +288,7 @@ pub unsafe fn load_world_route_info_807bac40(owner: usize, world: u32) {
                     end = true;
                     break;
                 }
-                let byte = platform::read_u8(data as usize + at);
+                let byte = RecLoadWorldRouteInfo807bac40Data::at(data as usize).unk_0(at);
                 at += 1;
                 if byte == b',' {
                     break;
@@ -318,7 +319,7 @@ pub unsafe fn load_world_route_info_807bac40(owner: usize, world: u32) {
             // tests the remaining size, so a member without a trailing newline
             // reads one byte past `size`; the shipped files always end in '\n'.
             loop {
-                if platform::read_u8(data as usize + at) == b'\n' {
+                if RecLoadWorldRouteInfo807bac40Data::at(data as usize).unk_0(at) == b'\n' {
                     break;
                 }
                 at += 1;

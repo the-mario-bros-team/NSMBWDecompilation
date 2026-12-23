@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{DActor, DActorStageFieldsS, DBaseActor, DBg, DEn, DaAutoScroolSwich, FBase, SSceneColliderS};
 use crate::game::bases::*;
 
@@ -48,7 +49,7 @@ pub unsafe fn da_auto_scrool_swich_execute_state_hit_wait(this: usize) {
         0u32,
     );
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
-    abi_call2!(ptr_at(vtable + 0xD4), this, crate::platform::rel(0x8082_7F90u32));
+    abi_call2!(ptr_at(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER), this, crate::platform::rel(0x8082_7F90u32));
 }
 
 
@@ -199,12 +200,12 @@ pub unsafe fn init_block_arrow_variant_8064a290(this: usize) -> u32 {
     actor_view.set_facing((packed & 0xF) as u8);
     auto_scrool_swich.set_unk_778((packed >> 4) & 0xF);
     auto_scrool_swich.set_unk_77c((packed >> 8) & 0xF);
-    auto_scrool_swich.set_unk_758(platform::read_u16(crate::platform::rel(0x807C_8568) + (packed & 0xF) as usize * 2));
+    auto_scrool_swich.set_unk_758(crate::game::layouts::RecInitBlockArrowVariant8064a290Block::at(crate::platform::rel(0x807C_8568)).unk_0((packed & 0xF) as usize));
     crate::platform::in_frame(crate::platform::rel(0x8064_A6D0u32), || load_block_arrow_model_8064a6d0(this));
     let colour = platform::read_u32(crate::platform::rel(0x807C_8570));
-    platform::write_u32(this + DBaseActor::OFFSET_SCALE, colour);
-    platform::write_u32(this + DBaseActor::OFFSET_SCALE + 4, colour);
-    platform::write_u32(this + DBaseActor::OFFSET_SCALE + 8, colour);
+    crate::game::layouts::RecInitBlockArrowVariant8064a290This::at(this as usize).set_scale( colour);
+    crate::game::layouts::RecInitBlockArrowVariant8064a290This::at(this as usize).set_unk_e0( colour);
+    crate::game::layouts::RecInitBlockArrowVariant8064a290This::at(this as usize).set_unk_e4( colour);
     // unknown: 0x80021690 applies a double height to the actor.
     call_f64_u32(0x8002_1690, DBaseActor::at(this).pos().y() as f64, this as u32);
     auto_scrool_swich.set_unk_74c(colour);
@@ -231,7 +232,7 @@ pub unsafe fn init_block_arrow_variant_8064a290(this: usize) -> u32 {
     );
     abi_call1!(0x8007_F900, this + DaAutoScroolSwich::OFFSET_UNK_534);
     let vtable = platform::read_u32(this + DEn::OFFSET_VPTR) as usize;
-    let refresh = platform::read_u32(vtable + 0xD4) as usize;
+    let refresh = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
     abi_call2!(refresh, this, crate::platform::rel(0x8082_7F90u32));
     1
 }
@@ -592,7 +593,7 @@ pub unsafe fn auto_scrool_swich_rotate_two_phase(this: usize) {
     if auto_scrool_swich.unk_770() != 0 {
         return;
     }
-    let step = platform::read_i32(this + DaAutoScroolSwich::OFFSET_UNK_774) + 1;
+    let step = crate::game::layouts::RecAutoScroolSwichRotateTwoPhaseThis::at(this as usize).unk_774() + 1;
     auto_scrool_swich.set_unk_774(step as u32);
     if step == 1 {
         let delta = if auto_scrool_swich.unk_77c() == 1 {
@@ -666,21 +667,21 @@ pub unsafe fn auto_scrool_swich_reset_motion_state(this: usize) {
     let global = platform::read_u32(0x8042_9DD0) as usize;
     DBg::at(global as usize).set_auto_scroll_axis_mask(actor.facing().wrapping_add(3));
 
-    if platform::read_i32(this + DaAutoScroolSwich::OFFSET_UNK_778) == 1 {
+    if crate::game::layouts::RecAutoScroolSwichResetMotionStateThis::at(this as usize).unk_778() == 1 {
         auto_scrool_swich.set_unk_768(1);
         let index = actor.facing() as usize;
-        let mapped = if platform::read_i32(this + DaAutoScroolSwich::OFFSET_UNK_77C) == 0 {
-            platform::read_u8(crate::platform::rel(0x807C_858C) + index)
+        let mapped = if crate::game::layouts::RecAutoScroolSwichResetMotionStateThis::at(this as usize).unk_77c() == 0 {
+            crate::game::layouts::RecAutoScroolSwichResetMotionStateBlock::at(crate::platform::rel(0x807C_858C)).unk_0(index)
         } else {
-            platform::read_u8(crate::platform::rel(0x807C_8590) + index)
+            crate::game::layouts::RecAutoScroolSwichResetMotionStateBlock::at(crate::platform::rel(0x807C_8590)).unk_0(index)
         };
         actor.set_facing(mapped);
         auto_scrool_swich.set_unk_76c(0);
-        auto_scrool_swich.set_unk_75a(platform::read_u16(crate::platform::rel(0x807C_8568) + index * 2));
+        auto_scrool_swich.set_unk_75a(crate::game::layouts::RecAutoScroolSwichResetMotionStateBlock::at(crate::platform::rel(0x807C_8568)).unk_0_u16(index));
         auto_scrool_swich.set_unk_75c(0);
     }
 
-    let action = ptr_at(ptr_at(this + DEn::OFFSET_VPTR) + 0xD4);
+    let action = ptr_at(ptr_at(this + DEn::OFFSET_VPTR) + vslot::D_ACTOR_HAND_OFF_TO_MEMBER);
     abi_call2!(action, this, crate::platform::rel(0x8082_7FD0u32));
 }
 

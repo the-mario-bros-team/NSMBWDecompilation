@@ -238,12 +238,12 @@ pub unsafe fn baramaki_fill_record_table_from_sample_80a05f80(table: usize, samp
     // observed: 0x280 word-pointers in steps of five words = 128 records.
     let mut offset = 0usize;
     while offset < 0xA00 {
-        platform::write_u32(table + offset, word0);
-        platform::write_u32(table + offset + BaramakiRecordTable::OFFSET_UNK_4, word1);
-        platform::write_u32(table + offset + BaramakiRecordTable::OFFSET_UNK_8, word2);
-        platform::write_u16(table + offset + BaramakiRecordTable::OFFSET_UNK_C, half0);
-        platform::write_u16(table + offset + BaramakiRecordTable::OFFSET_UNK_E, half1);
-        platform::write_u16(table + offset + BaramakiRecordTable::OFFSET_UNK_10, half2);
+        crate::game::layouts::BaramakiRecordTable::at(table).set_item_0_by1(offset as usize, word0);
+        crate::game::layouts::BaramakiRecordTable::at(table).set_unk_4_at_by1(offset as usize, word1);
+        crate::game::layouts::BaramakiRecordTable::at(table).set_unk_8_at_by1(offset as usize, word2);
+        crate::game::layouts::BaramakiRecordTable::at(table).set_unk_c_at_by1_u16(offset as usize, half0);
+        crate::game::layouts::BaramakiRecordTable::at(table).set_unk_e_at_by1_u16(offset as usize, half1);
+        crate::game::layouts::BaramakiRecordTable::at(table).set_unk_10_at_by1_u16(offset as usize, half2);
         offset += 0x14;
     }
 
@@ -420,7 +420,7 @@ pub unsafe fn baramaki_copy_record_by_slot_index_80a06130(out: usize, table: usi
     let out_rec = BaramakiSpawnRecord::at(out);
     let records = BaramakiRecordTable::at(table);
     let head = records.record_head();
-    let slot = platform::read_u8(table + index + BaramakiRecordTable::OFFSET_UNK_A00);
+    let slot = crate::game::layouts::BaramakiRecordTable::at(table).unk_a00_at_u8(index);
     let record = (((head.wrapping_sub(slot)) & 0x7F) as usize) * 0x14;
     let src = table + record;
 
@@ -696,7 +696,7 @@ pub unsafe fn s_f_state_id_da_en_baramaki_gesso_is_same_name(this: usize, name: 
 pub unsafe fn baramaki_gesso_call_state_on_occupants_80a06760(this: usize) {
     let gesso = DaEnBaramakiGesso::at(this);
     for index in 0..4 {
-        let occupant = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + index * 4);
+        let occupant = crate::game::layouts::DaEnBaramakiGesso::at(this).occupant_0_at(index);
         if occupant == 0 {
             continue;
         }
@@ -737,7 +737,7 @@ pub unsafe fn baramaki_gesso_call_state_on_occupants_80a06760(this: usize) {
 pub unsafe fn baramaki_gesso_request_delete_occupants_80a06800(this: usize) {
     let gesso = DaEnBaramakiGesso::at(this);
     for index in 0..4 {
-        let occupant = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + index * 4);
+        let occupant = crate::game::layouts::DaEnBaramakiGesso::at(this).occupant_0_at(index);
         if occupant == 0 {
             continue;
         }
@@ -882,7 +882,7 @@ pub unsafe fn baramaki_gesso_place_occupants_80a06560(this: usize) {
     let this_z = body.pos().z();
 
     for i in 0..4usize {
-        let id = platform::read_u32(this + DaEnBaramakiGesso::OFFSET_OCCUPANT_0 + i * 4);
+        let id = crate::game::layouts::DaEnBaramakiGesso::at(this).occupant_0_at(i);
         if id == 0 {
             continue;
         }

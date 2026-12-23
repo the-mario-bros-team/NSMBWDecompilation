@@ -1,0 +1,20 @@
+{
+  "name": "daEnAkoya_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 2350,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_92e_at_u8",
+      "stride": 1
+    },
+    {
+      "offset": 2364,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_93c_at_u8",
+      "stride": 1
+    }
+  ]
+}

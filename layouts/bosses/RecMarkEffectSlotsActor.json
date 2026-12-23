@@ -1,0 +1,9 @@
+{
+  "name": "RecMarkEffectSlotsActor",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":524,"size":null,"type":"object","name":"unk_20c"}
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "name": "RecBgSceneEdgeSnapArea",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 8,
+      "type": "f32",
+      "name": "corner_0",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 8
+    },
+    {
+      "offset": 100,
+      "size": 8,
+      "type": "f32",
+      "name": "unk_64",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 8
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "u32",
+      "name": "shape",
+      "evidence": "accessed as u32 in stage.rs"
+    }
+  ]
+}

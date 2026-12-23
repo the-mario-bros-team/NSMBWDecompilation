@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecDdylLoaderConstruct};
 use crate::game::stage::*;
 
 
@@ -30,10 +31,11 @@ use crate::game::stage::*;
 /// high - the call and the vtable store are explicit; Ghidra prints the base
 /// constructor without arguments because `r3` is unchanged.
 pub unsafe fn ddyl_loader_construct(this: usize, r4: u32, r5: u32) -> usize {
+    let rec_ddyl_loader_construct = RecDdylLoaderConstruct::at(this);
     // observed: r4/r5 pass straight through to the base constructor, which
     // keeps both.
     platform::call3(DDYL_BASE_CONSTRUCT, this as u32, r4, r5);
-    write_u32(this + 0xc, DDYL_LOADER_VTABLE as u32);
+    rec_ddyl_loader_construct.set_unk_c(DDYL_LOADER_VTABLE as u32);
     this
 }
 

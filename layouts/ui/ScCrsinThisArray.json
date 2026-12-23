@@ -1,0 +1,16 @@
+{
+  "name": "ScCrsinThisArray",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 964,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3c4",
+      "evidence": "accessed at this offset per element, 0x1 apart",
+      "stride": 1
+    }
+  ]
+}

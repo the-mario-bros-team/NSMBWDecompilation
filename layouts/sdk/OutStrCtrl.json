@@ -1,0 +1,26 @@
+{
+  "name": "OutStrCtrl",
+  "base": null,
+  "size": 12,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "chars"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "max_count"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "written"
+    }
+  ]
+}

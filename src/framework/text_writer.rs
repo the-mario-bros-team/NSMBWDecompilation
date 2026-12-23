@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecTextWriterCalcRect};
 use crate::game::layouts::TextWriter;
 use crate::game::worldmap::*;
 
@@ -41,6 +42,7 @@ use crate::game::worldmap::*;
 /// # Confidence
 /// medium - stores are exact, but both callees and the record type are unknown.
 pub unsafe fn text_writer_construct(param_1: usize) -> usize {
+    let text_writer = TextWriter::at(param_1);
     // observed: r2 constants loaded before the field stores.
     let zero = platform::read_u32(R2_5E38_ZERO);
     let eight = platform::read_u32(R2_5E34_EIGHT);
@@ -51,13 +53,13 @@ pub unsafe fn text_writer_construct(param_1: usize) -> usize {
     text.set_unk_08(f32::from_bits(zero));
     text.set_unk_04(f32::from_bits(zero));
     // observed: redundant byte writes after the 0xFFFFFFFF word store.
-    platform::write_u8(param_1, 0xFF);
-    platform::write_u8(param_1 + 1, 0xFF);
-    platform::write_u8(param_1 + 2, 0xFF);
-    platform::write_u8(param_1 + 3, 0xFF);
+    text_writer.set_unk_0(0xFF);
+    text_writer.set_unk_1(0xFF);
+    text_writer.set_unk_2(0xFF);
+    text_writer.set_unk_3(0xFF);
     text.set_x(f32::from_bits(eight));
     text.set_y(f32::from_bits(sixteen));
-    platform::write_u32(param_1 + TextWriter::OFFSET_VPTR, VTABLE_80321BD8 as u32);
+    TextWriter::at(param_1).set_unk_0_by_1(TextWriter::OFFSET_VPTR, VTABLE_80321BD8 as u32);
     // observed: `param_1 + 7` on an undefined4* is byte offset 0x1C.
     platform::call1(FUN_8022DDE0, text.writer_addr());
     let optional = platform::read_u32(SDA_53F0_PTR);
@@ -220,6 +222,7 @@ pub unsafe fn wm_render_light_reset() {
 /// and the `$cr1` guard around the float save area is not expressible, so all
 /// eight doubles are stored unconditionally.
 pub unsafe fn text_writer_print(dest: usize, format: u32, gpr: [u32; 6], fpr: [f64; 8]) {
+    let dest_view = TextWriter::at(dest);
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x40C]);
     let mut save_area = crate::platform::GuestLocal::new( [0u32; 24]);
     save_area[0] = dest as u32;
@@ -253,7 +256,7 @@ pub unsafe fn text_writer_print(dest: usize, format: u32, gpr: [u32; 6], fpr: [f
     writer.set_writer_color(head);
     platform::call1(W111_FUN_8022D9A0, writer.writer_addr());
     // `+0x03` is the alpha byte of the colour.
-    writer.set_writer_alpha(platform::read_u8(dest + 3));
+    writer.set_writer_alpha(dest_view.unk_3());
     platform::call1(W111_FUN_8022D9A0, writer.writer_addr());
     writer.set_writer_scale_x(writer.unk_04().to_bits());
     writer.set_writer_scale_y(writer.unk_08().to_bits());
@@ -301,6 +304,7 @@ pub unsafe fn text_writer_print(dest: usize, format: u32, gpr: [u32; 6], fpr: [f
 /// `$cr1` float-save guard are not expressible, so all eight doubles are
 /// stored unconditionally.
 pub unsafe fn text_writer_calc_rect(rect: usize, text: usize, format: u32, gpr: [u32; 5], fpr: [f64; 8]) {
+    let rect_view = RecTextWriterCalcRect::at(rect);
     let mut buffer = crate::platform::GuestLocal::new( [0u8; 0x40C]);
     let mut save_area = crate::platform::GuestLocal::new( [0u32; 24]);
     save_area[0] = rect as u32;
@@ -336,21 +340,21 @@ pub unsafe fn text_writer_calc_rect(rect: usize, text: usize, format: u32, gpr: 
     if (read_f32(W111_R2_5E38) as f64) < width {
         left = read_f32(W111_R2_5E38) as f64;
     }
-    write_f32(rect, left as f32);
+    rect_view.set_unk_0(left as f32);
     let mut right = width;
     if width < read_f32(W111_R2_5E38) as f64 {
         right = read_f32(W111_R2_5E38) as f64;
     }
-    write_f32(rect + 8, right as f32);
+    rect_view.set_unk_8(right as f32);
 
     let mut top = height;
     if (read_f32(W111_R2_5E38) as f64) < height {
         top = read_f32(W111_R2_5E38) as f64;
     }
-    write_f32(rect + 4, top as f32);
+    rect_view.set_unk_4(top as f32);
     let mut bottom = height;
     if height < read_f32(W111_R2_5E38) as f64 {
         bottom = read_f32(W111_R2_5E38) as f64;
     }
-    write_f32(rect + 0xC, bottom as f32);
+    rect_view.set_unk_c(bottom as f32);
 }

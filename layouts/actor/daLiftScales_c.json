@@ -80,6 +80,13 @@
       "name": "unk_590"
     },
     {
+      "offset": 1424,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_590",
+      "stride": 4
+    },
+    {
       "offset": 1428,
       "size": 4,
       "type": "u32",

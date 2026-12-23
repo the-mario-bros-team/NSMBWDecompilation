@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecDMultiCourseSelectSetPlayerPosRow;
 use crate::game::layouts::RecCopyRowPaneTransformsBase;
 use crate::game::layouts::RecCopyRowPaneTransformsSource;
 use crate::game::layouts::RecDMultiCourseSelectFinalizeStateArrowOnStageExitAnimeEndWaitRecDMultiCourseSelectFin;
@@ -304,19 +305,19 @@ pub unsafe fn shift_ranking_records_up_8062c690(screen: usize, index: i32) {
             let dst = base + 0x450 - j * 0x10;
             let src = base + 0x440 - j * 0x10;
             platform::write_u32(dst, platform::read_u32(src));
-            RecShiftRankingRecordsUpDst::at(dst).set_unk_4(platform::read_u32(src + 4));
-            RecShiftRankingRecordsUpDst::at(dst).set_unk_8(platform::read_u16(src + 8));
-            RecShiftRankingRecordsUpDst::at(dst).set_unk_c(platform::read_u32(src + 0xC));
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_4(crate::game::layouts::RecShiftRankingRecordsUpDst::at(src).unk_4());
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_8(crate::game::layouts::RecShiftRankingRecordsUpDst::at(src).unk_8());
+            RecShiftRankingRecordsUpDst::at(dst).set_unk_c(crate::game::layouts::RecShiftRankingRecordsUpDst::at(src).unk_c());
         }
         base -= 0x40;
         blocks -= 1;
     }
     left &= 3;
     while left != 0 {
-        RecShiftRankingRecordsUpBase::at(base).set_unk_450(platform::read_u32(base + 0x440));
-        RecShiftRankingRecordsUpBase::at(base).set_unk_454(platform::read_u32(base + 0x444));
-        RecShiftRankingRecordsUpBase::at(base).set_unk_458(platform::read_u16(base + 0x448));
-        RecShiftRankingRecordsUpBase::at(base).set_unk_45c(platform::read_u32(base + 0x44C));
+        RecShiftRankingRecordsUpBase::at(base).set_unk_450(RecShiftRankingRecordsUpBase::at(base).unk_440());
+        RecShiftRankingRecordsUpBase::at(base).set_unk_454(RecShiftRankingRecordsUpBase::at(base).unk_444());
+        RecShiftRankingRecordsUpBase::at(base).set_unk_458(RecShiftRankingRecordsUpBase::at(base).unk_448());
+        RecShiftRankingRecordsUpBase::at(base).set_unk_45c(RecShiftRankingRecordsUpBase::at(base).unk_44c());
         base -= 0x10;
         left -= 1;
     }
@@ -2075,7 +2076,7 @@ pub unsafe fn d_multi_course_select_create_layout_extra(this: usize) -> u32 {
         return 0;
     }
     let vtable = select.layout().sub_vtable() as usize;
-    let function = platform::read_u32(vtable + 0x14) as usize;
+    let function = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(function, select.layout().addr(), crate::platform::rel(STR_MULTICOURSESELECT_32_BRLYT), 0);
     abi_call3!(LYT_BASE_ANIME_RES_REGISTER, select.layout().addr(), crate::platform::rel(0x807D_BFF4u32), 0xD);
     abi_call4!(LYT_BASE_GROUP_REGISTER, select.layout().addr(), crate::platform::rel(0x807D_C084u32), crate::platform::rel(0x807C_7A28u32), 0x1F);
@@ -2231,7 +2232,7 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
             let slot = platform::read_u32(crate::platform::rel(TBL_807C7A00) + player * 4);
             let number = abi_call1!(DA_PY_MNG_GET_PLAYER_INDEX, slot);
             if platform::call1(D_GAME_COM_PLAYER_ENTER_CHECK, number) != 0 {
-                let source_index = platform::read_u32(row + entry * 4) as usize;
+                let source_index = RecDMultiCourseSelectSetPlayerPosRow::at(row).unk_0(entry) as usize;
                 if source_index != 0x23 {
                     let source = ptr_at(this + source_index * 4 + 0x380);
                     let target = ptr_at(this + slot as usize * 4 + 0x380);
@@ -2248,8 +2249,8 @@ pub unsafe fn d_multi_course_select_set_player_pos(this: usize) {
             let source = ptr_at(this + pane_index * 4 + 0x380);
             let target = ptr_at(this + pane_index * 4 + 0x380);
             RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_2c(WmFloatCell::at(this + DMultiCourseSelect::OFFSET_UNK_4E0 + player * 4).value());
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(platform::read_f32(source + 0x30));
-            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(platform::read_f32(source + 0x34));
+            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_30(WmFloatCell::at(source + 0x30).value());
+            RecDMultiCourseSelectSetPlayerPosTarget::at(target).set_unk_34(WmFloatCell::at(source + 0x34).value());
         }
     }
 }

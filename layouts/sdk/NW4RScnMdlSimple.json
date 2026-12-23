@@ -16,6 +16,12 @@
       "name": "unk_10"
     },
     {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38"
+    },
+    {
       "offset": 76,
       "size": 4,
       "type": "u32",
@@ -56,6 +62,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_74"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_74",
+      "stride": 4
     },
     {
       "offset": 204,
@@ -218,6 +231,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_124"
+    },
+    {
+      "offset": 292,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_124",
+      "stride": 4
     },
     {
       "offset": 296,

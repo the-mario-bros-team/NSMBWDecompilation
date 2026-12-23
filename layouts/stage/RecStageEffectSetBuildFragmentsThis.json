@@ -1,0 +1,15 @@
+{
+  "name": "RecStageEffectSetBuildFragmentsThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 104,
+      "size": 36,
+      "type": "u16",
+      "name": "model_node_id",
+      "evidence": "accessed as u16 in stage.rs",
+      "stride": 36
+    }
+  ]
+}

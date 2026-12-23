@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c18390Current, RecDaEnBossCastleWendyInitializeStateDieFumiState, RecGlobal80429d40};
 use crate::game::layouts::{DActor, DBaseActor, DEnBoss, DEnTorideKokoopa, DaEnBossCastleWendy};
 use crate::game::bosses::*;
 
@@ -238,8 +239,8 @@ pub unsafe fn da_en_boss_castle_wendy_initialize_state_die_fumi(actor: usize) {
     platform::write_u32(crate::platform::rel(0x8082_FFEC), 3);
 
     let owner = platform::read_u32(0x8042_9D40) as usize;
-    let state = platform::read_u32(owner + 0x18) as usize;
-    platform::write_u32(state + 0x3D4, 1);
+    let state = RecGlobal80429d40::at(owner).unk_18() as usize;
+    RecDaEnBossCastleWendyInitializeStateDieFumiState::at(state).set_unk_3d4(1);
 
     DaEnBossCastleWendy::at(actor).set_unk_fbc(2);
     DaEnBossCastleWendy::at(actor).set_unk_fc0(0xFFFF_FFFF);
@@ -678,13 +679,13 @@ pub unsafe fn find_pending_chain_node_80c18390(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c18390Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C1_8390u32), || find_pending_chain_node_80c18390(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C1_8390u32), || find_pending_chain_node_80c18390(Rec80c18390Current::at(current).unk_30() as usize))
     }
 }
 

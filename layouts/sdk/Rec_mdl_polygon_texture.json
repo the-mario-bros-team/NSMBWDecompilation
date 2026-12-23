@@ -1,0 +1,14 @@
+{
+  "name": "Rec_mdl_polygon_texture",
+  "base": null,
+  "size": 78,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 76,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4c"
+    }
+  ]
+}

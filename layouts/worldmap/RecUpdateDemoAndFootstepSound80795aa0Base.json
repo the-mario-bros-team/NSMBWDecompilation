@@ -1,0 +1,12 @@
+{
+  "name": "RecUpdateDemoAndFootstepSound80795aa0Base",
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8",
+      "stride": 12
+    }
+  ]
+}

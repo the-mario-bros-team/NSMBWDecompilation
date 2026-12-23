@@ -1,0 +1,19 @@
+{
+  "name": "RecFreeDelayLineP",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "stride": 4
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c",
+      "stride": 4
+    }
+  ]
+}

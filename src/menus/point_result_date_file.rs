@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PointResultDateFileRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFile};
@@ -616,7 +617,7 @@ pub unsafe fn reorder_point_result_players_80637a40(this: usize) {
     let mut staging = crate::platform::GuestLocal::new( [0u8; 0xF0]);
     let staging_base = staging.as_mut_ptr() as usize;
     for k in 0..4usize {
-        let want = platform::read_u32(crate::platform::rel(0x807C_7D18) + k * 4); // {0, 1, 3, 2}
+        let want = PointResultDateFileRelArray::at(crate::platform::rel(0x807C_7D18)).unk_0(k as usize); // {0, 1, 3, 2}
         for i in 0..4usize {
             let record = this + 0x7BC + i * 0x3C;
             let lane_row_2 = PointResultLaneRow::at(record);
@@ -1453,7 +1454,7 @@ pub unsafe fn apply_point_result_flag_bits_806373c0(this: usize, slot: i32) {
 /// signed `i32`: the raw instruction is `cmp` (`0x7C002000`), not `cmpl`.
 pub unsafe fn check_point_result_records_ordered_80637560(this: usize) -> u32 {
     let point_result_date_file = DPointResultDateFile::at(this);
-    let key = |offset: usize| platform::read_u32(this + offset) as i32;
+    let key = |offset: usize| DPointResultDateFile::at(this).unk_0(offset as usize) as i32;
     if point_result_date_file.unk_899() != 0 {
         let ordered = key(0x7FC) <= key(0x7C0) && key(0x838) <= key(0x7FC) && key(0x874) <= key(0x838);
         return ordered as u32;
@@ -1544,7 +1545,7 @@ pub unsafe fn step_point_result_start_cue_806376e0(this: usize) {
 pub unsafe fn point_result_date_file_execute_state_star_coin_anime_end_wait(this: usize) {
     let point_result_date_file = DPointResultDateFile::at(this);
     for index in 0..12usize {
-        let pane = platform::read_u32(crate::platform::rel(0x807C_7EF0) + index * 4);
+        let pane = PointResultDateFileRelArray::at(crate::platform::rel(0x807C_7EF0)).unk_0(index as usize);
         if abi_call2!(0x800C_9610, this + DPointResultDateFile::OFFSET_LAYOUT, pane) != 0 {
             return;
         }

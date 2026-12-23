@@ -571,7 +571,7 @@ pub unsafe fn spawn_palm_effect_8071f0b0(this: usize, index: u32) {
         transform.as_mut_ptr() as u32,
         record.as_mut_ptr() as u32
     );
-    let name = platform::read_u32(crate::platform::rel(0x807C_D070) + index as usize * 4);
+    let name = crate::game::layouts::Rel807CD070Record::at(crate::platform::rel(0x807C_D070)).entry(index as usize);
     abi_call5!(0x8016_C890, name, 0, record.as_ptr() as u32, 0, 0);
 }
 
@@ -675,7 +675,7 @@ pub unsafe fn start_palm_animation_8071efb0(
     start_frame: f32,
     rate: f32,
 ) {
-    let pane = platform::read_u32(crate::platform::rel(0x807C_D064) + (pane_index as usize) * 4);
+    let pane = crate::game::layouts::Rel807CD064Record::at(crate::platform::rel(0x807C_D064)).entry(pane_index as usize);
     let animation = abi_call2!(0x8023_A0B0, this + DaPalmTree::OFFSET_UNK_3B0, pane);
     let mut clip = crate::platform::GuestLocal::new( [animation]);
 

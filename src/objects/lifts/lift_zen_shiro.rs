@@ -199,7 +199,7 @@ pub unsafe fn execute_state_searchparent(this: usize) {
         // unknown: 0x8082E290 is a zero-fill cell passed to the interface.
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         abi_call2!(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize,
             this + DActorState::OFFSET_STATE_MGR,
             crate::platform::rel(0x8082_E290u32)
         );

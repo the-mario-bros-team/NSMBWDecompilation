@@ -11,6 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{GlobalScene80429e00C241};
+use super::common_ag::*;
 use crate::game::layouts::{Ang3, DActor, DBaseActor, DEn, DaEnKild, FBase, Vec3};
 use crate::platform::rel;
 
@@ -222,7 +224,7 @@ pub unsafe fn da_en_kild_execute_state_slide(actor: usize) {
     }
 
     call2_f64(
-        W125_FN_8007FD10,
+        D_BG_CTR_SET_OFS_Y1,
         kild.height() as f64,
         kild.lift_collision_addr(),
     );
@@ -279,42 +281,42 @@ pub unsafe fn da_en_kild_initialize_state_fall(this: usize) {
     let count = kild.segment_count();
     let mut index = 0usize;
     while (index & 0xFF) < count as usize {
-        let sway = side + 2 * (call1(FN_800B2EE0, 4) as usize & 0x7F);
+        let sway = side + 2 * (call1(D_GAME_COM_RND_INT, 4) as usize & 0x7F);
         let segment = kild.segment_pos(index);
         let velocity = kild.segment_speed(index);
         segment.set_x(f32::from_bits(x_bits));
         segment.set_y(top);
         velocity.set_x(read_f32(rel(SWAY_TABLE) + sway * 4));
-        let speed = call1(FN_800B2EE0, 4) as usize;
+        let speed = call1(D_GAME_COM_RND_INT, 4) as usize;
         velocity.set_y(read_f32(rel(FALL_SPEED_TABLE) + speed * 4));
 
         let tile = (-(((16.0 + top) as i32) & !0xF) & 0xFFFF) as u32;
-        call5(FN_80077860, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
+        call5(D_BG_BG_UNIT_CHANGE, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
         top += spacing * scale;
         index += 1;
     }
 
     kild.set_base_y(top);
     let tile = (-(((16.0 + top) as i32) & !0xF) & 0xFFFF) as u32;
-    call5(FN_80077860, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
+    call5(D_BG_BG_UNIT_CHANGE, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
     top += spacing * scale;
     let tile = (-(((16.0 + top) as i32) & !0xF) & 0xFFFF) as u32;
-    call5(FN_80077860, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
+    call5(D_BG_BG_UNIT_CHANGE, platform::read_u32(DAT_80429DD0), gx, tile, 0, 0);
     kild.set_body_y(top);
 
-    let sway = side + 2 * (call1(FN_800B2EE0, 4) as usize & 0x7F);
+    let sway = side + 2 * (call1(D_GAME_COM_RND_INT, 4) as usize & 0x7F);
     kild.set_body_speed_x(read_f32(rel(SWAY_TABLE) + sway * 4));
-    let sway = side + 2 * (call1(FN_800B2EE0, 4) as usize & 0x7F);
+    let sway = side + 2 * (call1(D_GAME_COM_RND_INT, 4) as usize & 0x7F);
     kild.set_base_speed_x(read_f32(rel(SWAY_TABLE) + sway * 4));
-    let speed = call1(FN_800B2EE0, 4) as usize;
+    let speed = call1(D_GAME_COM_RND_INT, 4) as usize;
     kild.set_body_speed_y(read_f32(rel(FALL_SPEED_TABLE) + speed * 4));
-    let speed = call1(FN_800B2EE0, 4) as usize;
+    let speed = call1(D_GAME_COM_RND_INT, 4) as usize;
     kild.set_base_speed_y(read_f32(rel(FALL_SPEED_TABLE) + speed * 4));
 
     kild.set_sway_seed(read_f32(rel(SEED_TABLE) + side * 4));
     kild.set_falling_seeded(true);
     kild.set_fall_timer(600);
-    call1(FN_8007F950, kild.lift_collision_addr());
+    call1(D_BG_CTR_RELEASE, kild.lift_collision_addr());
     DActor::at(this).set_unk_390(true);
 }
 
@@ -408,7 +410,7 @@ pub unsafe fn da_en_kild_execute_state_fall(this: usize) {
         kild.set_fall_timer(kild.fall_timer() - 1);
     }
     if kild.fall_timer() == 0 {
-        call2(FN_80064D10, this as u32, (DActor::at(this).unk_390() as u8) as u32);
+        call2(D_ACTOR_DELETE_ACTOR, this as u32, (DActor::at(this).unk_390() as u8) as u32);
     }
 }
 
@@ -436,9 +438,9 @@ pub unsafe fn da_en_kild_execute_state_fall(this: usize) {
 /// high - the guard and both calls are literal.
 pub unsafe fn s_f_state_virtual_id_da_en_kild_destruct(record: usize, count: i32) -> usize {
     if record != 0 {
-        call2(W125_FN_8015F800, record as u32, 0);
+        call2(S_STATE_ID_DT, record as u32, 0);
         if count > 0 {
-            call1(W125_FN_802B9280, record as u32);
+            call1(DL, record as u32);
         }
     }
     record
@@ -517,7 +519,7 @@ pub unsafe fn s_f_state_id_da_en_kild_finalize_state(param_1: u32, param_2: u32)
 pub unsafe fn kild_create_models_by_size_type_80aabef0(this: usize) {
     let kild = DaEnKild::at(this);
     call5(
-        FN_800690C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         kild.allocator_addr(),
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
@@ -531,7 +533,7 @@ pub unsafe fn kild_create_models_by_size_type_80aabef0(this: usize) {
     } else {
         platform::in_frame(rel(0x80AA_C270u32), || kild_create_top_model_and_shot_anim_80aac270(this));
     }
-    call1(FN_800690E0, kild.allocator_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, kild.allocator_addr());
 }
 
 /// Creates the segmented cannon's models: barrel (with its `shot` animation), base, and one segment
@@ -563,17 +565,17 @@ pub unsafe fn kild_create_segmented_models_80aabf70(this: usize) {
     let kild = DaEnKild::at(this);
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         rel(MODEL_HOUDAI) as u32,
         rel(PATH_ARCHIVE) as u32,
     );
     platform::write_u32(kild.res_file_addr() as usize, model);
 
-    let node_a = call2(FN_80239E30, kild.res_file_addr(), rel(MODEL_HOUDAI_A) as u32);
+    let node_a = call2(RES_FILE_GET_RES_MDL, kild.res_file_addr(), rel(MODEL_HOUDAI_A) as u32);
     let mut node_a_slot = GuestLocal::new([node_a]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         kild.top_model_addr(),
         node_a_slot.as_mut_ptr() as u32,
         kild.allocator_addr(),
@@ -581,13 +583,13 @@ pub unsafe fn kild_create_segmented_models_80aabf70(this: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, kild.top_model_addr());
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kild.top_model_addr());
 
-    let mut clip = call2(FN_8023A0B0, kild.res_file_addr(), rel(CLIP_SHOT) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, kild.res_file_addr(), rel(CLIP_SHOT) as u32);
     let mut body_slot = GuestLocal::new([node_a]);
     let mut clip_slot = GuestLocal::new([clip]);
     call5(
-        FN_801650D0,
+        ANM_CHR_CREATE,
         kild.shot_anim_addr(),
         body_slot.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
@@ -596,24 +598,24 @@ pub unsafe fn kild_create_segmented_models_80aabf70(this: usize) {
     );
     let mut clip_ref = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         kild.shot_anim_addr(),
         kild.top_model_addr(),
         clip_ref.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ONE) as f64,
         kild.top_model_addr(),
         kild.shot_anim_addr(),
     );
 
     platform::write_u32(kild.res_file_2_addr() as usize, model);
-    let node_b = call2(FN_80239E30, kild.res_file_2_addr(), rel(MODEL_HOUDAI_B) as u32);
+    let node_b = call2(RES_FILE_GET_RES_MDL, kild.res_file_2_addr(), rel(MODEL_HOUDAI_B) as u32);
     let mut node_b_slot = GuestLocal::new([node_b]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         kild.base_model_addr(),
         node_b_slot.as_mut_ptr() as u32,
         kild.allocator_addr(),
@@ -621,21 +623,21 @@ pub unsafe fn kild_create_segmented_models_80aabf70(this: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, kild.base_model_addr());
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kild.base_model_addr());
 
     let variants = kild.segment_count();
     let mut index = 0u32;
     while index < variants {
         platform::write_u32(kild.segment_res_addr() as usize + index as usize * 4, model);
         let node_c = call2(
-            FN_80239E30,
+            RES_FILE_GET_RES_MDL,
             (kild.segment_res_addr() as usize + index as usize * 4) as u32,
             rel(MODEL_HOUDAI_C) as u32,
         );
         let mut node_c_slot = GuestLocal::new([node_c]);
         let record = kild.segment_models_addr() as usize + index as usize * 0x40;
         call6(
-            FN_80169D90,
+            MDL_CREATE,
             record as u32,
             node_c_slot.as_mut_ptr() as u32,
             kild.allocator_addr(),
@@ -643,7 +645,7 @@ pub unsafe fn kild_create_segmented_models_80aabf70(this: usize) {
             1,
             0,
         );
-        call1(FN_80064BD0, record as u32);
+        call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, record as u32);
         index += 1;
     }
 }
@@ -674,17 +676,17 @@ pub unsafe fn kild_create_single_segment_models_80aac110(this: usize) {
     let kild = DaEnKild::at(this);
 
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         rel(MODEL_HOUDAI) as u32,
         rel(PATH_ARCHIVE) as u32,
     );
     platform::write_u32(kild.res_file_addr() as usize, model);
 
-    let node_a = call2(FN_80239E30, kild.res_file_addr(), rel(MODEL_HOUDAI_A) as u32);
+    let node_a = call2(RES_FILE_GET_RES_MDL, kild.res_file_addr(), rel(MODEL_HOUDAI_A) as u32);
     let mut node_a_slot = GuestLocal::new([node_a]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         kild.top_model_addr(),
         node_a_slot.as_mut_ptr() as u32,
         kild.allocator_addr(),
@@ -692,13 +694,13 @@ pub unsafe fn kild_create_single_segment_models_80aac110(this: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, kild.top_model_addr());
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kild.top_model_addr());
 
-    let mut clip = call2(FN_8023A0B0, kild.res_file_addr(), rel(CLIP_SHOT) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, kild.res_file_addr(), rel(CLIP_SHOT) as u32);
     let mut body_slot = GuestLocal::new([node_a]);
     let mut clip_slot = GuestLocal::new([clip]);
     call5(
-        FN_801650D0,
+        ANM_CHR_CREATE,
         kild.shot_anim_addr(),
         body_slot.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
@@ -707,24 +709,24 @@ pub unsafe fn kild_create_single_segment_models_80aac110(this: usize) {
     );
     let mut clip_ref = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         kild.shot_anim_addr(),
         kild.top_model_addr(),
         clip_ref.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ONE) as f64,
         kild.top_model_addr(),
         kild.shot_anim_addr(),
     );
 
     platform::write_u32(kild.res_file_2_addr() as usize, model);
-    let node_b = call2(FN_80239E30, kild.res_file_2_addr(), rel(MODEL_HOUDAI_B) as u32);
+    let node_b = call2(RES_FILE_GET_RES_MDL, kild.res_file_2_addr(), rel(MODEL_HOUDAI_B) as u32);
     let mut node_b_slot = GuestLocal::new([node_b]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         kild.base_model_addr(),
         node_b_slot.as_mut_ptr() as u32,
         kild.allocator_addr(),
@@ -732,13 +734,13 @@ pub unsafe fn kild_create_single_segment_models_80aac110(this: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, kild.base_model_addr());
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kild.base_model_addr());
 
     platform::write_u32(kild.segment_res_addr() as usize, model);
-    let node_c = call2(FN_80239E30, kild.segment_res_addr(), rel(MODEL_HOUDAI_C) as u32);
+    let node_c = call2(RES_FILE_GET_RES_MDL, kild.segment_res_addr(), rel(MODEL_HOUDAI_C) as u32);
     let mut node_c_slot = GuestLocal::new([node_c]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         kild.segment_models_addr(),
         node_c_slot.as_mut_ptr() as u32,
         kild.allocator_addr(),
@@ -746,7 +748,7 @@ pub unsafe fn kild_create_single_segment_models_80aac110(this: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, kild.segment_models_addr());
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, kild.segment_models_addr());
 }
 
 /// Creates the `killer_mag_houdai` model and its `shot` animation.
@@ -771,7 +773,7 @@ pub unsafe fn kild_create_single_segment_models_80aac110(this: usize) {
 pub unsafe fn kild_create_top_model_and_shot_anim_80aac270(this: usize) {
     let kild = DaEnKild::at(this);
     let model = call3(
-        FN_800DF180,
+        D_RES_GET_RES,
         platform::read_u32(DAT_8042A038) + 4,
         rel(MODEL_MAG_HOUDAI) as u32,
         rel(PATH_MAG_ARCHIVE) as u32,
@@ -779,13 +781,13 @@ pub unsafe fn kild_create_top_model_and_shot_anim_80aac270(this: usize) {
     platform::write_u32(kild.res_file_addr() as usize, model);
 
     let node = call2(
-        FN_80239E30,
+        RES_FILE_GET_RES_MDL,
         kild.res_file_addr(),
         rel(MODEL_MAG_HOUDAI) as u32,
     );
     let mut node_slot = GuestLocal::new([node]);
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         kild.top_model_addr(),
         node_slot.as_mut_ptr() as u32,
         kild.allocator_addr(),
@@ -794,11 +796,11 @@ pub unsafe fn kild_create_top_model_and_shot_anim_80aac270(this: usize) {
         0,
     );
 
-    let mut clip = call2(FN_8023A0B0, kild.res_file_addr(), rel(CLIP_SHOT) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, kild.res_file_addr(), rel(CLIP_SHOT) as u32);
     let mut body_slot = GuestLocal::new([node]);
     let mut clip_slot = GuestLocal::new([clip]);
     call5(
-        FN_801650D0,
+        ANM_CHR_CREATE,
         kild.shot_anim_addr(),
         body_slot.as_mut_ptr() as u32,
         clip_slot.as_mut_ptr() as u32,
@@ -807,14 +809,14 @@ pub unsafe fn kild_create_top_model_and_shot_anim_80aac270(this: usize) {
     );
     let mut clip_ref = GuestLocal::new([clip]);
     call4(
-        FN_801651F0,
+        ANM_CHR_SET_ANM,
         kild.shot_anim_addr(),
         kild.top_model_addr(),
         clip_ref.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
+        MDL_SET_ANM,
         ro_f32(ONE) as f64,
         kild.top_model_addr(),
         kild.shot_anim_addr(),
@@ -856,7 +858,7 @@ pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
     let mut rotation = GuestLocal::new(angle_words(DBaseActor::at(actor).angle()));
     // observed: 0x80064AF0 rotates the position triple in place.
     call3(
-        W125_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         rotation.as_mut_ptr() as u32,
         1,
@@ -864,7 +866,7 @@ pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
 
     let mut matrix = GuestLocal::new([0u32; 12]);
     call4_f64x3(
-        W125_FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
@@ -874,32 +876,32 @@ pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
     // halfword followed by a zero word on the stack.
     let yaw = GuestLocal::new([rotation[1] as u32, 0]);
     call2(
-        W125_FN_8016EDD0,
+        M_MTX_YROT_M,
         matrix.as_mut_ptr() as u32,
         yaw.as_ptr() as u32,
     );
     let pitch = GuestLocal::new([rotation[0] as u32, 0]);
     call2(
-        W125_FN_8016ECB0,
+        M_MTX_XROT_M,
         matrix.as_mut_ptr() as u32,
         pitch.as_ptr() as u32,
     );
 
     call2(
-        W125_FN_8016A170,
+        SCN_LEAF_SET_LOCAL_MTX,
         kild.top_model_addr(),
         matrix.as_mut_ptr() as u32,
     );
     call2(
-        W125_FN_8016A150,
+        SCN_LEAF_SET_SCALE,
         kild.top_model_addr(),
         DBaseActor::at(actor).scale().addr,
     );
-    call2(W125_FN_8016A1A0, kild.top_model_addr(), 0);
+    call2(SCN_LEAF_CALC, kild.top_model_addr(), 0);
 
     let mut node = GuestLocal::new([0u32; 12]);
     call3(
-        W125_FN_80168180,
+        BMDL_GET_NODE_WORLD_MTX,
         kild.top_model_addr(),
         2,
         node.as_mut_ptr() as u32,
@@ -909,9 +911,8 @@ pub unsafe fn kild_place_top_model_and_record_node2_80aacc00(actor: usize) {
     kild.muzzle_pos().set_y(f32::from_bits(node[7]));
     kild.muzzle_pos().set_z(f32::from_bits(node[11]));
 
-    let vtable = platform::read_u32(kild.top_model_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x14) as usize,
+        vmethod(kild.top_model_addr() as usize, 0, 0x14),
         kild.top_model_addr(),
     );
 }
@@ -973,8 +974,8 @@ pub unsafe fn kild_is_within_screen_band_80aacd50(actor: usize) -> u32 {
     let kild = DaEnKild::at(actor);
     // `lwz r6,0x80429E00`: the fields are read through the scene pointer.
     let scene = platform::read_u32(W125_SCENE) as usize;
-    let left = read_f32(scene + 0x38);
-    let right = left + read_f32(scene + 0x40);
+    let left = GlobalScene80429e00C241::at(scene).unk_38();
+    let right = left + GlobalScene80429e00C241::at(scene).unk_40();
     let reach = ro_f32(HALF) * DActor::at(actor).visible_size().x();
     let x = pos.x();
     let mode = kild.size_type().wrapping_sub(1);
@@ -985,8 +986,8 @@ pub unsafe fn kild_is_within_screen_band_80aacd50(actor: usize) -> u32 {
     let y = pos.y();
     (left - margin <= x + reach
         && x - reach <= right + margin
-        && y <= read_f32(scene + 0x3C) + ro_f32(F32_32)
-        && (read_f32(scene + 0x3C) - read_f32(scene + 0x44))
+        && y <= GlobalScene80429e00C241::at(scene).unk_3c() + ro_f32(F32_32)
+        && (GlobalScene80429e00C241::at(scene).unk_3c() - GlobalScene80429e00C241::at(scene).unk_44())
             - ro_f32(F64)
             <= y + DActor::at(actor).visible_size().y()) as u32
 }
@@ -1049,7 +1050,7 @@ pub unsafe fn kild_clear_dead_shot_handles_80aacfa0(actor: usize) {
     for slot in 0..0x14 {
         // `lwz r3,0xB44(r30)`: the table starts at `+0xB44`.
         let handle = platform::read_u32(kild.shots_addr() as usize + slot * 4);
-        if handle != 0 && call1(W125_FN_80162D00, handle) == 0 {
+        if handle != 0 && call1(F_MANAGER_SEARCH_BASE_BY_ID, handle) == 0 {
             platform::write_u32(kild.shots_addr() as usize + slot * 4, 0);
         }
     }
@@ -1143,7 +1144,7 @@ pub unsafe fn kild_try_fire_shot_80aad010(actor: usize) -> u32 {
     // modes 1 and 2 hard-code the right and left sides.
     let aim_mode = kild.aim_mode();
     let (side_word, side_right) = if aim_mode == 0 {
-        let side = call2(W125_FN_80096240, actor as u32, pos.addr) as u8;
+        let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, pos.addr) as u8;
         (0u32, side != 0)
     } else if aim_mode == 1 {
         (0x12u32, true)
@@ -1194,12 +1195,12 @@ pub unsafe fn kild_try_fire_shot_80aad010(actor: usize) -> u32 {
             // observed: `addi r3,r1,0x20`, the 8 bytes 0x8006A4B0 fills.
             let mut echo = crate::platform::GuestLocal::at_frame_unwritten(0x20, [0u8; 8]);
             call2(
-                W125_FN_8006A4B0,
+                D_AUDIO_CVT_SND_OBJCT_POS,
                 echo.as_mut_ptr() as u32,
                 vector.as_ptr() as u32,
             );
             call4(
-                W125_FN_80198C30,
+                SND_OBJCT_CMN_MAP_START_SOUND,
                 platform::read_u32(W125_SOUND_80429D60),
                 0x1C1,
                 echo.as_mut_ptr() as u32,
@@ -1237,7 +1238,7 @@ pub unsafe fn kild_try_fire_shot_80aad010(actor: usize) -> u32 {
         let plain = kild.shot_variant() == 0;
         let mut echo = crate::platform::GuestLocal::at_frame_unwritten(if plain { 0x18 } else { 0x10 }, [0u8; 8]);
         call2(
-            W125_FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             echo.as_mut_ptr() as u32,
             vector.as_ptr() as u32,
         );
@@ -1247,7 +1248,7 @@ pub unsafe fn kild_try_fire_shot_80aad010(actor: usize) -> u32 {
             0x1C4
         };
         call4(
-            W125_FN_80198C30,
+            SND_OBJCT_CMN_MAP_START_SOUND,
             platform::read_u32(W125_SOUND_80429D60),
             sound,
             echo.as_mut_ptr() as u32,
@@ -1263,7 +1264,7 @@ pub unsafe fn kild_try_fire_shot_80aad010(actor: usize) -> u32 {
             rel(EFFECT_MAG_SHOT_LEFT)
         };
         call5(
-            W125_FN_8016C890,
+            M_EF_CREATE_EFFECT,
             name as u32,
             0,
             kild.muzzle_pos().addr,
@@ -1282,7 +1283,7 @@ pub unsafe fn kild_try_fire_shot_80aad010(actor: usize) -> u32 {
     }
     kild.set_shot_in_flight(1);
     // observed: `0.0` is the timer length handed to the `+0xA0C` slot.
-    call2_f64(W125_FN_80168FE0, 0.0, kild.shot_anim_addr());
+    call2_f64(FANM_SET_FRAME, 0.0, kild.shot_anim_addr());
     1
 }
 
@@ -1345,12 +1346,11 @@ pub unsafe fn kild_is_value_ge_zero_side0_else_le_zero_80aad680(value: f64, acto
 pub unsafe fn kild_step_shot_anim_if_in_flight_80aad6d0(actor: usize) {
     let kild = DaEnKild::at(actor);
     if kild.shot_in_flight() != 0 {
-        if call1(W125_FN_80169020, kild.shot_anim_addr()) != 0 {
+        if call1(FANM_IS_STOP, kild.shot_anim_addr()) != 0 {
             kild.set_shot_in_flight(0);
         }
-        let vtable = platform::read_u32(kild.top_model_addr() as usize) as usize;
         call1(
-            platform::read_u32(vtable + 0x1C) as usize,
+            vmethod(kild.top_model_addr() as usize, 0, 0x1C),
             kild.top_model_addr(),
         );
     }
@@ -1396,7 +1396,7 @@ pub unsafe fn kild_draw_models_at_own_pos_and_angle_80aac870(this: usize) {
         let mut pos = GuestLocal::new([segment.x(), segment.y(), 0.0f32]);
         let mut rot = GuestLocal::new(angle_words(kild.segment_angle(index)));
         call3(
-            W129_FN_80064AF0,
+            D_ACTOR_CHANGE_POS_ANGLE,
             pos.as_mut_ptr() as u32,
             rot.as_mut_ptr() as u32,
             1,
@@ -1410,7 +1410,7 @@ pub unsafe fn kild_draw_models_at_own_pos_and_angle_80aac870(this: usize) {
     let mut pos = GuestLocal::new([kild.base_x(), kild.base_y(), 0.0f32]);
     let mut rot = GuestLocal::new(angle_words(kild.base_angle()));
     call3(
-        W129_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         pos.as_mut_ptr() as u32,
         rot.as_mut_ptr() as u32,
         1,
@@ -1422,7 +1422,7 @@ pub unsafe fn kild_draw_models_at_own_pos_and_angle_80aac870(this: usize) {
     let mut pos = GuestLocal::new([kild.body_x(), kild.body_y(), 0.0f32]);
     let mut rot = GuestLocal::new(angle_words(kild.body_angle()));
     call3(
-        W129_FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         pos.as_mut_ptr() as u32,
         rot.as_mut_ptr() as u32,
         1,
@@ -1494,44 +1494,43 @@ pub unsafe fn kild_draw_models_stacked_from_actor_pos_80aac360(this: usize) {
     let mut mtx = GuestLocal::new([0u32; 12]);
     let mut tmp = GuestLocal::new([0u32; 12]);
     call4_f64_f64_f64(
-        W129_FN_801C0BD0,
+        PSMTX_TRANS,
         DBaseActor::at(this).pos().x() as f64,
         spread as f64,
         z as f64,
         mtx.as_mut_ptr() as u32,
     );
     call4_f64_f64_f64(
-        W129_FN_801C0C60,
+        PSMTX_SCALE,
         scale[0] as f64,
         scale[1] as f64,
         scale[2] as f64,
         tmp.as_mut_ptr() as u32,
     );
-    call3(W129_FN_801C0540, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
+    call3(PSMTX_CONCAT, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
     let mut yaw = GuestLocal::new([DBaseActor::at(this).angle().y() as u16]);
-    call2(W129_FN_8016EDD0, mtx.as_mut_ptr() as u32, yaw.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, mtx.as_mut_ptr() as u32, yaw.as_mut_ptr() as u32);
     call4_f64_f64_f64(
-        W129_FN_801C0BD0,
+        PSMTX_TRANS,
         ro_f32(ZERO) as f64,
         ro_f32(F8) as f64,
         ro_f32(ZERO) as f64,
         tmp.as_mut_ptr() as u32,
     );
-    call3(W129_FN_801C0540, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
+    call3(PSMTX_CONCAT, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
     let mut pitch = GuestLocal::new([DBaseActor::at(this).angle().x() as u16]);
-    call2(W129_FN_8016ECB0, mtx.as_mut_ptr() as u32, pitch.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, mtx.as_mut_ptr() as u32, pitch.as_mut_ptr() as u32);
     call4_f64_f64_f64(
-        W129_FN_801C0BD0,
+        PSMTX_TRANS,
         ro_f32(ZERO) as f64,
         ro_f32(NEG_8) as f64,
         ro_f32(ZERO) as f64,
         tmp.as_mut_ptr() as u32,
     );
-    call3(W129_FN_801C0540, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
-    call2(W129_FN_8016A170, kild.top_model_addr(), mtx.as_ptr() as u32);
-    call2(W129_FN_8016A1A0, kild.top_model_addr(), 0);
-    let vtable = platform::read_u32(kild.top_model_addr() as usize) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x14) as usize, kild.top_model_addr());
+    call3(PSMTX_CONCAT, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, kild.top_model_addr(), mtx.as_ptr() as u32);
+    call2(SCN_LEAF_CALC, kild.top_model_addr(), 0);
+    let _ = call1(vmethod(kild.top_model_addr() as usize, 0, 0x14), kild.top_model_addr());
 }
 
 /// Draws the one-segment cannon: base and barrel at the sliding `height`, and the segment under
@@ -1582,44 +1581,43 @@ pub unsafe fn kild_draw_base_top_at_height_and_snapshot_segment_80aac610(this: u
     let mut mtx = GuestLocal::new([0u32; 12]);
     let mut tmp = GuestLocal::new([0u32; 12]);
     call4_f64_f64_f64(
-        W129_FN_801C0BD0,
+        PSMTX_TRANS,
         DBaseActor::at(this).pos().x() as f64,
         spread as f64,
         z as f64,
         mtx.as_mut_ptr() as u32,
     );
     call4_f64_f64_f64(
-        W129_FN_801C0C60,
+        PSMTX_SCALE,
         scale[0] as f64,
         scale[1] as f64,
         scale[2] as f64,
         tmp.as_mut_ptr() as u32,
     );
-    call3(W129_FN_801C0540, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
+    call3(PSMTX_CONCAT, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
     let mut yaw = GuestLocal::new([DBaseActor::at(this).angle().y() as u16]);
-    call2(W129_FN_8016EDD0, mtx.as_mut_ptr() as u32, yaw.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, mtx.as_mut_ptr() as u32, yaw.as_mut_ptr() as u32);
     call4_f64_f64_f64(
-        W129_FN_801C0BD0,
+        PSMTX_TRANS,
         ro_f32(ZERO) as f64,
         ro_f32(F8) as f64,
         ro_f32(ZERO) as f64,
         tmp.as_mut_ptr() as u32,
     );
-    call3(W129_FN_801C0540, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
+    call3(PSMTX_CONCAT, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
     let mut pitch = GuestLocal::new([DBaseActor::at(this).angle().x() as u16]);
-    call2(W129_FN_8016ECB0, mtx.as_mut_ptr() as u32, pitch.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, mtx.as_mut_ptr() as u32, pitch.as_mut_ptr() as u32);
     call4_f64_f64_f64(
-        W129_FN_801C0BD0,
+        PSMTX_TRANS,
         ro_f32(ZERO) as f64,
         ro_f32(NEG_8) as f64,
         ro_f32(ZERO) as f64,
         tmp.as_mut_ptr() as u32,
     );
-    call3(W129_FN_801C0540, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
-    call2(W129_FN_8016A170, kild.top_model_addr(), mtx.as_ptr() as u32);
-    call2(W129_FN_8016A1A0, kild.top_model_addr(), 0);
-    let vtable = platform::read_u32(kild.top_model_addr() as usize) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x14) as usize, kild.top_model_addr());
+    call3(PSMTX_CONCAT, mtx.as_mut_ptr() as u32, tmp.as_ptr() as u32, mtx.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, kild.top_model_addr(), mtx.as_ptr() as u32);
+    call2(SCN_LEAF_CALC, kild.top_model_addr(), 0);
+    let _ = call1(vmethod(kild.top_model_addr() as usize, 0, 0x14), kild.top_model_addr());
 
     // 0x80AAC7C8: the `+0x60C` object, positioned from `0xDC8/0xDCC/0xDD0`.
     let scale_xyz = [
@@ -1696,7 +1694,7 @@ pub unsafe fn kild_try_fire_shot_at_height_offset_80aad490(actor: usize) -> u32 
     let (variant, left) = if mode == 0 {
         (
             0u32,
-            call2(FN_80096240, actor as u32, pos.addr) & 0xFF,
+            call2(D_EN_GET_PL_L_RFLAG, actor as u32, pos.addr) & 0xFF,
         )
     } else if mode == 1 {
         (0x12u32, 1u32)
@@ -1723,12 +1721,12 @@ pub unsafe fn kild_try_fire_shot_at_height_offset_80aad490(actor: usize) -> u32 
     // observed: `addi r3,r1,0x10`, the 8 bytes 0x8006A4B0 fills.
     let mut sound = crate::platform::GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         sound.as_mut_ptr() as u32,
         pos.addr,
     );
     call4(
-        FN_80198C30,
+        SND_OBJCT_CMN_MAP_START_SOUND,
         platform::read_u32(W125_SOUND_80429D60),
         0x1BD,
         sound.as_mut_ptr() as u32,
@@ -1745,7 +1743,7 @@ pub unsafe fn kild_try_fire_shot_at_height_offset_80aad490(actor: usize) -> u32 
 
     kild.set_shot_in_flight(1);
     call2_f64(
-        FN_80168FE0,
+        FANM_SET_FRAME,
         ro_f32(ZERO) as f64,
         kild.shot_anim_addr(),
     );

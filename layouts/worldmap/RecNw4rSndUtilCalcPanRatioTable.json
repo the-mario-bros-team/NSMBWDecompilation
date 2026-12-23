@@ -1,0 +1,18 @@
+{
+  "name": "RecNw4rSndUtilCalcPanRatioTable",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_0",
+      "stride": 4
+    },
+    {
+      "offset": 512,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_200"
+    }
+  ]
+}

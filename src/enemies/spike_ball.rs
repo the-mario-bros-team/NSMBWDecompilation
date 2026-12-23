@@ -645,7 +645,7 @@ pub unsafe fn da_gabon_rock_execute_state_roll(actor: usize) {
 
     // observed: 0x807C9BA4 is `s16[2] = {0x4000, 0xC000}`.
     let side = act.facing() as usize;
-    let target = platform::read_u16(rel(0x807C_9BA4) + side * 2) as i16;
+    let target = crate::game::layouts::AgTbl807c9ba4::at(rel(0x807C_9BA4)).item_0_u16((side) as usize) as i16;
     abi_call3!(0x8015_F4F0, actor + 0x102, target, 0x1C0);
 
     // observed: 0x807C9BA8 is 896.0f; the floor test is on the sign-extended
@@ -1563,7 +1563,7 @@ pub unsafe fn gabon_rock_fill_matrix_from_target_8068b9f0(out: usize, actor: usi
     let target = abi_call1!(0x8016_2D00, gabon_rock.unk_468()) as usize;
     if target != 0 {
         for index in 0..12 {
-            platform::write_u32(out + index * 4, platform::read_u32(target + SpikeBallTarget::OFFSET_UNK_7C + index * 4));
+            platform::write_u32(out + index * 4, crate::game::layouts::SpikeBallTarget::at(target).unk_7c_at(index));
         }
     }
 }

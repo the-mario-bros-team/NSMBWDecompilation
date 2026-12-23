@@ -1,0 +1,11 @@
+{
+  "name": "RecResultOf80064610IggyCastle",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":1580,"size":4,"type":"u32","name":"unk_62c"},
+    {"offset":1584,"size":4,"type":"u32","name":"unk_630"},
+    {"offset":1588,"size":4,"type":"u32","name":"unk_634"}
+  ]
+}

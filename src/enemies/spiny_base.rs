@@ -142,7 +142,7 @@ pub unsafe fn da_en_togezo_base_create(this: usize) -> u32 {
     // observed: `lhax` - the halfword is sign-extended into r5, but only its
     // low 16 bits are stored, so the `u16` read is bit-identical.
     let index = act.facing() as usize;
-    body.angle().set_y((platform::read_u16(TABLE_SDA2_79C4_C + index * 2)) as i16);
+    body.angle().set_y((crate::game::layouts::AgTblTableSda279c4C::at(TABLE_SDA2_79C4_C).item_0_u16((index) as usize)) as i16);
 
     en.set_unk_518(8);
     tog.set_unk_894(2);
@@ -654,10 +654,10 @@ pub unsafe fn da_en_togezo_base_create_ice_actor(this: usize) -> u32 {
         let outer = read_f32(F32_SDA2_79A0_D);
         let inner = read_f32(F32_SDA2_79AC_D);
         for i in 0..6 {
-            write_f32(DAT_80353ED8_D + i * 4, outer);
+            crate::game::layouts::AgTblDat80353ed8D::at(DAT_80353ED8_D).set_item_0_f32(i, outer);
         }
         for i in 0..3 {
-            write_f32(DAT_80353ED8_D + 0x18 + i * 4, inner);
+            crate::game::layouts::AgTblDat80353ed8D::at(DAT_80353ED8_D).set_item_18_f32(i, inner);
         }
         platform::write_u8(G_SDA_5A10_D, 1);
     }
@@ -771,7 +771,7 @@ pub unsafe fn da_en_togezo_base_pipo_wall_bound(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let toggle = act.facing() ^ 1;
-    let angle = platform::read_u16(TABLE_SDA2_ANGLE_PAIR_D + toggle as usize * 2);
+    let angle = crate::game::layouts::AgTblTableSda2AnglePairD::at(TABLE_SDA2_ANGLE_PAIR_D).item_0_u16(toggle as usize);
 
     act.set_facing(toggle);
     body.angle().set_y(angle as i16);
@@ -952,13 +952,13 @@ pub unsafe fn da_en_togezo_base_execute_state_pipo(this: usize) {
             );
 
             let index = act.facing() as usize;
-            body.angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
+            body.angle().set_y((crate::game::layouts::AgTblTableS1679c4E::at(TABLE_S16_79C4_E).item_0_u16((index) as usize)) as i16);
             tog.set_side_latch(platform::call2(FN_80096240_E, p32(this), p32(body.pos().addr as usize)) as u8);
         } else if body.speed().y() == read_f32(F32_SDA2_79C0_E)
             && en.timer_0() == 0
         {
             let index = act.facing() as usize;
-            body.angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
+            body.angle().set_y((crate::game::layouts::AgTblTableS1679c4E::at(TABLE_S16_79C4_E).item_0_u16((index) as usize)) as i16);
             platform::call2(
                 vtable_method(this, 0x60, 0xD4),
                 p32(this),
@@ -1058,8 +1058,8 @@ pub unsafe fn da_en_togezo_base_initialize_state_walk(this: usize) {
     let index = act.facing() as usize;
     tog.set_wave_index(1);
     body.set_gravity(read_f32(F32_SDA2_797C_E));
-    body.angle().set_y((platform::read_u16(TABLE_S16_79C4_E + index * 2)) as i16);
-    body.speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
+    body.angle().set_y((crate::game::layouts::AgTblTableS1679c4E::at(TABLE_S16_79C4_E).item_0_u16((index) as usize)) as i16);
+    body.speed().set_x(crate::game::layouts::AgTblTableF3279d0E::at(TABLE_F32_79D0_E).item_0_f32((index) as usize));
     body.speed().set_z(read_f32(F32_SDA2_79C0_E));
     body.speed_target().set_y(read_f32(F32_SDA2_79B0_E));
     tog.set_sound_latch(0);
@@ -1152,7 +1152,7 @@ pub unsafe fn da_en_togezo_base_execute_state_walk(this: usize) {
                 return;
             }
             let index = act.facing() as usize;
-            body.speed().set_x(read_f32(TABLE_F32_79D0_E + index * 4));
+            body.speed().set_x(crate::game::layouts::AgTblTableF3279d0E::at(TABLE_F32_79D0_E).item_0_f32((index) as usize));
         }
 
         if platform::call1(FN_8006A200_E, 1) != 0 {

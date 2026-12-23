@@ -1,0 +1,15 @@
+{
+  "name": "RecDaFarBgEffectExecuteThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 964,
+      "size": 36,
+      "type": "RecDaFarBgEffectExecuteThisElem3c4x24",
+      "name": "unk_3c4",
+      "evidence": "accessed as RecDaFarBgEffectExecuteThisElem3c4x24 in far_bg.rs",
+      "stride": 36
+    }
+  ]
+}

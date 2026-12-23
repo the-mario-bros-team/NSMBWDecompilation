@@ -7,6 +7,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Tbl80B2B5A0};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnBlackPakkun};
 use crate::game::layouts::{ConnectChild};
@@ -96,7 +98,7 @@ pub unsafe fn da_en_black_pakkun_execute_state_ice_wait(actor: usize) {
         platform::in_frame(rel(0x80A1_B910u32), || muncher_set_anim_frame_from_counter_80a1b910(actor));
 
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let switch = platform::read_u32(vtable + 0xD4) as usize;
+        let switch = platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         // inferred: the class vtable slot +0xD4 selects the state descriptor.
         call2(switch, actor as u32, rel(STATE_MOVE) as u32);
     }
@@ -261,7 +263,7 @@ pub unsafe fn muncher_create_model_and_anims_80a1b980(actor: usize) {
         rel(STR_PAKKUN_BLACK) as u32,
     );
     let variant = (pakkun.variant() as u32) as usize;
-    let holder_id = platform::read_u32(rel(W100_TABLE_80B2B5A0) + variant * 4);
+    let holder_id = Tbl80B2B5A0::at(rel(W100_TABLE_80B2B5A0)).arr_0(variant);
     let holder = GuestLocal::new([animation]);
     call6(
         MDL_CREATE,

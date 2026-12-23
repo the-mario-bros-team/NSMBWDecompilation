@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaWakiAnkoh, WakiAnkohCamera, WakiAnkohInterface, WakiAnkohScene, WakiAnkohSlot, WakiAnkohStage};
+use crate::game::layouts::{AgPlayerMgr, DActor, DBaseActor, DaWakiAnkoh, WakiAnkohCamera, WakiAnkohInterface, WakiAnkohScene, WakiAnkohSlot, WakiAnkohStage};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{D_BC_CHECK_WATER};
 use crate::game::bases::*;
@@ -320,12 +320,12 @@ pub unsafe fn waki_ankoh_is_height_clear_of_spawned_80746560(actor: usize, posit
         let camera_y = camera_obj.unk_38();
         let camera_scale = camera_obj.unk_40();
         for index in 0..count as usize {
-            let record = platform::read_u32(actor + DaWakiAnkoh::OFFSET_UNK_3E4 + index * 4) as usize;
+            let record = crate::game::layouts::DaWakiAnkoh::at(actor).unk_3e4_at(index) as usize;
             let y = DBaseActor::at(record).pos().y();
             let upper = y + half;
             let lower = y - half;
             if (upper <= x && x - width <= upper) || (lower <= x && x - width <= lower) {
-                if (platform::read_u32(record + 4) >> 0x1C & 1) == 0
+                if (crate::game::layouts::DBaseActor::at(record).word_4() >> 0x1C & 1) == 0
                     && camera_y + platform::read_f32(rel(0x807C_E3C8)) * camera_scale
                         <= DBaseActor::at(record).pos().x()
                 {
@@ -661,7 +661,8 @@ pub unsafe fn waki_ankoh_pick_free_slot_80746c20(
     let wa = DaWakiAnkoh::at(this);
     // observed: same three-instruction stage lookup as big_hana_mgr_create_actor_from_sprite/waki_kokoopa_fire_refresh_rect_80749510.
     let player = platform::read_u32(0x8042_A1C8) as usize;
-    let index = platform::read_u8(player + 0x120E) as usize;
+    let rec_player = AgPlayerMgr::at(player as usize);
+    let index = rec_player.unk_120e() as usize;
     let stage = platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;
     let stage = if WakiAnkohStage::at(stage as usize).unk_2c() == 0 {
         0

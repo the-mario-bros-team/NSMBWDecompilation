@@ -310,7 +310,7 @@ pub unsafe fn init_prop_block_807263d0(actor: usize) -> u32 {
     DaPropBlock::at(actor).set_scale_x(1.0);
 
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+    let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
     abi_call2!(dispatch, actor, crate::platform::rel(0x8083_0598u32));
 
     1
@@ -528,7 +528,7 @@ pub unsafe fn set_prop_block_contact_speed_80726c90(this: usize, source: usize) 
             let side = abi_call1!(0x800B_2EE0, 2) as usize;
             crate::game::layouts::DaPropBlock::at(this as usize).set_unk_868(0);
             // 0x807CD290 = { 1.5f, -1.5f }, 0x807CD298 = 3.5f, 0x807CD29C = 0.5f.
-            let mut horizontal = platform::read_f32(crate::platform::rel(0x807C_D290) + side * 4);
+            let mut horizontal = crate::game::layouts::Rel807CD290Record::at(crate::platform::rel(0x807C_D290)).entry(side);
             let mut vertical = platform::read_f32(crate::platform::rel(0x807C_D298));
             if DEn::at(this).in_water() {
                 horizontal *= platform::read_f32(crate::platform::rel(0x807C_D29C));
@@ -546,7 +546,7 @@ pub unsafe fn set_prop_block_contact_speed_80726c90(this: usize, source: usize) 
         let contact = FBase::at(source).profile_name().wrapping_sub(0x19C);
         if contact < 2 {
             let side = abi_call1!(0x800B_2EE0, 2) as usize;
-            let horizontal = platform::read_u32(crate::platform::rel(0x807C_D290) + side * 4);
+            let horizontal = crate::game::layouts::Rel807CD290Record::at(crate::platform::rel(0x807C_D290)).entry_u32(side);
             crate::game::layouts::DaPropBlock::at(this as usize).set_unk_868(0);
             let mut vertical = platform::read_f32(crate::platform::rel(0x807C_D298));
             // observed: the C copies the raw word of the 1.5/-1.5 pair.
@@ -591,7 +591,7 @@ pub unsafe fn rebind_prop_holder_80726fc0(this: usize, holder: usize) {
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_76c(holder as u32);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-    let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+    let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
     abi_call2!(dispatch, this, crate::platform::rel(0x8083_05D8u32));
 }
 
@@ -985,7 +985,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).set_gravity(platform::read_f32(crate::platform::rel(0x807C_D2A8)));
 
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+        let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
         abi_call2!(dispatch, this, crate::platform::rel(0x8083_0618u32));
 
         if !thrown {
@@ -1058,7 +1058,7 @@ pub unsafe fn initialize_state_throw_807278f0(this: usize) {
     let carrier = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     // 0x807CD2B8 = { 2.5f, -2.5f }, 0x807CD2C0 = 0.75f, 0x807CD2C4 = -1.5f.
     let direction = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let launch = platform::read_f32(crate::platform::rel(0x807C_D2B8) + direction * 4)
+    let launch = crate::game::layouts::Rel807CD2B8Record::at(crate::platform::rel(0x807C_D2B8)).entry(direction)
         + platform::read_f32(crate::platform::rel(0x807C_D2C0)) * DBaseActor::at(carrier).speed().x();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(platform::read_f32(crate::platform::rel(0x807C_D2C4)));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
@@ -1152,7 +1152,7 @@ pub unsafe fn execute_state_throw_80727a30(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(0.0);
             crate::game::layouts::DaPropBlock::at(this as usize).set_unk_874(0);
             let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-            let dispatch = platform::read_u32(vtable + 0xD4) as usize;
+            let dispatch = platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize;
             abi_call2!(dispatch, this, crate::platform::rel(0x8083_0598u32));
         }
     }

@@ -1,0 +1,26 @@
+{
+  "name": "NW4RSetupDrawTable",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

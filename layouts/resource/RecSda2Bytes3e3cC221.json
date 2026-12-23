@@ -1,0 +1,15 @@
+{
+  "name": "RecSda2Bytes3e3cC221",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_0_x1",
+      "stride": 1
+    }
+  ]
+}

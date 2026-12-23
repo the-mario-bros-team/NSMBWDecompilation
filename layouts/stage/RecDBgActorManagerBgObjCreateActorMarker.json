@@ -1,0 +1,14 @@
+{
+  "name": "RecDBgActorManagerBgObjCreateActorMarker",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "actor_handle",
+      "evidence": "accessed as u16 in bg_actor_manager.rs"
+    }
+  ]
+}

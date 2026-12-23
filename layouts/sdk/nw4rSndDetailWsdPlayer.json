@@ -52,6 +52,6 @@
     {"offset":271,"size":1,"type":"u8","name":"unk_10f"},
     {"offset":272,"size":1,"type":"u8","name":"unk_110"},
     {"offset":273,"size":1,"type":"u8","name":"unk_111"},
-    {"offset":276,"size":4,"type":"u32","name":"unk_114"}
+    {"offset":276,"size":4,"type":"u32","name":"channel"}
   ]
 }

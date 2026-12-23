@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8021328c_rcb_cur",
+  "base": null,
+  "size": 4,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    }
+  ]
+}

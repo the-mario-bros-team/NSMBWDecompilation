@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80722180Owner, Rec80722700Object, RecResultOf8023b200PeachForAirshipDemo};
 use crate::game::layouts::{DActor, DBaseActor, DaPeachForAirshipDemo};
 use crate::game::bases::*;
 
@@ -284,7 +285,7 @@ pub unsafe fn copy_face_bone_transform_807219f0(this: usize) {
     let value = if bone == 0 {
         0
     } else {
-        platform::read_u32(bone as usize + 0xC)
+        RecResultOf8023b200PeachForAirshipDemo::at(bone as usize).unk_c()
     };
 
     // observed: the export sizes the matrix block by the four `f32` slots it
@@ -975,7 +976,7 @@ pub unsafe fn add_yaw_offset_to_joint_80722180(this: usize, _unused: u32, xf: us
     }
 
     let owner = platform::read_u32(this + 4) as usize;
-    let angle = platform::read_u16(owner + 0x608) as i16 as i32;
+    let angle = Rec80722180Owner::at(owner).unk_608() as i16 as i32;
     // observed: `(s16 * 90) / 16384` with the `srawi`/`addze` truncation pair.
     let yaw = ((angle * 90) / 16384) as f32;
 
@@ -1143,7 +1144,7 @@ pub unsafe fn compare_object_name_807227e0(object: usize, name: usize) -> bool {
 pub unsafe fn find_chain_node_80722700(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = Rec80722700Object::at(object).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return object;
         }

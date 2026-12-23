@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecLookupSpawnAnchor807682b0Template;
 use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmKiller, FBase, Rec80768350Slot, Rec807683a0Slot, Rec807683c0Slot, Rec80768470Actor, Rec80768680Candidate, WmAnmChr};
 use super::engine::*;
@@ -507,7 +508,7 @@ pub unsafe fn lookup_spawn_anchor_807682b0(out: usize, actor: usize) {
     let template = platform::read_u32(crate::platform::rel(0x8081_5E6C)) as usize;
     let mut key = crate::platform::GuestLocal::new( [0u8; 5]);
     for index in 0..4 {
-        key[index] = platform::read_u8(template + index);
+        key[index] = RecLookupSpawnAnchor807682b0Template::at(template).unk_0(index);
     }
     // observed: the C adds the low type byte to the last copied byte.
     key[3] = key[3].wrapping_add((fbase.params() & 0xFF) as u8);

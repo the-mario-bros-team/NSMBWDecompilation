@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80c33a90Rig, Rec80c34ad0Current, RecResultOf8023b200BowserJrC};
 use crate::game::layouts::{DActor, DBaseActor, DEnBoss, DEnBossKoopaJrBase, DaEnBossKoopaJrC};
 use crate::game::bosses::*;
 
@@ -216,16 +217,13 @@ pub unsafe fn run_seven_state_actions_80c331c0(actor: usize) {
                     platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_4988))
                         as usize;
                 if node != 0 {
-                    platform::write_u32(node + 0x14, platform::read_u32(node + 0x14) | 0x100);
+                    RecResultOf8023b200BowserJrC::at(node).set_unk_14(RecResultOf8023b200BowserJrC::at(node).unk_14() | 0x100);
                 }
                 let node =
                     platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_49D0))
                         as usize;
                 if node != 0 {
-                    platform::write_u32(
-                        node + 0x14,
-                        platform::read_u32(node + 0x14) & 0xFFFF_FEFF,
-                    );
+                    RecResultOf8023b200BowserJrC::at(node).set_unk_14(RecResultOf8023b200BowserJrC::at(node).unk_14() & 0xFFFF_FEFF);
                 }
 
                 let holder = vcall1(actor + DaEnBossKoopaJrC::OFFSET_VPTR, 0x3F0, a);
@@ -669,16 +667,13 @@ pub unsafe fn run_twelve_state_actions_80c32800(actor: usize) {
                     platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_4988))
                         as usize;
                 if node != 0 {
-                    platform::write_u32(node + 0x14, platform::read_u32(node + 0x14) | 0x100);
+                    RecResultOf8023b200BowserJrC::at(node).set_unk_14(RecResultOf8023b200BowserJrC::at(node).unk_14() | 0x100);
                 }
                 let node =
                     platform::call2(0x8023_B200, (mesh.as_mut_ptr() as *mut u32) as u32, crate::platform::rel(0x80C6_49D0))
                         as usize;
                 if node != 0 {
-                    platform::write_u32(
-                        node + 0x14,
-                        platform::read_u32(node + 0x14) & 0xFFFF_FEFF,
-                    );
+                    RecResultOf8023b200BowserJrC::at(node).set_unk_14(RecResultOf8023b200BowserJrC::at(node).unk_14() & 0xFFFF_FEFF);
                 }
 
                 let holder = vcall1(actor + DaEnBossKoopaJrC::OFFSET_VPTR, 0x3F0, a);
@@ -879,7 +874,7 @@ pub unsafe fn rebuild_model_matrix_80c33a90(actor: usize) {
 
     let rig = vcall1(actor + DaEnBossKoopaJrC::OFFSET_VPTR, 0x3F0, actor as u32) as usize;
     let mut heading = crate::platform::GuestLocal::new( [0u16; 2]);
-    heading[0] = (read_i16(rig + 0xD80) as i32 + 0x4000) as u16;
+    heading[0] = (Rec80c33a90Rig::at(rig).unk_d80() as i32 + 0x4000) as u16;
     platform::call2(0x8016_EDD0, (actor + DBaseActor::OFFSET_MATRIX) as u32, heading.as_mut_ptr() as u32);
 
     let mut selector = crate::platform::GuestLocal::new( [0u16; 2]);
@@ -988,9 +983,9 @@ pub unsafe fn spawn_two_owned_actors_80c32680(actor: usize) {
         point[2] = platform::read_u32(crate::platform::rel(0x80C5_81E4)); // 3064.0
         let guard = platform::call5(0x8006_4610, 0x137, 0, point.as_ptr() as u32, 0, 0) as usize;
         DaEnBossKoopaJrC::at(actor).set_effect_c74(guard as u32);
-        platform::write_u32(guard + 0x738, actor as u32);
+        DBaseActor::at(guard).set_unk_738(actor as u32);
         DBaseActor::at(guard).pos().set_x(platform::read_f32(crate::platform::rel(0x80C5_81E8)) + DEnBossKoopaJrBase::at(actor).spawn_x());
-        let value = vcall_f32_arg1(guard + 0x60, 0x314, guard as u32);
+        let value = vcall_f32_arg1(guard + DBaseActor::OFFSET_UNK_60, 0x314, guard as u32);
         // observed: `fmuls f1,f2,f1` at 0x80C32714 - single precision.
         let scale = platform::read_f32(crate::platform::rel(0x80C5_81EC));
         DBaseActor::at(guard).pos().set_y(DaEnBossKoopaJrC::at(actor).unk_7a0() + scale * value);
@@ -1005,7 +1000,7 @@ pub unsafe fn spawn_two_owned_actors_80c32680(actor: usize) {
     ]);
     let partner = platform::call5(0x8006_4610, 0x12A, 0, second.as_ptr() as u32, 0, 0) as usize;
     DEnBossKoopaJrBase::at(actor).set_partner(partner as u32);
-    platform::write_u32(partner + 0x738, actor as u32);
+    DBaseActor::at(partner).set_unk_738(actor as u32);
     DBaseActor::at(partner).pos().set_x(platform::read_f32(crate::platform::rel(0x80C5_81F0)) + DEnBossKoopaJrBase::at(actor).spawn_x());
 
     let owner = class_call1(actor, 0x3F0, actor as u32) as usize;
@@ -1317,13 +1312,13 @@ pub unsafe fn resolve_chain_probe_80c34ad0(node: usize) -> usize {
         if chain_probe(current) != 0 {
             return current;
         }
-        current = platform::read_u32(current + 0x30) as usize;
+        current = Rec80c34ad0Current::at(current).unk_30() as usize;
         probes += 1;
     }
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C3_4AD0u32), || resolve_chain_probe_80c34ad0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C3_4AD0u32), || resolve_chain_probe_80c34ad0(Rec80c34ad0Current::at(current).unk_30() as usize))
     }
 }
 

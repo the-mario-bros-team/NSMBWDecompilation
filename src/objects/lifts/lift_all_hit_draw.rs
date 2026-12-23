@@ -194,12 +194,12 @@ pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, 
 pub unsafe fn texset(this: usize) {
     let mut index = 0usize;
     while index < 0x100 {
-        write_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + index * 4, 0);
+        crate::game::layouts::DaLiftAllHitDraw::at(this).set_arr_9228(index, 0);
         index += 1;
     }
     let mut index = 0usize;
     while index < 0x100 {
-        write_u16(this + DaLiftAllHitDraw::OFFSET_UNK_9028 + index * 2, 0);
+        crate::game::layouts::DaLiftAllHitDraw::at(this).set_arr_9028(index, 0);
         index += 1;
     }
     let archive = read_u32(G_ARC_MANAGER) as usize;
@@ -207,8 +207,8 @@ pub unsafe fn texset(this: usize) {
     let model = platform::call3(
         0x800D_F180,
         (archive + 4) as u32,
-        read_u32(W104_LIFT_ZEN_NAMES + variant * 4),
-        read_u32(W104_LIFT_ZEN_BRRES + variant * 4),
+        crate::game::layouts::W104LiftZenNamesRecord::at(W104_LIFT_ZEN_NAMES).entry(variant),
+        crate::game::layouts::W104LiftZenBrresRecord::at(W104_LIFT_ZEN_BRRES).entry(variant),
     );
     DaLiftAllHitDraw::at(this).set_unk_601c(model);
     let flags = DaLiftAllHitDraw::at(this).unk_9630();

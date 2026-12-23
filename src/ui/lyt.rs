@@ -389,6 +389,8 @@
 //! Details of the original lane and its open questions:
 //! `docs/COVERAGE_r80014_80040.md`.
 
+use crate::game::layouts::{LytBlockArray, LytCurrentArray, LytNewerArray, LytNodeArray, LytOlderArray, LytTailArray, WndCommandTableData};
+use crate::game::layouts::{LytBaseArray, LytConfigArray, LytDestinationArray, LytDstArray, LytFifthArray, LytFirstArray, LytFourthArray, LytGlyphsArray, LytMaterialArray, LytMaterialArrayU32, LytObjectArray, LytObjectArrayU16, LytOutArray, LytRecordArray, LytRecordArrayF32, LytRecordArrayU16, LytSecondArray, LytSourceArray, LytSourceArrayU8, LytSrcArray, LytTableArray, LytThirdArray, U16802f5e50Data, W285TevAlphaData, W285TevColourData, WndForwardTableData, WndRateTableData, WndSlotTableData, WndStaticTableData};
 use crate::platform::{
     self, call3, read_i32, read_u8, read_u16, read_u32, write_u16, write_u32, write_u8,
 };
@@ -540,6 +542,8 @@ use crate::game::layouts::{UirLytRecord10};
 use crate::game::layouts::{UirLytRecord11};
 use crate::game::layouts::{UirLytResult};
 use crate::game::layouts::{LytRow1, LytRow2, LytRow20, LytRow4, LytRow8};
+use crate::game::layouts::{ResFontGlyphRecord};
+use crate::game::layouts::{HbmMixVolumes, HbmSeqHeaderWords, HbmSeqTempoWords, LytPitchWords};
 
 // ===========================================================================
 // Small-data anchors
@@ -1507,7 +1511,7 @@ pub unsafe fn ut_list_append(list: *mut u8, node: *mut u8) {
     let tail = list_view.unk_4() as usize;
     node_view.set_unk_0(tail as u32); // older link = old tail
     node_view.set_unk_4(0); // newest end
-    write_u32(tail + link_offset + 4, node_addr as u32); // old tail's newer link
+    LytTailArray::at(tail).set_unk_4(link_offset as usize, node_addr as u32); // old tail's newer link
     list_view.set_unk_4(node_addr as u32);
     list_view.set_unk_8(list_view.unk_8().wrapping_add(1));
 }
@@ -1556,13 +1560,13 @@ pub unsafe fn ut_list_remove(list: *mut u8, node: *mut u8) {
     if older == 0 {
         list_view_2.set_unk_0(newer as u32);
     } else {
-        write_u32(older + link_offset + 4, newer as u32);
+        LytOlderArray::at(older).set_unk_4(link_offset as usize, newer as u32);
     }
 
     if newer == 0 {
         list_view.set_unk_4(older as u32);
     } else {
-        write_u32(newer + link_offset, older as u32);
+        LytNewerArray::at(newer).set_unk_0(link_offset as usize, older as u32);
     }
 
     node_view.set_unk_0(0);
@@ -1606,7 +1610,7 @@ pub unsafe fn ut_list_get_next(list: *const u8, node: *const u8) -> *mut u8 {
     if node.is_null() {
         list_view_2.unk_0() as *mut u8
     } else {
-        read_u32(node as usize + offset + 4) as *mut u8
+        LytNodeArray::at(node as usize).unk_4(offset as usize) as *mut u8
     }
 }
 
@@ -1650,7 +1654,7 @@ pub unsafe fn ut_list_get_nth(list: *const u8, index: i32) -> *mut u8 {
         if current == 0 {
             current = list_view_2.unk_0() as usize;
         } else {
-            current = read_u32(current + offset + 4) as usize;
+            current = LytCurrentArray::at(current).unk_4(offset as usize) as usize;
         }
 
         if current == 0 {
@@ -3274,7 +3278,7 @@ pub unsafe fn material_set_color_element(object: usize, selector: u32, value: u3
             + ((packed >> 0x12) & 0x3C) as usize
             + ((packed >> 0x17) & 0x1E0) as usize;
         let clamped = clamp_colour_byte(value);
-        write_u8(record + (selector & 3) as usize, clamped);
+        LytRecordArray::at(record).set_unk_0((selector & 3) as usize, clamped);
         return;
     }
 
@@ -3923,14 +3927,14 @@ pub unsafe fn detail_init_gx_tex_obj_from_tpl(texture_obj: usize, pattern: usize
     let detail = HbmTplEntry::at(entry).unk_0() as usize;
     let _ = call_f64x3_u32x6(
         FN_801C6FF0_TEX_LOD,
-        read_u8(detail + 0x21) as f64,
-        read_u8(detail + 0x22) as f64,
-        read_f32(detail + 0x1C) as f64,
+        HbmTplDetail::at(detail).unk_21() as f64,
+        HbmTplDetail::at(detail).unk_22() as f64,
+        HbmTplDetail::at(detail).unk_1c() as f64,
         p32(texture_obj),
-        read_u32(detail + 0x14),
-        read_u32(detail + 0x18),
+        HbmTplDetail::at(detail).unk_14(),
+        HbmTplDetail::at(detail).unk_18(),
         0,
-        read_u8(detail + 0x20) as u32,
+        HbmTplDetail::at(detail).unk_20() as u32,
         0,
     );
 }
@@ -5827,7 +5831,7 @@ pub unsafe fn picture_ct(picture: usize, resource: usize, block: usize) -> usize
     if object != 0 {
         let table = build.unk_8() as usize;
         let index = picture_data.unk_5c() as usize;
-        let offset = read_u32(table + index * 4 + 0x0C) as usize;
+        let offset = LytTableArray::at(table).unk_c(index as usize) as usize;
         let created = platform::call3(
             FN_80180780,
             p32(object),
@@ -5996,7 +6000,7 @@ pub unsafe fn text_box_ct(text_box: usize, resource: usize, block: usize) -> usi
     if object != 0 {
         let table = build.unk_8() as usize;
         let index = text_box_data.unk_50() as usize;
-        let offset = read_u32(table + index * 4 + 0x0C) as usize;
+        let offset = LytTableArray::at(table).unk_c(index as usize) as usize;
         let created = platform::call3(
             FN_80180780,
             p32(object),
@@ -6087,7 +6091,7 @@ pub unsafe fn window_ct(window: usize, resource: usize, block: usize) -> usize {
     let object = platform::call2(FN_801D5540_ALLOC, read_u32(HEAP_80378008), 0x5C) as usize;
     if object != 0 {
         let index = content.unk_10() as usize;
-        let offset = read_u32(base + index * 4) as usize;
+        let offset = LytBaseArray::at(base).unk_0(index as usize) as usize;
         let created = platform::call3(
             FN_80180780,
             p32(object),
@@ -6115,23 +6119,23 @@ pub unsafe fn window_ct(window: usize, resource: usize, block: usize) -> usize {
             let mut link = resource + window_data.unk_64() as usize;
             while index < hbm_lyt_window.unk_100() as u32 {
                 let code = read_u32(link) as usize;
-                write_u8(glyphs + offset, read_u8(resource + code + 0x02));
-                write_u32(glyphs + offset + 0x04, 0);
+                LytGlyphsArray::at(glyphs).set_unk_0(offset as usize, HbmLytResWindow::at(resource).unk_2(code as usize));
+                LytGlyphsArray::at(glyphs).set_unk_4(offset as usize, 0);
                 let glyph_object = platform::call2(
                     FN_801D5540_ALLOC,
                     read_u32(HEAP_80378008),
                     0x5C,
                 ) as usize;
                 if glyph_object != 0 {
-                    let table_index = read_u16(resource + code) as usize;
-                    let table_offset = read_u32(base + table_index * 4) as usize;
+                    let table_index = HbmLytResWindow::at(resource).unk_0(code as usize) as usize;
+                    let table_offset = LytBaseArray::at(base).unk_0(table_index as usize) as usize;
                     let created = platform::call3(
                         FN_80180780,
                         p32(glyph_object),
                         p32(table + table_offset),
                         p32(block),
                     );
-                    write_u32(glyphs + offset + 0x04, created);
+                    LytGlyphsArray::at(glyphs).set_unk_4(offset as usize, created);
                 }
                 link += 4;
                 offset += 8;
@@ -6183,12 +6187,12 @@ pub unsafe fn window_dt(window: usize, delete_flag: i32) -> usize {
             let count = window_view.unk_100() as usize;
             let mut index = 0usize;
             while index < count {
-                let glyph = read_u32(glyphs + offset + 0x04) as usize;
+                let glyph = LytGlyphsArray::at(glyphs).unk_4(offset as usize) as usize;
                 platform::call2(vtable_method(glyph, 0, 0x08), p32(glyph), 0xFFFF_FFFF);
                 platform::call2(
                     FN_801D5550_FREE,
                     read_u32(HEAP_80378008),
-                    read_u32(glyphs + offset + 0x04),
+                    LytGlyphsArray::at(glyphs).unk_4(offset as usize),
                 );
                 offset += 8;
                 index += 1;
@@ -6404,11 +6408,11 @@ pub unsafe fn window_get_frame_size(out: usize, _unused: u32, kind: u32, block: 
 pub unsafe fn char_writer_set_color_mapping(out: usize, first: usize, second: usize) {
     let mut bytes = [0u8; 8];
     for index in 0..4 {
-        bytes[index] = read_u8(first + index);
-        bytes[4 + index] = read_u8(second + index);
+        bytes[index] = LytFirstArray::at(first).unk_0(index as usize);
+        bytes[4 + index] = LytSecondArray::at(second).unk_0(index as usize);
     }
     for index in 0..8 {
-        write_u8(out + index, bytes[index]);
+        LytOutArray::at(out).set_unk_0(index as usize, bytes[index]);
     }
 }
 
@@ -6444,22 +6448,22 @@ pub unsafe fn char_writer_set_gradation_mode(config: usize, selector: i32) {
     let hbm_char_writer = HbmCharWriter::at(config);
     hbm_char_writer.set_unk_20(selector as u32);
     for index in 0..4 {
-        write_u8(config + 0x08 + index, read_u8(config + 0x18 + index));
+        HbmCharWriter::at(config).set_unk_8(index as usize, HbmCharWriter::at(config).unk_18(index as usize));
     }
 
     let first = if selector == 1 { config + 0x1C } else { config + 0x18 };
     for index in 0..4 {
-        write_u8(config + 0x0C + index, read_u8(first + index));
+        HbmCharWriter::at(config).set_unk_c(index as usize, LytFirstArray::at(first).unk_0(index as usize));
     }
 
     let second = if selector == 2 { config + 0x1C } else { config + 0x18 };
     for index in 0..4 {
-        write_u8(config + 0x10 + index, read_u8(second + index));
+        HbmCharWriter::at(config).set_unk_10(index as usize, LytSecondArray::at(second).unk_0(index as usize));
     }
 
     let third = if selector == 0 { config + 0x18 } else { config + 0x1C };
     for index in 0..4 {
-        write_u8(config + 0x14 + index, read_u8(third + index));
+        HbmCharWriter::at(config).set_unk_14(index as usize, LytThirdArray::at(third).unk_0(index as usize));
     }
 
     let alpha = hbm_char_writer.unk_42() as u32;
@@ -6756,9 +6760,9 @@ pub unsafe fn res_font_base_get_glyph_from_index(font: usize, out: usize, code: 
         cwdh = ResFontWidthBlock::at(cwdh).unk_4() as usize;
     }
 
-    glyph_view.set_unk_4(read_u8(record));
-    glyph_view.set_unk_5(read_u8(record + 0x01));
-    glyph_view.set_unk_6(read_u8(record + 0x02));
+    glyph_view.set_unk_4(ResFontGlyphRecord::at(record).unk_0());
+    glyph_view.set_unk_5(ResFontGlyphRecord::at(record).unk_1());
+    glyph_view.set_unk_6(ResFontGlyphRecord::at(record).unk_2());
     glyph_view.set_unk_7(glyph_info.unk_1());
     glyph_view.set_unk_8(glyph_info.unk_a() as u32);
     glyph_view.set_unk_c(glyph_info.unk_10());
@@ -7079,7 +7083,7 @@ pub unsafe fn detail_get_texture_size(out: usize, record: usize, index: u32) {
         let source = base + (index & 0xFF) as usize * 0x20;
         let mut local = crate::platform::GuestLocal::new( [0u32; 8]);
         for word in 0..8 {
-            local[word] = read_u32(source + word * 4);
+            local[word] = LytSourceArray::at(source).unk_0(word as usize);
         }
         let local_ptr = local.as_mut_ptr() as usize;
         platform::call2(FN_801C7160, p32(local_ptr), 0);
@@ -7158,7 +7162,7 @@ pub unsafe fn char_writer_dt(object: usize, delete_flag: i32) -> usize {
 pub unsafe fn char_writer_ct(material: usize) {
     let material_view = HbmLytMaterial::at(material);
     for word in 0..8 {
-        write_u32(material + word * 4, 0xFFFF_FFFF);
+        LytMaterialArrayU32::at(material).set_unk_0(word as usize, 0xFFFF_FFFF);
     }
     material_view.set_unk_42(0xFF);
     material_view.set_unk_43(0);
@@ -7168,16 +7172,16 @@ pub unsafe fn char_writer_ct(material: usize) {
     write_u32(DAT_8037803C, 0);
 
     for index in 0..4 {
-        write_u8(material + index, 0);
+        LytMaterialArray::at(material).set_unk_0(index as usize, 0);
     }
     for index in 4..8 {
-        write_u8(material + index, 0xFF);
+        LytMaterialArray::at(material).set_unk_0(index as usize, 0xFF);
     }
     material_view.set_unk_20(0);
 
     for index in 0..4 {
-        write_u8(material + 0x08 + index, read_u8(material + 0x18 + index));
-        write_u8(material + 0x0C + index, read_u8(material + 0x18 + index));
+        LytMaterialArray::at(material).set_unk_8(index as usize, LytMaterialArray::at(material).unk_18(index as usize));
+        HbmLytMaterial::at(material).set_unk_c(index as usize, LytMaterialArray::at(material).unk_18(index as usize));
     }
 
     let first = if material_view.unk_20() == 2 {
@@ -7186,7 +7190,7 @@ pub unsafe fn char_writer_ct(material: usize) {
         material + 0x18
     };
     for index in 0..4 {
-        write_u8(material + 0x10 + index, read_u8(first + index));
+        HbmLytMaterial::at(material).set_unk_10(index as usize, LytFirstArray::at(first).unk_0(index as usize));
     }
 
     let second = if material_view.unk_20() == 0 {
@@ -7195,7 +7199,7 @@ pub unsafe fn char_writer_ct(material: usize) {
         material + 0x1C
     };
     for index in 0..4 {
-        write_u8(material + 0x14 + index, read_u8(second + index));
+        HbmLytMaterial::at(material).set_unk_14(index as usize, LytSecondArray::at(second).unk_0(index as usize));
     }
 
     let alpha = material_view.unk_42() as u32;
@@ -7222,7 +7226,7 @@ pub unsafe fn char_writer_ct(material: usize) {
         material + 0x18
     };
     for index in 0..4 {
-        write_u8(material + 0x0C + index, read_u8(third + index));
+        HbmLytMaterial::at(material).set_unk_c(index as usize, LytThirdArray::at(third).unk_0(index as usize));
     }
 
     let fourth = if material_view.unk_20() == 2 {
@@ -7231,7 +7235,7 @@ pub unsafe fn char_writer_ct(material: usize) {
         material + 0x18
     };
     for index in 0..4 {
-        write_u8(material + 0x10 + index, read_u8(fourth + index));
+        HbmLytMaterial::at(material).set_unk_10(index as usize, LytFourthArray::at(fourth).unk_0(index as usize));
     }
 
     let fifth = if material_view.unk_20() == 0 {
@@ -7240,7 +7244,7 @@ pub unsafe fn char_writer_ct(material: usize) {
         material + 0x1C
     };
     for index in 0..3 {
-        write_u8(material + 0x14 + index, read_u8(fifth + index));
+        HbmLytMaterial::at(material).set_unk_14(index as usize, LytFifthArray::at(fifth).unk_0(index as usize));
     }
 
     let alpha = material_view.unk_42() as u32;
@@ -7297,14 +7301,14 @@ pub unsafe fn char_writer_set_text_color(config: usize, first: usize, second: us
     let mut first_bytes = [0u8; 4];
     let mut second_bytes = [0u8; 4];
     for index in 0..4 {
-        first_bytes[index] = read_u8(first + index);
-        second_bytes[index] = read_u8(second + index);
+        first_bytes[index] = LytFirstArray::at(first).unk_0(index as usize);
+        second_bytes[index] = LytSecondArray::at(second).unk_0(index as usize);
     }
 
     for index in 0..4 {
-        write_u8(config + 0x18 + index, first_bytes[index]);
-        write_u8(config + 0x1C + index, second_bytes[index]);
-        write_u8(config + 0x08 + index, first_bytes[index]);
+        LytConfigArray::at(config).set_unk_18(index as usize, first_bytes[index]);
+        UtCharWriter::at(config).set_unk_1c(index as usize, second_bytes[index]);
+        LytConfigArray::at(config).set_unk_8(index as usize, first_bytes[index]);
     }
 
     let source = if char_writer.unk_20() == 1 {
@@ -7313,7 +7317,7 @@ pub unsafe fn char_writer_set_text_color(config: usize, first: usize, second: us
         config + 0x18
     };
     for index in 0..4 {
-        write_u8(config + 0x0C + index, read_u8(source + index));
+        LytConfigArray::at(config).set_unk_c(index as usize, LytSourceArrayU8::at(source).unk_0(index as usize));
     }
 
     let source = if char_writer.unk_20() == 2 {
@@ -7322,7 +7326,7 @@ pub unsafe fn char_writer_set_text_color(config: usize, first: usize, second: us
         config + 0x18
     };
     for index in 0..4 {
-        write_u8(config + 0x10 + index, read_u8(source + index));
+        LytConfigArray::at(config).set_unk_10(index as usize, LytSourceArrayU8::at(source).unk_0(index as usize));
     }
 
     let source = if char_writer.unk_20() == 0 {
@@ -7331,7 +7335,7 @@ pub unsafe fn char_writer_set_text_color(config: usize, first: usize, second: us
         config + 0x1C
     };
     for index in 0..4 {
-        write_u8(config + 0x14 + index, read_u8(source + index));
+        LytConfigArray::at(config).set_unk_14(index as usize, LytSourceArrayU8::at(source).unk_0(index as usize));
     }
 
     let alpha = char_writer.unk_42() as u32;
@@ -8365,7 +8369,7 @@ unsafe fn copy_text_state(dst: usize, src: usize) {
     let text_state = HbmTextState::at(src);
     let mut offset = 0;
     while offset < 0x40 {
-        write_u32(dst + offset, read_u32(src + offset));
+        HbmTextState::at(dst).set_unk_0(offset as usize, HbmTextState::at(src).unk_0(offset as usize));
         offset += 4;
     }
     text_state_2.set_unk_40(text_state.unk_40());
@@ -8373,7 +8377,7 @@ unsafe fn copy_text_state(dst: usize, src: usize) {
     text_state_2.set_unk_43(text_state.unk_43());
     offset = 0x44;
     while offset < 0x60 {
-        write_u32(dst + offset, read_u32(src + offset));
+        HbmTextState::at(dst).set_unk_0(offset as usize, HbmTextState::at(src).unk_0(offset as usize));
         offset += 4;
     }
 }
@@ -11048,11 +11052,11 @@ unsafe fn fill_transform_records(mut base: usize, count: u32) {
 
     let mut rest = count - written;
     while rest != 0 {
-        write_u32(base, 0);
-        write_u32(base + 0x04, 0);
-        write_u32(base + 0x08, 0);
-        write_u32(base + 0x0C, 1.0f32.to_bits());
-        write_u32(base + 0x10, 1.0f32.to_bits());
+        LytTransformRecord::at(base).set_unk_0(0);
+        LytTransformRecord::at(base).set_unk_4(0);
+        LytTransformRecord::at(base).set_unk_8(0);
+        LytTransformRecord::at(base).set_unk_c(1.0f32.to_bits());
+        LytTransformRecord::at(base).set_unk_10(1.0f32.to_bits());
         base += 0x14;
         rest -= 1;
     }
@@ -11927,7 +11931,7 @@ pub unsafe fn hbmsyn_init() {
     if call0_r(FN_801A00B0) != 0 && read_u32(WND_INIT_GUARD) == 0 {
         write_u32(WND_MESSAGE_TABLE, WND_STATIC_TABLE as u32);
         for index in 0..16 {
-            write_u32(WND_STATIC_TABLE + 0x08 + index * 0x4C, 0);
+            WndStaticTableData::at(WND_STATIC_TABLE).set_unk_8(index as usize, 0);
         }
         write_u32(WND_LIST_HEAD, 0);
         write_u32(WND_INIT_GUARD, 1);
@@ -12000,8 +12004,8 @@ pub unsafe fn hbmsyn_run_audio_frame() {
 pub unsafe fn hbmsyn_init_synth(object: usize, table: usize, value: u32) {
     let message_object = LytMessageObject::at(object);
     for index in 0..6 {
-        let offset = read_u32(table + index * 4);
-        write_u32(object + (index + 1) * 4, (table as u32).wrapping_add(offset));
+        let offset = LytTableArray::at(table).unk_0(index as usize);
+        LytObjectArray::at(object).set_unk_0((index + 1) as usize, (table as u32).wrapping_add(offset));
     }
     message_object.set_unk_1c((value.wrapping_add(0x8000_0000)) >> 1);
     message_object.set_unk_20(value.wrapping_add(0x8000_0000));
@@ -12364,7 +12368,7 @@ pub unsafe fn hbmsyn_setup_pan(object: usize) {
     let message_object = LytMessageObject::at(object);
     let block = message_object.unk_8() as usize;
     let column = message_object.unk_c() as usize;
-    message_object.set_unk_f(read_u8(block + column + 0xEC));
+    message_object.set_unk_f(LytBlockArray::at(block).unk_ec(column as usize));
 }
 
 /// Returns the fixed-point sum at `+0x2C`/`+0x34` shifted down by 16.
@@ -12462,7 +12466,7 @@ pub unsafe fn hbmsyn_update_mix(object: usize) {
         data_view.unk_68().wrapping_add((LytRow4::at(block + column * 4).unk_6c() as i32)) >> 0x10;
     hbmmix_set_fader(record, depth as u32);
 
-    platform::in_frame(0x8019_1C60, || hbmmix_set_pan_80191c60(record, read_u8(block + column + 0xEC) as i32));
+    platform::in_frame(0x8019_1C60, || hbmmix_set_pan_80191c60(record, LytCommandData::at(block).unk_ec(column as usize) as i32));
 }
 
 /// Converts a fixed-point frame count through the percent/minute/second tables.
@@ -12568,7 +12572,7 @@ pub unsafe fn hbmsyn_setup_pitch(object: usize) {
     let difference = (message_object.unk_d() as i32 - table_view.unk_0() as i32) * 100;
     message_object.set_unk_28(difference as u32);
 
-    let with_base = difference.wrapping_add(read_i16(block + 0x02) as i32);
+    let with_base = difference.wrapping_add(LytPitchWords::at(block).unk_2() as i32);
     message_object.set_unk_28(with_base.wrapping_mul(0x1_0000) as u32);
 }
 
@@ -12751,10 +12755,10 @@ const FN_802B9210: usize = 0x802B_9210;
 pub unsafe fn hbmmix_init() {
     if call0_r(FN_801A00B0) != 0 && read_u32(WND_TABLE_GUARD) == 0 {
         for index in 0..16 {
-            write_u8(WND_FORWARD_TABLE + index, 0xFF);
+            WndForwardTableData::at(WND_FORWARD_TABLE).set_unk_0(index as usize, 0xFF);
         }
         for index in 0..0x60 {
-            write_u8(WND_SLOT_TABLE + index, 0xFF);
+            WndSlotTableData::at(WND_SLOT_TABLE).set_unk_0(index as usize, 0xFF);
         }
         write_u32(WND_RECORDS, WND_RECORD_STORAGE as u32);
 
@@ -12771,7 +12775,7 @@ pub unsafe fn hbmmix_init() {
             // descending order; the loop stores the same addresses.
             let mut offset = 0x30;
             while offset <= 0x60 {
-                write_u16(record + offset, 0);
+                LytRecordArrayU16::at(record).set_unk_0(offset as usize, 0);
                 offset += 4;
             }
             hbmmix_set_pan(record);
@@ -13308,7 +13312,7 @@ pub unsafe fn hbmseq_run_event(message: usize, command: usize) {
         }
     } else {
         let mut bytes = crate::platform::GuestLocal::new( [pending, 0, 0]);
-        match read_u8(WND_COMMAND_TABLE + pending as usize) {
+        match WndCommandTableData::at(WND_COMMAND_TABLE).unk_0(pending as usize) {
             1 => {
                 bytes[1] = UirLytCursor::at(cursor as usize).unk_0();
                 cursor = cursor.wrapping_add(1);
@@ -13526,7 +13530,7 @@ pub unsafe fn hbmsyn_setup_adpcm(record: usize) {
 /// high - the ten-word copy is unrolled identically in both branches.
 unsafe fn copy_colour_words(source: usize, destination: usize) {
     for index in 0..10 {
-        write_u32(destination + index * 4, read_u32(source + index * 4));
+        LytDestinationArray::at(destination).set_unk_0(index as usize, LytSourceArray::at(source).unk_0(index as usize));
     }
 }
 
@@ -13826,7 +13830,7 @@ pub unsafe fn hbmsyn_service_voice(index: i32) {
 pub unsafe fn hbmseq_read_header(object: usize, descriptor: usize) {
     let header_view = HbmSeqTrackHeader::at(descriptor);
     let track_set = LytTrackSet::at(object);
-    let selector = read_i16(descriptor + 0x08);
+    let selector = HbmSeqHeaderWords::at(descriptor).unk_8();
     let data = descriptor + 8 + header_view.unk_4() as usize;
 
     track_set.set_unk_8(header_view.unk_a());
@@ -14228,11 +14232,11 @@ unsafe fn wnd_angle(index: i32) -> i16 {
 /// high - one store pair plus one flag test, repeated twelve times.
 #[inline]
 unsafe fn wnd_store_angle(object: usize, dst: usize, value: i16, flag: u32, flags: &mut u32) {
-    write_u16(object + dst, value as u16);
+    LytObjectArrayU16::at(object).set_unk_0(dst as usize, value as u16);
     if value != 0 {
         *flags |= flag;
     }
-    write_u16(object + dst + 2, 0);
+    LytObjectArray::at(object).set_unk_2(dst as usize, 0);
 }
 
 /// Copies one angle/delta channel pair into a layout object.
@@ -14264,16 +14268,16 @@ unsafe fn wnd_copy_channel(
     delta_flag: u32,
     flags: &mut u32,
 ) {
-    let angle = read_u16(record + src);
-    write_u16(object + dst, angle);
+    let angle = LytRecordArrayU16::at(record).unk_0(src as usize);
+    LytObjectArrayU16::at(object).set_unk_0(dst as usize, angle);
     if angle != 0 {
         *flags |= angle_flag;
     }
 
-    let next = read_u16(record + src + 2) as i32;
+    let next = LytRecordArray::at(record).unk_2(src as usize) as i32;
     let delta = (next - angle as i32) / 0x60;
     let delta_bits = delta as u16;
-    write_u16(object + dst + 2, delta_bits);
+    LytObjectArray::at(object).set_unk_2(dst as usize, delta_bits);
     if delta_bits != 0 {
         *flags |= delta_flag;
     }
@@ -14297,7 +14301,7 @@ unsafe fn wnd_copy_channel(
 unsafe fn wnd_copy_pairs(record: usize) {
     let mut dst = 0x34;
     while dst <= 0x60 {
-        write_u16(record + dst, read_u16(record + dst + 2));
+        LytRecordArrayU16::at(record).set_unk_0(dst as usize, LytRecordArray::at(record).unk_2(dst as usize));
         dst += 4;
     }
 }
@@ -14458,18 +14462,18 @@ pub unsafe fn hbmmix_init_channel(window: usize, index: i32, arg3: u32, arg4: u3
     window_view.set_unk_92(channel_view.unk_30());
     window_view.set_unk_94(0);
 
-    wnd_store_angle(window, 0x3C, read_i16(record + 0x34), 0x0000_0001, &mut flags);
-    wnd_store_angle(window, 0x40, read_i16(record + 0x38), 0x0000_0002, &mut flags);
-    wnd_store_angle(window, 0x44, read_i16(record + 0x40), 0x0001_0000, &mut flags);
-    wnd_store_angle(window, 0x48, read_i16(record + 0x44), 0x0002_0000, &mut flags);
-    wnd_store_angle(window, 0x4C, read_i16(record + 0x4C), 0x0020_0000, &mut flags);
-    wnd_store_angle(window, 0x50, read_i16(record + 0x50), 0x0040_0000, &mut flags);
-    wnd_store_angle(window, 0x54, read_i16(record + 0x58), 0x0400_0000, &mut flags);
-    wnd_store_angle(window, 0x58, read_i16(record + 0x5C), 0x0800_0000, &mut flags);
-    wnd_store_angle(window, 0x5C, read_i16(record + 0x3C), 0x0000_0008, &mut flags);
-    wnd_store_angle(window, 0x60, read_i16(record + 0x48), 0x0008_0000, &mut flags);
-    wnd_store_angle(window, 0x64, read_i16(record + 0x54), 0x0100_0000, &mut flags);
-    wnd_store_angle(window, 0x68, read_i16(record + 0x60), 0x2000_0000, &mut flags);
+    wnd_store_angle(window, 0x3C, HbmMixVolumes::at(record).unk_34(), 0x0000_0001, &mut flags);
+    wnd_store_angle(window, 0x40, HbmMixVolumes::at(record).unk_38(), 0x0000_0002, &mut flags);
+    wnd_store_angle(window, 0x44, HbmMixVolumes::at(record).unk_40(), 0x0001_0000, &mut flags);
+    wnd_store_angle(window, 0x48, HbmMixVolumes::at(record).unk_44(), 0x0002_0000, &mut flags);
+    wnd_store_angle(window, 0x4C, HbmMixVolumes::at(record).unk_4c(), 0x0020_0000, &mut flags);
+    wnd_store_angle(window, 0x50, HbmMixVolumes::at(record).unk_50(), 0x0040_0000, &mut flags);
+    wnd_store_angle(window, 0x54, HbmMixVolumes::at(record).unk_58(), 0x0400_0000, &mut flags);
+    wnd_store_angle(window, 0x58, HbmMixVolumes::at(record).unk_5c(), 0x0800_0000, &mut flags);
+    wnd_store_angle(window, 0x5C, HbmMixVolumes::at(record).unk_3c(), 0x0000_0008, &mut flags);
+    wnd_store_angle(window, 0x60, HbmMixVolumes::at(record).unk_48(), 0x0008_0000, &mut flags);
+    wnd_store_angle(window, 0x64, HbmMixVolumes::at(record).unk_54(), 0x0100_0000, &mut flags);
+    wnd_store_angle(window, 0x68, HbmMixVolumes::at(record).unk_60(), 0x2000_0000, &mut flags);
 
     window_view.set_unk_34(flags);
     window_view.set_unk_1c(window_view.unk_1c() | 0x112);
@@ -14816,7 +14820,7 @@ pub unsafe fn hbmsyn_setup_volume_envelope(record: usize) {
         } else {
             let extra = (channel.unk_28() as i32) as f32;
             let row = platform::read_u8(window_record_view.addr as usize + 0xE) as usize;
-            let weight = read_f32(WND_RATE_TABLE + row * 4);
+            let weight = WndRateTableData::at(WND_RATE_TABLE).unk_0(row as usize);
             (signed_value + extra * weight) / read_f32(WND_RATE_LOW)
         };
 
@@ -14847,7 +14851,7 @@ pub unsafe fn hbmsyn_setup_volume_envelope(record: usize) {
             (read_f32(WND_RATE_SCALE) * (converted as f32)) as i32
         } else {
             let row = platform::read_u8(window_record_view.addr as usize + 0xD) as usize;
-            let weight = read_f32(WND_RATE_TABLE + row * 4);
+            let weight = WndRateTableData::at(WND_RATE_TABLE).unk_0(row as usize);
             let sum = (first as i32) as f32 + ((second as i32) as f32) * weight;
             let rate = sum / read_f32(WND_RATE_LOW);
             let converted = call_f64x2_f64(FN_802E55A4, read_f64(WND_RATE_BASE), rate as f64);
@@ -14927,7 +14931,7 @@ pub unsafe fn hbmseq_init_tracks(object: usize, stream: usize, count: i32) {
         LytCommandBlock::at(record).set_unk_c(payload as u32);
 
         // observed: 16000 / value, then 96 / that, then 65536 * that.
-        let value = read_i16(object + 0x0A) as f32;
+        let value = HbmSeqTempoWords::at(object).unk_a() as f32;
         let scaled = 16000.0f32 / value;
         let step = 96.0f32 / scaled;
         let frames = 65536.0f32 * step;
@@ -15010,7 +15014,7 @@ const DAT_8032B430: usize = 0x8032_B430;
 unsafe fn copy_bytes(dst: usize, src: usize, len: usize) {
     let mut offset = 0usize;
     while offset < len {
-        write_u8(dst + offset, read_u8(src + offset));
+        LytDstArray::at(dst).set_unk_0(offset as usize, LytSrcArray::at(src).unk_0(offset as usize));
         offset += 1;
     }
 }
@@ -15032,7 +15036,7 @@ unsafe fn copy_bytes(dst: usize, src: usize, len: usize) {
 unsafe fn fill_bytes(dst: usize, value: u8, len: usize) {
     let mut offset = 0usize;
     while offset < len {
-        write_u8(dst + offset, value);
+        LytDstArray::at(dst).set_unk_0(offset as usize, value);
         offset += 1;
     }
 }
@@ -15110,7 +15114,7 @@ pub unsafe fn material_ct(object: usize, resource: usize, block: usize) -> usize
     // halfwords. The resource copy below overwrites all twelve.
     let mut half = 0usize;
     while half < 4 {
-        LytRow2::at(object + half * 2).set_unk_24(read_u16(U16_802F5E50 + half * 2));
+        LytRow2::at(object + half * 2).set_unk_24(U16802f5e50Data::at(U16_802F5E50).unk_0(half as usize));
         half += 1;
     }
     while half < 12 {
@@ -15799,10 +15803,10 @@ unsafe fn window_rows_a(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let o8 = read_u8(record + b8) as u32;
-    let o9 = read_u8(record + b9) as u32;
-    let da = read_u8(record + b8 + 2) as i32 - o8 as i32;
-    let db = read_u8(record + b9 + 4) as i32 - o9 as i32;
+    let o8 = LytFrameRows::at(record).unk_0(b8 as usize) as u32;
+    let o9 = LytFrameRows::at(record).unk_0(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_2(b8 as usize) as i32 - o8 as i32;
+    let db = LytFrameRows::at(record).unk_4(b9 as usize) as i32 - o9 as i32;
     let f8 = o8 as f32;
     let f9 = o9 as f32;
 
@@ -15834,10 +15838,10 @@ unsafe fn window_rows_b(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let p8 = read_u8(record + b8 + 2) as u32;
-    let p9 = read_u8(record + b9 + 2) as u32;
-    let da = read_u8(record + b8) as i32 - p8 as i32;
-    let db = read_u8(record + b9 + 6) as i32 - p9 as i32;
+    let p8 = LytFrameRows::at(record).unk_2(b8 as usize) as u32;
+    let p9 = LytFrameRows::at(record).unk_2(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_0(b8 as usize) as i32 - p8 as i32;
+    let db = LytFrameRows::at(record).unk_6(b9 as usize) as i32 - p9 as i32;
     let f8 = p8 as f32;
     let f9 = p9 as f32;
 
@@ -15869,10 +15873,10 @@ unsafe fn window_rows_c(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let o8 = read_u8(record + b8 + 6) as u32;
-    let o9 = read_u8(record + b9 + 6) as u32;
-    let da = read_u8(record + b8 + 4) as i32 - o8 as i32;
-    let db = read_u8(record + b9 + 2) as i32 - o9 as i32;
+    let o8 = LytFrameRows::at(record).unk_6(b8 as usize) as u32;
+    let o9 = LytFrameRows::at(record).unk_6(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_4(b8 as usize) as i32 - o8 as i32;
+    let db = LytFrameRows::at(record).unk_2(b9 as usize) as i32 - o9 as i32;
     let f8 = o8 as f32;
     let f9 = o9 as f32;
 
@@ -15904,10 +15908,10 @@ unsafe fn window_rows_d(record: usize, vector: [f32; 4], b: [f32; 2]) -> [f32; 8
     let frame_rows = LytFrameRows::at(record);
     let b8 = frame_rows.unk_8() as usize;
     let b9 = frame_rows.unk_9() as usize;
-    let o8 = read_u8(record + b8 + 4) as u32;
-    let o9 = read_u8(record + b9 + 4) as u32;
-    let da = read_u8(record + b8 + 6) as i32 - o8 as i32;
-    let db = read_u8(record + b9) as i32 - o9 as i32;
+    let o8 = LytFrameRows::at(record).unk_4(b8 as usize) as u32;
+    let o9 = LytFrameRows::at(record).unk_4(b9 as usize) as u32;
+    let da = LytFrameRows::at(record).unk_6(b8 as usize) as i32 - o8 as i32;
+    let db = LytFrameRows::at(record).unk_0(b9 as usize) as i32 - o9 as i32;
     let f8 = o8 as f32;
     let f9 = o9 as f32;
 
@@ -16075,7 +16079,7 @@ pub unsafe fn calc_pane_matrix_80183c40(pane: usize, draw_info: usize) {
     } else if (draw_flags & 0x40) != 0 {
         let mut offset = 0usize;
         while offset < 0x30 {
-            write_u32(pane + 0x84 + offset, read_u32(pane + 0x54 + offset));
+            HbmLytPane::at(pane).set_unk_84(offset as usize, HbmLytPane::at(pane).unk_54(offset as usize));
             offset += 4;
         }
     } else {
@@ -16806,7 +16810,7 @@ unsafe fn a271_window_cell(
     a: [f32; 2],
     b: [f32; 2],
 ) {
-    let material = read_u32(glyphs + glyph_offset + 0x04) as usize;
+    let material = LytGlyphsArray::at(glyphs).unk_4(glyph_offset as usize) as usize;
     let found = platform::call3(
         vtable_method(material, 0, 0x0C),
         p32(material),
@@ -16815,7 +16819,7 @@ unsafe fn a271_window_cell(
     ) as usize;
     let mut uv = crate::platform::GuestLocal::new( [0f32; 2]);
     detail_get_texture_size(uv.as_mut_ptr() as usize, material, 0);
-    let record = WINDOW_GLYPH_RECORDS + read_u8(glyphs + glyph_offset) as usize * 10;
+    let record = WINDOW_GLYPH_RECORDS + LytGlyphsArray::at(glyphs).unk_0(glyph_offset as usize) as usize * 10;
     let vector = [uv[0], uv[1], 0.0, 0.0];
     let rows = match template {
         0 => window_rows_a(record, vector, b),
@@ -16990,7 +16994,7 @@ pub unsafe fn write_pane_alpha_key_80183a80(pane: usize, key: u32, value: u8) {
 /// # Confidence
 /// high - the two masks recombine to the original index.
 pub unsafe fn get_field_e4_801866b0(base: usize, index: u32) -> u8 {
-    read_u8(base + index as usize + 0xE4)
+    LytBaseArray::at(base).unk_e4(index as usize)
 }
 
 /// Writes one byte of the four-byte colour word at `+0xE4 + index`.
@@ -17013,7 +17017,7 @@ pub unsafe fn get_field_e4_801866b0(base: usize, index: u32) -> u8 {
 /// # Confidence
 /// high - the two masks recombine to the original index.
 pub unsafe fn set_field_e4_801866d0(base: usize, index: u32, value: u8) {
-    write_u8(base + index as usize + 0xE4, value);
+    LytBaseArray::at(base).set_unk_e4(index as usize, value);
 }
 
 /// Forwards `argument` to another pane's virtual `+0x10`.
@@ -18678,7 +18682,7 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
             let source = base + index * 0x20;
             let mut word = 0usize;
             while word < 8 {
-                record[word] = read_u32(source + word * 4);
+                record[word] = LytSourceArray::at(source).unk_0(word as usize);
                 word += 1;
             }
             let record_ptr = record.as_mut_ptr() as u32;
@@ -18726,7 +18730,7 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
             + (((((packed4c >> 7) & 1) + ((packed4c >> 8) & 1)) << 2) as usize);
         let mut index = 0usize;
         while index < 4 {
-            let value = read_u8(record + index);
+            let value = LytRecordArray::at(record).unk_0(index as usize);
             let _ = call5(
                 FN_801C8640,
                 index as u32,
@@ -18892,12 +18896,12 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
                 let _ = platform::call2(
                     W285_FN_801C8560,
                     stage_index,
-                    read_u32(W285_TEV_COLOUR + index as usize * 4),
+                    W285TevColourData::at(W285_TEV_COLOUR).unk_0(index as usize),
                 );
                 let _ = platform::call2(
                     W285_FN_801C85B0,
                     stage_index,
-                    read_u32(W285_TEV_ALPHA + index as usize * 4),
+                    W285TevAlphaData::at(W285_TEV_ALPHA).unk_0(index as usize),
                 );
                 stage += 1;
                 index += 1;
@@ -18961,7 +18965,7 @@ pub unsafe fn bind_material_gx_state_801825a0(object: usize, flag: usize, contex
                 let mut matrix = crate::platform::GuestLocal::new( [0f32; 6]);
                 matrix[0] = cosine * LytRow20::at(record + index * 0x14).unk_c();
                 matrix[1] = -sine * LytRow20::at(record + index * 0x14).unk_10();
-                matrix[2] = read_f32(record + index * 0x14);
+                matrix[2] = LytRecordArrayF32::at(record).unk_0(index as usize);
                 matrix[3] = sine * LytRow20::at(record + index * 0x14).unk_c();
                 matrix[4] = cosine * LytRow20::at(record + index * 0x14).unk_10();
                 matrix[5] = LytRow20::at(record + index * 0x14).unk_4();
@@ -19748,7 +19752,7 @@ pub unsafe fn get_font_char_width_8018ace0(font: usize, code: u32) -> u32 {
         cwdh = ResFontWidthBlock::at(cwdh).unk_4() as usize;
     }
 
-    ((read_u16(record) as u32) << 16) | ((read_u8(record + 0x02) as u32) << 8)
+    ((read_u16(record) as u32) << 16) | ((ResFontGlyphRecord::at(record).unk_2() as u32) << 8)
 }
 
 /// Resolves a character code to a glyph and fills a 0x14-byte texture record

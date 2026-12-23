@@ -1,0 +1,12 @@
+{
+  "name": "agTbl_tbl_8042c1a0_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1,
+      "size": 1,
+      "type": "u8",
+      "name": "word_1_u8"
+    }
+  ]
+}

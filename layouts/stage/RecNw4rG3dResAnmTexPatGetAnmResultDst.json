@@ -1,0 +1,21 @@
+{
+  "name": "RecNw4rG3dResAnmTexPatGetAnmResultDst",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in bres.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_24",
+      "evidence": "accessed as u32 in bres.rs"
+    }
+  ]
+}

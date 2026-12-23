@@ -1,0 +1,38 @@
+{
+  "name": "OsRelaunchArena",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4074,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_fea"
+    },
+    {
+      "offset": 4075,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_feb"
+    },
+    {
+      "offset": 4076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_fec"
+    },
+    {
+      "offset": 4088,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ff8"
+    },
+    {
+      "offset": 4092,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ffc"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

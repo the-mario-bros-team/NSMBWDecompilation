@@ -1,0 +1,26 @@
+{
+  "name": "Rec_d_wm_demo_actor_init_jump_param",
+  "base": null,
+  "size": 12,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "x"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "y"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "z"
+    }
+  ]
+}

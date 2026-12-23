@@ -121,7 +121,7 @@ pub unsafe fn load_point_result_multi_layout_8063b680(screen: usize) -> u32 {
         return 0;
     }
     let layout_vtable = point_result_multi.layout().sub_vtable() as usize;
-    let bind_layout = platform::read_u32(layout_vtable + 0x14) as usize;
+    let bind_layout = platform::read_u32(layout_vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(bind_layout, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0560u32), 0);
     abi_call3!(0x800C_8FB0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_0388u32), 8);
     abi_call4!(0x800C_90F0, screen + DPointResultMulti::OFFSET_LAYOUT, crate::platform::rel(0x807E_03E0u32), crate::platform::rel(0x807C_7FF0u32), 8);
@@ -1571,7 +1571,7 @@ pub unsafe fn place_point_result_records_8063ba50(screen: usize) {
     let table_fields = UirPointResultMultiTable::at(table);
     let mut ordinal = 0i32;
     for slot in 0..4usize {
-        let index = platform::read_i32(table + slot * 0x1C + 0x2E0);
+        let index = UirPointResultMultiTable::at(table).unk_2e0(slot as usize);
         let record = platform::read_u32(table + index as usize * 4 + 0x24C) as usize;
         let record_view = PointResultMultiRecord::at(record);
         if record_view.unk_bb() & 1 == 0 {
@@ -1644,7 +1644,7 @@ pub unsafe fn place_point_result_split_panes_8063b900(screen: usize) {
     let table_fields = UirPointResultMultiTable2::at(table);
     let mut ordinal = 0i32;
     for slot in 0..4usize {
-        let index = platform::read_i32(table + slot * 0x3C + 0x7E0);
+        let index = UirPointResultMultiTable2::at(table).unk_7e0(slot as usize);
         let record = platform::read_u32(table + index as usize * 4 + 0x6EC) as usize;
         let record_view = PointResultMultiRecord::at(record);
         if record_view.unk_bb() & 1 == 0 {

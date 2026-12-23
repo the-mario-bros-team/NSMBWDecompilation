@@ -147,7 +147,7 @@ pub unsafe fn load_lift_dokan_models_806c85d0(actor: usize) {
     let mut slot = actor + 0x3F0;
     let mut index = 0usize;
     while slot < actor + 0x408 {
-        let name = platform::read_u32(crate::platform::rel(0x807F_9398) + index * 4);
+        let name = crate::game::layouts::Rel807F9398Record::at(crate::platform::rel(0x807F_9398)).entry(index);
         let mut binding = crate::platform::GuestLocal::new( [abi_call2!(0x8023_9E30, actor + DaLiftDokan::OFFSET_UNK_3EC, name)]);
         abi_call6!(
             0x8016_A3A0,
@@ -331,12 +331,12 @@ pub unsafe fn forward_to_position_lift_dokan_parts_806c8a20(actor: usize) -> u32
 pub unsafe fn change_lift_dokan_state_806c8810(this: usize, flags: u32) {
     if (flags >> 12) & 0xF == 0 {
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-        let method = platform::read_u32(vtable + 0x18) as usize;
+        let method = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D148u32));
     } else {
         abi_call1!(0x800D_7880, this + 0x408);
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-        let method = platform::read_u32(vtable + 0x18) as usize;
+        let method = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D188u32));
     }
 }

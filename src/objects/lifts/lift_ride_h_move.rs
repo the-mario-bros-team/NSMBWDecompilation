@@ -117,7 +117,7 @@ pub unsafe fn execute_state_move_806d4c10(actor: usize) {
     let index = crate::game::layouts::DActor::at(actor as usize).facing() & 1;
     command[0] = index as u32;
     command[1] = crate::game::layouts::DaLiftRideHMove::at(actor as usize).unk_5b8();
-    command[2] = platform::read_u32(actor + DaLiftRideHMove::OFFSET_UNK_5A4 + index as usize * 4);
+    command[2] = crate::game::layouts::DaLiftRideHMove::at(actor).arr_5a4(index as usize);
     let next = index + 1;
     command[3] = platform::read_u32(actor + DaLiftRideHMove::OFFSET_UNK_5A4 + ((next as usize * 4) & 4));
     if abi_call3!(

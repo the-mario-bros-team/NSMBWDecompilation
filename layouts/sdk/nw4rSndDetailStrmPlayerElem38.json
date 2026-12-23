@@ -4,9 +4,15 @@
   "size": null,
   "vptr": null,
   "fields": [
-    {"offset":2904,"size":1,"type":"u8","name":"unk_b58"},
-    {"offset":2908,"size":4,"type":"u32","name":"unk_b5c"},
+    {"offset":0,"size":1,"type":"u8","name":"unk_0"},
+    {"offset":4,"size":4,"type":"u32","name":"unk_4"},
+    {"offset":5,"size":1,"type":"u8","name":"unk_5"},
+    {"offset":6,"size":1,"type":"u8","name":"unk_6"},
+    {"offset":7,"size":1,"type":"u8","name":"unk_7"},
+    {"offset":2904,"size":1,"type":"u8","name":"is_enabled"},
+    {"offset":2908,"size":4,"type":"u32","name":"voice"},
     {"offset":2916,"size":4,"type":"i32","name":"unk_b64"},
-    {"offset":2920,"size":null,"type":"object","name":"unk_b68"}
+    {"offset":2920,"size":null,"type":"object","name":"unk_b68"},
+    {"offset":2952,"size":4,"type":"f32","name":"volume"}
   ]
 }

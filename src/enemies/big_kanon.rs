@@ -243,14 +243,14 @@ pub unsafe fn kanon_rebuild_six_part_matrices_80a9ee00(actor: usize) {
 
     while index < 6 {
         let mut position = crate::platform::GuestLocal::new( [
-            read_f32(actor + DaEnKanon::OFFSET_UNK_768 + position_offset),
-            read_f32(actor + DaEnKanon::OFFSET_UNK_76C + position_offset),
-            read_f32(actor + DaEnKanon::OFFSET_UNK_770 + position_offset),
+            crate::game::layouts::DaEnKanon::at(actor).unk_768_at_by1_f32(position_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_76c_at_by1_f32(position_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_770_at_by1_f32(position_offset as usize),
         ]);
         let mut angles = crate::platform::GuestLocal::new( [
-            platform::read_u16(actor + DaEnKanon::OFFSET_UNK_7F8 + angle_offset),
-            platform::read_u16(actor + DaEnKanon::OFFSET_UNK_7FA + angle_offset),
-            platform::read_u16(actor + DaEnKanon::OFFSET_UNK_7FC + angle_offset),
+            crate::game::layouts::DaEnKanon::at(actor).unk_7f8_at_by1_u16(angle_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_7fa_at_by1_u16(angle_offset as usize),
+            crate::game::layouts::DaEnKanon::at(actor).unk_7fc_at_by1_u16(angle_offset as usize),
         ]);
         call3(
             D_ACTOR_CHANGE_POS_ANGLE,
@@ -406,8 +406,8 @@ pub unsafe fn kanon_contact_update_facing_and_turn_state_80a9f080(actor: usize, 
 
     if state_has_name(controller_state(actor + STATE_MGR), crate::platform::rel(STATE_KANON_GETUP)) == 0 {
         let side = act.facing() as usize;
-        body.angle().set_y((platform::read_u16(crate::platform::rel(SIDE_ANGLE_TABLE) + side * 2)) as i16);
-        body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(SIDE_SPEED_TABLE) + side * 4)));
+        body.angle().set_y((crate::game::layouts::AgTblSideAngleTable::at(crate::platform::rel(SIDE_ANGLE_TABLE)).item_0_u16((side) as usize)) as i16);
+        body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblSideSpeedTable::at(crate::platform::rel(SIDE_SPEED_TABLE)).item_0((side) as usize)));
     }
 }
 
@@ -788,7 +788,7 @@ pub unsafe fn kanon_bind_karon_model_and_part_holders_80a9faf0(actor: usize) {
         let part = call2(
             RES_FILE_GET_RES_MDL,
             (actor + DaEnKanon::OFFSET_BRRES) as u32,
-            platform::read_u32(crate::platform::rel(PTR_80B52888) + index * 4),
+            crate::game::layouts::AgTblPtr80b52888::at(crate::platform::rel(PTR_80B52888)).item_0((index) as usize),
         );
         let mut word = crate::platform::GuestLocal::new( [part]);
         call6(

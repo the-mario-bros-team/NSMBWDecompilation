@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ClearBlockRecord};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -67,12 +68,12 @@ pub unsafe fn execute_state_wait_80708070(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 5]);
     let base = record.as_mut_ptr() as usize;
     platform::write_f32(base, crate::game::layouts::DBaseActor::at(this as usize).pos().x() - radius);
-    platform::write_f32(base + 4, radius + crate::game::layouts::DBaseActor::at(this as usize).pos().y());
-    platform::write_u32(base + 8, 2);
-    platform::write_u32(base + 0xC, 0);
-    platform::write_u8(base + 0x10, 2);
-    platform::write_u8(base + 0x11, 0);
-    platform::write_u8(base + 0x12, 1);
+    ClearBlockRecord::at(base).set_unk_4(radius + crate::game::layouts::DBaseActor::at(this as usize).pos().y());
+    ClearBlockRecord::at(base).set_unk_8(2);
+    ClearBlockRecord::at(base).set_unk_c(0);
+    ClearBlockRecord::at(base).set_unk_10(2);
+    ClearBlockRecord::at(base).set_unk_11(0);
+    ClearBlockRecord::at(base).set_unk_12(1);
     abi_call2!(0x8008_82E0, platform::read_u32(0x8042_9E18), base as u32);
     DaObjClearBlock::at(this).set_effect_cooldown(0x10);
 }

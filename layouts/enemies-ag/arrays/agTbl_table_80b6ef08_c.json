@@ -1,0 +1,13 @@
+{
+  "name": "agTbl_table_80b6ef08_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "item_0_u16",
+      "stride": 2
+    }
+  ]
+}

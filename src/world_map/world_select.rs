@@ -11,6 +11,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::RecBuildWorldSelectStateObjectsSource;
 use crate::game::layouts::Obj80429F50;
 use crate::game::layouts::RecBuildWorldSelectStateObjectsDestination;
 use crate::game::layouts::RecDWorldSelectInitializeStateIsLandSizeDownScreen;
@@ -1694,8 +1695,8 @@ pub unsafe fn build_world_select_state_objects_807bd110() {
             let source = crate::platform::rel(0x8082_0EB8) + index * 0x24 + (2 - triple) * 0x0C;
             let destination = object + 0x0C + triple * 0x0C;
             platform::write_u32(destination, platform::read_u32(source));
-            RecBuildWorldSelectStateObjectsDestination::at(destination).set_unk_4(platform::read_u32(source + 4));
-            RecBuildWorldSelectStateObjectsDestination::at(destination).set_unk_8(platform::read_u32(source + 8));
+            RecBuildWorldSelectStateObjectsDestination::at(destination).set_unk_4(RecBuildWorldSelectStateObjectsSource::at(source).unk_4());
+            RecBuildWorldSelectStateObjectsDestination::at(destination).set_unk_8(RecBuildWorldSelectStateObjectsSource::at(source).unk_8());
         }
         abi_call3!(crate::platform::rel(0x8060_0160), object, crate::platform::rel(0x807B_DC70u32), object - 0x10);
     }

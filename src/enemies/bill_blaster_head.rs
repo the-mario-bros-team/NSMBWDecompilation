@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{BillBlasterHeadTarget, DActor, DBaseActor, DEn, DaEnKanonHead, DaPlBase};
@@ -88,11 +89,11 @@ pub unsafe fn da_en_kanon_head_initialize_state_dead(actor: usize) {
     }
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let offset_x = read_f32(crate::platform::rel(PLAYER_OFFSET_X_BY_SIDE) + side * 4);
+    let offset_x = crate::game::layouts::AgTblPlayerOffsetXBySide::at(crate::platform::rel(PLAYER_OFFSET_X_BY_SIDE)).item_0_f32((side) as usize);
     let speed = if head.unk_5d0() != 0 {
-        platform::read_u32(crate::platform::rel(SPEED_X_BY_SIDE_ALT) + side * 4)
+        crate::game::layouts::AgTblSpeedXBySideAlt::at(crate::platform::rel(SPEED_X_BY_SIDE_ALT)).item_0((side) as usize)
     } else {
-        platform::read_u32(crate::platform::rel(SPEED_X_BY_SIDE) + side * 4)
+        crate::game::layouts::AgTblSpeedXBySide::at(crate::platform::rel(SPEED_X_BY_SIDE)).item_0((side) as usize)
     };
 
     // observed: the export stores the raw target position first and then
@@ -211,7 +212,7 @@ pub unsafe fn da_en_kanon_head_execute_state_vibration(actor: usize) {
 
     let holder_vtable = platform::read_u32(head.head_holder_addr() as usize) as usize;
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
+        platform::read_u32(holder_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         head.head_holder_addr(),
     );
 }

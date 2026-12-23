@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DaEnWaterPaipo};
+use crate::game::layouts::{AgBgStage, DaEnWaterPaipo};
 
 /// Module data at `0x8042_9DD0`.
 const DATA_80429DD0: usize = 0x8042_9DD0;
@@ -54,7 +54,8 @@ pub unsafe fn da_en_water_paipo_execute_state_waki(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
     let scene = platform::read_u32(DATA_80429DD0) as usize;
-    let floor = read_f32(scene + 0x8FEC4);
+    let rec_scene = AgBgStage::at(scene as usize);
+    let floor = rec_scene.unk_8fec4();
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
         switch_state(actor, crate::platform::rel(STATE_80B795F8));
@@ -103,8 +104,9 @@ pub unsafe fn da_en_water_paipo_execute_state_move(this: usize) {
     let warped = call1_f64_ret_f64(MATH_SIN_F_IDX, (read_f32(crate::platform::rel(0x80B3_2874)) * widened) as f64);
 
     let stage = platform::read_u32(0x8042_9DD0) as usize;
+    let rec_stage = AgBgStage::at(stage as usize);
     let lift = (read_f32(crate::platform::rel(0x80B3_2878)) as f64 * warped) as f32;
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(stage + 0x8FEC4) + lift);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(rec_stage.unk_8fec4() + lift);
 }
 
 

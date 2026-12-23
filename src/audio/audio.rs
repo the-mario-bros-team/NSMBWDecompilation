@@ -6,6 +6,15 @@
 #![allow(unused_imports)]
 
 use crate::game::layouts::{GlobalDat80429d80D, GlobalW18Ui8042a488, GlobalW18Ui8042a488Unk0, GlobalW22Scene80429e00};
+use crate::game::layouts::GlobW213aTable802ef3a8A;
+use crate::game::layouts::GlobW213bTable803741d0;
+use crate::game::layouts::RecDAudioCreateSndObjctCmnFirst;
+use crate::game::layouts::RecDAudioCreateSndObjctCmnSecond;
+use crate::game::layouts::RecDAudioCreateSndObjctCmnThird;
+use crate::game::layouts::RecDAudioCvtSndObjctPosPoint;
+use crate::game::layouts::RecDAudioInitBlockPtr;
+use crate::game::layouts::RecDAudioInitSoundObject;
+use crate::game::layouts::RecDAudioSetPauseMode;
 use crate::game::player::*;
 
 
@@ -112,7 +121,7 @@ pub unsafe fn d_audio_is_forbid_remote_se() -> u8 {
 /// high - the guard, the scale factor and the table base are literal.
 pub unsafe fn d_audio_get_remote_player(slot: usize) -> u32 {
     if d_audio_is_forbid_remote_se() == 0 {
-        platform::read_u32(W213A_TABLE_802EF3A8_A + slot * 4)
+        GlobW213aTable802ef3a8A::at(W213A_TABLE_802EF3A8_A).unk_0(slot)
     } else {
         0
     }
@@ -448,14 +457,14 @@ pub unsafe fn d_audio_init(params: u32) {
     let block_ptr = block.as_mut_ptr() as usize;
     platform::call1(W213A_FN_802D4830_A, block_ptr as u32);
     platform::write_u32(block_ptr, object as u32);
-    platform::write_u32(block_ptr + 0x1C, W213A_RECORD_TAG_0D00000_A);
+    RecDAudioInitBlockPtr::at(block_ptr).set_unk_1c(W213A_RECORD_TAG_0D00000_A);
 
     let dispatcher = platform::read_u32(W18_UI_8042A488) as usize;
     let post = platform::read_u32(GlobalW18Ui8042a488::at(dispatcher).unk_0() as usize + 8) as usize;
     platform::call2(post, dispatcher as u32, block_ptr as u32);
 
     let sound_object = call0_r_A(W213A_FN_80109340_A) as usize;
-    platform::write_u32(sound_object + 0x1E4, W213A_HOOK_800695A0_A);
+    RecDAudioInitSoundObject::at(sound_object).set_unk_1e4(W213A_HOOK_800695A0_A);
     platform::write_u32(
         call0_r_A(W213A_FN_80109340_A) as usize + 0x1E8,
         W213A_HOOK_800695B0_A,
@@ -542,8 +551,8 @@ pub unsafe fn d_audio_create_snd_objct_cmn() {
             0x0E,
         );
         platform::call3(W92_SUBRECORD_INIT_80275570, first as u32, 0, 0x0C);
-        platform::write_u32(first + 0x54, 0x0E);
-        platform::write_u32(first + 0x58, 1);
+        RecDAudioCreateSndObjctCmnFirst::at(first).set_unk_54(0x0E);
+        RecDAudioCreateSndObjctCmnFirst::at(first).set_unk_58(1);
         platform::write_u32(first, W213B_VTABLE_8030F120);
     }
     platform::write_u32(SOUND_HANDLE_80429D5C_E, first as u32);
@@ -565,8 +574,8 @@ pub unsafe fn d_audio_create_snd_objct_cmn() {
             0x0E,
         );
         platform::call3(W92_SUBRECORD_INIT_80275570, second as u32, 0, 0x0C);
-        platform::write_u32(second + 0x54, 0x0E);
-        platform::write_u32(second + 0x58, 1);
+        RecDAudioCreateSndObjctCmnSecond::at(second).set_unk_54(0x0E);
+        RecDAudioCreateSndObjctCmnSecond::at(second).set_unk_58(1);
         platform::write_u32(second, W213B_VTABLE_8030F0B8);
     }
     platform::write_u32(W97_EFFECT_OWNER_80429D60, second as u32);
@@ -588,8 +597,8 @@ pub unsafe fn d_audio_create_snd_objct_cmn() {
             0x04,
         );
         platform::call3(W92_SUBRECORD_INIT_80275570, third as u32, 0, 0x02);
-        platform::write_u32(third + 0x54, 0x04);
-        platform::write_u32(third + 0x58, 1);
+        RecDAudioCreateSndObjctCmnThird::at(third).set_unk_54(0x04);
+        RecDAudioCreateSndObjctCmnThird::at(third).set_unk_58(1);
         platform::write_u32(third, W213B_VTABLE_8030F058);
     }
     platform::write_u32(W213B_SLOT_80429D64, third as u32);
@@ -798,7 +807,7 @@ pub unsafe fn d_audio_update_bgm_info() {
     );
 
     if call0_u32(W213B_FN_801021B0) != 0 {
-        let packed = platform::read_u32(W213B_TABLE_803741D0 + 0xA0);
+        let packed = GlobW213bTable803741d0::at(W213B_TABLE_803741D0).unk_a0();
         platform::write_u8(W213B_CFG_BYTE_80429D6A, packed as u8);
         platform::write_u16(W213B_CFG_U16_8042792E, (packed >> 16) as u16);
         platform::write_u8(W213B_CFG_BYTE_80429D69, (packed >> 8) as u8);
@@ -1268,7 +1277,7 @@ pub unsafe fn d_audio_cvt_snd_objct_pos(out: usize, point: usize) {
     // observed 0x8006A3F8: `lfs f1,0(r4)`; 0x8006A42C: `mr r3,r31`;
     // 0x8006A430: `bl 0x80082240`.
     let x = read_f32(point);
-    let y = read_f32(point + 4);
+    let y = RecDAudioCvtSndObjctPosPoint::at(point).unk_4();
     let edge = w213c_call_f32_owner(W213C_EDGE_QUERY_80082240_C, x, scene as u32);
     // observed 0x8006A434/0x8006A43C/0x8006A440: `f0 = 0.5f * scene[0x40]`,
     // `f31 = edge + f0`.
@@ -1279,7 +1288,7 @@ pub unsafe fn d_audio_cvt_snd_objct_pos(out: usize, point: usize) {
     // stored at `out+0`, then `f1 = 2.0f * (y - centre_y) / scene[0x44]` at
     // `out+4`. The compiler keeps both divisions until the very end.
     write_f32(out, W213C_TWO_C * (x - centre_x) / width);
-    write_f32(out + 4, W213C_TWO_C * (y - centre_y) / height);
+    crate::game::layouts::RecDAudioCvtSndObjctPosOut::at(out as usize).set_unk_4( W213C_TWO_C * (y - centre_y) / height);
 }
 
 // ---------------------------------------------------------------------------
@@ -1337,9 +1346,9 @@ pub unsafe fn d_audio_cvt_snd_objct_pos_8006a4b0(dst: usize, src: usize) {
     let xoff = projected + read_f32(F32_8042BBFC_D) * sx;
     let yctr = w213d_call0_f32(FN_800B30E0_D);
 
-    let y = read_f32(src + 4);
+    let y = crate::game::layouts::RecDAudioCvtSndObjctPos8006a4b0Src::at(src as usize).unk_4();
     let k = read_f32(F32_8042BC00_D);
-    write_f32(dst + 4, k * (y - yctr) / sy);
+    crate::game::layouts::RecDAudioCvtSndObjctPos8006a4b0Dst::at(dst as usize).set_unk_4( k * (y - yctr) / sy);
     write_f32(dst, k * (x - xoff) / sx);
 }
 
@@ -1691,7 +1700,7 @@ pub unsafe fn d_audio_set_pause(mut flags: u32) {
     platform::write_u8(DAT_80429D85_D, platform::read_u8(DAT_80429D84_D));
 
     let mode = call0_u32(FN_80109340_D) as usize;
-    if platform::read_i32(mode + 0x1D0) == 2 {
+    if RecDAudioSetPauseMode::at(mode).unk_1d0() == 2 {
         flags |= 8;
     }
 

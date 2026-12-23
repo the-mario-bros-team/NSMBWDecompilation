@@ -47,6 +47,13 @@
       "note": "slot 0 link walked by fn_80acb0c0, fn_80acb130, fn_80acb330, fn_80acb430, fn_80acb540 and fn_80acb5d0; cleared by fn_80acb280 on claim"
     },
     {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_5c4",
+      "stride": 4
+    },
+    {
       "offset": 1480,
       "size": 4,
       "type": "u32",
@@ -66,6 +73,20 @@
       "type": "i16",
       "name": "swing_target_0",
       "note": "lha at 0x5D0 plus 2 times the facing byte in the execute functions; set to 0x4000 in fn_80acb990"
+    },
+    {
+      "offset": 1488,
+      "size": 2,
+      "type": "u16",
+      "name": "arr_5d0",
+      "stride": 2
+    },
+    {
+      "offset": 1488,
+      "size": 2,
+      "type": "i16",
+      "name": "arr_5d0_i16x2",
+      "stride": 2
     },
     {
       "offset": 1490,

@@ -7,9 +7,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
+use crate::game::layouts::{DaEnSanboEl};
 use crate::game::layouts::{DActor, DaEnSanbo};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, DaEnSanboEl, FBase};
+use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase};
 
 /// `dActor_c::construct( unsigned short, dBase_c*, unsigned long, const mVec3_c*, const mAng3_c*, unsigned char )`.
 const D_ACTOR_CONSTRUCT_80064680: usize = 0x8006_4680;
@@ -436,7 +438,7 @@ pub unsafe fn da_en_sanbo_c_class_init() -> usize {
         sanbo.set_unk_6c0(0);
         platform::write_u32(sanbo.smoke_emitter_addr() as usize, EN88_WORD_8032989C as u32);
         let helper_vtable = platform::read_u32(sanbo.smoke_emitter_addr() as usize) as usize;
-        let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
+        let helper_init = platform::read_u32(helper_vtable + vslot::M_EF_LEVEL_ONE_EFFECT_RESET) as usize;
         call1(helper_init, sanbo.smoke_emitter_addr());
         call1(EFFECT_CT, sanbo.sand_emitter_addr());
         platform::write_u32(sanbo.sand_emitter_addr() as usize, EN88_WORD_80329958 as u32);
@@ -1198,7 +1200,7 @@ pub unsafe fn pokey_set_child_model_index_1_80afb8f0(this: usize) {
     let mut node = call1(F_BASE_GET_CONNECT_CHILD, this as u32) as usize;
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
-            platform::write_u32(node + 0x5C4, 1);
+            DaEnSanboEl::at(node).set_model_index(1);
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }
@@ -1227,8 +1229,8 @@ pub unsafe fn pokey_reset_child_timers_80afb940(this: usize) {
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
             DaEnSanboEl::at(node).set_timer(0x18 as i32);
-            platform::write_u32(node + 0x610, 0x18);
-            platform::write_u32(node + 0x614, 0);
+            DaEnSanboEl::at(node).set_timer_total((0x18) as i32);
+            DaEnSanboEl::at(node).set_slot_latch(0);
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }
@@ -1255,8 +1257,8 @@ pub unsafe fn pokey_reset_child_timers_alt_80afb9a0(this: usize) {
     while node != 0 {
         if FBase::at(node).profile_name() == 0x93 {
             DaEnSanboEl::at(node).set_timer(0x18 as i32);
-            platform::write_u32(node + 0x610, 0x18);
-            platform::write_u32(node + 0x614, 0);
+            DaEnSanboEl::at(node).set_timer_total((0x18) as i32);
+            DaEnSanboEl::at(node).set_slot_latch(0);
         }
         node = call1(W103_FN_801625D0, node as u32) as usize;
     }
@@ -1358,7 +1360,7 @@ pub unsafe fn pokey_update_sand_emitter_80afbae0(actor: usize) {
     let holder = sanbo.sand_emitter_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         holder as u32,
         rel(STR_WM_EN_SANBOSPILLSAND) as u32,
         0,
@@ -1373,7 +1375,7 @@ pub unsafe fn pokey_update_sand_emitter_80afbae0(actor: usize) {
         ro_f32(F_1),
     ]);
     call4(
-        platform::read_u32(vtable + 0x74) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_SET_VECTOR_80) as usize,
         holder as u32,
         scale.as_mut_ptr() as u32,
         0,

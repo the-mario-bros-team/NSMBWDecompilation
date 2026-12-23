@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8005dc40ValuesView};
 use crate::game::layouts::{DPyMdlBaseHIOC};
 use crate::game::layouts::{DPyMdlBaseHIO};
 use crate::game::player::*;
@@ -79,9 +80,9 @@ pub unsafe fn d_py_mdl_base_hio_dtor(this: usize, destroy: i32) -> usize {
 pub unsafe fn d_py_mdl_base_hio_get_value(context: usize, values: usize, index: i32) -> f32 {
     let _ = context;
     match index {
-        3 => read_f32(values + 8),
-        0 => read_f32(values + 4),
-        5 => read_f32(values + 0xC),
+        3 => ActUnk8005dc40ValuesView::at(values).unk_8(),
+        0 => ActUnk8005dc40ValuesView::at(values).unk_4(),
+        5 => ActUnk8005dc40ValuesView::at(values).unk_c(),
         _ => read_f32(values),
     }
 }

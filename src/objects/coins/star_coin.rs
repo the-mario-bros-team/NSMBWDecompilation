@@ -498,7 +498,7 @@ pub unsafe fn read_star_transform_80b07350(this: usize) {
 /// high - the mask arithmetic is literal and the bound comes from the sibling
 /// three-word walks.
 pub unsafe fn check_star_slot_occupied_80b073a0(slot: usize) -> u32 {
-    let value = platform::read_u32(EN82_DAT_803741B0 + slot * 4) as i32;
+    let value = crate::game::layouts::En82Dat803741b0Record::at(EN82_DAT_803741B0).entry(slot) as i32;
     let below = 4u32.wrapping_sub(value as u32);
     let above = (value as u32).wrapping_sub(4);
     (below | above) >> 0x1F
@@ -595,7 +595,7 @@ pub unsafe fn bind_star_coin_model_80b07470(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         EN82_FN_80239E30,
         (this + DaEnStarCoin::OFFSET_UNK_630) as u32,
-        platform::read_u32(crate::platform::rel(EN82_PTR_80B66990) + variant * 4),
+        crate::game::layouts::En82Ptr80b66990Record::at(crate::platform::rel(EN82_PTR_80B66990)).entry(variant),
     )]);
     call6(
         EN82_FN_80169D90,
@@ -636,10 +636,10 @@ pub unsafe fn bind_star_coin_model_80b07470(this: usize) {
 /// high - the three comparisons and the `clz(count - 3)` test are literal.
 pub unsafe fn check_star_slots_full_80b07530(_this: usize) -> u32 {
     let mut occupied = u32::from(platform::read_u32(EN82_DAT_803741B0) != 4);
-    if platform::read_u32(EN82_DAT_803741B0 + 4) != 4 {
+    if crate::game::layouts::En82Dat803741b0Record::at(EN82_DAT_803741B0).unk_4() != 4 {
         occupied += 1;
     }
-    if platform::read_u32(EN82_DAT_803741B0 + 8) != 4 {
+    if crate::game::layouts::En82Dat803741b0Record::at(EN82_DAT_803741B0).unk_8() != 4 {
         occupied += 1;
     }
     occupied.wrapping_sub(3).leading_zeros() >> 5
@@ -690,9 +690,9 @@ pub unsafe fn check_star_slots_scene_80b07580(actor: usize) -> u32 {
         let mut count = 0u32;
         let mut index = 0usize;
         while index < 3 {
-            let name = platform::read_u32(crate::platform::rel(EN82_DAT_80B31B88) + index * 4);
+            let name = crate::game::layouts::En82Dat80b31b88Record::at(crate::platform::rel(EN82_DAT_80B31B88)).entry(index);
             let hit = call4(EN82_FN_800CE3C0, scene, low, high, name);
-            let slot = platform::read_u32(EN82_DAT_803741B0 + index * 4);
+            let slot = crate::game::layouts::En82Dat803741b0Record::at(EN82_DAT_803741B0).entry(index);
             if hit != 0 || slot != 4 {
                 count += 1;
             }

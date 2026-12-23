@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B2_C858`.
@@ -1089,7 +1090,7 @@ pub unsafe fn crasher_bind_model_and_anims_80a48390(actor: usize) {
     );
 
     let vtable = platform::read_u32(crasher.anim_holder_addr() as usize) as usize;
-    let update = platform::read_u32(vtable + 0x18) as usize;
+    let update = platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize;
     call2(update, crasher.anim_holder_addr(), crasher.owner_pair_addr());
 
     call3(ANM_MAT_CLR_SET_PLAY_MODE, crasher.owner_pair_addr(), 1, 0);
@@ -1519,12 +1520,12 @@ pub unsafe fn crasher_init_attack_record_with_child_slot_80a47cc0(actor: usize) 
 
     en.set_death_pending(1);
     en.set_death_speed_x(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD))));
-    en.set_death_speed_y(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 4)));
-    en.set_death_fall_limit(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 8)));
-    en.set_death_accel(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x0C)));
-    en.set_death_state(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x10));
-    en.set_death_unk_428(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x14));
-    en.set_death_unk_42c(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x18));
+    en.set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblAttackRecord::at(crate::platform::rel(ATTACK_RECORD)).word_4()));
+    en.set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblAttackRecord::at(crate::platform::rel(ATTACK_RECORD)).word_8()));
+    en.set_death_accel(f32::from_bits(crate::game::layouts::AgTblAttackRecord::at(crate::platform::rel(ATTACK_RECORD)).word_c()));
+    en.set_death_state(crate::game::layouts::AgTblAttackRecord::at(crate::platform::rel(ATTACK_RECORD)).word_10());
+    en.set_death_unk_428(crate::game::layouts::AgTblAttackRecord::at(crate::platform::rel(ATTACK_RECORD)).word_14());
+    en.set_death_unk_42c(crate::game::layouts::AgTblAttackRecord::at(crate::platform::rel(ATTACK_RECORD)).word_18());
     en.set_death_variant(act.facing());
     en.set_death_killer_slot(child_side);
 }
@@ -1661,9 +1662,9 @@ pub unsafe fn crasher_bind_clip_by_slot_80a48520(actor: usize, slot: u32) {
         blend = read_f32(crate::platform::rel(RUN_BLEND));
     }
 
-    let name = platform::read_u32(crate::platform::rel(CLIP_NAMES) + slot as usize * 4);
+    let name = crate::game::layouts::AgTblClipNames::at(crate::platform::rel(CLIP_NAMES)).item_0(slot as usize);
     let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnCrasher::OFFSET_MODEL) as u32, name)]);
-    let mode = platform::read_u32(crate::platform::rel(CLIP_MODES) + slot as usize * 4);
+    let mode = crate::game::layouts::AgTblClipModes::at(crate::platform::rel(CLIP_MODES)).item_0(slot as usize);
     call4(
         ANM_CHR_SET_ANM,
         crasher.anim_clip_addr(),
@@ -1723,14 +1724,14 @@ pub unsafe fn crasher_play_indexed_sound_from_child_80a48620(actor: usize, child
     let child_obj = DaEnCrasherChild::at(child);
     if platform::read_u8(crate::platform::rel(SOUND_READY)) == 0 {
         platform::write_u32(crate::platform::rel(SOUND_IDS), 0x174);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 4, 0x175);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 8, 0x176);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x0C, 0x177);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x10, 0x178);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x14, 0x179);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x18, 0x17A);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x1C, 0x17A);
-        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x20, 0x17A);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_4(0x175);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_8(0x176);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_c(0x177);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_10(0x178);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_14(0x179);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_18(0x17A);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_1c(0x17A);
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).set_word_20(0x17A);
         platform::write_u8(crate::platform::rel(SOUND_READY), 1);
     }
 
@@ -1758,7 +1759,7 @@ pub unsafe fn crasher_play_indexed_sound_from_child_80a48620(actor: usize, child
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
         platform::read_u32(DATA_80429D5C),
-        platform::read_u32(crate::platform::rel(SOUND_IDS) + index as usize * 4),
+        crate::game::layouts::AgTblSoundIds::at(crate::platform::rel(SOUND_IDS)).item_0(index as usize),
         sound_position.as_mut_ptr() as u32,
         0,
     );

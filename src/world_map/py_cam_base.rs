@@ -12,6 +12,9 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::RecRebuildPointYOffsetA;
+use crate::game::layouts::RecRebuildPointYOffsetB;
+use crate::game::layouts::RecRebuildPointYOffsetC;
 use crate::game::layouts::RecProbeRouteTileTable;
 use crate::game::layouts::RecRebuildPointYOffsetSource;
 use crate::game::layouts::WmIntCell;
@@ -615,9 +618,9 @@ pub unsafe fn compute_interpolated_height_80c56390(actor: usize) -> f64 {
 /// # Confidence
 /// high - the three copies and the Y arithmetic are literal.
 pub unsafe fn rebuild_point_y_offset_80c566f0(out: usize, source: usize, a: usize, b: usize, c: usize) {
-    let c_y = platform::read_f32(c + 4);
-    let b_y = platform::read_f32(b + 4);
-    let a_y = platform::read_f32(a + 4);
+    let c_y = RecRebuildPointYOffsetC::at(c).unk_4();
+    let b_y = RecRebuildPointYOffsetB::at(b).unk_4();
+    let a_y = RecRebuildPointYOffsetA::at(a).unk_4();
     platform::write_u32(out, RecRebuildPointYOffsetSource::at(source).unk_24());
     platform::write_u32(out + 8, RecRebuildPointYOffsetSource::at(source).unk_2c());
     platform::write_f32(out + 4, a_y + (c_y - b_y));

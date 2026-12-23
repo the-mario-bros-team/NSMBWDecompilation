@@ -1,0 +1,15 @@
+{
+  "name": "RecSdpInitDiscoveryDbUuidList",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 20,
+      "type": "RecSdpInitDiscoveryDbUuidListElem0x14",
+      "name": "unk_0",
+      "evidence": "accessed as RecSdpInitDiscoveryDbUuidListElem0x14 in bt.rs",
+      "stride": 20
+    }
+  ]
+}

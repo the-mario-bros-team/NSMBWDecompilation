@@ -1,0 +1,66 @@
+{
+  "name": "AXPB",
+  "fields": [
+    {
+      "offset": 110,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6e_u16"
+    },
+    {
+      "offset": 122,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7a_u16"
+    },
+    {
+      "offset": 126,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e_x4",
+      "stride": 4
+    },
+    {
+      "offset": 166,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a6_x2",
+      "stride": 2
+    },
+    {
+      "offset": 186,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_ba_x2",
+      "stride": 2
+    },
+    {
+      "offset": 194,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c2_x2",
+      "stride": 2
+    },
+    {
+      "offset": 204,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_cc_x2",
+      "stride": 2
+    },
+    {
+      "offset": 276,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_114_x2",
+      "stride": 2
+    },
+    {
+      "offset": 286,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_11e_x2",
+      "stride": 2
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "RecDaNiceBoatExecuteStateRailThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 3568,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_df0",
+      "evidence": "accessed as f32 in nice_boat.rs"
+    },
+    {
+      "offset": 3572,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_df4",
+      "evidence": "accessed as f32 in nice_boat.rs"
+    },
+    {
+      "offset": 3576,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_df8",
+      "evidence": "accessed as f32 in nice_boat.rs"
+    }
+  ]
+}

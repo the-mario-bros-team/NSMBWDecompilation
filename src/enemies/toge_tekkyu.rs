@@ -865,7 +865,7 @@ pub unsafe fn toge_tekkyu_set_accel_by_slope_and_target_speed_80b13840(actor: us
     let anim = call1(D_BC_GET_SAKA_TYPE, act.bc().addr) as u8;
     let variant = fbase.params() & 3;
 
-    body.set_accel(f32::from_bits(platform::read_u32(rel(F_0_003906) + anim as usize * 4)));
+    body.set_accel(f32::from_bits(crate::game::layouts::AgTblF0003906::at(rel(F_0_003906)).item_0(anim as usize)));
 
     if variant == 0 {
         if anim != 0 {

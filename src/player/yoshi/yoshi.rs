@@ -9,6 +9,9 @@ pub use from_worldmap::*;
 
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
+    use crate::game::layouts::{ActUnk8014cdd0ReferenceArr, ActUnk8014e130SourceArr};
+    use crate::game::layouts::{RecWmVectorTable};
+    use crate::game::layouts::{ActUnk8014ba20VtableView, ActUnk8014c020VtableView, ActUnk8014c330VtableView};
     use crate::game::layouts::{ActUnk80154550Child};
     use crate::game::layouts::{DPyMdlBase, FBase};
     use crate::game::layouts::{DaYoshi};
@@ -350,7 +353,7 @@ pub unsafe fn wm_player_update_facing_angle(player: usize) {
         crate::game::layouts::DActor::at(player as usize).facing()
     };
     let vtable = platform::read_u32(player + crate::game::layouts::DaYoshi::OFFSET_VPTR) as usize;
-    let entry = platform::read_u32(vtable + 0x444) as usize;
+    let entry = ActUnk8014ba20VtableView::at(vtable).unk_444() as usize;
     let angle = platform::call2(entry, player as u32, facing as u32) as u16;
     platform::call3(
         FUN_8015F340,
@@ -400,7 +403,7 @@ pub unsafe fn wm_player_state_ready(player: usize) {
         vcall_f64_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x48) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_48() as f64,
             0.0,
             0.0,
             6,
@@ -411,7 +414,7 @@ pub unsafe fn wm_player_state_ready(player: usize) {
             target,
             0x5C,
             read_f32(WM_VECTOR_TABLE) as f64,
-            read_f32(WM_VECTOR_TABLE + 4) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_4() as f64,
             0.0,
             0,
         );
@@ -490,7 +493,7 @@ pub unsafe fn wm_player_state_move(player: usize) {
                 target,
                 0x5C,
                 read_f32(WM_VECTOR_TABLE) as f64,
-                read_f32(WM_VECTOR_TABLE + 4) as f64,
+                RecWmVectorTable::at(WM_VECTOR_TABLE).unk_4() as f64,
                 0.0,
                 0,
             );
@@ -510,8 +513,8 @@ pub unsafe fn wm_player_state_move(player: usize) {
                 vcall_f64_f64_f64_u32(
                     target,
                     0x5C,
-                    read_f32(WM_VECTOR_TABLE + 0x54) as f64,
-                    read_f32(WM_VECTOR_TABLE + 0x58) as f64,
+                    RecWmVectorTable::at(WM_VECTOR_TABLE).unk_54() as f64,
+                    RecWmVectorTable::at(WM_VECTOR_TABLE).unk_58() as f64,
                     0.0,
                     7,
                 );
@@ -553,8 +556,8 @@ pub unsafe fn wm_player_state_move(player: usize) {
         vcall_f64_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x48) as f64,
-            read_f32(WM_VECTOR_TABLE + 0x4C) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_48() as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_4c() as f64,
             0.0,
             6,
         );
@@ -615,7 +618,7 @@ pub unsafe fn wm_player_state_land(player: usize) {
         vcall_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x564) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_564() as f64,
             0.0,
             0x73,
         );
@@ -629,7 +632,7 @@ pub unsafe fn wm_player_state_land(player: usize) {
         vcall_f64_f64_u32(
             target,
             0x5C,
-            read_f32(WM_VECTOR_TABLE + 0x1B0) as f64,
+            RecWmVectorTable::at(WM_VECTOR_TABLE).unk_1b0() as f64,
             read_f32(R2_562C_TEN) as f64,
             0x24,
         );
@@ -703,7 +706,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
         if crate::game::layouts::DaPlBase::at(player as usize).unk_14a8() == 0 {
             let facing = crate::game::layouts::DActor::at(player as usize).facing();
             let vtable = platform::read_u32(player + crate::game::layouts::DaYoshi::OFFSET_VPTR) as usize;
-            let entry = platform::read_u32(vtable + 0x444) as usize;
+            let entry = ActUnk8014c020VtableView::at(vtable).unk_444() as usize;
             let angle = platform::call2(entry, player as u32, facing as u32) as u16;
             crate::game::layouts::DBaseActor::at(player as usize).angle().set_y((angle) as i16);
             vcall2(player, 0x294, WM_EVENT_DATA_A as u32, 0);
@@ -722,7 +725,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
             vcall_f64_f64_f64_u32(
                 target,
                 0x5C,
-                read_f32(WM_VECTOR_TABLE + 0x570) as f64,
+                RecWmVectorTable::at(WM_VECTOR_TABLE).unk_570() as f64,
                 0.0,
                 0.0,
                 0x74,
@@ -731,7 +734,7 @@ pub unsafe fn wm_player_state_approach(player: usize) {
     } else if state == 2 && platform::call1(FUN_80169020, (target + 0x28) as u32) != 0 {
         let facing = crate::game::layouts::DActor::at(player as usize).facing();
         let vtable = platform::read_u32(player + crate::game::layouts::DaYoshi::OFFSET_VPTR) as usize;
-        let entry = platform::read_u32(vtable + 0x444) as usize;
+        let entry = ActUnk8014c020VtableView::at(vtable).unk_444() as usize;
         let angle = platform::call2(entry, player as u32, facing as u32) as u16;
         crate::game::layouts::DBaseActor::at(player as usize).angle().set_y((angle) as i16);
         vcall2(player, 0x294, WM_EVENT_DATA_A as u32, 0);
@@ -773,8 +776,8 @@ pub unsafe fn wm_player_state_attached(player: usize) {
     vcall_f64_f64_f64_u32(
         target,
         0x5C,
-        read_f32(WM_VECTOR_TABLE + 0x6A8) as f64,
-        read_f32(WM_VECTOR_TABLE + 0x6AC) as f64,
+        RecWmVectorTable::at(WM_VECTOR_TABLE).unk_6a8() as f64,
+        RecWmVectorTable::at(WM_VECTOR_TABLE).unk_6ac() as f64,
         0.0,
         0x8E,
     );
@@ -900,7 +903,7 @@ pub unsafe fn wm_player_sweat_effect(player: usize) {
     );
     let sub = player + 0x156C;
     let vtable = platform::read_u32(sub) as usize;
-    let entry = platform::read_u32(vtable + 0xA0) as usize;
+    let entry = ActUnk8014c330VtableView::at(vtable).unk_a0() as usize;
     platform::call6(
         entry,
         sub as u32,
@@ -942,7 +945,7 @@ pub unsafe fn wm_player_idle_sound(player: usize) {
     vcall_f64_f64_f64_u32(
         target,
         0x5C,
-        read_f32(WM_VECTOR_TABLE + 0x54C) as f64,
+        RecWmVectorTable::at(WM_VECTOR_TABLE).unk_54c() as f64,
         0.0,
         0.0,
         0x71,
@@ -2502,7 +2505,7 @@ pub unsafe fn da_yoshi_set_turn_move_speed(param_1: usize) {
         } else {
             let source = platform::call1(FUN_80057650, param_1 as u32) as usize;
             crate::game::layouts::DBaseActor::at(param_1 as usize).set_forward_speed_target(read_f32(G_SIDE_TABLE_8042B840 + lane[0] as usize * 4)
-                    * read_f32(source + FBase::OFFSET_PROFILE_NAME));
+                    * ActUnk8014e130SourceArr::at(source).unk_8());
         }
         crate::game::layouts::DBaseActor::at(param_1 as usize).set_accel(f32::from_bits(state[3].to_bits()));
         return;
@@ -2762,7 +2765,7 @@ pub unsafe fn da_yoshi_set_jump_speed(this: usize) {
     let magnitude = crate::game::layouts::DBaseActor::at(this as usize).forward_speed().abs() as f64;
     let reference = call0_u32(FUN_80057650_REFERENCE) as usize;
     let mut scale = 0.0f64;
-    if read_f32(reference + FBase::OFFSET_PROFILE_NAME) as f64 <= magnitude
+    if ActUnk8014cdd0ReferenceArr::at(reference).unk_8() as f64 <= magnitude
         || read_f32(W107_R2_5604_2_8) as f64 <= magnitude
     {
         scale = read_f32(R2_5630_0_3) as f64;

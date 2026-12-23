@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ContinueContextArray, ContinueRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DContinue};
@@ -198,7 +199,7 @@ pub unsafe fn continue_get_pane_idx(screen: usize, slot: usize) -> u32 {
 pub unsafe fn continue_set_continue(screen: usize) {
     for index in 0..4 {
         if ContinueRow1::at(screen + index).unk_2d8() != 0 {
-            let pane = platform::read_u32(crate::platform::rel(0x807C_68D8) + index * 4) as usize;
+            let pane = ContinueRelArray::at(crate::platform::rel(0x807C_68D8)).unk_0(index as usize) as usize;
             abi_call3!(
                 0x800B_3BE0,
                 screen + 0x2A8 + index * 4,
@@ -234,7 +235,7 @@ pub unsafe fn continue_set_continue(screen: usize) {
 pub unsafe fn continue_set_rest(screen: usize) {
     for index in 0..4 {
         if ContinueRow1::at(screen + index).unk_2d8() != 0 {
-            let pane = platform::read_u32(crate::platform::rel(0x807C_68E8) + index * 4) as usize;
+            let pane = ContinueRelArray::at(crate::platform::rel(0x807C_68E8)).unk_0(index as usize) as usize;
             abi_call3!(
                 0x800B_3BE0,
                 screen + 0x2B8 + index * 4,
@@ -278,13 +279,13 @@ pub unsafe fn continue_set_player_info(screen: usize) {
     let continue_screen = DContinue::at(screen);
     continue_screen.set_unk_2a4(0);
     for index in 0..4 {
-        let player = abi_call1!(0x8006_0110, platform::read_u32(crate::platform::rel(0x807C_6820) + index * 4));
+        let player = abi_call1!(0x8006_0110, ContinueRelArray::at(crate::platform::rel(0x807C_6820)).unk_0(index as usize));
         let slot = platform::read_u32(0x8035_4E60 + player as usize * 4) as usize;
         let coins = platform::read_u32(0x8035_4E90 + slot * 4);
         ContinueRow4::at(screen + index * 4).set_unk_2b8(coins);
 
         let present = abi_call1!(0x800B_4710, player);
-        let pane_index = platform::read_u32(crate::platform::rel(0x807C_68F8) + index * 4) as usize;
+        let pane_index = ContinueRelArray::at(crate::platform::rel(0x807C_68F8)).unk_0(index as usize) as usize;
         let pane = ptr_at(screen + pane_index * 4 + 0x24C);
         if present == 0 || coins as i32 > 0 {
             let flags = LytPane::at(pane as usize).flags_bb();
@@ -592,7 +593,7 @@ pub unsafe fn continue_execute_state_rest_count_up(screen: usize) {
 /// roles are `// inferred:` from [`continue_set_player_info`], which reads the same base.
 pub unsafe fn continue_finalize_state_rest_count_up() {
     for index in 0..4 {
-        let player = platform::read_u32(crate::platform::rel(0x807C_6820) + index * 4) as usize;
+        let player = ContinueRelArray::at(crate::platform::rel(0x807C_6820)).unk_0(index as usize) as usize;
         if platform::read_u32(0x8035_4E90 + player * 4) != 0 {
             continue;
         }
@@ -957,7 +958,7 @@ pub unsafe fn continue_set_card_position(this: usize) {
     let context = this;
     let mut successes = 0u32;
     for index in 0..4u32 {
-        if platform::read_u8(context + 0x2D8 + index as usize) == 0 {
+        if ContinueContextArray::at(context).unk_2d8(index as usize) == 0 {
             continue;
         }
         let lane = abi_call2!(crate::platform::rel(0x8060_A5A0), context, successes) as i32;
@@ -967,7 +968,7 @@ pub unsafe fn continue_set_card_position(this: usize) {
         let source_slot = context + lane as usize * 4 + 0x24C;
         let source = platform::read_u32(source_slot) as usize;
         let card_view = ContinueCard::at(source);
-        let table_index = platform::read_u32(crate::platform::rel(0x807C_68C0) + index as usize * 4) as usize;
+        let table_index = ContinueRelArray::at(crate::platform::rel(0x807C_68C0)).unk_0(index as usize) as usize;
         let target_slot = context + table_index * 4 + 0x24C;
         let target = platform::read_u32(target_slot) as usize;
         successes += 1;
@@ -1019,7 +1020,7 @@ pub unsafe fn continue_set_card_position(this: usize) {
 /// resolved by that mapping. The product order `0.5 * 0.16 * node[+0x4C] *
 /// count` is Ghidra's, and `0x807C6918`/`0x807C691C` are `0.5`/`0.16`.
 pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32) {
-    let slot = platform::read_u32(crate::platform::rel(0x807C_6908) + index as usize * 4);
+    let slot = ContinueRelArray::at(crate::platform::rel(0x807C_6908)).unk_0(index as usize);
     let node = ContinueRow4::at(owner + slot as usize * 4).unk_284() as usize;
     let node_fields = UirContinueNode::at(node);
 

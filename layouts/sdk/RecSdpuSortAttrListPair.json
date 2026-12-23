@@ -1,0 +1,21 @@
+{
+  "name": "RecSdpuSortAttrListPair",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 78,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 80,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_50",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

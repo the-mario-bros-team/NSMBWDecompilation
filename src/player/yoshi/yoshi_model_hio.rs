@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecW91RecordWords8042ba58};
 use crate::game::layouts::{DYoshiModelHIOCRecord};
 use crate::game::player::*;
 
@@ -67,7 +68,7 @@ pub unsafe fn d_yoshi_model_hio_ctor(record: u32) -> u32 {
 /// high - the four source words and the four stores are literal.
 pub unsafe fn d_yoshi_model_hio_reset_param(record: usize) {
     DYoshiModelHIOCRecord::at(record).set_unk_0(platform::read_u32(W91_RECORD_WORDS_8042BA58));
-    DYoshiModelHIOCRecord::at(record).set_unk_4(platform::read_u32(W91_RECORD_WORDS_8042BA58 + 4));
-    DYoshiModelHIOCRecord::at(record).set_unk_8(platform::read_u32(W91_RECORD_WORDS_8042BA58 + 8));
-    DYoshiModelHIOCRecord::at(record).set_unk_c(platform::read_u32(W91_RECORD_WORDS_8042BA58 + 12));
+    DYoshiModelHIOCRecord::at(record).set_unk_4(RecW91RecordWords8042ba58::at(W91_RECORD_WORDS_8042BA58).unk_4());
+    DYoshiModelHIOCRecord::at(record).set_unk_8(RecW91RecordWords8042ba58::at(W91_RECORD_WORDS_8042BA58).unk_8());
+    DYoshiModelHIOCRecord::at(record).set_unk_c(RecW91RecordWords8042ba58::at(W91_RECORD_WORDS_8042BA58).unk_c());
 }

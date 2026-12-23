@@ -1,0 +1,14 @@
+{
+  "name": "RecBGpolygonShiftScanMaskThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_358",
+      "evidence": "accessed as u32 in b_gpolygon.rs"
+    }
+  ]
+}

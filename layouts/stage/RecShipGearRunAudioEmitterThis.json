@@ -1,0 +1,15 @@
+{
+  "name": "RecShipGearRunAudioEmitterThis",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_524",
+      "evidence": "accessed as f32 in ship_gear.rs",
+      "stride": 4
+    }
+  ]
+}

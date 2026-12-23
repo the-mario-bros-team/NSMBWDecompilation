@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use crate::game::layouts::{AgListNode, AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase, FireSnakeFirst, FireSnakeSecond, FireSnakeSegment};
 
@@ -756,7 +757,7 @@ pub unsafe fn da_en_fire_snake_initialize_state_move_st(actor: usize) {
     clip[0] = call2(
         RES_FILE_GET_RES_ANM_CHR,
         snake.res_file_addr(),
-        platform::read_u32(crate::platform::rel(PTR_R_JUMP_ST) + facing * 4),
+        crate::game::layouts::AgTblPtrRJumpSt::at(crate::platform::rel(PTR_R_JUMP_ST)).item_0((facing) as usize),
     );
     call4(
         ANM_CHR_SET_ANM,
@@ -873,7 +874,7 @@ pub unsafe fn da_en_fire_snake_execute_state_move_st(actor: usize) {
                 crate::platform::rel(STATE_ID_SMALLMOVE)
             };
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 state as u32,
             );
@@ -910,7 +911,7 @@ pub unsafe fn da_en_fire_snake_initialize_state_move(actor: usize) {
     clip[0] = call2(
         RES_FILE_GET_RES_ANM_CHR,
         snake.res_file_addr(),
-        platform::read_u32(crate::platform::rel(PTR_R_JUMP) + facing * 4),
+        crate::game::layouts::AgTblPtrRJump::at(crate::platform::rel(PTR_R_JUMP)).item_0((facing) as usize),
     );
     call4(
         ANM_CHR_SET_ANM,
@@ -938,7 +939,7 @@ pub unsafe fn da_en_fire_snake_initialize_state_move(actor: usize) {
         snake.set_unk_794(platform::in_frame(crate::platform::rel(0x80A5_85D0u32), || roll_one_in_three_80a585d0(actor)) as u32);
     }
 
-    let speed = platform::read_u32(crate::platform::rel(JUMP_SPEED_X_TABLE) + facing * 4);
+    let speed = crate::game::layouts::AgTblJumpSpeedXTable::at(crate::platform::rel(JUMP_SPEED_X_TABLE)).item_0((facing) as usize);
     body.speed().set_x(f32::from_bits(speed));
     body.speed_target().set_x(f32::from_bits(speed));
     body.speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(SPEED_TARGET_Y_F32))));
@@ -1028,7 +1029,7 @@ pub unsafe fn da_en_fire_snake_initialize_state_move_ed(actor: usize) {
     clip[0] = call2(
         RES_FILE_GET_RES_ANM_CHR,
         snake.res_file_addr(),
-        platform::read_u32(crate::platform::rel(PTR_R_JUMP_ED) + facing * 4),
+        crate::game::layouts::AgTblPtrRJumpEd::at(crate::platform::rel(PTR_R_JUMP_ED)).item_0((facing) as usize),
     );
     call4(
         ANM_CHR_SET_ANM,
@@ -2431,7 +2432,7 @@ pub unsafe fn da_en_fire_snake_create_80a578c0(actor: usize) -> u32 {
         crate::platform::rel(DATA_80B71748)
     };
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         actor as u32,
         state as u32,
     );

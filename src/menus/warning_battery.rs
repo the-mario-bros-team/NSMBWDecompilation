@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{TableBatteryPresentPaneData, WarningBatteryTableArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::ui::hud::*;
 use crate::game::layouts::{DWarningBattery};
@@ -719,10 +720,10 @@ pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
 
             if platform::call1(FN_800B4710, index) != 0 {
-                platform::write_u8(base + index as usize + 0x286, 0);
+                WarningBatteryBase::at(base).set_unk_286(index as usize, 0);
 
                 let table = platform::read_u32(SDA_BASE - 0x5658) as usize;
-                let record = platform::read_u32(table + entry_offset + 4) as usize;
+                let record = WarningBatteryTableArray::at(table).unk_4(entry_offset as usize) as usize;
                 let record_fields = UirWarningBatteryRecord::at(record);
                 let level = record_fields.unk_50();
                 if level < 0 {
@@ -730,7 +731,7 @@ pub unsafe fn warning_battery_execute_state_disp_wait(param_1: usize) {
                     break;
                 }
                 WarningBatteryPlayer::at(slot).set_unk_294(level);
-                platform::write_u8(base + index as usize + 0x286, 1);
+                WarningBatteryBase::at(base).set_unk_286(index as usize, 1);
             }
 
             index += 1;
@@ -806,16 +807,16 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
 
         for player in 0..4usize {
             if platform::call1(FN_800B4710, player as u32) != 0 {
-                let pane = platform::read_u32(player_slot + 0x1E0) as usize;
+                let pane = WarningBatteryPlayer::at(player_slot).unk_1e0() as usize;
                 LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE | 1);
 
-                LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(base + record_offset + 0x254)));
-                LytPane::at(pane as usize).translate().set_y(f32::from_bits(platform::read_u32(base + record_offset + 0x258)));
-                LytPane::at(pane as usize).translate().set_z(f32::from_bits(platform::read_u32(base + record_offset + 0x25C)));
+                LytPane::at(pane as usize).translate().set_x(f32::from_bits(WarningBatteryBase::at(base).unk_254(record_offset as usize)));
+                LytPane::at(pane as usize).translate().set_y(f32::from_bits(WarningBatteryBase::at(base).unk_258(record_offset as usize)));
+                LytPane::at(pane as usize).translate().set_z(f32::from_bits(WarningBatteryBase::at(base).unk_25c(record_offset as usize)));
 
                 platform::call3(FN_800C92F0, p32(base + 8), player as u32 + 1, 0);
 
-                let level = platform::read_i32(player_slot + 0x294);
+                let level = WarningBatteryPlayer::at(player_slot).unk_294();
                 record_offset += 0xC;
                 present += 1;
 
@@ -846,7 +847,7 @@ pub unsafe fn warning_battery_execute_state_open_anime_end_wait(param_1: usize) 
         let shared = base_view.unk_200() as usize;
         let shared_view = WarningBatteryShared::at(shared);
         let pane_index =
-            platform::read_i32(TABLE_BATTERY_PRESENT_PANE + present * 4) as usize;
+            TableBatteryPresentPaneData::at(TABLE_BATTERY_PRESENT_PANE).unk_0(present as usize) as usize;
         let source =
             WarningBatteryRow4::at(base + pane_index * 4).unk_1e0() as usize;
             let source_fields = UirWarningBatterySource::at(source);

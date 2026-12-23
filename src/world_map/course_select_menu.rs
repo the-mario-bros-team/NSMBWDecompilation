@@ -275,7 +275,7 @@ pub unsafe fn d_course_select_menu_create_layout(actor: usize) -> bool {
     if loaded != 0 {
         // observed: the vtable word is at +0x78 while `this` is +0x70.
         let vtable = menu.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, menu.layout().addr(), crate::platform::rel(STR_CORSESELECTMENU_11_BRLYT), 0);
         // unknown: 0x800C8FB0 binds a layout animation resource.
         abi_call3!(LYT_BASE_ANIME_RES_REGISTER, menu.layout().addr(), crate::platform::rel(0x807D_3D44u32), 7);
@@ -363,7 +363,7 @@ pub unsafe fn update_menu_when_flag_set_8060d620(actor: usize) -> u32 {
         // unknown: 0x800C9560 resets the layout's animation state.
         abi_call1!(LYT_BASE_ANIME_PLAY, menu.layout().addr());
         let vtable = menu.layout().sub_vtable() as usize;
-        abi_call1!(platform::read_u32(vtable + 0x10) as usize, menu.layout().addr());
+        abi_call1!(platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize, menu.layout().addr());
     }
     1
 }

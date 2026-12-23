@@ -6,10 +6,12 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B2F164, Tbl80B52020, Tbl80B52068};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor};
-use crate::game::layouts::{DBaseActor, DEn, DaEnKanibo};
+use crate::game::layouts::{DEn, DaEnKanibo};
 use super::common_ag::*;
 use crate::platform::rel;
 
@@ -1064,12 +1066,12 @@ pub unsafe fn huckit_crab_is_near_player_in_dx_dy_range_by_facing_80a9c520(actor
         scratch.as_mut_ptr() as u32,
     ) as usize;
     if other != 0 {
-        let dx = read_f32(other + 0xAC) - body.pos().x();
+        let dx = DBaseActor::at(other).pos().x() - body.pos().x();
         let mut range = ro_f32(F_216);
         if extended != 0 {
             range = ro_f32(F_216) - ro_f32(F_34);
         }
-        if !((read_f32(other + 0xB0) - body.pos().y()).abs() >= ro_f32(F_96))
+        if !((DBaseActor::at(other).pos().y() - body.pos().y()).abs() >= ro_f32(F_96))
         {
             if act.facing() == 0 {
                 if dx < 0.0 {
@@ -1182,13 +1184,13 @@ pub unsafe fn huckit_crab_bind_side_clip_by_index_80a9c690(rate: f32, this: usiz
         clip[0] = call2(
             RES_FILE_GET_RES_ANM_CHR,
             (this + 0x544) as u32,
-            platform::read_u32(rel(0x80B5_2020) + index * 4),
+            Tbl80B52020::at(rel(0x80B5_2020)).arr_0(index),
         );
     } else {
         clip[0] = call2(
             RES_FILE_GET_RES_ANM_CHR,
             (this + 0x544) as u32,
-            platform::read_u32(rel(0x80B5_2068) + index * 4),
+            Tbl80B52068::at(rel(0x80B5_2068)).arr_0(index),
         );
     }
     call4(
@@ -1196,7 +1198,7 @@ pub unsafe fn huckit_crab_bind_side_clip_by_index_80a9c690(rate: f32, this: usiz
         (this + 0x5C8) as u32,
         (this + 0x548) as u32,
         clip.as_ptr() as usize as u32,
-        platform::read_u32(rel(0x80B2_F164) + index * 4),
+        Tbl80B2F164::at(rel(0x80B2_F164)).arr_0(index),
     );
     w148_call_f_u32x2(
         0x8016_9F80,

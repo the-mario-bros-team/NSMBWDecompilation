@@ -159,8 +159,8 @@ pub unsafe fn da_en_slip_penguin2_initialize_state_pipe(actor: usize) {
     let facing = act.facing() as usize;
     platform::in_frame(crate::platform::rel(0x80B0_09E0u32), || spawn_ice_effect(actor));
 
-    body.speed().set_x(read_f32(crate::platform::rel(FACING_SPEED_X) + facing * 4));
-    body.angle().set_y((platform::read_u16(crate::platform::rel(FACING_ANGLE) + facing * 2)) as i16);
+    body.speed().set_x(crate::game::layouts::AgTblFacingSpeedX::at(crate::platform::rel(FACING_SPEED_X)).item_0_f32((facing) as usize));
+    body.angle().set_y((crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((facing) as usize)) as i16);
     body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
     body.speed().set_z(read_f32(crate::platform::rel(ZERO)));
     penguin.set_dive_timer(0xD);
@@ -236,8 +236,8 @@ pub unsafe fn da_en_slip_penguin2_initialize_state_slide(actor: usize) {
 
     platform::in_frame(crate::platform::rel(0x80B0_09E0u32), || spawn_ice_effect(actor));
     if penguin.dive_commit() == 0 {
-        body.speed().set_x(read_f32(crate::platform::rel(FACING_SPEED_X) + facing * 4));
-        body.angle().set_y((platform::read_u16(crate::platform::rel(FACING_ANGLE) + facing * 2)) as i16);
+        body.speed().set_x(crate::game::layouts::AgTblFacingSpeedX::at(crate::platform::rel(FACING_SPEED_X)).item_0_f32((facing) as usize));
+        body.angle().set_y((crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((facing) as usize)) as i16);
         body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
         body.speed().set_z(read_f32(crate::platform::rel(ZERO)));
     }
@@ -438,7 +438,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_slide(actor: usize) {
         let direction = act.facing() as usize;
         // observed 0x80B022B0 / 0x80B0251C: `lhax` loads the halfword signed
         // (table entry 1 at 0x80B318F0 is 0xC000 = -0x4000).
-        let pitch = platform::read_u16(crate::platform::rel(FACING_ANGLE) + direction * 2)
+        let pitch = crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((direction) as usize)
             as i16 as i32 as u32;
         if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, pitch as u32, 0x556) == 0 {
             if contact != 0 {
@@ -446,7 +446,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_slide(actor: usize) {
             }
         } else {
             penguin.set_dive_commit(0);
-            body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(FACING_SPEED_X) + direction * 4)));
+            body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblFacingSpeedX::at(crate::platform::rel(FACING_SPEED_X)).item_0((direction) as usize)));
             penguin.set_was_walking(0);
         }
     }
@@ -490,7 +490,7 @@ pub unsafe fn da_en_slip_penguin2_initialize_state_damage(actor: usize) {
 
     if penguin.dive_commit() == 0 {
         let facing = act.facing() as usize;
-        body.angle().set_y((platform::read_u16(crate::platform::rel(FACING_ANGLE) + facing * 2)) as i16);
+        body.angle().set_y((crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((facing) as usize)) as i16);
     } else {
         body.speed().set_x(read_f32(crate::platform::rel(ZERO)));
     }
@@ -570,7 +570,7 @@ pub unsafe fn da_en_slip_penguin2_execute_state_damage(actor: usize) {
         let direction = act.facing() as usize;
         // observed 0x80B022B0 / 0x80B0251C: `lhax` loads the halfword signed
         // (table entry 1 at 0x80B318F0 is 0xC000 = -0x4000).
-        let pitch = platform::read_u16(crate::platform::rel(FACING_ANGLE) + direction * 2)
+        let pitch = crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((direction) as usize)
             as i16 as i32 as u32;
         if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, pitch as u32, 0x556) != 0 {
             penguin.set_dive_commit(0);
@@ -648,10 +648,10 @@ pub unsafe fn da_en_slip_penguin2_initialize_state_ice_slow(actor: usize) {
     ));
 
     let facing = act.facing() as usize;
-    let speed = platform::read_u32(crate::platform::rel(0x80B3_1A10) + facing * 4);
+    let speed = crate::game::layouts::AgTbl80b31a10::at(crate::platform::rel(0x80B3_1A10)).item_0((facing) as usize);
     body.angle().set_x((0) as i16);
     body.speed().set_x(f32::from_bits(speed));
-    body.angle().set_y((platform::read_u16(crate::platform::rel(FACING_ANGLE) + facing * 2)) as i16);
+    body.angle().set_y((crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((facing) as usize)) as i16);
 }
 
 /// Per-frame handler for the airborne/attack state.
@@ -749,9 +749,9 @@ pub unsafe fn da_en_slip_penguin2_initialize_state_ice_fast(actor: usize) {
     ));
 
     let facing = act.facing() as usize;
-    body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(FACING_SPEED_X) + facing * 4)));
+    body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblFacingSpeedX::at(crate::platform::rel(FACING_SPEED_X)).item_0((facing) as usize)));
     body.angle().set_x((0) as i16);
-    body.angle().set_y((platform::read_u16(crate::platform::rel(FACING_ANGLE) + facing * 2)) as i16);
+    body.angle().set_y((crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((facing) as usize)) as i16);
     penguin.set_cooldown(0);
 }
 
@@ -1904,7 +1904,7 @@ pub unsafe fn probe_ground_ahead(actor: usize) -> u32 {
     let direction = act.facing() as usize;
     let probe = call3_f64_f64(
         D_BC_GET_UNIT_TYPE,
-        (body.pos().x() + read_f32(crate::platform::rel(0x80B3_19D8)) * read_f32(crate::platform::rel(PROBE_STEP_X) + direction * 4)) as f64,
+        (body.pos().x() + read_f32(crate::platform::rel(0x80B3_19D8)) * crate::game::layouts::AgTblProbeStepX::at(crate::platform::rel(PROBE_STEP_X)).item_0_f32((direction) as usize)) as f64,
         (body.pos().y() - read_f32(crate::platform::rel(PROBE_Y))) as f64,
         act.layer() as u32,
     );
@@ -2217,7 +2217,7 @@ pub unsafe fn apply_facing_pitch(actor: usize) {
         return;
     }
     let direction = act.facing() as usize;
-    body.angle().set_y((platform::read_u16(crate::platform::rel(FACING_ANGLE) + direction * 2)) as i16);
+    body.angle().set_y((crate::game::layouts::AgTblFacingAngle::at(crate::platform::rel(FACING_ANGLE)).item_0_u16((direction) as usize)) as i16);
 }
 
 /// Enables the actor renderer and switches to the next state.
@@ -2445,7 +2445,7 @@ pub unsafe fn probe_ground_steps(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let mut x = body.pos().x();
     let mut y = body.pos().y() + read_f32(crate::platform::rel(PROBE_Y));
-    let step_x = read_f32(crate::platform::rel(PROBE_STEP_X) + act.facing() as usize * 4);
+    let step_x = crate::game::layouts::AgTblProbeStepX::at(crate::platform::rel(PROBE_STEP_X)).item_0_f32(act.facing() as usize);
     let step_y = read_f32(crate::platform::rel(EDGE_MARGIN));
     let mut probes = 0u32;
 

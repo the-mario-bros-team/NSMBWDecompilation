@@ -1,0 +1,14 @@
+{
+  "name": "RecDaIceTreadcombobreakReqPlayer",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 909,
+      "size": 1,
+      "type": "u8",
+      "name": "owner_player",
+      "evidence": "accessed as u8 in ice.rs"
+    }
+  ]
+}

@@ -311,7 +311,7 @@ pub unsafe fn load_course_clear_layout_8060c400(this: usize) -> bool {
 
     // observed: vtable word lives at +0x78 while `this` is +0x70.
     let vtable = course_clear.layout().sub_vtable() as usize;
-    let load_layout = platform::read_u32(vtable + 0x14) as usize;
+    let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(load_layout, this + DCourseClear::OFFSET_LAYOUT, name.as_mut_ptr() as u32, 0);
 
     // observed: the region byte is queried again, not cached.
@@ -381,7 +381,7 @@ pub unsafe fn update_course_clear_hud_8060c5f0(this: usize) -> u32 {
         abi_call1!(0x800C_9560, this + DCourseClear::OFFSET_LAYOUT);
         // observed: vtable word is at +0x78 while the receiver is +0x70.
         let vtable = course_clear.layout().sub_vtable() as usize;
-        let update = platform::read_u32(vtable + 0x10) as usize;
+        let update = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
         abi_call1!(update, this + DCourseClear::OFFSET_LAYOUT);
         abi_call1!(crate::platform::rel(0x8060_C6D0), this);
     }

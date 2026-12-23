@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80684500Flags, Rec80684680Other};
+use crate::game::layouts::{Rec80684500Actor, Rec80684500Candidate, Rec80684500Mover, Rec80684680Cell, Rec80684680Entry, Rec80685090Child, RecDaFloorJrCUnk69c, RecDaFloorJrCUnk6a0};
 use crate::game::layouts::{FBase};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaFloorJrC};
@@ -423,10 +425,10 @@ pub unsafe fn add_manager_records_for_sub_actors_80685090(actor: usize) {
 
     for slot in 0..2usize {
         let child = platform::read_u32(actor + DaFloorJrC::OFFSET_UNK_69C + slot * 4) as usize;
-        if child != 0 && platform::read_u8(child + 0x684) == 0 {
+        if child != 0 && Rec80685090Child::at(child).unk_684() == 0 {
             call_f32_u32x4(
                 crate::platform::rel(0x8068_6350),
-                platform::read_f32(child + 0xAC),
+                Rec80685090Child::at(child).unk_ac(),
                 query,
                 actor as u32,
                 slot as u32,
@@ -526,10 +528,10 @@ pub unsafe fn da_floor_jr_c_clear_player_info(actor: usize) {
 /// # Confidence
 /// high - the two byte tests and both return values are literal.
 pub unsafe fn da_floor_jr_c_check_player_flag(actor: usize, slot: usize) -> u32 {
-    if platform::read_u8(actor + slot + 0x686) == 0 {
+    if Rec80684500Flags::at(actor).unk_686_flags(slot) == 0 {
         return 0;
     }
-    if platform::read_u8(actor + slot + 0x68A) != 0 {
+    if Rec80684500Flags::at(actor).unk_68a_flags(slot) != 0 {
         return 0;
     }
     1
@@ -628,14 +630,14 @@ pub unsafe fn damped_vertical_integrator_80685150(this: usize) {
     let first = if first_link == 0 {
         target
     } else {
-        platform::read_f32(first_link + 0x670)
+        RecDaFloorJrCUnk69c::at(first_link).unk_670()
     } - base;
 
     let second_link = DaFloorJrC::at(this).unk_6a0() as usize;
     let second = if second_link == 0 {
         target
     } else {
-        platform::read_f32(second_link + 0x670)
+        RecDaFloorJrCUnk6a0::at(second_link).unk_670()
     } - base;
 
     let velocity = (DBaseActor::at(this as usize).speed().y()
@@ -917,21 +919,21 @@ pub unsafe fn check_lane_x_gap_806843b0(this: usize, other: usize, lane: i32) ->
 pub unsafe fn split_step_over_sub_actors_80684500(owner: usize, trigger: usize) {
     let actor = platform::read_u32(trigger + 4) as usize;
     let mover = platform::read_u32(owner + 4) as usize;
-    if platform::read_u16(actor + 8) != 0x130 {
+    if Rec80684500Actor::at(actor).unk_8() != 0x130 {
         return;
     }
     if platform::in_frame(crate::platform::rel(0x8065_73B0u32), || check_in_either_state_806573b0(actor)) == 0 {
         return;
     }
-    platform::write_u8(actor + 0x5F8, 1);
+    Rec80684500Actor::at(actor).set_unk_5f8(1);
 
     let mut slots = [0usize; 2];
     let mut count = 0u32;
     for lane in 0..2usize {
         // observed: `FUN_806843B0(actor, mover, lane) == 0` is the hit test.
         if !platform::in_frame(crate::platform::rel(0x8068_43B0u32), || check_lane_x_gap_806843b0(actor, mover, lane as i32)) {
-            let candidate = platform::read_u32(mover + lane * 4 + 0x69C) as usize;
-            let delta = platform::read_f32(mover + 0xB0) - platform::read_f32(candidate + 0xB0);
+            let candidate = Rec80684500Mover::at(mover).unk_69c_list(lane) as usize;
+            let delta = Rec80684500Mover::at(mover).unk_b0() - Rec80684500Candidate::at(candidate).unk_b0();
             if 0.0 <= delta && delta <= platform::read_f32(crate::platform::rel(0x807C_9820)) {
                 slots[lane] = candidate;
                 count += 1;
@@ -987,13 +989,13 @@ pub unsafe fn handle_actor_contact_80684680(this: usize, other: usize) {
         let id = FBase::at(other).profile_name();
         let slot = DaFloorJrC::at(this).unk_668() as usize;
         if id == 0x130 {
-            platform::write_u8(other + slot + 0x5FA, 1);
+            Rec80684680Other::at(other).set_unk_5fa_flags(slot, 1);
             if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
                 let method = actor_method(other, 0xD4);
                 abi_call2!(method, other, crate::platform::rel(0x8082_8A60u32));
                 DActor::at(this).set_owner_player(platform::read_u8(actor_method0(other, 0x6C) as usize) as i8);
-            } else if platform::read_u8(other + slot + 0x5FA) != 0
-                && platform::read_u8(other + slot + 0x608) == 0
+            } else if Rec80684680Other::at(other).unk_5fa_flags(slot) != 0
+                && Rec80684680Other::at(other).unk_608_flags(slot) == 0
                 && DBaseActor::at(other).speed().y() <= platform::read_f32(crate::platform::rel(0x807C_9860))
             {
                 call_f32_u32(
@@ -1015,7 +1017,7 @@ pub unsafe fn handle_actor_contact_80684680(this: usize, other: usize) {
     // observed: `lbz` + `extsb` - the carried id is a signed byte.
     let carried = platform::read_u8(actor_method0(other, 0x6C) as usize) as i8;
     let cell = (this as isize + carried as isize) as usize;
-    platform::write_u8(cell + 0x686, 1);
+    Rec80684680Cell::at(cell).set_unk_686(1);
     if abi_call2!(crate::platform::rel(0x8068_52C0), this, carried as i32 as u32) == 0 {
         if abi_call1!(crate::platform::rel(0x8068_52F0), this) != 0 {
             let method = actor_method(other, 0x3FC);
@@ -1042,7 +1044,7 @@ pub unsafe fn handle_actor_contact_80684680(this: usize, other: usize) {
         while index < 2 {
             if abi_call3!(crate::platform::rel(0x8068_43B0), other, this, index) == 0 {
                 let entry = ptr_at(this + index * 4 + 0x69C);
-                let delta = DBaseActor::at(this).pos().y() - platform::read_f32(entry + 0xB0);
+                let delta = DBaseActor::at(this).pos().y() - Rec80684680Entry::at(entry).unk_b0();
                 if zero <= delta && delta <= twelve {
                     hit = entry;
                     break;

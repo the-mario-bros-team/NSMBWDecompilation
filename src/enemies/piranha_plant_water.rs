@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
@@ -325,7 +326,7 @@ pub unsafe fn da_en_water_pakkun_execute_state_hurry(actor: usize) {
 
     let sub = pakkun.sweat_fx_addr() as usize;
     let vtable = platform::read_u32(sub) as usize;
-    let raise = platform::read_u32(vtable + 0xA0) as usize;
+    let raise = platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     call6(
         raise,
         sub as u32,
@@ -967,7 +968,7 @@ pub unsafe fn piranha_plant_water_place_foo_effect_80b23650(actor: usize, target
 
     let sub = pakkun.foo_fx_addr() as usize;
     let vtable = platform::read_u32(sub) as usize;
-    let raise = platform::read_u32(vtable + 0xA0) as usize;
+    let raise = platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     call6(
         raise,
         sub as u32,
@@ -979,7 +980,7 @@ pub unsafe fn piranha_plant_water_place_foo_effect_80b23650(actor: usize, target
     );
 
     let vtable = platform::read_u32(sub) as usize;
-    let place = platform::read_u32(vtable + 0x7C) as usize;
+    let place = platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_BUILD_RECIPROCAL_PAIR_AND_PUBLISH) as usize;
     call3(place, sub as u32, height.as_ptr() as u32, 0);
 
     call1(EFFECT_COPY_EX_EFFECT_PARAM, sub as u32);

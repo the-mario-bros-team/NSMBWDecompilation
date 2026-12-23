@@ -91,6 +91,9 @@
 //! `high`, the state update is `medium`, and the nine `blr` leaves are `high`;
 //! each `# Confidence` block states what is literal and what is inferred.
 
+use crate::game::layouts::{TextRect};
+use crate::game::layouts::{RecLaneP48CopyRecordDestination, RecLaneP48CopyRecordSource};
+use crate::game::layouts::{Obj80198290, Obj80198fc0, RecLaneP48HeaderDelta};
 use crate::game::layouts::{NMSndObjectBase, Nw4hbmlytPicture, Nw4rSndDetailBasicSound, Nw4rSndSoundArchiveSoundInfo, Nw4rUtCharWriter, OSAlarm, OSContext, Obj80180000, Obj80180090, Obj80180090This, Obj80183FD0Arg4, Obj801847D0Child, Obj8018BC00, Obj8018b230, Obj8018bd90, Obj80194B90, Obj80198870, Obj80198870SlotBase, Obj80199E90, Obj80199E90Manager, Obj8019BA20, Obj8019C250, Obj8019C510System, Obj8019C920, Obj8019C920List, Obj801A2EA0, Obj801BDEE0, Obj801FB84C, SndAudioMgr, SndSceneMgr};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6};
 
@@ -593,10 +596,7 @@ pub unsafe fn noop_801b4810() {}
 unsafe fn lane_p48_copy_record(destination: usize, source: u32) {
     let mut offset = 0;
     while offset < 0x60 {
-        platform::write_u32(
-            destination + offset,
-            platform::read_u32(source as usize + offset),
-        );
+        RecLaneP48CopyRecordDestination::at(destination).set_unk_0_by_1(offset, RecLaneP48CopyRecordSource::at(source as usize).unk_0_by_1(offset));
         offset += 4;
     }
 }
@@ -847,11 +847,12 @@ unsafe fn lane_p48_header_delta(
     let copy = GuestLocal::at_frame(0x18, [0u32; 24]);
     let copy_base = copy.as_ptr() as usize;
     let header_ptr = header.as_ptr() as u32;
+    let header_ptr_view = RecLaneP48HeaderDelta::at(header_ptr as usize);
     lane_p48_copy_record(copy_base, record);
     platform::guest_fn!(0x8018_9E00, fn(u32, f32, f32))(copy_base as u32, 0.0, 0.0);
     platform::call4(helper, copy_base as u32, header_ptr, arg4, arg5);
-    let high = platform::read_f32(header_ptr as usize + 8);
-    let low = platform::read_f32(header_ptr as usize);
+    let high = header_ptr_view.unk_8();
+    let low = header_ptr_view.unk_0();
     let result = high - low;
     platform::call2(0x8018_8D90, copy_base as u32, 0);
     result
@@ -1017,7 +1018,7 @@ pub unsafe fn acquire_empty_slot_80199e90(this: u32, key: u32, arg5: u32) -> u32
     let mut slot = 0u32;
     let mut index = 0u32;
     while index < count {
-        if read_u32(this as usize + 0x64 + index as usize * 4) == 0 {
+        if Obj80199E90::at(this as usize).unk_64_by_4(index as usize) == 0 {
             slot = this.wrapping_add(0x64 + index * 4);
             break;
         }
@@ -2563,10 +2564,11 @@ pub unsafe fn start_sound_in_slot_80198fc0(
 
     let record = GuestLocal::at_frame(0x10, [0u32; 4]);
     let record_ptr = record.as_ptr() as u32;
-    write_f32(record_ptr as usize, read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
-    write_u32(record_ptr as usize + 0x04, 0);
-    write_f32(record_ptr as usize + 0x08, read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
-    write_f32(record_ptr as usize + 0x0C, read_f32(crate::boot::entry::SDA2_BASE - 0x52AC));
+    let record_ptr_view = Obj80198fc0::at(record_ptr as usize);
+    record_ptr_view.set_unk_0(read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
+    record_ptr_view.set_unk_4(0);
+    record_ptr_view.set_unk_8(read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
+    record_ptr_view.set_unk_c(read_f32(crate::boot::entry::SDA2_BASE - 0x52AC));
     platform::call4(
         0x8019_ECE0,
         nm_snd_object_base.unk_5c(),
@@ -2596,14 +2598,14 @@ pub unsafe fn start_sound_in_slot_80198fc0(
         if common {
             write_f32(
                 this.wrapping_add(best as u32 * 20) as usize + 0x6C,
-                read_f32(record_ptr as usize),
+                record_ptr_view.unk_0(),
             );
             let inner = read_u32(slot as usize);
             if inner != 0 {
                 crate::platform::guest_fn!(0x8026_7420, fn(u32, u32, f32) -> u32)(
                     inner,
                     0,
-                    read_f32(record_ptr as usize),
+                    record_ptr_view.unk_0(),
                 );
             }
         }
@@ -2621,7 +2623,7 @@ pub unsafe fn start_sound_in_slot_80198fc0(
             let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
             let handle = SndAudioMgr::at(manager as usize).unk_100();
             platform::call3(0x8027_5780, handle, record_id, second_ptr);
-            let extra = read_u32(record_ptr as usize + 0x04);
+            let extra = record_ptr_view.unk_4();
             let inner = read_u32(slot as usize);
             if inner != 0 {
                 let base = second_ptr_view.base_priority();
@@ -2639,7 +2641,7 @@ pub unsafe fn start_sound_in_slot_80198fc0(
             if inner != 0 {
                 crate::platform::guest_fn!(0x8026_74C0, fn(u32, f32) -> u32)(
                     inner,
-                    read_f32(record_ptr as usize + 0x0C),
+                    record_ptr_view.unk_c(),
                 );
             }
         }
@@ -2688,7 +2690,7 @@ unsafe fn lane_p107_copy_text_state(destination: usize, source: usize) {
     let source_view = Nw4rUtCharWriter::at(source);
     let mut offset = 0;
     while offset < 0x40 {
-        write_u32(destination + offset, read_u32(source + offset));
+        Nw4rUtCharWriter::at(destination).set_unk_0_by_1(offset, Nw4rUtCharWriter::at(source).unk_0_by_1(offset));
         offset += 4;
     }
     destination_view.set_unk_40(source_view.unk_40());
@@ -2696,7 +2698,7 @@ unsafe fn lane_p107_copy_text_state(destination: usize, source: usize) {
     destination_view.set_unk_43(source_view.unk_43());
     offset = 0x44;
     while offset < 0x60 {
-        write_u32(destination + offset, read_u32(source + offset));
+        Nw4rUtCharWriter::at(destination).set_unk_0_by_1(offset, Nw4rUtCharWriter::at(source).unk_0_by_1(offset));
         offset += 4;
     }
 }
@@ -3089,6 +3091,7 @@ pub unsafe fn calc_formatted_wstring_rect_8018eba0(writer: u32, rect: u32, forma
 /// the rectangle field meanings and the `+8` source float are inferred from
 /// the cursor arithmetic.
 pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let out_view = TextRect::at(out as usize);
     let source_view = Obj8018b230::at(source as usize);
     let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
     let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
@@ -3099,28 +3102,28 @@ pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, sour
 
     if kind == 10 {
         let record = source_view.unk_0();
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let target = source_view.unk_8();
         let line = get_line_height(record);
         let y = get_cursor_y(record);
         set_cursor(record, target, y + line);
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let height = get_font_height(record);
         let y1 = get_cursor_y(record) + height;
-        let y0 = read_f32(out as usize + 0x04);
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let y0 = out_view.top();
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_bottom(fsel(dy, y1, y0));
         3
     } else if kind == 9 {
         let record = source_view.unk_0();
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let get_tab_width = crate::platform::guest_fn!(0x8018_BD80, fn(u32) -> u32);
         let tab = get_tab_width(record) as i32;
         if tab > 0 {
@@ -3139,19 +3142,19 @@ pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, sour
             let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
             set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
         }
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let height = get_font_height(record);
-        let y0 = read_f32(out as usize + 0x04);
+        let y0 = out_view.top();
         let y1 = y0 + height;
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_bottom(fsel(dy, y1, y0));
         1
     } else {
         0
@@ -3186,6 +3189,7 @@ pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, sour
 /// medium - every call, branch and float operation is the char body with only
 /// the two line/tab callees replaced by their wide twins.
 pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let out_view = TextRect::at(out as usize);
     let source_view = Obj8018b230::at(source as usize);
     let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
     let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
@@ -3196,28 +3200,28 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
 
     if kind == 10 {
         let record = source_view.unk_0();
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let target = source_view.unk_8();
         let line = get_line_height(record);
         let y = get_cursor_y(record);
         set_cursor(record, target, y + line);
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let height = get_font_height(record);
         let y1 = get_cursor_y(record) + height;
-        let y0 = read_f32(out as usize + 0x04);
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let y0 = out_view.top();
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_bottom(fsel(dy, y1, y0));
         3
     } else if kind == 9 {
         let record = source_view.unk_0();
-        write_f32(out as usize, get_cursor_x(record));
+        out_view.set_left(get_cursor_x(record));
         let get_tab_width = crate::platform::guest_fn!(0x8018_E740, fn(u32) -> u32);
         let tab = get_tab_width(record) as i32;
         if tab > 0 {
@@ -3236,19 +3240,19 @@ pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, sour
             let set_cursor_x = crate::platform::guest_fn!(0x8018_9E10, fn(u32, f32));
             set_cursor_x(record, base + step * (n.wrapping_add(1) as f32));
         }
-        write_f32(out as usize + 0x08, get_cursor_x(record));
-        write_f32(out as usize + 0x04, get_cursor_y(record));
+        out_view.set_right(get_cursor_x(record));
+        out_view.set_top(get_cursor_y(record));
         let height = get_font_height(record);
-        let y0 = read_f32(out as usize + 0x04);
+        let y0 = out_view.top();
         let y1 = y0 + height;
-        let x0 = read_f32(out as usize);
-        let x1 = read_f32(out as usize + 0x08);
+        let x0 = out_view.left();
+        let x1 = out_view.right();
         let dy = y1 - y0;
         let dx = x1 - x0;
-        write_f32(out as usize, fsel(dx, x0, x1));
-        write_f32(out as usize + 0x08, fsel(dx, x1, x0));
-        write_f32(out as usize + 0x04, fsel(dy, y0, y1));
-        write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
+        out_view.set_left(fsel(dx, x0, x1));
+        out_view.set_right(fsel(dx, x1, x0));
+        out_view.set_top(fsel(dy, y0, y1));
+        out_view.set_bottom(fsel(dy, y1, y0));
         1
     } else {
         0
@@ -3468,12 +3472,13 @@ pub unsafe fn start_sound_in_slot_80198290(this: u32, sound_id: u32, arg5: u32, 
 
     let info = GuestLocal::at_frame(0x10, [0u32; 4]);
     let info_ptr = info.as_ptr() as usize;
+    let info_ptr_view = Obj80198290::at(info_ptr);
     let one = read_f32(0x8042_DDC8);
     let zero = read_f32(0x8042_DDCC);
-    write_f32(info_ptr, one);
-    write_u32(info_ptr + 0x04, 0);
-    write_f32(info_ptr + 0x08, one);
-    write_f32(info_ptr + 0x0C, zero);
+    info_ptr_view.set_unk_0(one);
+    info_ptr_view.set_unk_4(0);
+    info_ptr_view.set_unk_8(one);
+    info_ptr_view.set_unk_c(zero);
     platform::call4(
         0x8019_ECE0,
         nm_snd_object_base.unk_5c(),
@@ -3499,10 +3504,10 @@ pub unsafe fn start_sound_in_slot_80198290(this: u32, sound_id: u32, arg5: u32, 
                 mode == 3 || (mode == 2 && state_obj_view.unk_10() == 3)
             };
             if apply_vol {
-                let vol = read_f32(info_ptr);
+                let vol = info_ptr_view.unk_0();
                 write_f32(this.wrapping_add(slot_offset) as usize + 0x6C, vol);
                 let h2 = read_u32(handle_ptr as usize);
-                let vol2 = read_f32(info_ptr);
+                let vol2 = info_ptr_view.unk_0();
                 if h2 != 0 {
                     platform::guest_fn!(0x8026_7420, fn(u32, u32, f32))(h2, 0, vol2);
                 }
@@ -3520,7 +3525,7 @@ pub unsafe fn start_sound_in_slot_80198290(this: u32, sound_id: u32, arg5: u32, 
                 let sound_info2_ptr = sound_info2.as_ptr() as usize;
                 let sound_info2_ptr_view = Nw4rSndSoundArchiveSoundInfo::at(sound_info2_ptr);
                 platform::call3(0x8027_5780, archive, id2, sound_info2_ptr as u32);
-                let delta = read_u32(info_ptr + 0x04) as i32;
+                let delta = info_ptr_view.unk_4() as i32;
                 let h3 = read_u32(handle_ptr as usize);
                 let base_prio = sound_info2_ptr_view.base_priority();
                 if h3 != 0 {
@@ -3535,7 +3540,7 @@ pub unsafe fn start_sound_in_slot_80198290(this: u32, sound_id: u32, arg5: u32, 
 
             if (inv_flags & 0x02) != 0 {
                 let h3 = read_u32(handle_ptr as usize);
-                let pitch = read_f32(info_ptr + 0x0C);
+                let pitch = info_ptr_view.unk_c();
                 if h3 != 0 {
                     platform::guest_fn!(0x8026_74C0, fn(u32, f32))(h3, pitch);
                 }

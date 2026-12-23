@@ -1,0 +1,14 @@
+{
+  "name": "RecIpcReplyHandlerEntry",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

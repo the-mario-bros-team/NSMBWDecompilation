@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{MiniGameCannonThisArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DMiniGameCannon};
@@ -302,9 +303,9 @@ pub unsafe fn mini_game_cannon_finalize_state_start_wait(this: usize) {
     let mut slot = 0u32;
     while slot < 4 {
         if abi_call1!(0x800B_4710, slot) == 0 {
-            platform::write_u8(this + slot as usize + 0x2DB, 0);
+            DMiniGameCannon::at(this).set_unk_2db(slot as usize, 0);
         } else {
-            platform::write_u8(this + slot as usize + 0x2DB, 1);
+            DMiniGameCannon::at(this).set_unk_2db(slot as usize, 1);
             let count = mini_game_cannon.unk_2d4() + 1;
             mini_game_cannon.set_unk_2d4(count);
         }
@@ -379,7 +380,7 @@ pub unsafe fn mini_game_cannon_initialize_state_result_disp_anime_end_wait(this:
     let mut slot = 0u32;
     while slot < 4 {
         let id = platform::read_i32(0x8035_4E60 + slot as usize * 4) as usize;
-        if platform::read_u8(this + slot as usize + 0x2DB) != 0 {
+        if DMiniGameCannon::at(this).unk_2db(slot as usize) != 0 {
             abi_call2!(
                 0x800B_4730,
                 MiniGameCannonRow4::at(this + id * 4).unk_290(),
@@ -478,7 +479,7 @@ pub unsafe fn mini_game_cannon_initialize_state_result_now_disp(this: usize) {
     }
     let mut slot = 0u32;
     while slot < 4 {
-        if platform::read_u8(this + slot as usize + 0x2DB) != 0 {
+        if MiniGameCannonThisArray::at(this).unk_2db(slot as usize) != 0 {
             let id = platform::read_i32(0x8035_4E60 + slot as usize * 4);
             abi_call2!(0x800C_9380, this + DMiniGameCannon::OFFSET_LAYOUT, id as u32 + 7);
         }
@@ -694,7 +695,7 @@ pub unsafe fn mini_game_cannon_create_layout(this: usize) -> u32 {
         return 0;
     }
     let vtable = mini_game_cannon.layout().sub_vtable() as usize;
-    let function = platform::read_u32(vtable + 0x14) as usize;
+    let function = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(function, mini_game_cannon.layout().addr, crate::platform::rel(0x807D_8BD0u32), 0);
     abi_call3!(0x800C_8FB0, mini_game_cannon.layout().addr, crate::platform::rel(0x807D_88C4u32), 9);
     abi_call4!(0x800C_90F0, mini_game_cannon.layout().addr, crate::platform::rel(0x807D_8940u32), crate::platform::rel(0x807C_6CF8u32), 0xF);

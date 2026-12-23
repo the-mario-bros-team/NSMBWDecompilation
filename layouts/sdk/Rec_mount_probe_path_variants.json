@@ -1,0 +1,14 @@
+{
+  "name": "Rec_mount_probe_path_variants",
+  "base": null,
+  "size": 256,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 255,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ff"
+    }
+  ]
+}

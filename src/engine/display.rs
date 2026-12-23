@@ -602,6 +602,8 @@
 //! `0x802DCD74` debug context and the `0x802F5918` byte-table layout are only
 //! partially visible.
 
+use crate::game::layouts::{DatTableSda254a8, RecCursorPositionSumBase, RecCursorTargetValueTable, RecDPyMdlBaseSetBaseMtxAngles, RecDPyMdlBaseSetBaseMtxPosition, RecDPyMdlBaseSetBaseMtxScale, RecFillEffectTransformDst, RecHashC112661E15E1E660Point, RecHashDa4Be5B13D810A0FPoint, RecReadByteBase, RecReadFloatBase, RecReadHalfBase, RecReadWordBase, RecWriteByteBase, RecWriteFloatBase, RecWriteHalfBase, RecWriteWordBase};
+use crate::game::layouts::{Obj8015f730, RecDRcRideCheckCircle, RecDRcRideCheckRoll2, RecW115WriteF64, RecW99ReadF64};
 use crate::game::layouts::{CursorOwner, CursorSelection, CursorState, DBaseActor, DPoleCtr, DRc, DRideCtr, DScBoot, LytPane, Obj800d40f0, Obj800d62f0, Obj800ddf00, RemoconPlayerView, ResourceEntry, RideOwner, RideShape};
 use crate::game::bases::interface_call;
 use crate::game::bases::{interface_call2, interface_call_desc5, Descriptor};
@@ -786,25 +788,25 @@ const W_SDA2_54CC: usize = SDA2_BASE - 0x54CC;
 /// Reads the big-endian word at `base + offset`.
 #[inline]
 unsafe fn read_word(base: usize, offset: usize) -> u32 {
-    platform::read_u32(base + offset)
+    RecReadWordBase::at(base).unk_0_by_1(offset)
 }
 
 /// Writes the big-endian word `value` at `base + offset`.
 #[inline]
 unsafe fn write_word(base: usize, offset: usize, value: u32) {
-    platform::write_u32(base + offset, value);
+    RecWriteWordBase::at(base).set_unk_0_by_1(offset, value);
 }
 
 /// Reads the byte at `base + offset`.
 #[inline]
 unsafe fn read_byte(base: usize, offset: usize) -> u8 {
-    platform::read_u8(base + offset)
+    RecReadByteBase::at(base).unk_0_by_1(offset)
 }
 
 /// Writes the byte `value` at `base + offset`.
 #[inline]
 unsafe fn write_byte(base: usize, offset: usize, value: u8) {
-    platform::write_u8(base + offset, value);
+    RecWriteByteBase::at(base).set_unk_0_by_1(offset, value);
 }
 
 /// Reads the big-endian word at an absolute global address.
@@ -877,25 +879,25 @@ unsafe fn change_state(iface: usize, descriptor: u32) {
 /// `f32` as two halfwords, exactly as the PowerPC `lha`/`sth` pairs do.
 #[inline]
 unsafe fn read_half(base: usize, offset: usize) -> u16 {
-    platform::read_u16(base + offset)
+    RecReadHalfBase::at(base).unk_0_by_1(offset)
 }
 
 /// Writes a big-endian `u16` at `base + offset`.
 #[inline]
 unsafe fn write_half(base: usize, offset: usize, value: u16) {
-    platform::write_u16(base + offset, value);
+    RecWriteHalfBase::at(base).set_unk_0_by_1(offset, value);
 }
 
 /// Reads an `f32` at `base + offset`.
 #[inline]
 unsafe fn read_float(base: usize, offset: usize) -> f32 {
-    platform::read_f32(base + offset)
+    RecReadFloatBase::at(base).unk_0_by_1(offset)
 }
 
 /// Writes an `f32` at `base + offset`.
 #[inline]
 unsafe fn write_float(base: usize, offset: usize, value: f32) {
-    platform::write_f32(base + offset, value);
+    RecWriteFloatBase::at(base).set_unk_0_by_1(offset, value);
 }
 
 /// Reads the `f32` stored at an absolute SDA2 address.
@@ -1266,20 +1268,20 @@ unsafe fn fill_effect_transform(dst: *mut u32, src: usize) {
     // observed word order from 0x801590B0 / 0x80159960: the three position
     // floats, an unwritten pad word, then the twelve-word matrix.
     platform::write_u32(dst as usize, m(0x90));
-    platform::write_u32(dst as usize + (1) * 4, m(0xA0));
-    platform::write_u32(dst as usize + (2) * 4, platform::read_u32(F32_SDA2_54C0));
-    platform::write_u32(dst as usize + (4) * 4, m(0x84));
-    platform::write_u32(dst as usize + (5) * 4, m(0x88));
-    platform::write_u32(dst as usize + (6) * 4, m(0x8C));
-    platform::write_u32(dst as usize + (7) * 4, m(0x90));
-    platform::write_u32(dst as usize + (8) * 4, m(0x94));
-    platform::write_u32(dst as usize + (9) * 4, m(0x98));
-    platform::write_u32(dst as usize + (10) * 4, m(0x9C));
-    platform::write_u32(dst as usize + (11) * 4, m(0xA0));
-    platform::write_u32(dst as usize + (12) * 4, m(0xA4));
-    platform::write_u32(dst as usize + (13) * 4, m(0xA8));
-    platform::write_u32(dst as usize + (14) * 4, m(0xAC));
-    platform::write_u32(dst as usize + (15) * 4, m(0xB0));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((1), m(0xA0));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((2), platform::read_u32(F32_SDA2_54C0));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((4), m(0x84));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((5), m(0x88));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((6), m(0x8C));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((7), m(0x90));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((8), m(0x94));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((9), m(0x98));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((10), m(0x9C));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((11), m(0xA0));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((12), m(0xA4));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((13), m(0xA8));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((14), m(0xAC));
+    RecFillEffectTransformDst::at(dst as usize).set_unk_0_by_4((15), m(0xB0));
 }
 
 /// Spawns the two `Wm_2d_1up01` / `Wm_2d_1up02` effects for one player.
@@ -1813,7 +1815,7 @@ pub unsafe fn pausewindow_start_button_animation(pausewindow: usize) {
 /// are not recovered, so it is read from `0x8042DBD8`.
 pub unsafe fn pausewindow_play_selected_button(pausewindow: usize) {
     let selected = read_word(pausewindow, 0x284) as usize;
-    let slot = platform::read_i32(TABLE_SDA2_54A8 + selected * 4) as usize;
+    let slot = DatTableSda254a8::at(TABLE_SDA2_54A8).unk_0_by_4(selected) as usize;
     let pane = read_word(pausewindow, slot * 4 + 0x244);
     let _ = platform::call3(FN_800B44D0, pane, 0, 0);
 }
@@ -5019,7 +5021,7 @@ pub unsafe fn display_object_mark_dirty(name: u32) {
     let resource_view = ResourceEntry::at(resource as usize);
     if resource != 0 {
         let nested = resource_view.unk_4();
-        if platform::read_u32(resource as usize + nested as usize) != 0 {
+        if ResourceEntry::at(resource as usize).unk_0_by_1(nested as usize) != 0 {
             write_byte(display, 0x3DA, 1);
         }
     }
@@ -5262,10 +5264,10 @@ pub unsafe fn cursor_target_value(cursor: usize) -> i32 {
         let table = read_word(target, 0x2C) as usize;
         let mut index = read_byte(cursor, 0x2E) as u32;
         let zero = read_const_f32(F32_SDA2_6680);
-        let mut value = platform::read_f32(table + index as usize * 4);
+        let mut value = RecCursorTargetValueTable::at(table).unk_0_by_4(index as usize);
         while value == zero && index != 0 {
             index -= 1;
-            value = platform::read_f32(table + index as usize * 4);
+            value = RecCursorTargetValueTable::at(table).unk_0_by_4(index as usize);
         }
 
         if index == 0 {
@@ -5276,7 +5278,7 @@ pub unsafe fn cursor_target_value(cursor: usize) -> i32 {
         let previous = read_half(halfwords, (index - 1) as usize * 2) as i16 as i32;
         let current = read_half(halfwords, index as usize * 2) as i16 as i32;
         let scale = read_float(cursor, 0x20)
-            / platform::read_f32(table + index as usize * 4);
+            / RecCursorTargetValueTable::at(table).unk_0_by_4(index as usize);
         let delta = (current - previous) as f32 * scale;
         return (delta as i32).wrapping_add(previous) as i16 as i32;
     }
@@ -5319,7 +5321,7 @@ pub unsafe fn cursor_position_sum(cursor: usize) {
     let mut sum = read_const_f32(F32_SDA2_6680);
     let mut index = 0usize;
     while index < count {
-        sum += platform::read_f32(base + index * 4);
+        sum += RecCursorPositionSumBase::at(base).unk_0_by_4(index);
         index += 1;
     }
     write_float(cursor, 0x14, sum);
@@ -18464,8 +18466,9 @@ unsafe fn w99_call0_u64(addr: usize) -> u64 {
 /// Reads the big-endian `f64` at an absolute address.
 #[inline]
 unsafe fn w99_read_f64(addr: usize) -> f64 {
-    let high = platform::read_u32(addr) as u64;
-    let low = platform::read_u32(addr + 4) as u64;
+    let addr_view = RecW99ReadF64::at(addr);
+    let high = addr_view.unk_0() as u64;
+    let low = addr_view.unk_4() as u64;
     f64::from_bits((high << 32) | low)
 }
 
@@ -18953,14 +18956,14 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
 ) {
     if read_word(this, 0x180) != 0 {
         write_float(this, 0x144, platform::read_f32(scale as usize));
-        write_float(this, 0x148, platform::read_f32(scale as usize + (1) * 4));
-        write_float(this, 0x14C, platform::read_f32(scale as usize + (2) * 4));
+        write_float(this, 0x148, RecDPyMdlBaseSetBaseMtxScale::at(scale as usize).unk_0_by_4((1)));
+        write_float(this, 0x14C, RecDPyMdlBaseSetBaseMtxScale::at(scale as usize).unk_0_by_4((2)));
     }
 
     let state = read_word(this, 0x154) as i32;
     let zero = read_const_f32(W99_F32_6608) as f64;
     let axis_scale = read_const_f32(W99_F32_6600) as f64;
-    let mut y_offset = axis_scale * (platform::read_f32(scale as usize + (1) * 4) as f64);
+    let mut y_offset = axis_scale * (RecDPyMdlBaseSetBaseMtxScale::at(scale as usize).unk_0_by_4((1)) as f64);
     let mut height = zero;
     let mut use_zero_offset = true;
 
@@ -18970,7 +18973,7 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
             use_zero_offset = false;
         } else if state != 0x7E {
             if state == 0x7F {
-                y_offset = read_const_f32(W99_F32_65FC) as f64 * (platform::read_f32(scale as usize + (1) * 4) as f64);
+                y_offset = read_const_f32(W99_F32_65FC) as f64 * (RecDPyMdlBaseSetBaseMtxScale::at(scale as usize).unk_0_by_4((1)) as f64);
             }
             use_zero_offset = false;
         }
@@ -18981,7 +18984,7 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
 
     let mut matrix = crate::platform::GuestLocal::new([0u32; 12]);
     let mut scratch = crate::platform::GuestLocal::new([0u32; 12]);
-    let mut x_angle = crate::platform::GuestLocal::<i16>::new( platform::read_u16(angles as usize + (1) * 2) as i16);
+    let mut x_angle = crate::platform::GuestLocal::<i16>::new( RecDPyMdlBaseSetBaseMtxAngles::at(angles as usize).unk_0_by_2((1)) as i16);
     let _ = w99_call_f64_ptr_ptr(
         W99_FN_8016ED10,
         axis_scale,
@@ -19023,7 +19026,7 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
         matrix.as_mut_ptr() as u32,
     );
 
-    let z_offset = ((axis_scale * (platform::read_f32(scale as usize + (1) * 4) as f64)) as f32) as f64;
+    let z_offset = ((axis_scale * (RecDPyMdlBaseSetBaseMtxScale::at(scale as usize).unk_0_by_4((1)) as f64)) as f32) as f64;
     call_f64_f64_f64_ptr(
         W93_FN_801C0BD0,
         zero,
@@ -19038,7 +19041,7 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
         matrix.as_mut_ptr() as u32,
     );
 
-    let mut z_angle = crate::platform::GuestLocal::<i16>::new( platform::read_u16(angles as usize + (2) * 2) as i16);
+    let mut z_angle = crate::platform::GuestLocal::<i16>::new( RecDPyMdlBaseSetBaseMtxAngles::at(angles as usize).unk_0_by_2((2)) as i16);
     let _ = platform::call2(
         W99_FN_8016EEF0,
         matrix.as_mut_ptr() as u32,
@@ -19061,8 +19064,8 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
     call_f64_f64_f64_ptr(
         W63_FN_801C0C60,
         platform::read_f32(scale as usize) as f64,
-        platform::read_f32(scale as usize + (1) * 4) as f64,
-        platform::read_f32(scale as usize + (2) * 4) as f64,
+        RecDPyMdlBaseSetBaseMtxScale::at(scale as usize).unk_0_by_4((1)) as f64,
+        RecDPyMdlBaseSetBaseMtxScale::at(scale as usize).unk_0_by_4((2)) as f64,
         scratch.as_mut_ptr() as u32,
     );
     w99_call3_ptr(
@@ -19078,7 +19081,7 @@ pub unsafe fn d_py_mdl_base_set_base_mtx(
         index += 1;
     }
 
-    let mut point = crate::platform::GuestLocal::new( [platform::read_f32(position as usize), platform::read_f32(position as usize + (1) * 4), platform::read_f32(position as usize + (2) * 4)]);
+    let mut point = crate::platform::GuestLocal::new( [platform::read_f32(position as usize), RecDPyMdlBaseSetBaseMtxPosition::at(position as usize).unk_0_by_4((1)), RecDPyMdlBaseSetBaseMtxPosition::at(position as usize).unk_0_by_4((2))]);
     if (state.wrapping_sub(0x82) as u32) < 2 {
         point[1] += read_const_f32(W99_F32_65F4);
     } else if state == 0x85 {
@@ -19665,7 +19668,7 @@ pub unsafe fn hash_c112661_e_15_e1_e660(
     depth_out: *mut f32,
 ) -> u32 {
     platform::write_u16(angle_out as usize, 0);
-    let y = platform::read_f32(point as usize + (1) * 4);
+    let y = RecHashC112661E15E1E660Point::at(point as usize).unk_0_by_4((1));
     // observed: f1 = point.x for 0x80101AA0.
     let now = crate::platform::guest_fn!(FN_80101AA0, fn(f32) -> f32)(platform::read_f32(point as usize));
     let low = read_float(this, 0x1C);
@@ -19724,7 +19727,7 @@ pub unsafe fn hash_da4_be5_b1_3_d810_a0_f(
 ) -> u32 {
     platform::write_u16(angle_out as usize, (0) as u16);
     let dx = platform::read_f32(point as usize) - read_float(this, 0x54);
-    let dy = platform::read_f32(point as usize + (1) * 4) - read_float(this, 0x58);
+    let dy = RecHashDa4Be5B13D810A0FPoint::at(point as usize).unk_0_by_4((1)) - read_float(this, 0x58);
     let _ = call_f64_ret_f64(W99_FN_802BE470, (dx * dx + dy * dy) as f64);
 
     let radius = read_float(this, 0x64);
@@ -25037,12 +25040,13 @@ pub unsafe fn os_report_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stac
     // so the saved doubles can be reloaded with `lfd`.
     let mut frame = crate::platform::GuestLocal::new( [0_u64; 16]);
     let base = frame.as_mut_ptr() as usize;
+    let base_view = Obj8015f730::at(base);
 
     // observed: `stw r3,0x8(r1)` .. `stw r10,0x24(r1)` - the integer save area.
-    platform::write_u32(base + 0x08, format);
+    base_view.set_unk_8(format);
     let mut index = 0;
     while index < 7 {
-        platform::write_u32(base + 0x0C + index * 4, gpr[index]);
+        Obj8015f730::at(base).set_unk_c_by_4(index, gpr[index]);
         index += 1;
     }
 
@@ -25056,9 +25060,9 @@ pub unsafe fn os_report_8015f730(format: u32, gpr: [u32; 7], fpr: [f64; 8], stac
     // observed: `stw r12,0x68(r1)` (tag), `stw r11,0x6c(r1)` (overflow area,
     // `addi r11,r1,0x88`) and `stw r0,0x70(r1)` (register save area,
     // `addi r0,r1,0x8`).
-    platform::write_u32(base + 0x68, W115_VA_TAG_GPR1);
-    platform::write_u32(base + 0x6C, stack_args);
-    platform::write_u32(base + 0x70, (base + 0x08) as u32);
+    base_view.set_unk_68(W115_VA_TAG_GPR1);
+    base_view.set_unk_6c(stack_args);
+    base_view.set_unk_70((base + 0x08) as u32);
 
     // observed: `bl 0x8015F7B0` from `0x8015F79C` with `r3` untouched and
     // `r4 = r1 + 0x68`; `0x8015F7B0` is the thunk to the callback trampoline.
@@ -25086,9 +25090,10 @@ const W115_VA_TAG_GPR1: u32 = 0x0100_0000;
 /// reloads with `lfd`; [`platform`] only offers the 32-bit store.
 #[inline]
 unsafe fn w115_write_f64(addr: usize, value: f64) {
+    let addr_view = RecW115WriteF64::at(addr);
     let bits = value.to_bits();
-    platform::write_u32(addr, (bits >> 32) as u32);
-    platform::write_u32(addr + 4, bits as u32);
+    addr_view.set_unk_0((bits >> 32) as u32);
+    addr_view.set_unk_4(bits as u32);
 }
 
 // ===========================================================================
@@ -27739,7 +27744,8 @@ pub unsafe fn d_rc_ride_check_roll2(this: usize, rc: usize, r5: u32, r6: u32, r7
     let shape_offset = crate::platform::guest_fn!(0x8007_2DB0, fn(u32, u32) -> u32);
 
     let mut flags = rc_view.unk_3c() & 0xFFFF; // r28
-    let pos = d_rc.unk_8() as usize; // r29
+    let pos = d_rc.unk_8() as usize;
+    let pos_view = RecDRcRideCheckRoll2::at(pos); // r29
     let r24 = r5;
     let mut r25 = r6;
     let mut r26 = r7;
@@ -27758,8 +27764,8 @@ pub unsafe fn d_rc_ride_check_roll2(this: usize, rc: usize, r5: u32, r6: u32, r7
     }
 
     // Stack copy of the position (r1+0x34/+0x38/+0x3C); only x and y are read.
-    let mut x = read_f32(pos);
-    let mut y = read_f32(pos + 4);
+    let mut x = pos_view.x();
+    let mut y = pos_view.y();
     x = wrap(x);
     let zero = read_f32(0x8042_CC38); // r2-0x6448
     let offset = crate::platform::GuestLocal::<[f32; 3]>::at_frame(0x28, [zero, zero, zero]);
@@ -27901,12 +27907,12 @@ pub unsafe fn d_rc_ride_check_roll2(this: usize, rc: usize, r5: u32, r6: u32, r7
         let a = angle as u16 as f32;
         let c = cos(fmuls(read_f32(0x8042_CC60).into(), a.into()));
         let w = d_rc.unk_24();
-        write_f32(pos, fadds(f31.into(), fmuls(w.into(), c).into()));
+        pos_view.set_x(fadds(f31.into(), fmuls(w.into(), c).into()));
         let s = sin(fmuls(read_f32(0x8042_CC60).into(), a.into()));
         let w = d_rc.unk_24();
         let lift = (*offset)[2];
         let top = fadds(f29.into(), fmuls(w.into(), s).into());
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         return 1;
     }
 
@@ -27983,7 +27989,8 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
     let sin = crate::platform::guest_fn!(0x8023_7BD0, fn(f32) -> f64);
 
     let flags = rc_view.unk_3c(); // r31
-    let pos = d_rc.unk_8() as usize; // r30
+    let pos = d_rc.unk_8() as usize;
+    let pos_view = RecDRcRideCheckCircle::at(pos); // r30
     if crate::platform::call2(0x800D_9D40, this as u32, flags & 0xFFFF) != 0 {
         return 0;
     }
@@ -27999,8 +28006,8 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         return 0;
     }
 
-    let mut dx = read_f32(pos);
-    let mut dy = read_f32(pos + 4);
+    let mut dx = pos_view.x();
+    let mut dy = pos_view.y();
     let zero = read_f32(0x8042_CC38); // r2-0x6448
     let offset = crate::platform::GuestLocal::<[f32; 3]>::at_frame(0x18, [zero, zero, zero]);
     if shape_offset(d_rc.unk_18(), offset.as_ptr() as u32) != 0 {
@@ -28021,7 +28028,7 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         }
         let height = height_at(this as u32, radius, dx);
         let top = fadds(height.into(), rc_view.unk_58().into());
-        let feet = fadds(read_f32(pos + 4).into(), (*offset)[2].into());
+        let feet = fadds(pos_view.y().into(), (*offset)[2].into());
         if !(feet <= top) {
             return 0;
         }
@@ -28034,7 +28041,7 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         let top = fadds(height.into(), rc_view.unk_58().into());
         let lift = (*offset)[2];
         write_f32(0x8042_A010, top);
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         let a = atan(height, dx);
         set_angle(this as u32, (a.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
         d_rc.set_unk_28((*offset)[2]);
@@ -28071,7 +28078,7 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         let top = fadds(height.into(), rc_view.unk_58().into());
         let lift = (*offset)[2];
         write_f32(0x8042_A010, top);
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         let a = atan(height, dx);
         set_angle(this as u32, (a.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
     } else {
@@ -28087,11 +28094,11 @@ pub unsafe fn d_rc_ride_check_circle(this: usize, rc: usize) -> u32 {
         }
         d_rc.set_unk_1c(across);
         d_rc.set_unk_20(up);
-        write_f32(pos, fadds(across.into(), rc_view.unk_54().into()));
+        pos_view.set_x(fadds(across.into(), rc_view.unk_54().into()));
         let top = fadds(up.into(), rc_view.unk_58().into());
         let lift = (*offset)[2];
         write_f32(0x8042_A010, top);
-        write_f32(pos + 4, fsubs(top.into(), lift.into()));
+        pos_view.set_y(fsubs(top.into(), lift.into()));
         set_angle(this as u32, (r27.wrapping_sub(0x4000) as i16) as i32 as u32, flags & 0xFFFF);
     }
     d_rc.set_unk_28((*offset)[2]);

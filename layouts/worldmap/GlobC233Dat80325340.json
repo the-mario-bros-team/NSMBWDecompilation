@@ -1,0 +1,29 @@
+{
+  "name": "GlobC233Dat80325340",
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_50"
+    },
+    {
+      "offset": 84,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_54"
+    },
+    {
+      "offset": 88,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_58"
+    },
+    {
+      "offset": 92,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_5c"
+    }
+  ]
+}

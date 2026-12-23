@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl802EE538, Tbl803533C0};
 use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{ContactPlayer, ContactRecord, DBaseActor, DEn, DaEnDpakkunBase};
 use crate::platform::GuestLocal;
@@ -624,13 +625,13 @@ pub unsafe fn da_en_dpakkun_base_check_quake_death(this: usize) -> u32 {
         let x_off = read_f32(F32_SDA2_12_E);
         let y_off = read_f32(F32_SDA2_20_E);
         write_f32(TABLE_CORNER_OFFSETS_E, x_off);
-        write_f32(TABLE_CORNER_OFFSETS_E + 0x04, y_off);
-        write_f32(TABLE_CORNER_OFFSETS_E + 0x08, x_off);
-        write_f32(TABLE_CORNER_OFFSETS_E + 0x0C, y_off);
-        write_f32(TABLE_CORNER_OFFSETS_E + 0x10, y_off);
-        write_f32(TABLE_CORNER_OFFSETS_E + 0x14, x_off);
-        write_f32(TABLE_CORNER_OFFSETS_E + 0x18, y_off);
-        write_f32(TABLE_CORNER_OFFSETS_E + 0x1C, x_off);
+        Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).set_unk_4(y_off);
+        Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).set_unk_8(x_off);
+        Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).set_unk_c(y_off);
+        Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).set_unk_10(y_off);
+        Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).set_unk_14(x_off);
+        Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).set_unk_18(y_off);
+        Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).set_unk_1c(x_off);
         platform::write_u8(G_SDA_5A18_E, 1);
     }
 
@@ -639,8 +640,8 @@ pub unsafe fn da_en_dpakkun_base_check_quake_death(this: usize) -> u32 {
     platform::call2(D_BASE_ACTOR_GET_CENTER_POS, p32(position_ptr), p32(this));
 
     let player = pakkun.player_index() as usize;
-    let offset_x = read_f32(TABLE_CORNER_OFFSETS_E + player * 8);
-    let offset_y = read_f32(TABLE_CORNER_OFFSETS_E + player * 8 + 4);
+    let offset_x = Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).arr_0(player);
+    let offset_y = Tbl803533C0::at(TABLE_CORNER_OFFSETS_E).arr_4(player);
 
     let x_plus = position[0] + offset_x;
     let x_minus = position[0] - offset_x;
@@ -704,16 +705,16 @@ pub unsafe fn da_en_dpakkun_base_set_death_info_vanish(this: usize) {
     en.set_death_pending(1);
 
     en.set_death_speed_x(read_f32(DAT_802EE538_E));
-    en.set_death_speed_y(read_f32(DAT_802EE538_E + 0x04));
-    en.set_death_fall_limit(read_f32(DAT_802EE538_E + 0x08));
-    en.set_death_accel(read_f32(DAT_802EE538_E + 0x0C));
+    en.set_death_speed_y(Tbl802EE538::at(DAT_802EE538_E).unk_4());
+    en.set_death_fall_limit(Tbl802EE538::at(DAT_802EE538_E).unk_8());
+    en.set_death_accel(Tbl802EE538::at(DAT_802EE538_E).unk_c());
 
-    en.set_death_state(platform::read_u32(DAT_802EE538_E + 0x10));
-    en.set_death_unk_428(platform::read_u32(DAT_802EE538_E + 0x14));
-    en.set_death_unk_42c(platform::read_u32(DAT_802EE538_E + 0x18));
+    en.set_death_state(Tbl802EE538::at(DAT_802EE538_E).unk_10());
+    en.set_death_unk_428(Tbl802EE538::at(DAT_802EE538_E).unk_14());
+    en.set_death_unk_42c(Tbl802EE538::at(DAT_802EE538_E).unk_18());
 
     en.set_death_variant(crate::game::layouts::DActor::at(this as usize).facing());
-    en.set_death_killer_slot((platform::read_u32(DAT_802EE538_E + 0x1C) >> 16) as u8);
+    en.set_death_killer_slot((Tbl802EE538::at(DAT_802EE538_E).unk_1c() >> 16) as u8);
 }
 
 /// Calls two virtual methods of the class object on the actor, then clears the actor counter and

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8005dc80RecordArr};
 use crate::game::layouts::{DPyAnmHIOCEntry, DPyAnmHIOCRecord};
 use crate::game::player::*;
 
@@ -72,7 +73,7 @@ pub unsafe fn d_py_anm_hio_reset_param(entry: usize, index: u32) {
 /// high - all three stores and the shared source word are literal.
 pub unsafe fn d_py_anm_hio_ctor(record: usize) {
     let word = platform::read_u32(W91_PAIR_WORD_8042BA54);
-    platform::write_u8(record + DPyAnmHIOCRecord::OFFSET_UNK_0, 0);
+    ActUnk8005dc80RecordArr::at(record).set_unk_0(0);
     DPyAnmHIOCRecord::at(record).set_unk_4(word);
     DPyAnmHIOCRecord::at(record).set_unk_8(word);
 }

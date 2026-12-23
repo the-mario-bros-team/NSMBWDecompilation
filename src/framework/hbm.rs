@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatG803504e0RegionTable, DatG80377c88SlotTable};
+use crate::game::layouts::{RecDHbmManageDrawIcon};
 use crate::game::layouts::{HbmContData, HbmForbidSystem, HbmMenuChild, HbmMenuOwner};
 use crate::game::layouts::{DHbmManage, DResetManage, EGGCoreController};
 use crate::game::worldmap::*;
@@ -61,7 +63,7 @@ pub unsafe fn d_hbm_manage_construct(object: usize, arg: u32) -> usize {
         DHbmManage::OFFSET_ICON_PATH,
         DHbmManage::OFFSET_SOUND_PATH,
     ] {
-        platform::write_u32(object + offset, 0);
+        DHbmManage::at(object).set_unk_0_by_1(offset, 0);
     }
     hbm.set_state(0);
     hbm.set_reset_request(0);
@@ -356,7 +358,7 @@ pub unsafe fn d_hbm_manage_init_data_info(object: usize) {
     // index is scaled in 32 bits, so truncate before widening.
     let region = platform::read_i32(SDA_4778_REGION) as u32 as usize;
     let total = platform::read_u16(G_803504E0_REGION_TABLE) as u32;
-    let current = platform::read_u16(G_803504E0_REGION_TABLE + region * 12) as u32;
+    let current = DatG803504e0RegionTable::at(G_803504E0_REGION_TABLE).unk_0_by_c(region) as u32;
     hbm.set_info_unk_38(one);
     let fraction = (u32_as_double(current, R2_5DF8_TWO52) as f32)
         / (u32_as_double(total, R2_5DF8_TWO52) as f32);
@@ -537,9 +539,7 @@ pub unsafe fn d_hbm_manage_set_cont_data(param_1: u32) {
         if handle == 0xFFFF_FFFF {
             entry_view.set_unk_0(0);
         } else {
-            let slot = platform::read_u32(
-                G_80377C88_SLOT_TABLE + index * 4,
-            ) as usize;
+            let slot = DatG80377c88SlotTable::at(G_80377C88_SLOT_TABLE).unk_0_by_4(index) as usize;
             if EGGCoreController::at(slot).status_count() < 1 {
                 entry_view.set_unk_0(DHbmManage::at(base).idle_kpad_addr());
             } else {
@@ -581,7 +581,7 @@ pub unsafe fn d_hbm_manage_set_cont_data(param_1: u32) {
 pub unsafe fn d_hbm_manage_check_begin() -> u32 {
     let mut requested = 0;
     for index in 0..4usize {
-        let slot = platform::read_u32(G_80377C88_SLOT_TABLE + index * 4) as usize;
+        let slot = DatG80377c88SlotTable::at(G_80377C88_SLOT_TABLE).unk_0_by_4(index) as usize;
         if vcall1(slot, 0x20, 0x8000) != 0 {
             requested = 1;
             break;
@@ -884,7 +884,7 @@ pub unsafe fn d_hbm_manage_stop_motor() {
     for index in 0..4usize {
         platform::call1(
             FUN_802BC9C0,
-            platform::read_u32(G_80377C88_SLOT_TABLE + index * 4),
+            DatG80377c88SlotTable::at(G_80377C88_SLOT_TABLE).unk_0_by_4(index),
         );
     }
 }
@@ -1033,15 +1033,16 @@ pub unsafe fn d_hbm_manage_draw_icon(this: usize) {
 
         let mut record = crate::platform::GuestLocal::new( [0u8; 0x38]);
         let rec = record.as_mut_ptr() as usize;
+        let rec_view = RecDHbmManageDrawIcon::at(rec);
         platform::call1(W103_FUN_802D0CC0, rec as u32);
-        if platform::read_u32(rec + 4) != 0 {
-            platform::write_u32(rec + 4, 0);
-            let flags = platform::read_u16(rec + 0x34);
-            platform::write_u16(rec + 0x34, flags | 1);
+        if rec_view.unk_4() != 0 {
+            rec_view.set_unk_4(0);
+            let flags = rec_view.unk_34();
+            rec_view.set_unk_34(flags | 1);
         }
-        platform::write_u32(rec + 0x18, platform::read_u32(W103_R2_5DF0));
-        platform::write_u32(rec + 0x1C, platform::read_u32(W103_R2_5DEC));
-        platform::write_u32(rec, 0);
+        rec_view.set_unk_18(platform::read_u32(W103_R2_5DF0));
+        rec_view.set_unk_1c(platform::read_u32(W103_R2_5DEC));
+        rec_view.set_unk_0(0);
         platform::call1(W103_FUN_802D0F40, rec as u32);
 
         let (inset_x, inset_y) = if platform::read_i32(SDA_4778_REGION) == 1 {

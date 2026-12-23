@@ -280,7 +280,7 @@ pub unsafe fn da_rot_objs_base_rotation_move(this: usize, source: usize) {
     let rot_objs_base = DaRotObjsBase::at(this);
     let base_actor = DBaseActor::at(this);
     let angle = ((base_actor_view.angle().z() as u16) as i16).wrapping_add(0x4000);
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 4, angle as u16);
+    crate::game::layouts::RecDaRotObjsBaseRotationMoveThis::at(this as usize).set_angle( angle as u16);
 
     let unit = platform::read_f32(F32_ANGLE_UNIT_8042BAB8_E);
     // `sth` then `psq_l ..,1,3`: the angle is widened unsigned.
@@ -596,7 +596,7 @@ pub unsafe fn s_f_state_id_c_da_rot_objs_base_c_is_same_name(object: usize, path
         other = colon + 1;
     }
     let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = platform::read_u32(vtable + crate::game::vslot::S_F_STATE_ID_DA_ROT_OBJS_BASE_GET_NAME) as usize;
     let name = platform::call1(method, object as u32) as usize;
     let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);
     crate::engine::main_loop::strcmp_802e1ab4(name_colon + 1, other) == 0

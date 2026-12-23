@@ -580,7 +580,7 @@ pub unsafe fn fall_fire_emit_effect_from_variant_table_8067a790(this: usize) -> 
     let body = DBaseActor::at(this);
     let fire = DaFallFire::at(this);
     let index = (fire.variant() as u32) as usize;
-    let entry = platform::read_u32(crate::platform::rel(LOADER_ID_TABLE) + index * 4);
+    let entry = crate::game::layouts::AgTblLoaderIdTable::at(crate::platform::rel(LOADER_ID_TABLE)).item_0((index) as usize);
     abi_call5!(0x8016_C890, entry, 0, body.pos().addr as usize, 0, 0)
 }
 

@@ -1,0 +1,11 @@
+{
+  "name": "RecNw4rLytPaneDtorLink",
+  "fields": [
+    {
+      "offset": 210,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_d2"
+    }
+  ]
+}

@@ -116,7 +116,7 @@ pub unsafe fn tarzan_ivy_drop_stale_records(actor: usize) {
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         let slot = SIvyRecordS::at(record as usize).slot_kind();
-        if slot < 4 && slot != platform::read_u8(actor + slot as usize * 0xC + DaTarzanIvy::OFFSET_UNK_4EE) {
+        if slot < 4 && slot != crate::game::layouts::RecTarzanIvyDropStaleRecordsActor::at(actor as usize).unk_4ee(slot as usize) {
             SIvyRecordS::at(record as usize).set_slot_kind(0xFF);
         }
         record += 0x20;
@@ -157,7 +157,7 @@ pub unsafe fn da_tarzan_ivy_get_high_flt(actor: usize) -> f32 {
     let mut best = baseline;
     for slot in 0..4 {
         let base = actor + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
-        if platform::read_i32(base + SIvyPlayerSlotS::OFFSET_UNK_0) != -1
+        if crate::game::layouts::RecDaTarzanIvyGetHighFltBase::at(base as usize).unk_0() != -1
             && SIvyPlayerSlotS::at(base as usize).active() != 0
             && best < SIvyPlayerSlotS::at(base as usize).score()
         {
@@ -199,7 +199,7 @@ pub unsafe fn da_tarzan_ivy_get_high_flt(actor: usize) -> f32 {
 pub unsafe fn tarzan_ivy_copy_previous_timer(actor: usize) {
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
-        platform::write_u32(record + SIvyRecordS::OFFSET_PREV_VALUE, platform::read_u32(record + SIvyRecordS::OFFSET_VALUE));
+        crate::game::layouts::RecTarzanIvyCopyPreviousTimerRecord::at(record as usize).set_prev_value( crate::game::layouts::RecTarzanIvyCopyPreviousTimerRecord::at(record as usize).value());
         record += 0x20;
     }
 }
@@ -255,9 +255,8 @@ pub unsafe fn tarzan_ivy_step_record_timers(actor: usize) {
                 let falling = value - step;
                 if falling < zero {
                     for word in 0..8 {
-                        platform::write_u16(
-                            actor + DaTarzanIvy::OFFSET_UNK_4D0 + word * 2,
-                            platform::read_u16(record + word * 2),
+                        crate::game::layouts::RecTarzanIvyStepRecordTimersActor::at(actor as usize).set_unk_4d0(word,
+                            crate::game::layouts::RecTarzanIvyStepRecordTimersRecord::at(record as usize).unk_0(word),
                         );
                     }
                     DaTarzanIvy::at(actor).set_unk_4e0(SIvyRecordS::at(record as usize).saved_word());
@@ -331,7 +330,7 @@ pub unsafe fn tarzan_ivy_retire_covered_records(actor: usize) {
         }
     }
     for index in 0..count {
-        platform::write_u8(collected[index] + 0x1C, 0);
+        crate::game::layouts::RecTarzanIvyRetireCoveredRecordsIndex::at(collected[index] as usize).set_unk_1c( 0);
     }
 }
 
@@ -362,10 +361,10 @@ pub unsafe fn da_tarzan_ivy_fun_808_aef90(actor: usize) {
     for slot in 0..4 {
         let base = actor + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
         if SIvyPlayerSlotS::at(base as usize).active() == 0 {
-            platform::write_u16(actor + DaTarzanIvy::OFFSET_UNK_4C4 + slot * 2, 0);
+            crate::game::layouts::RecDaTarzanIvyFun808Aef90Actor::at(actor as usize).set_unk_4c4(slot, 0);
         } else {
-            let index = platform::read_i32(base + SIvyPlayerSlotS::OFFSET_UNK_0) as usize;
-            platform::write_u16(actor + index * 2 + DaTarzanIvy::OFFSET_UNK_4C4, source);
+            let index = crate::game::layouts::RecDaTarzanIvyFun808Aef90Base::at(base as usize).unk_0() as usize;
+            crate::game::layouts::RecDaTarzanIvyFun808Aef90Actor::at(actor as usize).set_unk_4c4(index, source);
         }
     }
 }
@@ -457,7 +456,7 @@ pub unsafe fn tarzan_ivy_advance_point_token(this: usize) {
     let speed_scale = platform::read_f32(crate::platform::rel(0x807C_E0D8)); // observed: 135.0
     for slot in 0..4usize {
         let base = this + DaTarzanIvy::OFFSET_UNK_394 + slot * 0x10;
-        if platform::read_i32(base + SIvyPlayerSlotS::OFFSET_UNK_0) == -1 || SIvyPlayerSlotS::at(base as usize).active() == 0 {
+        if crate::game::layouts::RecTarzanIvyAdvancePointTokenBase::at(base as usize).unk_0() == -1 || SIvyPlayerSlotS::at(base as usize).active() == 0 {
             continue;
         }
         let player = platform::read_u32(players + 4 * (slot + 1)) as usize;
@@ -770,13 +769,13 @@ pub unsafe fn da_tarzan_ivy_node_callback_timing_b(this: usize, _unused: u32, ou
     let mut previous = 0i16;
     let mut matched = None;
     for index in 0..16usize {
-        let entry = platform::read_u16(base + DaTarzanIvy::OFFSET_UNK_7E0 + index * 2) as i16;
+        let entry = crate::game::layouts::RecDaTarzanIvyNodeCallbackTimingBBase::at(base as usize).unk_7e0(index) as i16;
         let name = if offset == 0 {
             0
         } else {
             resolved + offset as usize
         };
-        let wanted = platform::read_u32(crate::platform::rel(0x807C_DFF0) + index * 4) as usize;
+        let wanted = crate::game::layouts::RecDaTarzanIvyNodeCallbackTimingBBlock::at(crate::platform::rel(0x807C_DFF0)).unk_0(index) as usize;
         if abi_call2!(0x802E_1AB4, name as u32, wanted as u32) == 0 {
             matched = Some(entry.wrapping_sub(previous));
             break;
@@ -865,7 +864,7 @@ pub unsafe fn tarzan_ivy_collect_active_records(actor: usize, out: usize) -> usi
     let mut record = actor + DaTarzanIvy::OFFSET_UNK_514;
     while record < actor + DaTarzanIvy::OFFSET_UNK_714 {
         if SIvyRecordS::at(record as usize).active() != 0 {
-            platform::write_u32(out + count * 4, record as u32);
+            crate::game::layouts::RecTarzanIvyCollectActiveRecordsOut::at(out as usize).set_unk_0(count, record as u32);
             count += 1;
         }
         record += 0x20;
@@ -982,11 +981,11 @@ pub unsafe fn tarzan_ivy_advance_angle_tape(this: usize) {
 
     let records = tarzan_ivy.unk_881() as usize;
     for index in 0..records {
-        let record = platform::read_u32(this + DaTarzanIvy::OFFSET_UNK_714 + index * 4) as usize;
+        let record = crate::game::layouts::RecTarzanIvyAdvanceAngleTapeThis::at(this as usize).unk_714(index) as usize;
         let target = SIvyRecordS::at(record as usize).offset_y() as i16;
         let due = SIvyRecordS::at(record as usize).value();
         while due >= clock && emitted != 16 {
-            let mut value = crate::platform::GuestLocal::new( platform::read_u16(this + DaTarzanIvy::OFFSET_UNK_7E0 + emitted * 2) as i16);
+            let mut value = crate::platform::GuestLocal::new( crate::game::layouts::RecTarzanIvyAdvanceAngleTapeThis::at(this as usize).unk_7e0(emitted) as i16);
             // unknown: 0x8015F4F0 steps an `s16` angle toward a target by 0x200.
             abi_call3!(
                 0x8015_F4F0,
@@ -995,7 +994,7 @@ pub unsafe fn tarzan_ivy_advance_angle_tape(this: usize) {
                 0x200
             );
             clock += step;
-            platform::write_u16(this + DaTarzanIvy::OFFSET_UNK_7E0 + emitted * 2, *value as u16);
+            crate::game::layouts::RecTarzanIvyAdvanceAngleTapeThis::at(this as usize).set_unk_7e0(emitted, *value as u16);
             current = *value;
             emitted += 1;
         }
@@ -1004,7 +1003,7 @@ pub unsafe fn tarzan_ivy_advance_angle_tape(this: usize) {
     let next = tarzan_ivy.unk_880().wrapping_add(1);
     tarzan_ivy.set_unk_880(next);
     let ring = (next & 0x3F) as usize;
-    platform::write_u16(this + DaTarzanIvy::OFFSET_UNK_800 + ring * 2, current as u16);
+    crate::game::layouts::RecTarzanIvyAdvanceAngleTapeThis::at(this as usize).set_unk_800(ring, current as u16);
 
     if emitted < 16 {
         let remaining = 16 - emitted;
@@ -1015,14 +1014,14 @@ pub unsafe fn tarzan_ivy_advance_angle_tape(this: usize) {
         for _ in 0..(remaining >> 3) {
             for _ in 0..8 {
                 source = source.wrapping_sub(2) & 0x3F;
-                platform::write_u16(dst, platform::read_u16(this + DaTarzanIvy::OFFSET_UNK_800 + source * 2));
+                platform::write_u16(dst, crate::game::layouts::RecTarzanIvyAdvanceAngleTapeThis::at(this as usize).unk_800(source));
                 dst += 2;
             }
         }
         let mut rest = remaining & 7;
         while rest != 0 {
             source = source.wrapping_sub(2) & 0x3F;
-            platform::write_u16(dst, platform::read_u16(this + DaTarzanIvy::OFFSET_UNK_800 + source * 2));
+            platform::write_u16(dst, crate::game::layouts::RecTarzanIvyAdvanceAngleTapeThis::at(this as usize).unk_800(source));
             dst += 2;
             rest -= 1;
         }

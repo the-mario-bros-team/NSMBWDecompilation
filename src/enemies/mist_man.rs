@@ -6,6 +6,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Tbl8042C1A4, Tbl80B30540, Tbl80B30558, Tbl80B30600, Tbl80B30610};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{FBase};
@@ -131,7 +133,7 @@ pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
     let turned = call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,
-        read_i16(rel(W102_SIDE_ANGLE_SMALL) + side as usize * 2) as i32 as u32,
+        Tbl80B30540::at(rel(W102_SIDE_ANGLE_SMALL)).arr_0(side as usize) as i32 as u32,
         0x400,
     );
 
@@ -144,7 +146,7 @@ pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
     ]);
     let haze_vtable = mist.haze_fx() as usize;
     call6(
-        platform::read_u32(haze_vtable + 0xA0) as usize,
+        platform::read_u32(haze_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x878) as u32,
         rel(STR_WM_EN_HUHUHAZE) as u32,
         0,
@@ -160,7 +162,7 @@ pub unsafe fn da_en_mist_man_execute_state_wait(this: usize) {
     ]);
     let float_vtable = mist.float_fx() as usize;
     call6(
-        platform::read_u32(float_vtable + 0xA0) as usize,
+        platform::read_u32(float_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x9A0) as u32,
         rel(STR_WM_EN_HUHUFLOAT) as u32,
         0,
@@ -436,7 +438,7 @@ pub unsafe fn da_en_mist_man_initialize_state_vanish(this: usize) {
         act.set_facing(0);
     }
     let side = act.facing() as usize;
-    body.angle().set_y((platform::read_u16(W102_SIDE_ANGLE_LARGE + side * 2)) as i16);
+    body.angle().set_y((Tbl8042C1A4::at(W102_SIDE_ANGLE_LARGE).arr_0(side)) as i16);
 
     if (en.death_unk_428() as i32) != -1 && en.death_killer_slot() < 4 {
         // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set; the
@@ -516,7 +518,7 @@ pub unsafe fn da_en_mist_man_execute_state_vanish(this: usize) {
     call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,
-        read_i16(rel(EN114_DAT_80B30600) + act.facing() as usize * 2) as i32 as u32,
+        Tbl80B30600::at(rel(EN114_DAT_80B30600)).arr_0(act.facing() as usize) as i32 as u32,
         0x600,
     );
 
@@ -593,7 +595,7 @@ pub unsafe fn da_en_mist_man_initialize_state_ice_break(this: usize) {
         act.set_facing(0);
     }
     let side = act.facing() as usize;
-    body.angle().set_y((platform::read_u16(W102_SIDE_ANGLE_LARGE + side * 2)) as i16);
+    body.angle().set_y((Tbl8042C1A4::at(W102_SIDE_ANGLE_LARGE).arr_0(side)) as i16);
 
     if (en.death_unk_428() as i32) != -1 && en.death_killer_slot() < 4 {
         // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set; the
@@ -672,7 +674,7 @@ pub unsafe fn da_en_mist_man_execute_state_ice_break(this: usize) {
     call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,
-        read_i16(rel(EN114_DAT_80B30610) + act.facing() as usize * 2) as i32 as u32,
+        Tbl80B30610::at(rel(EN114_DAT_80B30610)).arr_0(act.facing() as usize) as i32 as u32,
         0x600,
     );
 
@@ -738,7 +740,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     // `+0x5F8` and the angle block at `+0x100`.
     let vtable = mist.breath_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x628) as u32,
         rel(STR_WM_EN_HUHUBREATH),
         0,
@@ -748,7 +750,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     );
     let vtable = mist.breath_start_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x750) as u32,
         rel(STR_WM_EN_HUHUBREATHSTART),
         0,
@@ -783,7 +785,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     ]);
     let vtable = mist.haze_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x878) as u32,
         rel(STR_WM_EN_HUHUHAZE_2),
         0,
@@ -793,7 +795,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_st(this: usize) {
     );
     let vtable = mist.float_fx() as usize;
     let _ = call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize,
         (this + 0x9A0) as u32,
         rel(STR_WM_EN_HUHUFLOAT_2),
         0,
@@ -857,7 +859,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist_ed(this: usize) {
     let previous_yaw = body.angle().y();
     let side = (call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) & 0xFF) as u8;
     act.set_facing(side);
-    let target = read_i16(rel(W131_TABLE_80B30540) + side as usize * 2);
+    let target = Tbl80B30540::at(rel(W131_TABLE_80B30540)).arr_0(side as usize);
     call3(
         S_LIB_CHASE_ANGLE,
         (this + 0x102) as u32,
@@ -938,7 +940,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     let previous = body.angle().y();
     let facing = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
     act.set_facing(facing);
-    let step = read_i16(rel(W145_TABLE_80B30540) + (facing as usize) * 2) as u32;
+    let step = Tbl80B30540::at(rel(W145_TABLE_80B30540)).arr_0(facing as usize) as u32;
     call3(S_LIB_CHASE_ANGLE, (this + 0x102) as u32, step, 0x400);
 
     let angle = body.angle().y();
@@ -970,7 +972,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     haze[2] = ro_f32(F_5500);
     let haze_holder = this + 0x878;
     let haze_vtable = platform::read_u32(haze_holder) as usize;
-    let haze_call = platform::read_u32(haze_vtable + 0xA0) as usize;
+    let haze_call = platform::read_u32(haze_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     call6(
         haze_call,
         haze_holder as u32,
@@ -989,7 +991,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     float[2] = ro_f32(F_5500);
     let float_holder = this + 0x9A0;
     let float_vtable = platform::read_u32(float_holder) as usize;
-    let float_call = platform::read_u32(float_vtable + 0xA0) as usize;
+    let float_call = platform::read_u32(float_vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     call6(
         float_call,
         float_holder as u32,
@@ -1009,7 +1011,7 @@ pub unsafe fn da_en_mist_man_execute_state_mist(this: usize) {
     } else if remaining >= 0x19 {
         let holder = this + 0x628;
         let vtable = platform::read_u32(holder) as usize;
-        let slot = platform::read_u32(vtable + 0xA0) as usize;
+        let slot = platform::read_u32(vtable + vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
         call6(
             slot,
             holder as u32,
@@ -1074,7 +1076,7 @@ pub unsafe fn da_en_mist_man_create_80ac8140(this: usize) -> u32 {
 
     let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
     act.set_facing(side);
-    body.angle().set_y((platform::read_u16(rel(W102_SIDE_ANGLE_SMALL) + side as usize * 2)) as i16);
+    body.angle().set_y((Tbl80B30540::at(rel(W102_SIDE_ANGLE_SMALL)).arr_0_u16x2(side as usize)) as i16);
     mist.set_spawn_bit(platform::read_u32(this + 4) & 1);
     mist.set_dead_flag(0);
 
@@ -1392,7 +1394,7 @@ pub unsafe fn mist_man_fill_death_record_kind_80ac8980(this: usize, other: usize
     ) as u8;
 
     let other_vtable = FBase::at(other).unk_60() as usize;
-    let accessor = platform::read_u32(other_vtable + 0x6C) as usize;
+    let accessor = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let slot = platform::read_u8(call1(accessor, other as u32) as usize);
 
     en.set_death_pending(1);
@@ -1438,7 +1440,7 @@ pub unsafe fn mist_man_fill_death_record_no_kind_80ac8a90(this: usize, other: us
     ) as u8;
 
     let other_vtable = FBase::at(other).unk_60() as usize;
-    let accessor = platform::read_u32(other_vtable + 0x6C) as usize;
+    let accessor = platform::read_u32(other_vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let slot = platform::read_u8(call1(accessor, other as u32) as usize);
 
     en.set_death_pending(1);
@@ -1903,7 +1905,7 @@ pub unsafe fn mist_man_fill_death_record_scaled_speed_80ac8850(this: usize, othe
     ) as usize;
     let player = platform::read_u8(player_ptr);
 
-    let base = read_f32(rel(F_1_4) + (side as usize) * 4);
+    let base = Tbl80B30558::at(rel(F_1_4)).arr_0(side as usize);
     let value = (base + ro_f32(F_0_4_2) * DBaseActor::at(other).speed().x()) * scale;
 
     en.set_death_pending(1);

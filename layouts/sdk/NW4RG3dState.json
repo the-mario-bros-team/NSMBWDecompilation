@@ -8,6 +8,79 @@
       "size": 2,
       "type": "u16",
       "name": "unk_2"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_20"
+    },
+    {
+      "offset": 36,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_24"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 8748,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_222c"
+    },
+    {
+      "offset": 8749,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_222d"
+    },
+    {
+      "offset": 8750,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_222e"
+    },
+    {
+      "offset": 8751,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_222f"
+    },
+    {
+      "offset": 9268,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_2434",
+      "stride": 12
     }
   ],
   "note": "Record reached through a pointer in src/runtime/os.rs."

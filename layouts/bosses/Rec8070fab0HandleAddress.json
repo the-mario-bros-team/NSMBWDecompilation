@@ -1,0 +1,9 @@
+{
+  "name": "Rec8070fab0HandleAddress",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":5596,"size":4,"type":"u32","name":"unk_15dc"}
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "RecBgSceneSpanOwner",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 8,
+      "type": "f32",
+      "name": "corner_0",
+      "evidence": "accessed as f32 in stage.rs",
+      "stride": 8
+    }
+  ]
+}

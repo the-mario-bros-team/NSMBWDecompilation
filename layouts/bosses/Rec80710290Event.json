@@ -1,0 +1,10 @@
+{
+  "name": "Rec80710290Event",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":2,"type":"u16","name":"unk_8"},
+    {"offset":908,"size":1,"type":"u8","name":"unk_38c"}
+  ]
+}

@@ -276,7 +276,7 @@ pub unsafe fn da_en_bomhei_initialize_state_walk(this: usize) {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     bomhei.set_unk_4fc(bomhei.unk_4fc() & 0xFFFE_FFFF);
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(TBL_80B2BA38) + side * 4));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::AgTblTbl80b2ba38::at(crate::platform::rel(TBL_80B2BA38)).item_0_f32((side) as usize));
     crate::game::layouts::DActor::at(this as usize).set_owner_player((0xFF as u8) as i8);
     let spawn = fbase.params();
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(read_f32(crate::platform::rel(FLOAT_80B2BA40)) + 16.0 * ((spawn >> 24) & 0xF) as f32);
@@ -397,9 +397,9 @@ pub unsafe fn da_en_bomhei_execute_state_turn(this: usize) {
     );
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let bound = platform::read_u16(DAT_8042C1A4 + side * 2) as i16 as i32;
+    let bound = crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16((side) as usize) as i16 as i32;
     let yaw = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16)
-        .wrapping_add(platform::read_u16(crate::platform::rel(TBL_80B2B934) + side * 2)) as i16 as i32;
+        .wrapping_add(crate::game::layouts::AgTblTbl80b2b934::at(crate::platform::rel(TBL_80B2B934)).item_0_u16((side) as usize)) as i16 as i32;
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw as u16) as i16);
 
     if call1(ABS, bound as u32) <= call1(ABS, yaw as u32) {
@@ -461,7 +461,7 @@ pub unsafe fn da_en_bomhei_initialize_state_sleep(this: usize) {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     bomhei.set_unk_4fc(bomhei.unk_4fc() & 0xFFFE_FFFF);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16((side) as usize)) as i16);
 }
 
 /// `Explode` approach step: motion passes, button-driven speed damping, the
@@ -599,7 +599,7 @@ pub unsafe fn da_en_bomhei_initialize_state_carry(this: usize) {
         (player_sup.unk_1035() != 1) as u8,
     );
 
-    let flag = platform::read_u8(TBL_8042BB18 + platform::read_u8(this + DActor::OFFSET_UNK_391) as usize);
+    let flag = crate::game::layouts::AgTblTbl8042bb18::at(TBL_8042BB18).item_0_u8((platform::read_u8(this + DActor::OFFSET_UNK_391)) as usize);
     bomhei.set_unk_610(crate::game::layouts::DActor::at(this as usize).cc().unk_1c().to_bits());
     bomhei.set_unk_614(crate::game::layouts::DActor::at(this as usize).cc().unk_20().to_bits());
     bomhei.set_unk_618(crate::game::layouts::DActor::at(this as usize).cc().unk_24().to_bits());
@@ -663,9 +663,9 @@ pub unsafe fn da_en_bomhei_initialize_state_slide(this: usize) {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     crate::game::layouts::DBaseActor::at(this as usize).set_accel(f32::from_bits(WORD_80B2BA30));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(TBL_80B2BA58) + side * 4));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::AgTblTbl80b2ba58::at(crate::platform::rel(TBL_80B2BA58)).item_0_f32((side) as usize));
     crate::game::layouts::DBaseActor::at(this as usize).speed_target().set_x(0.0);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16((side) as usize)) as i16);
     let carry_slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i64;
     platform::write_u16((this as i64 + 0x504 + carry_slot * 2) as usize, 10);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
@@ -770,7 +770,7 @@ pub unsafe fn da_en_bomhei_execute_state_slide(this: usize) {
     if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
         let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + flipped as usize * 2)) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16(flipped as usize)) as i16);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(0.5 * -crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     }
 
@@ -834,10 +834,10 @@ pub unsafe fn da_en_bomhei_execute_state_slide(this: usize) {
 /// high - the three speed words and the angle copy are literal.
 pub unsafe fn da_en_bomhei_initialize_state_kick(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(TBL_80B2BA68) + side * 4));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::AgTblTbl80b2ba68::at(crate::platform::rel(TBL_80B2BA68)).item_0_f32((side) as usize));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(2.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16((side) as usize)) as i16);
     call1(D_ACTOR_CLR_COMBO_CNT, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-0.1875);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
@@ -929,7 +929,7 @@ pub unsafe fn da_en_bomhei_execute_state_kick(this: usize) {
     if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
         let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + flipped as usize * 2)) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16(flipped as usize)) as i16);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     }
 
@@ -994,10 +994,10 @@ pub unsafe fn da_en_bomhei_execute_state_kick(this: usize) {
 /// literal.
 pub unsafe fn da_en_bomhei_initialize_state_kick_bom(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(crate::platform::rel(TBL_80B2BA78) + side * 4));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::AgTblTbl80b2ba78::at(crate::platform::rel(TBL_80B2BA78)).item_0_f32((side) as usize));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(2.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16((side) as usize)) as i16);
     call1(D_ACTOR_CLR_COMBO_CNT, this as u32);
     crate::game::layouts::DBaseActor::at(this as usize).set_gravity(-0.1875);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
@@ -1069,7 +1069,7 @@ pub unsafe fn da_en_bomhei_execute_state_kick_bom(this: usize) {
     if (crate::game::layouts::DActor::at(this as usize).bc().unk_88() & (0x15u32 << side)) != 0 {
         let flipped = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
-        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DAT_8042C1A4 + flipped as usize * 2)) as i16);
+        crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblDat8042c1a4::at(DAT_8042C1A4).item_0_u16(flipped as usize)) as i16);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
     }
 
@@ -1158,7 +1158,7 @@ pub unsafe fn da_en_bomhei_initialize_state_wakidashi(actor: usize) {
     let x_speed = platform::read_u32(crate::platform::rel(TBL_80B2BA80) + index);
     let y_speed = platform::read_u32(crate::platform::rel(TBL_80B2BA90) + index);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((platform::read_u16(TBL_8042C1A4 + side * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((crate::game::layouts::AgTblTbl8042c1a4::at(TBL_8042C1A4).item_0_u16((side) as usize)) as i16);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(x_speed));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(y_speed));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2B93C))));
@@ -1398,7 +1398,7 @@ pub unsafe fn da_en_bomhei_initialize_state_cannon_hop_under(actor: usize) {
     );
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let x_speed = platform::read_u32(crate::platform::rel(TBL_80B2BAB8) + side * 4);
+    let x_speed = crate::game::layouts::AgTblTbl80b2bab8::at(crate::platform::rel(TBL_80B2BAB8)).item_0((side) as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2BA70))));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(x_speed));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2BAC0))));
@@ -1590,7 +1590,7 @@ pub unsafe fn da_en_bomhei_execute_state_after_ice(actor: usize) {
             crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(FLOAT_80B2B93C))));
         }
         let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-        let target = platform::read_u16(TBL_8042C1A4 + side * 2) as i16 as u32;
+        let target = crate::game::layouts::AgTblTbl8042c1a4::at(TBL_8042C1A4).item_0_u16((side) as usize) as i16 as u32;
         if call3(S_LIB_CHASE_ANGLE, (actor + DBaseActor::OFFSET_ANGLE + 2) as u32, target, 0x400) != 0 {
             call2(
                 vmethod(actor, VPTR, 0xD4),
@@ -1658,7 +1658,7 @@ pub unsafe fn da_en_bomhei_initialize_state_explode(actor: usize) {
     );
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let yaw = platform::read_u16(TBL_8042C1A4 + side * 2);
+    let yaw = crate::game::layouts::AgTblTbl8042c1a4::at(TBL_8042C1A4).item_0_u16((side) as usize);
     let zero = platform::read_u32(crate::platform::rel(FLOAT_80B2B93C));
     let eighteen = platform::read_u32(crate::platform::rel(FLOAT_80B2BAC8));
     let raised = crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + read_f32(crate::platform::rel(FLOAT_80B2B944));
@@ -2521,12 +2521,12 @@ pub unsafe fn bomhei_reset_cc_and_clip_it_at_wall_80a26b30(this: usize) {
     let lane = if sign == 0 {
         read_f32(crate::platform::rel(TBL_80B2B958))
     } else {
-        read_f32(crate::platform::rel(TBL_80B2B958) + 4)
+        crate::game::layouts::AgTblTbl80b2b958::at(crate::platform::rel(TBL_80B2B958)).word_4_f32()
     };
     let step_byte = if sign == 0 {
         platform::read_u8(TBL_8042C1A0) as i8
     } else {
-        platform::read_u8(TBL_8042C1A0 + 1) as i8
+        crate::game::layouts::AgTblTbl8042c1a0::at(TBL_8042C1A0).word_1_u8() as i8
     };
     let step = step_byte as f32;
 
@@ -2646,7 +2646,7 @@ pub unsafe fn bomhei_pair_contact_set_death_info_80a277a0(owner: usize, token: u
     }
 
     owner_en.set_death_pending(1);
-    owner_en.set_death_speed_x(f32::from_bits(platform::read_u32(DAT_8042C1B0 + side as usize * 4)));
+    owner_en.set_death_speed_x(f32::from_bits(crate::game::layouts::AgTblDat8042c1b0::at(DAT_8042C1B0).item_0(side as usize)));
     owner_en.set_death_speed_y(f32::from_bits(platform::read_u32(DAT_8042C2D4)));
     owner_en.set_death_fall_limit(f32::from_bits(platform::read_u32(DAT_8042C2D8)));
     owner_en.set_death_accel(f32::from_bits(platform::read_u32(DAT_8042C2D0)));

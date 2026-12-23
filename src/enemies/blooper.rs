@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgHolder, AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnGesso, DaEnGessoOther, FBase};
@@ -145,7 +146,7 @@ pub unsafe fn da_en_gesso_execute_state_swim_ready(actor: usize) {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call1(platform::read_u32(vtable + 0x2A8) as usize, actor as u32);
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DESC_80B71F10) as u32,
         );
@@ -250,7 +251,7 @@ pub unsafe fn da_en_gesso_execute_state_swim_wait(actor: usize) {
             crate::platform::rel(DESC_80B71F10)
         };
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             target as u32,
         );
@@ -350,7 +351,7 @@ pub unsafe fn da_en_gesso_execute_state_swim_down(actor: usize) {
                 || call1(platform::read_u32(vtable + 0x2A0) as usize, actor as u32) != 0
             {
                 call2(
-                    platform::read_u32(vtable + 0xD4) as usize,
+                    platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                     actor as u32,
                     crate::platform::rel(DESC_80B71FD0) as u32,
                 );
@@ -364,7 +365,7 @@ pub unsafe fn da_en_gesso_execute_state_swim_down(actor: usize) {
         }
     } else {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DESC_80B72010) as u32,
         );
@@ -419,14 +420,14 @@ pub unsafe fn da_en_gesso_execute_state_swim_down_fin(actor: usize) {
                 crate::platform::rel(DESC_80B7238C)
             };
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 target as u32,
             );
         }
     } else {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DESC_80B72010) as u32,
         );
@@ -477,7 +478,7 @@ pub unsafe fn da_en_gesso_execute_state_rest_ready(actor: usize) {
     let other_body = DBaseActor::at(other as usize);
     if other != 0 && read_f32(crate::platform::rel(DAT_80B2D438)) + crate::game::layouts::DBaseActor::at(actor as usize).pos().y() <= other_body.pos().y() {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DESC_80B71F10) as u32,
         );
@@ -490,7 +491,7 @@ pub unsafe fn da_en_gesso_execute_state_rest_ready(actor: usize) {
     call2(D_BC_CHECK_WALL, act.bc().addr, 0);
     if call1(FANM_IS_STOP, gesso.anim_holder_addr()) != 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DESC_80B72050) as u32,
         );
@@ -576,7 +577,7 @@ pub unsafe fn da_en_gesso_execute_state_rest(actor: usize) {
     let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     if call1(D_BC_CHECK_FOOT, act.bc().addr) == 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             actor as u32,
             crate::platform::rel(DESC_80B71F10) as u32,
         );
@@ -590,7 +591,7 @@ pub unsafe fn da_en_gesso_execute_state_rest(actor: usize) {
             }
         } else if crate::game::layouts::DActor::at(actor as usize).action_state() == 2 && platform::in_frame(crate::platform::rel(0x80A6_1F20u32), || gesso_is_below_near_participant_tol8_80a61f20(actor)) {
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 crate::platform::rel(DESC_80B71F10) as u32,
             );
@@ -1091,7 +1092,7 @@ pub unsafe fn da_en_gesso_initialize_state_swim_up(this: usize) {
     let side = platform::in_frame(crate::platform::rel(0x80A6_1F90u32), || gesso_choose_facing_variant_80a61f90(this)) as u8;
     // **(ext)** `main.dol` byte table (`01 ff`): `lbzx`, `extsb r4,r4`, then the
     // signed `xoris 0x8000` int-to-float, so side 1 is `-1.0`.
-    let count = platform::read_u8(W132_TABLE_8042C1A0 + side as usize) as i8 as f32;
+    let count = crate::game::layouts::AgTblW132Table8042c1a0::at(W132_TABLE_8042C1A0).item_0_u8((side) as usize) as i8 as f32;
     let speed = count * read_f32(crate::platform::rel(DATA_80B2D2B0));
 
     crate::game::layouts::DActor::at(this as usize).set_facing(side);
@@ -1350,7 +1351,7 @@ pub unsafe fn da_en_gesso_execute_state_swim_up(this: usize) {
 
     let before = call1_ret_f32(BANM_GET_FRAME, gesso.anim_holder_addr());
     let owner_vtable = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
-    call1(platform::read_u32(owner_vtable + 0x1C) as usize, gesso.body_holder_addr());
+    call1(platform::read_u32(owner_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, gesso.body_holder_addr());
     let after = call1_ret_f32(BANM_GET_FRAME, gesso.anim_holder_addr());
 
     let threshold = read_f32(crate::platform::rel(CROSS_FRAME));
@@ -1414,7 +1415,7 @@ pub unsafe fn da_en_gesso_execute_state_set_up_right(this: usize) {
     let gesso = DaEnGesso::at(this);
     gesso_step_countdown_and_angle_80a61b20(this);
     let owner_vtable = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
-    call1(platform::read_u32(owner_vtable + 0x1C) as usize, gesso.body_holder_addr());
+    call1(platform::read_u32(owner_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, gesso.body_holder_addr());
 
     let moved = crate::game::layouts::DBaseActor::at(this as usize).pos().x() - read_f32(crate::platform::rel(WALK_STEP));
     let limit = crate::game::layouts::DaEnGesso::at(this as usize).move_limit() - read_f32(crate::platform::rel(WALK_MARGIN));
@@ -1471,7 +1472,7 @@ pub unsafe fn da_en_gesso_execute_state_set_up_left(this: usize) {
     let gesso = DaEnGesso::at(this);
     gesso_step_countdown_and_angle_80a61b20(this);
     let owner_vtable = platform::read_u32(crate::game::layouts::DaEnGesso::at(this as usize).body_holder_addr() as usize) as usize;
-    call1(platform::read_u32(owner_vtable + 0x1C) as usize, gesso.body_holder_addr());
+    call1(platform::read_u32(owner_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, gesso.body_holder_addr());
 
     let moved = crate::game::layouts::DBaseActor::at(this as usize).pos().x() + read_f32(crate::platform::rel(WALK_STEP));
     let limit = read_f32(crate::platform::rel(WALK_MARGIN)) + crate::game::layouts::DaEnGesso::at(this as usize).move_limit();
@@ -1760,7 +1761,7 @@ pub unsafe fn gesso_set_clip_by_index_with_frame_and_rate_80a61a80(frame: f64, b
     gesso.set_clip_index(index as u8);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + DaEnGesso::OFFSET_MODEL) as u32,
-        platform::read_u32(crate::platform::rel(PTR_BREAK_80B2D360) + index as usize * 4),
+        crate::game::layouts::AgTblPtrBreak80b2d360::at(crate::platform::rel(PTR_BREAK_80B2D360)).item_0(index as usize),
     ) as usize;
     let mut clip_slot = crate::platform::GuestLocal::new( [clip as u32]);
     call4(

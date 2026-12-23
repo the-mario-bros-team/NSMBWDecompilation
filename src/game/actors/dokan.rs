@@ -669,7 +669,7 @@ const A292_F32_ANGLE_SCALE_8042B770: usize = 0x8042_B770;
 /// `0x8017A340` - element destructor handed to the array destructor
 /// [`crate::runtime::cpp::destroy_arr`] when [`destroy_members_and_free_when_flagged_800423e0`] releases the
 /// thirty-two `obj_dokan_B` part records at `+0x3C0`.
-const A292_PART_DTOR_8017A340: usize = 0x8017_A340;
+const A292_PART_DTOR_8016A340: usize = 0x8016_A340;
 
 /// Read an IEEE-754 single (`lfs` in the original).
 #[inline]
@@ -1021,7 +1021,7 @@ pub unsafe fn release_models_if_heap_changed_800422b0(actor: usize) -> u32 {
 pub unsafe fn destroy_members_and_free_when_flagged_800423e0(actor: usize, destroy: i32) -> usize {
     if actor != 0 {
         crate::resource::registry::m3d_smdl_destroy(actor + 0x540, -1);
-        crate::runtime::cpp::destroy_arr(actor + 0x3C0, A292_PART_DTOR_8017A340, 12, 32);
+        crate::runtime::cpp::destroy_arr(actor + 0x3C0, A292_PART_DTOR_8016A340, 12, 32);
         crate::resource::registry::m3d_smdl_destroy(actor + 0x3B4, -1);
         crate::game::player::d_heap_allocator_destroy(actor + 0x394, -1);
         crate::game::player::d_actor_dtor(actor, 0);

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B6_B5B8`.
@@ -191,7 +192,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_die_fall(actor: usize) {
     );
 
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    let angle = platform::read_u16(crate::platform::rel(SIDE_ANGLES) + side * 2);
+    let angle = crate::game::layouts::AgTblSideAngles::at(crate::platform::rel(SIDE_ANGLES)).item_0_u16((side) as usize);
     let speed = crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(DATA_80B326A0));
     wanwan.set_latch(0);
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle) as i16);
@@ -225,7 +226,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_walk(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let zero = read_f32(crate::platform::rel(ZERO));
     let side = act.facing() as usize;
-    let speed = read_f32(crate::platform::rel(DATA_80B32590) + side * 4);
+    let speed = crate::game::layouts::AgTblData80b32590::at(crate::platform::rel(DATA_80B32590)).item_0_f32((side) as usize);
     body.speed().set_y(zero);
     body.speed().set_x(speed);
     body.speed().set_z(zero);
@@ -374,7 +375,7 @@ pub unsafe fn da_en_wan_wan_execute_state_attack_ready(actor: usize) {
 
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -494,7 +495,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_attack_end(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80B1_DC70u32), || chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor, crate::platform::rel(CLIP_DEFAULT), 0));
 
     let side = act.facing() as usize;
-    let signed = platform::read_u8(DATA_8042C1A0 + (side ^ 1)) as i8 as i32;
+    let signed = crate::game::layouts::AgTblData8042c1a0::at(DATA_8042C1A0).item_0_u8((side ^ 1) as usize) as i8 as i32;
     let bits = (signed ^ i32::MIN) as u32;
     let magic = f64::from_bits((0x4330_0000u64 << 32) | bits as u64);
     let value = magic - read_f64(crate::platform::rel(DATA_80B32648));
@@ -564,7 +565,7 @@ pub unsafe fn da_en_wan_wan_execute_state_attack_end(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -700,7 +701,7 @@ pub unsafe fn da_en_wan_wan_execute_state_release(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -713,7 +714,7 @@ pub unsafe fn da_en_wan_wan_execute_state_release(actor: usize) {
     call3(
         S_LIB_CHASE_ANGLE,
         (actor + DBaseActor::OFFSET_ANGLE + 2) as u32,
-        platform::read_u16(crate::platform::rel(SIDE_ANGLES) + side * 2) as i16 as i32 as u32,
+        crate::game::layouts::AgTblSideAngles::at(crate::platform::rel(SIDE_ANGLES)).item_0_u16((side) as usize) as i16 as i32 as u32,
         0x400,
     );
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -782,7 +783,7 @@ pub unsafe fn da_en_wan_wan_initialize_state_die_crush(actor: usize) {
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B32694))));
     let side = crate::game::layouts::DActor::at(actor as usize).facing() ^ 1;
     crate::game::layouts::DActor::at(actor as usize).set_facing(side);
-    let speed = platform::read_u32(crate::platform::rel(TURN_SPEEDS) + side as usize * 4);
+    let speed = crate::game::layouts::AgTblTurnSpeeds::at(crate::platform::rel(TURN_SPEEDS)).item_0(side as usize);
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(speed));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
     crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(speed));
@@ -831,7 +832,7 @@ pub unsafe fn da_en_wan_wan_execute_state_die_crush(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -888,7 +889,7 @@ pub unsafe fn da_en_wan_wan_execute_state_walk(this: usize) {
     let body = DBaseActor::at(this);
     let wanwan = DaEnWanWan::at(this);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, wanwan.anim_object_addr());
+    let _ = call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, wanwan.anim_object_addr());
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
     let _ = call1(platform::read_u32(vtable + 0x14) as usize, wanwan.clip_holder_b_addr());
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
@@ -1476,7 +1477,7 @@ pub unsafe fn chain_chomp_bind_wanwan_model_and_clips_80b1cc50(actor: usize) {
     );
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         wanwan.anim_object_addr(),
         wanwan.clip_holder_b_addr(),
     );
@@ -1713,18 +1714,18 @@ pub unsafe fn chain_chomp_step_angle_toward_side_target_80b1d2e0(actor: usize) -
     let side = act.facing() as usize;
     let height = body.pos().z() + read_f32(crate::platform::rel(DATA_80B32658));
     let angle = (body.angle().y())
-        .wrapping_add(platform::read_u16(crate::platform::rel(SIDE_ANGLE_STEPS) + side * 2) as i16);
+        .wrapping_add(crate::game::layouts::AgTblSideAngleSteps::at(crate::platform::rel(SIDE_ANGLE_STEPS)).item_0_u16((side) as usize) as i16);
     body.angle().set_y((angle) as i16);
     body.pos().set_z(height);
 
     let current = call1(ABS, angle as i32 as u32) as u16 as i16;
     let target = call1(
         ABS,
-        platform::read_u16(crate::platform::rel(SIDE_ANGLES) + side * 2) as i16 as i32 as u32,
+        crate::game::layouts::AgTblSideAngles::at(crate::platform::rel(SIDE_ANGLES)).item_0_u16((side) as usize) as i16 as i32 as u32,
     ) as u16 as i16;
     if target <= current {
         body.pos().set_z(wanwan.rest_height());
-        body.angle().set_y((platform::read_u16(crate::platform::rel(SIDE_ANGLES) + side * 2)) as i16);
+        body.angle().set_y((crate::game::layouts::AgTblSideAngles::at(crate::platform::rel(SIDE_ANGLES)).item_0_u16((side) as usize)) as i16);
     }
     target <= current
 }
@@ -1940,7 +1941,7 @@ pub unsafe fn chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor: usize, cl
     );
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         wanwan.anim_object_addr(),
         wanwan.clip_holder_b_addr(),
     );

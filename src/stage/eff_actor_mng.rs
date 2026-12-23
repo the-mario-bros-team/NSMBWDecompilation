@@ -358,9 +358,9 @@ pub unsafe fn stage_block_spawn_motion(
         platform::call1(W29_SUBOBJECT_CTOR, (object + DEffActorMng::OFFSET_UNK_68) as u32);
         DEffActorMng::at(object as usize).set_unk_68(W29_VTABLE_SUBOBJECT as u32);
     }
-    DEffActorMng::at(object as usize).set_unk_28(read_u32(motion + MVec3::OFFSET_X));
-    DEffActorMng::at(object as usize).set_unk_2c(read_u32(motion + MVec3::OFFSET_Y));
-    DEffActorMng::at(object as usize).set_unk_30(read_u32(motion + MVec3::OFFSET_Z));
+    DEffActorMng::at(object as usize).set_unk_28(crate::game::layouts::RecStageBlockSpawnMotionMotion::at(motion as usize).x());
+    DEffActorMng::at(object as usize).set_unk_2c(crate::game::layouts::RecStageBlockSpawnMotionMotion::at(motion as usize).y());
+    DEffActorMng::at(object as usize).set_unk_30(crate::game::layouts::RecStageBlockSpawnMotionMotion::at(motion as usize).z());
     let inserted = stage_block_insert(this, object, position, param_3, param_4);
     (inserted != 0) as u32
 }

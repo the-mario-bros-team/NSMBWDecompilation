@@ -79,7 +79,7 @@ pub unsafe fn model_play_manager_construct(actor: usize) -> usize {
     model_play_manager.set_unk_a7c(0);
     model_play_manager.set_unk_a80(0);
     for offset in (0xB0..=0xE0).step_by(4) {
-        platform::write_u32(actor + offset, 0);
+        DModelPlayManager::at(actor).set_unk_0(offset as usize, 0);
     }
     actor
 }
@@ -1218,7 +1218,7 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select_decision_wait
     }
     let receiver = model_play_manager.state_mgr_addr() as usize;
     let vtable = platform::read_u32(receiver) as usize;
-    let enter = platform::read_u32(vtable + 0x18) as usize;
+    let enter = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
     let descriptor: u32 = if (model_play_manager.unk_a9c() as i32) == 1 {
         crate::platform::rel(0x8082_5B20)
     } else {

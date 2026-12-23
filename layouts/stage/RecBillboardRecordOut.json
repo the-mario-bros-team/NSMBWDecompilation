@@ -1,0 +1,28 @@
+{
+  "name": "RecBillboardRecordOut",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4",
+      "evidence": "accessed as f32 in gx_band.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8",
+      "evidence": "accessed as f32 in gx_band.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_24",
+      "evidence": "accessed as f32 in gx_band.rs"
+    }
+  ]
+}

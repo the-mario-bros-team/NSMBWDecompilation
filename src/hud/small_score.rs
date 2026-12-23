@@ -159,6 +159,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::{Dat80351ea8Data, Dat80351ebcData};
     use crate::game::layouts::{SmallScoreRow4};
     use crate::ui::hud::*;
     use crate::game::layouts::{DSmallScore};
@@ -517,11 +518,11 @@ pub unsafe fn small_score_set_player1000_color(this: usize, index: u32) {
     let setter = vtable_method(owner, 0, 0x28);
 
     let mut first = crate::platform::GuestLocal::new( [0u32; 1]);
-    first[0] = platform::read_u32(DAT_80351EA8 + index as usize * 4);
+    first[0] = Dat80351ea8Data::at(DAT_80351EA8).unk_0(index as usize);
     platform::call3(setter, p32(owner), 0, first.as_ptr() as u32);
 
     let mut second = crate::platform::GuestLocal::new( [0u32; 1]);
-    second[0] = platform::read_u32(DAT_80351EBC + index as usize * 4);
+    second[0] = Dat80351ebcData::at(DAT_80351EBC).unk_0(index as usize);
     platform::call3(setter, p32(owner), 2, second.as_ptr() as u32);
 }
 

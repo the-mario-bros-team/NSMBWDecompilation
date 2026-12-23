@@ -1046,7 +1046,7 @@ pub unsafe fn count_warp_cannon_players_8074f580(actor: usize) -> u32 {
 pub unsafe fn lookup_warp_cannon_value_8074f3c0() -> f32 {
     let index = call0_ret(0x800B_45F0) & 0xFF;
     if index < 10 {
-        platform::read_f32(crate::platform::rel(0x807C_E6D8) + index as usize * 4)
+        crate::game::layouts::Rel807CE6D8Record::at(crate::platform::rel(0x807C_E6D8)).entry(index as usize)
     } else {
         platform::read_f32(crate::platform::rel(0x807C_E700))
     }
@@ -1155,7 +1155,7 @@ pub unsafe fn emit_warp_cannon_shot_effects_8074f600(this: usize) {
             if player != 0 {
                 abi_call2!(0x8013_FAA0, player, this + 0x684);
                 let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
-                let method = platform::read_u32(vtable + 0x134) as usize;
+                let method = platform::read_u32(vtable + crate::game::vslot::DA_PL_BASE_SET_DEMO_CANNON_WARP) as usize;
                 abi_call4!(method, player, i * 5, 0, 0);
             }
         }

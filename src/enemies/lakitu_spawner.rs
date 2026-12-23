@@ -8,6 +8,8 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn};
+use crate::game::layouts::{GlobalScene80429e00C241};
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnWakiJugem, WakiJugemPlayerRec, WakiMarkerObj};
@@ -243,7 +245,7 @@ pub unsafe fn lakitu_spawner_spawn_actor_53_with_owner_id_80b19e30(this: usize) 
 
     let mut position = crate::platform::GuestLocal::at_frame(8, [0u32; 3]);
     position[0] = (ro_f32(F_8)
-        + (read_f32(scene + 0x38) + read_f32(scene + 0x40)))
+        + (GlobalScene80429e00C241::at(scene).unk_38() + GlobalScene80429e00C241::at(scene).unk_40()))
     .to_bits();
     position[1] = DBaseActor::at(this).pos().y().to_bits();
     position[2] = height.to_bits();
@@ -433,7 +435,7 @@ pub unsafe fn s_f_state_id_da_en_waki_jugem_finalize_state(first: u32, second: u
 /// high - both gates, the re-arm value and the decrement are literal.
 pub unsafe fn lakitu_spawner_try_tick_respawn_timer_or_spawn_80b19ee0(this: usize, flag: i32) {
     let jugem = DaEnWakiJugem::at(this);
-    if platform::read_u16(this + 0x500) != 0 || flag != 0 {
+    if DEn::at(this).timer_0() != 0 || flag != 0 {
         return;
     }
     if jugem.respawn_timer() == 0 {

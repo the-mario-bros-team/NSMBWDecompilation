@@ -1,0 +1,15 @@
+{
+  "name": "GlbA293NodeTableAt802f03d8",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 8,
+      "type": "GlbA293NodeTableAt802f03d8Elem0x8",
+      "name": "unk_0",
+      "evidence": "accessed as GlbA293NodeTableAt802f03d8Elem0x8 in stage.rs",
+      "stride": 8
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnKeronpa, FBase, KeronpaChild};
@@ -1276,7 +1277,7 @@ pub unsafe fn keronpa_call_virtual_98_on_unflagged_children_80aa3b70(actor: usiz
             if child != 0 && KeronpaChild::at(child).aim_flag() == 0 {
                 let vtable = KeronpaChild::at(child).vtable() as usize;
                 // inferred: the child is still in r3, so it is the receiver.
-                call1(platform::read_u32(vtable + 0x98) as usize, child as u32);
+                call1(platform::read_u32(vtable + vslot::D_ACTOR_RELEASE_CC) as usize, child as u32);
             }
         }
         slot += 4;

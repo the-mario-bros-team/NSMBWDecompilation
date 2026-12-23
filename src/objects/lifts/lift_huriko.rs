@@ -79,7 +79,7 @@ pub unsafe fn class_init_806ca9a0() -> usize {
 /// # Confidence
 /// medium - every call and store is explicit, but the meaning of the
 /// `0x8025C4xx`/`0x8023Cxxx` rendering chain is `// unknown:`.
-pub unsafe fn rotate_lift_huriko_node_806caad0(actor: usize) {
+pub unsafe fn scale_lift_huriko_texture_806caad0(actor: usize) {
     let mut type_word = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0);
     let mut object = FBase::at(actor).params() as usize;
     let accepted =
@@ -476,7 +476,7 @@ pub unsafe fn attach_lift_huriko_object_806cb270(this: usize, param: u32) -> usi
         abi_call2!(crate::platform::rel(0x806C_B050), this, found);
         crate::platform::in_frame(crate::platform::rel(0x806C_B140u32), || place_lift_huriko_on_actor_806cb140(this, found as usize));
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-        let method = platform::read_u32(vtable + 0x18) as usize;
+        let method = platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_ACQUIRE_DESCRIPTOR) as usize;
         abi_call2!(method, (this + DActorState::OFFSET_STATE_MGR) as u32, crate::platform::rel(0x8082_D2D0u32));
     }
     found

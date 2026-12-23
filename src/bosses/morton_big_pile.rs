@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80a19650Current};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaEnMortonBigPile};
 use crate::game::enemies::*;
@@ -134,7 +135,7 @@ pub unsafe fn destroy_state_object_80a19510(descriptor: usize, mode: i32) -> u32
 pub unsafe fn find_chain_node_80a19650(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec80a19650Current::at(current).unk_30() as usize;
         let probe = object_method(child, 0xC);
         if call1(probe, child as u32) != 0 {
             return current;
@@ -771,7 +772,7 @@ pub unsafe fn spawn_spark_effect_80a18800(this: usize) {
 /// high - the single compare and the `leading_zeros` idiom are exact.
 pub unsafe fn check_state_equals_1_80a18860() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
-    let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
+    let value = (DActor::at(owner).unk_160_u32() as i32);
     value.wrapping_sub(1).leading_zeros() >> 5
 }
 
@@ -799,7 +800,7 @@ pub unsafe fn check_state_equals_1_80a18860() -> u32 {
 /// high - identical to [`check_state_equals_1_80a18860`] with the constant `2`.
 pub unsafe fn check_state_equals_2_80a18880() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
-    let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
+    let value = (DActor::at(owner).unk_160_u32() as i32);
     value.wrapping_sub(2).leading_zeros() >> 5
 }
 

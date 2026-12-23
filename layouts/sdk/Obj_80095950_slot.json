@@ -1,0 +1,14 @@
+{
+  "name": "Obj_80095950_slot",
+  "base": null,
+  "size": 1286,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1284,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_504"
+    }
+  ]
+}

@@ -81,6 +81,7 @@
 //! Only the label "angle" on [`step_angle_toward`] is inferred from its
 //! fixed-point use.
 
+use crate::game::vslot;
 use crate::game::layouts::SStateID;
 pub(crate) use crate::platform;
 
@@ -415,7 +416,7 @@ pub unsafe fn is_state_id_number_zero_8015f840(this: usize) -> u32 {
 /// high - the slot offset and the link-less `bcctr` are literal.
 pub unsafe fn compare_state_ids_8015f8c0(this: usize, other: usize) -> u32 {
     let vtable = platform::read_u32(this + SStateID::OFFSET_VPTR) as usize;
-    let compare = platform::read_u32(vtable + 0x10) as usize;
+    let compare = platform::read_u32(vtable + vslot::S_STATE_ID_IS_EQUAL) as usize;
     platform::call2(compare, this as u32, other as u32)
 }
 
@@ -458,7 +459,7 @@ pub unsafe fn compare_state_ids_8015f8c0(this: usize, other: usize) -> u32 {
 /// high - the call, the negation fold and the frame are literal.
 pub unsafe fn state_ids_differ_8015f8d0(this: usize, other: usize) -> u32 {
     let vtable = platform::read_u32(this + SStateID::OFFSET_VPTR) as usize;
-    let compare = platform::read_u32(vtable + 0x10) as usize;
+    let compare = platform::read_u32(vtable + vslot::S_STATE_ID_IS_EQUAL) as usize;
     let equal = platform::call2(compare, this as u32, other as u32);
     equal.leading_zeros() >> 5
 }

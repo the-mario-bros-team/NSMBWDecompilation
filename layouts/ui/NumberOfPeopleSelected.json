@@ -1,0 +1,14 @@
+{
+  "name": "NumberOfPeopleSelected",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1f4"
+    }
+  ]
+}

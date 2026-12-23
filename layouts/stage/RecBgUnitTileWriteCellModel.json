@@ -1,0 +1,14 @@
+{
+  "name": "RecBgUnitTileWriteCellModel",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 3088,
+      "size": 2,
+      "type": "u16",
+      "name": "tileset_index_1",
+      "evidence": "accessed as u16 in stage.rs"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "RecGetSheetHalfwordA8022bce0Model",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "b289_sheet",
+      "evidence": "accessed as u32 in bt.rs"
+    }
+  ]
+}

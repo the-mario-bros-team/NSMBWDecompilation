@@ -1,0 +1,29 @@
+{
+  "name": "RecCopyTextStreamWithoutPenDst",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0",
+      "evidence": "accessed as u8 in bres.rs",
+      "stride": 1
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "f32",
+      "name": "text_stream_pen_x",
+      "evidence": "accessed as f32 in bres.rs"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "f32",
+      "name": "text_stream_pen_y",
+      "evidence": "accessed as f32 in bres.rs"
+    }
+  ]
+}

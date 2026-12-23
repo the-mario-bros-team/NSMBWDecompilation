@@ -95,7 +95,7 @@ pub unsafe fn da_en_crow_initialize_state_appear(actor: usize) {
     let zero = read_f32(crate::platform::rel(DATA_80B2C9FC));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(zero);
     let face = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2C9E8) + face * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTblData80b2c9e8::at(crate::platform::rel(DATA_80B2C9E8)).item_0((face) as usize)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
 }
 
@@ -204,7 +204,7 @@ pub unsafe fn da_en_crow_initialize_state_loop(actor: usize) {
     );
     crate::game::layouts::DaEnCrow::at(actor as usize).set_unk_5bc(0);
     let face = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2C9E8) + face * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(f32::from_bits(crate::game::layouts::AgTblData80b2c9e8::at(crate::platform::rel(DATA_80B2C9E8)).item_0((face) as usize)));
 }
 
 /// Second `attack2` entry: computes the pitch step and raises sound `0x1EF`.
@@ -304,7 +304,7 @@ pub unsafe fn da_en_crow_initialize_state_escape(actor: usize) {
         0,
     );
     let face = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CAA8) + face * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(crate::game::layouts::AgTblData80b2caa8::at(crate::platform::rel(DATA_80B2CAA8)).item_0((face) as usize)));
     crate::game::layouts::DBaseActor::at(actor as usize).set_fall_speed_limit(read_f32(crate::platform::rel(DATA_80B2CA3C)));
     crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2CAB0))));
 }
@@ -363,7 +363,7 @@ pub unsafe fn da_en_crow_execute_state_escape(actor: usize) {
     let face = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     // observed: the export's CONCAT44(0x43300000, byte ^ 0x80000000) bracket
     // minus 0x80B2CA10 is the signed-byte to double idiom.
-    let side = platform::read_u8(DATA_8042C1A0 + face) as i8 as f32;
+    let side = crate::game::layouts::AgTblData8042c1a0::at(DATA_8042C1A0).item_0_u8((face) as usize) as i8 as f32;
     let step = call2_f64_f64(
         C_M_ATAN2S,
         -(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() - read_f32(crate::platform::rel(DATA_80B2C9F8))) as f64,
@@ -372,7 +372,7 @@ pub unsafe fn da_en_crow_execute_state_escape(actor: usize) {
     let step = step as u16 as i16 as i32 as u32;
     call4(FN_8015F2E0, body.angle().addr, step, 8, 0x400);
 
-    let target = platform::read_u16(crate::platform::rel(DATA_80B2C9F0) + face * 2) as i16 as i32 as u32;
+    let target = crate::game::layouts::AgTblData80b2c9f0::at(crate::platform::rel(DATA_80B2C9F0)).item_0_u16((face) as usize) as i16 as i32 as u32;
     // observed 0x80A4BB04/0x80A4BB0C: `lha` and `lhax` both sign-extend, then a
     // signed `cmp`, so the current yaw must not be widened as `u16`.
     if target != crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as i32 as u32 {
@@ -414,7 +414,7 @@ pub unsafe fn da_en_crow_initialize_state_escape2(actor: usize) {
         0,
     );
     let face = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2C9E0) + face * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(f32::from_bits(crate::game::layouts::AgTblData80b2c9e0::at(crate::platform::rel(DATA_80B2C9E0)).item_0((face) as usize)));
 }
 
 /// Pre-attack speed step, byte-identical to [`da_en_crow_initialize_state_escape2`].
@@ -448,7 +448,7 @@ pub unsafe fn da_en_crow_initialize_state_escape3(actor: usize) {
         0,
     );
     let face = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(f32::from_bits(platform::read_u32(crate::platform::rel(DATA_80B2C9E0) + face * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_forward_speed(f32::from_bits(crate::game::layouts::AgTblData80b2c9e0::at(crate::platform::rel(DATA_80B2C9E0)).item_0((face) as usize)));
 }
 
 /// Escape frame step: restores the cached speed and lands the pitch.
@@ -573,10 +573,10 @@ pub unsafe fn da_en_crow_execute_state_swoop(this: usize) {
     }
 
     // 3. velocity from the two phases.
-    let theta = (phase >> 12) as u16 as f32 * read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x94);
+    let theta = (phase >> 12) as u16 as f32 * crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_94_f32();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).forward_speed() * w141_cos16(theta));
     let lateral = read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0xB0 + 4 * idx);
-    let theta2 = (orbit >> 12) as u16 as f32 * read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x94);
+    let theta2 = (orbit >> 12) as u16 as f32 * crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_94_f32();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(-lateral * w141_sin16(theta2));
 
     // 4. ride the translated stage on x.
@@ -586,7 +586,7 @@ pub unsafe fn da_en_crow_execute_state_swoop(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).pos().x() + (gy - refh));
 
     // 5. face the motion direction.
-    let kv = platform::read_u8(DAT_8042C1A0 + side) as i8 as i32 as f32;
+    let kv = crate::game::layouts::AgTblDat8042c1a0::at(DAT_8042C1A0).item_0_u8((side) as usize) as i8 as i32 as f32;
     let ang = w141_angle16(
         -crate::game::layouts::DBaseActor::at(this as usize).speed().y() as f64,
         (crate::game::layouts::DBaseActor::at(this as usize).speed().x() * kv) as f64,
@@ -600,7 +600,7 @@ pub unsafe fn da_en_crow_execute_state_swoop(this: usize) {
     ) as usize;
     let player_body = DBaseActor::at(player as usize);
     let px = player_body.pos().x();
-    let window = read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0xF0);
+    let window = crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_f0_f32();
     if side == 0 {
         if crate::game::layouts::DBaseActor::at(this as usize).pos().x() > px + window {
             crate::game::enemies::switch_state(this, crate::platform::rel(MSG_80B710F0) as usize);
@@ -653,8 +653,8 @@ pub unsafe fn da_en_crow_execute_state_loop(this: usize) {
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
 
     // 1. speed toward the side target.
-    let target = read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x30 + 4 * side);
-    let step = read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x90);
+    let target = crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).item_30_f32((side) as usize);
+    let step = crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_90_f32();
     let _ = w142_step_f32(target as f64, step as f64, (this + DBaseActor::OFFSET_FORWARD_SPEED) as u32);
 
     // 2. phase and yaw.
@@ -671,9 +671,9 @@ pub unsafe fn da_en_crow_execute_state_loop(this: usize) {
     }
 
     // 3. velocity and the translated stage.
-    let theta = hi as u16 as f32 * read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x94);
+    let theta = hi as u16 as f32 * crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_94_f32();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).forward_speed() * w141_cos16(theta));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x98) * w141_sin16(theta));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_98_f32() * w141_sin16(theta));
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     let gy = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x38);
     let refh = read_f32(platform::read_u32(DAT_80429DD0) as usize + 0x8FE_A8);
@@ -689,7 +689,7 @@ pub unsafe fn da_en_crow_execute_state_loop(this: usize) {
         let mut probe = crate::platform::GuestLocal::new( [0f32; 3]);
         if player != 0 {
             call2(D_BASE_ACTOR_GET_CENTER_POS, probe.as_mut_ptr() as u32, player as u32);
-            if probe[1] + read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x9C) <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
+            if probe[1] + crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_9c_f32() <= crate::game::layouts::DBaseActor::at(this as usize).pos().y() {
                 hit = true;
             }
         }
@@ -748,9 +748,9 @@ pub unsafe fn da_en_crow_execute_state_escape2(this: usize) {
     crate::game::layouts::DaEnCrow::at(this as usize).set_unk_5bc(phase);
     let hi = (phase >> 12) as u16;
 
-    let theta = hi as f32 * read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x94);
+    let theta = hi as f32 * crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_94_f32();
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::DBaseActor::at(this as usize).forward_speed() * w141_cos16(theta));
-    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(TABLE_80B2C9B0) + 0x98) * w141_sin16(theta));
+    crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(crate::game::layouts::AgTblTable80b2c9b0::at(crate::platform::rel(TABLE_80B2C9B0)).word_98_f32() * w141_sin16(theta));
 
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
     let gy = read_f32(platform::read_u32(DAT_80429E00) as usize + 0x38);

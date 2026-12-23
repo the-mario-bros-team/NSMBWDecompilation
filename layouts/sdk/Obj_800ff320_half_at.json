@@ -1,0 +1,26 @@
+{
+  "name": "Obj_800ff320_half_at",
+  "base": null,
+  "size": 18,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    }
+  ]
+}

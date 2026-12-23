@@ -1,0 +1,56 @@
+{
+  "name": "RecDBgCalcScrollScene",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 589448,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fe88",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589448,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8fe88_u32",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 589452,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_8fe8c",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589452,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_8fe8c_u32",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 589840,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90010",
+      "evidence": "accessed as f32 in bg.rs"
+    },
+    {
+      "offset": 589996,
+      "size": 4,
+      "type": "u32",
+      "name": "auto_scroll_x",
+      "evidence": "accessed as u32 in bg.rs"
+    },
+    {
+      "offset": 590000,
+      "size": 4,
+      "type": "u32",
+      "name": "auto_scroll_y",
+      "evidence": "accessed as u32 in bg.rs"
+    }
+  ]
+}

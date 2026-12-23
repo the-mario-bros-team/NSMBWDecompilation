@@ -7,6 +7,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B4D170, Tbl80B4D190, Tbl80B4D198};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
@@ -676,7 +677,7 @@ pub unsafe fn icicle_build_model_and_clips_80a7e3b0(actor: usize) {
     let body_clip = call2(
         RES_FILE_GET_RES_MDL,
         (actor + 0x544) as u32,
-        platform::read_u32(rel(PTR_TURARA_RAKKA_BODY_80B4D170) + variant * 4),
+        Tbl80B4D170::at(rel(PTR_TURARA_RAKKA_BODY_80B4D170)).arr_0(variant),
     ) as usize;
     let mut body_slot = GuestLocal::new([body_clip as u32]);
     call6(
@@ -693,7 +694,7 @@ pub unsafe fn icicle_build_model_and_clips_80a7e3b0(actor: usize) {
     let anim_clip = call2(
         RES_FILE_GET_RES_ANM_CHR,
         (actor + 0x544) as u32,
-        platform::read_u32(rel(PTR_TURARA_RAKKA_ANIM_80B4D190) + variant * 4),
+        Tbl80B4D190::at(rel(PTR_TURARA_RAKKA_ANIM_80B4D190)).arr_0(variant),
     ) as usize;
     let mut first_slot = GuestLocal::new([body_clip as u32]);
     let mut second_slot = GuestLocal::new([anim_clip as u32]);
@@ -723,7 +724,7 @@ pub unsafe fn icicle_build_model_and_clips_80a7e3b0(actor: usize) {
     let damage_clip = call2(
         RES_FILE_GET_RES_ANM_TEX_SRT,
         (actor + 0x544) as u32,
-        platform::read_u32(rel(PTR_TURARA_RAKKA_DAMAGE_80B4D198) + variant * 4),
+        Tbl80B4D198::at(rel(PTR_TURARA_RAKKA_DAMAGE_80B4D198)).arr_0(variant),
     ) as usize;
     let mut first_slot = GuestLocal::new([body_clip as u32]);
     let mut second_slot = GuestLocal::new([damage_clip as u32]);

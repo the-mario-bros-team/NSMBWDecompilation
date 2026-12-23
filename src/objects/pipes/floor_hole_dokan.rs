@@ -103,7 +103,7 @@ pub unsafe fn execute_state_move_80683200(this: usize) {
     if DaFloorHoleDokan::at(this).unk_aa8() != 0 {
         let neutral = platform::read_f32(crate::platform::rel(0x807C_9758)); // 0.0
         for i in 0..4usize {
-            let value = platform::read_f32(this + DaFloorHoleDokan::OFFSET_UNK_ABC + i * 4);
+            let value = crate::game::layouts::DBaseActor::at(this).arr_abc(i);
             // observed: `fc1f0000` compares against the `f31` copy of 0.0.
             if value != neutral {
                 let player = abi_call1!(0x8005_F900, i as u32) as usize;
@@ -155,12 +155,12 @@ pub unsafe fn load_floor_hole_model_80682900(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        platform::read_u32(crate::platform::rel(0x807E_D188) + variant * 4),
-        platform::read_u32(crate::platform::rel(0x807E_D1D8) + variant * 4)
+        crate::game::layouts::Rel807ED188Record::at(crate::platform::rel(0x807E_D188)).entry(variant),
+        crate::game::layouts::Rel807ED1D8Record::at(crate::platform::rel(0x807E_D1D8)).entry(variant)
     );
     DaFloorHoleDokan::at(actor).set_unk_9d8(resource);
 
-    let pane = platform::read_u32(crate::platform::rel(0x807E_D1E0) + variant * 4);
+    let pane = crate::game::layouts::Rel807ED1E0Record::at(crate::platform::rel(0x807E_D1E0)).entry(variant);
     let model = abi_call2!(0x8023_9E30, actor + DaFloorHoleDokan::OFFSET_UNK_9D8, pane);
     let mut binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
@@ -812,7 +812,7 @@ pub unsafe fn rebuild_floor_hole_offsets_80682f40(this: usize) {
             if DActor::at(this).facing() == 0 {
                 value = -value;
             }
-            platform::write_f32(this + DaFloorHoleDokan::OFFSET_UNK_ABC + index * 4, value * half);
+            crate::game::layouts::DaFloorHoleDokan::at(this).set_arr_abc(index, value * half);
             DaFloorHoleDokan::at(this).set_unk_aa8(1);
         }
     }

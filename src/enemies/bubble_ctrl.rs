@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{BubbleAccessor, DaEnBubbleCtrl, FBase};
@@ -173,7 +174,7 @@ pub unsafe fn bubble_ctrl_bind_model_and_seed_emitter_80a2fd40(this: usize) -> u
 
     let sentinel = read_f32(crate::platform::rel(SENTINEL));
     for index in 0..12 {
-        write_f32(this + DaEnBubbleCtrl::OFFSET_EMITTER_BLOCK + index * 4, sentinel);
+        crate::game::layouts::DaEnBubbleCtrl::at(this).set_emitter_block_at_f32(index, sentinel);
     }
 
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, bubble.model_holder_addr());
@@ -243,7 +244,7 @@ pub unsafe fn bubble_ctrl_call_holder_vslot10_if_handle_differs_80a30ce0(this: u
     if bubble.scene_handle() != owner {
         let vtable = platform::read_u32(bubble.holder_addr() as usize) as usize;
         call1(
-            platform::read_u32(vtable + 0x10) as usize,
+            platform::read_u32(vtable + vslot::M3D_SCN_LEAF_REMOVE) as usize,
             bubble.holder_addr(),
         );
     }

@@ -64,6 +64,8 @@
 //! so they keep the `# Original (untabled)` evidence block and their
 //! `fn_<address>` names. They have no ledger row and no generated adapter.
 
+use crate::game::layouts::{Obj80009bd0G, Obj8000afa0This};
+use crate::game::layouts::{Obj80007010ProjAddr, Obj80007010RectAddr, Obj80007010SAddr, Obj800086c0, Obj80008c50, Obj80008c50B, Obj80009400, Obj80009400B, Obj8000a3d0, Obj8000a3d0R17, Obj8000a3d0R18, Obj8000a3d0R20, Obj8000a3d0R21, Obj8000a3d0R3, Obj8000b530ColourPtr, Obj8000b530Pos, Obj8000ba70Pos, Obj8000c020Pos, Obj8000d930, Obj8000d930DiffIAddr, Obj8000d930MtxBAddr, Obj8000d930Ptr};
 use crate::game::layouts::{D2dMulti, DCourseSelectGuide, EGGResTIMG, LytPane, Nw4rG3dResMat, Obj80007010, Obj800077a0This, Obj80007860This, Obj80007bc0This, Obj800086c0This, Obj80008a70This, Obj80008c50G, Obj80009220This, Obj80009400G, Obj8000a0c0This, Obj8000a3d0This, Obj8000ab50This, Obj8000b530, Obj8000ba70, Obj8000c020, Obj8000d930This, Obj8000f300, Obj8000f320This, Obj8000f3e0, Obj8000f410This, Obj80012560, Obj80012560Second, Obj80012560Third, Obj800125c0, Obj800125c0Current, Obj80012780, Obj800127f0, Obj80012810, Obj80012830};
 use crate::platform::{self, read_u32, write_u32, read_u8, read_u16, read_f32, write_u8, write_u16, write_f32, call0, call1, call2, call3, call4, call5, call6, call7};
 
@@ -336,7 +338,7 @@ pub unsafe fn release_resource_8000f880(this: usize, flags: i32) -> u32 {
 pub unsafe fn store_object_if_refused_80012780(this: usize, object: u32) -> u32 {
     let obj80012780 = Obj80012780::at(this);
     let vtable = read_u32(object as usize) as usize;
-    let target = read_u32(vtable + 0x0C) as usize;
+    let target = read_u32(vtable + crate::game::vslot::S_STATE_ID_IS_NULL) as usize;
     let admitted = platform::call1(target, object);
     if admitted == 0 {
         obj80012780.set_unk_c(object);
@@ -1311,7 +1313,7 @@ pub unsafe fn set_point_and_pose_800077a0(
 /// medium - the extent, loop count and array tiling (`0x78`/`0x140`/`0x460`/
 /// `0x780` tile exactly to `0x10E0`) are literal; the pointer roles are
 /// inferred from the sibling `init_150_node_array` body.
-pub unsafe fn init_textures_and_nodes_80007bc0(
+pub unsafe fn init_nodes_and_scene_sub_objects_80007bc0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1366,12 +1368,12 @@ pub unsafe fn init_textures_and_nodes_80007bc0(
     }
     let mut i = 0usize;
     while i < 200 {
-        platform::write_f32(this + 0x780 + i * 12, 0.0);
-        platform::write_f32(this + 0x784 + i * 12, 0.0);
-        platform::write_f32(this + 0x788 + i * 12, 0.0);
-        platform::write_f32(this + 0x140 + i * 4, 0.0);
-        platform::write_f32(this + 0x460 + i * 4, 0.0);
-        platform::write_u8(this + 0x78 + i, 0);
+        Obj80007bc0This::at(this).set_unk_780_by_c(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_784_by_c(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_788_by_c(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_140_by_4(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_460_by_4(i, 0.0);
+        Obj80007bc0This::at(this).set_unk_78_by_1(i, 0);
         i += 1;
     }
     // observed 0x80007DB0..0x80007DC4: `lfs` of `1.0f` at 0x8042B0A4 into
@@ -1418,7 +1420,7 @@ pub unsafe fn init_textures_and_nodes_80007bc0(
 /// # Confidence
 /// medium - every store, loop bound and the colour word are literal; the
 /// pointer roles are inferred from the `d3d` node-array siblings.
-pub unsafe fn init_textures_and_nodes_80008a70(
+pub unsafe fn init_nodes_and_colour_arrays_80008a70(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1476,28 +1478,28 @@ pub unsafe fn init_textures_and_nodes_80008a70(
     let zero = 0.0f32;
     let mut i = 0usize;
     while i < 500 {
-        platform::write_f32(this + 0x3EEC + i * 12, zero);
-        platform::write_f32(this + 0x3EF0 + i * 12, zero);
-        platform::write_f32(this + 0x3EF4 + i * 12, zero);
-        platform::write_f32(this + 0x565C + i * 12, zero);
-        platform::write_f32(this + 0x5660 + i * 12, zero);
-        platform::write_f32(this + 0x5664 + i * 12, zero);
-        platform::write_f32(this + 0x2F4C + i * 4, zero);
-        platform::write_f32(this + 0x371C + i * 4, zero);
-        platform::write_u32(this + 0x277C + i * 4, 0);
-        platform::write_u32(this + 0x100C + i * 4, 0);
-        platform::write_u8(this + 0x17DC + i * 4, bytes[0]);
-        platform::write_u8(this + 0x17DD + i * 4, bytes[1]);
-        platform::write_u8(this + 0x17DE + i * 4, bytes[2]);
-        platform::write_u8(this + 0x17DF + i * 4, bytes[3]);
-        platform::write_u8(this + 0x1FAC + i * 4, bytes[0]);
-        platform::write_u8(this + 0x1FAD + i * 4, bytes[1]);
-        platform::write_u8(this + 0x1FAE + i * 4, bytes[2]);
-        platform::write_u8(this + 0x1FAF + i * 4, bytes[3]);
-        platform::write_u16(this + 0x6DCC + i * 2, 0);
-        platform::write_u16(this + 0x71B4 + i * 2, 0);
-        platform::write_f32(this + 0x6C + i * 8, zero);
-        platform::write_f32(this + 0x70 + i * 8, zero);
+        Obj80008a70This::at(this).set_unk_3eec_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_3ef0_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_3ef4_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_565c_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_5660_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_5664_by_c(i, zero);
+        Obj80008a70This::at(this).set_unk_2f4c_by_4(i, zero);
+        Obj80008a70This::at(this).set_unk_371c_by_4(i, zero);
+        Obj80008a70This::at(this).set_unk_277c_by_4(i, 0);
+        Obj80008a70This::at(this).set_unk_100c_by_4(i, 0);
+        Obj80008a70This::at(this).set_unk_17dc_by_1(i * 4, bytes[0]);
+        Obj80008a70This::at(this).set_unk_17dd_by_1(i * 4, bytes[1]);
+        Obj80008a70This::at(this).set_unk_17de_by_1(i * 4, bytes[2]);
+        Obj80008a70This::at(this).set_unk_17df_by_1(i * 4, bytes[3]);
+        Obj80008a70This::at(this).set_unk_1fac_by_1(i * 4, bytes[0]);
+        Obj80008a70This::at(this).set_unk_1fad_by_1(i * 4, bytes[1]);
+        Obj80008a70This::at(this).set_unk_1fae_by_1(i * 4, bytes[2]);
+        Obj80008a70This::at(this).set_unk_1faf_by_1(i * 4, bytes[3]);
+        Obj80008a70This::at(this).set_unk_6dcc_by_2(i, 0);
+        Obj80008a70This::at(this).set_unk_71b4_by_2(i, 0);
+        Obj80008a70This::at(this).set_unk_6c_by_8(i, zero);
+        Obj80008a70This::at(this).set_unk_70_by_8(i, zero);
         i += 1;
     }
     obj80008a70_this.set_unk_8(500);
@@ -1512,7 +1514,7 @@ pub unsafe fn init_textures_and_nodes_80008a70(
 ///   `0x800093F8`.
 /// - Table: none - no data word points at `0x80009220` (unreferenced `.text`
 ///   start; the preceding word is zero).
-/// - Observed: same descriptor/pose prologue as [`init_textures_and_nodes_80008a70`], then a
+/// - Observed: same descriptor/pose prologue as [`init_nodes_and_colour_arrays_80008a70`], then a
 ///   75-pass loop clearing two `Vec3` arrays (`+0x9CC`, `+0xD50`), two `f32`
 ///   arrays (`+0x774`, `+0x8A0`), two `u32` arrays (`+0x648`, `+0x2C4`), a
 ///   `u16` pair (`+0x10D4`, `+0x116A`) and an interleaved `f32` pair
@@ -1536,8 +1538,8 @@ pub unsafe fn init_textures_and_nodes_80008a70(
 ///
 /// # Confidence
 /// medium - the loop bound and every offset are literal; the pointer roles
-/// are inferred from [`init_textures_and_nodes_80008a70`].
-pub unsafe fn init_textures_and_nodes_80009220(
+/// are inferred from [`init_nodes_and_colour_arrays_80008a70`].
+pub unsafe fn init_nodes_and_colour_arrays_80009220(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1593,28 +1595,28 @@ pub unsafe fn init_textures_and_nodes_80009220(
     let zero = 0.0f32;
     let mut i = 0usize;
     while i < 75 {
-        platform::write_f32(this + 0x9CC + i * 12, zero);
-        platform::write_f32(this + 0x9D0 + i * 12, zero);
-        platform::write_f32(this + 0x9D4 + i * 12, zero);
-        platform::write_f32(this + 0xD50 + i * 12, zero);
-        platform::write_f32(this + 0xD54 + i * 12, zero);
-        platform::write_f32(this + 0xD58 + i * 12, zero);
-        platform::write_f32(this + 0x774 + i * 4, zero);
-        platform::write_f32(this + 0x8A0 + i * 4, zero);
-        platform::write_u32(this + 0x648 + i * 4, 0);
-        platform::write_u32(this + 0x2C4 + i * 4, 0);
-        platform::write_u8(this + 0x3F0 + i * 4, bytes[0]);
-        platform::write_u8(this + 0x3F1 + i * 4, bytes[1]);
-        platform::write_u8(this + 0x3F2 + i * 4, bytes[2]);
-        platform::write_u8(this + 0x3F3 + i * 4, bytes[3]);
-        platform::write_u8(this + 0x51C + i * 4, bytes[0]);
-        platform::write_u8(this + 0x51D + i * 4, bytes[1]);
-        platform::write_u8(this + 0x51E + i * 4, bytes[2]);
-        platform::write_u8(this + 0x51F + i * 4, bytes[3]);
-        platform::write_u16(this + 0x10D4 + i * 2, 0);
-        platform::write_u16(this + 0x116A + i * 2, 0);
-        platform::write_f32(this + 0x6C + i * 8, zero);
-        platform::write_f32(this + 0x70 + i * 8, zero);
+        Obj80009220This::at(this).set_unk_9cc_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_9d0_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_9d4_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_d50_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_d54_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_d58_by_c(i, zero);
+        Obj80009220This::at(this).set_unk_774_by_4(i, zero);
+        Obj80009220This::at(this).set_unk_8a0_by_4(i, zero);
+        Obj80009220This::at(this).set_unk_648_by_4(i, 0);
+        Obj80009220This::at(this).set_unk_2c4_by_4(i, 0);
+        Obj80009220This::at(this).set_unk_3f0_by_4(i, bytes[0]);
+        Obj80009220This::at(this).set_unk_3f1_by_4(i, bytes[1]);
+        Obj80009220This::at(this).set_unk_3f2_by_4(i, bytes[2]);
+        Obj80009220This::at(this).set_unk_3f3_by_4(i, bytes[3]);
+        Obj80009220This::at(this).set_unk_51c_by_4(i, bytes[0]);
+        Obj80009220This::at(this).set_unk_51d_by_4(i, bytes[1]);
+        Obj80009220This::at(this).set_unk_51e_by_4(i, bytes[2]);
+        Obj80009220This::at(this).set_unk_51f_by_4(i, bytes[3]);
+        Obj80009220This::at(this).set_unk_10d4_by_2(i, 0);
+        Obj80009220This::at(this).set_unk_116a_by_2(i, 0);
+        Obj80009220This::at(this).set_unk_6c_by_8(i, zero);
+        Obj80009220This::at(this).set_unk_70_by_8(i, zero);
         i += 1;
     }
     obj80009220_this.set_unk_8(75);
@@ -1654,7 +1656,7 @@ pub unsafe fn init_textures_and_nodes_80009220(
 /// # Confidence
 /// medium - the 12 + 4 unrolling, every offset and the stack argument slot
 /// are literal; the pointer roles follow the `d3d` siblings.
-pub unsafe fn init_five_tex_objs_8000a0c0(
+pub unsafe fn init_five_scene_sub_objects_8000a0c0(
     this: usize,
     point_a: usize,
     point_b: usize,
@@ -1703,13 +1705,13 @@ pub unsafe fn init_five_tex_objs_8000a0c0(
     let zero = 0.0f32;
     let mut i = 0usize;
     while i < 100 {
-        platform::write_f32(this + 0xB9C + i * 12, zero);
-        platform::write_f32(this + 0xBA0 + i * 12, zero);
-        platform::write_f32(this + 0xBA4 + i * 12, zero);
-        platform::write_f32(this + 0x55C + i * 4, zero);
-        platform::write_f32(this + 0x6EC + i * 4, zero);
-        platform::write_u32(this + 0x3CC + i * 4, 0);
-        platform::write_u8(this + 0x1114 + i, 0);
+        Obj8000a0c0This::at(this).set_unk_b9c_by_c(i, zero);
+        Obj8000a0c0This::at(this).set_unk_ba0_by_c(i, zero);
+        Obj8000a0c0This::at(this).set_unk_ba4_by_c(i, zero);
+        Obj8000a0c0This::at(this).set_unk_55c_by_4(i, zero);
+        Obj8000a0c0This::at(this).set_unk_6ec_by_4(i, zero);
+        Obj8000a0c0This::at(this).set_unk_3cc_by_4(i, 0);
+        Obj8000a0c0This::at(this).set_unk_1114_by_1(i, 0);
         i += 1;
     }
     obj8000a0c0_this.set_unk_a8(0);
@@ -1808,7 +1810,7 @@ pub unsafe fn copy_record_bytes_8000d500(out: usize, source: u32, name: u32, key
 /// # Confidence
 /// medium - every call, literal and FIFO word is observed; the GX state names
 /// and the visual meaning of the quads are not.
-pub unsafe fn draw_textured_quad_8000ab50(this: usize) {
+pub unsafe fn draw_four_textured_quads_8000ab50(this: usize) {
     let obj8000ab50_this = Obj8000ab50This::at(this);
     platform::call2(0x801C_74C0, (this + 8) as u32, 0);
     platform::call0(0x801C_4070);
@@ -1863,9 +1865,9 @@ pub unsafe fn draw_textured_quad_8000ab50(this: usize) {
     // Four quads: (x, y, z, attr0, attr1).  The attribute bytes come from
     // r31 = 0 and r0 = 1, set at 0x8000ACDC and 0x8000ADB4.
     let quad = |offset: usize| {
-        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset));
-        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset + 4));
-        platform::write_f32(0xCC00_8000, platform::read_f32(this + offset + 8));
+        platform::write_f32(0xCC00_8000, Obj8000ab50This::at(this).unk_0_by_1(offset));
+        platform::write_f32(0xCC00_8000, Obj8000ab50This::at(this).unk_4_by_1(offset));
+        platform::write_f32(0xCC00_8000, Obj8000ab50This::at(this).unk_8_by_1(offset));
     };
     quad(0x28);
     platform::write_u8(0xCC00_8000, 0);
@@ -2078,14 +2080,15 @@ pub unsafe fn draw_quads_800086c0(this: usize) {
             platform::fmuls(0.1_f32 as f64, (i & 7) as f64) as f64,
         );
         let tri = this + 0x580 + i * 12;
-        let f3 = platform::read_f32(tri + 8);
-        let f2raw = platform::read_f32(this + 0xD0 + i * 4);
+        let tri_view = Obj800086c0::at(tri);
+        let f3 = tri_view.unk_8();
+        let f2raw = Obj800086c0This::at(this).unk_d0_by_4(i);
         let f2 = platform::fmuls(
             platform::fmuls(scale as f64, f3 as f64) as f64,
             f2raw as f64,
         );
-        let f1v = platform::read_f32(tri);
-        let f0v = platform::read_f32(tri + 4);
+        let f1v = tri_view.unk_0();
+        let f0v = tri_view.unk_4();
         let f28 = platform::fadds(f1v as f64, f2 as f64);
         let f27 = platform::fsubs(f1v as f64, f2 as f64);
         let f26 = platform::fadds(f0v as f64, f2 as f64);
@@ -2188,10 +2191,10 @@ pub unsafe fn draw_twenty_quads_8000afa0(this: usize) {
     platform::call1(0x801C_9A60, 0);
     let mut i = 0usize;
     while i < 20 {
-        let f2 = platform::read_f32(this + 0x188 + i * 12);
-        let f1v = platform::read_f32(this + 0x278 + i * 4);
-        let f0v = platform::read_f32(this + 0x18C + i * 12);
-        let slot = platform::read_u8(this + 0x2DC + i) as usize * 32;
+        let f2 = Obj8000afa0This::at(this).unk_188_by_c(i);
+        let f1v = Obj8000afa0This::at(this).unk_278_by_4(i);
+        let f0v = Obj8000afa0This::at(this).unk_18c_by_c(i);
+        let slot = Obj8000afa0This::at(this).unk_2dc_by_1(i) as usize * 32;
         platform::call2(0x801C_74C0, (this + slot + 8) as u32, 0);
         let f31 = platform::fadds(f2 as f64, f1v as f64);
         let f30 = platform::fsubs(f2 as f64, f1v as f64);
@@ -2199,12 +2202,12 @@ pub unsafe fn draw_twenty_quads_8000afa0(this: usize) {
         let f28 = platform::fsubs(f0v as f64, f1v as f64);
         platform::write_u32(
             at(0x0C) as usize,
-            platform::read_u32(this + 0x2F0 + i * 4),
+            Obj8000afa0This::at(this).unk_2f0_by_4(i),
         );
         platform::call2(0x801C_8430, 1, at(0x0C));
         platform::write_u32(
             at(0x08) as usize,
-            platform::read_u32(this + 0x340 + i * 4),
+            Obj8000afa0This::at(this).unk_340_by_4(i),
         );
         platform::call2(0x801C_8430, 2, at(0x08));
         platform::call3(0x801C_5570, 128, 0, 4);
@@ -2327,7 +2330,7 @@ unsafe fn p70_cos(angle: f32) -> f32 {
 /// # Confidence
 /// medium - every call, stride, offset and literal is observed; the visual
 /// meaning of the band and the roles of the attribute words are inferred from
-/// the sibling `init_textures_and_nodes_80008a70`/`init_textures_and_nodes_80009220` bodies.
+/// the sibling `init_nodes_and_colour_arrays_80008a70`/`init_nodes_and_colour_arrays_80009220` bodies.
 pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
     // `bl 0x802DCD40` only saves registers (`_savegpr_N`): r3 is still `this`.
     let g = this;
@@ -2358,7 +2361,7 @@ pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
     let count = g_view.unk_8() as usize;
     let mut i = 0usize;
     while i < count {
-        if platform::read_u8(g + 0x17DF + i * 4) != 0 {
+        if Obj80008c50G::at(g).unk_17df_by_4(i) != 0 {
             match i % 3 {
                  0 => { platform::call4(0x801C_8790, 0, 0, 0, 4); }
                  1 => { platform::call4(0x801C_8790, 0, 0, 1, 4); }
@@ -2366,34 +2369,35 @@ pub unsafe fn draw_rotated_quads_80008c50(this: usize) {
             }
             let a = g + 0x3EEC + i * 12;
             let b = g + 0x565C + i * 12;
+            let b_view = Obj80008c50B::at(b);
             let z = platform::fadds(
-                platform::read_f32(a + 8) as f64,
-                platform::read_f32(b + 8) as f64,
+                Obj80008c50::at(a).unk_8() as f64,
+                b_view.unk_8() as f64,
             );
             let y = platform::fadds(
-                platform::read_f32(a + 4) as f64,
-                platform::read_f32(b + 4) as f64,
+                Obj80008c50::at(a).unk_4() as f64,
+                b_view.unk_4() as f64,
             );
             let x = platform::fadds(
-                platform::read_f32(a) as f64,
-                platform::read_f32(b) as f64,
+                Obj80008c50::at(a).unk_0() as f64,
+                b_view.unk_0() as f64,
             );
-            let radius = platform::read_f32(g + 0x6C + i * 8);
+            let radius = Obj80008c50G::at(g).unk_6c_by_8(i);
             platform::write_u32(
                 at(0x1C) as usize,
-                platform::read_u32(g + 0x17DC + i * 4),
+                Obj80008c50G::at(g).unk_17dc_by_4(i),
             );
             platform::call2(0x801C_8430, 1, at(0x1C));
             platform::write_u32(
                 at(0x18) as usize,
-                platform::read_u32(g + 0x1FAC + i * 4),
+                Obj80008c50G::at(g).unk_1fac_by_4(i),
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
             platform::write_f32(at(0x28) as usize, x);
             platform::write_f32(at(0x2C) as usize, y);
             platform::write_f32(at(0x30) as usize, z);
-            let raw = platform::read_u16(g + 0x71B4 + i * 2);
+            let raw = Obj80008c50G::at(g).unk_71b4_by_2(i);
             let angle = |a: u16| platform::fmuls(a as f64, 1.0 / 256.0);
             let s0 = platform::fmuls(radius as f64, p70_sin(angle(raw)) as f64);
             let c0 = platform::fmuls(radius as f64, p70_cos(angle(raw)) as f64);
@@ -2500,7 +2504,7 @@ unsafe fn p70_gx_state_block(blend: u32) {
 ///
 /// # Confidence
 /// medium - every call, stride and offset is observed; the 75-entry bound comes
-/// from the sibling `init_textures_and_nodes_80009220` and is read from `g+8` here.
+/// from the sibling `init_nodes_and_colour_arrays_80009220` and is read from `g+8` here.
 pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     // `0x802DCD40` is `_savegpr_14`, not a getter: it preserves `r3`.
     let g = this;
@@ -2531,7 +2535,7 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
     let count = g_view.unk_8() as usize;
     let mut i = 0usize;
     while i < count {
-        if platform::read_u8(g + 0x3F3 + i * 4) != 0 {
+        if Obj80009400G::at(g).unk_3f3_by_4(i) != 0 {
             match i % 3 {
                  0 => { platform::call4(0x801C_8790, 0, 0, 0, 4); }
                  1 => { platform::call4(0x801C_8790, 0, 0, 1, 4); }
@@ -2539,37 +2543,38 @@ pub unsafe fn draw_rotated_quads_80009400(this: usize) {
             }
             let a = g + 0x9CC + i * 12;
             let b = g + 0xD50 + i * 12;
+            let b_view = Obj80009400B::at(b);
             let z = platform::fadds(
-                platform::read_f32(a + 8) as f64,
-                platform::read_f32(b + 8) as f64,
+                Obj80009400::at(a).unk_8() as f64,
+                b_view.unk_8() as f64,
             );
             let y = platform::fadds(
-                platform::read_f32(a + 4) as f64,
-                platform::read_f32(b + 4) as f64,
+                Obj80009400::at(a).unk_4() as f64,
+                b_view.unk_4() as f64,
             );
             let x = platform::fadds(
-                platform::read_f32(a) as f64,
-                platform::read_f32(b) as f64,
+                Obj80009400::at(a).unk_0() as f64,
+                b_view.unk_0() as f64,
             );
             let radius = platform::fadds(
-                platform::read_f32(g + 0x6C + i * 8) as f64,
-                platform::read_f32(g + 0x70 + i * 8) as f64,
+                Obj80009400G::at(g).unk_6c_by_8(i) as f64,
+                Obj80009400G::at(g).unk_70_by_8(i) as f64,
             );
             platform::write_u32(
                 at(0x1C) as usize,
-                platform::read_u32(g + 0x3F0 + i * 4),
+                Obj80009400G::at(g).unk_3f0_by_4(i),
             );
             platform::call2(0x801C_8430, 1, at(0x1C));
             platform::write_u32(
                 at(0x18) as usize,
-                platform::read_u32(g + 0x51C + i * 4),
+                Obj80009400G::at(g).unk_51c_by_4(i),
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
             platform::write_f32(at(0x28) as usize, x);
             platform::write_f32(at(0x2C) as usize, y);
             platform::write_f32(at(0x30) as usize, z);
-            let raw = platform::read_u16(g + 0x116A + i * 2);
+            let raw = Obj80009400G::at(g).unk_116a_by_2(i);
             let angle = |a: u16| platform::fmuls(a as f64, 1.0 / 256.0);
             let s0 = platform::fmuls(radius as f64, p70_sin(angle(raw)) as f64);
             let c0 = platform::fmuls(radius as f64, p70_cos(angle(raw)) as f64);
@@ -2675,21 +2680,21 @@ pub unsafe fn draw_rotated_quads_80009bd0(this: usize) {
     platform::call1(0x801C_9A60, 0);
     let mut i = 0usize;
     while i < 500 {
-        if platform::read_u8(g + 0x273B + i * 4) != 0
-            && platform::read_u32(g + 0x36D8 + i * 4) != 0
+        if Obj80009bd0G::at(g).unk_273b_by_4(i) != 0
+            && Obj80009bd0G::at(g).unk_36d8_by_4(i) != 0
         {
-            let x = platform::read_f32(g + 0x4678 + i * 12);
-            let y = platform::read_f32(g + 0x467C + i * 12);
-            let rx = platform::read_f32(g + 0x0FC8 + i * 8);
-            let ry = platform::read_f32(g + 0x0FCC + i * 8);
+            let x = Obj80009bd0G::at(g).unk_4678_by_c(i);
+            let y = Obj80009bd0G::at(g).unk_467c_by_c(i);
+            let rx = Obj80009bd0G::at(g).unk_fc8_by_8(i);
+            let ry = Obj80009bd0G::at(g).unk_fcc_by_8(i);
             platform::write_u32(
                 at(0x1C) as usize,
-                platform::read_u32(g + 0x2738 + i * 4),
+                Obj80009bd0G::at(g).unk_2738_by_4(i),
             );
             platform::call2(0x801C_8430, 1, at(0x1C));
             platform::write_u32(
                 at(0x18) as usize,
-                platform::read_u32(g + 0x2F08 + i * 4),
+                Obj80009bd0G::at(g).unk_2f08_by_4(i),
             );
             platform::call2(0x801C_8430, 2, at(0x18));
             platform::call1(0x801C_9A60, 0);
@@ -2770,7 +2775,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
         return 0;
     }
     let vtable = d_course_select_guide.unk_10();
-    let method = platform::read_u32(vtable as usize + 0x14);
+    let method = platform::read_u32(vtable as usize + crate::game::vslot::LYT_BASE_BUILD);
     platform::call3(
         method as usize,
         (this + 8) as u32,
@@ -2818,7 +2823,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
     );
     d_course_select_guide.set_unk_14(2);
     for pointer in [0x380usize, 0x394] {
-        let object = platform::read_u32(this + pointer);
+        let object = DCourseSelectGuide::at(this).unk_0_by_1(pointer);
         let flags = LytPane::at(object as usize).flags_bb();
         LytPane::at(object as usize).set_flags_bb((flags & 0xFE) | 1);
     }
@@ -2851,7 +2856,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
         0x43Fusize, 0x440, 0x442, 0x443, 0x444, 0x446, 0x447, 0x448, 0x449, 0x44A, 0x44B, 0x44C,
         0x44D, 0x44E,
     ] {
-        platform::write_u8(this + offset, 0);
+        DCourseSelectGuide::at(this).set_unk_0_by_1_u8(offset, 0);
     }
     d_course_select_guide.set_unk_424(0);
     d_course_select_guide.set_unk_428(0);
@@ -2862,7 +2867,7 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
     platform::call3(0x800C_93D0, (this + 8) as u32, 8, 0);
     platform::call1(0x800C_9560, (this + 8) as u32);
     let vtable2 = d_course_select_guide.unk_10();
-    let method = platform::read_u32(vtable2 as usize + 0x10);
+    let method = platform::read_u32(vtable2 as usize + crate::game::vslot::LYT_BASE_COPY_TRANSLATED_MATRIX);
     platform::call1(method as usize, (this + 8) as u32);
     platform::call1(0x8001_0690, this as u32);
     platform::call3(0x800C_93D0, (this + 8) as u32, 0x15, 0);
@@ -2870,14 +2875,14 @@ pub unsafe fn init_course_select_layout_80010290(this: usize) -> u32 {
     platform::call3(0x800C_93D0, (this + 8) as u32, 1, 0);
     platform::call3(0x800C_93D0, (this + 8) as u32, 2, 0);
     platform::call1(0x800C_9560, (this + 8) as u32);
-    let method = platform::read_u32(vtable as usize + 0x10);
+    let method = platform::read_u32(vtable as usize + crate::game::vslot::LYT_BASE_COPY_TRANSLATED_MATRIX);
     platform::call1(method as usize, (this + 8) as u32);
     let mut vector = crate::platform::GuestLocal::new([0u32; 2]);
     platform::call1(0x800B_50F0, vector.as_mut_ptr() as u32);
     let fx = platform::read_f32(vector.as_ptr() as usize);
     let fy = platform::read_f32(vector.as_ptr() as usize + 4);
     for pointer in [0x398usize, 0x39C, 0x3A0] {
-        let object = platform::read_u32(this + pointer) as usize;
+        let object = DCourseSelectGuide::at(this).unk_0_by_1(pointer) as usize;
         LytPane::at(object as usize).scale().set_x(fx);
         LytPane::at(object as usize).scale().set_y(fy);
     }
@@ -2978,13 +2983,13 @@ pub unsafe fn draw_counted_quads_8000b530(this: usize) {
         return;
     }
     let emit = |pos: usize, colour_ptr: usize, u1: i32, slot2: u16, u2: i32, v: u16| {
-        platform::write_f32(0xCC00_8000, platform::read_f32(pos));
-        platform::write_f32(0xCC00_8000, platform::read_f32(pos + 4));
-        platform::write_f32(0xCC00_8000, platform::read_f32(pos + 8));
-        platform::write_u8(0xCC00_8000, platform::read_u8(colour_ptr));
-        platform::write_u8(0xCC00_8000, platform::read_u8(colour_ptr + 1));
-        platform::write_u8(0xCC00_8000, platform::read_u8(colour_ptr + 2));
-        platform::write_u8(0xCC00_8000, platform::read_u8(colour_ptr + 3));
+        platform::write_f32(0xCC00_8000, Obj8000b530Pos::at(pos).unk_0());
+        platform::write_f32(0xCC00_8000, Obj8000b530Pos::at(pos).unk_4());
+        platform::write_f32(0xCC00_8000, Obj8000b530Pos::at(pos).unk_8());
+        platform::write_u8(0xCC00_8000, Obj8000b530ColourPtr::at(colour_ptr).unk_0());
+        platform::write_u8(0xCC00_8000, Obj8000b530ColourPtr::at(colour_ptr).unk_1());
+        platform::write_u8(0xCC00_8000, Obj8000b530ColourPtr::at(colour_ptr).unk_2());
+        platform::write_u8(0xCC00_8000, Obj8000b530ColourPtr::at(colour_ptr).unk_3());
         platform::write_u16(0xCC00_8000, u1 as u16);
         platform::write_u16(0xCC00_8000, slot2);
         platform::write_u16(0xCC00_8000, u2 as u16);
@@ -3101,12 +3106,12 @@ pub unsafe fn draw_pair_quads_8000ba70(this: usize) {
         return;
     }
     let emit = |pos: usize, y_shift: f32, rgba: [u8; 4], u1: i32, v1: i32, u2: i32, v2: i32| {
-        platform::write_f32(0xCC00_8000, platform::read_f32(pos));
+        platform::write_f32(0xCC00_8000, Obj8000ba70Pos::at(pos).unk_0());
         platform::write_f32(
             0xCC00_8000,
-            platform::fsubs(platform::read_f32(pos + 4) as f64, y_shift as f64),
+            platform::fsubs(Obj8000ba70Pos::at(pos).unk_4() as f64, y_shift as f64),
         );
-        platform::write_f32(0xCC00_8000, platform::read_f32(pos + 8));
+        platform::write_f32(0xCC00_8000, Obj8000ba70Pos::at(pos).unk_8());
         for byte in rgba {
             platform::write_u8(0xCC00_8000, byte);
         }
@@ -3229,12 +3234,12 @@ pub unsafe fn draw_pair_quads_8000c020(this: usize) {
         return;
     }
     let emit = |pos: usize, y_shift: f32, rgba: [u8; 4], u1: i32, v1: i32, u2: i32, v2: i32| {
-        platform::write_f32(0xCC00_8000, platform::read_f32(pos));
+        platform::write_f32(0xCC00_8000, Obj8000c020Pos::at(pos).unk_0());
         platform::write_f32(
             0xCC00_8000,
-            platform::fsubs(platform::read_f32(pos + 4) as f64, y_shift as f64),
+            platform::fsubs(Obj8000c020Pos::at(pos).unk_4() as f64, y_shift as f64),
         );
-        platform::write_f32(0xCC00_8000, platform::read_f32(pos + 8));
+        platform::write_f32(0xCC00_8000, Obj8000c020Pos::at(pos).unk_8());
         for byte in rgba {
             platform::write_u8(0xCC00_8000, byte);
         }
@@ -3363,10 +3368,7 @@ pub unsafe fn copy_translated_matrix_80006eb0(this: u32) -> u32 {
     );
     let mut word = 0;
     while word < 12 {
-        platform::write_u32(
-            this as usize + 0x34 + word * 4,
-            platform::read_u32(matrix.as_ptr() as usize + word * 4),
-        );
+        D2dMulti::at(this as usize).set_unk_34_by_4(word, platform::read_u32(matrix.as_ptr() as usize + word * 4));
         word += 1;
     }
     platform::call1(0x8000_6FA0, this)
@@ -3535,23 +3537,25 @@ pub unsafe fn set_ortho_projection_80007010(this: u32) {
     let f28 = platform::fsubs(f64::from_bits(0x4330_0000_0000_0000 | (w_u16 as u64)), bias);
 
     let rect_addr = rect.as_ptr() as usize;
+    let rect_addr_view = Obj80007010RectAddr::at(rect_addr);
     let f3 = if is_wide {
-        let t = platform::fmuls(f29 as f64, platform::read_f32(rect_addr) as f64);
+        let t = platform::fmuls(f29 as f64, rect_addr_view.unk_0() as f64);
         (t as f64 / f28 as f64) as f32
     } else {
-        platform::read_f32(rect_addr)
+        rect_addr_view.unk_0()
     };
     let f4 = if is_wide {
-        let t = platform::fmuls(f29 as f64, platform::read_f32(rect_addr + 8) as f64);
+        let t = platform::fmuls(f29 as f64, rect_addr_view.unk_8() as f64);
         (t as f64 / f28 as f64) as f32
     } else {
-        platform::read_f32(rect_addr + 8)
+        rect_addr_view.unk_8()
     };
 
     let proj_addr = proj.as_mut_ptr() as usize;
-    write_u32(proj_addr, 0);
-    let f1 = platform::read_f32(rect_addr + 4);
-    let f2 = platform::read_f32(rect_addr + 12);
+    let proj_addr_view = Obj80007010ProjAddr::at(proj_addr);
+    proj_addr_view.set_unk_0(0);
+    let f1 = rect_addr_view.unk_4();
+    let f2 = rect_addr_view.unk_c();
     let set_ortho = crate::platform::guest_fn!(
         0x802C_6AE0,
         fn(u32, f32, f32, f32, f32, f32, f32)
@@ -3561,9 +3565,9 @@ pub unsafe fn set_ortho_projection_80007010(this: u32) {
     if is_wide {
         let sx = (f28 as f64 / f29 as f64) as f32;
         let one = platform::read_f32(0x8042_B088);
-        platform::write_f32(proj_addr + 0x2C, one);
-        platform::write_f32(proj_addr + 0x30, one);
-        platform::write_f32(proj_addr + 0x28, sx);
+        proj_addr_view.set_unk_2c(one);
+        proj_addr_view.set_unk_30(one);
+        proj_addr_view.set_unk_28(sx);
     }
 
     platform::call1(0x802D_0F40, proj_addr as u32);
@@ -3571,6 +3575,7 @@ pub unsafe fn set_ortho_projection_80007010(this: u32) {
     if obj80007010.unk_a0() != 0 {
         let mut scissor = crate::platform::GuestLocal::at_frame_unwritten(0x08, [0u32; 4]);
         let s_addr = scissor.as_mut_ptr() as usize;
+        let s_addr_view = Obj80007010SAddr::at(s_addr);
         platform::call4(
             0x801C_9CD0,
             (s_addr + 0x0C) as u32,
@@ -3586,7 +3591,7 @@ pub unsafe fn set_ortho_projection_80007010(this: u32) {
         platform::call4(0x801C_9C60, r3, r31, r30, r29);
 
         let vtable = obj80007010.unk_10();
-        let slot = read_u32(vtable as usize + 0x34);
+        let slot = read_u32(vtable as usize + crate::game::vslot::NW4R_LYT_LAYOUT_FORWARD_TO_ROOT_VSLOT14);
         platform::call2(
             slot as usize,
             this.wrapping_add(0x10),
@@ -3595,14 +3600,14 @@ pub unsafe fn set_ortho_projection_80007010(this: u32) {
 
         platform::call4(
             0x801C_9C60,
-            read_u32(s_addr + 0x0C),
-            read_u32(s_addr + 0x08),
-            read_u32(s_addr + 0x04),
-            read_u32(s_addr),
+            s_addr_view.unk_c(),
+            s_addr_view.unk_8(),
+            s_addr_view.unk_4(),
+            s_addr_view.unk_0(),
         );
     } else {
         let vtable = obj80007010.unk_10();
-        let slot = read_u32(vtable as usize + 0x34);
+        let slot = read_u32(vtable as usize + crate::game::vslot::NW4R_LYT_LAYOUT_FORWARD_TO_ROOT_VSLOT14);
         platform::call2(
             slot as usize,
             this.wrapping_add(0x10),
@@ -3696,13 +3701,14 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
     let mut cam_ptr = crate::platform::GuestLocal::at_frame(0x24, get_cam());
     let mut mtx_b = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0u32; 12]);
     let mtx_b_addr = mtx_b.as_mut_ptr() as usize;
+    let mtx_b_addr_view = Obj8000a3d0::at(mtx_b_addr);
     platform::call2(0x8025_40B0, cam_ptr.as_mut_ptr() as u32, mtx_b_addr as u32);
     platform::call2(0x801C_07A0, mtx_b_addr as u32, mtx_b_addr as u32);
 
     let zero_f = platform::read_f32(0x8042_B0A0);
-    platform::write_f32(mtx_b_addr + 0x0C, zero_f);
-    platform::write_f32(mtx_b_addr + 0x1C, zero_f);
-    platform::write_f32(mtx_b_addr + 0x2C, zero_f);
+    mtx_b_addr_view.set_unk_c(zero_f);
+    mtx_b_addr_view.set_unk_1c(zero_f);
+    mtx_b_addr_view.set_unk_2c(zero_f);
 
     let mut mtx_a = crate::platform::GuestLocal::at_frame_unwritten(0x28, [0u32; 12]);
     let mtx_a_addr = mtx_a.as_mut_ptr() as usize;
@@ -3730,12 +3736,12 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
 
     while r16 < 100 {
         let mode = obj8000a3d0_this.unk_a8();
-        let f29 = platform::read_f32(r20 as usize + 0xAC);
+        let f29 = Obj8000a3d0R20::at(r20 as usize).unk_ac();
         let (r3, f28) = if mode == 0 {
-            let f0 = platform::read_f32(r18 as usize + 0xA0C);
+            let f0 = Obj8000a3d0R18::at(r18 as usize).unk_a0c();
             let base = read_u32(0x8042_9DD0);
             let f1 = f0.abs();
-            let h = platform::read_f32(r20 as usize + 0xB0);
+            let h = Obj8000a3d0R20::at(r20 as usize).unk_b0();
             let entry = base
                 .wrapping_add(0x9_0000)
                 .wrapping_add(r19)
@@ -3743,7 +3749,7 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
             (entry, platform::fmuls(h as f64, f1 as f64))
         } else if mode != 2 {
             let base = read_u32(0x8042_9DD0);
-            let h = platform::read_f32(r20 as usize + 0xB0);
+            let h = Obj8000a3d0R20::at(r20 as usize).unk_b0();
             let entry = base
                 .wrapping_add(0x9_0000)
                 .wrapping_add(r19)
@@ -3759,7 +3765,7 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
         };
 
         if r3 != 0 {
-            let tex_idx = platform::read_u8(r3 as usize + 8);
+            let tex_idx = Obj8000a3d0R3::at(r3 as usize).unk_8();
             if tex_idx != 0xFF
                 && platform::read_u8(this.wrapping_add(r16) as usize + 0x1114) != 0
             {
@@ -3784,10 +3790,10 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
                 platform::call1(0x801C_9A60, 0);
 
                 if obj8000a3d0_this.unk_a8() != 2 {
-                    let f1 = platform::read_f32(r18 as usize + 0x87C);
-                    let x = platform::read_f32(r21 as usize);
+                    let f1 = Obj8000a3d0R18::at(r18 as usize).unk_87c();
+                    let x = Obj8000a3d0R21::at(r21 as usize).unk_0();
                     let f2 = platform::fmuls(f30 as f64, f1 as f64).abs();
-                    let y = platform::read_f32(r21 as usize + 4);
+                    let y = Obj8000a3d0R21::at(r21 as usize).unk_4();
                     let f23 = platform::fsubs(x as f64, f29 as f64);
                     let f22 = platform::fadds(x as f64, f29 as f64);
                     let top_y = platform::fadds(y as f64, f28 as f64);
@@ -3817,36 +3823,36 @@ pub unsafe fn draw_trig_fan_8000a3d0(this: u32) {
                     platform::write_u8(0xCC00_8000, 1);
                 } else {
                     // GQR3 = 0x00050005 (u16): sth + psq_l ...,1,3 converts as `u16 as f32`.
-                    let a0 = platform::read_u16(r17 as usize + 0x104C);
+                    let a0 = Obj8000a3d0R17::at(r17 as usize).unk_104c();
                     let s0 = sin_fn(platform::fmuls(f31 as f64, (a0 as f32) as f64));
-                    let a1 = platform::read_u16(r17 as usize + 0x104C);
+                    let a1 = Obj8000a3d0R17::at(r17 as usize).unk_104c();
                     let c0 = cos_fn(platform::fmuls(f31 as f64, (a1 as f32) as f64));
 
-                    let a2 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                    let a2 = (Obj8000a3d0R17::at(r17 as usize).unk_104c() as i16 as i32)
                         .wrapping_add(16384) as u16;
                     let s1 = sin_fn(platform::fmuls(f31 as f64, (a2 as f32) as f64));
-                    let a3 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                    let a3 = (Obj8000a3d0R17::at(r17 as usize).unk_104c() as i16 as i32)
                         .wrapping_add(16384) as u16;
                     let c1 = cos_fn(platform::fmuls(f31 as f64, (a3 as f32) as f64));
 
-                    let a4 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                    let a4 = (Obj8000a3d0R17::at(r17 as usize).unk_104c() as i16 as i32)
                         .wrapping_add(32768) as u16;
                     let s2 = sin_fn(platform::fmuls(f31 as f64, (a4 as f32) as f64));
-                    let a5 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                    let a5 = (Obj8000a3d0R17::at(r17 as usize).unk_104c() as i16 as i32)
                         .wrapping_add(32768) as u16;
                     let c2 = cos_fn(platform::fmuls(f31 as f64, (a5 as f32) as f64));
 
-                    let a6 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                    let a6 = (Obj8000a3d0R17::at(r17 as usize).unk_104c() as i16 as i32)
                         .wrapping_add(49152) as u16;
                     let s3 = sin_fn(platform::fmuls(f31 as f64, (a6 as f32) as f64));
-                    let a7 = (platform::read_u16(r17 as usize + 0x104C) as i16 as i32)
+                    let a7 = (Obj8000a3d0R17::at(r17 as usize).unk_104c() as i16 as i32)
                         .wrapping_add(49152) as u16;
                     let c3 = cos_fn(platform::fmuls(f31 as f64, (a7 as f32) as f64));
 
                     let dx0 = platform::fmuls(f29 as f64, s0 as f64);
-                    let cx = platform::read_f32(r21 as usize);
+                    let cx = Obj8000a3d0R21::at(r21 as usize).unk_0();
                     let dx1 = platform::fmuls(f29 as f64, s1 as f64);
-                    let cy = platform::read_f32(r21 as usize + 4);
+                    let cy = Obj8000a3d0R21::at(r21 as usize).unk_4();
                     let dx3 = platform::fmuls(f29 as f64, s3 as f64);
                     let dy0 = platform::fmuls(f28 as f64, c0 as f64);
                     let dx2 = platform::fmuls(f29 as f64, s2 as f64);
@@ -3986,12 +3992,13 @@ pub unsafe fn draw_counted_strip_8000d930(this: u32) {
     let mut cam_ptr = crate::platform::GuestLocal::at_frame(0x20, get_cam());
     let mut mtx_b = crate::platform::GuestLocal::at_frame_unwritten(0xB0, [0u32; 12]);
     let mtx_b_addr = mtx_b.as_mut_ptr() as usize;
+    let mtx_b_addr_view = Obj8000d930MtxBAddr::at(mtx_b_addr);
     platform::call2(0x8025_40B0, cam_ptr.as_mut_ptr() as u32, mtx_b_addr as u32);
 
     let zero_f = platform::read_f32(0x8042_B0F4);
-    platform::write_f32(mtx_b_addr + 0x0C, zero_f);
-    platform::write_f32(mtx_b_addr + 0x1C, zero_f);
-    platform::write_f32(mtx_b_addr + 0x2C, zero_f);
+    mtx_b_addr_view.set_unk_c(zero_f);
+    mtx_b_addr_view.set_unk_1c(zero_f);
+    mtx_b_addr_view.set_unk_2c(zero_f);
 
     let mut mtx_a = crate::platform::GuestLocal::at_frame_unwritten(0x80, [0u32; 12]);
     let mtx_a_addr = mtx_a.as_mut_ptr() as usize;
@@ -4018,10 +4025,11 @@ pub unsafe fn draw_counted_strip_8000d930(this: u32) {
     // Start cap pair
     let mut diff0 = crate::platform::GuestLocal::at_frame_unwritten(0x78, [0.0f32; 2]);
     let diff0_addr = diff0.as_mut_ptr() as usize;
+    let diff0_addr_view = Obj8000d930::at(diff0_addr);
     platform::call3(0x8000_D870, diff0_addr as u32, ptr, ptr.wrapping_add(12));
     let mut prev_ang = (atan2_fn(
-        platform::read_f32(diff0_addr + 4),
-        platform::read_f32(diff0_addr),
+        diff0_addr_view.unk_4(),
+        diff0_addr_view.unk_0(),
     ) & 0xFFFF) as u16;
     let perp0 = (prev_ang as i16 as i32).wrapping_add(16384) as u16;
     let scale0 = platform::read_f32(0x8042_B0F8);
@@ -4035,18 +4043,18 @@ pub unsafe fn draw_counted_strip_8000d930(this: u32) {
         half_w as f64,
     );
 
-    let x0 = platform::read_f32(ptr as usize);
-    let y0 = platform::read_f32(ptr as usize + 4);
+    let x0 = Obj8000d930Ptr::at(ptr as usize).unk_0();
+    let y0 = Obj8000d930Ptr::at(ptr as usize).unk_4();
     platform::write_f32(0xCC00_8000, platform::fsubs(x0 as f64, ox0 as f64));
     platform::write_f32(0xCC00_8000, platform::fsubs(y0 as f64, oy0 as f64));
-    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    platform::write_u16(0xCC00_8000, Obj8000d930Ptr::at(ptr as usize).unk_8());
     platform::write_u16(0xCC00_8000, 1024);
 
-    let x0_b = platform::read_f32(ptr as usize);
-    let y0_b = platform::read_f32(ptr as usize + 4);
+    let x0_b = Obj8000d930Ptr::at(ptr as usize).unk_0();
+    let y0_b = Obj8000d930Ptr::at(ptr as usize).unk_4();
     platform::write_f32(0xCC00_8000, platform::fadds(x0_b as f64, ox0 as f64));
     platform::write_f32(0xCC00_8000, platform::fadds(y0_b as f64, oy0 as f64));
-    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    platform::write_u16(0xCC00_8000, Obj8000d930Ptr::at(ptr as usize).unk_8());
     ptr = ptr.wrapping_add(12);
     platform::write_u16(0xCC00_8000, 0);
 
@@ -4056,11 +4064,12 @@ pub unsafe fn draw_counted_strip_8000d930(this: u32) {
         let scale_mid = platform::read_f32(0x8042_B0F8);
         let mut diff_i = crate::platform::GuestLocal::at_frame_unwritten(0x58, [0.0f32; 2]);
         let diff_i_addr = diff_i.as_mut_ptr() as usize;
+        let diff_i_addr_view = Obj8000d930DiffIAddr::at(diff_i_addr);
         while rem != 0 {
             platform::call3(0x8000_D870, diff_i_addr as u32, ptr, ptr.wrapping_add(12));
             let next_ang = (atan2_fn(
-                platform::read_f32(diff_i_addr + 4),
-                platform::read_f32(diff_i_addr),
+                diff_i_addr_view.unk_4(),
+                diff_i_addr_view.unk_0(),
             ) & 0xFFFF) as u16;
             let prev_s = prev_ang as i16 as i32;
             let delta = (next_ang as i16 as i32).wrapping_sub(prev_s);
@@ -4079,18 +4088,18 @@ pub unsafe fn draw_counted_strip_8000d930(this: u32) {
             prev_ang = next_ang;
             rem = rem.wrapping_sub(2);
 
-            let xi = platform::read_f32(ptr as usize);
-            let yi = platform::read_f32(ptr as usize + 4);
+            let xi = Obj8000d930Ptr::at(ptr as usize).unk_0();
+            let yi = Obj8000d930Ptr::at(ptr as usize).unk_4();
             platform::write_f32(0xCC00_8000, platform::fsubs(xi as f64, ox as f64));
             platform::write_f32(0xCC00_8000, platform::fsubs(yi as f64, oy as f64));
-            platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+            platform::write_u16(0xCC00_8000, Obj8000d930Ptr::at(ptr as usize).unk_8());
             platform::write_u16(0xCC00_8000, 1024);
 
-            let xi_b = platform::read_f32(ptr as usize);
-            let yi_b = platform::read_f32(ptr as usize + 4);
+            let xi_b = Obj8000d930Ptr::at(ptr as usize).unk_0();
+            let yi_b = Obj8000d930Ptr::at(ptr as usize).unk_4();
             platform::write_f32(0xCC00_8000, platform::fadds(xi_b as f64, ox as f64));
             platform::write_f32(0xCC00_8000, platform::fadds(yi_b as f64, oy as f64));
-            platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+            platform::write_u16(0xCC00_8000, Obj8000d930Ptr::at(ptr as usize).unk_8());
             ptr = ptr.wrapping_add(12);
             platform::write_u16(0xCC00_8000, 0);
         }
@@ -4109,18 +4118,18 @@ pub unsafe fn draw_counted_strip_8000d930(this: u32) {
         half_w as f64,
     );
 
-    let xe = platform::read_f32(ptr as usize);
-    let ye = platform::read_f32(ptr as usize + 4);
+    let xe = Obj8000d930Ptr::at(ptr as usize).unk_0();
+    let ye = Obj8000d930Ptr::at(ptr as usize).unk_4();
     platform::write_f32(0xCC00_8000, platform::fsubs(xe as f64, ox_e as f64));
     platform::write_f32(0xCC00_8000, platform::fsubs(ye as f64, oy_e as f64));
-    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    platform::write_u16(0xCC00_8000, Obj8000d930Ptr::at(ptr as usize).unk_8());
     platform::write_u16(0xCC00_8000, 1024);
 
-    let xe_b = platform::read_f32(ptr as usize);
-    let ye_b = platform::read_f32(ptr as usize + 4);
+    let xe_b = Obj8000d930Ptr::at(ptr as usize).unk_0();
+    let ye_b = Obj8000d930Ptr::at(ptr as usize).unk_4();
     platform::write_f32(0xCC00_8000, platform::fadds(xe_b as f64, ox_e as f64));
     platform::write_f32(0xCC00_8000, platform::fadds(ye_b as f64, oy_e as f64));
-    platform::write_u16(0xCC00_8000, platform::read_u16(ptr as usize + 8));
+    platform::write_u16(0xCC00_8000, Obj8000d930Ptr::at(ptr as usize).unk_8());
     platform::write_u16(0xCC00_8000, 0);
 }
 
@@ -4233,7 +4242,7 @@ pub unsafe fn return_data_802f8fb8_8000f830() -> usize { 0x802f_8fb8 }
 pub unsafe fn forward_member18_vslot10_80010b00(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x10) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_EXECUTE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -4258,7 +4267,7 @@ pub unsafe fn forward_member18_vslot10_80010b00(this: usize) -> u32 {
 pub unsafe fn forward_member18_vslot18_80010fe0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x18) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_CHANGE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -4283,7 +4292,7 @@ pub unsafe fn forward_member18_vslot18_80010fe0(this: usize) -> u32 {
 pub unsafe fn forward_member18_vslot0c_80012850(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0xc) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_INITIALIZE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -4308,7 +4317,7 @@ pub unsafe fn forward_member18_vslot0c_80012850(this: usize) -> u32 {
 pub unsafe fn forward_member18_vslot20_80012890(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x20) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -4410,7 +4419,7 @@ pub unsafe fn course_select_guide_execute_state_world_course_on_stage_wait(this:
     }
     let sub = this + 0x1A0;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_16F8);
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_16F8);
 }
 
 /// Empty stub.
@@ -4492,7 +4501,7 @@ pub unsafe fn course_select_guide_execute_state_world_course_disp(this: usize) {
     }
     let sub = this + 0x1A0;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1778);
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_1778);
 }
 
 /// Clears the byte at `+0x449`.
@@ -4542,7 +4551,7 @@ pub unsafe fn course_select_guide_execute_state_guide_on_stage_wait(this: usize)
     }
     let sub = this + 0x1DC;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_17F8)
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_17F8)
 }
 
 /// Tail-jumps `0x80010690` with the caller's registers intact.
@@ -4580,7 +4589,7 @@ pub unsafe fn course_select_guide_execute_state_guide_disp(this: usize) {
     }
     let sub = this + 0x1DC;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1878);
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_1878);
 }
 
 /// Sets the `+0x44A` flag and re-arms channel `11`.
@@ -4828,7 +4837,7 @@ pub unsafe fn course_select_guide_execute_state_shadow_on_stage_wait(this: usize
     }
     let sub = this + 0x308;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1CF8);
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_1CF8);
 }
 
 /// Clears the byte at `+0x443`.
@@ -4875,7 +4884,7 @@ pub unsafe fn course_select_guide_execute_state_shadow_disp(this: usize) {
     }
     let sub = this + 0x308;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1D78);
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_1D78);
 }
 
 /// Clears the byte at `+0x444`.
@@ -4946,7 +4955,7 @@ pub unsafe fn course_select_guide_execute_state_scroll_guide_on_stage_wait(this:
     }
     let sub = this + 0x344;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1DF8);
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_1DF8);
 }
 
 /// Clears the byte at `+0x446`.
@@ -4993,7 +5002,7 @@ pub unsafe fn course_select_guide_execute_state_scroll_guide_disp(this: usize) {
     }
     let sub = this + 0x344;
     let vt = read_u32(sub) as usize;
-    platform::call2(read_u32(vt + 0x18) as usize, sub as u32, 0x8035_1E78);
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_MGR_CHANGE_STATE) as usize, sub as u32, 0x8035_1E78);
 }
 
 /// Returns the constant `1`.
@@ -5037,7 +5046,7 @@ pub unsafe fn forward_member08_vslot28_with_arg04_800127f0(this: usize) -> u32 {
     let arg = obj800127f0.unk_4();
     let obj = obj800127f0.unk_8() as usize;
     let vt = read_u32(obj) as usize;
-    platform::call2(read_u32(vt + 0x28) as usize, obj as u32, arg)
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_ID_INITIALIZE_STATE) as usize, obj as u32, arg)
 }
 
 /// Virtual-slot trampoline: dispatches slot `+0x2C` of `[this+8]` with `[this+4]`.
@@ -5055,7 +5064,7 @@ pub unsafe fn forward_member08_vslot2c_with_arg04_80012810(this: usize) -> u32 {
     let arg = obj80012810.unk_4();
     let obj = obj80012810.unk_8() as usize;
     let vt = read_u32(obj) as usize;
-    platform::call2(read_u32(vt + 0x2C) as usize, obj as u32, arg)
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_ID_EXECUTE_STATE) as usize, obj as u32, arg)
 }
 
 /// Virtual-slot trampoline: dispatches slot `+0x30` of `[this+8]` with `[this+4]`.
@@ -5073,7 +5082,7 @@ pub unsafe fn forward_member08_vslot30_with_arg04_80012830(this: usize) -> u32 {
     let arg = obj80012830.unk_4();
     let obj = obj80012830.unk_8() as usize;
     let vt = read_u32(obj) as usize;
-    platform::call2(read_u32(vt + 0x30) as usize, obj as u32, arg)
+    platform::call2(read_u32(vt + crate::game::vslot::S_STATE_ID_FINALIZE_STATE) as usize, obj as u32, arg)
 }
 
 /// Returns the constant `2`, a class/kind id read from a table slot.
@@ -5105,7 +5114,7 @@ pub unsafe fn return_2_8000f720() -> u32 {
 pub unsafe fn forward_member18_vslot14_80012860(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x14) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_FINALIZE_STATE_METHOD) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -5123,7 +5132,7 @@ pub unsafe fn forward_member18_vslot14_80012860(this: usize) -> u32 {
 pub unsafe fn forward_member18_vslot1c_80012870(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x1c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_REFRESH_STATE) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -5141,7 +5150,7 @@ pub unsafe fn forward_member18_vslot1c_80012870(this: usize) -> u32 {
 pub unsafe fn forward_member18_vslot24_800128b0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x24) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_NEW_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -5159,7 +5168,7 @@ pub unsafe fn forward_member18_vslot24_800128b0(this: usize) -> u32 {
 pub unsafe fn forward_member18_vslot28_800128d0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x28) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }
 
@@ -5177,6 +5186,6 @@ pub unsafe fn forward_member18_vslot28_800128d0(this: usize) -> u32 {
 pub unsafe fn forward_member18_vslot2c_800128f0(this: usize) -> u32 {
     let member = this + 0x18;
     let vt = crate::platform::read_u32(member) as usize;
-    let f = crate::platform::read_u32(vt + 0x2c) as usize;
+    let f = crate::platform::read_u32(vt + crate::game::vslot::S_STATE_METHOD_GET_OLD_STATE_ID) as usize;
     crate::platform::call1(f, member as u32)
 }

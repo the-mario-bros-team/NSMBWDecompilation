@@ -308,7 +308,7 @@ pub unsafe fn battle_item_copy_transform_to_pane(this: usize) -> u32 {
 /// three tables, and `0x80166830`/`0x80166BD0`/`0x80166EF0` are named by address
 /// only.
 pub unsafe fn battle_item_load_kinoko_model(this: usize) {
-    let variant = platform::read_u32(this + DaBattleItem::OFFSET_UNK_6E4) as usize;
+    let variant = crate::game::layouts::RecBattleItemLoadKinokoModelThis::at(this as usize).unk_6e4() as usize;
 
     // Render block; the fourth argument is the *value* at 0x80377C48.
     abi_call6!(
@@ -322,8 +322,8 @@ pub unsafe fn battle_item_load_kinoko_model(this: usize) {
     );
 
     // Archive pane and BRRES path come from two 5-entry pointer tables.
-    let pane = platform::read_u32(crate::platform::rel(0x807E_43AC) + variant * 4);
-    let archive = platform::read_u32(crate::platform::rel(0x807E_444C) + variant * 4);
+    let pane = crate::game::layouts::RecBattleItemLoadKinokoModelBlock::at(crate::platform::rel(0x807E_43AC)).unk_0(variant);
+    let archive = crate::game::layouts::RecBattleItemLoadKinokoModelBlock::at(crate::platform::rel(0x807E_444C)).unk_0(variant);
     let handle = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
@@ -335,14 +335,14 @@ pub unsafe fn battle_item_load_kinoko_model(this: usize) {
     let mut model = crate::platform::GuestLocal::new( abi_call2!(
         0x8023_9E30,
         this + DaBattleItem::OFFSET_UNK_3EC,
-        platform::read_u32(crate::platform::rel(0x807E_447C) + variant * 4),
+        crate::game::layouts::RecBattleItemLoadKinokoModelBlock::at(crate::platform::rel(0x807E_447C)).unk_0(variant),
     ));
     abi_call6!(
         0x8016_9D90,
         this + DaBattleItem::OFFSET_UNK_3F0,
         (model.as_mut_ptr() as *mut u32) as u32,
         this + DaBattleItem::OFFSET_UNK_3D0,
-        platform::read_u32(crate::platform::rel(0x807C_8614) + variant * 4),
+        crate::game::layouts::RecBattleItemLoadKinokoModelBlock::at(crate::platform::rel(0x807C_8614)).unk_0(variant),
         1,
         0,
     );
@@ -442,9 +442,9 @@ pub unsafe fn battle_item_emit_treasurebox_effects(this: usize, tail: u32) {
     };
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = platform::read_u32(this + DBaseActor::OFFSET_POS);
+    position[0] = crate::game::layouts::RecBattleItemEmitTreasureboxEffectsThis::at(this as usize).pos();
     position[1] = (DBaseActor::at(this).pos().y() + lift).to_bits();
-    position[2] = platform::read_u32(this + DBaseActor::OFFSET_POS + 8);
+    position[2] = crate::game::layouts::RecBattleItemEmitTreasureboxEffectsThis::at(this as usize).unk_b4();
 
     vmethod5(
         this + DaBattleItem::OFFSET_UNK_494,

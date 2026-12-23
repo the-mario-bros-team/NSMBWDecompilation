@@ -1,0 +1,14 @@
+{
+  "name": "RecDBcSetBgDamageFlagNode",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 225,
+      "size": 1,
+      "type": "s8",
+      "name": "unk_e1",
+      "evidence": "accessed as s8 in bc.rs"
+    }
+  ]
+}

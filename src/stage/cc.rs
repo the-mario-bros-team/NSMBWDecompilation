@@ -224,7 +224,7 @@ pub unsafe fn collision_area_reset(this: usize) {
         DCc::OFFSET_UNK_50 + 28,
         DCc::OFFSET_UNK_70 + 28,
     ] {
-        write_u32(this + offset, zero);
+        crate::game::layouts::RecCollisionAreaResetThis::at(this as usize).set_unk_0(offset, zero);
     }
 }
 
@@ -518,20 +518,20 @@ pub unsafe fn collision_area_overlap(a: usize, b: usize, resolve: i32) -> u32 {
     if cc_view.unk_a0() != cc.unk_a0() {
         return 0;
     }
-    let a_bit = 1u32.wrapping_shl(read_u32(a + DCc::OFFSET_UNK_2C) >> 24);
+    let a_bit = 1u32.wrapping_shl(crate::game::layouts::RecCollisionAreaOverlapA::at(a as usize).unk_2c() >> 24);
     let a_in_b = cc_view.unk_30() & a_bit;
-    let b_bit = 1u32.wrapping_shl(read_u32(b + DCc::OFFSET_UNK_2C) >> 24);
+    let b_bit = 1u32.wrapping_shl(crate::game::layouts::RecCollisionAreaOverlapB::at(b as usize).unk_2c() >> 24);
     let b_34 = cc_view.unk_34();
-    let b_38 = read_u32(b + DCc::OFFSET_UNK_38);
+    let b_38 = crate::game::layouts::RecCollisionAreaOverlapB::at(b as usize).unk_38();
     let b_callback = cc_view.unk_3c();
     let a_34 = cc.unk_34();
-    let a_38 = read_u32(a + DCc::OFFSET_UNK_38);
+    let a_38 = crate::game::layouts::RecCollisionAreaOverlapA::at(a as usize).unk_38();
     let a_callback = cc.unk_3c();
     if a_in_b != 0 {
         let b_in_a = cc.unk_30() & b_bit;
         if b_in_a != 0 {
-            let b_16_bit = 1u32.wrapping_shl((read_u32(b + DCc::OFFSET_UNK_2C) >> 16) & 0xff);
-            let a_16_bit = 1u32.wrapping_shl((read_u32(a + DCc::OFFSET_UNK_2C) >> 16) & 0xff);
+            let b_16_bit = 1u32.wrapping_shl((crate::game::layouts::RecCollisionAreaOverlapB::at(b as usize).unk_2c() >> 16) & 0xff);
+            let a_16_bit = 1u32.wrapping_shl((crate::game::layouts::RecCollisionAreaOverlapA::at(a as usize).unk_2c() >> 16) & 0xff);
             if (a_in_b & 2) == 0 || (a_16_bit & b_34) != 0 {
                 if (b_in_a & 2) == 0 || (b_16_bit & a_34) != 0 {
                     // observed 0x8008C884..0x8008C8B0: the row is `b.+0x9E`
@@ -539,7 +539,7 @@ pub unsafe fn collision_area_overlap(a: usize, b: usize, resolve: i32) -> u32 {
                     // gets `(r3 = a, r4 = b)`.
                     let index =
                         cc_view.unk_9e() as usize * 4 + cc.unk_9e() as usize;
-                    let handler = read_u32(COLLISION_DISPATCH_TABLE + index * 4) as usize;
+                    let handler = crate::game::layouts::GlbCollisionDispatchTableAt80310db0::at(COLLISION_DISPATCH_TABLE as usize).unk_0(index) as usize;
                     let hit = platform::call2(handler, a as u32, b as u32);
                     if hit != 0 {
                         if resolve == 0 {
@@ -646,10 +646,10 @@ pub unsafe fn collision_area_resolve(a: usize, b: usize, pa: usize, pb: usize) -
         }
         let a_pair = cc.unk_2c() as usize;
         let b_pair = cc_view.unk_2c() as usize;
-        write_f32(a + b_pair * 4 + DCc::OFFSET_UNK_50, push_x);
-        write_f32(a + b_pair * 4 + DCc::OFFSET_UNK_70, push_y);
-        write_f32(b + a_pair * 4 + DCc::OFFSET_UNK_50, -push_x);
-        write_f32(b + a_pair * 4 + DCc::OFFSET_UNK_70, -push_y);
+        crate::game::layouts::RecCollisionAreaResolveA::at(a as usize).set_unk_50(b_pair, push_x);
+        crate::game::layouts::RecCollisionAreaResolveA::at(a as usize).set_unk_70(b_pair, push_y);
+        crate::game::layouts::RecCollisionAreaResolveB::at(b as usize).set_unk_50(a_pair, -push_x);
+        crate::game::layouts::RecCollisionAreaResolveB::at(b as usize).set_unk_70(a_pair, -push_y);
         return 1;
     }
     0
@@ -749,14 +749,14 @@ pub unsafe fn stage_area_overlap_x(a: usize, b: usize) -> u32 {
     }
     }
     let zero = read_u32(F_COLLISION_ZERO);
-    write_u32(a + read_u8(b + DCc::OFFSET_UNK_2C) as usize * 4 + 0x50, zero);
-    write_u32(a + read_u8(b + DCc::OFFSET_UNK_2C) as usize * 4 + 0x70, zero);
+    crate::game::layouts::RecStageAreaOverlapXA::at(a as usize).set_unk_50(crate::game::layouts::RecStageAreaOverlapXB::at(b as usize).unk_2c() as usize, zero);
+    crate::game::layouts::RecStageAreaOverlapXA::at(a as usize).set_unk_70(crate::game::layouts::RecStageAreaOverlapXB::at(b as usize).unk_2c() as usize, zero);
     let a_cx = collision_area_center_x(a);
     let a_cy = collision_area_center_y(a);
     cc_stage_fields.set_unk_90(a_cy);
     cc_stage_fields.set_unk_94(a_cx);
-    write_u32(b + cc.unk_2c() as usize * 4 + DCc::OFFSET_UNK_50, zero);
-    write_u32(b + cc.unk_2c() as usize * 4 + DCc::OFFSET_UNK_70, zero);
+    crate::game::layouts::RecStageAreaOverlapXB::at(b as usize).set_unk_50(cc.unk_2c() as usize, zero);
+    crate::game::layouts::RecStageAreaOverlapXB::at(b as usize).set_unk_70(cc.unk_2c() as usize, zero);
     let b_cx = collision_area_center_x(b);
     let b_cy = collision_area_center_y(b);
     cc_stage_fields_view.set_unk_90(b_cy);
@@ -853,14 +853,14 @@ pub unsafe fn stage_area_overlap_y(a: usize, b: usize) -> u32 {
     }
     }
     let zero = read_u32(F_COLLISION_ZERO);
-    write_u32(a + read_u8(b + DCc::OFFSET_UNK_2C) as usize * 4 + 0x50, zero);
-    write_u32(a + read_u8(b + DCc::OFFSET_UNK_2C) as usize * 4 + 0x70, zero);
+    crate::game::layouts::RecStageAreaOverlapYA::at(a as usize).set_unk_50(crate::game::layouts::RecStageAreaOverlapYB::at(b as usize).unk_2c() as usize, zero);
+    crate::game::layouts::RecStageAreaOverlapYA::at(a as usize).set_unk_70(crate::game::layouts::RecStageAreaOverlapYB::at(b as usize).unk_2c() as usize, zero);
     let a_cx = collision_area_center_x(a);
     let a_cy = collision_area_center_y(a);
     cc_stage_fields.set_unk_90(a_cy);
     cc_stage_fields.set_unk_94(a_cx);
-    write_u32(b + cc.unk_2c() as usize * 4 + DCc::OFFSET_UNK_50, zero);
-    write_u32(b + cc.unk_2c() as usize * 4 + DCc::OFFSET_UNK_70, zero);
+    crate::game::layouts::RecStageAreaOverlapYB::at(b as usize).set_unk_50(cc.unk_2c() as usize, zero);
+    crate::game::layouts::RecStageAreaOverlapYB::at(b as usize).set_unk_70(cc.unk_2c() as usize, zero);
     let b_cx = collision_area_center_x(b);
     let b_cy = collision_area_center_y(b);
     cc_stage_fields_view.set_unk_90(b_cy);

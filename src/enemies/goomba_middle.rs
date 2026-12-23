@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DActor, DBaseActor, DaEnLkuriboBase, DaEnMiddleKuribo, FBase};
@@ -78,9 +79,9 @@ pub unsafe fn da_en_middle_kuribo_initialize_state_born(this: usize) {
     let fbase = FBase::at(this);
     if platform::read_u8(crate::platform::rel(SPLIT_READY)) == 0 {
         platform::write_u32(crate::platform::rel(SPLIT_TABLE), platform::read_u32(crate::platform::rel(DATA_80B304D0)));
-        platform::write_u32(crate::platform::rel(SPLIT_TABLE) + 4, platform::read_u32(crate::platform::rel(DATA_80B304D4)));
-        platform::write_u32(crate::platform::rel(SPLIT_TABLE) + 8, platform::read_u32(crate::platform::rel(DATA_80B304D8)));
-        platform::write_u32(crate::platform::rel(SPLIT_TABLE) + 0xC, platform::read_u32(crate::platform::rel(DATA_80B304D4)));
+        crate::game::layouts::AgTblSplitTable::at(crate::platform::rel(SPLIT_TABLE)).set_word_4(platform::read_u32(crate::platform::rel(DATA_80B304D4)));
+        crate::game::layouts::AgTblSplitTable::at(crate::platform::rel(SPLIT_TABLE)).set_word_8(platform::read_u32(crate::platform::rel(DATA_80B304D8)));
+        crate::game::layouts::AgTblSplitTable::at(crate::platform::rel(SPLIT_TABLE)).set_word_c(platform::read_u32(crate::platform::rel(DATA_80B304D4)));
         platform::write_u8(crate::platform::rel(SPLIT_READY), 1);
     }
 
@@ -111,7 +112,7 @@ pub unsafe fn da_en_middle_kuribo_initialize_state_born(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing((side_speed < zero) as u8);
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(SIDE_ANGLE_LARGE + (side ^ 1) * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblSideAngleLarge::at(SIDE_ANGLE_LARGE).item_0_u16(((side ^ 1)) as usize)) as i16);
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
     call2(D_BASE_ACTOR_GET_CENTER_POS, position.as_mut_ptr() as u32, this as u32);
@@ -213,7 +214,7 @@ pub unsafe fn da_en_middle_kuribo_execute_state_born(this: usize) {
                 let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
                 call1(platform::read_u32(vtable + 0x2CC) as usize, this as u32);
                 call2(
-                    platform::read_u32(vtable + 0xD4) as usize,
+                    platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                     this as u32,
                     STATE_8035362C,
                 );

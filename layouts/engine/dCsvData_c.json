@@ -1,14 +1,35 @@
 {
   "name": "dCsvData_c",
   "base": null,
-  "size": 13220,
+  "size": 86056,
   "vptr": null,
   "fields": [
+    {
+      "offset": 396,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18c_by_1c0",
+      "stride": 448
+    },
+    {
+      "offset": 400,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_190_by_1c0",
+      "stride": 448
+    },
     {
       "offset": 13216,
       "size": 4,
       "type": "i32",
       "name": "unk_33a0"
+    },
+    {
+      "offset": 86052,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_15024_by_18",
+      "stride": 24
     }
   ]
 }

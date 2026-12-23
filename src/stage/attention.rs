@@ -129,7 +129,7 @@ pub unsafe fn d_attention_entry(this: usize, value: u32) {
     if count >= 10 {
         return;
     }
-    platform::write_u32(this + DAttention::OFFSET_TARGETS + (count as usize) * 4, value);
+    crate::game::layouts::RecDAttentionEntryThis::at(this as usize).set_targets((count as usize), value);
     let current = attention.unk_4();
     attention.set_unk_4(current.wrapping_add(1));
 }
@@ -200,11 +200,11 @@ pub unsafe fn d_attention_search(this: usize, origin: usize, _near: f32) -> usiz
 
     let mut index = 0u32;
     while index < 10 {
-        let id = platform::read_u32(this + DAttention::OFFSET_UNK_30 + (index as usize) * 4);
+        let id = crate::game::layouts::RecDAttentionSearchThis::at(this as usize).unk_30((index as usize));
         let actor = platform::call1(FN_80162D00_F, id) as usize;
         if actor != 0 && (DAttention::at(actor as usize).unk_120() & 8) != 0 {
             let slot = DAttention::at(actor as usize).unk_380() as usize;
-            let bias = platform::read_f32(OFFSET_TABLE_802EF398_F + slot * 4);
+            let bias = crate::game::layouts::GlbOffsetTable802ef398FAt802ef398::at(OFFSET_TABLE_802EF398_F as usize).unk_0(slot);
 
             let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
             let mut second = crate::platform::GuestLocal::new( [0f32; 2]);

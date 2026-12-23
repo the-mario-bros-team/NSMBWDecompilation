@@ -83,7 +83,7 @@ pub unsafe fn execute_state_search_80af5be0(this: usize) {
     if target != 0 {
         crate::platform::in_frame(crate::platform::rel(0x80AF_5EE0u32), || record_rot_block_target_80af5ee0(this, target));
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
-        call2(platform::read_u32(vtable + 0xD4) as usize, this as u32, crate::platform::rel(0x80B7_7BB0));
+        call2(platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize, this as u32, crate::platform::rel(0x80B7_7BB0));
     }
 }
 

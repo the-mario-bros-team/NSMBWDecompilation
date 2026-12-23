@@ -1,0 +1,10 @@
+{
+  "name": "RecDaBossKoopaDemoExecuteStateFallBest",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":172,"size":4,"type":"f32","name":"unk_ac"},
+    {"offset":916,"size":null,"type":"object","name":"unk_394"}
+  ]
+}

@@ -140,9 +140,9 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split1(this: usize) {
     let kuribo = DaEnKuribo::at(this);
     if platform::read_u8(crate::platform::rel(DATA_80B75300)) == 0 {
         write_f32(crate::platform::rel(TABLE_80B75308), read_f32(crate::platform::rel(FLOAT_80B2FC00)));
-        write_f32(crate::platform::rel(TABLE_80B75308) + 4, read_f32(crate::platform::rel(FLOAT_80B2FC04)));
-        write_f32(crate::platform::rel(TABLE_80B75308) + 8, read_f32(crate::platform::rel(FLOAT_80B2FC08)));
-        write_f32(crate::platform::rel(TABLE_80B75308) + 12, read_f32(crate::platform::rel(FLOAT_80B2FC04)));
+        crate::game::layouts::AgTblTable80b75308::at(crate::platform::rel(TABLE_80B75308)).set_word_4_f32(read_f32(crate::platform::rel(FLOAT_80B2FC04)));
+        crate::game::layouts::AgTblTable80b75308::at(crate::platform::rel(TABLE_80B75308)).set_word_8_f32(read_f32(crate::platform::rel(FLOAT_80B2FC08)));
+        crate::game::layouts::AgTblTable80b75308::at(crate::platform::rel(TABLE_80B75308)).set_word_c_f32(read_f32(crate::platform::rel(FLOAT_80B2FC04)));
         platform::write_u8(crate::platform::rel(DATA_80B75300), 1);
     }
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -177,7 +177,7 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split1(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing((speed_x < zero) as u8);
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     let side = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DATA_8042C1A4 + side as usize * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblData8042c1a4::at(DATA_8042C1A4).item_0_u16(side as usize)) as i16);
 }
 
 /// Second variant binder: the eight-word speed table variant.
@@ -208,13 +208,13 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split2(this: usize) {
     let kuribo = DaEnKuribo::at(this);
     if platform::read_u8(crate::platform::rel(DATA_80B75318)) == 0 {
         write_f32(crate::platform::rel(TABLE_80B75320), read_f32(crate::platform::rel(FLOAT_80B2FC00)));
-        write_f32(crate::platform::rel(TABLE_80B75320) + 4, read_f32(crate::platform::rel(FLOAT_80B2FC10)));
-        write_f32(crate::platform::rel(TABLE_80B75320) + 8, read_f32(crate::platform::rel(FLOAT_80B2FC08)));
-        write_f32(crate::platform::rel(TABLE_80B75320) + 12, read_f32(crate::platform::rel(FLOAT_80B2FC10)));
-        write_f32(crate::platform::rel(TABLE_80B75320) + 16, read_f32(crate::platform::rel(FLOAT_80B2FBD8)));
-        write_f32(crate::platform::rel(TABLE_80B75320) + 20, read_f32(crate::platform::rel(FLOAT_80B2FC0C)));
-        write_f32(crate::platform::rel(TABLE_80B75320) + 24, read_f32(crate::platform::rel(FLOAT_80B2FC14)));
-        write_f32(crate::platform::rel(TABLE_80B75320) + 28, read_f32(crate::platform::rel(FLOAT_80B2FC0C)));
+        crate::game::layouts::AgTblTable80b75320::at(crate::platform::rel(TABLE_80B75320)).set_word_4_f32(read_f32(crate::platform::rel(FLOAT_80B2FC10)));
+        crate::game::layouts::AgTblTable80b75320::at(crate::platform::rel(TABLE_80B75320)).set_word_8_f32(read_f32(crate::platform::rel(FLOAT_80B2FC08)));
+        crate::game::layouts::AgTblTable80b75320::at(crate::platform::rel(TABLE_80B75320)).set_word_c_f32(read_f32(crate::platform::rel(FLOAT_80B2FC10)));
+        crate::game::layouts::AgTblTable80b75320::at(crate::platform::rel(TABLE_80B75320)).set_word_10_f32(read_f32(crate::platform::rel(FLOAT_80B2FBD8)));
+        crate::game::layouts::AgTblTable80b75320::at(crate::platform::rel(TABLE_80B75320)).set_word_14_f32(read_f32(crate::platform::rel(FLOAT_80B2FC0C)));
+        crate::game::layouts::AgTblTable80b75320::at(crate::platform::rel(TABLE_80B75320)).set_word_18_f32(read_f32(crate::platform::rel(FLOAT_80B2FC14)));
+        crate::game::layouts::AgTblTable80b75320::at(crate::platform::rel(TABLE_80B75320)).set_word_1c_f32(read_f32(crate::platform::rel(FLOAT_80B2FC0C)));
         platform::write_u8(crate::platform::rel(DATA_80B75318), 1);
     }
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -249,7 +249,7 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split2(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing((speed_x < zero) as u8);
     kuribo.set_unk_871(1);
     let side = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DATA_8042C1A4 + side as usize * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblData8042c1a4::at(DATA_8042C1A4).item_0_u16(side as usize)) as i16);
     call1(D_CC_RELEASE, act.cc().addr);
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
@@ -328,7 +328,7 @@ pub unsafe fn da_en_kuribo_execute_state_born_split2(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
         }
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let target = platform::read_u16(DATA_8042C1A4 + side * 2) as i16 as i32;
+        let target = crate::game::layouts::AgTblData8042c1a4::at(DATA_8042C1A4).item_0_u16((side) as usize) as i16 as i32;
         let arrived = call3(
             S_LIB_CHASE_ANGLE,
             (this + DBaseActor::OFFSET_ANGLE + 2) as u32,
@@ -861,7 +861,7 @@ pub unsafe fn da_en_kuribo_c_class_init() -> usize {
         base_kuribo.set_unk_840(0);
         base_kuribo.set_unk_844(0);
         base_kuribo.set_unk_720(WORD_8032989C as u32);
-        let prepare = platform::read_u32(WORD_8032989C + 0x98) as usize;
+        let prepare = crate::game::layouts::AgTblWord8032989c::at(WORD_8032989C).word_98() as usize;
         call1(prepare, holder as u32);
         platform::write_u32(base + VPTR, crate::platform::rel(KURIBO_VTABLE) as u32);
         base_kuribo.set_unk_871(0);

@@ -72,10 +72,31 @@
       "name": "unk_67c"
     },
     {
+      "offset": 1660,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_67c",
+      "stride": 4
+    },
+    {
+      "offset": 1660,
+      "size": 4,
+      "type": "i32",
+      "name": "arr_67c_i32",
+      "stride": 4
+    },
+    {
       "offset": 1676,
       "size": 4,
       "type": "u32",
       "name": "unk_68c"
+    },
+    {
+      "offset": 1676,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_68c",
+      "stride": 4
     },
     {
       "offset": 1692,

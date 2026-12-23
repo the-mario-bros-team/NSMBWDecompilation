@@ -1,0 +1,29 @@
+{
+  "name": "RecSndObjctPlyStartFootSoundName",
+  "fields": [
+    {
+      "offset": 7,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7"
+    },
+    {
+      "offset": 8,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_8"
+    },
+    {
+      "offset": 9,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_9"
+    },
+    {
+      "offset": 10,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a"
+    }
+  ]
+}

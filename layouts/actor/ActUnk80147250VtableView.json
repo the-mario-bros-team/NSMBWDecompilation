@@ -1,0 +1,14 @@
+{
+  "name": "ActUnk80147250VtableView",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0"
+    }
+  ]
+}

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Rec80665240Current, RecBossKoopaJrDemoSlot3f0, RecDaBossKoopaJrDemoSortPlayersCurrent, RecDaBossKoopaJrDemoSortPlayersCursor, RecDaBossKoopaJrDemoSortPlayersNext, RecDaBossKoopaJrDemoUnk420, RecDaBossKoopaJrDemoUnk424, RecDaBossKoopaJrDemoUnk470, RecGlobal80429d48, RecGlobal80429dd0, RecGlobal80429f10, RecGlobal8042a1c8, RecGlobal8042a328, RecResultOf80162d00BossKoopaJrDemo};
 use crate::game::layouts::{DaPlBase};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor};
@@ -58,14 +60,14 @@ pub unsafe fn da_boss_koopa_jr_demo_sort_players(actor: usize) {
     for start in 0..3usize {
         let mut cursor = actor;
         for _ in 0..(3 - start) {
-            let next = platform::read_u32(cursor + 0x40C) as usize;
-            let current = platform::read_u32(cursor + 0x408) as usize;
+            let next = RecDaBossKoopaJrDemoSortPlayersCursor::at(cursor).unk_40c() as usize;
+            let current = RecDaBossKoopaJrDemoSortPlayersCursor::at(cursor).unk_408() as usize;
             if next != 0
                 && current != 0
-                && platform::read_f32(next + 0xAC) < platform::read_f32(current + 0xAC)
+                && RecDaBossKoopaJrDemoSortPlayersNext::at(next).unk_ac() < RecDaBossKoopaJrDemoSortPlayersCurrent::at(current).unk_ac()
             {
-                platform::write_u32(cursor + 0x408, next as u32);
-                platform::write_u32(cursor + 0x40C, current as u32);
+                RecDaBossKoopaJrDemoSortPlayersCursor::at(cursor).set_unk_408(next as u32);
+                RecDaBossKoopaJrDemoSortPlayersCursor::at(cursor).set_unk_40c(current as u32);
             }
             cursor += 4;
         }
@@ -94,7 +96,7 @@ pub unsafe fn da_boss_koopa_jr_demo_sort_players(actor: usize) {
 /// all literal.
 pub unsafe fn check_chosen_actor_near_x_80663000(actor: usize) -> bool {
     let chosen = DaBossKoopaJrDemo::at(actor).unk_470() as usize;
-    let delta = DaBossKoopaJrDemo::at(actor).unk_3ec() - platform::read_f32(chosen + 0xAC);
+    let delta = DaBossKoopaJrDemo::at(actor).unk_3ec() - RecDaBossKoopaJrDemoUnk470::at(chosen).unk_ac();
     // observed: `if (fVar1 <= 0.0) fVar1 = -fVar1;` is the fabs idiom.
     let distance = if delta <= platform::read_f32(crate::platform::rel(0x807C_8BEC)) {
         -delta
@@ -156,7 +158,7 @@ pub unsafe fn da_boss_koopa_jr_demo_is_player_entry(_actor: usize, slot: u32) ->
 /// `0x25` and of the flag word `0x80429F80` is `// inferred:`.
 pub unsafe fn check_query_and_flag_gate_80663210() -> bool {
     let manager = platform::read_u32(0x8042_A1C8) as usize;
-    let character = platform::read_u8(manager + 0x120C);
+    let character = RecGlobal8042a1c8::at(manager).unk_120c();
     if call0_ret(0x800F_BFB0) != 0
         && abi_call2!(0x800F_AE40, character as u32, 0x25) == 0
         && (platform::read_u32(0x8042_9F80) & 0x10) == 0
@@ -642,7 +644,7 @@ pub unsafe fn da_boss_koopa_jr_demo_c_class_init() -> usize {
 pub unsafe fn start_player_demo_control_806632d0() -> u32 {
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let manager = platform::read_u32(0x8042_9F10) as usize;
-    platform::write_u32(manager + 0x15C, 1);
+    RecGlobal80429f10::at(manager).set_unk_15c(1);
     1
 }
 
@@ -697,7 +699,7 @@ pub unsafe fn da_boss_koopa_jr_demo_initialize_state_battle_in(
     );
     callee(r3, r4, r5, r6, r7, r8, r9, r10, f1, f2, f3, f4, f5, f6, f7, f8);
     let manager = platform::read_u32(0x8042_9F10) as usize;
-    platform::write_u32(manager + 0x15C, 0);
+    RecGlobal80429f10::at(manager).set_unk_15c(0);
 }
 
 /// Starts the placement actor and enters its first state.
@@ -726,9 +728,9 @@ pub unsafe fn da_boss_koopa_jr_demo_initialize_state_battle_in(
 /// `// inferred:` from the sibling functions.
 pub unsafe fn da_boss_koopa_jr_demo_initialize_state_demo_after_jr_c_battle(actor: usize) {
     let tracker = platform::read_u32(0x8042_9D48) as usize;
-    platform::write_u8(tracker + 0xBCA, 1);
+    RecGlobal80429d48::at(tracker).set_unk_bca(1);
     let camera = platform::read_u32(0x8042_A328) as usize;
-    platform::write_u8(camera + 0x452, 0);
+    RecGlobal8042a328::at(camera).set_unk_452(0);
     abi_call2!(0x800E_3910, platform::read_u32(0x8042_A070), 400);
 
     platform::in_frame(crate::platform::rel(0x8066_2D30u32), || da_boss_koopa_jr_demo_sort_players(actor));
@@ -813,7 +815,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
                 (this + DaBossKoopaJrDemo::OFFSET_UNK_418) as u32,
             );
             let camera = platform::read_u32(0x8042_9DD0) as usize;
-            platform::write_u32(camera + 0x90110, DaBossKoopaJrDemo::at(this as usize).unk_418());
+            RecGlobal80429dd0::at(camera).set_unk_90110(DaBossKoopaJrDemo::at(this as usize).unk_418());
             if abi_call1!(crate::platform::rel(0x8066_3000), this) != 0 && abi_call1!(crate::platform::rel(0x8066_3050), this) != 0 {
                 DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
@@ -826,7 +828,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
                 (this + DaBossKoopaJrDemo::OFFSET_UNK_418) as u32,
             );
             let camera = platform::read_u32(0x8042_9DD0) as usize;
-            platform::write_u32(camera + 0x90110, DaBossKoopaJrDemo::at(this as usize).unk_418());
+            RecGlobal80429dd0::at(camera).set_unk_90110(DaBossKoopaJrDemo::at(this as usize).unk_418());
             let mut all = true;
             for slot in 0..4u32 {
                 let player = abi_call1!(0x8005_F900, slot);
@@ -843,7 +845,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
         5 => {
             if (DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32) == 0 {
                 let second = DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
-                let vtable = platform::read_u32(second + 0x60) as usize;
+                let vtable = RecDaBossKoopaJrDemoUnk420::at(second).unk_60() as usize;
                 abi_call2!(ptr_at(vtable + 0xD4), second, crate::platform::rel(0x8082_BCC4u32));
                 DaBossKoopaJrDemo::at(this as usize).set_unk_3d0((0x1E) as u32);
                 DActor::at(this as usize).set_action_state((state + 1) as u32);
@@ -858,7 +860,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
                         abi_call2!(0x8005_2170, player, 0xA5);
                         if player == DaBossKoopaJrDemo::at(this as usize).unk_470() {
                             let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
-                            abi_call3!(ptr_at(vtable + 0x434), player, 0x43, 0);
+                            abi_call3!(ptr_at(vtable + vslot::DA_PL_BASE_START_CUE_ROW_IF_SOUND_ON), player, 0x43, 0);
                         }
                     }
                 }
@@ -869,11 +871,8 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
                 );
                 let first = DaBossKoopaJrDemo::at(this as usize).unk_424() as usize;
                 let second = DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
-                platform::write_u32(
-                    first + 0x120,
-                    platform::read_u32(first + 0x120) & 0xFFFF_FFF7,
-                );
-                platform::write_u32(second + 0x120, platform::read_u32(second + 0x120) | 8);
+                RecDaBossKoopaJrDemoUnk424::at(first).set_unk_120(RecDaBossKoopaJrDemoUnk424::at(first).unk_120() & 0xFFFF_FFF7);
+                RecDaBossKoopaJrDemoUnk420::at(second).set_unk_120(RecDaBossKoopaJrDemoUnk420::at(second).unk_120() | 8);
                 DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
@@ -887,9 +886,9 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
             }
             let first = DaBossKoopaJrDemo::at(this as usize).unk_424() as usize;
             let second = DaBossKoopaJrDemo::at(this as usize).unk_420() as usize;
-            let dx = platform::read_f32(second + 0xAC) - platform::read_f32(first + 0xAC);
-            let dy = platform::read_f32(second + 0xB0) - platform::read_f32(first + 0xB0);
-            let dz = platform::read_f32(second + 0xB4) - platform::read_f32(first + 0xB4);
+            let dx = RecDaBossKoopaJrDemoUnk420::at(second).unk_ac() - RecDaBossKoopaJrDemoUnk424::at(first).unk_ac();
+            let dy = RecDaBossKoopaJrDemoUnk420::at(second).unk_b0() - RecDaBossKoopaJrDemoUnk424::at(first).unk_b0();
+            let dz = RecDaBossKoopaJrDemoUnk420::at(second).unk_b4() - RecDaBossKoopaJrDemoUnk424::at(first).unk_b4();
             // observed: the three paired-single words reduce the low lane to
             // `dx*dx + dy*dy + dz*dz`; `0x807C8BCC` is `500.0`.
             // `ps_mul f2=(dx,dy)^2`, `ps_madd f1=dz*dz+f2` (fused, then single),
@@ -920,7 +919,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
                     }
                 }
                 let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
-                abi_call3!(ptr_at(vtable + 0x434), player, 0x44, 0);
+                abi_call3!(ptr_at(vtable + vslot::DA_PL_BASE_START_CUE_ROW_IF_SOUND_ON), player, 0x44, 0);
                 DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }
@@ -1094,10 +1093,10 @@ pub unsafe fn run_player_demo_sequence_806639a0(this: usize) {
             // observed: three virtual hops object -> +0x60[0x3F0] ->
             // +0x394[0x28] -> [0][0x14](name).
             let object = abi_call1!(0x8016_2D00, DaBossKoopaJrDemo::at(this as usize).base_id()) as usize;
-            let class_vtable = platform::read_u32(object + 0x60) as usize;
+            let class_vtable = RecResultOf80162d00BossKoopaJrDemo::at(object).unk_60() as usize;
             let node = abi_call1!(ptr_at(class_vtable + 0x3F0), object) as usize;
-            let interface_vtable = platform::read_u32(node + 0x394) as usize;
-            let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + 0x394) as usize;
+            let interface_vtable = RecBossKoopaJrDemoSlot3f0::at(node).unk_394() as usize;
+            let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + RecBossKoopaJrDemoSlot3f0::OFFSET_UNK_394) as usize;
             let name_vtable = platform::read_u32(interface) as usize;
             if abi_call2!(ptr_at(name_vtable + 0x14), interface, crate::platform::rel(0x8082_B5ACu32)) != 0 {
                 abi_call2!(0x8005_CA50, player_state, 1u32);
@@ -1105,18 +1104,18 @@ pub unsafe fn run_player_demo_sequence_806639a0(this: usize) {
             }
 
             if call0_ret(crate::platform::rel(0x8066_3290)) == 0 {
-                let interface_vtable = platform::read_u32(node + 0x394) as usize;
-                let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + 0x394) as usize;
+                let interface_vtable = RecBossKoopaJrDemoSlot3f0::at(node).unk_394() as usize;
+                let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + RecBossKoopaJrDemoSlot3f0::OFFSET_UNK_394) as usize;
                 let name_vtable = platform::read_u32(interface) as usize;
                 if abi_call2!(ptr_at(name_vtable + 0x14), interface, crate::platform::rel(0x80C6_F6B0u32)) != 0
-                    && platform::read_i32(object + 0x360) > 4
+                    && RecResultOf80162d00BossKoopaJrDemo::at(object).unk_360() > 4
                 {
                     // observed: 0.022 from 0x807C8BA4.
                     call_f32_u32(crate::platform::rel(0x8066_3DF0), platform::read_f32(crate::platform::rel(0x807C_8BA4)), this as u32);
                 }
             } else {
-                let interface_vtable = platform::read_u32(node + 0x394) as usize;
-                let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + 0x394) as usize;
+                let interface_vtable = RecBossKoopaJrDemoSlot3f0::at(node).unk_394() as usize;
+                let interface = abi_call1!(ptr_at(interface_vtable + 0x28), node + RecBossKoopaJrDemoSlot3f0::OFFSET_UNK_394) as usize;
                 let name_vtable = platform::read_u32(interface) as usize;
                 if abi_call2!(ptr_at(name_vtable + 0x14), interface, crate::platform::rel(0x80C6_F6ECu32)) != 0 {
                     // observed: 0.022 from 0x807C8B98.
@@ -1319,7 +1318,7 @@ pub unsafe fn find_ancestor_with_child_80665240(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec80665240Current::at(current).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return current;
         }

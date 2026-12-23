@@ -1,0 +1,21 @@
+{
+  "name": "GlbBtmDiscoveryAttrsAt803d21e8",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

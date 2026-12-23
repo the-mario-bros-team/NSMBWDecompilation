@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::player::*;
 use crate::game::layouts::{DaNetEnemyNode};
 
@@ -183,7 +184,7 @@ pub unsafe fn state_id_is_same_name_800450d0(object: usize, path: usize) -> bool
         other = colon + 1;
     }
     let vtable = platform::read_u32(object) as usize;
-    let method = platform::read_u32(vtable + 0x20) as usize;
+    let method = platform::read_u32(vtable + vslot::SF_STATE_IDC_DA_NET_ENEMY_C_GET_NAME) as usize;
     let name = platform::call1(method, object as u32) as usize;
     let name_colon = crate::engine::main_loop::strrchr(name, 0x3A);
     crate::engine::main_loop::strcmp_802e1ab4(name_colon + 1, other) == 0

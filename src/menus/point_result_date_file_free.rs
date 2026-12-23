@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PointResultDateFileFreeTableArray};
+use crate::game::layouts::{PointResultDateFileFreeBaseArray, PointResultDateFileFreeRelArray};
 use crate::game::layouts::{UiStateMgr};
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFileFree};
@@ -251,7 +253,7 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
         } else {
             column_row.set_unk_19(1);
             column_row.set_unk_4(PointResultDateFileFreeRow4::at(base + i * 4).unk_18());
-            column_row.set_unk_0(platform::read_u8(base + id + 0x58));
+            column_row.set_unk_0(PointResultDateFileFreeBaseArray::at(base).unk_58(id as usize));
             column_row.set_unk_8(PointResultDateFileFreeRow4::at(base + i * 4).unk_28());
             column_row.set_unk_10(PointResultDateFileFreeRow4::at(base + i * 4).unk_38());
             column_row.set_unk_c(PointResultDateFileFreeRow4::at(base + i * 4).unk_8());
@@ -263,7 +265,7 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
     let mut staging = crate::platform::GuestLocal::new( [0u8; 0x70]);
     let staging_base = staging.as_mut_ptr() as usize;
     for k in 0..4usize {
-        let want = platform::read_u32(crate::platform::rel(0x807C_7F70) + k * 4); // {0, 1, 3, 2}
+        let want = PointResultDateFileFreeRelArray::at(crate::platform::rel(0x807C_7F70)).unk_0(k as usize); // {0, 1, 3, 2}
         for i in 0..4usize {
             let record = this + 0x2CC + i * 0x1C;
             let record_fields = UirPointResultDateFileFreeRecord2::at(record);
@@ -477,7 +479,7 @@ pub unsafe fn apply_point_result_player_bits_8063a8c0(this: usize, index: u32) {
 
     for member in 0..3usize {
         let table = [crate::platform::rel(0x807C_7FC0usize), crate::platform::rel(0x807C_7FD0), crate::platform::rel(0x807C_7FE0)][member];
-        let slot = platform::read_u32(table + id * 4) as usize;
+        let slot = PointResultDateFileFreeTableArray::at(table).unk_0(id as usize) as usize;
         let object = PointResultDateFileFreeRow4::at(this + slot * 4).unk_29c() as usize;
         let bit = (flags >> member) & 1;
         LytPane::at(object as usize).set_flags_bb((LytPane::at(object as usize).flags_bb() & 0xFE) | bit);
@@ -579,7 +581,7 @@ pub unsafe fn load_point_result_free_layout_8063a470(this: usize) -> u32 {
     // observed: the vtable word sits at this+0x78 and the slot at +0x14; the
     // receiver is the layout object at this+0x70.
     let vtable = point_result_date_file_free.layout().sub_vtable() as usize;
-    let swap_layout = platform::read_u32(vtable + 0x14) as usize;
+    let swap_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(swap_layout, this + DPointResultDateFileFree::OFFSET_LAYOUT, crate::platform::rel(0x807D_FF3Cu32), 0);
     let handle = abi_call1!(0x8000_7220, this + DPointResultDateFileFree::OFFSET_LAYOUT);
     point_result_date_file_free.set_unk_244(handle);

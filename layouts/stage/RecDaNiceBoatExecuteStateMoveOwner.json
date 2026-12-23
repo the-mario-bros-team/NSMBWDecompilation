@@ -1,0 +1,14 @@
+{
+  "name": "RecDaNiceBoatExecuteStateMoveOwner",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "u32",
+      "name": "speed",
+      "evidence": "accessed as u32 in nice_boat.rs"
+    }
+  ]
+}

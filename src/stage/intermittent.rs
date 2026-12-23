@@ -48,13 +48,13 @@ pub unsafe fn da_intermittent_initialize_state_appear(actor: usize) {
     for index in 0..10usize {
         let slot = actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
         SIntermittentSlotS::at(slot).set_unk_0(0);
-        platform::write_u32(slot + SIntermittentSlotS::OFFSET_AGE, zero);
-        platform::write_u32(slot + SIntermittentSlotS::OFFSET_LIMIT, maximum);
+        crate::game::layouts::RecDaIntermittentInitializeStateAppearSlot::at(slot as usize).set_age( zero);
+        crate::game::layouts::RecDaIntermittentInitializeStateAppearSlot::at(slot as usize).set_limit( maximum);
     }
 
     base_actor.scale().set_y(platform::read_f32(crate::platform::rel(0x807C_9E90)));
     intermittent.set_unk_530(platform::read_f32(crate::platform::rel(0x807C_9E90)));
-    platform::write_u32(actor + DaIntermittent::OFFSET_UNK_534, 0x3C);
+    crate::game::layouts::RecDaIntermittentInitializeStateAppearActor::at(actor as usize).set_unk_534( 0x3C);
 
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -166,7 +166,7 @@ pub unsafe fn da_intermittent_execute_state_wait(actor: usize) {
     }
 
     let vtable = intermittent.unk_1548() as usize;
-    let spawn = platform::read_u32(vtable + 0xA0) as usize;
+    let spawn = platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         spawn,
         actor + DaIntermittent::OFFSET_UNK_1548,
@@ -293,7 +293,7 @@ pub unsafe fn da_intermittent_execute_state_splush_begin(actor: usize) {
         platform::read_f32(crate::platform::rel(0x807C_9F10)),
     ]);
     let vtable = intermittent.unk_1548() as usize;
-    let spawn = platform::read_u32(vtable + 0xA0) as usize;
+    let spawn = platform::read_u32(vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         spawn,
         actor + DaIntermittent::OFFSET_UNK_1548,
@@ -318,7 +318,7 @@ pub unsafe fn da_intermittent_execute_state_splush_begin(actor: usize) {
     );
 
     let first_vtable = intermittent.unk_12f8() as usize;
-    let first_spawn = platform::read_u32(first_vtable + 0xA0) as usize;
+    let first_spawn = platform::read_u32(first_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         first_spawn,
         actor + DaIntermittent::OFFSET_UNK_12F8,
@@ -329,7 +329,7 @@ pub unsafe fn da_intermittent_execute_state_splush_begin(actor: usize) {
         0
     );
     let second_vtable = intermittent.unk_1420() as usize;
-    let second_spawn = platform::read_u32(second_vtable + 0xA0) as usize;
+    let second_spawn = platform::read_u32(second_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         second_spawn,
         actor + DaIntermittent::OFFSET_UNK_1420,
@@ -452,8 +452,8 @@ pub unsafe fn da_intermittent_execute_state_splush_end(actor: usize) {
         for index in 0..10usize {
             let slot = actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154;
             SIntermittentSlotS::at(slot).set_unk_0(0);
-            platform::write_u32(slot + SIntermittentSlotS::OFFSET_AGE, zero);
-            platform::write_u32(slot + SIntermittentSlotS::OFFSET_LIMIT, maximum);
+            crate::game::layouts::RecDaIntermittentExecuteStateSplushEndSlot::at(slot as usize).set_age( zero);
+            crate::game::layouts::RecDaIntermittentExecuteStateSplushEndSlot::at(slot as usize).set_limit( maximum);
         }
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_B260));
         return;
@@ -474,7 +474,7 @@ pub unsafe fn da_intermittent_execute_state_splush_end(actor: usize) {
     let progress = call_u32x2_f32(0x8016_62E0, (actor + DaIntermittent::OFFSET_UNK_460) as u32, 0);
     if progress < platform::read_f32(crate::platform::rel(0x807C_9F40)) {
         let first_vtable = intermittent.unk_12f8() as usize;
-        let first_spawn = platform::read_u32(first_vtable + 0xA0) as usize;
+        let first_spawn = platform::read_u32(first_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
         abi_call6!(
             first_spawn,
             actor + DaIntermittent::OFFSET_UNK_12F8,
@@ -485,7 +485,7 @@ pub unsafe fn da_intermittent_execute_state_splush_end(actor: usize) {
             0
         );
         let second_vtable = intermittent.unk_1420() as usize;
-        let second_spawn = platform::read_u32(second_vtable + 0xA0) as usize;
+        let second_spawn = platform::read_u32(second_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
         abi_call6!(
             second_spawn,
             actor + DaIntermittent::OFFSET_UNK_1420,
@@ -549,8 +549,8 @@ pub unsafe fn da_intermittent_execute_state_splush(actor: usize) {
     // observed: the sign effect gets (x, y, 5500.0) built on the stack; z of the
     // actor is replaced by `*(f32*)0x807C9F10`.
     let mut sign_pos = crate::platform::GuestLocal::new( [0u32; 3]);
-    sign_pos[0] = platform::read_u32(actor + DBaseActor::OFFSET_POS);
-    sign_pos[1] = platform::read_u32(actor + DBaseActor::OFFSET_POS + 4);
+    sign_pos[0] = crate::game::layouts::RecDaIntermittentExecuteStateSplushActor::at(actor as usize).pos();
+    sign_pos[1] = crate::game::layouts::RecDaIntermittentExecuteStateSplushActor::at(actor as usize).unk_b0();
     sign_pos[2] = platform::read_u32(crate::platform::rel(0x807C_9F10));
     vmethod5(
         actor + DaIntermittent::OFFSET_UNK_1548,
@@ -762,7 +762,7 @@ pub unsafe fn da_intermittent_c_class_init() -> usize {
         DaIntermittent::at(object as usize).set_unk_460(0x8032_9518);
         DaIntermittent::at(object as usize).set_unk_488(0);
         abi_call1!(0x8008_C200, object + DaIntermittent::OFFSET_UNK_48C);
-        platform::write_u32(object + DaIntermittent::OFFSET_UNK_530, platform::read_u32(crate::platform::rel(0x807C_9E90)));
+        crate::game::layouts::RecDaIntermittentCClassInitObject::at(object as usize).set_unk_530( platform::read_u32(crate::platform::rel(0x807C_9E90)));
         DaIntermittent::at(object as usize).set_unk_544(0);
         abi_call5!(
             0x802D_C9A0,
@@ -1079,13 +1079,13 @@ pub unsafe fn sand_pillar_notify_targets_hit(actor: usize) -> u32 {
 /// # Confidence
 /// high - the fullness guard and all ten comparisons are explicit.
 pub unsafe fn sand_pillar_target_not_recorded(actor: usize, target: usize) -> u32 {
-    if platform::read_i32(actor + DaIntermittent::OFFSET_UNK_544) > 9 {
+    if crate::game::layouts::RecSandPillarTargetNotRecordedActor::at(actor as usize).unk_544() > 9 {
         return 0;
     }
 
     let candidate = platform::read_u32(target);
     for index in 0..10usize {
-        if candidate == platform::read_u32(actor + DaIntermittent::OFFSET_UNK_548 + index * 0x154) {
+        if candidate == crate::game::layouts::RecSandPillarTargetNotRecordedActor::at(actor as usize).unk_548(index) {
             return 0;
         }
     }
@@ -1126,9 +1126,9 @@ pub unsafe fn sand_pillar_record_target(actor: usize, target: usize) {
     loop {
         if SIntermittentSlotS::at(slot).unk_0() == 0 {
             SIntermittentSlotS::at(slot).set_unk_0(FBase::at(target).id());
-            SIntermittentSlotS::at(slot as usize).set_pos_x(platform::read_u32(target + DBaseActor::OFFSET_POS));
-            platform::write_u32(slot + SIntermittentSlotS::OFFSET_POS_Y, platform::read_u32(target + DBaseActor::OFFSET_POS + 4));
-            platform::write_u32(slot + SIntermittentSlotS::OFFSET_AGE, platform::read_u32(crate::platform::rel(0x807C_9E90)));
+            SIntermittentSlotS::at(slot as usize).set_pos_x(crate::game::layouts::RecSandPillarRecordTargetTarget::at(target as usize).pos());
+            crate::game::layouts::RecSandPillarRecordTargetSlot::at(slot as usize).set_pos_y( crate::game::layouts::RecSandPillarRecordTargetTarget::at(target as usize).unk_b0());
+            crate::game::layouts::RecSandPillarRecordTargetSlot::at(slot as usize).set_age( platform::read_u32(crate::platform::rel(0x807C_9E90)));
             SIntermittentSlotS::at(slot as usize).set_flag(0);
             intermittent.set_unk_544(intermittent.unk_544() + 1);
             return;
@@ -1590,7 +1590,7 @@ pub unsafe fn sand_pillar_age_smoke_records(this: usize) {
                 abi_call1!(0x800B_2D20, record);
 
                 let axis_x = base_actor.pos().x();
-                let dx = platform::read_f32(record + SIntermittentSlotS::OFFSET_POS_X) - axis_x;
+                let dx = crate::game::layouts::RecSandPillarAgeSmokeRecordsRecord::at(record as usize).pos_x() - axis_x;
                 let dy = SIntermittentSlotS::at(record as usize).pos_y() - base_actor.pos().y();
                 if dy >= DaIntermittent::at(this).unk_530() - 2.0 {
                     crate::platform::in_frame(crate::platform::rel(0x8069_55D0u32), || sand_pillar_retire_target(this, target));
@@ -1620,7 +1620,7 @@ pub unsafe fn sand_pillar_age_smoke_records(this: usize) {
                 SIntermittentSlotS::at(record).set_unk_0(0);
                 SIntermittentSlotS::at(record as usize).set_age(0.0);
                 SIntermittentSlotS::at(record as usize).set_limit(2.0);
-                platform::write_i32(this + DaIntermittent::OFFSET_UNK_544, platform::read_i32(this + DaIntermittent::OFFSET_UNK_544) - 1);
+                crate::game::layouts::RecSandPillarAgeSmokeRecordsThis::at(this as usize).set_unk_544( crate::game::layouts::RecSandPillarAgeSmokeRecordsThis::at(this as usize).unk_544() - 1);
             }
         }
         record += 0x154;
@@ -1657,14 +1657,14 @@ pub unsafe fn sand_pillar_construct_element(this: usize) -> usize {
     let actor = DActor::at(this);
     let intermittent = DaIntermittent::at(this);
     FBase::at(this).set_id(0);
-    platform::write_f32(this + FBase::OFFSET_MANAGER, platform::read_f32(crate::platform::rel(0x807C_9E94)));
+    crate::game::layouts::RecSandPillarConstructElementThis::at(this as usize).set_manager( platform::read_f32(crate::platform::rel(0x807C_9E94)));
     abi_call1!(0x802D_7AA0, this + DaIntermittent::OFFSET_UNK_1C);
-    platform::write_u32(this + DActor::OFFSET_UNK_130, 0);
+    crate::game::layouts::RecSandPillarConstructElementThis::at(this as usize).set_unk_130( 0);
     actor.set_unk_134(0);
-    platform::write_u8(this + DActor::OFFSET_UNK_138, 0);
+    crate::game::layouts::RecSandPillarConstructElementThis::at(this as usize).set_unk_138( 0);
     intermittent.set_unk_139(0);
     actor.set_unk_13c(0);
-    platform::write_u32(this + DActor::OFFSET_UNK_140, 0);
+    crate::game::layouts::RecSandPillarConstructElementThis::at(this as usize).set_unk_140( 0);
     intermittent.set_unk_1c(0x8032_989C);
     vmethod0(this + DaIntermittent::OFFSET_UNK_1C, 0x98);
     this

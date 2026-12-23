@@ -5,6 +5,7 @@
   "vptr": null,
   "fields": [
     {"offset":12,"size":4,"type":"u32","name":"unk_c"},
+    {"offset":16,"size":4,"type":"u32","name":"free_track"},
     {"offset":20,"size":4,"type":"u32","name":"unk_14"}
   ]
 }

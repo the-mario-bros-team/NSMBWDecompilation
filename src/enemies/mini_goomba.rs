@@ -7,9 +7,12 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Tbl8042C1B0};
 use crate::game::enemies::*;
+use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaEnBeansKuribo};
-use crate::game::layouts::{BeansKuriboHit, DActorMultiState, DBase, DBaseActor, DEn};
+use crate::game::layouts::{BeansKuriboHit, DActorMultiState, DBase, DEn};
 
 /// `daPlBase_c::onFollowMameKuribo( void )`.
 const DA_PL_BASE_ON_FOLLOW_MAME_KURIBO: usize = 0x8005_7C40;
@@ -260,7 +263,7 @@ pub unsafe fn da_en_beans_kuribo_initialize_state_around(this: usize) {
     let index = (kuribo.player_slot() as i8) as i32 as u32;
     let player = call1(DA_PY_MNG_GET_PLAYER, index) as usize;
 
-    let player_y = read_f32(player + 0xB0);
+    let player_y = DBaseActor::at(player).pos().y();
     let mut best = (player_y - body.pos().y()).abs();
     kuribo.set_hop_height(best);
 
@@ -337,9 +340,9 @@ pub unsafe fn da_en_beans_kuribo_execute_state_around(this: usize) {
     let owner = platform::read_u32(this);
     let slot = kuribo.player_slot() as i8;
     let player = call1(DA_PY_MNG_GET_PLAYER, slot as i32 as u32) as usize;
-    let px = read_f32(player + 0xAC);
-    let py = read_f32(player + 0xB0);
-    let pz = read_f32(player + 0xB4);
+    let px = DBaseActor::at(player).pos().x();
+    let py = DBaseActor::at(player).pos().y();
+    let pz = DBaseActor::at(player).pos().z();
 
     // 1. hop integrator + target height.
     kuribo.set_hop_height(kuribo.hop_height() + kuribo.hop_velocity());
@@ -1174,10 +1177,10 @@ pub unsafe fn mini_goomba_fill_death_record_and_release_cc_80a0dcc0(actor: usize
     let en = DEn::at(actor);
     let act = DActor::at(actor);
     let side = act.facing() as usize;
-    let first = platform::read_u32(EN112_DAT_8042C1B0 + side * 4);
+    let first = Tbl8042C1B0::at(EN112_DAT_8042C1B0).arr_0(side);
 
     let vtable = DBase::at(other).unk_60() as usize;
-    let get_player = platform::read_u32(vtable + 0x6C) as usize;
+    let get_player = platform::read_u32(vtable + vslot::D_ACTOR_GET_PLR_NO_PTR) as usize;
     let player = platform::read_u8(call1(get_player, other as u32) as usize);
 
     en.set_death_pending(1);

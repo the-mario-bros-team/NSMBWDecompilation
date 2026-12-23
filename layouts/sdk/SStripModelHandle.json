@@ -1,0 +1,14 @@
+{
+  "name": "SStripModelHandle",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10",
+      "evidence": "accessed as u32 in stage.rs"
+    }
+  ]
+}

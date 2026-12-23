@@ -1,0 +1,17 @@
+{
+  "name": "AxfxChorusExpLfo",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"table"},
+    {"offset":4,"size":4,"type":"u32","name":"phase_step"},
+    {"offset":12,"size":4,"type":"i32","name":"depth_scale"},
+    {"offset":16,"size":4,"type":"u32","name":"phase"},
+    {"offset":20,"size":4,"type":"u32","name":"sign_flip"},
+    {"offset":24,"size":4,"type":"u32","name":"last_index"},
+    {"offset":28,"size":4,"type":"u32","name":"value"},
+    {"offset":32,"size":4,"type":"u32","name":"delta"},
+    {"offset":36,"size":4,"type":"u32","name":"unk_24"}
+  ]
+}

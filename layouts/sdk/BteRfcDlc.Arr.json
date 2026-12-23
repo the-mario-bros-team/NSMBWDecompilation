@@ -1,0 +1,14 @@
+{
+  "name": "BteRfcDlc",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 104,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_68",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Nw4rSndSoundArchiveStringChunk",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":4,"type":"u32","name":"unk_8"},
+    {"offset":12,"size":null,"type":"object","name":"sound_tree_offset"}
+  ]
+}

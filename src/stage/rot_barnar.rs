@@ -45,8 +45,8 @@ use crate::game::bases::*;
 pub unsafe fn da_rot_barnar_execute_state_move(this: usize) {
     let rot_barnar = DaRotBarnar::at(this);
     let index = (DActor::at(this).facing() as usize) * 2;
-    let limit = platform::read_u16(crate::platform::rel(0x807C_D4F4) + index) as i16;
-    let step = platform::read_u16(crate::platform::rel(0x807C_D4F0) + index) as i16;
+    let limit = crate::game::layouts::RecDaRotBarnarExecuteStateMoveBlock::at(crate::platform::rel(0x807C_D4F4)).unk_0(index) as i16;
+    let step = crate::game::layouts::RecDaRotBarnarExecuteStateMoveBlock::at(crate::platform::rel(0x807C_D4F0)).unk_0(index) as i16;
 
     let next = (rot_barnar.unk_4a0() as i16).wrapping_add(step);
     rot_barnar.set_unk_4a0(next as u16);
@@ -419,7 +419,7 @@ pub unsafe fn rot_barnar_position_fireburner_panes(actor: usize) {
     };
 
     let first_vtable = rot_barnar.unk_1374() as usize;
-    let first_method = platform::read_u32(first_vtable + 0xA0) as usize;
+    let first_method = platform::read_u32(first_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         first_method,
         actor + DaRotBarnar::OFFSET_UNK_1374,
@@ -431,7 +431,7 @@ pub unsafe fn rot_barnar_position_fireburner_panes(actor: usize) {
     );
 
     let second_vtable = rot_barnar.unk_149c() as usize;
-    let second_method = platform::read_u32(second_vtable + 0xA0) as usize;
+    let second_method = platform::read_u32(second_vtable + crate::game::vslot::M_EF_LEVEL_EFFECT_CREATE_EFFECT) as usize;
     abi_call6!(
         second_method,
         actor + DaRotBarnar::OFFSET_UNK_149C,
@@ -518,7 +518,7 @@ pub unsafe fn rot_barnar_end_frame_retire_records(actor: usize) -> u32 {
 /// high - the reason test, stride and count are literal.
 pub unsafe fn rot_barnar_release_collision_records(actor: usize, reason: i32) {
     if reason == 2 {
-        let count = platform::read_i32(actor + DaRotBarnar::OFFSET_UNK_4CC);
+        let count = crate::game::layouts::RecRotBarnarReleaseCollisionRecordsActor::at(actor as usize).unk_4cc();
         let mut record = actor + DaRotBarnar::OFFSET_UNK_4D4;
         let mut index = 0;
         while index < count {
@@ -610,7 +610,7 @@ pub unsafe fn rot_barnar_read_clip_matrix(actor: usize) {
 /// high - the variant mask, table and stride are literal.
 pub unsafe fn rot_barnar_rebuild_collision_array(actor: usize) {
     let variant = (FBase::at(actor).params() & 7) as usize;
-    let count = platform::read_u32(crate::platform::rel(0x807C_D4A0) + variant * 4) as i32;
+    let count = crate::game::layouts::RecRotBarnarRebuildCollisionArrayBlock::at(crate::platform::rel(0x807C_D4A0)).unk_0(variant) as i32;
     DaRotBarnar::at(actor).set_unk_4cc(count as u32);
 
     let mut record = actor + DaRotBarnar::OFFSET_UNK_4D4;
@@ -810,7 +810,7 @@ pub unsafe fn rot_barnar_rebuild_radial_offsets(this: usize) {
     // to float ladder; the index is `(this[4] & 7)` and bit 8 of `this[4]` adds
     // the 0.25 cell at 0x807CD4E0.
     let mut step =
-        platform::read_u32(crate::platform::rel(0x807C_D4C0) + (f_base.params() & 7) as usize * 4) as i32
+        crate::game::layouts::RecRotBarnarRebuildRadialOffsetsBlock::at(crate::platform::rel(0x807C_D4C0)).unk_0((f_base.params() & 7) as usize) as i32
             as f32;
     if (f_base.params() >> 8) & 1 != 0 {
         step += platform::read_f32(crate::platform::rel(0x807C_D4E0));
@@ -902,9 +902,9 @@ pub unsafe fn rot_barnar_start_cannon(actor: usize) -> u32 {
     let range16 = platform::read_f32(crate::platform::rel(0x807C_D470));
 
     if flip == 0 {
-        platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, 0);
+        crate::game::layouts::RecRotBarnarStartCannonActor::at(actor as usize).set_angle( 0);
     } else {
-        platform::write_u16(actor + DBaseActor::OFFSET_ANGLE + 4, 0x8000);
+        crate::game::layouts::RecRotBarnarStartCannonActor::at(actor as usize).set_angle( 0x8000);
     }
     base_actor.center_offset().set_x(zero);
     base_actor.center_offset().set_y(range8);

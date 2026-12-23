@@ -24,6 +24,8 @@
 //! range owner. Per-function promotion records live in
 //! `docs/COVERAGE_r801c0_80200.md` and `ledger/agents/r801c0_80200.csv`.
 
+use crate::game::layouts::{Dat803d1948};
+use crate::game::layouts::{Obj801ca624Param3, Obj801d0cf0, Obj801fc444Block, Obj801feec0EventPtr, Obj801feec0Table};
 use crate::game::layouts::{Obj801c44f8, Obj801ca624, Obj801d0f20, Obj801d0f20Pointer, Obj801d50b0, Obj801d9d20, Obj801fc444, Obj801feec0, Obj801feec0This};
 use crate::platform::{self, read_u8, read_u16, read_u32, write_f32, write_u8, write_u32, GuestLocal, write_u16, call0, call1, call2, call3, call5, call6, call7};
 
@@ -167,10 +169,11 @@ pub unsafe fn check_disc_bca_801d0cf0() {
         } else if mode == 1 {
             let mut matched = false;
             let id = platform::guest_fn!(0x801D_D8F0, fn() -> u32)();
+            let id_view = Obj801d0cf0::at(id as usize);
             if id != 0
-                && read_u8(id as usize) == b'R'
-                && read_u8(id as usize + 1) == b'V'
-                && read_u8(id as usize + 2) == b'T'
+                && id_view.unk_0() == b'R'
+                && id_view.unk_1() == b'V'
+                && id_view.unk_2() == b'T'
             {
                 matched = true;
             }
@@ -799,10 +802,11 @@ pub unsafe fn handle_bta_hh_device_event_801feec0(this: u32, record: u32) {
     let obj801feec0_this = Obj801feec0This::at(this as usize);
     let event = GuestLocal::at_frame_unwritten(0x10, [0u8; 8]);
     let event_ptr = event.as_ptr() as u32;
+    let event_ptr_view = Obj801feec0EventPtr::at(event_ptr as usize);
     let scratch = GuestLocal::at_frame_unwritten(8, [0u8; 8]);
     let scratch_ptr = scratch.as_ptr() as u32;
-    write_u8(event_ptr as usize + 6, 6);
-    write_u8(event_ptr as usize + 7, 0xFF);
+    event_ptr_view.set_unk_6(6);
+    event_ptr_view.set_unk_7(0xFF);
 
     let tag = record_view.unk_10() as u32;
     match tag {
@@ -818,7 +822,7 @@ pub unsafe fn handle_bta_hh_device_event_801feec0(this: u32, record: u32) {
                 );
                 if result & 0xFF == 0 {
                     let byte = read_u8(scratch_ptr as usize);
-                    write_u8(event_ptr as usize + 6, 0);
+                    event_ptr_view.set_unk_6(0);
                     platform::call6(
                         0x8020_0080,
                         this,
@@ -835,24 +839,21 @@ pub unsafe fn handle_bta_hh_device_event_801feec0(this: u32, record: u32) {
                     );
                 }
             } else {
-                write_u8(event_ptr as usize + 7, marker);
-                write_u8(event_ptr as usize + 6, 0);
+                event_ptr_view.set_unk_7(marker);
+                event_ptr_view.set_unk_6(0);
             }
             platform::call0(0x8020_0190);
         }
         12 => {
-            write_u8(
-                event_ptr as usize + 7,
-                record_view.unk_6() as u8,
-            );
+            event_ptr_view.set_unk_7(record_view.unk_6() as u8);
             platform::call2(0x801F_A3A4, event_ptr, this.wrapping_add(8));
             if obj801feec0_this.unk_1c() != 3 {
                 let result = platform::call1(
                     0x8021_0100,
-                    read_u8(event_ptr as usize + 7) as u32,
+                    event_ptr_view.unk_7() as u32,
                 );
                 if result & 0xFF == 0 {
-                    write_u8(event_ptr as usize + 6, 0);
+                    event_ptr_view.set_unk_6(0);
                     platform::call1(0x8020_0000, this);
                 }
             }
@@ -865,7 +866,8 @@ pub unsafe fn handle_bta_hh_device_event_801feec0(this: u32, record: u32) {
     }
 
     let table = 0x803D_1948usize;
-    let method = read_u32(table + 0x224);
+    let table_view = Obj801feec0Table::at(table);
+    let method = table_view.unk_224();
     platform::call3(
         method as usize,
         record_view.unk_10() as u32,
@@ -1236,8 +1238,9 @@ pub unsafe fn stage_block_fields_801fc444(this: usize) {
         return;
     }
     let block: usize = 0x803D_1814;
-    write_u8(block + 0x6C, obj801fc444.unk_8());
-    write_u16(block + 0x70, obj801fc444.unk_a());
+    let block_view = Obj801fc444Block::at(block);
+    block_view.set_unk_6c(obj801fc444.unk_8());
+    block_view.set_unk_70(obj801fc444.unk_a());
     platform::call1(0x801F_C480, 0);
 }
 
@@ -1270,7 +1273,7 @@ pub unsafe fn forward_to_bta_dm_pm_set_mode_801fde4c(this: usize) -> u32 {
 /// # Confidence
 /// high - the three argument words and the slot are literal.
 pub unsafe fn dispatch_event_code_10_801feea4(this: usize) -> u32 {
-    let dispatch = read_u32(0x803D_1948 + 0x224) as usize;
+    let dispatch = Dat803d1948::at(0x803D_1948).unk_224() as usize;
     platform::call3(dispatch, 10, this as u32, 0x803D_1948)
 }
 
@@ -1580,11 +1583,12 @@ pub unsafe fn clear_word_801c3fc8(_this: usize, out: usize) {
 /// high - the r13 offset, both halfword stores and the register use are
 /// literal.
 pub unsafe fn set_state_five_801ca624(_param_1: usize, _param_2: usize, param_3: usize) {
+    let param_3_view = Obj801ca624Param3::at(param_3);
     let slot = (crate::engine::globals::SDA_BASE - 0x4DEC) as usize;
     let global = crate::platform::read_u32(slot) as usize;
     let global_view = Obj801ca624::at(global);
     global_view.set_unk_6(5);
-    crate::platform::write_u16(param_3 + 2, 0);
+    param_3_view.set_unk_2(0);
 }
 
 /// Returns `param_2.wrapping_add(0x108)` (`264`).

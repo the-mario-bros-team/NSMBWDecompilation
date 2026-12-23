@@ -729,9 +729,9 @@ pub unsafe fn section4b_entry_by_id(stage: usize, id: u32, out: usize) -> usize 
         let w = k + CourseSec4bEntry::at(entry).unk_6() as u32 as f64 - bias_x;
 
         write_f32(out, x as f32);
-        write_f32(out + 4, y as f32);
-        write_f32(out + 8, z as f32);
-        write_f32(out + 12, w as f32);
+        crate::game::layouts::RecSection4bEntryByIdOut::at(out as usize).set_unk_4( y as f32);
+        crate::game::layouts::RecSection4bEntryByIdOut::at(out as usize).set_unk_8( z as f32);
+        crate::game::layouts::RecSection4bEntryByIdOut::at(out as usize).set_unk_c( w as f32);
     }
     entry
 }

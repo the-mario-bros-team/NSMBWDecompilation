@@ -1,0 +1,14 @@
+{
+  "name": "Obj_800d9130_half",
+  "base": null,
+  "size": 14,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    }
+  ]
+}

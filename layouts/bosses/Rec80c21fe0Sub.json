@@ -1,0 +1,10 @@
+{
+  "name": "Rec80c21fe0Sub",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":28,"size":4,"type":"f32","name":"unk_1c"},
+    {"offset":32,"size":4,"type":"f32","name":"unk_20"}
+  ]
+}

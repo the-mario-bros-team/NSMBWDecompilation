@@ -1,0 +1,11 @@
+{
+  "name": "Yay0Header",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":4,"size":4,"type":"u32","name":"output_size"},
+    {"offset":8,"size":4,"type":"u32","name":"link_offset"},
+    {"offset":12,"size":4,"type":"u32","name":"literal_offset"}
+  ]
+}

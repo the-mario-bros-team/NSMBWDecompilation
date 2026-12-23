@@ -1,0 +1,15 @@
+{
+  "name": "Rel8081081CRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "entry",
+      "stride": 8
+    }
+  ],
+  "note": "Static data used by src/objects/unit_rail.rs."
+}

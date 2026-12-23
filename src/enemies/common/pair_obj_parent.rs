@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 
@@ -34,17 +35,17 @@ use crate::game::enemies::*;
 pub unsafe fn da_en_pair_obj_parent_execute_state_vanish(this: usize) {
     let mask_high = platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4);
     let mask_low = platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize);
-    if platform::read_u32(this + 0x35C) & mask_high == 0
-        && platform::read_u32(this + 0x358) & mask_low == 0
+    if crate::game::layouts::DaEnPairObjParent::at(this).word_35c() & mask_high == 0
+        && crate::game::layouts::DaEnPairObjParent::at(this).word_358() & mask_low == 0
     {
         return;
     }
 
-    let word = platform::read_u32(this + 4);
+    let word = crate::game::layouts::DaEnPairObjParent::at(this).word_4();
     if (word >> 4) & 0xF == 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W95_NAME_80B76B28),
         );
@@ -56,11 +57,11 @@ pub unsafe fn da_en_pair_obj_parent_execute_state_vanish(this: usize) {
     } else {
         call1(W95_FN_800D7980, (this + 0x52C) as u32);
     }
-    platform::write_u32(this + 0x524, crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
+    crate::game::layouts::DaEnPairObjParent::at(this).set_word_524(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
     crate::game::layouts::DaEnPairObjParent::at(this as usize).set_unk_528(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_58c());
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         crate::platform::rel(W95_NAME_80B76BE8),
     );
@@ -90,14 +91,14 @@ pub unsafe fn da_en_pair_obj_parent_execute_state_vanish(this: usize) {
 /// # Confidence
 /// high - both masks and the early-out condition are literal.
 pub unsafe fn da_en_pair_obj_parent_execute_state_move_normal(this: usize) {
-    let carried = (platform::read_u32(this + 4) >> 0x15) & 1 != 0;
-    let touched = platform::read_u32(this + 0x35C) & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4) != 0
-        || platform::read_u32(this + 0x358) & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize) != 0;
+    let carried = (crate::game::layouts::DaEnPairObjParent::at(this).word_4() >> 0x15) & 1 != 0;
+    let touched = crate::game::layouts::DaEnPairObjParent::at(this).word_35c() & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize + 4) != 0
+        || crate::game::layouts::DaEnPairObjParent::at(this).word_358() & platform::read_u32(platform::read_u32(W95_MASK_8042A078) as usize) != 0;
     if carried && touched {
         return;
     }
     call1(W95_FN_800D7820, (this + 0x52C) as u32);
-    platform::write_u32(this + 0x524, crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
+    crate::game::layouts::DaEnPairObjParent::at(this).set_word_524(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
     crate::game::layouts::DaEnPairObjParent::at(this as usize).set_unk_528(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_58c());
 }
 
@@ -179,12 +180,12 @@ pub unsafe fn da_en_pair_obj_parent_c_class_init() -> usize {
 /// # Confidence
 /// high - all three bit tests and both state words are literal.
 pub unsafe fn enter_state_from_spawn_word_80adb720(this: usize) {
-    let word = platform::read_u32(this + 4);
+    let word = crate::game::layouts::DaEnPairObjParent::at(this).word_4();
     if (word >> 3) & 1 == 0 {
         if (word >> 4) & 0xF == 0 {
             let vtable = platform::read_u32(this + crate::game::layouts::DaEnPairObjParent::OFFSET_VPTR) as usize;
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 this as u32,
                 crate::platform::rel(W95_NAME_80B76B28),
             );
@@ -194,11 +195,11 @@ pub unsafe fn enter_state_from_spawn_word_80adb720(this: usize) {
             } else {
                 call1(W95_FN_800D7980, (this + 0x52C) as u32);
             }
-            platform::write_u32(this + 0x524, crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
+            crate::game::layouts::DaEnPairObjParent::at(this).set_word_524(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
             crate::game::layouts::DaEnPairObjParent::at(this as usize).set_unk_528(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_58c());
             let vtable = platform::read_u32(this + crate::game::layouts::DaEnPairObjParent::OFFSET_VPTR) as usize;
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 this as u32,
                 crate::platform::rel(W95_NAME_80B76BE8),
             );
@@ -206,7 +207,7 @@ pub unsafe fn enter_state_from_spawn_word_80adb720(this: usize) {
     } else {
         let vtable = platform::read_u32(this + crate::game::layouts::DaEnPairObjParent::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W95_NAME_80B76BA8),
         );
@@ -239,7 +240,7 @@ pub unsafe fn enter_state_from_spawn_word_80adb720(this: usize) {
 /// # Confidence
 /// high - the six arguments and the constant return are literal.
 pub unsafe fn init_move_from_spawn_word_80adb7e0(this: usize) -> u32 {
-    let word = platform::read_u32(this + 4);
+    let word = crate::game::layouts::DaEnPairObjParent::at(this).word_4();
     call6(
         W95_FN_800D77D0,
         (this + 0x52C) as u32,
@@ -249,7 +250,7 @@ pub unsafe fn init_move_from_spawn_word_80adb7e0(this: usize) -> u32 {
         (word >> 0xC) & 0xF,
         word & 3,
     );
-    platform::write_u32(this + 0x524, crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
+    crate::game::layouts::DaEnPairObjParent::at(this).set_word_524(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_588());
     crate::game::layouts::DaEnPairObjParent::at(this as usize).set_unk_528(crate::game::layouts::DaEnPairObjParent::at(this as usize).unk_58c());
     1
 }

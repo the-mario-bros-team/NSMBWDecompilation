@@ -1,0 +1,20 @@
+{
+  "name": "daEnTogeMet_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1516,
+      "size": 4,
+      "type": "u32",
+      "name": "trail_at",
+      "stride": 4
+    },
+    {
+      "offset": 1524,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5f4_at",
+      "stride": 4
+    }
+  ]
+}

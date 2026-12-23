@@ -36,6 +36,13 @@
       "name": "unk_584"
     },
     {
+      "offset": 1412,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_584",
+      "stride": 4
+    },
+    {
       "offset": 1420,
       "size": 4,
       "type": "f32",

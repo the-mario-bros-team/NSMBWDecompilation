@@ -903,13 +903,13 @@ pub unsafe fn met_toge_start_death_step_80b10940(this: usize) {
     if platform::read_u8(rel(FLAG_80B78C58)) == 0 {
         write_f32(rel(TBL_80B78C60), 0.0);
         // observed 0x80B10984 `lfs r1,0x4c(r31)` (0x80B32014 = 8.0), stored at +4/+0x18.
-    write_f32(rel(TBL_80B78C60) + 0x04, 8.0);
-        write_f32(rel(TBL_80B78C60) + 0x08, -8.0);
-        write_f32(rel(TBL_80B78C60) + 0x0C, 0.0);
-        write_f32(rel(TBL_80B78C60) + 0x10, 0.0);
-        write_f32(rel(TBL_80B78C60) + 0x14, -8.0);
-        write_f32(rel(TBL_80B78C60) + 0x18, 8.0);
-        write_f32(rel(TBL_80B78C60) + 0x1C, 0.0);
+    crate::game::layouts::AgTblTbl80b78c60::at(rel(TBL_80B78C60)).set_word_4_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78c60::at(rel(TBL_80B78C60)).set_word_8_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78c60::at(rel(TBL_80B78C60)).set_word_c_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78c60::at(rel(TBL_80B78C60)).set_word_10_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78c60::at(rel(TBL_80B78C60)).set_word_14_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78c60::at(rel(TBL_80B78C60)).set_word_18_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78c60::at(rel(TBL_80B78C60)).set_word_1c_f32(0.0);
         platform::write_u8(rel(FLAG_80B78C58), 1);
     }
     let manager = platform::read_u32(DATA_80429F10) as usize;
@@ -983,18 +983,18 @@ pub unsafe fn met_toge_is_side_point_blocked_80b10b20(this: usize) -> bool {
     if platform::read_u8(rel(FLAG_80B78C80)) == 0 {
         write_f32(rel(TBL_80B78C88), 0.0);
         // observed 0x80B10B50 `lfs r1,0x68(r7)` (0x80B32030 = -16.0).
-    write_f32(rel(TBL_80B78C88) + 0x04, -16.0);
-        write_f32(rel(TBL_80B78C88) + 0x08, 16.0);
-        write_f32(rel(TBL_80B78C88) + 0x0C, 0.0);
-        write_f32(rel(TBL_80B78C88) + 0x10, 0.0);
-        write_f32(rel(TBL_80B78C88) + 0x14, 16.0);
-        write_f32(rel(TBL_80B78C88) + 0x18, -16.0);
-        write_f32(rel(TBL_80B78C88) + 0x1C, 0.0);
+    crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).set_word_4_f32(-16.0);
+        crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).set_word_8_f32(16.0);
+        crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).set_word_c_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).set_word_10_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).set_word_14_f32(16.0);
+        crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).set_word_18_f32(-16.0);
+        crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).set_word_1c_f32(0.0);
         platform::write_u8(rel(FLAG_80B78C80), 1);
     }
     let side = tog.side() as usize;
-    let x = body.pos().x() + read_f32(rel(TBL_80B78C88) + side * 8);
-    let y = body.pos().y() + read_f32(rel(TBL_80B78C88) + side * 8 + 4);
+    let x = body.pos().x() + crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).item_0_by8_f32((side) as usize);
+    let y = body.pos().y() + crate::game::layouts::AgTblTbl80b78c88::at(rel(TBL_80B78C88)).item_4_by8_f32((side) as usize);
     let mask = call3_f64_f64(
         D_BC_GET_UNIT_TYPE,
         x as f64,
@@ -1080,8 +1080,8 @@ pub unsafe fn met_toge_set_speed_from_side_table_80b10ce0(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let side = tog.side() as usize;
-    let x = read_f32(rel(TBL_80B78AB8) + side * 8);
-    let y = read_f32(rel(TBL_80B78AB8) + side * 8 + 4);
+    let x = crate::game::layouts::AgTblTbl80b78ab8::at(rel(TBL_80B78AB8)).item_0_by8_f32((side) as usize);
+    let y = crate::game::layouts::AgTblTbl80b78ab8::at(rel(TBL_80B78AB8)).item_4_by8_f32((side) as usize);
     if act.facing() == 0 {
         body.speed().set_x(x);
         body.speed().set_y(y);
@@ -1119,42 +1119,42 @@ pub unsafe fn met_toge_fill_trail_points_80b10d50(this: usize) {
     let body = DBaseActor::at(this);
     if platform::read_u8(rel(FLAG_80B78CA8)) == 0 {
         write_f32(rel(TBL_80B78CB0), 0.0);
-        write_f32(rel(TBL_80B78CB0) + 0x04, -8.0);
-        write_f32(rel(TBL_80B78CB0) + 0x08, 8.0);
-        write_f32(rel(TBL_80B78CB0) + 0x0C, 0.0);
-        write_f32(rel(TBL_80B78CB0) + 0x10, 0.0);
-        write_f32(rel(TBL_80B78CB0) + 0x14, 8.0);
-        write_f32(rel(TBL_80B78CB0) + 0x18, -8.0);
-        write_f32(rel(TBL_80B78CB0) + 0x1C, 0.0);
+        crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).set_word_4_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).set_word_8_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).set_word_c_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).set_word_10_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).set_word_14_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).set_word_18_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).set_word_1c_f32(0.0);
         platform::write_u8(rel(FLAG_80B78CA8), 1);
     }
     if platform::read_u8(rel(FLAG_80B78CD0)) == 0 {
         write_f32(rel(TBL_80B78CD8), 8.0);
-        write_f32(rel(TBL_80B78CD8) + 0x04, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x08, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x0C, 8.0);
-        write_f32(rel(TBL_80B78CD8) + 0x10, -8.0);
-        write_f32(rel(TBL_80B78CD8) + 0x14, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x18, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x1C, -8.0);
-        write_f32(rel(TBL_80B78CD8) + 0x20, -8.0);
-        write_f32(rel(TBL_80B78CD8) + 0x24, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x28, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x2C, -8.0);
-        write_f32(rel(TBL_80B78CD8) + 0x30, 8.0);
-        write_f32(rel(TBL_80B78CD8) + 0x34, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x38, 0.0);
-        write_f32(rel(TBL_80B78CD8) + 0x3C, 8.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_4_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_8_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_c_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_10_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_14_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_18_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_1c_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_20_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_24_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_28_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_2c_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_30_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_34_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_38_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78cd8::at(rel(TBL_80B78CD8)).set_word_3c_f32(8.0);
         platform::write_u8(rel(FLAG_80B78CD0), 1);
     }
     let side = tog.side() as usize;
     let row = tog.row() as usize;
     let corner = rel(TBL_80B78CD8) + row * 0x20 + side * 8;
     let mut x = body.pos().x()
-        + read_f32(rel(TBL_80B78CB0) + side * 8)
+        + crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).item_0_by8_f32((side) as usize)
         + read_f32(corner);
     let mut y = body.pos().y()
-        + read_f32(rel(TBL_80B78CB0) + side * 8 + 4)
+        + crate::game::layouts::AgTblTbl80b78cb0::at(rel(TBL_80B78CB0)).item_4_by8_f32((side) as usize)
         + read_f32(corner + 4);
     let step_x = read_f32(corner) * 0.03125;
     let step_y = read_f32(corner + 4) * 0.03125;
@@ -1289,13 +1289,13 @@ pub unsafe fn met_toge_step_trail_point_with_floor_turn_80b110f0(out: usize, thi
     let speed = DBaseActor::at(this).speed();
     if platform::read_u8(rel(FLAG_80B78D18)) == 0 {
         write_f32(rel(TBL_80B78D20), 0.0);
-        write_f32(rel(TBL_80B78D20) + 0x04, -8.0);
-        write_f32(rel(TBL_80B78D20) + 0x08, 8.0);
-        write_f32(rel(TBL_80B78D20) + 0x0C, 0.0);
-        write_f32(rel(TBL_80B78D20) + 0x10, 0.0);
-        write_f32(rel(TBL_80B78D20) + 0x14, 8.0);
-        write_f32(rel(TBL_80B78D20) + 0x18, -8.0);
-        write_f32(rel(TBL_80B78D20) + 0x1C, 0.0);
+        crate::game::layouts::AgTblTbl80b78d20::at(rel(TBL_80B78D20)).set_word_4_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78d20::at(rel(TBL_80B78D20)).set_word_8_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78d20::at(rel(TBL_80B78D20)).set_word_c_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78d20::at(rel(TBL_80B78D20)).set_word_10_f32(0.0);
+        crate::game::layouts::AgTblTbl80b78d20::at(rel(TBL_80B78D20)).set_word_14_f32(8.0);
+        crate::game::layouts::AgTblTbl80b78d20::at(rel(TBL_80B78D20)).set_word_18_f32(-8.0);
+        crate::game::layouts::AgTblTbl80b78d20::at(rel(TBL_80B78D20)).set_word_1c_f32(0.0);
         platform::write_u8(rel(FLAG_80B78D18), 1);
     }
     let lane = crate::game::layouts::DaEnTogeMet::at(this as usize).lane() as usize;
@@ -1399,8 +1399,8 @@ pub unsafe fn met_toge_push_trail_point_by_lane_80b11300(this: usize, source: us
 pub unsafe fn met_toge_shift_trail_into_lane0_80b11360(this: usize, source: usize) {
     let tog = DaEnTogeMet::at(this);
     for index in (0..126usize).rev() {
-        let word = platform::read_u32(this + DaEnTogeMet::OFFSET_TRAIL + index * 4);
-        platform::write_u32(this + DaEnTogeMet::OFFSET_UNK_5F4 + index * 4, word);
+        let word = crate::game::layouts::DaEnTogeMet::at(this).trail_at(index as usize);
+        crate::game::layouts::DaEnTogeMet::at(this).set_unk_5f4_at(index as usize, word);
     }
     tog.set_trail(platform::read_u32(source));
     tog.set_unk_5f0(platform::read_u32(source + 4));
@@ -1431,8 +1431,8 @@ pub unsafe fn met_toge_shift_trail_into_lane0_80b11360(this: usize, source: usiz
 pub unsafe fn met_toge_shift_trail_into_lane1_80b11480(this: usize, source: usize) {
     let tog = DaEnTogeMet::at(this);
     for index in 0..126usize {
-        let word = platform::read_u32(this + DaEnTogeMet::OFFSET_UNK_5F4 + index * 4);
-        platform::write_u32(this + DaEnTogeMet::OFFSET_TRAIL + index * 4, word);
+        let word = crate::game::layouts::DaEnTogeMet::at(this).unk_5f4_at(index);
+        crate::game::layouts::DaEnTogeMet::at(this).set_trail_at(index, word);
     }
     tog.set_trail_far_x(f32::from_bits(platform::read_u32(source)));
     tog.set_trail_far_y(f32::from_bits(platform::read_u32(source + 4)));
@@ -1467,13 +1467,13 @@ pub unsafe fn met_toge_compute_rotated_bounds_80b11780(this: usize) {
     let body = DBaseActor::at(this);
     if platform::read_u8(rel(FLAG_80B78D40)) == 0 {
         write_f32(rel(TBL_80B78D48), -10.0);
-        write_f32(rel(TBL_80B78D48) + 0x04, 18.0);
-        write_f32(rel(TBL_80B78D48) + 0x08, 10.0);
-        write_f32(rel(TBL_80B78D48) + 0x0C, 18.0);
-        write_f32(rel(TBL_80B78D48) + 0x10, -10.0);
-        write_f32(rel(TBL_80B78D48) + 0x14, -2.0);
-        write_f32(rel(TBL_80B78D48) + 0x18, 10.0);
-        write_f32(rel(TBL_80B78D48) + 0x1C, -2.0);
+        crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).set_word_4_f32(18.0);
+        crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).set_word_8_f32(10.0);
+        crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).set_word_c_f32(18.0);
+        crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).set_word_10_f32(-10.0);
+        crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).set_word_14_f32(-2.0);
+        crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).set_word_18_f32(10.0);
+        crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).set_word_1c_f32(-2.0);
         platform::write_u8(rel(FLAG_80B78D40), 1);
     }
     let angle = if act.facing() == 1 {
@@ -1486,13 +1486,13 @@ pub unsafe fn met_toge_compute_rotated_bounds_80b11780(this: usize) {
     let cosine =
         call1_f64_ret_f64(MATH_SIN_F_IDX, ((angle as u16) as f32 * W96_ANGLE_UNIT) as f64) as f32;
     let corner_0x = read_f32(rel(TBL_80B78D48));
-    let corner_0y = read_f32(rel(TBL_80B78D48) + 0x04);
-    let corner_1x = read_f32(rel(TBL_80B78D48) + 0x08);
-    let corner_1y = read_f32(rel(TBL_80B78D48) + 0x0C);
-    let corner_2x = read_f32(rel(TBL_80B78D48) + 0x10);
-    let corner_2y = read_f32(rel(TBL_80B78D48) + 0x14);
-    let corner_3x = read_f32(rel(TBL_80B78D48) + 0x18);
-    let corner_3y = read_f32(rel(TBL_80B78D48) + 0x1C);
+    let corner_0y = crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).word_4_f32();
+    let corner_1x = crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).word_8_f32();
+    let corner_1y = crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).word_c_f32();
+    let corner_2x = crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).word_10_f32();
+    let corner_2y = crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).word_14_f32();
+    let corner_3x = crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).word_18_f32();
+    let corner_3y = crate::game::layouts::AgTblTbl80b78d48::at(rel(TBL_80B78D48)).word_1c_f32();
     let x_1 = sine * corner_1x - cosine * corner_1y;
     let y_1 = cosine * corner_0x + sine * corner_0y;
     let x_0 = sine * corner_0x - cosine * corner_0y;

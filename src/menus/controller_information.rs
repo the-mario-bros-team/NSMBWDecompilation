@@ -121,7 +121,7 @@ pub unsafe fn controller_information_load_layout(param_1: usize) -> bool {
     let loaded = call3(0x800C_8CB0, layout as u32, crate::platform::rel(0x8050_2F10), 0) != 0;
     if loaded {
         let vtable = controller_information.layout().sub_vtable() as usize;
-        let build = read_u32(vtable + 0x14) as usize;
+        let build = read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         // observed: virtual slot +0x14 builds the layout from the .brlyt name.
         call3(build, layout as u32, crate::platform::rel(0x8050_2F40), 0);
 

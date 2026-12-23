@@ -6,10 +6,12 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1B0, Tbl80B31750, Tbl80B317FC, Tbl80B31820, Tbl80B77EE8, Tbl80B77F30, Tbl80B77F34};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DEn};
 use crate::game::layouts::{DActor, DaEnSanboEl};
-use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, SourceRecord};
+use crate::game::layouts::{DActorMultiState, DBaseActor, SourceRecord};
 
 /// `dCc_c::clear( void )`.
 const D_CC_CLEAR: usize = 0x8008_C2C0;
@@ -219,7 +221,7 @@ pub unsafe fn da_en_sanbo_el_execute_state_critical_fall(actor: usize) {
     let body = DBaseActor::at(actor);
     let landing = en.unk_459() as usize;
     let same_side = act.facing() as usize == landing;
-    let table = platform::read_u16(rel(W119_DAT_80B317FC) + landing * 2) as i16;
+    let table = Tbl80B317FC::at(rel(W119_DAT_80B317FC)).arr_0(landing) as i16;
     let (yaw_step, roll_step);
     if same_side {
         if (segment.slot() as i32) == 0 {
@@ -327,7 +329,7 @@ pub unsafe fn da_en_sanbo_el_execute_state_freeze_fall(actor: usize) {
     let en = DEn::at(actor);
     let body = DBaseActor::at(actor);
     let landing = en.unk_459() as usize;
-    let roll = platform::read_u16(rel(W119_DAT_80B31820) + landing * 2) as i16;
+    let roll = Tbl80B31820::at(rel(W119_DAT_80B31820)).arr_0(landing) as i16;
     body.angle().set_x((((body.angle().x() as u16) as i16).wrapping_add(0x700) as u16) as i16);
     body.angle().set_y((((body.angle().y() as u16) as i16).wrapping_sub(roll) as u16) as i16);
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
@@ -472,7 +474,7 @@ pub unsafe fn da_en_sanbo_el_execute_state_move(this: usize) {
     // `+0x604` selects the second table and clips `(+0x604 - 1) & 3` to a row.
     let side = platform::read_u32(player + 0x52C) as usize;
     let target = if segment.slot() == 0 {
-        read_i16(rel(W141_TABLE_80B31750) + side * 2) as i32
+        Tbl80B31750::at(rel(W141_TABLE_80B31750)).arr_0(side) as i32
     } else {
         let row = (segment.slot() - 1) & 3;
         read_i16(rel(W141_TABLE_80B31758) + row as usize * 4 + side * 2) as i32
@@ -536,7 +538,7 @@ pub unsafe fn da_en_sanbo_el_execute_state_damage_jump_fin(this: usize) {
     let index = platform::read_u32(child + 0x52C) as usize;
     let mode = segment.slot();
     let target = if mode == 0 {
-        read_i16(rel(W141_TABLE_80B31750) + index * 2) as i32
+        Tbl80B31750::at(rel(W141_TABLE_80B31750)).arr_0(index) as i32
     } else {
         let row = ((mode.wrapping_sub(1) * 4) & 0xC) as usize;
         read_i16(rel(W141_TABLE_80B31758) + row + index * 2) as i32
@@ -572,7 +574,7 @@ pub unsafe fn da_en_sanbo_el_execute_state_damage_jump_fin(this: usize) {
 /// high - eight distinct `daEnSanboEl_c::StateID_*` strings.
 pub unsafe fn register_sanbo_el_states() {
     for (index, &source) in SANBO_EL_PARAM_WORDS.iter().enumerate() {
-        platform::write_u32(rel(0x80B7_7EE8) + index * 4, platform::read_u32(rel(source as usize)));
+        Tbl80B77EE8::at(rel(0x80B7_7EE8)).set_arr_0(index, platform::read_u32(rel(source as usize)));
     }
 
     register_state(
@@ -1123,13 +1125,13 @@ pub unsafe fn pokey_el_enter_state_if_flag_clear_80afd280(actor: usize, side: u8
     let segment = DaEnSanboEl::at(actor);
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
-    if platform::read_i32(actor + 0x490) == 0 {
+    if (DEn::at(actor).unk_490() as i32) == 0 {
         // observed 0x80AFD2A8: `r3` is still the actor when `0x80162590` runs.
         call1(F_BASE_GET_CONNECT_PARENT, actor as u32);
         act.set_facing(side);
         let index = segment.above_count() as usize;
-        body.speed().set_x(f32::from_bits(platform::read_u32(rel(W119_DAT_80B77F30) + index * 8)));
-        body.speed().set_y(f32::from_bits(platform::read_u32(rel(W119_DAT_80B77F34) + index * 8)));
+        body.speed().set_x(f32::from_bits(Tbl80B77F30::at(rel(W119_DAT_80B77F30)).arr_0(index)));
+        body.speed().set_y(f32::from_bits(Tbl80B77F34::at(rel(W119_DAT_80B77F34)).arr_0(index)));
         body.speed().set_z(ro_f32(F_0));
         if (segment.slot() as i32) == 0 {
             body.set_flags_120(body.flags_120() | 0x10);
@@ -1203,7 +1205,7 @@ pub unsafe fn pokey_el_enter_damage_jump_80afd500(rate: f64, actor: usize, code:
 pub unsafe fn pokey_el_enter_damage_fall_80afd550(actor: usize, index: u32) {
     let segment = DaEnSanboEl::at(actor);
     let body = DBaseActor::at(actor);
-    body.speed().set_x(f32::from_bits(platform::read_u32(W119_DAT_8042C1B0 + index as usize * 4)));
+    body.speed().set_x(f32::from_bits(Tbl8042C1B0::at(W119_DAT_8042C1B0).arr_0(index as usize)));
     body.speed().set_y(ro_f32(F_1_5));
     segment.set_alive(0);
     switch_state(actor, rel(STATE_DAMAGE_FALL_2));

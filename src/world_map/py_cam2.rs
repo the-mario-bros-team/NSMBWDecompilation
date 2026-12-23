@@ -592,9 +592,9 @@ pub unsafe fn move_camera_along_z_80c54050(actor: usize, enabled: i32, from: usi
 
     let zero = platform::read_f32(crate::platform::rel(0x80C5_92B8)); // observed: 0.0
     let from_x = platform::read_f32(from);
-    let from_z = platform::read_f32(from + 8);
+    let from_z = RecCopyTravelSegmentFrom::at(from).unk_8_f32();
 
-    if enabled == 0 || from_z == platform::read_f32(to + 8) {
+    if enabled == 0 || from_z == RecCopyTravelSegmentTo::at(to).unk_8_f32() {
         if enabled != 0 {
             cam.set_unk_10c(f32::from_bits(platform::read_u32(0x8037_7DC8)));
             cam.set_unk_110(f32::from_bits(platform::read_u32(0x8037_7DCC)));
@@ -606,8 +606,8 @@ pub unsafe fn move_camera_along_z_80c54050(actor: usize, enabled: i32, from: usi
             && (mode != 4 || cam_base.unk_2c() <= from_z)
         {
             let same_point = from_x == platform::read_f32(to)
-                && platform::read_f32(from + 4) == platform::read_f32(to + 4)
-                && from_z == platform::read_f32(to + 8);
+                && RecCopyTravelSegmentFrom::at(from).unk_4_f32() == RecCopyTravelSegmentTo::at(to).unk_4_f32()
+                && from_z == RecCopyTravelSegmentTo::at(to).unk_8_f32();
 
             let accepted = if same_point {
                 cam.set_unk_140(1);
@@ -634,7 +634,7 @@ pub unsafe fn move_camera_along_z_80c54050(actor: usize, enabled: i32, from: usi
                 let mut dy = zero;
                 let mut dz = zero;
                 if platform::call1(0x800F_A1D0, from as u32) == 0 {
-                    dy = platform::read_f32(from + 4) - cam_base.unk_28();
+                    dy = RecCopyTravelSegmentFrom::at(from).unk_4_f32() - cam_base.unk_28();
                     dz = if cam.unk_44() <= from_z {
                         from_z - cam.unk_44()
                     } else {

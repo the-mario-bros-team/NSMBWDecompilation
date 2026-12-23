@@ -562,7 +562,7 @@ pub unsafe fn cloud_step_150_segments_with_player_thresholds_80a3a4a0(actor: usi
             platform::write_u16(half + DaEnCloud::OFFSET_UNK_7310, angle);
             // observed: `stb r29` x4 with `r29 = 0xFF`.
             for offset in 0..4 {
-                platform::write_u8(seg + DaEnCloud::OFFSET_UNK_1D20 + offset, 0xFF);
+                crate::game::layouts::DaEnCloud::at(seg).set_unk_1d20_at_u8(offset, 0xFF);
             }
             // observed: the second quad is `{0, 0, 0, 0xFF}`.
             platform::write_u32(seg + DaEnCloud::OFFSET_UNK_24F0, 0x0000_00FF);
@@ -711,7 +711,7 @@ pub unsafe fn cloud_step_150_segments_with_player_thresholds_80a3a4a0(actor: usi
             for slot in 0..4usize {
                 // observed: `lfs f0,0x7AF0(r19)` / `fmuls f14,f0,f29`
                 // (`f29 = lfs 0x8(r28)`, 80.0 at `0x80B2C2B0`).
-                let threshold = read_f32(actor + DaEnCloud::OFFSET_UNK_7AF0 + slot * 4);
+                let threshold = crate::game::layouts::DaEnCloud::at(actor).unk_7af0_at_f32(slot);
                 let limit = threshold * read_f32(crate::platform::rel(PLAYER_REACH));
                 let found = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
                 if found == 0 || call2(DA_PL_BASE_IS_STATUS, found as u32, 0x53) != 0 {

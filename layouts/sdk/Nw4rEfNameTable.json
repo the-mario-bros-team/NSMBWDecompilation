@@ -1,0 +1,10 @@
+{
+  "name": "Nw4rEfNameTable",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":4,"size":2,"type":"u16","name":"count"},
+    {"offset":8,"size":null,"type":"object","name":"unk_8"}
+  ]
+}

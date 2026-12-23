@@ -1,0 +1,10 @@
+{
+  "name": "Nw4rSndSeqLabelBlock",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":4,"type":"u32","name":"label_count"},
+    {"offset":12,"size":null,"type":"object","name":"unk_c"}
+  ]
+}

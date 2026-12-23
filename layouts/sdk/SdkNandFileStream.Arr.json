@@ -1,0 +1,15 @@
+{
+  "name": "SdkNandFileStream",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 216,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d8_u32",
+      "evidence": "accessed as u32 in bt.rs",
+      "stride": 4
+    }
+  ]
+}

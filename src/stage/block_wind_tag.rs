@@ -196,7 +196,7 @@ pub unsafe fn da_block_wind_tag_execute_state_move(this: usize) {
 
     let camera = platform::read_u32(0x8042_9E00) as usize;
     let screen = platform::read_u32(0x8042_9DD0) as usize;
-    let gap = DBg::at(camera as usize).unk_38() - platform::read_f32(screen + DBg::OFFSET_UNK_8FEA8);
+    let gap = DBg::at(camera as usize).unk_38() - crate::game::layouts::RecDaBlockWindTagExecuteStateMoveScreen::at(screen as usize).unk_8fea8();
     crate::game::layouts::DaBlockWindTag::at(this as usize).set_unk_3e0(if gap < platform::read_f32(crate::platform::rel(0x807C_8910)) {
             0x20
         } else {
@@ -364,8 +364,8 @@ pub unsafe fn block_wind_tag_play_cue_sound(this: usize, kind: u32) {
     if fallback {
         value = call_f32_1(crate::platform::rel(0x8065_6260), this as u32);
     } else {
-        let v = platform::read_f32(sample.as_ptr() as usize + 4);
-        let w = platform::read_f32(sample.as_ptr() as usize + 0xC);
+        let v = crate::game::layouts::RecBlockWindTagPlayCueSoundAsPtr::at(sample.as_ptr() as usize).unk_4();
+        let w = crate::game::layouts::RecBlockWindTagPlayCueSoundAsPtr::at(sample.as_ptr() as usize).unk_c();
         let steps = ((((v - w) - v).abs()) * platform::read_f32(crate::platform::rel(0x807C_8900))) as i32;
         let resolved = abi_call2!(crate::platform::rel(0x8065_61B0), this, steps as u32) as i32;
         value = v - 16.0 * resolved as f32;

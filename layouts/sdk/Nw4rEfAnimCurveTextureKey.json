@@ -1,0 +1,12 @@
+{
+  "name": "Nw4rEfAnimCurveTextureKey",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":2,"size":1,"type":"u8","name":"value_type"},
+    {"offset":12,"size":2,"type":"u16","name":"unk_c"},
+    {"offset":13,"size":1,"type":"u8","name":"packed_flags"},
+    {"offset":14,"size":2,"type":"u16","name":"value_index"}
+  ]
+}

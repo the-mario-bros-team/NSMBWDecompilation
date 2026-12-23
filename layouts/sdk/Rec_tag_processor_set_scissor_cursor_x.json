@@ -1,0 +1,27 @@
+{
+  "name": "Rec_tag_processor_set_scissor_cursor_x",
+  "base": null,
+  "size": 6,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0_by_1",
+      "stride": 1
+    },
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    }
+  ]
+}

@@ -7,6 +7,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
+use crate::game::layouts::{Tbl80B3081C};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnPata};
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn, FBase, RootShellNode};
@@ -209,7 +211,7 @@ pub unsafe fn da_en_pata_initialize_state_l_rfly(this: usize) {
         act.set_action_state(1);
     }
     body.speed().set_y(ro_f32(F_0));
-    body.angle().set_y((platform::read_u16(rel(W89_SIDE_ANGLE) + 2 * pata.side() as usize)) as i16);
+    body.angle().set_y((Tbl80B3081C::at(rel(W89_SIDE_ANGLE)).arr_0(pata.side() as usize)) as i16);
 }
 
 /// Runs the left-right flight each frame: steps both models, swings the wing, releases the effect
@@ -578,7 +580,7 @@ pub unsafe fn da_en_pata_c_class_init() -> usize {
 
     platform::write_u32(pata.effect_addr() as usize, 0x8032_989C);
     let helper_vtable = platform::read_u32(pata.effect_addr() as usize) as usize;
-    let helper_init = platform::read_u32(helper_vtable + 0x98) as usize;
+    let helper_init = platform::read_u32(helper_vtable + vslot::M_EF_LEVEL_ONE_EFFECT_RESET) as usize;
     call1(helper_init, pata.effect_addr());
 
     pata.set_unk_a10(rel(0x80B5_B440));

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 
@@ -110,7 +111,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_searchparent(this: usize) {
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         crate::platform::rel(W95_NAME_80B76A90),
     );
@@ -194,7 +195,7 @@ pub unsafe fn da_en_pair_obj_child_initialize_state_move(this: usize) {
 /// medium - all offsets and both comparisons are literal; the receiver of the
 /// partner's `+0x28` slot is `// inferred:` as the embedded object at `+0x394`.
 pub unsafe fn da_en_pair_obj_child_execute_state_move(this: usize) {
-    let partner = call1(W95_FN_80162D00, platform::read_u32(this + 0x524)) as usize;
+    let partner = call1(W95_FN_80162D00, crate::game::layouts::DaEnPairObjChild::at(this).word_524()) as usize;
     if crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_4b99() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_528() + read_f32(partner + 0x524));
     } else {
@@ -216,7 +217,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_move(this: usize) {
     if answer != 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W95_NAME_80B76AD0),
         );
@@ -286,7 +287,7 @@ pub unsafe fn da_en_pair_obj_child_initialize_state_vanish(this: usize) {
 /// medium - the negated test is literal; the holder receiver is `// inferred:`
 /// exactly as in [`da_en_pair_obj_child_execute_state_move`].
 pub unsafe fn da_en_pair_obj_child_execute_state_vanish(this: usize) {
-    let partner = call1(W95_FN_80162D00, platform::read_u32(this + 0x524)) as usize;
+    let partner = call1(W95_FN_80162D00, crate::game::layouts::DaEnPairObjChild::at(this).word_524()) as usize;
     if crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_4b99() == 0 {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnPairObjChild::at(this as usize).unk_528() + read_f32(partner + 0x524));
     } else {
@@ -308,7 +309,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_vanish(this: usize) {
     if answer == 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W95_NAME_80B76A90),
         );
@@ -416,7 +417,7 @@ pub unsafe fn find_profile_1c0_by_param_top_byte_80ada570(this: usize) -> usize 
 /// # Confidence
 /// high - every offset and the shift mask are literal.
 pub unsafe fn copy_record_spawn_fields_80ada5d0(this: usize, record: usize, out_index: usize) {
-    platform::write_u32(this + 0x524, platform::read_u32(record));
+    crate::game::layouts::DaEnPairObjChild::at(this).set_word_524(platform::read_u32(record));
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_544(platform::read_u32(record + 0x528));
     crate::game::layouts::DaEnPairObjChild::at(this as usize).set_unk_4b99(platform::read_u8(record + 0x5A1));
     platform::write_u32(
@@ -539,10 +540,10 @@ pub unsafe fn init_bg_ctr_from_extent_box_80ada640(this: usize) {
 /// conversion is reproduced as a plain `u32 as f64`, which is its meaning.
 pub unsafe fn set_half_extents_and_visible_area_80ada6f0(first: f64, second: f64, this: usize, index: u32) {
     let half = W95_EXTENT_SCALE as f64;
-    write_f32(this + 0x62C, (first * half) as f32);
-    write_f32(this + 0x630, (-second * half) as f32);
-    write_f32(this + 0x634, (first * half) as f32);
-    write_f32(this + 0x638, (second * half) as f32);
+    crate::game::layouts::DaEnPairObjChild::at(this).set_word_62c_f32((first * half) as f32);
+    crate::game::layouts::DaEnPairObjChild::at(this).set_word_630_f32((-second * half) as f32);
+    crate::game::layouts::DaEnPairObjChild::at(this).set_word_634_f32((first * half) as f32);
+    crate::game::layouts::DaEnPairObjChild::at(this).set_word_638_f32((second * half) as f32);
 
     let stepped = W95_ANGLE_BASE + W95_ANGLE_STEP * index as f32;
     crate::game::layouts::DActor::at(this as usize).visible_offset().set_x(f32::from_bits(W95_WORD_80B30A50));

@@ -405,7 +405,7 @@ pub unsafe fn set_rope_tiles_80745d10(this: usize, count: i32) {
 ///
 /// # Confidence
 /// high - the byte-identical translated neighbour is
-/// [`rotate_lift_huriko_node_806caad0`] (`0x8025C660`/`0x8025C470`/`0x801C0C60`/`0x8023CFA0` with
+/// [`scale_lift_huriko_texture_806caad0`] (`0x8025C660`/`0x8025C470`/`0x801C0C60`/`0x8023CFA0` with
 /// the `0x802F8FF0` tag); the only differences are the `+0x3B8` source and the
 /// `point` argument list.
 pub unsafe fn set_rope_scale_matrix_80745c40(this: usize, point: *const f32) {

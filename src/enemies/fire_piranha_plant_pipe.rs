@@ -116,14 +116,14 @@ pub unsafe fn da_en_dfpakkun_set_move_speed(this: usize, direction: u32) {
         ];
         let mut i = 0;
         while i < pairs.len() {
-            write_f32(TABLE_DOKAN_DIRECTION + i * 4, pairs[i]);
+            crate::game::layouts::AgTblTableDokanDirection::at(TABLE_DOKAN_DIRECTION).set_item_0_f32(i as usize, pairs[i]);
             i += 1;
         }
         platform::write_u8(G_SDA_5A28, 1);
     }
 
     let pair_index = dfpakkun.unk_6a8() as usize;
-    let sign = platform::read_f32(TABLE_DIRECTION_SIGN + direction as usize * 4);
+    let sign = crate::game::layouts::AgTblTableDirectionSign::at(TABLE_DIRECTION_SIGN).item_0_f32(direction as usize);
     let x = platform::read_f32(TABLE_DOKAN_DIRECTION + pair_index * 8);
     let y = platform::read_f32(TABLE_DOKAN_DIRECTION + pair_index * 8 + 4);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(sign * x);

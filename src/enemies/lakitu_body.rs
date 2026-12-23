@@ -7,8 +7,10 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B2EC38, Tbl80B50DF8};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{DaEnJugem};
 use crate::game::layouts::{DActor, DaEnJugemBody};
 use crate::game::layouts::{CarriedByJugem, CarriedObj, Contact, ContactPair, ContactPartner, ContactPoint, DActorMultiState, DBaseActor, DEn, FBase};
 
@@ -361,9 +363,9 @@ pub unsafe fn lakitu_body_snap_to_owner_or_delete_80a947f0(actor: usize) {
         return;
     }
 
-    body.pos().set_x(f32::from_bits(platform::read_u32(owner + 0x6EC)));
-    body.pos().set_y(f32::from_bits(platform::read_u32(owner + 0x6F0)));
-    body.pos().set_z(f32::from_bits(platform::read_u32(owner + 0x6F4)));
+    body.pos().set_x(DaEnJugem::at(owner).node0_pos().x());
+    body.pos().set_y(DaEnJugem::at(owner).node0_pos().y());
+    body.pos().set_z(DaEnJugem::at(owner).node0_pos().z());
     body.angle().set_x(((DBaseActor::at(owner).angle().x() as u16)) as i16);
     body.angle().set_y(((DBaseActor::at(owner).angle().y() as u16)) as i16);
     body.angle().set_z(((DBaseActor::at(owner).angle().z() as u16)) as i16);
@@ -479,7 +481,7 @@ pub unsafe fn lakitu_body_set_throw_clip_80a94ad0(actor: usize, index: u32) {
     let jugem = DaEnJugemBody::at(actor);
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         jugem.model_file_addr(),
-        platform::read_u32(rel(PTR_80B50DF8) + index as usize * 4),
+        Tbl80B50DF8::at(rel(PTR_80B50DF8)).arr_0(index as usize),
     );
 
     let clip_slot = GuestLocal::new([clip]);
@@ -488,7 +490,7 @@ pub unsafe fn lakitu_body_set_throw_clip_80a94ad0(actor: usize, index: u32) {
         jugem.anm_addr(),
         jugem.model_addr(),
         clip_slot.as_ptr() as u32,
-        platform::read_u32(rel(DAT_80B2EC38) + index as usize * 4),
+        Tbl80B2EC38::at(rel(DAT_80B2EC38)).arr_0(index as usize),
     );
     call3_f64(
         MDL_SET_ANM,

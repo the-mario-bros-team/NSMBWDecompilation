@@ -4,7 +4,7 @@
   "size": null,
   "vptr": null,
   "fields": [
-    {"offset":8,"size":4,"type":"u32","name":"unk_8"},
+    {"offset":8,"size":4,"type":"u32","name":"flags"},
     {"offset":12,"size":4,"type":"u32","name":"unk_c"},
     {"offset":16,"size":2,"type":"u16","name":"unk_10"},
     {"offset":22,"size":1,"type":"u8","name":"unk_16"},
@@ -46,12 +46,17 @@
     {"offset":141,"size":1,"type":"u8","name":"unk_8d"},
     {"offset":142,"size":1,"type":"u8","name":"unk_8e"},
     {"offset":144,"size":4,"type":"u32","name":"unk_90"},
-    {"offset":156,"size":null,"type":"object","name":"unk_9c"},
+    {"offset":156,"size":null,"type":"object","name":"draw_flags"},
+    {"offset":269,"size":1,"type":"u8","name":"alpha_flick_type"},
+    {"offset":270,"size":2,"type":"u16","name":"alpha_flick_cycle"},
+    {"offset":272,"size":1,"type":"u8","name":"alpha_flick_random"},
+    {"offset":273,"size":1,"type":"u8","name":"alpha_flick_amplitude"},
     {"offset":275,"size":null,"type":"object","name":"unk_113"},
     {"offset":284,"size":4,"type":"f32","name":"unk_11c"},
     {"offset":288,"size":4,"type":"f32","name":"unk_120"},
     {"offset":292,"size":4,"type":"f32","name":"unk_124"},
     {"offset":296,"size":4,"type":"f32","name":"unk_128"},
-    {"offset":328,"size":1,"type":"u8","name":"unk_148"}
+    {"offset":328,"size":1,"type":"u8","name":"unk_148"},
+    {"offset":332,"size":1,"type":"u8","name":"unk_14c"}
   ]
 }

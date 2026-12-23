@@ -1,0 +1,12 @@
+{
+  "name": "Tbl80B60420_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_0",
+      "stride": 4
+    }
+  ]
+}

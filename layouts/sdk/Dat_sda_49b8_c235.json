@@ -1,0 +1,14 @@
+{
+  "name": "Dat_sda_49b8_c235",
+  "base": null,
+  "size": 5,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4"
+    }
+  ]
+}

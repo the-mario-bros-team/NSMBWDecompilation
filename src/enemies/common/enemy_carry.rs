@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::stage::*;
 
 
@@ -48,12 +49,12 @@ pub unsafe fn d_enemy_carry_set_death_info_carry_bg_in(this: usize, other: usize
     let kind = read_u8(kind_ptr);
     crate::game::layouts::DEn::at(this as usize).set_death_pending(1);
     crate::game::layouts::DEn::at(this as usize).set_death_speed_x(f32::from_bits(read_u32(W92_W_RECORD_414)));
-    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(read_u32(W92_W_RECORD_414 + 4)));
-    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(read_u32(W92_W_RECORD_414 + 8)));
-    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(read_u32(W92_W_RECORD_414 + 0xC)));
-    crate::game::layouts::DEn::at(this as usize).set_death_state(read_u32(W92_W_RECORD_414 + 0x10));
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(read_u32(W92_W_RECORD_414 + 0x14));
-    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(read_u32(W92_W_RECORD_414 + 0x18));
+    crate::game::layouts::DEn::at(this as usize).set_death_speed_y(f32::from_bits(crate::game::layouts::AgTblW92WRecord414::at(W92_W_RECORD_414).word_4()));
+    crate::game::layouts::DEn::at(this as usize).set_death_fall_limit(f32::from_bits(crate::game::layouts::AgTblW92WRecord414::at(W92_W_RECORD_414).word_8()));
+    crate::game::layouts::DEn::at(this as usize).set_death_accel(f32::from_bits(crate::game::layouts::AgTblW92WRecord414::at(W92_W_RECORD_414).word_c()));
+    crate::game::layouts::DEn::at(this as usize).set_death_state(crate::game::layouts::AgTblW92WRecord414::at(W92_W_RECORD_414).word_10());
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_428(crate::game::layouts::AgTblW92WRecord414::at(W92_W_RECORD_414).word_14());
+    crate::game::layouts::DEn::at(this as usize).set_death_unk_42c(crate::game::layouts::AgTblW92WRecord414::at(W92_W_RECORD_414).word_18());
     crate::game::layouts::DEn::at(this as usize).set_death_variant(variant);
     crate::game::layouts::DEn::at(this as usize).set_death_killer_slot(kind);
 }
@@ -94,14 +95,14 @@ pub unsafe fn d_enemy_carry_initialize_state_carry(this: usize) {
     let slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32;
     let player = platform::call1(0x8005_F900, slot) as usize;
     let mode = if read_u8(player + 0x1035) == 1 { 0 } else { 1 };
-    write_u8(this + 0x391, mode);
+    crate::game::layouts::DActor::at(this).set_word_391_u8(mode);
     let value = read_u8(W92_B_MODE_TABLE + mode as usize);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(value);
     crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(value);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_30(crate::game::layouts::DActor::at(this as usize).cc().unk_30() | 0x80);
     crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(9);
     platform::call2(0x800D_98F0, (this + 0x2DC) as u32, 0);
-    write_u8(this + 0x524, 0);
+    crate::game::layouts::DActor::at(this).set_word_524_u8(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -258,7 +259,7 @@ pub unsafe fn s_f_state_id_d_enemy_carry_is_same_name(this: usize, path: usize) 
         rhs = colon as usize + 1;
     }
     let vtable = read_u32(this) as usize;
-    let object_path = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let object_path = platform::call1(read_u32(vtable + vslot::SF_STATE_IDCD_ENEMY_CARRY_C_GET_NAME) as usize, this as u32);
     let object_colon = platform::call2(0x802E_1C40, object_path, 0x3A);
     platform::call2(0x802E_1AB4, object_colon + 1, rhs as u32) == 0
 }

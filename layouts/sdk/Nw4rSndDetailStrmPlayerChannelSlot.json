@@ -1,0 +1,9 @@
+{
+  "name": "Nw4rSndDetailStrmPlayerChannelSlot",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":50,"size":2,"type":"u16","name":"unk_32"}
+  ]
+}

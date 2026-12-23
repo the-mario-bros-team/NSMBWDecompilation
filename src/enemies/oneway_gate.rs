@@ -6,6 +6,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl80B5DE20, Tbl80B76940, Tbl80B76968, Tbl80B76990, Tbl80B769B8, Tbl80B76A00};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DaEnOnewayGate};
 use crate::game::layouts::{DBaseActor, DEn, OnewayGatePlayer};
@@ -306,7 +307,7 @@ pub unsafe fn oneway_gate_load_ben_model_80ad9130(this: usize) {
     gate.set_res_file(archive);
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let clip_name = platform::read_u32(rel(EN80_PTR_80B5DE20) + side * 4);
+    let clip_name = Tbl80B5DE20::at(rel(EN80_PTR_80B5DE20)).arr_0(side);
     let clip = call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, clip_name);
 
     // observed: only the first word of the binding record is written here.
@@ -350,13 +351,13 @@ pub unsafe fn oneway_gate_step_position_by_direction_80ad93c0(this: usize) {
     let gate = DaEnOnewayGate::at(this);
     if platform::read_u8(rel(EN80_BSS_80B76938)) == 0 {
         write_f32(rel(EN80_BSS_80B76940), ro_f32(F_0));
-        write_f32(rel(EN80_BSS_80B76940) + 0x04, ro_f32(F_NEG_16));
-        write_f32(rel(EN80_BSS_80B76940) + 0x08, ro_f32(F_0));
-        write_f32(rel(EN80_BSS_80B76940) + 0x0C, ro_f32(F_16));
-        write_f32(rel(EN80_BSS_80B76940) + 0x10, ro_f32(F_16));
-        write_f32(rel(EN80_BSS_80B76940) + 0x14, ro_f32(F_0));
-        write_f32(rel(EN80_BSS_80B76940) + 0x18, ro_f32(F_NEG_16));
-        write_f32(rel(EN80_BSS_80B76940) + 0x1C, ro_f32(F_0));
+        Tbl80B76940::at(rel(EN80_BSS_80B76940)).set_unk_4(ro_f32(F_NEG_16));
+        Tbl80B76940::at(rel(EN80_BSS_80B76940)).set_unk_8(ro_f32(F_0));
+        Tbl80B76940::at(rel(EN80_BSS_80B76940)).set_unk_c(ro_f32(F_16));
+        Tbl80B76940::at(rel(EN80_BSS_80B76940)).set_unk_10(ro_f32(F_16));
+        Tbl80B76940::at(rel(EN80_BSS_80B76940)).set_unk_14(ro_f32(F_0));
+        Tbl80B76940::at(rel(EN80_BSS_80B76940)).set_unk_18(ro_f32(F_NEG_16));
+        Tbl80B76940::at(rel(EN80_BSS_80B76940)).set_unk_1c(ro_f32(F_0));
         platform::write_u8(rel(EN80_BSS_80B76938), 1);
     }
 
@@ -416,25 +417,25 @@ pub unsafe fn oneway_gate_install_bg_ctr_with_contact_callbacks_80ad9470(this: u
     let gate = DaEnOnewayGate::at(this);
     if platform::read_u8(rel(EN80_BSS_80B76960)) == 0 {
         write_f32(rel(EN80_BSS_80B76968), ro_f32(F_NEG_8));
-        write_f32(rel(EN80_BSS_80B76968) + 0x04, ro_f32(F_40));
-        write_f32(rel(EN80_BSS_80B76968) + 0x08, ro_f32(F_NEG_8));
-        write_f32(rel(EN80_BSS_80B76968) + 0x0C, ro_f32(F_NEG_8));
-        write_f32(rel(EN80_BSS_80B76968) + 0x10, ro_f32(F_NEG_40));
-        write_f32(rel(EN80_BSS_80B76968) + 0x14, ro_f32(F_8));
-        write_f32(rel(EN80_BSS_80B76968) + 0x18, ro_f32(F_8));
-        write_f32(rel(EN80_BSS_80B76968) + 0x1C, ro_f32(F_8));
+        Tbl80B76968::at(rel(EN80_BSS_80B76968)).set_unk_4(ro_f32(F_40));
+        Tbl80B76968::at(rel(EN80_BSS_80B76968)).set_unk_8(ro_f32(F_NEG_8));
+        Tbl80B76968::at(rel(EN80_BSS_80B76968)).set_unk_c(ro_f32(F_NEG_8));
+        Tbl80B76968::at(rel(EN80_BSS_80B76968)).set_unk_10(ro_f32(F_NEG_40));
+        Tbl80B76968::at(rel(EN80_BSS_80B76968)).set_unk_14(ro_f32(F_8));
+        Tbl80B76968::at(rel(EN80_BSS_80B76968)).set_unk_18(ro_f32(F_8));
+        Tbl80B76968::at(rel(EN80_BSS_80B76968)).set_unk_1c(ro_f32(F_8));
         platform::write_u8(rel(EN80_BSS_80B76960), 1);
     }
 
     if platform::read_u8(rel(EN80_BSS_80B76988)) == 0 {
         write_f32(rel(EN80_BSS_80B76990), ro_f32(F_16));
-        write_f32(rel(EN80_BSS_80B76990) + 0x04, ro_f32(F_NEG_32));
-        write_f32(rel(EN80_BSS_80B76990) + 0x08, ro_f32(F_16));
-        write_f32(rel(EN80_BSS_80B76990) + 0x0C, ro_f32(F_NEG_32));
-        write_f32(rel(EN80_BSS_80B76990) + 0x10, ro_f32(F_32));
-        write_f32(rel(EN80_BSS_80B76990) + 0x14, ro_f32(F_NEG_16));
-        write_f32(rel(EN80_BSS_80B76990) + 0x18, ro_f32(F_32));
-        write_f32(rel(EN80_BSS_80B76990) + 0x1C, ro_f32(F_NEG_16));
+        Tbl80B76990::at(rel(EN80_BSS_80B76990)).set_unk_4(ro_f32(F_NEG_32));
+        Tbl80B76990::at(rel(EN80_BSS_80B76990)).set_unk_8(ro_f32(F_16));
+        Tbl80B76990::at(rel(EN80_BSS_80B76990)).set_unk_c(ro_f32(F_NEG_32));
+        Tbl80B76990::at(rel(EN80_BSS_80B76990)).set_unk_10(ro_f32(F_32));
+        Tbl80B76990::at(rel(EN80_BSS_80B76990)).set_unk_14(ro_f32(F_NEG_16));
+        Tbl80B76990::at(rel(EN80_BSS_80B76990)).set_unk_18(ro_f32(F_32));
+        Tbl80B76990::at(rel(EN80_BSS_80B76990)).set_unk_1c(ro_f32(F_NEG_16));
         platform::write_u8(rel(EN80_BSS_80B76988), 1);
     }
 
@@ -739,7 +740,7 @@ pub unsafe fn oneway_gate_is_box_clear_of_players_80ad98b0(this: usize) -> u32 {
         let order = [0usize, 1, 2, 3, 2, 1, 0, 3, 2, 1, 0, 3, 2, 3, 0, 1];
         let pool = [rel(0x80B3_0A20usize), rel(0x80B3_0A24), rel(0x80B3_0A28), rel(F_8_2)];
         for (i, entry) in order.iter().enumerate() {
-            write_f32(rel(0x80B7_69B8) + i * 4, read_f32(pool[*entry]));
+            Tbl80B769B8::at(rel(0x80B7_69B8)).set_arr_0(i, read_f32(pool[*entry]));
         }
         platform::write_u8(rel(0x80B7_69B0), 1);
     }
@@ -747,7 +748,7 @@ pub unsafe fn oneway_gate_is_box_clear_of_players_80ad98b0(this: usize) -> u32 {
         let order = [1usize, 0, 3, 2, 3, 0, 1, 2, 3, 0, 1, 2, 3, 2, 1, 0];
         let pool = [rel(0x80B3_0A20usize), rel(0x80B3_0A24), rel(0x80B3_0A28), rel(F_8_2)];
         for (i, entry) in order.iter().enumerate() {
-            write_f32(rel(0x80B7_6A00) + i * 4, read_f32(pool[*entry]));
+            Tbl80B76A00::at(rel(0x80B7_6A00)).set_arr_0(i, read_f32(pool[*entry]));
         }
         platform::write_u8(rel(0x80B7_69F8), 1);
     }
@@ -757,10 +758,10 @@ pub unsafe fn oneway_gate_is_box_clear_of_players_80ad98b0(this: usize) -> u32 {
     let index = side * 8 + slot * 2;
     let x = pos.x();
     let y = pos.y();
-    let x0 = x + read_f32(rel(0x80B7_69B8) + index * 4);
-    let x1 = x + read_f32(rel(0x80B7_6A00) + index * 4);
-    let y0 = y + read_f32(rel(0x80B7_69B8) + (index + 1) * 4);
-    let y1 = y + read_f32(rel(0x80B7_6A00) + (index + 1) * 4);
+    let x0 = x + Tbl80B769B8::at(rel(0x80B7_69B8)).arr_0(index);
+    let x1 = x + Tbl80B76A00::at(rel(0x80B7_6A00)).arr_0(index);
+    let y0 = y + Tbl80B769B8::at(rel(0x80B7_69B8)).arr_0(index + 1);
+    let y1 = y + Tbl80B76A00::at(rel(0x80B7_6A00)).arr_0(index + 1);
     let half = ro_f32(F_8_2);
 
     for i in 0..4 {

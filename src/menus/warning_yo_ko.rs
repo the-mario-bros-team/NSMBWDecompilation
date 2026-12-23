@@ -281,14 +281,14 @@ pub unsafe fn warning_yo_ko_execute(this: usize) {
     let warning = DWarningYoKo::at(this);
     if warning.unk_1e5() != 0 {
         let scene_vtable = platform::read_u32(warning.state_mgr_addr() as usize) as usize;
-        let detach_scene = platform::read_u32(scene_vtable + 0x10) as usize;
+        let detach_scene = platform::read_u32(scene_vtable + crate::game::vslot::S_STATE_MGR_PUMP_STATE_MANAGER_WHILE_IDLE) as usize;
         // observed: `lwzu r12,0x19c(r3)`: r3 = this + 0x19C at the `bctrl`.
         platform::call1(detach_scene, p32(this + DWarningYoKo::OFFSET_STATE_MGR));
 
         platform::call1(FN_800C9560, p32(this + 4));
 
         let pane_vtable = warning.layout().sub_vtable() as usize;
-        let detach_pane = platform::read_u32(pane_vtable + 0x10) as usize;
+        let detach_pane = platform::read_u32(pane_vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
         platform::call1(detach_pane, p32(this + 4));
     }
 }

@@ -425,7 +425,7 @@ pub unsafe fn load_message_window_layout_8061da20(this: usize) -> bool {
     }
     // observed: vtable word at +0xB4, receiver at +0xAC.
     let vtable = message.layout().sub_vtable() as usize;
-    let load_layout = platform::read_u32(vtable + 0x14) as usize;
+    let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
     abi_call3!(load_layout, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8498u32), 0);
     abi_call3!(0x800C_8FB0, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8410u32), 3);
     abi_call4!(0x800C_90F0, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_842Cu32), crate::platform::rel(0x807C_6C98u32), 3);

@@ -1,0 +1,14 @@
+{
+  "name": "SdkIosIpcCompletion",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 264,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_108_i32",
+      "evidence": "accessed as i32 in bt.rs"
+    }
+  ]
+}

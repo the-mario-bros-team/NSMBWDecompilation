@@ -1,0 +1,28 @@
+{
+  "name": "RecMdCameraSeedInfoPanesObject",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 620,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_26c",
+      "evidence": "accessed as f32 in md_camera.rs"
+    },
+    {
+      "offset": 624,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_270",
+      "evidence": "accessed as f32 in md_camera.rs"
+    },
+    {
+      "offset": 628,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_274",
+      "evidence": "accessed as f32 in md_camera.rs"
+    }
+  ]
+}

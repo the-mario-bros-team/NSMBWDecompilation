@@ -79,7 +79,7 @@ pub unsafe fn da_en_kanon_initialize_state_walk(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 0);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F240) + side * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTbl80b2f240::at(crate::platform::rel(0x80B2_F240)).item_0((side) as usize)));
     kanon.set_unk_838(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
 }
 
@@ -655,7 +655,7 @@ pub unsafe fn da_en_kanon_execute_state_walk(this: usize) {
 
     if (flags & 1) != 0 {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let speed = read_f32(crate::platform::rel(0x80B2_F240) + side * 4);
+        let speed = crate::game::layouts::AgTbl80b2f240::at(crate::platform::rel(0x80B2_F240)).item_0_f32((side) as usize);
         kanon.set_landed_latch(1);
         kanon.set_unk_850(0);
         kanon.set_unk_86c(0);
@@ -1137,14 +1137,14 @@ pub unsafe fn kanon_bind_clip_by_index_80a9fd50(actor: usize, index: usize) {
     let mut clip = crate::platform::GuestLocal::new( [call2(
         RES_FILE_GET_RES_ANM_CHR,
         (actor + DaEnKanon::OFFSET_BRRES) as u32,
-        platform::read_u32(crate::platform::rel(PTR_80B528F0) + index * 4),
+        crate::game::layouts::AgTblPtr80b528f0::at(crate::platform::rel(PTR_80B528F0)).item_0(index),
     )]);
     call4(
         ANM_CHR_SET_ANM,
         kanon.anim_driver_addr(),
         kanon.holder_addr(),
         clip.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(DATA_80B2F340) + index * 4),
+        crate::game::layouts::AgTblData80b2f340::at(crate::platform::rel(DATA_80B2F340)).item_0(index),
     );
     call3_f64(
         MDL_SET_ANM,
@@ -1517,7 +1517,7 @@ pub unsafe fn kanon_spawn_landsmoke_at_actor_80aa01d0(actor: usize) {
 pub unsafe fn kanon_step_joint_toward_target_80aa0270(actor: usize, index: usize) {
     let kanon = DaEnKanon::at(actor);
     let joint = actor + index * 0xC;
-    let target = read_f32(actor + index * 4 + DaEnKanon::OFFSET_UNK_81C);
+    let target = crate::game::layouts::DaEnKanon::at(actor).unk_81c_at_f32(index);
     let mut value = read_f32(joint + DaEnKanon::OFFSET_UNK_7B0);
 
     if target <= value {

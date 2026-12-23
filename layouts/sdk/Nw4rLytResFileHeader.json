@@ -1,0 +1,11 @@
+{
+  "name": "Nw4rLytResFileHeader",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":6,"size":2,"type":"u16","name":"version"},
+    {"offset":12,"size":2,"type":"u16","name":"header_size"},
+    {"offset":14,"size":2,"type":"u16","name":"block_count"}
+  ]
+}

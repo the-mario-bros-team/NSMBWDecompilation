@@ -1,0 +1,13 @@
+{
+  "name": "dEn_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1284,
+      "size": 2,
+      "type": "u16",
+      "name": "timer_2_at_u16",
+      "stride": 2
+    }
+  ]
+}

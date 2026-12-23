@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl802EE5E8};
 use crate::game::layouts::{ChainNode};
 use crate::game::layouts::{ActorManager, ContactRec, DBaseActor, DEn, DaEnJimenPakkunBase};
 use crate::platform::GuestLocal;
@@ -168,9 +169,9 @@ pub unsafe fn da_en_jimen_pakkun_base_calc_mdl(actor: usize) {
         pos.z(),
     ]);
     let mut angles = GuestLocal::new([
-        (crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16),
-        (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16),
-        (crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16),
+        (DBaseActor::at(actor).angle().x() as u16),
+        (DBaseActor::at(actor).angle().y() as u16),
+        (DBaseActor::at(actor).angle().z() as u16),
     ]);
     platform::call3(
         FN_80064AF0_F,
@@ -184,14 +185,14 @@ pub unsafe fn da_en_jimen_pakkun_base_calc_mdl(actor: usize) {
         point[0] as f64,
         point[1] as f64,
         point[2] as f64,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
     );
 
     // observed: the Z angle (`+0x104`) is applied first, then Y (`+0x102`).
     let mut angle_z = GuestLocal::new([angles[2]]);
-    platform::call2(FN_8016EEF0_F, (actor + 0x7C) as u32, p32(angle_z.as_mut_ptr() as usize));
+    platform::call2(FN_8016EEF0_F, DBaseActor::at(actor).matrix_addr(), p32(angle_z.as_mut_ptr() as usize));
     let mut angle_y = GuestLocal::new([angles[1]]);
-    platform::call2(FN_8016EDD0_F, (actor + 0x7C) as u32, p32(angle_y.as_mut_ptr() as usize));
+    platform::call2(FN_8016EDD0_F, DBaseActor::at(actor).matrix_addr(), p32(angle_y.as_mut_ptr() as usize));
 
     let mut offset = crate::platform::GuestLocal::at_frame_unwritten(0x68, [0u8; 0x30]);
     w205f_call_f64x3_u32(
@@ -203,13 +204,13 @@ pub unsafe fn da_en_jimen_pakkun_base_calc_mdl(actor: usize) {
     );
     platform::call3(
         FN_801C0540_F,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
         p32(offset.as_ptr() as usize),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
     );
 
     let mut angle_x = GuestLocal::new([angles[0]]);
-    platform::call2(FN_8016ECB0_F, (actor + 0x7C) as u32, p32(angle_x.as_mut_ptr() as usize));
+    platform::call2(FN_8016ECB0_F, DBaseActor::at(actor).matrix_addr(), p32(angle_x.as_mut_ptr() as usize));
 
     let mut back = crate::platform::GuestLocal::at_frame_unwritten(0x38, [0u8; 0x30]);
     w205f_call_f64x3_u32(
@@ -221,17 +222,17 @@ pub unsafe fn da_en_jimen_pakkun_base_calc_mdl(actor: usize) {
     );
     platform::call3(
         FN_801C0540_F,
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
         p32(back.as_ptr() as usize),
-        (actor + 0x7C) as u32,
+        DBaseActor::at(actor).matrix_addr(),
     );
 
-    platform::call2(FN_8016A170_F, pk.part_addr(), (actor + 0x7C) as u32);
+    platform::call2(FN_8016A170_F, pk.part_addr(), DBaseActor::at(actor).matrix_addr());
 
     let mut translation = GuestLocal::new([
-        read_f32(actor + 0x464),
-        read_f32(actor + 0x468),
-        read_f32(actor + 0x46C),
+        DEn::at(actor).boyo_scale().x(),
+        DEn::at(actor).boyo_scale().y(),
+        DEn::at(actor).boyo_scale().z(),
     ]);
     platform::call2(
         FN_8016A150_F,
@@ -816,14 +817,14 @@ pub unsafe fn da_en_jimen_pakkun_base_set_death_info_quake(this: usize, mode: u3
 
     en.set_death_pending(1);
     en.set_death_speed_x(read_f32(BLOCK_802EE5E8_A));
-    en.set_death_speed_y(read_f32(BLOCK_802EE5E8_A + 0x04));
+    en.set_death_speed_y(Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_4());
     en.set_death_fall_limit(read_f32(F32_SDA2_6DA8));
     en.set_death_accel(read_f32(F32_SDA2_6DB0));
-    en.set_death_state(platform::read_u32(BLOCK_802EE5E8_A + 0x10));
+    en.set_death_state(Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_10());
     en.set_death_unk_428(kind);
-    en.set_death_unk_42c(platform::read_u32(BLOCK_802EE5E8_A + 0x18));
+    en.set_death_unk_42c(Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_18());
     en.set_death_variant(crate::game::layouts::DActor::at(this as usize).facing());
-    en.set_death_killer_slot((platform::read_u32(BLOCK_802EE5E8_A + 0x1C) >> 16) as u8);
+    en.set_death_killer_slot((Tbl802EE5E8::at(BLOCK_802EE5E8_A).unk_1c() >> 16) as u8);
 }
 
 /// Starts the dead clip with a full blend, runs the two state virtuals, plays the death effect for

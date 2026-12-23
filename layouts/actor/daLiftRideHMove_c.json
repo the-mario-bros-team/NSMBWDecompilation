@@ -66,6 +66,13 @@
       "name": "unk_5a4"
     },
     {
+      "offset": 1444,
+      "size": 4,
+      "type": "u32",
+      "name": "arr_5a4",
+      "stride": 4
+    },
+    {
       "offset": 1452,
       "size": 4,
       "type": "f32",

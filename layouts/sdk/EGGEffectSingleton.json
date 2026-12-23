@@ -1,0 +1,42 @@
+{
+  "name": "EGGEffectSingleton",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 49172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c014",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 49176,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c018",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 49252,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_c064",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
+      "offset": 49256,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c068",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}

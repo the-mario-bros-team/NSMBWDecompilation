@@ -87,25 +87,25 @@ pub unsafe fn da_en_net_noko_lr_execute_state_turn(this: usize) {
 
     if remaining == 0 {
         let side2 = platform::read_u8(this + DActor::OFFSET_UNK_391);
-        let yaw = platform::read_u16(TABLE_8042B540 + 2 * side2 as usize);
+        let yaw = crate::game::layouts::AgTblTable8042b540::at(TABLE_8042B540).item_0_u16((side2) as usize);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw) as i16);
         let _ = w134_class_slot2(this, 0xD4, crate::platform::rel(TOKEN_80B761E0));
     } else if remaining == net_noko_l_r.unk_5fc() >> 1 {
         let side = crate::game::layouts::DActor::at(this as usize).facing();
         let other = platform::read_u8(this + DActor::OFFSET_UNK_391);
         let speed = crate::game::layouts::DBaseActor::at(this as usize).speed().x();
-        let sign = platform::read_u8(TABLE_8042C1A0 + (side ^ 1) as usize) as i8;
+        let sign = crate::game::layouts::AgTblTable8042c1a0::at(TABLE_8042C1A0).item_0_u8((side ^ 1) as usize) as i8;
         let yaw = (sign as i16 as u16) << 14;
         // observed: `lfsx f0,r4,r3` with `r4 = 0x8042BB20` and `r3 = 4 * side`.
-        let z = read_f32(TABLE_8042BB20 + 4 * (other ^ 1) as usize);
+        let z = crate::game::layouts::AgTblTable8042bb20::at(TABLE_8042BB20).item_0_f32(((other ^ 1)) as usize);
 
         crate::game::layouts::DActor::at(this as usize).set_facing(side ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((yaw) as i16);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-speed);
         platform::write_u8(this + DActor::OFFSET_UNK_391, other ^ 1);
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_z(z);
-        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(platform::read_u8(TABLE_8042BB18 + (other ^ 1) as usize));
-        crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(platform::read_u8(TABLE_8042BB18 + (other ^ 1) as usize));
+        crate::game::layouts::DActor::at(this as usize).cc().set_unk_9f(crate::game::layouts::AgTblTable8042bb18::at(TABLE_8042BB18).item_0_u8((other ^ 1) as usize));
+        crate::game::layouts::DActor::at(this as usize).bc().set_unk_e5(crate::game::layouts::AgTblTable8042bb18::at(TABLE_8042BB18).item_0_u8((other ^ 1) as usize));
     }
 }
 
@@ -275,14 +275,14 @@ pub unsafe fn da_en_net_noko_lr_initialize_state_move(this: usize) {
 
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     if sup.unk_5f0() == 1 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(TABLE_8042B538 + side * 4));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::AgTblTable8042b538::at(TABLE_8042B538).item_0_f32((side) as usize));
         call2_f64(
             BANM_SET_RATE,
             read_f32(crate::platform::rel(F32_80B30744)) as f64,
             (this + DaEnNetNokoLR::OFFSET_UNK_588) as u32,
         );
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(read_f32(TABLE_8042B530 + side * 4));
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(crate::game::layouts::AgTblTable8042b530::at(TABLE_8042B530).item_0_f32((side) as usize));
         call2_f64(
             BANM_SET_RATE,
             read_f32(crate::platform::rel(F32_80B30740)) as f64,
@@ -488,7 +488,7 @@ pub unsafe fn climbing_koopa_lr_bind_walk_clip_and_frame_80acdb00(this: usize, f
     let clip = crate::platform::GuestLocal::new( call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnNetNoko::OFFSET_UNK_544) as u32, crate::platform::rel(STR_80B5A7FC) as u32));
     // observed: `lbz r0,0x348(r31)` / `slwi` / `lwzx` on `0x80B30750`.
     let side = act.facing() as usize;
-    let mode = platform::read_u32(crate::platform::rel(TABLE_80B30750) + side * 4);
+    let mode = crate::game::layouts::AgTblTable80b30750::at(crate::platform::rel(TABLE_80B30750)).item_0((side) as usize);
     // observed: r3 = +0x588, r4 = +0x548, r5 = &clip, r6 = mode.
     let _ = call4(
         ANM_CHR_SET_ANM,

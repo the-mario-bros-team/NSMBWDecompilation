@@ -1,0 +1,22 @@
+{
+  "name": "Nw4rEfTextureData",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":4,"size":2,"type":"u16","name":"width"},
+    {"offset":6,"size":2,"type":"u16","name":"height"},
+    {"offset":8,"size":4,"type":"u32","name":"image_size"},
+    {"offset":12,"size":1,"type":"u8","name":"format"},
+    {"offset":13,"size":1,"type":"u8","name":"tlut_format"},
+    {"offset":14,"size":2,"type":"u16","name":"tlut_entry_count"},
+    {"offset":20,"size":1,"type":"u8","name":"mipmap_level"},
+    {"offset":21,"size":1,"type":"u8","name":"min_filter"},
+    {"offset":22,"size":1,"type":"u8","name":"mag_filter"},
+    {"offset":24,"size":4,"type":"f32","name":"lod_bias"},
+    {"offset":28,"size":4,"type":"u32","name":"image"},
+    {"offset":32,"size":4,"type":"u32","name":"palette"},
+    {"offset":64,"size":null,"type":"object","name":"unk_40"}
+  ]
+}

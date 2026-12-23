@@ -535,7 +535,7 @@ pub unsafe fn bounce_armed_white_players_80b264c0(actor: usize) {
 pub unsafe fn call_virtual_slot_d4_with_state_80b265a0(this: usize) {
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     let _ = call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         crate::platform::rel(W129_TOKEN_80B7982C),
     );
@@ -697,7 +697,7 @@ pub unsafe fn clamp_white_block_and_switch_80b266e0(this: usize) {
     if call1(crate::platform::rel(W129_FN_80B266A0), this as u32) != 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W129_TOKEN_80B798F0),
         );
@@ -743,7 +743,7 @@ pub unsafe fn execute_state_down_wait(this: usize) {
         DaEnWhiteBlock::at(this).set_bounce_ability_mask(0);
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         let _ = call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + crate::game::vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W129_TOKEN_80B7982C),
         );
@@ -1144,7 +1144,7 @@ pub unsafe fn bind_jump_model_80b25960(actor: usize) {
     DaEnWhiteBlock::at(actor).set_model(model);
 
     let variant = DaEnWhiteBlock::at(actor).variant();
-    let clip = platform::read_u32(crate::platform::rel(W110_BLOCK_CLIPS) + variant as usize * 4);
+    let clip = crate::game::layouts::W110BlockClipsRecord::at(crate::platform::rel(W110_BLOCK_CLIPS)).entry(variant as usize);
     let mut node = crate::platform::GuestLocal::new( [0u32; 8]);
     node[0] = call2(FN_80239E30, (actor + DaEnWhiteBlock::OFFSET_MODEL) as u32, clip);
 

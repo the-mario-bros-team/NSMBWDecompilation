@@ -24,3 +24,13 @@ Folders: `src/audio/`, `src/render/`. Layouts: `layouts/sdk/`. Unapplied rename 
 - Accesses whose width differs from the field already at that offset (packed or reused words).
 - Hardware registers, the GX FIFO and static tables: raw by design.
 - Field, record and global names: unproven, so `unk_<offset>`, origin-based and address-based.
+
+## Structure pass (gx_band.rs, ax.rs, seq.rs)
+
+The "variable + offset" accesses in these three files are typed per structure. Field names come
+from function names and what the code does; they are inferred, and fields without that evidence
+stay `unk_<offset>`. Left raw in these files (93 accesses): indexed aliases into per-channel
+arrays and matrices, cursors that do not start at a structure, stack blocks, variables that hold
+vtables of several kinds, two offsets whose width clashes with an existing field, and a few
+pointers nothing identifies.
+

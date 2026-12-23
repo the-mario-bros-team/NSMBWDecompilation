@@ -1,0 +1,41 @@
+{
+  "name": "daEnFireBar_c",
+  "base": null,
+  "fields": [
+    {
+      "offset": 1392,
+      "size": 4,
+      "type": "f32",
+      "name": "seg_y_at_bya4_f32",
+      "stride": 164
+    },
+    {
+      "offset": 1512,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5e8_at_bya4_u16",
+      "stride": 164
+    },
+    {
+      "offset": 7920,
+      "size": 4,
+      "type": "f32",
+      "name": "seg_offset_x_at_byc_f32",
+      "stride": 12
+    },
+    {
+      "offset": 7920,
+      "size": 4,
+      "type": "u32",
+      "name": "seg_offset_x_at_byc",
+      "stride": 12
+    },
+    {
+      "offset": 7924,
+      "size": 4,
+      "type": "f32",
+      "name": "seg_offset_y_at_byc_f32",
+      "stride": 12
+    }
+  ]
+}

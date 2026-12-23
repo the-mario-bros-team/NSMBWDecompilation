@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DatW62ColorRows, DatW75ColorTableA, DatW75ColorTableB, DatW88Tbl802f0b0c, DatW94BColourA, DatW94BColourB, RecDGameComOffMultiCourseClearEntry, RecDGameComPlayerEnterCheckOwner, RecDGameComSetMultiCourseClearEntry, RecDGameComSetRandomArrayBytes};
+use crate::game::layouts::{RecDGameComSetSoftLightBoss, RecDGameComSetSoftLightEnemy, RecDGameComSetSoftLightMap, RecDGameComSetSoftLightMapObj, RecDGameComSetSoftLightPlayer};
 use crate::game::layouts::{GameStopOwner, GxColorS10, Point2, SpriteRange};
 use crate::game::layouts::{
     Bmdl, DBgParameter, DHbmManage, DInfo, DProfile2b9, DRemoconMng, DRemoconMngDConnect, DSaveMng,
@@ -166,7 +168,7 @@ pub unsafe fn d_game_com_check_rectangle_overlap(
 /// idiom are literal; `leading_zeros` is the same 32-bit count.
 pub unsafe fn d_game_com_player_enter_check(index: u32) -> u32 {
     let owner = read_u32(G_STAGE_SLOT_OWNER) as usize;
-    let word = read_u32(owner + DInfo::OFFSET_UNK_384 + index as usize * 4);
+    let word = RecDGameComPlayerEnterCheckOwner::at(owner + index as usize * 0x4).unk_0_by_1(DInfo::OFFSET_UNK_384);
     word.wrapping_sub(3).leading_zeros() >> 5
 }
 
@@ -225,15 +227,15 @@ pub unsafe fn d_game_com_set_multi_course_clear(value: i32) {
     let idx = b + a * 10;
     let entry = manager + idx as usize * 8;
     if read_u32(G_COURSE_MODE) & 0x40 != 0 {
-        if value <= read_i32(entry + DInfo::OFFSET_UNK_404) {
+        if value <= RecDGameComSetMultiCourseClearEntry::at(entry).unk_0_by_1_i32(DInfo::OFFSET_UNK_404) {
             return;
         }
-        write_u32(entry + DInfo::OFFSET_UNK_404, value as u32);
+        RecDGameComSetMultiCourseClearEntry::at(entry).set_unk_0_by_1(DInfo::OFFSET_UNK_404, value as u32);
     } else {
-        if value <= read_i32(entry + DInfo::OFFSET_UNK_774) {
+        if value <= RecDGameComSetMultiCourseClearEntry::at(entry).unk_0_by_1_i32(DInfo::OFFSET_UNK_774) {
             return;
         }
-        write_u32(entry + DInfo::OFFSET_UNK_774, value as u32);
+        RecDGameComSetMultiCourseClearEntry::at(entry).set_unk_0_by_1(DInfo::OFFSET_UNK_774, value as u32);
     }
 }
 
@@ -286,17 +288,17 @@ pub unsafe fn d_game_com_off_multi_course_clear() {
     let idx = b + a * 10;
     let entry = manager + idx as usize * 8;
     if read_u32(G_COURSE_MODE) & 0x40 != 0 {
-        let current = read_i32(entry + DInfo::OFFSET_UNK_404);
+        let current = RecDGameComOffMultiCourseClearEntry::at(entry).unk_0_by_1_i32(DInfo::OFFSET_UNK_404);
         if current != 1 && current != 3 {
             return;
         }
-        write_u32(entry + DInfo::OFFSET_UNK_404, current.wrapping_sub(1) as u32);
+        RecDGameComOffMultiCourseClearEntry::at(entry).set_unk_0_by_1(DInfo::OFFSET_UNK_404, current.wrapping_sub(1) as u32);
     } else {
-        let current = read_i32(entry + DInfo::OFFSET_UNK_774);
+        let current = RecDGameComOffMultiCourseClearEntry::at(entry).unk_0_by_1_i32(DInfo::OFFSET_UNK_774);
         if current != 1 && current != 3 {
             return;
         }
-        write_u32(entry + DInfo::OFFSET_UNK_774, current.wrapping_sub(1) as u32);
+        RecDGameComOffMultiCourseClearEntry::at(entry).set_unk_0_by_1(DInfo::OFFSET_UNK_774, current.wrapping_sub(1) as u32);
     }
 }
 
@@ -512,7 +514,7 @@ pub unsafe fn d_game_com_create_small_score(text_a: u32, text_b: u32, row: u32, 
         if row > 3 {
             return;
         }
-        read_u32(W62_COLOR_ROWS + row as usize * 4)
+        DatW62ColorRows::at(W62_COLOR_ROWS).unk_0_by_4(row as usize)
     };
     let object = read_u32(W62_TEXT_OBJECT);
     if alternate != 0 {
@@ -933,9 +935,10 @@ pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
+    let base_view = RecDGameComSetSoftLightPlayer::at(base);
     // observed: local_50 = FUN_80168400(owner) (`r3` is still the model at
     // 0x800B3E6C); the bound is re-read each pass.
-    write_u32(base + 8, platform::call1(0x8016_8400, owner));
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner));
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BC8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BC0) as u32, owner, token);
     let mut index = 0u32;
@@ -947,16 +950,16 @@ pub unsafe fn d_game_com_set_soft_light_player(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 3);
         }
         index += 1;
@@ -1003,7 +1006,8 @@ pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightMap::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BB8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BB0) as u32, owner, token);
     let mut index = 0u32;
@@ -1015,16 +1019,16 @@ pub unsafe fn d_game_com_set_soft_light_map(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 1);
         }
         index += 1;
@@ -1071,7 +1075,8 @@ pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightBoss::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BA8) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7BA0) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B98) as u32, owner, token);
@@ -1085,16 +1090,16 @@ pub unsafe fn d_game_com_set_soft_light_boss(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 5);
         }
         index += 1;
@@ -1141,7 +1146,8 @@ pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightEnemy::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B88) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B80) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B78) as u32, owner, token);
@@ -1157,16 +1163,16 @@ pub unsafe fn d_game_com_set_soft_light_enemy(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 4);
         }
         index += 1;
@@ -1213,7 +1219,8 @@ pub unsafe fn d_game_com_set_soft_light_map_obj(param_1: u32, param_2: u32) {
     let mut block = crate::platform::GuestLocal::new( [0u8;
  0x58]);
     let base = block.as_mut_ptr() as usize;
-    write_u32(base + 8, platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
+    let base_view = RecDGameComSetSoftLightMapObj::at(base);
+    base_view.set_unk_8(platform::call1(0x8016_8400, owner)); // getResMdl(bmdl in r3)
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B58) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B50) as u32, owner, token);
     platform::call3(0x8016_4C50, (SDA_BASE - 0x7B48) as u32, owner, token);
@@ -1227,16 +1234,16 @@ pub unsafe fn d_game_com_set_soft_light_map_obj(param_1: u32, param_2: u32) {
         let mut object = Bmdl::at(owner as usize).scn_obj();
         let mut matched = false;
         if object != 0 {
-            write_u32(base, W62_EFFECT_TYPE as u32);
+            base_view.set_unk_0(W62_EFFECT_TYPE as u32);
             let vtable = read_u32(object as usize) as usize;
-            let method = crate::platform::guest_fn!(read_u32(vtable + 8) as usize, fn(u32, u32) -> u32);
+            let method = crate::platform::guest_fn!(read_u32(vtable + crate::game::vslot::NW4R_G3D_G3D_OBJ_IS_DERIVED_FROM) as usize, fn(u32, u32) -> u32);
             matched = method(object, base as u32) != 0;
         }
         let object = if matched { object } else { 0 };
         platform::call3(0x8025_C660, (base + 0xC) as u32, object, index);
         let entry = platform::call2(0x8025_C510, (base + 0xC) as u32, 0);
         if entry != 0 {
-            write_u32(base + 4, entry);
+            base_view.set_unk_4(entry);
             platform::call2(0x8023_D120, (base + 4) as u32, 2);
         }
         index += 1;
@@ -1627,7 +1634,7 @@ pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
     if read_u8(W75_COLOR_A_READY) == 0 {
         let mut offset = 0;
         while offset < 16 {
-            write_u8(W75_COLOR_TABLE_A + offset, W75_COLOR_ENTRIES_A[offset]);
+            DatW75ColorTableA::at(W75_COLOR_TABLE_A).set_unk_0_by_1(offset, W75_COLOR_ENTRIES_A[offset]);
             offset += 1;
         }
         write_u8(W75_COLOR_A_READY, 1);
@@ -1635,13 +1642,13 @@ pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
     if read_u8(W75_COLOR_B_READY) == 0 {
         let mut offset = 0;
         while offset < 16 {
-            write_u8(W75_COLOR_TABLE_B + offset, W75_COLOR_ENTRIES_B[offset]);
+            DatW75ColorTableB::at(W75_COLOR_TABLE_B).set_unk_0_by_1(offset, W75_COLOR_ENTRIES_B[offset]);
             offset += 1;
         }
         write_u8(W75_COLOR_B_READY, 1);
     }
     let vtable = read_u32(this) as usize;
-    let getter = read_u32(vtable + 0x78) as usize;
+    let getter = read_u32(vtable + crate::game::vslot::NW4R_LYT_WINDOW_GET_FRAME_MATERIAL) as usize;
     let record = platform::call2(getter, this as u32, 0) as usize;
     let base = index as usize * 4;
     let material = LytMaterial::at(record);
@@ -1649,14 +1656,14 @@ pub unsafe fn d_game_com_window_pane_color_set(this: usize, index: u32) {
     let color_0_view = GxColorS10::at(color_0);
     let color_1 = material.tev_color_1_addr() as usize;
     let color_1_view = GxColorS10::at(color_1);
-    color_0_view.set_r(read_u8(W75_COLOR_TABLE_A + base) as u16);
-    color_0_view.set_g(read_u8(W75_COLOR_TABLE_A + base + 1) as u16);
-    color_0_view.set_b(read_u8(W75_COLOR_TABLE_A + base + 2) as u16);
-    color_0_view.set_a(read_u8(W75_COLOR_TABLE_A + base + 3) as u16);
-    color_1_view.set_r(read_u8(W75_COLOR_TABLE_B + base) as u16);
-    color_1_view.set_g(read_u8(W75_COLOR_TABLE_B + base + 1) as u16);
-    color_1_view.set_b(read_u8(W75_COLOR_TABLE_B + base + 2) as u16);
-    color_1_view.set_a(read_u8(W75_COLOR_TABLE_B + base + 3) as u16);
+    color_0_view.set_r(DatW75ColorTableA::at(W75_COLOR_TABLE_A).unk_0_by_1(base) as u16);
+    color_0_view.set_g(DatW75ColorTableA::at(W75_COLOR_TABLE_A).unk_1_by_1(base) as u16);
+    color_0_view.set_b(DatW75ColorTableA::at(W75_COLOR_TABLE_A).unk_2_by_1(base) as u16);
+    color_0_view.set_a(DatW75ColorTableA::at(W75_COLOR_TABLE_A).unk_3_by_1(base) as u16);
+    color_1_view.set_r(DatW75ColorTableB::at(W75_COLOR_TABLE_B).unk_0_by_1(base) as u16);
+    color_1_view.set_g(DatW75ColorTableB::at(W75_COLOR_TABLE_B).unk_1_by_1(base) as u16);
+    color_1_view.set_b(DatW75ColorTableB::at(W75_COLOR_TABLE_B).unk_2_by_1(base) as u16);
+    color_1_view.set_a(DatW75ColorTableB::at(W75_COLOR_TABLE_B).unk_3_by_1(base) as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -1762,7 +1769,7 @@ pub unsafe fn d_game_com_is_world_clear(kind: u32, arg: i32) -> u32 {
         return platform::call2(
             W88_FLAG_GET,
             kind,
-            read_u32(W88_TBL_802F0B0C + kind as usize * 4),
+            DatW88Tbl802f0b0c::at(W88_TBL_802F0B0C).unk_0_by_4(kind as usize),
         );
     }
     0
@@ -1945,7 +1952,7 @@ pub unsafe fn d_game_com_set_random_array(bytes: usize, len: i32) {
         let count = len as usize;
         let mut index = 0usize;
         while index < count {
-            write_u8(bytes + index, index as u8);
+            RecDGameComSetRandomArrayBytes::at(bytes).set_unk_0_by_1(index, index as u8);
             index += 1;
         }
     }
@@ -1954,8 +1961,8 @@ pub unsafe fn d_game_com_set_random_array(bytes: usize, len: i32) {
     while round < rounds {
         let other = platform::call1(W88_RAND_INDEX, len as u32) as usize;
         let first = read_u8(bytes);
-        write_u8(bytes, read_u8(bytes + other));
-        write_u8(bytes + other, first);
+        write_u8(bytes, RecDGameComSetRandomArrayBytes::at(bytes).unk_0_by_1(other));
+        RecDGameComSetRandomArrayBytes::at(bytes).set_unk_0_by_1(other, first);
         round += 1;
     }
 }
@@ -2117,22 +2124,22 @@ pub unsafe fn d_game_com_player1up_color(this: usize, index: u32) {
 
     if read_u8(W94_B_COLOUR_A_READY) == 0 {
         for (offset, value) in BLOCK_A.iter().enumerate() {
-            write_u8(W94_B_COLOUR_A + offset, *value);
+            DatW94BColourA::at(W94_B_COLOUR_A).set_unk_0_by_1(offset, *value);
         }
         write_u8(W94_B_COLOUR_A_READY, 1);
     }
     if read_u8(W94_B_COLOUR_B_READY) == 0 {
         for (offset, value) in BLOCK_B.iter().enumerate() {
-            write_u8(W94_B_COLOUR_B + offset, *value);
+            DatW94BColourB::at(W94_B_COLOUR_B).set_unk_0_by_1(offset, *value);
         }
         write_u8(W94_B_COLOUR_B_READY, 1);
     }
 
     let vtable = read_u32(this) as usize;
-    let setter = read_u32(vtable + 0x28) as usize;
-    let mut value = crate::platform::GuestLocal::new( read_u32(W94_B_COLOUR_A + index as usize * 4));
+    let setter = read_u32(vtable + crate::game::vslot::NW4R_LYT_PANE_SET_VTX_COLOR) as usize;
+    let mut value = crate::platform::GuestLocal::new( DatW94BColourA::at(W94_B_COLOUR_A).unk_0_by_4(index as usize));
     platform::call3(setter, this as u32, 0, ((value.as_mut_ptr() as *mut u32)) as u32);
-    *value = read_u32(W94_B_COLOUR_B + index as usize * 4);
+    *value = DatW94BColourB::at(W94_B_COLOUR_B).unk_0_by_4(index as usize);
     platform::call3(setter, this as u32, 2, ((value.as_mut_ptr() as *mut u32)) as u32);
 }
 

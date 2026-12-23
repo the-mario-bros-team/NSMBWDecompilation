@@ -1,0 +1,14 @@
+{
+  "name": "RecFooBallCopyPositionXActor",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "pos",
+      "evidence": "accessed as u32 in foo_ball.rs"
+    }
+  ]
+}

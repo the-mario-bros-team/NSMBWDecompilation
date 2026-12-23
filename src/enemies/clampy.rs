@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{DAcPy, DActor, DBaseActor, DEn, DaEnAkoya, DaEnAkoyaContent};
@@ -320,7 +321,7 @@ pub unsafe fn da_en_akoya_execute_state_close_before(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_CLOSE));
     }
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, akoya.body_addr());
 }
 
 /// Resets the shell's rocking state and plays its open sound.
@@ -438,7 +439,7 @@ pub unsafe fn da_en_akoya_execute_state_close(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_CLOSE_WAIT));
     }
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, akoya.body_addr());
 }
 
 /// Arms the `+0x900` timer with the second shell duration and clears the flag.
@@ -678,7 +679,7 @@ pub unsafe fn da_en_akoya_execute_state_open(actor: usize) {
         switch_state(actor, crate::platform::rel(STATE_OPEN_WAIT));
     }
     let vtable = platform::read_u32(akoya.body_addr() as usize) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, akoya.body_addr());
+    call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, akoya.body_addr());
 }
 
 /// Resets the shell to its rideable state.
@@ -1397,7 +1398,7 @@ pub unsafe fn clampy_spit_out_players_in_state_3_80a00c10(actor: usize) {
 pub unsafe fn clampy_spit_out_flagged_players_80a00c90(actor: usize) {
     let mut index = 0usize;
     while index < 4 {
-        if platform::read_u8(actor + index + DaEnAkoya::OFFSET_UNK_93C) != 0 {
+        if crate::game::layouts::DaEnAkoya::at(actor).unk_93c_at_u8(index as usize) != 0 {
             let player = call1(DA_PY_MNG_GET_PLAYER, index as u32) as usize;
             if player != 0 {
                 call1(D_AC_PY_SET_EAT_DIE_SPIT_OUT, player as u32);
@@ -1996,7 +1997,7 @@ pub unsafe fn clampy_bind_shell_clip_by_index_80a01600(actor: usize, index: usiz
     // observed: `PTR_DAT_80b32e30` is a four-entry array of clip-name pointers.
     let mut clip = call2(RES_FILE_GET_RES_ANM_CHR,
         (actor + DaEnAkoya::OFFSET_MODEL) as u32,
-        platform::read_u32(crate::platform::rel(CLIP_NAMES) + index * 4),
+        crate::game::layouts::AgTblClipNames::at(crate::platform::rel(CLIP_NAMES)).item_0(index),
     );
     let mut record = crate::platform::GuestLocal::new( [clip]);
     call4(
@@ -2004,7 +2005,7 @@ pub unsafe fn clampy_bind_shell_clip_by_index_80a01600(actor: usize, index: usiz
         akoya.clip_addr(),
         akoya.body_addr(),
         record.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(0x80B2_A890) + index * 4),
+        crate::game::layouts::AgTbl80b2a890::at(crate::platform::rel(0x80B2_A890)).item_0(index),
     );
     call3_f64(
         MDL_SET_ANM,
@@ -2388,7 +2389,7 @@ pub unsafe fn clampy_pull_marked_players_to_actor_80a00d00(this: usize) {
     let step = read_f32(crate::platform::rel(CARRY_STEP));
 
     for slot in 0..4usize {
-        if platform::read_u8(this + DaEnAkoya::OFFSET_UNK_92E + slot) != 1 {
+        if crate::game::layouts::DaEnAkoya::at(this).unk_92e_at_u8(slot) != 1 {
             continue;
         }
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
@@ -2408,7 +2409,7 @@ pub unsafe fn clampy_pull_marked_players_to_actor_80a00d00(this: usize) {
         let (x, y, z) = if (body.pos().x() - next_x).abs() < snap
             && (target_y - next_y).abs() < snap
         {
-            platform::write_u8(this + DaEnAkoya::OFFSET_UNK_92E + slot, 0);
+            crate::game::layouts::DaEnAkoya::at(this).set_unk_92e_at_u8(slot, 0);
             (body.pos().x(), target_y, body.pos().z())
         } else {
             // observed: the pull arm leaves the player's z untouched.

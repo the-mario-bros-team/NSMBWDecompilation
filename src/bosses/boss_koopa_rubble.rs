@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec80666860Current};
 use crate::game::layouts::{DBaseActor, DaBossKoopaRubble};
 use crate::game::bases::*;
 
@@ -457,7 +458,7 @@ pub unsafe fn find_ancestor_with_child_80666860(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = Rec80666860Current::at(current).unk_30() as usize;
         if vmethod0(child, 0xC) != 0 {
             return current;
         }

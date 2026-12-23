@@ -1,0 +1,242 @@
+{
+  "name": "W102ViBaseRecord",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4"
+    },
+    {
+      "offset": 6,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c"
+    },
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14"
+    },
+    {
+      "offset": 22,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_16"
+    },
+    {
+      "offset": 24,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_18"
+    },
+    {
+      "offset": 26,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1a"
+    },
+    {
+      "offset": 44,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 46,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2e"
+    },
+    {
+      "offset": 48,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_30"
+    },
+    {
+      "offset": 50,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_32"
+    },
+    {
+      "offset": 52,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_34"
+    },
+    {
+      "offset": 54,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_36"
+    },
+    {
+      "offset": 72,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_48"
+    },
+    {
+      "offset": 76,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 78,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4e"
+    },
+    {
+      "offset": 80,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_50"
+    },
+    {
+      "offset": 82,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_52"
+    },
+    {
+      "offset": 84,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_54"
+    },
+    {
+      "offset": 86,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_56"
+    },
+    {
+      "offset": 88,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_58"
+    },
+    {
+      "offset": 90,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5a"
+    },
+    {
+      "offset": 92,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5c"
+    },
+    {
+      "offset": 94,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_5e"
+    },
+    {
+      "offset": 96,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_60"
+    },
+    {
+      "offset": 98,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_62"
+    },
+    {
+      "offset": 100,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_64"
+    },
+    {
+      "offset": 102,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_66"
+    },
+    {
+      "offset": 108,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 110,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_6e"
+    },
+    {
+      "offset": 112,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_70"
+    },
+    {
+      "offset": 114,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_72"
+    },
+    {
+      "offset": 116,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_74"
+    }
+  ],
+  "note": "Static data used by src/runtime/os.rs."
+}

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaBGpolygon, FBase, SSceneColliderS, SSelectionRecordS};
 use crate::game::bases::*;
@@ -94,8 +95,8 @@ pub unsafe fn da_b_gpolygon_execute_state_wait_auto_scroll(this: usize) {
             let counter = b_gpolygon.unk_1a4ec();
             let index = (counter >> 5) as usize;
             // observed: 0x807C8518 = 01 01 FF FF 01 FF FF 01 (four s8 pairs).
-            let a = platform::read_u8(crate::platform::rel(0x807C_8518) + 2 * index) as i8 as f32;
-            let b = platform::read_u8(crate::platform::rel(0x807C_8519) + 2 * index) as i8 as f32;
+            let a = crate::game::layouts::RecDaBGpolygonExecuteStateWaitAutoScrollBlock::at(crate::platform::rel(0x807C_8518)).unk_0(index) as i8 as f32;
+            let b = crate::game::layouts::RecDaBGpolygonExecuteStateWaitAutoScrollBlock::at(crate::platform::rel(0x807C_8519)).unk_0(index) as i8 as f32;
             let velocity_scale = platform::read_f32(crate::platform::rel(0x807C_8524)); // 1/64
             let delta = b_gpolygon.unk_1a4b4() * velocity_scale * a;
             let velocity = b_gpolygon.unk_1a4cc() + delta;
@@ -878,14 +879,14 @@ pub unsafe fn b_gpolygon_move_pitch_toward_table(this: usize, flags: u32) {
     abi_call3!(crate::platform::rel(0x8064_7E60), this, flags, 1);
     b_gpolygon.set_unk_1a4e8(0);
     b_gpolygon.set_unk_1a4ec(0xBF);
-    platform::write_u32(this + DaBGpolygon::OFFSET_UNK_1A4CC, platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4B4));
+    crate::game::layouts::RecBGpolygonMovePitchTowardTableThis::at(this as usize).set_unk_1a4cc( crate::game::layouts::RecBGpolygonMovePitchTowardTableThis::at(this as usize).unk_1a4b4());
     if b_gpolygon.unk_1a4d0() == 0 {
-        let entry = platform::read_u16(crate::platform::rel(0x807C_84EC) + ((flags >> 7) & 6) as usize);
+        let entry = crate::game::layouts::RecBGpolygonMovePitchTowardTableBlock::at(crate::platform::rel(0x807C_84EC)).unk_0(((flags >> 7) & 6) as usize);
         // observed: the C adds the offset to the symbol address directly.
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(1);
         b_gpolygon.set_unk_1a4dc(entry as u32);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let restart = platform::read_u32(vtable + 0x20) as usize;
+        let restart = platform::read_u32(vtable + vslot::F_BASE_EXECUTE) as usize;
         abi_call1!(restart, this);
     }
 }
@@ -927,7 +928,7 @@ pub unsafe fn b_gpolygon_arm_upward_pitch(this: usize, flags: u32) {
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(3);
         b_gpolygon.set_unk_1a4dc(0x1F);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let restart = platform::read_u32(vtable + 0x20) as usize;
+        let restart = platform::read_u32(vtable + vslot::F_BASE_EXECUTE) as usize;
         abi_call1!(restart, this);
     }
 }
@@ -967,7 +968,7 @@ pub unsafe fn b_gpolygon_arm_downward_pitch(this: usize, flags: u32) {
         b_gpolygon_publish_height_both_slots((DBaseActor::at(this).pos().y() - drop) as f64, this);
         DBg::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_9002c(4);
         let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        let restart = platform::read_u32(vtable + 0x20) as usize;
+        let restart = platform::read_u32(vtable + vslot::F_BASE_EXECUTE) as usize;
         abi_call1!(restart, this);
     }
 }
@@ -1000,8 +1001,8 @@ pub unsafe fn b_gpolygon_publish_height_both_slots(value: f64, this: usize) {
     }
     // observed: the C casts the double argument back to single precision.
     let single = value as f32;
-    platform::write_f32(platform::read_u32(0x8042_9DD0) as usize + DBg::OFFSET_UNK_8FEC4, single);
-    platform::write_f32(platform::read_u32(0x8042_9DD0) as usize + DBg::OFFSET_UNK_8FEC8, single);
+    crate::game::layouts::RecBGpolygonPublishHeightBothSlotsBlock::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_8fec4( single);
+    crate::game::layouts::RecBGpolygonPublishHeightBothSlotsBlock::at(platform::read_u32(0x8042_9DD0) as usize).set_unk_8fec8( single);
 }
 
 /// Classifies the actor's `+0x1A4F7` byte against the two pad masks.
@@ -1185,7 +1186,7 @@ pub unsafe fn b_gpolygon_spawn_packed_actor(this: usize, packed: u32, reset: i32
     }
 
     let direction =
-        platform::read_f32(crate::platform::rel(0x807C_8498) + ((packed >> 26) & 7) as usize * 4);
+        crate::game::layouts::RecBGpolygonSpawnPackedActorBlock::at(crate::platform::rel(0x807C_8498)).unk_0(((packed >> 26) & 7) as usize);
     b_gpolygon.set_unk_1a4b4(if (packed as i32) < 0 { -direction } else { direction },
     );
     b_gpolygon.set_unk_1a4b0(platform::read_f32(crate::platform::rel(0x807C_84D8)) * ((packed >> 12) & 0xFF) as f32);
@@ -1247,12 +1248,12 @@ pub unsafe fn b_gpolygon_shift_scan_mask(this: usize) {
             let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) != 0 {
                 // Mask bit set and selection agrees: shift the 64-bit word left.
-                let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
+                let hi = crate::game::layouts::RecBGpolygonShiftScanMaskThis::at(this as usize).unk_358();
                 let lo = b_gpolygon.unk_35c();
                 b_gpolygon.set_unk_1a490(mask_lo | input_hi);
                 b_gpolygon.set_unk_1a494(mask_hi | input_lo);
                 b_gpolygon.set_unk_35c(lo << 1);
-                platform::write_u32(this + DActor::OFFSET_UNK_358, (hi << 1) | (lo >> 31));
+                crate::game::layouts::RecBGpolygonShiftScanMaskThis::at(this as usize).set_unk_358( (hi << 1) | (lo >> 31));
                 b_gpolygon.set_unk_1a4f6(1);
                 return;
             }
@@ -1261,11 +1262,11 @@ pub unsafe fn b_gpolygon_shift_scan_mask(this: usize) {
             let sel_hi = SSelectionRecordS::at(selection as usize).hi();
             if (input_hi & sel_lo) | (input_lo & sel_hi) == 0 {
                 // Mask bit set but selection disagrees: shift the word right.
-                let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
+                let hi = crate::game::layouts::RecBGpolygonShiftScanMaskThis::at(this as usize).unk_358();
                 let lo = b_gpolygon.unk_35c();
                 b_gpolygon.set_unk_1a490(mask_lo ^ input_hi);
                 b_gpolygon.set_unk_1a494(mask_hi ^ input_lo);
-                platform::write_u32(this + DActor::OFFSET_UNK_358, hi >> 1);
+                crate::game::layouts::RecBGpolygonShiftScanMaskThis::at(this as usize).set_unk_358( hi >> 1);
                 b_gpolygon.set_unk_35c((lo >> 1) | (hi << 31));
                 b_gpolygon.set_unk_1a4f6(0xFF);
                 return;
@@ -1283,7 +1284,7 @@ pub unsafe fn b_gpolygon_shift_scan_mask(this: usize) {
 
         // observed: the multiword `subfc`/`subfe` chain returns when the shifted
         // input is greater than the accumulator.
-        let hi = platform::read_u32(this + DActor::OFFSET_UNK_358);
+        let hi = crate::game::layouts::RecBGpolygonShiftScanMaskThis::at(this as usize).unk_358();
         let lo = b_gpolygon.unk_35c();
         let input = ((input_hi as u64) << 32) | input_lo as u64;
         let current = ((hi as u64) << 32) | lo as u64;
@@ -1405,7 +1406,7 @@ pub unsafe fn b_gpolygon_project_marker_to_screen(this: usize) {
             platform::read_f32(crate::platform::rel(0x807C_84E8)), // 8800.0
             (this + DaBGpolygon::OFFSET_UNK_514) as u32,
             local.as_ptr() as u32,
-            platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4D0),
+            crate::game::layouts::RecBGpolygonProjectMarkerToScreenThis::at(this as usize).unk_1a4d0(),
             b_gpolygon.unk_1a4f9() as u32,
         );
     }
@@ -1499,7 +1500,7 @@ pub unsafe fn b_gpolygon_publish_bob_height(value: f32, this: usize) {
     let b_gpolygon = DaBGpolygon::at(this);
     let base_actor = DBaseActor::at(this);
     let mut offset = platform::read_f32(crate::platform::rel(0x807C_850C)); // 0.0
-    if platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4D8) == 0 {
+    if crate::game::layouts::RecBGpolygonPublishBobHeightThis::at(this as usize).unk_1a4d8() == 0 {
         b_gpolygon.set_unk_d784(value);
         offset = platform::read_f32(crate::platform::rel(0x807C_847C)); // 8.0
     }
@@ -1510,13 +1511,13 @@ pub unsafe fn b_gpolygon_publish_bob_height(value: f32, this: usize) {
             + (delta - (b_gpolygon.unk_1a4a8() - offset)),
     );
 
-    if platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4E4) != 0 {
+    if crate::game::layouts::RecBGpolygonPublishBobHeightThis::at(this as usize).unk_1a4e4() != 0 {
         return;
     }
-    if platform::read_u32(this + DaBGpolygon::OFFSET_UNK_1A4D0) == 0 {
+    if crate::game::layouts::RecBGpolygonPublishBobHeightThis::at(this as usize).unk_1a4d0() == 0 {
         let scene = platform::read_u32(0x8042_9DD0) as usize;
         DBg::at(scene as usize).set_unk_8fec8(DBg::at(scene as usize).unk_8fec4());
-        platform::write_f32(scene + DBg::OFFSET_UNK_8FEC4, value);
+        crate::game::layouts::RecBGpolygonPublishBobHeightScene::at(scene as usize).set_unk_8fec4( value);
     } else {
         // observed: stack record is { +0xAC, value, +0xB4 } at `r1+8`.
         let mut point = crate::platform::GuestLocal::new( [

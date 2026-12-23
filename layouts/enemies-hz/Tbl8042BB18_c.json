@@ -1,0 +1,12 @@
+{
+  "name": "Tbl8042BB18_c",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "arr_0",
+      "stride": 1
+    }
+  ]
+}

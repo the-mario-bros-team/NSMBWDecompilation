@@ -1,0 +1,14 @@
+{
+  "name": "RecShipCannonRewriteGunJointsEntry",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "i32",
+      "name": "name_offset",
+      "evidence": "accessed as i32 in ship_cannon.rs"
+    }
+  ]
+}

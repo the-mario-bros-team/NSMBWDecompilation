@@ -1,0 +1,20 @@
+{
+  "name": "Obj_801fc444_block",
+  "base": null,
+  "size": 114,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 108,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 112,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_70"
+    }
+  ]
+}

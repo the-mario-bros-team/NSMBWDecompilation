@@ -1,0 +1,14 @@
+{
+  "name": "Rec_d_wm_map_ex_anim_info_is_bind",
+  "base": null,
+  "size": 20,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10"
+    }
+  ]
+}

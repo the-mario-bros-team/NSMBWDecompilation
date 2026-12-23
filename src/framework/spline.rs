@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{RecSplineConstruct, RecSplineConstructSource};
 use crate::game::layouts::{SplinePoint};
 use crate::game::layouts::Spline;
 use crate::game::stage::*;
@@ -50,12 +51,14 @@ use crate::game::stage::*;
 /// medium - every store and call is literal; the two float parameters are
 /// printed as `double`, so they are reconstructed from the `f1`/`f2` slots.
 pub unsafe fn spline_construct(first: f32, second: f32, this: usize, source: usize) -> usize {
+    let source_view = RecSplineConstructSource::at(source);
     let spline = Spline::at(this);
     let point = spline.point_addr() as usize;
+    let point_view = RecSplineConstruct::at(point);
     write_u32(this, W85_VT_803177E0 as u32);
-    write_u32(point, read_u32(source));
-    write_u32(point + 4, read_u32(source + 4));
-    write_u32(point + 8, read_u32(source + 8));
+    point_view.set_unk_0(source_view.unk_0());
+    point_view.set_unk_4(source_view.unk_4());
+    point_view.set_unk_8(source_view.unk_8());
     spline.set_unk_64(first);
     spline.set_unk_68(second);
     let child = platform::call1(W85_ALLOC_SMALL, 0x10);
@@ -68,7 +71,7 @@ pub unsafe fn spline_construct(first: f32, second: f32, this: usize, source: usi
     let zero = read_u32(W85_F_6738);
     // observed: the twenty stores cover +0x14..+0x60 without a gap.
     for offset in (Spline::OFFSET_WORK..Spline::OFFSET_UNK_64).step_by(4) {
-        write_u32(this + offset, zero);
+        Spline::at(this).set_unk_0_by_1(offset, zero);
     }
     this
 }

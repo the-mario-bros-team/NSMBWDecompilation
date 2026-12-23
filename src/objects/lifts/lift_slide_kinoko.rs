@@ -486,7 +486,7 @@ pub unsafe fn rescale_lift_slide_riders_806ddba0(actor: usize) {
 
     let mut index = 0usize;
     while index < 2 {
-        let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
+        let offset = crate::game::layouts::Rel807CB9F0Record::at(crate::platform::rel(0x807C_B9F0)).entry(index) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
@@ -577,7 +577,7 @@ pub unsafe fn refresh_lift_slide_presence_806ddd40(actor: usize) {
 
     let mut index = 0usize;
     while index < 2 {
-        let offset = platform::read_u32(crate::platform::rel(0x807C_B9F0) + index * 4) as usize * 0x60 + 0x5CC;
+        let offset = crate::game::layouts::Rel807CB9F0Record::at(crate::platform::rel(0x807C_B9F0)).entry(index) as usize * 0x60 + 0x5CC;
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
@@ -873,7 +873,7 @@ pub unsafe fn update_lift_slide_806dd1a0(this: usize) -> u32 {
     // `lwz r12,0x394(r3)`: the interface is embedded at `+0x394`; that word is
     // its vtable.
     let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x10) as usize, this + DActorState::OFFSET_STATE_MGR);
+    abi_call1!(platform::read_u32(vtable + crate::game::vslot::S_STATE_MGR_PUMP_STATE_MANAGER_WHILE_IDLE) as usize, this + DActorState::OFFSET_STATE_MGR);
     // observed: `FUN_806ddd40` is a `_savegpr`-style body whose Rust twin takes
     // no argument; the raw stream passes this actor in `r3`, so call the
     // original address with the live receiver.

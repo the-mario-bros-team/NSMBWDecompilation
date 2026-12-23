@@ -1919,9 +1919,9 @@ pub unsafe fn d_line_mng_initialize_state_left45(obj: usize) {
 /// high - the two branches and every store are literal.
 pub unsafe fn d_line_mng_execute_state_left45(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateLeft45Obj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67C8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateLeft45Obj::at(obj as usize).unk_40();
     let x = line_mng.unk_40() + step;
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_38(step);
@@ -1940,8 +1940,8 @@ pub unsafe fn d_line_mng_execute_state_left45(obj: usize) {
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67C8);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateLeft45Obj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateLeft45Obj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_38(step2);
         line_mng.set_unk_3c(step2);
     }
@@ -2015,9 +2015,9 @@ pub unsafe fn d_line_mng_initialize_state_right45(obj: usize) {
 /// high - literal.
 pub unsafe fn d_line_mng_execute_state_right45(obj: usize) {
     let line_mng = DLineMng::at(obj);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateRight45Obj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67C8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateRight45Obj::at(obj as usize).unk_40();
     let x = line_mng.unk_40() + step;
     line_mng.set_unk_38(step);
     line_mng.set_unk_3c(-step);
@@ -2035,8 +2035,8 @@ pub unsafe fn d_line_mng_execute_state_right45(obj: usize) {
         }
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67C8);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateRight45Obj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateRight45Obj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_38(step2);
         line_mng.set_unk_3c(-step2);
     }
@@ -2108,11 +2108,11 @@ pub unsafe fn d_line_mng_initialize_state_side(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_side(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).unk_44();
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).unk_40();
     let speed = line_mng.unk_60();
     line_mng.set_unk_38(speed);
-    write_u32(obj + DLineMng::OFFSET_UNK_3C, zero);
+    crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).set_unk_3c( zero);
     line_mng.set_unk_40(line_mng.unk_40() + speed);
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
@@ -2125,10 +2125,10 @@ pub unsafe fn d_line_mng_execute_state_side(obj: usize) {
             crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
-        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(obj + DLineMng::OFFSET_UNK_60));
-        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(W38_F_6844));
+        crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).set_unk_44( saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).set_unk_38( crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).unk_60());
+        crate::game::layouts::RecDLineMngExecuteStateSideObj::at(obj as usize).set_unk_3c( read_u32(W38_F_6844));
     }
 }
 
@@ -2198,10 +2198,10 @@ pub unsafe fn d_line_mng_initialize_state_height(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_height(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).unk_44();
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).unk_40();
     let speed = line_mng.unk_60();
-    write_u32(obj + DLineMng::OFFSET_UNK_38, zero);
+    crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).set_unk_38( zero);
     line_mng.set_unk_3c(speed);
     line_mng.set_unk_44(line_mng.unk_44() + speed);
     let half = read_f32(W38_F_6818);
@@ -2215,10 +2215,10 @@ pub unsafe fn d_line_mng_execute_state_height(obj: usize) {
             crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 1));
         }
     } else {
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
-        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(W38_F_6844));
-        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(obj + DLineMng::OFFSET_UNK_60));
+        crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).set_unk_44( saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).set_unk_38( read_u32(W38_F_6844));
+        crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).set_unk_3c( crate::game::layouts::RecDLineMngExecuteStateHeightObj::at(obj as usize).unk_60());
     }
 }
 
@@ -2288,10 +2288,10 @@ pub unsafe fn d_line_mng_initialize_state_corner_height_line(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_corner_height_line(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).unk_44();
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).unk_40();
     let speed = line_mng.unk_60();
-    write_u32(obj + DLineMng::OFFSET_UNK_38, zero);
+    crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).set_unk_38( zero);
     line_mng.set_unk_3c(speed);
     line_mng.set_unk_44(line_mng.unk_44() + speed);
     let half = read_f32(W38_F_6818);
@@ -2305,10 +2305,10 @@ pub unsafe fn d_line_mng_execute_state_corner_height_line(obj: usize) {
             w38_transition(obj, 0x8035_8FD0);
         }
     } else {
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
-        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(W38_F_6844));
-        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(obj + DLineMng::OFFSET_UNK_60));
+        crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).set_unk_44( saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).set_unk_38( read_u32(W38_F_6844));
+        crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).set_unk_3c( crate::game::layouts::RecDLineMngExecuteStateCornerHeightLineObj::at(obj as usize).unk_60());
     }
 }
 
@@ -2378,11 +2378,11 @@ pub unsafe fn d_line_mng_initialize_state_corner_side_line(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_corner_side_line(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let zero = read_u32(W38_F_6844);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).unk_44();
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).unk_40();
     let speed = line_mng.unk_60();
     line_mng.set_unk_38(speed);
-    write_u32(obj + DLineMng::OFFSET_UNK_3C, zero);
+    crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).set_unk_3c( zero);
     line_mng.set_unk_40(line_mng.unk_40() + speed);
     let half = read_f32(W38_F_6818);
     if w41_line_contact(obj) == 0 {
@@ -2395,10 +2395,10 @@ pub unsafe fn d_line_mng_execute_state_corner_side_line(obj: usize) {
             crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
         }
     } else {
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
-        write_u32(obj + DLineMng::OFFSET_UNK_38, read_u32(obj + DLineMng::OFFSET_UNK_60));
-        write_u32(obj + DLineMng::OFFSET_UNK_3C, read_u32(W38_F_6844));
+        crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).set_unk_44( saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).set_unk_38( crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).unk_60());
+        crate::game::layouts::RecDLineMngExecuteStateCornerSideLineObj::at(obj as usize).set_unk_3c( read_u32(W38_F_6844));
     }
 }
 
@@ -2732,9 +2732,9 @@ pub unsafe fn d_line_mng_initialize_state_right60_up(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_left30_left(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateLeft30LeftObj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateLeft30LeftObj::at(obj as usize).unk_40();
     let x = line_mng.unk_40() + step;
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_38(step);
@@ -2765,8 +2765,8 @@ pub unsafe fn d_line_mng_execute_state_left30_left(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateLeft30LeftObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateLeft30LeftObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_38(step2);
         line_mng.set_unk_3c(slope2 * step2);
     }
@@ -2806,9 +2806,9 @@ pub unsafe fn d_line_mng_execute_state_left30_left(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_left30_right(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateLeft30RightObj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateLeft30RightObj::at(obj as usize).unk_40();
     let x = line_mng.unk_40() + step;
     let half_y = read_f32(W38_F_6800);
     let half = read_f32(W38_F_6818);
@@ -2840,8 +2840,8 @@ pub unsafe fn d_line_mng_execute_state_left30_right(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateLeft30RightObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateLeft30RightObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_38(step2);
         line_mng.set_unk_3c(step2 * slope2);
     }
@@ -2880,9 +2880,9 @@ pub unsafe fn d_line_mng_execute_state_left30_right(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_right30_left(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).unk_40();
     let x = line_mng.unk_40() + step;
     let half = read_f32(W38_F_6818);
     line_mng.set_unk_38(step);
@@ -2893,18 +2893,18 @@ pub unsafe fn d_line_mng_execute_state_right30_left(obj: usize) {
         let anchor_x = line_mng.unk_50();
         if anchor_x <= line_mng.unk_40() {
             if half + anchor_x <= line_mng.unk_40() {
-                let saved_limit = read_u32(obj + DLineMng::OFFSET_UNK_54);
+                let saved_limit = crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).unk_54();
                 let border_x = anchor_x + half;
                 // unknown: the export prints `FUN_800c17a0()` with no operands.
                 // inferred: the border point `(border_x, +0x54)` is queried.
                 let kind = crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(border_x as f64, line_mng.unk_54() as f64));
                 if kind == 8 {
                     line_mng.set_unk_50(border_x);
-                    write_u32(obj + DLineMng::OFFSET_UNK_54, saved_limit);
+                    crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).set_unk_54( saved_limit);
                     w38_transition(obj, 0x8035_9050);
                 } else if kind == 10 {
                     line_mng.set_unk_50(border_x);
-                    write_u32(obj + DLineMng::OFFSET_UNK_54, saved_limit);
+                    crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).set_unk_54( saved_limit);
                     w38_transition(obj, 0x8035_90D0);
                 } else {
                     w38_transition(obj, W41_STATE_DEFAULT);
@@ -2916,8 +2916,8 @@ pub unsafe fn d_line_mng_execute_state_right30_left(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateRight30LeftObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_38(step2);
         line_mng.set_unk_3c(-(slope2 * step2));
     }
@@ -2956,9 +2956,9 @@ pub unsafe fn d_line_mng_execute_state_right30_left(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_right30_right(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateRight30RightObj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateRight30RightObj::at(obj as usize).unk_40();
     let x = line_mng.unk_40() + step;
     let half_y = read_f32(W38_F_6800);
     let half = read_f32(W38_F_6818);
@@ -2973,7 +2973,7 @@ pub unsafe fn d_line_mng_execute_state_right30_right(obj: usize) {
                 crate::platform::in_frame(0x800C_4D50, || d_line_mng_mov_frm_rightlower(obj, obj + DLineMng::OFFSET_UNK_50, 0));
             }
         } else {
-            let saved_limit = read_u32(obj + DLineMng::OFFSET_UNK_54);
+            let saved_limit = crate::game::layouts::RecDLineMngExecuteStateRight30RightObj::at(obj as usize).unk_54();
             let border_x = anchor_x - half;
             // unknown: the export prints `FUN_800c17a0()` with no operands.
             // inferred: the border point `(border_x, +0x54)` is queried.
@@ -2983,7 +2983,7 @@ pub unsafe fn d_line_mng_execute_state_right30_right(obj: usize) {
                 w38_transition(obj, 0x8035_9010);
             } else if kind == 0xb {
                 line_mng.set_unk_50(border_x);
-                write_u32(obj + DLineMng::OFFSET_UNK_54, saved_limit);
+                crate::game::layouts::RecDLineMngExecuteStateRight30RightObj::at(obj as usize).set_unk_54( saved_limit);
                 w38_transition(obj, 0x8035_9090);
             } else {
                 w38_transition(obj, W41_STATE_DEFAULT);
@@ -2992,8 +2992,8 @@ pub unsafe fn d_line_mng_execute_state_right30_right(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateRight30RightObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateRight30RightObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_38(step2);
         line_mng.set_unk_3c(-(slope2 * step2));
     }
@@ -3033,9 +3033,9 @@ pub unsafe fn d_line_mng_execute_state_right30_right(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_left60_up(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateLeft60UpObj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67B8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateLeft60UpObj::at(obj as usize).unk_40();
     let y = line_mng.unk_44() + step;
     let slope_d = read_f64(W41_D_67C0);
     let half = read_f32(W38_F_6818);
@@ -3067,8 +3067,8 @@ pub unsafe fn d_line_mng_execute_state_left60_up(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateLeft60UpObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateLeft60UpObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_3c(step2);
         line_mng.set_unk_38(slope2 * step2);
     }
@@ -3108,9 +3108,9 @@ pub unsafe fn d_line_mng_execute_state_left60_down(obj: usize) {
     let offset = read_f64(W41_D_67B0);
     let step = line_mng.unk_60() * read_f32(W41_F_67B8);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateLeft60DownObj::at(obj as usize).unk_44();
     let y = line_mng.unk_44() + step;
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateLeft60DownObj::at(obj as usize).unk_40();
     let slope_d = read_f64(W41_D_67C0);
     line_mng.set_unk_3c(step);
     line_mng.set_unk_38(slope * step);
@@ -3143,8 +3143,8 @@ pub unsafe fn d_line_mng_execute_state_left60_down(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67B8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateLeft60DownObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateLeft60DownObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_3c(step2);
         line_mng.set_unk_38(slope2 * step2);
     }
@@ -3184,9 +3184,9 @@ pub unsafe fn d_line_mng_execute_state_right60_down(obj: usize) {
     let offset = read_f64(W41_D_67B0);
     let step = line_mng.unk_60() * read_f32(W41_F_67A8);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateRight60DownObj::at(obj as usize).unk_44();
     let y = line_mng.unk_44() + step;
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateRight60DownObj::at(obj as usize).unk_40();
     let slope_d = read_f64(W41_D_67C0);
     line_mng.set_unk_3c(step);
     line_mng.set_unk_38(-(slope * step));
@@ -3219,8 +3219,8 @@ pub unsafe fn d_line_mng_execute_state_right60_down(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67A8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateRight60DownObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateRight60DownObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_3c(step2);
         line_mng.set_unk_38(-(slope2 * step2));
     }
@@ -3260,9 +3260,9 @@ pub unsafe fn d_line_mng_execute_state_right60_down(obj: usize) {
 pub unsafe fn d_line_mng_execute_state_right60_up(obj: usize) {
     let line_mng = DLineMng::at(obj);
     let slope = read_f32(W41_F_6804);
-    let saved_y = read_u32(obj + DLineMng::OFFSET_UNK_44);
+    let saved_y = crate::game::layouts::RecDLineMngExecuteStateRight60UpObj::at(obj as usize).unk_44();
     let step = line_mng.unk_60() * read_f32(W41_F_67A8);
-    let saved_x = read_u32(obj + DLineMng::OFFSET_UNK_40);
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateRight60UpObj::at(obj as usize).unk_40();
     let y = line_mng.unk_44() + step;
     let slope_d = read_f64(W41_D_67C0);
     line_mng.set_unk_3c(step);
@@ -3295,8 +3295,8 @@ pub unsafe fn d_line_mng_execute_state_right60_up(obj: usize) {
     } else {
         let step2 = line_mng.unk_60() * read_f32(W41_F_67A8);
         let slope2 = read_f32(W41_F_6804);
-        write_u32(obj + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(obj + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngExecuteStateRight60UpObj::at(obj as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateRight60UpObj::at(obj as usize).set_unk_44( saved_y);
         line_mng.set_unk_3c(step2);
         line_mng.set_unk_38(-(slope2 * step2));
     }
@@ -3436,8 +3436,8 @@ pub unsafe fn s_f_state_id_c_d_line_mng_c_dt(this: usize, free_count: i32) -> us
 /// # Confidence
 /// high - two loads and two stores, nothing else.
 pub unsafe fn d_line_mng_get_pos(out: usize, actor: usize) {
-    write_u32(out + MVec2::OFFSET_X, read_u32(actor + DLineMng::OFFSET_UNK_40));
-    write_u32(out + MVec2::OFFSET_Y, read_u32(actor + DLineMng::OFFSET_UNK_44));
+    crate::game::layouts::RecDLineMngGetPosOut::at(out as usize).set_x( crate::game::layouts::RecDLineMngGetPosActor::at(actor as usize).unk_40());
+    crate::game::layouts::RecDLineMngGetPosOut::at(out as usize).set_y( crate::game::layouts::RecDLineMngGetPosActor::at(actor as usize).unk_44());
 }
 
 // ---------------------------------------------------------------------------
@@ -3986,8 +3986,8 @@ pub unsafe fn d_line_mng_move(this: usize) {
         // the embedded state object, as the receiver.
         let vtable = line_mng.unk_6c() as usize;
         platform::call1(read_u32(vtable + 0x10) as usize, (this + DLineMng::OFFSET_UNK_6C) as u32);
-        line_mng.set_unk_48(read_u32(this + DLineMng::OFFSET_UNK_40));
-        line_mng.set_unk_4c(read_u32(this + DLineMng::OFFSET_UNK_44));
+        line_mng.set_unk_48(crate::game::layouts::RecDLineMngMoveThis::at(this as usize).unk_40());
+        line_mng.set_unk_4c(crate::game::layouts::RecDLineMngMoveThis::at(this as usize).unk_44());
     }
 }
 
@@ -4030,7 +4030,7 @@ pub unsafe fn d_line_mng_init_term_ck_pos(this: usize) {
     let zero = read_u32(W71_F_6844);
     let mut cursor = this;
     while cursor < this + DLineMng::OFFSET_UNK_18 {
-        write_u32(cursor + DLineMng::OFFSET_UNK_0, zero);
+        crate::game::layouts::RecDLineMngInitTermCkPosCursor::at(cursor as usize).set_unk_0( zero);
         DLineMng::at(cursor as usize).set_unk_4(zero);
         cursor += 8;
     }
@@ -4038,19 +4038,19 @@ pub unsafe fn d_line_mng_init_term_ck_pos(this: usize) {
         let negative = read_u32(W85_F_6814);
         let positive = read_u32(W85_F_6810);
         write_u32(W85_SEED_TABLE, negative);
-        write_u32(W85_SEED_TABLE + 4, positive);
-        write_u32(W85_SEED_TABLE + 8, positive);
-        write_u32(W85_SEED_TABLE + 0xc, positive);
-        write_u32(W85_SEED_TABLE + 0x10, negative);
-        write_u32(W85_SEED_TABLE + 0x14, negative);
-        write_u32(W85_SEED_TABLE + 0x18, positive);
-        write_u32(W85_SEED_TABLE + 0x1c, negative);
+        crate::game::layouts::GlbW85SeedTableAt80359440::at(W85_SEED_TABLE as usize).set_unk_4( positive);
+        crate::game::layouts::GlbW85SeedTableAt80359440::at(W85_SEED_TABLE as usize).set_unk_8( positive);
+        crate::game::layouts::GlbW85SeedTableAt80359440::at(W85_SEED_TABLE as usize).set_unk_c( positive);
+        crate::game::layouts::GlbW85SeedTableAt80359440::at(W85_SEED_TABLE as usize).set_unk_10( negative);
+        crate::game::layouts::GlbW85SeedTableAt80359440::at(W85_SEED_TABLE as usize).set_unk_14( negative);
+        crate::game::layouts::GlbW85SeedTableAt80359440::at(W85_SEED_TABLE as usize).set_unk_18( positive);
+        crate::game::layouts::GlbW85SeedTableAt80359440::at(W85_SEED_TABLE as usize).set_unk_1c( negative);
         write_u8(W85_G_SEED_FLAG, 1);
     }
     let mut source = W85_SEED_TABLE;
     while cursor < this + DLineMng::OFFSET_UNK_38 {
-        write_u32(cursor + DLineMng::OFFSET_UNK_0, read_u32(source));
-        DLineMng::at(cursor as usize).set_unk_4(read_u32(source + 4));
+        crate::game::layouts::RecDLineMngInitTermCkPosCursor::at(cursor as usize).set_unk_0( read_u32(source));
+        DLineMng::at(cursor as usize).set_unk_4(crate::game::layouts::RecDLineMngInitTermCkPosSource::at(source as usize).unk_4());
         cursor += 8;
         source += 8;
     }
@@ -4105,12 +4105,12 @@ pub unsafe fn d_line_mng_init(speed: f64, this: usize, point: usize, mode: u8, v
     let start_y = MVec2::at(point).y();
     let step = read_f32(W93_F_6848);
     let zero = read_u32(W71_F_6844);
-    write_u32(this + DLineMng::OFFSET_UNK_38, zero);
-    write_u32(this + DLineMng::OFFSET_UNK_3C, zero);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_38( zero);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_3c( zero);
     line_mng.set_unk_40(start_x);
     line_mng.set_unk_44(start_y);
-    write_f32(this + DLineMng::OFFSET_UNK_48, start_x);
-    write_f32(this + DLineMng::OFFSET_UNK_4C, start_y);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_48( start_x);
+    crate::game::layouts::RecDLineMngInitThis::at(this as usize).set_unk_4c( start_y);
     line_mng.set_unk_60(speed as f32);
     line_mng.set_unk_64(0);
     line_mng.set_unk_66(variant);
@@ -4451,8 +4451,8 @@ pub unsafe fn d_line_mng_line_d_cross_chk(this: usize, point: usize, a: usize, b
 /// as the slide's third argument is inferred from the shared `r3`.
 pub unsafe fn d_line_mng_execute_state_circle(this: usize) {
     let line_mng = DLineMng::at(this);
-    let saved_z = read_u32(this + DLineMng::OFFSET_UNK_44);
-    let saved_x = read_u32(this + DLineMng::OFFSET_UNK_40);
+    let saved_z = crate::game::layouts::RecDLineMngExecuteStateCircleThis::at(this as usize).unk_44();
+    let saved_x = crate::game::layouts::RecDLineMngExecuteStateCircleThis::at(this as usize).unk_40();
     let saved_angle = line_mng.unk_64();
     call2_f64_ptr(
         W98_LINE_SLIDE,
@@ -4461,8 +4461,8 @@ pub unsafe fn d_line_mng_execute_state_circle(this: usize) {
         this as u32,
     );
     if platform::call1(W98_LINE_CONTACT, this as u32) != 0 {
-        write_u32(this + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(this + DLineMng::OFFSET_UNK_44, saved_z);
+        crate::game::layouts::RecDLineMngExecuteStateCircleThis::at(this as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngExecuteStateCircleThis::at(this as usize).set_unk_44( saved_z);
         line_mng.set_unk_64(saved_angle);
         line_mng.set_unk_38(-line_mng.unk_38());
         line_mng.set_unk_3c(-line_mng.unk_3c());
@@ -5067,7 +5067,7 @@ pub unsafe fn d_line_mng_check_term(this: usize) -> u32 {
         // grid step; 0x800C191C..0x800C1958 truncate to int32 with the signed
         // `xoris 0x8000` + `0x4330000080000000` bias and multiply back by the step.
         let xq = crate::platform::fadds(origin_x as f64, DLineMng::at(cursor).unk_0() as f64) as f32 / step;
-        let yq = crate::platform::fadds(origin_y as f64, read_f32(cursor + DLineMng::OFFSET_UNK_4) as f64) as f32 / step;
+        let yq = crate::platform::fadds(origin_y as f64, crate::game::layouts::RecDLineMngCheckTermCursor::at(cursor as usize).unk_4() as f64) as f32 / step;
         let x = crate::platform::fmuls(step as f64, (xq as i32 as f32) as f64) as f64;
         let y = crate::platform::fmuls(step as f64, (yq as i32 as f32) as f64) as f64;
         if crate::platform::in_frame(0x800C_17A0, || d_line_mng_get_line_unit_no(x, y)) == 0x22 {
@@ -5364,8 +5364,8 @@ pub unsafe fn d_line_mng_move_on_circle_speedset(step: f64, rate: f64, this: usi
 /// constant.
 pub unsafe fn d_line_mng_move_on_circle2(step: f64, rate: f64, this: usize) {
     let line_mng = DLineMng::at(this);
-    let saved_x = read_u32(this + DLineMng::OFFSET_UNK_40);
-    let saved_y = read_u32(this + DLineMng::OFFSET_UNK_44);
+    let saved_x = crate::game::layouts::RecDLineMngMoveOnCircle2This::at(this as usize).unk_40();
+    let saved_y = crate::game::layouts::RecDLineMngMoveOnCircle2This::at(this as usize).unk_44();
     let saved_angle = line_mng.unk_64();
     crate::platform::in_frame(0x800C_4F50, || d_line_mng_move_on_circle_speedset(step, rate, this));
     if crate::platform::in_frame(0x800C_18B0, || d_line_mng_check_term(this)) == 0 {
@@ -5389,8 +5389,8 @@ pub unsafe fn d_line_mng_move_on_circle2(step: f64, rate: f64, this: usize) {
             crate::platform::in_frame(0x800C_4C50, || d_line_mng_mov_frm_leftlower(this, point.as_mut_ptr() as usize, 1));
         }
     } else {
-        write_u32(this + DLineMng::OFFSET_UNK_40, saved_x);
-        write_u32(this + DLineMng::OFFSET_UNK_44, saved_y);
+        crate::game::layouts::RecDLineMngMoveOnCircle2This::at(this as usize).set_unk_40( saved_x);
+        crate::game::layouts::RecDLineMngMoveOnCircle2This::at(this as usize).set_unk_44( saved_y);
         line_mng.set_unk_64(saved_angle);
         line_mng.set_unk_38(-line_mng.unk_38());
         line_mng.set_unk_3c(-line_mng.unk_3c());

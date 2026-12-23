@@ -1,0 +1,14 @@
+{
+  "name": "RecW98Vec1608037154c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_4"
+    }
+  ]
+}

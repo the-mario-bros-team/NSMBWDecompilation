@@ -17,6 +17,20 @@
       "name": "unk_cedc"
     },
     {
+      "offset": 53708,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d1cc_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 53788,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d21c_by_4",
+      "stride": 4
+    },
+    {
       "offset": 53868,
       "size": 4,
       "type": "f32",

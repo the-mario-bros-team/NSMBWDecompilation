@@ -191,7 +191,7 @@ pub unsafe fn mini_game_wire_create_layout(this: usize) -> bool {
     if loaded != 0 {
         // observed: vtable word is at +0x78 while `this` is +0x70.
         let vtable = mini_game_wire.layout().sub_vtable() as usize;
-        let load_layout = platform::read_u32(vtable + 0x14) as usize;
+        let load_layout = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_BUILD) as usize;
         abi_call3!(load_layout, this + DMiniGameWire::OFFSET_LAYOUT, crate::platform::rel(0x807D_9898u32), 0);
         abi_call3!(0x800C_8FB0, this + DMiniGameWire::OFFSET_LAYOUT, crate::platform::rel(0x807D_92B8u32), 0xF);
         abi_call4!(0x800C_90F0, this + DMiniGameWire::OFFSET_LAYOUT, crate::platform::rel(0x807D_9390u32), crate::platform::rel(0x807C_6D98u32), 0x1B);
@@ -1205,7 +1205,7 @@ pub unsafe fn mini_game_wire_finalize_state_exit_anime_end_wait(this: usize) {
 
     // observed: vtable word is at +0x78 while `this` is +0x70.
     let vtable = mini_game_wire.layout().sub_vtable() as usize;
-    let update = platform::read_u32(vtable + 0x10) as usize;
+    let update = platform::read_u32(vtable + crate::game::vslot::D2D_MULTI_COPY_TRANSLATED_MATRIX) as usize;
     abi_call1!(update, this + DMiniGameWire::OFFSET_LAYOUT);
 
     mini_game_wire.set_unk_37d(0);

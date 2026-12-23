@@ -1,0 +1,36 @@
+{
+  "name": "Obj_80297ec0_frame_base",
+  "base": null,
+  "size": 148,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_18_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_60_by_4",
+      "stride": 4
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_90_by_4",
+      "stride": 4
+    }
+  ]
+}

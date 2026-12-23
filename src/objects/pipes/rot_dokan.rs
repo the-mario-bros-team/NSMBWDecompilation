@@ -496,7 +496,7 @@ pub unsafe fn step_rot_dokan_facing_8072fd20(this: usize) {
     let step = ((flags >> 26) & 3) as i32;
     let index = DaRotDokan::at(this).unk_4f8() as usize;
     // observed 0x8072FD58: `lwzx` + `mullw`, i.e. the whole table word.
-    let scale = platform::read_u32(crate::platform::rel(0x807C_D670) + index * 4) as i32;
+    let scale = crate::game::layouts::Rel807CD670Record::at(crate::platform::rel(0x807C_D670)).entry(index) as i32;
     let current = DActor::at(this).facing() as i8 as i32;
     DActor::at(this).set_facing(((current + step * scale) & 3) as u8);
 }
@@ -879,8 +879,8 @@ pub unsafe fn set_rot_dokan_tiles_8072fe10(this: usize) {
     let mut y0 = fy + platform::read_f32(corner + 4);
     let mut x1 = fx + platform::read_f32(corner + 8);
     let mut y1 = fy + platform::read_f32(corner + 12);
-    let id0 = platform::read_u32(crate::platform::rel(0x807C_D680) + player * 8);
-    let id1 = platform::read_u32(crate::platform::rel(0x807C_D684) + player * 8);
+    let id0 = crate::game::layouts::Rel807CD680Record::at(crate::platform::rel(0x807C_D680)).entry(player);
+    let id1 = crate::game::layouts::Rel807CD684Record::at(crate::platform::rel(0x807C_D684)).entry(player);
 
     let gfx = platform::read_u32(0x8042_9DD0);
     let mut count = 0u32;
@@ -888,8 +888,8 @@ pub unsafe fn set_rot_dokan_tiles_8072fe10(this: usize) {
         draw_screen_line(gfx, x0 as i32, (-y0) as i32, id0);
         draw_screen_line(gfx, x1 as i32, (-y1) as i32, id1);
         let player = DActor::at(this).facing() as usize;
-        let dx = platform::read_f32(crate::platform::rel(STEP_TABLE) + player * 8);
-        let dy = platform::read_f32(crate::platform::rel(STEP_TABLE) + player * 8 + 4);
+        let dx = crate::game::layouts::StepTableRecord::at(crate::platform::rel(STEP_TABLE)).entry(player);
+        let dy = crate::game::layouts::StepTableRecord::at(crate::platform::rel(STEP_TABLE)).arr_4(player);
         x0 += dx;
         x1 += dx;
         y0 += dy;

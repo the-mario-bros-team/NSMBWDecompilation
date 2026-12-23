@@ -7,8 +7,10 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Tbl8042C1A0, Tbl8042C1A4};
 use crate::game::layouts::{ChainNode};
 use crate::game::enemies::*;
+use crate::game::layouts::{MdlNode};
 use crate::game::layouts::{DActor, DaEnManholeChoropu};
 use crate::game::layouts::{DActorMultiState, DBaseActor, FBase, ManholeChild, ManholePlayer};
 
@@ -267,7 +269,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_appear_little(actor: usize) {
     let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     act.set_facing(side);
     let target =
-        platform::read_u16(W120_TBL_8042C1A4 + side as usize * 2) as i16 as i32;
+        Tbl8042C1A4::at(W120_TBL_8042C1A4).arr_0(side as usize) as i16 as i32;
     let arrived = call3(
         S_LIB_CHASE_ANGLE,
         (actor + 0x102) as u32,
@@ -383,7 +385,7 @@ pub unsafe fn da_en_manhole_choropu_execute_state_search(actor: usize) {
     let side = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
     act.set_facing(side);
     let target =
-        platform::read_u16(W120_TBL_8042C1A4 + side as usize * 2) as i16 as i32;
+        Tbl8042C1A4::at(W120_TBL_8042C1A4).arr_0(side as usize) as i16 as i32;
     let arrived = call3(
         S_LIB_CHASE_ANGLE,
         (actor + 0x102) as u32,
@@ -1511,7 +1513,7 @@ pub unsafe fn monty_mole_manhole_store_manhole_node_pos_80abdc50(actor: usize) {
     let frame = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        MdlNode::at(node).index()
     };
     let mut matrix = GuestLocal::new([0u32; 15]);
     call3(
@@ -1565,7 +1567,7 @@ pub unsafe fn monty_mole_manhole_copy_arm_spanner_matrix_80abdcc0(actor: usize) 
     let frame = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        MdlNode::at(node).index()
     };
     call3(
         BMDL_GET_NODE_WORLD_MTX,
@@ -2156,7 +2158,7 @@ pub unsafe fn monty_mole_manhole_try_copy_target_center_80abe630(actor: usize) {
     // observed: the Metrowerks `0x43300000`/`2^52` pair in the export is the
     // signed-byte-to-double conversion; it reduces to the sign-extended byte.
     let side = act.facing() as usize;
-    let scale = platform::read_u8(W120_TBL_8042C1A0 + side) as i8 as f32;
+    let scale = Tbl8042C1A0::at(W120_TBL_8042C1A0).arr_0(side) as i8 as f32;
     let dx = ManholePlayer::at(player).pos_x() - body.pos().x();
     if 0.0 <= dx * scale {
         let mut position = GuestLocal::new([0u32; 3]);

@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{AgOwnerChainNode, DaEnWalkPakkun, StalkingPiranhaPlantClass, StalkingPiranhaPlantHitter};
+use crate::game::layouts::{AgModelNode, AgOwnerChainNode, DaEnWalkPakkun, StalkingPiranhaPlantClass, StalkingPiranhaPlantHitter};
 
 /// Module data at `0x80B7_9178`.
 const NAME_80B79178: u32 = 0x80B7_9178;
@@ -174,7 +174,7 @@ pub unsafe fn da_en_walk_pakkun_initialize_state_walk(this: usize) {
     let zero = platform::read_u32(crate::platform::rel(DATA_80B324B4));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(f32::from_bits(zero));
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let speed = read_f32(crate::platform::rel(DATA_80B32520) + side * 4);
+    let speed = crate::game::layouts::AgTblData80b32520::at(crate::platform::rel(DATA_80B32520)).item_0_f32((side) as usize);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(f32::from_bits(zero));
     crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5e0(if speed < read_f32(crate::platform::rel(DATA_80B324B4)) {
@@ -375,7 +375,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_st(this: usize) {
         crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
     );
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let mirror = (platform::read_u8(DATA_8042C1A0 + side) as i8 as i32) * 0x3555
+    let mirror = (crate::game::layouts::AgTblData8042c1a0::at(DATA_8042C1A0).item_0_u8((side) as usize) as i8 as i32) * 0x3555
         - (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i32;
     crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d2(mirror as u16);
 
@@ -604,7 +604,7 @@ pub unsafe fn da_en_walk_pakkun_execute_state_attack_ed(this: usize) {
         target_angle as i32 as u32,
         crate::game::layouts::DaEnWalkPakkun::at(this as usize).unk_5d0() as u32,
     );
-    let mirror = (platform::read_u8(DATA_8042C1A0 + side) as i8 as i32) * 0x3555
+    let mirror = (crate::game::layouts::AgTblData8042c1a0::at(DATA_8042C1A0).item_0_u8((side) as usize) as i8 as i32) * 0x3555
         - (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i32;
     crate::game::layouts::DaEnWalkPakkun::at(this as usize).set_unk_5d2(mirror as u16);
 
@@ -678,8 +678,8 @@ pub unsafe fn da_en_walk_pakkun_execute_state_turn(this: usize) {
 
     // observed: `lbzx` + `extsb` + `mulli 13653`, minus the `lhax` halfword.
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-    let count = (platform::read_u8(TABLE_8042C1A0 + side) as i8) as i32;
-    let offset = (platform::read_u16(crate::platform::rel(TABLE_80B32488) + side * 2) as i16) as i32;
+    let count = (crate::game::layouts::AgTblTable8042c1a0::at(TABLE_8042C1A0).item_0_u8((side) as usize) as i8) as i32;
+    let offset = (crate::game::layouts::AgTblTable80b32488::at(crate::platform::rel(TABLE_80B32488)).item_0_u16((side) as usize) as i16) as i32;
     let target = ((count * 13653 - offset) as i16 as i32) as u32;
 
     let stepped = call3(S_LIB_CHASE_ANGLE, (this + DaEnWalkPakkun::OFFSET_UNK_5D2) as u32, target, 0x600);
@@ -1326,10 +1326,11 @@ pub unsafe fn walk_pakkun_store_model_node_height_80b1a9a0(this: usize) {
         name.as_mut_ptr() as u32,
         crate::platform::rel(STR_80B6ADF0),
     ) as usize;
+    let rec_node = AgModelNode::at(node as usize);
     let frame = if node == 0 {
         0
     } else {
-        platform::read_u32(node + 0xC)
+        rec_node.unk_c()
     };
 
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);

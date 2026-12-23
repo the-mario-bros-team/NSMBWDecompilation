@@ -267,7 +267,7 @@ pub unsafe fn initialize_state_throw_806e8fd0(this: usize) {
     let mut speed_x = platform::read_f32(crate::platform::rel(0x807C_BDBC));
     if player != 0 {
         let lane = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        speed_x = platform::read_f32(crate::platform::rel(0x807C_BE10) + lane * 4)
+        speed_x = crate::game::layouts::Rel807CBE10Record::at(crate::platform::rel(0x807C_BE10)).entry(lane)
             + platform::read_f32(crate::platform::rel(0x807C_BE18)) * DBaseActor::at(player).speed().x();
     }
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(speed_x);
@@ -1225,7 +1225,7 @@ pub unsafe fn set_light_block_contact_speed_806e8340(this: usize, other: usize) 
         if !blocked {
             let pick = abi_call1!(0x800B_2EE0, 2) as usize;
             DaLightBlock::at(this).set_bounce_count(0);
-            let mut x = platform::read_f32(crate::platform::rel(0x807C_BDE8) + pick * 4);
+            let mut x = crate::game::layouts::Rel807CBDE8Record::at(crate::platform::rel(0x807C_BDE8)).entry(pick);
             let mut y = platform::read_f32(crate::platform::rel(0x807C_BDF0));
             if DaLightBlock::at(this).half_speed() != 0 {
                 let half = platform::read_f32(crate::platform::rel(0x807C_BDF4));
@@ -1242,7 +1242,7 @@ pub unsafe fn set_light_block_contact_speed_806e8340(this: usize, other: usize) 
     } else if state == 3 && DaLightBlockOther::at(other).unk_8().wrapping_sub(0x19C) < 2 {
         let pick = abi_call1!(0x800B_2EE0, 2) as usize;
         let y = platform::read_f32(crate::platform::rel(0x807C_BDF0));
-        let x = platform::read_u32(crate::platform::rel(0x807C_BDE8) + pick * 4);
+        let x = crate::game::layouts::Rel807CBDE8Record::at(crate::platform::rel(0x807C_BDE8)).entry_u32(pick);
         DaLightBlock::at(this).set_bounce_count(0);
         DBaseActor::at(this).speed().set_x(f32::from_bits(x));
         DBaseActor::at(this).speed().set_y(y);

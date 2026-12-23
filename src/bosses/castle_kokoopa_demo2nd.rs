@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{Rec8066fa10Compact, Rec8066fa10Cursor, Rec8066fa10Lower, Rec8066fa10Natural, Rec8066fa10Upper, Rec80670440Node};
 use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DaCastleKokoopaDemo2nd};
 use crate::game::bases::*;
@@ -234,7 +235,7 @@ pub unsafe fn teardown_helper_object_80670300(this: usize, free: i32) -> usize {
 pub unsafe fn find_ancestor_with_child_80670440(this: usize) -> usize {
     let mut node = this;
     for _ in 0..6 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = Rec80670440Node::at(node).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         // inferred: the predicate receives the child as `this`; Ghidra prints
         // the indirect call with no arguments.
@@ -389,10 +390,10 @@ pub unsafe fn sort_players_by_x_set_targets_8066fa10(this: usize) {
     while slot < 4 {
         let player = abi_call1!(0x8005_F900, slot);
         if player == 0 {
-            platform::write_u32(natural + 0x420, 0);
+            Rec8066fa10Natural::at(natural).set_unk_420(0);
         } else {
             let again = abi_call1!(0x8005_F900, slot);
-            platform::write_u32(compact + 0x420, again);
+            Rec8066fa10Compact::at(compact).set_unk_420(again);
             compact += 4;
         }
         slot += 1;
@@ -406,14 +407,14 @@ pub unsafe fn sort_players_by_x_set_targets_8066fa10(this: usize) {
         let mut remaining = 3 - pass;
         let mut cursor = this;
         while remaining != 0 {
-            let lower = platform::read_u32(cursor + 0x424) as usize;
-            let upper = platform::read_u32(cursor + 0x420) as usize;
+            let lower = Rec8066fa10Cursor::at(cursor).unk_424() as usize;
+            let upper = Rec8066fa10Cursor::at(cursor).unk_420() as usize;
             if lower != 0
                 && upper != 0
-                && platform::read_f32(lower + 0xAC) < platform::read_f32(upper + 0xAC)
+                && Rec8066fa10Lower::at(lower).unk_ac() < Rec8066fa10Upper::at(upper).unk_ac()
             {
-                platform::write_u32(cursor + 0x420, lower as u32);
-                platform::write_u32(cursor + 0x424, upper as u32);
+                Rec8066fa10Cursor::at(cursor).set_unk_420(lower as u32);
+                Rec8066fa10Cursor::at(cursor).set_unk_424(upper as u32);
             }
             remaining -= 1;
             cursor += 4;
