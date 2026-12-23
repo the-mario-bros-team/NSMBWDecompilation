@@ -71,9 +71,9 @@ pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: 
         return 1;
     }
     let shape = shape as usize;
-    if platform::read_u16(platform::read_u32(record + 0x0C) as usize + 0x08) & 1 != 0 {
-        return 1;
-    }
+    // Bit 0 skips only the left/right test below (`0x80064EB0 bc 4,2,0x80064EE8`).
+    let skip_x_test =
+        platform::read_u16(platform::read_u32(record + 0x0C) as usize + 0x08) & 1 != 0;
     let origin_x = platform::read_u16(shape) as f32;
     let origin_y = platform::read_u16(shape + 0x02) as f32;
     let extent_x = platform::read_u16(shape + 0x04) as f32;
@@ -81,14 +81,17 @@ pub unsafe fn fn_80064da0(object: usize, position: usize, region: usize, owner: 
     let x = platform::read_f32(position) + platform::read_f32(region)
         - platform::read_f32(region + 0x08)
         - origin_x;
+    // `region[3] + (position.y + region[1])`, then the origin (`0x80064E44`,
+    // `0x80064E6C`, `0x80064E90`): single precision, so the grouping matters.
     let y = platform::read_f32(region + 0x0C)
-        + platform::read_f32(position + 0x04)
-        + platform::read_f32(region + 0x04)
+        + (platform::read_f32(position + 0x04) + platform::read_f32(region + 0x04))
         + origin_y;
     let half_x = platform::read_f32(object + 0x330);
     let half_y = platform::read_f32(object + 0x334);
     let scale = W211_TWO_8042BB40_D;
-    if x + scale * platform::read_f32(region + 0x08) < -half_x || extent_x + half_x < x {
+    if !skip_x_test
+        && (x + scale * platform::read_f32(region + 0x08) < -half_x || extent_x + half_x < x)
+    {
         return 1;
     }
     if half_y < y - scale * platform::read_f32(region + 0x0C) || y < -(extent_y + half_y) {
