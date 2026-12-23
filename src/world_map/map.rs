@@ -451,7 +451,8 @@ pub unsafe fn fn_807731e0(owner: usize) {
 /// high - the four calls, the `0xBF8` slot stride and the mask are literal.
 pub unsafe fn fn_80773ad0(this: usize, id: u32) -> u32 {
     let slot = this + platform::read_i32(this + 0x338C) as usize * 0xBF8 + 0x1A0;
-    if abi_call1!(0x800F_0D50, slot) != 0 {
+    // 0x80773B04: r4 still holds `id` for this call too.
+    if abi_call2!(0x800F_0D50, slot, id) != 0 {
         return 1;
     }
     let mut flags = 0u32;
