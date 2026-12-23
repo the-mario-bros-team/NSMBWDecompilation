@@ -332,6 +332,7 @@
 //! subsystem evidence is the shared 0x9C0-byte control block and the callers /
 //! registration sites cited in each doc.
 
+use crate::game::layouts::{BtaDmSecMsg, BtaHhSdpEvent, WudSearchEvent};
 use crate::game::layouts::{BtDeviceInfo801ff024, BtaConfigBlock801fe2a8, BtaDeviceEntry801fca3c, BtaDmAclReport801fc5e4, BtaDmConfig801fab34, BtaDmDiscoverReq801fb0c4, BtaDmDiscoveryEntry801fc958, BtaDmEvent801fadb8, BtaDmInqRecord801fb1d8, BtaDmLinkTable801fcc74, BtaDmNameReply801fc104, BtaDmSearchRecord801fc5e4, BtaDmSecEntry801fdd2c, BtaDmServiceRecord801fd4bc, BtaHhApiConfig801fde58, BtaHhEventMsg801f6480, BtaHidConfig801fd43c, BtaSysConfig801fa6cc, BtaSysHandler801fa8a0, BtmDeviceRecord801ff024, GkiBuffer801ddd20, GkiQueue801f6f90, HciPacket801f8bc0, HciRxControl801f8820, HidDeviceEventSlot801ff308, HidDeviceRecord801e0700, HidMethodTable801f9b50, HidStateBlock801f8ed0, HidTransportContext801f8da0, IosUsbContext801ef030, IosUsbCtrlContext801ef8b0, IosUsbRecord801eec10, KpadAccelCal801ee230, KpadReport801de910, KpadSample801ed3c0, KpadSensorPoint801ea9c0, KpadStatus801e6d10, TimerList801f8220, TimerNode801f8240, WpadCommandBlock801ddd20, WpadDpdCorner801e55c0, WpadExtRecord801e55c0, WpadReportStatus801f07b0, WpadRingHeader801e4a40, WudEventMsg801f59d0, WudLinkKeyEvent801f5cd0, WudSecurityEvent801f5260, WudSlotLink801f0180};
 use crate::game::layouts::{BTAHHDeviceCB, KPADChannel, WPADControlBlock};
 use crate::boot::entry::SDA2_BASE;
@@ -5451,8 +5452,8 @@ pub unsafe fn bta_hh_sdp_cback(status: u32, result: u16, event: usize) {
 pub unsafe fn bta_hh_start_sdp(control: usize, event: usize) {
     let mut message = crate::platform::GuestLocal::new( [0u8; 11]);
     message[0] = 0x10;
-    platform::write_u8(control + BTAHHDeviceCB::OFFSET_UNK_14, platform::read_u8(event + 0x0E));
-    platform::write_u8(control + BTAHHDeviceCB::OFFSET_UNK_1B, platform::read_u8(event + 0x0F));
+    platform::write_u8(control + BTAHHDeviceCB::OFFSET_UNK_14, BtaHhSdpEvent::at(event).unk_e());
+    platform::write_u8(control + BTAHHDeviceCB::OFFSET_UNK_1B, BtaHhSdpEvent::at(event).unk_f());
 
     if BTAHHDeviceCB::at(control).unk_15() == 0 {
         if platform::read_u32(BTA_HH_SDP_BUFFER) == 0 {
@@ -16164,8 +16165,8 @@ pub unsafe fn bta_dm_inq_cmpl(record: usize) {
                     break;
                 }
                 bdcpy(base, cur + 2);
-                platform::write_u8(base + 6, 0);
-                platform::write_u32(base + 0x100, 0);
+                BtaDmSecMsg::at(base).set_unk_6(0);
+                platform::write_u32(base + BtaDmSecMsg::OFFSET_UNK_100, 0);
                 platform::call2(bta_dm_app_callback(), 2, base as u32);
                 platform::write_u32(
                     BTA_DM_INQUIRY_RECORD,
@@ -16280,8 +16281,8 @@ pub unsafe fn bta_dm_rmt_name(record: usize) {
             break;
         }
         bdcpy(base, cur + 2);
-        platform::write_u8(base + 6, 0);
-        platform::write_u32(base + 0x100, 0);
+        BtaDmSecMsg::at(base).set_unk_6(0);
+        platform::write_u32(base + BtaDmSecMsg::OFFSET_UNK_100, 0);
         platform::call2(bta_dm_app_callback(), 2, base as u32);
     }
 
@@ -16753,17 +16754,17 @@ pub unsafe fn bta_dm_pinname_cback(reply: usize) {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x101]);
     let base = payload.as_mut_ptr() as usize;
     bdcpy(base, BTA_DM_PIN_BDADDR);
-    platform::write_u8(base + 0xFE, platform::read_u8(BTA_DM_PIN_CODE));
-    platform::write_u8(base + 0xFF, platform::read_u8(BTA_DM_PIN_CODE + 1));
-    platform::write_u8(base + 0x100, platform::read_u8(BTA_DM_PIN_CODE + 2));
+    BtaDmSecMsg::at(base).set_unk_fe(platform::read_u8(BTA_DM_PIN_CODE));
+    platform::write_u8(base + BtaDmSecMsg::OFFSET_UNK_FF, platform::read_u8(BTA_DM_PIN_CODE + 1));
+    platform::write_u8(base + BtaDmSecMsg::OFFSET_UNK_100, platform::read_u8(BTA_DM_PIN_CODE + 2));
 
     if reply == 0 || platform::read_u16(reply) != 0 {
-        platform::write_u8(base + 6, 0);
+        BtaDmSecMsg::at(base).set_unk_6(0);
     } else {
         let length = BtaDmNameReply801fc104::at(reply).unk_2();
         let length = if length < 0x20 { length } else { 0x20 };
         platform::call3(MEMCPY, (base + 6) as u32, (reply + 4) as u32, length as u32);
-        platform::write_u8(base + 0x26, 0);
+        BtaDmSecMsg::at(base).set_unk_26(0);
     }
     platform::call2(
         platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize,
@@ -16827,11 +16828,11 @@ pub unsafe fn bta_dm_pin_cback(addr: u32, code: usize, name: usize) -> u32 {
     let mut payload = crate::platform::GuestLocal::new( [0u8; 0x101]);
     let base = payload.as_mut_ptr() as usize;
     bdcpy(base, addr as usize);
-    platform::write_u8(base + 0xFE, platform::read_u8(code));
-    platform::write_u8(base + 0xFF, platform::read_u8(code + 1));
-    platform::write_u8(base + 0x100, platform::read_u8(code + 2));
+    BtaDmSecMsg::at(base).set_unk_fe(platform::read_u8(code));
+    platform::write_u8(base + BtaDmSecMsg::OFFSET_UNK_FF, platform::read_u8(code + 1));
+    platform::write_u8(base + BtaDmSecMsg::OFFSET_UNK_100, platform::read_u8(code + 2));
     platform::call3(BTA_STRNCPY, (base + 6) as u32, name as u32, 0x20);
-    platform::write_u8(base + 0x26, 0);
+    BtaDmSecMsg::at(base).set_unk_26(0);
     platform::call2(
         platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize,
         2,
@@ -16875,10 +16876,10 @@ pub unsafe fn bta_dm_new_link_key_cback(addr: u32, _arg1: u32, key: u32, extra: 
     let base = payload.as_mut_ptr() as usize;
     bdcpy(base, addr as usize);
     platform::call3(MEMCPY, (base + 6) as u32, key, 0x1F);
-    platform::write_u8(base + 0x25, 0);
-    platform::call3(MEMCPY, (base + 0xFF) as u32, extra, 0x10);
-    platform::write_u8(base + 0xFE, 1);
-    platform::write_u8(base + 0x10F, 1);
+    BtaDmSecMsg::at(base).set_unk_25(0);
+    platform::call3(MEMCPY, (base + BtaDmSecMsg::OFFSET_UNK_FF) as u32, extra, 0x10);
+    BtaDmSecMsg::at(base).set_unk_fe(1);
+    BtaDmSecMsg::at(base).set_unk_10f(1);
     let callback = platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize;
     if callback != 0 {
         platform::call2(callback, 3, base as u32);
@@ -16919,9 +16920,9 @@ pub unsafe fn bta_dm_authentication_complete_cback(addr: u32, _arg1: u32, key: u
         let base = payload.as_mut_ptr() as usize;
         bdcpy(base, addr as usize);
         platform::call3(MEMCPY, (base + 6) as u32, key, 0x1F);
-        platform::write_u8(base + 0x25, 0);
-        platform::write_u8(base + 0x10F, 0);
-        platform::write_u8(base + 0xFE, 0);
+        BtaDmSecMsg::at(base).set_unk_25(0);
+        BtaDmSecMsg::at(base).set_unk_10f(0);
+        BtaDmSecMsg::at(base).set_unk_fe(0);
         let callback = platform::read_u32(BTA_DM_SEARCH_CALLBACK) as usize;
         if callback != 0 {
             platform::call2(callback, 3, base as u32);
@@ -17438,7 +17439,7 @@ pub unsafe fn wud_search_event_stack_callback(event: u32, payload: usize) {
         0 => {
             // observed: "INQUIRY_RESULT ..." with the ten payload bytes.
             wud_debug_print();
-            platform::write_u8(SDA_WUD_4B1A, platform::read_u8(payload + 9));
+            platform::write_u8(SDA_WUD_4B1A, WudSearchEvent::at(payload).unk_9());
             let mode_flag = platform::read_u8(WUD_LINK_MODE_3807);
             let mode = if mode_flag == 1 {
                 0x1900
@@ -17470,7 +17471,7 @@ pub unsafe fn wud_search_event_stack_callback(event: u32, payload: usize) {
                 (payload + 6) as u32,
                 0x40,
             );
-            platform::write_u32(WUD_SEARCH_RESULT_EXTRA, platform::read_u32(payload + 0x100));
+            platform::write_u32(WUD_SEARCH_RESULT_EXTRA, WudSearchEvent::at(payload).unk_100());
             platform::write_u8(
                 SDA_WUD_4B19,
                 platform::read_u8(SDA_WUD_4B19).wrapping_add(1),

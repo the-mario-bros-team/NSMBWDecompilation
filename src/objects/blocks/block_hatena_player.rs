@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{BlockSoundQuery};
 use crate::game::layouts::{ActUnk80a20130Delta};
 use crate::game::layouts::{ActUnk80a20810};
 use crate::game::enemies::*;
@@ -523,15 +524,15 @@ pub unsafe fn play_proximity_sound_80a20900(this: usize) {
                     let mut rec = crate::platform::GuestLocal::new( [0u32; 5]);
                     let base = rec.as_mut_ptr() as usize;
                     write_f32(base, (px - this_x).abs());
-                    write_f32(base + 4, (py - this_y).abs());
-                    write_f32(base + 8, px);
-                    write_f32(base + 0x0C, py);
-                    platform::write_u32(base + 0x10, DBaseActor::at(player).pos().z().to_bits());
+                    BlockSoundQuery::at(base).set_unk_4((py - this_y).abs());
+                    BlockSoundQuery::at(base).set_unk_8(px);
+                    BlockSoundQuery::at(base).set_unk_c(py);
+                    BlockSoundQuery::at(base).set_unk_10(DBaseActor::at(player).pos().z().to_bits());
 
                     let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || compute_delta_angle_80a207e0(base)) as i16;
                     if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || check_radius_exceeds_vector_80a20810(this, limit, rec.as_ptr() as *const f32, angle)) {
                         let squared =
-                            read_f32(base) * read_f32(base) + read_f32(base + 4) * read_f32(base + 4);
+                            read_f32(base) * read_f32(base) + BlockSoundQuery::at(base).unk_4() * BlockSoundQuery::at(base).unk_4();
                         let distance = (call1_f64_ret_f64(0x802B_E470, squared as f64) as f32).abs();
 
                         let handle = call1(0x8006_9530, i as u32);

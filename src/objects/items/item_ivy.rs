@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{PlayerRecord80429e98};
 use crate::game::layouts::{ActUnk80a8aa90};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
@@ -646,7 +647,7 @@ pub unsafe fn check_ivy_floor_blocked_80a8b130(dy: f64, actor: usize) -> u32 {
     let player_index =
         platform::read_u8(platform::read_u32(DAT_8042A1C8) as usize + 0x120E) as usize;
     let mut player = platform::read_u32(DAT_80429E98) as usize + player_index * 0x3B0;
-    if platform::read_u32(player + 0x2C) == 0 {
+    if PlayerRecord80429e98::at(player as usize).unk_2c() == 0 {
         player = 0;
     }
 

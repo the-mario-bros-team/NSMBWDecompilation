@@ -2331,6 +2331,7 @@
 //! `docs/COVERAGE_WAVE5_BASES.md`, `docs/COVERAGE_WAVE12_BASES.md`, and
 //! `docs/COVERAGE_WAVE15_BASES.md`.
 
+use crate::game::layouts::{BasesStateInterface, PlayerRecord80429e98};
 use crate::game::layouts::{DBasesNP};
 use crate::game::layouts::{DBaseActor, Da2DPlayerBlock, Da2DPlayerController, Da2DPlayerFrame, LytPane, Unk8042A1A0};
 use crate::game::layouts::{Da2DPlayerAddr, Da2DPlayerBase, Da2DPlayerCell, Da2DPlayerDesc, Da2DPlayerDst, Da2DPlayerNode, Da2DPlayerParams, Da2DPlayerRecord, Da2DPlayerSrc, Da2DPlayerSub, Unk80503900};
@@ -3811,7 +3812,7 @@ pub(crate) unsafe fn call_f32_u32x2_i16(addr: usize, a: f32, b: u32, c: u32, d: 
 pub(crate) unsafe fn stage_view() -> usize {
     let index = platform::read_u8(platform::read_u32(0x8042_A1C8) as usize + 0x120E) as usize;
     let view = platform::read_u32(0x8042_9E98) as usize + index * 0x3B0;
-    if platform::read_i32(view + 0x2C) == 0 {
+    if PlayerRecord80429e98::at(view as usize).unk_2c() as i32 == 0 {
         0
     } else {
         view
@@ -3999,7 +4000,7 @@ pub(crate) unsafe fn call_u32_f64(addr: usize, a: u32) -> f64 {
 pub(crate) unsafe fn set_actor_state(actor: usize, id: u32) {
     let interface = DBasesNP::at(actor).unk_394() as usize;
     abi_call2!(
-        platform::read_u32(interface + 0x18) as usize,
+        BasesStateInterface::at(interface).unk_18() as usize,
         actor + DBasesNP::OFFSET_UNK_394,
         id
     );
@@ -4036,7 +4037,7 @@ pub(crate) unsafe fn set_actor_state(actor: usize, id: u32) {
 pub(crate) unsafe fn actor_state_is(actor: usize, id: u32) -> bool {
     let interface = DBasesNP::at(actor).unk_394() as usize;
     let machine =
-        abi_call1!(platform::read_u32(interface + 0x28) as usize, actor + DBasesNP::OFFSET_UNK_394) as usize;
+        abi_call1!(BasesStateInterface::at(interface).unk_28() as usize, actor + DBasesNP::OFFSET_UNK_394) as usize;
     let vtable = platform::read_u32(machine) as usize;
     abi_call2!(platform::read_u32(vtable + 0x14) as usize, machine, id) != 0
 }
@@ -4169,7 +4170,7 @@ pub(crate) unsafe fn call_f32_0(addr: usize) -> f32 {
 pub(crate) unsafe fn actor_state_leave(actor: usize) {
     let interface = DBasesNP::at(actor).unk_394() as usize;
     abi_call1!(
-        platform::read_u32(interface + 0x1C) as usize,
+        BasesStateInterface::at(interface).unk_1c() as usize,
         actor + DBasesNP::OFFSET_UNK_394
     );
 }
