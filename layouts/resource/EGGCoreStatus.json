@@ -1,0 +1,20 @@
+{
+  "name": "EGGCoreStatus",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 96,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_60"
+    },
+    {
+      "offset": 100,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_64"
+    }
+  ]
+}

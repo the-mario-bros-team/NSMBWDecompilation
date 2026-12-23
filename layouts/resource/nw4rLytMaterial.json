@@ -1,0 +1,68 @@
+{
+  "name": "nw4rLytMaterial",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12"
+    },
+    {
+      "offset": 20,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_14"
+    },
+    {
+      "offset": 22,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_16"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 64,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_40"
+    },
+    {
+      "offset": 88,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_58"
+    },
+    {
+      "offset": 89,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_59"
+    }
+  ]
+}
