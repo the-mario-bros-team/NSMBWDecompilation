@@ -34127,7 +34127,7 @@ pub unsafe fn fn_801b0860(source: usize, dest: usize, x_base: u32, dest_stride: 
     let decoder = read_u32(sda(WAVE38_DECODER_FN)) as usize;
     let mut font_word = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut glyph = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let next = call4(0x801b_05a0, mode, source as u32, (font_word.as_mut_ptr() as *mut u32) as u32,
+    let next = call4(decoder, mode, source as u32, (font_word.as_mut_ptr() as *mut u32) as u32,
         (glyph.as_mut_ptr() as *mut u32) as u32, );
     let font = *font_word as usize;
     let cell_w = read_u16(font + 0x10) as i32;
