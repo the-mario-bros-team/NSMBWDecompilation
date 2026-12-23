@@ -7,6 +7,7 @@
 
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaEnLiftRotHalf};
 
 
 /// Creates the sibling lift object that binds `g3d/test_lift.brres`.
@@ -47,46 +48,46 @@ pub unsafe fn fn_80aba290(object: usize) -> usize {
     call1(FN_80094E80, object as u32);
     platform::write_u32(object + crate::game::layouts::DActor::OFFSET_VPTR, crate::platform::rel(W101_VT_80B56A88));
     call1(FN_80069020, (object + 0x524) as u32);
-    platform::write_u32(object + 0x540, 0);
+    DaEnLiftRotHalf::at(object).set_brres_resource(0);
     call1(FN_80169CD0, (object + 0x544) as u32);
     call1(FN_800DB130, (object + 0x584) as u32);
 
-    platform::write_u32(object + 0x604, crate::platform::rel(W101_VT_80B56D48));
-    platform::write_u32(object + 0x608, crate::platform::rel(W101_VT_80B56DB8));
-    platform::write_u32(object + 0x60C, crate::platform::rel(W101_VT_80B56E48));
-    platform::write_u32(object + 0x610, crate::platform::rel(W101_VT_80B56DE8));
-    platform::write_u32(object + 0x614, crate::platform::rel(W101_VT_80B56E00));
-    platform::write_u32(object + 0x618, object as u32);
-    platform::write_u32(object + 0x61C, 0);
+    DaEnLiftRotHalf::at(object).set_unk_604(crate::platform::rel(W101_VT_80B56D48));
+    DaEnLiftRotHalf::at(object).set_unk_608(crate::platform::rel(W101_VT_80B56DB8));
+    DaEnLiftRotHalf::at(object).set_unk_60c(crate::platform::rel(W101_VT_80B56E48));
+    DaEnLiftRotHalf::at(object).set_unk_610(crate::platform::rel(W101_VT_80B56DE8));
+    DaEnLiftRotHalf::at(object).set_unk_614(crate::platform::rel(W101_VT_80B56E00));
+    DaEnLiftRotHalf::at(object).set_unk_618(object as u32);
+    DaEnLiftRotHalf::at(object).set_unk_61c(0);
     call4(
         W101_FN_8015FC90,
         (object + 0x620) as u32,
-        (object + 0x60C) as u32,
-        (object + 0x610) as u32,
+        (object + DaEnLiftRotHalf::OFFSET_UNK_60C) as u32,
+        (object + DaEnLiftRotHalf::OFFSET_UNK_610) as u32,
         W101_WORD_80377A04,
     );
 
-    platform::write_u32(object + 0x644, crate::platform::rel(W101_VT_80B56DB8));
-    platform::write_u32(object + 0x608, crate::platform::rel(W101_VT_80B56D88));
-    platform::write_u32(object + 0x648, crate::platform::rel(W101_VT_80B56E48));
-    platform::write_u32(object + 0x64C, crate::platform::rel(W101_VT_80B56DE8));
-    platform::write_u32(object + 0x650, crate::platform::rel(W101_VT_80B56E00));
-    platform::write_u32(object + 0x654, object as u32);
-    platform::write_u32(object + 0x658, 0);
+    DaEnLiftRotHalf::at(object).set_unk_644(crate::platform::rel(W101_VT_80B56DB8));
+    DaEnLiftRotHalf::at(object).set_unk_608(crate::platform::rel(W101_VT_80B56D88));
+    DaEnLiftRotHalf::at(object).set_unk_648(crate::platform::rel(W101_VT_80B56E48));
+    DaEnLiftRotHalf::at(object).set_unk_64c(crate::platform::rel(W101_VT_80B56DE8));
+    DaEnLiftRotHalf::at(object).set_unk_650(crate::platform::rel(W101_VT_80B56E00));
+    DaEnLiftRotHalf::at(object).set_unk_654(object as u32);
+    DaEnLiftRotHalf::at(object).set_unk_658(0);
     call4(
         W101_FN_8015FC90,
         (object + 0x65C) as u32,
-        (object + 0x648) as u32,
-        (object + 0x64C) as u32,
+        (object + DaEnLiftRotHalf::OFFSET_UNK_648) as u32,
+        (object + DaEnLiftRotHalf::OFFSET_UNK_64C) as u32,
         W101_WORD_80377A04,
     );
 
-    platform::write_u32(object + 0x644, crate::platform::rel(W101_VT_80B56D88));
-    platform::write_u32(object + 0x680, (object + 0x608) as u32);
-    platform::write_u32(object + 0x604, crate::platform::rel(W101_VT_80B56D08));
-    platform::write_u32(object + 0x5F0, 0);
-    write_f32(object + 0x5F4, read_f32(crate::platform::rel(W101_DAT_80B2FF88)));
-    platform::write_u8(object + 0x601, 0xFF);
+    DaEnLiftRotHalf::at(object).set_unk_644(crate::platform::rel(W101_VT_80B56D88));
+    DaEnLiftRotHalf::at(object).set_unk_680((object + DaEnLiftRotHalf::OFFSET_UNK_608) as u32);
+    DaEnLiftRotHalf::at(object).set_unk_604(crate::platform::rel(W101_VT_80B56D08));
+    DaEnLiftRotHalf::at(object).set_child_id(0);
+    DaEnLiftRotHalf::at(object).set_period(read_f32(crate::platform::rel(W101_DAT_80B2FF88)));
+    DaEnLiftRotHalf::at(object).set_unk_601(0xFF);
     object
 }
 
@@ -165,14 +166,14 @@ pub unsafe fn fn_80aba630(actor: usize) -> u32 {
     let count = ((platform::read_u32(actor + 4) >> 8) & 0x1F) + 1;
 
     crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W101_DAT_80B2FF8C))));
-    platform::write_u8(actor + 0x600, platform::read_u32(actor + 4) as u8);
+    platform::write_u8(actor + DaEnLiftRotHalf::OFFSET_VARIANT, platform::read_u32(actor + 4) as u8);
     // observed: `0x43300000` above `count` (`lfd`) minus the 2^52 double.
-    write_f32(actor + 0x5F4, scale * (f64::from_bits(0x4330_0000_0000_0000 | count as u64) - bias) as f32);
+    DaEnLiftRotHalf::at(actor).set_period(scale * (f64::from_bits(0x4330_0000_0000_0000 | count as u64) - bias) as f32);
     crate::platform::in_frame(crate::platform::rel(0x80AB_A8A0u32), || fn_80aba8a0(actor));
 
     let height = read_f32(crate::platform::rel(W101_DAT_80B2FF90));
     let steps = f64::from_bits(0x4330_0000_0000_0000 | count as u64) - read_f64(crate::platform::rel(W101_DAT_80B2FF98));
-    let grown = read_f32(crate::platform::rel(W101_DAT_80B2FF88)) + read_f32(actor + 0x5F4);
+    let grown = read_f32(crate::platform::rel(W101_DAT_80B2FF88)) + DaEnLiftRotHalf::at(actor).period();
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(height);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(height);
     crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(height * steps as f32);
@@ -227,11 +228,11 @@ pub unsafe fn fn_80aba8a0(actor: usize) {
         crate::platform::rel(W101_STR_80B56A78) as u32,
         crate::platform::rel(W101_STR_80B56A64) as u32,
     );
-    platform::write_u32(actor + 0x540, archive);
+    DaEnLiftRotHalf::at(actor).set_brres_resource(archive);
 
     let mut model = crate::platform::GuestLocal::new( [call2(
         FN_80239E30,
-        (actor + 0x540) as u32,
+        (actor + DaEnLiftRotHalf::OFFSET_BRRES_RESOURCE) as u32,
         crate::platform::rel(W101_STR_80B56A78) as u32,
     )]);
     call6(
@@ -273,7 +274,7 @@ pub unsafe fn fn_80aba8a0(actor: usize) {
 /// medium - the two kind ids, the two byte offsets and the iteration are
 /// literal; the semantic of the keyword byte is not established.
 pub unsafe fn fn_80aba9f0(actor: usize) -> usize {
-    let keyword = platform::read_u8(actor + 0x600);
+    let keyword = DaEnLiftRotHalf::at(actor).variant();
     let mut candidate = 0usize;
     loop {
         candidate = call2(FN_80162D50, 0x1A3, candidate as u32) as usize;
@@ -344,7 +345,7 @@ pub unsafe fn fn_80abaa80(actor: usize) {
 pub unsafe fn fn_80abaad0(actor: usize) {
     let record = crate::platform::in_frame(crate::platform::rel(0x80AB_A9F0u32), || fn_80aba9f0(actor));
     crate::platform::in_frame(crate::platform::rel(0x80AB_AC40u32), || fn_80abac40(actor, record));
-    if platform::read_u32(actor + 0x5F0) != 0 {
+    if DaEnLiftRotHalf::at(actor).child_id() != 0 {
         let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
             platform::read_u32(vtable + 0xD4) as usize,
@@ -387,25 +388,25 @@ pub unsafe fn fn_80abaad0(actor: usize) {
 /// untranslated helper is documented by `docs/SPEC_WAVE142_ENEMIES.md` and its
 /// result is carried into `f1` exactly as the raw stream leaves it.
 pub unsafe fn fn_80abab50(this: usize) {
-    let child = call1(W141_FN_80162D00, platform::read_u32(this + 0x5F0)) as usize;
-    write_f32(this + 0x5E4, read_f32(child + 0xAC));
-    write_f32(this + 0x5E8, read_f32(child + 0xB0));
-    write_f32(this + 0x5EC, read_f32(child + 0xB4));
+    let child = call1(W141_FN_80162D00, DaEnLiftRotHalf::at(this).child_id()) as usize;
+    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_X, read_f32(child + 0xAC));
+    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Y, read_f32(child + 0xB0));
+    write_f32(this + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, read_f32(child + 0xB4));
 
     let child_heading = read_i16(child + 0x104);
-    platform::write_u16(this + 0x5FE, child_heading as u16);
-    let heading = child_heading.wrapping_add(read_i16(this + 0x5FC));
+    DaEnLiftRotHalf::at(this).set_child_heading((child_heading as u16) as i16);
+    let heading = child_heading.wrapping_add(DaEnLiftRotHalf::at(this).heading_offset());
     crate::game::layouts::DBaseActor::at(this as usize).angle().set_z((heading as u16) as i16);
 
-    let radius = read_f32(this + 0x5F8);
+    let radius = DaEnLiftRotHalf::at(this).radius();
     let angle = (heading as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
     let cos = w141_cos16(angle);
     let sin = w141_sin16(angle);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(read_f32(this + 0x5E4) + radius * cos);
-    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(read_f32(this + 0x5E8) + radius * sin);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(DaEnLiftRotHalf::at(this).cached_point_x() + radius * cos);
+    crate::game::layouts::DBaseActor::at(this as usize).pos().set_y(DaEnLiftRotHalf::at(this).cached_point_y() + radius * sin);
 
     let _ = call1(crate::platform::rel(W143_FN_80ABA950), this as u32);
-    platform::write_u16(this + 0x5C4, heading.wrapping_add(0x4000) as u16);
+    DaEnLiftRotHalf::at(this).set_heading_quarter_turn(heading.wrapping_add(0x4000) as u16);
     let _ = w143_vcall_f32((this + 0x584) as u32, 0x0C, radius * sin);
 }
 
@@ -439,12 +440,12 @@ pub unsafe fn fn_80abab50(this: usize) {
 /// literal; the `f31` park across the sine is the documented spill pair.
 pub unsafe fn fn_80aba950(this: usize) {
     let heading = (crate::game::layouts::DBaseActor::at(this as usize).angle().z() as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2FFA0));
-    let radius = read_f32(this + 0x5F8);
+    let radius = DaEnLiftRotHalf::at(this).radius();
     let cos = w141_cos16(heading);
     let sin = w141_sin16(heading);
 
-    write_f32(this + 0x5D4, radius * sin);
-    write_f32(this + 0x5D0, radius * cos);
+    DaEnLiftRotHalf::at(this).set_radius_sin(radius * sin);
+    DaEnLiftRotHalf::at(this).set_radius_cos(radius * cos);
 }
 
 // --- 135c.3 `0x80ABA5B0` sized free helper -----------------------------------
@@ -628,34 +629,34 @@ pub unsafe fn fn_80abb3d0(this: usize, free_flag: i32) -> usize {
 /// `atan2`-shaped helper is identified by its argument pair and result use.
 pub unsafe fn fn_80abac40(actor: usize, record: usize) {
     if record != 0 {
-        platform::write_u32(actor + 0x5F0, platform::read_u32(record));
+        DaEnLiftRotHalf::at(actor).set_child_id(platform::read_u32(record));
         let mut target_x = read_f32(record + 0xAC);
-        write_f32(actor + 0x5E4, target_x);
+        DaEnLiftRotHalf::at(actor).set_cached_point_x(target_x);
         let mut target_z = read_f32(record + 0xB0);
         target_x -= DBaseActor::at(actor).pos().x();
-        write_f32(actor + 0x5E8, target_z);
+        DaEnLiftRotHalf::at(actor).set_cached_point_y(target_z);
         target_z -= DBaseActor::at(actor).pos().y();
-        platform::write_u32(actor + 0x5EC, platform::read_u32(record + 0xB4));
-        platform::write_u16(actor + 0x5FE, platform::read_u16(record + 0x104));
+        platform::write_u32(actor + DaEnLiftRotHalf::OFFSET_CACHED_POINT_Z, platform::read_u32(record + 0xB4));
+        platform::write_u16(actor + DaEnLiftRotHalf::OFFSET_CHILD_HEADING, platform::read_u16(record + 0x104));
 
         let distance = call1_f64_ret_f32(
             FN_802BE470,
             (target_x * target_x + target_z * target_z) as f64,
         );
-        write_f32(actor + 0x5F8, distance);
+        DaEnLiftRotHalf::at(actor).set_radius(distance);
 
         let target_heading = call2_f64_f64(W101_FN_80237ED0, -target_z as f64, -target_x as f64)
             as i32 as i16;
-        let copied = platform::read_u16(actor + 0x5FE) as i16;
+        let copied = DaEnLiftRotHalf::at(actor).child_heading();
         let relative = target_heading.wrapping_sub(copied);
         let absolute = copied.wrapping_add(relative);
-        platform::write_u16(actor + 0x5FC, relative as u16);
+        DaEnLiftRotHalf::at(actor).set_heading_offset((relative as u16) as i16);
 
-        let period = read_f32(actor + 0x5F4) * read_f32(crate::platform::rel(W101_DAT_80B2FF90));
+        let period = DaEnLiftRotHalf::at(actor).period() * read_f32(crate::platform::rel(W101_DAT_80B2FF90));
         DBaseActor::at(actor).angle().set_x((0) as i16);
         DBaseActor::at(actor).angle().set_y((0) as i16);
         DBaseActor::at(actor).angle().set_z((absolute as u16) as i16);
-        platform::write_u8(actor + 0x5CE, DActor::at(actor).layer());
+        DaEnLiftRotHalf::at(actor).set_layer_copy(DActor::at(actor).layer());
         w101_call10_f64x5(
             W101_FN_800DB180,
             read_f32(crate::platform::rel(W101_DAT_80B2FFA4)) as f64,
