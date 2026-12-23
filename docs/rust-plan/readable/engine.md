@@ -19,6 +19,9 @@ State of this system's readability pass (rules: `../readable-guide.md`).
   module loaders, font manager, the layout base and text box, the `dGameCom`
   helpers and the small class files.
 - `src/game/actor.rs`, `path.rs`, `task.rs`.
+- **`m3d` wrappers** (`registry.rs`): the model, scene leaf, animation,
+  `calcRatio_c`, `proc_c` and `capture_c` functions. Raw accesses left there are
+  argument pointers, resource words, stack blocks and vtable loads.
 - Rename proposals: `../renames/engine.tsv`, one row for every function in this
   system's folders that the symbol map names.
 
@@ -39,10 +42,10 @@ State of this system's readability pass (rules: `../readable-guide.md`).
 
 ## Next
 
-- `src/resource/registry.rs` game code (about 480 functions, 1500 raw
-  accesses): `mDvd`, `dRes_c`, `mPad`, the `m3d`/`m2d`/`mEf` wrappers, `dSys`
-  helpers.
-- `src/engine/dsys.rs` (about 600 functions, 2200 raw accesses): the world map,
+- `src/resource/registry.rs`, the rest of it (280 functions still have raw
+  accesses, about 1300 accesses): `mDvd`, `dRes_c`, `mPad`, `mEf`, `m2d`, `mFrustum_c`,
+  `mPrint`, the free `m3d` functions' globals.
+- `src/engine/dsys.rs` (370 functions with raw accesses, about 1900): the world map,
   water, `dCsvData_c`, `TagProcessor_c` and switch flag classes. Then
   `globals.rs`, `display.rs`, `frame.rs`.
 - `src/resource/course.rs` (`dCdFile_c`), `src/boot/`.
@@ -63,3 +66,12 @@ State of this system's readability pass (rules: `../readable-guide.md`).
   listing: `Print`/`CalcRect` pass a zero `overflow_arg_area` where the game
   passes a frame pointer, and the float argument registers are saved
   unconditionally where the game branches on CR bit 6.
+- Behaviour gaps in the `m3d` wrappers, from a read-through against the listing
+  and not fixed (each needs a signature change and new native-hooks adapters):
+  `banm_c` `getFrame`/`getRate`/`setRate`/`setFrameOnly` (`0x80168080`..
+  `0x801680E0`), `fanm_c::setFrame` (`0x80168FE0`) and the `anmMatClr_c`,
+  `anmTexPat_c` and `anmTexSrt_c` forwarders drop a float argument or a return
+  value; `calcRatio_c::isEnd` (`0x80168CB0`) compares bits where the game uses
+  `fcmpu` (differs for -0 and NaN). Smaller ones: `play`/`remove`/`setAnm` of
+  the animation classes keep a pointer the game re-reads, and
+  `bmdl_c::__dt` (`0x80168100`) calls its vtable slot without `this`.
