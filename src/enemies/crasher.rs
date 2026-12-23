@@ -6,6 +6,67 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+
+/// Module data at `0x80B2_C858`.
+const SPEED_SIDES: usize = 0x80B2_C858;
+/// Module data at `0x8042_C1A4`.
+const MAIN_SIDE_ANGLES: usize = 0x8042_C1A4;
+/// Module data at `0x80B2_C8C4`.
+const ZERO: usize = 0x80B2_C8C4;
+/// Module data at `0x80B2_C974`.
+const PROXIMITY: usize = 0x80B2_C974;
+/// Module data at `0x80B2_C960`.
+const EIGHTY: usize = 0x80B2_C960;
+/// Module data at `0x80B2_C978`.
+const LATERAL_CLAMP: usize = 0x80B2_C978;
+/// Module data at `0x80B2_C8BC`.
+const TWO: usize = 0x80B2_C8BC;
+/// Module data at `0x80B2_C97C`.
+const RECOIL: usize = 0x80B2_C97C;
+/// Module data at `0x80B2_C868`.
+const ANGLE_SIDES: usize = 0x80B2_C868;
+/// Module data at `0x80B2_C980`.
+const ATTACK_RATE: usize = 0x80B2_C980;
+/// Module data at `0x80B2_C984`.
+const DAMAGE_STEP: usize = 0x80B2_C984;
+/// Module data at `0x80B2_C860`.
+const TURN_SPEEDS: usize = 0x80B2_C860;
+/// Module data at `0x80B2_C8C8`.
+const HALF: usize = 0x80B2_C8C8;
+/// Module data at `0x80B2_C8D0`.
+const ATTACK_RECORD: usize = 0x80B2_C8D0;
+/// Module data at `0x80B2_C8F0`.
+const CHILD_PLACE: usize = 0x80B2_C8F0;
+/// Module data at `0x80B2_C8A4`.
+const ONE: usize = 0x80B2_C8A4;
+/// Module data at `0x80B2_C8F8`.
+const REVERSE: usize = 0x80B2_C8F8;
+/// Module data at `0x80B2_C958`.
+const RUN_BLEND: usize = 0x80B2_C958;
+/// Module data at `0x80B4_2850`.
+const CLIP_NAMES: usize = 0x80B4_2850;
+/// Module data at `0x80B2_C944`.
+const CLIP_MODES: usize = 0x80B2_C944;
+/// Module data at `0x80B7_101C`.
+const SOUND_READY: usize = 0x80B7_101C;
+/// Module data at `0x80B7_0FF8`.
+const SOUND_IDS: usize = 0x80B7_0FF8;
+/// Module data at `0x80B2_C95C`.
+const SHAPE_Z: usize = 0x80B2_C95C;
+/// Module data at `0x80B2_C8B4`.
+const VOLUME_EXTENT: usize = 0x80B2_C8B4;
+/// Module data at `0x80B2_C86C`.
+const ANGLE_STEPS: usize = 0x80B2_C86C;
+/// Module data at `0x80B2_C964`.
+const BLEND_STEP: usize = 0x80B2_C964;
+/// Module data at `0x80B2_C968`.
+const BLEND_LOW: usize = 0x80B2_C968;
+/// Module data at `0x80B2_C96C`.
+const BLEND_LOW_CLAMP: usize = 0x80B2_C96C;
+/// Module data at `0x80B2_C970`.
+const BLEND_HIGH: usize = 0x80B2_C970;
+/// Module data at `0x80B2_C8A4`.
+const F32_80B2C8A4: usize = 0x80B2_C8A4;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnCrasher, DaEnCrasherChild, DaEnCrasherEvent, DaEnCrasherEventArg, DaEnCrasherEventHeader};
 
@@ -92,7 +153,7 @@ pub unsafe fn fn_80a48b20(actor: usize) {
         platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 0));
     }
 
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_SPEED_SIDES) + w109_side(actor) * 4));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(SPEED_SIDES) + w109_side(actor) * 4));
 
     let random = call1(D_GAME_COM_RND_INT, 0x40);
     crasher.set_wander_timer(((random & 0x3F) + 0x60) as u16);
@@ -134,12 +195,12 @@ pub unsafe fn fn_80a48ba0(actor: usize) {
     call1(D_EN_POS_MOVE, actor as u32);
     platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
         actor,
-        read_i16(W109_MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
+        read_i16(MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
         0x400,
     ));
 
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
     }
     if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
         w109_set_state(actor, crate::platform::rel(STATE_TURN));
@@ -147,8 +208,8 @@ pub unsafe fn fn_80a48ba0(actor: usize) {
 
     if call3_f64_f64(
         D_EN_AREA_XY_CHECK,
-        read_f32(crate::platform::rel(W109_PROXIMITY)) as f64,
-        read_f32(crate::platform::rel(W109_EIGHTY)) as f64,
+        read_f32(crate::platform::rel(PROXIMITY)) as f64,
+        read_f32(crate::platform::rel(EIGHTY)) as f64,
         actor as u32,
     ) != 0
     {
@@ -159,7 +220,7 @@ pub unsafe fn fn_80a48ba0(actor: usize) {
         }
     }
 
-    let clamp = read_f32(crate::platform::rel(W109_LATERAL_CLAMP));
+    let clamp = read_f32(crate::platform::rel(LATERAL_CLAMP));
     let center = crasher.clamp_center();
     let low = crate::game::layouts::DBaseActor::at(actor as usize).pos().x() <= center - clamp;
     if low {
@@ -219,7 +280,7 @@ pub unsafe fn fn_80a48e40(actor: usize) {
     call1(D_EN_POS_MOVE, actor as u32);
 
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
     }
     call2(D_BC_CHECK_WALL, act.bc().addr, 0);
 
@@ -227,8 +288,8 @@ pub unsafe fn fn_80a48e40(actor: usize) {
         if call3(
             FN_80097B30,
             actor as u32,
-            W109_MAIN_SIDE_ANGLES as u32,
-            (W109_MAIN_SIDE_ANGLES + 4) as u32,
+            MAIN_SIDE_ANGLES as u32,
+            (MAIN_SIDE_ANGLES + 4) as u32,
         ) != 0
         {
             w109_set_state(actor, crate::platform::rel(STATE_WALK));
@@ -238,7 +299,7 @@ pub unsafe fn fn_80a48e40(actor: usize) {
         // the flip at `0x80A48E00`, not the live `+0x348`.
         platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
             actor,
-            read_i16(W109_MAIN_SIDE_ANGLES + crasher.saved_side() as usize * 2) as i32,
+            read_i16(MAIN_SIDE_ANGLES + crasher.saved_side() as usize * 2) as i32,
             0x800,
         ));
     }
@@ -267,8 +328,8 @@ pub unsafe fn fn_80a48e40(actor: usize) {
 pub unsafe fn fn_80a48f20(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     crasher.set_unk_696(0);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
     platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 1));
     crasher.set_phase(0);
     crasher.set_phase_timer(0);
@@ -311,7 +372,7 @@ pub unsafe fn fn_80a48f90(actor: usize) {
     call1(D_EN_POS_MOVE, actor as u32);
 
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
     }
     call2(D_BC_CHECK_WALL, act.bc().addr, 0);
 
@@ -336,8 +397,8 @@ pub unsafe fn fn_80a48f90(actor: usize) {
                 } else {
                     if call3_f64_f64(
                         D_EN_AREA_XY_CHECK,
-                        read_f32(crate::platform::rel(W109_PROXIMITY)) as f64,
-                        read_f32(crate::platform::rel(W109_EIGHTY)) as f64,
+                        read_f32(crate::platform::rel(PROXIMITY)) as f64,
+                        read_f32(crate::platform::rel(EIGHTY)) as f64,
                         actor as u32,
                     ) != 0
                         && call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) == 0
@@ -363,8 +424,8 @@ pub unsafe fn fn_80a48f90(actor: usize) {
                 } else {
                     if call3_f64_f64(
                         D_EN_AREA_XY_CHECK,
-                        read_f32(crate::platform::rel(W109_PROXIMITY)) as f64,
-                        read_f32(crate::platform::rel(W109_EIGHTY)) as f64,
+                        read_f32(crate::platform::rel(PROXIMITY)) as f64,
+                        read_f32(crate::platform::rel(EIGHTY)) as f64,
                         actor as u32,
                     ) != 0
                         && call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) != 0
@@ -422,8 +483,8 @@ pub unsafe fn fn_80a49230(actor: usize) {
     let body = DBaseActor::at(actor);
     let crasher = DaEnCrasher::at(actor);
     crasher.set_unk_696(1);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_TWO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(TWO)));
     platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 2));
     crasher.set_sound_countdown(0);
     crasher.set_unk_638(4);
@@ -478,17 +539,17 @@ pub unsafe fn fn_80a492d0(actor: usize) {
 
     let grounded = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if grounded != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
         w109_set_state(actor, crate::platform::rel(STATE_ATTACK_WALK));
     }
     if call2(D_BC_CHECK_HEAD, act.bc().addr, grounded) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_RECOIL)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(RECOIL)));
     }
     call2(D_BC_CHECK_WALL, act.bc().addr, 0);
 
     platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
         actor,
-        read_i16(crate::platform::rel(W109_ANGLE_SIDES) + w109_side(actor) * 2) as i32,
+        read_i16(crate::platform::rel(ANGLE_SIDES) + w109_side(actor) * 2) as i32,
         0x400,
     ));
     platform::in_frame(crate::platform::rel(0x80A4_8970u32), || fn_80a48970(actor, 1));
@@ -517,12 +578,12 @@ pub unsafe fn fn_80a492d0(actor: usize) {
 pub unsafe fn fn_80a493f0(actor: usize) {
     let crasher = DaEnCrasher::at(actor);
     crasher.set_unk_696(1);
-    crasher.set_attack_phase(read_f32(crate::platform::rel(W109_ZERO)));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+    crasher.set_attack_phase(read_f32(crate::platform::rel(ZERO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
     crasher.set_clamp_clock(0);
     crasher.set_unk_69a(0x60);
-    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(read_f32(crate::platform::rel(W109_ATTACK_RATE)));
+    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(read_f32(crate::platform::rel(ATTACK_RATE)));
     platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 2));
     crasher.set_sound_countdown(0);
     call2_f64(
@@ -609,11 +670,11 @@ pub unsafe fn fn_80a49490(actor: usize) {
         // observed: `lfs f1,0x164(r31)` loads the `0.125f` step as a single;
         // wave 155 passes it at f32 width because `fn_80a48940` consumes it
         // with `fadds`.
-        let delta = read_f32(crate::platform::rel(W109_DAMAGE_STEP));
+        let delta = read_f32(crate::platform::rel(DAMAGE_STEP));
         let _ = w155_call_fu(crate::platform::rel(W109_FN_80A48940), delta, actor as u32);
     }
 
-    body.speed_target().set_x(read_f32(crate::platform::rel(W109_TURN_SPEEDS) + w109_side(actor) * 4));
+    body.speed_target().set_x(read_f32(crate::platform::rel(TURN_SPEEDS) + w109_side(actor) * 4));
     if crasher.clamp_clock() == 0 {
         call1(D_BASE_ACTOR_CALC_SPEED_X, actor as u32);
     }
@@ -621,16 +682,16 @@ pub unsafe fn fn_80a49490(actor: usize) {
     call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
     call1(D_EN_POS_MOVE, actor as u32);
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-        body.speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
     }
 
     let flags = call2(D_BC_CHECK_WALL, act.bc().addr, 0);
     if flags != 0 {
         if flags & 0x100 != 0 {
             crasher.set_clamp_clock(8);
-            crasher.set_attack_phase(read_f32(crate::platform::rel(W109_ZERO)));
+            crasher.set_attack_phase(read_f32(crate::platform::rel(ZERO)));
         }
-        body.speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
+        body.speed().set_x(read_f32(crate::platform::rel(ZERO)));
         crasher.set_unk_69a(0x30);
     }
 
@@ -638,8 +699,8 @@ pub unsafe fn fn_80a49490(actor: usize) {
     if crasher.side_changed() == 0
         && call3_f64_f64(
             D_EN_AREA_XY_CHECK,
-            read_f32(crate::platform::rel(W109_PROXIMITY)) as f64,
-            read_f32(crate::platform::rel(W109_EIGHTY)) as f64,
+            read_f32(crate::platform::rel(PROXIMITY)) as f64,
+            read_f32(crate::platform::rel(EIGHTY)) as f64,
             actor as u32,
         ) == 0
         && w109_matches(actor, crate::platform::rel(STATE_ATTACK_WALK)) != 0
@@ -657,7 +718,7 @@ pub unsafe fn fn_80a49490(actor: usize) {
     if !switched {
         platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
             actor,
-            read_i16(crate::platform::rel(W109_ANGLE_SIDES) + w109_side(actor) * 2) as i32,
+            read_i16(crate::platform::rel(ANGLE_SIDES) + w109_side(actor) * 2) as i32,
             0x400,
         ));
         platform::in_frame(crate::platform::rel(0x80A4_8970u32), || fn_80a48970(actor, 1));
@@ -723,11 +784,11 @@ pub unsafe fn fn_80a497a0(actor: usize) {
 
     platform::in_frame(crate::platform::rel(0x80A4_8A20u32), || fn_80a48a20(
         actor,
-        read_i16(W109_MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
+        read_i16(MAIN_SIDE_ANGLES + w109_side(actor) * 2) as i32,
         0x400,
     ));
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
     }
     call2(D_BC_CHECK_WALL, act.bc().addr, 0);
 
@@ -759,8 +820,8 @@ pub unsafe fn fn_80a49860(actor: usize) {
     platform::in_frame(crate::platform::rel(0x80A4_8520u32), || fn_80a48520(actor, 3));
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
     crasher.set_damage_tail(8);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W109_ZERO)));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(ZERO)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
 }
 
 /// `Damege` frame: wait out the damage tail, then attack back.
@@ -794,7 +855,7 @@ pub unsafe fn fn_80a498c0(actor: usize) {
     call1(D_EN_POS_MOVE, actor as u32);
 
     if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W109_ZERO)));
+        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(ZERO)));
     }
 
     if call1(FANM_IS_STOP, crasher.anim_clip_addr()) != 0
@@ -972,7 +1033,7 @@ pub unsafe fn fn_80a48390(actor: usize) {
     );
     crasher.set_model(resource);
 
-    let model = call2(RES_FILE_GET_RES_MDL, (actor + 0x540) as u32, crate::platform::rel(STR_CRASHER as u32));
+    let model = call2(RES_FILE_GET_RES_MDL, (actor + DaEnCrasher::OFFSET_MODEL) as u32, crate::platform::rel(STR_CRASHER as u32));
     platform::write_u32(frame_base - 0x18, model);
 
     call6(
@@ -986,7 +1047,7 @@ pub unsafe fn fn_80a48390(actor: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, crasher.anim_holder_addr());
 
-    let damage_model = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(0x80B4_2820));
+    let damage_model = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnCrasher::OFFSET_MODEL) as u32, crate::platform::rel(0x80B4_2820));
     platform::write_u32(frame_base - 0x20, damage_model);
     platform::write_u32(frame_base - 0x1C, model);
 
@@ -1013,7 +1074,7 @@ pub unsafe fn fn_80a48390(actor: usize) {
         crasher.anim_clip_addr(),
     );
 
-    let damage_animation = call2(RES_FILE_GET_RES_ANM_CLR, (actor + 0x540) as u32, crate::platform::rel(0x80B4_2824));
+    let damage_animation = call2(RES_FILE_GET_RES_ANM_CLR, (actor + DaEnCrasher::OFFSET_MODEL) as u32, crate::platform::rel(0x80B4_2824));
     platform::write_u32(frame_base - 0x28, damage_animation);
     platform::write_u32(frame_base - 0x24, model);
 
@@ -1365,13 +1426,13 @@ pub unsafe fn fn_80a47b90(actor: usize, other: usize, event: u32) {
         let value = event_arg.value();
         let holder = event_arg.owner() as usize;
         let holder_body = DBaseActor::at(holder as usize);
-        holder_body.pos().set_x(holder_body.pos().x() + read_f32(crate::platform::rel(W109_HALF)) * value);
+        holder_body.pos().set_x(holder_body.pos().x() + read_f32(crate::platform::rel(HALF)) * value);
 
         if platform::in_frame(crate::platform::rel(0x80A4_87E0u32), || fn_80a487e0(actor)) != 0 {
             let accepted = call2(
                 crate::platform::rel(W109_FN_806550B0),
                 owner as u32,
-                (read_f32(crate::platform::rel(W109_ZERO)) <= value) as u32,
+                (read_f32(crate::platform::rel(ZERO)) <= value) as u32,
             );
             if accepted != 0 {
                 let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -1389,7 +1450,7 @@ pub unsafe fn fn_80a47b90(actor: usize, other: usize, event: u32) {
                 );
             }
 
-            let zero = read_f32(crate::platform::rel(W109_ZERO));
+            let zero = read_f32(crate::platform::rel(ZERO));
             crasher.set_unk_66c(4);
             crasher.set_clamp_clock(8);
             crasher.set_attack_phase(zero);
@@ -1457,13 +1518,13 @@ pub unsafe fn fn_80a47cc0(actor: usize) {
     let child_side = platform::read_u8(side);
 
     en.set_death_pending(1);
-    en.set_death_speed_x(f32::from_bits(platform::read_u32(crate::platform::rel(W109_ATTACK_RECORD))));
-    en.set_death_speed_y(f32::from_bits(platform::read_u32(crate::platform::rel(W109_ATTACK_RECORD) + 4)));
-    en.set_death_fall_limit(f32::from_bits(platform::read_u32(crate::platform::rel(W109_ATTACK_RECORD) + 8)));
-    en.set_death_accel(f32::from_bits(platform::read_u32(crate::platform::rel(W109_ATTACK_RECORD) + 0x0C)));
-    en.set_death_state(platform::read_u32(crate::platform::rel(W109_ATTACK_RECORD) + 0x10));
-    en.set_death_unk_428(platform::read_u32(crate::platform::rel(W109_ATTACK_RECORD) + 0x14));
-    en.set_death_unk_42c(platform::read_u32(crate::platform::rel(W109_ATTACK_RECORD) + 0x18));
+    en.set_death_speed_x(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD))));
+    en.set_death_speed_y(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 4)));
+    en.set_death_fall_limit(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 8)));
+    en.set_death_accel(f32::from_bits(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x0C)));
+    en.set_death_state(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x10));
+    en.set_death_unk_428(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x14));
+    en.set_death_unk_42c(platform::read_u32(crate::platform::rel(ATTACK_RECORD) + 0x18));
     en.set_death_variant(act.facing());
     en.set_death_killer_slot(child_side);
 }
@@ -1522,7 +1583,7 @@ pub unsafe fn fn_80a47d90(actor: usize) {
     let child_body = DBaseActor::at(child as usize);
     call6_f64x2(
         vmethod(child, VPTR, 0x3FC),
-        (read_f32(crate::platform::rel(W109_CHILD_PLACE)) + read_f32(DATA_8042A310)) as f64,
+        (read_f32(crate::platform::rel(CHILD_PLACE)) + read_f32(DATA_8042A310)) as f64,
         child_body.forward_speed() as f64,
         child as u32,
         1,
@@ -1530,9 +1591,9 @@ pub unsafe fn fn_80a47d90(actor: usize) {
         0,
     );
 
-    let mut facing = read_f32(crate::platform::rel(W109_ONE));
+    let mut facing = read_f32(crate::platform::rel(ONE));
     if child_body.pos().x() < body.pos().x() {
-        facing = read_f32(crate::platform::rel(W109_REVERSE));
+        facing = read_f32(crate::platform::rel(REVERSE));
     }
     child_body.set_forward_speed(facing);
     child_body.speed().set_x(facing);
@@ -1595,14 +1656,14 @@ pub unsafe fn fn_80a47eb0(this: u32, r4: u32, r5: u32) -> u32 {
 pub unsafe fn fn_80a48520(actor: usize, slot: u32) {
     let crasher = DaEnCrasher::at(actor);
     let previous = crasher.clip_slot();
-    let mut blend = read_f32(crate::platform::rel(W109_ONE));
+    let mut blend = read_f32(crate::platform::rel(ONE));
     if (previous == 0 && slot == 2) || (previous == 2 && slot == 0) {
-        blend = read_f32(crate::platform::rel(W109_RUN_BLEND));
+        blend = read_f32(crate::platform::rel(RUN_BLEND));
     }
 
-    let name = platform::read_u32(crate::platform::rel(W109_CLIP_NAMES) + slot as usize * 4);
-    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, name)]);
-    let mode = platform::read_u32(crate::platform::rel(W109_CLIP_MODES) + slot as usize * 4);
+    let name = platform::read_u32(crate::platform::rel(CLIP_NAMES) + slot as usize * 4);
+    let mut clip = crate::platform::GuestLocal::new( [call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnCrasher::OFFSET_MODEL) as u32, name)]);
+    let mode = platform::read_u32(crate::platform::rel(CLIP_MODES) + slot as usize * 4);
     call4(
         ANM_CHR_SET_ANM,
         crasher.anim_clip_addr(),
@@ -1618,14 +1679,14 @@ pub unsafe fn fn_80a48520(actor: usize, slot: u32) {
     );
     call2_f64(
         BANM_SET_RATE,
-        read_f32(crate::platform::rel(W109_ONE)) as f64,
+        read_f32(crate::platform::rel(ONE)) as f64,
         crasher.anim_clip_addr(),
     );
 
     if slot == 3 {
         call3_f64(
             ANM_MAT_CLR_SET_FRAME,
-            read_f32(crate::platform::rel(W109_ZERO)) as f64,
+            read_f32(crate::platform::rel(ZERO)) as f64,
             crasher.owner_pair_addr(),
             0,
         );
@@ -1660,17 +1721,17 @@ pub unsafe fn fn_80a48520(actor: usize, slot: u32) {
 /// high - the table, the clamp and the play call are literal.
 pub unsafe fn fn_80a48620(actor: usize, child: usize) {
     let child_obj = DaEnCrasherChild::at(child);
-    if platform::read_u8(crate::platform::rel(W109_SOUND_READY)) == 0 {
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS), 0x174);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 4, 0x175);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 8, 0x176);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 0x0C, 0x177);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 0x10, 0x178);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 0x14, 0x179);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 0x18, 0x17A);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 0x1C, 0x17A);
-        platform::write_u32(crate::platform::rel(W109_SOUND_IDS) + 0x20, 0x17A);
-        platform::write_u8(crate::platform::rel(W109_SOUND_READY), 1);
+    if platform::read_u8(crate::platform::rel(SOUND_READY)) == 0 {
+        platform::write_u32(crate::platform::rel(SOUND_IDS), 0x174);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 4, 0x175);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 8, 0x176);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x0C, 0x177);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x10, 0x178);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x14, 0x179);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x18, 0x17A);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x1C, 0x17A);
+        platform::write_u32(crate::platform::rel(SOUND_IDS) + 0x20, 0x17A);
+        platform::write_u8(crate::platform::rel(SOUND_READY), 1);
     }
 
     let raw = (child_obj.unk_1080() as i8 as i32) - 1;
@@ -1697,7 +1758,7 @@ pub unsafe fn fn_80a48620(actor: usize, child: usize) {
     call4(
         SND_OBJCT_CMN_EMY_START_SOUND,
         platform::read_u32(DATA_80429D5C),
-        platform::read_u32(crate::platform::rel(W109_SOUND_IDS) + index as usize * 4),
+        platform::read_u32(crate::platform::rel(SOUND_IDS) + index as usize * 4),
         sound_position.as_mut_ptr() as u32,
         0,
     );
@@ -1824,12 +1885,12 @@ pub unsafe fn fn_80a488b0(actor: usize) -> u32 {
     let mut shape = crate::platform::GuestLocal::new( [0u32; 4]);
     shape[0] = act.visible_offset().x().to_bits();
     shape[1] = act.visible_offset().y().to_bits();
-    shape[2] = platform::read_u32(crate::platform::rel(W109_SHAPE_Z));
-    shape[3] = (read_f32(crate::platform::rel(W109_HALF)) * act.visible_size().y()).to_bits();
+    shape[2] = platform::read_u32(crate::platform::rel(SHAPE_Z));
+    shape[3] = (read_f32(crate::platform::rel(HALF)) * act.visible_size().y()).to_bits();
 
     let mut extent = crate::platform::GuestLocal::new( [0u32; 4]);
-    let volume_x = platform::read_u32(crate::platform::rel(W109_VOLUME_EXTENT));
-    let volume_y = platform::read_u32(crate::platform::rel(W109_EIGHTY));
+    let volume_x = platform::read_u32(crate::platform::rel(VOLUME_EXTENT));
+    let volume_y = platform::read_u32(crate::platform::rel(EIGHTY));
     extent[0] = volume_x;
     extent[1] = volume_x;
     extent[2] = volume_y;
@@ -1878,15 +1939,15 @@ pub unsafe fn fn_80a48970(actor: usize, side: i32) -> u32 {
             call3(
                 FN_80097B30,
                 actor as u32,
-                W109_MAIN_SIDE_ANGLES as u32,
-                (W109_MAIN_SIDE_ANGLES + 4) as u32,
+                MAIN_SIDE_ANGLES as u32,
+                (MAIN_SIDE_ANGLES + 4) as u32,
             )
         } else {
             call3(
                 FN_80097B30,
                 actor as u32,
-                crate::platform::rel(W109_ANGLE_SIDES) as u32,
-                crate::platform::rel(W109_ANGLE_STEPS) as u32,
+                crate::platform::rel(ANGLE_SIDES) as u32,
+                crate::platform::rel(ANGLE_STEPS) as u32,
             )
         };
         if hit != 0 {
@@ -1973,18 +2034,18 @@ pub unsafe fn fn_80a48a80(actor: usize) {
 
     let mut finished = false;
     if step & 1 == 0 {
-        let lowered = body.scale().y() - read_f32(crate::platform::rel(W109_BLEND_STEP));
+        let lowered = body.scale().y() - read_f32(crate::platform::rel(BLEND_STEP));
         body.scale().set_y(lowered);
-        if lowered <= read_f32(crate::platform::rel(W109_BLEND_LOW)) {
+        if lowered <= read_f32(crate::platform::rel(BLEND_LOW)) {
             finished = true;
-            body.scale().set_y(read_f32(crate::platform::rel(W109_BLEND_LOW_CLAMP)));
+            body.scale().set_y(read_f32(crate::platform::rel(BLEND_LOW_CLAMP)));
         }
     } else {
-        let raised = body.scale().y() + read_f32(crate::platform::rel(W109_BLEND_STEP));
+        let raised = body.scale().y() + read_f32(crate::platform::rel(BLEND_STEP));
         body.scale().set_y(raised);
-        if read_f32(crate::platform::rel(W109_BLEND_HIGH)) <= raised {
+        if read_f32(crate::platform::rel(BLEND_HIGH)) <= raised {
             finished = true;
-            body.scale().set_y(read_f32(crate::platform::rel(W109_ONE)));
+            body.scale().set_y(read_f32(crate::platform::rel(ONE)));
         }
     }
 
@@ -2030,7 +2091,7 @@ pub unsafe fn fn_80a48940(this: usize, delta: f32) {
     // observed: `lfs f2,0x674` / `fadds f1,f2,f1` / `stfs f1,0x674`.
     let value = crasher.attack_phase() + delta;
     crasher.set_attack_phase(value);
-    let ceiling = read_f32(crate::platform::rel(W155_F32_80B2C8A4));
+    let ceiling = read_f32(crate::platform::rel(F32_80B2C8A4));
     if value >= ceiling {
         crasher.set_attack_phase(ceiling);
     }
