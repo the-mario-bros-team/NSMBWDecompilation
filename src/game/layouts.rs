@@ -20978,6 +20978,14 @@ impl DaEnWalkPakkun {
     pub const OFFSET_UNK_4: usize = 0x4;
     #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
     #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_7C: usize = 0x7c;
+    #[inline] pub fn unk_7c_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_7C as u32 }
+    pub const OFFSET_UNK_AC: usize = 0xac;
+    #[inline] pub fn unk_ac_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_AC as u32 }
+    pub const OFFSET_UNK_DC: usize = 0xdc;
+    #[inline] pub fn unk_dc_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_DC as u32 }
+    pub const OFFSET_UNK_102: usize = 0x102;
+    #[inline] pub fn unk_102_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_102 as u32 }
     pub const OFFSET_UNK_148: usize = 0x148;
     #[inline] pub fn unk_148_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_148 as u32 }
     pub const OFFSET_UNK_1EC: usize = 0x1ec;
@@ -124748,6 +124756,10 @@ mod tests {
     fn da_en_walk_pakkun_c_layout() {
         assert_eq!(DaEnWalkPakkun::SIZE, 0x5f8);
         assert_eq!(DaEnWalkPakkun::OFFSET_UNK_4, 0x4);
+        assert_eq!(DaEnWalkPakkun::OFFSET_UNK_7C, 0x7c);
+        assert_eq!(DaEnWalkPakkun::OFFSET_UNK_AC, 0xac);
+        assert_eq!(DaEnWalkPakkun::OFFSET_UNK_DC, 0xdc);
+        assert_eq!(DaEnWalkPakkun::OFFSET_UNK_102, 0x102);
         assert_eq!(DaEnWalkPakkun::OFFSET_UNK_148, 0x148);
         assert_eq!(DaEnWalkPakkun::OFFSET_UNK_1EC, 0x1ec);
         assert_eq!(DaEnWalkPakkun::OFFSET_UNK_4FC, 0x4fc);
