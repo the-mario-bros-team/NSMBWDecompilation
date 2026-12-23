@@ -993,7 +993,7 @@ pub unsafe fn fn_800a62f0(this: usize) {
 
     let vtable = read_u32(this + DActor::OFFSET_VPTR) as usize;
     let owner = platform::call1(read_u32(vtable + 0x2DC) as usize, this as u32) as usize;
-    let owner_vtable = read_u32(owner + 0x60) as usize;
+    let owner_vtable = read_u32(owner + DActor::OFFSET_VPTR) as usize;
     platform::call2(
         read_u32(owner_vtable + 0xD4) as usize,
         owner as u32,
@@ -1135,7 +1135,7 @@ pub unsafe fn fn_800a4df0(this: usize) -> u32 {
     if player == 0 {
         return 0;
     }
-    if read_f32(player + 0xac) <= DBaseActor::at(this as usize).pos().x() {
+    if DBaseActor::at(player).pos().x() <= DBaseActor::at(this as usize).pos().x() {
         1
     } else {
         0
