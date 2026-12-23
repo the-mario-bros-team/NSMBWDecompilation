@@ -10,8 +10,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmDemoActor, DaWmSubPlayer, FBase};
+use super::engine::*;
 
 /// `"character_SV"`
 const STR_CHARACTER_SV: usize = 0x8081_84A8;
@@ -117,11 +117,13 @@ pub unsafe fn fn_80780510(actor: usize) {
 /// medium - control flow and stores are literal, but the `+0x2A8` mode match
 /// and the float/double ABI are inferred from the call sites.
 pub unsafe fn fn_807805c0(factor: f32, actor: usize) {
+    let sub_player = DaWmSubPlayer::at(actor);
+    let body = DBaseActor::at(actor);
     let zero = platform::read_u32(crate::platform::rel(0x807C_F698));
-    let state = platform::read_i32(actor + 0x200);
+    let state = sub_player.unk_200();
     if (state.wrapping_sub(2) as u32) < 4 {
         let unit = platform::read_f32(0x8042_D0B0);
-        let mode = platform::read_i32(actor + 0x2A8);
+        let mode = sub_player.unk_2a8();
         let keep = (mode == 2 && factor == platform::read_f32(crate::platform::rel(0x807C_F668)))
             || (mode == 1 && factor == platform::read_f32(crate::platform::rel(0x807C_F66C)));
         let scale = if keep {
@@ -129,30 +131,27 @@ pub unsafe fn fn_807805c0(factor: f32, actor: usize) {
         } else {
             (unit as f64 * factor as f64) as f32
         };
-        platform::write_f32(actor + 0x10C, scale);
-        platform::write_u32(actor + 0x114, platform::read_u32(0x8042_D0B4));
-        platform::write_u32(actor + 0xEC, zero);
-        platform::write_u32(actor + 0x118, platform::read_u32(0x8042_D0B8));
+        body.set_forward_speed(scale);
+        body.set_gravity(f32::from_bits(platform::read_u32(0x8042_D0B4)));
+        body.speed().set_y(f32::from_bits(zero));
+        body.set_fall_speed_limit(f32::from_bits(platform::read_u32(0x8042_D0B8)));
         return;
     }
     if state != 0 {
         if state != 1 {
             return;
         }
-        let scaled = (factor as f64 * platform::read_f32(actor + 0xEC) as f64) as f32;
-        platform::write_u32(actor + 0x10C, zero);
-        platform::write_u32(actor + 0x114, zero);
-        platform::write_f32(actor + 0xEC, scaled);
-        platform::write_f32(actor + 0x118, scaled);
+        let scaled = (factor as f64 * body.speed().y() as f64) as f32;
+        body.set_forward_speed(f32::from_bits(zero));
+        body.set_gravity(f32::from_bits(zero));
+        body.speed().set_y(scaled);
+        body.set_fall_speed_limit(scaled);
         return;
     }
-    platform::write_u32(actor + 0x10C, zero);
-    platform::write_u32(actor + 0x114, zero);
-    platform::write_f32(
-        actor + 0xEC,
-        (factor as f64 * platform::read_f32(actor + 0xEC) as f64) as f32,
-    );
-    platform::write_u32(actor + 0x118, zero);
+    body.set_forward_speed(f32::from_bits(zero));
+    body.set_gravity(f32::from_bits(zero));
+    body.speed().set_y((factor as f64 * body.speed().y() as f64) as f32);
+    body.set_fall_speed_limit(f32::from_bits(zero));
 }
 
 /// Hands the offset between two anchor points to the shared position writer.
@@ -1549,19 +1548,20 @@ pub unsafe fn fn_8077f5b0(actor: usize) {
 /// `0x43300000`/`2^52` pair is the integer-to-double conversion, so the exported
 /// expression reduces to `count as f32 * 50.0f`, which is what is written here.
 pub unsafe fn fn_8077f670(out: usize, actor: usize, count: i32) {
+    let sub_player = DaWmSubPlayer::at(actor);
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call3!(
         0x8010_0200,
         anchor.as_mut_ptr() as u32,
         platform::read_u32(0x8042_A18C),
-        platform::read_u32(actor + 0x1F8)
+        sub_player.unk_1f8()
     );
     platform::write_f32(out, anchor[0]);
     platform::write_f32(out + 4, anchor[1]);
     platform::write_f32(out + 8, anchor[2]);
 
     let offset = count as f32 * platform::read_f32(crate::platform::rel(0x807C_F670));
-    match platform::read_i32(actor + 0x200) {
+    match sub_player.unk_200() {
         2 => platform::write_f32(out + 8, anchor[2] - offset),
         3 => platform::write_f32(out + 8, anchor[2] + offset),
         4 => platform::write_f32(out, anchor[0] + offset),
@@ -1621,20 +1621,21 @@ pub unsafe fn fn_8077f7e0(out: usize, actor: usize) {
 /// # Confidence
 /// high - the anchor call, the four branches and the reach reads are literal.
 pub unsafe fn fn_8077f830(out: usize, actor: usize) {
+    let sub_player = DaWmSubPlayer::at(actor);
     let mut anchor = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call3!(
         0x8010_0200,
         anchor.as_mut_ptr() as u32,
         platform::read_u32(0x8042_A18C),
-        platform::read_u32(actor + 0x1F4)
+        sub_player.unk_1f4()
     );
     platform::write_f32(out, anchor[0]);
     platform::write_f32(out + 4, anchor[1]);
     platform::write_f32(out + 8, anchor[2]);
 
-    let slot = platform::read_u32(actor + 0x294) as usize;
+    let slot = sub_player.unk_294() as usize;
     let reach = platform::read_f32(slot + 0xBC);
-    match platform::read_i32(actor + 0x200) {
+    match sub_player.unk_200() {
         2 => platform::write_f32(out + 8, anchor[2] + reach),
         3 => platform::write_f32(out + 8, anchor[2] - reach),
         4 => platform::write_f32(out, anchor[0] - reach),
@@ -2693,9 +2694,10 @@ pub unsafe fn fn_807819b0(this: usize) -> u32 {
 /// the 48-byte basis is produced only by `0x8016ED10`, so its layout stays
 /// opaque.
 pub unsafe fn fn_80780bd0(out: *mut f32, this: usize, src: *const f32, extra: i16) {
+    let sub_player = DaWmSubPlayer::at(this);
     // observed: the manager pointer is loaded from main.dol cell 0x8042A18C.
     let manager = platform::read_u32(0x8042_A18C);
-    if abi_call2!(crate::platform::rel(0x8077_5800), manager, platform::read_u32(this + 0x1F8)) != 0 {
+    if abi_call2!(crate::platform::rel(0x8077_5800), manager, sub_player.unk_1f8()) != 0 {
         platform::write_f32(out as usize, platform::read_f32(src as usize));
         platform::write_f32(out as usize + 4, platform::read_f32(src as usize + 4));
         platform::write_f32(out as usize + 8, platform::read_f32(src as usize + 8));
@@ -3280,7 +3282,8 @@ pub unsafe fn fn_807812d0(this: usize) -> u32 {
 /// both virtual slots come from the raw words; the meaning of the mode word is
 /// `// inferred:` from the `0x298/0x29C/0x2A0` record shape.
 pub unsafe fn fn_8077e410(value: f32, this: usize, index: u32, mode: u32) {
-    let record = platform::read_u32(this + 0x294) as usize + index as usize * 0xC;
+    let sub_player = DaWmSubPlayer::at(this);
+    let record = sub_player.unk_294() as usize + index as usize * 0xC;
     let first = platform::read_f32(record + 0x29C);
     let second = platform::read_f32(record + 0x2A0);
     let mut mode = mode;
@@ -3289,12 +3292,12 @@ pub unsafe fn fn_8077e410(value: f32, this: usize, index: u32, mode: u32) {
     }
     // observed: the `cmpwi r5,2` at 0x8077E474 has no consumer - the next
     // instruction overwrites both the register and cr0.
-    let view = platform::read_u32(this + 0x1CC) as usize;
+    let view = sub_player.unk_1cc() as usize;
     let model = platform::read_u32(view + 4) as usize;
 
     // observed: `fcmpu` + `beq` keeps the `==` sense; an unordered pair falls
     // through into the body, exactly like the raw words.
-    if mode == platform::read_u32(this + 0x1F0)
+    if mode == (sub_player.unk_1f0() as u32)
         && first == call_f32_1(BANM_GET_RATE, (model + 0x28) as u32)
     {
         return;
@@ -3302,7 +3305,7 @@ pub unsafe fn fn_8077e410(value: f32, this: usize, index: u32, mode: u32) {
 
     let mut frame = value;
     if index == 0 {
-        if platform::read_u8(this + 0x2F8) != 0 {
+        if sub_player.unk_2f8() != 0 {
             mode = 0;
         }
         frame = f32_of_f32(
@@ -3310,7 +3313,7 @@ pub unsafe fn fn_8077e410(value: f32, this: usize, index: u32, mode: u32) {
             platform::read_f32(model + 0x50) - platform::read_f32(crate::platform::rel(0x807C_F69C)),
         );
     }
-    platform::write_u32(this + 0x1F0, mode);
+    sub_player.set_unk_1f0((mode) as i32);
 
     let set_pose = platform::read_u32(platform::read_u32(model) as usize + 0x5C) as usize;
     call_f32x3_u32x2(

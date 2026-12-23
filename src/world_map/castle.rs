@@ -11,8 +11,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
-use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmCastle, FBase};
+use super::engine::*;
 
 /// `"cobCastle"`
 const STR_COBCASTLE: usize = 0x8081_4C90;
@@ -395,9 +395,10 @@ pub unsafe fn fn_8075fb30(actor: usize, destination: usize) -> u32 {
 /// # Confidence
 /// high - three additions and three stores.
 pub unsafe fn fn_8075fb90(destination: usize, actor: usize) {
-    let x = platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x8081_4C18));
-    let y = platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x8081_4C1C));
-    let z = platform::read_f32(actor + 0xB4) + platform::read_f32(crate::platform::rel(0x8081_4C20));
+    let body = DBaseActor::at(actor);
+    let x = body.pos().x() + platform::read_f32(crate::platform::rel(0x8081_4C18));
+    let y = body.pos().y() + platform::read_f32(crate::platform::rel(0x8081_4C1C));
+    let z = body.pos().z() + platform::read_f32(crate::platform::rel(0x8081_4C20));
     platform::write_f32(destination, x);
     platform::write_f32(destination + 4, y);
     platform::write_f32(destination + 8, z);

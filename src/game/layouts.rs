@@ -18783,12 +18783,24 @@ impl DaWmBossBase {
     pub const OFFSET_UNK_3FC: usize = 0x3fc;
     #[inline] pub unsafe fn unk_3fc(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_3FC) }
     #[inline] pub unsafe fn set_unk_3fc(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_3FC, v) }
+    pub const OFFSET_UNK_400: usize = 0x400;
+    #[inline] pub unsafe fn unk_400(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_400) }
+    #[inline] pub unsafe fn set_unk_400(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_400, v) }
     pub const OFFSET_UNK_404: usize = 0x404;
     #[inline] pub unsafe fn unk_404(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_404) }
     #[inline] pub unsafe fn set_unk_404(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_404, v) }
     pub const OFFSET_UNK_408: usize = 0x408;
     #[inline] pub unsafe fn unk_408(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_408) }
     #[inline] pub unsafe fn set_unk_408(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_408, v) }
+    pub const OFFSET_UNK_40C: usize = 0x40c;
+    #[inline] pub unsafe fn unk_40c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_40C) }
+    #[inline] pub unsafe fn set_unk_40c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_40C, v) }
+    pub const OFFSET_UNK_410: usize = 0x410;
+    #[inline] pub unsafe fn unk_410(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_410) }
+    #[inline] pub unsafe fn set_unk_410(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_410, v) }
+    pub const OFFSET_UNK_414: usize = 0x414;
+    #[inline] pub unsafe fn unk_414(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_414) }
+    #[inline] pub unsafe fn set_unk_414(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_414, v) }
     pub const OFFSET_UNK_418: usize = 0x418;
     #[inline] pub unsafe fn unk_418(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_418) }
     #[inline] pub unsafe fn set_unk_418(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_418, v) }
@@ -28370,8 +28382,12 @@ mod tests {
         assert_eq!(DaWmBossBase::OFFSET_UNK_3F4, 0x3f4);
         assert_eq!(DaWmBossBase::OFFSET_UNK_3F8, 0x3f8);
         assert_eq!(DaWmBossBase::OFFSET_UNK_3FC, 0x3fc);
+        assert_eq!(DaWmBossBase::OFFSET_UNK_400, 0x400);
         assert_eq!(DaWmBossBase::OFFSET_UNK_404, 0x404);
         assert_eq!(DaWmBossBase::OFFSET_UNK_408, 0x408);
+        assert_eq!(DaWmBossBase::OFFSET_UNK_40C, 0x40c);
+        assert_eq!(DaWmBossBase::OFFSET_UNK_410, 0x410);
+        assert_eq!(DaWmBossBase::OFFSET_UNK_414, 0x414);
         assert_eq!(DaWmBossBase::OFFSET_UNK_418, 0x418);
         assert_eq!(DaWmBossBase::OFFSET_UNK_41C, 0x41c);
         assert_eq!(DaWmBossBase::OFFSET_UNK_420, 0x420);
