@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x8042_9D60`.
@@ -724,7 +725,7 @@ pub unsafe fn king_killer_bind_brres_model_and_clip_80aaf050(actor: usize) {
     );
     let vtable = platform::read_u32(king.pose_node_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         king.pose_node_addr(),
         king.holder_addr(),
     );

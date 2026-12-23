@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B6_B5B8`.
@@ -374,7 +375,7 @@ pub unsafe fn da_en_wan_wan_execute_state_attack_ready(actor: usize) {
 
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -564,7 +565,7 @@ pub unsafe fn da_en_wan_wan_execute_state_attack_end(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -700,7 +701,7 @@ pub unsafe fn da_en_wan_wan_execute_state_release(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -831,7 +832,7 @@ pub unsafe fn da_en_wan_wan_execute_state_die_crush(actor: usize) {
     let wanwan = DaEnWanWan::at(actor);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call1(
-        platform::read_u32(vtable + 0x1C) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         wanwan.anim_object_addr(),
     );
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
@@ -888,7 +889,7 @@ pub unsafe fn da_en_wan_wan_execute_state_walk(this: usize) {
     let body = DBaseActor::at(this);
     let wanwan = DaEnWanWan::at(this);
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
-    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, wanwan.anim_object_addr());
+    let _ = call1(platform::read_u32(vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, wanwan.anim_object_addr());
     let vtable = platform::read_u32(wanwan.clip_holder_b_addr() as usize) as usize;
     let _ = call1(platform::read_u32(vtable + 0x14) as usize, wanwan.clip_holder_b_addr());
     call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
@@ -1476,7 +1477,7 @@ pub unsafe fn chain_chomp_bind_wanwan_model_and_clips_80b1cc50(actor: usize) {
     );
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         wanwan.anim_object_addr(),
         wanwan.clip_holder_b_addr(),
     );
@@ -1940,7 +1941,7 @@ pub unsafe fn chain_chomp_rebind_tex_pat_clip_holder_b_80b1dc70(actor: usize, cl
     );
     let vtable = platform::read_u32(wanwan.anim_object_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         wanwan.anim_object_addr(),
         wanwan.clip_holder_b_addr(),
     );

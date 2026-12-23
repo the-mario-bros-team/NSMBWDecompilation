@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 
@@ -110,7 +111,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_searchparent(this: usize) {
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
     call2(
-        platform::read_u32(vtable + 0xD4) as usize,
+        platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
         this as u32,
         crate::platform::rel(W95_NAME_80B76A90),
     );
@@ -216,7 +217,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_move(this: usize) {
     if answer != 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W95_NAME_80B76AD0),
         );
@@ -308,7 +309,7 @@ pub unsafe fn da_en_pair_obj_child_execute_state_vanish(this: usize) {
     if answer == 0 {
         let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
             this as u32,
             crate::platform::rel(W95_NAME_80B76A90),
         );

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B7_89C8`.
@@ -1176,7 +1177,7 @@ pub unsafe fn teresa_bind_brres_and_anim_sets_80b0c900(this: usize) {
     let holder = teresa.matrix_node_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         holder as u32,
         teresa.srt_a_addr(),
     );
@@ -1278,7 +1279,7 @@ pub unsafe fn teresa_bind_brres_and_anim_sets_80b0c900(this: usize) {
     let holder = teresa.matrix_node_b_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         holder as u32,
         teresa.srt_b_addr(),
     );
@@ -1679,7 +1680,7 @@ pub unsafe fn teresa_bind_body_clip_by_variant_80b0cd80(this: usize, variant: u3
         );
         let vtable = platform::read_u32(teresa.matrix_node_addr() as usize) as usize;
         call2(
-            platform::read_u32(vtable + 0x18) as usize,
+            platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
             teresa.matrix_node_addr(),
             teresa.srt_a_addr(),
         );
@@ -1753,7 +1754,7 @@ pub unsafe fn teresa_bind_tail_clip_by_variant_80b0ceb0(this: usize, variant: u3
     );
     let vtable = platform::read_u32(teresa.matrix_node_b_addr() as usize) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
+        platform::read_u32(vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         teresa.matrix_node_b_addr(),
         teresa.srt_b_addr(),
     );

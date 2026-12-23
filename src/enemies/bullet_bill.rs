@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnKiller, FBase, KillerContact, KillerModelNode, KillerReference};
@@ -2107,7 +2108,7 @@ pub unsafe fn bullet_bill_killer_bind_model_and_search_clip_80aa86c0(this: usize
             );
             let model_vtable = platform::read_u32(crate::game::layouts::DaEnKiller::at(this as usize).model_record_addr() as usize) as usize;
             call2(
-                platform::read_u32(model_vtable + 0x18) as usize,
+                platform::read_u32(model_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
                 killer.model_record_addr(),
                 killer.killer_anim_addr(),
             );
@@ -2142,7 +2143,7 @@ pub unsafe fn bullet_bill_killer_bind_model_and_search_clip_80aa86c0(this: usize
             );
             let model_vtable = platform::read_u32(crate::game::layouts::DaEnKiller::at(this as usize).model_record_addr() as usize) as usize;
             call2(
-                platform::read_u32(model_vtable + 0x18) as usize,
+                platform::read_u32(model_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
                 killer.model_record_addr(),
                 killer.mag_anim_addr(),
             );

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, DActor, DBaseActor, DEn, DaEnJumpPuku, JumpPukuContact, JumpPukuEvent, JumpPukuGrid, JumpPukuReference, JumpPukuShared};
@@ -140,7 +141,7 @@ pub unsafe fn da_en_jump_puku_execute_state_swim(actor: usize) {
 
     let holder_vtable = platform::read_u32(crate::game::layouts::DaEnJumpPuku::at(actor as usize).holder_addr() as usize) as usize;
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
+        platform::read_u32(holder_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         puku.holder_addr(),
     );
 }
@@ -198,7 +199,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump_wait(actor: usize) {
 
         let holder_vtable = platform::read_u32(crate::game::layouts::DaEnJumpPuku::at(actor as usize).holder_addr() as usize) as usize;
         call1(
-            platform::read_u32(holder_vtable + 0x1C) as usize,
+            platform::read_u32(holder_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
             puku.holder_addr(),
         );
     }
@@ -334,7 +335,7 @@ pub unsafe fn da_en_jump_puku_execute_state_jump(actor: usize) {
 
     let holder_vtable = platform::read_u32(crate::game::layouts::DaEnJumpPuku::at(actor as usize).holder_addr() as usize) as usize;
     call1(
-        platform::read_u32(holder_vtable + 0x1C) as usize,
+        platform::read_u32(holder_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize,
         puku.holder_addr(),
     );
 }
@@ -1312,7 +1313,7 @@ pub unsafe fn cheep_cheep_jumping_bind_model_and_clips_80a98c10(actor: usize) {
     );
     let holder_vtable = platform::read_u32(puku.holder_addr() as usize) as usize;
     call2(
-        platform::read_u32(holder_vtable + 0x18) as usize,
+        platform::read_u32(holder_vtable + vslot::M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE) as usize,
         puku.holder_addr(),
         puku.part_holder_addr(),
     );

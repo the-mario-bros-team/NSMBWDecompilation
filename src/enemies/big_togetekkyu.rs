@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 use super::common_ag::*;
 use crate::game::layouts::{AgOwnerChainNode, BigTogetekkyuOther, DActor, DBaseActor, DaEnBigTogetekkyu, FBase, TogetekkyuContact};
@@ -194,7 +195,7 @@ pub unsafe fn da_en_big_togetekkyu_c_class_init() -> usize {
         // observed: -0x7FCD6764 is the temporary effect-helper vtable.
         platform::write_u32(helper, VT_8032989C as u32);
         let vtable = platform::read_u32(helper) as usize;
-        call1(platform::read_u32(vtable + 0x98) as usize, helper as u32);
+        call1(platform::read_u32(vtable + vslot::EGG_EFFECT_RESET) as usize, helper as u32);
     }
     base
 }

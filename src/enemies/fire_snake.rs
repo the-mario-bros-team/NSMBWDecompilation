@@ -874,7 +874,7 @@ pub unsafe fn da_en_fire_snake_execute_state_move_st(actor: usize) {
                 crate::platform::rel(STATE_ID_SMALLMOVE)
             };
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                platform::read_u32(vtable + vslot::D_ACTOR_HAND_OFF_TO_MEMBER) as usize,
                 actor as u32,
                 state as u32,
             );

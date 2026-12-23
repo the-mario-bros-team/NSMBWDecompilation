@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::enemies::*;
 
 /// Module data at `0x80B2_A998`.
@@ -415,7 +416,7 @@ pub unsafe fn da_en_buku_execute_state_swim(this: usize) {
     }
 
     let owner_vtable = platform::read_u32(buku.anim_holder_addr() as usize) as usize;
-    call1(platform::read_u32(owner_vtable + 0x1C) as usize, buku.anim_holder_addr());
+    call1(platform::read_u32(owner_vtable + vslot::M3D_MDL_PLAY_BMDL_AND_CALC_BLEND) as usize, buku.anim_holder_addr());
     call1(crate::platform::rel(0x80A0_3C30), this as u32);
 }
 

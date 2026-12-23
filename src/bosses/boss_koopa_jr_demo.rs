@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::vslot;
 use crate::game::layouts::{Rec80665240Current, RecBossKoopaJrDemoSlot3f0, RecDaBossKoopaJrDemoSortPlayersCurrent, RecDaBossKoopaJrDemoSortPlayersCursor, RecDaBossKoopaJrDemoSortPlayersNext, RecDaBossKoopaJrDemoUnk420, RecDaBossKoopaJrDemoUnk424, RecDaBossKoopaJrDemoUnk470, RecGlobal80429d48, RecGlobal80429dd0, RecGlobal80429f10, RecGlobal8042a1c8, RecGlobal8042a328, RecResultOf80162d00BossKoopaJrDemo};
 use crate::game::layouts::{DaPlBase};
 use crate::bosses::boss::object_method;
@@ -859,7 +860,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
                         abi_call2!(0x8005_2170, player, 0xA5);
                         if player == DaBossKoopaJrDemo::at(this as usize).unk_470() {
                             let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
-                            abi_call3!(ptr_at(vtable + 0x434), player, 0x43, 0);
+                            abi_call3!(ptr_at(vtable + vslot::DA_PL_BASE_START_CUE_ROW_IF_SOUND_ON), player, 0x43, 0);
                         }
                     }
                 }
@@ -918,7 +919,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
                     }
                 }
                 let vtable = platform::read_u32(player as usize + DActor::OFFSET_VPTR) as usize;
-                abi_call3!(ptr_at(vtable + 0x434), player, 0x44, 0);
+                abi_call3!(ptr_at(vtable + vslot::DA_PL_BASE_START_CUE_ROW_IF_SOUND_ON), player, 0x44, 0);
                 DActor::at(this as usize).set_action_state((state + 1) as u32);
             }
         }

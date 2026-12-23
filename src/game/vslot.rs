@@ -129,3 +129,18 @@ pub const SF_STATE_IDCD_ENEMY_CARRY_C_GET_NAME: usize = 0x20; // name inferred f
 
 // sStateID_c
 pub const S_STATE_ID_IS_EQUAL: usize = 0x10;
+
+pub const DA_PL_BASE_START_CUE_ROW_IF_SOUND_ON: usize = 0x434; // name inferred from the function body // daPlBase_c
+pub const D_EF_FOLLOW_EFFECT_CREATE_EFFECT: usize = 0xA0; // dEf::followEffect_c
+pub const D_EF_FOLLOW_EFFECT_FOLLOW: usize = 0xB0; // dEf::followEffect_c
+pub const M_EF_LEVEL_EFFECT_CREATE_EFFECT: usize = 0xA0; // mEf::levelEffect_c
+pub const M3D_MDL_SET_ANIM_WITH_DEFAULT_RATE: usize = 0x18; // name inferred from the function body // m3d::mdl_c
+pub const DA_PL_BASE_SET_RIDE_JR_CROWN: usize = 0x3B0; // daPlBase_c
+pub const DA_PL_BASE_SET_RIDE_JR_CROWN_ANM: usize = 0x3BC; // daPlBase_c
+pub const DA_PL_BASE_SET_RIDE_JR_CROWN_MTX: usize = 0x3B8; // daPlBase_c
+pub const D_EN_JR_CLOWN_BASE_GET_W255B_F_1_0: usize = 0x3AC; // name inferred from the function body // dEnJrClownBase_c
+pub const D_EN_JR_CLOWN_BASE_GET_W259A_TBL_F_8: usize = 0x384; // name inferred from the function body // dEnJrClownBase_c
+pub const D_EN_JR_CLOWN_BASE_GET_W256B_TBL_RATE_20: usize = 0x2FC; // name inferred from the function body // dEnJrClownBase_c
+pub const D_EN_JR_CLOWN_BASE_GET_W256B_TBL_FACTOR_0_6: usize = 0x300; // name inferred from the function body // dEnJrClownBase_c
+pub const M3D_MDL_PLAY_BMDL_AND_CALC_BLEND: usize = 0x1C; // name inferred from the function body // m3d::mdl_c
+pub const M3D_SCN_LEAF_REMOVE: usize = 0x10; // m3d::scnLeaf_c
