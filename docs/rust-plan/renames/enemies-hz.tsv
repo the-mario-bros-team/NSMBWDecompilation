@@ -189,3 +189,20 @@
 0x80A763F0	daEnHimanBros_c::draw	slot +0x2C of the vtable at 0x80B4BE20
 0x80A76420	daEnHimanBros_c::preDraw	slot +0x30 of the vtable at 0x80B4BE20
 0x80A73B60	daEnHimanBros_c::Normal_VsYoshiHitCheck	slot +0xFC of the vtable at 0x80B4B878
+0x80A12420	daEnBigIcicle_c::executeState_ParentWait	state table record next to the StateID name
+0x80A124D0	daEnBigIcicle_c::initializeState_ParentChildDel	state table record next to the StateID name
+0x80A12520	daEnBigIcicle_c::executeState_ParentChildDel	state table record next to the StateID name
+0x80A12600	daEnBigIcicle_c::executeState_AnmWait	state table record next to the StateID name
+0x80A126F0	daEnBigIcicle_c::executeState_DownWait	state table record next to the StateID name
+0x80A12770	daEnBigIcicle_c::executeState_Vibration	state table record next to the StateID name
+0x80A12820	daEnBigIcicle_c::initializeState_DownMove	state table record next to the StateID name
+0x80A128D0	daEnBigIcicle_c::executeState_DownMove	state table record next to the StateID name
+0x80A12BE0	daEnBigIcicle_c::executeState_DownMoveAgain	state table record next to the StateID name
+0x80A12C80	daEnBigIcicle_c::initializeState_DieFall	slot +0x178 of the vtable at 0x80B356C0
+0x80A11560	daEnBigIcicle_c::create	slot +0x8 of the vtable at 0x80B35608
+0x80A11A10	daEnBigIcicle_c::execute	slot +0x20 of the vtable at 0x80B356C0
+0x80A135A0	daEnBigIcicle_c::create	slot +0x8 of the vtable at 0x80B35C24
+0x80A13600	daEnBigIcicle_c::create	slot +0x8 of the vtable at 0x80B35BF0
+0x80A13830	daEnBigIcicle_c::postDelete	slot +0x1C of the vtable at 0x80B35BF0
+0x80A138F0	daEnBigIcicle_c::draw	slot +0x2C of the vtable at 0x80B35BF0
+0x80A13920	daEnBigIcicle_c::preDraw	slot +0x30 of the vtable at 0x80B35BF0
