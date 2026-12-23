@@ -81,7 +81,7 @@ const VTABLE_803295D8: u32 = 0x8032_95D8;
 /// Module data at `0x8032_9548`.
 const VTABLE_80329548: u32 = 0x8032_9548;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnUnizoo};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnUnizoo};
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
@@ -604,7 +604,7 @@ pub unsafe fn fn_80b18650() -> u32 {
 pub unsafe fn fn_80b18740(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -854,12 +854,12 @@ pub unsafe fn fn_80b17670(actor: usize) {
         platform::read_u16(rel(DATA_80B69E64)) as i16 as i32,
         platform::read_u16(rel(DATA_80B69E66)) as i16,
         value[0] as i16 as i32,
-        actor + 0x660,
+        actor + DaEnUnizoo::OFFSET_SWAY_X,
     );
     fn_80b17620(
         actor,
         (unz.sway_x() as u16) as i16 as i32,
-        actor + 0x669,
+        actor + DaEnUnizoo::OFFSET_DIR_X,
         value.as_mut_ptr() as usize,
     );
     body.angle().set_x(value[0] as i16);
@@ -872,12 +872,12 @@ pub unsafe fn fn_80b17670(actor: usize) {
         platform::read_u16(rel(DATA_80B69E68)) as i16 as i32,
         platform::read_u16(rel(DATA_80B69E6A)) as i16,
         value[0] as i16 as i32,
-        actor + 0x662,
+        actor + DaEnUnizoo::OFFSET_SWAY_Y,
     );
     fn_80b17620(
         actor,
         (unz.sway_y() as u16) as i16 as i32,
-        actor + 0x66A,
+        actor + DaEnUnizoo::OFFSET_DIR_Y,
         value.as_mut_ptr() as usize,
     );
     body.angle().set_y(value[0] as i16);
@@ -905,7 +905,7 @@ pub unsafe fn fn_80b17670(actor: usize) {
 /// # Confidence
 /// high - the `lwzu`/`bctrl` sequence and the literal return are exact.
 pub unsafe fn da_en_unizoo_draw_80b16580(this: usize) -> u32 {
-    w131_vt(this + 0x54C, 0x14);
+    w131_vt(this + DaEnUnizoo::OFFSET_BODY_MDL, 0x14);
     1
 }
 
@@ -934,7 +934,7 @@ pub unsafe fn fn_80b16ee0(this: usize) {
     if unz.variant() == 0 {
         w131_vt(unz.tex_anm_addr() as usize, 0x14);
     }
-    w131_vt(this + 0x54C, 0x1C);
+    w131_vt(this + DaEnUnizoo::OFFSET_BODY_MDL, 0x1C);
 }
 
 /// Arms the reaction state once when the controller is present: sets the react and hover flags and
@@ -1624,27 +1624,27 @@ pub unsafe fn fn_80b16ce0(this: usize) {
     let mut clip = GuestLocal::new([0u32; 1]);
     clip[0] = call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x548) as u32,
+        (this + DaEnUnizoo::OFFSET_RES_FILE) as u32,
         platform::read_u32(rel(0x80B6_9EC8) + variant * 4),
     );
     call6(
         MDL_CREATE,
-        (this + 0x54C) as u32,
+        (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32,
         clip.as_ptr() as usize as u32,
         unz.heap_addr(),
         platform::read_u32(rel(0x80B3_22E8) + variant * 4),
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x54C) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32);
     if variant == 1 {
-        call2(MDL_SET_CALLBACK, (this + 0x54C) as u32, unz.unk_524_addr());
+        call2(MDL_SET_CALLBACK, (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32, unz.unk_524_addr());
     }
 
     let mut animation = GuestLocal::new([0u32; 1]);
     animation[0] = call2(
         RES_FILE_GET_RES_ANM_CHR,
-        (this + 0x548) as u32,
+        (this + DaEnUnizoo::OFFSET_RES_FILE) as u32,
         platform::read_u32(rel(0x80B6_9ED8) + variant * 4),
     );
     call5(
@@ -1658,14 +1658,14 @@ pub unsafe fn fn_80b16ce0(this: usize) {
     call4(
         ANM_CHR_SET_ANM,
         unz.chr_anm_addr(),
-        (this + 0x54C) as u32,
+        (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32,
         animation.as_ptr() as usize as u32,
         0,
     );
     w148_call_f_u32x2(
         0x8016_9F80,
         ro_f32(F_1_4),
-        (this + 0x54C) as u32,
+        (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32,
         unz.chr_anm_addr(),
     );
 
@@ -1673,7 +1673,7 @@ pub unsafe fn fn_80b16ce0(this: usize) {
         let mut pattern = GuestLocal::new([0u32; 1]);
         pattern[0] = call2(
             RES_FILE_GET_RES_ANM_TEX_PAT,
-            (this + 0x548) as u32,
+            (this + DaEnUnizoo::OFFSET_RES_FILE) as u32,
             platform::read_u32(rel(0x80B6_9EE0)),
         );
         call6(
@@ -1688,7 +1688,7 @@ pub unsafe fn fn_80b16ce0(this: usize) {
         call5(
             ANM_TEX_PAT_SET_ANM,
             unz.tex_anm_addr(),
-            (this + 0x54C) as u32,
+            (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32,
             pattern.as_ptr() as usize as u32,
             0,
             0,
@@ -1696,7 +1696,7 @@ pub unsafe fn fn_80b16ce0(this: usize) {
         let vtable = unz.body_mdl() as usize;
         call2(
             platform::read_u32(vtable + 0x18) as usize,
-            (this + 0x54C) as u32,
+            (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32,
             unz.tex_anm_addr(),
         );
         w148_call_f_u32x2(
@@ -1793,7 +1793,7 @@ pub unsafe fn fn_80b16ba0(this: usize) {
         third_angle.as_mut_ptr() as u32,
     );
 
-    call2(SCN_LEAF_SET_LOCAL_MTX, (this + 0x54C) as u32, body.matrix_addr());
+    call2(SCN_LEAF_SET_LOCAL_MTX, (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32, body.matrix_addr());
     let mut scale = GuestLocal::new([
         en.boyo_scale().x().to_bits(),
         en.boyo_scale().y().to_bits(),
@@ -1801,10 +1801,10 @@ pub unsafe fn fn_80b16ba0(this: usize) {
     ]);
     call2(
         SCN_LEAF_SET_SCALE,
-        (this + 0x54C) as u32,
+        (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32,
         scale.as_mut_ptr() as u32,
     );
-    call2(SCN_LEAF_CALC, (this + 0x54C) as u32, 0);
+    call2(SCN_LEAF_CALC, (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32, 0);
 
     let animation = if unz.variant() == 1 {
         2
@@ -1814,7 +1814,7 @@ pub unsafe fn fn_80b16ba0(this: usize) {
     let mut matrix = GuestLocal::new([0u32; 12]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (this + 0x54C) as u32,
+        (this + DaEnUnizoo::OFFSET_BODY_MDL) as u32,
         animation,
         matrix.as_mut_ptr() as u32,
     );
