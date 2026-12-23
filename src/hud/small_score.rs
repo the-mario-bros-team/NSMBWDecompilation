@@ -362,7 +362,7 @@ pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
 /// Ghidra: 80015160 80015160_FUN_80015160.c
 pub unsafe fn fn_80015160(this: usize) {
     let score = DSmallScore::at(this);
-    let state = (score.unk_1f8() as i32);
+    let state = score.unk_1f8() as i32;
     if state != 4 {
         // observed: `mulli r0,r0,12`; `addi r4,0x802EDDA0`; `add r12,r4,r0`.
         let descriptor = DAT_802EDDA0.wrapping_add(state as usize * 12);
@@ -404,7 +404,7 @@ pub unsafe fn fn_80015160(this: usize) {
 /// Ghidra: 800151d0 800151d0_FUN_800151d0.c
 pub unsafe fn fn_800151d0(this: usize) {
     let score = DSmallScore::at(this);
-    let state = (score.unk_1f8() as i32);
+    let state = score.unk_1f8() as i32;
     if state == 4 {
         return;
     }
@@ -615,7 +615,7 @@ pub unsafe fn fn_800154e0(this: usize) {
     }
 
     score.set_unk_20c((0) as u32);
-    let mut index = (score.unk_210() as i32);
+    let mut index = score.unk_210() as i32;
     let base = platform::read_u32(SDA_BASE - 0x5704) as usize;
     let mut slot = base + index as usize * 4;
 

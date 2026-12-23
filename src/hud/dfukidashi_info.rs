@@ -740,7 +740,7 @@ pub unsafe fn fn_800b2070(this: usize) {
     let mut x = LytPane::at(target as usize).translate().x().to_bits();
     let root = info.unk_1f4() as usize;
     LytPane::at(root as usize).set_flags_bb((LytPane::at(root as usize).flags_bb() & 0xfe) | 1);
-    let kind = (info.unk_220() as i32);
+    let kind = info.unk_220() as i32;
     // observed 0x800B20B4..0x800B20F0: visible = kind 3..8, and kind 0x11..0x12
     // (17..18); hidden = 0..2, 9..16, 19..21; the rest is left untouched.
     if (kind >= 3 && kind <= 8) || (kind >= 0x11 && kind <= 0x12) {
@@ -824,7 +824,7 @@ pub unsafe fn fn_800b2230(this: usize) {
     let info = DfukidashiInfo::at(this);
     let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
     if (info.unk_224() as i32) != 0 {
-        let timer = (info.unk_224() as i32).wrapping_add((info.unk_234() as i32));
+        let timer = (info.unk_224() as i32).wrapping_add(info.unk_234() as i32);
         info.set_unk_224(timer as u32);
     }
     if (info.unk_230() as i32) >= 0 {
