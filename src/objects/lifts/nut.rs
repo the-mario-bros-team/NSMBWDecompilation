@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaNut};
 use crate::game::layouts::{DaNutOwner};
+use crate::game::layouts::{FBase};
 
 
 /// Advances the height-follower state machine of the `0x80705xxx` actor.
@@ -542,7 +543,7 @@ pub unsafe fn fn_80705fb0(actor: usize) {
 pub unsafe fn fn_80705c60(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8070_5FB0), this);
 
-    let bits = platform::read_u32(this + 0x04);
+    let bits = platform::read_u32(this + FBase::OFFSET_PARAMS);
     // observed: `rlwinm r5,r0,0,29,31` = bits 0-2, `rlwinm r4,r0,28,31,31` =
     // bit 4.
     let width = 16.0 * ((bits & 7) as f32 + 4.0);
@@ -712,7 +713,7 @@ pub unsafe fn fn_80706410(this: usize, other: usize) {
 pub unsafe fn fn_807061f0(this: usize) {
     let value = platform::read_u32(this);
     for index in 0..12usize {
-        platform::write_u32(this + 0x43C + index * 12, value);
+        platform::write_u32(this + DaNut::OFFSET_UNK_43C + index * 12, value);
     }
 }
 
