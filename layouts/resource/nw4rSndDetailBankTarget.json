@@ -1,0 +1,68 @@
+{
+  "name": "nw4rSndDetailBankTarget",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 58,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3a"
+    },
+    {
+      "offset": 144,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_90"
+    },
+    {
+      "offset": 148,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_94"
+    },
+    {
+      "offset": 152,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_98"
+    },
+    {
+      "offset": 156,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c"
+    },
+    {
+      "offset": 168,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_a8"
+    },
+    {
+      "offset": 172,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ac"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bc"
+    },
+    {
+      "offset": 200,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c8"
+    },
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cc"
+    }
+  ]
+}

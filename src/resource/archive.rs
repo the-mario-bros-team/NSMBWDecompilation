@@ -641,6 +641,7 @@
 //! the decoder source/length arguments, which the Ghidra export does not show;
 //! every other body is complete.
 
+use crate::game::layouts::{ArcUnk802d01b0Block, ArcUnk802d01b0Values, EGGConfigurationDataDebugHeap, EGGConfigurationDataMem1Heap, EGGConfigurationDataMem2Heap, EGGConfigurationDataSystemHeap, EGGCoreControllerMgrObject, EGGDrawPathBasePanelUnk8, EGGG3DUtilityEntry, EGGXfbManagerListUnk0, Nw4rSndDetailBankTarget, Nw4rSndDetailChannelRecord, Nw4rSndDetailDisposeCallbackManagerNodeUnk8};
 use crate::game::layouts::{ArcUnk80089e00Cursor, ArcUnk80089e00Data, ArcUnk80089e00Info, ArcUnk80089e00Src, ArcUnk80089e00Table, ArcUnk80269270Object, ArcUnk8026da40List, ArcUnk8026da40Node, ArcUnk80275630Anchor, ArcUnk80275630Base, ArcUnk80275630Context, ArcUnk80275630ContextObject, ArcUnk80275630Cursor, ArcUnk80275630Descriptor, ArcUnk80275630Driver, ArcUnk80275630Face, ArcUnk80275630Faces, ArcUnk80275630Manager, ArcUnk80275630ModeSource, ArcUnk80275630Node, ArcUnk80275630OutSlot, ArcUnk80275630Owner, ArcUnk80275630Parent, ArcUnk80275630Pool, ArcUnk80275630Record, ArcUnk80275630Source, ArcUnk80275630SrcSlot, ArcUnk80275630UnkBc, ArcUnk802b0dc0Anchor, ArcUnk802b0dc0Base, ArcUnk802b0dc0Table, ArcUnk802b0dc0Window, ArcUnk802b1d60Src, ArcUnk802b2720Src, ArcUnk802b3b00Entry, ArcUnk802b3b00Record, ArcUnk802b4960Node, ArcUnk802b4960Sentinel, ArcUnk802b4a20Child, ArcUnk802b4a20Descriptor, ArcUnk802b4a20Entry, ArcUnk802b4a20Node, ArcUnk802b4a20Record, ArcUnk802b4a20Sentinel, ArcUnk802b4df0Entries, ArcUnk802b4df0HighPoint, ArcUnk802b4df0LowPoint, ArcUnk802b4df0Next, ArcUnk802b4df0Points, ArcUnk802b5110Child, ArcUnk802b5110Descriptor, ArcUnk802b5110Key, ArcUnk802b5110Node, ArcUnk802b5110Record, ArcUnk802b5110Slot, ArcUnk802b5110Target, ArcUnk802b6320Node, ArcUnk802b6320Sentinel, ArcUnk802b67b0Header, ArcUnk802b6ae0At, ArcUnk802b6ae0First, ArcUnk802b6ae0Handle, ArcUnk802b6ae0Head, ArcUnk802b6ae0Node, ArcUnk802b6ae0Second, ArcUnk802b6ae0Src, ArcUnk802b8600Source, ArcUnk802b8600State, ArcUnk802b9500Previous, ArcUnk802b9500PreviousVtable, ArcUnk802b9c60Heap, ArcUnk802b9c60Previous, ArcUnk802b9c60PreviousVtable, ArcUnk802b9e20Heap, ArcUnk802bac30Parent, ArcUnk802bac30Receiver, ArcUnk802bd420Handler, ArcUnk802bd420Sub, ArcUnk802c3270Unk4, ArcUnk802c3980Child, ArcUnk802c3980Record, ArcUnk802c50b0Record, ArcUnk802c5760Child, ArcUnk802c5760Geometry, ArcUnk802c5760Owner, ArcUnk802c5760Pane, ArcUnk802c6170From, ArcUnk802c6170Record, ArcUnk802c6170To, ArcUnk802c66f0Block, ArcUnk802c66f0From, ArcUnk802c66f0Record, ArcUnk802c7560Context, ArcUnk802c7560Pair, ArcUnk802c7560Record, ArcUnk802c7560Table, ArcUnk802c8620Record, ArcUnk802c8d10Block, ArcUnk802c8d10From, ArcUnk802c8d10Record, ArcUnk802c8d10To, ArcUnk802ca8e0From, ArcUnk802ca8e0Record, ArcUnk802ca8e0To, ArcUnk802cb410Source, ArcUnk802ccab0Entry, ArcUnk802ccab0Record, ArcUnk802ce7a0Unk28, ArcUnk802d01b0Base, ArcUnk802d01b0Child, ArcUnk802d01b0Context, ArcUnk802d01b0Current, ArcUnk802d01b0First, ArcUnk802d01b0Head, ArcUnk802d01b0Live, ArcUnk802d01b0Manager, ArcUnk802d01b0Next, ArcUnk802d01b0NextBlock, ArcUnk802d01b0NextNext, ArcUnk802d01b0NextPrevious, ArcUnk802d01b0Node, ArcUnk802d01b0Owner, ArcUnk802d01b0Pair, ArcUnk802d01b0Pool, ArcUnk802d01b0Previous, ArcUnk802d01b0PreviousBlock, ArcUnk802d01b0Probe, ArcUnk802d01b0Record, ArcUnk802d01b0Second, ArcUnk802d01b0Source, ArcUnk802d01b0Successor, ArcUnk802d01b0Table, ArcUnkClampParamF32LowerSlot, ArcUnkClampParamF32UpperSlot, ArcUnkClearMatrixWD259Matrix, ArcUnkClearRangeFieldBase, ArcUnkCopyDefaultTintF240Child, ArcUnkCopyDefaultTintF240Src, ArcUnkCopyRgbaCSrc, ArcUnkDispatchPanePane, ArcUnkDrainRecordList102Inner, ArcUnkDrainRecordList102Link, ArcUnkFillRecords105Record, ArcUnkInitRecordNode102Node, ArcUnkRamp102End, ArcUnkRamp102Index, ArcUnkRamp102Start, ArcUnkRamp102Total, ArcUnkReadF64105Addr, ArcUnkReadF64FAddr, ArcUnkReleaseChainRecordRecord, ArcUnkReleaseHandleD259Handle, ArcUnkReleaseRecordD259Counter, ArcUnkReleaseRecordD259Owner, ArcUnkReleaseRecordD259Parent, ArcUnkReleaseRecordD259Record, ArcUnkReleaseVirtualFTable, ArcUnkScanSlot105At, ArcUnkScanSlot105Owner, ArcUnkSettleNodeD258Node, ArcUnkStoreVoiceWord102Handle, ArcUnkTypeProbeDTable, ArcUnkVcallCountAUnk4, ArcUnkVcallF32PairAUnk28, ArcUnkVcallInner3C221Inner, ArcUnkVcallNodeD258Node, ArcUnkVcallSlot6c220aOwner, ArcUnkW270RlytFacetFace, ArcUnkW270RlytFacetFaceSlot, ArcUnkW270RlytFacetPaneSlot, ArcUnkW270RlytQuadTemplate, EGGAssertHeapHeap, EGGAsyncDisplayHolder, EGGAsyncDisplayParams, EGGAsyncDisplayRecord, EGGAsyncDisplaySource, EGGBaseCameraSource, EGGCapTextureDesc, EGGCapTextureRecord, EGGColorFaderSource, EGGColorFaderSrc, EGGConfigurationDataRoot, EGGControllerRumbleMgrNode, EGGControllerRumbleUnitCursor, EGGCoreControllerMgrFieldVtable, EGGCoreControllerMgrManager, EGGCoreControllerMgrUnk14, EGGCoreControllerSrc, EGGCpuTextureAddress, EGGCpuTextureDesc, EGGCpuTextureObject, EGGCpuTexturePane, EGGCpuTextureParam1, EGGCpuTextureSource, EGGCpuTextureTexture, EGGDisplayCurrent, EGGDisplayRecord, EGGDisplayState, EGGDrawGXColour, EGGDrawGXEntry, EGGDrawGXParam2, EGGDrawGXRecord, EGGDrawGXSlot, EGGDrawGXSource, EGGDrawPathBaseFirst, EGGDrawPathBasePanel, EGGDrawPathBaseSlot, EGGDrawPathDOFCell, EGGDrawPathDOFCreated, EGGDrawPathDOFGeometry, EGGDrawPathDOFHolder, EGGDrawPathDOFHud, EGGDrawPathDOFLaneEntry, EGGDrawPathDOFLayout, EGGDrawPathDOFMemberB, EGGDrawPathDOFMemberC, EGGDrawPathDOFNode, EGGDrawPathDOFOther, EGGDrawPathDOFOverlay, EGGDrawPathDOFOverlayCell, EGGDrawPathDOFOwner, EGGDrawPathDOFPane, EGGDrawPathDOFPanel, EGGDrawPathDOFParam1, EGGDrawPathDOFPoints, EGGDrawPathDOFRecord, EGGDrawPathDOFRender, EGGDrawPathDOFRow, EGGDrawPathDOFScaleRecord, EGGDrawPathDOFSecond, EGGDrawPathDOFSrc, EGGDrawPathDOFTarget, EGGDrawPathDOFTexture, EGGDvdRipperAllocator, EGGDvdRipperAllocatorVtable, EGGDvdRipperArchive, EGGDvdRipperArchiveVtable, EGGDvdRipperDecoder, EGGDvdRipperDecoderVtable, EGGDvdRipperLengthOut, EGGDvdRipperProducedOut, EGGDvdRipperSizeOut, EGGExpHeapHeap, EGGFogRecord, EGGFrmHeapHeap, EGGFrustumObj, EGGFrustumOutA, EGGFrustumOutB, EGGFrustumOutC, EGGFrustumOutD, EGGFrustumOutW, EGGFrustumOutX, EGGFrustumOutY, EGGFrustumOutZ, EGGFrustumOwner, EGGFrustumSource, EGGFrustumSrc, EGGG3DUtilityHolder, EGGG3DUtilityObject, EGGG3DUtilityRecord, EGGG3DUtilitySource, EGGG3DUtilityTable, EGGGXUtilityAddr, EGGGXUtilityDesc, EGGGXUtilityTerms, EGGGfxEngineConfigurationSource, EGGGlobalDrawStateSub, EGGGlobalDrawStateTarget, EGGGraphicsR, EGGHeapChosen, EGGHeapExpected, EGGHeapHeap, EGGHeapNode, EGGHeapNodeUsize, EGGHeapStream, EGGIBinaryEGGFogRecord, EGGIBinaryEGGFogTable, EGGIScnProcEntry, EGGIScnProcLink, EGGIScnProcObject, EGGIScnProcRecord, EGGIScnProcTable, EGGLightManagerArray, EGGLightManagerBase, EGGLightManagerContainer, EGGLightManagerEntries, EGGLightManagerEntry, EGGLightManagerHolder, EGGLightManagerLookup, EGGLightManagerObj, EGGLightManagerOwner, EGGLightManagerRecord, EGGLightManagerSlot, EGGLightManagerTable, EGGLightManagerTarget, EGGLightObjectCell, EGGLightObjectConfig, EGGLightObjectFirst, EGGLightObjectParam2, EGGLightObjectPosition, EGGLightObjectPrevious, EGGLightObjectRecord, EGGLightObjectSecond, EGGLightObjectSource, EGGLightObjectState, EGGLightObjectTransform, EGGLightTextureColour, EGGLightTextureEntry, EGGLightTextureGlyph, EGGLightTextureInner, EGGLightTextureManagerCursor, EGGLightTextureManagerDescriptor, EGGLightTextureManagerEntry, EGGLightTextureManagerItem, EGGLightTextureManagerOwner, EGGLightTextureManagerRecord, EGGLightTextureManagerSlot, EGGLightTextureOutA, EGGLightTextureOutB, EGGLightTextureOutC, EGGLightTextureOutD, EGGLightTextureOwner, EGGLightTexturePublished, EGGLightTextureTable, EGGLightTextureUnk30, EGGModelExManager, EGGModelExObject, EGGModelExPlayer, EGGModelExSelected, EGGModelExTarget, EGGOrthoDataHolder, EGGOrthoDataRecord, EGGOutput, EGGPostEffectBaseMode, EGGPostEffectBaseSrc, EGGPostEffectBlurBase, EGGPostEffectBlurRecord, EGGPostEffectBlurSizes, EGGPostEffectMaskDOFPane, EGGSource, EGGState, EGGUnitHeapHeap, EGGVideoMode, EGGVideoSlot, EGGViewportParam1, EGGViewportRecord, EGGXfbCurrent, EGGXfbManagerCurrent, EGGXfbManagerHead, EGGXfbManagerList, EGGXfbManagerNext, EGGXfbManagerNode, EGGXfbManagerPending, EGGXfbManagerTail, EGGXfbRecord, MTextureCObject, Nw4rLytAlphaCompareSrc, Nw4rLytAnimResourceChild, Nw4rLytAnimResourceEntry, Nw4rLytAnimResourceHead, Nw4rLytAnimResourceHeader, Nw4rLytAnimResourceNode, Nw4rLytAnimResourceSection, Nw4rLytAnimTransformUnkC, Nw4rLytArcResourceAccessorHead, Nw4rLytArcResourceAccessorNode, Nw4rLytBlendModeSrc, Nw4rLytChanCtrlSrc, Nw4rLytDetailAnimPaneTreeData, Nw4rLytDetailAnimPaneTreeEntry, Nw4rLytDetailAnimPaneTreeRecord, Nw4rLytDetailAnimPaneTreeSection, Nw4rLytDetailAnimPaneTreeSlot, Nw4rLytDetailTexCoordAryAt, Nw4rLytIndirectStageSrc, Nw4rLytMaterialCopyFrom, Nw4rLytMaterialData, Nw4rLytMaterialEntry, Nw4rLytMaterialRecord, Nw4rLytMaterialTarget, Nw4rLytResMaterialResourceNumWord, Nw4rLytTevSwapModeSrc, Nw4rLytTexCoordGenSrc, Nw4rLytTexMapDesc, Nw4rLytTexMapDescriptor, Nw4rLytTexMapFirst, Nw4rLytTexMapPair, Nw4rLytTexMapSecond, Nw4rLytTexSRTSrc, Nw4rLytWindowAnchor, Nw4rLytWindowBase, Nw4rLytWindowFace, Nw4rLytWindowFaces, Nw4rLytWindowTemplate, Nw4rMathVEC2Src, Nw4rSndDetailAxManagerActive, Nw4rSndDetailAxManagerBase, Nw4rSndDetailAxManagerCursor, Nw4rSndDetailAxManagerHead, Nw4rSndDetailAxManagerNode, Nw4rSndDetailAxVoiceAt, Nw4rSndDetailAxVoiceChild, Nw4rSndDetailAxVoiceChild2, Nw4rSndDetailAxVoiceCurrent, Nw4rSndDetailAxVoiceHandle, Nw4rSndDetailAxVoiceManagerManager, Nw4rSndDetailAxVoiceManagerNode, Nw4rSndDetailAxVoiceManagerRecord, Nw4rSndDetailAxVoiceManagerResult, Nw4rSndDetailAxVoiceNode, Nw4rSndDetailAxVoiceOther, Nw4rSndDetailAxVoiceOutConfig, Nw4rSndDetailAxVoiceOutHistory0, Nw4rSndDetailAxVoiceOutHistory1, Nw4rSndDetailAxVoiceParamBlockChild, Nw4rSndDetailAxVoiceParamBlockHandle, Nw4rSndDetailAxVoiceSource, Nw4rSndDetailAxVoiceSrc, Nw4rSndDetailAxfxImplWriter, Nw4rSndDetailBankDescriptor, Nw4rSndDetailBankFileReaderBase, Nw4rSndDetailBankFileReaderChild, Nw4rSndDetailBankFileReaderDescriptor, Nw4rSndDetailBankFileReaderEntry, Nw4rSndDetailBankFileReaderHeader, Nw4rSndDetailBankFileReaderNode, Nw4rSndDetailBankFileReaderOutHandle, Nw4rSndDetailBankFileReaderReader, Nw4rSndDetailBankFileReaderSrc, Nw4rSndDetailBankFileReaderTable, Nw4rSndDetailBasicPlayerWord, Nw4rSndDetailBasicSoundChannel, Nw4rSndDetailBasicSoundChild, Nw4rSndDetailBasicSoundOwner, Nw4rSndDetailBasicSoundRecord, Nw4rSndDetailBasicSoundSource, Nw4rSndDetailBasicSoundTarget, Nw4rSndDetailChannelManagerHead, Nw4rSndDetailChannelManagerNode, Nw4rSndDetailChannelManagerSentinel, Nw4rSndDetailDisposeCallbackManagerBackward, Nw4rSndDetailDisposeCallbackManagerCounter, Nw4rSndDetailDisposeCallbackManagerForward, Nw4rSndDetailDisposeCallbackManagerNode, Nw4rSndDetailEnvGeneratorSlot, Nw4rSndDetailExternalSoundPlayerBest, Nw4rSndDetailExternalSoundPlayerHead, Nw4rSndDetailExternalSoundPlayerList, Nw4rSndDetailExternalSoundPlayerNode, Nw4rSndDetailExternalSoundPlayerOwner, Nw4rSndDetailFrameHeapCursor, Nw4rSndDetailFrameHeapDescriptor, Nw4rSndDetailFrameHeapInner, Nw4rSndDetailFrameHeapLink, Nw4rSndDetailFrameHeapNode, Nw4rSndDetailMmlParserAt, Nw4rSndDetailMmlParserCursor, Nw4rSndDetailMmlParserEntry, Nw4rSndDetailMmlParserLengthOut, Nw4rSndDetailMmlParserP, Nw4rSndDetailPoolImplCursor, Nw4rSndDetailPoolImplLinkAddr, Nw4rSndDetailPoolImplList, Nw4rSndDetailPoolImplNode, Nw4rSndDvdSoundArchiveCursor, Nw4rSndDvdSoundArchiveReader, Nw4rSndFxChorusDpl2Manager, Nw4rSndFxChorusDpl2Owner, Nw4rSndFxChorusOwner, Nw4rSndFxDelayDpl2Manager, Nw4rSndFxDelayDpl2Owner, Nw4rSndFxDelayOwner, Nw4rSndFxReverbHiBlock, Nw4rSndFxReverbHiDpl2Block, Nw4rSndFxReverbHiDpl2Source, Nw4rSndFxReverbHiSource, Nw4rSndFxReverbStdBlock, Nw4rSndFxReverbStdDpl2Block, Nw4rSndFxReverbStdDpl2Singleton, Nw4rSndFxReverbStdDpl2Source, Nw4rSndFxReverbStdSource, Nw4rSndNandSoundArchiveCursor, Nw4rSndNandSoundArchiveNandFileStreamReader, Nw4rSndNandSoundArchiveP, Nw4rSndNandSoundArchiveReader, Nw4rSndNandSoundArchiveScan, Nw4rSndNandSoundArchiveSrc, Nw4rUtColorSrc};
 use crate::game::layouts::{ArcUnk80269270, ArcUnk80275630, ArcUnk802b3b00, ArcUnk802b5110, ArcUnk802b92e0, ArcUnk802b9680, ArcUnk802b9710, ArcUnk802b9b00, ArcUnk802b9e20, ArcUnk802bd290, ArcUnk802be210, ArcUnk802c3270, ArcUnk802c3980, ArcUnk802c50b0, ArcUnk802c5760, ArcUnk802c6170, ArcUnk802c66f0, ArcUnk802c6c70, ArcUnk802c8620, ArcUnk802c8d10, ArcUnk802c9810, ArcUnk802ca8e0, ArcUnk802cbd90, ArcUnk802ccab0, ArcUnk802ccfc0, ArcUnk802ce7a0, ArcUnk802cf760, ArcUnk802d01b0, ArcUnkCallDrawSlotF32x2D222, ArcUnkCallDrawSlotF32x4D222, ArcUnkCallDrawSlotU32F245, ArcUnkDrainRecordList102, ArcUnkReleaseStream102, ArcUnkReleaseVirtualF, ArcUnkStoreVoiceWord102, ArcUnkVcallCountA, ArcUnkVcallF32PairA, EGGAllocator, EGGAssertHeap, EGGAsyncDisplay, EGGBoundBox2f, EGGColorFader, EGGControllerRumbleMgr, EGGControllerRumbleUnit, EGGCoreController, EGGCoreControllerMgr, EGGCoreStatus, EGGCpuTexture, EGGDisplay, EGGDrawPathBase, EGGDrawPathDOF, EGGDrawPathShadowVolume, EGGDvdFile, EGGExpHeap, EGGFog, EGGFogManager, EGGFrmHeap, EGGFrustum, EGGGfxEngineConfiguration, EGGGraphicsFifo, EGGHeap, EGGIScnProc, EGGLightManager, EGGLightObject, EGGLightTexture, EGGLightTextureManager, EGGLookAtCamera, EGGMatrix34f, EGGModelEx, EGGOrthoData, EGGPerspectiveData, EGGPostEffectBase, EGGPostEffectBlur, EGGPostEffectMask, EGGPostEffectMaskDOF, EGGStreamDecompLZ, EGGStreamDecompSZS, EGGTBufferEGGCoreController, EGGUnitHeap, EGGViewport, Nw4rLytAlphaCompare, Nw4rLytAnimResource, Nw4rLytAnimTransform, Nw4rLytAnimTransformBasic, Nw4rLytArcResourceAccessor, Nw4rLytBlendMode, Nw4rLytBounding, Nw4rLytDetailAnimPaneTree, Nw4rLytDetailTexCoordAry, Nw4rLytDrawInfo, Nw4rLytIndirectStage, Nw4rLytMaterial, Nw4rLytResTexMap, Nw4rLytResourceAccessor, Nw4rLytTexMap, Nw4rMathVEC2, Nw4rSndDetailAxManager, Nw4rSndDetailAxVoice, Nw4rSndDetailAxVoiceManager, Nw4rSndDetailAxVoiceParamBlock, Nw4rSndDetailAxfxImpl, Nw4rSndDetailBank, Nw4rSndDetailBankFileReader, Nw4rSndDetailBasicPlayer, Nw4rSndDetailBasicSound, Nw4rSndDetailChannel, Nw4rSndDetailChannelManager, Nw4rSndDetailEnvGenerator, Nw4rSndDetailExternalSoundPlayer, Nw4rSndDetailFrameHeap, Nw4rSndDetailLfo, Nw4rSndDetailLfoParam, Nw4rSndDetailMmlSeqTrack, Nw4rSndDetailPlayerHeap, Nw4rSndDetailPlayerParamSet, Nw4rSndDvdSoundArchive, Nw4rSndFxChorus, Nw4rSndFxChorusDpl2, Nw4rSndFxDelay, Nw4rSndFxDelayDpl2, Nw4rSndFxReverbHi, Nw4rSndFxReverbHiDpl2, Nw4rSndFxReverbStd, Nw4rSndFxReverbStdDpl2, Nw4rSndMemorySoundArchive, Nw4rSndNandSoundArchive, Nw4rUtLinkListNw4rLytAnimationLink0};
 use crate::engine::startup::SDA_BASE;
@@ -5208,7 +5209,7 @@ pub unsafe fn nw4r_snd_detail_dispose_callback_manager_dispose(_cache: usize, st
             break;
         }
         let next = Nw4rSndDetailDisposeCallbackManagerNode::at(node as usize).unk_0() as usize;
-        let slot = platform::read_u32(Nw4rSndDetailDisposeCallbackManagerNode::at(node as usize).unk_8() as usize + 0x0C);
+        let slot = Nw4rSndDetailDisposeCallbackManagerNodeUnk8::at(Nw4rSndDetailDisposeCallbackManagerNode::at(node as usize).unk_8() as usize).unk_c();
         platform::call3(slot as usize, node as u32, start, start.wrapping_add(len));
         node = next;
     }
@@ -5270,7 +5271,7 @@ pub unsafe fn nw4r_snd_detail_dispose_callback_manager_dispose_wave(_cache: usiz
             break;
         }
         let next = Nw4rSndDetailDisposeCallbackManagerNode::at(node as usize).unk_0() as usize;
-        let slot = platform::read_u32(Nw4rSndDetailDisposeCallbackManagerNode::at(node as usize).unk_8() as usize + 0x10);
+        let slot = Nw4rSndDetailDisposeCallbackManagerNodeUnk8::at(Nw4rSndDetailDisposeCallbackManagerNode::at(node as usize).unk_8() as usize).unk_10();
         platform::call3(slot as usize, node as u32, start, start.wrapping_add(len));
         node = next;
     }
@@ -6950,11 +6951,11 @@ pub unsafe fn egg_configuration_data_init_memory(root: usize) {
     let mem1_size = EGGConfigurationDataRoot::at(root).unk_8().wrapping_sub(mem1_base);
     let mem1_heap = platform::in_frame(0x802B_9360, || egg_exp_heap_create(mem1_base as usize, mem1_size, 0));
     EGGConfigurationDataRoot::at(root).set_unk_18(mem1_heap);
-    platform::write_u32(mem1_heap as usize + 0x34, STR_EGGROOT_MEM1 as u32);
+    EGGConfigurationDataMem1Heap::at(mem1_heap as usize).set_unk_34(STR_EGGROOT_MEM1 as u32);
 
     let mem2_heap = platform::in_frame(0x802B_9360, || egg_exp_heap_create(mem2_base as usize, mem2_size, 0));
     EGGConfigurationDataRoot::at(root).set_unk_1c(mem2_heap);
-    platform::write_u32(mem2_heap as usize + 0x34, STR_EGGROOT_MEM2 as u32);
+    EGGConfigurationDataMem2Heap::at(mem2_heap as usize).set_unk_34(STR_EGGROOT_MEM2 as u32);
 
     if debug_size == 0 {
         EGGConfigurationDataRoot::at(root).set_unk_20(0);
@@ -6962,13 +6963,13 @@ pub unsafe fn egg_configuration_data_init_memory(root: usize) {
         let debug_base = mem2_base.wrapping_add(mem2_size);
         let debug_heap = platform::in_frame(0x802B_9360, || egg_exp_heap_create(debug_base as usize, debug_size, 0));
         EGGConfigurationDataRoot::at(root).set_unk_20(debug_heap);
-        platform::write_u32(debug_heap as usize + 0x34, STR_EGGROOT_DEBUG as u32);
+        EGGConfigurationDataDebugHeap::at(debug_heap as usize).set_unk_34(STR_EGGROOT_DEBUG as u32);
     }
 
     let parent = EGGConfigurationDataRoot::at(root).unk_34();
     let system_heap = platform::in_frame(0x802B_9430, || egg_exp_heap_create_802b9430(parent, mem1_heap as usize, 0));
     EGGConfigurationDataRoot::at(root).set_unk_24(system_heap);
-    platform::write_u32(system_heap as usize + 0x34, STR_EGGROOT_SYSTEM as u32);
+    EGGConfigurationDataSystemHeap::at(system_heap as usize).set_unk_34(STR_EGGROOT_SYSTEM as u32);
     arc_heap_exchange_current(system_heap as usize);
 }
 
@@ -17926,7 +17927,7 @@ pub unsafe fn egg_xfb_manager_set_next_frame_buffer(list: usize) {
     let pending = EGGXfbManagerList::at(list).unk_8();
     if pending == 0 {
         if EGGXfbManagerList::at(list).unk_c() == 1 && EGGXfbManagerList::at(list).unk_0() != 0 {
-            platform::write_u32(EGGXfbManagerList::at(list).unk_0() as usize + 0x08, 0);
+            EGGXfbManagerListUnk0::at(EGGXfbManagerList::at(list).unk_0() as usize).set_unk_8(0);
             EGGXfbManagerList::at(list).set_unk_4(EGGXfbManagerList::at(list).unk_0());
         }
         return;
@@ -17951,7 +17952,7 @@ pub unsafe fn egg_xfb_manager_set_next_frame_buffer(list: usize) {
         }
         EGGXfbManagerList::at(list).set_unk_8(0);
     } else {
-        platform::write_u32(EGGXfbManagerList::at(list).unk_0() as usize + 0x08, 0);
+        EGGXfbManagerListUnk0::at(EGGXfbManagerList::at(list).unk_0() as usize).set_unk_8(0);
         if EGGXfbManagerList::at(list).unk_4() == 0 {
             EGGXfbManagerList::at(list).set_unk_4(EGGXfbManagerList::at(list).unk_0());
         }
@@ -19162,8 +19163,8 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_read_inst_info(this: usize, out: 
     if node == 0 {
         return 0;
     }
-    let value = platform::read_u32(node);
-    let kind = platform::read_u8(node + 9);
+    let value = platform::read_u32(node + Nw4rSndDetailBankFileReaderNode::OFFSET_UNK_0);
+    let kind = Nw4rSndDetailBankFileReaderNode::at(node).unk_9();
     if kind == 0 {
         if (value as i32) < 0 {
             return 0;
@@ -19185,22 +19186,22 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_read_inst_info(this: usize, out: 
     } else {
         return 0;
     }
-    platform::write_u8(out + 0x08, platform::read_u8(node + 4));
-    platform::write_u8(out + 0x09, platform::read_u8(node + 8));
-    platform::write_u8(out + 0x0A, platform::read_u8(node + 5));
-    platform::write_u8(out + 0x0B, platform::read_u8(node + 6));
-    platform::write_u8(out + 0x0C, platform::read_u8(node + 7));
-    platform::write_u8(out + 0x15, platform::read_u8(node + 0x0C));
-    platform::write_u8(out + 0x16, platform::read_u8(node + 0x0E));
+    platform::write_u8(out + 0x08, platform::read_u8(node + Nw4rSndDetailBankFileReaderNode::OFFSET_UNK_4));
+    platform::write_u8(out + 0x09, Nw4rSndDetailBankFileReaderNode::at(node).unk_8());
+    platform::write_u8(out + 0x0A, platform::read_u8(node + Nw4rSndDetailBankFileReaderNode::OFFSET_UNK_4 + 0x1));
+    platform::write_u8(out + 0x0B, platform::read_u8(node + Nw4rSndDetailBankFileReaderNode::OFFSET_UNK_4 + 0x2));
+    platform::write_u8(out + 0x0C, platform::read_u8(node + Nw4rSndDetailBankFileReaderNode::OFFSET_UNK_4 + 0x3));
+    platform::write_u8(out + 0x15, Nw4rSndDetailBankFileReaderNode::at(node).unk_c());
+    platform::write_u8(out + 0x16, Nw4rSndDetailBankFileReaderNode::at(node).unk_e());
     let child = Nw4rSndDetailBankFileReader::at(this).unk_0() as usize;
     if Nw4rSndDetailBankFileReaderChild::at(child).unk_6() < 0x101 {
         platform::write_u8(out + 0x17, 0x7F);
         platform::write_u32(out + 0x18, platform::read_u32(SDA2_BASE - 0x4848));
     } else {
-        platform::write_u8(out + 0x17, platform::read_u8(node + 0x0D));
-        platform::write_u32(out + 0x18, platform::read_u32(node + 0x10));
+        platform::write_u8(out + 0x17, Nw4rSndDetailBankFileReaderNode::at(node).unk_d());
+        platform::write_u32(out + 0x18, Nw4rSndDetailBankFileReaderNode::at(node).unk_10());
     }
-    let flag = platform::read_u8(node + 10);
+    let flag = Nw4rSndDetailBankFileReaderNode::at(node).unk_a();
     if flag == 0 {
         platform::write_u32(out + 0x10, 0);
     } else if flag == 1 {
@@ -19208,7 +19209,7 @@ pub unsafe fn nw4r_snd_detail_bank_file_reader_read_inst_info(this: usize, out: 
     } else {
         return 0;
     }
-    platform::write_u8(out + 0x14, platform::read_u8(node + 0x0B));
+    platform::write_u8(out + 0x14, Nw4rSndDetailBankFileReaderNode::at(node).unk_b());
     1
 }
 
@@ -26748,7 +26749,7 @@ pub unsafe fn nw4r_snd_detail_ax_voice_manager_acquire_ax_voice(this: usize, poo
             platform::write_u8(G_80265100_READY, 1);
         }
         let inner = call0_u32(IRQ_DISABLE);
-        let handle = platform::read_u32(record) as usize;
+        let handle = Nw4rSndDetailAxVoiceManagerRecord::at(record as usize).unk_0() as usize;
         if handle != 0 {
             platform::call1(FN_801A0300, handle as u32);
         }
@@ -26907,13 +26908,13 @@ pub unsafe fn nw4r_snd_detail_bank_note_on(this: usize, descriptor: usize) -> i3
     if target == 0 {
         return 0;
     }
-    platform::write_u32(target + 0xA8, Nw4rSndDetailBankDescriptor::at(descriptor).unk_4());
-    platform::write_u32(target + 0xAC, platform::read_u8(block_ptr + 0x15) as u32);
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_a8(Nw4rSndDetailBankDescriptor::at(descriptor).unk_4());
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_ac(platform::read_u8(block_ptr + 0x15) as u32);
     let time = platform::read_f32(SDA2_102_F32_4868);
     let pitch = ((Nw4rSndDetailBankDescriptor::at(descriptor).unk_8()) as i32 as f64 / time as f64) as f32;
     let amplitude = platform::read_u8(block_ptr + 0x17) as f32 / time;
-    platform::write_f32(target + 0x90, pitch * pitch * amplitude);
-    platform::write_u32(target + 0x9C, platform::read_u32(block_ptr + 0x18));
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_90(pitch * pitch * amplitude);
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_9c(platform::read_u32(block_ptr + 0x18));
     nw4r_snd_detail_env_generator_set_attack(target, platform::read_u8(block_ptr + 8) as i32);
     nw4r_snd_detail_env_generator_set_hold(target, platform::read_u8(block_ptr + 9) as i32);
     nw4r_snd_detail_env_generator_set_decay(target, platform::read_u8(block_ptr + 10) as i32);
@@ -26924,18 +26925,18 @@ pub unsafe fn nw4r_snd_detail_bank_note_on(this: usize, descriptor: usize) -> i3
     // observed 0x80265638/0x8026564C: `lwz r0,0x10(r30)` + `xoris 0x8000` + the
     // 2^52 bias, i.e. a signed int -> float conversion.
     let second = (Nw4rSndDetailBankDescriptor::at(descriptor).unk_10() as i32) as f32 / divisor;
-    platform::write_f32(target + 0x94, first + second);
-    platform::write_u32(target + 0x98, platform::read_u32(SDA2_102_F32_4860));
-    platform::write_u32(target + 0xBC, platform::read_u8(block_ptr + 0x14) as u32);
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_94(first + second);
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_98(platform::read_u32(SDA2_102_F32_4860));
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_bc(platform::read_u8(block_ptr + 0x14) as u32);
     let leading = if platform::read_u32(block_ptr + 0x10).wrapping_sub(1) == 0 {
         1
     } else {
         0
     };
-    platform::write_u8(target + 0x3A, leading);
+    Nw4rSndDetailBankTarget::at(target as usize).set_unk_3a(leading);
     if platform::read_u32(block_ptr) == 2 {
-        platform::write_u32(target + 0xC8, platform::read_u32(block_ptr + 4));
-        platform::write_u32(target + 0xCC, handle[0]);
+        Nw4rSndDetailBankTarget::at(target as usize).set_unk_c8(platform::read_u32(block_ptr + 4));
+        Nw4rSndDetailBankTarget::at(target as usize).set_unk_cc(handle[0]);
     }
     platform::in_frame(0x8026_8620, || nw4r_snd_detail_channel_start(
         target,
@@ -27536,18 +27537,18 @@ pub unsafe fn nw4r_snd_detail_channel_alloc_channel(a: u32, b: u32, c: u32, d: u
     if record != 0 {
         nw4r_snd_detail_env_generator_ctor(record);
         nw4r_snd_detail_lfo_param_init(record + 0x1C);
-        platform::write_u32(record + 0x2C, 0);
-        platform::write_u32(record + 0x30, platform::read_u32(SDA2_102_F32_4818));
-        platform::write_u8(record + 0x35, 0);
-        platform::write_u8(record + 0x36, 0);
-        platform::write_u8(record + 0x37, 0);
-        platform::write_u8(record + 0xA0, 0);
-        platform::write_u8(record + 0xA1, 0);
-        platform::write_u16(record + 0xA2, 0);
-        platform::write_u16(record + 0xA4, 0);
-        platform::write_u32(record + 0xD0, 0);
-        platform::write_u32(record + 0xD8, 0);
-        platform::write_u32(record + 0xDC, 0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_2c(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_30(platform::read_u32(SDA2_102_F32_4818));
+        Nw4rSndDetailChannelRecord::at(record).set_unk_35(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_36(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_37(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_a0(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_a1(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_a2(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_a4(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_d0(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_d8(0);
+        Nw4rSndDetailChannelRecord::at(record).set_unk_dc(0);
     }
     // observed: both arms converge on the link at 0x80268B34; the
     // record == 0 return is only taken after it (0x80268B50).
@@ -27561,7 +27562,7 @@ pub unsafe fn nw4r_snd_detail_channel_alloc_channel(a: u32, b: u32, c: u32, d: u
     if record == 0 {
         return 0;
     }
-    platform::write_u8(record + 0x37, 1);
+    Nw4rSndDetailChannelRecord::at(record).set_unk_37(1);
     let sound = call0_u32(FN_80282EF0);
     let bound = platform::call6(
         FN_802830A0,
@@ -27582,7 +27583,7 @@ pub unsafe fn nw4r_snd_detail_channel_alloc_channel(a: u32, b: u32, c: u32, d: u
         platform::in_frame(0x8026_DB00, || nw4r_snd_detail_pool_impl_free_impl(STREAM_LIST_HEAD_80260000, record));
         return 0;
     }
-    platform::write_u32(record + 0xD0, bound as u32);
+    Nw4rSndDetailChannelRecord::at(record).set_unk_d0(bound as u32);
     platform::in_frame(0x8026_7E30, || nw4r_snd_detail_channel_init_param(record, d, e));
     record
 }
@@ -28776,7 +28777,7 @@ pub unsafe fn egg_core_controller_mgr_ctor(this: usize) -> usize {
             EGGCoreControllerMgrManager::at(manager).unk_1c() as usize,
             0,
         )) as usize;
-        platform::write_u32(object + 0x34, STRING_8034FF70_105 as u32);
+        EGGCoreControllerMgrObject::at(object as usize).set_unk_34(STRING_8034FF70_105 as u32);
         let block = nw_802b9210(0x1C) as usize;
         let mut handler = 0u32;
         if block != 0 {
@@ -28830,7 +28831,7 @@ pub unsafe fn egg_core_controller_mgr_ctor(this: usize) -> usize {
         }
         let table = EGGCoreControllerMgr::at(this).unk_1c() as usize;
         let object = platform::read_u32(table + slot as usize * 4) as usize;
-        platform::write_u32(object + 4, defaults[slot as usize]);
+        EGGCoreControllerMgrObject::at(object as usize).set_unk_4(defaults[slot as usize]);
         if slot >= (EGGCoreControllerMgr::at(this).unk_e28()) as i32 {
             virtual0_105(this + 0xE24, 0x18);
         }
@@ -30297,7 +30298,7 @@ pub unsafe fn egg_draw_path_base_create_scn_proc(panel: usize, arg: u32) {
         }
         index += 1;
     }
-    let first = platform::read_u32(EGGDrawPathBasePanel::at(panel).unk_8() as usize + 0x04) as usize;
+    let first = EGGDrawPathBasePanelUnk8::at(EGGDrawPathBasePanel::at(panel).unk_8() as usize).unk_4() as usize;
     vcall_state_a(first, 5, 0);
     platform::call2(FN_80257720_A, first as u32, 4);
     platform::call2(FN_802576A0_A, first as u32, 1);
@@ -37782,13 +37783,13 @@ pub unsafe fn egg_g3_d_utility_set_up_light_set(table: usize, holder: usize, sta
                     crate::runtime::os::nw4r_g3d_light_set_select_light_obj(
                         row.as_mut_ptr() as usize,
                         low,
-                        platform::read_u32(entry + 0x10) as i32,
+                        EGGG3DUtilityEntry::at(entry as usize).unk_10() as i32,
                     );
-                    if (platform::read_u32(entry + 0x1c) & 8) != 0 {
+                    if (EGGG3DUtilityEntry::at(entry as usize).unk_1c() & 8) != 0 {
                         crate::runtime::os::nw4r_g3d_light_set_select_light_obj(
                             row.as_mut_ptr() as usize,
                             high,
-                            platform::read_u32(entry + 0x14) as i32,
+                            EGGG3DUtilityEntry::at(entry as usize).unk_14() as i32,
                         );
                         high = high.wrapping_sub(1);
                     }
@@ -37812,7 +37813,7 @@ pub unsafe fn egg_g3_d_utility_set_up_light_set(table: usize, holder: usize, sta
                 ));
                 crate::runtime::os::nw4r_g3d_light_set_select_amb_light_obj(
                     row.as_mut_ptr() as usize,
-                    platform::read_u32(entry + 0x10) as i32,
+                    EGGG3DUtilityEntry::at(entry as usize).unk_10() as i32,
                 );
             }
         }
@@ -58432,8 +58433,8 @@ pub unsafe fn fn_802d98b0(pool: usize, payload: usize) {
     let block = payload.wrapping_sub(0x20);
 
     // Unlink from the in-use list headed at pool + 0x2C.
-    let previous = platform::read_u32(block);
-    let next = platform::read_u32(block + 0x04);
+    let previous = ArcUnk802d01b0Block::at(block as usize).unk_0();
+    let next = ArcUnk802d01b0Block::at(block as usize).unk_4();
     if previous == 0 {
         ArcUnk802d01b0Pool::at(pool).set_unk_2c(next);
     } else {
@@ -58443,10 +58444,10 @@ pub unsafe fn fn_802d98b0(pool: usize, payload: usize) {
         ArcUnk802d01b0Next::at(next as usize).set_unk_0(previous);
     }
 
-    let previous_block = platform::read_u32(block + 0x08);
+    let previous_block = ArcUnk802d01b0Block::at(block as usize).unk_8();
     let previous_free =
         previous_block != 0 && ArcUnk802d01b0PreviousBlock::at(previous_block as usize).unk_14() == 0;
-    let next_block = platform::read_u32(block + 0x0C);
+    let next_block = ArcUnk802d01b0Block::at(block as usize).unk_c();
     let next_free = next_block != 0 && ArcUnk802d01b0NextBlock::at(next_block as usize).unk_14() == 0;
 
     if previous_free {
@@ -58467,7 +58468,7 @@ pub unsafe fn fn_802d98b0(pool: usize, payload: usize) {
             // observed 0x802D9974..0x802D9980: the two `add` operations sum
             // next + block + previous and add the two vanished headers.
             let size = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_10()
-                .wrapping_add(platform::read_u32(block + 0x10))
+                .wrapping_add(ArcUnk802d01b0Block::at(block as usize).unk_10())
                 .wrapping_add(ArcUnk802d01b0PreviousBlock::at(previous_block as usize).unk_10())
                 .wrapping_add(0x40);
             ArcUnk802d01b0PreviousBlock::at(previous_block as usize).set_unk_10(size);
@@ -58477,11 +58478,11 @@ pub unsafe fn fn_802d98b0(pool: usize, payload: usize) {
                 ArcUnk802d01b0Successor::at(successor as usize).set_unk_8(previous_block as u32);
             }
         } else {
-            let size = platform::read_u32(block + 0x10)
+            let size = ArcUnk802d01b0Block::at(block as usize).unk_10()
                 .wrapping_add(ArcUnk802d01b0PreviousBlock::at(previous_block as usize).unk_10())
                 .wrapping_add(0x20);
             ArcUnk802d01b0PreviousBlock::at(previous_block as usize).set_unk_10(size);
-            let successor = platform::read_u32(block + 0x0C);
+            let successor = ArcUnk802d01b0Block::at(block as usize).unk_c();
             ArcUnk802d01b0PreviousBlock::at(previous_block as usize).set_unk_c(successor);
             if successor != 0 {
                 ArcUnk802d01b0Successor::at(successor as usize).set_unk_8(previous_block as u32);
@@ -58501,15 +58502,15 @@ pub unsafe fn fn_802d98b0(pool: usize, payload: usize) {
         if next_next != 0 {
             ArcUnk802d01b0NextNext::at(next_next as usize).set_unk_0(next_previous);
         }
-        platform::write_u32(block, ArcUnk802d01b0NextBlock::at(next_block as usize).unk_0());
+        ArcUnk802d01b0Block::at(block as usize).set_unk_0(ArcUnk802d01b0NextBlock::at(next_block as usize).unk_0());
         let size = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_10()
-            .wrapping_add(platform::read_u32(block + 0x10))
+            .wrapping_add(ArcUnk802d01b0Block::at(block as usize).unk_10())
             .wrapping_add(0x20);
-        platform::write_u32(block + 0x04, ArcUnk802d01b0NextBlock::at(next_block as usize).unk_4());
-        platform::write_u8(block + 0x14, 0);
-        platform::write_u32(block + 0x10, size);
+        ArcUnk802d01b0Block::at(block as usize).set_unk_4(ArcUnk802d01b0NextBlock::at(next_block as usize).unk_4());
+        ArcUnk802d01b0Block::at(block as usize).set_unk_14(0);
+        ArcUnk802d01b0Block::at(block as usize).set_unk_10(size);
         let successor = ArcUnk802d01b0NextBlock::at(next_block as usize).unk_c();
-        platform::write_u32(block + 0x0C, successor);
+        ArcUnk802d01b0Block::at(block as usize).set_unk_c(successor);
         if successor != 0 {
             // observed 0x802D9A40: literal zero, unlike the two merge arms.
             ArcUnk802d01b0Successor::at(successor as usize).set_unk_8(0);
@@ -58520,9 +58521,9 @@ pub unsafe fn fn_802d98b0(pool: usize, payload: usize) {
         if head != 0 {
             ArcUnk802d01b0Head::at(head as usize).set_unk_0(block as u32);
         }
-        platform::write_u32(block + 0x04, head);
-        platform::write_u32(block, 0);
-        platform::write_u8(block + 0x14, 0);
+        ArcUnk802d01b0Block::at(block as usize).set_unk_4(head);
+        ArcUnk802d01b0Block::at(block as usize).set_unk_0(0);
+        ArcUnk802d01b0Block::at(block as usize).set_unk_14(0);
         ArcUnk802d01b0Pool::at(pool).set_unk_30(block as u32);
     }
 }
@@ -60926,7 +60927,7 @@ pub unsafe fn fn_802db210(
     let flags = ArcUnk802d01b0Base::at(base as usize).unk_4();
 
     if flags & 0x0000_0001 != 0 {
-        platform::write_u16(node + 0xe0, crate::runtime::cpp::egg_ex_effect_param_get_life(manager));
+        ArcUnk802d01b0Node::at(node as usize).set_unk_e0(crate::runtime::cpp::egg_ex_effect_param_get_life(manager));
     }
 
     if flags & 0x0000_2000 != 0 {
@@ -60952,26 +60953,26 @@ pub unsafe fn fn_802db210(
     }
 
     if flags & 0x0000_8000 != 0 {
-        platform::write_u8(node + 0x23, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 0, 0));
-        platform::write_u8(node + 0x27, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 1, 0));
+        ArcUnk802d01b0Node::at(node as usize).set_unk_23(crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 0, 0));
+        ArcUnk802d01b0Node::at(node as usize).set_unk_27(crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 1, 0));
     }
 
     if flags & 0x0001_0000 != 0 {
-        platform::write_u8(node + 0x2b, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 0, 1));
-        platform::write_u8(node + 0x2f, crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 1, 1));
+        ArcUnk802d01b0Node::at(node as usize).set_unk_2b(crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 0, 1));
+        ArcUnk802d01b0Node::at(node as usize).set_unk_2f(crate::runtime::cpp::egg_ex_effect_param_get_register_alpha(manager, 1, 1));
     }
 
     if flags & 0x0002_0000 != 0 {
         let source = crate::runtime::cpp::egg_ex_effect_param_get_default_particle_size(manager) as usize;
-        platform::write_f32(node + 0x30, ArcUnk802d01b0Source::at(source).unk_0());
-        platform::write_f32(node + 0x34, ArcUnk802d01b0Source::at(source).unk_4());
+        ArcUnk802d01b0Node::at(node as usize).set_unk_30(ArcUnk802d01b0Source::at(source).unk_0());
+        ArcUnk802d01b0Node::at(node as usize).set_unk_34(ArcUnk802d01b0Source::at(source).unk_4());
     }
 
     if flags & 0x0008_0000 != 0 {
         let source = crate::runtime::cpp::egg_ex_effect_param_get_default_particle_rotate(manager) as usize;
-        platform::write_f32(node + 0x40, ArcUnk802d01b0Source::at(source).unk_0());
-        platform::write_f32(node + 0x44, ArcUnk802d01b0Source::at(source).unk_4());
-        platform::write_f32(node + 0x48, ArcUnk802d01b0Source::at(source).unk_8());
+        ArcUnk802d01b0Node::at(node as usize).set_unk_40(ArcUnk802d01b0Source::at(source).unk_0());
+        ArcUnk802d01b0Node::at(node as usize).set_unk_44(ArcUnk802d01b0Source::at(source).unk_4());
+        ArcUnk802d01b0Node::at(node as usize).set_unk_48(ArcUnk802d01b0Source::at(source).unk_8());
     }
 
     node as u32
@@ -61099,15 +61100,15 @@ pub unsafe fn fn_802db590(this: usize, source: usize) {
 
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0004_0000 != 0 {
             let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_scale(manager) as usize;
-            ArcUnk802d01b0::at(this).set_unk_58(platform::read_f32(values));
-            ArcUnk802d01b0::at(this).set_unk_5c(platform::read_f32(values + 0x04));
+            ArcUnk802d01b0::at(this).set_unk_58(ArcUnk802d01b0Values::at(values).unk_0());
+            ArcUnk802d01b0::at(this).set_unk_5c(ArcUnk802d01b0Values::at(values).unk_4());
         }
 
         if ArcUnk802d01b0Base::at(base as usize).unk_4() & 0x0010_0000 != 0 {
             let values = crate::runtime::cpp::egg_ex_effect_param_get_particle_rotate(manager) as usize;
-            ArcUnk802d01b0::at(this).set_unk_60(platform::read_f32(values));
-            ArcUnk802d01b0::at(this).set_unk_64(platform::read_f32(values + 0x04));
-            ArcUnk802d01b0::at(this).set_unk_68(platform::read_f32(values + 0x08));
+            ArcUnk802d01b0::at(this).set_unk_60(ArcUnk802d01b0Values::at(values).unk_0());
+            ArcUnk802d01b0::at(this).set_unk_64(ArcUnk802d01b0Values::at(values).unk_4());
+            ArcUnk802d01b0::at(this).set_unk_68(ArcUnk802d01b0Values::at(values).unk_8());
         }
     }
 
@@ -61242,7 +61243,7 @@ pub unsafe fn fn_802db910(this: usize, values: usize) {
     if ArcUnk802d01b0::at(this).unk_8() != 2 {
         return;
     }
-    platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_20, platform::read_u16(values));
+    platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_20, platform::read_u16(values + ArcUnk802d01b0Values::OFFSET_UNK_0));
     let mut i = 0usize;
     while i < 8 {
         platform::write_u8(this + 0x22 + i, platform::read_u8(values + 2 + i));
