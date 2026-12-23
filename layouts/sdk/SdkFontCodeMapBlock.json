@@ -1,0 +1,28 @@
+{
+  "name": "SdkFontCodeMapBlock",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 4,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_4",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

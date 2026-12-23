@@ -5,7 +5,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorState, DBaseActor, DaPlBase, DaWireRemocon, FBase, SWireRemoconSlotS};
+use crate::game::layouts::{DActor, DActorState, DBaseActor, DaPlBase, DaWireRemocon, FBase, SFStateMgrRef, SWireRemoconSlotS};
 use crate::game::bases::*;
 
 
@@ -344,7 +344,7 @@ pub unsafe fn wire_remocon_init_actor(actor: usize) -> u32 {
     wire_remocon.set_unk_43c(1);
 
     let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
-    let slot = platform::read_u32(state as usize + 0x18);
+    let slot = SFStateMgrRef::at(state as usize).unk_18();
     abi_call2!(slot as usize, actor + DActorState::OFFSET_STATE_MGR, crate::platform::rel(0x8083_2280u32));
     1
 }
@@ -374,7 +374,7 @@ pub unsafe fn wire_remocon_init_actor(actor: usize) -> u32 {
 /// high - the virtual slot and all three teardown calls are explicit.
 pub unsafe fn remo_kanaami_release(actor: usize) -> u32 {
     let state = platform::read_u32(actor + DActorState::OFFSET_STATE_MGR);
-    let slot = platform::read_u32(state as usize + 0x10);
+    let slot = SFStateMgrRef::at(state as usize).unk_10();
     abi_call1!(slot as usize, actor + DActorState::OFFSET_STATE_MGR);
     crate::platform::in_frame(crate::platform::rel(0x8075_6E90u32), || wire_remocon_update_rider_anim(actor));
     abi_call1!(0x8007_FDA0, actor + DaWireRemocon::OFFSET_UNK_524);

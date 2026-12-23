@@ -22,3 +22,21 @@ Files: `src/runtime/bt.rs`, `cpp.rs`, `link.rs`, `init.rs`, `ids.rs`. Earlier ba
   sampled. Addresses, widths and order were compared per function with the source from before (no
   differences), so a wrong choice gives a wrong view name, not a changed access. Signedness is what
   the Rust already had.
+
+## Variable-plus-offset pass
+
+`rawkinds.py`'s "variable + offset" accesses in these files and `src/stage`, `src/game/stage.rs`
+are on views except 30 function-and-pointer pairs:
+
+- stack locals used as records (`bc.rs` break-block records, `le16`'s scratch block in
+  `process_l2cap_cmd`, the frame and rectangle buffers in `bt.rs` and `cpp.rs`);
+- HCI, L2CAP and SDP packet bytes read one at a time (`btu_hcif_*`, `l2cap_link_chk_pkt_*`,
+  `l2c_rcv_acl_data`, `sdp_server_handle_client_req`, `bta_hh_tod_spt`,
+  `btm_return_link_keys_evt`);
+- virtual-table slots (`nw4r_ut_char_writer_*`, `actor_defeat_step`);
+- matrices and arrays (`egg_screen_calc_matrix_for_draw_quad`, `egg_exp_audio_mgr_initialize`,
+  `actor_death_spin_submit_draws`, `sdpu_sort_attr_list`, `bg_unit_tile_probe`);
+- `nw4r_ut_font_get_char_strm_reader`'s source words, which no name explains.
+
+New view names come from the function's symbol name; only `SdkBinaryFileHeader`'s two fields are
+named beyond offsets.

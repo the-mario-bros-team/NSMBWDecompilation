@@ -1,0 +1,56 @@
+{
+  "name": "SdkResFontInfo",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_c",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 14,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_e",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_10",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 18,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_12",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 30,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_1e",
+      "evidence": "accessed as u16 in bt.rs"
+    },
+    {
+      "offset": 32,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_20",
+      "evidence": "accessed as u16 in bt.rs"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "SdkHbmSoundSecond",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 252,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_fc",
+      "evidence": "accessed as u32 in cpp.rs"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4",
+      "evidence": "indexed u32 array in cpp.rs"
+    }
+  ]
+}

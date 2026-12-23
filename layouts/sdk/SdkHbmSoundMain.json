@@ -1,0 +1,14 @@
+{
+  "name": "SdkHbmSoundMain",
+  "base": null,
+  "size": null,
+  "fields": [
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc",
+      "evidence": "accessed as u32 in cpp.rs"
+    }
+  ]
+}
