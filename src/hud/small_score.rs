@@ -160,6 +160,7 @@ mod from_hud {
     use crate::ui::hud::*;
     use crate::game::layouts::{DSmallScore};
     use crate::game::layouts::{LytPane};
+    use crate::game::layouts::{SmallScoreColor};
 
 
 // ===========================================================================
@@ -566,12 +567,13 @@ pub unsafe fn small_score_set_player100_color(this: usize, index: u32) {
     let owner = score.unk_1d8() as usize;
     // observed 0x80015454..0x80015464: `r3` is still `owner` at the `bctrl`.
     let record = platform::call1(vtable_method(owner, 0, 0x68), owner as u32) as usize;
+    let color_view = SmallScoreColor::at(record);
     let entry = DAT_80351ED0 + index as usize * 4;
 
-    platform::write_u16(record + 0x18, platform::read_u8(entry) as u16);
-    platform::write_u16(record + 0x1A, platform::read_u8(entry + 1) as u16);
-    platform::write_u16(record + 0x1C, platform::read_u8(entry + 2) as u16);
-    platform::write_u16(record + 0x1E, platform::read_u8(entry + 3) as u16);
+    color_view.set_unk_18(platform::read_u8(entry) as u16);
+    color_view.set_unk_1a(platform::read_u8(entry + 1) as u16);
+    color_view.set_unk_1c(platform::read_u8(entry + 2) as u16);
+    color_view.set_unk_1e(platform::read_u8(entry + 3) as u16);
 }
 
 /// Advances the coin-pop-up counter animation and selects the next digit

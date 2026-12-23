@@ -10,6 +10,7 @@ use crate::game::layouts::{DMiniGameWire};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{MiniGameIcon};
 use crate::game::layouts::{MiniGameCounter};
+use crate::game::layouts::{MiniGameColumn};
 
 
 /// Constructs a `dMiniGameCannon_c` screen in place.
@@ -1254,7 +1255,8 @@ pub unsafe fn fn_80620a00(this: usize) {
 
     for index in 0..7usize {
         let base = this + index * 4;
-        if platform::read_u32(base + 0x358) == 0 {
+        let column_view = MiniGameColumn::at(base);
+        if column_view.unk_358() == 0 {
             continue;
         }
 
@@ -1267,20 +1269,20 @@ pub unsafe fn fn_80620a00(this: usize) {
 
         let source = platform::read_u32(this + slot as usize * 4 + 0x248) as usize;
         let icon = MiniGameIcon::at(source);
-        let pane = platform::read_u32(base + 0x2CC) as usize;
+        let pane = column_view.unk_2cc() as usize;
 
         LytPane::at(pane as usize).translate().set_x(icon.unk_90());
         LytPane::at(pane as usize).translate().set_y(icon.unk_a0());
         LytPane::at(pane as usize).translate().set_z(zero);
         platform::write_u8(
-            platform::read_u32(base + 0x30C) as usize + 0xB8,
+            column_view.unk_30c() as usize + 0xB8,
             icon.unk_b9(),
         );
 
         LytPane::at(pane as usize).scale().set_x(icon.unk_90());
         LytPane::at(pane as usize).scale().set_y(icon.unk_98());
         platform::write_u8(
-            platform::read_u32(base + 0x2E8) as usize + 0xB8,
+            column_view.unk_2e8() as usize + 0xB8,
             icon.unk_b9(),
         );
     }

@@ -55,6 +55,7 @@ pub use from_worldmap::*;
 mod from_worldmap {
     use crate::game::worldmap::*;
     use crate::game::layouts::{DWarningManager};
+    use crate::game::layouts::{WarningPane};
 
 
 /// Clears the global byte at `r13 - 0x53A4`.
@@ -273,7 +274,8 @@ pub unsafe fn warning_manager_low_battery_check(object: usize) {
             }
             let table = platform::read_u32(SDA_5658_ARRAY) as usize;
             let record = platform::read_u32(table + slot * 4 + 4) as usize;
-            let id = platform::read_i32(record + 0x50);
+            let pane_view = WarningPane::at(record);
+            let id = pane_view.unk_50();
             if id < 0 {
                 abort = true;
                 break;
@@ -336,7 +338,8 @@ pub unsafe fn warning_manager_nunchuk_disp_setup(object: usize, index: u32) {
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
         let record = platform::read_u32(table + slot * 4 + 4) as usize;
-        let entry = platform::read_i32(record + 4) as usize;
+        let pane_view = WarningPane::at(record);
+        let entry = pane_view.unk_4() as usize;
         platform::call1(
             FUN_802BC9C0,
             platform::read_u32(G_80377C88_SLOT_TABLE + entry * 4),
@@ -383,7 +386,8 @@ pub unsafe fn warning_manager_yo_ko_disp_setup(object: usize, index: u32) {
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
         let record = platform::read_u32(table + slot * 4 + 4) as usize;
-        let entry = platform::read_i32(record + 4) as usize;
+        let pane_view = WarningPane::at(record);
+        let entry = pane_view.unk_4() as usize;
         platform::call1(
             FUN_802BC9C0,
             platform::read_u32(G_80377C88_SLOT_TABLE + entry * 4),
@@ -429,7 +433,8 @@ pub unsafe fn warning_manager_other_disp_setup(object: usize, index: u32) {
     let table = platform::read_u32(SDA_5658_ARRAY) as usize;
     for slot in 0..4usize {
         let record = platform::read_u32(table + slot * 4 + 4) as usize;
-        let entry = platform::read_i32(record + 4) as usize;
+        let pane_view = WarningPane::at(record);
+        let entry = pane_view.unk_4() as usize;
         platform::call1(
             FUN_802BC9C0,
             platform::read_u32(G_80377C88_SLOT_TABLE + entry * 4),

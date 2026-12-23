@@ -12,6 +12,7 @@ mod from_bases {
     use crate::game::bases::*;
     use crate::game::layouts::{DCharacterChangeSelectBase, FBase, LytPane};
     use crate::game::layouts::{CharacterSelectContents, CharacterSelectModel, CharacterSelectPreview};
+    use crate::game::layouts::{CharacterSelectPositions};
 
 
 /// Constructs the character-change select screen object.
@@ -1281,9 +1282,10 @@ pub unsafe fn character_change_select_base_initialize_state_exit_anime_end_for_p
     let preview = character_change_select_base.unk_2d4() as i32;
     let owner = character_change_select_base.unk_2dc() as i32;
     let record = elem(screen, owner, 0x0C);
-    let position_x = platform::read_u32(record + 0x2A4);
-    let position_y = platform::read_u32(record + 0x2A8);
-    let position_z = platform::read_u32(record + 0x2AC);
+    let positions_view = CharacterSelectPositions::at(record);
+    let position_x = positions_view.unk_2a4();
+    let position_y = positions_view.unk_2a8();
+    let position_z = positions_view.unk_2ac();
 
     let player = ptr_at(elem(screen + 0x80, preview, 4));
     let model_view = CharacterSelectModel::at(player);
@@ -2148,6 +2150,7 @@ mod from_player {
     use crate::game::player::*;
     use crate::game::layouts::{DCharacterChangeSelectBase};
     use crate::game::layouts::{CharacterSelectModel};
+    use crate::game::layouts::{CharacterSelectPositions};
 
 
 // ---------------------------------------------------------------------------
@@ -2210,9 +2213,10 @@ pub unsafe fn character_change_select_base_execute_state_on_stage_anime_end_wait
 
         let block_offset = ((character_change_select_base.unk_2dc() as i32) as isize).wrapping_mul(0x0C);
         let block = (screen as isize).wrapping_add(block_offset) as usize;
-        let x = platform::read_u32(block + 0x2A4);
-        let y = platform::read_u32(block + 0x2A8);
-        let z = platform::read_u32(block + 0x2AC);
+        let positions_view = CharacterSelectPositions::at(block);
+        let x = positions_view.unk_2a4();
+        let y = positions_view.unk_2a8();
+        let z = positions_view.unk_2ac();
 
         let preview = (character_change_select_base.unk_2d4() as i32) as isize;
         let actor_address = (screen as isize)

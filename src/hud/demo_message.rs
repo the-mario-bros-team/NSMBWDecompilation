@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DDemoMessage};
+use crate::game::layouts::{DemoMessageLabel};
 
 
 /// Constructs a `dDateFile_c` screen object in place.
@@ -356,10 +357,11 @@ pub unsafe fn demo_message_initialize_state_start_anime_end_wait(screen: usize) 
     );
     abi_call3!(0x800C_92F0, screen + DDemoMessage::OFFSET_LAYOUT, 0, 0);
     let label = demo_message.label() as usize;
-    platform::write_u32(label + 0x2C, fade);
-    platform::write_u32(label + 0x30, accent);
-    platform::write_u32(label + 0x34, fade);
-    platform::write_u8(label + 0xBB, platform::read_u8(label + 0xBB) | 1);
+    let label_view = DemoMessageLabel::at(label);
+    label_view.set_unk_2c(fade);
+    label_view.set_unk_30(accent);
+    label_view.set_unk_34(fade);
+    label_view.set_unk_bb(label_view.unk_bb() | 1);
     demo_message.set_latch(1);
 }
 

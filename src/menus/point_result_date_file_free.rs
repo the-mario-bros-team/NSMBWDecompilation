@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFileFree};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{PointResultFreeColumn};
+use crate::game::layouts::{PointResultFreeSource};
 
 
 /// Constructs a `dPointResultDateFile_c` screen in place.
@@ -407,24 +408,25 @@ pub unsafe fn fn_8063a680(this: usize) {
     for index in 0..4usize {
         let id = platform::read_u32(this + index * 0x1C + 0x2E0) as usize;
         let source = this + id * 4;
+        let source_view = PointResultFreeSource::at(source);
         let target = this + 0x2D0 + index * 0x1C;
-        abi_call3!(0x800B_3BE0, target, platform::read_u32(source + 0x25C), 1);
+        abi_call3!(0x800B_3BE0, target, source_view.unk_25c(), 1);
         abi_call3!(
             0x800B_3BE0,
             target + 4,
-            platform::read_u32(source + 0x26C),
+            source_view.unk_26c(),
             0
         );
         abi_call3!(
             0x800B_3BE0,
             target + 8,
-            platform::read_u32(source + 0x27C),
+            source_view.unk_27c(),
             0
         );
         abi_call3!(
             0x800B_3BE0,
             target + 0x0C,
-            platform::read_u32(source + 0x28C),
+            source_view.unk_28c(),
             1
         );
     }

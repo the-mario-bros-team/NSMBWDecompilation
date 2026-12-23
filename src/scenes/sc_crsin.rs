@@ -9,6 +9,7 @@ use crate::game::bases::*;
 use crate::game::layouts::{DScCrsin, DScene, FBase};
 use crate::game::layouts::{DInfo};
 use crate::game::layouts::{DCdFile};
+use crate::game::layouts::{ScCrsinPlayer};
 
 
 /// Constructs the object whose class vtable is `0x8081EEB8`.
@@ -1092,17 +1093,18 @@ pub unsafe fn sc_crsin_execute_state_replay_res_wait_proc(this: usize) {
 
     for i in 0..4usize {
         let player = platform::read_u32(0x8037_41D0 + i * 4) as usize;
+        let player_view = ScCrsinPlayer::at(player);
         if player == 0 {
             platform::write_u32(0x8035_4E50 + i * 4, 0);
         } else {
             abi_call1!(0x800D_DF00, player);
             if i == 0 {
-                abi_call1!(0x800B_2EB0, platform::read_u32(player + 0xB0));
+                abi_call1!(0x800B_2EB0, player_view.unk_b0());
                 let record = platform::read_u32(0x8042_9F7C) as usize;
-                let flag = if platform::read_u8(player + 0xCD) != 0 { 1u8 } else { 0 };
+                let flag = if player_view.unk_cd() != 0 { 1u8 } else { 0 };
                 DInfo::at(record).set_unk_380(flag);
             }
-            let new_id = platform::read_i32(player + 0xBC);
+            let new_id = player_view.unk_bc();
             if new_id < 0 {
                 platform::write_u32(0x8035_4E50 + i * 4, 0);
             } else {
@@ -1110,8 +1112,8 @@ pub unsafe fn sc_crsin_execute_state_replay_res_wait_proc(this: usize) {
                 platform::write_u32(0x8035_4E50 + i * 4, 1);
                 platform::write_u32(0x8035_4E60 + i * 4, new_id as u32);
                 let index = new_id as usize;
-                platform::write_u32(0x8035_4E70 + index * 4, platform::read_u32(player + 0xC0));
-                platform::write_u32(0x8035_4E80 + index * 4, platform::read_u32(player + 0xC4));
+                platform::write_u32(0x8035_4E70 + index * 4, player_view.unk_c0());
+                platform::write_u32(0x8035_4E80 + index * 4, player_view.unk_c4());
                 platform::write_u32(0x8035_4E90 + index * 4, 5);
                 // observed: the four arms are an unrolled swap. The first other
                 // slot that already held `new_id` takes the displaced `old` id.

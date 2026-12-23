@@ -1,0 +1,32 @@
+{
+  "name": "PointResultPanel",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1804,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70c"
+    },
+    {
+      "offset": 1820,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_71c"
+    },
+    {
+      "offset": 1836,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_72c"
+    },
+    {
+      "offset": 1852,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_73c"
+    }
+  ]
+}

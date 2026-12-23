@@ -9,6 +9,8 @@ use crate::game::bases::*;
 use crate::game::layouts::{DScGameSetup, DScene};
 use crate::game::layouts::{DInfo, GXRenderModeObj};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{ScGameSetupMessage};
+use crate::game::layouts::{ScGameSetupPane};
 
 
 /// Constructs the object whose class vtable is `0x8081DB40`.
@@ -216,14 +218,15 @@ pub unsafe fn sc_game_setup_execute_date_file_anime_out(actor: usize) {
         let block = platform::read_u32(actor + 0xDC + i * 4) as usize;
         if platform::read_u8(block + 0xE49) != 0 {
             let dest = platform::read_u32(block + 0xDDC) as usize;
+            let dest_view = ScGameSetupPane::at(dest);
             let src = platform::read_u32(
                 game_setup.unk_e8() as usize + i * 4 + 0x26C,
             ) as usize;
-            platform::write_u32(dest + 0x2C, LytPane::at(src as usize).glb_mtx_03().to_bits());
-            platform::write_u32(dest + 0x30, LytPane::at(src as usize).glb_mtx_13().to_bits());
-            platform::write_u32(dest + 0x34, plane);
-            platform::write_u32(dest + 0x44, LytPane::at(src as usize).glb_mtx_00().to_bits());
-            platform::write_u32(dest + 0x48, LytPane::at(src as usize).glb_mtx_11().to_bits());
+            dest_view.set_unk_2c(LytPane::at(src as usize).glb_mtx_03().to_bits());
+            dest_view.set_unk_30(LytPane::at(src as usize).glb_mtx_13().to_bits());
+            dest_view.set_unk_34(plane);
+            dest_view.set_unk_44(LytPane::at(src as usize).glb_mtx_00().to_bits());
+            dest_view.set_unk_48(LytPane::at(src as usize).glb_mtx_11().to_bits());
         }
     }
 }
@@ -372,8 +375,9 @@ pub unsafe fn sc_game_setup_initialize_state_file_select(screen: usize) {
     let game_setup = DScGameSetup::at(screen);
     abi_call1!(0x8016_F640, 10);
     let message = game_setup.unk_e8() as usize;
-    platform::write_u8(message + 0x2D9, 1);
-    platform::write_u8(message + 0x2DB, 0);
+    let message_view = ScGameSetupMessage::at(message);
+    message_view.set_unk_2d9(1);
+    message_view.set_unk_2db(0);
     abi_call2!(0x8019_BA20, platform::read_u32(0x8042_A4A8), 0);
 }
 
@@ -409,12 +413,13 @@ pub unsafe fn sc_game_setup_execute_state_file_select(screen: usize) {
     sc_game_setup_execute_date_file_anime_out(screen);
 
     let message = game_setup.unk_e8() as usize;
-    if platform::read_u8(message + 0x2DB) == 0 {
+    let message_view = ScGameSetupMessage::at(message);
+    if message_view.unk_2db() == 0 {
         return;
     }
 
-    if platform::read_u8(message + 0x2DC) == 0 {
-        let choice = platform::read_u32(message + 0x2A4);
+    if message_view.unk_2dc() == 0 {
+        let choice = message_view.unk_2a4();
         // observed: the C sign-extends the low byte before the `< 3` test.
         let selected = choice as u8 as i8 as i32;
         platform::write_u32(game_setup.unk_d0() as usize + 0x26C, 0);
@@ -652,8 +657,9 @@ pub unsafe fn sc_game_setup_finalize_state_low_battery_check(_this: usize) {
 pub unsafe fn sc_game_setup_initialize_state_nand_access(this: usize) {
     let game_setup = DScGameSetup::at(this);
     let record = game_setup.unk_e8() as usize;
+    let message_view = ScGameSetupMessage::at(record);
     let manager = platform::read_u32(0x8042_A040);
-    let index = platform::read_u32(record + 0x2A4) as u8 as i8 as i32 as u32;
+    let index = message_view.unk_2a4() as u8 as i8 as i32 as u32;
     let slot = abi_call2!(0x800E_03B0, manager, index);
     platform::call1(0x800C_DED0, slot); // observed: r3 is 0x800E03B0's result
     abi_call1!(0x800E_04B0, manager);

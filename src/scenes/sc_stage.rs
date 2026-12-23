@@ -11,6 +11,7 @@ pub use from_bases::*;
 mod from_bases {
     use crate::game::bases::*;
     use crate::game::layouts::{DCdFile, DInfo, DScStage, DScene, FBase, GXRenderModeObj};
+    use crate::game::layouts::{ScStageActor, ScStageRecord};
 
 
 /// Releases an element array when it is non-empty.
@@ -1323,8 +1324,9 @@ pub unsafe fn fn_807b8cb0(_screen: usize, parent: usize) {
 /// medium - the two byte tests, the mask and both virtual calls are literal; the
 /// parameter roles (`6`/`7` = object ids, `1` = visible) are `// inferred:`.
 pub unsafe fn fn_807b65c0(actor: usize) -> u32 {
-    let mode = platform::read_u8(actor + 0xD1);
-    let state = platform::read_u8(actor + 0xD0);
+    let actor_view = ScStageActor::at(actor);
+    let mode = actor_view.unk_d1();
+    let state = actor_view.unk_d0();
     if state == 0x13 || state == 0x15 || mode == 0 || mode == 1 || mode == 3 || mode == 4 {
         let vtable = ptr_at(actor);
         abi_call3!(ptr_at(vtable + 0x20), actor, 6, 1);
@@ -1357,8 +1359,9 @@ pub unsafe fn fn_807b65c0(actor: usize) -> u32 {
 /// medium - identical guards to [`fn_807b65c0`]; only the second virtual
 /// argument differs, and the `0`/`1` role is `// inferred:`.
 pub unsafe fn fn_807b6660(actor: usize) -> u32 {
-    let mode = platform::read_u8(actor + 0xD1);
-    let state = platform::read_u8(actor + 0xD0);
+    let actor_view = ScStageActor::at(actor);
+    let mode = actor_view.unk_d1();
+    let state = actor_view.unk_d0();
     if state == 0x13 || state == 0x15 || mode == 0 || mode == 1 || mode == 3 || mode == 4 {
         let vtable = ptr_at(actor);
         abi_call3!(ptr_at(vtable + 0x20), actor, 6, 0);
@@ -1466,16 +1469,17 @@ pub unsafe fn fn_807b7080(this: usize) -> u32 {
 
     if platform::read_u8(0x8031_5B9D) == 0x28 {
         let record = abi_call4!(0x8016_2B00, 0x2D9, this, 0, 0) as usize;
+        let record_view = ScStageRecord::at(record);
         stage.set_unk_11f0(record as u32);
         let value = abi_call4!(0x8016_2B00, 0x2DA, this, 0, 0);
-        platform::write_u32(record + 0xB0, value);
+        record_view.set_unk_b0(value);
         for index in 0..10usize {
             let value = abi_call4!(0x8016_2B00, 0x2DB, this, 0, 0);
             platform::write_u32(record + 0xB4 + index * 4, value);
         }
         let value = abi_call4!(0x8016_2B00, 0x2DC, this, 0, 0);
-        platform::write_u32(record + 0xDC, value);
-        platform::write_u32(record + 0xE0, handle);
+        record_view.set_unk_dc(value);
+        record_view.set_unk_e0(handle);
         let value = abi_call4!(0x8016_2B00, 0x2DE, this, 0, 0);
         stage.set_unk_11f4(value);
     } else {

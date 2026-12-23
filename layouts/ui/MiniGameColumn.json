@@ -1,0 +1,32 @@
+{
+  "name": "MiniGameColumn",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 716,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2cc"
+    },
+    {
+      "offset": 744,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2e8"
+    },
+    {
+      "offset": 780,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30c"
+    },
+    {
+      "offset": 856,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_358"
+    }
+  ]
+}

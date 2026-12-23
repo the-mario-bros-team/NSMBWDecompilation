@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DDateFile, FBase};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{DateFileElement};
 
 
 /// Constructs a `dCourseTimeUp_c` screen object in place.
@@ -108,16 +109,17 @@ pub unsafe fn date_file_construct(actor: usize) -> usize {
 /// high - the body and offsets are explicit; the element role is
 /// `// inferred:` from the `0x802DC9A0` call in [`date_file_construct`].
 pub unsafe fn fn_8060f590(element: usize) -> usize {
+    let element_view = DateFileElement::at(element);
     // observed: `0x802D7AA0` is a main.dol base constructor; Ghidra drops its
     // receiver, but the call site leaves `r3 = param_1` untouched.
     platform::call1(0x802D_7AA0, element as u32);
     platform::write_u32(element, 0x8032_9958);
-    platform::write_u32(element + 0x114, 0);
-    platform::write_u32(element + 0x118, 0);
-    platform::write_u8(element + 0x11C, 0);
-    platform::write_u8(element + 0x11D, 0);
-    platform::write_u32(element + 0x120, 0);
-    platform::write_u32(element + 0x124, 0);
+    element_view.set_unk_114(0);
+    element_view.set_unk_118(0);
+    element_view.set_unk_11c(0);
+    element_view.set_unk_11d(0);
+    element_view.set_unk_120(0);
+    element_view.set_unk_124(0);
     element
 }
 

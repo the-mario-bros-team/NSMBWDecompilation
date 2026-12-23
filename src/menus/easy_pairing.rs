@@ -8,6 +8,8 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DEasyPairing};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{EasyPairingSlot};
+use crate::game::layouts::{EasyPairingSystem};
 
 
 /// Constructs a `dDrawGame_c` screen object in place.
@@ -134,17 +136,18 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
 
     for i in 0..4usize {
         let slot = this + i * 4;
-        let state = platform::read_i32(slot + 0x27C);
+        let slot_view = EasyPairingSlot::at(slot);
+        let state = slot_view.unk_27c();
         if state == 1 {
-            platform::write_i32(slot + 0x27C, 2);
-            let sprite = platform::read_i32(slot + 0x29C);
+            slot_view.set_unk_27c(2);
+            let sprite = slot_view.unk_29c();
             if sprite != 10 {
                 abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, sprite);
-                platform::write_i32(slot + 0x29C, 10);
+                slot_view.set_unk_29c(10);
             }
-            let object = platform::read_u32(slot + 0x268) as usize;
+            let object = slot_view.unk_268() as usize;
             platform::write_u8(object + 0xB8, 0);
-            platform::write_i32(slot + 0x28C, channels[i] as i32);
+            slot_view.set_unk_28c((channels[i] as i32) as u32);
 
             abi_call3!(
                 0x8019_5380,
@@ -160,31 +163,31 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
                 0x87 + 2 * i as u32,
                 value
             );
-            let channel = platform::read_i32(slot + 0x28C);
+            let channel = slot_view.unk_28c() as i32;
             abi_call3!(0x800C_92F0, this + DEasyPairing::OFFSET_LAYOUT, channel, 0);
             changed = true;
         } else {
             // observed: the busy test is on the channel word, not on the state.
-            let channel = platform::read_u32(slot + 0x28C);
+            let channel = slot_view.unk_28c();
             if channel.wrapping_sub(5) < 4 {
                 if abi_call2!(0x800C_9610, this + DEasyPairing::OFFSET_LAYOUT, channel) != 0 {
                     changed = true;
                 } else {
-                    platform::write_i32(slot + 0x28C, 10);
+                    slot_view.set_unk_28c((10) as u32);
                 }
             }
 
             if state == 3 {
-                let channel = platform::read_i32(slot + 0x28C);
+                let channel = slot_view.unk_28c() as i32;
                 if channel != 10 {
                     abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, channel);
                 }
-                platform::write_i32(slot + 0x27C, 0);
+                slot_view.set_unk_27c(0);
                 abi_call2!(crate::platform::rel(0x8061_3290), this, i as u32);
-                platform::write_i32(slot + 0x28C, channels[i] as i32);
+                slot_view.set_unk_28c((channels[i] as i32) as u32);
                 abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, channels[i], 1);
 
-                let entry = platform::read_u32(slot + 0x248) as usize;
+                let entry = slot_view.unk_248() as usize;
                 let bits = LytPane::at(entry as usize).flags_bb();
                 LytPane::at(entry as usize).set_flags_bb((bits & 0xFE) | 1);
                 changed = true;
@@ -370,7 +373,8 @@ pub unsafe fn easy_pairing_execute_state_disp_wait(this: usize) {
     // unknown: 0x80109340 returns the system record; bit 0x40 of `+0x1D8` is the
     // "screen open" latch.
     let system = call0_ret(0x8010_9340) as usize;
-    platform::write_u32(system + 0x1D8, platform::read_u32(system + 0x1D8) | 0x40);
+    let system_view = EasyPairingSystem::at(system);
+    system_view.set_unk_1d8(system_view.unk_1d8() | 0x40);
 
     // observed: the layout is reset before the per-player pass.
     abi_call1!(0x800C_9500, this + DEasyPairing::OFFSET_LAYOUT);
@@ -452,7 +456,8 @@ pub unsafe fn easy_pairing_execute_state_exit_anime_end_wait(this: usize) {
         return;
     }
     let system = call0_ret(0x8010_9340) as usize;
-    platform::write_u32(system + 0x1D8, platform::read_u32(system + 0x1D8) & 0xFFFF_FFBF);
+    let system_view = EasyPairingSystem::at(system);
+    system_view.set_unk_1d8(system_view.unk_1d8() & 0xFFFF_FFBF);
     easy_pairing.set_unk_279(0);
     let pane = easy_pairing.unk_244() as usize;
     LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
@@ -586,7 +591,8 @@ pub unsafe fn fn_80613180(this: usize) -> bool {
     // unknown: 0x80109340 returns the system record; bit 0x40 of `+0x1D8` is the
     // "screen open" latch.
     let system = call0_ret(0x8010_9340) as usize;
-    platform::write_u32(system + 0x1D8, platform::read_u32(system + 0x1D8) & 0xFFFF_FFBF);
+    let system_view = EasyPairingSystem::at(system);
+    system_view.set_unk_1d8(system_view.unk_1d8() & 0xFFFF_FFBF);
     true
 }
 

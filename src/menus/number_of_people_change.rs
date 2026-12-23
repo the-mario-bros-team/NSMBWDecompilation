@@ -11,6 +11,8 @@ use crate::game::layouts::LytPane;
 use crate::game::layouts::{NumberOfPeoplePanel};
 use crate::game::layouts::{NumberOfPeopleModel};
 use crate::game::layouts::{NumberOfPeopleGroup};
+use crate::game::layouts::{NumberOfPeopleScreen};
+use crate::game::layouts::{NumberOfPeoplePositions};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -418,7 +420,7 @@ pub unsafe fn number_of_people_change_set_cc_lyt_position(screen: usize) {
     let mut record = screen;
     // observed: the C loop counter starts at 3, so three records are rewritten.
     for _ in 0..3 {
-        let seat = platform::read_i32(record + 0x6B8);
+        let seat = NumberOfPeopleScreen::at(record).unk_6b8();
         if seat != 10 {
             let model = platform::read_u32(screen + seat as usize * 4 + 0x5DC) as usize;
             let y = LytPane::at(model as usize).glb_mtx_13();
@@ -623,8 +625,8 @@ pub unsafe fn number_of_people_change_calc_bases_for_player_count(screen: usize)
     let mut record = screen;
     for column in 0..4usize {
         let value = number_of_people_change_get_base_for_player_count(screen, (count - 1) as usize, column);
-        platform::write_u32(record + 0x6B4, value);
-        platform::write_u32(record + 0x6A4, value);
+        NumberOfPeopleScreen::at(record).set_unk_6b4(value);
+        NumberOfPeopleScreen::at(record).set_unk_6a4(value);
         record += 4;
     }
 }
@@ -787,7 +789,7 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
     let mut record = screen;
     for slot in 0..4 {
         let seat = platform::read_u32(0x8035_4E60 + slot * 4) as usize;
-        if platform::read_i32(record + 0x690) == 3 {
+        if NumberOfPeopleScreen::at(record).unk_690() == 3 {
             let model = platform::read_u32(screen + seat * 4 + 0x64C) as usize;
             let icon = NumberOfPeopleModel::at(model);
             icon.set_unk_261(1);
@@ -797,15 +799,15 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
         let icon_2 = NumberOfPeopleModel::at(model);
         icon_2.set_unk_267(1);
 
-        let pane = platform::read_u32(record + 0x74) as usize;
+        let pane = NumberOfPeopleScreen::at(record).unk_74() as usize;
         let panel = NumberOfPeoplePanel::at(pane);
         panel.set_unk_280((screen + 0x690) as u32);
-        panel.set_unk_74(platform::read_u32(record + 0x84));
-        panel.set_unk_78(platform::read_u32(record + 0x94));
-        panel.set_unk_7c(platform::read_u32(record + 0xA4));
+        panel.set_unk_74(NumberOfPeopleScreen::at(record).unk_84());
+        panel.set_unk_78(NumberOfPeopleScreen::at(record).unk_94());
+        panel.set_unk_7c(NumberOfPeopleScreen::at(record).unk_a4());
         platform::write_u32(
-            platform::read_u32(record + 0x84) as usize + 0x208,
-            platform::read_u32(record + 0xA4),
+            NumberOfPeopleScreen::at(record).unk_84() as usize + 0x208,
+            NumberOfPeopleScreen::at(record).unk_a4(),
         );
         panel.set_unk_2e8(count as u32);
         panel.set_unk_288((screen + 0x6A0) as u32);
@@ -813,9 +815,9 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
         panel.set_unk_84(number_of_people_change.unk_650());
         panel.set_unk_88(number_of_people_change.unk_654());
         panel.set_unk_8c(number_of_people_change.unk_658());
-        platform::write_u32(record + 0x6D0, 0xFFFF_FFFF);
+        NumberOfPeopleScreen::at(record).set_unk_6d0(0xFFFF_FFFF);
 
-        let group = platform::read_u32(record + 0xA4) as usize;
+        let group = NumberOfPeopleScreen::at(record).unk_a4() as usize;
         let group_view = NumberOfPeopleGroup::at(group);
         let sub = group_view.unk_21c() as usize;
         LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
@@ -823,7 +825,7 @@ pub unsafe fn number_of_people_change_execute_state_initial_setup(screen: usize)
         LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
 
         platform::write_u32(
-            platform::read_u32(record + 0x64C) as usize + 0x25C,
+            NumberOfPeopleScreen::at(record).unk_64c() as usize + 0x25C,
             word,
         );
         panel.set_unk_2f0(word);
@@ -1491,7 +1493,7 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
             && platform::read_u16(0x8042_8732) as i32 == 10
         {
             let value = platform::read_i32(permutation + slot * 4);
-            platform::write_i32(record + 0x6E0, value);
+            NumberOfPeopleScreen::at(record).set_unk_6e0(value);
             platform::write_i32(seats + slot * 4, value);
         }
         let seat = platform::read_i32(seats + slot * 4) as usize;
@@ -1501,12 +1503,12 @@ pub unsafe fn number_of_people_change_execute_state_exit_anime_end_check(screen:
             icon.set_unk_269(1);
         }
         platform::write_u32(modes + 900 + slot * 4, 0);
-        let group = platform::read_u32(record + 0xA4) as usize;
+        let group = NumberOfPeopleScreen::at(record).unk_a4() as usize;
         for pane_off in [0x20Cusize, 0x210, 0x214, 0x218] {
             let pane = platform::read_u32(group + pane_off) as usize;
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
         }
-        let group = platform::read_u32(record + 0xA4) as usize;
+        let group = NumberOfPeopleScreen::at(record).unk_a4() as usize;
         let group_view = NumberOfPeopleGroup::at(group);
         group_view.set_unk_23c(0);
         group_view.set_unk_239(0);
@@ -1618,9 +1620,10 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
             staging.as_ptr() as u32
         );
         let first = ptr_at(this + 0x64C);
-        platform::write_u32(first + 0xAC, result[0]);
-        platform::write_u32(first + 0xB0, result[1]);
-        platform::write_u32(first + 0xB4, result[2]);
+        let first_view = NumberOfPeopleModel::at(first);
+        first_view.set_unk_ac(result[0]);
+        first_view.set_unk_b0(result[1]);
+        first_view.set_unk_b4(result[2]);
 
         let mut step = 0usize;
         while step < 2 {
@@ -1731,9 +1734,10 @@ pub unsafe fn number_of_people_change_set_player_select_pos(this: usize) {
         let mut lane = 0usize;
         while lane < 4 {
             let base = platform::read_u32(this + 0x74 + lane * 4) as usize + slot * 0xC;
-            platform::write_f32(base + 0x2A4, out[0]);
-            platform::write_f32(base + 0x2A8, out[1]);
-            platform::write_f32(base + 0x2AC, out[2]);
+            let positions_view = NumberOfPeoplePositions::at(base);
+            positions_view.set_unk_2a4(out[0]);
+            positions_view.set_unk_2a8(out[1]);
+            positions_view.set_unk_2ac(out[2]);
             lane += 1;
         }
         slot += 1;
