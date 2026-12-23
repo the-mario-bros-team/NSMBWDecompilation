@@ -418,10 +418,10 @@ pub unsafe fn fn_80632af0(screen: usize) {
         let seat = platform::read_i32(record + 0x6B8);
         if seat != 10 {
             let model = platform::read_u32(screen + seat as usize * 4 + 0x5DC) as usize;
-            let y = platform::read_f32(model + 0xA0);
-            let x = platform::read_u32(model + 0x90);
-            let scale_x = platform::read_u32(model + 0x84);
-            let scale_z = platform::read_u32(model + 0x98);
+            let y = LytPane::at(model as usize).glb_mtx_13();
+            let x = LytPane::at(model as usize).glb_mtx_03().to_bits();
+            let scale_x = LytPane::at(model as usize).glb_mtx_00().to_bits();
+            let scale_z = LytPane::at(model as usize).glb_mtx_11().to_bits();
 
             let pane = platform::read_u32(ptr_at(record + 0x78) + 0x264) as usize;
             LytPane::at(pane as usize).translate().set_x(f32::from_bits(x));
@@ -444,8 +444,8 @@ pub unsafe fn fn_80632af0(screen: usize) {
             let high = platform::read_u32(ptr_at(record + 0x78) + 0x270) as usize;
             let low = platform::read_u32(ptr_at(record + 0x78) + 0x268) as usize;
             let top = platform::read_u32(high + 0xA0);
-            let child_scale_x = platform::read_u32(low + 0x84);
-            let child_scale_z = platform::read_u32(low + 0x98);
+            let child_scale_x = LytPane::at(low as usize).glb_mtx_00().to_bits();
+            let child_scale_z = LytPane::at(low as usize).glb_mtx_11().to_bits();
 
             let pane = platform::read_u32(ptr_at(record + 0x88) + 0x250) as usize;
             LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(high + 0x90)));
@@ -456,8 +456,8 @@ pub unsafe fn fn_80632af0(screen: usize) {
 
             let low = platform::read_u32(ptr_at(record + 0x78) + 0x26C) as usize;
             let pane = platform::read_u32(ptr_at(record + 0x88) + 0x24C) as usize;
-            let top = platform::read_u32(low + 0xA0);
-            LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(low + 0x90)));
+            let top = LytPane::at(low as usize).glb_mtx_13().to_bits();
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(LytPane::at(low as usize).glb_mtx_03().to_bits()));
             LytPane::at(pane as usize).translate().set_y(f32::from_bits(top));
             LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
             LytPane::at(pane as usize).scale().set_x(f32::from_bits(child_scale_x));
@@ -811,9 +811,9 @@ pub unsafe fn fn_80633730(screen: usize) {
 
         let group = platform::read_u32(record + 0xA4) as usize;
         let sub = platform::read_u32(group + 0x21C) as usize;
-        platform::write_u8(sub + 0xBB, (platform::read_u8(sub + 0xBB) & 0xFE) | 1);
+        LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
         let sub = platform::read_u32(group + 0x220) as usize;
-        platform::write_u8(sub + 0xBB, (platform::read_u8(sub + 0xBB) & 0xFE) | 1);
+        LytPane::at(sub as usize).set_flags_bb((LytPane::at(sub as usize).flags_bb() & 0xFE) | 1);
 
         platform::write_u32(
             platform::read_u32(record + 0x64C) as usize + 0x25C,
@@ -1470,10 +1470,7 @@ pub unsafe fn fn_80634800(screen: usize) {
         return;
     }
     let dialog = number_of_people_change.unk_5d8() as usize;
-    platform::write_u8(
-        dialog + 0xBB,
-        platform::read_u8(dialog + 0xBB) & 0xFE,
-    );
+    LytPane::at(dialog as usize).set_flags_bb(LytPane::at(dialog as usize).flags_bb() & 0xFE);
     vmethod1(screen + DNumberOfPeopleChange::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_65C8));
     number_of_people_change.set_unk_67e(0);
     let modes = platform::read_u32(0x8042_9F7C) as usize;
@@ -1693,18 +1690,18 @@ pub unsafe fn fn_806333d0(this: usize) {
             // fields into m[0]/m[1] and repeats them at m[6]/m[10], and forces
             // m[2] to 0.0; the twelve words are otherwise a literal copy.
             let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
-            matrix[0] = platform::read_u32(element + 0x90);
-            matrix[1] = platform::read_u32(element + 0xA0);
+            matrix[0] = LytPane::at(element as usize).glb_mtx_03().to_bits();
+            matrix[1] = LytPane::at(element as usize).glb_mtx_13().to_bits();
             matrix[2] = 0; // 0.0f32
-            matrix[3] = platform::read_u32(element + 0x84);
-            matrix[4] = platform::read_u32(element + 0x88);
-            matrix[5] = platform::read_u32(element + 0x8C);
+            matrix[3] = LytPane::at(element as usize).glb_mtx_00().to_bits();
+            matrix[4] = LytPane::at(element as usize).glb_mtx_01().to_bits();
+            matrix[5] = LytPane::at(element as usize).glb_mtx_02().to_bits();
             matrix[6] = matrix[0];
-            matrix[7] = platform::read_u32(element + 0x94);
-            matrix[8] = platform::read_u32(element + 0x98);
-            matrix[9] = platform::read_u32(element + 0x9C);
+            matrix[7] = LytPane::at(element as usize).glb_mtx_10().to_bits();
+            matrix[8] = LytPane::at(element as usize).glb_mtx_11().to_bits();
+            matrix[9] = LytPane::at(element as usize).glb_mtx_12().to_bits();
             matrix[10] = matrix[1];
-            matrix[11] = platform::read_u32(element + 0xA4);
+            matrix[11] = LytPane::at(element as usize).glb_mtx_20().to_bits();
             // The export also copies e+0xA8/e+0xAC/e+0xB0 to r1+0x44..0x4C, but
             // those three words lie past the twelve-word block and are never
             // read by the callee (dead stores).

@@ -439,9 +439,9 @@ pub unsafe fn fn_80605ba0(screen: usize, mode: u32, index: i32) {
     // Reveal the two rows that the selected builder needs.
     let pair = (index as u32).wrapping_add(2).wrapping_mul(4) as usize;
     let next = platform::read_u32(screen.wrapping_add(pair) + 0x274) as usize;
-    platform::write_u8(next + 0xBB, platform::read_u8(next + 0xBB) & 0xFE | 1);
+    LytPane::at(next as usize).set_flags_bb(LytPane::at(next as usize).flags_bb() & 0xFE | 1);
     let current = platform::read_u32(screen.wrapping_add(row) + 0x274) as usize;
-    platform::write_u8(current + 0xBB, platform::read_u8(current + 0xBB) & 0xFE | 1);
+    LytPane::at(current as usize).set_flags_bb(LytPane::at(current as usize).flags_bb() & 0xFE | 1);
 }
 
 

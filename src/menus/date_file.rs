@@ -521,7 +521,7 @@ pub unsafe fn fn_8060fce0(actor: usize) {
 /// high - every case value, event pointer and call is literal.
 pub unsafe fn fn_8060fe20(actor: usize) {
     let date_file = DDateFile::at(actor);
-    match (date_file.unk_dd8() as i32) {
+    match date_file.unk_dd8() as i32 {
         1 => {
             vmethod1(actor + DDateFile::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_39D8));
         }
@@ -704,22 +704,22 @@ pub unsafe fn fn_8060fb50(this: usize) {
 
         let source = platform::read_u32(this + 0xE2C + slot * 4) as usize;
         let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
-        record[0] = platform::read_u32(source + 0x90);
-        record[1] = platform::read_u32(source + 0xA0);
+        record[0] = LytPane::at(source as usize).glb_mtx_03().to_bits();
+        record[1] = LytPane::at(source as usize).glb_mtx_13().to_bits();
         record[2] = zero.to_bits();
         // unknown: slot 3 is never written by the export; zero-filled here.
-        record[4] = platform::read_u32(source + 0x84);
-        record[5] = platform::read_u32(source + 0x88);
-        record[6] = platform::read_u32(source + 0x8C);
+        record[4] = LytPane::at(source as usize).glb_mtx_00().to_bits();
+        record[5] = LytPane::at(source as usize).glb_mtx_01().to_bits();
+        record[6] = LytPane::at(source as usize).glb_mtx_02().to_bits();
         record[7] = record[0];
-        record[8] = platform::read_u32(source + 0x94);
-        record[9] = platform::read_u32(source + 0x98);
-        record[10] = platform::read_u32(source + 0x9C);
+        record[8] = LytPane::at(source as usize).glb_mtx_10().to_bits();
+        record[9] = LytPane::at(source as usize).glb_mtx_11().to_bits();
+        record[10] = LytPane::at(source as usize).glb_mtx_12().to_bits();
         record[11] = record[1];
-        record[12] = platform::read_u32(source + 0xA4);
-        record[13] = platform::read_u32(source + 0xA8);
-        record[14] = platform::read_u32(source + 0xAC);
-        record[15] = platform::read_u32(source + 0xB0);
+        record[12] = LytPane::at(source as usize).glb_mtx_20().to_bits();
+        record[13] = LytPane::at(source as usize).glb_mtx_21().to_bits();
+        record[14] = LytPane::at(source as usize).glb_mtx_22().to_bits();
+        record[15] = LytPane::at(source as usize).glb_mtx_23().to_bits();
 
         // unknown: 0x800B37E0 prepares the 0x40-byte effect parameter record.
         abi_call2!(0x800B_37E0, record.as_mut_ptr() as u32, 0);

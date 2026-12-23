@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DCourseClear};
+use crate::game::layouts::LytPane;
 
 
 /// Destroys one `0x128`-byte `dCourseTimeUp_c` array element.
@@ -491,21 +492,21 @@ pub unsafe fn fn_8060c6d0(this: usize) {
     // observed: 3x4 matrix record at r1+0x08. Words 0..2 are the translation,
     // word 3 is never written by the stream, words 4..15 are the copied basis.
     let mut record = crate::platform::GuestLocal::new( [0u32; 16]);
-    record[0] = platform::read_u32(actor + 0x90);
-    record[1] = platform::read_u32(actor + 0xA0);
+    record[0] = LytPane::at(actor as usize).glb_mtx_03().to_bits();
+    record[1] = LytPane::at(actor as usize).glb_mtx_13().to_bits();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_6954));
-    record[4] = platform::read_u32(actor + 0x84);
-    record[5] = platform::read_u32(actor + 0x88);
-    record[6] = platform::read_u32(actor + 0x8C);
+    record[4] = LytPane::at(actor as usize).glb_mtx_00().to_bits();
+    record[5] = LytPane::at(actor as usize).glb_mtx_01().to_bits();
+    record[6] = LytPane::at(actor as usize).glb_mtx_02().to_bits();
     record[7] = record[0];
-    record[8] = platform::read_u32(actor + 0x94);
-    record[9] = platform::read_u32(actor + 0x98);
-    record[10] = platform::read_u32(actor + 0x9C);
+    record[8] = LytPane::at(actor as usize).glb_mtx_10().to_bits();
+    record[9] = LytPane::at(actor as usize).glb_mtx_11().to_bits();
+    record[10] = LytPane::at(actor as usize).glb_mtx_12().to_bits();
     record[11] = record[1];
-    record[12] = platform::read_u32(actor + 0xA4);
-    record[13] = platform::read_u32(actor + 0xA8);
-    record[14] = platform::read_u32(actor + 0xAC);
-    record[15] = platform::read_u32(actor + 0xB0);
+    record[12] = LytPane::at(actor as usize).glb_mtx_20().to_bits();
+    record[13] = LytPane::at(actor as usize).glb_mtx_21().to_bits();
+    record[14] = LytPane::at(actor as usize).glb_mtx_22().to_bits();
+    record[15] = LytPane::at(actor as usize).glb_mtx_23().to_bits();
 
     // unknown: 0x800B37E0 post-processes the transform record.
     abi_call2!(0x800B_37E0, record.as_mut_ptr(), 0);

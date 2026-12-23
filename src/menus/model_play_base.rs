@@ -7,6 +7,7 @@
 
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayBase};
+use crate::game::layouts::LytPane;
 
 
 /// Constructs a `dModelPlayArrow_c` screen in place.
@@ -384,7 +385,7 @@ pub unsafe fn fn_80625ac0(screen: usize) {
 pub unsafe fn fn_80625bf0(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     let widget = model_play_base.unk_244() as usize;
-    platform::write_u8(widget + 0xBB, platform::read_u8(widget + 0xBB) & 0xFE | 1);
+    LytPane::at(widget as usize).set_flags_bb(LytPane::at(widget as usize).flags_bb() & 0xFE | 1);
     abi_call1!(0x800C_9500, screen + DModelPlayBase::OFFSET_LAYOUT);
     abi_call3!(0x800C_93D0, screen + DModelPlayBase::OFFSET_LAYOUT, 1, 0);
     abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 0, 0);

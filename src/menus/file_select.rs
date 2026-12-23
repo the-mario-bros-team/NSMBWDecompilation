@@ -427,8 +427,8 @@ pub unsafe fn fn_80616110(screen: usize) {
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
         let object = platform::read_u32(slot + 0xDF4) as usize;
-        let byte = platform::read_u8(object + 0xBB);
-        platform::write_u8(object + 0xBB, byte & 0xFE);
+        let byte = LytPane::at(object as usize).flags_bb();
+        LytPane::at(object as usize).set_flags_bb(byte & 0xFE);
     }
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xD, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xE, 0);
@@ -493,8 +493,8 @@ pub unsafe fn fn_80616270(screen: usize) {
     for offset in [0x24Cusize, 0x250, 0x254] {
         let slot = platform::read_u32(screen + offset) as usize;
         let object = platform::read_u32(slot + 0xDF4) as usize;
-        let byte = platform::read_u8(object + 0xBB);
-        platform::write_u8(object + 0xBB, byte & 0xFE);
+        let byte = LytPane::at(object as usize).flags_bb();
+        LytPane::at(object as usize).set_flags_bb(byte & 0xFE);
     }
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xD, 0);
     abi_call3!(0x800C_92F0, screen + DFileSelect::OFFSET_LAYOUT, 0xE, 0);

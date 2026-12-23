@@ -316,7 +316,7 @@ pub unsafe fn fn_80014ff0(this: usize, arg: u32) -> u32 {
         // The order matches the Ghidra output; +0x1D4 is cleared last.
         for slot in [0x1D8usize, 0x1DC, 0x1E0, 0x1E4, 0x1E8, 0x1EC, 0x1F0, 0x1D4] {
             let obj = platform::read_u32(this + slot) as usize;
-            platform::write_u8(obj + 0xBB, platform::read_u8(obj + 0xBB) & 0xFE);
+            LytPane::at(obj as usize).set_flags_bb(LytPane::at(obj as usize).flags_bb() & 0xFE);
         }
 
         // +0x10: layout mode/state byte; +0x1F8: scene state 4 = ready.

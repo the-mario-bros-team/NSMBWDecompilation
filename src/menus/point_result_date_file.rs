@@ -685,21 +685,21 @@ pub unsafe fn fn_80637910(this: usize) {
     };
     let record = platform::read_u32(this + index * 4 + 0x6E8) as usize;
     let mut transform = crate::platform::GuestLocal::new( [0u32; 16]);
-    transform[0] = platform::read_u32(record + 0x90);
-    transform[1] = platform::read_u32(record + 0xA0);
+    transform[0] = LytPane::at(record as usize).glb_mtx_03().to_bits();
+    transform[1] = LytPane::at(record as usize).glb_mtx_13().to_bits();
     transform[2] = platform::read_u32(crate::platform::rel(0x807C_7EB8));
-    transform[4] = platform::read_u32(record + 0x84);
-    transform[5] = platform::read_u32(record + 0x88);
-    transform[6] = platform::read_u32(record + 0x8C);
-    transform[7] = platform::read_u32(record + 0x90);
-    transform[8] = platform::read_u32(record + 0x94);
-    transform[9] = platform::read_u32(record + 0x98);
-    transform[10] = platform::read_u32(record + 0x9C);
-    transform[11] = platform::read_u32(record + 0xA0);
-    transform[12] = platform::read_u32(record + 0xA4);
-    transform[13] = platform::read_u32(record + 0xA8);
-    transform[14] = platform::read_u32(record + 0xAC);
-    transform[15] = platform::read_u32(record + 0xB0);
+    transform[4] = LytPane::at(record as usize).glb_mtx_00().to_bits();
+    transform[5] = LytPane::at(record as usize).glb_mtx_01().to_bits();
+    transform[6] = LytPane::at(record as usize).glb_mtx_02().to_bits();
+    transform[7] = LytPane::at(record as usize).glb_mtx_03().to_bits();
+    transform[8] = LytPane::at(record as usize).glb_mtx_10().to_bits();
+    transform[9] = LytPane::at(record as usize).glb_mtx_11().to_bits();
+    transform[10] = LytPane::at(record as usize).glb_mtx_12().to_bits();
+    transform[11] = LytPane::at(record as usize).glb_mtx_13().to_bits();
+    transform[12] = LytPane::at(record as usize).glb_mtx_20().to_bits();
+    transform[13] = LytPane::at(record as usize).glb_mtx_21().to_bits();
+    transform[14] = LytPane::at(record as usize).glb_mtx_22().to_bits();
+    transform[15] = LytPane::at(record as usize).glb_mtx_23().to_bits();
     abi_call2!(0x800B_37E0, transform.as_mut_ptr() as u32, 0);
     abi_call5!(
         0x8016_C890,

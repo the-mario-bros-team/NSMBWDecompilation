@@ -470,10 +470,7 @@ pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
         let slot = platform::read_u32(table + id * 4) as usize;
         let object = platform::read_u32(this + slot * 4 + 0x29C) as usize;
         let bit = (flags >> member) & 1;
-        platform::write_u8(
-            object + 0xBB,
-            (platform::read_u8(object + 0xBB) & 0xFE) | bit,
-        );
+        LytPane::at(object as usize).set_flags_bb((LytPane::at(object as usize).flags_bb() & 0xFE) | bit);
     }
 }
 

@@ -371,8 +371,8 @@ pub unsafe fn fn_80601010(screen: usize) {
     }
 
     let base = character_change_select_arrow.unk_244() as usize;
-    let bits = platform::read_u8(base + 0xBB);
-    platform::write_u8(base + 0xBB, (bits & 0xFE) | 1);
+    let bits = LytPane::at(base as usize).flags_bb();
+    LytPane::at(base as usize).set_flags_bb((bits & 0xFE) | 1);
     character_change_select_arrow.set_unk_26a(1);
 }
 

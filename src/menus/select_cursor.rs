@@ -7,6 +7,7 @@
 
 use crate::game::worldmap::*;
 use crate::game::layouts::{DSelectCursor};
+use crate::game::layouts::LytPane;
 
 /// Closes one entry of the `0x264`-stride record array.
 ///
@@ -43,7 +44,7 @@ pub unsafe fn fn_8010c780(this: usize, index: u32) {
             W92_SDA_6460 as u32,
         );
         let child = platform::read_u32(record + 0x2DC) as usize;
-        platform::write_u8(child + 0xBB, platform::read_u8(child + 0xBB) & 0xFE);
+        LytPane::at(child as usize).set_flags_bb(LytPane::at(child as usize).flags_bb() & 0xFE);
     }
 }
 
@@ -228,10 +229,7 @@ pub unsafe fn fn_8010c110(this: usize, free_base: i32) -> usize {
 pub unsafe fn fn_8010c510(this: usize, index: usize) {
     let record = this + index * 0x264;
     let child = platform::read_u32(record + 0x2DC) as usize;
-    platform::write_u8(
-        child + 0xBB,
-        (platform::read_u8(child + 0xBB) & 0xFE) | 1,
-    );
+    LytPane::at(child as usize).set_flags_bb((LytPane::at(child as usize).flags_bb() & 0xFE) | 1);
     let half = platform::read_f32(W97_R2_5D74_HALF);
     let scaled_x = read_f32(record + 0x36C) * half;
     let scaled_y = read_f32(record + 0x370) * half;
@@ -250,9 +248,9 @@ pub unsafe fn fn_8010c510(this: usize, index: usize) {
         _ => {}
     }
     let zero = platform::read_u32(W97_R2_5D78_ZERO);
-    write_f32(child + 0x2C, x);
-    write_f32(child + 0x30, y);
-    platform::write_u32(child + 0x34, zero);
+    LytPane::at(child as usize).translate().set_x(x);
+    LytPane::at(child as usize).translate().set_y(y);
+    LytPane::at(child as usize).translate().set_z(f32::from_bits(zero));
     let out_x = read_f32(record + 0x374);
     let out_y = read_f32(record + 0x378);
     for corner in 0..4usize {
@@ -321,10 +319,10 @@ pub unsafe fn fn_8010c7f0(this: usize, source: usize, index: usize, mode: i32) {
     platform::write_u32(record + 0x36C, platform::read_u32(source + 0x4C));
     platform::write_u32(record + 0x370, platform::read_u32(source + 0x50));
     let depth = platform::read_u32(W97_R2_5D78_ZERO);
-    let f_84 = platform::read_u32(source + 0x84);
-    let f_98 = platform::read_u32(source + 0x98);
-    let f_a0 = platform::read_u32(source + 0xA0);
-    platform::write_u32(record + 0x384, platform::read_u32(source + 0x90));
+    let f_84 = LytPane::at(source as usize).glb_mtx_00().to_bits();
+    let f_98 = LytPane::at(source as usize).glb_mtx_11().to_bits();
+    let f_a0 = LytPane::at(source as usize).glb_mtx_13().to_bits();
+    platform::write_u32(record + 0x384, LytPane::at(source as usize).glb_mtx_03().to_bits());
     platform::write_u32(record + 0x388, f_a0);
     platform::write_u32(record + 0x37C, f_84);
     platform::write_u32(record + 0x380, f_98);

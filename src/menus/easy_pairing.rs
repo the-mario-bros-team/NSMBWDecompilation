@@ -185,8 +185,8 @@ pub unsafe fn fn_80613680(this: usize) {
                 abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, channels[i], 1);
 
                 let entry = platform::read_u32(slot + 0x248) as usize;
-                let bits = platform::read_u8(entry + 0xBB);
-                platform::write_u8(entry + 0xBB, (bits & 0xFE) | 1);
+                let bits = LytPane::at(entry as usize).flags_bb();
+                LytPane::at(entry as usize).set_flags_bb((bits & 0xFE) | 1);
                 changed = true;
             }
         }
