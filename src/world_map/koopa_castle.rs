@@ -1,11 +1,26 @@
-//! `daWmKoopaCastle_c`: 8 functions.
+//! `daWmKoopaCastle_c`: Bowser's Castle on the world map (`cobKoopaCastle`), 8
+//! functions.
 //!
-//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_807914d0`] (it loads the model resources). The fields are
+//! typed by the [`DaWmKoopaCastle`] view of guest memory
+//! (`layouts/worldmap/daWmKoopaCastle_c.json`); engine calls are named in
+//! [`super::engine`].
+//!
+//! Moved from `src/game/bases.rs` (docs/LAYOUT.md); helpers shared with it are
+//! `use`d below.
 
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use super::engine::*;
+use crate::game::layouts::{DBaseActor, DWmActor, DaWmKoopaCastle, FBase};
+
+/// `"cobKoopaCastle"`
+const STR_COBKOOPACASTLE: usize = 0x8081_AF58;
+/// `"g3d/model.brres"`
+const STR_G3D_MODEL_BRRES: usize = 0x8081_AF48;
+/// `"Koopa0"`
+const STR_KOOPA0: usize = 0x8081_AF68;
 
 
 /// Builds the Koopa-castle door actor in caller-provided storage.
@@ -37,15 +52,15 @@ use crate::game::bases::*;
 /// argument and the element constructor `0x802DC9A0` is unnamed.
 pub unsafe fn fn_807911f0(object: usize) -> usize {
     // observed: Ghidra drops the `this` argument of 0x800F5FD0.
-    abi_call1!(0x800F_5FD0, object);
+    abi_call1!(D_WM_DEMO_ACTOR_CT, object);
     platform::write_u32(object + 0x184, 0xFFFF_FFFF);
     platform::write_u32(object + 0x60, crate::platform::rel(0x8081_AF70));
     // unknown: 0x80069020 initialises the +0x18C animation holder.
-    abi_call1!(0x8006_9020, object + 0x18C);
+    abi_call1!(D_HEAP_ALLOCATOR_CT, object + 0x18C);
     platform::write_u32(object + 0x1A8, 0);
     // unknown: 0x8016A2F0 initialises the +0x1AC animation object.
-    abi_call1!(0x8016_A2F0, object + 0x1AC);
-    abi_call5!(0x802D_C9A0, object + 0x1B8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 3);
+    abi_call1!(SMDL_CT, object + 0x1AC);
+    abi_call5!(CONSTRUCT_ARRAY, object + 0x1B8, crate::platform::rel(0x806F_0060u32), crate::platform::rel(0x8064_B270u32), 0x38, 3);
     platform::write_u8(object + 0x284, 0);
     object
 }
@@ -80,12 +95,14 @@ pub unsafe fn fn_807911f0(object: usize) -> usize {
 /// # Confidence
 /// high - the position copy, the constant and the three calls are literal.
 pub unsafe fn fn_80791330(this: usize) -> u32 {
+    let wm = DWmActor::at(this);
+    let body = DBaseActor::at(this);
     // observed: the loader's `this` argument is dropped; it is re-supplied.
     crate::platform::in_frame(crate::platform::rel(0x8079_14D0u32), || fn_807914d0(this));
-    platform::write_u32(this + 0x128, platform::read_u32(this + 0xAC));
-    platform::write_u32(this + 0x12C, platform::read_u32(this + 0xB0));
-    platform::write_u32(this + 0x130, platform::read_u32(this + 0xB4));
-    platform::write_u32(this + 0x134, platform::read_u32(crate::platform::rel(0x807C_FE60)));
+    wm.saved_pos().set_x(body.pos().x());
+    wm.saved_pos().set_y(body.pos().y());
+    wm.saved_pos().set_z(body.pos().z());
+    wm.set_unk_134(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_FE60))));
     crate::platform::in_frame(crate::platform::rel(0x8079_1610u32), || fn_80791610(this));
     crate::platform::in_frame(crate::platform::rel(0x8079_16C0u32), || fn_807916c0(this));
     1
@@ -116,7 +133,7 @@ pub unsafe fn fn_80791330(this: usize) -> u32 {
 /// `+0x1A8`, `+0x1AC`, the three `+0x1B8` elements and their `+0x1EC` bytes.
 ///
 /// # Safety
-/// `this` must be a constructed actor and the resource manager at `0x8042A038`
+/// `this` must be a constructed actor and the resource manager at `G_RES_MNG`
 /// must be initialised.
 ///
 /// # Confidence
@@ -124,24 +141,25 @@ pub unsafe fn fn_80791330(this: usize) -> u32 {
 /// callees are unnamed NW4R helpers and `0x807CFE7C` is a single-precision
 /// constant that Ghidra prints as `(double)`.
 pub unsafe fn fn_807914d0(this: usize) {
+    let koopa_castle = DaWmKoopaCastle::at(this);
     abi_call5!(
-        0x8006_90C0,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
         this + 0x18C,
         0xFFFF_FFFF,
-        platform::read_u32(0x8037_7C48),
+        platform::read_u32(G_GAME_HEAP),
         0,
         0x20
     );
     let archive = abi_call3!(
-        0x800D_F180,
-        platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_AF58u32), // observed: "cobKoopaCastle"
-        crate::platform::rel(0x8081_AF48u32)  // observed: "g3d/model.brres"
+        D_RES_GET_RES,
+        platform::read_u32(G_RES_MNG) + 4,
+        crate::platform::rel(STR_COBKOOPACASTLE),
+        crate::platform::rel(STR_G3D_MODEL_BRRES)
     );
-    platform::write_u32(this + 0x1A8, archive);
-    let model = crate::platform::GuestLocal::new( abi_call2!(0x8023_9E30, this + 0x1A8, crate::platform::rel(0x8081_AF58u32)));
+    koopa_castle.set_unk_1a8(archive);
+    let model = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_MDL, this + 0x1A8, crate::platform::rel(STR_COBKOOPACASTLE)));
     abi_call6!(
-        0x8016_A3A0,
+        SMDL_CREATE,
         this + 0x1AC,
         (model.as_ptr() as *const u32) as u32,
         this + 0x18C,
@@ -152,13 +170,13 @@ pub unsafe fn fn_807914d0(this: usize) {
     for index in 0..3usize {
         let animation = this + 0x1B8 + index * 0x38;
         let mut clip = crate::platform::GuestLocal::new( abi_call2!(
-            0x8023_A0B0,
+            RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A8,
             platform::read_u32(crate::platform::rel(0x8081_AF3C) + index * 4) // observed: pane names
         ));
         let mut pair = crate::platform::GuestLocal::new( [*model, *clip]);
         abi_call5!(
-            0x8016_50D0,
+            ANM_CHR_CREATE,
             animation,
             (pair.as_mut_ptr().add(0) as *mut u32) as u32,
             (clip.as_mut_ptr() as *mut u32) as u32,
@@ -170,18 +188,18 @@ pub unsafe fn fn_807914d0(this: usize) {
             platform::read_u32(crate::platform::rel(0x807C_FE70) + index * 4) as u8,
         );
         call_f32_u32(
-            0x8016_80E0,
+            BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_FE7C)),
             animation as u32,
         );
         call_f32_u32(
-            0x8016_8FE0,
+            FANM_SET_FRAME,
             platform::read_f32(crate::platform::rel(0x807C_FE7C)),
             animation as u32,
         );
     }
     abi_call1!(0x800F_2A20, this + 0x1AC);
-    abi_call1!(0x8006_90E0, this + 0x18C);
+    abi_call1!(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, this + 0x18C);
 }
 
 /// Writes the actor's NW4R transform and hands it to the `+0x1AC` animation.
@@ -213,18 +231,19 @@ pub unsafe fn fn_807914d0(this: usize) {
 /// locals are that call's lost arguments, as every other `0x801C0BD0` call site
 /// in this export shows.
 pub unsafe fn fn_80791610(this: usize) {
-    let source_x = platform::read_u16(this + 0x100);
-    let source_y = platform::read_u16(this + 0x102);
-    let source_z = platform::read_u16(this + 0x104);
+    let body = DBaseActor::at(this);
+    let source_x = (body.angle().x() as u16);
+    let source_y = (body.angle().y() as u16);
+    let source_z = (body.angle().z() as u16);
 
     // observed: the three float locals in the C body are the position
     // arguments of 0x801C0BD0; Ghidra lost them and printed only the matrix.
     call_f32x3_u32(
-        0x801C_0BD0,
-        platform::read_f32(this + 0xAC),
-        platform::read_f32(this + 0xB0),
-        platform::read_f32(this + 0xB4),
-        (this + 0x7C) as u32,
+        PSMTX_TRANS,
+        body.pos().x(),
+        body.pos().y(),
+        body.pos().z(),
+        body.matrix_addr(),
     );
 
     // observed: each local is a two-halfword slot; the C sets only element 0.
@@ -235,16 +254,16 @@ pub unsafe fn fn_80791610(this: usize) {
     y[0] = source_y;
     z[0] = source_z;
     abi_call4!(
-        0x8016_EF50,
-        this + 0x7C,
+        M_MTX_ZX_YROT_M,
+        body.matrix_addr(),
         x.as_mut_ptr() as u32,
         y.as_mut_ptr() as u32,
         z.as_mut_ptr() as u32
     );
 
-    abi_call2!(0x8016_A170, this + 0x1AC, this + 0x7C);
-    abi_call2!(0x8016_A150, this + 0x1AC, this + 0xDC);
-    abi_call2!(0x8016_A1A0, this + 0x1AC, 0);
+    abi_call2!(SCN_LEAF_SET_LOCAL_MTX, this + 0x1AC, body.matrix_addr());
+    abi_call2!(SCN_LEAF_SET_SCALE, this + 0x1AC, body.scale().addr);
+    abi_call2!(SCN_LEAF_CALC, this + 0x1AC, 0);
 }
 
 /// Selects the door's state code from the scene's door-mode query.
@@ -277,59 +296,60 @@ pub unsafe fn fn_80791610(this: usize) {
 /// `0x800FD8xx` predicates and of the `0x801016B0` schedule table are inferred
 /// from their argument shapes.
 pub unsafe fn fn_807916c0(this: usize) {
-    platform::write_u8(this + 0x269, 0);
+    let koopa_castle = DaWmKoopaCastle::at(this);
+    koopa_castle.set_unk_269(0);
     let scheduler = platform::read_u32(0x8042_A1AC);
     let actor_zero = platform::read_u32(0x8042_A1A0);
-    platform::write_u32(this + 0x260, 0xFFFF_FFFF);
-    platform::write_u8(this + 0x268, 0);
+    koopa_castle.set_unk_260(-1);
+    koopa_castle.set_unk_268(0);
     if platform::call1(0x800F_D8A0, this as u32) == 0 {
         if platform::call1(0x800F_D820, this as u32) == 1 {
-            platform::write_u32(this + 0x260, 10);
+            koopa_castle.set_unk_260((10) as i32);
         }
     } else {
         let mode = platform::call1(0x800F_D820, this as u32) as i32;
         if ((mode - 2) as u32) < 3 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
-                0x8016_8FE0,
+                FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_FE7C)),
                 (this + 0x1B8) as u32,
             );
-            platform::write_u32(this + 0x260, 9);
+            koopa_castle.set_unk_260((9) as i32);
             crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         } else if mode == 6 {
             if platform::call1(0x800F_D880, this as u32) == 0 {
-                platform::write_u32(this + 0x260, 0xB);
+                koopa_castle.set_unk_260((0xB) as i32);
             } else {
-                platform::write_u32(this + 0x260, 10);
+                koopa_castle.set_unk_260((10) as i32);
             }
             crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         } else if mode == 5 || mode == 7 {
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
-                0x8016_8FE0,
+                FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_FE7C)),
                 (this + 0x1B8) as u32,
             );
-            platform::write_u32(this + 0x260, 9);
+            koopa_castle.set_unk_260((9) as i32);
             crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         } else if (mode == 0 || mode == 8) && platform::call1(0x800F_D880, this as u32) == 0 {
-            platform::write_u8(this + 0x268, 1);
+            koopa_castle.set_unk_268(1);
             vmethod1(this + 0x1AC, 0x18, (this + 0x1B8) as u32);
             call_f32_u32(
-                0x8016_8FE0,
-                platform::read_f32(this + 0x1E0) - platform::read_f32(crate::platform::rel(0x807C_FE80)),
+                FANM_SET_FRAME,
+                koopa_castle.unk_1e0() - platform::read_f32(crate::platform::rel(0x807C_FE80)),
                 (this + 0x1B8) as u32,
             );
             crate::platform::in_frame(crate::platform::rel(0x8079_1C60u32), || fn_80791c60(this));
         }
     }
-    if platform::read_i32(this + 0x260) >= 0 {
+    if koopa_castle.unk_260() >= 0 {
         // unknown: 0x801016B0 schedules state +0x260 for this actor.
         abi_call5!(
             0x8010_16B0,
             scheduler,
-            platform::read_u32(this + 0x260),
+            (koopa_castle.unk_260() as u32),
             this,
             actor_zero,
             200
@@ -360,7 +380,8 @@ pub unsafe fn fn_807916c0(this: usize) {
 /// # Confidence
 /// high - one literal store.
 pub unsafe fn fn_807918b0(this: usize) {
-    platform::write_u32(this + 0x264, 0);
+    let koopa_castle = DaWmKoopaCastle::at(this);
+    koopa_castle.set_unk_264(0);
 }
 
 /// Plays the `Koopa0` sound once per attack and spawns its sprite.
@@ -391,15 +412,17 @@ pub unsafe fn fn_807918b0(this: usize) {
 /// `0x800FC4F0` (bone position) and `0x800F2A00` (effect spawn) are inferred
 /// from their argument shapes.
 pub unsafe fn fn_80791c60(this: usize) {
-    if platform::read_u8(this + 0x269) == 0 {
-        platform::write_u8(this + 0x269, 1);
+    let koopa_castle = DaWmKoopaCastle::at(this);
+    let fbase = FBase::at(this);
+    if koopa_castle.unk_269() == 0 {
+        koopa_castle.set_unk_269(1);
         // observed: `addi r3,r1,8`, filled by 0x800FC4F0.
         let mut position = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 3]);
         abi_call3!(
-            0x800F_C4F0,
+            D_WM_LIB_GET_MODEL_NODE_POS,
             position.as_mut_ptr() as u32,
             this + 0x1AC,
-            crate::platform::rel(0x8081_AF68u32) // observed: "Koopa0"
+            crate::platform::rel(STR_KOOPA0)
         );
         // observed: the C copies the three words into a second stack slot
         // (`addi r6,r1,0x14`) before passing the pointer; 0x800F2A00 keeps
@@ -409,7 +432,7 @@ pub unsafe fn fn_80791c60(this: usize) {
             0x800F_2A00,
             0x29D,
             this,
-            platform::read_u32(this + 4),
+            fbase.params(),
             copy.as_ptr() as u32,
             0
         );
@@ -435,7 +458,7 @@ pub unsafe fn fn_80791c60(this: usize) {
 /// # Confidence
 /// high - the null guard, type id and byte load are literal.
 pub unsafe fn fn_80791ce0() -> u8 {
-    let actor = abi_call2!(0x8016_2D50, 0x29E, 0);
+    let actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x29E, 0);
     if actor == 0 {
         0
     } else {
