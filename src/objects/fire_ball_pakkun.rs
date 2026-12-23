@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaFireBallPakkun, FBase};
 
 
 /// Returns the shared global block at `0x80353F0C` (twin entry).
@@ -72,7 +73,7 @@ pub unsafe fn fn_8067c9c0(actor: usize) {
         crate::platform::rel(0x807C_958Cu32),
         crate::platform::rel(0x807C_9598u32),
     );
-    platform::write_u32(actor + 0x23C, (actor + DActor::OFFSET_RC) as u32);
+    DaFireBallPakkun::at(actor).set_unk_23c((actor + DActor::OFFSET_RC) as u32);
 }
 
 /// Dispatches the fire effect with a scale taken from a two-entry table.
@@ -108,17 +109,17 @@ pub unsafe fn fn_8067c9c0(actor: usize) {
 /// (`"Wm_en_pakkunfire"` without its length byte) and the `lwzu`-based slot
 /// address are all literal.
 pub unsafe fn fn_8067caa0(actor: usize) {
-    let index = ((platform::read_u32(actor + 4) >> 18) & 4) as usize;
+    let index = ((FBase::at(actor).params() >> 18) & 4) as usize;
     let scale = platform::read_f32(crate::platform::rel(0x807C_95D8) + index);
     let mut size = crate::platform::GuestLocal::new( [scale; 3]);
 
     // observed: the object keeps its vtable pointer at +0x42C (`lwzu r12,
     // 0x42C(r3)`), so the slot address is loaded and called directly.
-    let vtable = platform::read_u32(actor + 0x42C) as usize;
+    let vtable = DaFireBallPakkun::at(actor).unk_42c() as usize;
     let slot = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
         slot,
-        actor + 0x42C,
+        actor + DaFireBallPakkun::OFFSET_UNK_42C,
         crate::platform::rel(0x807E_C5BCu32),
         0,
         actor + DBaseActor::OFFSET_POS,
@@ -157,7 +158,7 @@ pub unsafe fn fn_8067cd10(actor: usize) -> u32 {
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
 
-    platform::read_u32(actor + 0x274)
+    DaFireBallPakkun::at(actor).unk_274()
 }
 
 /// Releases an actor object through `0x8015F800` and, when asked, `0x802B9280`.
@@ -248,7 +249,7 @@ pub unsafe fn fn_8067d1a0(actor: usize, free: i32) -> usize {
 /// high - the two masked tests (`0x3F`, `0x3C000000`), the early-outs and the
 /// low-half `== 3` comparison are raw-word verified.
 pub unsafe fn fn_8067cd60(this: usize) -> bool {
-    let flags = platform::read_u32(this + 0x274);
+    let flags = DaFireBallPakkun::at(this).unk_274();
     if flags & 0x0020_0000 == 0 {
         if abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) != 0 {
             return true;
