@@ -10,6 +10,7 @@ use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLineKinokoBlock, FBase};
+use crate::game::layouts::{DaLineKinokoBlockEntry};
 
 
 /// Places the bolt on its mover and raises the release event when it is gone.
@@ -240,7 +241,7 @@ pub unsafe fn fn_806e9e90(actor: usize) {
 /// the rider lookup `0x8012DBE0` is `// inferred:` from the paired bit test.
 pub unsafe fn fn_806e9f40(actor: usize, entry: usize) -> u32 {
     let _ = actor;
-    let other = platform::read_u32(entry + 4) as usize;
+    let other = DaLineKinokoBlockEntry::at(entry).unk_4() as usize;
     let mut mask = 0u32;
 
     // Actors: the vtable is at `+0x60`. The active-player mask at `0x80429CA8`
@@ -293,13 +294,13 @@ pub unsafe fn fn_806ea030(actor: usize) -> u32 {
     let mut entry = DaLineKinokoBlock::at(actor).collision_list_a() as usize;
     while entry != 0 {
         mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
-        entry = platform::read_u32(entry + 0x6C) as usize;
+        entry = DaLineKinokoBlockEntry::at(entry).unk_6c() as usize;
     }
 
     let mut entry = DaLineKinokoBlock::at(actor).collision_list_b() as usize;
     while entry != 0 {
         mask |= crate::platform::in_frame(crate::platform::rel(0x806E_9F40u32), || fn_806e9f40(actor, entry));
-        entry = platform::read_u32(entry + 0x70) as usize;
+        entry = DaLineKinokoBlockEntry::at(entry).unk_70() as usize;
     }
 
     let mut entry = DaLineKinokoBlock::at(actor).collision_list_c() as usize;
