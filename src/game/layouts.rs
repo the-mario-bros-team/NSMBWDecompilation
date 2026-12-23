@@ -13995,6 +13995,93 @@ impl BubbleAccessor {
     #[inline] pub unsafe fn set_self_offset(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_OFFSET, v) }
 }
 
+/// `bulletFirstActor_c`
+#[derive(Clone, Copy)]
+pub struct BulletFirstActor { pub addr: u32 }
+impl BulletFirstActor {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `bulletFirst_c`
+#[derive(Clone, Copy)]
+pub struct BulletFirst { pub addr: u32 }
+impl BulletFirst {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_A1: usize = 0xa1;
+    #[inline] pub unsafe fn unk_a1(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_A1) }
+    #[inline] pub unsafe fn set_unk_a1(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_A1, v) }
+}
+
+/// `bulletHit_c`
+#[derive(Clone, Copy)]
+pub struct BulletHit { pub addr: u32 }
+impl BulletHit {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_2D: usize = 0x2d;
+    #[inline] pub unsafe fn unk_2d(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_2D) }
+    #[inline] pub unsafe fn set_unk_2d(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_2D, v) }
+}
+
+/// `bulletObject_c`
+#[derive(Clone, Copy)]
+pub struct BulletObject { pub addr: u32 }
+impl BulletObject {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_30: usize = 0x30;
+    #[inline] pub unsafe fn unk_30(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_30) }
+    #[inline] pub unsafe fn set_unk_30(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_30, v) }
+}
+
+/// `bulletOther_c`
+#[derive(Clone, Copy)]
+pub struct BulletOther { pub addr: u32 }
+impl BulletOther {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_E8: usize = 0xe8;
+    #[inline] pub unsafe fn unk_e8(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_E8) }
+    #[inline] pub unsafe fn set_unk_e8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_E8, v) }
+}
+
+/// `bulletSecondActor_c`
+#[derive(Clone, Copy)]
+pub struct BulletSecondActor { pub addr: u32 }
+impl BulletSecondActor {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+}
+
+/// `bulletSecond_c`
+#[derive(Clone, Copy)]
+pub struct BulletSecond { pub addr: u32 }
+impl BulletSecond {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_34: usize = 0x34;
+    #[inline] pub unsafe fn unk_34(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_34) }
+    #[inline] pub unsafe fn set_unk_34(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_34, v) }
+}
+
 /// `cheepCameraView_c`
 #[derive(Clone, Copy)]
 pub struct CheepCameraView { pub addr: u32 }
@@ -53024,6 +53111,42 @@ mod tests {
     #[test]
     fn bubble_accessor_c_layout() {
         assert_eq!(BubbleAccessor::OFFSET_SELF_OFFSET, 0x3c);
+    }
+
+    #[test]
+    fn bullet_first_actor_c_layout() {
+    }
+
+    #[test]
+    fn bullet_first_c_layout() {
+        assert_eq!(BulletFirst::OFFSET_UNK_4, 0x4);
+        assert_eq!(BulletFirst::OFFSET_UNK_A1, 0xa1);
+    }
+
+    #[test]
+    fn bullet_hit_c_layout() {
+        assert_eq!(BulletHit::OFFSET_UNK_4, 0x4);
+        assert_eq!(BulletHit::OFFSET_UNK_2D, 0x2d);
+    }
+
+    #[test]
+    fn bullet_object_c_layout() {
+        assert_eq!(BulletObject::OFFSET_UNK_30, 0x30);
+    }
+
+    #[test]
+    fn bullet_other_c_layout() {
+        assert_eq!(BulletOther::OFFSET_UNK_E8, 0xe8);
+    }
+
+    #[test]
+    fn bullet_second_actor_c_layout() {
+    }
+
+    #[test]
+    fn bullet_second_c_layout() {
+        assert_eq!(BulletSecond::OFFSET_UNK_4, 0x4);
+        assert_eq!(BulletSecond::OFFSET_UNK_34, 0x34);
     }
 
     #[test]
