@@ -1160,7 +1160,7 @@ pub unsafe fn wm_attach_complete(object: usize, source: usize, flag: u32) -> u32
     platform::write_u32(object + 0x1524, platform::read_u32(source));
     platform::call2(FUN_80056C70, object as u32, 0x4C);
     vcall60_2(object, 0x294, WM_EVENT_80376B88 as u32, 0);
-    DActor::at(object as usize).set_facing(platform::read_u8(source + 0xD2));
+    DActor::at(object as usize).set_facing(DActor::at(source as usize).facing());
     if flag == 0 {
         platform::call3(FUN_80057E70, object as u32, 0xC1, 0);
         let name = vcall60_0(source, 0x6C) as usize;
