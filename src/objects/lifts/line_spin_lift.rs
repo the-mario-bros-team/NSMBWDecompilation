@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Sets the bolt position from its second mover and raises the release event.
@@ -209,7 +210,7 @@ pub unsafe fn fn_806eab20() -> usize {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_E2CC));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_E2CC));
         abi_call1!(0x8006_9020, actor + 0x3D4);
         platform::write_u32(actor + 0x3F0, 0);
         abi_call5!(

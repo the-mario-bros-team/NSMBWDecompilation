@@ -2960,7 +2960,7 @@ pub(crate) unsafe fn call_f32x2_u32x2(addr: usize, a: f32, b: f32, c: u32, d: u3
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn actor_method0(obj: usize, slot: usize) -> u32 {
-    let vtable = platform::read_u32(obj + 0x60) as usize;
+    let vtable = platform::read_u32(obj + crate::game::layouts::DBase::OFFSET_VPTR) as usize;
     let function = platform::read_u32(vtable + slot) as usize;
     abi_call1!(function, obj as u32)
 }
@@ -2980,7 +2980,7 @@ pub(crate) unsafe fn actor_method0(obj: usize, slot: usize) -> u32 {
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn actor_method0_f32(obj: usize, slot: usize) -> f32 {
-    let vtable = platform::read_u32(obj + 0x60) as usize;
+    let vtable = platform::read_u32(obj + crate::game::layouts::DBase::OFFSET_VPTR) as usize;
     let function = platform::read_u32(vtable + slot) as usize;
     let method = crate::platform::guest_fn!(function, fn(u32) -> f32);
     method(obj as u32)
@@ -3072,7 +3072,7 @@ pub(crate) unsafe fn call_f32x2_u32(addr: usize, a: f32, b: f32, c: u32) -> u32 
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn actor_method1(obj: usize, slot: usize, arg: u32) -> u32 {
-    let vtable = platform::read_u32(obj + 0x60) as usize;
+    let vtable = platform::read_u32(obj + crate::game::layouts::DBase::OFFSET_VPTR) as usize;
     let function = platform::read_u32(vtable + slot) as usize;
     abi_call2!(function, obj as u32, arg)
 }
@@ -5148,7 +5148,7 @@ pub(crate) unsafe fn call_f64_f64(addr: usize, a: f64) -> f64 {
 /// high - mechanical wrapper.
 #[inline]
 pub(crate) unsafe fn actor_method0_f64(obj: usize, slot: usize) -> f64 {
-    let vtable = platform::read_u32(obj + 0x60) as usize;
+    let vtable = platform::read_u32(obj + crate::game::layouts::DBase::OFFSET_VPTR) as usize;
     let function = platform::read_u32(vtable + slot) as usize;
     let method = crate::platform::guest_fn!(function, fn(u32) -> f64);
     method(obj as u32)
@@ -5510,7 +5510,7 @@ pub(crate) unsafe fn course_cell_present(cell: u32) -> bool {
 /// high - the two loads, the indirect call and the sign-extended byte are literal.
 #[inline]
 pub(crate) unsafe fn actor_kind_byte(actor: usize) -> i32 {
-    let vtable = platform::read_u32(actor + 0x60) as usize;
+    let vtable = platform::read_u32(actor + crate::game::layouts::DBase::OFFSET_VPTR) as usize;
     let slot = platform::read_u32(vtable + 0x6C) as usize;
     let kind = abi_call1!(slot, actor) as usize;
     (platform::read_u8(kind) as i8) as i32
@@ -5831,7 +5831,7 @@ pub(crate) const W284_F32_ZERO_66E8: usize = 0x8042_C998;
 /// block is written by `0x80170BF0`'s twelve-float basis).
 pub unsafe fn fn_800cd710(this: usize) {
     let _ = crate::platform::in_frame(0x8006_C6D0, || crate::game::player::fn_8006c6d0(this));
-    platform::write_u32(this + 0x60, W284_VT_80317918);
+    platform::write_u32(this + crate::game::layouts::DBase::OFFSET_VPTR, W284_VT_80317918);
     platform::write_u32(this + 0x12C, platform::read_u32(W284_VEC_80377DC8 + 4));
     platform::write_u32(this + 0x128, platform::read_u32(W284_VEC_80377DC8));
     platform::write_u32(this + 0x130, platform::read_u32(W284_VEC_80377DC8 + 8));

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Refreshes the actor position from the `+0x4F4` driver and re-checks the owner.
@@ -412,7 +413,7 @@ pub unsafe fn fn_80728bf0() -> usize {
         // observed: Ghidra prints `func_0x80066fc0()` with no argument; the
         // sibling constructors pass the new object as `this`.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_B5C8));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_B5C8));
         abi_call1!(0x8006_9020, object + 0x3D0);
         platform::write_u32(object + 0x3EC, 0);
         abi_call1!(0x8016_9CD0, object + 0x3F0);

@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Dispatches the interface embedded at `interface + 0x18` for `object`.
@@ -40,7 +41,7 @@ pub unsafe fn fn_80744b10() -> usize {
         // unknown: Ghidra prints no `this` argument for 0x8006C6D0; the call
         // is the base constructor of this object.
         abi_call1!(0x8006_C6D0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x8081_0758));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8081_0758));
         abi_call1!(0x8006_9020, actor + 0x128);
         abi_call1!(0x8016_A2F0, actor + 0x144);
         platform::write_u32(actor + 0x150, 0x8032_95D8);

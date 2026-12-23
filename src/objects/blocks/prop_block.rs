@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs a `daPowBlock_c` actor in caller-provided storage.
@@ -41,7 +42,7 @@ pub unsafe fn fn_807262f0(actor: usize) -> usize {
     // observed: 0x80094E80 is the actor base constructor; Ghidra loses its
     // `this` argument, so the actor is passed explicitly.
     abi_call1!(0x8009_4E80, actor);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x8080_AF40));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_AF40));
     platform::write_u32(actor + 0x524, crate::platform::rel(0x8080_B1C0));
     platform::write_u32(actor + 0x528, actor as u32);
     abi_call1!(0x8006_9020, actor + 0x52C);
@@ -533,7 +534,7 @@ pub unsafe fn fn_80726c90(this: usize, source: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(horizontal);
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(vertical);
             if source != 0 {
-                let vtable = platform::read_u32(source + 0x60) as usize;
+                let vtable = platform::read_u32(source + DBase::OFFSET_VPTR) as usize;
                 let dispatch = platform::read_u32(vtable + 0x3F4) as usize;
                 abi_call3!(dispatch, source, this, 0x11);
             }

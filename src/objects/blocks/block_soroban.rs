@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Class-Y allocating constructor: `0x798` bytes, two animation holders, the
@@ -36,9 +37,9 @@ pub unsafe fn fn_80a213a0() -> usize {
     let actor = call1(FN_801628C0, 0x798) as usize;
     if actor != 0 {
         call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, EN58_VT_BASE);
+        platform::write_u32(actor + DBase::OFFSET_VPTR, EN58_VT_BASE);
         call1(FN_8007F7A0, (actor + 0x534) as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(EN58_VT_CLASS_Y));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(EN58_VT_CLASS_Y));
         call1(FN_80069020, (actor + 0x698) as u32);
         platform::write_u32(actor + 0x6B4, 0);
         call1(FN_80169CD0, (actor + 0x6B8) as u32);
@@ -138,7 +139,7 @@ pub unsafe fn fn_80a21470(this: usize) -> u32 {
         );
     }
 
-    let set_clip = platform::read_u32(platform::read_u32(this + 0x60) as usize + 0xD4) as usize;
+    let set_clip = platform::read_u32(platform::read_u32(this + DBase::OFFSET_VPTR) as usize + 0xD4) as usize;
     call2(set_clip, this as u32, crate::platform::rel(EN58_STATE_Y3));
     1
 }

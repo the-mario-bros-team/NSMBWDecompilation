@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Rank-3 sibling of [`fn_80aedd40`]: the same waypoint chase over the `+0x670`
@@ -297,7 +298,7 @@ pub unsafe fn fn_80aee850() -> usize {
         return 0;
     }
     call1(FN_80094E80, actor as u32);
-    platform::write_u32(actor + 0x60, crate::platform::rel(0x80B6_1E1C));
+    platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x80B6_1E1C));
     call1(FN_80069020, (actor + 0x524) as u32);
     platform::write_u32(actor + 0x540, 0);
     call1(FN_80169CD0, (actor + 0x544) as u32);

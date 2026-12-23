@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Per-frame update of the carrier while the fall animation plays.
@@ -779,7 +780,7 @@ pub unsafe fn fn_806e8780(this: usize) -> u32 {
 /// # Confidence
 /// high - the vtable offset, both stores and the dispatch are literal.
 pub unsafe fn fn_806e87d0(this: usize, player: usize) {
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let character = abi_call1!(platform::read_u32(vtable + 0x6C) as usize, player) as usize;
     platform::write_u8(this + 0x38D, platform::read_u8(character));
     platform::write_u32(this + 0x5E4, player as u32);
@@ -1271,7 +1272,7 @@ pub unsafe fn fn_806e8340(this: usize, other: usize) {
             platform::write_f32(this + 0xE8, x);
             platform::write_f32(this + 0xEC, y);
             if other != 0 {
-                let function = platform::read_u32(platform::read_u32(other + 0x60) as usize + 0x3F4) as usize;
+                let function = platform::read_u32(platform::read_u32(other + DBase::OFFSET_VPTR) as usize + 0x3F4) as usize;
                 abi_call3!(function, other, this, 0x11);
             }
         }

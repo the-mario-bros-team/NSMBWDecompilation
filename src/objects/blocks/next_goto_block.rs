@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Destroys and optionally frees a `0x8016A740`-based object.
@@ -169,7 +170,7 @@ pub unsafe fn fn_80700ff0() -> usize {
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8080_3F08));
+        platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(0x8080_3F08));
     }
     object
 }

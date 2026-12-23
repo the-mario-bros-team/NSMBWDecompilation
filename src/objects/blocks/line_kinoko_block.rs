@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Places the bolt on its mover and raises the release event when it is gone.
@@ -528,7 +529,7 @@ pub unsafe fn fn_806e9e10() -> usize {
     if actor != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, actor);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_E0B8));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_E0B8));
         abi_call1!(0x8006_9020, actor + 0x3D0);
         platform::write_u32(actor + 0x3EC, 0);
         abi_call1!(0x8016_A2F0, actor + 0x3F0);

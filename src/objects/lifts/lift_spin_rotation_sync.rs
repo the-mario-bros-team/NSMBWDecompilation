@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Binds the actor whose `+0x6F8` key matches `+0x6FC` and selects state
@@ -170,7 +171,7 @@ pub unsafe fn fn_806e08a0() -> usize {
         // the new object in r3.
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_C428));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_C428));
         abi_call1!(0x8006_9020, actor + 0x3D4);
         platform::write_u32(actor + 0x3F0, 0);
         abi_call1!(0x8016_9CD0, actor + 0x3F4);
@@ -184,7 +185,7 @@ pub unsafe fn fn_806e08a0() -> usize {
             4
         );
         abi_call1!(0x8016_9CD0, actor + 0x6AC);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_C688));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_C688));
     }
     actor
 }

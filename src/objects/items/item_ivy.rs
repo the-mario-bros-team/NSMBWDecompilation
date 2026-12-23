@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Runs the `0x27B` effect at the actor position and arms the attach timer.
@@ -207,7 +208,7 @@ pub unsafe fn fn_80a8a970() -> usize {
     let base = call1(FN_801628C0, 0x700) as usize;
     if base != 0 {
         call1(FN_80094E80, base as u32);
-        platform::write_u32(base + 0x60, crate::platform::rel(VT_BLOCK_TSUTA) as u32);
+        platform::write_u32(base + DBase::OFFSET_VPTR, crate::platform::rel(VT_BLOCK_TSUTA) as u32);
         platform::write_u32(base + 0x524, crate::platform::rel(VT_BLOCK_TSUTA_SUB) as u32);
         platform::write_u32(base + 0x528, base as u32);
         call1(FN_80069020, (base + 0x52C) as u32);

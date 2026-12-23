@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::DBase;
 
 
 /// Attaches every standing rider to the `0x590`-byte lift and flags the rest.
@@ -374,7 +375,7 @@ pub unsafe fn fn_806d82c0() -> usize {
     if actor != 0 {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u8(actor + 0x3D0, 0);
-        platform::write_u32(actor + 0x60, crate::platform::rel(0x807F_B53C));
+        platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_B53C));
         abi_call1!(0x8006_9020, actor + 0x3D4);
         platform::write_u32(actor + 0x3F0, 0);
         abi_call5!(

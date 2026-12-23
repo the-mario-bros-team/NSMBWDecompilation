@@ -6,6 +6,7 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::DBase;
 
 
 /// Constructs the `0x670`-byte `jump_step` platform in place.
@@ -1088,7 +1089,7 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
                 point.as_ptr() as u32,
                 0,
             );
-            let vtable = platform::read_u32(player + 0x60) as usize;
+            let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             call6_f64x2(
                 platform::read_u32(vtable + 0x3FC) as usize,
                 read_f32(this + index * 4 + 0x5B0) as f64,
@@ -1108,7 +1109,7 @@ pub unsafe fn fn_80a96dc0(this: usize, mode: u32, slot: i32) {
                 point.as_ptr() as u32,
                 0,
             );
-            let vtable = platform::read_u32(player + 0x60) as usize;
+            let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             call6_f64x2(
                 platform::read_u32(vtable + 0x3FC) as usize,
                 read_f32(this + index * 4 + 0x5B0) as f64,
@@ -1357,7 +1358,7 @@ pub unsafe fn fn_80a969c0(actor: usize, row: i32, extent: usize) -> u32 {
         return 0;
     }
 
-    let vtable = platform::read_u32(other + 0x60) as usize;
+    let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
     let kind_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
     let kind = platform::read_u8(kind_ptr);
     let flags = platform::read_u32(W152_PTR_80429F7C) as usize;
@@ -1390,7 +1391,7 @@ pub unsafe fn fn_80a969c0(actor: usize, row: i32, extent: usize) -> u32 {
         upper.as_mut_ptr() as u32,
     );
     if ride != 0 && hit != 0 {
-        let vtable = platform::read_u32(other + 0x60) as usize;
+        let vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         let kind_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, other as u32) as usize;
         platform::write_u32(actor + 0x128, platform::read_u8(kind_ptr) as i8 as i32 as u32);
     }
@@ -1453,7 +1454,7 @@ pub unsafe fn fn_80a965d0(rec_a: usize, rec_b: usize) {
 
     // observed: the state object is the first byte of the `+0x6C` vtable call
     // on the player; it is a signed character index.
-    let vtable = platform::read_u32(player + 0x60) as usize;
+    let vtable = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
     let state_getter = platform::read_u32(vtable + 0x6C) as usize;
     let state = call1(state_getter, player as u32) as usize;
     let slot = platform::read_u8(state) as i8 as i32;

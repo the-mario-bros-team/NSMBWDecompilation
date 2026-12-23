@@ -4732,20 +4732,6 @@ impl DaGabonRock {
     #[inline] pub unsafe fn set_unk_4a8(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_4A8, v) }
 }
 
-/// `daIceAshibaBase_c` : `dActorState_c`
-#[derive(Clone, Copy)]
-pub struct DaIceAshibaBase { pub addr: u32 }
-impl DaIceAshibaBase {
-    pub const OFFSET_VPTR: usize = 0x60;
-    #[inline] pub fn addr(&self) -> u32 { self.addr }
-    /// The view of the object at `addr`.
-    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
-    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
-    pub const OFFSET_UNK_3EC: usize = 0x3ec;
-    #[inline] pub unsafe fn unk_3ec(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_3EC) }
-    #[inline] pub unsafe fn set_unk_3ec(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_3EC, v) }
-}
-
 /// `daIce_c` : `dActorState_c`
 #[derive(Clone, Copy)]
 pub struct DaIce { pub addr: u32 }
@@ -13662,6 +13648,88 @@ impl DaEnItem {
     #[inline] pub unsafe fn set_unk_e48(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E48, v) }
 }
 
+/// `daIceAshibaBase_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaIceAshibaBase { pub addr: u32 }
+impl DaIceAshibaBase {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_HEAP_ALLOCATOR: usize = 0x3d0;
+    #[inline] pub fn heap_allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x3ec;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x3f0;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+}
+
+/// `daIceAshiba_c` : `daIceAshibaBase_c`
+#[derive(Clone, Copy)]
+pub struct DaIceAshiba { pub addr: u32 }
+impl DaIceAshiba {
+    pub const SIZE: usize = 0x508;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_da_ice_ashiba_base(&self) -> DaIceAshibaBase { DaIceAshibaBase { addr: self.addr } }
+    pub const OFFSET_BG_CTR: usize = 0x3fc;
+    #[inline] pub fn bg_ctr(&self) -> DBgCtr { DBgCtr { addr: self.addr + Self::OFFSET_BG_CTR as u32 } }
+    pub const OFFSET_WOBBLE_PHASE: usize = 0x500;
+    #[inline] pub unsafe fn wobble_phase(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_WOBBLE_PHASE) }
+    #[inline] pub unsafe fn set_wobble_phase(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_WOBBLE_PHASE, v) }
+}
+
+/// `daLiftDownOnNormal_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftDownOnNormal { pub addr: u32 }
+impl DaLiftDownOnNormal {
+    pub const SIZE: usize = 0x628;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_HEAP_ALLOCATOR: usize = 0x3dc;
+    #[inline] pub fn heap_allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOCATOR as u32 }
+    pub const OFFSET_MODEL_HANDLE: usize = 0x3f8;
+    #[inline] pub unsafe fn model_handle(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE) }
+    #[inline] pub unsafe fn set_model_handle(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_MODEL_HANDLE, v) }
+    pub const OFFSET_MODELS: usize = 0x3fc;
+    #[inline] pub fn models_addr(&self) -> u32 { self.addr + Self::OFFSET_MODELS as u32 }
+    pub const OFFSET_ANIM_ENTRIES: usize = 0x4c8;
+    #[inline] pub fn anim_entries_addr(&self) -> u32 { self.addr + Self::OFFSET_ANIM_ENTRIES as u32 }
+    pub const OFFSET_MODEL_54C: usize = 0x54c;
+    #[inline] pub fn model_54c_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_54C as u32 }
+    pub const OFFSET_ELEMENT_LIST: usize = 0x5d4;
+    #[inline] pub unsafe fn element_list(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_ELEMENT_LIST) }
+    #[inline] pub unsafe fn set_element_list(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_ELEMENT_LIST, v) }
+}
+
+/// `daLiftDownOn_c` : `dActorState_c`
+#[derive(Clone, Copy)]
+pub struct DaLiftDownOn { pub addr: u32 }
+impl DaLiftDownOn {
+    pub const SIZE: usize = 0x4f0;
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_actor_state(&self) -> DActorState { DActorState { addr: self.addr } }
+    pub const OFFSET_BG_CTR: usize = 0x3dc;
+    #[inline] pub fn bg_ctr(&self) -> DBgCtr { DBgCtr { addr: self.addr + Self::OFFSET_BG_CTR as u32 } }
+    pub const OFFSET_HEAP_ALLOCATOR: usize = 0x4c0;
+    #[inline] pub fn heap_allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x4dc;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x4e0;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
+}
+
 /// `daObjPipeBase_c` : `dActor_c`
 #[derive(Clone, Copy)]
 pub struct DaObjPipeBase { pub addr: u32 }
@@ -16913,11 +16981,6 @@ mod tests {
     }
 
     #[test]
-    fn da_ice_ashiba_base_c_layout() {
-        assert_eq!(DaIceAshibaBase::OFFSET_UNK_3EC, 0x3ec);
-    }
-
-    #[test]
     fn da_ice_c_layout() {
         assert_eq!(DaIce::SIZE, 0xe70);
         assert_eq!(DaIce::OFFSET_UNK_3EC, 0x3ec);
@@ -20129,6 +20192,40 @@ mod tests {
         assert_eq!(DaEnItem::OFFSET_FLASH_COUNT, 0xe0c);
         assert_eq!(DaEnItem::OFFSET_ON_FLOOR, 0xe10);
         assert_eq!(DaEnItem::OFFSET_UNK_E48, 0xe48);
+    }
+
+    #[test]
+    fn da_ice_ashiba_base_c_layout() {
+        assert_eq!(DaIceAshibaBase::OFFSET_HEAP_ALLOCATOR, 0x3d0);
+        assert_eq!(DaIceAshibaBase::OFFSET_RES_FILE, 0x3ec);
+        assert_eq!(DaIceAshibaBase::OFFSET_MODEL, 0x3f0);
+    }
+
+    #[test]
+    fn da_ice_ashiba_c_layout() {
+        assert_eq!(DaIceAshiba::SIZE, 0x508);
+        assert_eq!(DaIceAshiba::OFFSET_BG_CTR, 0x3fc);
+        assert_eq!(DaIceAshiba::OFFSET_WOBBLE_PHASE, 0x500);
+    }
+
+    #[test]
+    fn da_lift_down_on_normal_c_layout() {
+        assert_eq!(DaLiftDownOnNormal::SIZE, 0x628);
+        assert_eq!(DaLiftDownOnNormal::OFFSET_HEAP_ALLOCATOR, 0x3dc);
+        assert_eq!(DaLiftDownOnNormal::OFFSET_MODEL_HANDLE, 0x3f8);
+        assert_eq!(DaLiftDownOnNormal::OFFSET_MODELS, 0x3fc);
+        assert_eq!(DaLiftDownOnNormal::OFFSET_ANIM_ENTRIES, 0x4c8);
+        assert_eq!(DaLiftDownOnNormal::OFFSET_MODEL_54C, 0x54c);
+        assert_eq!(DaLiftDownOnNormal::OFFSET_ELEMENT_LIST, 0x5d4);
+    }
+
+    #[test]
+    fn da_lift_down_on_c_layout() {
+        assert_eq!(DaLiftDownOn::SIZE, 0x4f0);
+        assert_eq!(DaLiftDownOn::OFFSET_BG_CTR, 0x3dc);
+        assert_eq!(DaLiftDownOn::OFFSET_HEAP_ALLOCATOR, 0x4c0);
+        assert_eq!(DaLiftDownOn::OFFSET_RES_FILE, 0x4dc);
+        assert_eq!(DaLiftDownOn::OFFSET_MODEL, 0x4e0);
     }
 
     #[test]
