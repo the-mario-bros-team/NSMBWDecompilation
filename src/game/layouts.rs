@@ -27299,6 +27299,13 @@ impl DaEnTogeMet {
     pub const OFFSET_UNK_B: usize = 0xb;
     #[inline] pub unsafe fn unk_b(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_B) }
     #[inline] pub unsafe fn set_unk_b(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_B, v) }
+    pub const OFFSET_UNK_EC: usize = 0xec;
+    #[inline] pub fn unk_ec_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_EC as u32 }
+    pub const OFFSET_UNK_391: usize = 0x391;
+    #[inline] pub unsafe fn unk_391(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_UNK_391) }
+    #[inline] pub unsafe fn set_unk_391(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_UNK_391, v) }
+    pub const OFFSET_UNK_484: usize = 0x484;
+    #[inline] pub fn unk_484_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_484 as u32 }
     pub const OFFSET_HEAP: usize = 0x524;
     #[inline] pub fn heap_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP as u32 }
     pub const OFFSET_RES_FILE: usize = 0x540;
@@ -126984,6 +126991,9 @@ mod tests {
     fn da_en_toge_met_c_layout() {
         assert_eq!(DaEnTogeMet::SIZE, 0x7f8);
         assert_eq!(DaEnTogeMet::OFFSET_UNK_B, 0xb);
+        assert_eq!(DaEnTogeMet::OFFSET_UNK_EC, 0xec);
+        assert_eq!(DaEnTogeMet::OFFSET_UNK_391, 0x391);
+        assert_eq!(DaEnTogeMet::OFFSET_UNK_484, 0x484);
         assert_eq!(DaEnTogeMet::OFFSET_HEAP, 0x524);
         assert_eq!(DaEnTogeMet::OFFSET_RES_FILE, 0x540);
         assert_eq!(DaEnTogeMet::OFFSET_MODEL, 0x544);

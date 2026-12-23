@@ -85,7 +85,7 @@ const VTABLE_80B68BF8: u32 = 0x80B6_8BF8;
 const VTABLE_80B330E0: u32 = 0x80B3_30E0;
 /// Module data at `0x80A2_FC30`.
 const DATA_80A2FC30: usize = 0x80A2_FC30;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnemyMng, DaEnTogeMet, TogeHit};
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBase, DBaseActor, DEn, DEnemyMng, DaEnTogeMet, SpikeTopEntry, SpikeTopHead, SpikeTopHolder, SpikeTopObject, SpikeTopTail, TogeHit};
 
 /// `dBc_c::checkObjBg( float, float, unsigned char, unsigned char )`.
 const D_BC_CHECK_OBJ_BG: usize = 0x8007_6630;
@@ -231,10 +231,11 @@ pub unsafe fn da_en_toge_met_execute_state_walk(this: usize) {
             let entry = (this as u32)
                 .wrapping_add(platform::read_u32(rel(0x80B3_2070usize) + lane * 4) << 3)
                 as usize;
+            let entry_obj = SpikeTopEntry::at(entry as usize);
             let inside = call4_f64x2(
                 D_BC_CHECK_OBJ_BG,
-                read_f32(entry + 0x5EC) as f64,
-                read_f32(entry + 0x5F0) as f64,
+                entry_obj.unk_5ec() as f64,
+                entry_obj.unk_5f0() as f64,
                 1,
                 0,
             );
@@ -381,7 +382,7 @@ pub unsafe fn da_en_toge_met_initialize_state_die_break(this: usize) {
     body.set_accel(ro_f32(F_0));
     body.set_gravity(ro_f32(F_NEG_0_1875));
     tog.set_sidestep_angle(0);
-    if platform::read_u8(this + 0x391) == 1 {
+    if tog.unk_391() == 1 {
         body.pos().set_z(ro_f32(F_NEG_384));
     } else {
         body.pos().set_z(ro_f32(F_4500));
@@ -579,7 +580,7 @@ pub unsafe fn fn_80b12c90() -> u32 {
 pub unsafe fn fn_80b12d80(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -706,9 +707,10 @@ pub unsafe fn s_f_state_id_da_en_toge_met_finalize_state(param_1: u32, param_2: 
 pub unsafe fn fn_80b10110(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let holder = tog.model() as usize;
-    let slot = platform::read_u32(holder + 0x14) as usize;
+    let holder_obj = SpikeTopHolder::at(holder as usize);
+    let slot = holder_obj.unk_14() as usize;
     // observed: `lwzu r12,0x544(r3)`: r3 = this + 0x544 at the `bctr`.
-    call1(slot, (this + 0x544) as u32);
+    call1(slot, (this + DaEnTogeMet::OFFSET_MODEL) as u32);
 }
 
 /// Calls the first state slot of the shell holder at +0x5BC with the holder as argument.
@@ -736,9 +738,10 @@ pub unsafe fn fn_80b10110(this: usize) {
 pub unsafe fn fn_80b10120(this: usize) {
     let tog = DaEnTogeMet::at(this);
     let holder = tog.shell() as usize;
-    let slot = platform::read_u32(holder + 0x14) as usize;
+    let holder_obj = SpikeTopHolder::at(holder as usize);
+    let slot = holder_obj.unk_14() as usize;
     // observed: `lwzu r12,0x5bc(r3)`: r3 = this + 0x5BC at the `bctr`.
-    call1(slot, (this + 0x5BC) as u32);
+    call1(slot, (this + DaEnTogeMet::OFFSET_SHELL) as u32);
 }
 
 /// Reacts to a collision with another object: a hit on the special type reverses the actor,
@@ -788,7 +791,7 @@ pub unsafe fn fn_80b102a0(this: usize, other: usize, hit: usize) {
     }
     let node = tog.side();
     if node == 1 || node == 3 {
-        if w96_opposite(this + 0xEC, DBaseActor::at(other).matrix_addr() as usize) {
+        if w96_opposite(tog.unk_ec_addr() as usize, DBaseActor::at(other).matrix_addr() as usize) {
             switch_state(this, rel(STATE_TURN));
         }
     } else if w96_opposite(body.speed().addr as usize, other + 0x5C) {
@@ -1155,7 +1158,7 @@ pub unsafe fn fn_80b10d50(this: usize) {
         + read_f32(corner + 4);
     let step_x = read_f32(corner) * 0.03125;
     let step_y = read_f32(corner + 4) * 0.03125;
-    let mut dst = this + 0x5EC;
+    let mut dst = this + DaEnTogeMet::OFFSET_TRAIL;
     for _ in 0..4 {
         for _ in 0..16 {
             write_f32(dst, x);
@@ -1200,12 +1203,14 @@ pub unsafe fn fn_80b10f80(this: usize) {
     // by `lane * 4`, unchecked, then `<< 3` and a 32-bit `add`.
     let lane_word = |n: usize| platform::read_u32(rel(0x80B3_1FF8usize) + n * 4);
     let head = (this as u32).wrapping_add(lane_word(lane) << 3) as usize;
+    let head_obj = SpikeTopHead::at(head as usize);
     let tail = (this as u32).wrapping_add(lane_word(other) << 3) as usize;
-    let mut delta_x = read_f32(head + 0x5EC) - read_f32(tail + 0x5EC);
+    let tail_obj = SpikeTopTail::at(tail as usize);
+    let mut delta_x = head_obj.unk_5ec() - tail_obj.unk_5ec();
     if act.facing() != 0 {
         delta_x = -delta_x;
     }
-    let delta_y = read_f32(head + 0x5F0) - read_f32(tail + 0x5F0);
+    let delta_y = head_obj.unk_5f0() - tail_obj.unk_5f0();
     let angle = call2_f64_f64(C_M_ATAN2S, -delta_y as f64, delta_x as f64);
     body.angle().set_x((angle as u16) as i16);
 }
@@ -1571,7 +1576,7 @@ pub unsafe fn fn_80b11780(this: usize) {
 pub unsafe fn fn_80b11a30() -> f32 {
     let actor = call2(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x79, 0) as usize;
     if actor != 0 {
-        read_f32(actor + 0x394)
+        read_f32(actor + crate::enemies::common_ag::STATE_MGR)
     } else {
         0.0
     }
@@ -1678,19 +1683,21 @@ pub unsafe fn fn_80b11a70(this: usize, other: usize) {
 /// literal.
 pub unsafe fn da_en_toge_met_c_class_init_80b0fd70() -> usize {
     let object = call1(F_BASE_NW, 0x7F8) as usize;
+    let object_obj = SpikeTopObject::at(object as usize);
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(VTABLE_80B68BF8));
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(MDL_CT, (object + 0x544) as u32);
-        call1(FANM_CT, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, rel(VTABLE_80B330E0));
-        call1(SMDL_CT, (object + 0x5BC) as u32);
-        platform::write_u8(object + 0x5CA, 0);
+        object_fbase.set_unk_60(rel(VTABLE_80B68BF8));
+        call1(D_HEAP_ALLOCATOR_CT, object_obj.unk_524_addr());
+        object_obj.set_unk_540(0);
+        call1(MDL_CT, object_obj.unk_544_addr());
+        call1(FANM_CT, (object + SpikeTopObject::OFFSET_UNK_584) as u32);
+        object_obj.set_unk_584(rel(VTABLE_80B330E0));
+        call1(SMDL_CT, object_obj.unk_5bc_addr());
+        object_obj.set_unk_5ca(0);
         call5(
             CONSTRUCT_ARRAY,
-            (object + 0x5EC) as u32,
+            object_obj.unk_5ec_addr(),
             rel(DATA_80A2FC30) as u32,
             rel(EN115_FN_80A00240) as u32,
             8,
@@ -1737,20 +1744,20 @@ pub unsafe fn fn_80b0ff50(this: usize) {
         rel(STR_G3D_MET_TOGE_BRRES) as u32,
     );
     tog.set_res_file(model);
-    let node = call2(RES_FILE_GET_RES_MDL, (this + 0x540) as u32, rel(STR_MET_TOGE) as u32);
+    let node = call2(RES_FILE_GET_RES_MDL, (this + DaEnTogeMet::OFFSET_RES_FILE) as u32, rel(STR_MET_TOGE) as u32);
     let mut nodes = GuestLocal::new([node]);
     call6(
         MDL_CREATE,
-        (this + 0x544) as u32,
+        (this + DaEnTogeMet::OFFSET_MODEL) as u32,
         nodes.as_mut_ptr() as u32,
         tog.heap_addr(),
         0x20,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + DaEnTogeMet::OFFSET_MODEL) as u32);
 
-    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(STR_WALK) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTogeMet::OFFSET_RES_FILE) as u32, rel(STR_WALK) as u32);
     let mut clip_word = GuestLocal::new([clip]);
     let mut pair = GuestLocal::new([node, clip]);
     call5(
@@ -1763,20 +1770,20 @@ pub unsafe fn fn_80b0ff50(this: usize) {
     );
     let shell = call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x540) as u32,
+        (this + DaEnTogeMet::OFFSET_RES_FILE) as u32,
         rel(STR_MET_TOGE_SHELL) as u32,
     );
     let mut shell_word = GuestLocal::new([shell]);
     call6(
         SMDL_CREATE,
-        (this + 0x5BC) as u32,
+        (this + DaEnTogeMet::OFFSET_SHELL) as u32,
         shell_word.as_mut_ptr() as u32,
         tog.heap_addr(),
         0x20,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x5BC) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + DaEnTogeMet::OFFSET_SHELL) as u32);
     call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, tog.heap_addr());
 }
 
@@ -1809,6 +1816,7 @@ pub unsafe fn fn_80b0ff50(this: usize) {
 /// high - all six rotation operands, the three vectors, the `1.15` triple and
 /// the `0x3C` temporary stride are literal; the rotation order is preserved.
 pub unsafe fn fn_80b115a0(this: usize) -> u32 {
+    let toge_met = DaEnTogeMet::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let mut matrix = GuestLocal::new([0u32; 12]);
@@ -1875,7 +1883,7 @@ pub unsafe fn fn_80b115a0(this: usize) -> u32 {
         *entry = 0;
     }
 
-    let result = call3(D_ICE_MNG_CREATE_ICE, (this + 0x484) as u32, desc as u32, 1);
+    let result = call3(D_ICE_MNG_CREATE_ICE, toge_met.unk_484_addr(), desc as u32, 1);
     call4(DESTROY_ARR, desc as u32, rel(0x80A0_B5A0), 0x3C, 1);
     result
 }
