@@ -40,7 +40,7 @@ pub unsafe fn fn_80b23960(actor: usize) {
     let target = call1(FN_80162D00, platform::read_u32(actor + 0x5F0)) as usize;
 
     if platform::read_u32(actor + 0x5EC) == 0 && target != 0 {
-        if read_f32(crate::platform::rel(W110_NEAR_BAND)) + read_f32(crate::platform::rel(W110_HEIGHT_OFFSET)) + read_f32(actor + 0xB0)
+        if read_f32(crate::platform::rel(W110_NEAR_BAND)) + (read_f32(crate::platform::rel(W110_HEIGHT_OFFSET)) + read_f32(actor + 0xB0))
             <= read_f32(target + 0xB0)
         {
             if call2_f64(FN_801690E0, 0.0, (actor + 0x584) as u32) != 0 {
@@ -149,7 +149,7 @@ pub unsafe fn fn_80b23be0(actor: usize) {
 
     if platform::read_u32(actor + 0x5EC) == 0 && target != 0 {
         if read_f32(target + 0xB0)
-            <= read_f32(crate::platform::rel(W110_NEAR_BAND)) + read_f32(crate::platform::rel(W110_HEIGHT_OFFSET)) + read_f32(actor + 0xB0)
+            <= read_f32(crate::platform::rel(W110_NEAR_BAND)) + (read_f32(crate::platform::rel(W110_HEIGHT_OFFSET)) + read_f32(actor + 0xB0))
         {
             if call2_f64(FN_801690E0, 0.0, (actor + 0x584) as u32) != 0 {
                 call3_f64(
