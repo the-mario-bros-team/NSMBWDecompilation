@@ -2518,8 +2518,8 @@ pub unsafe fn ibaramushi_build_part_matrix_80a7c7d0(this: usize, part: u32, out_
 ///
 /// # Confidence
 /// high - every store and the one call are literal. The bias idiom at
-/// `0x80A7979C` is `fsubs` in single precision, so `(f32)(2^52 + 4)` and
-/// `(f32)2^52` are equal and `+0xE9F` becomes `4`.
+/// `0x80A7979C` is `fsubs`, which subtracts the doubles before rounding, so
+/// it yields `4.0`; added to the `4.0` at `0x80B2E050`, `+0xE9F` becomes `8`.
 pub unsafe fn ibaramushi_box_contact_cooldown_and_coin_80a79750(this: usize, other: usize) {
     let box_view = DaEnIbaramushiBox::at(this);
     let other_box = DaEnIbaramushiBox::at(other);
@@ -2537,7 +2537,7 @@ pub unsafe fn ibaramushi_box_contact_cooldown_and_coin_80a79750(this: usize, oth
     // observed: the stream builds `2^52 + 4` on the stack, subtracts the
     // shipped `f64 2^52` with `fsubs` and adds the in-REL `4.0`.
     let biased = f64::from_bits(0x4330_0000_0000_0004);
-    let delta = (biased as f32) - (read_f64(crate::platform::rel(DATA_80B2E058)) as f32);
+    let delta = crate::platform::fsubs(biased, read_f64(crate::platform::rel(DATA_80B2E058)));
     let value = read_f32(crate::platform::rel(PROBE_OFFSET)) + delta;
     a_ibara_b.set_contact_cooldown(value as i32 as u8);
 
