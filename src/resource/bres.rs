@@ -408,6 +408,7 @@
 //! copy, 24 corner stores, four plane builds, an eight-iteration transform loop
 //! and the axis-aligned box around the eight rebuilt corners.
 
+use crate::game::layouts::{EGGArchive};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -1783,10 +1784,11 @@ pub unsafe fn arc_file_data(info: usize) -> u32 {
 /// medium - the field writes and the list append are explicit; the base
 /// constructor and vtable identities are inferred from `DAT_8034FBD0`.
 pub unsafe fn fn_802b7380(object: usize) -> u32 {
+    let object_view = EGGArchive::at(object);
     platform::call1(RES_ARCHIVE_BASE_CTOR, object as u32);
     platform::write_u32(object + RES_ARCHIVE_VTABLE, 0x8034_FBD0);
-    platform::write_u32(object + RES_ARCHIVE_REFS, 1);
-    platform::write_u32(object + RES_ARCHIVE_MODE, 0);
+    object_view.set_unk_14(1);
+    object_view.set_unk_10(0);
     platform::call3(
         MEMSET,
         (object + RES_ARCHIVE_HANDLE) as u32,
@@ -1883,11 +1885,9 @@ pub unsafe fn fn_802b73f0(object: usize, release: i32) -> usize {
 /// high - the call and both stores are explicit. medium for the return-value
 /// reconstruction (Ghidra prints `void`).
 pub unsafe fn fn_802b7460(object: usize, data: usize, mode: u32) -> u32 {
+    let object_view = EGGArchive::at(object);
     let mounted = arc_init_handle(data, object + RES_ARCHIVE_HANDLE);
-    platform::write_u32(
-        object + RES_ARCHIVE_MODE,
-        if mounted != 0 { mode } else { 0 },
-    );
+    object_view.set_unk_10(if mounted != 0 { mode } else { 0 });
     mounted
 }
 
@@ -2072,16 +2072,17 @@ pub unsafe fn fn_802b75b0(data: usize, heap: u32, flags: u32) -> u32 {
 /// # Confidence
 /// high - the guard, decrement and virtual call are explicit.
 pub unsafe fn fn_802b7680(object: usize) {
-    let refs = platform::read_u32(object + RES_ARCHIVE_REFS);
+    let object_view = EGGArchive::at(object);
+    let refs = object_view.unk_14();
     if refs == 0 {
         return;
     }
     let next = refs - 1;
-    platform::write_u32(object + RES_ARCHIVE_REFS, next);
+    object_view.set_unk_14(next);
     if next != 0 {
         return;
     }
-    platform::write_u32(object + RES_ARCHIVE_MODE, 0);
+    object_view.set_unk_10(0);
     // observed: the C repeats a null test here even though `object` was already
     // dereferenced above; this is always false and is kept as documentation.
     if object == 0 {
@@ -2139,6 +2140,7 @@ unsafe fn res_archive_destroy(object: usize) {
 /// # Confidence
 /// high - the mode check, file-info writes and pointer arithmetic are explicit.
 pub unsafe fn fn_802b76c0(object: usize, path: usize, size_out: usize) -> u32 {
+    let object_view = EGGArchive::at(object);
     let mut info = crate::platform::GuestLocal::new( [0u32; 7]);
     let opened = arc_open(
         object + RES_ARCHIVE_HANDLE,
@@ -2148,7 +2150,7 @@ pub unsafe fn fn_802b76c0(object: usize, path: usize, size_out: usize) -> u32 {
 
     let mut data = 0u32;
     if opened != 0 {
-        if platform::read_u32(object + RES_ARCHIVE_MODE) == 1 {
+        if object_view.unk_10() == 1 {
             data = arc_file_data(info.as_ptr() as usize);
         }
         if size_out != 0 {
@@ -2220,8 +2222,9 @@ pub unsafe fn fn_802b7760(object: usize, path: usize) -> i32 {
 /// # Confidence
 /// high - the mode guard, index call and output writes are explicit.
 pub unsafe fn fn_802b7770(object: usize, index: u32, size_out: usize) -> u32 {
+    let object_view = EGGArchive::at(object);
     let mut data = 0u32;
-    if platform::read_u32(object + RES_ARCHIVE_MODE) == 1 {
+    if object_view.unk_10() == 1 {
         let mut info = crate::platform::GuestLocal::new( [0u32; 7]);
         let found = arc_file_info_by_index(
             object + RES_ARCHIVE_HANDLE,
