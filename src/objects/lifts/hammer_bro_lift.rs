@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DaEnLiftHammerBros};
 use crate::game::layouts::{DaEnLiftHammerBrosOwner};
+use crate::game::layouts::{DaEnLiftHammerBrosHandle};
 
 
 /// Binds the `jump_st` clip to the actor's second holder and resets its scale.
@@ -233,7 +234,7 @@ pub unsafe fn fn_80ab8d50(actor: usize) -> u32 {
     if handle == 0 {
         0
     } else {
-        platform::read_u32(handle + 4)
+        DaEnLiftHammerBrosHandle::at(handle).unk_4()
     }
 }
 
