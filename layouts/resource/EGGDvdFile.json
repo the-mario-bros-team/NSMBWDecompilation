@@ -1,0 +1,38 @@
+{
+  "name": "EGGDvdFile",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_0"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_4"
+    },
+    {
+      "offset": 56,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_38"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_78"
+    },
+    {
+      "offset": 196,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c4"
+    }
+  ]
+}
