@@ -394,7 +394,7 @@ pub unsafe fn fn_80b1e320(actor: usize) {
     let side = wanwan.pose_word() as usize;
     call3(
         S_LIB_CHASE_ANGLE,
-        (actor + 0x104) as u32,
+        (actor + DBaseActor::OFFSET_ANGLE + 4) as u32,
         platform::read_u16(crate::platform::rel(SWING_ANGLES) + side * 2) as i16 as i32 as u32,
         0x300,
     );
@@ -712,7 +712,7 @@ pub unsafe fn fn_80b1ea50(actor: usize) {
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     call3(
         S_LIB_CHASE_ANGLE,
-        (actor + 0x102) as u32,
+        (actor + DBaseActor::OFFSET_ANGLE + 2) as u32,
         platform::read_u16(crate::platform::rel(SIDE_ANGLES) + side * 2) as i16 as i32 as u32,
         0x400,
     );
@@ -898,7 +898,7 @@ pub unsafe fn fn_80b1dfe0(this: usize) {
     // 0x80B1E064: the swing angle comes from the two-entry table.
     let index = wanwan.pose_word() as usize;
     let angle = platform::read_u16(crate::platform::rel(TABLE_80B32588) + index * 2) as i16 as i32;
-    call3(S_LIB_CHASE_ANGLE, (this + 0x104) as u32, angle as u32, 0x300);
+    call3(S_LIB_CHASE_ANGLE, (this + DBaseActor::OFFSET_ANGLE + 4) as u32, angle as u32, 0x300);
     call3(S_LIB_CHASE_ANGLE, body.angle().addr, 0, 0x180);
 
     // 0x80B1E080: wall contact while falling.
@@ -982,7 +982,7 @@ pub unsafe fn fn_80b1e540(this: usize) {
 
             // observed: no float argument is prepared for this call.
             call1(D_BASE_ACTOR_POS_MOVE, this as u32);
-            call3(S_LIB_CHASE_ANGLE, (this + 0x104) as u32, 0, 0x480);
+            call3(S_LIB_CHASE_ANGLE, (this + DBaseActor::OFFSET_ANGLE + 4) as u32, 0, 0x480);
 
             let elapsed = call1_ret_f32(D_WAN_KUSARI_GET_LENGTH, wanwan.contact_addr());
             let target = read_f32(crate::platform::rel(RADIUS_BASE)) + elapsed;
@@ -1426,7 +1426,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
     );
     wanwan.set_model(model);
 
-    let node = call2(RES_FILE_GET_RES_MDL, (actor + 0x540) as u32, crate::platform::rel(STR_WANWAN) as u32);
+    let node = call2(RES_FILE_GET_RES_MDL, (actor + DaEnWanWan::OFFSET_MODEL) as u32, crate::platform::rel(STR_WANWAN) as u32);
     let mut node_pair = crate::platform::GuestLocal::new( [node; 2]);
     call6(
         MDL_CREATE,
@@ -1439,7 +1439,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, wanwan.anim_object_addr());
 
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, crate::platform::rel(CLIP_DEFAULT) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnWanWan::OFFSET_MODEL) as u32, crate::platform::rel(CLIP_DEFAULT) as u32);
     let mut first_pair = crate::platform::GuestLocal::new( [node, clip]);
     let mut first_clip = crate::platform::GuestLocal::new( [clip]);
     call5(
@@ -1451,7 +1451,7 @@ pub unsafe fn fn_80b1cc50(actor: usize) {
         0,
     );
 
-    let second = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + 0x540) as u32, crate::platform::rel(CLIP_DEFAULT) as u32);
+    let second = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + DaEnWanWan::OFFSET_MODEL) as u32, crate::platform::rel(CLIP_DEFAULT) as u32);
     wanwan.set_second_clip(second);
     let mut second_pair = crate::platform::GuestLocal::new( [node, second]);
     let mut second_clip = crate::platform::GuestLocal::new( [second]);
@@ -1640,7 +1640,7 @@ pub unsafe fn fn_80b1d210(actor: usize) {
     call2(
         M_MTX_MULT_VEC_ZERO,
         matrix.as_mut_ptr() as u32,
-        (actor + 0x640) as u32,
+        (actor + DaEnWanWan::OFFSET_HOME_X) as u32,
     );
 
     let mut offset = crate::platform::GuestLocal::new( [
@@ -1652,7 +1652,7 @@ pub unsafe fn fn_80b1d210(actor: usize) {
         PSMTX_MULT_VEC,
         matrix.as_mut_ptr() as u32,
         offset.as_mut_ptr() as u32,
-        (actor + 0x628) as u32,
+        (actor + DaEnWanWan::OFFSET_TARGET_X) as u32,
     );
 }
 
@@ -1889,7 +1889,7 @@ pub unsafe fn fn_80b1d9b0(actor: usize) {
 pub unsafe fn fn_80b1dc00(rate: f64, actor: usize, clip: usize, param_4: u32) {
     let wanwan = DaEnWanWan::at(actor);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
-    record[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, clip as u32);
+    record[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnWanWan::OFFSET_MODEL) as u32, clip as u32);
     call4(
         ANM_CHR_SET_ANM,
         wanwan.clip_holder_a_addr(),
@@ -1928,7 +1928,7 @@ pub unsafe fn fn_80b1dc00(rate: f64, actor: usize, clip: usize, param_4: u32) {
 pub unsafe fn fn_80b1dc70(actor: usize, clip: usize, param_3: u32) {
     let wanwan = DaEnWanWan::at(actor);
     let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
-    word[0] = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + 0x540) as u32, clip as u32);
+    word[0] = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (actor + DaEnWanWan::OFFSET_MODEL) as u32, clip as u32);
     wanwan.set_second_clip(word[0]);
     call5(
         ANM_TEX_PAT_SET_ANM,
