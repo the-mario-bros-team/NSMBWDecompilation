@@ -1511,6 +1511,7 @@ pub use from_worldmap::*;
 /// The functions that came from `src/game/worldmap.rs`.
 mod from_worldmap {
     use crate::game::worldmap::*;
+    use crate::game::layouts::{ScStageLoopLimit};
 
 
 /// Clears the 15-word effect bit table at `0x803741BC`.
@@ -1595,6 +1596,7 @@ pub unsafe fn sc_stage_get_loop_pos_x(mut value: f64) -> f64 {
     let world = platform::read_u32(W103_SDA_58B0);
     let mode = platform::read_i32(W103_SDA_5478);
     let limit_object = platform::read_u32(W103_SDA_54B8) as usize;
+    let limit_view = ScStageLoopLimit::at(limit_object);
     if mode != 0 {
         let margin = read_f32(W103_R2_5F50) as f64;
         let step = read_f32(world as usize + 0x8FEA0) as f64;
@@ -1617,9 +1619,9 @@ pub unsafe fn sc_stage_get_loop_pos_x(mut value: f64) -> f64 {
             iterations += 1;
             if iterations > 1
                 && (mode == 1
-                    || (platform::read_u8(limit_object + 0x120C) == 0x01
-                        && platform::read_u8(limit_object + 0x120D) == 0x17
-                        && platform::read_u8(limit_object + 0x120E) == 0))
+                    || (limit_view.unk_120c() == 0x01
+                        && limit_view.unk_120d() == 0x17
+                        && limit_view.unk_120e() == 0))
             {
                 break;
             }

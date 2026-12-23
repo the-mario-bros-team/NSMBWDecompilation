@@ -465,7 +465,7 @@ pub(crate) use super::lyt::{
 };
 pub(crate) use crate::game::bases::{interface_call_desc, Descriptor};
 pub(crate) use crate::platform;
-use crate::game::layouts::{DActor, DBaseActor, DBc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBurstActor, HudDemoActor, HudFirePakkunActor, HudShellActor, LytPane};
+use crate::game::layouts::{DActor, DActorMultiState, DBase, DBaseActor, DBc, DCc, DEn, DIceMng, DRes, DScoreMng, DSmallScore, DWipeDokan, DaEnBigPile, DaEnBlockMain, DaEnDfpakkun, DaEnDoor, DaEnJimenPakkunBase, DaPyMng, FBase, HudBrosActor, HudBurstActor, HudDemoActor, HudFirePakkunActor, HudFreezeActor, HudKuriboActor, HudKuriboBigActor, HudPakkunActor, HudProbeActor, HudShellActor, LytPane, UiOwnerRecord, UiReadyOwner, UiShellPlayer, UiStageManager};
 
 // ===========================================================================
 // Small-data anchors used only by these scenes
@@ -13249,19 +13249,21 @@ pub unsafe fn fn_8002e020(this: usize, mode: u32) {
     }
 
     let manager = platform::read_u32(D261_G_SDA_5770) as usize;
+    let manager_view = UiStageManager::at(manager);
     platform::call3(
         FN_800A7C60_A,
         p32(manager),
-        platform::read_u32(manager + 0x154),
+        manager_view.unk_154(),
         p32(this + 0xAC),
     );
     platform::call2(FN_800A7C00_A, p32(manager), 0);
 
     let manager = platform::read_u32(D261_G_SDA_5770) as usize;
+    let manager_view_2 = UiStageManager::at(manager);
     let handle = platform::call2(
         FN_8009F6F0_A,
         p32(this + 0x510),
-        platform::read_u32(manager + 0x154),
+        manager_view_2.unk_154(),
     ) as i32;
     if handle >= 0 {
         // observed: `mr r5,r3` keeps the handle in `r5` for the call.
@@ -13277,7 +13279,7 @@ pub unsafe fn fn_8002e020(this: usize, mode: u32) {
     burst_actor.set_unk_6ac(1);
 
     let mut side = platform::read_u32(D261_G_SDA_5480) & 1;
-    if platform::read_u32(manager + 0x154) & 1 != 0 {
+    if manager_view_2.unk_154() & 1 != 0 {
         side = (side ^ 1) & 0xFF;
     }
     let first = read_f32(D261_TABLE_8042C1B0 + side as usize * 4);
@@ -16757,17 +16759,18 @@ pub(crate) unsafe fn a262_call_2f_4u(addr: usize, x: f32, z: f32, a: u32, b: u32
 /// high - the two emit sites are instruction-for-instruction identical.
 pub(crate) unsafe fn a262_owner_publish(this: usize, sub: usize) {
     let owner = platform::call1(FN_80162D00_A262, platform::read_u32(sub + 0x2A78)) as usize;
+    let owner_view = UiOwnerRecord::at(owner);
     if owner == 0 {
         return;
     }
 
-    if platform::read_u8(owner + 0x38C) == 1 {
+    if owner_view.unk_38c() == 1 {
         let digit_slot = vtable_method(owner, 0x60, 0x6C);
         let digit = platform::call1(digit_slot, p32(owner)) as usize;
         let index = platform::read_u8(digit) as i8 as i32;
         platform::write_u16((this as isize + 0x504 + index as isize * 2) as usize, 10);
     } else {
-        platform::write_u32(owner + 0x150, p32(this));
+        owner_view.set_unk_150(p32(this));
         let carrier = platform::read_u32(owner);
         platform::write_u32(this + 0x7B0, carrier);
         platform::write_u32(this + 0x7B4, 12);
@@ -20347,7 +20350,8 @@ pub unsafe fn fn_8003b3e0(this: usize) {
     let digit = py_mng.unk_38d();
     if digit <= 3 {
         let player = platform::call1(FN_8005F900, digit as i8 as i32 as u32) as usize;
-        let layer = platform::read_u8(player + 0x1E7);
+        let player_view = UiShellPlayer::at(player);
+        let layer = player_view.unk_1e7();
         py_mng.set_unk_1e7(layer);
         py_mng.set_unk_2d1(layer);
 
@@ -20356,7 +20360,7 @@ pub unsafe fn fn_8003b3e0(this: usize) {
         if accepted != 0 {
             py_mng.set_unk_7d0(read_f32(F32_SDA2_7AD0_F));
 
-            let scale = if platform::read_u32(player + 0x1090) == 0 {
+            let scale = if player_view.unk_1090() == 0 {
                 read_f32(F32_802EE708_A263)
             } else {
                 read_f32(F32_802EE704_A263)
@@ -20521,7 +20525,8 @@ pub unsafe fn fn_8003b830(this: usize) {
             let digit = act.owner_player() as u8;
             let player =
                 platform::call1(FN_8005F900, digit as i8 as i32 as u32) as usize;
-            if platform::read_u32(player + 0x10D4) & 1 != 0 {
+                let player_view = UiShellPlayer::at(player);
+            if player_view.unk_10d4() & 1 != 0 {
                 install_shell_reset_pose(this);
             }
         }
@@ -37613,9 +37618,10 @@ pub(crate) const G_READY_OWNER_5490: usize = SDA_BASE - 0x5490;
 pub unsafe fn fn_8001ce60(value: u32) -> u32 {
     if platform::read_u8(G_SDA2_34A0) != 0 {
         let owner = platform::read_u32(G_READY_OWNER_5490) as usize;
-        platform::write_u8(owner + 0xB9, value as u8);
-        platform::write_u8(owner + 0xB8, 1);
-        platform::write_u8(owner + 0xB5, 1);
+        let owner_view = UiReadyOwner::at(owner);
+        owner_view.set_unk_b9(value as u8);
+        owner_view.set_unk_b8(1);
+        owner_view.set_unk_b5(1);
         return 1;
     }
     if crate::platform::in_frame(0x8001_CEE0, || hash_1_c9_b8473_7967_e673()) == 0 {
@@ -37623,9 +37629,10 @@ pub unsafe fn fn_8001ce60(value: u32) -> u32 {
     }
     // observed: the slow path reloads the owner after the probe call.
     let owner = platform::read_u32(G_READY_OWNER_5490) as usize;
-    platform::write_u8(owner + 0xB9, value as u8);
-    platform::write_u8(owner + 0xB8, 1);
-    platform::write_u8(owner + 0xB5, 1);
+    let owner_view_2 = UiReadyOwner::at(owner);
+    owner_view_2.set_unk_b9(value as u8);
+    owner_view_2.set_unk_b8(1);
+    owner_view_2.set_unk_b5(1);
     1
 }
 // Functions moved to one file per class (docs/LAYOUT.md), re-exported so
@@ -37712,11 +37719,3 @@ pub use crate::stage::wipe_mario::*;
 pub use crate::world_map::course_select_guide::*;
 #[allow(unused_imports)]
 pub use crate::world_map::sc_w_map::*;
-use crate::game::layouts::{DCc};
-use crate::game::layouts::{HudBrosActor};
-use crate::game::layouts::{HudFreezeActor};
-use crate::game::layouts::{HudKuriboActor};
-use crate::game::layouts::{DActorMultiState, HudKuriboBigActor};
-use crate::game::layouts::{HudPakkunActor};
-use crate::game::layouts::{HudProbeActor};
-use crate::game::layouts::{DBase};

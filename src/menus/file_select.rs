@@ -11,6 +11,7 @@ use crate::game::layouts::LytPane;
 use crate::game::layouts::{DateFile};
 use crate::game::layouts::{FileSelectWindow};
 use crate::game::layouts::{MainGame};
+use crate::game::layouts::{FileSelectFrame};
 
 
 /// Constructs a `dEventOpeningTitle_c` screen in place.
@@ -684,7 +685,8 @@ pub unsafe fn file_select_execute_state_select_wait(screen: usize) {
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let read_flags = || platform::read_u32(record + 0x1C);
+    let frame_view = FileSelectFrame::at(record);
+    let read_flags = || frame_view.unk_1c();
 
     let mut selected = file_select.unk_2a4() as i32;
     if selected < 3 {
@@ -1088,7 +1090,8 @@ pub unsafe fn file_select_execute_state_from_copy_or_delete_file_select(screen: 
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let read_flags = || platform::read_u32(record + 0x1C);
+    let frame_view = FileSelectFrame::at(record);
+    let read_flags = || frame_view.unk_1c();
 
     let mut selected = file_select.unk_2ac() as i32;
     let mut candidate = crate::platform::GuestLocal::new( selected);
@@ -1331,7 +1334,8 @@ pub unsafe fn file_select_execute_state_to_copy_file_select(screen: usize) {
     let frame_array = platform::read_u32(0x8042_9F50) as usize;
     let player_index = platform::read_u32(0x8042_A464) as usize;
     let record = platform::read_u32(frame_array + player_index * 4 + 4) as usize;
-    let flags = platform::read_u32(record + 0x1C);
+    let frame_view = FileSelectFrame::at(record);
+    let flags = frame_view.unk_1c();
 
     let current = file_select.unk_2b8() as i32;
     let mut candidate = current;
