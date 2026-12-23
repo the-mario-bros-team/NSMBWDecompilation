@@ -5,6 +5,8 @@
   "vptr": 96,
   "fields": [
     {"offset":1708,"size":null,"type":"object","name":"unk_6ac"},
+    {"offset":3700,"size":4,"type":"u32","name":"unk_e74"},
+    {"offset":3704,"size":4,"type":"u32","name":"unk_e78"},
     {"offset":3772,"size":4,"type":"i32","name":"unk_ebc"},
     {"offset":3776,"size":null,"type":"object","name":"unk_ec0"},
     {"offset":4328,"size":null,"type":"object","name":"unk_10e8"}

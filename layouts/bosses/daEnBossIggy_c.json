@@ -12,6 +12,7 @@
     {"offset":3100,"size":null,"type":"object","name":"unk_c1c"},
     {"offset":3396,"size":null,"type":"object","name":"unk_d44"},
     {"offset":3692,"size":4,"type":"u32","name":"unk_e6c"},
-    {"offset":3700,"size":null,"type":"object","name":"unk_e74"}
+    {"offset":3700,"size":null,"type":"object","name":"unk_e74"},
+    {"offset":3704,"size":4,"type":"u32","name":"unk_e78"}
   ]
 }
