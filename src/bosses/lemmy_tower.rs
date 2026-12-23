@@ -512,18 +512,18 @@ pub unsafe fn fn_80c37cb0() -> usize {
     let this = platform::call1(0x8016_28C0, 0xFF0) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_63E0));
-        platform::write_u32(this + 0xE74, 0);
-        platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_6A50));
-        platform::write_u32(this + 0xEC0, this as u32);
-        platform::call1(0x802D_7AA0, (this + 0xEC4) as u32);
-        platform::write_u32(this + 0xFD8, 0);
-        platform::write_u32(this + 0xFDC, 0);
-        platform::write_u8(this + 0xFE0, 0);
-        platform::write_u8(this + 0xFE1, 0);
-        platform::write_u32(this + 0xFE4, 0);
-        platform::write_u32(this + 0xFE8, 0);
-        platform::write_u32(this + 0xEC4, 0x8031_0ED8);
+        platform::write_u32(this + DaEnBossLemmy::OFFSET_VPTR, crate::platform::rel(0x80C6_63E0));
+        DaEnBossLemmy::at(this).set_unk_e74(0);
+        platform::write_u32(this + DaEnBossLemmy::OFFSET_UNK_EBC, crate::platform::rel(0x80C6_6A50));
+        DaEnBossLemmy::at(this).set_unk_ec0(this as u32);
+        platform::call1(0x802D_7AA0, (this + DaEnBossLemmy::OFFSET_UNK_EC4) as u32);
+        DaEnBossLemmy::at(this).set_unk_fd8(0);
+        DaEnBossLemmy::at(this).set_unk_fdc(0);
+        DaEnBossLemmy::at(this).set_unk_fe0(0);
+        DaEnBossLemmy::at(this).set_unk_fe1(0);
+        DaEnBossLemmy::at(this).set_unk_fe4(0);
+        DaEnBossLemmy::at(this).set_unk_fe8(0);
+        platform::write_u32(this + DaEnBossLemmy::OFFSET_UNK_EC4, 0x8031_0ED8);
     }
     this
 }
@@ -637,10 +637,10 @@ pub unsafe fn fn_80c38900(actor: usize) {
 
     let mut delta = 0i32;
     if DActor::at(actor).facing() == 0 {
-        if platform::read_f32(partner + 0xAC) < DBaseActor::at(actor).pos().x() {
+        if DBaseActor::at(partner).pos().x() < DBaseActor::at(actor).pos().x() {
             delta = -(read_i16(crate::platform::rel(0x80C6_62D0)) as i32);
         }
-    } else if DBaseActor::at(actor).pos().x() < platform::read_f32(partner + 0xAC) {
+    } else if DBaseActor::at(actor).pos().x() < DBaseActor::at(partner).pos().x() {
         delta = read_i16(crate::platform::rel(0x80C6_62D0)) as i32;
     }
 
