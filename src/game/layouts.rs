@@ -8458,18 +8458,18 @@ impl DaCastleBossDoor {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
+    pub const OFFSET_ALLOCATOR: usize = 0x524;
+    #[inline] pub fn allocator_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
     pub const OFFSET_UNK_588: usize = 0x588;
     #[inline] pub unsafe fn unk_588(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_588) }
     #[inline] pub unsafe fn set_unk_588(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_588, v) }
-    pub const OFFSET_UNK_594: usize = 0x594;
-    #[inline] pub fn unk_594_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_594 as u32 }
+    pub const OFFSET_BG_COLLISION: usize = 0x594;
+    #[inline] pub fn bg_collision_addr(&self) -> u32 { self.addr + Self::OFFSET_BG_COLLISION as u32 }
 }
 
 /// `daCastleBossKey_c` : `dEn_c`
@@ -22096,11 +22096,11 @@ mod tests {
 
     #[test]
     fn da_castle_boss_door_c_layout() {
-        assert_eq!(DaCastleBossDoor::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaCastleBossDoor::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaCastleBossDoor::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaCastleBossDoor::OFFSET_ALLOCATOR, 0x524);
+        assert_eq!(DaCastleBossDoor::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaCastleBossDoor::OFFSET_MODEL, 0x544);
         assert_eq!(DaCastleBossDoor::OFFSET_UNK_588, 0x588);
-        assert_eq!(DaCastleBossDoor::OFFSET_UNK_594, 0x594);
+        assert_eq!(DaCastleBossDoor::OFFSET_BG_COLLISION, 0x594);
     }
 
     #[test]
