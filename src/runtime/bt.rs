@@ -659,7 +659,7 @@
 //! blocks as unreachable, which is why waves 108 and 113 skipped it. The four
 //! transfer helpers still call the address, as they did before.
 
-use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmInqInfo, BteBtmSco, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cLcb, BteL2cRcb, BtePort, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteSdpAttr, BteSdpCcb, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkDbConsole, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkIosIpcCompletion, SdkIosIpcReq, SdkNw4rList, SdkNw4rListLink, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor};
+use crate::game::layouts::{BteBtHdr, BteBtmAclConn, BteBtmDevRec, BteBtmInqInfo, BteBtmSco, BteBtmSecServRec, BteGapConn, BteGapDisc, BteGki, BteHciCmd, BteHhDevCb, BteL2cCcb, BteL2cCfgInfo, BteL2cLcb, BteL2cRcb, BtePort, BteRfcContext, BteRfcDlc, BteRfcFrame, BteRfcMcb, BteRfcParams, BteSdpAttr, BteSdpCcb, BteSdpDiRecord, BteSdpDiscAttr, BteSdpDiscDb, BteSdpDiscRec, BteSdpRecord, BteTimerEntry, SdkCharStrmReader, SdkCharWriter, SdkDbConsole, SdkDvdFileStream, SdkG3dAnmObj, SdkG3dCamera, SdkG3dScnMdlSimple, SdkIosIpcCompletion, SdkIosIpcReq, SdkLockedDvdFileStream, SdkNandFileStream, SdkNw4rList, SdkNw4rListLink, SdkPmModeRange, SdkPmSlotState, SdkResFont, SdkRomFont, SdkTextWriterBase, SdkUtBinaryHeader, SdkUtDvdFileStream, SdkUtFileRange, SdkUtFont, SdkUtList, SdkUtListNode, SdkUtNandFileStream, SdkUtResFont, SdkUtResFontBase, SdkUtResFontHeader, SdkUtResFontNode, SdkUtRomFont, SdkUtTagProcessor};
 use crate::platform;
 use crate::game::bases::{interface_call_desc, Descriptor};
 
@@ -6052,7 +6052,7 @@ pub unsafe fn l2cu_process_peer_cfg_req(channel: usize, cfg: usize) -> u8 {
             for i in 0..6 {
                 platform::write_u32(
                     channel + L2CAP_CH_CONFIG_A + i * 4,
-                    platform::read_u32(cfg + 8 + i * 4),
+                    platform::read_u32(cfg + BteL2cCfgInfo::OFFSET_UNK_8 + i * 4),
                 );
             }
         } else {
@@ -6109,7 +6109,7 @@ pub unsafe fn l2cu_process_peer_cfg_rsp(channel: usize, cfg: usize) {
     for i in 0..6 {
         platform::write_u32(
             channel + L2CAP_CH_CONFIG_B + i * 4,
-            platform::read_u32(cfg + 8 + i * 4),
+            platform::read_u32(cfg + BteL2cCfgInfo::OFFSET_UNK_8 + i * 4),
         );
     }
 }
@@ -6160,7 +6160,7 @@ pub unsafe fn l2cu_process_our_cfg_req(channel: usize, cfg: usize) {
         for i in 0..6 {
             platform::write_u32(
                 channel + L2CAP_CH_CONFIG_B + i * 4,
-                platform::read_u32(cfg + 8 + i * 4),
+                platform::read_u32(cfg + BteL2cCfgInfo::OFFSET_UNK_8 + i * 4),
             );
         }
     }
@@ -6217,7 +6217,7 @@ pub unsafe fn l2cu_process_our_cfg_rsp(channel: usize, cfg: usize) {
     for i in 0..6 {
         platform::write_u32(
             channel + L2CAP_CH_CONFIG_A + i * 4,
-            platform::read_u32(cfg + 8 + i * 4),
+            platform::read_u32(cfg + BteL2cCfgInfo::OFFSET_UNK_8 + i * 4),
         );
     }
 }
@@ -29929,7 +29929,7 @@ pub unsafe fn l2_ca_register(psm: u32, table: usize) -> u32 {
     let mut index = 0usize;
     while index < 10 {
         platform::write_u32(
-            slot + 4 + index * 4,
+            slot + BteL2cRcb::OFFSET_CB_CONNECT_IND + index * 4,
             platform::read_u32(table + index * 4),
         );
         index += 1;
@@ -34288,7 +34288,7 @@ pub unsafe fn btm_sec_link_key_request(bd_addr: usize) {
         );
     }
 
-    if record != 0 && platform::read_u8(record + BTM_DEV_FLAGS) & 0x10 != 0 {
+    if record != 0 && BteBtmDevRec::at(record).dev_flags() & 0x10 != 0 {
         platform::in_frame(0x8020_D0A4, || btsnd_hcic_link_key_req_reply(bd_addr, record + BTM_DEV_LINK_KEY));
         return;
     }
@@ -34296,7 +34296,7 @@ pub unsafe fn btm_sec_link_key_request(bd_addr: usize) {
         record = platform::in_frame(0x8020_2288, || btm_sec_alloc_dev(bd_addr as u32)) as usize;
     }
 
-    if platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0x40 == 0 {
+    if BteBtmDevRec::at(record).dev_sec_flags() & 0x40 == 0 {
         let callback = platform::read_u32(BTM_SEC_PIN_REPLY_CB);
         if callback != 0 {
             if record == 0 {
@@ -34469,15 +34469,15 @@ pub unsafe fn btm_sec_pin_code_request(bd_addr: usize) {
             );
         }
 
-        if platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0x40 == 0 {
+        if BteBtmDevRec::at(record).dev_sec_flags() & 0x40 == 0 {
             let callback = platform::read_u32(BTM_SEC_PIN_REQUEST_CB);
             if platform::read_u8(BTM_SEC_PAIRING_OFF) == 0 && callback != 0 {
                 // observed: a device class of service `5` with the `0x40` byte
                 // set skips the PIN request (the "pairing" classes).
                 let mut skipped = false;
-                if platform::read_u8(record + BTM_DEV_ORIGIN) == 0
-                    && platform::read_u8(record + BTM_DEV_COD + 1) & 0x1F == 5
-                    && platform::read_u8(record + BTM_DEV_COD + 2) & 0x40 != 0
+                if BteBtmDevRec::at(record).dev_origin() == 0
+                    && BteBtmDevRec::at(record).unk_23() & 0x1F == 5
+                    && BteBtmDevRec::at(record).unk_24() & 0x40 != 0
                 {
                     skipped = true;
                 }
@@ -34571,7 +34571,7 @@ pub unsafe fn btm_sec_update_clock_offset(handle: u32, value: u16) {
     if record == 0 {
         return;
     }
-    platform::write_u16(record + 0x1A, value | 0x8000);
+    BteBtmDevRec::at(record).set_unk_1a(value | 0x8000);
     let inquiry = platform::in_frame(0x8020_4B6C, || btm_inq_db_read((record + BTM_DEV_BDADDR) as u32)) as usize;
     if inquiry != 0 {
         platform::write_u16(inquiry, value | 0x8000);
@@ -34608,14 +34608,15 @@ pub unsafe fn btm_sec_update_clock_offset(handle: u32, value: u16) {
 /// and `+0x10` of the owner object) are copied and forwarded but their roles
 /// are unknown.
 pub unsafe fn btm_sec_start_authorization(record: usize) -> u32 {
-    if platform::read_u8(record + BTM_DEV_FLAGS) & 8 == 0
-        && platform::read_u16(record + BTM_DEV_HANDLE) != 0xFFFF
+    let bte_btm_dev_rec = BteBtmDevRec::at(record);
+    if bte_btm_dev_rec.dev_flags() & 8 == 0
+        && bte_btm_dev_rec.dev_handle() != 0xFFFF
     {
-        let previous = platform::read_u8(record + BTM_SEC_STATE);
-        platform::write_u8(record + BTM_SEC_STATE, 3);
+        let previous = bte_btm_dev_rec.sec_state();
+        bte_btm_dev_rec.set_sec_state(3);
         let started = platform::in_frame(0x8020_58EC, || btm_initiate_rem_name((record + BTM_DEV_BDADDR) as u32, 0, 2, 0x1E, 0));
         if started != 1 {
-            platform::write_u8(record + BTM_SEC_STATE, previous);
+            bte_btm_dev_rec.set_sec_state(previous);
         }
         return 1;
     }
@@ -34627,17 +34628,17 @@ pub unsafe fn btm_sec_start_authorization(record: usize) -> u32 {
 
     let mut context = 0usize;
     let mut service = 0u8;
-    let owner = platform::read_u32(record) as usize;
+    let owner = bte_btm_dev_rec.unk_0() as usize;
     if owner != 0 {
-        if platform::read_u8(record + BTM_DEV_ORIGIN) == 0 {
+        if bte_btm_dev_rec.dev_origin() == 0 {
             context = owner + 0x26;
         } else {
             context = owner + 0x10;
         }
-        service = platform::read_u8(owner + 0x0F);
+        service = BteBtmSecServRec::at(owner).sec_svc_role();
     }
 
-    platform::write_u8(record + BTM_SEC_STATE, 4);
+    bte_btm_dev_rec.set_sec_state(4);
     let result = platform::call6(
         callback as usize,
         (record + BTM_DEV_BDADDR) as u32,
@@ -34645,14 +34646,11 @@ pub unsafe fn btm_sec_start_authorization(record: usize) -> u32 {
         (record + BTM_DEV_NAME) as u32,
         context as u32,
         service as u32,
-        platform::read_u8(record + BTM_DEV_ORIGIN) as u32,
+        bte_btm_dev_rec.dev_origin() as u32,
     );
     if result & 0xFF == 0 {
-        platform::write_u8(record + BTM_SEC_STATE, 0);
-        platform::write_u8(
-            record + BTM_DEV_FLAGS,
-            platform::read_u8(record + BTM_DEV_FLAGS) | 1,
-        );
+        bte_btm_dev_rec.set_sec_state(0);
+        bte_btm_dev_rec.set_dev_flags(bte_btm_dev_rec.dev_flags() | 1);
     }
     result
 }
@@ -34691,16 +34689,16 @@ pub unsafe fn btm_sec_collision_timeout() {
 
     let record = platform::read_u32(BTM_SEC_TIMER_RECORD) as usize;
     let result = platform::call1(BTM_SEC_EXECUTE_8020A0B0, record as u32) as u32;
-    let pending = platform::read_u32(record + 4);
+    let pending = BteBtmDevRec::at(record).unk_4();
     if result != 1 && pending != 0 {
         clear_owner(record);
         platform::call3(
             pending as usize,
             (record + BTM_DEV_BDADDR) as u32,
-            platform::read_u32(record + 8),
+            BteBtmDevRec::at(record).unk_8(),
             result,
         );
-        platform::write_u32(record + 4, 0);
+        BteBtmDevRec::at(record).set_unk_4(0);
     }
 }
 
@@ -34782,20 +34780,20 @@ pub unsafe fn btsnd_hcic_per_inq_mode(
     }
 
     // observed: total length 12 = 3 header + 9 parameters, opcode 0x0403.
-    platform::write_u16(packet + HCI_PKT_TAG, 0x0C);
-    platform::write_u16(packet + HCI_PKT_ZERO, 0);
-    platform::write_u8(packet + HCI_OPCODE, 0x03);
-    platform::write_u8(packet + HCI_OPCODE + 1, 0x04);
-    platform::write_u8(packet + HCI_PARAM_LEN, 9);
-    platform::write_u8(packet + HCI_PARAMS, max_period as u8);
-    platform::write_u8(packet + HCI_PARAMS + 1, (max_period >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 2, min_period as u8);
-    platform::write_u8(packet + HCI_PARAMS + 3, (min_period >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 4, platform::read_u8(lap + 2));
-    platform::write_u8(packet + HCI_PARAMS + 5, platform::read_u8(lap + 1));
-    platform::write_u8(packet + HCI_PARAMS + 6, platform::read_u8(lap));
-    platform::write_u8(packet + HCI_PARAMS + 7, inquiry_length);
-    platform::write_u8(packet + HCI_PARAMS + 8, num_responses);
+    BteHciCmd::at(packet).set_tag(0x0C);
+    BteHciCmd::at(packet).set_zero(0);
+    BteHciCmd::at(packet).set_opcode(0x03);
+    BteHciCmd::at(packet).set_unk_9(0x04);
+    BteHciCmd::at(packet).set_param_len(9);
+    BteHciCmd::at(packet).set_params(max_period as u8);
+    BteHciCmd::at(packet).set_unk_c((max_period >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_d(min_period as u8);
+    BteHciCmd::at(packet).set_unk_e((min_period >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_f(platform::read_u8(lap + 2));
+    BteHciCmd::at(packet).set_unk_10(platform::read_u8(lap + 1));
+    BteHciCmd::at(packet).set_unk_11(platform::read_u8(lap));
+    BteHciCmd::at(packet).set_unk_12(inquiry_length);
+    BteHciCmd::at(packet).set_unk_13(num_responses);
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
     true
@@ -34845,11 +34843,11 @@ pub unsafe fn btsnd_hcic_create_conn(
     }
 
     // observed: total length 16 = 3 header + 13 parameters, opcode 0x0405.
-    platform::write_u16(packet + HCI_PKT_TAG, 0x10);
-    platform::write_u16(packet + HCI_PKT_ZERO, 0);
-    platform::write_u8(packet + HCI_OPCODE, 0x05);
-    platform::write_u8(packet + HCI_OPCODE + 1, 0x04);
-    platform::write_u8(packet + HCI_PARAM_LEN, 0x0D);
+    BteHciCmd::at(packet).set_tag(0x10);
+    BteHciCmd::at(packet).set_zero(0);
+    BteHciCmd::at(packet).set_opcode(0x05);
+    BteHciCmd::at(packet).set_unk_9(0x04);
+    BteHciCmd::at(packet).set_param_len(0x0D);
 
     let mut index = 0;
     while index < 6 {
@@ -34859,13 +34857,13 @@ pub unsafe fn btsnd_hcic_create_conn(
         );
         index += 1;
     }
-    platform::write_u8(packet + HCI_PARAMS + 6, packet_type as u8);
-    platform::write_u8(packet + HCI_PARAMS + 7, (packet_type >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 8, page_scan_rep);
-    platform::write_u8(packet + HCI_PARAMS + 9, reserved);
-    platform::write_u8(packet + HCI_PARAMS + 10, clock_offset as u8);
-    platform::write_u8(packet + HCI_PARAMS + 11, (clock_offset >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 12, allow_role_switch);
+    BteHciCmd::at(packet).set_unk_11(packet_type as u8);
+    BteHciCmd::at(packet).set_unk_12((packet_type >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_13(page_scan_rep);
+    BteHciCmd::at(packet).set_unk_14(reserved);
+    BteHciCmd::at(packet).set_unk_15(clock_offset as u8);
+    BteHciCmd::at(packet).set_unk_16((clock_offset >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_17(allow_role_switch);
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
     true
@@ -34899,11 +34897,11 @@ pub unsafe fn btsnd_hcic_link_key_req_reply(bd_addr: usize, link_key: usize) {
     }
 
     // observed: total length 25 = 3 header + 22 parameters, opcode 0x040B.
-    platform::write_u16(packet + HCI_PKT_TAG, 0x19);
-    platform::write_u16(packet + HCI_PKT_ZERO, 0);
-    platform::write_u8(packet + HCI_OPCODE, 0x0B);
-    platform::write_u8(packet + HCI_OPCODE + 1, 0x04);
-    platform::write_u8(packet + HCI_PARAM_LEN, 0x16);
+    BteHciCmd::at(packet).set_tag(0x19);
+    BteHciCmd::at(packet).set_zero(0);
+    BteHciCmd::at(packet).set_opcode(0x0B);
+    BteHciCmd::at(packet).set_unk_9(0x04);
+    BteHciCmd::at(packet).set_param_len(0x16);
 
     let mut index = 0;
     while index < 6 {
@@ -34961,11 +34959,11 @@ pub unsafe fn btsnd_hcic_pin_code_req_reply(bd_addr: usize, pin_len: i32, pin: u
     }
 
     // observed: total length 26 = 3 header + 23 parameters, opcode 0x040D.
-    platform::write_u16(packet + HCI_PKT_TAG, 0x1A);
-    platform::write_u16(packet + HCI_PKT_ZERO, 0);
-    platform::write_u8(packet + HCI_OPCODE, 0x0D);
-    platform::write_u8(packet + HCI_OPCODE + 1, 0x04);
-    platform::write_u8(packet + HCI_PARAM_LEN, 0x17);
+    BteHciCmd::at(packet).set_tag(0x1A);
+    BteHciCmd::at(packet).set_zero(0);
+    BteHciCmd::at(packet).set_opcode(0x0D);
+    BteHciCmd::at(packet).set_unk_9(0x04);
+    BteHciCmd::at(packet).set_param_len(0x17);
 
     let mut index = 0;
     while index < 6 {
@@ -34975,7 +34973,7 @@ pub unsafe fn btsnd_hcic_pin_code_req_reply(bd_addr: usize, pin_len: i32, pin: u
         );
         index += 1;
     }
-    platform::write_u8(packet + HCI_PARAMS + 6, pin_len as u8);
+    BteHciCmd::at(packet).set_unk_11(pin_len as u8);
 
     let mut copied = 0u32;
     if pin_len > 0 {
@@ -35037,29 +35035,29 @@ pub unsafe fn btsnd_hcic_setup_esco_conn(
     }
 
     // observed: total length 20 = 3 header + 17 parameters, opcode 0x0428.
-    platform::write_u16(packet + HCI_PKT_TAG, 0x14);
-    platform::write_u16(packet + HCI_PKT_ZERO, 0);
-    platform::write_u8(packet + HCI_OPCODE, 0x28);
-    platform::write_u8(packet + HCI_OPCODE + 1, 0x04);
-    platform::write_u8(packet + HCI_PARAM_LEN, 0x11);
+    BteHciCmd::at(packet).set_tag(0x14);
+    BteHciCmd::at(packet).set_zero(0);
+    BteHciCmd::at(packet).set_opcode(0x28);
+    BteHciCmd::at(packet).set_unk_9(0x04);
+    BteHciCmd::at(packet).set_param_len(0x11);
 
-    platform::write_u8(packet + HCI_PARAMS, handle as u8);
-    platform::write_u8(packet + HCI_PARAMS + 1, (handle >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 2, tx_bw as u8);
-    platform::write_u8(packet + HCI_PARAMS + 3, (tx_bw >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 4, (tx_bw >> 16) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 5, (tx_bw >> 24) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 6, rx_bw as u8);
-    platform::write_u8(packet + HCI_PARAMS + 7, (rx_bw >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 8, (rx_bw >> 16) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 9, (rx_bw >> 24) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 10, latency as u8);
-    platform::write_u8(packet + HCI_PARAMS + 11, (latency >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 12, voice as u8);
-    platform::write_u8(packet + HCI_PARAMS + 13, (voice >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 14, retrans);
-    platform::write_u8(packet + HCI_PARAMS + 15, packet_type as u8);
-    platform::write_u8(packet + HCI_PARAMS + 16, (packet_type >> 8) as u8);
+    BteHciCmd::at(packet).set_params(handle as u8);
+    BteHciCmd::at(packet).set_unk_c((handle >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_d(tx_bw as u8);
+    BteHciCmd::at(packet).set_unk_e((tx_bw >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_f((tx_bw >> 16) as u8);
+    BteHciCmd::at(packet).set_unk_10((tx_bw >> 24) as u8);
+    BteHciCmd::at(packet).set_unk_11(rx_bw as u8);
+    BteHciCmd::at(packet).set_unk_12((rx_bw >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_13((rx_bw >> 16) as u8);
+    BteHciCmd::at(packet).set_unk_14((rx_bw >> 24) as u8);
+    BteHciCmd::at(packet).set_unk_15(latency as u8);
+    BteHciCmd::at(packet).set_unk_16((latency >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_17(voice as u8);
+    BteHciCmd::at(packet).set_unk_18((voice >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_19(retrans);
+    BteHciCmd::at(packet).set_unk_1a(packet_type as u8);
+    BteHciCmd::at(packet).set_unk_1b((packet_type >> 8) as u8);
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
     true
@@ -35105,12 +35103,13 @@ pub unsafe fn btsnd_hcic_accept_esco_conn(
     retrans: u8,
     packet_type: u16,
 ) {
+    let bte_hci_cmd = BteHciCmd::at(buf);
     // observed: total length 24 = 3 header + 21 parameters, opcode 0x0429.
-    platform::write_u16(buf + HCI_PKT_TAG, 0x18);
-    platform::write_u16(buf + HCI_PKT_ZERO, 0);
-    platform::write_u8(buf + HCI_OPCODE, 0x29);
-    platform::write_u8(buf + HCI_OPCODE + 1, 0x04);
-    platform::write_u8(buf + HCI_PARAM_LEN, 0x15);
+    bte_hci_cmd.set_tag(0x18);
+    bte_hci_cmd.set_zero(0);
+    bte_hci_cmd.set_opcode(0x29);
+    bte_hci_cmd.set_unk_9(0x04);
+    bte_hci_cmd.set_param_len(0x15);
 
     let mut index = 0;
     while index < 6 {
@@ -35120,21 +35119,21 @@ pub unsafe fn btsnd_hcic_accept_esco_conn(
         );
         index += 1;
     }
-    platform::write_u8(buf + HCI_PARAMS + 6, tx_bw as u8);
-    platform::write_u8(buf + HCI_PARAMS + 7, (tx_bw >> 8) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 8, (tx_bw >> 16) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 9, (tx_bw >> 24) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 10, rx_bw as u8);
-    platform::write_u8(buf + HCI_PARAMS + 11, (rx_bw >> 8) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 12, (rx_bw >> 16) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 13, (rx_bw >> 24) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 14, latency as u8);
-    platform::write_u8(buf + HCI_PARAMS + 15, (latency >> 8) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 16, voice as u8);
-    platform::write_u8(buf + HCI_PARAMS + 17, (voice >> 8) as u8);
-    platform::write_u8(buf + HCI_PARAMS + 18, retrans);
-    platform::write_u8(buf + HCI_PARAMS + 19, packet_type as u8);
-    platform::write_u8(buf + HCI_PARAMS + 20, (packet_type >> 8) as u8);
+    bte_hci_cmd.set_unk_11(tx_bw as u8);
+    bte_hci_cmd.set_unk_12((tx_bw >> 8) as u8);
+    bte_hci_cmd.set_unk_13((tx_bw >> 16) as u8);
+    bte_hci_cmd.set_unk_14((tx_bw >> 24) as u8);
+    bte_hci_cmd.set_unk_15(rx_bw as u8);
+    bte_hci_cmd.set_unk_16((rx_bw >> 8) as u8);
+    bte_hci_cmd.set_unk_17((rx_bw >> 16) as u8);
+    bte_hci_cmd.set_unk_18((rx_bw >> 24) as u8);
+    bte_hci_cmd.set_unk_19(latency as u8);
+    bte_hci_cmd.set_unk_1a((latency >> 8) as u8);
+    bte_hci_cmd.set_unk_1b(voice as u8);
+    bte_hci_cmd.set_unk_1c((voice >> 8) as u8);
+    bte_hci_cmd.set_unk_1d(retrans);
+    bte_hci_cmd.set_unk_1e(packet_type as u8);
+    bte_hci_cmd.set_unk_1f((packet_type >> 8) as u8);
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(buf as u32));
 }
@@ -35183,21 +35182,21 @@ pub unsafe fn btsnd_hcic_sniff_mode(
     }
 
     // observed: total length 13 = 3 header + 10 parameters, opcode 0x0803.
-    platform::write_u16(packet + HCI_PKT_TAG, 0x0D);
-    platform::write_u16(packet + HCI_PKT_ZERO, 0);
-    platform::write_u8(packet + HCI_OPCODE, 0x03);
-    platform::write_u8(packet + HCI_OPCODE + 1, 0x08);
-    platform::write_u8(packet + HCI_PARAM_LEN, 0x0A);
-    platform::write_u8(packet + HCI_PARAMS, first as u8);
-    platform::write_u8(packet + HCI_PARAMS + 1, (first >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 2, second as u8);
-    platform::write_u8(packet + HCI_PARAMS + 3, (second >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 4, third as u8);
-    platform::write_u8(packet + HCI_PARAMS + 5, (third >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 6, fourth as u8);
-    platform::write_u8(packet + HCI_PARAMS + 7, (fourth >> 8) as u8);
-    platform::write_u8(packet + HCI_PARAMS + 8, fifth as u8);
-    platform::write_u8(packet + HCI_PARAMS + 9, (fifth >> 8) as u8);
+    BteHciCmd::at(packet).set_tag(0x0D);
+    BteHciCmd::at(packet).set_zero(0);
+    BteHciCmd::at(packet).set_opcode(0x03);
+    BteHciCmd::at(packet).set_unk_9(0x08);
+    BteHciCmd::at(packet).set_param_len(0x0A);
+    BteHciCmd::at(packet).set_params(first as u8);
+    BteHciCmd::at(packet).set_unk_c((first >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_d(second as u8);
+    BteHciCmd::at(packet).set_unk_e((second >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_f(third as u8);
+    BteHciCmd::at(packet).set_unk_10((third >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_11(fourth as u8);
+    BteHciCmd::at(packet).set_unk_12((fourth >> 8) as u8);
+    BteHciCmd::at(packet).set_unk_13(fifth as u8);
+    BteHciCmd::at(packet).set_unk_14((fifth >> 8) as u8);
 
     platform::in_frame(0x8020_AC78, || btu_hcif_send_cmd(packet as u32));
     true
@@ -35233,21 +35232,22 @@ pub unsafe fn btsnd_hcic_sniff_mode(
 /// medium - the length arithmetic, the count clamp and both reversed copies are
 /// literal; the caller at `0x80203B7C` fixes the argument order.
 pub unsafe fn btsnd_hcic_write_stored_key(buf: usize, count: u32, bd_addr: usize, link_key: usize) {
-    platform::write_u16(buf + HCI_PKT_ZERO, 0);
+    let bte_hci_cmd = BteHciCmd::at(buf);
+    bte_hci_cmd.set_zero(0);
 
     // observed: `iVar5 = count * 0x16 + 4`, stored as the total length; the
     // parameter length is its low byte minus three.
     let total = count.wrapping_mul(0x16).wrapping_add(4);
-    platform::write_u16(buf + HCI_PKT_TAG, total as u16);
-    platform::write_u8(buf + HCI_OPCODE, 0x11);
-    platform::write_u8(buf + HCI_OPCODE + 1, 0x0C);
-    platform::write_u8(buf + HCI_PARAM_LEN, total.wrapping_sub(3) as u8);
+    bte_hci_cmd.set_tag(total as u16);
+    bte_hci_cmd.set_opcode(0x11);
+    bte_hci_cmd.set_unk_9(0x0C);
+    bte_hci_cmd.set_param_len(total.wrapping_sub(3) as u8);
 
     let mut remaining = count;
     if remaining > 0x0B {
         remaining = 0x0B;
     }
-    platform::write_u8(buf + HCI_PARAMS, remaining as u8);
+    bte_hci_cmd.set_params(remaining as u8);
 
     let mut out = buf + HCI_PARAMS + 1;
     let mut address = bd_addr;
@@ -35431,7 +35431,7 @@ pub unsafe fn port_start_cnf(chan: usize, result: i32) {
     let mut scanned = 0u32;
     let mut port = RF_PORT_TABLE;
     while scanned < RF_PORT_SCAN_COUNT {
-        if platform::read_u32(port + RF_PORT_DLC) as usize == chan {
+        if BtePort::at(port).rf_port_dlc() as usize == chan {
             unmatched = false;
 
             if result == 0 {
@@ -35439,8 +35439,8 @@ pub unsafe fn port_start_cnf(chan: usize, result: i32) {
                 platform::call3(
                     RFCOMM_DLC_START_8021C9DC,
                     chan as u32,
-                    platform::read_u8(port + RF_PORT_LCID) as u32,
-                    platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32,
+                    BtePort::at(port).rf_port_lcid() as u32,
+                    BtePort::at(port).rf_port_packet_size() as u32,
                 );
             } else {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
@@ -35452,23 +35452,21 @@ pub unsafe fn port_start_cnf(chan: usize, result: i32) {
                     );
                 }
 
-                platform::write_u8(
-                    port + RF_PORT_CLOSE_REASON,
-                    if result == 4 { 0x18 } else { 0x0C },
+                BtePort::at(port).set_rf_port_close_reason(if result == 4 { 0x18 } else { 0x0C },
                 );
 
                 // observed: the retry timer belongs to the channel block, so the
                 // channel pointer, not the port, is passed here.
                 platform::in_frame(0x8021_E628, || rfc_release_multiplexer_channel(chan));
-                platform::write_u32(port + RF_PORT_DLC, 0);
+                BtePort::at(port).set_rf_port_dlc(0);
 
-                let event = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
-                if event != 0 && platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x8000 != 0 {
-                    platform::call2(event, 0x8000, platform::read_u8(port) as u32);
+                let event = BtePort::at(port).rf_port_event_cb() as usize;
+                if event != 0 && BtePort::at(port).rf_port_status_mask() & 0x8000 != 0 {
+                    platform::call2(event, 0x8000, BtePort::at(port).unk_0() as u32);
                 }
-                let close = platform::read_u32(port + RF_PORT_CLOSE_CB) as usize;
+                let close = BtePort::at(port).rf_port_close_cb() as usize;
                 if close != 0 {
-                    platform::call2(close, 0x0C, platform::read_u8(port) as u32);
+                    platform::call2(close, 0x0C, BtePort::at(port).unk_0() as u32);
                 }
 
                 platform::call1(RFCOMM_PORT_CLOSE_80219D64, port as u32);
@@ -35524,6 +35522,7 @@ pub unsafe fn port_start_cnf(chan: usize, result: i32) {
 /// `low` = `r4` = index) and cross-checked with the `chan + index + 0x24`
 /// store.
 pub unsafe fn port_par_neg_ind(chan: usize, index: u32, mtu: u32, flow_mask: u8, credits: u8) {
+    let bte_rfc_mcb = BteRfcMcb::at(chan);
     let mut port = port_find_mcb_dlci_port(chan, index) as usize;
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
@@ -35543,46 +35542,46 @@ pub unsafe fn port_par_neg_ind(chan: usize, index: u32, mtu: u32, flow_mask: u8,
         // observed: `*(u8 *)(iVar2 + iVar4 + 0x24) = *puVar3;`
         platform::write_u8(
             chan + index as usize + RF_CHAN_INDEX_BASE,
-            platform::read_u8(port),
+            BtePort::at(port).unk_0(),
         );
     }
 
     // observed: `FUN_80004364(puVar3 + 6, iVar2 + 0x62, 6);`
     platform::call3(MEMCPY, (port + 6) as u32, (chan + 0x62) as u32, 6);
     platform::in_frame(0x8021_9BE8, || port_select_mtu(port));
-    platform::write_u32(port + RF_PORT_DLC, chan as u32);
+    BtePort::at(port).set_rf_port_dlc(chan as u32);
 
     let mut mtu = mtu;
-    if (platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32) < mtu {
-        mtu = platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32;
+    if (BtePort::at(port).rf_port_packet_size() as u32) < mtu {
+        mtu = BtePort::at(port).rf_port_packet_size() as u32;
     }
-    platform::write_u16(port + RF_PORT_PACKET_SIZE, mtu as u16);
-    platform::write_u16(port + RF_PORT_WINDOW, mtu as u16);
+    BtePort::at(port).set_rf_port_packet_size(mtu as u16);
+    BtePort::at(port).set_rf_port_window(mtu as u16);
 
-    if platform::read_u8(chan + RF_DLC_PEER_MODE) == 0 {
-        platform::write_u8(chan + RF_DLC_PEER_MODE, if flow_mask == 0 { 1 } else { 2 });
+    if bte_rfc_mcb.rf_dlc_peer_mode() == 0 {
+        bte_rfc_mcb.set_rf_dlc_peer_mode(if flow_mask == 0 { 1 } else { 2 });
     }
 
     let mut flow = 0u32;
     let mut credit = 0u32;
-    if flow_mask != 0 && platform::read_u8(chan + RF_DLC_PEER_MODE) == 2 {
-        platform::write_u16(port + RF_PORT_CREDITS, credits as u16);
+    if flow_mask != 0 && bte_rfc_mcb.rf_dlc_peer_mode() == 2 {
+        BtePort::at(port).set_rf_port_credits(credits as u16);
         if credits == 0 {
-            platform::write_u8(port + RF_PORT_INDEX_TABLE, 1);
+            BtePort::at(port).set_rf_port_index_table(1);
         }
         flow = 0xE0;
         credit = 7;
-        if platform::read_u16(port + RF_PORT_CREDIT_MAX_RX) < 7 {
-            credit = platform::read_u16(port + RF_PORT_CREDIT_MAX_RX) as u32;
+        if BtePort::at(port).rf_port_credit_max_rx() < 7 {
+            credit = BtePort::at(port).rf_port_credit_max_rx() as u32;
         }
         credit &= 0xFF;
-        platform::write_u16(port + RF_PORT_TX_CREDIT, credit as u16);
+        BtePort::at(port).set_rf_port_tx_credit(credit as u16);
     }
 
     rfcomm_par_neg_rsp(
         chan,
         index,
-        platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32,
+        BtePort::at(port).rf_port_packet_size() as u32,
         flow,
         credit,
     );
@@ -35622,6 +35621,7 @@ pub unsafe fn port_par_neg_ind(chan: usize, index: u32, mtu: u32, flow_mask: u8,
 /// halves come from the `0x802DCD70` fold and the `chan + 0x72`/`chan + 0x6C`
 /// uses.
 pub unsafe fn port_par_neg_cnf(chan: usize, index: u32, mtu: u32, flow_mask: u8, credits: u8) {
+    let bte_rfc_mcb = BteRfcMcb::at(chan);
     let port = port_find_mcb_dlci_port(chan, index) as usize;
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
@@ -35638,32 +35638,32 @@ pub unsafe fn port_par_neg_cnf(chan: usize, index: u32, mtu: u32, flow_mask: u8,
     }
 
     if port != 0 {
-        if platform::read_u8(chan + RF_DLC_PEER_MODE) == 0 {
-            platform::write_u8(chan + RF_DLC_PEER_MODE, if flow_mask == 0xE0 { 2 } else { 1 });
+        if bte_rfc_mcb.rf_dlc_peer_mode() == 0 {
+            bte_rfc_mcb.set_rf_dlc_peer_mode(if flow_mask == 0xE0 { 2 } else { 1 });
         }
 
         let mut mtu = mtu;
-        if (platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32) < mtu {
-            mtu = platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32;
+        if (BtePort::at(port).rf_port_packet_size() as u32) < mtu {
+            mtu = BtePort::at(port).rf_port_packet_size() as u32;
         }
-        platform::write_u16(port + RF_PORT_PACKET_SIZE, mtu as u16);
-        platform::write_u16(port + RF_PORT_WINDOW, mtu as u16);
+        BtePort::at(port).set_rf_port_packet_size(mtu as u16);
+        BtePort::at(port).set_rf_port_window(mtu as u16);
 
         // observed: the credit store sits in the right operand of `&&`, so it
         // only happens in credit mode.
-        if platform::read_u8(chan + RF_DLC_PEER_MODE) == 2 {
-            platform::write_u16(port + RF_PORT_CREDITS, credits as u16);
+        if bte_rfc_mcb.rf_dlc_peer_mode() == 2 {
+            BtePort::at(port).set_rf_port_credits(credits as u16);
             if credits == 0 {
-                platform::write_u8(port + RF_PORT_INDEX_TABLE, 1);
+                BtePort::at(port).set_rf_port_index_table(1);
             }
         }
 
-        if platform::read_u8(port + RF_PORT_STATE) == 1 {
+        if BtePort::at(port).rf_port_state() == 1 {
             platform::call3(
                 RFCOMM_PAR_NEG_8021C904,
                 chan as u32,
-                platform::read_u8(port + RF_PORT_LCID) as u32,
-                platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32,
+                BtePort::at(port).rf_port_lcid() as u32,
+                BtePort::at(port).rf_port_packet_size() as u32,
             );
         }
     }
@@ -35715,12 +35715,12 @@ pub unsafe fn port_dlc_establish_ind(chan: usize, index: u32, mtu: u32) {
         }
         platform::write_u8(
             chan + index as usize + RF_CHAN_INDEX_BASE,
-            platform::read_u8(port),
+            BtePort::at(port).unk_0(),
         );
     }
 
-    if mtu != 0 && mtu < platform::read_u16(port + RF_PORT_WINDOW) as u32 {
-        platform::write_u16(port + RF_PORT_WINDOW, mtu as u16);
+    if mtu != 0 && mtu < BtePort::at(port).rf_port_window() as u32 {
+        BtePort::at(port).set_rf_port_window(mtu as u16);
     }
 
     platform::in_frame(0x8021_E724, || rfc_timer_stop(chan as u32));
@@ -35728,20 +35728,20 @@ pub unsafe fn port_dlc_establish_ind(chan: usize, index: u32, mtu: u32) {
         RFCOMM_DLC_ESTABLISH_8021C96C,
         chan as u32,
         index,
-        platform::read_u16(port + RF_PORT_PACKET_SIZE) as u32,
+        BtePort::at(port).rf_port_packet_size() as u32,
         0,
     );
 
-    let event = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
-    if event != 0 && platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x200 != 0 {
-        platform::call2(event, 0x200, platform::read_u8(port) as u32);
+    let event = BtePort::at(port).rf_port_event_cb() as usize;
+    if event != 0 && BtePort::at(port).rf_port_status_mask() & 0x200 != 0 {
+        platform::call2(event, 0x200, BtePort::at(port).unk_0() as u32);
     }
-    let close = platform::read_u32(port + RF_PORT_CLOSE_CB) as usize;
+    let close = BtePort::at(port).rf_port_close_cb() as usize;
     if close != 0 {
-        platform::call2(close, 0, platform::read_u8(port) as u32);
+        platform::call2(close, 0, BtePort::at(port).unk_0() as u32);
     }
 
-    platform::write_u8(port + RF_PORT_STATE, 2);
+    BtePort::at(port).set_rf_port_state(2);
 }
 
 /// Handles a DLC-establish confirm.
@@ -35796,44 +35796,44 @@ pub unsafe fn port_dlc_establish_cnf(chan: usize, index: u32, mtu: u32, result: 
     }
 
     if result == 0 {
-        if mtu != 0 && mtu < platform::read_u16(port + RF_PORT_WINDOW) as u32 {
-            platform::write_u16(port + RF_PORT_WINDOW, mtu as u16);
+        if mtu != 0 && mtu < BtePort::at(port).rf_port_window() as u32 {
+            BtePort::at(port).set_rf_port_window(mtu as u16);
         }
 
         platform::in_frame(0x8021_E724, || rfc_timer_stop(chan as u32));
 
-        let event = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
-        if event != 0 && platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x200 != 0 {
-            platform::call2(event, 0x200, platform::read_u8(port) as u32);
+        let event = BtePort::at(port).rf_port_event_cb() as usize;
+        if event != 0 && BtePort::at(port).rf_port_status_mask() & 0x200 != 0 {
+            platform::call2(event, 0x200, BtePort::at(port).unk_0() as u32);
         }
-        let close = platform::read_u32(port + RF_PORT_CLOSE_CB) as usize;
+        let close = BtePort::at(port).rf_port_close_cb() as usize;
         if close != 0 {
-            platform::call2(close, 0, platform::read_u8(port) as u32);
+            platform::call2(close, 0, BtePort::at(port).unk_0() as u32);
         }
 
-        platform::write_u8(port + RF_PORT_STATE, 2);
+        BtePort::at(port).set_rf_port_state(2);
 
         // observed: `*(short *)(puVar1 + 4)` - the PSM/protocol word of the
         // port block selects the connect helper.
-        let protocol = platform::read_u16(port + 4);
+        let protocol = BtePort::at(port).unk_4();
         if protocol == 0x1103 || protocol == 0x1111 {
             platform::call3(
                 RFCOMM_DLC_CONNECTED,
-                platform::read_u32(port + RF_PORT_DLC),
-                platform::read_u8(port + RF_PORT_LCID) as u32,
+                BtePort::at(port).rf_port_dlc(),
+                BtePort::at(port).rf_port_lcid() as u32,
                 0,
             );
         } else {
             platform::call4(
                 RFCOMM_DLC_CONNECT,
-                platform::read_u32(port + RF_PORT_DLC),
-                platform::read_u8(port + RF_PORT_LCID) as u32,
+                BtePort::at(port).rf_port_dlc(),
+                BtePort::at(port).rf_port_lcid() as u32,
                 (port + RF_PORT_CONTROL_BLOCK) as u32,
                 0,
             );
         }
     } else {
-        platform::write_u8(port + RF_PORT_CLOSE_REASON, 0x0C);
+        BtePort::at(port).set_rf_port_close_reason(0x0C);
         platform::in_frame(0x8021_9A54, || port_rfc_closed(port, 0x0C));
     }
 }
@@ -35882,11 +35882,11 @@ pub unsafe fn port_port_neg_cnf(chan: usize, index: u32, _descriptor: usize, res
             platform::call2(LOG_1, 0x0009_0001, S_RFCOMM_PORT_NEG_CNF_NO_PORT);
         }
     } else if result == 0 {
-        if platform::read_u8(port + RF_PORT_CONTROL_FLAGS) & 1 == 0 {
+        if BtePort::at(port).rf_port_control_flags() & 1 == 0 {
             platform::call4(
                 RFCOMM_DLC_CONNECT,
-                platform::read_u32(port + RF_PORT_DLC),
-                platform::read_u8(port + RF_PORT_LCID) as u32,
+                BtePort::at(port).rf_port_dlc(),
+                BtePort::at(port).rf_port_lcid() as u32,
                 (port + RF_PORT_CONTROL_BLOCK) as u32,
                 0,
             );
@@ -35894,11 +35894,11 @@ pub unsafe fn port_port_neg_cnf(chan: usize, index: u32, _descriptor: usize, res
             platform::call2(LOG_1, 0x0009_0001, S_RFCOMM_PORT_NEG_CNF_CONTROL);
         }
     } else {
-        platform::write_u8(port + RF_PORT_CLOSE_REASON, 0x0E);
+        BtePort::at(port).set_rf_port_close_reason(0x0E);
         platform::call3(
             RFCOMM_DLC_RELEASE_8021CDA0,
-            platform::read_u32(port + RF_PORT_DLC),
-            platform::read_u8(port + RF_PORT_LCID) as u32,
+            BtePort::at(port).rf_port_dlc(),
+            BtePort::at(port).rf_port_lcid() as u32,
             0,
         );
         platform::in_frame(0x8021_9A54, || port_rfc_closed(port, 0x0E));
@@ -35949,47 +35949,47 @@ pub unsafe fn port_control_ind(chan: usize, index: u32, frame: usize) {
 
     let mut status = port_get_signal_changes(
         port,
-        platform::read_u8(port + RF_PORT_SIGNALS) as u32,
+        BtePort::at(port).rf_port_signals() as u32,
         platform::read_u8(frame) as u32,
     );
 
-    platform::write_u8(port + RF_PORT_SIGNALS, platform::read_u8(frame));
-    platform::write_u8(port + 0x60, platform::read_u8(frame + 1));
-    platform::write_u8(port + 0x61, platform::read_u8(frame + 2));
-    platform::write_u8(port + 0x62, platform::read_u8(frame + 3));
-    platform::write_u8(port + RF_PORT_LINE_BITS, platform::read_u8(frame + 4));
+    BtePort::at(port).set_rf_port_signals(platform::read_u8(frame));
+    BtePort::at(port).set_unk_60(platform::read_u8(frame + 1));
+    BtePort::at(port).set_unk_61(platform::read_u8(frame + 2));
+    BtePort::at(port).set_unk_62(platform::read_u8(frame + 3));
+    BtePort::at(port).set_rf_port_line_bits(platform::read_u8(frame + 4));
 
-    let flags = platform::read_u8(port + RF_PORT_CONTROL_FLAGS);
+    let flags = BtePort::at(port).rf_port_control_flags();
     if flags & 1 == 0 {
         platform::call4(
             RFCOMM_DLC_CONNECT,
-            platform::read_u32(port + RF_PORT_DLC),
-            platform::read_u8(port + RF_PORT_LCID) as u32,
+            BtePort::at(port).rf_port_dlc(),
+            BtePort::at(port).rf_port_lcid() as u32,
             (port + RF_PORT_CONTROL_BLOCK) as u32,
             0,
         );
     } else {
         if flags & 4 == 0 {
-            status |= platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x200;
+            status |= BtePort::at(port).rf_port_status_mask() & 0x200;
         }
         if flags & 2 != 0 {
             status |= platform::in_frame(0x8021_995C, || port_rfc_send_tx_data(port));
         }
     }
 
-    platform::write_u8(port + RF_PORT_CONTROL_FLAGS, flags | 0x0C);
+    BtePort::at(port).set_rf_port_control_flags(flags | 0x0C);
 
     if platform::read_u8(frame + 1) != 0 {
-        status |= platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x40;
+        status |= BtePort::at(port).rf_port_status_mask() & 0x40;
     }
 
-    let callback = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
+    let callback = BtePort::at(port).rf_port_event_cb() as usize;
     if status != 0 && callback != 0 {
-        platform::call2(callback, status, platform::read_u8(port) as u32);
+        platform::call2(callback, status, BtePort::at(port).unk_0() as u32);
     }
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
-        let signals = platform::read_u8(port + RF_PORT_SIGNALS);
+        let signals = BtePort::at(port).rf_port_signals();
         platform::call6(
             LOG_6,
             0x0009_0003,
@@ -36040,21 +36040,21 @@ pub unsafe fn port_control_cnf(chan: usize, index: u32) {
     }
 
     if port != 0 {
-        let flags = platform::read_u8(port + RF_PORT_CONTROL_FLAGS);
+        let flags = BtePort::at(port).rf_port_control_flags();
         let mut updated = flags;
         if flags & 2 == 0 {
             updated = flags | 2;
-            platform::write_u8(port + RF_PORT_CONTROL_FLAGS, updated);
+            BtePort::at(port).set_rf_port_control_flags(updated);
             if flags & 4 != 0 {
-                status = platform::read_u32(port + RF_PORT_STATUS_MASK) & 0x200;
+                status = BtePort::at(port).rf_port_status_mask() & 0x200;
             }
         }
         if updated & 4 != 0 {
             status |= platform::in_frame(0x8021_995C, || port_rfc_send_tx_data(port));
         }
-        let callback = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
+        let callback = BtePort::at(port).rf_port_event_cb() as usize;
         if status != 0 && callback != 0 {
-            platform::call2(callback, status, platform::read_u8(port) as u32);
+            platform::call2(callback, status, BtePort::at(port).unk_0() as u32);
         }
     }
 }
@@ -36098,10 +36098,7 @@ pub unsafe fn port_line_status_ind(chan: usize, index: u32, status: u8) {
         return;
     }
 
-    platform::write_u8(
-        port + RF_PORT_LINE_STATUS,
-        platform::read_u8(port + RF_PORT_LINE_STATUS) | status,
-    );
+    BtePort::at(port).set_rf_port_line_status(BtePort::at(port).rf_port_line_status() | status);
 
     if status & 2 != 0 {
         mask = 0x2000;
@@ -36113,11 +36110,11 @@ pub unsafe fn port_line_status_ind(chan: usize, index: u32, status: u8) {
         mask |= 0x80;
     }
 
-    let callback = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
+    let callback = BtePort::at(port).rf_port_event_cb() as usize;
     if callback != 0 {
-        let status_mask = platform::read_u32(port + RF_PORT_STATUS_MASK) & mask;
+        let status_mask = BtePort::at(port).rf_port_status_mask() & mask;
         if status_mask != 0 {
-            platform::call2(callback, status_mask, platform::read_u8(port) as u32);
+            platform::call2(callback, status_mask, BtePort::at(port).unk_0() as u32);
         }
     }
 }
@@ -36189,7 +36186,7 @@ pub unsafe fn port_close_ind(chan: usize) {
     let mut scanned = 0u32;
     let mut port = RF_PORT_TABLE;
     while scanned < RF_PORT_SCAN_COUNT {
-        if platform::read_u32(port + RF_PORT_DLC) as usize == chan {
+        if BtePort::at(port).rf_port_dlc() as usize == chan {
             platform::in_frame(0x8021_9A54, || port_rfc_closed(port, 0x10));
         }
         scanned += 1;
@@ -36236,6 +36233,7 @@ pub unsafe fn port_close_ind(chan: usize) {
 /// packet layout is inferred from the two `u16` reads and the caller
 /// `0x8021B738` (event `4`), which also shows the dropped `param_3`.
 pub unsafe fn port_data_ind(chan: usize, index: u32, packet: usize) {
+    let bte_bt_hdr = BteBtHdr::at(packet);
     let port = port_find_mcb_dlci_port(chan, index) as usize;
     let mut status = 0u32;
 
@@ -36244,7 +36242,7 @@ pub unsafe fn port_data_ind(chan: usize, index: u32, packet: usize) {
             LOG_2,
             0x0009_0003,
             S_RFCOMM_DATA_IND,
-            platform::read_u16(packet + 2) as u32,
+            bte_bt_hdr.unk_2() as u32,
         );
     }
 
@@ -36253,20 +36251,20 @@ pub unsafe fn port_data_ind(chan: usize, index: u32, packet: usize) {
         return;
     }
 
-    if platform::read_u32(port + RF_PORT_DATA_CB) == 0 {
-        let length = platform::read_u16(packet + 2) as u32;
+    if BtePort::at(port).rf_port_data_cb() == 0 {
+        let length = bte_bt_hdr.unk_2() as u32;
 
-        if platform::read_u32(port + RF_PORT_BUFFERED) + length < 0x2EE1
-            && platform::read_u16(port + RF_PORT_WINDOW_COUNT) as u32 + 1
-                <= platform::read_u16(port + RF_PORT_CREDIT_MAX_TX2) as u32
+        if BtePort::at(port).rf_port_buffered() + length < 0x2EE1
+            && BtePort::at(port).rf_port_window_count() as u32 + 1
+                <= BtePort::at(port).rf_port_credit_max_tx2() as u32
         {
-            if platform::read_u8(port + RF_PORT_EOF_CHAR) != 0
-                && platform::read_u32(port + RF_PORT_STATUS_MASK) & 2 != 0
+            if BtePort::at(port).rf_port_eof_char() != 0
+                && BtePort::at(port).rf_port_status_mask() & 2 != 0
             {
-                let mut cursor = packet + platform::read_u16(packet + 4) as usize + 8;
+                let mut cursor = packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize + 8;
                 let mut left = length;
                 while left != 0 {
-                    if platform::read_u8(cursor) == platform::read_u8(port + RF_PORT_EOF_CHAR) {
+                    if platform::read_u8(cursor) == BtePort::at(port).rf_port_eof_char() {
                         status = 2;
                         break;
                     }
@@ -36276,20 +36274,17 @@ pub unsafe fn port_data_ind(chan: usize, index: u32, packet: usize) {
             }
 
             platform::call2(QUEUE_PUSH, (port + RF_PORT_DATA_QUEUE) as u32, packet as u32);
-            platform::write_u32(
-                port + RF_PORT_BUFFERED,
-                platform::read_u32(port + RF_PORT_BUFFERED) + platform::read_u16(packet + 2) as u32,
-            );
+            BtePort::at(port).set_rf_port_buffered(BtePort::at(port).rf_port_buffered() + bte_bt_hdr.unk_2() as u32);
             platform::in_frame(0x8021_9FF4, || port_flow_control_peer(port, 0, 0));
 
-            if platform::read_u8(port + RF_PORT_FLOW_PAUSE) == 0 {
-                let masked = (status | 1) & platform::read_u32(port + RF_PORT_STATUS_MASK);
-                let callback = platform::read_u32(port + RF_PORT_EVENT_CB) as usize;
+            if BtePort::at(port).rf_port_flow_pause() == 0 {
+                let masked = (status | 1) & BtePort::at(port).rf_port_status_mask();
+                let callback = BtePort::at(port).rf_port_event_cb() as usize;
                 if callback != 0 && masked != 0 {
-                    platform::call2(callback, masked, platform::read_u8(port) as u32);
+                    platform::call2(callback, masked, BtePort::at(port).unk_0() as u32);
                 }
             } else if status != 0 {
-                platform::write_u8(port + RF_PORT_DEFERRED_STATUS, 1);
+                BtePort::at(port).set_rf_port_deferred_status(1);
             }
         } else {
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
@@ -36300,12 +36295,12 @@ pub unsafe fn port_data_ind(chan: usize, index: u32, packet: usize) {
         }
     } else {
         platform::in_frame(0x8021_9FF4, || port_flow_control_peer(port, 1, 1));
-        let callback = platform::read_u32(port + RF_PORT_DATA_CB) as usize;
+        let callback = BtePort::at(port).rf_port_data_cb() as usize;
         platform::call3(
             callback,
-            platform::read_u8(port) as u32,
-            (packet + platform::read_u16(packet + 4) as usize + 8) as u32,
-            platform::read_u16(packet + 2) as u32,
+            BtePort::at(port).unk_0() as u32,
+            (packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize + 8) as u32,
+            bte_bt_hdr.unk_2() as u32,
         );
         platform::call1(HEAP_FREE, packet as u32);
     }
@@ -36353,14 +36348,14 @@ pub unsafe fn port_flow_ind(chan: usize, index: u32, flow: u32) {
     }
 
     if index == 0 {
-        platform::write_u8(chan + RF_CHAN_RUNNING, flow as u8);
+        BteRfcMcb::at(chan).set_rf_chan_running(flow as u8);
     } else {
         port = port_find_mcb_dlci_port(chan, index) as usize;
         if port == 0 {
             return;
         }
         let idle = if flow == 0 { 1 } else { 0 };
-        platform::write_u8(port + RF_PORT_INDEX_TABLE, idle);
+        BtePort::at(port).set_rf_port_index_table(idle);
     }
 
     let mut scanned = 0u32;
@@ -36370,9 +36365,9 @@ pub unsafe fn port_flow_ind(chan: usize, index: u32, flow: u32) {
             // observed: in single-port mode the loop body runs once and always
             // uses the resolved port.
             port
-        } else if platform::read_u8(candidate + 1) != 0
-            && platform::read_u32(candidate + RF_PORT_DLC) as usize == chan
-            && platform::read_u8(candidate + RF_DLC_EVENT_STATE) == 4
+        } else if BtePort::at(candidate).unk_1() != 0
+            && BtePort::at(candidate).rf_port_dlc() as usize == chan
+            && BtePort::at(candidate).rf_dlc_event_state() == 4
         {
             candidate
         } else {
@@ -36381,10 +36376,10 @@ pub unsafe fn port_flow_ind(chan: usize, index: u32, flow: u32) {
 
         if entry != 0 {
             let status = (port_flow_control_user(entry) | platform::in_frame(0x8021_995C, || port_rfc_send_tx_data(entry)))
-                & platform::read_u32(entry + RF_PORT_STATUS_MASK);
-            let callback = platform::read_u32(entry + RF_PORT_EVENT_CB) as usize;
+                & BtePort::at(entry).rf_port_status_mask();
+            let callback = BtePort::at(entry).rf_port_event_cb() as usize;
             if callback != 0 && status != 0 {
-                platform::call2(callback, status, platform::read_u8(entry) as u32);
+                platform::call2(callback, status, BtePort::at(entry).unk_0() as u32);
             }
             if index != 0 {
                 break;
@@ -36428,25 +36423,22 @@ pub unsafe fn port_flow_ind(chan: usize, index: u32, flow: u32) {
 /// medium - every byte is literal; the frame type is inferred from the RFCOMM
 /// UIH layout used by the neighbouring builders.
 pub unsafe fn rfc_send_credit(chan: usize, index: u32, status: u8) {
-    let carrier = platform::read_u8(chan + RF_DLC_CHANNEL_FLAG);
+    let carrier = BteRfcMcb::at(chan).rf_dlc_channel_flag();
     let buffer = platform::call1(HEAP_ALLOC, 2) as usize;
 
     if buffer == 0 {
         return;
     }
 
-    platform::write_u16(buffer + 4, 9);
-    platform::write_u8(
-        buffer + 0x11,
-        ((carrier != 0) as u8) << 1 | 1 | (index << 2) as u8,
-    );
-    platform::write_u8(buffer + 0x12, 0xFF);
-    platform::write_u8(buffer + 0x13, 1);
-    platform::write_u8(buffer + 0x14, status);
+    platform::write_u16(buffer + BteBtHdr::OFFSET_UNK_4, 9);
+    BteBtHdr::at(buffer).set_unk_11(((carrier != 0) as u8) << 1 | 1 | (index << 2) as u8);
+    BteBtHdr::at(buffer).set_unk_12(0xFF);
+    BteBtHdr::at(buffer).set_unk_13(1);
+    BteBtHdr::at(buffer).set_unk_14(status);
 
-    let checksum = rfc_calc_fcs(2, buffer + platform::read_u16(buffer + 4) as usize + 8);
-    platform::write_u8(buffer + 0x15, checksum as u8);
-    platform::write_u16(buffer + 2, 5);
+    let checksum = rfc_calc_fcs(2, buffer + platform::read_u16(buffer + BteBtHdr::OFFSET_UNK_4) as usize + 8);
+    BteBtHdr::at(buffer).set_unk_15(checksum as u8);
+    BteBtHdr::at(buffer).set_unk_2(5);
 
     platform::in_frame(0x8021_EBC8, || rfc_check_send_cmd(chan as u32, buffer as u32));
 }
@@ -36482,7 +36474,8 @@ pub unsafe fn rfc_send_credit(chan: usize, index: u32, status: u8) {
 /// # Confidence
 /// high - the 61-entry scan, the timer pair and both state writes are literal.
 pub unsafe fn rfc_port_closed(port: usize) {
-    let chan = platform::read_u32(port + RF_PORT_DLC) as usize;
+    let bte_port = BtePort::at(port);
+    let chan = bte_port.rf_port_dlc() as usize;
 
     if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 4 {
         platform::call2(LOG_1, 0x0009_0004, S_RFCOMM_PORT_CLOSED_EVENT);
@@ -36492,20 +36485,20 @@ pub unsafe fn rfc_port_closed(port: usize) {
     }
 
     platform::call1(TIMER_CANCEL, (port + RF_PORT_TIMER) as u32);
-    platform::write_u8(port + RF_DLC_EVENT_STATE, 0);
+    bte_port.set_rf_dlc_event_state(0);
 
     if chan != 0 {
         platform::write_u8(
-            chan + platform::read_u8(port + RF_PORT_LCID) as usize + RF_CHAN_INDEX_BASE,
+            chan + bte_port.rf_port_lcid() as usize + RF_CHAN_INDEX_BASE,
             0,
         );
-        platform::write_u8(port + RF_PORT_LCID, 0);
+        bte_port.set_rf_port_lcid(0);
 
         let mut index = 0u32;
         let mut occupied = false;
         while index < RF_PORT_MAX_INDEX {
             if platform::read_u8(chan + index as usize + RF_CHAN_INDEX_BASE) != 0 {
-                platform::write_u8(chan + RF_CHAN_RESUME, 0);
+                BteRfcMcb::at(chan).set_unk_74(0);
                 occupied = true;
                 break;
             }
@@ -36513,14 +36506,14 @@ pub unsafe fn rfc_port_closed(port: usize) {
         }
 
         if !occupied {
-            if platform::read_u8(chan + RF_CHAN_RESUME) == 0 {
+            if BteRfcMcb::at(chan).unk_74() == 0 {
                 if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 3 {
                     platform::call3(LOG_2, 0x0009_0003, S_RFCOMM_TIMER_START, 2);
                 }
-                platform::write_u32(chan + 0x10, chan as u32);
+                BteRfcMcb::at(chan).set_unk_10(chan as u32);
                 platform::call3(TIMER_ARM, chan as u32, 0x0B, 2);
             } else {
-                platform::write_u8(chan + RF_CHAN_RESUME, 0);
+                BteRfcMcb::at(chan).set_unk_74(0);
                 platform::call3(RFCOMM_COMMAND_8021AAF4, chan as u32, 8, 0);
             }
         }
@@ -36561,25 +36554,23 @@ pub unsafe fn rfc_port_closed(port: usize) {
 /// high - the three-way branch and every field offset are literal; the
 /// `FUN_8021E7FC()` call recovers its dropped argument as the resolved port.
 pub unsafe fn rfc_process_pn(chan: usize, flag: u32, frame: usize) {
-    let index = platform::read_u8(frame) as u32;
+    let bte_rfc_frame = BteRfcFrame::at(frame);
+    let index = bte_rfc_frame.unk_0() as u32;
 
     if flag == 0 {
         let port = port_find_mcb_dlci_port(chan, index) as usize;
-        if port != 0 && platform::read_u8(port + RF_DLC_FLAGS) & 1 != 0 {
-            platform::write_u8(
-                port + RF_DLC_FLAGS,
-                platform::read_u8(port + RF_DLC_FLAGS) & 0xFE,
-            );
+        if port != 0 && BtePort::at(port).rf_dlc_flags() & 1 != 0 {
+            BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() & 0xFE);
             platform::in_frame(0x8021_E7FC, || rfc_port_timer_stop(port));
             platform::in_frame(0x8021_8B98, || port_par_neg_cnf(
                 chan,
                 index,
-                platform::read_u16(frame + 0x0E) as u32,
-                platform::read_u8(frame + 0x10),
-                platform::read_u8(frame + 0x11),
+                bte_rfc_frame.unk_e() as u32,
+                bte_rfc_frame.unk_10(),
+                bte_rfc_frame.unk_11(),
             ));
         }
-    } else if platform::read_u8(chan + RF_DLC_STATE) == 6 {
+    } else if BteRfcMcb::at(chan).rf_dlc_state() == 6 {
         platform::call3(RFCOMM_DLC_EMPTY_8021CF64, chan as u32, index, 0);
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
             platform::call2(LOG_1, 0x0009_0001, S_RFCOMM_PN_WHILE_DISCONNECTING);
@@ -36588,9 +36579,9 @@ pub unsafe fn rfc_process_pn(chan: usize, flag: u32, frame: usize) {
         platform::in_frame(0x8021_89E8, || port_par_neg_ind(
             chan,
             index,
-            platform::read_u16(frame + 0x0E) as u32,
-            platform::read_u8(frame + 0x10),
-            platform::read_u8(frame + 0x11),
+            bte_rfc_frame.unk_e() as u32,
+            bte_rfc_frame.unk_10(),
+            bte_rfc_frame.unk_11(),
         ));
     }
 }
@@ -36624,20 +36615,18 @@ pub unsafe fn rfc_process_pn(chan: usize, flag: u32, frame: usize) {
 /// # Confidence
 /// high - the two paths and both field offsets are literal.
 pub unsafe fn rfc_process_rls(chan: usize, flag: u32, frame: usize) {
-    let index = platform::read_u8(frame) as u32;
+    let bte_rfc_frame = BteRfcFrame::at(frame);
+    let index = bte_rfc_frame.unk_0() as u32;
 
     if flag == 0 {
         let port = port_find_mcb_dlci_port(chan, index) as usize;
-        if port != 0 && platform::read_u8(port + RF_DLC_FLAGS) & 0x10 != 0 {
-            platform::write_u8(
-                port + RF_DLC_FLAGS,
-                platform::read_u8(port + RF_DLC_FLAGS) & 0xEF,
-            );
+        if port != 0 && BtePort::at(port).rf_dlc_flags() & 0x10 != 0 {
+            BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() & 0xEF);
             platform::in_frame(0x8021_E7FC, || rfc_port_timer_stop(port));
         }
     } else {
-        platform::in_frame(0x8021_93C4, || port_line_status_ind(chan, index, platform::read_u8(frame + 9)));
-        platform::in_frame(0x8021_D580, || rfc_send_rls(chan, index as u8, 0, platform::read_u8(frame + 9)));
+        platform::in_frame(0x8021_93C4, || port_line_status_ind(chan, index, bte_rfc_frame.unk_9()));
+        platform::in_frame(0x8021_D580, || rfc_send_rls(chan, index as u8, 0, bte_rfc_frame.unk_9()));
     }
 }
 
@@ -36680,8 +36669,9 @@ pub unsafe fn rfc_process_rls(chan: usize, flag: u32, frame: usize) {
 /// medium - all five descriptor bytes and every branch are literal; the bit
 /// meanings are inferred from the RFCOMM V.24 status encoding.
 pub unsafe fn rfc_process_msc(chan: usize, flag: u32, frame: usize) {
-    let status = platform::read_u8(frame + 9);
-    let port = port_find_mcb_dlci_port(chan, platform::read_u8(frame) as u32) as usize;
+    let bte_rfc_frame = BteRfcFrame::at(frame);
+    let status = bte_rfc_frame.unk_9();
+    let port = port_find_mcb_dlci_port(chan, bte_rfc_frame.unk_0() as u32) as usize;
 
     if port == 0 {
         return;
@@ -36699,46 +36689,43 @@ pub unsafe fn rfc_process_msc(chan: usize, flag: u32, frame: usize) {
         descriptor[0] |= 8;
     }
     descriptor[4] = (status >> 1) & 1;
-    descriptor[1] = if platform::read_u8(frame + 0x0A) == 0 {
+    descriptor[1] = if bte_rfc_frame.unk_a() == 0 {
         0
     } else {
-        platform::read_u8(frame + 0x0B)
+        bte_rfc_frame.unk_b()
     };
     descriptor[2] = 0;
     descriptor[3] = 1;
 
     if flag == 0 {
-        if platform::read_u8(port + RF_DLC_FLAGS) & 8 != 0 {
-            platform::write_u8(
-                port + RF_DLC_FLAGS,
-                platform::read_u8(port + RF_DLC_FLAGS) & 0xF7,
-            );
+        if BtePort::at(port).rf_dlc_flags() & 8 != 0 {
+            BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() & 0xF7);
             platform::in_frame(0x8021_E7FC, || rfc_port_timer_stop(port));
             platform::in_frame(0x8021_9300, || port_control_cnf(
-                platform::read_u32(port + RF_PORT_DLC) as usize,
-                platform::read_u8(port + RF_PORT_LCID) as u32,
+                BtePort::at(port).rf_port_dlc() as usize,
+                BtePort::at(port).rf_port_lcid() as u32,
             ));
         }
     } else {
         platform::in_frame(0x8021_D460, || rfc_send_msc(
             chan as u32,
-            platform::read_u8(frame) as u32,
+            bte_rfc_frame.unk_0() as u32,
             0,
             descriptor.as_mut_ptr() as usize,
         ));
 
-        if platform::read_u8(platform::read_u32(port + RF_PORT_DLC) as usize + RF_DLC_PEER_MODE) != 2
+        if platform::read_u8(BtePort::at(port).rf_port_dlc() as usize + RF_DLC_PEER_MODE) != 2
         {
-            platform::write_u8(port + RF_PORT_LINE_BITS, descriptor[4]);
-            if descriptor[4] != platform::read_u8(port + RF_PORT_INDEX_TABLE) {
+            BtePort::at(port).set_rf_port_line_bits(descriptor[4]);
+            if descriptor[4] != BtePort::at(port).rf_port_index_table() {
                 let flow = if descriptor[4] == 0 { 1 } else { 0 };
-                platform::in_frame(0x8021_982C, || port_flow_ind(chan, platform::read_u8(frame) as u32, flow));
+                platform::in_frame(0x8021_982C, || port_flow_ind(chan, bte_rfc_frame.unk_0() as u32, flow));
             }
         }
 
         platform::in_frame(0x8021_9188, || port_control_ind(
             chan,
-            platform::read_u8(frame) as u32,
+            bte_rfc_frame.unk_0() as u32,
             descriptor.as_mut_ptr() as usize,
         ));
     }
@@ -36788,7 +36775,8 @@ pub unsafe fn rfc_process_msc(chan: usize, flag: u32, frame: usize) {
 /// medium - the descriptor copy, the mask tests and the resend values are
 /// literal; the settings bit meanings are inferred from the RFCOMM RPN layout.
 pub unsafe fn rfc_process_rpn(chan: usize, flag: u32, mode: u32, frame: usize) {
-    let mut port = port_find_mcb_dlci_port(chan, platform::read_u8(frame) as u32) as usize;
+    let bte_rfc_frame = BteRfcFrame::at(frame);
+    let mut port = port_find_mcb_dlci_port(chan, bte_rfc_frame.unk_0() as u32) as usize;
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 9]);
 
     if port == 0 {
@@ -36798,9 +36786,9 @@ pub unsafe fn rfc_process_rpn(chan: usize, flag: u32, mode: u32, frame: usize) {
             platform::call4(
                 RFCOMM_PORT_NEG_IND_80218F20,
                 chan as u32,
-                platform::read_u8(frame) as u32,
+                bte_rfc_frame.unk_0() as u32,
                 descriptor.as_mut_ptr() as u32,
-                platform::read_u16(frame + 0x12) as u32,
+                bte_rfc_frame.unk_12() as u32,
             );
         }
         return;
@@ -36815,7 +36803,7 @@ pub unsafe fn rfc_process_rpn(chan: usize, flag: u32, mode: u32, frame: usize) {
     } else {
         platform::in_frame(0x8021_D630, || rfc_send_rpn(
             chan as u32,
-            platform::read_u8(frame) as u32,
+            bte_rfc_frame.unk_0() as u32,
             0,
             (port + RF_PORT_RPN_BLOCK) as usize,
             0,
@@ -36826,15 +36814,15 @@ pub unsafe fn rfc_process_rpn(chan: usize, flag: u32, mode: u32, frame: usize) {
     rfc_set_port_state(descriptor.as_mut_ptr() as usize, frame);
 
     if flag == 0 {
-        port = port_find_mcb_dlci_port(chan, platform::read_u8(frame) as u32) as usize;
-        if port != 0 && platform::read_u8(port + RF_DLC_FLAGS) & 6 != 0 {
+        port = port_find_mcb_dlci_port(chan, bte_rfc_frame.unk_0() as u32) as usize;
+        if port != 0 && BtePort::at(port).rf_dlc_flags() & 6 != 0 {
             platform::in_frame(0x8021_E7FC, || rfc_port_timer_stop(port));
 
-            let flags = platform::read_u8(port + RF_DLC_FLAGS);
+            let flags = BtePort::at(port).rf_dlc_flags();
             if flags & 2 == 0 {
-                platform::write_u8(port + RF_DLC_FLAGS, flags & 0xFB);
+                BtePort::at(port).set_rf_dlc_flags(flags & 0xFB);
             } else {
-                platform::write_u8(port + RF_DLC_FLAGS, flags & 0xFD);
+                BtePort::at(port).set_rf_dlc_flags(flags & 0xFD);
 
                 let mut index = 0;
                 while index < 9 {
@@ -36846,14 +36834,11 @@ pub unsafe fn rfc_process_rpn(chan: usize, flag: u32, mode: u32, frame: usize) {
                 }
 
                 if descriptor[5] != 0x0C && descriptor[5] != 0x30 {
-                    platform::write_u8(port + RF_PORT_RPN_BLOCK + 5, 0x0C);
-                    platform::write_u8(
-                        port + RF_DLC_FLAGS,
-                        platform::read_u8(port + RF_DLC_FLAGS) | 4,
-                    );
+                    BtePort::at(port).set_unk_56(0x0C);
+                    BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() | 4);
                     platform::in_frame(0x8021_D630, || rfc_send_rpn(
                         chan as u32,
-                        platform::read_u8(frame) as u32,
+                        bte_rfc_frame.unk_0() as u32,
                         1,
                         (port + RF_PORT_RPN_BLOCK) as usize,
                         0x0C00,
@@ -36862,36 +36847,33 @@ pub unsafe fn rfc_process_rpn(chan: usize, flag: u32, mode: u32, frame: usize) {
                     return;
                 }
 
-                platform::write_u16(frame + 0x12, 0x3F7F);
+                bte_rfc_frame.set_unk_12(0x3F7F);
             }
 
-            let mask = platform::read_u16(frame + 0x12);
+            let mask = bte_rfc_frame.unk_12();
             if mask & 0x0C00 == 0x0C00 || mask & 0x3000 == 0x3000 {
                 platform::in_frame(0x8021_9070, || port_port_neg_cnf(
                     chan,
-                    platform::read_u8(port + RF_PORT_LCID) as u32,
+                    BtePort::at(port).rf_port_lcid() as u32,
                     descriptor.as_mut_ptr() as usize,
                     0,
                 ));
-            } else if platform::read_u8(port + RF_PORT_RPN_BLOCK + 5) == 0x0C {
-                platform::write_u8(port + RF_PORT_RPN_BLOCK + 5, 0x30);
-                platform::write_u8(
-                    port + RF_DLC_FLAGS,
-                    platform::read_u8(port + RF_DLC_FLAGS) | 4,
-                );
+            } else if BtePort::at(port).unk_56() == 0x0C {
+                BtePort::at(port).set_unk_56(0x30);
+                BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() | 4);
                 platform::in_frame(0x8021_D630, || rfc_send_rpn(
                     chan as u32,
-                    platform::read_u8(frame) as u32,
+                    bte_rfc_frame.unk_0() as u32,
                     1,
                     (port + RF_PORT_RPN_BLOCK) as usize,
                     0x3000,
                 ));
                 platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 0x3C));
-            } else if platform::read_u8(port + RF_PORT_RPN_BLOCK + 5) == 0x30 {
-                platform::write_u8(port + RF_PORT_RPN_BLOCK + 5, 0);
+            } else if BtePort::at(port).unk_56() == 0x30 {
+                BtePort::at(port).set_unk_56(0);
                 platform::in_frame(0x8021_9070, || port_port_neg_cnf(
                     chan,
-                    platform::read_u8(port + RF_PORT_LCID) as u32,
+                    BtePort::at(port).rf_port_lcid() as u32,
                     descriptor.as_mut_ptr() as usize,
                     0,
                 ));
@@ -36901,9 +36883,9 @@ pub unsafe fn rfc_process_rpn(chan: usize, flag: u32, mode: u32, frame: usize) {
         platform::call4(
             RFCOMM_PORT_NEG_IND_80218F20,
             chan as u32,
-            platform::read_u8(frame) as u32,
+            bte_rfc_frame.unk_0() as u32,
             descriptor.as_mut_ptr() as u32,
-            platform::read_u16(frame + 0x12) as u32,
+            bte_rfc_frame.unk_12() as u32,
         );
     }
 }
@@ -36953,6 +36935,7 @@ pub unsafe fn sdp_init_discovery_db(
     attr_count: u32,
     attr_list: usize,
 ) -> u32 {
+    let bte_sdp_disc_db = BteSdpDiscDb::at(buffer);
     if buffer == 0 || length < 0x6C || attr_count > 0x0C || uuid_count > 3 {
         if platform::read_u8(SDP_TRACE_LEVEL) != 0 {
             platform::call6(
@@ -36969,36 +36952,36 @@ pub unsafe fn sdp_init_discovery_db(
     }
 
     platform::call3(MEMSET_WRAPPER, buffer as u32, 0, length);
-    platform::write_u32(buffer, length - 0x6C);
-    platform::write_u32(buffer + 4, length - 0x6C);
-    platform::write_u32(buffer + 8, 0);
-    platform::write_u32(buffer + 0x68, (buffer + 0x6C) as u32);
+    bte_sdp_disc_db.set_unk_0(length - 0x6C);
+    bte_sdp_disc_db.set_unk_4(length - 0x6C);
+    bte_sdp_disc_db.set_unk_8(0);
+    bte_sdp_disc_db.set_unk_68((buffer + 0x6C) as u32);
 
     let mut index = 0u32;
     while index < uuid_count {
         let mut word = 0usize;
         while word < 5 {
             platform::write_u32(
-                buffer + 0x10 + index as usize * 0x14 + word * 4,
+                buffer + BteSdpDiscDb::OFFSET_UNK_10 + index as usize * 0x14 + word * 4,
                 platform::read_u32(uuid_list + index as usize * 0x14 + word * 4),
             );
             word += 1;
         }
         index += 1;
     }
-    platform::write_u16(buffer + 0x0C, uuid_count as u16);
+    bte_sdp_disc_db.set_unk_c(uuid_count as u16);
 
     index = 0;
     while index < attr_count {
         platform::write_u16(
-            buffer + 0x4E + index as usize * 2,
+            buffer + BteSdpDiscDb::OFFSET_UNK_4E + index as usize * 2,
             platform::read_u16(attr_list + index as usize * 2),
         );
         index += 1;
     }
     sdpu_sort_attr_list(attr_count, buffer);
 
-    platform::write_u16(buffer + 0x4C, attr_count as u16);
+    bte_sdp_disc_db.set_unk_4c(attr_count as u16);
     1
 }
 
@@ -37034,9 +37017,9 @@ pub unsafe fn sdp_init_discovery_db(
 /// from the same encoding used by [`sdp_db_service_search`].
 pub unsafe fn sdp_find_service_uuid_in_db(record: usize, value: u32, start: usize) -> usize {
     let mut container = if start == 0 {
-        platform::read_u32(record + 8) as usize
+        BteSdpDiscDb::at(record).unk_8() as usize
     } else {
-        platform::read_u32(start + 4) as usize
+        BteSdpDiscRec::at(start).unk_4() as usize
     };
 
     loop {
@@ -37044,14 +37027,14 @@ pub unsafe fn sdp_find_service_uuid_in_db(record: usize, value: u32, start: usiz
             return 0;
         }
 
-        let mut node = platform::read_u32(container) as usize;
+        let mut node = BteSdpDiscRec::at(container).unk_0() as usize;
         loop {
             if node == 0 {
                 break;
             }
 
-            let tag = platform::read_u16(node + 4);
-            let kind = platform::read_u16(node + 6) as u32 >> 12;
+            let tag = BteSdpDiscAttr::at(node).unk_4();
+            let kind = BteSdpDiscAttr::at(node).unk_6() as u32 >> 12;
 
             if tag == 1 && kind == 6 {
                 break;
@@ -37060,23 +37043,23 @@ pub unsafe fn sdp_find_service_uuid_in_db(record: usize, value: u32, start: usiz
                 return container;
             }
 
-            node = platform::read_u32(node) as usize;
+            node = BteSdpDiscAttr::at(node).unk_0() as usize;
         }
 
         if node != 0 {
             // observed: the sequence child list is walked at `node + 8`.
-            let mut child = platform::read_u32(node + 8) as usize;
+            let mut child = BteSdpDiscAttr::at(node).unk_8() as usize;
             while child != 0 {
-                if platform::read_u16(child + 6) as u32 >> 12 == 3
+                if BteSdpDiscAttr::at(child).unk_6() as u32 >> 12 == 3
                     && platform::in_frame(0x8022_41B4, || sdpu_compare_uuid_with_attr(value as usize, child)) != 0
                 {
                     return container;
                 }
-                child = platform::read_u32(child) as usize;
+                child = BteSdpDiscAttr::at(child).unk_0() as usize;
             }
         }
 
-        container = platform::read_u32(container + 4) as usize;
+        container = BteSdpDiscRec::at(container).unk_4() as usize;
     }
 }
 
@@ -37117,6 +37100,7 @@ pub unsafe fn sdp_find_service_uuid_in_db(record: usize, value: u32, start: usiz
 /// offsets are the ones the export reads, and the `FUN_8021FF38`/`FUN_802203A8`
 /// return values are tested although Ghidra prints both callees as `void`.
 pub unsafe fn sdp_set_local_di_record(record: usize, out_handle: usize) -> i32 {
+    let bte_sdp_di_record = BteSdpDiRecord::at(record);
     let mut status = 0i32;
     let mut service_class = crate::platform::GuestLocal::new( [0u16; 2]);
     service_class[0] = 0x1200;
@@ -37127,7 +37111,7 @@ pub unsafe fn sdp_set_local_di_record(record: usize, out_handle: usize) -> i32 {
     }
 
     let mut handle = platform::read_u32(SDP_RECORD_LAST);
-    if platform::read_u8(record + 8) != 1 || handle == 0 {
+    if platform::read_u8(record + BteSdpDiRecord::OFFSET_UNK_8) != 1 || handle == 0 {
         handle = platform::in_frame(0x8021_FD44, || sdp_create_record());
         if handle == 0 {
             return 6;
@@ -37154,36 +37138,36 @@ pub unsafe fn sdp_set_local_di_record(record: usize, out_handle: usize) -> i32 {
         }
     }
 
-    if status == 0 && platform::read_u8(record + 9) != 0 {
+    if status == 0 && bte_sdp_di_record.unk_9() != 0 {
         let mut ok = false;
-        let length = platform::call1(STRING_LEN, (record + 9) as u32);
+        let length = platform::call1(STRING_LEN, (record + BteSdpDiRecord::OFFSET_UNK_9) as u32);
         if length + 1 < 0x51 {
-            let length = platform::call1(STRING_LEN, (record + 9) as u32);
-            ok = platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x0B, 8, length + 1, record + 9)) != 0;
+            let length = platform::call1(STRING_LEN, (record + BteSdpDiRecord::OFFSET_UNK_9) as u32);
+            ok = platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x0B, 8, length + 1, record + BteSdpDiRecord::OFFSET_UNK_9)) != 0;
         }
         if !ok {
             status = 7;
         }
     }
 
-    if status == 0 && platform::read_u8(record + 0x59) != 0 {
+    if status == 0 && bte_sdp_di_record.unk_59() != 0 {
         let mut ok = false;
-        let length = platform::call1(STRING_LEN, (record + 0x59) as u32);
+        let length = platform::call1(STRING_LEN, (record + BteSdpDiRecord::OFFSET_UNK_59) as u32);
         if length + 1 < 0x51 {
-            let length = platform::call1(STRING_LEN, (record + 0x59) as u32);
-            ok = platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x101, 4, length + 1, record + 0x59)) != 0;
+            let length = platform::call1(STRING_LEN, (record + BteSdpDiRecord::OFFSET_UNK_59) as u32);
+            ok = platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x101, 4, length + 1, record + BteSdpDiRecord::OFFSET_UNK_59)) != 0;
         }
         if !ok {
             status = 7;
         }
     }
 
-    if status == 0 && platform::read_u8(record + 0xA9) != 0 {
+    if status == 0 && bte_sdp_di_record.unk_a9() != 0 {
         let mut ok = false;
-        let length = platform::call1(STRING_LEN, (record + 0xA9) as u32);
+        let length = platform::call1(STRING_LEN, (record + BteSdpDiRecord::OFFSET_UNK_A9) as u32);
         if length + 1 < 0x51 {
-            let length = platform::call1(STRING_LEN, (record + 0xA9) as u32);
-            ok = platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 10, 8, length + 1, record + 0xA9)) != 0;
+            let length = platform::call1(STRING_LEN, (record + BteSdpDiRecord::OFFSET_UNK_A9) as u32);
+            ok = platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 10, 8, length + 1, record + BteSdpDiRecord::OFFSET_UNK_A9)) != 0;
         }
         if !ok {
             status = 7;
@@ -37192,8 +37176,8 @@ pub unsafe fn sdp_set_local_di_record(record: usize, out_handle: usize) -> i32 {
 
     if status == 0 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
-        value[0] = (platform::read_u16(record) >> 8) as u8;
-        value[1] = platform::read_u16(record) as u8;
+        value[0] = (bte_sdp_di_record.unk_0() >> 8) as u8;
+        value[1] = bte_sdp_di_record.unk_0() as u8;
         if platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x201, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
@@ -37201,8 +37185,8 @@ pub unsafe fn sdp_set_local_di_record(record: usize, out_handle: usize) -> i32 {
 
     if status == 0 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
-        value[0] = (platform::read_u16(record + 4) >> 8) as u8;
-        value[1] = platform::read_u16(record + 4) as u8;
+        value[0] = (bte_sdp_di_record.unk_4() >> 8) as u8;
+        value[1] = bte_sdp_di_record.unk_4() as u8;
         if platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x202, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
@@ -37210,28 +37194,28 @@ pub unsafe fn sdp_set_local_di_record(record: usize, out_handle: usize) -> i32 {
 
     if status == 0 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
-        value[0] = (platform::read_u16(record + 6) >> 8) as u8;
-        value[1] = platform::read_u16(record + 6) as u8;
+        value[0] = (bte_sdp_di_record.unk_6() >> 8) as u8;
+        value[1] = bte_sdp_di_record.unk_6() as u8;
         if platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x203, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
     }
 
-    if status == 0 && platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x204, 5, 1, record + 8)) == 0 {
+    if status == 0 && platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x204, 5, 1, record + BteSdpDiRecord::OFFSET_UNK_8)) == 0 {
         status = 7;
     }
 
     if status == 0 {
         let mut value = crate::platform::GuestLocal::new( [0u8; 2]);
-        value[0] = (platform::read_u16(record + 2) >> 8) as u8;
-        value[1] = platform::read_u16(record + 2) as u8;
+        value[0] = (bte_sdp_di_record.unk_2() >> 8) as u8;
+        value[1] = bte_sdp_di_record.unk_2() as u8;
         if platform::in_frame(0x8021_FF38, || sdp_add_attribute(handle, 0x205, 1, 2, value.as_ptr() as usize)) == 0 {
             status = 7;
         }
     }
 
     if status == 0 {
-        if platform::read_u8(record + 8) == 1 {
+        if platform::read_u8(record + BteSdpDiRecord::OFFSET_UNK_8) == 1 {
             platform::write_u32(SDP_RECORD_LAST, handle);
         }
     } else {
@@ -37286,16 +37270,16 @@ pub unsafe fn sdp_db_service_search(record: usize, search: usize) -> usize {
         let mut index = 0u32;
 
         while index < wanted {
-            let attr_count = platform::read_u16(base + SDP_RECORD_ATTR_COUNT) as u32;
+            let attr_count = BteSdpRecord::at(base).record_attr_count() as u32;
             let mut scanned = 0u32;
 
             while scanned < attr_count {
                 // observed: entries start at +0x0C with a 0x0C stride.
                 let entry =
                     base + SDP_RECORD_ATTR_STRIDE + scanned as usize * SDP_RECORD_ATTR_STRIDE;
-                let kind = platform::read_u8(entry + 0x0A);
-                let length = platform::read_u32(entry);
-                let value = platform::read_u32(entry + 4);
+                let kind = BteSdpAttr::at(entry).unk_a();
+                let length = BteSdpAttr::at(entry).unk_0();
+                let value = BteSdpAttr::at(entry).unk_4();
                 let wanted_entry = search + index as usize * 0x12;
                 let wanted_len = platform::read_u16(wanted_entry + 2) as u32;
                 let wanted_value = wanted_entry + 4;
@@ -37389,12 +37373,12 @@ pub unsafe fn sdp_add_attribute(
         return 0;
     }
 
-    let attrs = platform::read_u16(record + SDP_RECORD_ATTR_COUNT) as u32;
+    let attrs = BteSdpRecord::at(record).record_attr_count() as u32;
     let mut position = 0u32;
     let mut duplicate = false;
     while position < attrs {
         let entry = record + SDP_RECORD_ATTR_STRIDE + position as usize * SDP_RECORD_ATTR_STRIDE;
-        let id = platform::read_u16(entry + 8) as u32;
+        let id = BteSdpAttr::at(entry).unk_8() as u32;
         if id == attr_id {
             duplicate = true;
             break;
@@ -37421,24 +37405,24 @@ pub unsafe fn sdp_add_attribute(
                 + (move_index - 1) as usize * SDP_RECORD_ATTR_STRIDE;
             let target =
                 record + SDP_RECORD_ATTR_STRIDE + move_index as usize * SDP_RECORD_ATTR_STRIDE;
-            let word0 = platform::read_u32(source);
-            let word1 = platform::read_u32(source + 4);
-            let word2 = platform::read_u32(source + 8);
-            platform::write_u32(target, word0);
-            platform::write_u32(target + 4, word1);
-            platform::write_u32(target + 8, word2);
+            let word0 = BteSdpAttr::at(source).unk_0();
+            let word1 = BteSdpAttr::at(source).unk_4();
+            let word2 = platform::read_u32(source + BteSdpAttr::OFFSET_UNK_8);
+            BteSdpAttr::at(target).set_unk_0(word0);
+            BteSdpAttr::at(target).set_unk_4(word1);
+            platform::write_u32(target + BteSdpAttr::OFFSET_UNK_8, word2);
             move_index -= 1;
         }
     }
 
-    platform::write_u16(record + SDP_RECORD_ATTR_COUNT, attrs as u16 + 1);
+    BteSdpRecord::at(record).set_record_attr_count(attrs as u16 + 1);
 
     let entry = record + SDP_RECORD_ATTR_STRIDE + position as usize * SDP_RECORD_ATTR_STRIDE;
-    platform::write_u32(entry, value_len);
-    platform::write_u16(entry + 8, attr_id as u16);
-    platform::write_u8(entry + 0x0A, attr_type);
+    BteSdpAttr::at(entry).set_unk_0(value_len);
+    BteSdpAttr::at(entry).set_unk_8(attr_id as u16);
+    BteSdpAttr::at(entry).set_unk_a(attr_type);
 
-    let used = platform::read_u32(record + 4);
+    let used = BteSdpRecord::at(record).record_value_used();
     let mut length = value_len;
     if 0x15D < (used + value_len) {
         if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
@@ -37456,8 +37440,8 @@ pub unsafe fn sdp_add_attribute(
             value as u32,
             length,
         );
-        platform::write_u32(entry + 4, (record + used as usize + 0x138) as u32);
-        platform::write_u32(record + 4, used + length);
+        BteSdpAttr::at(entry).set_unk_4((record + used as usize + 0x138) as u32);
+        BteSdpRecord::at(record).set_record_value_used(used + length);
     }
 
     if handle == platform::read_u32(SDP_RECORD_LAST) && attr_id == 0x8001 {
@@ -37820,7 +37804,7 @@ pub unsafe fn nw4r_ut_res_font_rebuild(header: usize) -> usize {
 /// `0x8022BC20` is not printed by the caller and is recovered as the located
 /// payload.
 pub unsafe fn nw4r_ut_res_font_set_resource(object: usize, header: usize) -> bool {
-    if platform::read_u32(object + 0x10) != 0 {
+    if SdkResFont::at(object).unk_10() != 0 {
         return false;
     }
 
@@ -37889,6 +37873,7 @@ pub unsafe fn nw4r_ut_res_font_set_resource(object: usize, header: usize) -> boo
 /// medium - every store is literal; the two `sdata2` floats and the
 /// `0x803DA0F8` globals are unnamed in the image.
 pub unsafe fn nw4r_ut_char_writer_construct(object: usize) {
+    let sdk_char_writer = SdkCharWriter::at(object);
     let level = platform::read_u32(SDA2_F32_4C58);
     let limit = platform::read_u32(SDA2_F32_4C54);
 
@@ -37897,117 +37882,117 @@ pub unsafe fn nw4r_ut_char_writer_construct(object: usize) {
         platform::write_u32(object + index * 4, 0xFFFF_FFFF);
         index += 1;
     }
-    platform::write_u8(object + 0x42, 0xFF);
-    platform::write_u8(object + 0x43, 0);
-    platform::write_u32(object + 0x44, level);
-    platform::write_u32(object + 0x48, 0);
+    sdk_char_writer.set_unk_42(0xFF);
+    sdk_char_writer.set_unk_43(0);
+    platform::write_u32(object + SdkCharWriter::OFFSET_UNK_44, level);
+    sdk_char_writer.set_unk_48(0);
     // unknown: the two bytes below are written by absolute address, which is
     // why the export shows them without a base register.
     // observed: both are `stw` (`0x8022C688`, `0x8022C68C`).
     platform::write_u32(0x803D_A0F8, 0xFF);
     platform::write_u32(0x803D_A0FC, 0);
 
-    platform::write_u8(object, 0);
-    platform::write_u8(object + 1, 0);
-    platform::write_u8(object + 2, 0);
-    platform::write_u8(object + 3, 0);
-    platform::write_u8(object + 4, 0xFF);
-    platform::write_u8(object + 5, 0xFF);
-    platform::write_u8(object + 6, 0xFF);
-    platform::write_u8(object + 7, 0xFF);
+    platform::write_u8(object + SdkCharWriter::OFFSET_UNK_0, 0);
+    sdk_char_writer.set_unk_1(0);
+    sdk_char_writer.set_unk_2(0);
+    sdk_char_writer.set_unk_3(0);
+    platform::write_u8(object + SdkCharWriter::OFFSET_UNK_4, 0xFF);
+    sdk_char_writer.set_unk_5(0xFF);
+    sdk_char_writer.set_unk_6(0xFF);
+    sdk_char_writer.set_unk_7(0xFF);
 
-    platform::write_u32(object + 0x20, 0);
+    sdk_char_writer.set_unk_20(0);
 
-    platform::write_u8(object + 0x08, platform::read_u8(object + 0x18));
-    platform::write_u8(object + 0x09, platform::read_u8(object + 0x19));
-    platform::write_u8(object + 0x0A, platform::read_u8(object + 0x1A));
-    platform::write_u8(object + 0x0B, platform::read_u8(object + 0x1B));
-    platform::write_u8(object + 0x0C, platform::read_u8(object + 0x18));
-    platform::write_u8(object + 0x0D, platform::read_u8(object + 0x19));
-    platform::write_u8(object + 0x0E, platform::read_u8(object + 0x1A));
-    platform::write_u8(object + 0x0F, platform::read_u8(object + 0x1B));
+    sdk_char_writer.set_unk_8(sdk_char_writer.unk_18());
+    sdk_char_writer.set_unk_9(sdk_char_writer.unk_19());
+    sdk_char_writer.set_unk_a(sdk_char_writer.unk_1a());
+    sdk_char_writer.set_unk_b(sdk_char_writer.unk_1b());
+    sdk_char_writer.set_unk_c(sdk_char_writer.unk_18());
+    sdk_char_writer.set_unk_d(sdk_char_writer.unk_19());
+    sdk_char_writer.set_unk_e(sdk_char_writer.unk_1a());
+    sdk_char_writer.set_unk_f(sdk_char_writer.unk_1b());
 
-    let mut source = if platform::read_u32(object + 0x20) == 2 {
+    let mut source = if sdk_char_writer.unk_20() == 2 {
         object + 0x1C
     } else {
-        object + 0x18
+        object + SdkCharWriter::OFFSET_UNK_18
     };
-    platform::write_u8(object + 0x10, platform::read_u8(source));
-    platform::write_u8(object + 0x11, platform::read_u8(source + 1));
-    platform::write_u8(object + 0x12, platform::read_u8(source + 2));
-    platform::write_u8(object + 0x13, platform::read_u8(source + 3));
+    sdk_char_writer.set_unk_10(platform::read_u8(source));
+    sdk_char_writer.set_unk_11(platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_12(platform::read_u8(source + 2));
+    sdk_char_writer.set_unk_13(platform::read_u8(source + 3));
 
-    source = if platform::read_u32(object + 0x20) == 0 {
-        object + 0x18
+    source = if sdk_char_writer.unk_20() == 0 {
+        object + SdkCharWriter::OFFSET_UNK_18
     } else {
         object + 0x1C
     };
-    platform::write_u8(object + 0x14, platform::read_u8(source));
-    platform::write_u8(object + 0x15, platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_14(platform::read_u8(source));
+    sdk_char_writer.set_unk_15(platform::read_u8(source + 1));
 
-    let factor = platform::read_u8(object + 0x42);
+    let factor = sdk_char_writer.unk_42();
     let last = platform::read_u8(source + 3);
-    platform::write_u8(object + 0x16, platform::read_u8(source + 2));
+    sdk_char_writer.set_unk_16(platform::read_u8(source + 2));
 
-    platform::write_u8(object + 0x19, 0xFF);
-    platform::write_u8(object + 0x09, 0xFF);
-    platform::write_u8(object + 0x1B, 0xFF);
-    platform::write_u8(object + 0x0B, 0xFF);
-    platform::write_u8(object + 0x1A, 0xFF);
-    platform::write_u8(object + 0x0A, 0xFF);
-    platform::write_u8(object + 0x18, 0xFF);
-    platform::write_u8(object + 0x08, 0xFF);
+    sdk_char_writer.set_unk_19(0xFF);
+    sdk_char_writer.set_unk_9(0xFF);
+    sdk_char_writer.set_unk_1b(0xFF);
+    sdk_char_writer.set_unk_b(0xFF);
+    sdk_char_writer.set_unk_1a(0xFF);
+    sdk_char_writer.set_unk_a(0xFF);
+    sdk_char_writer.set_unk_18(0xFF);
+    sdk_char_writer.set_unk_8(0xFF);
 
     blend_byte(object, 0x0F, factor);
     blend_byte(object, 0x13, factor);
-    platform::write_u8(object + 0x17, ((last as u32 * factor as u32) / 0xFF) as u8);
+    sdk_char_writer.set_unk_17(((last as u32 * factor as u32) / 0xFF) as u8);
 
-    source = if platform::read_u32(object + 0x20) == 1 {
+    source = if sdk_char_writer.unk_20() == 1 {
         object + 0x1C
     } else {
-        object + 0x18
+        object + SdkCharWriter::OFFSET_UNK_18
     };
-    platform::write_u8(object + 0x0C, platform::read_u8(source));
-    platform::write_u8(object + 0x0D, platform::read_u8(source + 1));
-    platform::write_u8(object + 0x0E, platform::read_u8(source + 2));
-    platform::write_u8(object + 0x0F, platform::read_u8(source + 3));
+    sdk_char_writer.set_unk_c(platform::read_u8(source));
+    sdk_char_writer.set_unk_d(platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_e(platform::read_u8(source + 2));
+    sdk_char_writer.set_unk_f(platform::read_u8(source + 3));
 
-    source = if platform::read_u32(object + 0x20) == 2 {
+    source = if sdk_char_writer.unk_20() == 2 {
         object + 0x1C
     } else {
-        object + 0x18
+        object + SdkCharWriter::OFFSET_UNK_18
     };
-    platform::write_u8(object + 0x10, platform::read_u8(source));
-    platform::write_u8(object + 0x11, platform::read_u8(source + 1));
-    platform::write_u8(object + 0x12, platform::read_u8(source + 2));
-    platform::write_u8(object + 0x13, platform::read_u8(source + 3));
+    sdk_char_writer.set_unk_10(platform::read_u8(source));
+    sdk_char_writer.set_unk_11(platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_12(platform::read_u8(source + 2));
+    sdk_char_writer.set_unk_13(platform::read_u8(source + 3));
 
-    source = if platform::read_u32(object + 0x20) == 0 {
-        object + 0x18
+    source = if sdk_char_writer.unk_20() == 0 {
+        object + SdkCharWriter::OFFSET_UNK_18
     } else {
         object + 0x1C
     };
-    platform::write_u8(object + 0x14, platform::read_u8(source));
-    platform::write_u8(object + 0x15, platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_14(platform::read_u8(source));
+    sdk_char_writer.set_unk_15(platform::read_u8(source + 1));
 
-    let factor = platform::read_u8(object + 0x42);
-    platform::write_u8(object + 0x16, platform::read_u8(source + 2));
+    let factor = sdk_char_writer.unk_42();
+    sdk_char_writer.set_unk_16(platform::read_u8(source + 2));
     let last = platform::read_u8(source + 3);
 
     // observed 0x8022C8E4/0x8022C8E8 `stw r0,0x38/0x3c` with r0 = the same
     // level word stored at +0x2C.
-    platform::write_u32(object + 0x38, level);
-    platform::write_u32(object + 0x3C, level);
-    platform::write_u32(object + 0x24, limit);
-    platform::write_u32(object + 0x28, limit);
-    platform::write_u32(object + 0x2C, level);
-    platform::write_u32(object + 0x30, level);
-    platform::write_u32(object + 0x34, level);
+    sdk_char_writer.set_unk_38(level);
+    sdk_char_writer.set_unk_3c(level);
+    platform::write_u32(object + SdkCharWriter::OFFSET_UNK_24, limit);
+    platform::write_u32(object + SdkCharWriter::OFFSET_UNK_28, limit);
+    platform::write_u32(object + SdkCharWriter::OFFSET_UNK_2C, level);
+    platform::write_u32(object + SdkCharWriter::OFFSET_UNK_30, level);
+    platform::write_u32(object + SdkCharWriter::OFFSET_UNK_34, level);
 
     blend_byte(object, 0x0B, factor);
     blend_byte(object, 0x0F, factor);
     blend_byte(object, 0x13, factor);
-    platform::write_u8(object + 0x17, ((last as u32 * factor as u32) / 0xFF) as u8);
+    sdk_char_writer.set_unk_17(((last as u32 * factor as u32) / 0xFF) as u8);
 }
 
 /// Multiplies the object's width by the virtual slot `+0x0C` count and returns
@@ -38033,12 +38018,13 @@ pub unsafe fn nw4r_ut_char_writer_construct(object: usize) {
 /// # Confidence
 /// high - the slot, the float field and the conversion sequence are literal.
 pub unsafe fn nw4r_ut_char_writer_get_font_width(object: usize) -> f64 {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_char_writer = SdkCharWriter::at(object);
+    let inner = sdk_char_writer.unk_48() as usize;
     let count = platform::call1(
         platform::read_u32(platform::read_u32(inner) as usize + 0x0C) as usize,
         inner as u32,
     );
-    (platform::read_f32(object + 0x24) * count as f32) as f64
+    (sdk_char_writer.unk_24() * count as f32) as f64
 }
 
 /// Multiplies the object's height by the virtual slot `+0x10` count.
@@ -38062,12 +38048,13 @@ pub unsafe fn nw4r_ut_char_writer_get_font_width(object: usize) -> f64 {
 /// # Confidence
 /// high - same shape as [`nw4r_ut_char_writer_get_font_width`] with a different slot.
 pub unsafe fn nw4r_ut_char_writer_get_font_height(object: usize) -> f64 {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_char_writer = SdkCharWriter::at(object);
+    let inner = sdk_char_writer.unk_48() as usize;
     let count = platform::call1(
         platform::read_u32(platform::read_u32(inner) as usize + 0x10) as usize,
         inner as u32,
     );
-    (platform::read_f32(object + 0x28) * count as f32) as f64
+    (sdk_char_writer.unk_28() * count as f32) as f64
 }
 
 /// Multiplies the object's height by the virtual slot `+0x14` count.
@@ -38091,12 +38078,13 @@ pub unsafe fn nw4r_ut_char_writer_get_font_height(object: usize) -> f64 {
 /// # Confidence
 /// high - same shape as [`nw4r_ut_char_writer_get_font_width`] with a different slot.
 pub unsafe fn nw4r_ut_char_writer_get_font_ascent(object: usize) -> f64 {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_char_writer = SdkCharWriter::at(object);
+    let inner = sdk_char_writer.unk_48() as usize;
     let count = platform::call1(
         platform::read_u32(platform::read_u32(inner) as usize + 0x14) as usize,
         inner as u32,
     );
-    (platform::read_f32(object + 0x28) * count as f32) as f64
+    (sdk_char_writer.unk_28() * count as f32) as f64
 }
 
 /// Multiplies the object's height by the virtual slot `+0x18` count.
@@ -38120,12 +38108,13 @@ pub unsafe fn nw4r_ut_char_writer_get_font_ascent(object: usize) -> f64 {
 /// # Confidence
 /// high - same shape as [`nw4r_ut_char_writer_get_font_width`] with a different slot.
 pub unsafe fn nw4r_ut_char_writer_get_font_descent(object: usize) -> f64 {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_char_writer = SdkCharWriter::at(object);
+    let inner = sdk_char_writer.unk_48() as usize;
     let count = platform::call1(
         platform::read_u32(platform::read_u32(inner) as usize + 0x18) as usize,
         inner as u32,
     );
-    (platform::read_f32(object + 0x28) * count as f32) as f64
+    (sdk_char_writer.unk_28() * count as f32) as f64
 }
 
 /// Stores two boolean flags derived from the two arguments.
@@ -38154,8 +38143,9 @@ pub unsafe fn nw4r_ut_char_writer_get_font_descent(object: usize) -> f64 {
 /// # Confidence
 /// high - both expressions and both stores are literal.
 pub unsafe fn nw4r_ut_char_writer_enable_linear_filter(object: usize, first: u32, second: u32) {
-    platform::write_u32(object + 0x38, if first != 0 { 1 } else { 0 });
-    platform::write_u32(object + 0x3C, if second != 0 { 1 } else { 0 });
+    let sdk_char_writer = SdkCharWriter::at(object);
+    sdk_char_writer.set_unk_38(if first != 0 { 1 } else { 0 });
+    sdk_char_writer.set_unk_3c(if second != 0 { 1 } else { 0 });
 }
 
 /// Rebuilds the four corner colours of the palette object.
@@ -38185,47 +38175,48 @@ pub unsafe fn nw4r_ut_char_writer_enable_linear_filter(object: usize, first: u32
 /// # Confidence
 /// high - every copy, selector test and blend is literal.
 pub unsafe fn nw4r_ut_char_writer_update_vertex_color(object: usize) {
-    platform::write_u8(object + 0x08, platform::read_u8(object + 0x18));
-    platform::write_u8(object + 0x09, platform::read_u8(object + 0x19));
-    platform::write_u8(object + 0x0A, platform::read_u8(object + 0x1A));
-    platform::write_u8(object + 0x0B, platform::read_u8(object + 0x1B));
+    let sdk_char_writer = SdkCharWriter::at(object);
+    sdk_char_writer.set_unk_8(sdk_char_writer.unk_18());
+    sdk_char_writer.set_unk_9(sdk_char_writer.unk_19());
+    sdk_char_writer.set_unk_a(sdk_char_writer.unk_1a());
+    sdk_char_writer.set_unk_b(sdk_char_writer.unk_1b());
 
-    let mut source = if platform::read_u32(object + 0x20) == 1 {
+    let mut source = if sdk_char_writer.unk_20() == 1 {
         object + 0x1C
     } else {
-        object + 0x18
+        object + SdkCharWriter::OFFSET_UNK_18
     };
-    platform::write_u8(object + 0x0C, platform::read_u8(source));
-    platform::write_u8(object + 0x0D, platform::read_u8(source + 1));
-    platform::write_u8(object + 0x0E, platform::read_u8(source + 2));
-    platform::write_u8(object + 0x0F, platform::read_u8(source + 3));
+    sdk_char_writer.set_unk_c(platform::read_u8(source));
+    sdk_char_writer.set_unk_d(platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_e(platform::read_u8(source + 2));
+    sdk_char_writer.set_unk_f(platform::read_u8(source + 3));
 
-    source = if platform::read_u32(object + 0x20) == 2 {
+    source = if sdk_char_writer.unk_20() == 2 {
         object + 0x1C
     } else {
-        object + 0x18
+        object + SdkCharWriter::OFFSET_UNK_18
     };
-    platform::write_u8(object + 0x10, platform::read_u8(source));
-    platform::write_u8(object + 0x11, platform::read_u8(source + 1));
-    platform::write_u8(object + 0x12, platform::read_u8(source + 2));
-    platform::write_u8(object + 0x13, platform::read_u8(source + 3));
+    sdk_char_writer.set_unk_10(platform::read_u8(source));
+    sdk_char_writer.set_unk_11(platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_12(platform::read_u8(source + 2));
+    sdk_char_writer.set_unk_13(platform::read_u8(source + 3));
 
-    source = if platform::read_u32(object + 0x20) == 0 {
-        object + 0x18
+    source = if sdk_char_writer.unk_20() == 0 {
+        object + SdkCharWriter::OFFSET_UNK_18
     } else {
         object + 0x1C
     };
-    platform::write_u8(object + 0x14, platform::read_u8(source));
-    platform::write_u8(object + 0x15, platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_14(platform::read_u8(source));
+    sdk_char_writer.set_unk_15(platform::read_u8(source + 1));
 
-    let factor = platform::read_u8(object + 0x42);
-    platform::write_u8(object + 0x16, platform::read_u8(source + 2));
+    let factor = sdk_char_writer.unk_42();
+    sdk_char_writer.set_unk_16(platform::read_u8(source + 2));
     let last = platform::read_u8(source + 3);
 
     blend_byte(object, 0x0B, factor);
     blend_byte(object, 0x0F, factor);
     blend_byte(object, 0x13, factor);
-    platform::write_u8(object + 0x17, ((last as u32 * factor as u32) / 0xFF) as u8);
+    sdk_char_writer.set_unk_17(((last as u32 * factor as u32) / 0xFF) as u8);
 }
 
 /// Runs the fixed 34-call render-state setup.
@@ -38343,15 +38334,16 @@ pub unsafe fn nw4r_ut_char_writer_setup_gx_with_color_mapping(first: usize, seco
 /// medium - all stores are literal; the two `sdata2` float values are not in
 /// the export.
 pub unsafe fn nw4r_ut_text_writer_base_char_construct(object: usize) -> usize {
+    let sdk_text_writer_base = SdkTextWriterBase::at(object);
     nw4r_ut_char_writer_construct(object);
     let limit = platform::read_u32(SDA2_F32_4C38);
     let level = platform::read_u32(SDA2_F32_4C34);
-    platform::write_u32(object + 0x4C, limit);
-    platform::write_u32(object + 0x50, level);
-    platform::write_u32(object + 0x54, level);
-    platform::write_u32(object + 0x58, 4);
-    platform::write_u32(object + 0x5C, 0);
-    platform::write_u32(object + 0x60, SDA_OBJ_SOURCE as u32);
+    platform::write_u32(object + SdkTextWriterBase::OFFSET_UNK_4C, limit);
+    platform::write_u32(object + SdkTextWriterBase::OFFSET_UNK_50, level);
+    platform::write_u32(object + SdkTextWriterBase::OFFSET_UNK_54, level);
+    sdk_text_writer_base.set_unk_58(4);
+    sdk_text_writer_base.set_unk_5c(0);
+    sdk_text_writer_base.set_unk_60(SDA_OBJ_SOURCE as u32);
     object
 }
 
@@ -38413,7 +38405,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_destruct(object: usize, release: i32
 /// # Confidence
 /// high - the null test, the slot and the float arithmetic are literal.
 pub unsafe fn nw4r_ut_text_writer_base_char_get_line_height(object: usize) -> f64 {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_text_writer_base = SdkTextWriterBase::at(object);
+    let inner = sdk_text_writer_base.unk_48() as usize;
     let count = if inner == 0 {
         0
     } else {
@@ -38422,8 +38415,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_get_line_height(object: usize) -> f6
             inner as u32,
         )
     };
-    let scaled = count as f32 * platform::read_f32(object + 0x28);
-    (platform::read_f32(object + 0x54) + scaled) as f64
+    let scaled = count as f32 * sdk_text_writer_base.unk_28();
+    (sdk_text_writer_base.unk_54() + scaled) as f64
 }
 
 /// Renders one temporary copy of a palette object and returns how much of its
@@ -38458,6 +38451,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_get_line_height(object: usize) -> f6
 /// medium - the copy ranges and the call are literal; the renderer's own
 /// export has an unrecoverable `GQR0`, so its arguments stay unnamed.
 pub unsafe fn nw4r_ut_text_writer_base_char_calc_string_width(source: usize, second: u32, third: u32) -> f64 {
+    let sdk_char_writer = SdkCharWriter::at(source);
     let mut frame = crate::platform::GuestLocal::new( [0u32; 0x24]);
     let base = frame.as_mut_ptr() as usize;
     let level = platform::read_f32(SDA2_F32_4C34);
@@ -38472,9 +38466,9 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_string_width(source: usize, sec
         platform::write_u32(object + index * 4, platform::read_u32(source + index * 4));
         index += 1;
     }
-    platform::write_u16(object + 0x40, platform::read_u16(source + 0x40));
-    platform::write_u8(object + 0x42, platform::read_u8(source + 0x42));
-    platform::write_u8(object + 0x43, platform::read_u8(source + 0x43));
+    SdkCharWriter::at(object).set_unk_40(sdk_char_writer.unk_40());
+    SdkCharWriter::at(object).set_unk_42(sdk_char_writer.unk_42());
+    SdkCharWriter::at(object).set_unk_43(sdk_char_writer.unk_43());
 
     platform::call4(
         RENDER_8022F960,
@@ -38559,13 +38553,14 @@ pub unsafe fn nw4r_ut_text_writer_base_char_v_printf_mutable(sink: u32, format: 
 /// # Confidence
 /// high - the zero store and the three copies are the whole body.
 pub unsafe fn nw4r_ut_font_get_char_strm_reader(record: usize, source: usize) {
+    let sdk_char_strm_reader = SdkCharStrmReader::at(record);
     let first = platform::read_u32(source + 4);
     let second = platform::read_u32(source + 8);
     let third = platform::read_u32(source + 0x0C);
-    platform::write_u32(record, 0);
-    platform::write_u32(record + 4, first);
-    platform::write_u32(record + 8, second);
-    platform::write_u32(record + 0x0C, third);
+    sdk_char_strm_reader.set_unk_0(0);
+    sdk_char_strm_reader.set_unk_4(first);
+    sdk_char_strm_reader.set_unk_8(second);
+    sdk_char_strm_reader.set_unk_c(third);
 }
 
 /// Appends `len` bytes from `buf` to the debug console over EXI.
@@ -39118,42 +39113,40 @@ pub unsafe fn dbexi_init() {
 /// # Confidence
 /// high - the stores, the fifteen-word copy and the range reload are literal.
 pub unsafe fn nw4r_ut_dvd_file_stream_construct_80229ff0(object: usize, source: usize, owns: u8) -> usize {
-    platform::write_u8(object + 0x6C, 0);
-    platform::write_u32(object, VT_8034CC40 as u32);
-    platform::write_u32(object + RANGE_OWNER_OFFSET, 0);
-    platform::write_u32(object + 0x18, 0);
-    platform::write_u8(object + FLAG_VIRTUAL_DONE, 0);
-    platform::write_u8(object + FLAG_OWNS_PAYLOAD, 0);
-    platform::write_u8(object + FLAG_ARRAY_READY, 0);
-    platform::write_u32(object + 0x68, 2);
-    platform::write_u32(object + 0x0C, 0);
-    platform::write_u32(object + 0x10, 0);
-    platform::write_u32(object + 0x08, 0);
-    platform::write_u32(object + 0x1C, 0);
-    platform::write_u8(object + 0x24, 0);
-    platform::write_u32(object + 0x20, 0);
-    platform::write_u32(object + 0x64, object as u32);
+    let sdk_dvd_file_stream = SdkDvdFileStream::at(object);
+    sdk_dvd_file_stream.set_unk_6c(0);
+    sdk_dvd_file_stream.set_unk_0(VT_8034CC40 as u32);
+    sdk_dvd_file_stream.set_range_owner_offset(0);
+    sdk_dvd_file_stream.set_unk_18(0);
+    sdk_dvd_file_stream.set_flag_virtual_done(0);
+    sdk_dvd_file_stream.set_flag_owns_payload(0);
+    sdk_dvd_file_stream.set_flag_array_ready(0);
+    sdk_dvd_file_stream.set_unk_68(2);
+    sdk_dvd_file_stream.set_unk_c(0);
+    sdk_dvd_file_stream.set_unk_10(0);
+    sdk_dvd_file_stream.set_unk_8(0);
+    sdk_dvd_file_stream.set_unk_1c(0);
+    sdk_dvd_file_stream.set_unk_24(0);
+    sdk_dvd_file_stream.set_unk_20(0);
+    sdk_dvd_file_stream.set_unk_64(object as u32);
 
     // observed: fifteen words from `puVar3[0..0xe]` into `puVar2[10..0x18]`.
     let mut index = 0usize;
     while index < 15 {
         platform::write_u32(
-            object + 0x28 + index * 4,
+            object + SdkDvdFileStream::OFFSET_UNK_28 + index * 4,
             platform::read_u32(source + index * 4),
         );
         index += 1;
     }
 
     // observed: `puVar2[5] = uVar4;` (source word 0xD overwrites the range max)
-    platform::write_u32(
-        object + RANGE_OWNER_OFFSET,
-        platform::read_u32(source + 0x34),
-    );
+    sdk_dvd_file_stream.set_range_owner_offset(platform::read_u32(source + 0x34));
     nw4r_ut_file_stream_file_position_seek(object + RANGE_OWNER_OFFSET, 0, 0);
 
-    platform::write_u8(object + FLAG_VIRTUAL_DONE, 0);
-    platform::write_u8(object + FLAG_OWNS_PAYLOAD, owns);
-    platform::write_u8(object + 4, 1);
+    sdk_dvd_file_stream.set_flag_virtual_done(0);
+    sdk_dvd_file_stream.set_flag_owns_payload(owns);
+    sdk_dvd_file_stream.set_flag_array_ready(1);
     object
 }
 
@@ -39191,9 +39184,10 @@ pub unsafe fn nw4r_ut_dvd_file_stream_construct_80229ff0(object: usize, source: 
 /// medium - every store and both calls are literal; the two forwarded
 /// arguments are inferred from the base constructor's signature.
 pub unsafe fn nw4r_ut_dvd_locked_file_stream_construct_8022a590(object: usize, source: u32) -> usize {
+    let sdk_locked_dvd_file_stream = SdkLockedDvdFileStream::at(object);
     platform::in_frame(0x8022_9F30, || nw4r_ut_dvd_file_stream_construct_80229f30(object, source));
-    platform::write_u32(object, VT_8034CCA8 as u32);
-    platform::write_u8(object + 0x6F, 0);
+    sdk_locked_dvd_file_stream.set_unk_0(VT_8034CCA8 as u32);
+    sdk_locked_dvd_file_stream.set_unk_6f(0);
 
     let mask = call0_ret(OS_DEBUG_ENTER);
     if platform::read_u8(SDA_CTOR_TABLE_READY) == 0 {
@@ -39234,9 +39228,10 @@ pub unsafe fn nw4r_ut_dvd_locked_file_stream_construct_8022a590(object: usize, s
 /// medium - the body is literal; the three forwarded arguments are the copy
 /// constructor's own parameters, which the export does not print here.
 pub unsafe fn nw4r_ut_dvd_locked_file_stream_construct_8022a620(object: usize, source: usize, owns: u8) -> usize {
+    let sdk_locked_dvd_file_stream = SdkLockedDvdFileStream::at(object);
     platform::in_frame(0x8022_9FF0, || nw4r_ut_dvd_file_stream_construct_80229ff0(object, source, owns));
-    platform::write_u32(object, VT_8034CCA8 as u32);
-    platform::write_u8(object + 0x6F, 0);
+    sdk_locked_dvd_file_stream.set_unk_0(VT_8034CCA8 as u32);
+    sdk_locked_dvd_file_stream.set_unk_6f(0);
 
     let mask = call0_ret(OS_DEBUG_ENTER);
     if platform::read_u8(SDA_CTOR_TABLE_READY) == 0 {
@@ -39284,7 +39279,8 @@ pub unsafe fn nw4r_ut_dvd_locked_file_stream_construct_8022a620(object: usize, s
 /// medium - the copy ranges, the flag bytes and the failure path are literal;
 /// the two vertex-format callees are named from their call site only.
 pub unsafe fn nw4r_ut_nand_file_stream_open_8022ac40(object: usize, source: usize, flags: u32, mode: i32) -> u32 {
-    if platform::read_u8(object + 0x16B) != 0 {
+    let sdk_nand_file_stream = SdkNandFileStream::at(object);
+    if sdk_nand_file_stream.unk_16b() != 0 {
         let vtable = platform::read_u32(object) as usize;
         platform::call1(platform::read_u32(vtable + 0x10) as usize, object as u32);
     }
@@ -39293,38 +39289,38 @@ pub unsafe fn nw4r_ut_nand_file_stream_open_8022ac40(object: usize, source: usiz
     let mut index = 0usize;
     while index < 0x22 {
         platform::write_u32(
-            object + 0xD8 + index * 4,
+            object + SdkNandFileStream::OFFSET_UNK_D8 + index * 4,
             platform::read_u32(source + index * 4),
         );
         index += 1;
     }
 
-    platform::write_u8(object + 0x160, platform::read_u8(source + 0x88));
-    platform::write_u8(object + 0x161, platform::read_u8(source + 0x89));
-    platform::write_u8(object + 0x162, platform::read_u8(source + 0x8A));
-    platform::write_u8(object + 0x168, (flags & 1) as u8);
-    platform::write_u8(object + 0x169, ((flags >> 1) & 1) as u8);
+    sdk_nand_file_stream.set_unk_160(platform::read_u8(source + 0x88));
+    sdk_nand_file_stream.set_unk_161(platform::read_u8(source + 0x89));
+    sdk_nand_file_stream.set_unk_162(platform::read_u8(source + 0x8A));
+    sdk_nand_file_stream.set_unk_168((flags & 1) as u8);
+    sdk_nand_file_stream.set_unk_169(((flags >> 1) & 1) as u8);
 
     if flags & 1 != 0 {
         let mut bound = crate::platform::GuestLocal::<u32>::new( 0);
         if platform::call2(
             FORMAT_BIND_801D9040,
-            (object + 0xD8) as u32,
+            (object + SdkNandFileStream::OFFSET_UNK_D8) as u32,
             (bound.as_mut_ptr() as *mut u32) as u32,
         ) != 0
         {
             if mode != 0 {
-                platform::call1(FORMAT_RELEASE_801D9850, (object + 0xD8) as u32);
+                platform::call1(FORMAT_RELEASE_801D9850, (object + SdkNandFileStream::OFFSET_UNK_D8) as u32);
             }
             return 0;
         }
-        platform::write_u32(object + RANGE_OWNER_OFFSET, *bound);
+        sdk_nand_file_stream.set_range_owner_offset(*bound);
     }
 
     nw4r_ut_file_stream_file_position_seek(object + RANGE_OWNER_OFFSET, 0, 0);
-    platform::write_u8(object + 0x16B, 0);
-    platform::write_u8(object + 0x16C, mode as u8);
-    platform::write_u8(object + 4, 1);
+    sdk_nand_file_stream.set_unk_16b(0);
+    sdk_nand_file_stream.set_unk_16c(mode as u8);
+    sdk_nand_file_stream.set_unk_4(1);
     1
 }
 
@@ -39359,7 +39355,8 @@ pub unsafe fn nw4r_ut_nand_file_stream_open_8022ac40(object: usize, source: usiz
 /// medium - the guard, the three virtual calls and the two byte stores are
 /// literal; the device routines are named from their return use.
 pub unsafe fn nw4r_ut_rom_font_load(object: usize, id: u32) -> u32 {
-    if platform::read_u32(object + 0x10) != 0 {
+    let sdk_rom_font = SdkRomFont::at(object);
+    if sdk_rom_font.unk_10() != 0 {
         return 0;
     }
 
@@ -39370,14 +39367,14 @@ pub unsafe fn nw4r_ut_rom_font_load(object: usize, id: u32) -> u32 {
 
     let device = call0_ret(DEVICE_ID_801B00A0) as u16;
     platform::write_u16(SDA_DEVICE_ID, device);
-    platform::write_u32(object + 0x10, id);
-    platform::write_u8(object + 0x14, 0);
+    sdk_rom_font.set_unk_10(id);
+    sdk_rom_font.set_unk_14(0);
 
     let vtable = platform::read_u32(object) as usize;
     let first = platform::call1(platform::read_u32(vtable + 0x24) as usize, object as u32) as u8;
-    platform::write_u8(object + 0x15, first);
+    sdk_rom_font.set_unk_15(first);
     let second = platform::call1(platform::read_u32(vtable + 0x28) as usize, object as u32) as u8;
-    platform::write_u8(object + 0x16, second);
+    sdk_rom_font.set_unk_16(second);
     let selector = platform::call1(platform::read_u32(vtable + 0x58) as usize, object as u32);
     nw4r_ut_font_init_reader_func(object, selector as i32);
 
@@ -39940,7 +39937,7 @@ pub unsafe fn btm_read_remote_device_name(bd_addr: usize, value: u32) {
     let mut record = BTM_INQ_DB;
     let mut index = 0u32;
     while index < BTM_INQ_DB_COUNT {
-        if platform::read_u8(record + BTM_INQ_DB_IN_USE) != 0
+        if BteBtmInqInfo::at(record).inq_db_in_use() != 0
             && platform::call3(
                 COMPARE_BYTES,
                 (record + BTM_INQ_DB_BDADDR) as u32,
@@ -39948,7 +39945,7 @@ pub unsafe fn btm_read_remote_device_name(bd_addr: usize, value: u32) {
                 6,
             ) == 0
         {
-            payload = platform::read_u32(record + 8);
+            payload = platform::read_u32(record + BteBtmInqInfo::OFFSET_UNK_8);
             break;
         }
         index += 1;
@@ -39988,8 +39985,8 @@ pub unsafe fn btm_inq_db_first() -> (usize, u32) {
     let mut record = BTM_INQ_DB;
     let mut index = 0u32;
     while index < BTM_INQ_DB_COUNT {
-        if platform::read_u8(record + BTM_INQ_DB_IN_USE) != 0 {
-            return (record + 8, index);
+        if BteBtmInqInfo::at(record).inq_db_in_use() != 0 {
+            return (record + BteBtmInqInfo::OFFSET_UNK_8, index);
         }
         index += 1;
         record += BTM_INQ_DB_STRIDE;
@@ -40036,8 +40033,8 @@ pub unsafe fn btm_inq_db_next(from: usize) -> (usize, u32) {
 
     while index < BTM_INQ_DB_COUNT {
         let record = BTM_INQ_DB + index as usize * BTM_INQ_DB_STRIDE;
-        if platform::read_u8(record + BTM_INQ_DB_IN_USE) != 0 {
-            return (record + 8, index);
+        if BteBtmInqInfo::at(record).inq_db_in_use() != 0 {
+            return (record + BteBtmInqInfo::OFFSET_UNK_8, index);
         }
         index += 1;
     }
@@ -40083,7 +40080,7 @@ pub unsafe fn btm_clear_inq_db(bd_addr: usize) -> u32 {
     let mut record = BTM_INQ_DB;
     let mut index = 0u32;
     while index < BTM_INQ_DB_COUNT {
-        if platform::read_u8(record + BTM_INQ_DB_IN_USE) != 0
+        if BteBtmInqInfo::at(record).inq_db_in_use() != 0
             && (bd_addr == 0
                 || platform::call3(
                     COMPARE_BYTES,
@@ -40092,10 +40089,10 @@ pub unsafe fn btm_clear_inq_db(bd_addr: usize) -> u32 {
                     6,
                 ) == 0)
         {
-            platform::write_u8(record + BTM_INQ_DB_IN_USE, 0);
+            BteBtmInqInfo::at(record).set_inq_db_in_use(0);
             let callback = platform::read_u32(BTM_INQ_EVICT_CB);
             if callback != 0 {
-                platform::call2(callback as usize, (record + 8) as u32, 0);
+                platform::call2(callback as usize, (record + BteBtmInqInfo::OFFSET_UNK_8) as u32, 0);
             }
         }
         index += 1;
@@ -40174,11 +40171,11 @@ pub unsafe fn btm_inq_db_reset() {
     let mut record = BTM_INQ_DB;
     let mut index = 0u32;
     while index < BTM_INQ_DB_COUNT {
-        if platform::read_u8(record + BTM_INQ_DB_IN_USE) != 0 {
-            platform::write_u8(record + BTM_INQ_DB_IN_USE, 0);
+        if BteBtmInqInfo::at(record).inq_db_in_use() != 0 {
+            BteBtmInqInfo::at(record).set_inq_db_in_use(0);
             let callback = platform::read_u32(BTM_INQ_EVICT_CB);
             if callback != 0 {
-                platform::call2(callback as usize, (record + 8) as u32, 0);
+                platform::call2(callback as usize, (record + BteBtmInqInfo::OFFSET_UNK_8) as u32, 0);
             }
         }
         index += 1;
@@ -40426,7 +40423,7 @@ pub unsafe fn btm_read_power_mode(bd_addr: usize, state: usize) -> u32 {
     let mut slot = SLOT_TABLE;
     let mut index = 0u32;
     while index < SLOT_COUNT {
-        if platform::read_u8(slot + SLOT_IN_USE) != 0
+        if BteBtmAclConn::at(slot).in_use() != 0
             && platform::call3(
                 COMPARE_BYTES,
                 (slot + SLOT_BDADDR) as u32,
@@ -40535,20 +40532,23 @@ pub unsafe fn btm_pm_reset() {
 /// # Confidence
 /// high - every branch, the table index and the five-field merge are literal.
 pub unsafe fn btm_pm_compare_modes(first: usize, second: usize, out: usize) -> usize {
+    let sdk_pm_mode_range = SdkPmModeRange::at(second);
+    let sdk_pm_mode_range_view = SdkPmModeRange::at(first);
+    let sdk_pm_mode_range_view_out = SdkPmModeRange::at(out);
     if first == 0 {
         sco_range_copy(second, out);
         return second;
     }
 
-    let second_flags = platform::read_u8(second + 8);
-    let first_flags = platform::read_u8(first + 8);
+    let second_flags = sdk_pm_mode_range.unk_8();
+    let first_flags = sdk_pm_mode_range_view.unk_8();
     if second_flags == 0 || first_flags == 0 {
         return 0;
     }
 
     if first_flags & 0x10 != 0 {
         sco_range_copy(first, out);
-        platform::write_u8(out + 8, platform::read_u8(out + 8) & 0xEF);
+        sdk_pm_mode_range_view_out.set_unk_8(sdk_pm_mode_range_view_out.unk_8() & 0xEF);
         return out;
     }
 
@@ -40573,33 +40573,33 @@ pub unsafe fn btm_pm_compare_modes(first: usize, second: usize, out: usize) -> u
             return 0;
         }
 
-        platform::write_u8(out + 8, first_flags);
+        sdk_pm_mode_range_view_out.set_unk_8(first_flags);
 
-        let mut low = platform::read_u16(second);
-        if platform::read_u16(first) < low {
-            low = platform::read_u16(first);
+        let mut low = sdk_pm_mode_range.unk_0();
+        if sdk_pm_mode_range_view.unk_0() < low {
+            low = sdk_pm_mode_range_view.unk_0();
         }
-        platform::write_u16(out, low);
+        sdk_pm_mode_range_view_out.set_unk_0(low);
 
-        let mut high = platform::read_u16(second + 2);
-        if platform::read_u16(second + 2) < platform::read_u16(first + 2) {
-            high = platform::read_u16(first + 2);
+        let mut high = sdk_pm_mode_range.unk_2();
+        if sdk_pm_mode_range.unk_2() < sdk_pm_mode_range_view.unk_2() {
+            high = sdk_pm_mode_range_view.unk_2();
         }
-        platform::write_u16(out + 2, high);
+        sdk_pm_mode_range_view_out.set_unk_2(high);
 
         if high <= low {
-            if platform::read_u8(out + 8) == 2 {
-                let mut third = platform::read_u16(second + 4);
-                if platform::read_u16(second + 4) < platform::read_u16(first + 4) {
-                    third = platform::read_u16(first + 4);
+            if sdk_pm_mode_range_view_out.unk_8() == 2 {
+                let mut third = sdk_pm_mode_range.unk_4();
+                if sdk_pm_mode_range.unk_4() < sdk_pm_mode_range_view.unk_4() {
+                    third = sdk_pm_mode_range_view.unk_4();
                 }
-                platform::write_u16(out + 4, third);
+                sdk_pm_mode_range_view_out.set_unk_4(third);
 
-                let mut fourth = platform::read_u16(second + 6);
-                if platform::read_u16(second + 6) < platform::read_u16(first + 6) {
-                    fourth = platform::read_u16(first + 6);
+                let mut fourth = sdk_pm_mode_range.unk_6();
+                if sdk_pm_mode_range.unk_6() < sdk_pm_mode_range_view.unk_6() {
+                    fourth = sdk_pm_mode_range_view.unk_6();
                 }
-                platform::write_u16(out + 6, fourth);
+                sdk_pm_mode_range_view_out.set_unk_6(fourth);
             }
             return out;
         }
@@ -40607,7 +40607,7 @@ pub unsafe fn btm_pm_compare_modes(first: usize, second: usize, out: usize) -> u
     }
 
     sco_range_copy(second, out);
-    platform::write_u8(out + 8, platform::read_u8(out + 8) & 0xEF);
+    sdk_pm_mode_range_view_out.set_unk_8(sdk_pm_mode_range_view_out.unk_8() & 0xEF);
     out
 }
 
@@ -40643,10 +40643,11 @@ pub unsafe fn btm_pm_compare_modes(first: usize, second: usize, out: usize) -> u
 /// medium - the slot walk and every merge call are literal; the meaning of the
 /// `0x80` mode byte is `// unknown:`.
 pub unsafe fn btm_pm_get_set_mode(mode: u32, pair: usize, current: usize, out: usize) -> u8 {
-    if current != 0 && platform::read_u8(current + 8) & 0x10 != 0 {
+    let sdk_pm_mode_range = SdkPmModeRange::at(out);
+    if current != 0 && SdkPmModeRange::at(current).unk_8() & 0x10 != 0 {
         sco_range_copy(current, out);
-        let flags = platform::read_u8(out + 8) & 0xEF;
-        platform::write_u8(out + 8, flags);
+        let flags = sdk_pm_mode_range.unk_8() & 0xEF;
+        sdk_pm_mode_range.set_unk_8(flags);
         return flags;
     }
 
@@ -40658,7 +40659,7 @@ pub unsafe fn btm_pm_get_set_mode(mode: u32, pair: usize, current: usize, out: u
             & 1
             != 0
         {
-            if platform::read_u8(source + 8) == 0 {
+            if SdkPmModeRange::at(source).unk_8() == 0 {
                 return 0;
             }
             if btm_pm_compare_modes(merged, source, out) == 0 {
@@ -40679,7 +40680,7 @@ pub unsafe fn btm_pm_get_set_mode(mode: u32, pair: usize, current: usize, out: u
         return 0;
     }
 
-    platform::read_u8(out + 8)
+    sdk_pm_mode_range.unk_8()
 }
 
 /// Applies a merged packet-type range to one SCO slot.
@@ -40717,22 +40718,22 @@ pub unsafe fn btm_pm_snd_md_req(source: u32, index: u32, current: usize) -> u32 
     let out = merged.as_mut_ptr() as usize;
 
     let status = platform::in_frame(0x8020_6258, || btm_pm_get_set_mode(source, record, current, out));
-    let previous = platform::read_u8(record + SCO_POOL_STATE);
+    let previous = SdkPmSlotState::at(record).sco_pool_state();
     let mut changed = false;
 
     if previous == status {
         if status == 0
-            || (platform::read_u16(record + SCO_POOL_RANGE_MIN) <= platform::read_u16(out)
-                && platform::read_u16(out + 2) <= platform::read_u16(record + SCO_POOL_RANGE_MIN))
+            || (SdkPmSlotState::at(record).sco_pool_range_min() <= SdkPmModeRange::at(out).unk_0()
+                && SdkPmModeRange::at(out).unk_2() <= SdkPmSlotState::at(record).sco_pool_range_min())
         {
             return 0x0D;
         }
         changed = true;
     }
 
-    platform::write_u8(record + SCO_POOL_FLAG, changed as u8);
+    SdkPmSlotState::at(record).set_sco_pool_flag(changed as u8);
     if status != 0 && previous != 0 {
-        platform::write_u8(record + SCO_POOL_FLAG, 1);
+        SdkPmSlotState::at(record).set_sco_pool_flag(1);
     }
 
     let packet = platform::call1(HEAP_ALLOC, 2) as usize;
@@ -40741,7 +40742,7 @@ pub unsafe fn btm_pm_snd_md_req(source: u32, index: u32, current: usize) -> u32 
     }
 
     let mut status = status;
-    if platform::read_u8(record + SCO_POOL_FLAG) == 1 {
+    if SdkPmSlotState::at(record).sco_pool_flag() == 1 {
         status = 0;
     }
 
@@ -40749,17 +40750,17 @@ pub unsafe fn btm_pm_snd_md_req(source: u32, index: u32, current: usize) -> u32 
     platform::write_u8(SCO_ACTIVE_SLOT, source as u8);
 
     let handle = platform::read_u16(SLOT_TABLE + index as usize * SLOT_STRIDE + SLOT_ID);
-    let first = platform::read_u16(out);
-    let second = platform::read_u16(out + 2);
-    let third = platform::read_u16(out + 4);
-    let fourth = platform::read_u16(out + 6);
+    let first = SdkPmModeRange::at(out).unk_0();
+    let second = SdkPmModeRange::at(out).unk_2();
+    let third = SdkPmModeRange::at(out).unk_4();
+    let fourth = SdkPmModeRange::at(out).unk_6();
 
     match status {
         2 => {
             platform::in_frame(0x8020_DCE4, || btsnd_hcic_sniff_mode(packet, handle, first, second, third, fourth));
         }
         0 => {
-            let state = platform::read_u8(record + SCO_POOL_STATE);
+            let state = SdkPmSlotState::at(record).sco_pool_state();
             if state == 3 {
                 platform::in_frame(0x8020_DEE8, || btsnd_hcic_exit_park_mode(packet, handle as u32));
             } else if state > 1 && state < 3 {
@@ -40823,7 +40824,7 @@ pub unsafe fn btm_pm_proc_cmd_status(first: u32) {
     let record = SCO_POOL_803D2044 + index * SCO_POOL_STRIDE;
 
     let status = if first == 0 {
-        platform::write_u8(record + SCO_POOL_STATE, 4);
+        SdkPmSlotState::at(record).set_sco_pool_state(4);
         4
     } else {
         5
@@ -40894,37 +40895,37 @@ pub unsafe fn btm_pm_proc_mode_change(extra: u32, handle: u32, mode: u32, interv
     let record = SCO_POOL_803D2044 + index as usize * SCO_POOL_STRIDE;
 
     if mode == 0
-        && platform::read_u16(slot + SLOT_ZERO_04) != 0
+        && BteBtmAclConn::at(slot).zero_04() != 0
         && btm_num_sco_links_active() == 0
     {
         // observed: `sth r0,0x38(r31)` clears the halfword at `slot + 4`.
-        platform::write_u16(slot + SLOT_ZERO_04, 0);
+        BteBtmAclConn::at(slot).set_zero_04(0);
         if platform::read_u8(G_BTM_LOG_LEVEL) > 4 {
             platform::call4(
                 LOG_3,
                 0x000D_0004,
                 MSG_MODE_CHANGE_AFTER,
                 handle,
-                platform::read_u16(slot + SLOT_LINK_POLICY) as u32,
+                BteBtmAclConn::at(slot).link_policy() as u32,
             );
         }
         platform::in_frame(0x8020_D568, || btsnd_hcic_change_conn_type(
-            platform::read_u16(slot + SLOT_ID),
-            platform::read_u16(slot + SLOT_LINK_POLICY),
+            BteBtmAclConn::at(slot).id(),
+            BteBtmAclConn::at(slot).link_policy(),
         ));
     }
 
-    platform::write_u8(record + SCO_POOL_STATE, mode as u8);
-    platform::write_u16(record + SCO_POOL_RANGE_MIN, interval as u16);
+    SdkPmSlotState::at(record).set_sco_pool_state(mode as u8);
+    SdkPmSlotState::at(record).set_sco_pool_range_min(interval as u16);
 
-    if mode == 0 && platform::read_u8(record + SCO_POOL_ARMED_08) == 1 {
-        platform::write_u8(record + SCO_POOL_ARMED_08, 0);
+    if mode == 0 && SdkPmSlotState::at(record).sco_pool_armed_08() == 1 {
+        SdkPmSlotState::at(record).set_sco_pool_armed_08(0);
     }
-    if mode == 0 && platform::read_u8(record + SCO_POOL_ARMED_12) == 1 {
-        platform::write_u8(record + SCO_POOL_ARMED_12, 0);
+    if mode == 0 && SdkPmSlotState::at(record).sco_pool_armed_12() == 1 {
+        SdkPmSlotState::at(record).set_sco_pool_armed_12(0);
     }
 
-    if platform::read_u8(record + SCO_POOL_FLAG) == 1 {
+    if SdkPmSlotState::at(record).sco_pool_flag() == 1 {
         platform::in_frame(0x8020_63B8, || btm_pm_snd_md_req(0x80, index, 0));
     }
 
@@ -40950,23 +40951,23 @@ pub unsafe fn btm_pm_proc_mode_change(extra: u32, handle: u32, mode: u32, interv
         service += 1;
     }
 
-    if platform::read_u8(slot + SLOT_ROLE_STATE) == 1 {
+    if BteBtmAclConn::at(slot).role_state() == 1 {
         let device = platform::in_frame(0x8020_2460, || btm_find_dev((slot + SLOT_ROLE_BDADDR) as usize));
-        if device == 0 || platform::read_u8(device + BTM_DEV_FLAGS) & 4 == 0 {
+        if device == 0 || BteBtmDevRec::at(device).dev_flags() & 4 == 0 {
             // observed: `countLeadingZeros(byte) >> 5` is `1` when the byte is
             // zero, else `0`.
-            let mode_byte = platform::read_u8(slot + SLOT_CALLBACK_BYTE);
+            let mode_byte = BteBtmAclConn::at(slot).callback_byte();
             let selector = if mode_byte == 0 { 1u32 } else { 0u32 };
             if platform::in_frame(0x8020_DF6C, || btsnd_hcic_switch_role((slot + SLOT_ROLE_BDADDR) as usize, selector as u8)) {
-                platform::write_u8(slot + SLOT_ROLE_STATE, 0);
+                BteBtmAclConn::at(slot).set_role_state(0);
                 return;
             }
         } else if platform::in_frame(0x8020_D674, || btsnd_hcic_set_conn_encrypt(handle as u16, 0)) {
-            platform::write_u8(slot + SLOT_ROLE_STATE, 2);
+            BteBtmAclConn::at(slot).set_role_state(2);
             return;
         }
 
-        platform::write_u8(slot + SLOT_ROLE_STATE, 0);
+        BteBtmAclConn::at(slot).set_role_state(0);
         let callback = platform::read_u32(G_ROLE_RESULT);
         if callback != 0 {
             platform::write_u8(G_ROLE_STATE, extra as u8);
@@ -41025,12 +41026,12 @@ pub unsafe fn btm_esco_conn_rsp(index: u32, reject: u32, bd_addr: usize, params:
     if reject == 0 {
         platform::in_frame(0x8020_1D94, || btm_chg_all_acl_pkt_types(1));
         if slot != 0 {
-            platform::write_u16(slot + CONN_SLOT_IN_USE, 3);
+            BteBtmSco::at(slot).set_conn_slot_in_use(3);
         }
 
         if platform::read_u8(G_AFH_AVAILABLE) == 0
             || slot == 0
-            || platform::read_u8(slot + CONN_SLOT_ESCO_READY) != 2
+            || BteBtmSco::at(slot).conn_slot_esco_ready() != 2
         {
             platform::call3(SCO_REJECT_8020CFE8, packet as u32, bd_addr as u32, 0);
         } else {
@@ -41045,10 +41046,7 @@ pub unsafe fn btm_esco_conn_rsp(index: u32, reject: u32, bd_addr: usize, params:
                 }
             }
 
-            platform::write_u16(
-                slot + CONN_SLOT_POLICY,
-                platform::read_u16(BTM_LINK_PACKET_MASK_347C),
-            );
+            BteBtmSco::at(slot).set_conn_slot_policy(platform::read_u16(BTM_LINK_PACKET_MASK_347C));
             let stored = platform::read_u16(BTM_LINK_PACKET_MASK_347C);
             let masked = stored & platform::read_u16(BTM_SCO_PACKET_TYPES);
             let mut policy = masked & 0x3F;
@@ -41062,21 +41060,21 @@ pub unsafe fn btm_esco_conn_rsp(index: u32, reject: u32, bd_addr: usize, params:
             platform::in_frame(0x8020_DAE8, || btsnd_hcic_accept_esco_conn(
                 packet,
                 bd_addr,
-                platform::read_u32(slot + CONN_SLOT_TXBW),
-                platform::read_u32(slot + CONN_SLOT_RXBW),
-                platform::read_u16(slot + CONN_SLOT_PARAM_1C),
-                platform::read_u16(slot + CONN_SLOT_LATENCY),
-                platform::read_u8(slot + CONN_SLOT_DATA_22),
+                BteBtmSco::at(slot).conn_slot_txbw(),
+                BteBtmSco::at(slot).conn_slot_rxbw(),
+                BteBtmSco::at(slot).conn_slot_param_1c(),
+                BteBtmSco::at(slot).conn_slot_latency(),
+                BteBtmSco::at(slot).conn_slot_data_22(),
                 policy,
             ));
-            platform::write_u16(slot + CONN_SLOT_POLICY, policy);
+            BteBtmSco::at(slot).set_conn_slot_policy(policy);
         }
         return;
     }
 
     if slot != 0 {
-        let state = platform::read_u16(slot + CONN_SLOT_IN_USE);
-        platform::write_u16(slot + CONN_SLOT_IN_USE, if state == 2 { 1 } else { 0 });
+        let state = BteBtmSco::at(slot).conn_slot_in_use();
+        BteBtmSco::at(slot).set_conn_slot_in_use(if state == 2 { 1 } else { 0 });
     }
 
     if platform::read_u8(G_AFH_AVAILABLE) == 0 {
@@ -41119,7 +41117,7 @@ pub unsafe fn btm_sco_chk_pend_unpark(flag: u32, handle: u32, arg3: u32) {
     let mut index = 0u32;
 
     loop {
-        if platform::read_u16(slot + CONN_SLOT_IN_USE) == 6 && arg3 == 0 && flag == 0 {
+        if BteBtmSco::at(slot).conn_slot_in_use() == 6 && arg3 == 0 && flag == 0 {
             let stored = platform::call1(HID_HANDLE_FROM_ADDR_802011E8, (slot + CONN_SLOT_BDADDR) as u32);
             if handle == stored & 0xFFFF {
                 if platform::read_u8(G_BTM_LOG_LEVEL) > 2 {
@@ -41137,10 +41135,10 @@ pub unsafe fn btm_sco_chk_pend_unpark(flag: u32, handle: u32, arg3: u32) {
                 if platform::read_u8(G_AFH_AVAILABLE) == 0 {
                     accepted = platform::in_frame(0x8020_CF5C, || btsnd_hcic_add_sco_conn(
                         handle as u16,
-                        (platform::read_u16(slot + CONN_SLOT_POLICY) & 7) << 5,
+                        (BteBtmSco::at(slot).conn_slot_policy() & 7) << 5,
                     ));
                 } else {
-                    let stored_mask = platform::read_u16(slot + CONN_SLOT_POLICY);
+                    let stored_mask = BteBtmSco::at(slot).conn_slot_policy();
                     let mut policy = stored_mask & platform::read_u16(BTM_SCO_PACKET_TYPES) & 0x3F;
                     if platform::read_u8(G_PACKET_TYPE_LOG_LEVEL) > 2 {
                         policy |= (stored_mask | platform::read_u16(BTM_SCO_PACKET_TYPES)) & 0x03C0;
@@ -41150,30 +41148,30 @@ pub unsafe fn btm_sco_chk_pend_unpark(flag: u32, handle: u32, arg3: u32) {
                             LOG_4,
                             0x000D_0002,
                             MSG_ESCO_PARAMS_6AE4,
-                            platform::read_u32(slot + CONN_SLOT_TXBW),
-                            platform::read_u32(slot + CONN_SLOT_RXBW),
-                            platform::read_u16(slot + CONN_SLOT_PARAM_1C) as u32,
-                            platform::read_u16(slot + CONN_SLOT_LATENCY) as u32,
-                            platform::read_u8(slot + CONN_SLOT_DATA_22) as u32,
+                            BteBtmSco::at(slot).conn_slot_txbw(),
+                            BteBtmSco::at(slot).conn_slot_rxbw(),
+                            BteBtmSco::at(slot).conn_slot_param_1c() as u32,
+                            BteBtmSco::at(slot).conn_slot_latency() as u32,
+                            BteBtmSco::at(slot).conn_slot_data_22() as u32,
                             policy as u32,
                         );
                     }
                     accepted = platform::in_frame(0x8020_D9EC, || btsnd_hcic_setup_esco_conn(
                         handle as u16,
-                        platform::read_u32(slot + CONN_SLOT_TXBW),
-                        platform::read_u32(slot + CONN_SLOT_RXBW),
-                        platform::read_u16(slot + CONN_SLOT_PARAM_1C),
-                        platform::read_u16(slot + CONN_SLOT_LATENCY),
-                        platform::read_u8(slot + CONN_SLOT_DATA_22),
+                        BteBtmSco::at(slot).conn_slot_txbw(),
+                        BteBtmSco::at(slot).conn_slot_rxbw(),
+                        BteBtmSco::at(slot).conn_slot_param_1c(),
+                        BteBtmSco::at(slot).conn_slot_latency(),
+                        BteBtmSco::at(slot).conn_slot_data_22(),
                         policy,
                     ));
                     if accepted {
-                        platform::write_u16(slot + CONN_SLOT_POLICY, policy);
+                        BteBtmSco::at(slot).set_conn_slot_policy(policy);
                     }
                 }
 
                 if accepted {
-                    platform::write_u16(slot + CONN_SLOT_IN_USE, 3);
+                    BteBtmSco::at(slot).set_conn_slot_in_use(3);
                 }
             }
         }
@@ -41223,8 +41221,8 @@ pub unsafe fn btm_sco_conn_req(bd_addr: usize, token: usize, mode: u8) {
     let mut index = 0u32;
 
     while index < CONN_SLOT_COUNT {
-        let state = platform::read_u16(slot + CONN_SLOT_IN_USE);
-        if ((state == 1 && platform::read_u8(slot + CONN_SLOT_CONNECTED) != 0) || state == 3)
+        let state = BteBtmSco::at(slot).conn_slot_in_use();
+        if ((state == 1 && BteBtmSco::at(slot).conn_slot_connected() != 0) || state == 3)
             && platform::call3(
                 COMPARE_BYTES,
                 (slot + CONN_SLOT_BDADDR) as u32,
@@ -41232,14 +41230,14 @@ pub unsafe fn btm_sco_conn_req(bd_addr: usize, token: usize, mode: u8) {
                 6,
             ) == 0
         {
-            platform::write_u8(slot + CONN_SLOT_CONNECTED, 1);
-            platform::write_u8(slot + CONN_SLOT_ESCO_READY, mode);
+            BteBtmSco::at(slot).set_conn_slot_connected(1);
+            BteBtmSco::at(slot).set_conn_slot_esco_ready(mode);
             platform::call3(MEMCPY, (slot + CONN_SLOT_BDADDR) as u32, bd_addr as u32, 6);
 
-            if platform::read_u32(slot + CONN_SLOT_PENDING_CB) == 0 {
+            if BteBtmSco::at(slot).unk_10() == 0 {
                 platform::in_frame(0x8020_6908, || btm_esco_conn_rsp(index, 0, bd_addr, 0));
             } else {
-                let callback = platform::read_u32(slot + CONN_SLOT_PENDING_CB);
+                let callback = BteBtmSco::at(slot).unk_10();
                 let mut event = crate::platform::GuestLocal::new( [0u8; 12]);
                 event[2..8].copy_from_slice(&{
                     let mut bytes = [0u8; 6];
@@ -41255,7 +41253,7 @@ pub unsafe fn btm_sco_conn_req(bd_addr: usize, token: usize, mode: u8) {
                     event[8 + i] = platform::read_u8(token + i);
                     i += 1;
                 }
-                platform::write_u16(slot + CONN_SLOT_IN_USE, 2);
+                BteBtmSco::at(slot).set_conn_slot_in_use(2);
                 event[0..2].copy_from_slice(&(index as u16).to_be_bytes());
                 event[0x0B] = mode;
                 platform::call2(callback as usize, 2, event.as_ptr() as u32);
@@ -41272,12 +41270,12 @@ pub unsafe fn btm_sco_conn_req(bd_addr: usize, token: usize, mode: u8) {
         let mut index = 0u32;
         let mut claimed = false;
         while index < CONN_SLOT_COUNT {
-            if platform::read_u16(slot + CONN_SLOT_IN_USE) == 0 {
-                platform::write_u8(slot + 0x0C, 0);
-                platform::write_u16(slot + CONN_SLOT_IN_USE, 1);
-                platform::write_u8(slot + CONN_SLOT_ESCO_READY, mode);
+            if BteBtmSco::at(slot).conn_slot_in_use() == 0 {
+                BteBtmSco::at(slot).set_unk_c(0);
+                BteBtmSco::at(slot).set_conn_slot_in_use(1);
+                BteBtmSco::at(slot).set_conn_slot_esco_ready(mode);
                 platform::call3(MEMCPY, (slot + CONN_SLOT_BDADDR) as u32, bd_addr as u32, 6);
-                platform::write_u8(slot + CONN_SLOT_CONNECTED, 1);
+                BteBtmSco::at(slot).set_conn_slot_connected(1);
                 claimed = true;
                 break;
             }
@@ -41337,9 +41335,9 @@ pub unsafe fn btm_sco_connected(status: u32, bd_addr: usize, handle: u16, params
     let mut slot = CONN_SLOT_TABLE;
     let mut index = 0u32;
     let state = loop {
-        let current = platform::read_u16(slot + CONN_SLOT_IN_USE);
+        let current = BteBtmSco::at(slot).conn_slot_in_use();
         let candidate =
-            current.wrapping_sub(1) <= 2 && platform::read_u8(slot + CONN_SLOT_CONNECTED) != 0;
+            current.wrapping_sub(1) <= 2 && BteBtmSco::at(slot).conn_slot_connected() != 0;
         if candidate
             && (bd_addr == 0
                 || platform::call3(
@@ -41359,16 +41357,16 @@ pub unsafe fn btm_sco_connected(status: u32, bd_addr: usize, handle: u16, params
     };
 
     if status == 0 {
-        platform::write_u16(slot + CONN_SLOT_IN_USE, 4);
-        platform::write_u16(slot + CONN_SLOT_HANDLE, handle);
+        BteBtmSco::at(slot).set_conn_slot_in_use(4);
+        BteBtmSco::at(slot).set_unk_a(handle);
 
         if platform::read_u8(G_AFH_AVAILABLE) == 0 {
-            platform::write_u8(slot + CONN_SLOT_ESCO_READY, 0);
+            BteBtmSco::at(slot).set_conn_slot_esco_ready(0);
             if state == 1 {
                 let mut range = crate::platform::GuestLocal::new( [0u8; 8]);
-                range[0..2].copy_from_slice(&platform::read_u16(slot + CONN_SLOT_PARAM_1C).to_be_bytes());
-                range[2..4].copy_from_slice(&platform::read_u16(slot + CONN_SLOT_LATENCY).to_be_bytes());
-                range[4] = platform::read_u8(slot + CONN_SLOT_DATA_22);
+                range[0..2].copy_from_slice(&BteBtmSco::at(slot).conn_slot_param_1c().to_be_bytes());
+                range[2..4].copy_from_slice(&BteBtmSco::at(slot).conn_slot_latency().to_be_bytes());
+                range[4] = BteBtmSco::at(slot).conn_slot_data_22();
                 platform::in_frame(0x8020_72F8, || btm_change_e_sco_link_parms(index, range.as_mut_ptr() as u32));
             }
         } else if params != 0 {
@@ -41382,20 +41380,20 @@ pub unsafe fn btm_sco_connected(status: u32, bd_addr: usize, handle: u16, params
             }
         }
 
-        let callback = platform::read_u32(slot);
+        let callback = BteBtmSco::at(slot).unk_0();
         if callback != 0 {
             platform::call1(callback as usize, index);
         }
     } else if state == 3 {
         if status != 0x23 {
-            platform::write_u16(slot + CONN_SLOT_IN_USE, 0);
-            let callback = platform::read_u32(slot + CONN_SLOT_CALLBACK);
+            BteBtmSco::at(slot).set_conn_slot_in_use(0);
+            let callback = BteBtmSco::at(slot).conn_slot_callback();
             if callback != 0 {
                 platform::call1(callback as usize, index);
             }
         }
     } else {
-        platform::write_u16(slot + CONN_SLOT_IN_USE, 1);
+        BteBtmSco::at(slot).set_conn_slot_in_use(1);
     }
 }
 
@@ -41431,24 +41429,24 @@ pub unsafe fn btm_remove_sco(index: u32) -> u32 {
     }
 
     let slot = CONN_SLOT_TABLE + index as usize * CONN_SLOT_STRIDE;
-    let state = platform::read_u16(slot + CONN_SLOT_IN_USE);
+    let state = BteBtmSco::at(slot).conn_slot_in_use();
     if state == 0 {
         return 7;
     }
 
-    let handle = platform::read_u16(slot + CONN_SLOT_HANDLE);
+    let handle = BteBtmSco::at(slot).unk_a();
     if handle != 0xFFFF && state != 6 {
-        platform::write_u16(slot + CONN_SLOT_IN_USE, 5);
+        BteBtmSco::at(slot).set_conn_slot_in_use(5);
         if platform::call2(HCI_DISCONNECT_8020CED4, handle as u32, 0x13) == 0 {
-            platform::write_u16(slot + CONN_SLOT_IN_USE, state);
+            BteBtmSco::at(slot).set_conn_slot_in_use(state);
             return 3;
         }
         return 1;
     }
 
-    platform::write_u16(slot + CONN_SLOT_HANDLE, 0xFFFF);
-    platform::write_u16(slot + CONN_SLOT_IN_USE, 0);
-    platform::write_u32(slot + CONN_SLOT_PENDING_CB, 0);
+    BteBtmSco::at(slot).set_unk_a(0xFFFF);
+    BteBtmSco::at(slot).set_conn_slot_in_use(0);
+    BteBtmSco::at(slot).set_unk_10(0);
     0
 }
 
@@ -41498,8 +41496,8 @@ pub unsafe fn btm_esco_proc_conn_chg(
     let mut slot = CONN_SLOT_TABLE;
     let mut index = 0u32;
     loop {
-        if platform::read_u16(slot + CONN_SLOT_IN_USE) == 4
-            && handle == platform::read_u16(slot + CONN_SLOT_HANDLE) as u32
+        if BteBtmSco::at(slot).conn_slot_in_use() == 4
+            && handle == BteBtmSco::at(slot).unk_a() as u32
         {
             break;
         }
@@ -41510,7 +41508,7 @@ pub unsafe fn btm_esco_proc_conn_chg(
         }
     }
 
-    let callback = platform::read_u32(slot + CONN_SLOT_CALLBACK);
+    let callback = BteBtmSco::at(slot).conn_slot_callback();
     if callback == 0 {
         return;
     }
@@ -41528,10 +41526,10 @@ pub unsafe fn btm_esco_proc_conn_chg(
     event[0x0D] = mode;
     event[0x0E] = size;
 
-    platform::write_u16(slot + CONN_SLOT_PARAM_24, low);
-    platform::write_u16(slot + CONN_SLOT_PARAM_26, high);
-    platform::write_u8(slot + CONN_SLOT_PARAM_2F, mode);
-    platform::write_u8(slot + CONN_SLOT_PARAM_30, size);
+    BteBtmSco::at(slot).set_conn_slot_param_24(low);
+    BteBtmSco::at(slot).set_conn_slot_param_26(high);
+    BteBtmSco::at(slot).set_conn_slot_param_2f(mode);
+    BteBtmSco::at(slot).set_conn_slot_param_30(size);
 
     platform::call2(callback as usize, 1, event.as_ptr() as u32);
 }
@@ -41582,8 +41580,8 @@ pub unsafe fn btm_pin_code_reply(bd_addr: usize, status: u32, first: u32, second
         platform::call3(HCI_CONN_COMPLETE_8020D2E4, bd_addr as u32, first, second);
         let record = platform::in_frame(0x8020_2460, || btm_find_dev(bd_addr));
         if record != 0 {
-            platform::write_u32(record + 0x10, platform::read_u32(params));
-            platform::write_u32(record + 0x14, platform::read_u32(params + 4));
+            BteBtmDevRec::at(record).set_unk_10(platform::read_u32(params));
+            BteBtmDevRec::at(record).set_unk_14(platform::read_u32(params + 4));
         }
     } else {
         platform::write_u8(G_DISCONNECT_REASON, 0x0E);
@@ -41646,55 +41644,52 @@ pub unsafe fn btm_device_authorized(bd_addr: usize, status: u32, callback: usize
             0x000D_0003,
             MSG_SEC_AUTH_STATE,
             status,
-            platform::read_u8(record + BTM_SEC_STATE) as u32,
+            BteBtmDevRec::at(record).sec_state() as u32,
         );
     }
 
     if status == 0 {
-        platform::write_u8(
-            record + BTM_DEV_FLAGS,
-            platform::read_u8(record + BTM_DEV_FLAGS) | 1,
-        );
-        platform::write_u32(record + 0x10, platform::read_u32(callback));
-        platform::write_u32(record + 0x14, platform::read_u32(callback + 4));
+        BteBtmDevRec::at(record).set_dev_flags(BteBtmDevRec::at(record).dev_flags() | 1);
+        BteBtmDevRec::at(record).set_unk_10(platform::read_u32(callback));
+        BteBtmDevRec::at(record).set_unk_14(platform::read_u32(callback + 4));
     }
 
-    if platform::read_u8(record + BTM_SEC_STATE) != 4 {
+    if BteBtmDevRec::at(record).sec_state() != 4 {
         return;
     }
 
-    platform::write_u8(record + BTM_SEC_STATE, 0);
+    BteBtmDevRec::at(record).set_sec_state(0);
 
     if status == 0 {
         let result = platform::call1(BTM_SEC_EXECUTE_8020A0B0, record as u32) as u8;
         if result == 1 {
             return;
         }
-        let stored = platform::read_u32(record + 4);
+        let stored = BteBtmDevRec::at(record).unk_4();
         if stored == 0 {
             return;
         }
-        if platform::read_u8(record + 0x80) != 0 {
-            let owner = platform::read_u32(record) as usize;
-            if owner != 0 && platform::read_u32(owner) == 3 {
-                platform::write_u32(owner + 4, 0);
+        if BteBtmDevRec::at(record).dev_origin() != 0 {
+            let owner = BteBtmDevRec::at(record).unk_0() as usize;
+            if owner != 0 && BteBtmSecServRec::at(owner).unk_0() == 3 {
+                BteBtmSecServRec::at(owner).set_unk_4(0);
             }
         }
-        platform::call3(stored as usize, bd_addr as u32, platform::read_u32(record + 8), result as u32);
-        platform::write_u32(record + 4, 0);
+        platform::call3(stored as usize, bd_addr as u32, BteBtmDevRec::at(record).unk_8(), result as u32);
+        BteBtmDevRec::at(record).set_unk_4(0);
     } else {
-        let stored = platform::read_u32(record + 4);
+        let stored = BteBtmDevRec::at(record).unk_4();
         if stored == 0 {
             return;
         }
-        if platform::read_u8(record + 0x80) != 0 {
-            let owner = platform::read_u32(record) as usize;
-            if owner != 0 && platform::read_u32(owner) == 3 {
-                platform::write_u32(owner + 4, 0);
+        if BteBtmDevRec::at(record).dev_origin() != 0 {
+            let owner = BteBtmDevRec::at(record).unk_0() as usize;
+            if owner != 0 && BteBtmSecServRec::at(owner).unk_0() == 3 {
+                BteBtmSecServRec::at(owner).set_unk_4(0);
             }
         }
-        platform::call3(stored as usize, bd_addr as u32, platform::read_u32(record + 8), status);
-        platform::write_u32(record + 4, 0);
+        platform::call3(stored as usize, bd_addr as u32, BteBtmDevRec::at(record).unk_8(), status);
+        BteBtmDevRec::at(record).set_unk_4(0);
     }
 }
 
@@ -41735,9 +41730,9 @@ pub unsafe fn gap_connect_ind(bd_addr: usize, cid: u32, token: u32, extra: u32) 
     let mut index = 0u32;
 
     while index < GAP_CONN_COUNT {
-        if platform::read_u8(record + GAP_CONN_STATE) == 1
-            && platform::read_u16(record + GAP_CONN_TOKEN) as u32 == token
-            && (platform::read_u8(record + GAP_CONN_ANY_ADDR) == 0
+        if BteGapConn::at(record).conn_state() == 1
+            && BteGapConn::at(record).conn_token() as u32 == token
+            && (BteGapConn::at(record).conn_any_addr() == 0
                 || platform::call3(
                     COMPARE_BYTES,
                     bd_addr as u32,
@@ -41761,9 +41756,9 @@ pub unsafe fn gap_connect_ind(bd_addr: usize, cid: u32, token: u32, extra: u32) 
         return;
     }
 
-    platform::write_u8(record + GAP_CONN_STATE, 3);
+    BteGapConn::at(record).set_conn_state(3);
     platform::call3(MEMCPY, (record + GAP_CONN_BDADDR) as u32, bd_addr as u32, 6);
-    platform::write_u16(record + GAP_CONN_CID, cid as u16);
+    BteGapConn::at(record).set_conn_cid(cid as u16);
     platform::call5(L2CAP_CONN_IND_80212AD4, bd_addr as u32, extra, cid, 0, 0);
 
     if platform::read_u8(GAP_LOG_LEVEL) > 3 {
@@ -41771,7 +41766,7 @@ pub unsafe fn gap_connect_ind(bd_addr: usize, cid: u32, token: u32, extra: u32) 
             LOG_2,
             0x000E_0003,
             MSG_GAP_CONN_INFO,
-            platform::read_u16(record + GAP_CONN_CID) as u32,
+            BteGapConn::at(record).conn_cid() as u32,
         );
     }
 
@@ -42010,14 +42005,14 @@ pub unsafe fn hid_host_write_dev(
     // observed: `0x10FFFFFFFF < uVar3` is a 64-bit compare whose only effect
     // is `r3 > 0x10`, i.e. the handle is past the sixteen records.
     let record = BTM_POOL + dev_handle as usize * HID_REC_STRIDE;
-    if dev_handle > 0x10 || platform::read_u8(record + HID_REC_IN_USE) == 0 {
+    if dev_handle > 0x10 || BteHhDevCb::at(record).in_use() == 0 {
         if platform::read_u8(BTM_POOL_FLAG) != 0 {
             platform::call2(LOG_1, 0x001E_0000, S_HID_ERR_INVALID_PARAM);
         }
         status = 5;
     }
 
-    if platform::read_u8(record + HID_REC_PEER_STATE) != 1 {
+    if BteHhDevCb::at(record).peer_state() != 1 {
         if platform::read_u8(BTM_POOL_FLAG) != 0 {
             platform::call3(LOG_2, 0x001E_0000, S_HID_ERR_NO_CONNECTION, dev_handle);
         }
@@ -42119,7 +42114,7 @@ pub unsafe fn l2_ca_connect_req(psm: u32, addr: usize) -> u16 {
         }
     }
 
-    if platform::read_u32(conn + L2CAP_CH_STATE) == 5 {
+    if BteL2cLcb::at(conn).state() == 5 {
         if platform::read_u8(L2CAP_CONTEXT) > 2 {
             platform::call2(LOG_1, 0x0008_0002, S_L2CAP_CONN_REQ_REJECT);
         }
@@ -42134,8 +42129,8 @@ pub unsafe fn l2_ca_connect_req(psm: u32, addr: usize) -> u16 {
         return 0;
     }
 
-    platform::write_u32(ccb + L2CAP_CCB_SERVICE, psm_block as u32);
-    if platform::read_u32(conn + L2CAP_CH_STATE) == 4 {
+    BteL2cCcb::at(ccb).set_unk_30(psm_block as u32);
+    if BteL2cLcb::at(conn).state() == 4 {
         platform::call3(L2CAP_EVENT_80213240, ccb as u32, 0x14, 0);
     }
 
@@ -42144,11 +42139,11 @@ pub unsafe fn l2_ca_connect_req(psm: u32, addr: usize) -> u16 {
             LOG_2,
             0x0008_0002,
             S_L2CAP_CONN_REQ_RETURNED,
-            platform::read_u16(ccb + 0x14) as u32,
+            BteL2cCcb::at(ccb).local_cid() as u32,
         );
     }
 
-    platform::read_u16(ccb + 0x14)
+    BteL2cCcb::at(ccb).local_cid()
 }
 
 /// Answers an L2CAP connect request with accept, pending or reject.
@@ -42225,13 +42220,13 @@ pub unsafe fn l2_ca_connect_rsp(
         return 0;
     }
 
-    if platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32 != ident {
+    if BteL2cCcb::at(ccb).ident2() as u32 != ident {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
             platform::call4(
                 LOG_3,
                 0x0008_0001,
                 S_L2CAP_BAD_ID_CONN_RSP,
-                platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
+                BteL2cCcb::at(ccb).ident2() as u32,
                 ident,
             );
         }
@@ -42298,10 +42293,10 @@ pub unsafe fn l2_ca_set_idle_timeout_by_bd_addr(bd_addr: usize, value: u16) -> u
         let mut block = L2CAP_CHANNEL_TABLE;
         let mut index = 0u32;
         while index < L2CAP_CHANNEL_COUNT {
-            if platform::read_u8(block + L2CAP_CH_IN_USE) != 0
-                && platform::read_u32(block + L2CAP_CH_STATE) == 4
+            if platform::read_u8(block + BteL2cLcb::OFFSET_UNK_0) != 0
+                && BteL2cLcb::at(block).state() == 4
             {
-                platform::write_u16(block + L2CAP_CONN_TIMEOUT, value);
+                BteL2cLcb::at(block).set_conn_timeout(value);
             }
             index += 1;
             block += L2CAP_CHANNEL_STRIDE;
@@ -42311,13 +42306,13 @@ pub unsafe fn l2_ca_set_idle_timeout_by_bd_addr(bd_addr: usize, value: u16) -> u
 
     let block = platform::in_frame(0x8021_6AAC, || l2cu_find_lcb_by_bd_addr(bd_addr));
     if block == 0
-        || platform::read_u8(block + L2CAP_CH_IN_USE) == 0
-        || platform::read_u32(block + L2CAP_CH_STATE) != 4
+        || platform::read_u8(block + BteL2cLcb::OFFSET_UNK_0) == 0
+        || BteL2cLcb::at(block).state() != 4
     {
         return 0;
     }
 
-    platform::write_u16(block + L2CAP_CONN_TIMEOUT, value);
+    BteL2cLcb::at(block).set_conn_timeout(value);
     1
 }
 
@@ -42355,19 +42350,20 @@ pub unsafe fn l2_ca_set_idle_timeout_by_bd_addr(bd_addr: usize, value: u16) -> u
 /// medium - every store, threshold and callback offset is literal; the QoS
 /// block content is uninitialised in the export and passed as zeros here.
 pub unsafe fn l2c_link_check_send_pkts(conn: usize, _arg2: u32, packet: u32) {
+    let bte_l2c_lcb = BteL2cLcb::at(conn);
     if packet != 0 {
-        if platform::read_u16(conn + L2CAP_WINDOW_SCALED)
-            <= platform::read_u16(conn + L2CAP_RECV_PENDING)
-            && platform::read_u8(conn + L2CAP_CONGESTED_FLAG) == 0
+        if bte_l2c_lcb.window_scaled()
+            <= bte_l2c_lcb.recv_pending()
+            && bte_l2c_lcb.unk_41() == 0
         {
-            let mut child = platform::read_u32(conn + L2CAP_CH_NEXT) as usize;
+            let mut child = bte_l2c_lcb.head() as usize;
             while child != 0 {
-                let cid = platform::read_u16(child + 0x14) as u32;
+                let cid = BteL2cCcb::at(child).local_cid() as u32;
                 if platform::read_u8(L2CAP_CONTEXT) > 1 {
                     platform::call3(LOG_2, 0x0008_0001, S_L2CAP_CONGESTED, cid);
                 }
-                let ccb = platform::read_u32(child + 0x30) as usize;
-                let callback = platform::read_u32(ccb + 0x28);
+                let ccb = BteL2cCcb::at(child).unk_30() as usize;
+                let callback = BteL2cCcb::at(ccb).unk_28();
                 if callback != 0 {
                     if platform::read_u8(L2CAP_CONTEXT) > 2 {
                         platform::call3(
@@ -42379,31 +42375,31 @@ pub unsafe fn l2c_link_check_send_pkts(conn: usize, _arg2: u32, packet: u32) {
                     }
                     platform::call2(callback as usize, cid, 1);
                 }
-                child = platform::read_u32(child + L2CAP_CH_NEXT) as usize;
+                child = BteL2cCcb::at(child).ccb_next() as usize;
             }
-            platform::write_u8(conn + L2CAP_CONGESTED_FLAG, 1);
+            bte_l2c_lcb.set_unk_41(1);
         }
 
-        if platform::read_u16(conn + L2CAP_WINDOW_HIGH)
-            < platform::read_u16(conn + L2CAP_RECV_PENDING)
+        if bte_l2c_lcb.window_high()
+            < bte_l2c_lcb.recv_pending()
         {
             platform::call1(HEAP_FREE, packet);
             if platform::read_u8(L2CAP_CONTEXT) > 1 {
                 platform::call2(LOG_1, 0x0008_0001, S_L2CAP_BUFFER_DROPPED);
             }
         } else {
-            platform::write_u16(packet as usize + 6, 0);
+            BteBtHdr::at(packet as usize).set_unk_6(0);
             platform::call2(QUEUE_PUSH, (conn + L2CAP_CH_QUEUE) as u32, packet);
         }
     }
 
-    if platform::read_u8(conn + L2CAP_CH_WINDOW_FLAG) != 0 {
+    if bte_l2c_lcb.window_flag() != 0 {
         return;
     }
 
     let mut state = crate::platform::GuestLocal::new( [0u8; 6]);
     let peer_open = platform::in_frame(0x8020_5EBC, || btm_read_power_mode(conn + L2CAP_CH_BDADDR, state.as_mut_ptr() as usize));
-    if peer_open == 0 && state[0] == 3 && platform::read_u16(conn + L2CAP_RECV_PENDING) != 0 {
+    if peer_open == 0 && state[0] == 3 && bte_l2c_lcb.recv_pending() != 0 {
         // unknown: the eight bytes after this word are uninitialised stack in
         // the export; byte `+8` is the only field the body clears.
         let mut qos = crate::platform::GuestLocal::new( [0u8; 0x0A]);
@@ -42418,13 +42414,13 @@ pub unsafe fn l2c_link_check_send_pkts(conn: usize, _arg2: u32, packet: u32) {
     }
 
     while platform::read_u16(G_L2CAP_CREDITED) != 0
-        && platform::read_u16(conn + L2CAP_CH_WINDOW) != 0
-        && platform::read_u32(conn + L2CAP_CH_QUEUE) != 0
-        && platform::read_u16(platform::read_u32(conn + L2CAP_CH_QUEUE) as usize + 6) == 0
+        && bte_l2c_lcb.window() != 0
+        && bte_l2c_lcb.queue() != 0
+        && platform::read_u16(bte_l2c_lcb.queue() as usize + 6) == 0
     {
         // observed: the export jumps to the epilogue when this flag is set, so
         // the second test below is skipped for the same reason.
-        if platform::read_u8(conn + L2CAP_CH_WINDOW_FLAG) != 0 {
+        if bte_l2c_lcb.window_flag() != 0 {
             return;
         }
         let queued = platform::call1(QUEUE_POP, (conn + L2CAP_CH_QUEUE) as u32);
@@ -42433,26 +42429,26 @@ pub unsafe fn l2c_link_check_send_pkts(conn: usize, _arg2: u32, packet: u32) {
         }
     }
 
-    if platform::read_u8(conn + L2CAP_CH_WINDOW_FLAG) != 0 {
+    if bte_l2c_lcb.window_flag() != 0 {
         return;
     }
 
-    if platform::read_u16(conn + L2CAP_RECV_PENDING) != 0
-        && platform::read_u16(conn + L2CAP_CH_WINDOW) != 0
+    if bte_l2c_lcb.recv_pending() != 0
+        && bte_l2c_lcb.window() != 0
     {
         platform::call3(TIMER_ARM, (conn + L2CAP_CONN_TIMER) as u32, 2, 2);
     }
 
-    if platform::read_u8(conn + L2CAP_CONGESTED_FLAG) != 0
-        && platform::read_u16(conn + L2CAP_RECV_PENDING) <= platform::read_u16(conn + L2CAP_WINDOW_LOW)
+    if bte_l2c_lcb.unk_41() != 0
+        && bte_l2c_lcb.recv_pending() <= bte_l2c_lcb.window_low()
     {
-        let mut child = platform::read_u32(conn + L2CAP_CH_NEXT) as usize;
-        platform::write_u8(conn + L2CAP_CONGESTED_FLAG, 0);
+        let mut child = bte_l2c_lcb.head() as usize;
+        bte_l2c_lcb.set_unk_41(0);
         while child != 0 {
-            let ccb = platform::read_u32(child + 0x30) as usize;
-            let callback = platform::read_u32(ccb + 0x28);
+            let ccb = BteL2cCcb::at(child).unk_30() as usize;
+            let callback = BteL2cCcb::at(ccb).unk_28();
             if callback != 0 {
-                let cid = platform::read_u16(child + 0x14) as u32;
+                let cid = BteL2cCcb::at(child).local_cid() as u32;
                 if platform::read_u8(L2CAP_CONTEXT) > 2 {
                     platform::call3(
                         LOG_2,
@@ -42462,11 +42458,11 @@ pub unsafe fn l2c_link_check_send_pkts(conn: usize, _arg2: u32, packet: u32) {
                     );
                 }
                 platform::call2(callback as usize, cid, 0);
-                if platform::read_u8(conn + L2CAP_CONGESTED_FLAG) != 0 {
+                if bte_l2c_lcb.unk_41() != 0 {
                     break;
                 }
             }
-            child = platform::read_u32(child + L2CAP_CH_NEXT) as usize;
+            child = BteL2cCcb::at(child).ccb_next() as usize;
         }
     }
 }
@@ -42508,8 +42504,8 @@ pub unsafe fn l2c_link_adjust_allocation() {
     let mut index = 0u32;
     let mut block = L2CAP_CHANNEL_TABLE;
     while index < L2CAP_CHANNEL_COUNT {
-        if platform::read_u8(block + L2CAP_CH_IN_USE) != 0
-            && platform::read_u8(block + L2CAP_CH_PRIORITY) == 1
+        if platform::read_u8(block + BteL2cLcb::OFFSET_UNK_0) != 0
+            && BteL2cLcb::at(block).priority() == 1
         {
             high_priority += 1;
         }
@@ -42526,29 +42522,27 @@ pub unsafe fn l2c_link_adjust_allocation() {
     let mut index = 0u32;
     let mut block = L2CAP_CHANNEL_TABLE;
     while index < L2CAP_CHANNEL_COUNT {
-        if platform::read_u8(block + L2CAP_CH_IN_USE) != 0 {
-            if high_priority == 0 || platform::read_u8(block + L2CAP_CH_PRIORITY) == 1 {
-                platform::write_u16(block + L2CAP_WINDOW_CEILING, window);
-                platform::write_u16(block + L2CAP_CH_WINDOW, window);
+        if platform::read_u8(block + BteL2cLcb::OFFSET_UNK_0) != 0 {
+            if high_priority == 0 || BteL2cLcb::at(block).priority() == 1 {
+                BteL2cLcb::at(block).set_window_ceiling(window);
+                BteL2cLcb::at(block).set_window(window);
             } else {
                 // observed: the four byte stores expand to two `u16` threes.
-                platform::write_u16(block + L2CAP_WINDOW_CEILING, 3);
-                platform::write_u16(block + L2CAP_CH_WINDOW, 3);
+                BteL2cLcb::at(block).set_window_ceiling(3);
+                BteL2cLcb::at(block).set_window(3);
             }
 
-            let ceiling = platform::read_u16(block + L2CAP_WINDOW_CEILING) as u32;
+            let ceiling = BteL2cLcb::at(block).window_ceiling() as u32;
             let scaled = (ceiling * 0x78) / 100;
             let scaled16 = scaled as u16;
-            platform::write_u16(block + L2CAP_WINDOW_SCALED, scaled16);
-            platform::write_u16(
-                block + L2CAP_WINDOW_LOW,
-                if scaled > 3 {
+            BteL2cLcb::at(block).set_window_scaled(scaled16);
+            BteL2cLcb::at(block).set_window_low(if scaled > 3 {
                     scaled16.wrapping_sub(3)
                 } else {
                     0
                 },
             );
-            platform::write_u16(block + L2CAP_WINDOW_HIGH, scaled16.wrapping_add(2));
+            BteL2cLcb::at(block).set_window_high(scaled16.wrapping_add(2));
 
             if platform::read_u8(L2CAP_CONTEXT) > 4 {
                 call8(
@@ -42556,11 +42550,11 @@ pub unsafe fn l2c_link_adjust_allocation() {
                     0x0008_0004,
                     S_L2CAP_LCB_WINDOW,
                     index,
-                    platform::read_u8(block + L2CAP_CH_PRIORITY) as u32,
-                    platform::read_u16(block + L2CAP_CH_WINDOW) as u32,
+                    BteL2cLcb::at(block).priority() as u32,
+                    BteL2cLcb::at(block).window() as u32,
                     scaled as u32,
-                    platform::read_u16(block + L2CAP_WINDOW_LOW) as u32,
-                    platform::read_u16(block + L2CAP_WINDOW_HIGH) as u32,
+                    BteL2cLcb::at(block).window_low() as u32,
+                    BteL2cLcb::at(block).window_high() as u32,
                 );
             }
         }
@@ -42615,19 +42609,16 @@ pub unsafe fn l2c_link_process_num_completed_pkts(credits: usize) {
             continue;
         }
 
-        let window = platform::read_u16(conn + L2CAP_CH_WINDOW).wrapping_add(amount);
-        platform::write_u16(conn + L2CAP_CH_WINDOW, window);
-        if platform::read_u16(conn + L2CAP_WINDOW_CEILING) < window {
-            platform::write_u16(conn + L2CAP_CH_WINDOW, platform::read_u16(conn + L2CAP_WINDOW_CEILING));
+        let window = BteL2cLcb::at(conn).window().wrapping_add(amount);
+        BteL2cLcb::at(conn).set_window(window);
+        if BteL2cLcb::at(conn).window_ceiling() < window {
+            BteL2cLcb::at(conn).set_window(BteL2cLcb::at(conn).window_ceiling());
         }
 
-        if amount < platform::read_u16(conn + L2CAP_CH_LOAD) {
-            platform::write_u16(
-                conn + L2CAP_CH_LOAD,
-                platform::read_u16(conn + L2CAP_CH_LOAD) - amount,
-            );
+        if amount < BteL2cLcb::at(conn).load() {
+            BteL2cLcb::at(conn).set_load(BteL2cLcb::at(conn).load() - amount);
         } else {
-            platform::write_u16(conn + L2CAP_CH_LOAD, 0);
+            BteL2cLcb::at(conn).set_load(0);
         }
 
         platform::write_u16(
@@ -42669,9 +42660,10 @@ pub unsafe fn l2c_link_process_num_completed_pkts(credits: usize) {
 /// medium - the header decode and the copy are literal, but the buffer's `+6`
 /// counter and the `0x6A0` cap have no proven unit.
 pub unsafe fn l2cap_link_chk_pkt_start(packet: usize) -> usize {
-    platform::write_u16(packet + 6, 0);
+    let bte_bt_hdr = BteBtHdr::at(packet);
+    bte_bt_hdr.set_unk_6(0);
 
-    let header = packet + platform::read_u16(packet + 4) as usize;
+    let header = packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize;
     let cid = platform::read_u8(header + 8) as u32
         | (platform::read_u8(header + 9) as u32) << 8;
     let fragment = platform::read_u8(header + 0x0A) as u32
@@ -42686,42 +42678,40 @@ pub unsafe fn l2cap_link_chk_pkt_start(packet: usize) -> usize {
     }
 
     if (cid >> 12) & 3 == 2 {
-        let held = platform::read_u32(conn + L2CAP_CH_BUFFER);
+        let held = BteL2cLcb::at(conn).buffer();
         if held != 0 {
             if platform::read_u8(L2CAP_CONTEXT) > 1 {
                 platform::call2(LOG_1, 0x0008_0001, S_L2CAP_INCOMPLETE_PKT);
             }
             platform::call1(HEAP_FREE, held);
         }
-        platform::write_u32(conn + L2CAP_CH_BUFFER, packet as u32);
+        BteL2cLcb::at(conn).set_buffer(packet as u32);
         platform::write_u32(L2CAP_REASSEMBLY, conn as u32);
         return result;
     }
 
-    result = platform::read_u32(conn + L2CAP_CH_BUFFER) as usize;
+    result = BteL2cLcb::at(conn).buffer() as usize;
     if result != 0 {
-        let held_header = result + platform::read_u16(result + 4) as usize;
+        let held_header = result + platform::read_u16(result + BteBtHdr::OFFSET_UNK_4) as usize;
         let held_len = platform::read_u8(held_header + 0x0A) as u32
             | (platform::read_u8(held_header + 0x0B) as u32) << 8;
 
         if held_len + fragment < 0x6A0 {
             platform::write_u32(L2CAP_REASSEMBLY, conn as u32);
-            if platform::read_u16(packet + 2) > 4 {
+            if bte_bt_hdr.unk_2() > 4 {
                 platform::call3(
                     MEMCPY,
                     (result
-                        + platform::read_u16(result + 4) as usize
-                        + platform::read_u16(result + 2) as usize
+                        + platform::read_u16(result + BteBtHdr::OFFSET_UNK_4) as usize
+                        + BteBtHdr::at(result).unk_2() as usize
                         + 8) as u32,
                     (packet
-                        + platform::read_u16(packet + 4) as usize
+                        + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize
                         + 0x0C) as u32,
-                    (platform::read_u16(packet + 2) - 4) as u32,
+                    (bte_bt_hdr.unk_2() - 4) as u32,
                 );
-                platform::write_u16(
-                    result + 2,
-                    platform::read_u16(packet + 2)
-                        .wrapping_add(platform::read_u16(result + 2))
+                BteBtHdr::at(result).set_unk_2(bte_bt_hdr.unk_2()
+                        .wrapping_add(BteBtHdr::at(result).unk_2())
                         .wrapping_sub(4),
                 );
             }
@@ -42734,9 +42724,9 @@ pub unsafe fn l2cap_link_chk_pkt_start(packet: usize) -> usize {
             if platform::read_u8(L2CAP_CONTEXT) > 1 {
                 platform::call2(LOG_1, 0x0008_0001, S_L2CAP_TOO_LONG_PKT);
             }
-            platform::call1(HEAP_FREE, platform::read_u32(conn + L2CAP_CH_BUFFER));
+            platform::call1(HEAP_FREE, BteL2cLcb::at(conn).buffer());
             result = 0;
-            platform::write_u32(conn + L2CAP_CH_BUFFER, 0);
+            BteL2cLcb::at(conn).set_buffer(0);
         }
     }
 
@@ -42792,7 +42782,8 @@ const LOG_7: usize = 0x801F_9DB0;
 /// the hold-queue policy (`state 2`, timer argument `4`) is only inferred from
 /// this one caller pair.
 pub unsafe fn l2c_rcv_acl_data(packet: usize) {
-    let header = packet + platform::read_u16(packet + 4) as usize;
+    let bte_bt_hdr = BteBtHdr::at(packet);
+    let header = packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize;
     let cid = platform::read_u8(header + 8) as u32
         | (platform::read_u8(header + 9) as u32) << 8;
 
@@ -42810,7 +42801,7 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
         let control = platform::read_u8(header + 0x10);
         let length = platform::read_u8(header + 0x0E) as u32
             | (platform::read_u8(header + 0x0F) as u32) << 8;
-        if platform::read_u16(packet + 6) == 0
+        if bte_bt_hdr.unk_6() == 0
             && length == 1
             && (control == 0x0A || control == 0x02)
             && platform::call1(BTM_SCO_QUERY_802092FC, low_cid) == 0
@@ -42821,13 +42812,13 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
                     0x0008_0001,
                     S_L2CAP_HOLD_UNKNOWN,
                     low_cid,
-                    platform::read_u16(packet + 6) as u32,
+                    bte_bt_hdr.unk_6() as u32,
                     1,
                     control as u32,
                     platform::read_u16(L2CAP_HOLD_FLAG) as u32,
                 );
             }
-            platform::write_u16(packet + 6, 2);
+            bte_bt_hdr.set_unk_6(2);
             platform::call2(QUEUE_PUSH, L2CAP_HOLD_QUEUE as u32, packet as u32);
             if platform::read_u16(L2CAP_HOLD_FLAG) as u32 == 1 {
                 platform::call3(TIMER_ARM, L2CAP_HOLD_TIMER as u32, 4, 1);
@@ -42840,7 +42831,7 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
 
     let header_len = platform::read_u8(header + 0x0A) as u32
         | (platform::read_u8(header + 0x0B) as u32) << 8;
-    platform::write_u16(packet + 4, platform::read_u16(packet + 4).wrapping_add(4));
+    platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4).wrapping_add(4));
 
     let payload_cid = platform::read_u8(header + 0x0E) as u32
         | (platform::read_u8(header + 0x0F) as u32) << 8;
@@ -42867,9 +42858,9 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
         return;
     }
 
-    let offset = platform::read_u16(packet + 4);
-    platform::write_u16(packet + 2, (header_len - 4) as u16);
-    platform::write_u16(packet + 4, offset.wrapping_add(4));
+    let offset = platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4);
+    bte_bt_hdr.set_unk_2((header_len - 4) as u16);
+    platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, offset.wrapping_add(4));
 
     if payload_len != header_len - 4 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
@@ -42897,8 +42888,8 @@ pub unsafe fn l2c_rcv_acl_data(packet: usize) {
                     | (platform::read_u8(header + 0x11) as u32) << 8,
             );
         }
-        platform::write_u16(packet + 4, platform::read_u16(packet + 4).wrapping_add(2));
-        platform::write_u16(packet + 2, platform::read_u16(packet + 2).wrapping_sub(2));
+        platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4).wrapping_add(2));
+        bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(2));
         platform::call1(HEAP_FREE, packet as u32);
     } else if ccb == 0 {
         platform::call1(HEAP_FREE, packet as u32);
@@ -42951,17 +42942,17 @@ pub unsafe fn l2c_process_held_packets(status: u32) {
     while packet != 0 {
         let next = platform::call1(QUEUE_NEXT, packet as u32) as usize;
 
-        let expired = if status == 0 || platform::read_u16(packet + 6) == 0 {
+        let expired = if status == 0 || BteBtHdr::at(packet).unk_6() == 0 {
             true
         } else {
-            let left = platform::read_u16(packet + 6).wrapping_sub(1);
-            platform::write_u16(packet + 6, left);
+            let left = BteBtHdr::at(packet).unk_6().wrapping_sub(1);
+            BteBtHdr::at(packet).set_unk_6(left);
             left == 0
         };
 
         if expired {
             platform::call2(QUEUE_UNLINK, L2CAP_HOLD_QUEUE as u32, packet as u32);
-            platform::write_u16(packet + 6, 0xFFFF);
+            BteBtHdr::at(packet).set_unk_6(0xFFFF);
             platform::in_frame(0x8021_59BC, || l2c_rcv_acl_data(packet));
         }
 
@@ -43020,7 +43011,7 @@ pub unsafe fn l2cu_send_peer_cmd_reject(
     };
 
     let packet = platform::in_frame(0x8021_6BD4, || l2cu_build_header(
-        platform::read_u16(conn + L2CAP_CH_HANDLE) as u32,
+        BteL2cLcb::at(conn).handle() as u32,
         width + 2,
         1,
         ident,
@@ -43032,13 +43023,13 @@ pub unsafe fn l2cu_send_peer_cmd_reject(
         return;
     }
 
-    platform::write_u8(packet + 0x14, reason as u8);
-    platform::write_u8(packet + 0x15, (reason >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_14(reason as u8);
+    BteBtHdr::at(packet).set_unk_15((reason >> 8) as u8);
     if width > 1 {
-        platform::write_u16(packet + 0x16, first);
+        platform::write_u16(packet + BteBtHdr::OFFSET_UNK_16, first);
     }
     if width > 3 {
-        platform::write_u16(packet + 0x18, second);
+        platform::write_u16(packet + BteBtHdr::OFFSET_UNK_18, second);
     }
 
     platform::in_frame(0x8021_4F04, || l2c_link_check_send_pkts(conn, 0, packet as u32));
@@ -43076,6 +43067,7 @@ pub unsafe fn l2cu_send_peer_cmd_reject(
 /// medium - the fixed header, the option walk and both length patches are
 /// literal; the option-skip rule (`(type & 0x7F) < 4`) is preserved as printed.
 pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reason: u32) {
+    let bte_l2c_ccb = BteL2cCcb::at(ccb);
     let packet = platform::call1(HEAP_ALLOC, HCI_ALLOC_CLASS);
     if packet == 0 {
         if platform::read_u8(L2CAP_CONTEXT) > 1 {
@@ -43085,26 +43077,26 @@ pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reaso
     }
 
     let buf = packet as usize;
-    let owner = platform::read_u32(ccb + 0x10) as usize;
-    let handle = platform::read_u16(owner + L2CAP_CH_HANDLE);
+    let owner = bte_l2c_ccb.ccb_owner() as usize;
+    let handle = BteL2cLcb::at(owner).handle();
 
-    platform::write_u16(buf + 4, 0);
-    platform::write_u8(buf + 8, handle as u8);
-    platform::write_u8(buf + 9, (handle >> 8) as u8 | 0x20);
-    platform::write_u16(buf + 0x0C, (reason + 10) as u16);
-    platform::write_u8(buf + 0x0E, 1);
-    platform::write_u8(buf + 0x0F, 0);
-    platform::write_u8(buf + 0x10, 5);
-    platform::write_u8(buf + 0x11, platform::read_u8(ccb + L2CAP_CH_IDENT2));
-    platform::write_u16(buf + 0x12, (reason + 6) as u16);
-    platform::write_u16(buf + 0x14, platform::read_u16(ccb + L2CAP_CH_REMOTE_CID));
-    platform::write_u8(buf + 0x16, 0);
-    platform::write_u8(buf + 0x17, 0);
-    platform::write_u8(buf + 0x18, 3);
-    platform::write_u8(buf + 0x19, 0);
+    platform::write_u16(buf + BteBtHdr::OFFSET_UNK_4, 0);
+    platform::write_u8(buf + BteBtHdr::OFFSET_UNK_8, handle as u8);
+    BteBtHdr::at(buf).set_unk_9((handle >> 8) as u8 | 0x20);
+    platform::write_u16(buf + BteBtHdr::OFFSET_UNK_C, (reason + 10) as u16);
+    BteBtHdr::at(buf).set_unk_e(1);
+    BteBtHdr::at(buf).set_unk_f(0);
+    BteBtHdr::at(buf).set_unk_10(5);
+    BteBtHdr::at(buf).set_unk_11(bte_l2c_ccb.ident2());
+    platform::write_u16(buf + BteBtHdr::OFFSET_UNK_12, (reason + 6) as u16);
+    platform::write_u16(buf + BteBtHdr::OFFSET_UNK_14, bte_l2c_ccb.remote_cid());
+    BteBtHdr::at(buf).set_unk_16(0);
+    BteBtHdr::at(buf).set_unk_17(0);
+    BteBtHdr::at(buf).set_unk_18(3);
+    BteBtHdr::at(buf).set_unk_19(0);
 
     let end = data + len as usize;
-    let mut dst = buf + 0x1A;
+    let mut dst = buf + BteBtHdr::OFFSET_UNK_1A;
     let mut src = data;
     while src < end {
         let kind = platform::read_u8(src);
@@ -43122,12 +43114,12 @@ pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reaso
         }
     }
 
-    let copied = dst - (buf + 10) - 2;
-    platform::write_u16(buf + 0x0A, copied as u16);
-    platform::write_u16(buf + 2, copied as u16 + 4);
+    let copied = dst - (buf + BteBtHdr::OFFSET_UNK_A) - 2;
+    platform::write_u16(buf + BteBtHdr::OFFSET_UNK_A, copied as u16);
+    BteBtHdr::at(buf).set_unk_2(copied as u16 + 4);
 
     platform::in_frame(0x8021_4F04, || l2c_link_check_send_pkts(
-        platform::read_u32(ccb + 0x10) as usize,
+        bte_l2c_ccb.ccb_owner() as usize,
         ccb as u32,
         packet,
     ));
@@ -43163,17 +43155,18 @@ pub unsafe fn l2cu_send_peer_config_rej(ccb: usize, data: usize, len: u32, reaso
 /// medium - the state stores, the scan and the feature test are literal; the
 /// two `r13` strings passed to the log are unknown in content.
 pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
-    platform::write_u8(conn + 4, 0);
-    platform::write_u8(conn + 5, 0);
-    platform::write_u8(conn + 6, 0);
-    platform::write_u8(conn + 7, 3);
+    let bte_l2c_lcb = BteL2cLcb::at(conn);
+    platform::write_u8(conn + BteL2cLcb::OFFSET_STATE, 0);
+    bte_l2c_lcb.set_unk_5(0);
+    bte_l2c_lcb.set_unk_6(0);
+    bte_l2c_lcb.set_unk_7(3);
 
     let mut block = L2CAP_CHANNEL_TABLE;
     let mut index = 0u32;
     loop {
         if block != conn
-            && platform::read_u8(block + L2CAP_CH_IN_USE) != 0
-            && platform::read_u8(block + L2CAP_CCB_SERVICE) == 1
+            && platform::read_u8(block + BteL2cLcb::OFFSET_UNK_0) != 0
+            && BteL2cLcb::at(block).conn_mode() == 1
         {
             let sco = platform::in_frame(0x8020_7674, || btm_is_sco_active_by_bdaddr((block + L2CAP_CH_BDADDR) as u32));
             if platform::read_u8(L2CAP_CONTEXT) > 2 {
@@ -43181,11 +43174,11 @@ pub unsafe fn l2cu_create_conn(conn: usize) -> u32 {
                 platform::call3(LOG_2, 0x0008_0002, S_L2CU_CREATE_CONN_SCO, text);
             }
             if sco != 1 && platform::read_u8(G_BT_FEATURES) & 0x20 != 0 {
-                platform::write_u8(conn + 4, 0);
-                platform::write_u8(conn + 5, 0);
-                platform::write_u8(conn + 6, 0);
-                platform::write_u8(conn + 7, 2);
-                platform::write_u8(conn + L2CAP_CCB_SERVICE, 0);
+                platform::write_u8(conn + BteL2cLcb::OFFSET_STATE, 0);
+                bte_l2c_lcb.set_unk_5(0);
+                bte_l2c_lcb.set_unk_6(0);
+                bte_l2c_lcb.set_unk_7(2);
+                bte_l2c_lcb.set_conn_mode(0);
                 platform::in_frame(0x8020_074C, || btm_switch_role((block + L2CAP_CH_BDADDR) as u32, 0, 0));
                 platform::call3(TIMER_ARM, (conn + L2CAP_CONN_TIMER) as u32, 2, 10);
                 return 1;
@@ -43242,7 +43235,7 @@ const RFCOMM_DEFAULT_803D5430: usize = 0x803D_5430;
 /// registers are recovered from the callee's own register-save artifact.
 pub unsafe fn rfcomm_dlc_establish_req(chan: usize, index: u32) {
     let port = port_find_mcb_dlci_port(chan, index);
-    if platform::read_u8(chan + RF_DLC_STATE) == RF_DLC_OPEN {
+    if BteRfcMcb::at(chan).rf_dlc_state() == RF_DLC_OPEN {
         platform::call3(RFCOMM_EVENT_8021B738, port as u32, 9, 0);
     } else {
         platform::in_frame(0x8021_8DDC, || port_dlc_establish_cnf(chan, index, 0, 1));
@@ -43282,7 +43275,7 @@ pub unsafe fn rfcomm_dlc_establish_rsp(chan: usize, index: u32, _arg3: u16, valu
     status[0..2].copy_from_slice(&value.to_be_bytes());
 
     let port = port_find_mcb_dlci_port(chan, index);
-    if platform::read_u8(chan + RF_DLC_STATE) == RF_DLC_OPEN || value != 0 {
+    if BteRfcMcb::at(chan).rf_dlc_state() == RF_DLC_OPEN || value != 0 {
         platform::call3(
             RFCOMM_EVENT_8021B738,
             port as u32,
@@ -43324,28 +43317,29 @@ pub unsafe fn rfcomm_dlc_establish_rsp(chan: usize, index: u32, _arg3: u16, valu
 /// medium - the credit cap, the flag bit and the timer value are literal; the
 /// PN frame field roles are documented in [`rfc_send_pn`].
 pub unsafe fn rfcomm_par_neg_req(chan: usize, index: u32, mtu: u16) {
+    let bte_rfc_mcb = BteRfcMcb::at(chan);
     let port = port_find_mcb_dlci_port(chan, index);
 
-    if platform::read_u8(chan + RF_DLC_STATE) != RF_DLC_OPEN {
-        platform::write_u8(port + RF_PORT_CLOSE_REASON, 0x0D);
+    if bte_rfc_mcb.rf_dlc_state() != RF_DLC_OPEN {
+        BtePort::at(port).set_rf_port_close_reason(0x0D);
         return;
     }
 
     // observed: `cVar2 = 2; if (chan[0x72] != 0) cVar2 = chan[0x72];`
-    let peer_mode = platform::read_u8(chan + RF_DLC_PEER_MODE);
+    let peer_mode = bte_rfc_mcb.rf_dlc_peer_mode();
     let mode = if peer_mode != 0 { peer_mode } else { 2 };
 
     let mut extra = 0u8;
     let mut credit = 0u8;
     if mode == 2 {
-        let cap = platform::read_u16(port + RF_PORT_CREDIT_MAX_RX);
+        let cap = BtePort::at(port).rf_port_credit_max_rx();
         let value = (if cap < 7 { cap } else { 7 }) & 0xFF;
-        platform::write_u16(port + RF_PORT_TX_CREDIT, value);
+        BtePort::at(port).set_rf_port_tx_credit(value);
         extra = 0xF0;
         credit = value as u8;
     }
 
-    platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 1);
+    BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() | 1);
     platform::in_frame(0x8021_D270, || rfc_send_pn(chan as u32, index, 1, mtu, extra, credit));
     platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 0x3C));
 }
@@ -43380,9 +43374,9 @@ pub unsafe fn rfcomm_par_neg_req(chan: usize, index: u32, mtu: u16) {
 /// are literal; only `0` is ever passed for `flag` in this image.
 pub unsafe fn rfcomm_port_neg_req(chan: usize, index: u32, flag: u32) {
     let port = port_find_mcb_dlci_port(chan, index);
-    if platform::read_u8(chan + RF_DLC_STATE) == RF_DLC_OPEN {
+    if BteRfcMcb::at(chan).rf_dlc_state() == RF_DLC_OPEN {
         let bit = if flag == 0 { 2 } else { 4 };
-        platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | bit);
+        BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() | bit);
         platform::in_frame(0x8021_D630, || rfc_send_rpn(chan as u32, index, 1, flag as usize, 0x3F7F));
         platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 0x3C));
     } else {
@@ -43420,14 +43414,11 @@ pub unsafe fn rfcomm_port_neg_req(chan: usize, index: u32, flag: u32) {
 /// literal.
 pub unsafe fn rfcomm_control_req(chan: usize, index: u32, descriptor: usize) {
     let port = port_find_mcb_dlci_port(chan, index);
-    if platform::read_u8(port + RF_PORT_STATE) == 2
-        && platform::read_u8(port + RF_DLC_EVENT_STATE) == 4
+    if BtePort::at(port).rf_port_state() == 2
+        && BtePort::at(port).rf_dlc_event_state() == 4
     {
-        platform::write_u8(
-            port + RF_PORT_CONTROL_FLAGS,
-            platform::read_u8(port + RF_PORT_CONTROL_FLAGS) | RF_DLC_ACCEPT_FLAG,
-        );
-        platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 8);
+        BtePort::at(port).set_rf_port_control_flags(BtePort::at(port).rf_port_control_flags() | RF_DLC_ACCEPT_FLAG);
+        BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() | 8);
         platform::in_frame(0x8021_D460, || rfc_send_msc(chan as u32, index, 1, descriptor));
         platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 0x3C));
     }
@@ -43463,14 +43454,12 @@ pub unsafe fn rfcomm_control_req(chan: usize, index: u32, descriptor: usize) {
 /// exactly `flag == 0`.
 pub unsafe fn rfcomm_flow_req(chan: usize, index: u32, flag: u32) {
     let port = port_find_mcb_dlci_port(chan, index);
-    if platform::read_u8(port + RF_PORT_STATE) == 2
-        && platform::read_u8(port + RF_DLC_EVENT_STATE) == 4
+    if BtePort::at(port).rf_port_state() == 2
+        && BtePort::at(port).rf_dlc_event_state() == 4
     {
-        platform::write_u8(
-            port + RF_DLC_CREDIT_FLAG,
-            if flag == 0 { 1 } else { 0 },
+        BtePort::at(port).set_rf_dlc_credit_flag(if flag == 0 { 1 } else { 0 },
         );
-        platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 8);
+        BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() | 8);
         platform::in_frame(0x8021_D460, || rfc_send_msc(chan as u32, index, 1, port + RF_DLC_CONTROL));
         platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 0x3C));
     }
@@ -43504,10 +43493,10 @@ pub unsafe fn rfcomm_flow_req(chan: usize, index: u32, flag: u32) {
 /// medium - both state tests and the builder arguments are literal.
 pub unsafe fn rfcomm_line_status_req(chan: usize, index: u32, flag: u32) {
     let port = port_find_mcb_dlci_port(chan, index);
-    if platform::read_u8(port + RF_PORT_STATE) == 2
-        && platform::read_u8(port + RF_DLC_EVENT_STATE) == 4
+    if BtePort::at(port).rf_port_state() == 2
+        && BtePort::at(port).rf_dlc_event_state() == 4
     {
-        platform::write_u8(port + RF_DLC_FLAGS, platform::read_u8(port + RF_DLC_FLAGS) | 0x10);
+        BtePort::at(port).set_rf_dlc_flags(BtePort::at(port).rf_dlc_flags() | 0x10);
         platform::in_frame(0x8021_D580, || rfc_send_rls(chan, index as u8, 1, flag as u8));
         platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 0x3C));
     }
@@ -43617,14 +43606,12 @@ pub unsafe fn rfc_send_pn(
     }
 
     let buf = packet as usize;
-    platform::write_u16(buf + 4, 0x0C);
-    platform::write_u8(buf + 0x14, 0x81 | if flag != 0 { 0x02 } else { 0 });
-    platform::write_u8(buf + 0x15, 0x11);
-    platform::write_u8(buf + 0x16, dlci as u8);
-    platform::write_u8(buf + 0x17, extra);
-    platform::write_u8(
-        buf + 0x18,
-        if flag == 0 {
+    platform::write_u16(buf + BteBtHdr::OFFSET_UNK_4, 0x0C);
+    BteBtHdr::at(buf).set_unk_14(0x81 | if flag != 0 { 0x02 } else { 0 });
+    BteBtHdr::at(buf).set_unk_15(0x11);
+    BteBtHdr::at(buf).set_unk_16(dlci as u8);
+    BteBtHdr::at(buf).set_unk_17(extra);
+    BteBtHdr::at(buf).set_unk_18(if flag == 0 {
             // observed 0x8021D2F8..0x8021D304: `0x803D5428 + 0x0B`, not the
             // context base itself.
             platform::read_u8(RFCOMM_DEFAULT_803D5430 + 3)
@@ -43632,11 +43619,11 @@ pub unsafe fn rfc_send_pn(
             0
         },
     );
-    platform::write_u8(buf + 0x19, 0);
-    platform::write_u16(buf + 0x1A, mtu);
-    platform::write_u8(buf + 0x1C, 0);
-    platform::write_u8(buf + 0x1D, credit);
-    platform::write_u16(buf + 2, 10);
+    BteBtHdr::at(buf).set_unk_19(0);
+    platform::write_u16(buf + BteBtHdr::OFFSET_UNK_1A, mtu);
+    platform::write_u8(buf + BteBtHdr::OFFSET_UNK_1C, 0);
+    BteBtHdr::at(buf).set_unk_1d(credit);
+    BteBtHdr::at(buf).set_unk_2(10);
 
     platform::in_frame(0x8021_D0D8, || rfc_send_buf_uih(channel, 0, packet));
 }
@@ -43672,37 +43659,40 @@ pub unsafe fn rfc_send_pn(
 /// medium - the decode, the length fix-up and every test are literal; the two
 /// `r13` strings are known only by address.
 pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
-    let body = packet + platform::read_u16(packet + 4) as usize;
+    let bte_bt_hdr = BteBtHdr::at(packet);
+    let bte_rfc_frame = BteRfcFrame::at(out);
+    let bte_rfc_mcb = BteRfcMcb::at(mcb);
+    let body = packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize;
     let start = body + 8;
 
-    if platform::read_u16(packet + 2) < 3 {
+    if bte_bt_hdr.unk_2() < 3 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
             platform::call3(
                 LOG_2,
                 0x0009_0000,
                 S_RFC_BAD_LENGTH1,
-                platform::read_u16(packet + 2) as u32,
+                bte_bt_hdr.unk_2() as u32,
             );
         }
         return 0x32;
     }
 
     let address = platform::read_u8(start);
-    platform::write_u8(out + 2, (address & 2) >> 1);
+    bte_rfc_frame.set_unk_2((address & 2) >> 1);
 
     let mut cursor = start + 1;
     let mut dlci = address >> 2;
-    platform::write_u8(out, dlci);
+    bte_rfc_frame.set_unk_0(dlci);
     if address & 1 == 0 {
         let low = platform::read_u8(cursor);
         cursor += 1;
         dlci = dlci.wrapping_add(low.wrapping_mul(0x40));
-        platform::write_u8(out, dlci);
+        bte_rfc_frame.set_unk_0(dlci);
     }
 
     let control = platform::read_u8(cursor);
-    platform::write_u8(out + 1, control & 0xEF);
-    platform::write_u8(out + 4, (control & 0x10) >> 4);
+    bte_rfc_frame.set_unk_1(control & 0xEF);
+    bte_rfc_frame.set_unk_4((control & 0x10) >> 4);
 
     let length_lo = platform::read_u8(cursor + 1);
     let mut next = cursor + 2;
@@ -43715,35 +43705,31 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
     // observed: `countLeadingZeros(x) >> 5` is 1 when the extension bit is 0.
     let extra_bytes = (if address & 1 == 0 { 1u16 } else { 0 })
         + (if length_lo & 1 == 0 { 1u16 } else { 0 });
-    platform::write_u16(
-        packet + 2,
-        platform::read_u16(packet + 2).wrapping_sub(extra_bytes + 4),
-    );
-    platform::write_u16(
-        packet + 4,
-        platform::read_u16(packet + 4).wrapping_add(extra_bytes + 3),
+    bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(extra_bytes + 4));
+    platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4,
+        platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4).wrapping_add(extra_bytes + 3),
     );
 
-    if platform::read_u8(mcb + RF_DLC_PEER_MODE) == 2
-        && platform::read_u8(out + 1) == 0xEF
-        && platform::read_u8(out) != 0
-        && platform::read_u8(out + 4) == 1
+    if bte_rfc_mcb.rf_dlc_peer_mode() == 2
+        && bte_rfc_frame.unk_1() == 0xEF
+        && bte_rfc_frame.unk_0() != 0
+        && bte_rfc_frame.unk_4() == 1
     {
-        platform::write_u8(out + 5, platform::read_u8(next));
+        bte_rfc_frame.set_unk_5(platform::read_u8(next));
         next += 1;
-        platform::write_u16(packet + 2, platform::read_u16(packet + 2).wrapping_sub(1));
-        platform::write_u16(packet + 4, platform::read_u16(packet + 4).wrapping_add(1));
+        bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(1));
+        platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4).wrapping_add(1));
     } else {
-        platform::write_u8(out + 5, 0);
+        bte_rfc_frame.set_unk_5(0);
     }
 
-    if platform::read_u16(packet + 2) != length as u16 {
+    if bte_bt_hdr.unk_2() != length as u16 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
             platform::call4(
                 LOG_3,
                 0x0009_0000,
                 S_RFC_BAD_LENGTH2,
-                platform::read_u16(packet + 2) as u32,
+                bte_bt_hdr.unk_2() as u32,
                 length,
             );
         }
@@ -43751,19 +43737,19 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
     }
 
     let fcs = platform::read_u8(next + length as usize);
-    let dlci_now = platform::read_u8(out);
+    let dlci_now = bte_rfc_frame.unk_0();
     let dlci_ok = dlci_now == 0 || (dlci_now > 1 && dlci_now < 0x3E);
     // observed: DISC/SABME test `(x == 0 || y == 0) && (x != 0 || y != 0)`, i.e.
     // "exactly one of the two bits is zero"; UA/UI test the opposite pair,
     // `(x == 0 || y != 0) && (x != 0 || y == 0)`, i.e. "both are equal".
-    let role_diff = (platform::read_u8(mcb + RF_DLC_CHANNEL_FLAG) == 0)
-        != (platform::read_u8(out + 2) == 0);
+    let role_diff = (bte_rfc_mcb.rf_dlc_channel_flag() == 0)
+        != (bte_rfc_frame.unk_2() == 0);
     let role_same = !role_diff;
 
-    match platform::read_u8(out + 1) {
+    match bte_rfc_frame.unk_1() {
         0x43 => {
             if role_diff
-                && platform::read_u8(out + 4) != 0
+                && bte_rfc_frame.unk_4() != 0
                 && length == 0
                 && dlci_ok
                 && rfc_check_fcs(3, start, fcs as u32) != 0
@@ -43778,7 +43764,7 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
         }
         0x2F => {
             if role_diff
-                && platform::read_u8(out + 4) != 0
+                && bte_rfc_frame.unk_4() != 0
                 && length == 0
                 && dlci_ok
                 && rfc_check_fcs(3, start, fcs as u32) != 0
@@ -43825,7 +43811,7 @@ pub unsafe fn rfc_parse_data(mcb: usize, out: usize, packet: usize) -> u32 {
         }
         0x63 => {
             if role_same
-                && platform::read_u8(out + 4) != 0
+                && bte_rfc_frame.unk_4() != 0
                 && length == 0
                 && dlci_ok
                 && rfc_check_fcs(3, start, fcs as u32) != 0
@@ -43860,9 +43846,9 @@ unsafe fn sdp_copy_blob(record: usize, attribute: u32, out: usize, offset: usize
         return;
     }
 
-    let declared = platform::read_u32(entry);
+    let declared = BteSdpAttr::at(entry).unk_0();
     let len = if declared < 0x50 { declared } else { 0x50 };
-    let src = platform::read_u32(entry + 4) as usize;
+    let src = BteSdpAttr::at(entry).unk_4() as usize;
 
     let mut index = 0u32;
     while index < len {
@@ -43903,6 +43889,7 @@ unsafe fn sdp_copy_blob(record: usize, attribute: u32, out: usize, offset: usize
 /// high - every attribute id, slot and length cap is literal; only the copy
 /// unrolling is rewritten as a loop.
 pub unsafe fn sdp_get_local_di_record(out: usize, cursor: usize) -> u32 {
+    let bte_sdp_di_record = BteSdpDiRecord::at(out);
     if platform::read_u32(cursor) == 0 {
         platform::write_u32(cursor, platform::read_u32(SDP_RECORD_LAST));
     }
@@ -43917,53 +43904,38 @@ pub unsafe fn sdp_get_local_di_record(out: usize, cursor: usize) -> u32 {
 
     let entry = sdp_db_find_attr_in_rec(record, 0x200, 0x200);
     if entry != 0 {
-        let src = platform::read_u32(entry + 4) as usize;
-        platform::write_u16(
-            out,
-            (platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16,
-        );
+        let src = BteSdpAttr::at(entry).unk_4() as usize;
+        bte_sdp_di_record.set_unk_0((platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16);
     }
 
     let entry = sdp_db_find_attr_in_rec(record, 0x201, 0x201);
     if entry != 0 {
-        let src = platform::read_u32(entry + 4) as usize;
-        platform::write_u16(
-            out + 2,
-            (platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16,
-        );
+        let src = BteSdpAttr::at(entry).unk_4() as usize;
+        bte_sdp_di_record.set_unk_2((platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16);
     }
 
     let entry = sdp_db_find_attr_in_rec(record, 0x202, 0x202);
     if entry != 0 {
-        let src = platform::read_u32(entry + 4) as usize;
-        platform::write_u16(
-            out + 6,
-            (platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16,
-        );
+        let src = BteSdpAttr::at(entry).unk_4() as usize;
+        bte_sdp_di_record.set_unk_6((platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16);
     }
 
     let entry = sdp_db_find_attr_in_rec(record, 0x203, 0x203);
     if entry != 0 {
-        let src = platform::read_u32(entry + 4) as usize;
-        platform::write_u16(
-            out + 8,
-            (platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16,
-        );
+        let src = BteSdpAttr::at(entry).unk_4() as usize;
+        bte_sdp_di_record.set_unk_8((platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16);
     }
 
     let entry = sdp_db_find_attr_in_rec(record, 0x205, 0x205);
     if entry != 0 {
-        let src = platform::read_u32(entry + 4) as usize;
-        platform::write_u16(
-            out + 4,
-            (platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16,
-        );
+        let src = BteSdpAttr::at(entry).unk_4() as usize;
+        bte_sdp_di_record.set_unk_4((platform::read_u8(src) as u16) << 8 | platform::read_u8(src + 1) as u16);
     }
 
     let entry = sdp_db_find_attr_in_rec(record, 0x204, 0x204);
     if entry != 0 {
-        let src = platform::read_u32(entry + 4) as usize;
-        platform::write_u8(out + 0x0A, platform::read_u8(src));
+        let src = BteSdpAttr::at(entry).unk_4() as usize;
+        bte_sdp_di_record.set_unk_a(platform::read_u8(src));
     }
 
     sdp_copy_blob(record, 0x0B, out, 0x0B);
@@ -44090,10 +44062,10 @@ unsafe fn sdp_copy_bytes(dst: usize, src: usize, count: u32) {
 unsafe fn sdp_store_integer(node: usize, payload: usize, length: u32) {
     match length {
         0 => {}
-        1 => platform::write_u8(node + 8, platform::read_u8(payload)),
-        2 => platform::write_u16(node + 8, sdp_read_be16(payload)),
-        4 => platform::write_u32(node + 8, sdp_read_be32(payload)),
-        _ => sdp_copy_bytes(node + 8, payload, length),
+        1 => platform::write_u8(node + BteSdpDiscAttr::OFFSET_UNK_8, platform::read_u8(payload)),
+        2 => platform::write_u16(node + BteSdpDiscAttr::OFFSET_UNK_8, sdp_read_be16(payload)),
+        4 => BteSdpDiscAttr::at(node).set_unk_8(sdp_read_be32(payload)),
+        _ => sdp_copy_bytes(node + BteSdpDiscAttr::OFFSET_UNK_8, payload, length),
     }
 }
 
@@ -44141,7 +44113,7 @@ pub unsafe fn sdp_delete_attribute(handle: u32, attribute: u32) -> u32 {
 
     while index < record_count {
         let record = SDP_RECORD_TABLE + index as usize * SDP_RECORD_LEN;
-        if platform::read_u32(record) != handle {
+        if BteSdpRecord::at(record).unk_0() != handle {
             index += 1;
             continue;
         }
@@ -44150,13 +44122,13 @@ pub unsafe fn sdp_delete_attribute(handle: u32, attribute: u32) -> u32 {
             platform::call4(LOG_3, 0x000A_0002, S_SDP_DELETING_ATTRIBUTE, attribute, handle);
         }
 
-        let count = platform::read_u16(record + SDP_RECORD_ATTR_COUNT) as usize;
+        let count = BteSdpRecord::at(record).record_attr_count() as usize;
         let mut slot = 0usize;
         while slot < count {
             let entry = record + SDP_RECORD_FIRST_ATTR + slot * SDP_RECORD_ATTR_STRIDE;
-            if platform::read_u16(entry + 8) as u32 == attribute {
-                let length = platform::read_u32(entry) as usize;
-                let value = platform::read_u32(entry + 4) as usize;
+            if BteSdpAttr::at(entry).unk_8() as u32 == attribute {
+                let length = BteSdpAttr::at(entry).unk_0() as usize;
+                let value = BteSdpAttr::at(entry).unk_4() as usize;
 
                 // observed: every value above the removed one moves down.
                 if length != 0 {
@@ -44179,18 +44151,18 @@ pub unsafe fn sdp_delete_attribute(handle: u32, attribute: u32) -> u32 {
                 while move_slot + 1 < count {
                     let dst = record + SDP_RECORD_FIRST_ATTR + move_slot * SDP_RECORD_ATTR_STRIDE;
                     let src = dst + SDP_RECORD_ATTR_STRIDE;
-                    platform::write_u32(dst, platform::read_u32(src));
-                    platform::write_u32(dst + 4, platform::read_u32(src + 4));
-                    platform::write_u32(dst + 8, platform::read_u32(src + 8));
+                    BteSdpAttr::at(dst).set_unk_0(BteSdpAttr::at(src).unk_0());
+                    BteSdpAttr::at(dst).set_unk_4(BteSdpAttr::at(src).unk_4());
+                    platform::write_u32(dst + BteSdpAttr::OFFSET_UNK_8, platform::read_u32(src + BteSdpAttr::OFFSET_UNK_8));
                     move_slot += 1;
                 }
-                platform::write_u16(record + SDP_RECORD_ATTR_COUNT, (count - 1) as u16);
+                BteSdpRecord::at(record).set_record_attr_count((count - 1) as u16);
 
                 if length != 0 {
                     // observed: `(used - (src - area)) & 0xffff`, i.e. the bytes
                     // left in the value area behind the removed value.
                     let area = record + SDP_RECORD_VALUE_AREA;
-                    let used = platform::read_u32(record + SDP_RECORD_VALUE_USED);
+                    let used = BteSdpRecord::at(record).record_value_used();
                     let tail = (value + length).wrapping_sub(area) as u32;
                     let copy_len = used.wrapping_sub(tail) as u16 as u32;
                     if copy_len != 0 {
@@ -44201,10 +44173,7 @@ pub unsafe fn sdp_delete_attribute(handle: u32, attribute: u32) -> u32 {
                             copy_len,
                         );
                     }
-                    platform::write_u32(
-                        record + SDP_RECORD_VALUE_USED,
-                        used.wrapping_sub(length as u32),
-                    );
+                    BteSdpRecord::at(record).set_record_value_used(used.wrapping_sub(length as u32));
                 }
 
                 return 1;
@@ -44275,6 +44244,8 @@ pub unsafe fn add_attr(
     parent: usize,
     depth: u32,
 ) -> usize {
+    let bte_sdp_disc_db = BteSdpDiscDb::at(database);
+    let bte_sdp_disc_attr = BteSdpDiscAttr::at(parent);
     let header = platform::read_u8(value);
     let mut payload_len = crate::platform::GuestLocal::<u32>::new( 0);
     let payload = sdpu_get_len_from_type(value + 1, header as u32, (payload_len.as_mut_ptr() as *mut u32) as usize) as usize;
@@ -44287,14 +44258,14 @@ pub unsafe fn add_attr(
     }
     node_size = (node_size + 3) & !3;
 
-    if platform::read_u32(database + 4) < node_size {
+    if bte_sdp_disc_db.unk_4() < node_size {
         return 0;
     }
 
-    let node = platform::read_u32(database + 0x68) as usize;
-    platform::write_u32(node, 0);
-    platform::write_u16(node + 4, tag as u16);
-    platform::write_u16(node + 6, (*payload_len | (kind << 12)) as u16);
+    let node = bte_sdp_disc_db.unk_68() as usize;
+    BteSdpDiscAttr::at(node).set_unk_0(0);
+    BteSdpDiscAttr::at(node).set_unk_4(tag as u16);
+    BteSdpDiscAttr::at(node).set_unk_6((*payload_len | (kind << 12)) as u16);
 
     let value_end = payload + *payload_len as usize;
     let mut result = 0usize;
@@ -44315,11 +44286,8 @@ pub unsafe fn add_attr(
                 // observed: the "value 4" form is a nested element: the 0x0C
                 // header is charged here and the child starts two bytes in.
                 advance = 0;
-                platform::write_u32(
-                    database + 0x68,
-                    (platform::read_u32(database + 0x68)).wrapping_add(0x0C),
-                );
-                platform::write_u32(database + 4, platform::read_u32(database + 4) - 0x0C);
+                bte_sdp_disc_db.set_unk_68((bte_sdp_disc_db.unk_68()).wrapping_add(0x0C));
+                bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4() - 0x0C);
                 result = payload + 4;
                 if (depth & 0x7F) > SDP_MAX_DEPTH {
                     if platform::read_u8(SDP_TRACE_LEVEL) != 0 {
@@ -44346,30 +44314,30 @@ pub unsafe fn add_attr(
         3 => {
             if *payload_len == 4 {
                 let short = sdp_read_be32(payload);
-                platform::write_u32(node + 8, short);
+                BteSdpDiscAttr::at(node).set_unk_8(short);
                 if short < 0x1_0000 {
-                    platform::write_u16(node + 6, (kind << 12) as u16 | 2);
-                    platform::write_u16(node + 8, short as u16);
+                    BteSdpDiscAttr::at(node).set_unk_6((kind << 12) as u16 | 2);
+                    platform::write_u16(node + BteSdpDiscAttr::OFFSET_UNK_8, short as u16);
                 }
             } else if *payload_len == 2 {
-                platform::write_u16(node + 8, sdp_read_be16(payload));
+                platform::write_u16(node + BteSdpDiscAttr::OFFSET_UNK_8, sdp_read_be16(payload));
             } else if *payload_len == 0x10 {
                 if sdpu_is_base_uuid(payload) == 0 {
-                    sdp_copy_bytes(node + 8, payload, 0x10);
+                    sdp_copy_bytes(node + BteSdpDiscAttr::OFFSET_UNK_8, payload, 0x10);
                 } else if platform::read_u8(payload) == 0
                     && platform::read_u8(payload + 1) == 0
                 {
-                    let at = node + 6;
+                    let at = node + BteSdpDiscAttr::OFFSET_UNK_6;
                     let old = platform::read_u16(at);
                     // observed: the mask is the 32-bit `& 0xFFFF0000`, so the
                     // halfword's type nibble is cleared, not preserved.
                     platform::write_u16(at, (old as u32 & 0xFFFF_0000) as u16 | 2);
-                    platform::write_u16(node + 8, sdp_read_be16(payload + 2));
+                    platform::write_u16(node + BteSdpDiscAttr::OFFSET_UNK_8, sdp_read_be16(payload + 2));
                 } else {
-                    let at = node + 6;
+                    let at = node + BteSdpDiscAttr::OFFSET_UNK_6;
                     let old = platform::read_u16(at);
                     platform::write_u16(at, (old as u32 & 0xFFFF_0000) as u16 | 4);
-                    platform::write_u32(node + 8, sdp_read_be32(payload));
+                    BteSdpDiscAttr::at(node).set_unk_8(sdp_read_be32(payload));
                 }
             } else {
                 if platform::read_u8(SDP_TRACE_LEVEL) > 1 {
@@ -44386,7 +44354,7 @@ pub unsafe fn add_attr(
         }
         // text (0x20) and URL (0x40)
         4 | 8 => {
-            sdp_copy_bytes(node + 8, payload, *payload_len);
+            sdp_copy_bytes(node + BteSdpDiscAttr::OFFSET_UNK_8, payload, *payload_len);
             result = payload + *payload_len as usize;
         }
         // boolean
@@ -44402,17 +44370,14 @@ pub unsafe fn add_attr(
                 }
                 return payload + *payload_len as usize;
             }
-            platform::write_u8(node + 8, platform::read_u8(payload));
+            platform::write_u8(node + BteSdpDiscAttr::OFFSET_UNK_8, platform::read_u8(payload));
             result = payload + 1;
         }
         // sequences of type 6 and 7
         6 | 7 => {
             advance = 0;
-            platform::write_u32(
-                database + 0x68,
-                (platform::read_u32(database + 0x68)).wrapping_add(0x0C),
-            );
-            platform::write_u32(database + 4, platform::read_u32(database + 4) - 0x0C);
+            bte_sdp_disc_db.set_unk_68((bte_sdp_disc_db.unk_68()).wrapping_add(0x0C));
+            bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4() - 0x0C);
             if (depth & 0x7F) >= 5 {
                 // observed: the too-deep path returns the payload end and never
                 // links the node, even when tracing is off.
@@ -44439,11 +44404,8 @@ pub unsafe fn add_attr(
         _ => {}
     }
 
-    platform::write_u32(
-        database + 0x68,
-        (platform::read_u32(database + 0x68)).wrapping_add(advance),
-    );
-    platform::write_u32(database + 4, platform::read_u32(database + 4) - advance);
+    bte_sdp_disc_db.set_unk_68((bte_sdp_disc_db.unk_68()).wrapping_add(advance));
+    bte_sdp_disc_db.set_unk_4(bte_sdp_disc_db.unk_4() - advance);
 
     if parent == 0 {
         let mut link = platform::read_u32(record) as usize;
@@ -44460,9 +44422,9 @@ pub unsafe fn add_attr(
             platform::write_u32(link, node as u32);
         }
     } else {
-        let mut link = platform::read_u32(parent + 8) as usize;
+        let mut link = bte_sdp_disc_attr.unk_8() as usize;
         if link == 0 {
-            platform::write_u32(parent + 8, node as u32);
+            bte_sdp_disc_attr.set_unk_8(node as u32);
         } else {
             loop {
                 let next = platform::read_u32(link) as usize;
@@ -44521,6 +44483,7 @@ pub unsafe fn add_attr(
 /// `r3`/`r4` into its fake result, so `ccb` and `transaction` are recovered
 /// from use (the same convention as `nw4r_ut_char_writer_enable_linear_filter`).
 pub unsafe fn process_service_search(ccb: usize, transaction: u16, request_size: u32, request: usize) {
+    let bte_sdp_ccb = BteSdpCcb::at(ccb);
     let mut pattern = crate::platform::GuestLocal::new( [0u16; 146]);
 
     let cursor = sdpu_extract_uid_seq(request, request_size, pattern.as_mut_ptr() as usize) as usize;
@@ -44551,7 +44514,7 @@ pub unsafe fn process_service_search(ccb: usize, transaction: u16, request_size:
     if platform::read_u8(cursor + 2) != 0 {
         if platform::read_u8(cursor + 2) != 2
             || sdp_read_be16(cursor + 3) as u32
-                != platform::read_u16(ccb + SDP_CCB_CONTINUATION) as u32
+                != bte_sdp_ccb.ccb_continuation() as u32
         {
             platform::in_frame(0x8022_36B4, || sdpu_build_n_send_error(ccb, transaction, 5, 0));
             return;
@@ -44561,7 +44524,7 @@ pub unsafe fn process_service_search(ccb: usize, transaction: u16, request_size:
     }
 
     // observed: `(MTU - 12) / 4` records fit in one PDU.
-    let space = platform::read_u16(ccb + SDP_CCB_MTU) as i32 - 0x0C;
+    let space = bte_sdp_ccb.ccb_mtu() as i32 - 0x0C;
     let mut slots = space >> 2;
     if space < 0 && (space & 3) != 0 {
         slots += 1;
@@ -44585,16 +44548,16 @@ pub unsafe fn process_service_search(ccb: usize, transaction: u16, request_size:
         return;
     }
 
-    platform::write_u16(packet + 4, 9);
-    platform::write_u8(packet + 0x11, 3);
-    platform::write_u8(packet + 0x12, (transaction >> 8) as u8);
-    platform::write_u8(packet + 0x13, transaction as u8);
-    platform::write_u8(packet + 0x16, (found >> 8) as u8);
-    platform::write_u8(packet + 0x17, found as u8);
-    platform::write_u8(packet + 0x18, (count >> 8) as u8);
-    platform::write_u8(packet + 0x19, count as u8);
+    platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, 9);
+    BteBtHdr::at(packet).set_unk_11(3);
+    BteBtHdr::at(packet).set_unk_12((transaction >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_13(transaction as u8);
+    BteBtHdr::at(packet).set_unk_16((found >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_17(found as u8);
+    BteBtHdr::at(packet).set_unk_18((count >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_19(count as u8);
 
-    let mut out = packet + 0x1A;
+    let mut out = packet + BteBtHdr::OFFSET_UNK_1A;
     let last = start + count;
     let mut index = start;
     while index < last {
@@ -44609,7 +44572,7 @@ pub unsafe fn process_service_search(ccb: usize, transaction: u16, request_size:
 
     if more {
         platform::write_u8(out, 2);
-        let next = platform::read_u16(ccb + SDP_CCB_CONTINUATION);
+        let next = bte_sdp_ccb.ccb_continuation();
         platform::write_u8(out + 1, (next >> 8) as u8);
         platform::write_u8(out + 2, next as u8);
         out += 3;
@@ -44619,13 +44582,13 @@ pub unsafe fn process_service_search(ccb: usize, transaction: u16, request_size:
     }
 
     // observed: `parameter length = cursor - 2 - (packet + 0x14)`.
-    let body_len = out - 2 - (packet + 0x14);
-    platform::write_u8(packet + 0x14, (body_len >> 8) as u8);
-    platform::write_u8(packet + 0x15, body_len as u8);
-    platform::write_u16(packet + 2, (out - (packet + 0x11)) as u16);
+    let body_len = out - 2 - (packet + BteBtHdr::OFFSET_UNK_14);
+    BteBtHdr::at(packet).set_unk_14((body_len >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_15(body_len as u8);
+    BteBtHdr::at(packet).set_unk_2((out - (packet + BteBtHdr::OFFSET_UNK_11)) as u16);
     platform::call2(
         L2CAP_DATA_WRITE,
-        platform::read_u16(ccb + SDP_CCB_CID) as u32,
+        bte_sdp_ccb.ccb_cid() as u32,
         packet as u32,
     );
 }
@@ -44675,6 +44638,7 @@ pub unsafe fn process_service_attr_req(
     request: usize,
     request_end: usize,
 ) {
+    let bte_sdp_ccb = BteSdpCcb::at(ccb);
     if request_end < request + 4 {
         platform::in_frame(0x8022_36B4, || sdpu_build_n_send_error(ccb, transaction, 2, 0));
         return;
@@ -44682,7 +44646,7 @@ pub unsafe fn process_service_attr_req(
 
     let handle = sdp_read_be32(request);
     let mut max = sdp_read_be16(request + 4) as u32;
-    let space = platform::read_u16(ccb + SDP_CCB_MTU) as i32 - 10;
+    let space = bte_sdp_ccb.ccb_mtu() as i32 - 10;
     if space < max as i32 {
         max = space as u32 & 0xFFFF;
     }
@@ -44703,7 +44667,7 @@ pub unsafe fn process_service_attr_req(
     if platform::read_u8(cursor) != 0 {
         if platform::read_u8(cursor) != 2
             || sdp_read_be16(cursor + 1) as u32
-                != platform::read_u16(ccb + SDP_CCB_CONTINUATION) as u32
+                != bte_sdp_ccb.ccb_continuation() as u32
         {
             platform::in_frame(0x8022_36B4, || sdpu_build_n_send_error(ccb, transaction, 5, 0));
             return;
@@ -44711,7 +44675,7 @@ pub unsafe fn process_service_attr_req(
     } else {
         // observed: build the attribute list at `ccb + 0x29`.
         let mut out = ccb + 0x29;
-        platform::write_u16(ccb + SDP_CCB_CONTINUATION, 0);
+        bte_sdp_ccb.set_ccb_continuation(0);
         let mut slot = 0u32;
         while slot < ids[0] as u32 {
             let lo = ids[1 + slot as usize * 2];
@@ -44719,13 +44683,13 @@ pub unsafe fn process_service_attr_req(
             let entry = sdp_db_find_attr_in_rec(record, lo as u32, hi as u32);
             if entry != 0 {
                 let used = (out - (ccb + SDP_CCB_RX_BUFFER)) as u32 & 0xFFFF;
-                if 1000u32.wrapping_sub(used).wrapping_sub(6) < platform::read_u32(entry) {
+                if 1000u32.wrapping_sub(used).wrapping_sub(6) < BteSdpAttr::at(entry).unk_0() {
                     break;
                 }
                 out = sdpu_build_attrib_entry(out, entry);
                 if lo != hi {
                     ids[1 + slot as usize * 2] =
-                        platform::read_u16(entry + 8).wrapping_add(1);
+                        BteSdpAttr::at(entry).unk_8().wrapping_add(1);
                     continue;
                 }
             }
@@ -44733,16 +44697,16 @@ pub unsafe fn process_service_attr_req(
         }
 
         let written = out - (ccb + SDP_CCB_RX_BUFFER);
-        platform::write_u16(ccb + SDP_CCB_RX_LEN, written as u16);
+        bte_sdp_ccb.set_ccb_rx_len(written as u16);
         if written < 0x100 {
-            platform::write_u16(ccb + SDP_CCB_CONTINUATION, 1);
-            platform::write_u8(ccb + 0x27, 0x35);
-            platform::write_u8(ccb + 0x28, written.wrapping_sub(3) as u8);
-            platform::write_u16(ccb + SDP_CCB_RX_LEN, written.wrapping_sub(1) as u16);
+            bte_sdp_ccb.set_ccb_continuation(1);
+            bte_sdp_ccb.set_unk_27(0x35);
+            bte_sdp_ccb.set_unk_28(written.wrapping_sub(3) as u8);
+            bte_sdp_ccb.set_ccb_rx_len(written.wrapping_sub(1) as u16);
         } else {
-            platform::write_u8(ccb + 0x26, 0x36);
-            platform::write_u8(ccb + 0x27, (written.wrapping_sub(3) >> 8) as u8);
-            platform::write_u8(ccb + 0x28, written.wrapping_sub(3) as u8);
+            bte_sdp_ccb.set_ccb_rx_buffer(0x36);
+            bte_sdp_ccb.set_unk_27((written.wrapping_sub(3) >> 8) as u8);
+            bte_sdp_ccb.set_unk_28(written.wrapping_sub(3) as u8);
         }
     }
 
@@ -44754,29 +44718,29 @@ pub unsafe fn process_service_attr_req(
         return;
     }
 
-    platform::write_u16(packet + 4, 9);
-    platform::write_u8(packet + 0x11, 5);
-    platform::write_u8(packet + 0x12, (transaction >> 8) as u8);
-    platform::write_u8(packet + 0x13, transaction as u8);
+    platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, 9);
+    BteBtHdr::at(packet).set_unk_11(5);
+    BteBtHdr::at(packet).set_unk_12((transaction >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_13(transaction as u8);
 
-    let remaining = platform::read_u16(ccb + SDP_CCB_RX_LEN) as u32;
+    let remaining = bte_sdp_ccb.ccb_rx_len() as u32;
     if remaining <= max {
         max = remaining;
     }
-    platform::write_u8(packet + 0x16, (max >> 8) as u8);
-    platform::write_u8(packet + 0x17, max as u8);
+    BteBtHdr::at(packet).set_unk_16((max >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_17(max as u8);
 
-    let offset = platform::read_u16(ccb + SDP_CCB_CONTINUATION) as usize;
+    let offset = bte_sdp_ccb.ccb_continuation() as usize;
     platform::call3(
         MEMCPY,
-        (packet + 0x18) as u32,
+        (packet + BteBtHdr::OFFSET_UNK_18) as u32,
         (ccb + SDP_CCB_RX_BUFFER + offset) as u32,
         max,
     );
 
-    let mut out = packet + 0x18 + max as usize;
+    let mut out = packet + BteBtHdr::OFFSET_UNK_18 + max as usize;
     let left = remaining.wrapping_sub(max);
-    platform::write_u16(ccb + SDP_CCB_RX_LEN, left as u16);
+    bte_sdp_ccb.set_ccb_rx_len(left as u16);
     let at = ccb + SDP_CCB_CONTINUATION;
     platform::write_u16(at, platform::read_u16(at).wrapping_add(max as u16));
     if left == 0 {
@@ -44790,13 +44754,13 @@ pub unsafe fn process_service_attr_req(
         out += 3;
     }
 
-    let body_len = out - 2 - (packet + 0x14);
-    platform::write_u8(packet + 0x14, (body_len >> 8) as u8);
-    platform::write_u8(packet + 0x15, body_len as u8);
-    platform::write_u16(packet + 2, (out - (packet + 0x11)) as u16);
+    let body_len = out - 2 - (packet + BteBtHdr::OFFSET_UNK_14);
+    BteBtHdr::at(packet).set_unk_14((body_len >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_15(body_len as u8);
+    BteBtHdr::at(packet).set_unk_2((out - (packet + BteBtHdr::OFFSET_UNK_11)) as u16);
     platform::call2(
         L2CAP_DATA_WRITE,
-        platform::read_u16(ccb + SDP_CCB_CID) as u32,
+        bte_sdp_ccb.ccb_cid() as u32,
         packet as u32,
     );
 }
@@ -44914,27 +44878,27 @@ pub unsafe fn nw4r_ut_tag_processor_base_char_process(_unused: u32, kind: i32, c
         10 => {
             let object = platform::read_u32(context) as usize;
             let offset = platform::read_f32(context + 8);
-            let y = platform::read_f32(object + 0x30);
+            let y = SdkTextWriterBase::at(object).unk_30();
             let step = platform::in_frame(0x8022_DF30, || nw4r_ut_text_writer_base_char_get_line_height(object));
-            platform::write_f32(object + 0x2C, offset);
-            platform::write_f32(object + 0x30, (y as f64 + step) as f32);
+            SdkTextWriterBase::at(object).set_unk_2c(offset);
+            SdkTextWriterBase::at(object).set_unk_30((y as f64 + step) as f32);
             3
         }
         9 => {
             let object = platform::read_u32(context) as usize;
-            let count = platform::read_u32(object + 0x58) as i32;
+            let count = SdkTextWriterBase::at(object).unk_58() as i32;
             if count > 0 {
-                let step = if platform::read_u8(object + 0x43) == 0 {
+                let step = if SdkTextWriterBase::at(object).unk_43() == 0 {
                     platform::in_frame(0x8022_D440, || nw4r_ut_char_writer_get_font_width(object)) as f32
                 } else {
-                    platform::read_f32(object + 0x44)
+                    SdkTextWriterBase::at(object).unk_44()
                 };
                 let unit = count as f32 * step;
                 let offset = platform::read_f32(context + 8);
-                let current = platform::read_f32(object + 0x2C);
+                let current = SdkTextWriterBase::at(object).unk_2c();
                 let steps = (current - offset) / unit;
                 let next = (steps as i32 as u32).wrapping_add(1) as f32;
-                platform::write_f32(object + 0x2C, offset + unit * next);
+                SdkTextWriterBase::at(object).set_unk_2c(offset + unit * next);
             }
             1
         }
@@ -44976,27 +44940,27 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_process(_unused: u32, kind: i32
         10 => {
             let object = platform::read_u32(context) as usize;
             let offset = platform::read_f32(context + 8);
-            let y = platform::read_f32(object + 0x30);
+            let y = SdkTextWriterBase::at(object).unk_30();
             let step = call_f64_1(0x8023_08D0, object as u32);
-            platform::write_f32(object + 0x2C, offset);
-            platform::write_f32(object + 0x30, (y as f64 + step) as f32);
+            SdkTextWriterBase::at(object).set_unk_2c(offset);
+            SdkTextWriterBase::at(object).set_unk_30((y as f64 + step) as f32);
             3
         }
         9 => {
             let object = platform::read_u32(context) as usize;
-            let count = platform::read_u32(object + 0x58) as i32;
+            let count = SdkTextWriterBase::at(object).unk_58() as i32;
             if count > 0 {
-                let step = if platform::read_u8(object + 0x43) == 0 {
+                let step = if SdkTextWriterBase::at(object).unk_43() == 0 {
                     platform::in_frame(0x8022_D440, || nw4r_ut_char_writer_get_font_width(object)) as f32
                 } else {
-                    platform::read_f32(object + 0x44)
+                    SdkTextWriterBase::at(object).unk_44()
                 };
                 let unit = count as f32 * step;
                 let offset = platform::read_f32(context + 8);
-                let current = platform::read_f32(object + 0x2C);
+                let current = SdkTextWriterBase::at(object).unk_2c();
                 let steps = (current - offset) / unit;
                 let next = (steps as i32 as u32).wrapping_add(1) as f32;
-                platform::write_f32(object + 0x2C, offset + unit * next);
+                SdkTextWriterBase::at(object).set_unk_2c(offset + unit * next);
             }
             1
         }
@@ -45054,10 +45018,10 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_process(_unused: u32, kind: i32
 pub unsafe fn fn_802296d0(_unused: u32, context: usize) {
     let object = platform::read_u32(context) as usize;
     let offset = platform::read_f32(context + 8);
-    let y = platform::read_f32(object + 0x30);
+    let y = SdkTextWriterBase::at(object).unk_30();
     let step = platform::in_frame(0x8022_DF30, || nw4r_ut_text_writer_base_char_get_line_height(object));
-    platform::write_f32(object + 0x2C, offset);
-    platform::write_f32(object + 0x30, (y as f64 + step) as f32);
+    SdkTextWriterBase::at(object).set_unk_2c(offset);
+    SdkTextWriterBase::at(object).set_unk_30((y as f64 + step) as f32);
 }
 
 /// Latches the cursor offset and advances a palette object's level, stream
@@ -45100,10 +45064,10 @@ pub unsafe fn fn_802296d0(_unused: u32, context: usize) {
 pub unsafe fn fn_80229b80(_unused: u32, context: usize) {
     let object = platform::read_u32(context) as usize;
     let offset = platform::read_f32(context + 8);
-    let y = platform::read_f32(object + 0x30);
+    let y = SdkTextWriterBase::at(object).unk_30();
     let step = call_f64_1(0x8023_08D0, object as u32);
-    platform::write_f32(object + 0x2C, offset);
-    platform::write_f32(object + 0x30, (y as f64 + step) as f32);
+    SdkTextWriterBase::at(object).set_unk_2c(offset);
+    SdkTextWriterBase::at(object).set_unk_30((y as f64 + step) as f32);
 }
 
 /// Reports the cursor rectangle of a palette object for event kinds `9`/`10`.
@@ -45147,18 +45111,18 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_calc_rect(_unused: u32, out: us
 
     if kind == 10 {
         let first = platform::read_u32(context) as usize;
-        platform::write_f32(out + 8, platform::read_f32(first + 0x2C));
-        platform::write_f32(out + 4, platform::read_f32(first + 0x30));
+        platform::write_f32(out + 8, SdkTextWriterBase::at(first).unk_2c());
+        platform::write_f32(out + 4, SdkTextWriterBase::at(first).unk_30());
 
         let object = platform::read_u32(context) as usize;
-        let y = platform::read_f32(object + 0x30);
+        let y = SdkTextWriterBase::at(object).unk_30();
         let step = call_f64_1(0x8023_08D0, object as u32);
         let offset = platform::read_f32(context + 8);
-        platform::write_f32(object + 0x2C, offset);
-        platform::write_f32(object + 0x30, (y as f64 + step) as f32);
+        SdkTextWriterBase::at(object).set_unk_2c(offset);
+        SdkTextWriterBase::at(object).set_unk_30((y as f64 + step) as f32);
 
-        platform::write_f32(out, platform::read_f32(first + 0x2C));
-        let y2 = platform::read_f32(first + 0x30);
+        platform::write_f32(out, SdkTextWriterBase::at(first).unk_2c());
+        let y2 = SdkTextWriterBase::at(first).unk_30();
         let bottom = (y2 as f64 + platform::in_frame(0x8022_D4A0, || nw4r_ut_char_writer_get_font_height(first))) as f32;
 
         let old_top = platform::read_f32(out + 4);
@@ -45180,26 +45144,26 @@ pub unsafe fn nw4r_ut_tag_processor_base_wchar_t_calc_rect(_unused: u32, out: us
         status = 3;
     } else if kind == 9 {
         let first = platform::read_u32(context) as usize;
-        platform::write_f32(out, platform::read_f32(first + 0x2C));
+        platform::write_f32(out, SdkTextWriterBase::at(first).unk_2c());
 
         let object = platform::read_u32(context) as usize;
-        let count = platform::read_u32(object + 0x58) as i32;
+        let count = SdkTextWriterBase::at(object).unk_58() as i32;
         if count > 0 {
-            let step = if platform::read_u8(object + 0x43) == 0 {
+            let step = if SdkTextWriterBase::at(object).unk_43() == 0 {
                 platform::in_frame(0x8022_D440, || nw4r_ut_char_writer_get_font_width(object)) as f32
             } else {
-                platform::read_f32(object + 0x44)
+                SdkTextWriterBase::at(object).unk_44()
             };
             let unit = count as f32 * step;
             let offset = platform::read_f32(context + 8);
-            let current = platform::read_f32(object + 0x2C);
+            let current = SdkTextWriterBase::at(object).unk_2c();
             let steps = (current - offset) / unit;
             let next = (steps as i32 as u32).wrapping_add(1) as f32;
-            platform::write_f32(object + 0x2C, offset + unit * next);
+            SdkTextWriterBase::at(object).set_unk_2c(offset + unit * next);
         }
 
-        platform::write_f32(out + 8, platform::read_f32(first + 0x2C));
-        platform::write_f32(out + 4, platform::read_f32(first + 0x30));
+        platform::write_f32(out + 8, SdkTextWriterBase::at(first).unk_2c());
+        platform::write_f32(out + 4, SdkTextWriterBase::at(first).unk_30());
 
         let left = platform::read_f32(out);
         let y0 = platform::read_f32(out + 4);
@@ -45341,11 +45305,12 @@ unsafe fn gx_default_state(extra_layers: bool) {
 /// GX call roles are `// inferred:` from their argument shapes, exactly as the
 /// wave-97 `0x8022DAF0` body documented the same block.
 pub unsafe fn nw4r_ut_char_writer_setup_gx(object: usize) {
+    let sdk_char_writer = SdkCharWriter::at(object);
     platform::write_u32(GX_STATE_DIRTY, 0xFF);
     platform::write_u32(GX_STATE_KEY_A, 0);
 
-    if platform::read_u32(object) == 0 && platform::read_u32(object + 4) == 0xFFFF_FFFF {
-        let inner = platform::read_u32(object + 0x48) as usize;
+    if sdk_char_writer.unk_0() == 0 && sdk_char_writer.unk_4() == 0xFFFF_FFFF {
+        let inner = sdk_char_writer.unk_48() as usize;
         let mut extra = false;
         if inner != 0 {
             let table = platform::read_u32(inner) as usize;
@@ -45355,7 +45320,7 @@ pub unsafe fn nw4r_ut_char_writer_setup_gx(object: usize) {
         }
         gx_default_state(extra);
     } else {
-        platform::in_frame(0x8022_DAF0, || nw4r_ut_char_writer_setup_gx_with_color_mapping(object, object + 4));
+        platform::in_frame(0x8022_DAF0, || nw4r_ut_char_writer_setup_gx_with_color_mapping(object, object + SdkCharWriter::OFFSET_UNK_4));
     }
 }
 
@@ -45390,16 +45355,17 @@ pub unsafe fn nw4r_ut_char_writer_setup_gx(object: usize) {
 /// from the sibling getters, and the `unaff_GQR0` fragments are the compiler's
 /// paired-single conversions.
 pub unsafe fn nw4r_ut_char_writer_set_font_size_8022d2f0(horizontal: f64, vertical: f64, object: usize) {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_char_writer = SdkCharWriter::at(object);
+    let inner = sdk_char_writer.unk_48() as usize;
     let table = platform::read_u32(inner) as usize;
     // observed 0x8022D334 / 0x8022D368 `xoris r0,r3,0x8000` against
     // 0x8042E430: both counts are converted as signed words.
     let height = platform::call1(platform::read_u32(table + 0x10) as usize, inner as u32);
-    platform::write_f32(object + 0x28, (vertical / (height as i32 as f32) as f64) as f32);
+    sdk_char_writer.set_unk_28((vertical / (height as i32 as f32) as f64) as f32);
 
     let table = platform::read_u32(inner) as usize;
     let width = platform::call1(platform::read_u32(table + 0x0C) as usize, inner as u32);
-    platform::write_f32(object + 0x24, (horizontal / (width as i32 as f32) as f64) as f32);
+    sdk_char_writer.set_unk_24((horizontal / (width as i32 as f32) as f64) as f32);
 }
 
 /// Sets both scale fields from one caller value.
@@ -45428,14 +45394,15 @@ pub unsafe fn nw4r_ut_char_writer_set_font_size_8022d2f0(horizontal: f64, vertic
 /// medium - one division and two identical stores are literal; the slot role is
 /// the same height count as [`nw4r_ut_char_writer_set_font_size_8022d2f0`].
 pub unsafe fn nw4r_ut_char_writer_set_font_size_8022d3c0(value: f64, object: usize) {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_char_writer = SdkCharWriter::at(object);
+    let inner = sdk_char_writer.unk_48() as usize;
     let table = platform::read_u32(inner) as usize;
     // observed 0x8022D3F4 `xoris r3,r3,0x8000` against 0x8042E430: the count is
     // a signed word.
     let height = platform::call1(platform::read_u32(table + 0x10) as usize, inner as u32);
     let scale = (value / (height as i32 as f32) as f64) as f32;
-    platform::write_f32(object + 0x24, scale);
-    platform::write_f32(object + 0x28, scale);
+    sdk_char_writer.set_unk_24(scale);
+    sdk_char_writer.set_unk_28(scale);
 }
 
 /// Advances a palette object's scroll cursor and returns the vertical step.
@@ -45476,13 +45443,14 @@ pub unsafe fn nw4r_ut_char_writer_set_font_size_8022d3c0(value: f64, object: usi
 /// inferred from the page area they size, and the `0x8022D720` call is made by
 /// address because that body's own vertex inputs are not recoverable.
 pub unsafe fn nw4r_ut_char_writer_print(object: usize, page: u32) -> f64 {
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let sdk_char_writer = SdkCharWriter::at(object);
+    let inner = sdk_char_writer.unk_48() as usize;
     let mut info = crate::platform::GuestLocal::new( [0u8; 8]);
     let table = platform::read_u32(inner) as usize;
     let slot = platform::read_u32(table + 0x50) as usize;
     platform::call3(slot, inner as u32, info.as_mut_ptr() as u32, page);
 
-    let scale = platform::read_f32(object + 0x24);
+    let scale = sdk_char_writer.unk_24();
     // observed 0x8022D648 / 0x8022D658 `extsb` on the page bytes before the
     // 0x43300000_80000000 conversion: both extents are signed.
     let high = (info[6] as i8 as f32) * scale;
@@ -45490,19 +45458,19 @@ pub unsafe fn nw4r_ut_char_writer_print(object: usize, page: u32) -> f64 {
 
     let delta;
     let advance;
-    if platform::read_u8(object + 0x43) == 0 {
+    if sdk_char_writer.unk_43() == 0 {
         delta = high as f64;
         advance = low;
     } else {
-        let limit = platform::read_f32(object + 0x44);
+        let limit = sdk_char_writer.unk_44();
         delta = limit as f64;
         advance = (limit - high) * platform::read_f32(SDA2_F32_4C48) + low;
     }
 
-    let old = platform::read_f32(object + 0x2C);
+    let old = sdk_char_writer.unk_2c();
     let x = old + advance;
-    let y = platform::read_f32(object + 0x30) as f64;
-    let z = platform::read_f32(object + 0x34) as f64;
+    let y = sdk_char_writer.unk_30() as f64;
+    let z = sdk_char_writer.unk_34() as f64;
     call_f64x3_two(
         0x8022_D720,
         x as f64,
@@ -45511,7 +45479,7 @@ pub unsafe fn nw4r_ut_char_writer_print(object: usize, page: u32) -> f64 {
         object as u32,
         info.as_mut_ptr() as usize,
     );
-    platform::write_f32(object + 0x2C, old + delta as f32);
+    sdk_char_writer.set_unk_2c(old + delta as f32);
     delta
 }
 
@@ -45742,8 +45710,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_printf(text: usize, format: u32) -> 
         0,
     );
 
-    platform::write_u32(text + 0x2C, copy[0x0B]);
-    platform::write_u32(text + 0x30, copy[0x0C]);
+    platform::write_u32(text + SdkTextWriterBase::OFFSET_UNK_2C, copy[0x0B]);
+    platform::write_u32(text + SdkTextWriterBase::OFFSET_UNK_30, copy[0x0C]);
     platform::in_frame(0x8022_C980, || nw4r_ut_char_writer_destruct(copy.as_mut_ptr() as usize, 0));
     result
 }
@@ -45790,8 +45758,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print(text: usize, buffer: u32, leng
         0,
     );
 
-    platform::write_u32(text + 0x2C, copy[0x0B]);
-    platform::write_u32(text + 0x30, copy[0x0C]);
+    platform::write_u32(text + SdkTextWriterBase::OFFSET_UNK_2C, copy[0x0B]);
+    platform::write_u32(text + SdkTextWriterBase::OFFSET_UNK_30, copy[0x0C]);
     platform::in_frame(0x8022_C980, || nw4r_ut_char_writer_destruct(copy.as_mut_ptr() as usize, 0));
     result
 }
@@ -46162,26 +46130,27 @@ pub unsafe fn bta_hh_add_device_to_list(
     log_value: u32,
     tail: u8,
 ) {
+    let bte_hh_dev_cb = BteHhDevCb::at(record);
     // observed: `if (4 < *(byte *)(unaff_r13 + -0x4ae8))`.
     if platform::read_u8(BTA_HH_LOG_LEVEL) > 4 {
         platform::call3(LOG_2, 0x0000_0504, S_HID_SUBCLASS, log_value);
     }
 
-    platform::write_u8(record + 0x16, kind);
-    platform::write_u8(record + 0x18, 1);
-    platform::write_u16(record + 0x0E, handle);
-    platform::write_u8(record + 0x13, log_value as u8);
-    platform::write_u8(record + 0x15, tail);
+    platform::write_u8(record + BteHhDevCb::OFFSET_INTR_CID, kind);
+    platform::write_u8(record + BteHhDevCb::OFFSET_UNK_18, 1);
+    platform::write_u16(record + BteHhDevCb::OFFSET_HID_DB_STATE, handle);
+    bte_hh_dev_cb.set_unk_13(log_value as u8);
+    bte_hh_dev_cb.set_unk_15(tail);
 
     if descriptor != 0 {
         // observed: `FUN_801faaf0(psVar1 + 2)` - the word, not its value.
-        platform::call1(HEAP_BLOCK_RELEASE, (record + 4) as u32);
+        platform::call1(HEAP_BLOCK_RELEASE, (record + BteHhDevCb::OFFSET_HID_DB_INDEX) as u32);
         let length = platform::read_u16(descriptor);
         if length != 0 {
             let block = platform::call1(HID_ALLOC_801F6FB0, length as u32) as usize;
-            platform::write_u32(record + 4, block as u32);
+            platform::write_u32(record + BteHhDevCb::OFFSET_HID_DB_INDEX, block as u32);
             if block != 0 {
-                platform::write_u16(record, length);
+                platform::write_u16(record + BteHhDevCb::OFFSET_IN_USE, length);
                 platform::call3(
                     MEMCPY,
                     block as u32,
@@ -46499,7 +46468,7 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
         let mut slot = BTM_INQ_DB;
         let mut scanned = 0u32;
         while scanned < BTM_INQ_DB_COUNT {
-            if platform::read_u8(slot + BTM_INQ_DB_IN_USE) != 0
+            if BteBtmInqInfo::at(slot).inq_db_in_use() != 0
                 && platform::call3(
                     COMPARE_BYTES,
                     (slot + BTM_INQ_DB_BDADDR) as u32,
@@ -46517,30 +46486,27 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
         let mut fresh = true;
         if record == 0 {
             record = platform::in_frame(0x8020_5168, || btm_inq_db_new(bd_addr.as_ptr() as u32)) as usize;
-        } else if platform::read_u32(record + 4) == platform::read_u32(BTM_INQ_COUNT_3238) {
+        } else if BteBtmInqInfo::at(record).unk_4() == platform::read_u32(BTM_INQ_COUNT_3238) {
             fresh = false;
         }
 
         if fresh {
-            platform::write_u8(record + 0x10, class[0]);
-            platform::write_u8(record + 0x11, class[1]);
-            platform::write_u8(record + 0x12, class[2]);
-            platform::write_u8(record + 0x13, sub_class);
-            platform::write_u8(record + 0x14, major);
-            platform::write_u16(
-                record + 8,
-                (range_low as u16 | ((range_high as u16) << 8)) | 0x8000,
-            );
+            BteBtmInqInfo::at(record).set_unk_10(class[0]);
+            BteBtmInqInfo::at(record).set_unk_11(class[1]);
+            BteBtmInqInfo::at(record).set_unk_12(class[2]);
+            BteBtmInqInfo::at(record).set_unk_13(sub_class);
+            BteBtmInqInfo::at(record).set_unk_14(major);
+            BteBtmInqInfo::at(record).set_unk_8((range_low as u16 | ((range_high as u16) << 8)) | 0x8000);
             if flag == 0 {
-                platform::write_u8(record + 0x15, optional);
-                platform::write_u8(record + 0x16, 0x7F);
+                BteBtmInqInfo::at(record).set_unk_15(optional);
+                BteBtmInqInfo::at(record).set_unk_16(0x7F);
             } else {
-                platform::write_u8(record + 0x15, optional);
-                platform::write_u8(record + 0x16, tail);
+                BteBtmInqInfo::at(record).set_unk_15(optional);
+                BteBtmInqInfo::at(record).set_unk_16(tail);
             }
 
-            platform::write_u32(record, call0_u32(TIMESTAMP_801F8020));
-            platform::write_u32(record + 4, platform::read_u32(BTM_INQ_COUNT_3238));
+            platform::write_u32(record + BteBtmInqInfo::OFFSET_UNK_0, call0_u32(TIMESTAMP_801F8020));
+            BteBtmInqInfo::at(record).set_unk_4(platform::read_u32(BTM_INQ_COUNT_3238));
             platform::write_u8(
                 BTM_INQ_EVENT_COUNT,
                 platform::read_u8(BTM_INQ_EVENT_COUNT).wrapping_add(1),
@@ -46553,15 +46519,15 @@ pub unsafe fn btm_process_inq_results(results: usize, flag: u32) {
                 platform::in_frame(0x8020_CCD4, || btsnd_hcic_inq_cancel());
             }
 
-            platform::write_u8(record + 0x18, 0);
+            BteBtmInqInfo::at(record).set_unk_18(0);
 
             let callback = platform::read_u32(BTM_INQ_WORD_322C);
             if callback != 0 {
-                platform::call1(callback as usize, (record + 8) as u32);
+                platform::call1(callback as usize, (record + BteBtmInqInfo::OFFSET_UNK_8) as u32);
             }
             let callback = platform::read_u32(BTM_INQ_EVICT_CB);
             if callback != 0 {
-                platform::call2(callback as usize, (record + 8) as u32, 1);
+                platform::call2(callback as usize, (record + BteBtmInqInfo::OFFSET_UNK_8) as u32, 1);
             }
         }
 
@@ -46668,6 +46634,7 @@ pub unsafe fn btm_process_remote_name(_context: u32, name: usize, length: u32, e
 /// are literal; `0x803D20D0`/`0x803D20DC` are the SCO slot flag word and the
 /// current slot index the wave-99 bodies already named.
 pub unsafe fn btm_set_power_mode(slot_hint: u32, bd_addr: usize, range: usize) -> u32 {
+    let sdk_pm_mode_range = SdkPmModeRange::at(range);
     // observed: `if (0x1ffffffff < uVar11) uVar8 = 0x80;` - non-zero becomes
     // the "no SCO slot" marker.
     let slot_flag = if slot_hint != 0 { 0x80u32 } else { 0 };
@@ -46676,12 +46643,12 @@ pub unsafe fn btm_set_power_mode(slot_hint: u32, bd_addr: usize, range: usize) -
         return 5;
     }
 
-    let key_type = platform::read_u8(range + 8);
+    let key_type = sdk_pm_mode_range.unk_8();
 
     let mut slot = 0u32;
     let mut record = SLOT_TABLE;
     while slot < SLOT_COUNT {
-        if platform::read_u8(record + SLOT_IN_USE) != 0
+        if BteBtmAclConn::at(record).in_use() != 0
             && platform::call3(
                 COMPARE_BYTES,
                 (record + SLOT_BDADDR) as u32,
@@ -46713,11 +46680,11 @@ pub unsafe fn btm_set_power_mode(slot_hint: u32, bd_addr: usize, range: usize) -
         }
     }
 
-    let stored_min = platform::read_u16(pool + SCO_POOL_RANGE_MIN);
-    if masked == platform::read_u8(pool + SCO_POOL_STATE) as u32
+    let stored_min = SdkPmSlotState::at(pool).sco_pool_range_min();
+    if masked == SdkPmSlotState::at(pool).sco_pool_state() as u32
         && (masked == 0
-            || (stored_min <= platform::read_u16(range)
-                && platform::read_u16(range + 2) <= stored_min))
+            || (stored_min <= sdk_pm_mode_range.unk_0()
+                && sdk_pm_mode_range.unk_2() <= stored_min))
     {
         return 0;
     }
@@ -46734,11 +46701,11 @@ pub unsafe fn btm_set_power_mode(slot_hint: u32, bd_addr: usize, range: usize) -
             );
             index += 1;
         }
-        platform::write_u8(pool + SCO_POOL_FLAG, 1);
+        SdkPmSlotState::at(pool).set_sco_pool_flag(1);
     }
 
-    if platform::read_u8(pool + SCO_POOL_STATE) == 1
-        || platform::read_u8(pool + SCO_POOL_STATE) == 4
+    if SdkPmSlotState::at(pool).sco_pool_state() == 1
+        || SdkPmSlotState::at(pool).sco_pool_state() == 4
         || platform::read_u8(SCO_ACTIVE_INDEX) != 4
     {
         return 0x0D;
@@ -46828,15 +46795,15 @@ pub unsafe fn btm_set_security_level(
     let mut record = BTM_SEC_SERVICE_TABLE;
 
     loop {
-        let record_flags = platform::read_u8(record + BTM_SEC_SVC_FLAGS);
+        let record_flags = BteBtmSecServRec::at(record).sec_svc_flags();
         if record_flags & 0x80 == 0 {
             if !chose_free {
                 chose_free = true;
                 free_index = index;
             }
-        } else if platform::read_u16(record + BTM_SEC_SVC_PSM) == psm
-            && platform::read_u32(record) == service_id
-            && platform::read_u8(record + BTM_SEC_SVC_ROLE) == role
+        } else if BteBtmSecServRec::at(record).sec_svc_psm() == psm
+            && BteBtmSecServRec::at(record).unk_0() == service_id
+            && BteBtmSecServRec::at(record).sec_svc_role() == role
             && (platform::call3(COMPARE_NAME, name as u32, (record + BTM_SEC_SVC_NAME_A) as u32, 0x15) == 0
                 || platform::call3(COMPARE_NAME, name as u32, (record + BTM_SEC_SVC_NAME_B) as u32, 0x15) == 0)
         {
@@ -46864,16 +46831,13 @@ pub unsafe fn btm_set_security_level(
         record = BTM_SEC_SERVICE_TABLE + free_index as usize * BTM_SEC_SVC_STRIDE;
     }
 
-    platform::write_u16(record + BTM_SEC_SVC_PSM, psm);
-    platform::write_u8(record + BTM_SEC_SVC_ROLE, role);
-    platform::write_u32(record, service_id);
+    BteBtmSecServRec::at(record).set_sec_svc_psm(psm);
+    BteBtmSecServRec::at(record).set_sec_svc_role(role);
+    BteBtmSecServRec::at(record).set_unk_0(service_id);
 
     if originator == 0 {
-        platform::write_u32(record + 8, callback);
-        platform::write_u8(
-            record + BTM_SEC_SVC_FLAGS,
-            platform::read_u8(record + BTM_SEC_SVC_FLAGS) & 0xF8,
-        );
+        BteBtmSecServRec::at(record).set_unk_8(callback);
+        BteBtmSecServRec::at(record).set_sec_svc_flags(BteBtmSecServRec::at(record).sec_svc_flags() & 0xF8);
         platform::call3(
             COPY_NAME,
             (record + BTM_SEC_SVC_NAME_B) as u32,
@@ -46881,11 +46845,8 @@ pub unsafe fn btm_set_security_level(
             0x15,
         );
     } else {
-        platform::write_u32(record + 4, callback);
-        platform::write_u8(
-            record + BTM_SEC_SVC_FLAGS,
-            platform::read_u8(record + BTM_SEC_SVC_FLAGS) & 0xC7,
-        );
+        BteBtmSecServRec::at(record).set_unk_4(callback);
+        BteBtmSecServRec::at(record).set_sec_svc_flags(BteBtmSecServRec::at(record).sec_svc_flags() & 0xC7);
         platform::call3(
             COPY_NAME,
             (record + BTM_SEC_SVC_NAME_A) as u32,
@@ -46894,10 +46855,7 @@ pub unsafe fn btm_set_security_level(
         );
     }
 
-    platform::write_u8(
-        record + BTM_SEC_SVC_FLAGS,
-        platform::read_u8(record + BTM_SEC_SVC_FLAGS) | flags | 0x80,
-    );
+    BteBtmSecServRec::at(record).set_sec_svc_flags(BteBtmSecServRec::at(record).sec_svc_flags() | flags | 0x80);
 
     if platform::read_u8(G_BTM_LOG_LEVEL) > 2 {
         call8(
@@ -46917,7 +46875,7 @@ pub unsafe fn btm_set_security_level(
             LOG_5,
             0x000D_0002,
             S_BTM_SEC_REG_SECURITY,
-            platform::read_u8(record + BTM_SEC_SVC_FLAGS) as u32,
+            BteBtmSecServRec::at(record).sec_svc_flags() as u32,
             name as u32,
             0x15,
         );
@@ -47086,8 +47044,8 @@ pub unsafe fn btm_sec_bond(
         return 3;
     }
 
-    let handle = platform::read_u16(record + BTM_DEV_HANDLE);
-    if handle != 0xFFFF && platform::read_u8(record + BTM_DEV_FLAGS) & 2 != 0 {
+    let handle = BteBtmDevRec::at(record).dev_handle();
+    if handle != 0xFFFF && BteBtmDevRec::at(record).dev_flags() & 2 != 0 {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 1 {
             platform::call2(LOG_1, 0x000D_0001, S_BTM_SEC_BOND_PAIRED);
         }
@@ -47098,21 +47056,18 @@ pub unsafe fn btm_sec_bond(
         return 3;
     }
 
-    platform::write_u8(record + BTM_DEV_SEC_FLAGS, 0x50);
-    platform::write_u8(record + BTM_DEV_ORIGIN, 1);
-    platform::write_u32(record + BTM_DEV_LINK_CTX_A, platform::read_u32(key_block));
-    platform::write_u32(record + BTM_DEV_LINK_CTX_B, platform::read_u32(key_block + 4));
+    BteBtmDevRec::at(record).set_dev_sec_flags(0x50);
+    BteBtmDevRec::at(record).set_dev_origin(1);
+    BteBtmDevRec::at(record).set_unk_10(platform::read_u32(key_block));
+    BteBtmDevRec::at(record).set_unk_14(platform::read_u32(key_block + 4));
     platform::write_u8(BTM_SEC_PIN_LEN, pin_len as u8);
     if pin_len != 0 {
         platform::call3(MEMCPY, BTM_SEC_PIN as u32, pin as u32, pin_len);
     }
-    platform::write_u8(
-        record + BTM_DEV_FLAGS,
-        platform::read_u8(record + BTM_DEV_FLAGS) & 0xE9,
-    );
+    BteBtmDevRec::at(record).set_dev_flags(BteBtmDevRec::at(record).dev_flags() & 0xE9);
 
-    if platform::read_u8(record + 0x23) & 0x1F == 5
-        && platform::read_u8(record + 0x24) & 0x40 != 0
+    if BteBtmDevRec::at(record).unk_23() & 0x1F == 5
+        && BteBtmDevRec::at(record).unk_24() & 0x40 != 0
         && platform::read_u8(BTM_SEC_UNIT_MODE) != 1
     {
         platform::write_u8(BTM_SEC_RESTORE_SNIFF, 1);
@@ -47136,7 +47091,7 @@ pub unsafe fn btm_sec_bond(
 
         platform::write_u8(BTM_SEC_QUEUE_BLOCKED, 1);
         let features = btm_read_local_features();
-        platform::write_u8(record + BTM_DEV_AUTH_MARK, 0);
+        BteBtmDevRec::at(record).set_dev_auth_mark(0);
         let role_switch = platform::read_u8(features) >> 5 & 1;
 
         let inquiry = platform::in_frame(0x8020_4B6C, || btm_inq_db_read(bd_addr as u32));
@@ -47146,7 +47101,7 @@ pub unsafe fn btm_sec_bond(
                 0x18,
                 1,
                 0,
-                platform::read_u16(record + 0x1A),
+                BteBtmDevRec::at(record).unk_1a(),
                 role_switch,
             ))
         } else {
@@ -47154,9 +47109,9 @@ pub unsafe fn btm_sec_bond(
             platform::in_frame(0x8020_CDF4, || btsnd_hcic_create_conn(
                 bd_addr,
                 0x18,
-                platform::read_u8(entry + 0x0B),
-                platform::read_u8(entry + 0x0D),
-                platform::read_u16(entry) | 0x8000,
+                BteBtmInqInfo::at(entry).unk_b(),
+                BteBtmInqInfo::at(entry).unk_d(),
+                BteBtmInqInfo::at(entry).unk_0() | 0x8000,
                 role_switch,
             ))
         };
@@ -47183,11 +47138,8 @@ pub unsafe fn btm_sec_bond(
         return 1;
     }
 
-    platform::write_u8(
-        record + BTM_DEV_FLAGS,
-        platform::read_u8(record + BTM_DEV_FLAGS) & 0xEF,
-    );
-    platform::write_u8(record + BTM_SEC_STATE, 1);
+    BteBtmDevRec::at(record).set_dev_flags(BteBtmDevRec::at(record).dev_flags() & 0xEF);
+    BteBtmDevRec::at(record).set_sec_state(1);
     if !platform::in_frame(0x8020_D5F8, || btsnd_hcic_auth_request(handle)) {
         return 3;
     }
@@ -47255,14 +47207,14 @@ pub unsafe fn btm_sec_l2cap_access_req(
         return 3;
     }
 
-    platform::write_u16(record + BTM_DEV_HANDLE, handle);
+    BteBtmDevRec::at(record).set_dev_handle(handle);
 
     let mut service = 0usize;
     let mut index = 0u32;
     while index < BTM_SEC_SVC_COUNT {
         let candidate = BTM_SEC_SERVICE_TABLE + index as usize * BTM_SEC_SVC_STRIDE;
-        if platform::read_u8(candidate + BTM_SEC_SVC_FLAGS) & 0x80 != 0
-            && platform::read_u16(candidate + BTM_SEC_SVC_PSM) == psm
+        if BteBtmSecServRec::at(candidate).sec_svc_flags() & 0x80 != 0
+            && BteBtmSecServRec::at(candidate).sec_svc_psm() == psm
         {
             service = candidate;
             break;
@@ -47280,12 +47232,12 @@ pub unsafe fn btm_sec_l2cap_access_req(
         return 4;
     }
 
-    if originator == 0 || platform::read_u32(record + BTM_DEV_SERVICE) == 0 {
-        platform::write_u32(record + BTM_DEV_SERVICE, service as u32);
+    if originator == 0 || BteBtmDevRec::at(record).unk_0() == 0 {
+        BteBtmDevRec::at(record).set_unk_0(service as u32);
     }
 
-    let service_flags = platform::read_u8(service + BTM_SEC_SVC_FLAGS);
-    let service_psm = platform::read_u16(service + BTM_SEC_SVC_PSM);
+    let service_flags = BteBtmSecServRec::at(service).sec_svc_flags();
+    let service_psm = BteBtmSecServRec::at(service).sec_svc_psm();
 
     // observed: the second scan looks for the record *after* `service` with the
     // same PSM; a second one means the service was registered twice.
@@ -47294,8 +47246,8 @@ pub unsafe fn btm_sec_l2cap_access_req(
     let mut index = 0u32;
     while index < BTM_SEC_SVC_COUNT {
         let candidate = BTM_SEC_SERVICE_TABLE + index as usize * BTM_SEC_SVC_STRIDE;
-        if platform::read_u8(candidate + BTM_SEC_SVC_FLAGS) & 0x80 != 0
-            && platform::read_u16(candidate + BTM_SEC_SVC_PSM) == service_psm
+        if BteBtmSecServRec::at(candidate).sec_svc_flags() & 0x80 != 0
+            && BteBtmSecServRec::at(candidate).sec_svc_psm() == service_psm
         {
             if seen_first {
                 duplicate = candidate;
@@ -47318,10 +47270,10 @@ pub unsafe fn btm_sec_l2cap_access_req(
         return 0;
     }
 
-    platform::write_u32(record + BTM_DEV_CALLBACK, callback as u32);
-    platform::write_u32(record + BTM_DEV_CONTEXT, 0);
-    platform::write_u8(record + BTM_DEV_SEC_FLAGS, service_flags);
-    platform::write_u8(record + BTM_DEV_ORIGIN, originator as u8);
+    BteBtmDevRec::at(record).set_unk_4(callback as u32);
+    BteBtmDevRec::at(record).set_unk_8(0);
+    BteBtmDevRec::at(record).set_dev_sec_flags(service_flags);
+    BteBtmDevRec::at(record).set_dev_origin(originator as u8);
 
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
         call8(
@@ -47330,26 +47282,23 @@ pub unsafe fn btm_sec_l2cap_access_req(
             S_BTM_SEC_L2CAP_GRANT,
             psm as u32,
             handle as u32,
-            platform::read_u8(record + BTM_SEC_STATE) as u32,
-            platform::read_u8(record + BTM_DEV_FLAGS) as u32,
+            BteBtmDevRec::at(record).sec_state() as u32,
+            BteBtmDevRec::at(record).dev_flags() as u32,
             service_flags as u32,
             0,
         );
     }
 
     if originator == 0 && service_flags & 1 != 0 {
-        platform::write_u8(
-            record + BTM_DEV_FLAGS,
-            platform::read_u8(record + BTM_DEV_FLAGS) & 0xFE,
-        );
+        BteBtmDevRec::at(record).set_dev_flags(BteBtmDevRec::at(record).dev_flags() & 0xFE);
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
             platform::call5(
                 LOG_5,
                 0x000D_0003,
                 S_BTM_SEC_TRUSTED,
-                platform::read_u32(record + BTM_DEV_LINK_CTX_B),
-                platform::read_u32(record + BTM_DEV_LINK_CTX_A),
-                platform::read_u8(record + BTM_DEV_FLAGS) as u32,
+                BteBtmDevRec::at(record).unk_14(),
+                BteBtmDevRec::at(record).unk_10(),
+                BteBtmDevRec::at(record).dev_flags() as u32,
             );
         }
     }
@@ -47359,9 +47308,9 @@ pub unsafe fn btm_sec_l2cap_access_req(
         platform::call2(
             callback,
             bd_addr as u32,
-            platform::read_u32(record + BTM_DEV_CONTEXT),
+            BteBtmDevRec::at(record).unk_8(),
         );
-        platform::write_u32(record + BTM_DEV_CALLBACK, 0);
+        BteBtmDevRec::at(record).set_unk_4(0);
     }
     status
 }
@@ -47427,14 +47376,14 @@ pub unsafe fn btm_sec_mx_access_request(
     let mut index = 0u32;
     while index < BTM_SEC_SVC_COUNT {
         let candidate = BTM_SEC_SERVICE_TABLE + index as usize * BTM_SEC_SVC_STRIDE;
-        if platform::read_u8(candidate + BTM_SEC_SVC_FLAGS) & 0x80 != 0
-            && platform::read_u16(candidate + BTM_SEC_SVC_PSM) == psm
-            && platform::read_u32(candidate) == service_id
+        if BteBtmSecServRec::at(candidate).sec_svc_flags() & 0x80 != 0
+            && BteBtmSecServRec::at(candidate).sec_svc_psm() == psm
+            && BteBtmSecServRec::at(candidate).unk_0() == service_id
         {
             let slot = if originator != 0 {
-                platform::read_u32(candidate + 4)
+                BteBtmSecServRec::at(candidate).unk_4()
             } else {
-                platform::read_u32(candidate + 8)
+                BteBtmSecServRec::at(candidate).unk_8()
             };
             if slot == handle {
                 service = candidate;
@@ -47461,31 +47410,25 @@ pub unsafe fn btm_sec_mx_access_request(
         return context;
     }
 
-    platform::write_u32(record + BTM_DEV_SERVICE, service as u32);
-    platform::write_u8(
-        record + BTM_DEV_SEC_FLAGS,
-        platform::read_u8(service + BTM_SEC_SVC_FLAGS),
-    );
-    platform::write_u8(record + BTM_DEV_ORIGIN, originator as u8);
-    platform::write_u32(record + BTM_DEV_CALLBACK, callback as u32);
-    platform::write_u32(record + BTM_DEV_CONTEXT, context);
-    platform::write_u8(
-        record + BTM_DEV_FLAGS,
-        platform::read_u8(record + BTM_DEV_FLAGS) & 0xFE,
-    );
+    BteBtmDevRec::at(record).set_unk_0(service as u32);
+    BteBtmDevRec::at(record).set_dev_sec_flags(BteBtmSecServRec::at(service).sec_svc_flags());
+    BteBtmDevRec::at(record).set_dev_origin(originator as u8);
+    BteBtmDevRec::at(record).set_unk_4(callback as u32);
+    BteBtmDevRec::at(record).set_unk_8(context);
+    BteBtmDevRec::at(record).set_dev_flags(BteBtmDevRec::at(record).dev_flags() & 0xFE);
 
     let status = platform::in_frame(0x8020_A0B0, || btm_sec_execute_procedure(record));
     if status & 0xFF != 1 && callback != 0 {
         // observed: `if (record[0x80] != 0) { owner = *(int**)record;
         // if (owner != 0 && owner[0] == 3) owner[1] = 0; }`
-        if platform::read_u8(record + BTM_DEV_ORIGIN) != 0 {
-            let owner = platform::read_u32(record) as usize;
-            if owner != 0 && platform::read_u32(owner) == 3 {
-                platform::write_u32(owner + 4, 0);
+        if BteBtmDevRec::at(record).dev_origin() != 0 {
+            let owner = BteBtmDevRec::at(record).unk_0() as usize;
+            if owner != 0 && BteBtmSecServRec::at(owner).unk_0() == 3 {
+                BteBtmSecServRec::at(owner).set_unk_4(0);
             }
         }
         let result = platform::call3(callback, bd_addr as u32, context, status & 0xFF);
-        platform::write_u32(record + BTM_DEV_CALLBACK, 0);
+        BteBtmDevRec::at(record).set_unk_4(0);
         return result;
     }
     status
@@ -47533,7 +47476,7 @@ pub unsafe fn btm_sec_mkey_comp_event(handle: u32, status: u32, result: u32) {
         let state = if record == 0 {
             0
         } else {
-            platform::read_u8(record + BTM_SEC_STATE) as u32
+            BteBtmDevRec::at(record).sec_state() as u32
         };
         platform::call4(LOG_3, 0x000D_0003, S_BTM_SEC_MKEY_DONE, status, state);
     }
@@ -47582,22 +47525,23 @@ pub unsafe fn btm_sec_mkey_comp_event(handle: u32, status: u32, result: u32) {
 /// medium - every test, bitmap expression and call is literal; the service
 /// byte's role is the one the access-request bodies store at `+0x0F`.
 pub unsafe fn btm_sec_execute_procedure(record: usize) -> u32 {
+    let bte_btm_dev_rec = BteBtmDevRec::at(record);
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
         platform::call5(
             LOG_5,
             0x000D_0003,
             S_BTM_SEC_EXECUTE,
-            platform::read_u8(record + BTM_DEV_SEC_FLAGS) as u32,
-            platform::read_u8(record + BTM_DEV_FLAGS) as u32,
-            platform::read_u8(record + BTM_SEC_STATE) as u32,
+            bte_btm_dev_rec.dev_sec_flags() as u32,
+            bte_btm_dev_rec.dev_flags() as u32,
+            bte_btm_dev_rec.sec_state() as u32,
         );
     }
 
-    if platform::read_u8(record + BTM_SEC_STATE) != 0 {
+    if bte_btm_dev_rec.sec_state() != 0 {
         return 1;
     }
 
-    let handle = platform::read_u16(record + BTM_DEV_HANDLE);
+    let handle = bte_btm_dev_rec.dev_handle();
     if handle == 0xFFFF {
         let lcb = platform::in_frame(0x8021_68D8, || l2cu_allocate_lcb(record + 0x1C));
         if lcb == 0 {
@@ -47609,29 +47553,26 @@ pub unsafe fn btm_sec_execute_procedure(record: usize) -> u32 {
         if platform::in_frame(0x8021_843C, || l2cu_create_conn(lcb)) == 0 {
             return 3;
         }
-        platform::write_u8(record + BTM_DEV_ORIGIN, 1);
+        bte_btm_dev_rec.set_dev_origin(1);
         return 1;
     }
 
-    if platform::read_u8(record + BTM_DEV_FLAGS) & 8 == 0 {
+    if bte_btm_dev_rec.dev_flags() & 8 == 0 {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
             platform::call2(LOG_1, 0x000D_0003, S_BTM_SEC_GET_NAME);
         }
-        let previous = platform::read_u8(record + BTM_SEC_STATE);
-        platform::write_u8(record + BTM_SEC_STATE, 3);
+        let previous = bte_btm_dev_rec.sec_state();
+        bte_btm_dev_rec.set_sec_state(3);
         if platform::in_frame(0x8020_58EC, || btm_initiate_rem_name((record + BTM_DEV_BDADDR) as u32, 0, 2, 0x1E, 0)) == 1 {
             return 1;
         }
-        platform::write_u8(record + BTM_SEC_STATE, previous);
-        platform::write_u8(
-            record + BTM_DEV_FLAGS,
-            platform::read_u8(record + BTM_DEV_FLAGS) | 8,
-        );
+        bte_btm_dev_rec.set_sec_state(previous);
+        bte_btm_dev_rec.set_dev_flags(bte_btm_dev_rec.dev_flags() | 8);
     }
 
-    let flags = platform::read_u8(record + BTM_DEV_FLAGS);
-    let security = platform::read_u8(record + BTM_DEV_SEC_FLAGS);
-    let originator = platform::read_u8(record + BTM_DEV_ORIGIN) != 0;
+    let flags = bte_btm_dev_rec.dev_flags();
+    let security = bte_btm_dev_rec.dev_sec_flags();
+    let originator = bte_btm_dev_rec.dev_origin() != 0;
 
     if flags & 2 == 0
         && ((originator && security & 0x10 != 0) || (!originator && security & 2 != 0))
@@ -47640,7 +47581,7 @@ pub unsafe fn btm_sec_execute_procedure(record: usize) -> u32 {
         if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
             platform::call2(LOG_1, 0x000D_0003, S_BTM_SEC_AUTH);
         }
-        platform::write_u8(record + BTM_SEC_STATE, 1);
+        bte_btm_dev_rec.set_sec_state(1);
         return if platform::in_frame(0x8020_D5F8, || btsnd_hcic_auth_request(handle)) { 1 } else { 3 };
     }
 
@@ -47654,18 +47595,18 @@ pub unsafe fn btm_sec_execute_procedure(record: usize) -> u32 {
         if !platform::in_frame(0x8020_D674, || btsnd_hcic_set_conn_encrypt(handle, 1)) {
             return 3;
         }
-        platform::write_u8(record + BTM_SEC_STATE, 2);
+        bte_btm_dev_rec.set_sec_state(2);
         return 1;
     }
 
     if flags & 1 == 0
         && ((originator && security & 8 != 0) || (!originator && security & 1 != 0))
     {
-        let both_trusted = platform::read_u32(record + BTM_DEV_LINK_CTX_A) == 0xFFFF_FFFF
-            && platform::read_u32(record + BTM_DEV_LINK_CTX_B) == 0xFFFF_FFFF;
+        let both_trusted = bte_btm_dev_rec.unk_10() == 0xFFFF_FFFF
+            && bte_btm_dev_rec.unk_14() == 0xFFFF_FFFF;
         if !both_trusted {
-            let service = platform::read_u32(record) as usize;
-            let role = platform::read_u8(service + BTM_SEC_SVC_ROLE);
+            let service = bte_btm_dev_rec.unk_0() as usize;
+            let role = BteBtmSecServRec::at(service).sec_svc_role();
             if role < 0x2E {
                 let word = platform::read_u32(
                     record + BTM_DEV_LINK_CTX_A + ((role as usize >> 3) & 0x1C),
@@ -47680,17 +47621,14 @@ pub unsafe fn btm_sec_execute_procedure(record: usize) -> u32 {
         }
     }
 
-    platform::write_u8(
-        record + BTM_DEV_SEC_FLAGS,
-        platform::read_u8(record + BTM_DEV_SEC_FLAGS) & 0xC0,
-    );
+    bte_btm_dev_rec.set_dev_sec_flags(bte_btm_dev_rec.dev_sec_flags() & 0xC0);
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
         platform::call4(
             LOG_3,
             0x000D_0003,
             S_BTM_SEC_TRUSTED_FLAGS,
-            platform::read_u32(record + BTM_DEV_LINK_CTX_B),
-            platform::read_u32(record + BTM_DEV_LINK_CTX_A),
+            bte_btm_dev_rec.unk_14(),
+            bte_btm_dev_rec.unk_10(),
         );
     }
     if platform::read_u8(G_BTM_LOG_LEVEL) > 3 {
@@ -47752,7 +47690,7 @@ unsafe fn event_le16(payload: usize, offset: usize) -> u32 {
 /// that is what this export prints (the translated bodies' second argument is
 /// `// unknown:` at their own call site).
 pub unsafe fn btu_hcif_process_event(packet: usize) {
-    let header = packet + platform::read_u16(packet + 4) as usize;
+    let header = packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize;
     let event = platform::read_u8(header + 8);
     let payload = header + 10;
 
@@ -47983,16 +47921,17 @@ const SDP_ATTR_PROFILE: u16 = 0x0206;
 /// literal; the recursive call re-enters this body with a zeroed record and a
 /// zeroed range descriptor, as the export shows.
 pub unsafe fn hidd_pm_set_now(record: usize) -> u32 {
+    let sdk_pm_mode_range = SdkPmModeRange::at(record);
     let mut fallback = crate::platform::GuestLocal::new( [0u8; 12]);
     let mut result = crate::platform::GuestLocal::new( [0u8; 4]);
 
-    let mode = platform::read_u8(record + 8);
+    let mode = sdk_pm_mode_range.unk_8();
     let stored_mode = platform::read_u8(HID_DISC_MODE);
     let window = platform::read_u16(HID_DISC_OFFSET);
     let changed = mode != stored_mode
         || (mode != 0
-            && (window < platform::read_u16(record + 2)
-                || platform::read_u16(record) < window));
+            && (window < sdk_pm_mode_range.unk_2()
+                || sdk_pm_mode_range.unk_0() < window));
 
     if platform::read_u8(HID_DISC_PENDING) != 0 || !changed {
         platform::write_u8(HID_DISC_RETRY, 0xFF);
@@ -48190,19 +48129,19 @@ pub unsafe fn hidh_search_callback(status: u32) {
     let attribute = sdp_find_attribute_in_rec(record, SDP_ATTR_PROFILE);
     let valid = if attribute == 0 {
         0usize
-    } else if platform::read_u16(attribute + 6) >> 12 != 6 {
+    } else if BteSdpDiscAttr::at(attribute).unk_6() >> 12 != 6 {
         0usize
     } else {
-        let inner = platform::read_u32(attribute + 8) as usize;
-        if inner == 0 || platform::read_u16(inner + 6) >> 12 != 6 {
+        let inner = BteSdpDiscAttr::at(attribute).unk_8() as usize;
+        if inner == 0 || BteSdpDiscAttr::at(inner).unk_6() >> 12 != 6 {
             0usize
         } else {
-            let list = platform::read_u32(inner + 8) as usize;
+            let list = BteSdpDiscAttr::at(inner).unk_8() as usize;
             if list == 0 {
                 0usize
             } else {
                 let leaf = platform::read_u32(list) as usize;
-                if leaf != 0 && platform::read_u16(leaf + 6) >> 12 == 4 {
+                if leaf != 0 && BteSdpDiscAttr::at(leaf).unk_6() >> 12 == 4 {
                     leaf
                 } else {
                     0usize
@@ -48216,36 +48155,36 @@ pub unsafe fn hidh_search_callback(status: u32) {
         return;
     }
 
-    let type_word = platform::read_u16(valid + 6);
+    let type_word = BteSdpDiscAttr::at(valid).unk_6();
     platform::write_u16(HID_SDP_BLOCK + 0x68, type_word & 0x0FFF);
     if type_word & 0x0FFF != 0 {
-        platform::write_u32(HID_SDP_BLOCK + 0x6C, (valid + 8) as u32);
+        platform::write_u32(HID_SDP_BLOCK + 0x6C, (valid + BteSdpDiscAttr::OFFSET_UNK_8) as u32);
     }
 
     let mut flags = 0u32;
 
     let attribute = sdp_find_attribute_in_rec(record, 0x204);
-    if attribute != 0 && platform::read_u8(attribute + 8) != 0 {
+    if attribute != 0 && platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8) != 0 {
         flags |= 1;
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x205);
-    if attribute != 0 && platform::read_u8(attribute + 8) != 0 {
+    if attribute != 0 && platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8) != 0 {
         flags |= 4;
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x20D);
-    if attribute != 0 && platform::read_u8(attribute + 8) != 0 {
+    if attribute != 0 && platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8) != 0 {
         flags |= 2;
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x208);
-    if attribute != 0 && platform::read_u8(attribute + 8) != 0 {
+    if attribute != 0 && platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8) != 0 {
         flags |= 8;
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x209);
-    if attribute != 0 && platform::read_u8(attribute + 8) != 0 {
+    if attribute != 0 && platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8) != 0 {
         flags |= 0x10;
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x20A);
-    if attribute != 0 && platform::read_u8(attribute + 8) != 0 {
+    if attribute != 0 && platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8) != 0 {
         flags |= 0x20;
     }
 
@@ -48253,12 +48192,12 @@ pub unsafe fn hidh_search_callback(status: u32) {
     if attribute == 0 {
         platform::write_u8(HID_SDP_BLOCK, 0);
     } else {
-        let length = (platform::read_u16(attribute + 6) & 0x0FFF) as u32;
+        let length = (BteSdpDiscAttr::at(attribute).unk_6() & 0x0FFF) as u32;
         if length < 0x20 {
-            sdp_copy_bytes(HID_SDP_BLOCK, attribute + 8, length);
+            sdp_copy_bytes(HID_SDP_BLOCK, attribute + BteSdpDiscAttr::OFFSET_UNK_8, length);
             platform::write_u8(HID_SDP_BLOCK + length as usize, 0);
         } else {
-            sdp_copy_bytes(HID_SDP_BLOCK, attribute + 8, 0x1F);
+            sdp_copy_bytes(HID_SDP_BLOCK, attribute + BteSdpDiscAttr::OFFSET_UNK_8, 0x1F);
             platform::write_u8(HID_SDP_BLOCK + 0x20, 0);
         }
     }
@@ -48267,12 +48206,12 @@ pub unsafe fn hidh_search_callback(status: u32) {
     if attribute == 0 {
         platform::write_u8(HID_SDP_BLOCK + 0x20, 0);
     } else {
-        let length = (platform::read_u16(attribute + 6) & 0x0FFF) as u32;
+        let length = (BteSdpDiscAttr::at(attribute).unk_6() & 0x0FFF) as u32;
         if length < 0x20 {
-            sdp_copy_bytes(HID_SDP_BLOCK + 0x20, attribute + 8, length);
+            sdp_copy_bytes(HID_SDP_BLOCK + 0x20, attribute + BteSdpDiscAttr::OFFSET_UNK_8, length);
             platform::write_u8(HID_SDP_BLOCK + 0x20 + length as usize, 0);
         } else {
-            sdp_copy_bytes(HID_SDP_BLOCK + 0x20, attribute + 8, 0x1F);
+            sdp_copy_bytes(HID_SDP_BLOCK + 0x20, attribute + BteSdpDiscAttr::OFFSET_UNK_8, 0x1F);
             platform::write_u8(HID_SDP_BLOCK + 0x40, 0);
         }
     }
@@ -48281,12 +48220,12 @@ pub unsafe fn hidh_search_callback(status: u32) {
     if attribute == 0 {
         platform::write_u8(HID_SDP_BLOCK + 0x40, 0);
     } else {
-        let length = (platform::read_u16(attribute + 6) & 0x0FFF) as u32;
+        let length = (BteSdpDiscAttr::at(attribute).unk_6() & 0x0FFF) as u32;
         if length < 0x20 {
-            sdp_copy_bytes(HID_SDP_BLOCK + 0x40, attribute + 8, length);
+            sdp_copy_bytes(HID_SDP_BLOCK + 0x40, attribute + BteSdpDiscAttr::OFFSET_UNK_8, length);
             platform::write_u8(HID_SDP_BLOCK + 0x40 + length as usize, 0);
         } else {
-            sdp_copy_bytes(HID_SDP_BLOCK + 0x40, attribute + 8, 0x1F);
+            sdp_copy_bytes(HID_SDP_BLOCK + 0x40, attribute + BteSdpDiscAttr::OFFSET_UNK_8, 0x1F);
             platform::write_u8(HID_SDP_BLOCK + 0x60, 0);
         }
     }
@@ -48295,29 +48234,29 @@ pub unsafe fn hidh_search_callback(status: u32) {
     if attribute != 0 {
         platform::write_u16(
             HID_SDP_BLOCK + 0x60,
-            platform::read_u16(attribute + 8),
+            platform::read_u16(attribute + BteSdpDiscAttr::OFFSET_UNK_8),
         );
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x203);
     if attribute != 0 {
-        platform::write_u8(HID_SDP_BLOCK + 0x65, platform::read_u8(attribute + 8));
+        platform::write_u8(HID_SDP_BLOCK + 0x65, platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8));
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x202);
     if attribute != 0 {
-        platform::write_u8(HID_SDP_BLOCK + 0x64, platform::read_u8(attribute + 8));
+        platform::write_u8(HID_SDP_BLOCK + 0x64, platform::read_u8(attribute + BteSdpDiscAttr::OFFSET_UNK_8));
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x201);
     if attribute != 0 {
         platform::write_u16(
             HID_SDP_BLOCK + 0x62,
-            platform::read_u16(attribute + 8),
+            platform::read_u16(attribute + BteSdpDiscAttr::OFFSET_UNK_8),
         );
     }
     let attribute = sdp_find_attribute_in_rec(record, 0x20C);
     if attribute != 0 {
         platform::write_u16(
             HID_SDP_BLOCK + 0x66,
-            platform::read_u16(attribute + 8),
+            platform::read_u16(attribute + BteSdpDiscAttr::OFFSET_UNK_8),
         );
         flags |= 0x40;
     }
@@ -48403,14 +48342,14 @@ pub unsafe fn hid_host_add_dev(bd_addr: usize, handle: u16, slot_out: usize) -> 
     }
 
     let target = HID_DEV_POOL_803D4838 + slot as usize * HID_DEV_POOL_STRIDE;
-    if platform::read_u8(target) == 0 {
-        platform::write_u8(target, 1);
+    if BteHhDevCb::at(target).in_use() == 0 {
+        BteHhDevCb::at(target).set_in_use(1);
         platform::call3(MEMCPY, (target + 1) as u32, bd_addr as u32, 6);
-        platform::write_u8(target + 0x0A, 0);
-        platform::write_u8(target + 0x0C, 0);
+        BteHhDevCb::at(target).set_peer_state(0);
+        BteHhDevCb::at(target).set_flag(0);
     }
 
-    platform::write_u16(target + 8, handle);
+    BteHhDevCb::at(target).set_unk_8(handle);
     platform::write_u8(slot_out, slot as u8);
     0
 }
@@ -48553,9 +48492,10 @@ pub unsafe fn hidh_conn_snd_data(
     extra: u32,
     buffer: u32,
 ) -> u32 {
+    let bte_bt_hdr = BteBtHdr::at(buffer as usize);
     let record = BTM_POOL + handle as usize * HID_REC_STRIDE;
 
-    if platform::read_u8(record + HID_REC_SUBSTATE) & HID_REC_SUBSTATE_BUSY != 0 {
+    if BteHhDevCb::at(record).substate() & HID_REC_SUBSTATE_BUSY != 0 {
         if buffer != 0 {
             platform::call1(HEAP_FREE, buffer);
         }
@@ -48566,9 +48506,9 @@ pub unsafe fn hidh_conn_snd_data(
     // reach the control-channel cid; only `10` uses the interrupt channel.
     let mut kind = report_type;
     let cid = if kind == 10 {
-        platform::read_u16(record + HID_REC_INTR_CID)
+        BteHhDevCb::at(record).intr_cid()
     } else if kind < 10 {
-        platform::read_u16(record + HID_REC_CTRL_CID)
+        BteHhDevCb::at(record).ctrl_cid()
     } else {
         return 5;
     };
@@ -48580,7 +48520,7 @@ pub unsafe fn hidh_conn_snd_data(
         tail = 2;
     }
 
-    let limit = platform::read_u16(record + HID_REC_FRAGMENT_LIMIT) as u32;
+    let limit = BteHhDevCb::at(record).unk_18() as u32;
     let mut restart = false;
     let mut remaining;
     let mut chunk;
@@ -48594,26 +48534,26 @@ pub unsafe fn hidh_conn_snd_data(
             if packet == 0 {
                 return 3;
             }
-            platform::write_u16(packet + 4, 9);
+            platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, 9);
             split = false;
             remaining = 0;
             restart = false;
             chunk = 0;
         } else {
-            remaining = platform::read_u16(buffer as usize + 2) as u32;
+            remaining = bte_bt_hdr.unk_2() as u32;
             if (limit.wrapping_sub(1) as i32) < remaining as i32 {
                 packet = platform::call1(HEAP_ALLOC, HCI_ALLOC_CLASS) as usize;
                 if packet == 0 {
                     return 3;
                 }
-                platform::write_u16(packet + 4, 9);
+                platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, 9);
                 split = true;
-                remaining = platform::read_u16(buffer as usize + 2) as u32;
+                remaining = bte_bt_hdr.unk_2() as u32;
                 chunk = limit.wrapping_sub(1);
             } else {
                 split = false;
-                let offset = platform::read_u16(buffer as usize + 4);
-                platform::write_u16(buffer as usize + 4, offset.wrapping_sub(1));
+                let offset = platform::read_u16(buffer as usize + BteBtHdr::OFFSET_UNK_4);
+                platform::write_u16(buffer as usize + BteBtHdr::OFFSET_UNK_4, offset.wrapping_sub(1));
                 chunk = remaining;
                 packet = buffer as usize;
             }
@@ -48621,7 +48561,7 @@ pub unsafe fn hidh_conn_snd_data(
 
         // observed: `iVar7 = iVar6 + *(ushort *)(iVar6 + 4)`; the type byte then
         // lands at `+8` of that cursor and the payload starts one byte later.
-        let cursor = packet + platform::read_u16(packet + 4) as usize;
+        let cursor = packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize;
         platform::write_u8(cursor + 8, ((kind << 4) as u8) | (flags as u8 & 0x0F));
         let payload = cursor + 9;
 
@@ -48637,18 +48577,14 @@ pub unsafe fn hidh_conn_snd_data(
                 MEMCPY,
                 payload as u32,
                 (buffer as usize
-                    + platform::read_u16(buffer as usize + 4) as usize
+                    + platform::read_u16(buffer as usize + BteBtHdr::OFFSET_UNK_4) as usize
                     + 8) as u32,
                 chunk,
             );
-            platform::write_u16(
-                buffer as usize + 4,
-                platform::read_u16(buffer as usize + 4).wrapping_add(amount),
+            platform::write_u16(buffer as usize + BteBtHdr::OFFSET_UNK_4,
+                platform::read_u16(buffer as usize + BteBtHdr::OFFSET_UNK_4).wrapping_add(amount),
             );
-            platform::write_u16(
-                buffer as usize + 2,
-                platform::read_u16(buffer as usize + 2).wrapping_sub(amount),
-            );
+            bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(amount));
         } else if tail == 1 {
             platform::write_u8(payload + chunk as usize, value as u8);
         } else if tail == 2 {
@@ -48656,12 +48592,9 @@ pub unsafe fn hidh_conn_snd_data(
             platform::write_u8(payload + chunk as usize + 1, (value >> 8) as u8);
         }
 
-        platform::write_u16(
-            packet + 2,
-            (chunk as u16).wrapping_add(tail as u16).wrapping_add(1),
-        );
+        BteBtHdr::at(packet).set_unk_2((chunk as u16).wrapping_add(tail as u16).wrapping_add(1));
 
-        if platform::read_u8(record + HID_REC_SUBSTATE) & HID_REC_SUBSTATE_BUSY != 0
+        if BteHhDevCb::at(record).substate() & HID_REC_SUBSTATE_BUSY != 0
             || platform::in_frame(0x8021_2F34, || l2_ca_data_write(cid as u32, packet as u32)) == 0
         {
             return 8;
@@ -48744,7 +48677,7 @@ pub unsafe fn port_port_neg_ind(chan: usize, index: u32, frame: usize, flag: u32
         // observed: `*(undefined1 *)(iVar2 + iVar4 + 0x24) = *puVar3;`
         platform::write_u8(
             chan + index as usize + RF_CHAN_INDEX_BASE,
-            platform::read_u8(port),
+            BtePort::at(port).unk_0(),
         );
     }
 
@@ -48917,7 +48850,7 @@ pub unsafe fn rfcomm_buf_data_ind(lcid: u32, packet: usize) {
     if (lcid.wrapping_sub(RF_LCID_BASE) as i32) < RF_LCID_SLOTS as i32 {
         let slot = RF_LCID_TABLE + lcid.wrapping_sub(RF_LCID_BASE) as usize * 4;
         mcb = platform::read_u32(slot) as usize;
-        if mcb != 0 && platform::read_u16(mcb + RF_MCB_CID) != lcid as u16 {
+        if mcb != 0 && BteRfcMcb::at(mcb).rf_dlc_event_state() != lcid as u16 {
             if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
                 platform::call3(LOG_3, 0x0090_0001, S_RFC_LCID_REUSED, lcid);
             }
@@ -48954,10 +48887,10 @@ pub unsafe fn rfcomm_buf_data_ind(lcid: u32, packet: usize) {
     let dlci = platform::read_u8(RFCOMM_CONTEXT + RF_CTX_DLCI) as u32;
     let mut port = port_find_mcb_dlci_port(mcb, dlci);
 
-    if port == 0 || platform::read_u32(port + RF_PORT_DLC) == 0 {
+    if port == 0 || BtePort::at(port).rf_port_dlc() == 0 {
         // observed: `LAB_8021a878` - a frame that still needs a port.
         if kind != 0 {
-            let role = platform::read_u8(mcb + RF_MCB_ROLE) != 0;
+            let role = BteRfcMcb::at(mcb).rf_dlc_channel_flag() != 0;
             let cr = platform::read_u8(RFCOMM_CONTEXT + RF_CTX_CR) != 0;
             if (role && !cr) || (!role && cr) {
                 platform::in_frame(0x8021_CF64, || rfc_send_dm(
@@ -48979,14 +48912,14 @@ pub unsafe fn rfcomm_buf_data_ind(lcid: u32, packet: usize) {
 
         platform::write_u8(
             mcb + dlci as usize + RF_CHAN_INDEX_BASE,
-            platform::read_u8(allocated),
+            BtePort::at(allocated).unk_0(),
         );
-        platform::write_u32(allocated + RF_PORT_DLC, mcb as u32);
+        BtePort::at(allocated).set_rf_port_dlc(mcb as u32);
         port = allocated;
     }
 
     if kind == 4 {
-        if platform::read_u16(packet + 2) == 0 {
+        if BteBtHdr::at(packet).unk_2() == 0 {
             platform::call1(HEAP_FREE, packet as u32);
         } else {
             rfc_port_sm_execute(port, 4, packet as u32);
@@ -49082,6 +49015,8 @@ const RF_PORT_TIMEOUT_CB_8021E954: usize = 0x8021_E954;
 /// `rfc_send_buf_uih(chan, dlci, packet)` (the callee's third argument is the buffer
 /// it builds the frame from, i.e. this handler's `packet`).
 pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
+    let bte_port = BtePort::at(port);
+    let bte_bt_hdr = BteBtHdr::at(packet as usize);
     if port == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) > 1 {
             platform::call3(LOG_2, 0x0009_0001, S_RFC_NULL_PORT, event);
@@ -49089,9 +49024,9 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
         return;
     }
 
-    let state = platform::read_u8(port + RF_PORT_STATE_BYTE);
-    let chan = platform::read_u32(port + RF_PORT_DLC) as usize;
-    let dlci = platform::read_u8(port + RF_PORT_LCID) as u32;
+    let state = bte_port.rf_dlc_event_state();
+    let chan = bte_port.rf_port_dlc() as usize;
+    let dlci = bte_port.rf_port_lcid() as u32;
 
     match state {
         0 => platform::in_frame(0x8021_B7C8, || match event {
@@ -49099,7 +49034,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 // The two open paths differ only in the "originator" argument
                 // and the state they enter.
                 let originator = if event == 9 { 1 } else { 0 };
-                platform::write_u8(port + RF_PORT_STATE_BYTE, if event == 9 { 2 } else { 3 });
+                bte_port.set_rf_dlc_event_state(if event == 9 { 2 } else { 3 });
                 platform::in_frame(0x8020_85C0, || btm_sec_mx_access_request(
                     chan + RF_MCB_BDADDR,
                     3,
@@ -49146,11 +49081,11 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
             0 => platform::in_frame(0x8021_CEB4, || rfc_send_ua(chan, dlci)),
             1 => {
                 platform::in_frame(0x8021_E7FC, || rfc_port_timer_stop(port));
-                platform::write_u8(port + RF_PORT_STATE_BYTE, 4);
+                bte_port.set_rf_dlc_event_state(4);
                 platform::in_frame(0x8021_8DDC, || port_dlc_establish_cnf(
                     chan,
                     dlci,
-                    platform::read_u16(chan + RF_MCB_MTU) as u32,
+                    BteRfcMcb::at(chan).rf_port_mtu() as u32,
                     0,
                 ));
             }
@@ -49158,7 +49093,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 platform::in_frame(0x8021_8DDC, || port_dlc_establish_cnf(
                     chan,
                     dlci,
-                    platform::read_u16(chan + RF_MCB_MTU) as u32,
+                    BteRfcMcb::at(chan).rf_port_mtu() as u32,
                     1,
                 ));
                 platform::in_frame(0x8021_E9A8, || rfc_port_closed(port));
@@ -49168,7 +49103,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 platform::in_frame(0x8021_8DDC, || port_dlc_establish_cnf(
                     chan,
                     dlci,
-                    platform::read_u16(chan + RF_MCB_MTU) as u32,
+                    BteRfcMcb::at(chan).rf_port_mtu() as u32,
                     1,
                 ));
                 platform::in_frame(0x8021_E9A8, || rfc_port_closed(port));
@@ -49177,11 +49112,11 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 platform::call1(HEAP_FREE, packet);
             }
             5 => {
-                platform::write_u8(port + RF_PORT_STATE_BYTE, 0);
+                bte_port.set_rf_dlc_event_state(0);
                 platform::in_frame(0x8021_8DDC, || port_dlc_establish_cnf(
                     chan,
                     dlci,
-                    platform::read_u16(chan + RF_MCB_MTU) as u32,
+                    BteRfcMcb::at(chan).rf_port_mtu() as u32,
                     1,
                 ));
             }
@@ -49199,8 +49134,8 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
             0x0C => {
                 platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 3));
                 platform::in_frame(0x8021_D028, || rfc_send_disc(chan, dlci));
-                platform::write_u8(port + RF_DLC_FLAGS, 0);
-                platform::write_u8(port + RF_PORT_STATE_BYTE, 5);
+                bte_port.set_rf_dlc_flags(0);
+                bte_port.set_rf_dlc_event_state(5);
             }
             0x0D => platform::in_frame(0x8021_E9A8, || rfc_port_closed(port)),
             0x0E => {
@@ -49241,10 +49176,10 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 platform::call1(HEAP_FREE, packet);
             }
             0x0F => {
-                if platform::read_u8(packet as usize) == 0 {
+                if bte_bt_hdr.unk_0() == 0 {
                     platform::in_frame(0x8021_CE04, || rfc_send_sabme(chan, dlci));
                     platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 0x3C));
-                    platform::write_u8(port + RF_PORT_STATE_BYTE, 1);
+                    bte_port.set_rf_dlc_event_state(1);
                 } else {
                     platform::in_frame(0x8021_8DDC, || port_dlc_establish_cnf(chan, dlci, 0, 0x70));
                     platform::in_frame(0x8021_E9A8, || rfc_port_closed(port));
@@ -49260,7 +49195,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
             0 => {}
             3 => {
                 platform::in_frame(0x8020_89E4, || btm_sec_abort_access_req(chan + RF_MCB_BDADDR));
-                platform::write_u8(port + RF_PORT_STATE_BYTE, 0);
+                bte_port.set_rf_dlc_event_state(0);
                 platform::in_frame(0x8021_CEB4, || rfc_send_ua(chan, dlci));
                 platform::in_frame(0x8021_948C, || port_dlc_release_ind(chan, dlci));
             }
@@ -49279,9 +49214,9 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 }
             }
             0x0B => {
-                if platform::read_u8(packet as usize) == 0 {
+                if bte_bt_hdr.unk_0() == 0 {
                     platform::in_frame(0x8021_CEB4, || rfc_send_ua(chan, dlci));
-                    platform::write_u8(port + RF_PORT_STATE_BYTE, 4);
+                    bte_port.set_rf_dlc_event_state(4);
                 } else if chan != 0 {
                     platform::in_frame(0x8021_CF64, || rfc_send_dm(chan as u32, dlci, 1));
                 }
@@ -49297,8 +49232,8 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 platform::call1(HEAP_FREE, packet);
             }
             0x0F => {
-                if platform::read_u8(packet as usize) == 0 {
-                    platform::in_frame(0x8021_8C9C, || port_dlc_establish_ind(chan, dlci, platform::read_u16(chan + RF_MCB_MTU) as u32));
+                if bte_bt_hdr.unk_0() == 0 {
+                    platform::in_frame(0x8021_8C9C, || port_dlc_establish_ind(chan, dlci, BteRfcMcb::at(chan).rf_port_mtu() as u32));
                 } else if chan != 0 {
                     platform::in_frame(0x8021_CF64, || rfc_send_dm(chan as u32, dlci, 1));
                     platform::in_frame(0x8021_9A54, || port_rfc_closed(port, 0x0F));
@@ -49318,7 +49253,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
                 platform::in_frame(0x8021_E9A8, || rfc_port_closed(port));
             }
             3 => {
-                platform::write_u8(port + RF_PORT_STATE_BYTE, 0);
+                bte_port.set_rf_dlc_event_state(0);
                 platform::in_frame(0x8021_CEB4, || rfc_send_ua(chan, dlci));
                 platform::in_frame(0x8021_948C, || port_dlc_release_ind(chan, dlci));
             }
@@ -49349,31 +49284,28 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
             0x0C => {
                 platform::in_frame(0x8021_E77C, || rfc_port_timer_start(port, 3));
                 platform::in_frame(0x8021_D028, || rfc_send_disc(chan, dlci));
-                platform::write_u8(port + RF_DLC_FLAGS, 0);
-                platform::write_u8(port + RF_PORT_STATE_BYTE, 5);
+                bte_port.set_rf_dlc_flags(0);
+                bte_port.set_rf_dlc_event_state(5);
             }
             0x0D => platform::in_frame(0x8021_E9A8, || rfc_port_closed(port)),
             0x0E => {
-                let credit_mode = platform::read_u8(chan + RF_DLC_PEER_MODE) == 2;
-                let fits = (platform::read_u16(packet as usize + 2) as u32)
-                    < platform::read_u16(port + RF_PORT_WINDOW) as u32;
+                let credit_mode = BteRfcMcb::at(chan).rf_dlc_peer_mode() == 2;
+                let fits = (bte_bt_hdr.unk_2() as u32)
+                    < bte_port.rf_port_window() as u32;
                 if credit_mode
                     && fits
-                    && platform::read_u8(port + RF_PORT_FLOW_PAUSE) == 0
-                    && platform::read_u16(port + RF_PORT_CREDIT_MAX_RX)
-                        > platform::read_u16(port + RF_PORT_TX_CREDIT)
+                    && bte_port.rf_port_flow_pause() == 0
+                    && bte_port.rf_port_credit_max_rx()
+                        > bte_port.rf_port_tx_credit()
                 {
-                    let grant = (platform::read_u16(port + RF_PORT_CREDIT_MAX_RX)
-                        - platform::read_u16(port + RF_PORT_TX_CREDIT))
+                    let grant = (bte_port.rf_port_credit_max_rx()
+                        - bte_port.rf_port_tx_credit())
                         & 0xFF;
-                    platform::write_u16(packet as usize + 6, grant);
-                    platform::write_u16(
-                        port + RF_PORT_TX_CREDIT,
-                        platform::read_u16(port + RF_PORT_CREDIT_MAX_RX),
-                    );
+                    bte_bt_hdr.set_unk_6(grant);
+                    bte_port.set_rf_port_tx_credit(bte_port.rf_port_credit_max_rx());
                 } else {
-                    platform::write_u8(packet as usize + 6, 0);
-                    platform::write_u8(packet as usize + 7, 0);
+                    platform::write_u8(packet as usize + BteBtHdr::OFFSET_UNK_6, 0);
+                    bte_bt_hdr.set_unk_7(0);
                 }
 
                 platform::in_frame(0x8021_D0D8, || rfc_send_buf_uih(chan as u32, dlci, packet));
@@ -49387,7 +49319,7 @@ pub unsafe fn rfc_port_sm_execute(port: usize, event: u32, packet: u32) {
         }),
         5 => platform::in_frame(0x8021_BFD0, || match event {
             0 => platform::in_frame(0x8021_CF64, || rfc_send_dm(chan as u32, dlci, 1)),            1 => {
-                platform::write_u8(chan + RF_CHAN_RESUME, 1);
+                BteRfcMcb::at(chan).set_unk_74(1);
                 platform::in_frame(0x8021_E9A8, || rfc_port_closed(port));
             }
             2 | 5 | 0x0D => platform::in_frame(0x8021_E9A8, || rfc_port_closed(port)),
@@ -49494,8 +49426,9 @@ const S_RFC_MX_DISC_WAIT: u32 = 0x8034_BFAC;
 /// printed by the export; it is the CID that the preceding `l2_ca_connect_req` call
 /// stored at `+0x68`, so that value is passed and marked `// inferred:` below.
 pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
-    let state = platform::read_u8(chan + RF_MCB_STATE);
-    let cid = platform::read_u16(chan + RF_MCB_CID);
+    let bte_rfc_mcb = BteRfcMcb::at(chan);
+    let state = bte_rfc_mcb.rf_dlc_state();
+    let cid = bte_rfc_mcb.rf_dlc_event_state();
     let trace = platform::read_u8(G_RFCOMM_TRACE_LEVEL);
 
     match state {
@@ -49510,15 +49443,15 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                 4 => platform::in_frame(0x8021_CF64, || rfc_send_dm(chan as u32, 0, 0)),
                 6 => {
                     // observed: `*(undefined2 *)(param_1 + 0x6a) = 0x29a;`
-                    platform::write_u16(chan + RF_MCB_MTU, 0x29A);
+                    bte_rfc_mcb.set_rf_port_mtu(0x29A);
                     let new_cid = platform::in_frame(0x8021_28A0, || l2_ca_connect_req(3, chan + RF_MCB_BDADDR));
-                    platform::write_u16(chan + RF_MCB_CID, new_cid);
+                    bte_rfc_mcb.set_rf_dlc_event_state(new_cid);
                     if new_cid == 0 {
                         platform::in_frame(0x8021_87EC, || port_start_cnf(chan, 1));
                     } else {
                         // inferred: the second argument is the cid just stored.
                         rfc_save_lcid_mcb(chan as u32, new_cid as u32);
-                        platform::write_u8(chan + RF_MCB_STATE, 1);
+                        bte_rfc_mcb.set_rf_dlc_state(1);
                     }
                 }
                 7 | 9 | 0x0B | 0x0C => {
@@ -49534,7 +49467,7 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                 }
                 10 => {
                     let role = platform::read_u8(frame);
-                    if platform::read_u8(chan + RF_MCB_ROLE) == 0 {
+                    if bte_rfc_mcb.rf_dlc_channel_flag() == 0 {
                         platform::in_frame(0x8021_E6B0, || rfc_timer_start(chan, 0x78));
                         platform::in_frame(0x8021_2AD4, || l2_ca_connect_rsp(
                             chan + RF_MCB_BDADDR,
@@ -49551,11 +49484,11 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                         // only the four stores below are non-zero.
                         let mut config = crate::platform::GuestLocal::new( [0u8; 0x3C]);
                         let base = config.as_mut_ptr() as usize;
-                        platform::write_u8(base + 2, 1);
-                        platform::write_u16(base + 4, 0x069B);
-                        platform::write_u8(base + 0x20, 0);
+                        BteL2cCfgInfo::at(base).set_unk_2(1);
+                        BteL2cCfgInfo::at(base).set_unk_4(0x069B);
+                        BteL2cCfgInfo::at(base).set_unk_20(0);
                         platform::in_frame(0x8021_2C64, || l2_ca_config_req(cid as u32, base));
-                        platform::write_u8(chan + RF_MCB_STATE, 2);
+                        bte_rfc_mcb.set_rf_dlc_state(2);
                     } else {
                         platform::in_frame(0x8021_2AD4, || l2_ca_connect_rsp(
                             chan + RF_MCB_BDADDR,
@@ -49589,20 +49522,20 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
             if event == 9 {
                 let status = platform::read_u16(frame);
                 if status != 0 {
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_87EC, || port_start_cnf(chan, status as i32));
                     return;
                 }
 
-                platform::write_u8(chan + RF_MCB_STATE, 2);
+                bte_rfc_mcb.set_rf_dlc_state(2);
                 if trace > 3 {
                     platform::call2(LOG_1, 0x0009_0003, S_RFC_MX_SEND_CONFIG);
                 }
                 let mut config = crate::platform::GuestLocal::new( [0u8; 0x3C]);
                 let base = config.as_mut_ptr() as usize;
-                platform::write_u8(base + 2, 1);
-                platform::write_u16(base + 4, 0x069B);
-                platform::write_u8(base + 0x20, 0);
+                BteL2cCfgInfo::at(base).set_unk_2(1);
+                BteL2cCfgInfo::at(base).set_unk_4(0x069B);
+                BteL2cCfgInfo::at(base).set_unk_20(0);
                 platform::in_frame(0x8021_2C64, || l2_ca_config_req(cid as u32, base));
                 return;
             }
@@ -49621,13 +49554,13 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                     return;
                 }
                 if event < 6 && event > 4 {
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(cid as u32));
                     platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                     return;
                 }
             } else if event == 0x0E {
-                platform::write_u8(chan + RF_MCB_STATE, 0);
+                bte_rfc_mcb.set_rf_dlc_state(0);
                 platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                 return;
             }
@@ -49662,7 +49595,7 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                 0x0B => platform::in_frame(0x8021_B554, || rfc_mx_conf_cnf(chan, frame)),
                 0x0C => platform::in_frame(0x8021_B648, || rfc_mx_conf_ind(chan, frame)),
                 0x0E => {
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                 }
                 _ => {
@@ -49686,19 +49619,19 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
             match event {
                 1 => {
                     platform::in_frame(0x8021_E724, || rfc_timer_stop(chan as u32));
-                    platform::write_u8(chan + RF_MCB_STATE, 5);
-                    platform::write_u8(chan + RF_MCB_RUNNING, 1);
+                    bte_rfc_mcb.set_rf_dlc_state(5);
+                    bte_rfc_mcb.set_rf_chan_running(1);
                     platform::in_frame(0x8021_87EC, || port_start_cnf(chan, 0));
                 }
                 2 => {
                     // observed: case 2 falls through into case 5.
                     platform::in_frame(0x8021_E724, || rfc_timer_stop(chan as u32));
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(cid as u32));
                     platform::in_frame(0x8021_87EC, || port_start_cnf(chan, 1));
                 }
                 5 => {
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(cid as u32));
                     platform::in_frame(0x8021_87EC, || port_start_cnf(chan, 1));
                 }
@@ -49716,7 +49649,7 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                 0x0B => platform::in_frame(0x8021_B554, || rfc_mx_conf_cnf(chan, frame)),
                 0x0C => platform::in_frame(0x8021_B648, || rfc_mx_conf_ind(chan, frame)),
                 0x0E => {
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                 }
                 _ => {
@@ -49740,8 +49673,8 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
             if event == 7 {
                 if platform::read_u16(frame) == 0 {
                     platform::in_frame(0x8021_CEB4, || rfc_send_ua(chan, 0));
-                    platform::write_u8(chan + RF_MCB_STATE, 5);
-                    platform::write_u8(chan + RF_MCB_RUNNING, 1);
+                    bte_rfc_mcb.set_rf_dlc_state(5);
+                    bte_rfc_mcb.set_rf_chan_running(1);
                 } else {
                     platform::in_frame(0x8021_CF64, || rfc_send_dm(chan as u32, 0, 1));
                 }
@@ -49754,7 +49687,7 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                     return;
                 }
             } else if event == 0x0E {
-                platform::write_u8(chan + RF_MCB_STATE, 0);
+                bte_rfc_mcb.set_rf_dlc_state(0);
                 platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                 return;
             }
@@ -49777,18 +49710,18 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
             match event {
                 3 => {
                     platform::in_frame(0x8021_CEB4, || rfc_send_ua(chan, 0));
-                    if platform::read_u8(chan + RF_MCB_ROLE) != 0 {
+                    if bte_rfc_mcb.rf_dlc_channel_flag() != 0 {
                         platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(cid as u32));
                     }
                     platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                 }
                 5 | 8 => {
                     platform::in_frame(0x8021_E6B0, || rfc_timer_start(chan, 3));
-                    platform::write_u8(chan + RF_MCB_STATE, 6);
+                    bte_rfc_mcb.set_rf_dlc_state(6);
                     platform::in_frame(0x8021_D028, || rfc_send_disc(chan, 0));
                 }
                 0x0E => {
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                 }
                 _ => {
@@ -49812,20 +49745,20 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
             match event {
                 1 | 2 | 5 => {
                     platform::in_frame(0x8021_2DEC, || l2_ca_disconnect_req(cid as u32));
-                    if platform::read_u8(chan + RF_MCB_RESTART) == 0 {
+                    if bte_rfc_mcb.rf_mcb_restart() == 0 {
                         platform::in_frame(0x8021_E628, || rfc_release_multiplexer_channel(chan));
                     } else {
                         let new_cid = platform::in_frame(0x8021_28A0, || l2_ca_connect_req(3, chan + RF_MCB_BDADDR));
-                        platform::write_u16(chan + RF_MCB_CID, new_cid);
+                        bte_rfc_mcb.set_rf_dlc_event_state(new_cid);
                         if new_cid == 0 {
                             platform::in_frame(0x8021_87EC, || port_start_cnf(chan, 1));
                         } else {
                             // inferred: the table key is the cid just stored.
                             rfc_save_lcid_mcb(chan as u32, new_cid as u32);
-                            platform::write_u8(chan + RF_MCB_RESTART, 0);
-                            platform::write_u8(chan + RF_MCB_CLEAR_6E, 0);
-                            platform::write_u8(chan + RF_MCB_CLEAR_6F, 0);
-                            platform::write_u8(chan + RF_MCB_STATE, 1);
+                            bte_rfc_mcb.set_rf_mcb_restart(0);
+                            bte_rfc_mcb.set_rf_port_config_a(0);
+                            bte_rfc_mcb.set_rf_port_config_b(0);
+                            bte_rfc_mcb.set_rf_dlc_state(1);
                         }
                     }
                 }
@@ -49834,10 +49767,10 @@ pub unsafe fn rfc_mx_sm_execute(chan: usize, event: u32, frame: usize) {
                     platform::call1(HEAP_FREE, frame as u32);
                     platform::in_frame(0x8021_CF64, || rfc_send_dm(chan as u32, 0, 0));
                 }
-                6 => platform::write_u8(chan + RF_MCB_RESTART, 1),
+                6 => bte_rfc_mcb.set_rf_mcb_restart(1),
                 8 => {}
                 0x0E => {
-                    platform::write_u8(chan + RF_MCB_STATE, 0);
+                    bte_rfc_mcb.set_rf_dlc_state(0);
                     platform::in_frame(0x8021_94F4, || port_close_ind(chan));
                 }
                 _ => {
@@ -49932,20 +49865,21 @@ const RF_8021C6E4: usize = 0x8021_C6E4;
 /// `"Illegal MX Frame ea %d len %d"` call: Ghidra printed only the EA bit, so
 /// the length is supplied and marked `// inferred:` at the call.
 pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
+    let bte_bt_hdr = BteBtHdr::at(packet);
     let ctx = RFCOMM_CONTEXT;
     let params = ctx + RF_CTX_PARAMS;
 
-    let length = platform::read_u16(packet + 2);
-    let start = packet + platform::read_u16(packet + 4) as usize;
+    let length = bte_bt_hdr.unk_2();
+    let start = packet + platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4) as usize;
 
     // observed: `DAT_803d542b = *(byte *)(iVar6 + 8) & 1;` and the two
     // neighbouring fields of the same address byte.
     let address = platform::read_u8(start + 8);
     let ea = address & 1;
     let cr = (address >> 1) & 1;
-    platform::write_u8(ctx + RF_CTX_EA, ea);
-    platform::write_u8(ctx + RF_CTX_CONTROL, address & 0xFC);
-    platform::write_u8(ctx + RF_CTX_CR, cr);
+    BteRfcContext::at(ctx).set_rf_ctx_ea(ea);
+    BteRfcContext::at(ctx).set_rf_ctx_control(address & 0xFC);
+    BteRfcContext::at(ctx).set_rf_ctx_cr(cr);
 
     if ea == 0 || length == 0 {
         if platform::read_u8(G_RFCOMM_TRACE_LEVEL) != 0 {
@@ -49975,39 +49909,37 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
         return;
     }
 
-    let command = platform::read_u8(ctx + RF_CTX_CONTROL);
+    let command = BteRfcContext::at(ctx).rf_ctx_control();
     let len = payload_len as u32;
 
     if command == 0x80 {
         if len == 8 {
             let p0 = platform::read_u8(data);
             let dlci = p0 & 0x3F;
-            platform::write_u8(ctx, dlci);
+            BteRfcContext::at(ctx).set_unk_0(dlci);
 
             // observed: `CONCAT31(CONCAT21(CONCAT11(old0, p1), p1), p2) &
             // 0xff0ff03f` - byte 0 keeps the old value, byte 1 keeps the low
             // nibble of p1, byte 2 the high nibble, byte 3 keeps 0x3f.
-            let old0 = platform::read_u8(params);
+            let old0 = BteRfcParams::at(params).unk_0();
             let p1 = platform::read_u8(data + 1);
             let p2 = platform::read_u8(data + 2);
             let word = ((old0 as u32) << 24)
                 | ((p1 as u32) << 16)
                 | ((p1 as u32) << 8)
                 | p2 as u32;
-            platform::write_u32(params, word & 0xFF0F_F03F);
+            platform::write_u32(params + BteRfcParams::OFFSET_UNK_0, word & 0xFF0F_F03F);
 
             // observed: `_DAT_803d5434 = CONCAT11(pbVar7[3], DAT_803d5435);`
-            platform::write_u8(params + 4, platform::read_u8(data + 3));
+            BteRfcParams::at(params).set_unk_4(platform::read_u8(data + 3));
             // observed: `DAT_803d5436 = p4 + p5 * 0x100;` (little-endian pair)
-            platform::write_u16(
-                params + 6,
-                (platform::read_u8(data + 4) as u16)
+            BteRfcParams::at(params).set_unk_6((platform::read_u8(data + 4) as u16)
                     | ((platform::read_u8(data + 5) as u16) << 8),
             );
-            platform::write_u8(params + 8, platform::read_u8(data + 6));
-            platform::write_u8(params + 9, platform::read_u8(data + 7) & 7);
+            BteRfcParams::at(params).set_unk_8(platform::read_u8(data + 6));
+            BteRfcParams::at(params).set_unk_9(platform::read_u8(data + 7) & 7);
 
-            let mtu = platform::read_u16(params + 6);
+            let mtu = BteRfcParams::at(params).unk_6();
             if dlci > 1 && dlci < 0x3E && mtu > 0x16 && mtu < 0x8000 {
                 platform::call1(HEAP_FREE, packet as u32);
                 platform::in_frame(0x8021_C0EC, || rfc_process_pn(mcb, cr as u32, ctx));
@@ -50023,11 +49955,11 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
             if len == 2 {
                 let p0 = platform::read_u8(data);
                 let dlci = (p0 >> 2) as u32;
-                platform::write_u8(ctx, dlci as u8);
+                BteRfcContext::at(ctx).set_unk_0(dlci as u8);
 
                 // observed: `CONCAT13(old0, CONCAT12(p1, old._2_2_)) &
                 // 0xfffeffff` - only byte 1 changes, with bit 0 cleared.
-                platform::write_u8(params + 1, platform::read_u8(data + 1) & 0xFE);
+                BteRfcParams::at(params).set_unk_1(platform::read_u8(data + 1) & 0xFE);
 
                 if p0 & 1 != 0 && p0 & 2 != 0 && dlci > 1 && dlci < 0x3E {
                     platform::call1(HEAP_FREE, packet as u32);
@@ -50044,19 +49976,14 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
                 if len != 0 {
                     // observed: `DAT_803d5430 = pbVar7;` - the payload pointer
                     // itself is stored, not the bytes it points at.
-                    platform::write_u32(params, data as u32);
-                    platform::write_u16(
-                        params + 4,
+                    platform::write_u32(params + BteRfcParams::OFFSET_UNK_0, data as u32);
+                    platform::write_u16(params + BteRfcParams::OFFSET_UNK_4,
                         payload_len,
                     );
-                    platform::write_u16(
-                        packet + 4,
-                        platform::read_u16(packet + 4).wrapping_add(2),
+                    platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4,
+                        platform::read_u16(packet + BteBtHdr::OFFSET_UNK_4).wrapping_add(2),
                     );
-                    platform::write_u16(
-                        packet + 2,
-                        platform::read_u16(packet + 2).wrapping_sub(2),
-                    );
+                    bte_bt_hdr.set_unk_2(bte_bt_hdr.unk_2().wrapping_sub(2));
                     if cr != 0 {
                         rfc_send_test(mcb as u32, 0, packet);
                         return;
@@ -50069,9 +49996,9 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
                 // observed: three overlapping field writes from one byte:
                 // `CONCAT13(p0, old._1_3_) & 0x01ffffff`, then byte 2 = p0 >> 2,
                 // then byte 1 = (p0 & 2) >> 1.
-                platform::write_u8(params, p0 & 1);
-                platform::write_u8(params + 2, p0 >> 2);
-                platform::write_u8(params + 1, (p0 & 2) >> 1);
+                BteRfcParams::at(params).set_unk_0(p0 & 1);
+                BteRfcParams::at(params).set_unk_2(p0 >> 2);
+                BteRfcParams::at(params).set_unk_1((p0 & 2) >> 1);
                 platform::call1(HEAP_FREE, packet as u32);
                 rfc_process_nsc();
                 return;
@@ -50091,13 +50018,13 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
         if command == 0x90 && (len == 1 || len == 8) {
             let p0 = platform::read_u8(data);
             let dlci = (p0 >> 2) as u32;
-            platform::write_u8(ctx, dlci as u8);
+            BteRfcContext::at(ctx).set_unk_0(dlci as u8);
 
             if p0 & 1 != 0 && p0 & 2 != 0 && dlci > 1 && dlci < 0x3E {
                 // observed: `countLeadingZeros(uVar8 - 1) >> 5` is exactly
                 // "len == 1"; byte 1 of the parameter block records that bit.
                 let single = payload_len == 1;
-                platform::write_u8(params + 1, single as u8);
+                BteRfcParams::at(params).set_unk_1(single as u8);
 
                 if !single {
                     let p1 = platform::read_u8(data + 1);
@@ -50105,26 +50032,24 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
                     // observed: `CONCAT31(CONCAT21(old._0_2_, p1), p2) &
                     // 0xffffff03` -> bytes 0/1 unchanged, byte 2 = p1,
                     // byte 3 = p2 & 3.
-                    platform::write_u8(params + 2, p1);
-                    platform::write_u8(params + 3, p2 & 0x03);
+                    BteRfcParams::at(params).set_unk_2(p1);
+                    BteRfcParams::at(params).set_unk_3(p2 & 0x03);
                     // observed: `CONCAT11(p2 >> 2, p2 >> 3) & 0x101`
-                    platform::write_u8(params + 4, (p2 >> 2) & 1);
-                    platform::write_u8(params + 5, (p2 >> 3) & 1);
+                    BteRfcParams::at(params).set_unk_4((p2 >> 2) & 1);
+                    BteRfcParams::at(params).set_unk_5((p2 >> 3) & 1);
                     // observed: `CONCAT11(p2 >> 4, p3) & 0x33f`
-                    platform::write_u8(params + 6, (p2 >> 4) & 0x03);
-                    platform::write_u8(params + 7, platform::read_u8(data + 3) & 0x3F);
-                    platform::write_u8(params + 8, platform::read_u8(data + 4));
-                    platform::write_u8(params + 9, platform::read_u8(data + 5));
-                    platform::write_u16(
-                        params + 0x0A,
-                        ((platform::read_u8(data + 6) as u16)
+                    platform::write_u8(params + BteRfcParams::OFFSET_UNK_6, (p2 >> 4) & 0x03);
+                    BteRfcParams::at(params).set_unk_7(platform::read_u8(data + 3) & 0x3F);
+                    BteRfcParams::at(params).set_unk_8(platform::read_u8(data + 4));
+                    BteRfcParams::at(params).set_unk_9(platform::read_u8(data + 5));
+                    BteRfcParams::at(params).set_unk_a(((platform::read_u8(data + 6) as u16)
                             | ((platform::read_u8(data + 7) as u16) << 8))
                             & 0x3F7F,
                     );
                 }
 
                 platform::call1(HEAP_FREE, packet as u32);
-                platform::in_frame(0x8021_C1D4, || rfc_process_rpn(mcb, cr as u32, platform::read_u8(params + 1) as u32, ctx));
+                platform::in_frame(0x8021_C1D4, || rfc_process_rpn(mcb, cr as u32, BteRfcParams::at(params).unk_1() as u32, ctx));
                 return;
             }
 
@@ -50135,7 +50060,7 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
     } else if command == 0xE0 {
         let p0 = platform::read_u8(data);
         let dlci = (p0 >> 2) as u32;
-        platform::write_u8(ctx, dlci as u8);
+        BteRfcContext::at(ctx).set_unk_0(dlci as u8);
 
         if p0 & 1 != 0 && p0 & 2 != 0 && dlci > 1 && dlci < 0x3E {
             if len == 3 {
@@ -50144,15 +50069,15 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
                 // observed: `CONCAT31(CONCAT21(CONCAT11(old0, p1), p2), p2 >> 4)
                 // & 0xffff02ff` - byte 1 is p1, byte 2 keeps bit 1 of p2, byte 3
                 // is p2 >> 4; byte 0 is unchanged.
-                platform::write_u8(params + 1, p1);
-                platform::write_u8(params + 2, p2 & 0x02);
-                platform::write_u8(params + 3, p2 >> 4);
+                BteRfcParams::at(params).set_unk_1(p1);
+                BteRfcParams::at(params).set_unk_2(p2 & 0x02);
+                BteRfcParams::at(params).set_unk_3(p2 >> 4);
             } else {
                 // observed: `CONCAT11(old0, p1) << 16` - byte 0 keeps the old
                 // value, byte 1 = p1, bytes 2/3 are zero.
-                let old0 = platform::read_u8(params);
+                let old0 = BteRfcParams::at(params).unk_0();
                 let p1 = platform::read_u8(data + 1);
-                platform::write_u32(params, ((old0 as u32) << 24) | ((p1 as u32) << 16));
+                platform::write_u32(params + BteRfcParams::OFFSET_UNK_0, ((old0 as u32) << 24) | ((p1 as u32) << 16));
             }
 
             platform::call1(HEAP_FREE, packet as u32);
@@ -50171,16 +50096,14 @@ pub unsafe fn rfc_process_mx_message(mcb: usize, packet: usize) {
     if cr != 0 {
         let response = platform::call1(HEAP_ALLOC, HCI_ALLOC_CLASS) as usize;
         if response != 0 {
-            platform::write_u16(response + 4, 0x0C);
-            platform::write_u8(response + 0x14, 0x11);
-            platform::write_u8(response + 0x15, 3);
-            platform::write_u8(
-                response + 0x16,
-                platform::read_u8(ctx + RF_CTX_CONTROL)
-                    | platform::read_u8(ctx + RF_CTX_EA)
-                    | (platform::read_u8(ctx + RF_CTX_CR) << 1),
+            platform::write_u16(response + BteBtHdr::OFFSET_UNK_4, 0x0C);
+            BteBtHdr::at(response).set_unk_14(0x11);
+            BteBtHdr::at(response).set_unk_15(3);
+            BteBtHdr::at(response).set_unk_16(BteRfcContext::at(ctx).rf_ctx_control()
+                    | BteRfcContext::at(ctx).rf_ctx_ea()
+                    | (BteRfcContext::at(ctx).rf_ctx_cr() << 1),
             );
-            platform::write_u16(response + 2, 3);
+            BteBtHdr::at(response).set_unk_2(3);
             platform::in_frame(0x8021_D0D8, || rfc_send_buf_uih(mcb as u32, 0, response as u32));
         }
     }
@@ -50276,6 +50199,7 @@ pub unsafe fn process_service_search_attr_req(
     request: usize,
     request_end: usize,
 ) {
+    let bte_sdp_ccb = BteSdpCcb::at(ccb);
     let _ = request_end;
 
     let mut pattern = crate::platform::GuestLocal::new( [0u16; 146]);
@@ -50287,7 +50211,7 @@ pub unsafe fn process_service_search_attr_req(
 
     // observed: `uVar4 = *pbVar11 * 0x100 + pbVar11[1];` - max attribute bytes.
     let mut max = sdp_read_be16(cursor) as u32;
-    let space = platform::read_u16(ccb + SDP_CCB_MTU) as i32 - 10;
+    let space = bte_sdp_ccb.ccb_mtu() as i32 - 10;
     if space < max as i32 {
         max = space as u32 & 0xFFFF;
     }
@@ -50313,7 +50237,7 @@ pub unsafe fn process_service_search_attr_req(
         // observed: `puVar18 = (undefined1 *)(iVar10 + 0x29);` - the record
         // header slot sits three bytes before the first attribute byte.
         let mut out = ccb + SDP_CCB_RX_BUFFER + 3;
-        platform::write_u16(ccb + SDP_CCB_CONTINUATION, 0);
+        bte_sdp_ccb.set_ccb_continuation(0);
 
         let mut split = false;
         let mut record = platform::in_frame(0x8021_FA94, || sdp_db_service_search(0, pattern.as_mut_ptr() as usize));
@@ -50330,7 +50254,7 @@ pub unsafe fn process_service_search_attr_req(
                 if entry != 0 {
                     let used = out.wrapping_sub(ccb + SDP_CCB_RX_BUFFER) as u32 & 0xFFFF;
                     if 1000u32.wrapping_sub(used).wrapping_sub(6)
-                        < platform::read_u32(entry)
+                        < BteSdpAttr::at(entry).unk_0()
                     {
                         split = true;
                         break;
@@ -50339,7 +50263,7 @@ pub unsafe fn process_service_search_attr_req(
                     if lo != hi {
                         // observed: re-visit the same slot with the next id.
                         ids[1 + slot as usize * 2] =
-                            platform::read_u16(entry + 8).wrapping_add(1);
+                            BteSdpAttr::at(entry).unk_8().wrapping_add(1);
                         continue;
                     }
                 }
@@ -50367,22 +50291,22 @@ pub unsafe fn process_service_search_attr_req(
         // observed: `uVar8 = (int)puVar17 - (iVar10 + 0x26);` then the short
         // (`0x35`) or long (`0x36`) outer sequence header.
         let total = out.wrapping_sub(ccb + SDP_CCB_RX_BUFFER) as u32 & 0xFFFF;
-        platform::write_u16(ccb + SDP_CCB_RX_LEN, total as u16);
+        bte_sdp_ccb.set_ccb_rx_len(total as u16);
         if total < 0x100 {
-            platform::write_u16(ccb + SDP_CCB_CONTINUATION, 1);
-            platform::write_u8(ccb + SDP_CCB_RX_BUFFER + 1, 0x35);
-            platform::write_u8(ccb + SDP_CCB_RX_BUFFER + 2, total.wrapping_sub(3) as u8);
-            platform::write_u16(ccb + SDP_CCB_RX_LEN, total.wrapping_sub(1) as u16);
+            bte_sdp_ccb.set_ccb_continuation(1);
+            bte_sdp_ccb.set_unk_27(0x35);
+            bte_sdp_ccb.set_unk_28(total.wrapping_sub(3) as u8);
+            bte_sdp_ccb.set_ccb_rx_len(total.wrapping_sub(1) as u16);
         } else {
-            platform::write_u8(ccb + SDP_CCB_RX_BUFFER, 0x36);
-            platform::write_u8(ccb + SDP_CCB_RX_BUFFER + 1, (total.wrapping_sub(3) >> 8) as u8);
-            platform::write_u8(ccb + SDP_CCB_RX_BUFFER + 2, total.wrapping_sub(3) as u8);
+            bte_sdp_ccb.set_ccb_rx_buffer(0x36);
+            bte_sdp_ccb.set_unk_27((total.wrapping_sub(3) >> 8) as u8);
+            bte_sdp_ccb.set_unk_28(total.wrapping_sub(3) as u8);
         }
     } else {
         // observed: only the two-byte continuation form is accepted.
         if platform::read_u8(attribute) != 2
             || sdp_read_be16(attribute + 1) as u32
-                != platform::read_u16(ccb + SDP_CCB_CONTINUATION) as u32
+                != bte_sdp_ccb.ccb_continuation() as u32
         {
             platform::in_frame(0x8022_36B4, || sdpu_build_n_send_error(ccb, transaction, 5, 0));
             return;
@@ -50397,29 +50321,29 @@ pub unsafe fn process_service_search_attr_req(
         return;
     }
 
-    platform::write_u16(packet + 4, 9);
-    platform::write_u8(packet + 0x11, 7);
-    platform::write_u8(packet + 0x12, (transaction >> 8) as u8);
-    platform::write_u8(packet + 0x13, transaction as u8);
+    platform::write_u16(packet + BteBtHdr::OFFSET_UNK_4, 9);
+    BteBtHdr::at(packet).set_unk_11(7);
+    BteBtHdr::at(packet).set_unk_12((transaction >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_13(transaction as u8);
 
-    let stored = platform::read_u16(ccb + SDP_CCB_RX_LEN) as u32;
+    let stored = bte_sdp_ccb.ccb_rx_len() as u32;
     if stored <= max {
         max = stored;
     }
-    platform::write_u8(packet + 0x16, (max >> 8) as u8);
-    platform::write_u8(packet + 0x17, max as u8);
+    BteBtHdr::at(packet).set_unk_16((max >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_17(max as u8);
 
-    let offset = platform::read_u16(ccb + SDP_CCB_CONTINUATION) as usize;
+    let offset = bte_sdp_ccb.ccb_continuation() as usize;
     platform::call3(
         MEMCPY,
-        (packet + 0x18) as u32,
+        (packet + BteBtHdr::OFFSET_UNK_18) as u32,
         (ccb + SDP_CCB_RX_BUFFER + offset) as u32,
         max,
     );
 
-    let mut out = packet + 0x18 + max as usize;
+    let mut out = packet + BteBtHdr::OFFSET_UNK_18 + max as usize;
     let left = stored.wrapping_sub(max) & 0xFFFF;
-    platform::write_u16(ccb + SDP_CCB_RX_LEN, left as u16);
+    bte_sdp_ccb.set_ccb_rx_len(left as u16);
     let at = ccb + SDP_CCB_CONTINUATION;
     platform::write_u16(at, platform::read_u16(at).wrapping_add(max as u16));
     if left == 0 {
@@ -50433,13 +50357,13 @@ pub unsafe fn process_service_search_attr_req(
         out += 3;
     }
 
-    let body_len = out.wrapping_sub(2 + (packet + 0x14)) as u32 & 0xFFFF;
-    platform::write_u8(packet + 0x14, (body_len >> 8) as u8);
-    platform::write_u8(packet + 0x15, body_len as u8);
-    platform::write_u16(packet + 2, out.wrapping_sub(packet + 0x11) as u16);
+    let body_len = out.wrapping_sub(2 + (packet + BteBtHdr::OFFSET_UNK_14)) as u32 & 0xFFFF;
+    BteBtHdr::at(packet).set_unk_14((body_len >> 8) as u8);
+    BteBtHdr::at(packet).set_unk_15(body_len as u8);
+    BteBtHdr::at(packet).set_unk_2(out.wrapping_sub(packet + BteBtHdr::OFFSET_UNK_11) as u16);
     platform::call2(
         L2CAP_DATA_WRITE,
-        platform::read_u16(ccb + SDP_CCB_CID) as u32,
+        bte_sdp_ccb.ccb_cid() as u32,
         packet as u32,
     );
 }
@@ -50522,17 +50446,17 @@ pub unsafe fn ios_ioctlv_reboot(
             rc = -0x16;
         } else {
             block = allocated;
-            platform::write_u32(block + 0x20, 0);
-            platform::write_u32(block + 0x24, 0);
-            platform::write_u32(block + 0x28, 0);
-            platform::write_u32(block, 7);
-            platform::write_u32(block + 8, id);
+            SdkIosIpcReq::at(block).set_unk_20(0);
+            SdkIosIpcReq::at(block).set_unk_24(0);
+            SdkIosIpcReq::at(block).set_unk_28(0);
+            SdkIosIpcReq::at(block).set_unk_0(7);
+            SdkIosIpcReq::at(block).set_unk_8(id);
         }
 
         if rc == 0 {
             platform::write_u32(SDA_IPC_SYNC_BLOCK, block as u32);
             // observed: `local_28[10] = 1;` - mark the block as synchronous.
-            platform::write_u32(block + 0x28, 1);
+            SdkIosIpcReq::at(block).set_unk_28(1);
 
             rc = platform::in_frame(0x8022_5770, || ios_ioctlv_80225770(block as u32, table, count_a, count_b, entries));
             if rc == 0 {
@@ -50563,7 +50487,7 @@ pub unsafe fn ios_ioctlv_reboot(
                     platform::write_u32(IPC_RING + push * 4, block as u32);
                     platform::write_u32(IPC_RING_PUSH, ((push as u32) + 1) & 0xF);
                     platform::write_u32(IPC_ENQUEUED, enqueued + 1);
-                    ip_ci_prof_queue_req(block as u32, platform::read_u32(block + 8));
+                    ip_ci_prof_queue_req(block as u32, SdkIosIpcReq::at(block).unk_8());
                 } else {
                     rc = -8;
                 }
@@ -50578,7 +50502,7 @@ pub unsafe fn ios_ioctlv_reboot(
                             let pop = platform::read_u32(IPC_RING_POP) as usize;
                             let queued = platform::read_u32(IPC_RING + pop * 4);
                             if queued != 0 {
-                                if platform::read_u32(queued as usize + 0x28) != 0 {
+                                if SdkIosIpcReq::at(queued as usize).unk_28() != 0 {
                                     let v = platform::read_i32(SDA_IPC_PENDING);
                                     platform::write_i32(SDA_IPC_PENDING, v - 1);
                                 }
@@ -50718,6 +50642,7 @@ unsafe fn call_f32x3_six(
 /// `f27..f31` and are not data flow. A zero height would trap in the original
 /// divide, so the body yields `0` for that impossible case.
 pub unsafe fn nw4r_ut_char_writer_print_glyph(object: usize, descriptor: usize, x: f32, y: f32, z: f32) {
+    let sdk_char_writer = SdkCharWriter::at(object);
     let data = platform::read_u32(descriptor);
     let cell_w = platform::read_u8(descriptor + 5) as u32;
     let cell_h = platform::read_u8(descriptor + 7) as u32;
@@ -50734,10 +50659,10 @@ pub unsafe fn nw4r_ut_char_writer_print_glyph(object: usize, descriptor: usize, 
     let t0 = div(top << 15, height);
     let t1 = div((top + cell_h) << 15, height);
     // Listing: each one `fmuls` then one `fadds` (single rounding per op).
-    let right = x + cell_w as f32 * platform::read_f32(object + 0x24);
-    let bottom = y + cell_h as f32 * platform::read_f32(object + 0x28);
-    let key_b = platform::read_u32(object + 0x38);
-    let key_c = platform::read_u32(object + 0x3C);
+    let right = x + cell_w as f32 * sdk_char_writer.unk_24();
+    let bottom = y + cell_h as f32 * sdk_char_writer.unk_28();
+    let key_b = sdk_char_writer.unk_38();
+    let key_c = sdk_char_writer.unk_3c();
 
     if platform::read_u32(GX_STATE_DIRTY) != 0
         || data != platform::read_u32(GX_STATE_KEY_A)
@@ -50864,17 +50789,18 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
     cursor: *mut u32,
     remaining: u32,
 ) -> u32 {
+    let sdk_text_writer_base = SdkTextWriterBase::at(object);
     let sentinel = platform::read_f32(SDA2_F32_4C34);
-    let limit = platform::read_f32(object + 0x4C);
+    let limit = sdk_text_writer_base.unk_4c();
     let limited = limit < platform::read_f32(SDA2_F32_4C38);
 
     let start = platform::read_u32(cursor as usize);
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
-    nw4r_ut_font_get_char_strm_reader(record.as_mut_ptr() as usize, platform::read_u32(object + 0x48) as usize);
+    nw4r_ut_font_get_char_strm_reader(record.as_mut_ptr() as usize, sdk_text_writer_base.unk_48() as usize);
     platform::write_f32(out, sentinel);
     platform::write_f32(out + 8, sentinel);
 
-    let inner = platform::read_u32(object + 0x48) as usize;
+    let inner = sdk_text_writer_base.unk_48() as usize;
     let top = if inner == 0 {
         0
     } else {
@@ -50883,7 +50809,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
             inner as u32,
         )
     };
-    let first = platform::read_f32(object + 0x54) + (top as i32 as f32) * platform::read_f32(object + 0x28);
+    let first = sdk_text_writer_base.unk_54() + (top as i32 as f32) * sdk_text_writer_base.unk_28();
     platform::write_f32(out + 4, sentinel.min(first));
 
     let bottom = if inner == 0 {
@@ -50895,7 +50821,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
         )
     };
     let second =
-        platform::read_f32(object + 0x54) + (bottom as i32 as f32) * platform::read_f32(object + 0x28);
+        sdk_text_writer_base.unk_54() + (bottom as i32 as f32) * sdk_text_writer_base.unk_28();
     platform::write_f32(out + 0x0C, sentinel.max(second));
 
     let zero = 0.0f32;
@@ -50927,7 +50853,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
             // `stfs r31,0x2c(r22)` run *before* the trial state copy, so the
             // object's own `+0x2C` is updated too.
             rect[0] = step;
-            platform::write_f32(object + 0x2C, step);
+            sdk_text_writer_base.set_unk_2c(step);
 
             if limited && code != 10 && saved != 0 {
                 // observed: run the glyph once into a copy of the state to
@@ -50943,7 +50869,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
                 context[0] = state_ptr as u32;
                 context[1] = platform::read_u32(record.as_mut_ptr() as usize);
                 context[4] = first_pass;
-                let font = platform::read_u32(object + 0x60) as usize;
+                let font = sdk_text_writer_base.unk_60() as usize;
                 platform::call4(
                     platform::read_u32(platform::read_u32(font) as usize + 0x10) as usize,
                     font as u32,
@@ -50953,7 +50879,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
                 );
                 let wide = platform::read_f32(trial_ptr + 8) - platform::read_f32(trial_ptr)
                     > sentinel;
-                let moved = platform::read_f32(state_ptr + 0x2C) - zero;
+                let moved = SdkTextWriterBase::at(state_ptr).unk_2c() - zero;
                 if !wide || moved <= limit {
                     platform::in_frame(0x8022_C980, || nw4r_ut_char_writer_destruct(state_ptr, 0));
                 } else {
@@ -50969,7 +50895,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
             rect[1] = sentinel;
             rect[2] = sentinel;
             rect[3] = sentinel;
-            let font = platform::read_u32(object + 0x60) as usize;
+            let font = sdk_text_writer_base.unk_60() as usize;
             // observed 0x8022F6F8: the context is `r1+0xCC..0xDC`, five words —
             // `[object, advance-out, 0, 0, first_pass]`; the callee writes the
             // new offset back into word 1 (`lwz r0,0xd0(r1)`).
@@ -50998,7 +50924,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
             platform::write_f32(out + 8, platform::read_f32(out + 8).max(x1));
             platform::write_f32(out + 0x0C, platform::read_f32(out + 0x0C).max(y1));
 
-            step = platform::read_f32(object + 0x2C);
+            step = sdk_text_writer_base.unk_2c();
 
             if result == 4 {
                 retry = 0;
@@ -51022,10 +50948,10 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
             // the signed `xoris 0x8000` + `2^52 + 2^31` idiom.
             let mut advance = sentinel;
             if wrapped != 0 {
-                advance += platform::read_f32(object + 0x50);
+                advance += sdk_text_writer_base.unk_50();
             }
-            if platform::read_u8(object + 0x43) == 0 {
-                let scale = platform::read_f32(object + 0x24);
+            if sdk_text_writer_base.unk_43() == 0 {
+                let scale = sdk_text_writer_base.unk_24();
                 let count = platform::call2(
                     platform::read_u32(platform::read_u32(inner) as usize + 0x48) as usize,
                     inner as u32,
@@ -51033,7 +50959,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_calc_line_rect_impl(
                 );
                 advance += (count as i32 as f32) * scale;
             } else {
-                advance += platform::read_f32(object + 0x44);
+                advance += sdk_text_writer_base.unk_44();
             }
 
             // observed: `fadds f1,f31,f27` followed by `fcmpo f1,limit`.
@@ -51112,13 +51038,14 @@ unsafe fn copy_text_state(dst: usize, src: usize) {
 /// call in `0x8022FA70`. The opening `ldexpf`/`GQR0` block is the compiler's
 /// paired-single save of `f27..f31` and is not data flow.
 pub unsafe fn nw4r_ut_text_writer_base_char_calc_string_rect_impl(object: usize, out: usize, start: u32, length: u32) {
+    let sdk_text_writer_base = SdkTextWriterBase::at(object);
     let sentinel = platform::read_f32(SDA2_F32_4C34);
     platform::write_f32(out, sentinel);
     platform::write_f32(out + 4, sentinel);
     platform::write_f32(out + 8, sentinel);
     platform::write_f32(out + 0x0C, sentinel);
-    platform::write_f32(object + 0x2C, sentinel);
-    platform::write_f32(object + 0x30, sentinel);
+    sdk_text_writer_base.set_unk_2c(sentinel);
+    sdk_text_writer_base.set_unk_30(sentinel);
 
     let end = start.wrapping_add(length);
     let mut cursor = start;
@@ -51265,11 +51192,12 @@ const S_L2CAP_CFG_RSP_UNKNOWN: u32 = 0x8034_B654;
 /// the state names and event roles are inferred from the trace strings, and
 /// the payload layouts are those of `0x80215CEC`.
 pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
-    let state = platform::read_u32(ccb + L2CAP_CH_STATE);
-    let service = platform::read_u32(ccb + L2CAP_CCB_SERVICE) as usize;
-    let connection = platform::read_u32(ccb + L2CAP_CH_OWNER) as usize;
-    let local_cid = platform::read_u16(ccb + L2CAP_CH_LOCAL_CID) as u32;
-    let remote_cid = platform::read_u16(ccb + L2CAP_CH_REMOTE_CID) as u32;
+    let bte_l2c_ccb = BteL2cCcb::at(ccb);
+    let state = bte_l2c_ccb.unk_4();
+    let service = bte_l2c_ccb.unk_30() as usize;
+    let connection = bte_l2c_ccb.ccb_owner() as usize;
+    let local_cid = bte_l2c_ccb.local_cid() as u32;
+    let remote_cid = bte_l2c_ccb.remote_cid() as u32;
 
     match state {
         0 => platform::in_frame(0x8021_328C, || {
@@ -51278,12 +51206,12 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
             }
             match event {
                 0 => {
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 1);
+                    bte_l2c_ccb.set_unk_4(1);
                     // observed: `conn + 0x2A`, service `+2`, handle, originator 1.
                     platform::in_frame(0x8020_815C, || btm_sec_l2cap_access_req(
                         connection + 0x2A,
-                        platform::read_u16(service + 2),
-                        platform::read_u16(connection + L2CAP_CH_HANDLE),
+                        BteL2cRcb::at(service).unk_2(),
+                        BteL2cLcb::at(connection).handle(),
                         1,
                         L2CAP_CONNECT_COMPLETE_80214AA8,
                     ));
@@ -51300,7 +51228,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_connect_cfm() as usize;
                     platform::call2(
                         callback,
                         local_cid,
@@ -51318,12 +51246,12 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 7 => {
                     platform::in_frame(0x8021_6D94, || l2cu_send_peer_connect_req(ccb));
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 3);
+                    bte_l2c_ccb.set_unk_4(3);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x3C);
                 }
                 8 => {
@@ -51338,15 +51266,15 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_connect_cfm() as usize;
                     platform::call2(callback, local_cid, 3);
                 }
                 10 => {
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 2);
+                    bte_l2c_ccb.set_unk_4(2);
                     platform::in_frame(0x8020_815C, || btm_sec_l2cap_access_req(
                         connection + 0x2A,
-                        platform::read_u16(service + 2),
-                        platform::read_u16(connection + L2CAP_CH_HANDLE),
+                        BteL2cRcb::at(service).unk_2(),
+                        BteL2cLcb::at(connection).handle(),
                         0,
                         L2CAP_CONNECT_COMPLETE_80214AA8,
                     ));
@@ -51357,13 +51285,13 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x14 => {
                     let result = platform::in_frame(0x8020_815C, || btm_sec_l2cap_access_req(
                         connection + 0x2A,
-                        platform::read_u16(service + 2),
-                        platform::read_u16(connection + L2CAP_CH_HANDLE),
+                        BteL2cRcb::at(service).unk_2(),
+                        BteL2cLcb::at(connection).handle(),
                         1,
                         L2CAP_CONNECT_COMPLETE_80214AA8,
                     ));
                     if result == 1 {
-                        platform::write_u32(ccb + L2CAP_CH_STATE, 1);
+                        bte_l2c_ccb.set_unk_4(1);
                     }
                 }
                 0x1A => platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb)),
@@ -51379,7 +51307,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_connect_cfm() as usize;
                     platform::call2(callback, local_cid, 0xEEEE);
                 }
                 _ => {}
@@ -51401,14 +51329,14 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 7 => {
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 3);
+                    bte_l2c_ccb.set_unk_4(3);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x3C);
                     platform::in_frame(0x8021_6D94, || l2cu_send_peer_connect_req(ccb));
-                    platform::write_u8(ccb + L2CAP_CH_STATE_37, 0);
+                    bte_l2c_ccb.set_unk_37(0);
                 }
                 8 => {
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
@@ -51422,7 +51350,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_connect_cfm() as usize;
                     platform::call2(callback, local_cid, 5);
                 }
                 0x13 | 0x1D => {
@@ -51447,7 +51375,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                 }
                 7 => {
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 4);
+                    bte_l2c_ccb.set_unk_4(4);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x3C);
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
@@ -51458,13 +51386,13 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                         );
                     }
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_connect_ind() as usize;
                     platform::call4(
                         callback,
                         (connection + 0x2A) as u32,
                         local_cid,
-                        platform::read_u16(service + 2) as u32,
-                        platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
+                        BteL2cRcb::at(service).unk_2() as u32,
+                        bte_l2c_ccb.ident2() as u32,
                     );
                 }
                 8 => {
@@ -51474,7 +51402,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x11 => {
                     platform::in_frame(0x8021_7868, || l2cu_send_peer_disc_rsp(
                         connection,
-                        platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
+                        bte_l2c_ccb.ident2() as u32,
                         local_cid,
                         remote_cid,
                     ));
@@ -51494,7 +51422,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
             }
             match event {
                 3 => {
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 0);
+                    bte_l2c_ccb.set_unk_4(0);
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
                             LOG_2,
@@ -51505,14 +51433,14 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x0B => {
                     // observed: `param_3[7]`, i.e. the destination CID at
                     // payload + 0x0E, becomes the remote channel id.
-                    platform::write_u16(ccb + L2CAP_CH_REMOTE_CID, platform::read_u16(payload + 0x0E));
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 5);
+                    bte_l2c_ccb.set_remote_cid(platform::read_u16(payload + 0x0E));
+                    bte_l2c_ccb.set_unk_4(5);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
@@ -51523,12 +51451,12 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                         );
                     }
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_connect_cfm() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x0C => {
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x78);
-                    if platform::read_u32(service + L2CAP_CB_CONNECT_PND) != 0 {
+                    if BteL2cRcb::at(service).cb_connect_pnd() != 0 {
                         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                             platform::call2(
                                 LOG_1,
@@ -51537,7 +51465,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             );
                         }
                         let callback =
-                            platform::read_u32(service + L2CAP_CB_CONNECT_PND) as usize;
+                            BteL2cRcb::at(service).cb_connect_pnd() as usize;
                         platform::call1(callback, 0);
                     }
                 }
@@ -51553,7 +51481,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_connect_cfm() as usize;
                     platform::call2(callback, local_cid, platform::read_u16(payload + 0x0A) as u32);
                 }
                 0x13 | 0x1D => {
@@ -51571,7 +51499,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_connect_cfm() as usize;
                     platform::call2(callback, local_cid, 0xEEEE);
                 }
                 _ => {}
@@ -51593,7 +51521,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x13 | 0x1D => {
@@ -51602,7 +51530,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x15 => {
                     if payload == 0 || platform::read_u16(payload + 0x0A) == 0 {
                         platform::in_frame(0x8021_6E58, || l2cu_send_peer_connect_rsp(ccb, 0, 0));
-                        platform::write_u32(ccb + L2CAP_CH_STATE, 5);
+                        bte_l2c_ccb.set_unk_4(5);
                         platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                     } else {
                         platform::in_frame(0x8021_6E58, || l2cu_send_peer_connect_rsp(
@@ -51623,7 +51551,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 }
                 0x1A => {
                     platform::in_frame(0x8021_7794, || l2cu_send_peer_disc_req(ccb));
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 7);
+                    bte_l2c_ccb.set_unk_4(7);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1E => {
@@ -51638,7 +51566,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 _ => {}
@@ -51660,7 +51588,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x0E => {
@@ -51676,16 +51604,16 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             );
                         }
                         let callback =
-                            platform::read_u32(service + L2CAP_CB_CONFIG_IND) as usize;
+                            BteL2cRcb::at(service).cb_config_ind() as usize;
                         platform::call2(callback, local_cid, payload as u32);
                     }
                 }
                 0x0F => {
                     l2cu_process_peer_cfg_rsp(ccb, payload);
-                    let flags = platform::read_u8(ccb + L2CAP_CH_FLAGS);
-                    platform::write_u8(ccb + L2CAP_CH_FLAGS, flags | 2);
+                    let flags = bte_l2c_ccb.unk_34();
+                    bte_l2c_ccb.set_unk_34(flags | 2);
                     if flags & 1 != 0 {
-                        platform::write_u32(ccb + L2CAP_CH_STATE, 6);
+                        bte_l2c_ccb.set_unk_4(6);
                         platform::call1(TIMER_CANCEL, (ccb + L2CAP_CH_TIMER) as u32);
                         platform::in_frame(0x8021_4578, || forward_peer_data(ccb, 0));
                     }
@@ -51697,7 +51625,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    let callback = platform::read_u32(service + L2CAP_CB_CONFIG_CFM) as usize;
+                    let callback = BteL2cRcb::at(service).cb_config_cfm() as usize;
                     platform::call2(callback, local_cid, payload as u32);
                 }
                 0x10 => {
@@ -51711,12 +51639,12 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             platform::read_u16(payload) as u32,
                         );
                     }
-                    let callback = platform::read_u32(service + L2CAP_CB_CONFIG_CFM) as usize;
+                    let callback = BteL2cRcb::at(service).cb_config_cfm() as usize;
                     platform::call2(callback, local_cid, payload as u32);
                 }
                 0x11 => {
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 8);
+                    bte_l2c_ccb.set_unk_4(8);
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
                             LOG_2,
@@ -51726,7 +51654,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                         );
                     }
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 1);
                 }
                 0x13 => {
@@ -51738,7 +51666,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                             local_cid,
                         );
                     }
-                    let callback = platform::read_u32(service + L2CAP_CB_DATA_IND) as usize;
+                    let callback = BteL2cRcb::at(service).cb_data_ind() as usize;
                     platform::call2(callback, local_cid, payload as u32);
                 }
                 0x17 => {
@@ -51748,10 +51676,10 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 }
                 0x18 => {
                     l2cu_process_our_cfg_rsp(ccb, payload);
-                    let flags = platform::read_u8(ccb + L2CAP_CH_FLAGS);
-                    platform::write_u8(ccb + L2CAP_CH_FLAGS, flags | 1);
+                    let flags = bte_l2c_ccb.unk_34();
+                    bte_l2c_ccb.set_unk_34(flags | 1);
                     if flags & 2 != 0 {
-                        platform::write_u32(ccb + L2CAP_CH_STATE, 6);
+                        bte_l2c_ccb.set_unk_4(6);
                         platform::call1(TIMER_CANCEL, (ccb + L2CAP_CH_TIMER) as u32);
                         platform::in_frame(0x8021_4578, || forward_peer_data(ccb, 0));
                     }
@@ -51763,11 +51691,11 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 }
                 0x1A => {
                     platform::in_frame(0x8021_7794, || l2cu_send_peer_disc_req(ccb));
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 7);
+                    bte_l2c_ccb.set_unk_4(7);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1D => {
-                    if platform::read_u8(ccb + L2CAP_CH_FLAGS) & 2 == 0 {
+                    if bte_l2c_ccb.unk_34() & 2 == 0 {
                         platform::call1(HEAP_FREE, payload as u32);
                     } else {
                         platform::call2(
@@ -51789,7 +51717,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 _ => {}
@@ -51811,35 +51739,35 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 6 => {
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_CONNECT_TIMEOUT) as usize;
+                        BteL2cRcb::at(service).cb_connect_timeout() as usize;
                     if callback != 0 {
                         platform::call1(callback, (connection + 0x2A) as u32);
                     }
                 }
                 0x0E => {
-                    let saved_state = platform::read_u32(ccb + L2CAP_CH_STATE);
-                    let saved_flags = platform::read_u8(ccb + L2CAP_CH_FLAGS);
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 5);
-                    platform::write_u8(ccb + L2CAP_CH_FLAGS, 0);
+                    let saved_state = bte_l2c_ccb.unk_4();
+                    let saved_flags = bte_l2c_ccb.unk_34();
+                    bte_l2c_ccb.set_unk_4(5);
+                    bte_l2c_ccb.set_unk_34(0);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                     if l2cu_process_peer_cfg_req(ccb, payload) == 0 {
                         platform::call1(TIMER_CANCEL, (ccb + L2CAP_CH_TIMER) as u32);
-                        platform::write_u32(ccb + L2CAP_CH_STATE, saved_state);
-                        platform::write_u8(ccb + L2CAP_CH_FLAGS, saved_flags);
+                        bte_l2c_ccb.set_unk_4(saved_state);
+                        bte_l2c_ccb.set_unk_34(saved_flags);
                         platform::in_frame(0x8021_72E8, || l2cu_send_peer_config_rsp(ccb, payload));
                     } else {
                         let callback =
-                            platform::read_u32(service + L2CAP_CB_CONFIG_IND) as usize;
+                            BteL2cRcb::at(service).cb_config_ind() as usize;
                         platform::call2(callback, local_cid, payload as u32);
                     }
                 }
                 0x11 => {
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 8);
+                    bte_l2c_ccb.set_unk_4(8);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                     if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                         platform::call3(
@@ -51850,23 +51778,23 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                         );
                     }
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 1);
                 }
                 0x13 => {
-                    let callback = platform::read_u32(service + L2CAP_CB_DATA_IND) as usize;
+                    let callback = BteL2cRcb::at(service).cb_data_ind() as usize;
                     platform::call2(callback, local_cid, payload as u32);
                 }
                 0x17 => {
                     platform::in_frame(0x8021_8280, || l2cu_process_our_cfg_req(ccb, payload));
                     platform::in_frame(0x8021_6FF0, || l2cu_send_peer_config_req(ccb, payload));
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 5);
-                    platform::write_u8(ccb + L2CAP_CH_FLAGS, 0);
+                    bte_l2c_ccb.set_unk_4(5);
+                    bte_l2c_ccb.set_unk_34(0);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1A => {
                     platform::in_frame(0x8021_7794, || l2cu_send_peer_disc_req(ccb));
-                    platform::write_u32(ccb + L2CAP_CH_STATE, 7);
+                    bte_l2c_ccb.set_unk_4(7);
                     platform::call3(TIMER_ARM, (ccb + L2CAP_CH_TIMER) as u32, 3, 0x1E);
                 }
                 0x1D => {
@@ -51897,19 +51825,19 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x11 => {
                     platform::in_frame(0x8021_7868, || l2cu_send_peer_disc_rsp(
                         connection,
-                        platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
+                        bte_l2c_ccb.ident2() as u32,
                         local_cid,
                         remote_cid,
                     ));
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_cfm() as usize;
                     if callback != 0 {
                         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                             platform::call3(
@@ -51925,7 +51853,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x12 => {
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_cfm() as usize;
                     if callback != 0 {
                         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                             platform::call3(
@@ -51944,7 +51872,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x1E => {
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_CFM) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_cfm() as usize;
                     if callback != 0 {
                         if platform::read_u8(G_L2CAP_TRACE_LEVEL) > 2 {
                             platform::call3(
@@ -51981,7 +51909,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 0x13 | 0x1D => {
@@ -51990,7 +51918,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x1B => {
                     platform::in_frame(0x8021_7868, || l2cu_send_peer_disc_rsp(
                         connection,
-                        platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
+                        bte_l2c_ccb.ident2() as u32,
                         local_cid,
                         remote_cid,
                     ));
@@ -51999,7 +51927,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                 0x1E => {
                     platform::in_frame(0x8021_7868, || l2cu_send_peer_disc_rsp(
                         connection,
-                        platform::read_u8(ccb + L2CAP_CH_IDENT2) as u32,
+                        bte_l2c_ccb.ident2() as u32,
                         local_cid,
                         remote_cid,
                     ));
@@ -52013,7 +51941,7 @@ pub unsafe fn l2c_csm_execute(ccb: usize, event: u32, payload: usize) {
                     }
                     platform::in_frame(0x8021_7DE4, || l2cu_release_ccb(ccb));
                     let callback =
-                        platform::read_u32(service + L2CAP_CB_DISCONNECT_IND) as usize;
+                        BteL2cRcb::at(service).cb_disconnect_ind() as usize;
                     platform::call2(callback, local_cid, 0);
                 }
                 _ => {}
@@ -52510,15 +52438,16 @@ unsafe fn call_f32_5(addr: usize, a: u32, b: u32, c: u32, d: u32, e: u32) -> f32
 /// compiler's paired-single save of `f22..f31`, not data flow, so it is omitted.
 #[allow(unused_assignments)]
 pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u32, length: u32, newline: u32) -> f64 {
+    let sdk_text_writer_base = SdkTextWriterBase::at(object);
     let sentinel = platform::read_f32(SDA2_F32_4C34);
     let centre = platform::read_f32(SDA2_F32_4C28) as f64;
 
     // observed: `local_27c`/`local_280` are read before the measure call; the
     // call is handed their addresses because the anchor mode adjusts them.
-    let mut pen_x = crate::platform::GuestLocal::new( platform::read_f32(object + 0x2C));
-    let mut pen_y = crate::platform::GuestLocal::new( platform::read_f32(object + 0x30));
+    let mut pen_x = crate::platform::GuestLocal::new( sdk_text_writer_base.unk_2c());
+    let mut pen_y = crate::platform::GuestLocal::new( sdk_text_writer_base.unk_30());
     let saved_pen_y = *pen_y as f64;
-    let limited = platform::read_f32(object + 0x4C) < platform::read_f32(SDA2_F32_4C38);
+    let limited = sdk_text_writer_base.unk_4c() < platform::read_f32(SDA2_F32_4C38);
 
     let mut measured = call_f32_5(
         MEASURE_80230280,
@@ -52532,13 +52461,13 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
     // observed: `dVar18 = saved_y - object[0xc]`. The measure call is allowed to
     // move the object's own pen, and this delta restores it on the non-newline
     // finish path. The difference is rounded to f32 first.
-    let y_delta = ((saved_pen_y - platform::read_f32(object + 0x30) as f64) as f32) as f64;
+    let y_delta = ((saved_pen_y - sdk_text_writer_base.unk_30() as f64) as f32) as f64;
 
     // observed: the 16-byte decode record is seeded from the inner object.
     let mut record = crate::platform::GuestLocal::new( [0u32; 4]);
     nw4r_ut_font_get_char_strm_reader(
         record.as_mut_ptr() as usize,
-        platform::read_u32(object + 0x48) as usize,
+        sdk_text_writer_base.unk_48() as usize,
     );
     record[0] = buffer;
     let start = buffer;
@@ -52583,8 +52512,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
                 let mut snapshot = crate::platform::GuestLocal::new( [0u32; 0x19]);
                 let base = snapshot.as_mut_ptr() as usize;
                 copy_text_state(base, object);
-                platform::write_f32(base + 0x2C, sentinel);
-                platform::write_f32(base + 0x30, sentinel);
+                SdkTextWriterBase::at(base).set_unk_2c(sentinel);
+                SdkTextWriterBase::at(base).set_unk_30(sentinel);
 
                 let mut rect = crate::platform::GuestLocal::new( [sentinel; 4]);
                 let rect_ptr = rect.as_mut_ptr() as usize;
@@ -52596,7 +52525,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
                 platform::write_f32(context.as_mut_ptr() as usize + 0x0C, *y);
                 context[4] = first_pass;
 
-                let font = platform::read_u32(object + 0x60) as usize;
+                let font = sdk_text_writer_base.unk_60() as usize;
                 platform::call4(
                     platform::read_u32(platform::read_u32(font) as usize + 0x10) as usize,
                     font as u32,
@@ -52605,8 +52534,8 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
                     context.as_mut_ptr() as u32,
                 );
                 let wide = platform::read_f32(rect_ptr + 8) - platform::read_f32(rect_ptr) > sentinel;
-                let moved = platform::read_f32(base + 0x2C) - *x;
-                if wide && platform::read_f32(object + 0x4C) < moved {
+                let moved = SdkTextWriterBase::at(base).unk_2c() - *x;
+                if wide && sdk_text_writer_base.unk_4c() < moved {
                     code = 10;
                     record[0] = saved;
                     platform::in_frame(0x8022_C980, || nw4r_ut_char_writer_destruct(base, 0));
@@ -52615,7 +52544,7 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
                 platform::in_frame(0x8022_C980, || nw4r_ut_char_writer_destruct(base, 0));
             }
 
-            let font = platform::read_u32(object + 0x60) as usize;
+            let font = sdk_text_writer_base.unk_60() as usize;
             let status = platform::call3(
                 platform::read_u32(platform::read_u32(font) as usize + 0x0C) as usize,
                 font as u32,
@@ -52627,12 +52556,12 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
                 // observed: the draw slot asked for a re-layout. The snapshot's
                 // pen words are reset to the sentinel and [`nw4r_ut_text_writer_base_char_calc_line_rect_impl`] is run
                 // over the remaining bytes to get the real advance.
-                let mode = platform::read_u32(object + 0x5C);
+                let mode = sdk_text_writer_base.unk_5c();
                 let mut snapshot = crate::platform::GuestLocal::new( [0u32; 0x19]);
                 let base = snapshot.as_mut_ptr() as usize;
                 copy_text_state(base, object);
-                platform::write_f32(base + 0x2C, sentinel);
-                platform::write_f32(base + 0x30, sentinel);
+                SdkTextWriterBase::at(base).set_unk_2c(sentinel);
+                SdkTextWriterBase::at(base).set_unk_30(sentinel);
 
                 let mut rect = crate::platform::GuestLocal::new( [sentinel; 4]);
                 let rect_ptr = rect.as_mut_ptr() as usize;
@@ -52644,15 +52573,15 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
 
                 if mode & 3 == 1 {
                     let delta = ((measured - width) as f32) as f64 * centre;
-                    platform::write_f32(object + 0x2C, *x + delta as f32);
+                    sdk_text_writer_base.set_unk_2c(*x + delta as f32);
                 } else if mode & 3 == 2 {
-                    platform::write_f32(object + 0x2C, *x + (measured - width) as f32);
+                    sdk_text_writer_base.set_unk_2c(*x + (measured - width) as f32);
                 } else {
-                    let span = platform::read_f32(object + 0x2C) - *x;
+                    let span = sdk_text_writer_base.unk_2c() - *x;
                     if measured < span as f64 {
                         measured = span as f64;
                     }
-                    platform::write_f32(object + 0x2C, *x);
+                    sdk_text_writer_base.set_unk_2c(*x);
                 }
                 if limited {
                     previous = record[0];
@@ -52677,20 +52606,20 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
         } else {
             // observed: spacing/newline path. `dVar19` is the pen y before the
             // line advance and is restored after [`nw4r_ut_char_writer_print`].
-            let saved_y = platform::read_f32(object + 0x30) as f64;
+            let saved_y = sdk_text_writer_base.unk_30() as f64;
 
             let mut fits = true;
             if limited && saved != previous {
-                let step = platform::read_f32(object + 0x2C) as f64;
+                let step = sdk_text_writer_base.unk_2c() as f64;
                 let extra = if retry == 0 {
                     sentinel
                 } else {
-                    platform::read_f32(object + 0x50)
+                    sdk_text_writer_base.unk_50()
                 };
 
-                let advance = if platform::read_u8(object + 0x43) == 0 {
-                    let scale = platform::read_f32(object + 0x24);
-                    let inner = platform::read_u32(object + 0x48) as usize;
+                let advance = if sdk_text_writer_base.unk_43() == 0 {
+                    let scale = sdk_text_writer_base.unk_24();
+                    let inner = sdk_text_writer_base.unk_48() as usize;
                     let count = platform::call2(
                         platform::read_u32(platform::read_u32(inner) as usize + 0x48) as usize,
                         inner as u32,
@@ -52700,12 +52629,12 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
                     // conversion, multiplied with `fmuls`.
                     (count as f32) * scale
                 } else {
-                    platform::read_f32(object + 0x44)
+                    sdk_text_writer_base.unk_44()
                 };
 
                 // observed: `advance + (float)(extra + (float)(step - x)) <= limit`.
                 let span = (step - *x as f64) as f32;
-                fits = advance + (extra + span) <= platform::read_f32(object + 0x4C);
+                fits = advance + (extra + span) <= sdk_text_writer_base.unk_4c();
             }
 
             if !fits {
@@ -52716,25 +52645,22 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
 
             // observed: LAB_802300FC.
             if retry != 0 {
-                platform::write_f32(
-                    object + 0x2C,
-                    platform::read_f32(object + 0x2C) + platform::read_f32(object + 0x50),
-                );
+                sdk_text_writer_base.set_unk_2c(sdk_text_writer_base.unk_2c() + sdk_text_writer_base.unk_50());
             }
             retry = 1;
-            let line = platform::read_f32(object + 0x28) as f64;
-            let inner = platform::read_u32(object + 0x48) as usize;
+            let line = sdk_text_writer_base.unk_28() as f64;
+            let inner = sdk_text_writer_base.unk_48() as usize;
             let count = platform::call1(
                 platform::read_u32(platform::read_u32(inner) as usize + 0x1C) as usize,
                 inner as u32,
             ) as i32;
-            let current = platform::read_f32(object + 0x30);
+            let current = sdk_text_writer_base.unk_30();
             // observed: the raw `-count ^ 0x80000000` fold is `-count`; the
             // product is rounded to f32 before the f32 add.
             let delta = ((-(count as f32)) as f64 * line) as f32;
-            platform::write_f32(object + 0x30, current + delta);
+            sdk_text_writer_base.set_unk_30(current + delta);
             platform::in_frame(0x8022_D5F0, || nw4r_ut_char_writer_print(object, code as u32));
-            platform::write_f32(object + 0x30, saved_y as f32);
+            sdk_text_writer_base.set_unk_30(saved_y as f32);
 
             record[0] = pair[1];
             if limited {
@@ -52748,21 +52674,21 @@ pub unsafe fn nw4r_ut_text_writer_base_char_print_impl(object: usize, buffer: u3
     }
 
     // observed: LAB_80230198. The reported width is at least the pen travel.
-    let travel = (platform::read_f32(object + 0x2C) - *x) as f64;
+    let travel = (sdk_text_writer_base.unk_2c() - *x) as f64;
     if measured < travel {
         measured = travel;
     }
 
-    let anchor = platform::read_u32(object + 0x5C) & 0x300;
+    let anchor = sdk_text_writer_base.unk_5c() & 0x300;
     if anchor == 0x100 || anchor == 0x200 {
-        platform::write_f32(object + 0x30, saved_pen_y as f32);
+        sdk_text_writer_base.set_unk_30(saved_pen_y as f32);
     } else if newline == 0 {
-        let current = platform::read_f32(object + 0x30) as f64;
-        platform::write_f32(object + 0x30, (current + y_delta) as f32);
+        let current = sdk_text_writer_base.unk_30() as f64;
+        sdk_text_writer_base.set_unk_30((current + y_delta) as f32);
     } else if anchor == 0 {
-        let current = platform::read_f32(object + 0x30) as f64;
+        let current = sdk_text_writer_base.unk_30() as f64;
         let delta = platform::in_frame(0x8022_D500, || nw4r_ut_char_writer_get_font_ascent(object));
-        platform::write_f32(object + 0x30, (current - delta) as f32);
+        sdk_text_writer_base.set_unk_30((current - delta) as f32);
     }
 
     measured
@@ -52869,8 +52795,8 @@ pub unsafe fn bta_hh_trace_dev_db() {
                 0x0000_0504,
                 S_HID_KDEV,
                 index as u32,
-                platform::read_u8(record + HID_DB_IN_USE) as u32,
-                platform::read_u8(record + HID_DB_HANDLE) as u32,
+                BteHhDevCb::at(record).peer_state() as u32,
+                platform::read_u8(record + BteHhDevCb::OFFSET_UNK_8) as u32,
             );
         }
 
@@ -52881,10 +52807,10 @@ pub unsafe fn bta_hh_trace_dev_db() {
                 LOG_6,
                 0x0000_0504,
                 S_HID_ATTR_MASK,
-                platform::read_u16(record + HID_DB_ATTR_MASK) as u32,
-                platform::read_u8(record + HID_DB_STATE) as u32,
-                platform::read_u8(record + HID_DB_SUB_CLASS) as u32,
-                platform::read_u8(record + HID_DB_INDEX) as u32,
+                platform::read_u16(record + BteHhDevCb::OFFSET_IN_USE) as u32,
+                BteHhDevCb::at(record).hid_db_state() as u32,
+                BteHhDevCb::at(record).hid_db_sub_class() as u32,
+                BteHhDevCb::at(record).hid_db_index() as u32,
             );
         }
 
@@ -53235,8 +53161,9 @@ const GLYPH_METRICS_801B0F40: usize = 0x801B_0F40;
 /// `source` must be readable for the capped length and `object + 0x28` must
 /// hold a live array.
 unsafe fn d283_append_unreported(object: usize, source: u32, len: u32) -> u32 {
-    let max = platform::read_u32(object + RANGE_OWNER_OFFSET);
-    let cursor = platform::read_u32(object + 0x18);
+    let sdk_dvd_file_stream = SdkDvdFileStream::at(object);
+    let max = sdk_dvd_file_stream.range_owner_offset();
+    let cursor = sdk_dvd_file_stream.unk_18();
     let mut want = len;
     if (max.wrapping_add(0x1F) & !0x1F) < (cursor.wrapping_add(len).wrapping_add(0x1F) & !0x1F) {
         want = max.wrapping_sub(cursor).wrapping_add(0x1F) & !0x1F;
@@ -53247,7 +53174,7 @@ unsafe fn d283_append_unreported(object: usize, source: u32, len: u32) -> u32 {
         source,
         want,
         cursor,
-        platform::read_u32(object + 0x68),
+        sdk_dvd_file_stream.unk_68(),
     )
 }
 
@@ -53330,7 +53257,7 @@ pub unsafe fn fn_8022a9a0() -> usize {
 /// high - both calls and the store are literal; the unused return is explicit.
 pub unsafe fn fn_8022a710(object: usize) {
     platform::in_frame(0x8022_A1A0, || nw4r_ut_dvd_file_stream_close(object));
-    platform::write_u8(object + 0x6F, 0);
+    SdkLockedDvdFileStream::at(object).set_unk_6f(0);
 }
 
 /// Appends a block under the shared queue at `0x803DA0C0`.
@@ -53379,7 +53306,7 @@ pub unsafe fn fn_8022a750(object: usize, source: u32, len: u32) -> i32 {
         }
         // observed: `FUN_801b5c90(unaff_r13 + -0x4a50);`
         platform::call1(UNLOCK_801B5C90, SDA_CTOR_TABLE_OBJECT as u32);
-        if platform::read_u8(object + 0x6F) != 0 {
+        if SdkLockedDvdFileStream::at(object).unk_6f() != 0 {
             platform::call1(OS_DEBUG_RESTORE, irq);
             return -3;
         }
@@ -53513,7 +53440,7 @@ pub unsafe fn fn_80229ce0() -> u32 {
 /// # Confidence
 /// high - one load and a return.
 pub unsafe fn fn_8022a560(object: usize) -> u8 {
-    platform::read_u8(object + 0x6C)
+    SdkDvdFileStream::at(object).unk_6c()
 }
 
 /// Returns `0`; overrides the base slot 8 body (`0x8022A530`, which returns 1).
@@ -53721,7 +53648,7 @@ pub unsafe fn fn_8022a4c0() -> u32 {
 /// # Confidence
 /// high - one load and a return.
 pub unsafe fn fn_8022a540(object: usize) -> u32 {
-    platform::read_u32(object + RANGE_OWNER_OFFSET)
+    SdkDvdFileStream::at(object).range_owner_offset()
 }
 
 /// Marks the object closed, wakes the waiters, then releases its array.
@@ -53757,7 +53684,7 @@ pub unsafe fn fn_8022a540(object: usize) -> u32 {
 /// high - the call order and both SDA addresses are literal.
 pub unsafe fn fn_8022a910(object: usize) {
     let irq = call0_ret(OS_DEBUG_ENTER);
-    platform::write_u8(object + 0x6F, 1);
+    SdkLockedDvdFileStream::at(object).set_unk_6f(1);
     platform::call1(EVENT_SIGNAL_801B5D80, SDA_CTOR_TABLE_OBJECT as u32);
     platform::call1(OS_DEBUG_RESTORE, irq);
     nw4r_ut_dvd_file_stream_cancel(object);
@@ -53800,8 +53727,9 @@ pub unsafe fn fn_8022a910(object: usize) {
 /// high - the two stores, the callback constant and the boolean fold are
 /// literal; the callback's own body (`0x80229F00`) is not translated here.
 pub unsafe fn fn_8022a460(object: usize, done: u32, context: u32) -> bool {
-    platform::write_u32(object + 0x1C, done);
-    platform::write_u32(object + 0x20, context);
+    let sdk_dvd_file_stream = SdkDvdFileStream::at(object);
+    sdk_dvd_file_stream.set_unk_1c(done);
+    sdk_dvd_file_stream.set_unk_20(context);
     let started = platform::call2(
         STREAM_START_801CF060,
         (object + ARRAY_OWNER_OFFSET) as u32,
@@ -53810,7 +53738,7 @@ pub unsafe fn fn_8022a460(object: usize, done: u32, context: u32) -> bool {
     // observed: `neg r0,r3`; `or r0,r0,r3`; `rlwinm r3,r0,1,31,31`.
     let result = (started != 0) as u32;
     if result != 0 {
-        platform::write_u8(object + 0x24, 1);
+        sdk_dvd_file_stream.set_unk_24(1);
     }
     result != 0
 }
@@ -53900,7 +53828,7 @@ pub unsafe fn fn_8022a4f0() -> u32 {
 /// # Confidence
 /// high - one load and a return.
 pub unsafe fn fn_8022a550(object: usize) -> u32 {
-    platform::read_u32(object + 0x18)
+    SdkDvdFileStream::at(object).unk_18()
 }
 
 /// Appends a block under the queue without reporting or advancing the cursor.
@@ -53949,7 +53877,7 @@ pub unsafe fn fn_8022a830(object: usize, source: u32, len: u32) -> i32 {
             break;
         }
         platform::call1(UNLOCK_801B5C90, SDA_CTOR_TABLE_OBJECT as u32);
-        if platform::read_u8(object + 0x6F) != 0 {
+        if SdkLockedDvdFileStream::at(object).unk_6f() != 0 {
             platform::call1(OS_DEBUG_RESTORE, irq);
             return -3;
         }
@@ -54023,7 +53951,7 @@ pub unsafe fn fn_8022a980() -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022b6d0(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0C) as u32
 }
 
@@ -54091,7 +54019,7 @@ pub unsafe fn fn_8022b6e0(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022b740(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 8) as u32
 }
 
@@ -54121,7 +54049,7 @@ pub unsafe fn fn_8022b740(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022b750(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0A) as u32
 }
 
@@ -54153,7 +54081,7 @@ pub unsafe fn fn_8022b750(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return; the duplication is literal.
 pub unsafe fn fn_8022b760(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 8) as u32
 }
 
@@ -54183,7 +54111,7 @@ pub unsafe fn fn_8022b760(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022b770(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x12) as u32
 }
 
@@ -54214,7 +54142,7 @@ pub unsafe fn fn_8022b770(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022b780(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x10) as u32
 }
 
@@ -54245,7 +54173,7 @@ pub unsafe fn fn_8022b780(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return; the duplication is literal.
 pub unsafe fn fn_8022b790(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0C) as u32
 }
 
@@ -54333,7 +54261,7 @@ pub unsafe fn fn_8022b7b0() -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022b7c0(object: usize) -> u32 {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::read_u16(inner + 0x0E) as u32
 }
 
@@ -54366,8 +54294,8 @@ pub unsafe fn fn_8022b7c0(object: usize) -> u32 {
 /// # Confidence
 /// high - the rotate/mask pair is literal.
 pub unsafe fn fn_8022b7d0(object: usize) -> u32 {
-    let high = platform::read_u16(object + 0x14) as u32;
-    let low = platform::read_u8(object + 0x16) as u32;
+    let high = platform::read_u16(object + SdkCharWriter::OFFSET_UNK_14) as u32;
+    let low = SdkCharWriter::at(object).unk_16() as u32;
     (high << 16) | (low << 8)
 }
 
@@ -54401,9 +54329,10 @@ pub unsafe fn fn_8022b7d0(object: usize) -> u32 {
 /// # Confidence
 /// high - the three loads and three stores are literal.
 pub unsafe fn fn_8022b7f0(object: usize, source: usize) {
-    platform::write_u8(object + 0x14, platform::read_u8(source));
-    platform::write_u8(object + 0x15, platform::read_u8(source + 1));
-    platform::write_u8(object + 0x16, platform::read_u8(source + 2));
+    let sdk_char_writer = SdkCharWriter::at(object);
+    sdk_char_writer.set_unk_14(platform::read_u8(source));
+    sdk_char_writer.set_unk_15(platform::read_u8(source + 1));
+    sdk_char_writer.set_unk_16(platform::read_u8(source + 2));
 }
 
 /// Selects a value through slot 19, keeping the previous one on rejection.
@@ -54441,19 +54370,20 @@ pub unsafe fn fn_8022b7f0(object: usize, source: usize) {
 /// # Confidence
 /// high - all four stores and both comparisons are literal.
 pub unsafe fn fn_8022b810(object: usize, value: u32) -> bool {
-    let previous = platform::read_u16(object + 0x18);
-    platform::write_u16(object + 0x18, 0xFFFF);
+    let sdk_res_font = SdkResFont::at(object);
+    let previous = sdk_res_font.b289_selector();
+    sdk_res_font.set_b289_selector(0xFFFF);
     let accepted = d283_vcall1(object, 0x54, value) != 0;
     let candidate = if accepted {
         value & 0xFFFF
     } else {
-        platform::read_u16(object + 0x18) as u32
+        sdk_res_font.b289_selector() as u32
     };
     if candidate != 0xFFFF {
-        platform::write_u16(object + 0x18, value as u16);
+        sdk_res_font.set_b289_selector(value as u16);
         true
     } else {
-        platform::write_u16(object + 0x18, previous);
+        sdk_res_font.set_b289_selector(previous);
         false
     }
 }
@@ -54485,7 +54415,7 @@ pub unsafe fn fn_8022b810(object: usize, value: u32) -> bool {
 /// # Confidence
 /// high - two instructions and a return.
 pub unsafe fn fn_8022b8a0(object: usize, value: u32) {
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = SdkResFont::at(object).unk_10() as usize;
     platform::write_u16(inner + 0x0E, value as u16);
 }
 
@@ -54532,7 +54462,7 @@ pub unsafe fn fn_8022b8b0(object: usize, value: u32) -> u32 {
     let code = if accepted {
         value & 0xFFFF
     } else {
-        platform::read_u16(object + 0x18) as u32
+        SdkResFont::at(object).b289_selector() as u32
     };
     let high = (code >> 8) & 0xFF;
     let mut text = crate::platform::GuestLocal::new( [0u8; 3]);
@@ -54635,11 +54565,12 @@ pub unsafe fn fn_8022b940(object: usize, value: u32) -> u32 {
 /// medium - the stores are literal; the meaning of the metric fields is
 /// inferred from their grouping and from `0x801B0F40`'s own output slots.
 pub unsafe fn fn_8022b990(object: usize, out: usize, value: u32) {
+    let sdk_res_font = SdkResFont::at(object);
     let accepted = d283_vcall1(object, 0x54, value) != 0;
     let code = if accepted {
         value & 0xFFFF
     } else {
-        platform::read_u16(object + 0x18) as u32
+        sdk_res_font.b289_selector() as u32
     };
     let high = (code >> 8) & 0xFF;
     let mut text = crate::platform::GuestLocal::new( [0u8; 3]);
@@ -54663,7 +54594,7 @@ pub unsafe fn fn_8022b990(object: usize, out: usize, value: u32) {
         (index.as_mut_ptr() as *mut u32) as u32,
     );
 
-    let inner = platform::read_u32(object + 0x10) as usize;
+    let inner = sdk_res_font.unk_10() as usize;
     platform::write_u32(out, *advance);
     platform::write_u8(out + 4, 0);
     platform::write_u8(out + 5, *index as u8);
@@ -54880,12 +54811,13 @@ unsafe fn b289_vcall1(object: usize, slot_word: usize, argument: u32) -> u32 {
 /// `object + 0x14` must hold a readable model whose `+0x10` is a valid node
 /// chain, and each hit node must be readable for [`nw4r_ut_detail_res_font_base_find_glyph_index`]'s format.
 unsafe fn b289_select(object: usize, value: u32) -> u16 {
-    if value == platform::read_u16(object + B289_SELECTOR) as u32 {
-        return platform::read_u16(object + B289_SELECTOR + 2);
+    let sdk_res_font = SdkResFont::at(object);
+    if value == sdk_res_font.b289_selector() as u32 {
+        return sdk_res_font.unk_1a();
     }
 
-    platform::write_u16(object + B289_SELECTOR, value as u16);
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    sdk_res_font.set_b289_selector(value as u16);
+    let model = sdk_res_font.b289_model() as usize;
     let mut node = platform::read_u32(model + B289_RANGE_LIST) as usize;
     while node != 0 {
         let low = platform::read_u16(node) as u32;
@@ -54893,12 +54825,12 @@ unsafe fn b289_select(object: usize, value: u32) -> u16 {
         if low <= value && value <= high {
             // observed: `mr r4,r6` / `mr r5,value` before `bl 0x8022C120`.
             let index = nw4r_ut_detail_res_font_base_find_glyph_index(object as u32, node, value) as u16;
-            platform::write_u16(object + B289_SELECTOR + 2, index);
+            sdk_res_font.set_unk_1a(index);
             return index;
         }
         node = platform::read_u32(node + 8) as usize;
     }
-    platform::write_u16(object + B289_SELECTOR + 2, 0xFFFF);
+    sdk_res_font.set_unk_1a(0xFFFF);
     0xFFFF
 }
 
@@ -54965,7 +54897,7 @@ unsafe fn b289_cell_source(model: usize, index: u32) -> usize {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022bc30(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x15) as u32
 }
 
@@ -54998,7 +54930,7 @@ pub unsafe fn fn_8022bc30(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022bc40(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x14) as u32
 }
 
@@ -55031,7 +54963,7 @@ pub unsafe fn fn_8022bc40(object: usize) -> u32 {
 /// # Confidence
 /// high - two loads and a return.
 pub unsafe fn fn_8022bc50(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x16) as u32
 }
 
@@ -55066,7 +54998,7 @@ pub unsafe fn fn_8022bc50(object: usize) -> u32 {
 /// # Confidence
 /// high - both loads and the subtract are literal.
 pub unsafe fn fn_8022bc60(object: usize) -> i32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 0x14) as i32 - platform::read_u8(model + 0x16) as i32
 }
 
@@ -55101,7 +55033,7 @@ pub unsafe fn fn_8022bc60(object: usize) -> i32 {
 /// high - three loads, one sign extension and a return; the field's role is
 /// `// unknown:` beyond its signedness.
 pub unsafe fn fn_8022bc80(object: usize) -> i32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet + 2) as i8 as i32
 }
@@ -55136,7 +55068,7 @@ pub unsafe fn fn_8022bc80(object: usize) -> i32 {
 /// # Confidence
 /// high - three loads and a return.
 pub unsafe fn fn_8022bca0(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet + 1) as u32
 }
@@ -55171,7 +55103,7 @@ pub unsafe fn fn_8022bca0(object: usize) -> u32 {
 /// # Confidence
 /// high - three loads and a return.
 pub unsafe fn fn_8022bcb0(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet) as u32
 }
@@ -55205,7 +55137,7 @@ pub unsafe fn fn_8022bcb0(object: usize) -> u32 {
 /// # Confidence
 /// high - three loads and a return.
 pub unsafe fn fn_8022bcc0(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u8(sheet + 3) as u32
 }
@@ -55271,7 +55203,7 @@ pub unsafe fn fn_8022bcd0() -> u32 {
 /// # Confidence
 /// high - three loads and a return.
 pub unsafe fn fn_8022bce0(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     let sheet = platform::read_u32(model + B289_SHEET) as usize;
     platform::read_u16(sheet + 0x0A) as u32
 }
@@ -55305,7 +55237,7 @@ pub unsafe fn fn_8022bce0(object: usize) -> u32 {
 /// # Confidence
 /// high - one load, one sign extension and a return.
 pub unsafe fn fn_8022bcf0(object: usize) -> i32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 1) as i8 as i32
 }
 
@@ -55339,7 +55271,7 @@ pub unsafe fn fn_8022bcf0(object: usize) -> i32 {
 /// # Confidence
 /// high - the rotate/mask pair is literal.
 pub unsafe fn fn_8022bd00(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     let high = platform::read_u16(model + 4) as u32;
     let low = platform::read_u8(model + 6) as u32;
     (high << 16) | (low << 8)
@@ -55378,7 +55310,7 @@ pub unsafe fn fn_8022bd00(object: usize) -> u32 {
 /// # Confidence
 /// high - three loads and three stores are literal.
 pub unsafe fn fn_8022bd20(object: usize, source: usize) {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::write_u8(model + 4, platform::read_u8(source));
     platform::write_u8(model + 5, platform::read_u8(source + 1));
     platform::write_u8(model + 6, platform::read_u8(source + 2));
@@ -55413,7 +55345,7 @@ pub unsafe fn fn_8022bd20(object: usize, source: usize) {
 /// # Confidence
 /// high - one store and a return.
 pub unsafe fn fn_8022be00(object: usize, value: u32) {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::write_u8(model + 1, value as u8);
 }
 
@@ -55498,7 +55430,7 @@ pub unsafe fn fn_8022be10(object: usize, value: u32) -> i32 {
 /// high - every branch, offset and the packing sequence are literal.
 pub unsafe fn fn_8022be60(object: usize, value: u32) -> u32 {
     let mut index = b289_select(object, value);
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     if index == 0xFFFF {
         index = platform::read_u16(model + B289_CURRENT);
     }
@@ -55547,7 +55479,7 @@ pub unsafe fn fn_8022be60(object: usize, value: u32) -> u32 {
 pub unsafe fn fn_8022bf80(object: usize, out: usize, value: u32) {
     let mut index = b289_select(object, value);
     if index == 0xFFFF {
-        let model = platform::read_u32(object + B289_MODEL) as usize;
+        let model = SdkResFont::at(object).b289_model() as usize;
         index = platform::read_u16(model + B289_CURRENT);
     }
     nw4r_ut_detail_res_font_base_get_glyph_from_index(object, out, index as u32);
@@ -55621,6 +55553,6 @@ pub unsafe fn fn_8022c050(object: usize, value: u32) -> bool {
 /// # Confidence
 /// high - one load and a return.
 pub unsafe fn fn_8022c110(object: usize) -> u32 {
-    let model = platform::read_u32(object + B289_MODEL) as usize;
+    let model = SdkResFont::at(object).b289_model() as usize;
     platform::read_u8(model + 7) as u32
 }
