@@ -113,6 +113,14 @@
 //! questions (`extraout_r4` on `0x800E1840`, the no-argument vtable/fade calls).
 
 pub(crate) use crate::platform;
+use crate::game::layouts::DNandThread;
+
+/// `OSTryLockMutex`.
+const OS_TRY_LOCK_MUTEX: usize = 0x801B_3080;
+/// `OSUnlockMutex`.
+const OS_UNLOCK_MUTEX: usize = 0x801B_2F40;
+/// `OSSignalCond`.
+const OS_SIGNAL_COND: usize = 0x801B_3230;
 
 /// Small-data anchor: `r13` at the game entry.
 ///
@@ -362,13 +370,14 @@ pub(crate) unsafe fn call0_ret(addr: usize) -> u32 {
 /// high - the queue test, both stores and the two sync calls are literal; the
 /// operation number is the dispatcher's arm index.
 pub unsafe fn fn_800cef70(task: usize) -> u32 {
-    if platform::call1(0x801B_3080, (task + 0x54) as u32) == 0 {
+    let thread = DNandThread::at(task);
+    if platform::call1(OS_TRY_LOCK_MUTEX, thread.mutex_addr()) == 0 {
         return 0;
     }
-    platform::write_u32(task + 0x78, 0);
-    platform::write_u32(task + 0x74, 2);
-    platform::call1(0x801B_2F40, (task + 0x54) as u32);
-    platform::call1(0x801B_3230, (task + 0x6C) as u32);
+    thread.set_nand_error(ERROR_NONE);
+    thread.set_command(CMD_SPACE_CHECK);
+    platform::call1(OS_UNLOCK_MUTEX, thread.mutex_addr());
+    platform::call1(OS_SIGNAL_COND, thread.cond_addr());
     1
 }
 
@@ -405,13 +414,14 @@ pub unsafe fn fn_800cef70(task: usize) -> u32 {
 /// # Confidence
 /// high - identical structure to [`fn_800cef70`], operation number aside.
 pub unsafe fn fn_800cf520(task: usize) -> u32 {
-    if platform::call1(0x801B_3080, (task + 0x54) as u32) == 0 {
+    let thread = DNandThread::at(task);
+    if platform::call1(OS_TRY_LOCK_MUTEX, thread.mutex_addr()) == 0 {
         return 0;
     }
-    platform::write_u32(task + 0x78, 0);
-    platform::write_u32(task + 0x74, 5);
-    platform::call1(0x801B_2F40, (task + 0x54) as u32);
-    platform::call1(0x801B_3230, (task + 0x6C) as u32);
+    thread.set_nand_error(ERROR_NONE);
+    thread.set_command(CMD_LOAD);
+    platform::call1(OS_UNLOCK_MUTEX, thread.mutex_addr());
+    platform::call1(OS_SIGNAL_COND, thread.cond_addr());
     1
 }
 
@@ -446,13 +456,14 @@ pub unsafe fn fn_800cf520(task: usize) -> u32 {
 /// # Confidence
 /// high - identical structure to [`fn_800cef70`], operation number aside.
 pub unsafe fn fn_800cf8f0(task: usize) -> u32 {
-    if platform::call1(0x801B_3080, (task + 0x54) as u32) == 0 {
+    let thread = DNandThread::at(task);
+    if platform::call1(OS_TRY_LOCK_MUTEX, thread.mutex_addr()) == 0 {
         return 0;
     }
-    platform::write_u32(task + 0x78, 0);
-    platform::write_u32(task + 0x74, 3);
-    platform::call1(0x801B_2F40, (task + 0x54) as u32);
-    platform::call1(0x801B_3230, (task + 0x6C) as u32);
+    thread.set_nand_error(ERROR_NONE);
+    thread.set_command(CMD_DELETE);
+    platform::call1(OS_UNLOCK_MUTEX, thread.mutex_addr());
+    platform::call1(OS_SIGNAL_COND, thread.cond_addr());
     1
 }
 
