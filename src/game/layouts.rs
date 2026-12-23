@@ -12399,8 +12399,8 @@ impl DaLarryFire {
     #[inline] pub fn as_d_actor(&self) -> DActor { DActor { addr: self.addr } }
     pub const OFFSET_UNK_394: usize = 0x394;
     #[inline] pub fn unk_394_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_394 as u32 }
-    pub const OFFSET_UNK_3F0: usize = 0x3f0;
-    #[inline] pub fn unk_3f0_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_3F0 as u32 }
+    pub const OFFSET_MODEL: usize = 0x3f0;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
     pub const OFFSET_UNK_468: usize = 0x468;
     #[inline] pub unsafe fn unk_468(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_468) }
     #[inline] pub unsafe fn set_unk_468(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_468, v) }
@@ -23498,7 +23498,7 @@ mod tests {
     #[test]
     fn da_larry_fire_c_layout() {
         assert_eq!(DaLarryFire::OFFSET_UNK_394, 0x394);
-        assert_eq!(DaLarryFire::OFFSET_UNK_3F0, 0x3f0);
+        assert_eq!(DaLarryFire::OFFSET_MODEL, 0x3f0);
         assert_eq!(DaLarryFire::OFFSET_UNK_468, 0x468);
         assert_eq!(DaLarryFire::OFFSET_UNK_46C, 0x46c);
         assert_eq!(DaLarryFire::OFFSET_UNK_470, 0x470);
