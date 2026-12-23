@@ -1737,7 +1737,7 @@ pub unsafe fn wm_attach_range_check(object: usize) {
 pub unsafe fn wm_attach_begin(object: usize) {
     platform::call2(FUN_80056C70, object as u32, 0xB4);
     DaYoshi::at(object).set_unk_1541((DActor::at(object as usize).owner_player() as u8));
-    DaYoshi::at(object).set_unk_1540(platform::read_u8(object + DBaseActor::OFFSET_CENTER_OFFSET + 0x2));
+    DaYoshi::at(object).set_unk_1540(DActor::at(object as usize).facing());
     DAcPy::at(object as usize).set_unk_1530(0);
     let handle = platform::call1(FUN_80162D00, platform::read_u32(object + crate::game::layouts::DAcPy::OFFSET_UNK_1520));
     if handle != 0 {
