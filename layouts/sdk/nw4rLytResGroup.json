@@ -1,0 +1,11 @@
+{
+  "name": "nw4rLytResGroup",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":null,"type":"object","name":"unk_8"},
+    {"offset":24,"size":2,"type":"u16","name":"unk_18"},
+    {"offset":28,"size":null,"type":"object","name":"unk_1c"}
+  ]
+}

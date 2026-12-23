@@ -599,6 +599,7 @@
 //! `ledger/agents/wave90-seq.csv`, `ledger/agents/wave109-seq.csv`,
 //! `ledger/agents/wave112-seq.csv` and `ledger/functions.csv`.
 
+use crate::game::layouts::{Nw4rMathVEC3, Nw4rSndDetailBasicSound, Nw4rSndDetailChannel, Nw4rSndDetailPlayerHeap, Nw4rSndDetailSeqFileReader, Nw4rSndDetailSeqPlayer, Nw4rSndDetailSeqSound, Nw4rSndDetailSeqTrack, Nw4rSndDetailSeqTrackAllocator, Nw4rSndDetailSoundArchiveLoader, Nw4rSndDetailSoundThread, Nw4rSndDetailStrmBufferPool, Nw4rSndDetailStrmFileLoader, Nw4rSndDetailStrmFileReader, Nw4rSndDetailStrmPlayer, Nw4rSndDetailStrmPlayerStrmDataLoadTask, Nw4rSndDetailStrmPlayerStrmHeaderLoadTask, Nw4rSndDetailStrmPlayerStrmTrack, Nw4rSndDetailStrmSound, Nw4rSndDetailTask, Nw4rSndDetailTaskManager, Nw4rSndDetailWaveSound, Nw4rSndSeqSoundHandle, Nw4rSndSound3DCalculatorCalcPanParam, Nw4rSndSound3DEngine, Nw4rSndSound3DListener, Nw4rSndSound3DManager, Nw4rSndSound3DParam, Nw4rSndSoundActor, Nw4rSndSoundAmbientParam, Nw4rSndSoundArchive, Nw4rSndSoundArchivePlayer, Nw4rSndSoundArchiveSeqSoundInfo, Nw4rSndSoundArchiveSoundInfo, Nw4rSndSoundArchiveStrmSoundInfo, Nw4rSndSoundArchiveWaveSoundInfo, Nw4rSndSoundHandle, Nw4rSndSoundHeap, Nw4rSndSoundPlayer, Nw4rSndSoundStartable, Nw4rSndSoundSystemSoundSystemParam, Nw4rSndStrmSoundHandle, Nw4rUtFileStream};
 use crate::platform;
 
 // ===========================================================================
@@ -659,8 +660,8 @@ const STRNCMP: usize = 0x802E_1BD0;
 /// high - magic and version check are explicit; the meaning of `+0x10` as a
 /// data offset is inferred from the add.
 pub unsafe fn fn_80270d20(out: usize, header: u32) {
-    platform::write_u32(out, 0);
-    platform::write_u32(out + 4, 0);
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_0(0);
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_4(0);
 
     if platform::read_u32(header as usize) != RSEQ_MAGIC {
         return;
@@ -670,9 +671,9 @@ pub unsafe fn fn_80270d20(out: usize, header: u32) {
         return;
     }
 
-    platform::write_u32(out, header);
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_0(header);
     let data_offset = platform::read_u32(header as usize + 0x10);
-    platform::write_u32(out + 4, data_offset.wrapping_add(header));
+    Nw4rSndDetailSeqFileReader::at(out).set_unk_4(data_offset.wrapping_add(header));
 }
 
 /// Finds an entry by name in a name table and returns its `u32` payload.
@@ -1628,46 +1629,46 @@ pub unsafe fn fn_80270eb0(this: usize) -> usize {
     let default_a = platform::read_u32(SDA2_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_DEFAULT_B);
 
-    platform::write_u32(this + 0xb4, 0);
-    platform::write_u32(this + 0xb8, 0);
-    platform::write_u32(this + 0xc0, 0);
-    platform::write_u32(this + 0xc4, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_b4(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_b8(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c0(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c4(0);
 
-    platform::write_u32(this, VT_SEQ_CTRL);
-    platform::write_u32(this + 0xbc, VT_SEQ_CTRL_B);
-    platform::write_u32(this + 0xc8, VT_SEQ_CTRL_C);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_0(VT_SEQ_CTRL);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_bc(VT_SEQ_CTRL_B);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c8(VT_SEQ_CTRL_C);
 
-    platform::write_u8(this + 0xcc, 0);
-    platform::write_u8(this + 0xcd, 0);
-    platform::write_u8(this + 0xce, 0);
-    platform::write_u8(this + 0xcf, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ce(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cf(0);
 
-    platform::write_u32(this + 0xd4, default_a);
-    platform::write_u32(this + 0xd8, default_b);
-    platform::write_u32(this + 0xdc, 0);
-    platform::write_u32(this + 0xe0, default_b);
-    platform::write_u32(this + 0xd0, default_a);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d4(f32::from_bits(default_a));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d8(f32::from_bits(default_b));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(f32::from_bits(default_b));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d0(default_a);
 
-    platform::write_u32(this + 0x160, 0);
-    platform::write_u32(this + 0xe4, 0);
-    platform::write_u32(this + 0xf8, 0);
-    platform::write_u32(this + 0xfc, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_160(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e4(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f8(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_fc(0);
 
-    platform::write_u16(this + 0xec, 0x78);
-    platform::write_u8(this + 0xea, 0x30);
-    platform::write_u8(this + 0xe8, 0x7f);
-    platform::write_u8(this + 0xe9, 0x40);
-    platform::write_u32(this + 0xf0, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ec(0x78);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ea(0x30);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e8(0x7f);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e9(0x40);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f0(0);
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u16(this + 0x140 + i * 2, 0xffff);
+        platform::write_u16(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_140 + i * 2, 0xffff);
         i += 1;
     }
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u32(this + 0x100 + i * 4, 0);
+        platform::write_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + i * 4, 0);
         i += 1;
     }
 
@@ -1714,33 +1715,33 @@ pub unsafe fn fn_80271190(this: usize, param_2: u32, param_3: u32) {
     let default_a = platform::read_u32(SDA2_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_DEFAULT_B);
 
-    platform::write_u8(this + 0xcd, 0);
-    platform::write_u8(this + 0xce, 0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ce(0);
 
-    platform::write_u32(this + 0xd4, default_a);
-    platform::write_u32(this + 0xdc, 0);
-    platform::write_u32(this + 0xe0, default_b);
-    platform::write_u32(this + 0xd0, default_a);
-    platform::write_u32(this + 0x160, 0);
-    platform::write_u32(this + 0xe4, param_2);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d4(f32::from_bits(default_a));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(f32::from_bits(default_b));
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d0(default_a);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_160(0);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e4(param_2);
 
-    platform::write_u16(this + 0xec, 0x78);
-    platform::write_u8(this + 0xea, 0x30);
-    platform::write_u8(this + 0xe8, 0x7f);
-    platform::write_u8(this + 0xe9, 0x40);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ec(0x78);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ea(0x30);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e8(0x7f);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e9(0x40);
 
-    platform::write_u32(this + 0xf0, param_3);
-    platform::write_u32(this + 0xd8, default_b);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f0(param_3);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_d8(f32::from_bits(default_b));
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u16(this + 0x140 + i * 2, 0xffff);
+        platform::write_u16(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_140 + i * 2, 0xffff);
         i += 1;
     }
 
     let mut i = 0usize;
     while i < 16 {
-        platform::write_u32(this + 0x100 + i * 4, 0);
+        platform::write_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + i * 4, 0);
         i += 1;
     }
 }
@@ -1781,7 +1782,7 @@ pub unsafe fn fn_80271190(this: usize, param_2: u32, param_3: u32) {
 pub unsafe fn fn_80271550(this: usize, param_2: u32, param_3: u32) {
     lock_seq_manager();
 
-    let track = platform::read_u32(this + 0x100);
+    let track = Nw4rSndDetailSeqPlayer::at(this).unk_100();
     if param_2 != 0 {
         platform::call3(FUN_802730D0, track, param_2, param_3);
         platform::call1(FUN_802730E0, track);
@@ -1836,37 +1837,37 @@ pub unsafe fn fn_80271640(this: usize) {
     lock_seq_manager();
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcd) != 0 {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
         // observed: the C keeps `param_1` itself when the pointer is null.
-        let object = if this != 0 { this + 0xc0 } else { this };
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
         let manager = call0_r(SEQ_MANAGER);
         platform::call2(FUN_8027BA90, manager, object as u32);
-        platform::write_u8(this + 0xcd, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
     }
 
-    if platform::read_u8(this + 0xcc) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, object as u32);
-        platform::write_u8(this + 0xcc, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
     }
 
     let mut slot = 0usize;
     while slot < 16 {
         lock_seq_manager();
 
-        let track = platform::read_u32(this + 0x100 + slot * 4);
+        let track = platform::read_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4);
         if track == 0 {
             unlock_seq_manager();
         } else {
             platform::call1(FUN_80273100, track);
 
-            let manager = platform::read_u32(this + 0xf4) as usize;
+            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = platform::read_u32(vtable + 0x10) as usize;
             platform::call2(destroy, manager as u32, track);
 
-            platform::write_u32(this + 0x100 + slot * 4, 0);
+            platform::write_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4, 0);
             unlock_seq_manager();
         }
 
@@ -1905,11 +1906,11 @@ pub unsafe fn fn_80271640(this: usize) {
 pub unsafe fn fn_80271790(this: usize, mode: u32) {
     lock_seq_manager();
 
-    platform::write_u8(this + 0xce, mode as u8);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_ce(mode as u8);
 
     let mut slot = 0usize;
     while slot < 16 {
-        let track = platform::read_u32(this + 0x100 + slot * 4);
+        let track = platform::read_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4);
         if track != 0 {
             platform::call2(FUN_802734C0, track, mode);
         }
@@ -1960,19 +1961,19 @@ pub unsafe fn fn_80271790(this: usize, mode: u32) {
 pub unsafe fn fn_80271820(this: usize, mode: u32, delta: u32) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcc) == 0 {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() == 0 {
         unlock_seq_manager();
         return;
     }
 
     if mode == 0 {
-        let counter = platform::read_u32(this + 0xdc);
-        platform::write_u32(this + 0xdc, counter.wrapping_add(delta));
+        let counter = Nw4rSndDetailSeqPlayer::at(this).unk_dc();
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(counter.wrapping_add(delta));
     } else if mode == 1 {
         let biased = 0x4330_0000_0000_0000u64 | ((delta ^ 0x8000_0000) as u64);
         let converted = f64::from_bits(biased) - read_f64(SDA2_CONVERSION_BIAS);
-        let clock = platform::read_f32(this + 0xe0);
-        platform::write_f32(this + 0xe0, clock + converted as f32);
+        let clock = Nw4rSndDetailSeqPlayer::at(this).unk_e0();
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(clock + converted as f32);
     }
 
     unlock_seq_manager();
@@ -2021,7 +2022,7 @@ pub unsafe fn fn_80271820(this: usize, mode: u32, delta: u32) {
 /// medium - the block layout is explicit; the callback's contract is inferred
 /// from the save/restore pattern.
 pub unsafe fn fn_80271910(this: usize, arg: u32, track: usize) {
-    if platform::read_u32(this + 0xf8) == 0 {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_f8() == 0 {
         return;
     }
 
@@ -2033,14 +2034,14 @@ pub unsafe fn fn_80271910(this: usize, arg: u32, track: usize) {
     let field = platform::call2(FUN_80273DB0, track as u32, 0);
     platform::write_u32(block_addr + 8, field);
 
-    let saved = platform::read_u8(track + 0x24);
+    let saved = Nw4rSndDetailSeqTrack::at(track).unk_24();
     platform::write_u8(block_addr + 0x0c, saved);
 
-    let callback = platform::read_u32(this + 0xf8) as usize;
-    let context = platform::read_u32(this + 0xfc);
+    let callback = Nw4rSndDetailSeqPlayer::at(this).unk_f8() as usize;
+    let context = Nw4rSndDetailSeqPlayer::at(this).unk_fc();
     platform::call3(callback, arg, block_addr as u32, context);
 
-    platform::write_u8(track + 0x24, saved);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_24(saved);
 }
 
 // ===========================================================================
@@ -2143,7 +2144,7 @@ pub unsafe fn fn_802719c0(this: usize, index: i32, value: u16) {
 pub unsafe fn fn_802719d0(this: usize, low: u32, high: u32) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcc) != 0 {
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
         let mut offset = 0isize;
         let mut remaining = 0x10i32;
 
@@ -2156,18 +2157,18 @@ pub unsafe fn fn_802719d0(this: usize, low: u32, high: u32) {
                     lock_seq_manager();
                     lock_seq_manager();
 
-                    if platform::read_u8(this + 0xcd) != 0 {
-                        let object = if this != 0 { this + 0xc0 } else { this };
+                    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
+                        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
                         let manager = call0_r(SEQ_MANAGER);
                         platform::call2(FUN_8027BA90, manager, object as u32);
-                        platform::write_u8(this + 0xcd, 0);
+                        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
                     }
 
-                    if platform::read_u8(this + 0xcc) != 0 {
-                        let object = if this != 0 { this + 0xb4 } else { this };
+                    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+                        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
                         let owner = call0_r(FUN_80268C60);
                         platform::call2(FUN_80229190, owner, object as u32);
-                        platform::write_u8(this + 0xcc, 0);
+                        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
                     }
 
                     let mut slot = 0i32;
@@ -2181,7 +2182,7 @@ pub unsafe fn fn_802719d0(this: usize, low: u32, high: u32) {
                         } else {
                             platform::call1(FUN_80273100, current);
 
-                            let manager = platform::read_u32(this + 0xf4) as usize;
+                            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
                             let vtable = platform::read_u32(manager) as usize;
                             let destroy = platform::read_u32(vtable + 0x10) as usize;
                             platform::call2(destroy, manager as u32, current);
@@ -2323,7 +2324,7 @@ pub unsafe fn fn_80271ce0(this: usize, index: i32) -> usize {
 /// medium - the call shape is explicit; the notify semantics are inferred from
 /// the `0x802723A0` constructor that installs the table.
 pub unsafe fn fn_80272340(this: usize, param_2: u32, param_3: u32) {
-    let receiver = platform::read_u32(this + 0xf0) as usize;
+    let receiver = Nw4rSndDetailSeqPlayer::at(this).unk_f0() as usize;
     let vtable = platform::read_u32(receiver) as usize;
     let method = platform::read_u32(vtable + 0x0c) as usize;
     platform::call4(method, receiver as u32, this as u32, param_2, param_3);
@@ -2370,27 +2371,27 @@ pub unsafe fn fn_80272340(this: usize, param_2: u32, param_3: u32) {
 pub unsafe fn fn_802723a0(this: usize, param_2: u32, param_3: u32, param_4: u32) -> usize {
     platform::call3(FUN_80265FF0, this as u32, param_3, param_4);
 
-    platform::write_u32(this, VT_SEQ_PLAYER);
-    platform::in_frame(0x8027_0EB0, || fn_80270eb0(this + 0x110));
+    Nw4rSndDetailSeqSound::at(this).set_unk_0(VT_SEQ_PLAYER);
+    platform::in_frame(0x8027_0EB0, || fn_80270eb0(this + Nw4rSndDetailSeqSound::OFFSET_UNK_110));
 
-    platform::write_u8(this + 0x288, 0);
-    platform::write_u8(this + 0x289, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_288(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_289(0);
 
-    platform::write_u32(this + 0x274, 0);
-    platform::write_u32(this + 0x278, param_2);
-    platform::write_u32(this + 0x284, 0);
-    platform::write_u32(this + 0x28c, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_274(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_278(param_2);
+    Nw4rSndDetailSeqSound::at(this).set_unk_284(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_28c(0);
 
-    platform::write_u32(this + 0x494, 0);
-    platform::write_u32(this + 0x498, 0);
-    platform::write_u8(this + 0x49c, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_494(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_498(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_49c(0);
 
-    platform::write_u32(this + 0x490, VT_SEQ_PLAYER_B);
+    Nw4rSndDetailSeqSound::at(this).set_unk_490(VT_SEQ_PLAYER_B);
 
-    platform::write_u32(this + 0x4a0, 0);
-    platform::write_u32(this + 0x4a4, 0);
-    platform::write_u32(this + 0x4ac, 0);
-    platform::write_u32(this + 0x4b0, 0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4a0(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4a4(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4ac(0);
+    Nw4rSndDetailSeqSound::at(this).set_unk_4b0(0);
 
     this
 }
@@ -2424,8 +2425,8 @@ pub unsafe fn fn_802723a0(this: usize, param_2: u32, param_3: u32, param_4: u32)
 /// # Confidence
 /// high - both stores are explicit.
 pub unsafe fn fn_802730d0(track: usize, start: u32, length: u32) {
-    platform::write_u32(track + 0x1c, start);
-    platform::write_u32(track + 0x20, start.wrapping_add(length));
+    Nw4rSndDetailSeqTrack::at(track).set_unk_1c(start);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_20(start.wrapping_add(length));
 }
 
 /// Arms a track.
@@ -2450,10 +2451,10 @@ pub unsafe fn fn_802730d0(track: usize, start: u32, length: u32) {
 /// # Confidence
 /// high - all four stores are explicit.
 pub unsafe fn fn_802730e0(track: usize) {
-    platform::write_u8(track + 0x4a, 0);
-    platform::write_u8(track + 0x40, 0);
-    platform::write_u32(track + 0x44, 0);
-    platform::write_u8(track + 5, 1);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_4a(0);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_40(0);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_44(0);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_5(1);
 }
 
 // ===========================================================================
@@ -2496,7 +2497,7 @@ pub unsafe fn fn_80273100(this: usize) {
 
     platform::call1(FUN_80273560, this as u32);
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             platform::call1(FUN_802686A0, node as u32);
@@ -2508,16 +2509,16 @@ pub unsafe fn fn_80273100(this: usize) {
 
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
         node = platform::read_u32(node + 0xd4) as usize;
     }
 
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
     unlock_seq_manager();
 
-    platform::write_u8(this + 5, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_5(0);
     unlock_seq_manager();
 }
 
@@ -2564,25 +2565,25 @@ pub unsafe fn fn_80271000(this: usize, counter: u32) {
         return;
     }
 
-    platform::write_u32(this, VT_SEQ_CTRL);
-    platform::write_u32(this + 0xbc, VT_SEQ_CTRL_B);
-    platform::write_u32(this + 0xc8, VT_SEQ_CTRL_C);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_0(VT_SEQ_CTRL);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_bc(VT_SEQ_CTRL_B);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_c8(VT_SEQ_CTRL_C);
 
     lock_seq_manager();
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcd) != 0 {
-        let object = if this != 0 { this + 0xc0 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
         let manager = call0_r(SEQ_MANAGER);
         platform::call2(FUN_8027BA90, manager, object as u32);
-        platform::write_u8(this + 0xcd, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
     }
 
-    if platform::read_u8(this + 0xcc) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, object as u32);
-        platform::write_u8(this + 0xcc, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
     }
 
     let mut slot = 0usize;
@@ -2593,7 +2594,7 @@ pub unsafe fn fn_80271000(this: usize, counter: u32) {
             unlock_seq_manager();
         } else {
             platform::call1(FUN_80273100, track);
-            let manager = platform::read_u32(this + 0xf4) as usize;
+            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = platform::read_u32(vtable + 0x10) as usize;
             platform::call2(destroy, manager as u32, track);
@@ -2666,18 +2667,18 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
     lock_seq_manager();
     lock_seq_manager();
 
-    if platform::read_u8(this + 0xcd) != 0 {
-        let object = if this != 0 { this + 0xc0 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cd() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_C0 } else { this };
         let manager = call0_r(SEQ_MANAGER);
         platform::call2(FUN_8027BA90, manager, object as u32);
-        platform::write_u8(this + 0xcd, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cd(0);
     }
 
-    if platform::read_u8(this + 0xcc) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailSeqPlayer::at(this).unk_cc() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, object as u32);
-        platform::write_u8(this + 0xcc, 0);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(0);
     }
 
     let mut slot = 0usize;
@@ -2688,7 +2689,7 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
             unlock_seq_manager();
         } else {
             platform::call1(FUN_80273100, track);
-            let manager = platform::read_u32(this + 0xf4) as usize;
+            let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
             let vtable = platform::read_u32(manager) as usize;
             let destroy = platform::read_u32(vtable + 0x10) as usize;
             platform::call2(destroy, manager as u32, track);
@@ -2716,7 +2717,7 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
         bits >>= 1;
     }
 
-    let bank_vtable = platform::read_u32(bank as usize) as usize;
+    let bank_vtable = Nw4rSndDetailSeqTrackAllocator::at(bank as usize).unk_0() as usize;
     let count_slot = platform::read_u32(bank_vtable + 0x14) as usize;
     let capacity = platform::call1(count_slot, bank);
 
@@ -2750,11 +2751,11 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
             iter += 1;
         }
         platform::call1(FUN_801B1180, token);
-        let object = if this != 0 { this + 0xb4 } else { this };
+        let object = if this != 0 { this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_B4 } else { this };
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80268D50, owner, object as u32);
-        platform::write_u32(this + 0xf4, bank);
-        platform::write_u8(this + 0xcc, 1);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_f4(bank);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_cc(1);
         unlock_seq_manager();
         outcome = 0;
     }
@@ -2786,7 +2787,7 @@ pub unsafe fn fn_802712b0(this: usize, bank: u32, mask: u32, param_4: u32, param
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_802718e0(this: usize, value: u8) {
-    platform::write_u8(this + 0xe9, value);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_e9(value);
 }
 
 /// Stores a byte at the control object's `+0xCF`.
@@ -2809,7 +2810,7 @@ pub unsafe fn fn_802718e0(this: usize, value: u8) {
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_802718f0(this: usize, value: u8) {
-    platform::write_u8(this + 0xcf, value);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_cf(value);
 }
 
 /// Stores the optional callback and its context at `+0xF8` / `+0xFC`.
@@ -2834,8 +2835,8 @@ pub unsafe fn fn_802718f0(this: usize, value: u8) {
 /// # Confidence
 /// high - both stores are explicit.
 pub unsafe fn fn_80271900(this: usize, callback: u32, context: u32) {
-    platform::write_u32(this + 0xf8, callback);
-    platform::write_u32(this + 0xfc, context);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_f8(callback);
+    Nw4rSndDetailSeqPlayer::at(this).set_unk_fc(context);
 }
 
 // ===========================================================================
@@ -2894,7 +2895,7 @@ pub unsafe fn fn_80271bb0(this: usize, bank: u32) -> u32 {
                     unlock_seq_manager();
                 } else {
                     platform::call1(FUN_80273100, current);
-                    let manager = platform::read_u32(this + 0xf4) as usize;
+                    let manager = Nw4rSndDetailSeqPlayer::at(this).unk_f4() as usize;
                     let vtable = platform::read_u32(manager) as usize;
                     let destroy = platform::read_u32(vtable + 0x10) as usize;
                     platform::call2(destroy, manager as u32, current);
@@ -2979,7 +2980,7 @@ pub unsafe fn fn_802724a0(this: usize) {
 /// medium - the three calls are explicit; the notify slot's meaning is
 /// inferred from the player constructor [`fn_802723a0`].
 pub unsafe fn fn_802724e0(this: usize, param_2: u32, param_3: u32, param_4: u32) {
-    let vtable = platform::read_u32(this) as usize;
+    let vtable = Nw4rSndDetailSeqSound::at(this).unk_0() as usize;
     let notify = platform::read_u32(vtable + 0x20) as usize;
     // observed: r3 = this and r4..r6 still hold the arguments at the `bctrl`.
     platform::call4(notify, this as u32, param_2, param_3, param_4);
@@ -3027,7 +3028,7 @@ pub unsafe fn fn_80272560(this: usize, start: u32, length: u32, mode: u32, delta
     if (delta as i32) > 0 {
         platform::in_frame(0x8027_1820, || fn_80271820(this.wrapping_add(0x110), mode, delta));
     }
-    platform::write_u8(this + 0x289, 1);
+    Nw4rSndDetailSeqSound::at(this).set_unk_289(1);
 }
 
 // ===========================================================================
@@ -3071,28 +3072,28 @@ pub unsafe fn fn_80272560(this: usize, start: u32, length: u32, mode: u32, delta
 /// medium - the stores and two-way branch are explicit; the notify slot's
 /// meaning is inferred.
 pub unsafe fn fn_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u32, param_5: u32) {
-    let holder = platform::read_u32(this + 4) as usize;
+    let holder = Nw4rSndDetailSeqSound::at(this).unk_4() as usize;
 
-    platform::write_u32(this + 0x28c, param_2 as u32);
-    platform::write_u32(this + 0x27c, param_3);
-    platform::write_u32(this + 0x280, param_4);
-    platform::write_u32(this + 0x284, param_5);
-    platform::write_u8(this + 0x288, 1);
+    Nw4rSndDetailSeqSound::at(this).set_unk_28c(param_2 as u32);
+    Nw4rSndDetailSeqSound::at(this).set_unk_27c(param_3);
+    Nw4rSndDetailSeqSound::at(this).set_unk_280(param_4);
+    Nw4rSndDetailSeqSound::at(this).set_unk_284(param_5);
+    Nw4rSndDetailSeqSound::at(this).set_unk_288(1);
 
     let mut registered = false;
     if holder != 0 {
-        let owner_vtable = platform::read_u32(param_2) as usize;
+        let owner_vtable = Nw4rUtFileStream::at(param_2).unk_0() as usize;
         let first = platform::read_u32(owner_vtable + 0x40) as usize;
         let id = platform::call1(first, param_2 as u32);
         let holder_vtable = platform::read_u32(holder) as usize;
         let second = platform::read_u32(holder_vtable + 0x0c) as usize;
         let chained = platform::call2(second, holder as u32, id);
         if chained != 0 {
-            platform::write_u32(this + 0x4a0, param_2 as u32);
-            platform::write_u32(this + 0x4a4, chained);
-            platform::write_u32(this + 0x4a8, id);
-            platform::write_u32(this + 0x4ac, 0x8027_26D0);
-            platform::write_u32(this + 0x4b0, this as u32);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4a0(param_2 as u32);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4a4(chained);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4a8(id);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4ac(0x8027_26D0);
+            Nw4rSndDetailSeqSound::at(this).set_unk_4b0(this as u32);
             let registry = call0_r(FUN_8027FDD0);
             platform::call3(FUN_8027FF60, registry, this.wrapping_add(0x490) as u32, 1);
             registered = true;
@@ -3100,7 +3101,7 @@ pub unsafe fn fn_802725d0(this: usize, param_2: usize, param_3: u32, param_4: u3
     }
 
     if !registered {
-        let vtable = platform::read_u32(this) as usize;
+        let vtable = Nw4rSndDetailSeqSound::at(this).unk_0() as usize;
         let notify = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(notify, this as u32);
     }
@@ -3681,11 +3682,11 @@ pub unsafe fn fn_80272c20() -> u32 {
 /// medium - the walk and assignments are explicit; the sentinel address
 /// derives from the documented `r13` base.
 pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
-    platform::write_u32(holder, 0);
+    Nw4rSndSeqSoundHandle::at(holder).set_unk_0(0);
     if owner == 0 {
         return holder;
     }
-    let mut chain = platform::read_u32(owner) as usize;
+    let mut chain = Nw4rSndSoundHandle::at(owner).unk_0() as usize;
     if chain == 0 {
         return holder;
     }
@@ -3707,7 +3708,7 @@ pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
     }
 
     if found {
-        platform::write_u32(holder, chain as u32);
+        Nw4rSndSeqSoundHandle::at(holder).set_unk_0(chain as u32);
         let vtable = platform::read_u32(chain) as usize;
         let probe = platform::read_u32(vtable + 0x18) as usize;
         if platform::call1(probe, chain as u32) != 0 {
@@ -3751,12 +3752,12 @@ pub unsafe fn fn_80272c40(holder: usize, owner: usize) -> usize {
 /// # Confidence
 /// high - the two guards and two stores are explicit.
 pub unsafe fn fn_80272d40(holder: usize) {
-    let chain = platform::read_u32(holder) as usize;
+    let chain = Nw4rSndSeqSoundHandle::at(holder).unk_0() as usize;
     if chain != 0 && platform::read_u32(chain + 0x274) as usize == holder {
         platform::write_u32(chain + 0x274, 0);
     }
-    if platform::read_u32(holder) != 0 {
-        platform::write_u32(holder, 0);
+    if Nw4rSndSeqSoundHandle::at(holder).unk_0() != 0 {
+        Nw4rSndSeqSoundHandle::at(holder).set_unk_0(0);
     }
 }
 
@@ -3784,7 +3785,7 @@ pub unsafe fn fn_80272d40(holder: usize) {
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_80272d80(track: usize, slot: u8) {
-    platform::write_u8(track + 4, slot);
+    Nw4rSndDetailSeqTrack::at(track).set_unk_4(slot);
 }
 
 // ===========================================================================
@@ -3825,30 +3826,30 @@ pub unsafe fn fn_80272d80(track: usize, slot: u8) {
 /// high - every store is explicit; only the word-to-byte conversion is
 /// mechanical.
 pub unsafe fn fn_80272d90(this: usize) -> usize {
-    platform::write_u32(this, VT_SEQ_TRACK);
-    platform::write_u8(this + 5, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_0(VT_SEQ_TRACK);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_5(0);
 
     platform::call1(FUN_8026DB50, this.wrapping_add(0x58) as u32);
 
-    platform::write_u8(this + 0x70, 0);
-    platform::write_u8(this + 0x71, 0);
-    platform::write_u16(this + 0x72, 0);
-    platform::write_u16(this + 0x74, 0);
-    platform::write_u8(this + 0x76, 0);
-    platform::write_u8(this + 0x77, 0);
-    platform::write_u16(this + 0x78, 0);
-    platform::write_u16(this + 0x7a, 0);
-    platform::write_u8(this + 0x7c, 0);
-    platform::write_u8(this + 0x7d, 0);
-    platform::write_u16(this + 0x7e, 0);
-    platform::write_u16(this + 0x80, 0);
-    platform::write_u8(this + 0x82, 0);
-    platform::write_u8(this + 0x83, 0);
-    platform::write_u16(this + 0x84, 0);
-    platform::write_u16(this + 0x86, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_70(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_71(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_72(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_74(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_76(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_77(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_78(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7d(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7e(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_80(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_82(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_83(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_84(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_86(0);
 
-    platform::write_u32(this + 0xc4, 0);
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c4(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
 
     platform::in_frame(0x8027_2F40, || fn_80272f40(this));
 
@@ -3897,14 +3898,14 @@ pub unsafe fn fn_80272e30(this: usize, destroy: i32) -> usize {
         return 0;
     }
 
-    platform::write_u32(this, VT_SEQ_TRACK);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_0(VT_SEQ_TRACK);
 
     lock_seq_manager();
     lock_seq_manager();
 
     platform::call1(FUN_80273560, this as u32);
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             platform::call1(FUN_802686A0, node as u32);
@@ -3916,16 +3917,16 @@ pub unsafe fn fn_80272e30(this: usize, destroy: i32) -> usize {
 
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
         node = platform::read_u32(node + 0xd4) as usize;
     }
 
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
     unlock_seq_manager();
 
-    platform::write_u8(this + 5, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_5(0);
     unlock_seq_manager();
 
     if destroy > 0 {
@@ -3975,76 +3976,76 @@ pub unsafe fn fn_80272f40(this: usize) {
     let default_a = platform::read_u32(SDA2_TRACK_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_TRACK_DEFAULT_B);
 
-    platform::write_u32(this + 8, default_a);
-    platform::write_u32(this + 0x0c, default_a);
-    platform::write_u32(this + 0x10, default_b);
-    platform::write_u32(this + 0x14, default_b);
-    platform::write_u32(this + 0x18, default_a);
-    platform::write_u32(this + 0x1c, 0);
-    platform::write_u32(this + 0x20, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8(f32::from_bits(default_a));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c(f32::from_bits(default_a));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_10(f32::from_bits(default_b));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_14(f32::from_bits(default_b));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_18(f32::from_bits(default_a));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_1c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_20(0);
 
-    platform::write_u8(this + 0x24, 1);
-    platform::write_u8(this + 0x25, 1);
-    platform::write_u8(this + 0x26, 0);
-    platform::write_u8(this + 0x27, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_24(1);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_25(1);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_26(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_27(0);
 
-    platform::write_u8(this + 0x40, 0);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u8(this + 0x48, 0);
-    platform::write_u8(this + 0x49, 0);
-    platform::write_u8(this + 0x4a, 0);
-    platform::write_u8(this + 0x4b, 0);
-    platform::write_u8(this + 0x4c, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_40(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_44(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_48(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_49(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_4a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_4b(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_4c(0);
 
-    platform::write_u32(this + 0x50, 0);
-    platform::write_u32(this + 0x54, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_50(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_54(0);
 
     platform::call1(FUN_8026DB50, this.wrapping_add(0x58) as u32);
 
-    platform::write_u8(this + 0x68, 0);
-    platform::write_u32(this + 0x6c, default_b);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_68(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_6c(f32::from_bits(default_b));
 
-    platform::write_u8(this + 0x70, 0x7f);
-    platform::write_u8(this + 0x71, 0x7f);
-    platform::write_u16(this + 0x72, 0);
-    platform::write_u16(this + 0x74, 0);
-    platform::write_u8(this + 0x76, 0);
-    platform::write_u8(this + 0x77, 0);
-    platform::write_u16(this + 0x78, 0);
-    platform::write_u16(this + 0x7a, 0);
-    platform::write_u8(this + 0x7c, 0);
-    platform::write_u8(this + 0x7d, 0);
-    platform::write_u16(this + 0x7e, 0);
-    platform::write_u16(this + 0x80, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_70(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_71(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_72(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_74(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_76(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_77(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_78(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7d(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_7e(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_80(0);
 
-    platform::write_u8(this + 0x88, 0x7f);
-    platform::write_u8(this + 0x89, 0x7f);
-    platform::write_u8(this + 0x82, 0);
-    platform::write_u8(this + 0x83, 0);
-    platform::write_u16(this + 0x84, 0);
-    platform::write_u16(this + 0x86, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_88(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_89(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_82(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_83(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_84(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_86(0);
 
-    platform::write_u8(this + 0x8a, 2);
-    platform::write_u8(this + 0x8b, 0);
-    platform::write_u8(this + 0x8c, 0);
-    platform::write_u8(this + 0x8d, 0x40);
-    platform::write_u8(this + 0x8e, 0x3c);
-    platform::write_u8(this + 0x8f, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8a(2);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8b(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8c(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8d(0x40);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8e(0x3c);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8f(0);
 
-    platform::write_u8(this + 0x90, 0xff);
-    platform::write_u8(this + 0x91, 0xff);
-    platform::write_u8(this + 0x92, 0xff);
-    platform::write_u8(this + 0x93, 0xff);
-    platform::write_u16(this + 0x94, 0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_90(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_91(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_92(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_93(0xff);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_94(0xff);
 
-    platform::write_u8(this + 0x96, 0x7f);
-    platform::write_u8(this + 0x97, 0);
-    platform::write_u8(this + 0x98, 0);
-    platform::write_u8(this + 0x99, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_96(0x7f);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_97(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_98(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_99(0);
 
-    platform::write_u32(this + 0x9c, default_b);
-    platform::write_u8(this + 0x9a, 0);
-    platform::write_u32(this + 0xa0, default_b);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_9c(f32::from_bits(default_b));
+    Nw4rSndDetailSeqTrack::at(this).set_unk_9a(0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_a0(f32::from_bits(default_b));
 
     let mut offset = 0xa4usize;
     while offset < 0xc4 {
@@ -4092,12 +4093,12 @@ pub unsafe fn fn_80272f40(this: usize) {
 pub unsafe fn fn_802731d0(this: usize) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 5) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_5() == 0 {
         unlock_seq_manager();
         return;
     }
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         let counter = platform::read_u32(node + 0xb0) as i32;
         if counter > 0 {
@@ -4106,7 +4107,7 @@ pub unsafe fn fn_802731d0(this: usize) {
         let reached = platform::read_u32(node + 0xb0) == 0;
         if reached
             && platform::read_u32(node) != 4
-            && platform::read_u8(this + 0x4c) == 0
+            && Nw4rSndDetailSeqTrack::at(this).unk_4c() == 0
         {
             platform::call1(FUN_80268710, node as u32);
         }
@@ -4169,41 +4170,41 @@ pub unsafe fn fn_802731d0(this: usize) {
 pub unsafe fn fn_802732a0(this: usize, param_2: u32) -> i32 {
     lock_seq_manager();
 
-    if platform::read_u8(this + 5) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_5() == 0 {
         unlock_seq_manager();
         return 0;
     }
 
-    if (platform::read_u16(this + 0x74) as i16) < (platform::read_u16(this + 0x72) as i16) {
-        let v = platform::read_u16(this + 0x74).wrapping_add(1);
-        platform::write_u16(this + 0x74, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_74() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_72() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_74().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_74(v);
     }
-    if (platform::read_u16(this + 0x7a) as i16) < (platform::read_u16(this + 0x78) as i16) {
-        let v = platform::read_u16(this + 0x7a).wrapping_add(1);
-        platform::write_u16(this + 0x7a, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_7a() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_78() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_7a().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_7a(v);
     }
-    if (platform::read_u16(this + 0x80) as i16) < (platform::read_u16(this + 0x7e) as i16) {
-        let v = platform::read_u16(this + 0x80).wrapping_add(1);
-        platform::write_u16(this + 0x80, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_80() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_7e() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_80().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_80(v);
     }
-    if (platform::read_u16(this + 0x86) as i16) < (platform::read_u16(this + 0x84) as i16) {
-        let v = platform::read_u16(this + 0x86).wrapping_add(1);
-        platform::write_u16(this + 0x86, v);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_86() as i16) < (Nw4rSndDetailSeqTrack::at(this).unk_84() as i16) {
+        let v = Nw4rSndDetailSeqTrack::at(this).unk_86().wrapping_add(1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_86(v);
     }
 
-    if platform::read_u8(this + 0x4a) != 0 {
-        if platform::read_u32(this + 0xc8) != 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_4a() != 0 {
+        if Nw4rSndDetailSeqTrack::at(this).unk_c8() != 0 {
             unlock_seq_manager();
             return 1;
         }
-        platform::write_u8(this + 0x4a, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_4a(0);
     }
 
-    let countdown = platform::read_u32(this + 0x44) as i32;
+    let countdown = Nw4rSndDetailSeqTrack::at(this).unk_44() as i32;
     let expired = countdown < 1
         || {
             let next = countdown - 1;
-            platform::write_u32(this + 0x44, next as u32);
+            Nw4rSndDetailSeqTrack::at(this).set_unk_44(next as u32);
             next < 1
         };
 
@@ -4212,17 +4213,17 @@ pub unsafe fn fn_802732a0(this: usize, param_2: u32) -> i32 {
         return 1;
     }
 
-    if platform::read_u32(this + 0x20) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_20() == 0 {
         unlock_seq_manager();
         return 1;
     }
 
     loop {
-        if platform::read_u32(this + 0x44) != 0 || platform::read_u8(this + 0x4a) != 0 {
+        if Nw4rSndDetailSeqTrack::at(this).unk_44() != 0 || Nw4rSndDetailSeqTrack::at(this).unk_4a() != 0 {
             unlock_seq_manager();
             return 1;
         }
-        let vtable = platform::read_u32(this) as usize;
+        let vtable = Nw4rSndDetailSeqTrack::at(this).unk_0() as usize;
         let step = platform::read_u32(vtable + 0x0c) as usize;
         let result = platform::call2(step, this as u32, param_2);
         if result == 1 {
@@ -4270,7 +4271,7 @@ pub unsafe fn fn_80273430(this: usize, value: u32) {
 
     platform::call1(FUN_80273560, this as u32);
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             if (value as i32) > -1 {
@@ -4320,7 +4321,7 @@ pub unsafe fn fn_80273430(this: usize, value: u32) {
 pub unsafe fn fn_802734c0(this: usize, mode: u32) {
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         if platform::read_u8(node + 0x36) != 0 {
             let prev = platform::read_u8(node + 0x35) as u32;
@@ -4368,13 +4369,13 @@ pub unsafe fn fn_802734c0(this: usize, mode: u32) {
 pub unsafe fn fn_80273ae0(this: usize) {
     lock_seq_manager();
 
-    let mut node = platform::read_u32(this + 0xc8) as usize;
+    let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while node != 0 {
         platform::call1(FUN_80268C40, node as u32);
         node = platform::read_u32(node + 0xd4) as usize;
     }
 
-    platform::write_u32(this + 0xc8, 0);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
     unlock_seq_manager();
 }
 
@@ -4433,7 +4434,7 @@ pub unsafe fn fn_80273b50(node: usize, mode: i32, owner: usize) {
 
     let head = platform::read_u32(owner + 0xc8) as usize;
     if head == node {
-        let next = platform::read_u32(node + 0xd4);
+        let next = Nw4rSndDetailChannel::at(node).unk_d4();
         platform::write_u32(owner + 0xc8, next);
         unlock_seq_manager();
         return;
@@ -4447,7 +4448,7 @@ pub unsafe fn fn_80273b50(node: usize, mode: i32, owner: usize) {
             return;
         }
         if current == node {
-            let next = platform::read_u32(node + 0xd4);
+            let next = Nw4rSndDetailChannel::at(node).unk_d4();
             platform::write_u32(previous + 0xd4, next);
             unlock_seq_manager();
             return;
@@ -4495,22 +4496,22 @@ pub unsafe fn fn_80273c40(this: usize, mode: i32) {
     lock_seq_manager();
 
     if mode == 0 {
-        platform::write_u8(this + 0x48, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(0);
     } else if mode == 3 {
         lock_seq_manager();
-        let mut node = platform::read_u32(this + 0xc8) as usize;
+        let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
             platform::call1(FUN_80268C40, node as u32);
             platform::call1(FUN_80268790, node as u32);
             node = platform::read_u32(node + 0xd4) as usize;
         }
-        platform::write_u32(this + 0xc8, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
         unlock_seq_manager();
-        platform::write_u8(this + 0x48, 1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(1);
     } else if mode == 2 {
         lock_seq_manager();
         platform::call1(FUN_80273560, this as u32);
-        let mut node = platform::read_u32(this + 0xc8) as usize;
+        let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
             if platform::read_u8(node + 0x36) != 0 {
                 platform::call1(FUN_802686A0, node as u32);
@@ -4520,17 +4521,17 @@ pub unsafe fn fn_80273c40(this: usize, mode: i32) {
         unlock_seq_manager();
 
         lock_seq_manager();
-        let mut node = platform::read_u32(this + 0xc8) as usize;
+        let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         while node != 0 {
             platform::call1(FUN_80268C40, node as u32);
             node = platform::read_u32(node + 0xd4) as usize;
         }
-        platform::write_u32(this + 0xc8, 0);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_c8(0);
         unlock_seq_manager();
 
-        platform::write_u8(this + 0x48, 1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(1);
     } else if mode == 1 {
-        platform::write_u8(this + 0x48, 1);
+        Nw4rSndDetailSeqTrack::at(this).set_unk_48(1);
     }
 
     unlock_seq_manager();
@@ -4621,15 +4622,15 @@ pub unsafe fn fn_80275040(this: usize) -> usize {
         offset += 4;
     }
 
-    platform::write_u32(this + 0x48, play_b);
-    platform::write_u32(this + 0x4c, play_b);
-    platform::write_u32(this + 0x50, play_b);
-    platform::write_u32(this + 0x54, 0);
-    platform::write_u8(this + 0x58, 1);
-    platform::write_u32(this + 0x5c, play_c);
-    platform::write_u32(this + 0x60, play_b);
-    platform::write_u32(this + 0x64, 0);
-    platform::write_u32(this + 0x68, 0);
+    Nw4rSndSound3DListener::at(this).set_unk_48(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_4c(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_50(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_54(0);
+    Nw4rSndSound3DListener::at(this).set_unk_58(1);
+    Nw4rSndSound3DListener::at(this).set_unk_5c(f32::from_bits(play_c));
+    Nw4rSndSound3DListener::at(this).set_unk_60(f32::from_bits(play_b));
+    Nw4rSndSound3DListener::at(this).set_unk_64(0);
+    Nw4rSndSound3DListener::at(this).set_unk_68(0);
 
     platform::call1(FUN_80238110, this as u32);
     this
@@ -4661,7 +4662,7 @@ pub unsafe fn fn_80275040(this: usize) -> usize {
 /// # Confidence
 /// high - a single float store.
 pub unsafe fn fn_802750c0(this: usize, value: f32) {
-    platform::write_f32(this + 0x48, value);
+    Nw4rSndSound3DListener::at(this).set_unk_48(value);
 }
 
 // ===========================================================================
@@ -4688,7 +4689,7 @@ pub unsafe fn fn_802750c0(this: usize, value: f32) {
 /// # Confidence
 /// high - a single float store.
 pub unsafe fn fn_802750d0(this: usize, value: f32) {
-    platform::write_f32(this + 0x4c, value);
+    Nw4rSndSound3DListener::at(this).set_unk_4c(value);
 }
 
 // ===========================================================================
@@ -4715,7 +4716,7 @@ pub unsafe fn fn_802750d0(this: usize, value: f32) {
 /// # Confidence
 /// high - a single float store.
 pub unsafe fn fn_802750e0(this: usize, value: f32) {
-    platform::write_f32(this + 0x50, value);
+    Nw4rSndSound3DListener::at(this).set_unk_50(value);
 }
 
 // ===========================================================================
@@ -4751,17 +4752,17 @@ pub unsafe fn fn_802750e0(this: usize, value: f32) {
 /// # Confidence
 /// high - every store is explicit.
 pub unsafe fn fn_802750f0(this: usize) {
-    platform::write_u32(this, VT_RSAR_ALLOC);
-    platform::write_u32(this + 4, VT_RSAR_ALLOC_B);
-    platform::write_u32(this + 8, 0);
-    platform::write_u32(this + 0x0c, 0);
-    platform::write_u32(this + 0x10, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x14, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x18, RSAR_FREE_LIST as u32);
-    platform::write_u32(this + 0x1c, 0x20);
-    platform::write_u32(this + 0x20, platform::read_u32(SDA2_RSAR_ALLOC_A));
-    platform::write_u32(this + 0x24, platform::read_u32(SDA2_RSAR_ALLOC_B));
-    platform::write_u32(this + 0x28, 0);
+    Nw4rSndSound3DManager::at(this).set_unk_0(VT_RSAR_ALLOC);
+    Nw4rSndSound3DManager::at(this).set_unk_4(VT_RSAR_ALLOC_B);
+    Nw4rSndSound3DManager::at(this).set_unk_8(0);
+    Nw4rSndSound3DManager::at(this).set_unk_c(0);
+    Nw4rSndSound3DManager::at(this).set_unk_10(this.wrapping_add(0x10) as u32);
+    Nw4rSndSound3DManager::at(this).set_unk_14(this.wrapping_add(0x10) as u32);
+    Nw4rSndSound3DManager::at(this).set_unk_18(RSAR_FREE_LIST as u32);
+    Nw4rSndSound3DManager::at(this).set_unk_1c(0x20);
+    Nw4rSndSound3DManager::at(this).set_unk_20(f32::from_bits(platform::read_u32(SDA2_RSAR_ALLOC_A)));
+    Nw4rSndSound3DManager::at(this).set_unk_24(f32::from_bits(platform::read_u32(SDA2_RSAR_ALLOC_B)));
+    Nw4rSndSound3DManager::at(this).set_unk_28(0.0);
 }
 
 // ===========================================================================
@@ -4838,7 +4839,7 @@ pub unsafe fn fn_80275150(_param_1: u32, archive: usize) -> i32 {
 /// high - the guard-free forward and constant return are explicit; the exact
 /// meaning of the two forwarded words is unknown.
 pub unsafe fn fn_802751b0(this: usize, _param_2: u32, param_3: u32, param_4: u32) -> u32 {
-    platform::call4(FUN_8026D860, (this + 8) as u32, param_3, param_4, 0x28);
+    platform::call4(FUN_8026D860, (this + Nw4rSndSound3DManager::OFFSET_UNK_8) as u32, param_3, param_4, 0x28);
     1
 }
 
@@ -4882,12 +4883,12 @@ pub unsafe fn fn_802751b0(this: usize, _param_2: u32, param_3: u32, param_4: u32
 /// high - the constructor call, both field writes and the four-iteration loop
 /// are explicit.
 pub unsafe fn fn_802753f0(this: usize, owner: u32) -> usize {
-    platform::write_u32(this, VT_RSAR_NODE);
-    platform::write_u32(this + 4, owner);
+    Nw4rSndSoundActor::at(this).set_unk_0(VT_RSAR_NODE);
+    Nw4rSndSoundActor::at(this).set_unk_4(owner);
 
     platform::call5(
         FUN_802DC9A0,
-        (this + 8) as u32,
+        (this + Nw4rSndSoundActor::OFFSET_UNK_8) as u32,
         LAB_80269A30 as u32,
         FUN_80269A50 as u32,
         0x10,
@@ -4896,9 +4897,9 @@ pub unsafe fn fn_802753f0(this: usize, owner: u32) -> usize {
 
     let node_a = platform::read_u32(SDA2_RSAR_NODE_A);
     let node_b = platform::read_u32(SDA2_RSAR_NODE_B);
-    platform::write_u32(this + 0x48, node_a);
-    platform::write_u32(this + 0x4c, node_a);
-    platform::write_u32(this + 0x50, node_b);
+    Nw4rSndSoundActor::at(this).set_unk_48(node_a);
+    Nw4rSndSoundActor::at(this).set_unk_4c(node_a);
+    Nw4rSndSoundActor::at(this).set_unk_50(node_b);
 
     let mut slot = 0usize;
     while slot < 4 {
@@ -4947,7 +4948,7 @@ pub unsafe fn fn_802753f0(this: usize, owner: u32) -> usize {
 /// explicit.
 pub unsafe fn fn_802754b0(this: usize, destroy: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VT_RSAR_NODE);
+        Nw4rSndSoundActor::at(this).set_unk_0(VT_RSAR_NODE);
 
         let mut slot = 0usize;
         while slot < 4 {
@@ -4955,7 +4956,7 @@ pub unsafe fn fn_802754b0(this: usize, destroy: i32) -> usize {
             slot += 1;
         }
 
-        platform::call4(FUN_802DCA98, (this + 8) as u32, FUN_80269A50 as u32, 0x10, 4);
+        platform::call4(FUN_802DCA98, (this + Nw4rSndSoundActor::OFFSET_UNK_8) as u32, FUN_80269A50 as u32, 0x10, 4);
 
         if destroy > 0 {
             platform::call1(FUN_802B9280, this as u32);
@@ -5053,10 +5054,10 @@ pub unsafe fn fn_80275570(this: usize, index: i32, value: u32) {
 /// # Confidence
 /// high - every store is explicit.
 pub unsafe fn fn_80275640(this: usize) {
-    platform::write_u32(this, VT_RSAR_TRACK);
-    platform::write_u32(this + 4, 0);
-    platform::write_u8(this + 8, b'/');
-    platform::write_u8(this + 9, 0);
+    Nw4rSndSoundArchive::at(this).set_unk_0(VT_RSAR_TRACK);
+    Nw4rSndSoundArchive::at(this).set_unk_4(0);
+    Nw4rSndSoundArchive::at(this).set_unk_8(b'/');
+    Nw4rSndSoundArchive::at(this).set_unk_9(0);
 }
 
 // ===========================================================================
@@ -5151,7 +5152,7 @@ pub unsafe fn fn_802756b0(this: usize) -> u32 {
 /// # Confidence
 /// high - a single store.
 pub unsafe fn fn_802756d0(this: usize, value: u32) {
-    platform::write_u32(this + 4, value);
+    Nw4rSndSoundArchive::at(this).set_unk_4(value);
 }
 
 // ===========================================================================
@@ -5178,9 +5179,9 @@ pub unsafe fn fn_802756d0(this: usize, value: u32) {
 /// # Confidence
 /// high - every store is explicit.
 pub unsafe fn fn_802756e0(this: usize) {
-    platform::write_u32(this + 4, 0);
-    platform::write_u8(this + 8, b'/');
-    platform::write_u8(this + 9, 0);
+    Nw4rSndSoundArchive::at(this).set_unk_4(0);
+    Nw4rSndSoundArchive::at(this).set_unk_8(b'/');
+    Nw4rSndSoundArchive::at(this).set_unk_9(0);
 }
 
 // ===========================================================================
@@ -5616,7 +5617,7 @@ pub unsafe fn fn_80275cc0(this: usize, name: u32) {
     }
     platform::write_u8(this.wrapping_add(total as u32 as usize).wrapping_add(8), 0);
 
-    platform::call3(FUN_802E19F8, (this + 8) as u32, name, len as u32);
+    platform::call3(FUN_802E19F8, (this + Nw4rSndSoundArchive::OFFSET_UNK_8) as u32, name, len as u32);
 }
 
 // ===========================================================================
@@ -8060,9 +8061,9 @@ pub unsafe fn fn_802770d0(
     let mutex = this as u32;
     platform::call1(MUTEX_LOCK, mutex);
 
-    let handle = platform::read_u32(this + 0x18) as usize;
+    let handle = Nw4rSndDetailSoundArchiveLoader::at(this).unk_18() as usize;
     let stream =
-        platform::call4(FN_80275A80, handle as u32, id, (this + 0x1c) as u32, 0x200) as usize;
+        platform::call4(FN_80275A80, handle as u32, id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
     if stream == 0 {
         platform::call1(MUTEX_UNLOCK, mutex);
         return 0;
@@ -8077,7 +8078,7 @@ pub unsafe fn fn_802770d0(
         }
     };
 
-    platform::write_u32(this + 0x21c, stream as u32);
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(stream as u32);
     let vtable = platform::read_u32(stream) as usize;
     let size_fn = platform::read_u32(vtable + 0x40) as usize;
     let read_fn = platform::read_u32(vtable + 0x14) as usize;
@@ -8088,7 +8089,7 @@ pub unsafe fn fn_802770d0(
     if chunk == 0 {
         let size = platform::call1(size_fn, stream as u32);
         if (platform::call3(read_fn, stream as u32, base, size) as i32) < 0 {
-            platform::write_u32(this + 0x21c, 0);
+            Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
             return 0;
@@ -8100,7 +8101,7 @@ pub unsafe fn fn_802770d0(
             let want = if remaining < chunk { remaining } else { chunk };
             let done = platform::call3(read_fn, stream as u32, cursor, want);
             if (done as i32) < 0 {
-                platform::write_u32(this + 0x21c, 0);
+                Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
                 destroy_archive_stream(stream);
                 platform::call1(MUTEX_UNLOCK, mutex);
                 return 0;
@@ -8114,7 +8115,7 @@ pub unsafe fn fn_802770d0(
         }
     }
 
-    platform::write_u32(this + 0x21c, 0);
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
 
     let mut info = crate::platform::GuestLocal::new( [0u32; 6]);
     if platform::call3(FN_80275800, handle as u32, id, info.as_mut_ptr() as u32) == 0 {
@@ -8129,7 +8130,7 @@ pub unsafe fn fn_802770d0(
         }
     } else {
         let second =
-            platform::call4(FN_80275BA0, handle as u32, id, (this + 0x1c) as u32, 0x200) as usize;
+            platform::call4(FN_80275BA0, handle as u32, id, (this + Nw4rSndDetailSoundArchiveLoader::OFFSET_UNK_1C) as u32, 0x200) as usize;
         if second == 0 {
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
@@ -8146,7 +8147,7 @@ pub unsafe fn fn_802770d0(
             }
         };
 
-        platform::write_u32(this + 0x21c, second as u32);
+        Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(second as u32);
         let second_vtable = platform::read_u32(second) as usize;
         let second_size = platform::read_u32(second_vtable + 0x40) as usize;
         let second_read = platform::read_u32(second_vtable + 0x14) as usize;
@@ -8175,14 +8176,14 @@ pub unsafe fn fn_802770d0(
         }
 
         if failed {
-            platform::write_u32(this + 0x21c, 0);
+            Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
             destroy_archive_stream(second);
             destroy_archive_stream(stream);
             platform::call1(MUTEX_UNLOCK, mutex);
             return 0;
         }
 
-        platform::write_u32(this + 0x21c, 0);
+        Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
         if second_offset != 0 {
             platform::write_u32(second_offset, second_base);
         }
@@ -8234,43 +8235,43 @@ pub unsafe fn fn_802770d0(
 /// medium - every store is literal; the mutex and registry roles are inferred
 /// from [`fn_80277bc0`] and [`fn_802783c0`], which read the same offsets.
 pub unsafe fn fn_802776b0(this: usize) -> usize {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, VT_SOUND_SYS_A);
-    platform::write_u32(this + 0x0c, VT_SOUND_SYS_B);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1c, 0);
-    platform::write_u32(this + 0x20, VT_SOUND_SYS_D);
-    platform::write_u32(this + 0x24, this as u32);
-    platform::write_u32(this + 0x28, VT_SOUND_SYS_C);
-    platform::write_u32(this + 0x2c, this as u32);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u32(this + 0x3c, 0);
-    platform::write_u32(this + 0x40, 0);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
-    platform::write_u32(this + 0x4c, (this + 0x4c) as u32);
-    platform::write_u32(this + 0x50, (this + 0x4c) as u32);
-    platform::call1(MUTEX_INIT, (this + 0x54) as u32);
-    platform::write_u32(this + 0x6c, 0);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0x74, (this + 0x74) as u32);
-    platform::write_u32(this + 0x78, (this + 0x74) as u32);
-    platform::call1(MUTEX_INIT, (this + 0x7c) as u32);
-    platform::write_u32(this + 0x94, 0);
-    platform::write_u32(this + 0x98, 0);
-    platform::write_u32(this + 0x9c, (this + 0x9c) as u32);
-    platform::write_u32(this + 0xa0, (this + 0x9c) as u32);
-    platform::call1(MUTEX_INIT, (this + 0xa4) as u32);
-    platform::write_u32(this + 0xbc, VT_SOUND_SYS_BANK);
-    platform::write_u32(this + 0xc0, (this + 0xe0) as u32);
-    platform::write_u32(this + 0xc4, 0);
-    platform::write_u32(this + 0xe0, VT_SOUND_SYS_BUF);
-    platform::write_u32(this + 0xe4, 0);
-    platform::write_u32(this + 0xe8, 0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_0(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_4(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_8(VT_SOUND_SYS_A);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_c(VT_SOUND_SYS_B);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_10(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_14(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_18(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_1c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_20(VT_SOUND_SYS_D);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_24(this as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_28(VT_SOUND_SYS_C);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_2c(this as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_34(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_38(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_3c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_40(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_44(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_48(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_4c(((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_4C) as u32) as i32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_50((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_4C) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_6c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_70(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_74((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_74) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_78((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_74) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_94(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_98(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_9c((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_9C) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_a0((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_9C) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_bc(VT_SOUND_SYS_BANK);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_c0((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_E0) as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_c4(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e0(VT_SOUND_SYS_BUF);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e4(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e8(0);
 
     let owner = call0_r(FUN_80268C60);
     platform::call2(FUN_80268D50, owner, this as u32);
@@ -8505,8 +8506,8 @@ pub unsafe fn fn_80277970(this: usize, flag: i32) -> usize {
 /// high - every guard, store and call is literal.
 pub unsafe fn fn_802779d0(this: usize, flag: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 8, VT_SOUND_SYS_A);
-        platform::write_u32(this + 0x0c, VT_SOUND_SYS_B);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_8(VT_SOUND_SYS_A);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_c(VT_SOUND_SYS_B);
 
         let owner = call0_r(FUN_80268C60);
         platform::call2(FUN_80229190, owner, this as u32);
@@ -8642,8 +8643,8 @@ pub unsafe fn fn_80277ab0(
     if platform::call2(FUN_802757D0, archive as u32, info2.as_mut_ptr() as u32) != 0 {
         block = info2[4];
     }
-    platform::call4(FUN_8027BBF0, (this + 0xc8) as u32, buffer, budget, block);
-    platform::write_u32(this + 0x30, (this + 0xbc) as u32);
+    platform::call4(FUN_8027BBF0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_C8) as u32, buffer, budget, block);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_30((this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_BC) as u32);
     1
 }
 
@@ -8687,45 +8688,45 @@ pub unsafe fn fn_80277ab0(
 /// medium - every loop, store and call is literal; the registry meanings come
 /// from [`fn_80278290`] and [`fn_802783c0`], which fill the same offsets.
 pub unsafe fn fn_80277bc0(this: usize) {
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1c, 0);
-    platform::write_u32(this + 0x30, 0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_10(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_14(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_18(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_1c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_30(0);
 
-    let count = platform::read_u32(this + 0x3c);
+    let count = Nw4rSndSoundArchivePlayer::at(this).unk_3c();
     let mut offset = 0usize;
     let mut index = 0u32;
     while index < count {
-        let entry = platform::read_u32(this + 0x40) as usize + offset;
+        let entry = Nw4rSndSoundArchivePlayer::at(this).unk_40() as usize + offset;
         platform::call2(FUN_8027A670, entry as u32, 0xffff_ffff);
         offset += 100;
         index += 1;
     }
-    platform::write_u32(this + 0x3c, 0);
-    platform::write_u32(this + 0x40, 0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_3c(0);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_40(0);
 
-    platform::call1(FUN_8027BC70, (this + 200) as u32);
+    platform::call1(FUN_8027BC70, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_C8) as u32);
 
-    let block = platform::read_u32(this + 0xe4);
+    let block = Nw4rSndSoundArchivePlayer::at(this).unk_e4();
     if block != 0 {
-        let block_size = platform::read_u32(this + 0xe8);
+        let block_size = Nw4rSndSoundArchivePlayer::at(this).unk_e8();
 
-        platform::call1(MUTEX_LOCK, (this + 0x54) as u32);
-        platform::call3(FUN_8026D9B0, (this + 0x44) as u32, block, block_size);
-        platform::call1(MUTEX_UNLOCK, (this + 0x54) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
+        platform::call3(FUN_8026D9B0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_44) as u32, block, block_size);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
 
-        platform::call1(MUTEX_LOCK, (this + 0x7c) as u32);
-        platform::call3(FUN_8026D9B0, (this + 0x6c) as u32, block, block_size);
-        platform::call1(MUTEX_UNLOCK, (this + 0x7c) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
+        platform::call3(FUN_8026D9B0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_6C) as u32, block, block_size);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
 
-        platform::call1(MUTEX_LOCK, (this + 0xa4) as u32);
-        platform::call3(FUN_8026D9B0, (this + 0x94) as u32, block, block_size);
-        platform::call1(MUTEX_UNLOCK, (this + 0xa4) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
+        platform::call3(FUN_8026D9B0, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_94) as u32, block, block_size);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
 
-        platform::call3(FUN_8026F630, (this + 0xbc) as u32, block, block_size);
-        platform::write_u32(this + 0xe4, 0);
-        platform::write_u32(this + 0xe8, 0);
+        platform::call3(FUN_8026F630, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_BC) as u32, block, block_size);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_e4(0);
+        Nw4rSndSoundArchivePlayer::at(this).set_unk_e8(0);
     }
 }
 
@@ -8911,10 +8912,10 @@ pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -
     if (next as i32) - (limit as i32) > 0 {
         return 0;
     }
-    platform::write_u32(this + 0x14, *area);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_14(*area);
     *area = next;
     let written = platform::call1(FN_80275710, archive as u32);
-    let ids = platform::read_u32(this + 0x14) as usize;
+    let ids = Nw4rSndSoundArchivePlayer::at(this).unk_14() as usize;
     platform::write_u32(ids, written);
     let mut offset = 0usize;
     let mut index = 0u32;
@@ -8930,10 +8931,10 @@ pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -
     if (next as i32) - (limit as i32) > 0 {
         return 0;
     }
-    platform::write_u32(this + 0x18, *area);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_18(*area);
     *area = next;
     let written = platform::call1(FN_80275820, archive as u32);
-    let ids = platform::read_u32(this + 0x18) as usize;
+    let ids = Nw4rSndSoundArchivePlayer::at(this).unk_18() as usize;
     platform::write_u32(ids, written);
     let mut offset = 0usize;
     let mut index = 0u32;
@@ -8956,55 +8957,55 @@ pub unsafe fn fn_80277e90(this: usize, archive: usize, cursor: u32, size: u32) -
         if (next as i32) - (limit as i32) > 0 {
             return 0;
         }
-        platform::call1(MUTEX_LOCK, (this + 0x54) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
         platform::call4(
             FUN_8026D860,
-            (this + 0x44) as u32,
+            (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_44) as u32,
             source,
             info[0].wrapping_mul(0x4b4),
             0x4b4,
         );
-        platform::call1(MUTEX_UNLOCK, (this + 0x54) as u32);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_54) as u32);
 
         let after_banks = info[2].wrapping_mul(0x10b4).wrapping_add(next);
         if (after_banks as i32) - (limit as i32) > 0 {
             return 0;
         }
-        platform::call1(MUTEX_LOCK, (this + 0x7c) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
         platform::call4(
             FUN_8026D860,
-            (this + 0x6c) as u32,
+            (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_6C) as u32,
             next,
             info[2].wrapping_mul(0x10b4),
             0x10b4,
         );
-        platform::call1(MUTEX_UNLOCK, (this + 0x7c) as u32);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_7C) as u32);
 
         let after_waves = info[5].wrapping_mul(0x234).wrapping_add(after_banks);
         if (after_waves as i32) - (limit as i32) > 0 {
             return 0;
         }
-        platform::call1(MUTEX_LOCK, (this + 0xa4) as u32);
+        platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
         platform::call4(
             FUN_8026D860,
-            (this + 0x94) as u32,
+            (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_94) as u32,
             after_banks,
             info[5].wrapping_mul(0x234),
             0x234,
         );
-        platform::call1(MUTEX_UNLOCK, (this + 0xa4) as u32);
+        platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_A4) as u32);
 
         *area = after_waves;
         if (info[1].wrapping_mul(0xd0).wrapping_add(after_waves) as i32) - (limit as i32) > 0 {
             return 0;
         }
         let block = info[1].wrapping_mul(0xd0);
-        platform::call3(FUN_8026F620, (this + 0xbc) as u32, *area, block);
+        platform::call3(FUN_8026F620, (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_BC) as u32, *area, block);
     }
 
-    platform::write_u32(this + 0x10, archive as u32);
-    platform::write_u32(this + 0xe4, cursor);
-    platform::write_u32(this + 0xe8, size);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_10(archive as u32);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e4(cursor);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_e8(size);
     1
 }
 
@@ -9132,8 +9133,8 @@ pub unsafe fn fn_80278290(this: usize, archive: usize, area: *mut u32, limit: u3
         return 0;
     }
     platform::write_u32(area as usize, next);
-    platform::write_u32(this + 0x40, cursor);
-    platform::write_u32(this + 0x3c, count);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_40(cursor);
+    Nw4rSndSoundArchivePlayer::at(this).set_unk_3c(count);
 
     let mut slot = cursor;
     let mut index = 0u32;
@@ -9191,7 +9192,7 @@ pub unsafe fn fn_80278290(this: usize, archive: usize, area: *mut u32, limit: u3
 /// # Confidence
 /// high - one load, one multiply and one add.
 pub unsafe fn fn_80278780(this: usize, index: i32) -> i32 {
-    platform::read_u32(this + 0x40) as i32 + index * 100
+    Nw4rSndSoundArchivePlayer::at(this).unk_40() as i32 + index * 100
 }
 
 // ===========================================================================
@@ -9465,31 +9466,31 @@ pub unsafe fn fn_8027a560(this: usize) {
     let default_a = platform::read_u32(SDA2_BANK_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_BANK_DEFAULT_B);
 
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, this.wrapping_add(4) as u32);
-    platform::write_u32(this + 0x08, this.wrapping_add(4) as u32);
-    platform::write_u32(this + 0x0c, 0);
-    platform::write_u32(this + 0x10, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x14, this.wrapping_add(0x10) as u32);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1c, this.wrapping_add(0x1c) as u32);
-    platform::write_u32(this + 0x20, this.wrapping_add(0x1c) as u32);
-    platform::write_u32(this + 0x24, 1);
-    platform::write_u32(this + 0x28, 0x7fff_ffff);
-    platform::write_u32(this + 0x2c, default_a);
-    platform::write_u32(this + 0x30, default_b);
-    platform::write_u32(this + 0x34, 1);
-    platform::write_u32(this + 0x38, default_a);
-    platform::write_u32(this + 0x3c, 0);
-    platform::write_u32(this + 0x40, default_b);
-    platform::write_u32(this + 0x44, default_a);
-    platform::write_u32(this + 0x48, default_a);
-    platform::write_u32(this + 0x4c, default_a);
-    platform::write_u32(this + 0x50, default_a);
-    platform::write_u32(this + 0x54, default_b);
-    platform::write_u32(this + 0x58, default_b);
-    platform::write_u32(this + 0x5c, default_b);
-    platform::write_u32(this + 0x60, default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_0(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_4(this.wrapping_add(4) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_8(this.wrapping_add(4) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_c(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_10(this.wrapping_add(0x10) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_14(this.wrapping_add(0x10) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_18(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_1c(this.wrapping_add(0x1c) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_20(this.wrapping_add(0x1c) as u32);
+    Nw4rSndSoundPlayer::at(this).set_unk_24(1);
+    Nw4rSndSoundPlayer::at(this).set_unk_28(0x7fff_ffff);
+    Nw4rSndSoundPlayer::at(this).set_unk_2c(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_30(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_34(1);
+    Nw4rSndSoundPlayer::at(this).set_unk_38(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_3c(0);
+    Nw4rSndSoundPlayer::at(this).set_unk_40(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_44(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_48(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_4c(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_50(default_a);
+    Nw4rSndSoundPlayer::at(this).set_unk_54(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_58(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_5c(default_b);
+    Nw4rSndSoundPlayer::at(this).set_unk_60(default_b);
 }
 
 // ===========================================================================
@@ -9569,7 +9570,7 @@ pub unsafe fn fn_8027ad90(registry: usize, bank: usize) {
 /// high - the store, the key word and the insert are literal.
 pub unsafe fn fn_8027afa0(slot: usize, descriptor: usize) {
     lock_seq_manager();
-    platform::write_u32(descriptor + 8, slot as u32);
+    Nw4rSndDetailPlayerHeap::at(descriptor).set_unk_8(slot as u32);
     let mut key = crate::platform::GuestLocal::new( [slot.wrapping_add(0x1c) as u32]);
     platform::call3(
         FUN_80229160,
@@ -9611,12 +9612,12 @@ pub unsafe fn fn_8027afa0(slot: usize, descriptor: usize) {
 /// # Confidence
 /// high - the two stores and both call sites are literal.
 pub unsafe fn fn_8027a160(this: usize, node: u32) {
-    platform::write_u32(this, node);
-    let link = platform::read_u32(node as usize + 0x0c);
+    Nw4rSndSoundHandle::at(this).set_unk_0(node);
+    let link = Nw4rSndDetailBasicSound::at(node as usize).unk_c();
     if link != 0 {
         platform::call1(FUN_80267750, link);
     }
-    platform::write_u32(node as usize + 0x0c, this as u32);
+    Nw4rSndDetailBasicSound::at(node as usize).set_unk_c(this as u32);
 }
 
 // ===========================================================================
@@ -9648,12 +9649,12 @@ pub unsafe fn fn_8027a160(this: usize, node: u32) {
 /// # Confidence
 /// high - the two stores and both call sites are literal.
 pub unsafe fn fn_8027a1b0(this: usize, node: u32) {
-    platform::write_u32(this, node);
-    let link = platform::read_u32(node as usize + 0x08);
+    Nw4rSndSoundHandle::at(this).set_unk_0(node);
+    let link = Nw4rSndDetailBasicSound::at(node as usize).unk_8();
     if link != 0 {
         platform::call1(FUN_80267740, link);
     }
-    platform::write_u32(node as usize + 0x08, this as u32);
+    Nw4rSndDetailBasicSound::at(node as usize).set_unk_8(this as u32);
 }
 
 // ===========================================================================
@@ -9685,7 +9686,7 @@ pub unsafe fn fn_8027a1b0(this: usize, node: u32) {
 /// # Confidence
 /// high - the guards and the three stores are literal.
 pub unsafe fn fn_8027a200(this: usize) {
-    let node = platform::read_u32(this);
+    let node = Nw4rSndSoundHandle::at(this).unk_0();
     if node != 0 {
         if platform::read_u32(node as usize + 8) == this as u32 {
             platform::write_u32(node as usize + 8, 0);
@@ -9694,10 +9695,10 @@ pub unsafe fn fn_8027a200(this: usize) {
             platform::write_u32(node as usize + 0x0c, 0);
         }
     }
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndSoundHandle::at(this).unk_0() == 0 {
         return;
     }
-    platform::write_u32(this, 0);
+    Nw4rSndSoundHandle::at(this).set_unk_0(0);
 }
 
 // ===========================================================================
@@ -9735,9 +9736,9 @@ pub unsafe fn fn_8027a200(this: usize) {
 /// high - the vtable store, the list initialiser and the mutex initialiser are
 /// all literal; only the pool naming is inferred.
 pub unsafe fn fn_8027a250(this: usize) -> u32 {
-    platform::write_u32(this, VT_SEQ_POOL);
-    platform::call1(FUN_80269EE0, (this + 0x1c) as u32);
-    platform::call1(MUTEX_INIT, (this + 4) as u32);
+    Nw4rSndSoundHeap::at(this).set_unk_0(VT_SEQ_POOL);
+    platform::call1(FUN_80269EE0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
+    platform::call1(MUTEX_INIT, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
     this as u32
 }
 
@@ -9776,9 +9777,9 @@ pub unsafe fn fn_8027a250(this: usize) -> u32 {
 /// high - the two list calls, the `-1` flag and the free guard are literal.
 pub unsafe fn fn_8027a2a0(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::write_u32(this, VT_SEQ_POOL);
-        platform::call1(FUN_8026A1B0, (this + 0x1c) as u32);
-        platform::call2(FUN_80269F00, (this + 0x1c) as u32, 0xffff_ffff);
+        Nw4rSndSoundHeap::at(this).set_unk_0(VT_SEQ_POOL);
+        platform::call1(FUN_8026A1B0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
+        platform::call2(FUN_80269F00, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, 0xffff_ffff);
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
         }
@@ -9811,7 +9812,7 @@ pub unsafe fn fn_8027a2a0(this: usize, flag: i32) -> u32 {
 /// high - an 8-byte tail branch; `r3` is biased by `0x1C` and `r4`/`r5` pass
 /// through untouched.
 pub unsafe fn fn_8027a310(this: usize, first: u32, second: u32) {
-    platform::call3(FUN_8026A010, (this + 0x1c) as u32, first, second);
+    platform::call3(FUN_8026A010, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, first, second);
 }
 
 // ===========================================================================
@@ -9834,7 +9835,7 @@ pub unsafe fn fn_8027a310(this: usize, first: u32, second: u32) {
 /// # Confidence
 /// high - a single one-argument call.
 pub unsafe fn fn_8027a320(this: usize) {
-    platform::call1(FUN_8026A1B0, (this + 0x1c) as u32);
+    platform::call1(FUN_8026A1B0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
 }
 
 // ===========================================================================
@@ -9945,9 +9946,9 @@ pub unsafe fn fn_8027a330(this: usize, size: u32) -> u32 {
 /// medium - every call and the lock/unlock pair are literal; the size word is
 /// identified through the register-save stub rather than an explicit argument.
 pub unsafe fn fn_8027a3a0(this: usize, size: u32, first: u32, second: u32) -> u32 {
-    platform::call1(MUTEX_LOCK, (this + 4) as u32);
-    let record = platform::call4(FUN_8026A2A0, (this + 0x1c) as u32, size, first, second);
-    platform::call1(MUTEX_UNLOCK, (this + 4) as u32);
+    platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
+    let record = platform::call4(FUN_8026A2A0, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, size, first, second);
+    platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
     record
 }
 
@@ -9983,9 +9984,9 @@ pub unsafe fn fn_8027a3a0(this: usize, size: u32, first: u32, second: u32) -> u3
 /// high - the lock, the call and the unlock are literal and the result is
 /// returned unchanged.
 pub unsafe fn fn_8027a410(this: usize) -> u32 {
-    platform::call1(MUTEX_LOCK, (this + 4) as u32);
-    let index = platform::call1(FUN_8026A350, (this + 0x1c) as u32);
-    platform::call1(MUTEX_UNLOCK, (this + 4) as u32);
+    platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
+    let index = platform::call1(FUN_8026A350, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32);
+    platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
     index
 }
 
@@ -10022,17 +10023,17 @@ pub unsafe fn fn_8027a410(this: usize) -> u32 {
 /// # Confidence
 /// high - both critical sections and the truncation call are literal.
 pub unsafe fn fn_8027a470(this: usize, count: u32) {
-    platform::call1(MUTEX_LOCK, (this + 4) as u32);
+    platform::call1(MUTEX_LOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
 
     let manager = call0_r(SEQ_MANAGER);
     platform::call1(MUTEX_LOCK, manager.wrapping_add(0x354));
 
-    platform::call2(FUN_8026A420, (this + 0x1c) as u32, count);
+    platform::call2(FUN_8026A420, (this + Nw4rSndSoundHeap::OFFSET_UNK_1C) as u32, count);
 
     let manager = call0_r(SEQ_MANAGER);
     platform::call1(MUTEX_UNLOCK, manager.wrapping_add(0x354));
 
-    platform::call1(MUTEX_UNLOCK, (this + 4) as u32);
+    platform::call1(MUTEX_UNLOCK, (this + Nw4rSndSoundHeap::OFFSET_UNK_4) as u32);
 }
 
 // ===========================================================================
@@ -10159,7 +10160,7 @@ pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
     if this != 0 {
         // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
         lock_seq_manager();
         let mut node = platform::read_u32(head) as usize;
@@ -10172,11 +10173,11 @@ pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
 
         // observed 0x8027A6DC/0x8027A6EC: `addic. r3,r28,24` and `addic. r3,r28,12` -
         // the headers are this+0x18 and this+0x0C.
-        if this + 0x18 != 0 {
-            platform::call2(FUN_80229030, (this + 0x18) as u32, 0);
+        if this + Nw4rSndSoundPlayer::OFFSET_UNK_18 != 0 {
+            platform::call2(FUN_80229030, (this + Nw4rSndSoundPlayer::OFFSET_UNK_18) as u32, 0);
         }
-        if this + 0x0C != 0 {
-            platform::call2(FUN_80229030, (this + 0x0C) as u32, 0);
+        if this + Nw4rSndSoundPlayer::OFFSET_UNK_C != 0 {
+            platform::call2(FUN_80229030, (this + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32, 0);
         }
         platform::call2(FUN_80229030, this as u32, 0);
 
@@ -10221,7 +10222,7 @@ pub unsafe fn fn_8027a670(this: usize, flag: i32) -> u32 {
 pub unsafe fn fn_8027a750(this: usize) {
     // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10263,7 +10264,7 @@ pub unsafe fn fn_8027a750(this: usize) {
 pub unsafe fn fn_8027a7d0(this: usize, value: u32) {
     // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10307,7 +10308,7 @@ pub unsafe fn fn_8027a7d0(this: usize, value: u32) {
 pub unsafe fn fn_8027a850(this: usize, first: u32, second: u32) {
     // observed 0x8027A778/0x8027A7FC/0x8027A884 etc.: the sentinel is `this + 4`
     // (`lwz r31,0x4(r29)` / `addi r30,r29,4` / `cmpl r31,r30`).
-    let head = this + 0x04;
+    let head = this + Nw4rSndSoundPlayer::OFFSET_UNK_4;
 
     lock_seq_manager();
     let mut node = platform::read_u32(head) as usize;
@@ -10378,7 +10379,7 @@ pub unsafe fn fn_8027a8e0(this: usize, index: i32) -> f64 {
 /// `r4`/`r5` follows the export's parameter numbering.
 pub unsafe fn fn_8027a8f0(value: f64, this: usize, index: i32) {
     // observed 0x8027A8F0: `rlwinm r0,r4,2,0,29; add r3,r3,r0` - 32-bit scale.
-    platform::write_f32(this + 0x58 + index as u32 as usize * 4, value as f32);
+    platform::write_f32(this + Nw4rSndSoundPlayer::OFFSET_UNK_58 + index as u32 as usize * 4, value as f32);
 }
 
 // ===========================================================================
@@ -10424,11 +10425,11 @@ pub unsafe fn fn_8027a8f0(value: f64, this: usize, index: i32) {
 /// and the list-object relation are inferred.
 pub unsafe fn fn_8027a900(list: usize, child: usize) {
     lock_seq_manager();
-    platform::call2(FUN_80229190, (list + 0x0c) as u32, (child + 0x100) as u32);
+    platform::call2(FUN_80229190, (list + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32, (child + Nw4rSndDetailBasicSound::OFFSET_UNK_100) as u32);
     unlock_seq_manager();
 
     lock_seq_manager();
-    let sentinel = list + 0x10;
+    let sentinel = list + Nw4rSndSoundPlayer::OFFSET_UNK_10;
     let mut position = platform::read_u32(sentinel) as usize;
     while position != sentinel {
         let node_priority = clamp_priority(
@@ -10436,8 +10437,8 @@ pub unsafe fn fn_8027a900(list: usize, child: usize) {
             platform::read_u32(position.wrapping_sub(0xb0)),
         );
         let child_priority = clamp_priority(
-            platform::read_u8(child + 0x98) as u32,
-            platform::read_u32(child + 0x50),
+            Nw4rSndDetailBasicSound::at(child).unk_98() as u32,
+            Nw4rSndDetailBasicSound::at(child).unk_50(),
         );
         if child_priority < node_priority {
             break;
@@ -10447,9 +10448,9 @@ pub unsafe fn fn_8027a900(list: usize, child: usize) {
     let mut insertion = crate::platform::GuestLocal::new( [position as u32]);
     platform::call3(
         FUN_80229160,
-        (list + 0x0c) as u32,
+        (list + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32,
         insertion.as_mut_ptr() as u32,
-        (child + 0x100) as u32,
+        (child + Nw4rSndDetailBasicSound::OFFSET_UNK_100) as u32,
     );
     unlock_seq_manager();
 }
@@ -10496,16 +10497,16 @@ pub unsafe fn fn_8027a900(list: usize, child: usize) {
 pub unsafe fn fn_8027ae20(slot: usize, request: u32) {
     lock_seq_manager();
 
-    let limit = platform::read_u32(slot + 0x28);
+    let limit = Nw4rSndSoundPlayer::at(slot).unk_28();
     let cursor = if (request as i32) <= (limit as i32) {
         request & !((request as i32) >> 31) as u32
     } else {
         limit
     };
-    platform::write_u32(slot + 0x24, cursor);
+    Nw4rSndSoundPlayer::at(slot).set_unk_24(cursor);
 
-    while (platform::read_u32(slot + 0x24) as i32) < (platform::read_u32(slot) as i32) {
-        let node = platform::read_u32(slot + 0x10) as usize;
+    while (Nw4rSndSoundPlayer::at(slot).unk_24() as i32) < (Nw4rSndSoundPlayer::at(slot).unk_0() as i32) {
+        let node = Nw4rSndSoundPlayer::at(slot).unk_10() as usize;
         let vtable = platform::read_u32(node.wrapping_sub(0x100)) as usize;
         platform::call1(platform::read_u32(vtable + 0x10) as usize, (node.wrapping_sub(0x100)) as u32);
     }
@@ -10537,7 +10538,7 @@ pub unsafe fn fn_8027ae20(slot: usize, request: u32) {
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_8027aeb0(slot: usize, value: u32) {
-    platform::write_u32(slot + 0x28, value);
+    Nw4rSndSoundPlayer::at(slot).set_unk_28(value);
 }
 
 // ===========================================================================
@@ -10582,13 +10583,13 @@ pub unsafe fn fn_8027aeb0(slot: usize, value: u32) {
 pub unsafe fn fn_8027aec0(slot: usize, priority: i32) -> u32 {
     lock_seq_manager();
 
-    if platform::read_u32(slot + 0x24) == 0 {
+    if Nw4rSndSoundPlayer::at(slot).unk_24() == 0 {
         unlock_seq_manager();
         return 0;
     }
 
-    if platform::read_u32(slot + 0x24) <= platform::read_u32(slot) {
-        let node = platform::read_u32(slot + 0x10) as usize;
+    if Nw4rSndSoundPlayer::at(slot).unk_24() <= Nw4rSndSoundPlayer::at(slot).unk_0() {
+        let node = Nw4rSndSoundPlayer::at(slot).unk_10() as usize;
         if node == 0x100 {
             unlock_seq_manager();
             return 0;
@@ -10752,8 +10753,8 @@ pub unsafe fn fn_8027b5f0() -> u32 {
 /// high - both list calls, the argument offsets and the free guard are literal.
 pub unsafe fn fn_8027b6b0(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::call2(FUN_80229030, (this + 0x384) as u32, 0);
-        platform::call2(FUN_80229030, (this + 0x378) as u32, 0);
+        platform::call2(FUN_80229030, (this + Nw4rSndDetailSoundThread::OFFSET_UNK_384) as u32, 0);
+        platform::call2(FUN_80229030, (this + Nw4rSndDetailSoundThread::OFFSET_UNK_378) as u32, 0);
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
         }
@@ -10792,15 +10793,15 @@ pub unsafe fn fn_8027b6b0(this: usize, flag: i32) -> u32 {
 /// # Confidence
 /// high - the lock pair, the key word and the insert call are literal.
 pub unsafe fn fn_8027ba20(manager: usize, node: u32) {
-    platform::call1(MUTEX_LOCK, (manager + 0x354) as u32);
-    let mut key = crate::platform::GuestLocal::new( [(manager + 0x388) as u32]);
+    platform::call1(MUTEX_LOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
+    let mut key = crate::platform::GuestLocal::new( [(manager + Nw4rSndDetailSoundThread::OFFSET_UNK_388) as u32]);
     platform::call3(
         FUN_80229160,
-        (manager + 0x384) as u32,
+        (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_384) as u32,
         key.as_mut_ptr() as u32,
         node,
     );
-    platform::call1(MUTEX_UNLOCK, (manager + 0x354) as u32);
+    platform::call1(MUTEX_UNLOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
 }
 
 // ===========================================================================
@@ -10833,9 +10834,9 @@ pub unsafe fn fn_8027ba20(manager: usize, node: u32) {
 /// # Confidence
 /// high - a single unlink between the manager lock and unlock.
 pub unsafe fn fn_8027ba90(manager: usize, node: u32) {
-    platform::call1(MUTEX_LOCK, (manager + 0x354) as u32);
-    platform::call2(FUN_80229190, (manager + 0x384) as u32, node);
-    platform::call1(MUTEX_UNLOCK, (manager + 0x354) as u32);
+    platform::call1(MUTEX_LOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
+    platform::call2(FUN_80229190, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_384) as u32, node);
+    platform::call1(MUTEX_UNLOCK, (manager + Nw4rSndDetailSoundThread::OFFSET_UNK_354) as u32);
 }
 
 // ===========================================================================
@@ -10885,12 +10886,12 @@ pub unsafe fn fn_8027ba90(manager: usize, node: u32) {
 pub unsafe fn fn_8027bbf0(this: usize, base: u32, total: u32, count: u32) {
     if count != 0 {
         let token = call0_r(FUN_801B1140);
-        platform::write_u32(this, base);
-        platform::write_u32(this + 0x04, total);
-        platform::write_u32(this + 0x08, total / count);
-        platform::write_u32(this + 0x0c, count);
-        platform::write_u32(this + 0x10, 0);
-        platform::call3(FUN_800046B4, (this + 0x14) as u32, 0, 4);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_0(base);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_4(total);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_8(total / count);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_c(count as i32);
+        Nw4rSndDetailStrmBufferPool::at(this).set_unk_10(0);
+        platform::call3(FUN_800046B4, (this + Nw4rSndDetailStrmBufferPool::OFFSET_UNK_14) as u32, 0, 4);
         platform::call1(FUN_801B1180, token);
     }
 }
@@ -10924,10 +10925,10 @@ pub unsafe fn fn_8027bbf0(this: usize, base: u32, total: u32, count: u32) {
 /// high - four stores between the two lock calls.
 pub unsafe fn fn_8027bc70(this: usize) {
     let token = call0_r(FUN_801B1140);
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0c, 0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_0(0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_4(0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_8(0);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_c(0);
     platform::call1(FUN_801B1180, token);
 }
 
@@ -10973,22 +10974,22 @@ pub unsafe fn fn_8027bc70(this: usize) {
 /// all literal.
 pub unsafe fn fn_8027bcc0(this: usize) -> u32 {
     let token = call0_r(FUN_801B1140);
-    let count = platform::read_i32(this + 0x0c);
-    let used = platform::read_i32(this + 0x10);
+    let count = Nw4rSndDetailStrmBufferPool::at(this).unk_c();
+    let used = Nw4rSndDetailStrmBufferPool::at(this).unk_10();
 
     if used < count {
         let bytes = ((count + 7) >> 3) as usize;
         for byte_index in 0..bytes {
-            let at = this + 0x14 + byte_index;
+            let at = this + Nw4rSndDetailStrmBufferPool::OFFSET_UNK_14 + byte_index;
             let bits = platform::read_u8(at);
             if bits != 0xff {
                 let mut probe: u8 = 1;
                 for bit in 0..8i32 {
                     if bits & probe == 0 {
                         platform::write_u8(at, bits | probe);
-                        let stride = platform::read_u32(this + 0x08);
-                        let base = platform::read_u32(this);
-                        platform::write_u32(this + 0x10, (used + 1) as u32);
+                        let stride = Nw4rSndDetailStrmBufferPool::at(this).unk_8();
+                        let base = Nw4rSndDetailStrmBufferPool::at(this).unk_0();
+                        Nw4rSndDetailStrmBufferPool::at(this).set_unk_10(((used + 1) as u32) as i32);
                         platform::call1(FUN_801B1180, token);
                         let index = bit + byte_index as i32 * 8;
                         return base.wrapping_add(stride.wrapping_mul(index as u32));
@@ -11036,15 +11037,15 @@ pub unsafe fn fn_8027bcc0(this: usize) -> u32 {
 /// literal.
 pub unsafe fn fn_8027bdb0(this: usize, address: u32) {
     let token = call0_r(FUN_801B1140);
-    let base = platform::read_u32(this);
-    let stride = platform::read_u32(this + 0x08);
+    let base = Nw4rSndDetailStrmBufferPool::at(this).unk_0();
+    let stride = Nw4rSndDetailStrmBufferPool::at(this).unk_8();
     // `divwu` by a zero stride gives 0 (no trap).
     let index = address.wrapping_sub(base).checked_div(stride).unwrap_or(0);
-    let at = this + 0x14 + (index >> 3) as usize;
+    let at = this + Nw4rSndDetailStrmBufferPool::OFFSET_UNK_14 + (index >> 3) as usize;
     let mask = 1u8 << (index & 7);
     platform::write_u8(at, platform::read_u8(at) & !mask);
-    let used = platform::read_u32(this + 0x10).wrapping_sub(1);
-    platform::write_u32(this + 0x10, used);
+    let used = (Nw4rSndDetailStrmBufferPool::at(this).unk_10() as u32).wrapping_sub(1);
+    Nw4rSndDetailStrmBufferPool::at(this).set_unk_10(used as i32);
     platform::call1(FUN_801B1180, token);
 }
 
@@ -11068,8 +11069,8 @@ pub unsafe fn fn_8027bdb0(this: usize, address: u32) {
 /// # Confidence
 /// high - two stores, no calls.
 pub unsafe fn fn_8027be30(this: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
+    Nw4rSndDetailStrmFileReader::at(this).set_unk_0(0);
+    Nw4rSndDetailStrmFileReader::at(this).set_unk_4(0);
 }
 
 // ===========================================================================
@@ -11526,23 +11527,23 @@ pub unsafe fn fn_8027c910(this: usize, flag: i32) -> u32 {
 /// medium - every branch, offset and call is literal; the virtual call's
 /// argument list is inferred as the object pointer.
 pub unsafe fn fn_8027cc90(this: usize) {
-    let vtable = platform::read_u32(this) as usize;
+    let vtable = Nw4rSndDetailStrmPlayer::at(this).unk_0() as usize;
     let release = platform::read_u32(vtable + 0x10) as usize;
     platform::call1(release, this as u32);
 
     lock_seq_manager();
 
-    if platform::read_u8(this + 0x100) == 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_100() == 0 {
         unlock_seq_manager();
     } else {
-        platform::write_u32(this + 0x804, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_804(0);
         platform::call3(
             FUN_8026D9B0,
-            (this + 0x180) as u32,
-            (this + 0x184) as u32,
+            (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+            (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
             0x680,
         );
-        platform::write_u8(this + 0x100, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
         unlock_seq_manager();
     }
 }
@@ -11593,26 +11594,26 @@ pub unsafe fn fn_8027cc90(this: usize) {
 pub unsafe fn fn_8027cd20(this: usize, first: u32, second: u32, third: u32) -> u32 {
     lock_seq_manager();
 
-    platform::write_u32(this + 0x808, first);
-    platform::write_u32(this + 0x14c, second);
-    platform::write_u32(this + 0x150, third);
-    platform::write_u8(this + 0x104, 0);
-    platform::write_u8(this + 0x105, 0);
-    platform::write_u8(this + 0x106, 0);
-    platform::write_u8(this + 0x101, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_808(first);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_14c(second);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_150(third as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_104(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_105(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_106(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_101(1);
 
-    let node = if this != 0 { this + 0xb4 } else { this };
+    let node = if this != 0 { this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B4 } else { this };
     let manager = call0_r(SEQ_MANAGER);
     // observed 0x8027CD94: `bl 0x8027BA20` (RegisterPlayerCallback).
     platform::call2(FUN_8027BA20, manager, node as u32);
 
-    platform::write_u32(this + 0x164, this as u32);
-    platform::write_u32(this + 0x168, platform::read_u32(this + 0x808));
-    platform::write_u32(this + 0x16c, platform::read_u32(this + 0x14c));
-    platform::write_u32(this + 0x170, platform::read_u32(this + 0x150));
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_164(this as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_168(Nw4rSndDetailStrmPlayer::at(this).unk_808());
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_16c(Nw4rSndDetailStrmPlayer::at(this).unk_14c());
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_170((Nw4rSndDetailStrmPlayer::at(this).unk_150() as u32));
 
     let host = call0_r(FUN_8027FDD0);
-    platform::call3(FUN_8027FF60, host, (this + 0x154) as u32, 1);
+    platform::call3(FUN_8027FF60, host, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154) as u32, 1);
 
     unlock_seq_manager();
     1
@@ -11706,7 +11707,7 @@ pub unsafe fn fn_8027eef0(this: u32, mode: u32, out: usize) {
 /// literal.
 pub unsafe fn fn_8027ef90(value: f64, this: usize, mask: u32) {
     let token = call0_r(FUN_801B1140);
-    let count = platform::read_i32(this + 0x80c);
+    let count = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
 
     let mut remaining = mask;
     let mut slot = this;
@@ -11791,13 +11792,13 @@ pub unsafe fn fn_8027f020(this: usize, index: i32) -> u32 {
 /// # Confidence
 /// high - the four-argument call and the fallback store are literal.
 pub unsafe fn fn_8027f040(this: usize) {
-    let target = platform::read_u32(this + 0x10) as usize;
+    let target = Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_10() as usize;
     let result = platform::call4(
         FUN_8027D660,
         target as u32,
-        platform::read_u32(this + 0x14),
-        platform::read_u32(this + 0x18),
-        platform::read_u32(this + 0x1c),
+        Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_14(),
+        Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_18(),
+        Nw4rSndDetailStrmPlayerStrmHeaderLoadTask::at(this).unk_1c(),
     );
     if result == 0 {
         platform::write_u8(target + 0x104, 1);
@@ -11884,14 +11885,14 @@ pub unsafe fn fn_8027f510(this: usize) {
 /// medium - every call and offset is literal; the virtual call's argument list
 /// is inferred.
 pub unsafe fn fn_8027f650(this: usize, first: u32, second: u32, third: u32) {
-    let vtable = platform::read_u32(this) as usize;
+    let vtable = Nw4rSndDetailStrmSound::at(this).unk_0() as usize;
     let slot = platform::read_u32(vtable + 0x20) as usize;
     platform::call4(slot, this as u32, first, second, third);
 
     let shared = platform::call1(FUN_80267380, this as u32);
     platform::call5(
         FUN_8027CA70,
-        (this + 0x110) as u32,
+        (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32,
         first,
         second,
         third,
@@ -11934,9 +11935,9 @@ pub unsafe fn fn_8027f650(this: usize, first: u32, second: u32, third: u32) {
 /// high - the swapped argument order, the failure branch and the inverted
 /// result are literal.
 pub unsafe fn fn_8027f6d0(this: usize, first: u32, second: u32, third: u32) -> u32 {
-    let armed = platform::call4(FUN_8027CD20, (this + 0x110) as u32, third, first, second);
+    let armed = platform::call4(FUN_8027CD20, (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32, third, first, second);
     if armed == 0 {
-        platform::call1(FUN_8027CC90, (this + 0x110) as u32);
+        platform::call1(FUN_8027CC90, (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32);
     }
     (armed != 0) as u32
 }
@@ -11980,7 +11981,7 @@ pub unsafe fn fn_8027f730(this: usize) {
     let mut index = 0i32;
     let mut slot = this;
     loop {
-        let target = platform::call2(FUN_8027F020, (this + 0x110) as u32, index as u32);
+        let target = platform::call2(FUN_8027F020, (this + Nw4rSndDetailStrmSound::OFFSET_UNK_110) as u32, index as u32);
         if target != 0 {
             let used = platform::read_i32(slot + 0xe3c);
             let limit = platform::read_i32(slot + 0xe38);
@@ -12027,12 +12028,12 @@ pub unsafe fn fn_8027f730(this: usize) {
 /// # Confidence
 /// high - the identity test and the two clears are literal.
 pub unsafe fn fn_8027fd50(handle: usize) {
-    let owner = platform::read_u32(handle) as usize;
+    let owner = Nw4rSndStrmSoundHandle::at(handle).unk_0() as usize;
     if owner != 0 && platform::read_u32(owner + 0xe28) as usize == handle {
         platform::write_u32(owner + 0xe28, 0);
     }
-    if platform::read_u32(handle) != 0 {
-        platform::write_u32(handle, 0);
+    if Nw4rSndStrmSoundHandle::at(handle).unk_0() != 0 {
+        Nw4rSndStrmSoundHandle::at(handle).set_unk_0(0);
     }
 }
 
@@ -12188,7 +12189,7 @@ pub unsafe fn fn_8027fee0(this: usize, flag: i32) -> u32 {
 /// literal.
 pub unsafe fn fn_8027ff60(table: usize, node: usize, index: i32) {
     let token = call0_r(FUN_801B1140);
-    platform::write_u8(node + 0x0c, 1);
+    Nw4rSndDetailTask::at(node).set_unk_c(1);
 
     let target = table + index as usize * 0x0c;
     let mut key = crate::platform::GuestLocal::new( [(target + 4) as u32]);
@@ -12196,9 +12197,9 @@ pub unsafe fn fn_8027ff60(table: usize, node: usize, index: i32) {
         FUN_80229160,
         target as u32,
         key.as_mut_ptr() as u32,
-        (node + 4) as u32,
+        (node + Nw4rSndDetailTask::OFFSET_UNK_4) as u32,
     );
-    platform::call1(FUN_801B5D80, (table + 0x2c) as u32);
+    platform::call1(FUN_801B5D80, (table + Nw4rSndDetailTaskManager::OFFSET_UNK_2C) as u32);
     platform::call1(FUN_801B1180, token);
 }
 
@@ -12412,7 +12413,7 @@ pub unsafe fn fn_802700f0(this: usize) -> i32 {
 /// # Confidence
 /// high - one store.
 pub unsafe fn fn_80270100(this: usize, value: u32) {
-    platform::write_u32(this + 4, value);
+    Nw4rSndDetailPlayerHeap::at(this).set_unk_4(value);
 }
 
 // ===========================================================================
@@ -12439,7 +12440,7 @@ pub unsafe fn fn_80270100(this: usize, value: u32) {
 /// # Confidence
 /// high - one constant store; the call site's second argument is unused.
 pub unsafe fn fn_80270110(this: usize) {
-    platform::write_u32(this + 4, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_4(0);
 }
 
 // ===========================================================================
@@ -12521,13 +12522,13 @@ pub unsafe fn fn_8027b010(list: usize, value: u32) -> u32 {
     lock_seq_manager();
 
     let result;
-    if platform::read_u32(list + 0x18) == 0 {
+    if Nw4rSndSoundPlayer::at(list).unk_18() == 0 {
         unlock_seq_manager();
         result = 0;
     } else {
-        let mut key = crate::platform::GuestLocal::new( [platform::read_u32(list + 0x1c)]);
+        let mut key = crate::platform::GuestLocal::new( [Nw4rSndSoundPlayer::at(list).unk_1c()]);
         let object = key[0].wrapping_sub(0x18);
-        platform::call2(FUN_802290C0, (list + 0x18) as u32, key.as_mut_ptr() as u32);
+        platform::call2(FUN_802290C0, (list + Nw4rSndSoundPlayer::OFFSET_UNK_18) as u32, key.as_mut_ptr() as u32);
         fn_80270100(object as usize, value);
         platform::call2(FUN_80267300, value, object);
         platform::call1(FUN_80270060, object);
@@ -12573,7 +12574,7 @@ pub unsafe fn fn_8027b010(list: usize, value: u32) -> u32 {
 pub unsafe fn fn_8027b0c0(list: usize, holder: usize) {
     lock_seq_manager();
 
-    let object = platform::read_u32(holder + 4) as usize;
+    let object = Nw4rSndDetailBasicSound::at(holder).unk_4() as usize;
     if object == 0 {
         unlock_seq_manager();
         return;
@@ -12581,10 +12582,10 @@ pub unsafe fn fn_8027b0c0(list: usize, holder: usize) {
 
     fn_80270110(object);
     platform::call2(FUN_80267310, holder as u32, object as u32);
-    let mut key = crate::platform::GuestLocal::new( [(list + 0x1c) as u32]);
+    let mut key = crate::platform::GuestLocal::new( [(list + Nw4rSndSoundPlayer::OFFSET_UNK_1C) as u32]);
     platform::call3(
         FUN_80229160,
-        (list + 0x18) as u32,
+        (list + Nw4rSndSoundPlayer::OFFSET_UNK_18) as u32,
         key.as_mut_ptr() as u32,
         (object + 0x18) as u32,
     );
@@ -12625,7 +12626,7 @@ pub unsafe fn fn_8027b0c0(list: usize, holder: usize) {
 /// medium - the guard and the drop are literal; the virtual callee's arguments
 /// are not visible in the export.
 pub unsafe fn fn_8027b160(object: usize, holder: usize, id: u32, extra: u32) -> u32 {
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     // observed: r3/r4/r5 pass through, r6 = 0 and r7 = the incoming r6.
     let result = platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
@@ -12636,8 +12637,8 @@ pub unsafe fn fn_8027b160(object: usize, holder: usize, id: u32, extra: u32) -> 
         extra,
     );
     if result == 0 {
-        if platform::read_u32(holder) != 0 {
-            platform::call1(FUN_80266230, platform::read_u32(holder));
+        if Nw4rSndSoundHandle::at(holder).unk_0() != 0 {
+            platform::call1(FUN_80266230, Nw4rSndSoundHandle::at(holder).unk_0());
         }
         0
     } else {
@@ -12685,13 +12686,13 @@ pub unsafe fn fn_8027b160(object: usize, holder: usize, id: u32, extra: u32) -> 
 /// medium - the guard, the five arguments and both drop paths are literal; the
 /// meaning of `id` is inferred from the `+0x9C` comparison.
 pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> u32 {
-    let current = platform::read_u32(holder) as usize;
+    let current = Nw4rSndSoundHandle::at(holder).unk_0() as usize;
     if current != 0 && id == platform::read_u32(current + 0x9c) {
         platform::call2(FUN_802666A0, current as u32, 1);
         return 0;
     }
 
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     let result = platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
         object as u32,
@@ -12701,10 +12702,10 @@ pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> 
         extra,
     );
     if result == 0 {
-        if platform::read_u32(holder) != 0 {
-            platform::call1(FUN_80266230, platform::read_u32(holder));
+        if Nw4rSndSoundHandle::at(holder).unk_0() != 0 {
+            platform::call1(FUN_80266230, Nw4rSndSoundHandle::at(holder).unk_0());
         }
-        platform::call2(FUN_802666A0, platform::read_u32(holder), 1);
+        platform::call2(FUN_802666A0, Nw4rSndSoundHandle::at(holder).unk_0(), 1);
     }
     result
 }
@@ -12737,7 +12738,7 @@ pub unsafe fn fn_8027b1c0(object: usize, holder: usize, id: u32, extra: u32) -> 
 /// medium - the dispatch offset and the register shuffle are literal; the
 /// return value is not visible, so none is claimed.
 pub unsafe fn fn_8027b270(object: usize, first: u32, second: u32, third: u32) {
-    let vtable = platform::read_u32(object) as usize;
+    let vtable = Nw4rSndSoundStartable::at(object).unk_0() as usize;
     platform::call5(
         platform::read_u32(vtable + 0x0c) as usize,
         object as u32,
@@ -12833,8 +12834,8 @@ pub unsafe fn fn_8027b2e0(block: usize) -> u32 {
     let track = platform::call2(FUN_80264C00, call0_r(FUN_80264AE0), tick);
     let sequence = platform::call2(FUN_80267D20, call0_r(FUN_80267C40), tick);
 
-    platform::read_u32(block + 0x0c)
-        .wrapping_add(platform::read_u32(block + 4))
+    Nw4rSndSoundSystemSoundSystemParam::at(block).unk_c()
+        .wrapping_add(Nw4rSndSoundSystemSoundSystemParam::at(block).unk_4())
         .wrapping_add(channel)
         .wrapping_add(track)
         .wrapping_add(sequence)
@@ -12887,7 +12888,7 @@ pub unsafe fn fn_8027b2e0(block: usize) -> u32 {
 /// high - every load, guard, seek/read and store is literal; only the header
 /// field roles are inferred from the offsets.
 pub unsafe fn fn_8027c210(handle: usize, out: usize, limit: u32) -> u32 {
-    let stream = platform::read_u32(handle) as usize;
+    let stream = Nw4rSndDetailStrmFileLoader::at(handle).unk_0() as usize;
     let vtable = platform::read_u32(stream) as usize;
     let seek = platform::read_u32(vtable + 0x44) as usize;
     let read = platform::read_u32(vtable + 0x14) as usize;
@@ -12918,9 +12919,9 @@ pub unsafe fn fn_8027c210(handle: usize, out: usize, limit: u32) -> u32 {
     if platform::read_u32(out) == RSTM_MAGIC
         && (platform::read_u16(out + 6) as u32) >= RSTM_MIN_VERSION
     {
-        platform::write_u32(handle + 4, out as u32);
+        Nw4rSndDetailStrmFileLoader::at(handle).set_unk_4(out as u32);
         let section = out.wrapping_add(platform::read_u32(out + 0x10) as usize);
-        platform::write_u32(handle + 8, section as u32);
+        Nw4rSndDetailStrmFileLoader::at(handle).set_unk_8(section as u32);
         platform::call3(
             FUN_80283A60,
             platform::read_u8(section + 8) as u32,
@@ -13082,12 +13083,12 @@ pub unsafe fn fn_8027c600(
     row: u32,
     count: u32,
 ) -> u32 {
-    let state = platform::read_u32(handle + 4);
+    let state = Nw4rSndDetailStrmFileLoader::at(handle).unk_4();
     if state == 0 {
         return 0;
     }
 
-    let stream = platform::read_u32(handle) as usize;
+    let stream = Nw4rSndDetailStrmFileLoader::at(handle).unk_0() as usize;
     let vtable = platform::read_u32(stream) as usize;
     let seek = platform::read_u32(vtable + 0x44) as usize;
     let read = platform::read_u32(vtable + 0x14) as usize;
@@ -13156,32 +13157,32 @@ pub unsafe fn fn_8027c7c0(this: usize) -> u32 {
     // 0x8027C7D4, `bl 0x80265E80` at 0x8027C7D8); `call0` passed no `r3`.
     platform::call1(FUN_80265E80, this as u32);
 
-    platform::write_u32(this, VT_SND_ELEMENT_BLOCK);
-    platform::write_u32(this + 0xb4, 0);
-    platform::write_u32(this + 0xb8, 0);
-    platform::write_u32(this + 0xbc, VT_SND_ELEMENT_BLOCK_B);
-    platform::write_u8(this + 0x100, 0);
-    platform::write_u8(this + 0x101, 0);
-    platform::write_u32(this + 0x158, 0);
-    platform::write_u32(this + 0x15c, 0);
-    platform::write_u8(this + 0x160, 0);
-    platform::write_u32(this + 0x154, VT_SND_ELEMENT_BLOCK_C);
-    platform::write_u32(this + 0x164, 0);
-    platform::write_u32(this + 0x168, 0);
-    platform::write_u32(this + 0x170, 0);
-    platform::write_u32(this + 0x174, 0);
-    platform::write_u32(this + 0x178, (this + 0x178) as u32);
-    platform::write_u32(this + 0x17c, (this + 0x178) as u32);
-    platform::write_u32(this + 0x180, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_0(VT_SND_ELEMENT_BLOCK);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b4(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b8(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_bc(VT_SND_ELEMENT_BLOCK_B);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_101(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_158(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_15c(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_160(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_154(VT_SND_ELEMENT_BLOCK_C);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_164(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_168(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_170(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_174(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_178((this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_178) as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_17c((this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_178) as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_180(0);
     platform::call5(
         FUN_802DC9A0,
-        (this + 0x184) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
         LAB_8027F150,
         FUN_8027C910 as u32,
         0x34,
         0x20,
     );
-    platform::write_u32(this + 0x808, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_808(0);
 
     if platform::read_u8(BLOCK_CLASS_READY) == 0 {
         platform::call1(FUN_801B2E20, DAT_80416FA0 as u32);
@@ -13190,8 +13191,8 @@ pub unsafe fn fn_8027c7c0(this: usize) -> u32 {
 
     platform::call4(
         FUN_8026D860,
-        (this + 0x180) as u32,
-        (this + 0x184) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
         0x680,
         0x34,
     );
@@ -13242,38 +13243,38 @@ pub unsafe fn fn_8027c7c0(this: usize) -> u32 {
 /// argument is inferred.
 pub unsafe fn fn_8027c970(this: usize, flag: i32) -> u32 {
     if this != 0 {
-        platform::write_u32(this, VT_SND_ELEMENT_BLOCK);
-        platform::write_u32(this + 0xbc, VT_SND_ELEMENT_BLOCK_B);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_0(VT_SND_ELEMENT_BLOCK);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_bc(VT_SND_ELEMENT_BLOCK_B);
         platform::call1(platform::read_u32(FUN_BASE_DTOR) as usize, this as u32);
 
         lock_seq_manager();
-        if platform::read_u8(this + 0x100) == 0 {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_100() == 0 {
             unlock_seq_manager();
         } else {
-            platform::write_u32(this + 0x804, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_804(0);
             platform::call3(
                 FUN_8026D9B0,
-                (this + 0x180) as u32,
-                (this + 0x184) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
                 0x680,
             );
-            platform::write_u8(this + 0x100, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
             unlock_seq_manager();
         }
 
         platform::call4(
             FUN_802DCA98,
-            (this + 0x184) as u32,
+            (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
             FUN_8027C910 as u32,
             0x34,
             0x20,
         );
 
-        if this + 0x174 != 0 {
-            platform::call2(FUN_80229030, (this + 0x174) as u32, 0);
+        if this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_174 != 0 {
+            platform::call2(FUN_80229030, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_174) as u32, 0);
         }
-        if this + 0x154 != 0 {
-            platform::in_frame(0x8027_FD90, || fn_8027fd90(this + 0x154, 0));
+        if this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154 != 0 {
+            platform::in_frame(0x8027_FD90, || fn_8027fd90(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154, 0));
         }
         if flag > 0 {
             platform::call1(FUN_802B9280, this as u32);
@@ -13334,22 +13335,22 @@ pub unsafe fn fn_8027c970(this: usize, flag: i32) -> u32 {
 pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, value: u32) -> u32 {
     lock_seq_manager();
 
-    if platform::read_u8(this + 0x100) != 0 {
-        let vtable = platform::read_u32(this) as usize;
+    if Nw4rSndDetailStrmPlayer::at(this).unk_100() != 0 {
+        let vtable = Nw4rSndDetailStrmPlayer::at(this).unk_0() as usize;
         platform::call1(platform::read_u32(vtable + 0x10) as usize, this as u32);
 
         lock_seq_manager();
-        if platform::read_u8(this + 0x100) == 0 {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_100() == 0 {
             unlock_seq_manager();
         } else {
-            platform::write_u32(this + 0x804, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_804(0);
             platform::call3(
                 FUN_8026D9B0,
-                (this + 0x180) as u32,
-                (this + 0x184) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32,
+                (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_184) as u32,
                 0x680,
             );
-            platform::write_u8(this + 0x100, 0);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_100(0);
             unlock_seq_manager();
         }
     }
@@ -13357,7 +13358,7 @@ pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, valu
     platform::in_frame(0x8027_D520, || fn_8027d520(this));
 
     let tracks = if limit < 0x11 { limit } else { 0x10 };
-    platform::write_u32(this + 0x810, tracks as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_810((tracks as u32) as i32);
 
     let mut index = 0i32;
     let mut element = this;
@@ -13378,15 +13379,15 @@ pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, valu
     }
 
     let slots = if index < 9 { index } else { 8 };
-    platform::write_u32(this + 0x80c, slots as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_80c((slots as u32) as i32);
 
     if slots == 0 {
         unlock_seq_manager();
         return 2;
     }
 
-    platform::write_u32(this + 0x814, value);
-    platform::write_u32(this + 0x804, token);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_814(value as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_804(token);
     let lock = call0_r(FUN_801B1140);
 
     if tracks > 0 {
@@ -13408,11 +13409,11 @@ pub unsafe fn fn_8027ca70(this: usize, token: u32, limit: i32, bitmap: u32, valu
             platform::write_u32(this + claimed as usize * 0x34 + 0x818, slot);
             claimed += 1;
         }
-        platform::write_u8(this + 0x10f, 1);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10f(1);
     }
 
     platform::call1(FUN_801B1180, lock);
-    platform::write_u8(this + 0x100, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_100(1);
     unlock_seq_manager();
     0
 }
@@ -13579,11 +13580,11 @@ pub unsafe fn fn_8027d520(this: usize) {
     let default_a = platform::read_u32(SDA2_BLOCK_DEFAULT_A);
     let default_b = platform::read_u32(SDA2_BLOCK_DEFAULT_B);
 
-    platform::write_u32(this + 0x814, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_814(1);
     let mut element = 0usize;
     while element < 8 {
-        platform::write_u32(this + 0xb88 + element * 0x38, default_a);
-        platform::write_u32(this + 0xb8c + element * 0x38, default_b);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B88 + element * 0x38, default_a);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B8C + element * 0x38, default_b);
         element += 1;
     }
 
@@ -13592,23 +13593,23 @@ pub unsafe fn fn_8027d520(this: usize) {
     ] {
         platform::write_u8(this + offset, 0);
     }
-    platform::write_u32(this + 0x110, 0);
-    platform::write_u32(this + 0x148, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_110(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_148(0);
 
     // The first element is written as its own pair, the remaining seven follow
     // the same `0x38` stride.
-    platform::write_u8(this + 0xb58, 0);
-    platform::write_u32(this + 0xb5c, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b58(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_b5c(0);
     let mut rest = 1usize;
     while rest < 8 {
-        platform::write_u8(this + 0xb58 + rest * 0x38, 0);
-        platform::write_u32(this + 0xb5c + rest * 0x38, 0);
+        platform::write_u8(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58 + rest * 0x38, 0);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B5C + rest * 0x38, 0);
         rest += 1;
     }
 
     let mut slot = 0usize;
     while slot < 16 {
-        platform::write_u32(this + 0x818 + slot * 0x34, 0);
+        platform::write_u32(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_818 + slot * 0x34, 0);
         slot += 1;
     }
 }
@@ -13663,10 +13664,10 @@ pub unsafe fn fn_8027d520(this: usize) {
 pub unsafe fn fn_8027ddd0(this: usize, context: u32) -> u32 {
     let token = call0_r(FUN_801B1140);
 
-    let count = platform::read_u32(this + 0x80c) as i32;
+    let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
     let mut index = 0i32;
     while index < count {
-        let element = this + 0xb58 + index as usize * 0x38;
+        let element = this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58 + index as usize * 0x38;
 
         if platform::read_u8(element) != 0 {
             let manager = call0_r(FUN_80282EF0);
@@ -13683,7 +13684,7 @@ pub unsafe fn fn_8027ddd0(this: usize, context: u32) -> u32 {
             if slot == 0 {
                 let mut release = 0i32;
                 while release < index {
-                    let done = this + 0xb58 + release as usize * 0x38;
+                    let done = this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58 + release as usize * 0x38;
                     let released = platform::read_u32(done + 4);
                     if released != 0 {
                         platform::call1(FUN_802810A0, released);
@@ -13751,7 +13752,7 @@ pub unsafe fn fn_8027ddd0(this: usize, context: u32) -> u32 {
 pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
     let token = call0_r(FUN_801B1140);
 
-    let count = platform::read_u32(this + 0x80c) as i32;
+    let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
     let mut index = 0i32;
     while index < count {
         let element = this + index as usize * 0x38;
@@ -13852,7 +13853,7 @@ pub unsafe fn fn_8027e590(this: usize, context: u32, value: u32) {
 pub unsafe fn fn_8027ea00(this: usize, step: u32) {
     let token = call0_r(FUN_801B1140);
 
-    let count = platform::read_u32(this + 0x80c) as i32;
+    let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
     let mut index = 0i32;
     while index < count {
         let element = this + index as usize * 0x38;
@@ -13860,8 +13861,8 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
 
         if platform::read_u8(element + 0xb58) != 0 && slot_word != 0 {
             let voices = platform::read_u32(element + 0xb64) as i32;
-            let time = platform::read_u32(this + 0xf0).wrapping_add(
-                step.wrapping_mul(platform::read_u32(this + 0xe8)),
+            let time = (Nw4rSndDetailStrmPlayer::at(this).unk_f0() as u32).wrapping_add(
+                step.wrapping_mul((Nw4rSndDetailStrmPlayer::at(this).unk_e8() as u32)),
             );
             let mut voice = 0i32;
             while voice < voices {
@@ -13893,7 +13894,7 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
     }
 
     platform::call1(FUN_801B1180, token);
-    platform::write_u8(this + 0x10d, 1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_10d(1);
 }
 
 // ===========================================================================
@@ -13940,9 +13941,9 @@ pub unsafe fn fn_8027ea00(this: usize, step: u32) {
 pub unsafe fn fn_8027ed20(this: usize) {
     let token = call0_r(FUN_801B1140);
 
-    let paused = platform::read_u8(this + 0x109) != 0 || platform::read_u8(this + 0x107) != 0;
-    if paused != (platform::read_u8(this + 0x108) != 0) {
-        let count = platform::read_u32(this + 0x80c) as i32;
+    let paused = Nw4rSndDetailStrmPlayer::at(this).unk_109() != 0 || Nw4rSndDetailStrmPlayer::at(this).unk_107() != 0;
+    if paused != (Nw4rSndDetailStrmPlayer::at(this).unk_108() != 0) {
+        let count = (Nw4rSndDetailStrmPlayer::at(this).unk_80c() as u32) as i32;
         let mut index = 0i32;
         while index < count {
             let element = this + index as usize * 0x38;
@@ -13954,7 +13955,7 @@ pub unsafe fn fn_8027ed20(this: usize) {
             }
             index += 1;
         }
-        platform::write_u8(this + 0x108, paused as u8);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_108(paused as u8);
     }
 
     platform::call1(FUN_801B1180, token);
@@ -13995,11 +13996,11 @@ pub unsafe fn fn_8027ed20(this: usize) {
 pub unsafe fn fn_8027f270(this: usize) {
     let token = call0_r(FUN_801B1140);
 
-    let owner = platform::read_u32(this + 0x10) as usize;
-    platform::call2(FUN_80229190, (owner + 0x174) as u32, (this + 0x2c) as u32);
+    let owner = Nw4rSndDetailStrmPlayerStrmDataLoadTask::at(this).unk_10() as usize;
+    platform::call2(FUN_80229190, (owner + 0x174) as u32, (this + Nw4rSndDetailStrmPlayerStrmDataLoadTask::OFFSET_UNK_2C) as u32);
 
     if this != 0 {
-        let vtable = platform::read_u32(this) as usize;
+        let vtable = Nw4rSndDetailStrmPlayerStrmDataLoadTask::at(this).unk_0() as usize;
         platform::call2(platform::read_u32(vtable + 8) as usize, this as u32, 0xffff_ffff);
         platform::call2(FUN_8026DB00, (owner + 0x180) as u32, this as u32);
     }
@@ -14580,15 +14581,15 @@ pub unsafe fn fn_80274ce0(
 ) {
     let mut mask = mask;
     if mask & 1 != 0 {
-        platform::write_f32(out, platform::read_f32(SDA2_ELEM_LEVEL));
+        Nw4rSndSoundAmbientParam::at(out).set_unk_0(platform::read_f32(SDA2_ELEM_LEVEL));
     }
     if mask & 8 != 0 {
 // observed 0x80274D1C..0x80274D24: `lwz r0,0x1c(r4)` / `neg` / `stw`,
 // a raw word store, not a float.
-let counter = platform::read_i32(context as usize + 0x1c);
-platform::write_u32(out + 0x20, counter.wrapping_neg() as u32);
+let counter = Nw4rSndSound3DManager::at(context as usize).unk_1c();
+Nw4rSndSoundAmbientParam::at(out).set_unk_20((counter.wrapping_neg() as u32) as i32);
     }
-if platform::read_u32(context as usize + 0x0c) > 1 {
+if Nw4rSndSound3DManager::at(context as usize).unk_c() > 1 {
         mask &= 0xffff_ffe9;
     }
 
@@ -14600,7 +14601,7 @@ if platform::read_u32(context as usize + 0x0c) > 1 {
 
 // observed 0x80274D40/0x80274D44: the walk starts at `r4+0x10`, i.e. the
 // second argument (`context`), while `r3+4` is the `FUN_80274320` operand.
-let head = context as usize + 0x10;
+let head = context as usize + Nw4rSndSound3DManager::OFFSET_UNK_10;
     let mut link = platform::read_u32(head) as usize;
     while link != head {
         let node = link - 0x64;
@@ -14616,18 +14617,18 @@ context,
             );
             if mask & 1 != 0 {
                 let value = values[0];
-                let current = platform::read_f32(out);
+                let current = Nw4rSndSoundAmbientParam::at(out).unk_0();
                 if value > current {
-                    platform::write_f32(out, value);
+                    Nw4rSndSoundAmbientParam::at(out).set_unk_0(value);
                 }
             }
             if mask & 8 != 0 {
 // observed 0x80274DB8..0x80274DCC: `lwz r3,0x18(r1)` / `lwz r0,0x20(r31)` /
 // signed `cmp` / `stw` - both sides are raw words, so this is an integer max.
 let value = platform::read_u32(max_value.as_mut_ptr() as usize) as i32;
-let current = platform::read_i32(out + 0x20);
+let current = Nw4rSndSoundAmbientParam::at(out).unk_20();
                 let result = if current > value { current } else { value };
-platform::write_u32(out + 0x20, result as u32);
+Nw4rSndSoundAmbientParam::at(out).set_unk_20((result as u32) as i32);
             }
         }
 
@@ -14637,15 +14638,15 @@ platform::write_u32(out + 0x20, result as u32);
 context,
                 node as u32,
                 param_3,
-(this + 4) as u32,
+(this + Nw4rSndSound3DEngine::OFFSET_UNK_4) as u32,
                 ((mid_a.as_mut_ptr() as *mut f32)) as u32,
                 ((mid_b.as_mut_ptr() as *mut f32)) as u32,
             );
             if mask & 2 != 0 {
-                platform::write_f32(out + 8, *mid_a);
+                Nw4rSndSoundAmbientParam::at(out).set_unk_8(*mid_a);
             }
             if mask & 4 != 0 {
-                platform::write_f32(out + 0x0c, *mid_b);
+                Nw4rSndSoundAmbientParam::at(out).set_unk_c(*mid_b);
             }
         }
 
@@ -14657,7 +14658,7 @@ context,
                 param_3,
                 ((single.as_mut_ptr() as *mut f32)) as u32,
             );
-            platform::write_f32(out + 4, *single);
+            Nw4rSndSoundAmbientParam::at(out).set_unk_4(*single);
         }
 
         if mask & 0x20 != 0 {
@@ -14668,11 +14669,11 @@ context,
                 param_3,
                 ((single.as_mut_ptr() as *mut f32)) as u32,
             );
-platform::write_f32(out + 0x1c, platform::read_f32(context as usize + 0x28));
+Nw4rSndSoundAmbientParam::at(out).set_unk_1c(Nw4rSndSound3DManager::at(context as usize).unk_28());
             let value = *single;
-            let current = platform::read_f32(out + 0x18);
+            let current = Nw4rSndSoundAmbientParam::at(out).unk_18();
             let result = if current < value { current } else { value };
-            platform::write_f32(out + 0x18, result);
+            Nw4rSndSoundAmbientParam::at(out).set_unk_18(result);
         }
 
         link = platform::read_u32(link) as usize;
@@ -14719,8 +14720,8 @@ platform::write_f32(out + 0x1c, platform::read_f32(context as usize + 0x28));
 /// medium - the offsets, guards and call sequence are literal; the bucket
 /// field roles are inferred.
 pub unsafe fn fn_802783c0(this: usize) {
-    let count = platform::read_u32(this + 0x3c);
-    let base = platform::read_u32(this + 0x40) as usize;
+    let count = Nw4rSndSoundArchivePlayer::at(this).unk_3c();
+    let base = Nw4rSndSoundArchivePlayer::at(this).unk_40() as usize;
     let mut index = 0u32;
     while index < count {
         platform::in_frame(0x8027_A750, || fn_8027a750(base + index as usize * 100));
@@ -14822,7 +14823,7 @@ pub unsafe fn fn_80279510(
     sequence: u32,
     name: u32,
 ) -> u32 {
-    let mut length = crate::platform::GuestLocal::new( platform::read_u32(param_4 + 8));
+    let mut length = crate::platform::GuestLocal::new( Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_8());
     let mut value = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut stream = 0usize;
     let mut resolved = 0usize;
@@ -14850,8 +14851,8 @@ pub unsafe fn fn_80279510(
     }
 
     if resolved == 0 {
-        resolved = platform::in_frame(0x8027_8790, || fn_80278790(source, platform::read_u32(param_3))) as usize;
-        *value = platform::read_u32(param_4);
+        resolved = platform::in_frame(0x8027_8790, || fn_80278790(source, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0())) as usize;
+        *value = Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_0();
         if name != 0 {
             fn_80270d20(header_b.as_mut_ptr() as usize, resolved as u32);
             if platform::in_frame(0x8027_0DA0, || fn_80270da0(
@@ -14866,14 +14867,14 @@ pub unsafe fn fn_80279510(
     }
 
     if resolved == 0 {
-        let file = platform::read_u32(this + 4) as usize;
+        let file = Nw4rSndDetailSeqSound::at(this).unk_4() as usize;
         if file == 0 {
             return 4;
         }
         stream = platform::in_frame(0x8027_5850, || fn_80275850(
-            platform::read_u32(source + 0x10) as usize,
-            platform::read_u32(param_3),
-            (this + 0x290) as u32,
+            Nw4rSndSoundArchivePlayer::at(source).unk_10() as usize,
+            Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0(),
+            (this + Nw4rSndDetailSeqSound::OFFSET_UNK_290) as u32,
             0x200,
         )) as usize;
         if stream == 0 {
@@ -14892,15 +14893,15 @@ pub unsafe fn fn_80279510(
     let mut result = platform::call4(
         FUN_802724E0,
         this as u32,
-        platform::read_u32(source + 0x30),
+        Nw4rSndSoundArchivePlayer::at(source).unk_30(),
         *length,
-        (source + 0x20) as u32,
+        (source + Nw4rSndSoundArchivePlayer::OFFSET_UNK_20) as u32,
     );
     while result != 0 {
         if result != 1 {
             return 0xff;
         }
-        if platform::read_i32(source + 0x48) == 1 {
+        if Nw4rSndSoundArchivePlayer::at(source).unk_48() == 1 {
             if stream != 0 {
                 // observed 0x80279670: r3 = stream at the `bctrl`.
                 platform::call1(
@@ -14910,10 +14911,10 @@ pub unsafe fn fn_80279510(
             }
             return 9;
         }
-        let next = if platform::read_i32(source + 0x48) == 0 {
+        let next = if Nw4rSndSoundArchivePlayer::at(source).unk_48() == 0 {
             0
         } else {
-            platform::read_i32(source + 0x4c) - 0xf0
+            Nw4rSndSoundArchivePlayer::at(source).unk_4c() - 0xf0
         };
         if this as i32 == next {
             if stream != 0 {
@@ -14929,9 +14930,9 @@ pub unsafe fn fn_80279510(
         result = platform::call4(
             FUN_802724E0,
             this as u32,
-            platform::read_u32(source + 0x30),
+            Nw4rSndSoundArchivePlayer::at(source).unk_30(),
             *length,
-            (source + 0x20) as u32,
+            (source + Nw4rSndSoundArchivePlayer::OFFSET_UNK_20) as u32,
         );
     }
 
@@ -14939,19 +14940,19 @@ pub unsafe fn fn_80279510(
         FUN_80267400,
         // observed 0x80279754-78: `xoris 0x8000` + `lfd 2^52+2^31` + `fsubs`
         // is `word as i32 as f32`, then `fdivs` by the single scale.
-        ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+        ((Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_10() as i32 as f32)
             / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
         this as u32,
     );
-    platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
-    platform::call2(FUN_80267570, this as u32, platform::read_u32(param_3 + 0x18));
-    platform::call2(FUN_802675B0, this as u32, platform::read_u32(param_3 + 0x1c));
-    fn_802728a0(this, platform::read_u32(param_4 + 0x0c) as u8);
-    fn_802728b0(this, platform::read_u8(param_4 + 0x10));
+    platform::call2(FUN_80267530, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
+    platform::call2(FUN_80267570, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
+    platform::call2(FUN_802675B0, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
+    fn_802728a0(this, Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_c() as u8);
+    fn_802728b0(this, Nw4rSndSoundArchiveSeqSoundInfo::at(param_4).unk_10());
     fn_802728c0(
         this,
-        platform::read_u32(source + 0x34),
-        platform::read_u32(source + 0x38),
+        Nw4rSndSoundArchivePlayer::at(source).unk_34(),
+        Nw4rSndSoundArchivePlayer::at(source).unk_38(),
     );
 
     let (start_mode, start_delta) = match mode {
@@ -15027,9 +15028,9 @@ pub unsafe fn fn_80279880(
     let mut result = platform::call4(
         FUN_8027F650,
         this as u32,
-        (source + 200) as u32,
-        platform::read_u16(param_4 + 4) as u32,
-        platform::read_u16(param_4 + 6) as u32,
+        (source + Nw4rSndDetailStrmSound::OFFSET_UNK_C8) as u32,
+        Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_4() as u32,
+        Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_6() as u32,
     );
 
     loop {
@@ -15041,9 +15042,9 @@ pub unsafe fn fn_80279880(
                 _ => (0u32, 0),
             };
             let stream = platform::in_frame(0x8027_5850, || fn_80275850(
-                platform::read_u32(source + 0x10) as usize,
-                platform::read_u32(param_3),
-                (this + 0xeb4) as u32,
+                Nw4rSndDetailStrmSound::at(source).unk_10() as usize,
+                Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0(),
+                (this + Nw4rSndSoundArchivePlayer::OFFSET_UNK_EB4) as u32,
                 0x200,
             ));
             if stream == 0 {
@@ -15057,13 +15058,13 @@ pub unsafe fn fn_80279880(
                 FUN_80267400,
                 // observed `xoris 0x8000` + `fsubs` 2^52+2^31 + `fdivs`:
                 // the tempo is `word as i32 as f32 / scale` in single.
-                ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+                ((Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_10() as i32 as f32)
                     / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
                 this as u32,
             );
-            platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
-            platform::call2(FUN_80267570, this as u32, platform::read_u32(param_3 + 0x18));
-            platform::call2(FUN_802675B0, this as u32, platform::read_u32(param_3 + 0x1c));
+            platform::call2(FUN_80267530, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
+            platform::call2(FUN_80267570, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
+            platform::call2(FUN_802675B0, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
             return 0;
         }
 
@@ -15071,13 +15072,13 @@ pub unsafe fn fn_80279880(
             return 0xff;
         }
 
-        if platform::read_i32(source + 0x70) == 1 {
+        if Nw4rSndDetailStrmSound::at(source).unk_70() == 1 {
             return 9;
         }
-        let next = if platform::read_i32(source + 0x70) == 0 {
+        let next = if Nw4rSndDetailStrmSound::at(source).unk_70() == 0 {
             0
         } else {
-            platform::read_i32(source + 0x74) - 0xf0
+            Nw4rSndDetailStrmSound::at(source).unk_74() - 0xf0
         };
         if this as i32 == next {
             return 9;
@@ -15087,9 +15088,9 @@ pub unsafe fn fn_80279880(
         result = platform::call4(
             FUN_8027F650,
             this as u32,
-            (source + 200) as u32,
-            platform::read_u16(param_4 + 4) as u32,
-            platform::read_u16(param_4 + 6) as u32,
+            (source + Nw4rSndDetailStrmSound::OFFSET_UNK_C8) as u32,
+            Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_4() as u32,
+            Nw4rSndSoundArchiveStrmSoundInfo::at(param_4).unk_6() as u32,
         );
     }
 }
@@ -15145,7 +15146,7 @@ pub unsafe fn fn_80279a30(
     delta: u32,
 ) -> u32 {
     let mut status = 4u32;
-    let id = platform::in_frame(0x8027_8790, || fn_80278790(source, platform::read_u32(param_3)));
+    let id = platform::in_frame(0x8027_8790, || fn_80278790(source, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0()));
     if id != 0 {
         let (start_mode, start_delta) = match mode {
             0 => (1u32, delta),
@@ -15157,11 +15158,11 @@ pub unsafe fn fn_80279a30(
             FUN_80283EC0,
             this as u32,
             id,
-            platform::read_u32(param_4),
+            Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_0(),
             start_mode,
             start_delta,
-            (source + 0x28) as u32,
-            platform::read_u32(param_3),
+            (source + Nw4rSndDetailWaveSound::OFFSET_UNK_28) as u32,
+            Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_0(),
         );
         if started == 0 {
             status = 0xff;
@@ -15170,18 +15171,18 @@ pub unsafe fn fn_80279a30(
                 FUN_80267400,
                 // observed `xoris 0x8000` + `fsubs` 2^52+2^31 + `fdivs`:
                 // the tempo is `word as i32 as f32 / scale` in single.
-                ((platform::read_u32(param_3 + 0x10) as i32 as f32)
+                ((Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_10() as i32 as f32)
                     / platform::read_f32(SDA2_PLAY_SCALE)) as f64,
                 this as u32,
             );
-            platform::call2(FUN_80267530, this as u32, platform::read_u32(param_3 + 0x14));
-            platform::call2(FUN_80267570, this as u32, platform::read_u32(param_3 + 0x18));
-            platform::call2(FUN_802675B0, this as u32, platform::read_u32(param_3 + 0x1c));
-            platform::call2(FUN_80284040, this as u32, platform::read_u32(param_4 + 4));
+            platform::call2(FUN_80267530, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_14());
+            platform::call2(FUN_80267570, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_18());
+            platform::call2(FUN_802675B0, this as u32, Nw4rSndSoundArchiveSoundInfo::at(param_3).unk_1c());
+            platform::call2(FUN_80284040, this as u32, Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_4());
             platform::call2(
                 FUN_80284050,
                 this as u32,
-                platform::read_u8(param_4 + 8) as u32,
+                Nw4rSndSoundArchiveWaveSoundInfo::at(param_4).unk_8() as u32,
             );
             status = 0;
         }
@@ -15229,7 +15230,7 @@ pub unsafe fn fn_80279a30(
 /// medium - every guard, call and store is literal; the loader block size
 /// (`0x220`) and the cache's stride are inferred from the surrounding players.
 pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u32 {
-    let handle = platform::read_u32(this + 0x10);
+    let handle = Nw4rSndSoundArchivePlayer::at(this).unk_10();
     if handle == 0 {
         return 0;
     }
@@ -15241,7 +15242,7 @@ pub unsafe fn fn_80279b70(this: usize, slot: u32, source: u32, chunk: u32) -> u3
         return 0;
     }
 
-    let cache = platform::read_u32(this + 0x14) as usize;
+    let cache = Nw4rSndSoundArchivePlayer::at(this).unk_14() as usize;
     let mut entry = 0u32;
     if cache != 0 {
         if slot < platform::read_u32(cache) {
@@ -15359,7 +15360,7 @@ pub unsafe fn fn_80279ce0(this: usize, source: u32, chunk: u32) -> u32 {
 pub unsafe fn fn_8027aa00(this: usize) {
     lock_seq_manager();
 
-    if platform::read_u32(this + 0x0c) < 2 {
+    if Nw4rSndSoundPlayer::at(this).unk_c() < 2 {
         unlock_seq_manager();
         return;
     }
@@ -15377,9 +15378,9 @@ pub unsafe fn fn_8027aa00(this: usize) {
         platform::write_u8(SEQ_BUCKET_READY, 1);
     }
 
-    while platform::read_u32(this + 0x0c) != 0 {
-        let mut node = crate::platform::GuestLocal::new( platform::read_u32(this + 0x10));
-        platform::call2(FUN_802290C0, (this + 0x0c) as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
+    while Nw4rSndSoundPlayer::at(this).unk_c() != 0 {
+        let mut node = crate::platform::GuestLocal::new( Nw4rSndSoundPlayer::at(this).unk_10());
+        platform::call2(FUN_802290C0, (this + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
         let priority = clamp_priority(
             platform::read_u8(*node as usize - 0x68) as u32,
             platform::read_u32(*node as usize - 0xb0),
@@ -15400,10 +15401,10 @@ pub unsafe fn fn_8027aa00(this: usize) {
         while platform::read_u32(bucket) != 0 {
             let mut node = crate::platform::GuestLocal::new( platform::read_u32(bucket + 4));
             platform::call2(FUN_802290C0, bucket as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
-            let mut head_ref = crate::platform::GuestLocal::new( (this + 0x10) as u32);
+            let mut head_ref = crate::platform::GuestLocal::new( (this + Nw4rSndSoundPlayer::OFFSET_UNK_10) as u32);
             platform::call3(
                 FUN_80229160,
-                (this + 0x0c) as u32,
+                (this + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32,
                 ((head_ref.as_mut_ptr() as *mut u32)) as u32,
                 *node,
             );
@@ -15456,17 +15457,17 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
     lock_seq_manager();
 
     let priority = clamp_priority(
-        platform::read_u8(object + 0x98) as u32,
-        platform::read_u32(object + 0x50),
+        Nw4rSndDetailBasicSound::at(object).unk_98() as u32,
+        Nw4rSndDetailBasicSound::at(object).unk_50(),
     );
 
-    if platform::read_u32(list + 0x24) == 0 {
+    if Nw4rSndSoundPlayer::at(list).unk_24() == 0 {
         unlock_seq_manager();
         return 0;
     }
 
-    while (platform::read_u32(list + 0x24) as i32) <= (platform::read_u32(list) as i32) {
-        let node = platform::read_u32(list + 0x10) as usize;
+    while (Nw4rSndSoundPlayer::at(list).unk_24() as i32) <= (Nw4rSndSoundPlayer::at(list).unk_0() as i32) {
+        let node = Nw4rSndSoundPlayer::at(list).unk_10() as usize;
         if node.wrapping_sub(0x100) == 0 {
             unlock_seq_manager();
             return 0;
@@ -15485,25 +15486,25 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
         platform::call1(platform::read_u32(owner + 0x10) as usize, (node - 0x100) as u32);
     }
 
-    let mut first_ref = crate::platform::GuestLocal::new( (list + 4) as u32);
+    let mut first_ref = crate::platform::GuestLocal::new( (list + Nw4rSndSoundPlayer::OFFSET_UNK_4) as u32);
     platform::call3(
         FUN_80229160,
         list as u32,
         ((first_ref.as_mut_ptr() as *mut u32)) as u32,
-        (object + 0xf8) as u32,
+        (object + Nw4rSndDetailBasicSound::OFFSET_UNK_F8) as u32,
     );
 
     lock_seq_manager();
-    let mut node = platform::read_u32(list + 0x10) as usize;
-    let head = list + 0x10;
+    let mut node = Nw4rSndSoundPlayer::at(list).unk_10() as usize;
+    let head = list + Nw4rSndSoundPlayer::OFFSET_UNK_10;
     while node != head {
         let node_priority = clamp_priority(
             platform::read_u8(node - 0x68) as u32,
             platform::read_u32(node - 0xb0),
         );
         let object_priority = clamp_priority(
-            platform::read_u8(object + 0x98) as u32,
-            platform::read_u32(object + 0x50),
+            Nw4rSndDetailBasicSound::at(object).unk_98() as u32,
+            Nw4rSndDetailBasicSound::at(object).unk_50(),
         );
         if (object_priority as i32) < (node_priority as i32) {
             break;
@@ -15514,9 +15515,9 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
     let mut second_ref = crate::platform::GuestLocal::new( node as u32);
     platform::call3(
         FUN_80229160,
-        (list + 0x0c) as u32,
+        (list + Nw4rSndSoundPlayer::OFFSET_UNK_C) as u32,
         ((second_ref.as_mut_ptr() as *mut u32)) as u32,
-        (object + 0x100) as u32,
+        (object + Nw4rSndDetailBasicSound::OFFSET_UNK_100) as u32,
     );
     unlock_seq_manager();
 
@@ -15569,9 +15570,9 @@ pub unsafe fn fn_8027abb0(list: usize, object: usize) -> u32 {
 /// argument roles are inferred.
 pub unsafe fn fn_8027b720(this: usize, token: u32, start: i32, size: i32) -> u32 {
     let result;
-    if platform::read_u8(this + 0x394) == 0 {
-        platform::write_u8(this + 0x394, 1);
-        platform::write_u32(this + 0x350, start as u32);
+    if Nw4rSndDetailSoundThread::at(this).unk_394() == 0 {
+        Nw4rSndDetailSoundThread::at(this).set_unk_394(1);
+        Nw4rSndDetailSoundThread::at(this).set_unk_350(start as u32);
 
         if platform::read_u8(SEQ_MANAGER_READY) == 0 {
             platform::write_u32(SEQ_MANAGER_INSTANCE + 0x350, 0);
@@ -15844,7 +15845,7 @@ pub unsafe fn fn_8027baf0(this: usize) {
 
     // observed: in all three loops r3 = the link (`mr r3,rN`), whose vtable
     // word is at `+8`.
-    let first_head = this + 0x37c;
+    let first_head = this + Nw4rSndDetailSoundThread::OFFSET_UNK_37C;
     let mut link = platform::read_u32(first_head) as usize;
     while link != first_head {
         let next = platform::read_u32(link) as usize;
@@ -15860,7 +15861,7 @@ pub unsafe fn fn_8027baf0(this: usize) {
     let manager = call0_r(FUN_80260860);
     platform::call1(FUN_80260AF0, manager);
 
-    let second_head = this + 0x388;
+    let second_head = this + Nw4rSndDetailSoundThread::OFFSET_UNK_388;
     let mut link = platform::read_u32(second_head) as usize;
     while link != second_head {
         let next = platform::read_u32(link) as usize;
@@ -15876,7 +15877,7 @@ pub unsafe fn fn_8027baf0(this: usize) {
     platform::call1(FUN_80283300, unit);
 
     let finished = call0_r(FUN_801B5FA0);
-    platform::write_u32(this + 0x390, finished.wrapping_sub(started));
+    Nw4rSndDetailSoundThread::at(this).set_unk_390(finished.wrapping_sub(started));
 
     let mut link = platform::read_u32(first_head) as usize;
     while link != first_head {
@@ -15948,22 +15949,22 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
         platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
         return 0;
     }
-    if platform::in_frame(0x8027_C430, || fn_8027c430(handle.as_mut_ptr() as usize, this + 0xC0)) == 0 {
+    if platform::in_frame(0x8027_C430, || fn_8027c430(handle.as_mut_ptr() as usize, this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_C0)) == 0 {
         platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
         return 0;
     }
 
-    if platform::read_u32(this + 0x810) == 0 {
+    if (Nw4rSndDetailStrmPlayer::at(this).unk_810() as u32) == 0 {
         let mut tracks = platform::in_frame(0x8027_C3E0, || fn_8027c3e0(handle.as_mut_ptr() as usize)) as i32;
         if tracks > 0x10 {
             tracks = 0x10;
         }
-        platform::write_u32(this + 0x810, tracks as u32);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_810((tracks as u32) as i32);
     }
 
     let mut offset = 0usize;
     let mut index = 0i32;
-    while index < platform::read_i32(this + 0x80c) {
+    while index < Nw4rSndDetailStrmPlayer::at(this).unk_80c() {
         if platform::in_frame(0x8027_C470, || fn_8027c470(handle.as_mut_ptr() as usize, this + offset + 0xB60, index)) == 0 {
             platform::call1(MUTEX_UNLOCK, DAT_80416FA0 as u32);
             return 0;
@@ -15972,10 +15973,10 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
         index += 1;
     }
 
-    if platform::read_i32(this + 0xc0) == 3 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
         let mut offset = 0usize;
         let mut index = 0i32;
-        while index < platform::read_i32(this + 0x810) {
+        while index < Nw4rSndDetailStrmPlayer::at(this).unk_810() {
             if platform::in_frame(0x8027_C4B0, || fn_8027c4b0(
                 handle.as_mut_ptr() as usize,
                 this + offset + 0x81c,
@@ -15992,16 +15993,16 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
 
         if duration != 0 {
             if mode == 1 {
-                duration = duration * platform::read_i32(this + 0xcc);
+                duration = duration * Nw4rSndDetailStrmPlayer::at(this).unk_cc();
                 duration /= 1000;
             }
             let mut first = crate::platform::GuestLocal::new( [0u16; 28]);
             let mut second = crate::platform::GuestLocal::new( [0u16; 16]);
             // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
             let row = duration
-                .checked_div(platform::read_i32(this + 0xe8))
+                .checked_div(Nw4rSndDetailStrmPlayer::at(this).unk_e8())
                 .unwrap_or(if duration < 0 { -1 } else { 0 });
-            let count = platform::read_u32(this + 0xc8);
+            let count = (Nw4rSndDetailStrmPlayer::at(this).unk_c8() as u32);
             if fn_8027c600(
                 handle.as_mut_ptr() as usize,
                 first.as_mut_ptr() as usize,
@@ -16032,19 +16033,19 @@ pub unsafe fn fn_8027d660(this: usize, stream: usize, mode: i32, frames: i32) ->
         return 0;
     }
 
-    platform::write_u32(this + 0x114, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_114(0);
     let mut index = 0i32;
-    while index < platform::read_i32(this + 0x124) {
+    while index < Nw4rSndDetailStrmPlayer::at(this).unk_124() {
         platform::call1(FUN_8027EAF0, this as u32);
-        platform::write_u32(this + 0x114, platform::read_u32(this + 0x114).wrapping_add(1));
-        if platform::read_u8(this + 0x10e) != 0 {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_114(((Nw4rSndDetailStrmPlayer::at(this).unk_114() as u32).wrapping_add(1)) as i32);
+        if Nw4rSndDetailStrmPlayer::at(this).unk_10e() != 0 {
             break;
         }
         index += 1;
     }
 
-    let play_mode = platform::read_u32(this + 0xe0);
-    if play_mode < 3 && platform::read_u8(this + 0xc4) == 0 {
+    let play_mode = (Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32);
+    if play_mode < 3 && Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
         platform::in_frame(0x8027_EA00, || fn_8027ea00(this, play_mode.wrapping_sub(1)));
     }
 
@@ -16110,7 +16111,7 @@ pub unsafe fn fn_8027d960(
     let mut target = 0usize;
     if source != 0 {
         // observed: `lwz r12,0(r20)` / `+8` with r3 = source: a virtual.
-        let source_vtable = platform::read_u32(source) as usize;
+        let source_vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
         let mut node = platform::call1(platform::read_u32(source_vtable + 8) as usize, source as u32);
         let mut found = false;
         while node != 0 {
@@ -16131,14 +16132,14 @@ pub unsafe fn fn_8027d960(
     platform::call1(MUTEX_LOCK, DAT_80416FA0 as u32);
     platform::call2(FUN_801AC440, SEQ_STREAM_BUFFER as u32, 0x4000);
 
-    let mut position = offset.wrapping_add(platform::read_u16(this + 0xd0) as u32);
+    let mut position = offset.wrapping_add(Nw4rSndDetailStrmPlayer::at(this).unk_d0() as u32);
     let mut values = [0u16; 48];
     let mut index = 0i32;
 
     loop {
-        let count = platform::read_i32(this + 0x810);
+        let count = Nw4rSndDetailStrmPlayer::at(this).unk_810();
         if count <= index {
-            if param_7 != 0 && platform::read_i32(this + 0xc0) == 3 {
+            if param_7 != 0 && Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
                 let mut element = 0usize;
                 let mut value_index = 0usize;
                 let mut slot = 0i32;
@@ -16148,14 +16149,14 @@ pub unsafe fn fn_8027d960(
                     value_index += 1;
                     slot += 1;
                 }
-                platform::write_u8(this + 0x10c, 1);
+                Nw4rSndDetailStrmPlayer::at(this).set_unk_10c(1);
             }
 
-            if platform::read_u8(this + 0x103) == 0 {
-                let remaining = platform::read_i32(this + 0x114) - 1;
-                platform::write_i32(this + 0x114, remaining);
+            if Nw4rSndDetailStrmPlayer::at(this).unk_103() == 0 {
+                let remaining = Nw4rSndDetailStrmPlayer::at(this).unk_114() - 1;
+                Nw4rSndDetailStrmPlayer::at(this).set_unk_114(remaining);
                 if remaining == 0 {
-                    platform::write_u8(this + 0x103, 1);
+                    Nw4rSndDetailStrmPlayer::at(this).set_unk_103(1);
                 }
             }
 
@@ -16163,14 +16164,14 @@ pub unsafe fn fn_8027d960(
             return 1;
         }
 
-        let count = platform::read_i32(this + 0x810);
+        let count = Nw4rSndDetailStrmPlayer::at(this).unk_810();
         let mut batch = 2i32;
         if count < index + 2 {
             batch = count - index;
         }
         let bytes = param_5.wrapping_mul(batch as u32);
 
-        let vtable = platform::read_u32(source) as usize;
+        let vtable = Nw4rUtFileStream::at(source).unk_0() as usize;
         platform::call3(
             platform::read_u32(vtable + 0x44) as usize,
             source as u32,
@@ -16197,7 +16198,7 @@ pub unsafe fn fn_8027d960(
                     SEQ_STREAM_BUFFER + param_5 as usize * step as usize,
                 ) as u16;
             }
-            let voice = platform::read_i32(this + 0x11c)
+            let voice = Nw4rSndDetailStrmPlayer::at(this).unk_11c()
                 .wrapping_mul(param_6)
                 .wrapping_add(platform::read_i32(this + element + 0x818));
             let source_byte = (SEQ_STREAM_BUFFER + param_5 as usize * step as usize) as u32;
@@ -16253,7 +16254,7 @@ pub unsafe fn fn_8027d960(
 /// medium - every store and guard is literal; the save-stub half and the
 /// derived counter meanings are inferred.
 pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
-    let allocator = platform::read_u32(this + 0x804) as usize;
+    let allocator = Nw4rSndDetailStrmPlayer::at(this).unk_804() as usize;
     let allocator_size = platform::read_u32(allocator + 8);
 
     let mut row = crate::platform::GuestLocal::new( [0i32; 8]);
@@ -16269,47 +16270,41 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
         return 0;
     }
 
-    let rate = platform::read_u32(this + 0xe4);
-    platform::write_u32(this + 0x11c, rate);
-    platform::write_u32(
-        this + 0x144,
-        platform::read_u32(this + 0xe0).wrapping_sub(1),
-    );
-    platform::write_u32(
-        this + 0x140,
-        // `divwu` by zero gives 0 (no trap).
-        platform::read_u32(this + 0xd4)
-            .checked_div(platform::read_u32(this + 0xe8))
-            .unwrap_or(0),
-    );
+    let rate = (Nw4rSndDetailStrmPlayer::at(this).unk_e4() as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_11c(rate as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_144(((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32).wrapping_sub(1)) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_140((// `divwu` by zero gives 0 (no trap).
+        (Nw4rSndDetailStrmPlayer::at(this).unk_d4() as u32)
+            .checked_div((Nw4rSndDetailStrmPlayer::at(this).unk_e8() as u32))
+            .unwrap_or(0)) as i32);
 
     if (rate as i32) >= 0x2001 {
         return 0;
     }
 
     let mut slots = allocator_size.checked_div(rate).unwrap_or(0);
-    platform::write_u32(this + 0x120, slots);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_120(slots);
     if (slots as i32) < 4 {
         return 0;
     }
     if (slots as i32) > 0x20 {
         slots = 0x20;
-        platform::write_u32(this + 0x120, slots);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_120(slots);
     }
 
-    let slot_count = platform::read_u32(this + 0x120) as i32;
+    let slot_count = Nw4rSndDetailStrmPlayer::at(this).unk_120() as i32;
     let last = slot_count - 1;
-    platform::write_u32(this + 0x124, last as u32);
-    platform::write_u32(this + 0x118, last as u32);
-    platform::write_u32(this + 0x13c, row[0] as u32);
-    platform::write_u32(this + 0x130, row[0] as u32);
-    platform::write_u32(this + 0x12c, 0);
-    platform::write_u32(this + 0x138, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_124((last as u32) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_118(last as u32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_13c((row[0] as u32) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_130((row[0] as u32) as i32);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_12c(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_138(0);
 
-    if platform::read_u8(this + 0x10a) == 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_10a() == 0 {
         let remainder = slot_count
-            - ((platform::read_i32(this + 0x144) - row[0]) + 1);
-        let span = (platform::read_i32(this + 0x144) - platform::read_i32(this + 0x140)) + 1;
+            - ((Nw4rSndDetailStrmPlayer::at(this).unk_144() - row[0]) + 1);
+        let span = (Nw4rSndDetailStrmPlayer::at(this).unk_144() - Nw4rSndDetailStrmPlayer::at(this).unk_140()) + 1;
         let mut limit = last;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
         let quotient = remainder
@@ -16318,17 +16313,17 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
         if remainder == quotient.wrapping_mul(span) {
             limit = slot_count;
         }
-        platform::write_u32(this + 0x128, limit as u32);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_128((limit as u32) as i32);
     } else {
-        platform::write_u32(this + 0x128, platform::read_u32(this + 0xe0));
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_128(((Nw4rSndDetailStrmPlayer::at(this).unk_e0() as u32)) as i32);
     }
-    platform::write_u32(this + 0x134, platform::read_u32(this + 0x128));
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_134(((Nw4rSndDetailStrmPlayer::at(this).unk_128() as u32)) as i32);
 
     let token = call0_r(FUN_801B1140);
-    if platform::read_u8(this + 0x10f) == 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_10f() == 0 {
         let mut element = 0usize;
         let mut claimed = 0i32;
-        while claimed < platform::read_i32(this + 0x810) {
+        while claimed < Nw4rSndDetailStrmPlayer::at(this).unk_810() {
             let slot = platform::call1(FUN_8027BCC0, allocator as u32);
             if slot != 0 {
                 platform::write_u32(this + element + 0x818, slot);
@@ -16352,7 +16347,7 @@ pub unsafe fn fn_8027dbd0(this: usize) -> u32 {
             platform::call1(FUN_801B1180, token);
             return 0;
         }
-        platform::write_u8(this + 0x10f, 1);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10f(1);
     }
 
     platform::call1(FUN_801B1180, token);
@@ -16402,18 +16397,18 @@ pub unsafe fn fn_8027ede0(
     out_index: usize,
     out_count: usize,
 ) -> u32 {
-    let divisor = platform::read_i32(this + 0xe8);
+    let divisor = Nw4rSndDetailStrmPlayer::at(this).unk_e8();
     if divisor == 0 {
         return 0;
     }
 
-    let mut value = platform::read_i32(this + 0x150);
-    let selector = platform::read_u32(this + 0x14c);
+    let mut value = Nw4rSndDetailStrmPlayer::at(this).unk_150();
+    let selector = Nw4rSndDetailStrmPlayer::at(this).unk_14c();
     if selector != 0 {
         value = out_row as i32;
         if selector == 1 {
-            let product = (platform::read_i32(this + 0x150) as i64)
-                .wrapping_mul(platform::read_i32(this + 0xcc) as i64);
+            let product = (Nw4rSndDetailStrmPlayer::at(this).unk_150() as i64)
+                .wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_cc() as i64);
             let quotient = call4_u64(
                 FUN_802DCEC4,
                 (product >> 32) as u32,
@@ -16426,14 +16421,14 @@ pub unsafe fn fn_8027ede0(
     }
 
     platform::write_u32(out_count, 0);
-    let boundary = platform::read_i32(this + 0xd8);
+    let boundary = Nw4rSndDetailStrmPlayer::at(this).unk_d8();
     // observed 0x8027EE64 `cmpl cr0,r4,r3` + 0x8027EE68 `bc 12,0`: unsigned
     // `value >= boundary` enters the wrap block; the arithmetic inside is signed.
     if (value as u32) >= (boundary as u32) {
-        if platform::read_u8(this + 0xc4) == 0 {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
             return 0;
         }
-        let span = platform::read_i32(this + 0xd4);
+        let span = Nw4rSndDetailStrmPlayer::at(this).unk_d4();
         let difference = boundary - span;
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
         let wraps = (value - boundary)
@@ -16489,19 +16484,19 @@ pub unsafe fn fn_8027f450(
     param_4: u32,
 ) -> u32 {
     platform::call3(FUN_80265FF0, this as u32, param_3, param_4);
-    platform::write_u32(this, VT_ELEMENT_PLAYER);
-    platform::in_frame(0x8027_C7C0, || fn_8027c7c0(this + 0x110));
+    Nw4rSndDetailStrmSound::at(this).set_unk_0(VT_ELEMENT_PLAYER);
+    platform::in_frame(0x8027_C7C0, || fn_8027c7c0(this + Nw4rSndDetailStrmSound::OFFSET_UNK_110));
 
     let default = platform::read_u32(SDA2_RAMP_MIN);
-    platform::write_u32(this + 0xe28, 0);
-    platform::write_u32(this + 0xe2c, param_2);
-    platform::write_u32(this + 0xe30, default);
-    platform::write_u32(this + 0xe34, default);
-    platform::write_u32(this + 0xe38, 0);
-    platform::write_u32(this + 0xe3c, 0);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e28(0);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e2c(param_2);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e30(default);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e34(default);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e38(0);
+    Nw4rSndDetailStrmSound::at(this).set_unk_e3c(0);
 
-    let mut slot = this + 0xe40;
-    while slot < this + 0xeb0 {
+    let mut slot = this + Nw4rSndDetailStrmSound::OFFSET_UNK_E40;
+    while slot < this + Nw4rSndDetailStrmSound::OFFSET_UNK_EB0 {
         platform::write_u32(slot, default);
         platform::write_u32(slot + 4, default);
         platform::write_u32(slot + 8, 0);
@@ -16550,7 +16545,7 @@ pub unsafe fn fn_8027f7b0(this: usize) {
     let mut index = 0i32;
     let mut record = this;
     while index < 8 {
-        if fn_8027f020(this + 0x110, index) != 0 {
+        if fn_8027f020(this + Nw4rSndDetailStrmSound::OFFSET_UNK_110, index) != 0 {
             let position = platform::read_u32(record + 0xe3c);
             let length = platform::read_u32(record + 0xe38);
             let value = if (position as i32) < (length as i32) {
@@ -16564,7 +16559,7 @@ pub unsafe fn fn_8027f7b0(this: usize) {
             } else {
                 platform::read_f32(record + 0xe34)
             };
-            platform::in_frame(0x8027_EF90, || fn_8027ef90(value as f64, this + 0x110, 1 << index));
+            platform::in_frame(0x8027_EF90, || fn_8027ef90(value as f64, this + Nw4rSndDetailStrmSound::OFFSET_UNK_110, 1 << index));
         }
         index += 1;
         record += 0x10;
@@ -16618,7 +16613,7 @@ pub unsafe fn fn_8027f890(this: usize, mask: u32, level: f32, duration: u32) {
     let mut index = 0i32;
     let mut record = this;
     while index < 8 && bits != 0 {
-        if fn_8027f020(this + 0x110, index) != 0 && bits & 1 != 0 {
+        if fn_8027f020(this + Nw4rSndDetailStrmSound::OFFSET_UNK_110, index) != 0 && bits & 1 != 0 {
             let mut value = level;
             if value < minimum {
                 value = minimum;
@@ -16955,10 +16950,10 @@ pub unsafe fn fn_8027fc30() -> u32 {
 /// medium - the guards, chain walk and slots are literal; the marker at
 /// `r13 - 0x4928` is inferred to identify the element player.
 pub unsafe fn fn_8027fc50(out: usize, source: usize) -> u32 {
-    platform::write_u32(out, 0);
+    Nw4rSndStrmSoundHandle::at(out).set_unk_0(0);
 
     if source != 0 {
-        let mut object = platform::read_u32(source) as usize;
+        let mut object = Nw4rSndSoundHandle::at(source).unk_0() as usize;
         if object != 0 {
             // observed: `lwz r12,0(r30)` / `+8` with r3 = object: a virtual.
             let object_vtable = platform::read_u32(object) as usize;
@@ -16976,10 +16971,10 @@ pub unsafe fn fn_8027fc50(out: usize, source: usize) -> u32 {
             }
 
             if object != 0 {
-                platform::write_u32(out, object as u32);
+                Nw4rSndStrmSoundHandle::at(out).set_unk_0(object as u32);
                 let vtable = platform::read_u32(object) as usize;
                 if platform::call1(platform::read_u32(vtable + 0x18) as usize, object as u32) != 0 {
-                    let target = platform::read_u32(out) as usize;
+                    let target = Nw4rSndStrmSoundHandle::at(out).unk_0() as usize;
                     let target_vtable = platform::read_u32(target) as usize;
                     platform::call1(platform::read_u32(target_vtable + 0x1c) as usize, (target) as u32);
                 }
@@ -17028,12 +17023,12 @@ pub unsafe fn fn_8027ffe0(list: usize) -> i32 {
     let mut first = call0_r(FUN_801B1140);
 
     let mut result = 0i32;
-    if platform::read_u32(list + 0x18) != 0 {
-        let mut node = crate::platform::GuestLocal::new( platform::read_u32(list + 0x1c));
+    if Nw4rSndDetailTaskManager::at(list).unk_18() != 0 {
+        let mut node = crate::platform::GuestLocal::new( Nw4rSndDetailTaskManager::at(list).unk_1c());
         result = *node as i32 - 4;
         platform::call2(
             FUN_802290C0,
-            (list + 0x18) as u32,
+            (list + Nw4rSndDetailTaskManager::OFFSET_UNK_18) as u32,
             ((node.as_mut_ptr() as *mut u32)) as u32,
         );
         platform::call1(FUN_801B1180, first);
@@ -17043,12 +17038,12 @@ pub unsafe fn fn_8027ffe0(list: usize) -> i32 {
 
     if result == 0 {
         first = call0_r(FUN_801B1140);
-        if platform::read_u32(list + 0x0c) != 0 {
-            let mut node = crate::platform::GuestLocal::new( platform::read_u32(list + 0x10));
+        if Nw4rSndDetailTaskManager::at(list).unk_c() != 0 {
+            let mut node = crate::platform::GuestLocal::new( Nw4rSndDetailTaskManager::at(list).unk_10());
             result = *node as i32 - 4;
             platform::call2(
                 FUN_802290C0,
-                (list + 0x0c) as u32,
+                (list + Nw4rSndDetailTaskManager::OFFSET_UNK_C) as u32,
                 ((node.as_mut_ptr() as *mut u32)) as u32,
             );
             platform::call1(FUN_801B1180, first);
@@ -17058,8 +17053,8 @@ pub unsafe fn fn_8027ffe0(list: usize) -> i32 {
 
         if result == 0 {
             first = call0_r(FUN_801B1140);
-            if platform::read_u32(list) != 0 {
-                let mut node = crate::platform::GuestLocal::new( platform::read_u32(list + 4));
+            if Nw4rSndDetailTaskManager::at(list).unk_0() != 0 {
+                let mut node = crate::platform::GuestLocal::new( Nw4rSndDetailTaskManager::at(list).unk_4());
                 result = *node as i32 - 4;
                 platform::call2(FUN_802290C0, list as u32, ((node.as_mut_ptr() as *mut u32)) as u32);
                 platform::call1(FUN_801B1180, first);
@@ -17257,8 +17252,8 @@ unsafe fn call_ptr_f64(addr: usize, ptr: u32) -> f64 {
 /// medium - the two stores are literal; the mutex argument is inferred from the
 /// block's own lock offset.
 pub unsafe fn fn_80277050(this: usize, handle: u32) -> usize {
-    platform::write_u32(this + 0x18, handle);
-    platform::write_u32(this + 0x21c, 0);
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_18(handle);
+    Nw4rSndDetailSoundArchiveLoader::at(this).set_unk_21c(0);
     // observed 0x80277068..0x80277070: no `addi r3` before `bl 0x801b2e20`,
     // so the mutex is initialised at `this` (the twin 0x802776B0 does +0x54).
     platform::call1(MUTEX_INIT, this as u32);
@@ -17309,8 +17304,8 @@ pub unsafe fn fn_80274b90(
     ratio_out: usize,
 ) {
     let seed = platform::read_f32(SDA2_EA40);
-    let x0 = platform::read_f32(source);
-    let z0 = platform::read_f32(source + 8);
+    let x0 = Nw4rMathVEC3::at(source).unk_0();
+    let z0 = Nw4rMathVEC3::at(source).unk_8();
 
     let mut x = seed;
     let mut y = seed;
@@ -17384,20 +17379,20 @@ pub unsafe fn fn_80274630(_this: usize, node: usize, vector: u32, out: usize) {
     // observed 0x80274638..0x80274670: `psq_l` of `vector` minus `psq_l` of
     // `node+0x30..0x38`, stored at `r1+8`, then `0x801C14C0(r1+8)`.
     let delta = crate::platform::GuestLocal::new([
-        platform::read_f32(vector as usize) - platform::read_f32(node + 0x30),
-        platform::read_f32(vector as usize + 4) - platform::read_f32(node + 0x34),
-        platform::read_f32(vector as usize + 8) - platform::read_f32(node + 0x38),
+        Nw4rSndSound3DParam::at(vector as usize).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
+        Nw4rSndSound3DParam::at(vector as usize).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
+        Nw4rSndSound3DParam::at(vector as usize).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
     ]);
     let distance = call_ptr_f64(FUN_801C14C0, delta.as_mut_ptr() as u32);
     let mut level = platform::read_f32(SDA2_EA40);
 
-    if (platform::read_f32(node + 0x4c) as f64) < distance {
+    if (Nw4rSndSound3DListener::at(node).unk_4c() as f64) < distance {
         // observed 0x80274688-9C: `fsubs` / `fdivs` / `fmuls` - single precision.
-        let t = (distance as f32 - platform::read_f32(node + 0x4c))
-            / platform::read_f32(node + 0x50);
-        level = t * platform::read_f32(node + 0x5c);
-        if platform::read_f32(node + 0x60) < level {
-            level = platform::read_f32(node + 0x60);
+        let t = (distance as f32 - Nw4rSndSound3DListener::at(node).unk_4c())
+            / Nw4rSndSound3DListener::at(node).unk_50();
+        level = t * Nw4rSndSound3DListener::at(node).unk_5c();
+        if Nw4rSndSound3DListener::at(node).unk_60() < level {
+            level = Nw4rSndSound3DListener::at(node).unk_60();
         }
     }
 
@@ -17787,16 +17782,16 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
     let base = platform::read_f32(SDA2_DEFAULT_B) as f64;
     let divisor = platform::read_f32(SDA2_EA00) as f64;
     let floor = platform::read_f32(SDA2_DEFAULT_A) as f64;
-    let count = (platform::read_u8(this + 0xea) as u32)
-        .wrapping_mul(platform::read_u16(this + 0xec) as u32);
+    let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
+        .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
 
-    let mut speed = ((platform::read_f32(this + 0xd4) as f64
+    let mut speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() as f64
         * (int_to_f64(count) as f32 as f64))
         / divisor) as f32 as f64;
 
     if base != speed {
         let mut remaining = int_to_f64(target) as f32 as f64;
-        let mut step = (platform::read_f32(this + 0xd8) as f64 / speed) as f32 as f64;
+        let mut step = (Nw4rSndDetailSeqPlayer::at(this).unk_d8() as f64 / speed) as f32 as f64;
 
         loop {
             step = (step as f32) as f64;
@@ -17810,14 +17805,14 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
                 return;
             }
 
-            let counter = platform::read_u32(this + 0x160);
-            platform::write_u32(this + 0x160, counter.wrapping_add(1));
+            let counter = Nw4rSndDetailSeqPlayer::at(this).unk_160();
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_160(counter.wrapping_add(1));
 
             // observed 0x80271FF4..0x80272000: `lbz r3,0xea` / `lhz r0,0xec` /
             // `mullw r0,r3,r0` re-read the beat product after every 0x80271BB0 call.
-            let count = (platform::read_u8(this + 0xea) as u32)
-                .wrapping_mul(platform::read_u16(this + 0xec) as u32);
-            speed = ((platform::read_f32(this + 0xd4) as f64
+            let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
+                .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
+            speed = ((Nw4rSndDetailSeqPlayer::at(this).unk_d4() as f64
                 * (int_to_f64(count) as f32 as f64))
                 / divisor) as f32 as f64;
             if base == speed {
@@ -17827,7 +17822,7 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
         }
 
         let leftover = ((step - remaining) as f32) as f64 * speed;
-        platform::write_f32(this + 0xd8, leftover as f32);
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_d8(leftover as f32);
     }
 }
 
@@ -17867,7 +17862,7 @@ pub unsafe fn fn_80271e30(this: usize, target: u32) {
 pub unsafe fn fn_802720a0(this: usize) {
     let mut slot = 0usize;
     while slot < 16 {
-        let track = platform::read_u32(this + 0x100 + slot * 4);
+        let track = platform::read_u32(this + Nw4rSndDetailSeqPlayer::OFFSET_UNK_100 + slot * 4);
         if track != 0 {
             platform::in_frame(0x8027_3430, || fn_80273430(track as usize, 0x7f));
             platform::in_frame(0x8027_3AE0, || fn_80273ae0(track as usize));
@@ -17880,18 +17875,18 @@ pub unsafe fn fn_802720a0(this: usize) {
     let mut index = 0i32;
 
     loop {
-        let count = (platform::read_u8(this + 0xea) as u32)
-            .wrapping_mul(platform::read_u16(this + 0xec) as u32);
+        let count = (Nw4rSndDetailSeqPlayer::at(this).unk_ea() as u32)
+            .wrapping_mul(Nw4rSndDetailSeqPlayer::at(this).unk_ec() as u32);
         // observed 0x8027215C..0x80272178: `fmuls` rounds the product and `fdivs`
         // rounds the quotient, both in single precision.
-        let inner = platform::read_f32(this + 0xd4)
+        let inner = Nw4rSndDetailSeqPlayer::at(this).unk_d4()
             * (int_to_f64(count) as f32)
             / divisor as f32;
 
-        if platform::read_u32(this + 0xdc) == 0
-            && ((platform::read_f32(this + 0xe0) * inner) as f64) < limit
+        if Nw4rSndDetailSeqPlayer::at(this).unk_dc() == 0
+            && ((Nw4rSndDetailSeqPlayer::at(this).unk_e0() * inner) as f64) < limit
         {
-            platform::write_u32(this + 0xe0, platform::read_u32(SDA2_DEFAULT_B));
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(f32::from_bits(platform::read_u32(SDA2_DEFAULT_B)));
             return;
         }
 
@@ -17899,13 +17894,13 @@ pub unsafe fn fn_802720a0(this: usize) {
             return;
         }
 
-        if platform::read_u32(this + 0xdc) == 0 {
+        if Nw4rSndDetailSeqPlayer::at(this).unk_dc() == 0 {
             let decrement = (limit / inner as f64) as f32;
-            let clock = platform::read_f32(this + 0xe0);
-            platform::write_f32(this + 0xe0, clock - decrement);
+            let clock = Nw4rSndDetailSeqPlayer::at(this).unk_e0();
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_e0(clock - decrement);
         } else {
-            let counter = platform::read_u32(this + 0xdc);
-            platform::write_u32(this + 0xdc, counter.wrapping_sub(1));
+            let counter = Nw4rSndDetailSeqPlayer::at(this).unk_dc();
+            Nw4rSndDetailSeqPlayer::at(this).set_unk_dc(counter.wrapping_sub(1));
         }
 
         if platform::call2(FUN_80271BB0, this as u32, 0) != 0 {
@@ -17914,8 +17909,8 @@ pub unsafe fn fn_802720a0(this: usize) {
         }
 
         index += 1;
-        let counter = platform::read_u32(this + 0x160);
-        platform::write_u32(this + 0x160, counter.wrapping_add(1));
+        let counter = Nw4rSndDetailSeqPlayer::at(this).unk_160();
+        Nw4rSndDetailSeqPlayer::at(this).set_unk_160(counter.wrapping_add(1));
     }
 }
 
@@ -17960,31 +17955,31 @@ pub unsafe fn fn_802720a0(this: usize) {
 /// medium - the counters, guards and calls are literal; the field roles are
 /// inferred from the neighbouring element routines.
 pub unsafe fn fn_8027e6a0(this: usize) {
-    let mut row = platform::read_i32(this + 0x13c).wrapping_add(1);
-    platform::write_u32(this + 0x13c, row as u32);
-    if platform::read_i32(this + 0x144) < row && platform::read_u8(this + 0xc4) != 0 {
-        platform::write_u32(this + 0x13c, platform::read_u32(this + 0x140));
-        let played = platform::read_i32(this + 0x110);
+    let mut row = Nw4rSndDetailStrmPlayer::at(this).unk_13c().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_13c((row as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_144() < row && Nw4rSndDetailStrmPlayer::at(this).unk_c4() != 0 {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_13c(((Nw4rSndDetailStrmPlayer::at(this).unk_140() as u32)) as i32);
+        let played = Nw4rSndDetailStrmPlayer::at(this).unk_110();
         if played < 0x7fff_ffff {
-            platform::write_u32(this + 0x110, played.wrapping_add(1) as u32);
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_110((played.wrapping_add(1) as u32) as i32);
         }
-        let value = platform::read_i32(this + 0x134).wrapping_mul(platform::read_i32(this + 0xe8));
+        let value = Nw4rSndDetailStrmPlayer::at(this).unk_134().wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8());
         platform::in_frame(0x8027_E590, || fn_8027e590(this, 0, value as u32));
     }
 
-    let column = platform::read_i32(this + 0x138).wrapping_add(1);
-    platform::write_u32(this + 0x138, column as u32);
-    if platform::read_i32(this + 0x134) <= column {
-        platform::write_u32(this + 0x138, 0);
-        let length = platform::read_i32(this + 0x128);
-        platform::write_u32(this + 0x134, length as u32);
-        let value = length.wrapping_mul(platform::read_i32(this + 0xe8));
+    let column = Nw4rSndDetailStrmPlayer::at(this).unk_138().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_138((column as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_134() <= column {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_138(0);
+        let length = Nw4rSndDetailStrmPlayer::at(this).unk_128();
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_134((length as u32) as i32);
+        let value = length.wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8());
         platform::in_frame(0x8027_E590, || fn_8027e590(this, 0, value as u32));
     }
 
-    if platform::read_i32(this + 0x138) == platform::read_i32(this + 0x134).wrapping_sub(1) {
-        if platform::read_u8(this + 0x10b) == 0 && platform::read_u8(this + 0x10c) != 0 {
-            let count = platform::read_i32(this + 0x80c);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_138() == Nw4rSndDetailStrmPlayer::at(this).unk_134().wrapping_sub(1) {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_10b() == 0 && Nw4rSndDetailStrmPlayer::at(this).unk_10c() != 0 {
+            let count = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
             let mut index = 0i32;
             while index < count {
                 let element = this + index as usize * 0x38;
@@ -18027,12 +18022,12 @@ pub unsafe fn fn_8027e6a0(this: usize) {
                 index += 1;
             }
         }
-        platform::write_u8(this + 0x10c, 0);
-        platform::write_u8(this + 0x10b, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10c(0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_10b(0);
     }
 
-    if platform::read_i32(this + 0x13c) == platform::read_i32(this + 0x144).wrapping_sub(1) {
-        let next = platform::read_i32(this + 0x138).wrapping_add(1);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_13c() == Nw4rSndDetailStrmPlayer::at(this).unk_144().wrapping_sub(1) {
+        let next = Nw4rSndDetailStrmPlayer::at(this).unk_138().wrapping_add(1);
         platform::in_frame(0x8027_E8A0, || fn_8027e8a0(this, next as u32));
     }
 }
@@ -18075,23 +18070,23 @@ pub unsafe fn fn_8027e6a0(this: usize) {
 /// medium - every branch is literal; the register-passed step and the
 /// `0x80281950` pointer are inferred from the neighbouring routines.
 pub unsafe fn fn_8027e8a0(this: usize, step: u32) {
-    if platform::read_u8(this + 0xc4) == 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
         platform::in_frame(0x8027_EA00, || fn_8027ea00(this, step));
     } else {
         let mut next = step as i32 + 1;
-        let period = platform::read_i32(this + 0x134);
+        let period = Nw4rSndDetailStrmPlayer::at(this).unk_134();
         if period <= next {
             next -= period;
         }
 
         let token = call0_r(FUN_801B1140);
-        let first = next.wrapping_mul(platform::read_i32(this + 0xe8));
-        let second = platform::read_i32(this + 0xf0)
-            .wrapping_add((step as i32).wrapping_mul(platform::read_i32(this + 0xe8)));
+        let first = next.wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8());
+        let second = Nw4rSndDetailStrmPlayer::at(this).unk_f0()
+            .wrapping_add((step as i32).wrapping_mul(Nw4rSndDetailStrmPlayer::at(this).unk_e8()));
         platform::in_frame(0x8027_E590, || fn_8027e590(this, first as u32, second as u32));
 
-        if platform::read_i32(this + 0xc0) == 3 {
-            let count = platform::read_i32(this + 0x80c);
+        if Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
+            let count = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
             let mut index = 0i32;
             while index < count {
                 let element = this + index as usize * 0x38;
@@ -18126,8 +18121,8 @@ pub unsafe fn fn_8027e8a0(this: usize, step: u32) {
                 index += 1;
             }
 
-            if step as i32 == platform::read_i32(this + 0x134).wrapping_sub(1) {
-                platform::write_u8(this + 0x10b, 1);
+            if step as i32 == Nw4rSndDetailStrmPlayer::at(this).unk_134().wrapping_sub(1) {
+                Nw4rSndDetailStrmPlayer::at(this).set_unk_10b(1);
             }
         }
 
@@ -18178,31 +18173,31 @@ pub unsafe fn fn_8027e8a0(this: usize, step: u32) {
 /// medium - every store, insert and counter is literal; the allocation failure
 /// path is preserved as the original writes it.
 pub unsafe fn fn_8027eaf0(this: usize) {
-    let row = platform::read_i32(this + 0x148).wrapping_add(1);
-    platform::write_u32(this + 0x148, row as u32);
+    let row = Nw4rSndDetailStrmPlayer::at(this).unk_148().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_148((row as u32) as i32);
 
-    if platform::read_u8(this + 0x10e) != 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_10e() != 0 {
         return;
     }
 
-    let row_index = platform::read_i32(this + 0x130);
-    let current = if row_index < platform::read_i32(this + 0xe0).wrapping_sub(1) {
-        platform::read_i32(this + 0xe4)
+    let row_index = Nw4rSndDetailStrmPlayer::at(this).unk_130();
+    let current = if row_index < Nw4rSndDetailStrmPlayer::at(this).unk_e0().wrapping_sub(1) {
+        Nw4rSndDetailStrmPlayer::at(this).unk_e4()
     } else {
-        platform::read_i32(this + 0xf4)
+        Nw4rSndDetailStrmPlayer::at(this).unk_f4()
     };
-    let stride = platform::read_i32(this + 0xe4);
+    let stride = Nw4rSndDetailStrmPlayer::at(this).unk_e4();
     let mut flag = 0u8;
-    let inner = platform::read_i32(this + 0xc8);
-    let base = platform::read_u16(this + 0xd0) as u32;
-    let outer = platform::read_i32(this + 0x810);
-    let start = platform::read_i32(this + 0xdc);
+    let inner = Nw4rSndDetailStrmPlayer::at(this).unk_c8();
+    let base = Nw4rSndDetailStrmPlayer::at(this).unk_d0() as u32;
+    let outer = Nw4rSndDetailStrmPlayer::at(this).unk_810();
+    let start = Nw4rSndDetailStrmPlayer::at(this).unk_dc();
 
-    if platform::read_i32(this + 0x12c) == 0 && platform::read_i32(this + 0xc0) == 3 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_12c() == 0 && Nw4rSndDetailStrmPlayer::at(this).unk_c0() == 3 {
         flag = 1;
     }
 
-    let node = platform::call1(FUN_8026DAA0, (this + 0x180) as u32) as usize;
+    let node = platform::call1(FUN_8026DAA0, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_180) as u32) as usize;
     if node != 0 {
         platform::write_u32(node + 4, 0);
         platform::write_u32(node + 8, 0);
@@ -18220,7 +18215,7 @@ pub unsafe fn fn_8027eaf0(this: usize) {
     }
 
     platform::write_u32(node + 0x10, this as u32);
-    platform::write_u32(node + 0x14, platform::read_u32(this + 0x808));
+    platform::write_u32(node + 0x14, Nw4rSndDetailStrmPlayer::at(this).unk_808());
     platform::write_u32(
         node + 0x18,
         base.wrapping_add((current as u32).wrapping_mul(outer as u32)),
@@ -18234,56 +18229,56 @@ pub unsafe fn fn_8027eaf0(this: usize) {
         ),
     );
     platform::write_u32(node + 0x20, current as u32);
-    platform::write_u32(node + 0x24, platform::read_u32(this + 0x12c));
+    platform::write_u32(node + 0x24, (Nw4rSndDetailStrmPlayer::at(this).unk_12c() as u32));
     platform::write_u8(node + 0x28, flag);
 
     let token = call0_r(FUN_801B1140);
-    let mut key = crate::platform::GuestLocal::new( [(this + 0x178) as u32]);
+    let mut key = crate::platform::GuestLocal::new( [(this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_178) as u32]);
     platform::call3(
         FUN_80229160,
-        (this + 0x174) as u32,
+        (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_174) as u32,
         key.as_mut_ptr() as u32,
         (node + 0x2c) as u32,
     );
 
     let mut entry = 1u32;
-    if platform::read_u8(this + 0x102) != 0 {
+    if Nw4rSndDetailStrmPlayer::at(this).unk_102() != 0 {
         entry = 2;
     }
     let registry = call0_r(FUN_8027FDD0) as usize;
     platform::in_frame(0x8027_FF60, || fn_8027ff60(registry, node, entry as i32));
 
-    let next_row = platform::read_i32(this + 0x130).wrapping_add(1);
-    platform::write_u32(this + 0x130, next_row as u32);
-    if platform::read_i32(this + 0x144) < next_row {
-        if platform::read_u8(this + 0xc4) == 0 {
-            platform::write_u8(this + 0x10e, 1);
+    let next_row = Nw4rSndDetailStrmPlayer::at(this).unk_130().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_130((next_row as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_144() < next_row {
+        if Nw4rSndDetailStrmPlayer::at(this).unk_c4() == 0 {
+            Nw4rSndDetailStrmPlayer::at(this).set_unk_10e(1);
             platform::call1(FUN_801B1180, token);
             return;
         }
-        platform::write_u32(this + 0x130, platform::read_u32(this + 0x140));
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_130(((Nw4rSndDetailStrmPlayer::at(this).unk_140() as u32)) as i32);
     }
 
-    let next_column = platform::read_i32(this + 0x12c).wrapping_add(1);
-    platform::write_u32(this + 0x12c, next_column as u32);
-    if platform::read_i32(this + 0x128) <= next_column {
-        platform::write_u32(this + 0x12c, 0);
-        let candidate = platform::read_i32(this + 0x124).wrapping_add(1);
+    let next_column = Nw4rSndDetailStrmPlayer::at(this).unk_12c().wrapping_add(1);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_12c((next_column as u32) as i32);
+    if Nw4rSndDetailStrmPlayer::at(this).unk_128() <= next_column {
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_12c(0);
+        let candidate = Nw4rSndDetailStrmPlayer::at(this).unk_124().wrapping_add(1);
         let wrap = candidate.wrapping_sub(
-            platform::read_i32(this + 0x144)
-                .wrapping_sub(platform::read_i32(this + 0x130))
+            Nw4rSndDetailStrmPlayer::at(this).unk_144()
+                .wrapping_sub(Nw4rSndDetailStrmPlayer::at(this).unk_130())
                 .wrapping_add(1),
         );
-        let period = platform::read_i32(this + 0x144)
-            .wrapping_sub(platform::read_i32(this + 0x140))
+        let period = Nw4rSndDetailStrmPlayer::at(this).unk_144()
+            .wrapping_sub(Nw4rSndDetailStrmPlayer::at(this).unk_140())
             .wrapping_add(1);
-        let mut length = platform::read_i32(this + 0x124);
+        let mut length = Nw4rSndDetailStrmPlayer::at(this).unk_124();
         // `divw` by zero gives -1 for a negative dividend, 0 otherwise.
         let quotient = wrap.checked_div(period).unwrap_or(if wrap < 0 { -1 } else { 0 });
         if wrap == quotient.wrapping_mul(period) {
             length = candidate;
         }
-        platform::write_u32(this + 0x128, length as u32);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_128((length as u32) as i32);
     }
 
     platform::call1(FUN_801B1180, token);
@@ -18371,8 +18366,8 @@ pub unsafe fn fn_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
     let table = platform::in_frame(0x8027_0AD0, || fn_80270ad0());
     platform::call1(FUN_80270B80, table);
 
-    let first = dma_base.wrapping_add(platform::read_u32(descriptor + 0x0c));
-    let second = first.wrapping_add(platform::read_u32(descriptor + 4));
+    let first = dma_base.wrapping_add(Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_c());
+    let second = first.wrapping_add(Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_4());
 
     let tick = call0_r(FUN_801A3360);
     platform::write_u32(SDA1_SEQ_START_TICK, tick);
@@ -18412,16 +18407,16 @@ pub unsafe fn fn_8027b360(descriptor: usize, dma_base: u32, _size: u32) {
     platform::call4(
         FUN_80280530,
         DAT_803FD2D0 as u32,
-        platform::read_u32(descriptor + 8),
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_8(),
         dma_base,
-        platform::read_u32(descriptor + 0x0c),
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_c(),
     );
     let manager = call0_r(SEQ_MANAGER) as usize;
     platform::in_frame(0x8027_B720, || fn_8027b720(
         manager,
-        platform::read_u32(descriptor),
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_0(),
         first as i32,
-        platform::read_u32(descriptor + 4) as i32,
+        Nw4rSndSoundSystemSoundSystemParam::at(descriptor).unk_4() as i32,
     ));
 }
 
@@ -18528,19 +18523,19 @@ pub unsafe fn fn_8027d160(this: usize) {
         index += 1;
     }
 
-    if platform::read_u8(this + 0x101) != 0 {
-        let object = if this != 0 { this + 0xb4 } else { this };
+    if Nw4rSndDetailStrmPlayer::at(this).unk_101() != 0 {
+        let object = if this != 0 { this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B4 } else { this };
         platform::call2(FUN_8027BA90, call0_r(SEQ_MANAGER), object as u32);
     }
 
     unlock_seq_manager();
 
     let registry = call0_r(FUN_8027FDD0);
-    platform::call2(FUN_802802D0, registry, (this + 0x154) as u32);
+    platform::call2(FUN_802802D0, registry, (this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_154) as u32);
 
     let token = call0_r(FUN_801B1140);
-    while platform::read_u32(this + 0x174) != 0 {
-        let node = platform::read_u32(this + 0x17c);
+    while Nw4rSndDetailStrmPlayer::at(this).unk_174() != 0 {
+        let node = Nw4rSndDetailStrmPlayer::at(this).unk_17c();
         platform::call2(
             FUN_802802D0,
             call0_r(FUN_8027FDD0),
@@ -18550,20 +18545,20 @@ pub unsafe fn fn_8027d160(this: usize) {
     platform::call1(FUN_801B1180, token);
 
     let mut slot = 0usize;
-    let slots = platform::read_i32(this + 0x810);
+    let slots = Nw4rSndDetailStrmPlayer::at(this).unk_810();
     while (slot as i32) < slots {
         let entry = this + slot * 0x34;
         let address = platform::read_u32(entry + 0x818);
         if address != 0 {
-            platform::in_frame(0x8027_BDB0, || fn_8027bdb0(platform::read_u32(this + 0x804) as usize, address));
+            platform::in_frame(0x8027_BDB0, || fn_8027bdb0(Nw4rSndDetailStrmPlayer::at(this).unk_804() as usize, address));
             platform::write_u32(entry + 0x818, 0);
         }
         slot += 1;
     }
 
     let token = call0_r(FUN_801B1140);
-    let mut element = this + 0xb58;
-    let elements = platform::read_i32(this + 0x80c);
+    let mut element = this + Nw4rSndDetailStrmPlayer::OFFSET_UNK_B58;
+    let elements = Nw4rSndDetailStrmPlayer::at(this).unk_80c();
     let mut index = 0i32;
     while index < elements {
         let voice = platform::read_u32(element + 4);
@@ -18580,18 +18575,18 @@ pub unsafe fn fn_8027d160(this: usize) {
     platform::call1(FUN_801B1180, token);
 
     lock_seq_manager();
-    let owned = platform::read_u32(this + 0x808) as usize;
+    let owned = Nw4rSndDetailStrmPlayer::at(this).unk_808() as usize;
     if owned != 0 {
         let vtable = platform::read_u32(owned) as usize;
         let destroy = platform::read_u32(vtable + 0x10) as usize;
         platform::call1(destroy, owned as u32);
-        platform::write_u32(this + 0x808, 0);
+        Nw4rSndDetailStrmPlayer::at(this).set_unk_808(0);
     }
     unlock_seq_manager();
 
-    platform::write_u8(this + 0x102, 0);
-    platform::write_u8(this + 0x103, 0);
-    platform::write_u8(this + 0x101, 0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_102(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_103(0);
+    Nw4rSndDetailStrmPlayer::at(this).set_unk_101(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -18809,14 +18804,14 @@ unsafe fn call_u32_u32_f32(addr: usize, first: u32, second: u32) -> f32 {
 pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u32) -> usize {
     lock_seq_manager();
 
-    let sequence = platform::read_u32(this + 0xc4) as usize;
-    let scaled = level.wrapping_mul(platform::read_u8(this + 0x89) as i32);
+    let sequence = Nw4rSndDetailSeqTrack::at(this).unk_c4() as usize;
+    let scaled = level.wrapping_mul(Nw4rSndDetailSeqTrack::at(this).unk_89() as i32);
     let quotient = scaled / 0x7f + (scaled >> 31);
     let count = quotient - (quotient >> 31);
 
     let mut voice = 0usize;
     if flag != 0 {
-        voice = platform::read_u32(this + 0xc8) as usize;
+        voice = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         if voice != 0 {
             platform::write_u32(voice + 0xa8, id & 0xff);
             let ratio = ((count as f64) / platform::read_f32(SDA2_EA10) as f64) as f32;
@@ -18824,8 +18819,8 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
         }
     }
 
-    if platform::read_u8(this + 0x27) != 0 {
-        voice = platform::read_u32(this + 0xc8) as usize;
+    if Nw4rSndDetailSeqTrack::at(this).unk_27() != 0 {
+        voice = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
         if voice != 0 {
             if platform::read_u32(voice) == 4 {
                 platform::call1(FUN_80268790, voice as u32);
@@ -18848,20 +18843,20 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
             request[word] = platform::read_u32(SEQ_VOICE_REQUEST_TEMPLATE + word * 4);
             word += 1;
         }
-        request[0] = platform::read_u32(this + 0x54);
+        request[0] = Nw4rSndDetailSeqTrack::at(this).unk_54();
         request[1] = id;
         request[2] = count as u32;
         request[3] = if flag == 0 { value } else { 0xffff_ffff };
-        request[4] = (platform::read_u8(this + 0x8b) as i8 as i32) as u32;
+        request[4] = (Nw4rSndDetailSeqTrack::at(this).unk_8b() as i8 as i32) as u32;
         request[5] = platform::read_u8(sequence + 0xe9) as u32
-            + platform::read_u8(this + 0x8d) as u32;
+            + Nw4rSndDetailSeqTrack::at(this).unk_8d() as u32;
         request[6] = platform::read_u32(sequence + 0xe4);
         request[8] = this as u32;
 
         voice = platform::call3(
             FUN_80272340,
             sequence as u32,
-            platform::read_u32(this + 0x50),
+            Nw4rSndDetailSeqTrack::at(this).unk_50(),
             request.as_mut_ptr() as u32,
         ) as usize;
         if voice == 0 {
@@ -18871,7 +18866,7 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
 
         if platform::read_i32(voice + 0xbc) > 0 {
             let key = platform::read_u32(voice + 0xbc);
-            let mut node = platform::read_u32(this + 0xc8) as usize;
+            let mut node = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
             while node != 0 {
                 if platform::read_u32(node + 0xbc) == key {
                     platform::call1(FUN_802686A0, node as u32);
@@ -18881,42 +18876,42 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
         }
 
         lock_seq_manager();
-        platform::write_u32(voice + 0xd4, platform::read_u32(this + 0xc8));
-        platform::write_u32(this + 0xc8, voice as u32);
+        platform::write_u32(voice + 0xd4, Nw4rSndDetailSeqTrack::at(this).unk_c8());
+        Nw4rSndDetailSeqTrack::at(this).set_unk_c8(voice as u32);
         unlock_seq_manager();
     }
 
-    if platform::read_u8(this + 0x90) < 0x80 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_90() < 0x80 {
         platform::call2(
             FUN_802698A0,
             voice as u32,
-            platform::read_u8(this + 0x90) as u32,
+            Nw4rSndDetailSeqTrack::at(this).unk_90() as u32,
         );
     }
-    if platform::read_u8(this + 0x91) < 0x80 {
-        platform::call2(FUN_802698E0, voice as u32, platform::read_u8(this + 0x91) as u32);
+    if Nw4rSndDetailSeqTrack::at(this).unk_91() < 0x80 {
+        platform::call2(FUN_802698E0, voice as u32, Nw4rSndDetailSeqTrack::at(this).unk_91() as u32);
     }
-    if platform::read_u8(this + 0x92) < 0x80 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_92() < 0x80 {
         platform::call2(
             FUN_80269980,
             voice as u32,
-            platform::read_u8(this + 0x92) as u32,
+            Nw4rSndDetailSeqTrack::at(this).unk_92() as u32,
         );
     }
-    if platform::read_u8(this + 0x93) < 0x80 {
-        platform::call2(FUN_80269990, voice as u32, platform::read_u8(this + 0x93) as u32);
+    if Nw4rSndDetailSeqTrack::at(this).unk_93() < 0x80 {
+        platform::call2(FUN_80269990, voice as u32, Nw4rSndDetailSeqTrack::at(this).unk_93() as u32);
     }
-    if (platform::read_u16(this + 0x94) as i16) < 0x80 {
-        platform::call2(FUN_802698C0, voice as u32, platform::read_u16(this + 0x94) as i16 as i32 as u32);
+    if (Nw4rSndDetailSeqTrack::at(this).unk_94() as i16) < 0x80 {
+        platform::call2(FUN_802698C0, voice as u32, Nw4rSndDetailSeqTrack::at(this).unk_94() as i16 as i32 as u32);
     }
 
-    let mut pitch = platform::read_f32(this + 0x6c);
-    if platform::read_u8(this + 0x4b) != 0 {
-        let delta = (platform::read_u8(this + 0x8e) as i32).wrapping_sub(id as i32);
+    let mut pitch = Nw4rSndDetailSeqTrack::at(this).unk_6c();
+    if Nw4rSndDetailSeqTrack::at(this).unk_4b() != 0 {
+        let delta = (Nw4rSndDetailSeqTrack::at(this).unk_8e() as i32).wrapping_sub(id as i32);
         pitch += delta as f32;
     }
 
-    let bend = platform::read_u8(this + 0x8f);
+    let bend = Nw4rSndDetailSeqTrack::at(this).unk_8f();
     if bend == 0 {
         let f = crate::platform::guest_fn!(FUN_802688E0, fn(u32, u32, u32, f32));
         f(voice as u32, value, 0, pitch);
@@ -18933,9 +18928,9 @@ pub unsafe fn fn_80273dd0(this: usize, id: u32, level: i32, value: u32, flag: u3
         f(voice as u32, ((key >> 5) * 5) as u32, 1, pitch);
     }
 
-    platform::write_u8(this + 0x8e, (id & 0xff) as u8);
+    Nw4rSndDetailSeqTrack::at(this).set_unk_8e((id & 0xff) as u8);
 
-    let band = platform::read_u8(this + 0x49);
+    let band = Nw4rSndDetailSeqTrack::at(this).unk_49();
     let from = platform::read_u8(voice + 0xa0) as i32;
     let to = platform::read_u8(voice + 0xa1) as i32;
     let span = platform::read_u16(voice + 0xa2) as i32;
@@ -19013,17 +19008,17 @@ pub unsafe fn fn_802741e0(
     out_count: usize,
 ) {
     let triple = crate::platform::GuestLocal::new( [
-        platform::read_f32(vector) - platform::read_f32(node + 0x30),
-        platform::read_f32(vector + 4) - platform::read_f32(node + 0x34),
-        platform::read_f32(vector + 8) - platform::read_f32(node + 0x38),
+        Nw4rSndSound3DParam::at(vector).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
+        Nw4rSndSound3DParam::at(vector).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
+        Nw4rSndSound3DParam::at(vector).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
     ]);
     let distance = call_ptr_f32(FUN_801C14C0, triple.as_ptr() as u32);
 
-    let counter = platform::read_i32(this + 0x1c);
-    let mode = platform::read_u8(vector + 0x1c);
-    let blend = (platform::read_u8(vector + 0x1d) as f32) * platform::read_f32(SDA2_EA38);
-    let start = platform::read_f32(node + 0x4c);
-    let span = platform::read_f32(node + 0x50);
+    let counter = Nw4rSndSound3DManager::at(this).unk_1c();
+    let mode = Nw4rSndSound3DParam::at(vector).unk_1c();
+    let blend = (Nw4rSndSound3DParam::at(vector).unk_1d() as f32) * platform::read_f32(SDA2_EA38);
+    let start = Nw4rSndSound3DListener::at(node).unk_4c();
+    let span = Nw4rSndSound3DListener::at(node).unk_50();
     let mut level = platform::read_f32(SDA2_EA3C);
 
     if start < distance {
@@ -19105,12 +19100,12 @@ pub unsafe fn fn_80274320(
     platform::call3(FUN_801C1160, node as u32, vector, local.as_mut_ptr() as u32);
     let length = call_ptr_f32(FUN_801C14C0, local.as_ptr() as u32) as f64;
 
-    let first = platform::read_f32(node + 0x48) as f64;
-    let scale = platform::read_f32(this + 0x20) as f64;
-    let width = platform::read_f32(floats) as f64;
-    let low = platform::read_f32(floats + 4) as f64;
-    let high = platform::read_f32(floats + 8) as f64;
-    let offset = platform::read_f32(floats + 12) as f64;
+    let first = Nw4rSndSound3DListener::at(node).unk_48() as f64;
+    let scale = Nw4rSndSound3DManager::at(this).unk_20() as f64;
+    let width = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_0() as f64;
+    let low = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_4() as f64;
+    let high = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_8() as f64;
+    let offset = Nw4rSndSound3DCalculatorCalcPanParam::at(floats).unk_c() as f64;
 
     // observed: `0x80260860` returns the singleton in `r3` and `0x802610B0`
     // loads its first word.
@@ -19195,36 +19190,36 @@ pub unsafe fn fn_80274320(
 /// medium - the guard, the arithmetic and the setter order are literal; the
 /// meaning of the two selector bytes and of the row table is inferred.
 pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
-    if platform::read_u8(spec) == 0 {
+    if Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_0() == 0 {
         return;
     }
 
     let one = platform::read_f32(SEQ_MIX_ONE);
     let zero = platform::read_f32(SEQ_MIX_ZERO);
-    let curve = one * platform::read_f32(obj + 8);
+    let curve = one * Nw4rSndDetailStrmPlayer::at(obj).unk_8();
     let gain = one
-        * platform::read_f32(obj + 4)
-        * (platform::read_u8(spec + 8) as f32 / platform::read_f32(SDA2_EAEC))
-        * platform::read_f32(spec + 0x30);
+        * Nw4rSndDetailStrmPlayer::at(obj).unk_4()
+        * (Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_8() as f32 / platform::read_f32(SDA2_EAEC))
+        * Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_30();
 
-    let mut level = zero + platform::read_f32(obj + 0x0c);
-    let select = platform::read_u8(spec + 9) as i32;
+    let mut level = zero + Nw4rSndDetailStrmPlayer::at(obj).unk_c();
+    let select = Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_9() as i32;
     let divisor = platform::read_f32(SDA2_EAF0);
     if select < 2 {
         level += (select - 0x3f) as f32 / divisor;
     } else {
         level += (select - 0x40) as f32 / divisor;
     }
-    level += platform::read_f32(spec + 0x34);
+    level += Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_34();
 
-    let third = zero + platform::read_f32(obj + 0x10);
-    let fourth = one + platform::read_f32(obj + 0x14);
-    let fifth = platform::read_f32(obj + 0x18);
-    let sixth = zero + platform::read_f32(obj + 0x28);
+    let third = zero + Nw4rSndDetailStrmPlayer::at(obj).unk_10();
+    let fourth = one + Nw4rSndDetailStrmPlayer::at(obj).unk_14();
+    let fifth = Nw4rSndDetailStrmPlayer::at(obj).unk_18();
+    let sixth = zero + Nw4rSndDetailStrmPlayer::at(obj).unk_28();
 
     // The three running values start from the element's +0x14 word; each call
     // receives the previous result in f1.
-    let mut running = platform::read_f32(obj + 0x14);
+    let mut running = Nw4rSndDetailStrmPlayer::at(obj).unk_14();
     let mut values = [0f32; 3];
     let mut index = 0;
     while index < 3 {
@@ -19242,7 +19237,7 @@ pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
     }
 
     let token = call0_r(FUN_801B1140);
-    let voice = platform::read_u32(spec + 4) as usize;
+    let voice = Nw4rSndDetailStrmPlayerStrmTrack::at(spec).unk_4() as usize;
     if voice != 0 {
         call_f32_u32(FUN_802814A0, gain, voice as u32);
         call_f32_u32(FUN_80281550, curve, voice as u32);
@@ -19253,11 +19248,11 @@ pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
             FUN_80281610,
             fifth,
             voice as u32,
-            platform::read_u8(obj + 0x1c) as u32,
+            Nw4rSndDetailStrmPlayer::at(obj).unk_1c() as u32,
         );
-        platform::call2(FUN_80281680, voice as u32, platform::read_u8(obj + 0x1d) as u32);
-        platform::call2(FUN_802816C0, voice as u32, platform::read_u32(obj + 0x20));
-        call_f32_u32(FUN_802816E0, platform::read_f32(obj + 0x24), voice as u32);
+        platform::call2(FUN_80281680, voice as u32, Nw4rSndDetailStrmPlayer::at(obj).unk_1d() as u32);
+        platform::call2(FUN_802816C0, voice as u32, Nw4rSndDetailStrmPlayer::at(obj).unk_20());
+        call_f32_u32(FUN_802816E0, Nw4rSndDetailStrmPlayer::at(obj).unk_24(), voice as u32);
         call_f32_u32(FUN_80281710, sixth, voice as u32);
 
         index = 0;
@@ -19271,8 +19266,8 @@ pub unsafe fn fn_8027e080(obj: usize, spec: usize) {
             index += 1;
         }
 
-        let rows = platform::read_i32(obj + 0x814);
-        let mut row = obj + 0x50;
+        let rows = Nw4rSndDetailStrmPlayer::at(obj).unk_814();
+        let mut row = obj + Nw4rSndDetailStrmPlayer::OFFSET_UNK_50;
         index = 0;
         while (index as i32) < rows {
             platform::call3(FUN_802817D0, voice as u32, index as u32, row as u32);
@@ -19437,22 +19432,22 @@ unsafe fn track_envelope(track: usize, base: usize, signed: bool) -> i32 {
 pub unsafe fn fn_80273560(this: usize) {
     lock_seq_manager();
 
-    if platform::read_u8(this + 5) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_5() == 0 {
         unlock_seq_manager();
         return;
     }
-    if platform::read_u32(this + 0xc8) == 0 {
+    if Nw4rSndDetailSeqTrack::at(this).unk_c8() == 0 {
         unlock_seq_manager();
         return;
     }
 
-    let element = platform::read_u32(this + 0xc4) as usize;
+    let element = Nw4rSndDetailSeqTrack::at(this).unk_c4() as usize;
     let zero = platform::read_f32(SDA2_TRACK_DEFAULT_B);
 
     // Gain: three squared 7-bit levels times the two linear gains, multiplied
     // left to right in single precision as the original does.
     let level = seq_byte_level(track_envelope(this, 0x70, false) as u8);
-    let track_level = seq_byte_level(platform::read_u8(this + 0x88));
+    let track_level = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_88());
     let element_level = seq_byte_level(platform::read_u8(element + 0xe8));
 
     let mut gain = platform::read_f32(SDA2_TRACK_DEFAULT_A);
@@ -19462,7 +19457,7 @@ pub unsafe fn fn_80273560(this: usize) {
     gain *= track_level;
     gain *= element_level;
     gain *= element_level;
-    gain *= platform::read_f32(this + 8);
+    gain *= Nw4rSndDetailSeqTrack::at(this).unk_8();
     gain *= platform::read_f32(element + 4);
 
     // Pitch offset: `envelope / 63`, clamped to `-1.0..1.0`.
@@ -19486,32 +19481,32 @@ pub unsafe fn fn_80273560(this: usize) {
     }
 
     // Spread: the `+0x8A` byte times the unclamped trim byte, scaled by 1/32.
-    let mut spread = platform::read_u8(this + 0x8a) as f32;
+    let mut spread = Nw4rSndDetailSeqTrack::at(this).unk_8a() as f32;
     spread *= track_envelope(this, 0x82, true) as f32;
     spread *= platform::read_f32(SDA2_EA58);
 
     let curve = platform::read_f32(SDA2_TRACK_DEFAULT_A)
         * platform::read_f32(element + 8)
-        * platform::read_f32(this + 0x0c);
+        * Nw4rSndDetailSeqTrack::at(this).unk_c();
     let pitch_value = (zero + pitch_level)
-        * platform::read_f32(this + 0x18)
+        * Nw4rSndDetailSeqTrack::at(this).unk_18()
         * platform::read_f32(element + 0xd0)
-        + platform::read_f32(this + 0x10)
+        + Nw4rSndDetailSeqTrack::at(this).unk_10()
         + platform::read_f32(element + 0x0c);
     let surround_value = zero
         + surround_level
-        + platform::read_f32(this + 0x14)
+        + Nw4rSndDetailSeqTrack::at(this).unk_14()
         + platform::read_f32(element + 0x10);
-    let tail_value = zero + platform::read_f32(this + 0x9c) + platform::read_f32(element + 0x14);
+    let tail_value = zero + Nw4rSndDetailSeqTrack::at(this).unk_9c() + platform::read_f32(element + 0x14);
 
-    let mut pan = platform::read_f32(this + 0xa0);
-    let mut pan_byte = platform::read_u8(this + 0x9a) as i8;
+    let mut pan = Nw4rSndDetailSeqTrack::at(this).unk_a0();
+    let mut pan_byte = Nw4rSndDetailSeqTrack::at(this).unk_9a() as i8;
     if platform::read_u8(element + 0x1c) != 0 {
         pan = platform::read_f32(element + 0x18);
         pan_byte = platform::read_u8(element + 0x1c) as i8;
     }
     let voice_byte = platform::read_u8(element + 0x1d);
-    let attenuation = seq_byte_level(platform::read_u8(this + 0x96))
+    let attenuation = seq_byte_level(Nw4rSndDetailSeqTrack::at(this).unk_96())
         - platform::read_f32(SDA2_TRACK_DEFAULT_A)
         + platform::read_f32(element + 0x28);
 
@@ -19520,7 +19515,7 @@ pub unsafe fn fn_80273560(this: usize) {
     let mut values = [0f32; 3];
     let mut index = 0;
     while index < 3 {
-        let level = seq_byte_level(platform::read_u8(this + 0x97 + index));
+        let level = seq_byte_level(platform::read_u8(this + Nw4rSndDetailSeqTrack::OFFSET_UNK_97 + index));
         values[index] = zero
             + level
             + call_f32_u32_u32(FUN_80265F60, level, element as u32, index as u32);
@@ -19534,7 +19529,7 @@ pub unsafe fn fn_80273560(this: usize) {
         index += 1;
     }
 
-    let mut voice = platform::read_u32(this + 0xc8) as usize;
+    let mut voice = Nw4rSndDetailSeqTrack::at(this).unk_c8() as usize;
     while voice != 0 {
         platform::write_f32(voice + 0x40, gain);
         platform::write_f32(voice + 0x80, spread);
@@ -19573,13 +19568,13 @@ pub unsafe fn fn_80273560(this: usize) {
             index += 1;
         }
 
-        platform::write_u32(voice + 0x1c, platform::read_u32(this + 0x58));
-        platform::write_u32(voice + 0x20, platform::read_u32(this + 0x5c));
-        platform::write_u32(voice + 0x24, platform::read_u32(this + 0x60));
-        platform::write_u8(voice + 0x28, platform::read_u8(this + 0x64));
-        platform::write_u16(voice + 0x29, platform::read_u16(this + 0x65));
-        platform::write_u8(voice + 0x2b, platform::read_u8(this + 0x67));
-        platform::write_u8(voice + 0x34, platform::read_u8(this + 0x68));
+        platform::write_u32(voice + 0x1c, Nw4rSndDetailSeqTrack::at(this).unk_58());
+        platform::write_u32(voice + 0x20, Nw4rSndDetailSeqTrack::at(this).unk_5c());
+        platform::write_u32(voice + 0x24, Nw4rSndDetailSeqTrack::at(this).unk_60());
+        platform::write_u8(voice + 0x28, Nw4rSndDetailSeqTrack::at(this).unk_64());
+        platform::write_u16(voice + 0x29, Nw4rSndDetailSeqTrack::at(this).unk_65());
+        platform::write_u8(voice + 0x2b, Nw4rSndDetailSeqTrack::at(this).unk_67());
+        platform::write_u8(voice + 0x34, Nw4rSndDetailSeqTrack::at(this).unk_68());
 
         voice = platform::read_u32(voice + 0xd4) as usize;
     }
@@ -19654,7 +19649,7 @@ pub unsafe fn fn_80273560(this: usize) {
 /// medium - the guards, the two dot products and the ramp are literal; the GQR
 /// class and the physical meaning of the limit are inferred as noted.
 pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
-    let limit = platform::read_f32(this + 0x24) as f64;
+    let limit = Nw4rSndSound3DManager::at(this).unk_24() as f64;
     let zero = platform::read_f32(SDA2_EA40) as f64;
 
     if zero == limit {
@@ -19663,9 +19658,9 @@ pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
     }
 
     let mut delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(vector) - platform::read_f32(node + 0x30),
-        platform::read_f32(vector + 4) - platform::read_f32(node + 0x34),
-        platform::read_f32(vector + 8) - platform::read_f32(node + 0x38),
+        Nw4rSndSound3DParam::at(vector).unk_0() - Nw4rSndSound3DListener::at(node).unk_30(),
+        Nw4rSndSound3DParam::at(vector).unk_4() - Nw4rSndSound3DListener::at(node).unk_34(),
+        Nw4rSndSound3DParam::at(vector).unk_8() - Nw4rSndSound3DListener::at(node).unk_38(),
     ]);
     let distance = call_ptr_f32(FUN_801C14C0, delta.as_ptr() as u32) as f64;
 
@@ -19677,13 +19672,13 @@ pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
     }
 
     let scale =
-        ((platform::read_u8(vector + 0x1e) as f32) * platform::read_f32(SDA2_EA58)) as f64;
+        ((Nw4rSndSound3DParam::at(vector).unk_1e() as f32) * platform::read_f32(SDA2_EA58)) as f64;
 
     // Edge A is the axis dot product, edge B the node-normal one; with no
     // distance the original substitutes the two vector lengths.
     let (edge_a, edge_b) = if distance <= zero {
-        let axis_length = call_ptr_f32(FUN_801C14C0, (vector + 0x0c) as u32) as f64;
-        let normal_length = call_ptr_f32(FUN_801C14C0, (node + 0x3c) as u32) as f64;
+        let axis_length = call_ptr_f32(FUN_801C14C0, (vector + Nw4rSndSound3DParam::OFFSET_UNK_C) as u32) as f64;
+        let normal_length = call_ptr_f32(FUN_801C14C0, (node + Nw4rSndSound3DListener::OFFSET_UNK_3C) as u32) as f64;
         (-axis_length, normal_length)
     } else {
         let x = delta[0] as f64;
@@ -19696,7 +19691,7 @@ pub unsafe fn fn_80274480(this: usize, node: usize, vector: usize, out: usize) {
             let xy = (x * platform::read_f32(a) as f64 + yz) as f32 as f64;
             platform::fadds(xy, platform::fmuls(z, platform::read_f32(a + 8) as f64) as f64) as f64
         };
-        (-dot(vector + 0x0c), -dot(node + 0x3c))
+        (-dot(vector + Nw4rSndSound3DParam::OFFSET_UNK_C), -dot(node + Nw4rSndSound3DListener::OFFSET_UNK_3C))
     };
 
     let first = ((edge_b * scale) as f32) as f64;

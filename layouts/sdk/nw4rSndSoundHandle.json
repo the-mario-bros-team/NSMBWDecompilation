@@ -1,0 +1,11 @@
+{
+  "name": "nw4rSndSoundHandle",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":0,"size":4,"type":"u32","name":"unk_0"},
+    {"offset":2384,"size":4,"type":"u32","name":"unk_950"},
+    {"offset":2400,"size":4,"type":"u32","name":"unk_960"}
+  ]
+}

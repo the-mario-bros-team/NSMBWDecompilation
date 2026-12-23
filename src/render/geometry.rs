@@ -95,6 +95,7 @@
 //! `SDA` = small-data area, the PowerPC `r13`-relative globals. `GX` = the Wii
 //! GPU. See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::{D2dMulti, D2dResAccMult, D2dResAccMultLoader, D3dRtexKinokoKuki, D3dRtexMagaDeco, D3dRtexQuad, D3dRtexQuadManyTwin, D3dTexQuadSnow, DProcShareProc};
 use crate::boot::entry::SDA1_BASE;
 use crate::platform;
 use crate::platform::call6;
@@ -684,7 +685,7 @@ pub unsafe fn store_four_lane_vertices(object: usize, src: usize, index: u32) {
 pub unsafe fn copy_12_floats(dst: usize, src: usize) {
     let mut i = 0;
     while i < 12 {
-        write_f32(dst + 0x28 + i * 4, read_f32(src + i * 4));
+        write_f32(dst + D3dRtexQuad::OFFSET_UNK_28 + i * 4, read_f32(src + i * 4));
         i += 1;
     }
 }
@@ -793,7 +794,7 @@ pub unsafe fn fn_8000aa70(owner: u32, point: usize, state: i32, state_value: u32
     let mut value = crate::platform::GuestLocal::new( point_temp(point));
     call6(
         FN_802C7C70,
-        owner + 8,
+        owner + (D3dRtexQuad::OFFSET_UNK_8) as u32,
         value.as_mut_ptr() as u32,
         0,
         0,
@@ -845,7 +846,7 @@ pub unsafe fn fn_8000aec0(owner: u32, point: usize, state: i32, state_value: u32
     let mut value = crate::platform::GuestLocal::new( point_temp(point));
     call6(
         FN_802C7C70,
-        owner + 8,
+        owner + (D3dRtexMagaDeco::OFFSET_UNK_8) as u32,
         value.as_mut_ptr() as u32,
         0,
         0,
@@ -1255,11 +1256,11 @@ pub unsafe fn fn_80006870(this: u32, value: u8) {
 /// high - `stw`/`addi` sequence `0x800068D8..0x80006908`; the virtual dispatch
 /// is `lwz r12,0(r30); lwz r12,12(r12); bcctr`.
 pub unsafe fn fn_800068b0(this: usize) -> usize {
-    platform::write_u32(this + 4, 0);
-    platform::write_u32(this + 8, 0);
-    platform::write_u32(this, 0x802F_E400);
-    platform::call1(FN_802B6620, (this + 0x0C) as u32);
-    platform::write_u32(this + 0x0C, 0x802F_E410);
+    D2dResAccMult::at(this).set_unk_4(0);
+    D2dResAccMult::at(this).set_unk_8(0);
+    D2dResAccMult::at(this).set_unk_0(0x802F_E400);
+    platform::call1(FN_802B6620, (this + D2dResAccMult::OFFSET_UNK_C) as u32);
+    D2dResAccMult::at(this).set_unk_c(0x802F_E410);
 
     let slot = vtable_entry(this, 0x0C);
     platform::call1(slot, this as u32);
@@ -1296,13 +1297,13 @@ pub unsafe fn fn_800068b0(this: usize) -> usize {
 /// `0x800069CC`, `0x800069D0`, `0x800069D8`, `0x800069F4`).
 pub unsafe fn fn_800069a0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        if this + 0x0C != 0 {
+        if this + D2dResAccMult::OFFSET_UNK_C != 0 {
             // observed 0x800069C8/0x800069D0: two identical `beq` tests on the
             // same `addic. r3,r31,0x0C` result; this one is on `+0x30`.
-            if this + 0x30 != 0 {
-                platform::call2(FN_80229030, (this + 0x30) as u32, 0);
+            if this + D2dResAccMult::OFFSET_UNK_30 != 0 {
+                platform::call2(FN_80229030, (this + D2dResAccMult::OFFSET_UNK_30) as u32, 0);
             }
-            platform::call2(FN_802B63B0, (this + 0x0C) as u32, 0);
+            platform::call2(FN_802B63B0, (this + D2dResAccMult::OFFSET_UNK_C) as u32, 0);
         }
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -1339,7 +1340,7 @@ pub unsafe fn fn_800069a0(this: usize, free_flag: i32) -> usize {
 /// `0x80006A20..0x80006A30`; Ghidra's "could not recover jumptable" warning is
 /// the tail call, not missing code.
 pub unsafe fn fn_80006a20(this: usize, a: u32, b: u32) -> u32 {
-    let member = this + 0x0C;
+    let member = this + D2dResAccMult::OFFSET_UNK_C;
     let slot = vtable_entry(member, 0x0C);
     platform::call4(slot, member as u32, a, b, 0)
 }
@@ -1370,9 +1371,9 @@ pub unsafe fn fn_80006a20(this: usize, a: u32, b: u32) -> u32 {
 /// offsets are `0`/`0xBC`/`0xC0` in the instruction stream.
 pub unsafe fn fn_80006aa0(this: usize) -> usize {
     platform::in_frame(0x8000_68B0, || fn_800068b0(this));
-    platform::write_u32(this, 0x802F_E3F0);
-    platform::write_u32(this + 0xBC, 0);
-    platform::call1(FN_8008F140, (this + 0xC0) as u32);
+    D2dResAccMultLoader::at(this).set_unk_0(0x802F_E3F0);
+    D2dResAccMultLoader::at(this).set_unk_bc(0);
+    platform::call1(FN_8008F140, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32);
     this
 }
 
@@ -1401,7 +1402,7 @@ pub unsafe fn fn_80006aa0(this: usize) -> usize {
 /// and the `bgt` on `param_2` are all explicit.
 pub unsafe fn fn_80006af0(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_8008F170, (this + 0xC0) as u32, 0xFFFF_FFFF);
+        platform::call2(FN_8008F170, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32, 0xFFFF_FFFF);
         platform::in_frame(0x8000_69A0, || fn_800069a0(this, 0));
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -1439,7 +1440,7 @@ pub unsafe fn fn_80006af0(this: usize, free_flag: i32) -> usize {
 /// high - `lwz r6,-23232(r13)` + `lwz r6,20(r6)` gives the allocator slot, and
 /// `clrlwi r5,r5,24` pins the byte argument.
 pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
-    if platform::read_u32(this + 0xBC) != 0 {
+    if D2dResAccMultLoader::at(this).unk_bc() != 0 {
         return 1;
     }
 
@@ -1449,12 +1450,12 @@ pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
 
     let handle = platform::call4(
         FN_8008F1B0,
-        (this + 0xC0) as u32,
+        (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32,
         param_2,
         param_3 as u32,
         allocator,
     );
-    platform::write_u32(this + 0xBC, handle);
+    D2dResAccMultLoader::at(this).set_unk_bc(handle);
 
     if handle == 0 {
         return 0;
@@ -1497,16 +1498,16 @@ pub unsafe fn fn_80006b60(this: usize, param_2: u32, param_3: u8) -> u32 {
 /// Ghidra prints `FUN_80163690()` with no argument; `r3` still holds `this`, and
 /// `0x80163690`'s own export declares `(int param_1)`.
 pub unsafe fn fn_80006bf0(this: usize) {
-    if platform::read_u32(this + 0xBC) != 0 {
+    if D2dResAccMultLoader::at(this).unk_bc() != 0 {
         platform::call1(FN_80163690, this as u32);
 
         let owner = platform::read_u32(sda1(0x5AC0)) as usize;
         let slot = vtable_entry(owner + 0x10, 0x10);
-        platform::call2(slot, owner as u32, platform::read_u32(this + 0xBC));
+        platform::call2(slot, owner as u32, D2dResAccMultLoader::at(this).unk_bc());
 
-        platform::write_u32(this + 0xBC, 0);
+        D2dResAccMultLoader::at(this).set_unk_bc(0);
     }
-    platform::call1(FN_8008F2B0, (this + 0xC0) as u32);
+    platform::call1(FN_8008F2B0, (this + D2dResAccMultLoader::OFFSET_UNK_C0) as u32);
 }
 
 /// Global factory for the object at `r13-0x5AC0`.
@@ -1594,26 +1595,26 @@ pub unsafe fn fn_80006c50(param_1: u32, param_2: u32) -> u32 {
 /// are the three constants above. The two `stfs` to `8(r1)`/`12(r1)` at
 /// `0x80006D54`/`0x80006D58` only fill dead stack slots and are omitted.
 pub unsafe fn fn_80006cd0(this: usize) -> usize {
-    platform::write_u8(this + 0x0C, 0x80);
-    platform::write_u32(this + 8, 0x802F_E3D8);
-    platform::call1(FN_802ACB40, (this + 0x10) as u32);
-    platform::write_u32(this + 0x10, 0x8032_94D8);
-    platform::call1(FN_802B4D30, (this + 0x30) as u32);
+    D2dMulti::at(this).set_unk_c(0x80);
+    D2dMulti::at(this).set_unk_8(0x802F_E3D8);
+    platform::call1(FN_802ACB40, (this + D2dMulti::OFFSET_UNK_10) as u32);
+    D2dMulti::at(this).set_unk_10(0x8032_94D8);
+    platform::call1(FN_802B4D30, (this + D2dMulti::OFFSET_UNK_30) as u32);
 
     let zero = read_f32(F32_ZERO_8042B080);
-    platform::write_u32(this + 0x84, 0);
-    write_f32(this + 0x88, zero);
-    write_f32(this + 0x8C, zero);
-    platform::write_u32(this + 0xA4, 0);
+    D2dMulti::at(this).set_unk_84(0);
+    D2dMulti::at(this).set_unk_88(zero);
+    D2dMulti::at(this).set_unk_8c(zero);
+    D2dMulti::at(this).set_unk_a4(0);
 
     if call0_u32(FN_801DD1D0) as u8 == 1 {
-        write_f32(this + 0x74, read_f32(F32_RATIO_8042B084));
-        write_f32(this + 0x78, read_f32(F32_ONE_8042B088));
-        let flags = platform::read_u8(this + 0x80);
-        platform::write_u8(this + 0x80, flags | 0x20);
+        D2dMulti::at(this).set_unk_74(read_f32(F32_RATIO_8042B084));
+        D2dMulti::at(this).set_unk_78(read_f32(F32_ONE_8042B088));
+        let flags = D2dMulti::at(this).unk_80();
+        D2dMulti::at(this).set_unk_80(flags | 0x20);
     }
 
-    platform::write_u8(this + 0xA0, 0);
+    D2dMulti::at(this).set_unk_a0(0);
     this
 }
 
@@ -1672,9 +1673,9 @@ pub unsafe fn fn_80006df0(this: usize, free_flag: i32) -> usize {
 /// non-null test on `+0x10`) are explicit at `0x80006E58`/`0x80006E60`.
 pub unsafe fn fn_80006e30(this: usize, free_flag: i32) -> usize {
     if this != 0 {
-        platform::call2(FN_802B4DB0, (this + 0x30) as u32, 0xFFFF_FFFF);
-        if this + 0x10 != 0 {
-            platform::call2(FN_802ACB80, (this + 0x10) as u32, 0);
+        platform::call2(FN_802B4DB0, (this + D2dMulti::OFFSET_UNK_30) as u32, 0xFFFF_FFFF);
+        if this + D2dMulti::OFFSET_UNK_10 != 0 {
+            platform::call2(FN_802ACB80, (this + D2dMulti::OFFSET_UNK_10) as u32, 0);
         }
         if free_flag > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -1706,8 +1707,8 @@ pub unsafe fn fn_80006e30(this: usize, free_flag: i32) -> usize {
 /// high - `lwz r0,164(r3)` + `clrlwi r0,r0,31.` + `lwzu r12,16(r3)` +
 /// `lwz r12,56(r12)` at `0x80006F70..0x80006F90`.
 pub unsafe fn fn_80006f70(this: usize) -> u32 {
-    let flag = platform::read_u32(this + 0xA4) & 1;
-    let member = this + 0x10;
+    let flag = D2dMulti::at(this).unk_a4() & 1;
+    let member = this + D2dMulti::OFFSET_UNK_10;
     let slot = vtable_entry(member, 0x38);
     platform::call2(slot, member as u32, flag)
 }
@@ -1741,16 +1742,16 @@ pub unsafe fn fn_80006f70(this: usize) -> u32 {
 /// `lwz r12,48(r12)` dispatch at `0x80006FE8` are explicit.
 pub unsafe fn fn_80006fa0(this: usize) {
     let mut values = crate::platform::GuestLocal::new( [0u32; 4]);
-    platform::call2(FN_802AD520, values.as_mut_ptr() as u32, (this + 0x10) as u32);
+    platform::call2(FN_802AD520, values.as_mut_ptr() as u32, (this + D2dMulti::OFFSET_UNK_10) as u32);
 
-    write_f32(this + 0x64, f32::from_bits(values[0]));
-    write_f32(this + 0x68, f32::from_bits(values[1]));
-    write_f32(this + 0x6C, f32::from_bits(values[2]));
-    write_f32(this + 0x70, f32::from_bits(values[3]));
+    D2dMulti::at(this).set_unk_64(f32::from_bits(values[0]));
+    D2dMulti::at(this).set_unk_68(f32::from_bits(values[1]));
+    D2dMulti::at(this).set_unk_6c(f32::from_bits(values[2]));
+    D2dMulti::at(this).set_unk_70(f32::from_bits(values[3]));
 
-    let member = this + 0x10;
+    let member = this + D2dMulti::OFFSET_UNK_10;
     let slot = vtable_entry(member, 0x30);
-    platform::call2(slot, member as u32, (this + 0x30) as u32);
+    platform::call2(slot, member as u32, (this + D2dMulti::OFFSET_UNK_30) as u32);
 }
 
 /// Attaches a candidate child object and notifies the two member objects.
@@ -1794,14 +1795,14 @@ pub unsafe fn fn_80006fa0(this: usize) {
 pub unsafe fn fn_80007230(this: usize, param_2: u32, param_3: u32) -> u32 {
     // observed 0x8000724C: `lwz r0,32(r3)` + `cmpwi r0,0`; a non-null child
     // at +0x20 means "already attached".
-    if platform::read_u32(this + 0x20) != 0 {
+    if D2dMulti::at(this).unk_20() != 0 {
         return 1;
     }
 
     // observed 0x80007260..0x80007278: use r5, else the fallback at +0x84.
     let mut candidate = param_3;
     if candidate == 0 {
-        candidate = platform::read_u32(this + 0x84);
+        candidate = D2dMulti::at(this).unk_84();
     }
     if candidate == 0 {
         return 0;
@@ -1817,14 +1818,14 @@ pub unsafe fn fn_80007230(this: usize, param_2: u32, param_3: u32) -> u32 {
     // observed 0x800072A0..0x800072B4: `lwz r12,16(r30)` (the +0x10 member's
     // vtable), slot +0x0C, r3 = this+0x10, r4 = activation result,
     // r5 = candidate+0x0C.
-    let member = this + 0x10;
+    let member = this + D2dMulti::OFFSET_UNK_10;
     let slot = vtable_entry(member, 0x0C);
     result = platform::call3(slot, member as u32, result, candidate + 0x0C);
 
     if result != 0 {
         // observed 0x800072C4..0x800072D4: `lwz r12,8(r30)`, slot +0x10,
         // r3 = this.
-        let owner = this + 8;
+        let owner = this + D2dMulti::OFFSET_UNK_8;
         let notify = vtable_entry(owner, 0x10);
         platform::call1(notify, this as u32);
     }
@@ -1871,7 +1872,7 @@ pub unsafe fn fn_80007230(this: usize, param_2: u32, param_3: u32) -> u32 {
 /// # Confidence
 /// high - `lwz r3,32(r3)` / `addi r5,r0,1` / `lwz r12,60(r12)` / `bcctr`.
 pub unsafe fn fn_80007300(this: usize, arg: u32) -> u32 {
-    let child = platform::read_u32(this + 0x20) as usize;
+    let child = D2dMulti::at(this).unk_20() as usize;
     let slot = vtable_entry(child, 0x3C);
     platform::call3(slot, child as u32, arg, 1)
 }
@@ -2131,7 +2132,7 @@ pub unsafe fn fn_800067a0() {
 /// high - `addi r0,r3,12` / `stw r0,4(r3)` / `blr` are the whole body.
 pub unsafe fn fn_80006a40(this: usize) {
     // observed 0x80006A40: `addi r0,r3,0x0C` + `stw r0,4(r3)`.
-    platform::write_u32(this + 4, (this + 0x0C) as u32);
+    D2dResAccMult::at(this).set_unk_4((this + D2dResAccMult::OFFSET_UNK_C) as u32);
 }
 
 /// Tail branch to [`fn_80006b60`] with the third argument forced to `0`.
@@ -2215,7 +2216,7 @@ pub unsafe fn fn_80006ea0(node: u32) {
 /// high - `lwz r3,32(r3)` / `blr` are the whole body.
 pub unsafe fn fn_80007220(this: usize) -> u32 {
     // observed 0x80007220: `lwz r3,0x20(r3)`.
-    platform::read_u32(this + 0x20)
+    D2dMulti::at(this).unk_20()
 }
 
 /// Tail branch to the actor/scene base initialiser [`FN_80164FD0`].
@@ -2506,7 +2507,7 @@ pub unsafe fn fn_8000edd0() {
 /// # Confidence
 /// high - five instructions, no branch ambiguity.
 pub unsafe fn fn_8000f2e0(this: usize) {
-    let member = platform::read_u32(this + 0x24);
+    let member = DProcShareProc::at(this).unk_24();
     platform::call1(vtable_entry(member as usize, 0x18), member);
 }
 
@@ -2550,13 +2551,13 @@ pub unsafe fn fn_8000d740(scale: f32, this: usize, angle: u16) {
     let first = call_f32(FN_80237C40, phase);
     let second = call_f32(FN_80237BD0, phase);
 
-    write_f32(this + 0xD0C, scale * first);
-    write_f32(this + 0xD1C, read_f32(F32_ZERO_B0E4));
-    write_f32(this + 0xD10, scale * second);
+    D3dRtexKinokoKuki::at(this).set_unk_d0c(scale * first);
+    D3dRtexKinokoKuki::at(this).set_unk_d1c(read_f32(F32_ZERO_B0E4));
+    D3dRtexKinokoKuki::at(this).set_unk_d10(scale * second);
     // observed 0x8000D7A8: `fneg f2,f31`, f31 being `scale`.
-    write_f32(this + 0xD20, -scale);
-    write_f32(this + 0xD24, scale);
-    write_f32(this + 0xD28, scale);
+    D3dRtexKinokoKuki::at(this).set_unk_d20(-scale);
+    D3dRtexKinokoKuki::at(this).set_unk_d24(scale);
+    D3dRtexKinokoKuki::at(this).set_unk_d28(scale);
 }
 
 /// Rebuilds the view words and then drives the rail polyline builder with them.
@@ -2591,10 +2592,10 @@ pub unsafe fn fn_8000d820(this: usize, angle: u16, scale: f32) {
     platform::in_frame(0x8000_D740, || fn_8000d740(scale, this, angle));
     platform::in_frame(0x8000_FBA0, || fn_8000fba0(
         this,
-        this + 0xD0C,
-        this + 0xD24,
-        this + 0xD24,
-        this + 0xCA0,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_D0C,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_D24,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_D24,
+        this + D3dRtexKinokoKuki::OFFSET_UNK_CA0,
         read_f32(F32_ZERO_B0E4),
     ));
 }
@@ -3395,7 +3396,7 @@ pub unsafe fn fn_80007de0(this: usize) {
     let phase_scale = read_f32(F32_PHASE_SCALE_B0BC);
 
     // observed 0x80007E50..0x80007FC4: fixed two-stage GX preamble.
-    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
+    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_8) as u32, 0);
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
     platform::call2(FN_801C37C0, 0x0D, 1);
@@ -3435,9 +3436,9 @@ pub unsafe fn fn_80007de0(this: usize) {
     platform::call1(FN_801C8F90, 1);
 
     // observed 0x8000800C..0x80008030: the object's two packed colours.
-    let color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x70));
+    let color0 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_70());
     platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
-    let color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x74));
+    let color1 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_74());
     platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
 
     // observed 0x80008034..0x80008090: view matrix -> scratch, normalise it,
@@ -3460,17 +3461,17 @@ pub unsafe fn fn_80007de0(this: usize) {
     platform::call2(FN_801C9940, model_ptr as u32, 0);
     platform::call1(FN_801C9A60, 0);
 
-    let mode = platform::read_u8(this + 0x1272);
-    let mut record = this + 0x780;
+    let mode = D3dTexQuadSnow::at(this).unk_1272();
+    let mut record = this + D3dTexQuadSnow::OFFSET_UNK_780;
     for index in 0..200u32 {
         // observed 0x800080DC..0x8000811C: the 2^52 conversion idiom yields
         // `index & 7`; `r17` is the record pointer.
         let step = (index & 7) as f32;
         let mut radius = read_f32(record + 8)
-            * (read_f32(this + 0x68) + read_f32(F32_TENTH_B0B0) * step);
+            * (D3dTexQuadSnow::at(this).unk_68() + read_f32(F32_TENTH_B0B0) * step);
 
-        let mut color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x70));
-        let mut color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0x74));
+        let mut color0 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_70());
+        let mut color1 = crate::platform::GuestLocal::new( D3dTexQuadSnow::at(this).unk_74());
 
         if mode == 0 {
             if index <= 10 {
@@ -3482,26 +3483,26 @@ pub unsafe fn fn_80007de0(this: usize) {
                 platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
             } else if index == 11 {
                 // observed 0x80008164..0x80008198: record 11 switches to +0x28.
-                platform::call2(FN_801C74C0, (this + 0x28) as u32, 0);
+                platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_28) as u32, 0);
                 platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
                 platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
             } else if index >= 190 {
                 // observed 0x8000819C..0x800081B4: the last ten records grow 4x.
                 radius *= read_f32(F32_FOUR_B0B8);
-                platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
+                platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_48) as u32, 0);
             }
         } else {
             // observed 0x800081B8..0x80008210: `index % 3` selects the array:
             // 0 -> +0x08, 1 -> +0x28, 2 -> +0x48.
             match index % 3 {
                 0 => {
-                    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
+                    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_8) as u32, 0);
                 }
                 1 => {
-                    platform::call2(FN_801C74C0, (this + 0x28) as u32, 0);
+                    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_28) as u32, 0);
                 }
                 _ => {
-                    platform::call2(FN_801C74C0, (this + 0x48) as u32, 0);
+                    platform::call2(FN_801C74C0, (this + D3dTexQuadSnow::OFFSET_UNK_48) as u32, 0);
                 }
             }
         }
@@ -3519,7 +3520,7 @@ pub unsafe fn fn_80007de0(this: usize) {
 
         if index <= 10 {
             // observed 0x8000823C..0x8000831C: four phases, sine first.
-            let angle = platform::read_u16(this + 0x1270);
+            let angle = D3dTexQuadSnow::at(this).unk_1270();
             let quarter = angle.wrapping_add(0x4000);
             let half = angle.wrapping_add(0x8000);
             let three_quarters = angle.wrapping_add(0xC000);
@@ -3586,8 +3587,8 @@ pub unsafe fn fn_8000c5c0(this: usize) {
     let zero = read_f32(F32_ZERO_B0A0);
 
     // observed 0x8000C5D8..0x8000C818: two-stage GX preamble.
-    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
-    platform::call2(FN_801C74C0, (this + 0x28) as u32, 1);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_8) as u32, 0);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_28) as u32, 1);
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
     platform::call2(FN_801C37C0, 0x0D, 1);
@@ -3635,9 +3636,9 @@ pub unsafe fn fn_8000c5c0(this: usize) {
     platform::call1(FN_801C8F90, 1);
 
     // observed 0x8000C864..0x8000C890: colours at +0xCE88/+0xCE8C.
-    let color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE88));
+    let color0 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce88());
     platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
-    let color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE8C));
+    let color1 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce8c());
     platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
 
     // observed 0x8000C894..0x8000C8E4: view matrix and model-matrix concat.
@@ -3658,18 +3659,18 @@ pub unsafe fn fn_8000c5c0(this: usize) {
     platform::call2(FN_801C9940, model_ptr as u32, 0);
     platform::call1(FN_801C9A60, 0);
 
-    let count = platform::read_i32(this + 0xCE90);
+    let count = D3dRtexQuadManyTwin::at(this).unk_ce90();
     if count <= 0 {
         platform::call1(FN_801C9D60, 0);
         return;
     }
 
-    let angle = platform::read_u16(this + 0xCE98);
+    let angle = D3dRtexQuadManyTwin::at(this).unk_ce98();
     let lift = read_f32(F32_32_B0D8);
-    let mut corner0 = this + 0x48;
-    let mut corner1 = this + 0x33D8;
-    let mut corner2 = this + 0x6768;
-    let mut corner3 = this + 0x9AF8;
+    let mut corner0 = this + D3dRtexQuadManyTwin::OFFSET_UNK_48;
+    let mut corner1 = this + D3dRtexQuadManyTwin::OFFSET_UNK_33D8;
+    let mut corner2 = this + D3dRtexQuadManyTwin::OFFSET_UNK_6768;
+    let mut corner3 = this + D3dRtexQuadManyTwin::OFFSET_UNK_9AF8;
 
     for index in 0..count as u32 {
         // observed 0x8000C91C..0x8000C93C: the signed `index % 16` idiom
@@ -3776,8 +3777,8 @@ pub unsafe fn fn_8000ca50(this: usize) {
     let zero = read_f32(F32_ZERO_B0A0);
 
     // observed 0x8000CA68..0x8000CCE8: three-stage GX preamble.
-    platform::call2(FN_801C74C0, (this + 0x08) as u32, 0);
-    platform::call2(FN_801C74C0, (this + 0x28) as u32, 1);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_8) as u32, 0);
+    platform::call2(FN_801C74C0, (this + D3dRtexQuadManyTwin::OFFSET_UNK_28) as u32, 1);
     platform::call0(FN_801C4070);
     platform::call2(FN_801C37C0, 9, 1);
     platform::call2(FN_801C37C0, 0x0B, 1);
@@ -3828,9 +3829,9 @@ pub unsafe fn fn_8000ca50(this: usize) {
     platform::call1(FN_801C8F90, 1);
 
     // observed 0x8000CD38..0x8000CD64: colours at +0xCE88/+0xCE8C.
-    let color0 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE88));
+    let color0 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce88());
     platform::call2(FN_801C8430, 1, (color0.as_ptr() as *const u32) as u32);
-    let color1 = crate::platform::GuestLocal::new( platform::read_u32(this + 0xCE8C));
+    let color1 = crate::platform::GuestLocal::new( D3dRtexQuadManyTwin::at(this).unk_ce8c());
     platform::call2(FN_801C8430, 2, (color1.as_ptr() as *const u32) as u32);
 
     // observed 0x8000CD68..0x8000CDB8: view matrix and model-matrix concat.
@@ -3851,18 +3852,18 @@ pub unsafe fn fn_8000ca50(this: usize) {
     platform::call2(FN_801C9940, model_ptr as u32, 0);
     platform::call1(FN_801C9A60, 0);
 
-    let count = platform::read_i32(this + 0xCE90);
+    let count = D3dRtexQuadManyTwin::at(this).unk_ce90();
     if count <= 0 {
         platform::call1(FN_801C9D60, 0);
         return;
     }
 
-    let angle = platform::read_u16(this + 0xCE98);
+    let angle = D3dRtexQuadManyTwin::at(this).unk_ce98();
     let lift = read_f32(F32_EIGHT_B0D4);
-    let mut near0 = this + 0x48;
-    let mut near1 = this + 0x33D8;
-    let mut far = this + 0x9AF8;
-    let mut middle = this + 0x6768;
+    let mut near0 = this + D3dRtexQuadManyTwin::OFFSET_UNK_48;
+    let mut near1 = this + D3dRtexQuadManyTwin::OFFSET_UNK_33D8;
+    let mut far = this + D3dRtexQuadManyTwin::OFFSET_UNK_9AF8;
+    let mut middle = this + D3dRtexQuadManyTwin::OFFSET_UNK_6768;
 
     for index in 0..count as u32 {
         // observed 0x8000CE00..0x8000CE24: `index % 6` via the `0x2AAAAAAB`

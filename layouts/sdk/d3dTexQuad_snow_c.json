@@ -1,0 +1,17 @@
+{
+  "name": "d3dTexQuad_snow_c",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":8,"size":null,"type":"object","name":"unk_8"},
+    {"offset":40,"size":null,"type":"object","name":"unk_28"},
+    {"offset":72,"size":null,"type":"object","name":"unk_48"},
+    {"offset":104,"size":4,"type":"f32","name":"unk_68"},
+    {"offset":112,"size":4,"type":"u32","name":"unk_70"},
+    {"offset":116,"size":4,"type":"u32","name":"unk_74"},
+    {"offset":1920,"size":null,"type":"object","name":"unk_780"},
+    {"offset":4720,"size":2,"type":"u16","name":"unk_1270"},
+    {"offset":4722,"size":1,"type":"u8","name":"unk_1272"}
+  ]
+}
