@@ -17297,8 +17297,6 @@ const W271_STATIC_80378020: usize = 0x8037_8020;
 /// `0x8032B430`: the wide newline `"\n"` (`0x000A` followed by a NUL).
 const W271_NEWLINE16: usize = 0x8032_B430;
 
-/// `0x8018E490`: element destructor passed to `0x802DCA98` for `+0xD8`.
-const FN_8018E490: usize = 0x8018_E490;
 
 /// `0.5f` from `0x802F5EB8` (text alignment centre factor).
 const F32_W271_HALF: f32 = 0.5;
@@ -17396,7 +17394,7 @@ pub unsafe fn nw4hbm_lyt_text_box_dt(text_box: usize, delete_flag: i32) -> usize
     platform::call4(
         FN_802DCA98,
         p32(text_box + 0xD8),
-        FN_8018E490 as u32,
+        FN_8017E490,
         4,
         2,
     );
@@ -18442,9 +18440,9 @@ const W285_FN_801C86C0: usize = 0x801C_86C0;
 /// `0x801C9A80`: uploads one 0x60-byte matrix into the GX matrix slot `+30`.
 const FN_801C9A80: usize = 0x801C_9A80;
 /// `0x8033B288`: array of TEV colour-channel words used by the long-stage arm.
-const W285_TEV_COLOUR: usize = 0x8033_B288;
+const W285_TEV_COLOUR: usize = 0x8032_B288;
 /// `0x8033B2A8`: array of TEV alpha-channel words used by the long-stage arm.
-const W285_TEV_ALPHA: usize = 0x8033_B2A8;
+const W285_TEV_ALPHA: usize = 0x8032_B2A8;
 
 /// Calls a ten-argument integer function.
 ///
@@ -18514,7 +18512,7 @@ pub unsafe fn destroy_material_anim_object_80181910(object: usize, release: i32)
     platform::call4(
         FN_802DCA98,
         p32(object + 0x3C),
-        FN_8018E490 as u32,
+        FN_8017E490,
         4,
         4,
     );

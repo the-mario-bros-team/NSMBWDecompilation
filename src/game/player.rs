@@ -8528,7 +8528,7 @@ pub(crate) const FN_80162DB0_A: usize = 0x8016_2DB0;
 
 /// `0x80308FF0` - class descriptor passed by address to a vtable `+8` type
 /// test in [`d_actor_set_soft_light_item`]. (`0x80064C58` is `addi r31,r31,-0x7110`.)
-pub(crate) const DAT_80308FF0_A: usize = 0x8030_8FF0;
+pub(crate) const DAT_802F8FF0_A: usize = 0x802F_8FF0;
 
 /// `0x80427910` (`r13 - 0x7D70`) - first list group rebuilt by
 /// [`d_actor_set_soft_light_item`].

@@ -229,7 +229,7 @@ pub unsafe fn init_embedded_object_802b8540(this: usize, a: u32, b: u32) -> u32 
 pub unsafe fn release_object_802b97c0(this: usize, flags: i32) -> usize {
     let obj802b97c0 = Obj802b97c0::at(this);
     if this != 0 {
-        obj802b97c0.set_vtable_ptr(0x8035_FD90);
+        obj802b97c0.set_vtable_ptr(0x8034_FD90);
         platform::call1(0x802B_9010, this as u32);
         platform::call1(0x801D_4C10, obj802b97c0.unk_10());
         platform::call2(0x802B_8C20, this as u32, 0);
@@ -360,7 +360,7 @@ pub unsafe fn forward_window_to_sink_802b9a10(this: usize) -> u32 {
 pub unsafe fn release_object_802b9eb0(this: usize, flags: i32) -> usize {
     let obj802b9eb0 = Obj802b9eb0::at(this);
     if this != 0 {
-        obj802b9eb0.set_vtable_ptr(0x8035_FDF0);
+        obj802b9eb0.set_vtable_ptr(0x8034_FDF0);
         platform::call1(0x802B_9010, this as u32);
         platform::call1(0x801D_4C10, obj802b9eb0.unk_10());
         platform::call2(0x802B_8C20, this as u32, 0);
@@ -520,7 +520,7 @@ pub unsafe fn free_object_if_flagged_802bb540(this: usize, flags: i32) -> usize 
 pub unsafe fn release_object_after_sampling_802bc5d0(this: usize, flags: i32) -> usize {
     let obj802bc5d0 = Obj802bc5d0::at(this);
     if this != 0 {
-        obj802bc5d0.set_vtable_ptr(0x8035_FF60);
+        obj802bc5d0.set_vtable_ptr(0x8034_FF60);
         loop {
             platform::call5(
                 0x801C_33F0,
@@ -570,7 +570,7 @@ pub unsafe fn release_object_after_sampling_802bc5d0(this: usize, flags: i32) ->
 pub unsafe fn release_child_object_802bd840(this: usize, flags: i32) -> usize {
     let obj802bd840 = Obj802bd840::at(this);
     if this != 0 {
-        obj802bd840.set_vtable_ptr(0x8035_FFE8);
+        obj802bd840.set_vtable_ptr(0x8034_FFE8);
         let child = obj802bd840.unk_8();
         if child != 0 {
             platform::call1(0x802B_9290, child);
@@ -1028,7 +1028,7 @@ pub unsafe fn construct_child_object_8026f980(
             1,
             0,
         );
-        object_view.set_vtable_ptr(0x8035_EF08);
+        object_view.set_vtable_ptr(0x8034_EF08);
         object_view.set_range_min(arg6);
         object_view.set_range_size(arg7);
         if object_view.unk_4() != 0 {
@@ -5068,7 +5068,7 @@ pub unsafe fn dispatch_virtual_slots_8027f300(this: u32) {
 pub unsafe fn release_child_array_80280730(this: u32, deleting: i32) -> u32 {
     let obj80280730 = Obj80280730::at(this as usize);
     if this != 0 {
-        obj80280730.set_vtable_ptr(0x8035_F274);
+        obj80280730.set_vtable_ptr(0x8034_F274);
         let mut outer = 0u32;
         while outer < 2 {
             let mut inner = 0u32;
@@ -5429,7 +5429,7 @@ pub unsafe fn destroy_child_and_arrays_802ada70(this: u32, deleting: i32) -> u32
     if this != 0 {
         let child = obj802ada70.child();
         let child_view = Obj802ada70Child::at(child as usize);
-        obj802ada70.set_vtable_ptr(0x8035_F8B8);
+        obj802ada70.set_vtable_ptr(0x8034_F8B8);
 
         if child != 0 && child_view.unk_59() == 0 {
             vcall1(child, 0x08, 0xFFFF_FFFF);
@@ -7676,7 +7676,7 @@ pub unsafe fn construct_child_object_8026fa40(
     }
     if object != 0 {
         platform::call3(0x8022_A9F0, object, arg6, 1);
-        object_view.set_vtable_ptr(0x8035_EF08);
+        object_view.set_vtable_ptr(0x8034_EF08);
         object_view.set_range_min(arg7);
         object_view.set_range_size(arg8);
         if object_view.unk_4() != 0 {
@@ -14343,7 +14343,7 @@ pub unsafe fn init_stream_view_8026e000(
     if object == 0 {
         return object;
     }
-    object_view.set_unk_0(0x8035_EC30);
+    object_view.set_unk_0(0x8034_EC30);
     object_view.set_unk_4(0);
     object_view.set_unk_c(0);
     object_view.set_unk_10(0);

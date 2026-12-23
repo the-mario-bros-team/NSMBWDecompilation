@@ -36019,7 +36019,7 @@ const W287_FN_80015E30: usize = 0x8001_5E30;
 /// observed: `lis r4,0x8001` + `addi r4,r4,-1040` in both bodies. This is the
 /// `0x8001FBF0` record destructor, not the `0x8000FBF0` one used by the
 /// `batteryInfo` scene.
-const W287_FN_8001FBF0: usize = 0x8001_FBF0;
+const W287_FN_8000FBF0: usize = 0x8000_FBF0;
 
 // ---------------------------------------------------------------------------
 // 0x800F1040 - bind the first present start clip
@@ -36089,7 +36089,7 @@ pub unsafe fn get_start_node_pos_800f1040(object: usize, value: u32) -> u32 {
 ///
 /// Installs the vtable at `+0x00`, placement-constructs the 32-element array of
 /// 12-byte records at `+0x04` with element constructor
-/// [`W287_FN_80015E30`] and element destructor [`W287_FN_8001FBF0`], then
+/// [`W287_FN_80015E30`] and element destructor [`W287_FN_8000FBF0`], then
 /// clears the three words `+0x188`, `+0x18C`, `+0x190`.
 ///
 /// # Original (untabled)
@@ -36135,7 +36135,7 @@ pub unsafe fn construct_with_array_800fda50(this: usize) -> usize {
         W287_FN_802DC9A0,
         (this + 4) as u32,
         W287_FN_80015E30 as u32,
-        W287_FN_8001FBF0 as u32,
+        W287_FN_8000FBF0 as u32,
         12,
         32,
     );
@@ -36152,7 +36152,7 @@ pub unsafe fn construct_with_array_800fda50(this: usize) -> usize {
 /// Destroys the `0x8031C1E0` object and, when `release > 0`, frees it.
 ///
 /// Destroys the 32 12-byte records at `+0x04` through `0x802DCA98` with the
-/// element destructor [`W287_FN_8001FBF0`], then conditionally calls
+/// element destructor [`W287_FN_8000FBF0`], then conditionally calls
 /// `0x802B9280(this)`. Returns `this` even when it is null.
 ///
 /// # Original (untabled)
@@ -36195,7 +36195,7 @@ pub unsafe fn destroy_object_800fdac0(this: u32, release: i32) -> u32 {
         platform::call4(
             FN_802DCA98_D,
             this + 4,
-            W287_FN_8001FBF0 as u32,
+            W287_FN_8000FBF0 as u32,
             12,
             32,
         );

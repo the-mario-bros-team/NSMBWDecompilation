@@ -36542,7 +36542,7 @@ pub unsafe fn stage_objects_build_four_publish(heap: u32) {
             W29_ARRAY_BUILD,
             array as u32,
             0x8009_EB90,
-            0x8009_EBA0,
+            0x8008_EBA0,
             0x03B0,
             4,
         );

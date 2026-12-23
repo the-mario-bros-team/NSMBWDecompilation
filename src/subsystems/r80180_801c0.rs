@@ -362,7 +362,7 @@ pub unsafe fn teardown_child_then_release_801847d0(this: u32, deleting: i32) -> 
             nw4hbmlyt_picture.set_unk_28(0);
         }
         platform::call1(0x8017_E5F0, this.wrapping_add(0xE4));
-        platform::call4(0x802D_CA98, this.wrapping_add(0xD4), 0x8018_E490, 4, 4);
+        platform::call4(0x802D_CA98, this.wrapping_add(0xD4), 0x8017_E490, 4, 4);
         platform::call2(0x8018_37D0, this, 0);
         if deleting > 0 {
             platform::call1(0x802B_9280, this);

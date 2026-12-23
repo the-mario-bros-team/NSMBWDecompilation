@@ -143,7 +143,7 @@ pub unsafe fn read_dvd_slice_async_8022a3c0(this: u32, arg4: u32, arg5: u32, arg
         arg4,
         size,
         cursor,
-        0x8023_9ED0,
+        0x8022_9ED0,
         obj8022a3c0.unk_68(),
     );
     (result != 0) as u32
@@ -196,7 +196,7 @@ pub unsafe fn read_nand_stream_async_8022af70(this: u32, arg4: u32, arg5: u32, a
         this.wrapping_add(0xD8),
         arg4,
         arg5,
-        0x8023_A9C0,
+        0x8022_A9C0,
         this.wrapping_add(0x1C),
     );
     let ok = (result == 0) as u32;
@@ -297,7 +297,7 @@ pub unsafe fn write_nand_stream_async_8022b0a0(this: u32, arg4: u32, arg5: u32, 
         this.wrapping_add(0xD8),
         arg4,
         arg5,
-        0x8023_A9C0,
+        0x8022_A9C0,
         this.wrapping_add(0x1C),
     );
     if result == 0 {
@@ -997,7 +997,7 @@ pub unsafe fn clear_if_nonnull_8025f270(this: usize) -> u32 {
 /// medium - the conversion, clamp, stride and table base are literal; the
 /// table's meaning (a row of five `u16`) is inferred from the copy shape.
 pub unsafe fn copy_table_80309028_row_80267800(scale: f32, destination: usize) {
-    write_table_row(0x8030_9028, 111, scale, destination);
+    write_table_row(0x802F_9028, 111, scale, destination);
 }
 
 /// Copies one ten-byte row of the `0x80309488` table, selected by `96 * f1`.
@@ -2416,7 +2416,7 @@ pub unsafe fn dispatch_port_event_8021b7c8(port: usize, event: u32, packet: u32)
             originator,
             3,
             dlci >> 1,
-            0x8022_E954,
+            0x8021_E954,
             port as u32,
         );
     };
@@ -3157,7 +3157,7 @@ pub unsafe fn validate_element_pairs_802426d0(this: u32, arg4: u32) -> u32 {
         0
     };
     let mut value = crate::platform::GuestLocal::at_frame(0x10, key);
-    let mut container = crate::platform::GuestLocal::at_frame(0x14, 0x8035_E140u32);
+    let mut container = crate::platform::GuestLocal::at_frame(0x14, 0x8034_E140u32);
     let node = platform::call2(
         0x8023_9CC0,
         value.as_mut_ptr() as u32,
@@ -3178,7 +3178,7 @@ pub unsafe fn validate_element_pairs_802426d0(this: u32, arg4: u32) -> u32 {
         } else {
             0
         };
-        let mut table = crate::platform::GuestLocal::at_frame(0x08, 0x8035_E140u32);
+        let mut table = crate::platform::GuestLocal::at_frame(0x08, 0x8034_E140u32);
         let mut value = crate::platform::GuestLocal::at_frame(0x0C, key);
         let node = platform::call2(
             0x8023_9CC0,
@@ -5782,7 +5782,7 @@ pub unsafe fn read_file_async_8022a280(
         source,
         size,
         used,
-        0x8023_9ED0,
+        0x8022_9ED0,
         callback_state,
     );
     let mixed = result.wrapping_neg() | result;

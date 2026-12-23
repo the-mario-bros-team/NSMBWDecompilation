@@ -1907,7 +1907,7 @@ pub unsafe fn free_object_800cc810(this: u32, deleting: i32) -> u32 {
 /// literal; the two `0x802DCA98` constants are copied without interpretation.
 pub unsafe fn destroy_object_800cc870(this: u32, deleting: i32) -> u32 {
     if this != 0 {
-        platform::call4(0x802D_CA98, this.wrapping_add(4), 0x8001_FBF0, 12, 4);
+        platform::call4(0x802D_CA98, this.wrapping_add(4), 0x8000_FBF0, 12, 4);
         if deleting > 0 {
             platform::call1(0x802B_9280, this);
         }
@@ -6440,7 +6440,7 @@ pub unsafe fn kill_enemy_with_smoke_or_spin_800a0b30(this: u32, arg4: u32, arg5:
 
     let sub = this.wrapping_add(0x394);
     let first = vcall0(sub, 0x28);
-    let second = vcall1(first, 0x14, 0x8036_8004);
+    let second = vcall1(first, 0x14, 0x8035_8004);
     if second != 0 && base_view.unk_49c() != 0 {
         return;
     }
@@ -7198,12 +7198,12 @@ pub unsafe fn init_koopa_jr_base_8009ad30(this: u32) -> u32 {
     platform::call1(0x8016_9CD0, this + 0x604);
     platform::call1(0x8016_8D10, this + 0x644);
     base_view.set_fanm(0x8030_3408);
-    base_view.set_unk_67c(0x8033_95D8);
+    base_view.set_unk_67c(0x8032_95D8);
     base_view.set_unk_680(0);
     base_view.set_unk_684(0);
     platform::call1(0x8016_A5E0, this + 0x688);
     base_view.set_unk_6a4_u32(0);
-    base_view.set_unk_67c(0x8033_9518);
+    base_view.set_unk_67c(0x8032_9518);
     base_view.set_unk_6a8(0);
     base_view.set_unk_6ac(0);
     base_view.set_tex_srt_name(0);
@@ -7211,17 +7211,17 @@ pub unsafe fn init_koopa_jr_base_8009ad30(this: u32) -> u32 {
     base_view.set_res_file_6b8(0);
     base_view.set_tex_srt_clip(0);
     platform::call1(0x8016_9CD0, this + 0x6C0);
-    base_view.set_unk_700(0x8033_95D8);
+    base_view.set_unk_700(0x8032_95D8);
     base_view.set_unk_704(0);
     base_view.set_unk_708(0);
     platform::call1(0x8016_A5E0, this + 0x70C);
     base_view.set_unk_728(0);
-    base_view.set_unk_700(0x8033_9578);
-    base_view.set_unk_72c(0x8033_95D8);
+    base_view.set_unk_700(0x8032_9578);
+    base_view.set_unk_72c(0x8032_95D8);
     base_view.set_unk_730(0);
     base_view.set_unk_734(0);
     platform::call1(0x8016_A5E0, this + 0x738);
-    base_view.set_unk_72c(0x8033_9518);
+    base_view.set_unk_72c(0x8032_9518);
     base_view.set_unk_754(0);
     base_view.set_player_no((0u32 as i32));
     base_view.set_partner(0);
@@ -7347,18 +7347,18 @@ pub unsafe fn construct_enemy_subclass_800a2d20(this: u32) -> u32 {
     platform::call1(0x8016_9CD0, this + 0x544);
     platform::call1(0x8016_8D10, this + 0x584);
     base_view.set_unk_584(0x8030_3408);
-    base_view.set_unk_5bc(0x8033_95D8);
+    base_view.set_unk_5bc(0x8032_95D8);
     base_view.set_unk_5c0(0);
     base_view.set_unk_5c4(0);
     platform::call1(0x8016_A5E0, this + 0x5C8);
     base_view.set_unk_5e4(0);
-    base_view.set_unk_5bc(0x8033_9518);
+    base_view.set_unk_5bc(0x8032_9518);
     base_view.set_unk_5e8(0);
-    base_view.set_unk_5ec(0x8033_95D8);
+    base_view.set_unk_5ec(0x8032_95D8);
     base_view.set_unk_5f0(0);
     base_view.set_unk_5f4(0);
     platform::call1(0x8016_A5E0, this + 0x5F8);
-    base_view.set_unk_5ec(0x8033_9548);
+    base_view.set_unk_5ec(0x8032_9548);
     base_view.set_unk_614(0);
     base_view.set_unk_618(0);
     platform::call1(0x8016_8D10, this + 0x61C);
@@ -7448,19 +7448,19 @@ pub unsafe fn init_boss_fields_800a88a0(this: u32) -> u32 {
     platform::call1(0x8016_9CD0, this + 0x604);
     platform::call1(0x8016_8D10, this + 0x644);
     base_view.set_unk_644(0x8030_3408);
-    base_view.set_unk_67c(0x8033_95D8);
+    base_view.set_unk_67c(0x8032_95D8);
     base_view.set_unk_680(0);
     base_view.set_unk_684(0);
     platform::call1(0x8016_A5E0, this + 0x688);
     base_view.set_unk_6a4(0);
-    base_view.set_unk_67c(0x8033_9518);
+    base_view.set_unk_67c(0x8032_9518);
     base_view.set_unk_6a8(0);
-    base_view.set_unk_6ac(0x8033_95D8);
+    base_view.set_unk_6ac(0x8032_95D8);
     base_view.set_unk_6b0(0);
     base_view.set_unk_6b4(0);
     platform::call1(0x8016_A5E0, this + 0x6B8);
     base_view.set_unk_6d4(0);
-    base_view.set_unk_6ac(0x8033_9548);
+    base_view.set_unk_6ac(0x8032_9548);
     platform::call1(0x8016_9CD0, this + 0x6D8);
     platform::call1(0x8016_8D10, this + 0x718);
     base_view.set_unk_718(0x8030_3408);
@@ -7476,7 +7476,7 @@ pub unsafe fn init_boss_fields_800a88a0(this: u32) -> u32 {
     base_view.set_unk_794(1);
     platform::call1(0x8008_C200, this + 0x79C);
     platform::call1(0x802D_7AA0, this + 0x850);
-    base_view.set_unk_850(0x8033_9958);
+    base_view.set_unk_850(0x8032_9958);
     base_view.set_unk_964(0);
     base_view.set_unk_968(0);
     base_view.set_unk_96c(0);
@@ -7484,7 +7484,7 @@ pub unsafe fn init_boss_fields_800a88a0(this: u32) -> u32 {
     base_view.set_unk_970(0);
     base_view.set_unk_974(0);
     platform::call1(0x802D_7AA0, this + 0x978);
-    base_view.set_unk_978(0x8033_9958);
+    base_view.set_unk_978(0x8032_9958);
     base_view.set_unk_a8c(0);
     base_view.set_unk_a90(0);
     base_view.set_unk_a94(0);
@@ -7928,7 +7928,7 @@ pub unsafe fn update_released_carried_enemy_8009ee30(this: u32) {
     }
     let selector = d_enemy_carry.unk_130() as u32;
     d_enemy_carry.set_unk_348(selector as u8);
-    let half = platform::read_u16((0x8043_C1A4 + selector * 2) as usize) as i16;
+    let half = platform::read_u16((0x8042_C1A4 + selector * 2) as usize) as i16;
     d_enemy_carry.set_unk_102(half as u16);
     if platform::call1(0x8009_63B0, this) != 0 {
         platform::call2(0x8009_EC30, this, player);
@@ -7936,7 +7936,7 @@ pub unsafe fn update_released_carried_enemy_8009ee30(this: u32) {
     }
     let selected = d_enemy_carry.unk_348() as u32;
     if d_enemy_carry.unk_274() & (0x15u32 << selected) == 0 {
-        let delta = (platform::read_u8((0x8043_C1A0 + selected) as usize) as i8) as f32;
+        let delta = (platform::read_u8((0x8042_C1A0 + selected) as usize) as i8) as f32;
         let scale = platform::read_f32(crate::boot::entry::SDA2_BASE - 0x6DC0);
         let current = d_enemy_carry.unk_ac();
         d_enemy_carry.set_unk_ac(current + scale * delta);
@@ -8071,7 +8071,7 @@ pub unsafe fn apply_light_maps_to_model_800b43d0(this: u32, arg4: u32) {
     );
 
     let mut iterator = platform::GuestLocal::at_frame(0x10, handle);
-    let marker = 0x8030_8FF0u32;
+    let marker = 0x802F_8FF0u32;
     let mut index = 0u32;
     loop {
         let count = platform::call1(
