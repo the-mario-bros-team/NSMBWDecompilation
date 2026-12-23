@@ -8,6 +8,7 @@
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
+use crate::game::layouts::{DaEnCoinWater};
 
 
 /// Allocating constructor of the `0xAE0`-byte actor in this block.
@@ -155,20 +156,20 @@ pub unsafe fn fn_80a46100(this: usize, side: i32) {
         reverse = true;
     }
     if reverse {
-        let value = (platform::read_u16(this + 0xAD0) as i16).wrapping_sub(0x10);
-        platform::write_u16(this + 0xAD0, value as u16);
+        let value = (DaEnCoinWater::at(this).unk_ad0()).wrapping_sub(0x10);
+        DaEnCoinWater::at(this).set_unk_ad0((value as u16) as i16);
         if value > 0 {
             return;
         }
-        platform::write_u16(this + 0xAD0, 0);
+        DaEnCoinWater::at(this).set_unk_ad0(0);
         return;
     }
-    let value = (platform::read_u16(this + 0xAD0) as i16).wrapping_add(0x10);
-    platform::write_u16(this + 0xAD0, value as u16);
+    let value = (DaEnCoinWater::at(this).unk_ad0()).wrapping_add(0x10);
+    DaEnCoinWater::at(this).set_unk_ad0((value as u16) as i16);
     if value < 0x100 {
         return;
     }
-    platform::write_u16(this + 0xAD0, 0x100);
+    DaEnCoinWater::at(this).set_unk_ad0(0x100);
 }
 
 /// Integrates the tilt ramp into the actor's pitch and flips the `+0xAD2`
@@ -194,20 +195,20 @@ pub unsafe fn fn_80a46100(this: usize, side: i32) {
 /// # Confidence
 /// high - the direction test, the add/subtract and the two flips are literal.
 pub unsafe fn fn_80a46180(this: usize) {
-    fn_80a46100(this, platform::read_u8(this + 0xAD2) as i32);
-    if platform::read_u8(this + 0xAD2) == 0 {
+    fn_80a46100(this, DaEnCoinWater::at(this).unk_ad2() as i32);
+    if DaEnCoinWater::at(this).unk_ad2() == 0 {
         let value = (DBaseActor::at(this).angle().z())
-            .wrapping_add(platform::read_u16(this + 0xAD0) as i16);
+            .wrapping_add(DaEnCoinWater::at(this).unk_ad0());
         DBaseActor::at(this).angle().set_z((value as u16) as i16);
-        if platform::read_u16(this + 0xAD0) == 0 {
-            platform::write_u8(this + 0xAD2, 1);
+        if DaEnCoinWater::at(this).unk_ad0() as u16 == 0 {
+            DaEnCoinWater::at(this).set_unk_ad2(1);
         }
     } else {
         let value = (DBaseActor::at(this).angle().z())
-            .wrapping_sub(platform::read_u16(this + 0xAD0) as i16);
+            .wrapping_sub(DaEnCoinWater::at(this).unk_ad0());
         DBaseActor::at(this).angle().set_z((value as u16) as i16);
-        if platform::read_u16(this + 0xAD0) == 0 {
-            platform::write_u8(this + 0xAD2, 0);
+        if DaEnCoinWater::at(this).unk_ad0() as u16 == 0 {
+            DaEnCoinWater::at(this).set_unk_ad2(0);
         }
     }
 }
@@ -327,9 +328,9 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
     let x = DBaseActor::at(this).pos().x();
     let y = DBaseActor::at(this).pos().y();
     let z = DBaseActor::at(this).pos().z();
-    write_f32(this + 0x6E8, x);
-    write_f32(this + 0x6EC, y);
-    write_f32(this + 0x6F0, z);
+    DaEnCoinWater::at(this).set_unk_6e8(x);
+    DaEnCoinWater::at(this).set_unk_6ec(y);
+    DaEnCoinWater::at(this).set_unk_6f0(z);
 
     let hit = call4(
         W130_FN_80077810,
@@ -370,11 +371,11 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
         0,
         0,
     );
-    platform::write_u32(this + 0x600, 5);
+    DaEnCoinWater::at(this).set_unk_600(5);
 
     // 0x80A45EC4: rebind the grid handle; `-100` is the null sentinel.
-    let current = platform::read_u32(this + 0xAC4);
-    platform::write_u8(this + 0x612, scene);
+    let current = DaEnCoinWater::at(this).unk_ac4();
+    DaEnCoinWater::at(this).set_unk_612(scene);
     let wanted = platform::read_u32(W130_PTR_80429DD0);
     if wanted != current {
         if current != 0 {
@@ -382,7 +383,7 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
             call3(
                 W130_FN_80161800,
                 current.wrapping_add(100),
-                (this + 0xAC4) as u32,
+                (this + DaEnCoinWater::OFFSET_UNK_AC4) as u32,
                 arg,
             );
         }
@@ -391,15 +392,15 @@ pub unsafe fn fn_80a45db0(this: usize) -> i32 {
             call3(
                 W130_FN_80161750,
                 wanted.wrapping_add(100),
-                (this + 0xAC4) as u32,
+                (this + DaEnCoinWater::OFFSET_UNK_AC4) as u32,
                 arg,
             );
         }
     }
 
-    let handle = call2(W130_FN_80078520, platform::read_u32(this + 0xAC4), 0);
+    let handle = call2(W130_FN_80078520, DaEnCoinWater::at(this).unk_ac4(), 0);
     call2(W130_FN_80014820, handle, (this + 0x698) as u32);
-    platform::write_u16(this + 0x6A0, 0x1E);
+    DaEnCoinWater::at(this).set_unk_6a0(0x1E);
     call4_f64_f64_f64(
         W130_FN_800146B0,
         (DBaseActor::at(this).pos().x() - radius) as f64,
@@ -450,36 +451,36 @@ pub unsafe fn fn_80a46200(this: usize) {
     let manager = platform::read_u32(DAT_80429D40);
 
     if platform::read_u32(manager as usize + 0x2C) == 0
-        && platform::read_u32(this + 0xAD4) != 0
+        && DaEnCoinWater::at(this).unk_ad4() != 0
     {
-        platform::write_u32(this + 0xAD8, platform::read_u32(this + 0xAD4));
-        platform::write_u16(this + 0xACE, 0);
-        platform::write_u16(this + 0xACC, 0);
+        platform::write_u32(this + DaEnCoinWater::OFFSET_UNK_AD8, DaEnCoinWater::at(this).unk_ad4());
+        DaEnCoinWater::at(this).set_unk_ace(0);
+        DaEnCoinWater::at(this).set_unk_acc(0);
     }
 
     let mut disp = read_f32(crate::platform::rel(W142_TABLE_80B2C7A0) + 0x18);
-    if platform::read_u32(this + 0xAD8) != 0 {
-        let target = platform::read_u32(this + 0xAD8) as i32;
-        let offset = read_i16(this + 0xACE);
+    if DaEnCoinWater::at(this).unk_ad8() as u32 != 0 {
+        let target = DaEnCoinWater::at(this).unk_ad8();
+        let offset = DaEnCoinWater::at(this).unk_ace();
         let offset = if target < 0 {
             offset.wrapping_sub(0x400)
         } else {
             offset.wrapping_add(0x400)
         };
-        platform::write_u16(this + 0xACE, offset as u16);
+        DaEnCoinWater::at(this).set_unk_ace((offset as u16) as i16);
 
-        let counter = platform::read_u16(this + 0xACC).wrapping_add(0x400);
-        platform::write_u16(this + 0xACC, counter);
+        let counter = DaEnCoinWater::at(this).unk_acc().wrapping_add(0x400);
+        DaEnCoinWater::at(this).set_unk_acc(counter);
         if counter >= 0x8000 {
-            platform::write_u16(this + 0xACC, 0);
-            platform::write_u32(this + 0xAD8, 0);
-            platform::write_u16(this + 0xACE, 0);
+            DaEnCoinWater::at(this).set_unk_acc(0);
+            DaEnCoinWater::at(this).set_unk_ad8(0);
+            DaEnCoinWater::at(this).set_unk_ace(0);
         }
-        let theta = w142_qr3_u16(this + 0xACE) * read_f32(crate::platform::rel(W142_TABLE_80B2C7A0) + 0x1C);
+        let theta = w142_qr3_u16(this + DaEnCoinWater::OFFSET_UNK_ACE) * read_f32(crate::platform::rel(W142_TABLE_80B2C7A0) + 0x1C);
         disp = read_f32(crate::platform::rel(W142_TABLE_80B2C7A0) + 0x20) * w141_sin16(theta);
     }
 
-    write_f32(this + DBaseActor::OFFSET_POS + 4, disp + (meas + read_f32(this + 0x61C)));
+    write_f32(this + DBaseActor::OFFSET_POS + 4, disp + (meas + DaEnCoinWater::at(this).unk_61c()));
     crate::platform::in_frame(crate::platform::rel(0x80A4_6180u32), || fn_80a46180(this));
-    platform::write_u32(this + 0xAD4, platform::read_u32(manager as usize + 0x2C));
+    platform::write_u32(this + DaEnCoinWater::OFFSET_UNK_AD4, platform::read_u32(manager as usize + 0x2C));
 }
