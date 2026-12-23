@@ -672,7 +672,7 @@ pub unsafe fn fn_80a78350(this: usize) {
 
     let frame = call1_ret_f32(FN_80168080, (this + 0x584) as u32);
     let variant = crate::game::layouts::DaEnHnswich::at(this as usize).unk_88c();
-    if frame < read_f32(crate::platform::rel(W146_F32_80B2DD0C) + variant as usize * 4) {
+    if !(frame >= read_f32(crate::platform::rel(W146_F32_80B2DD0C) + variant as usize * 4)) {
         return;
     }
 
@@ -1624,8 +1624,8 @@ pub unsafe fn fn_80a77c30(this: usize) -> i32 {
     } else {
         let level = crate::game::layouts::DaEnHnswich::at(this as usize).unk_5ac();
         call2_f64(W130_FN_80168FE0, level as f64, (this + 0x584) as u32);
-        call2(W130_FN_80167B80, (this + 0x5BC) as u32, 0);
-        call3_f64(W130_FN_80167B20, level as f64, (this + 0x5BC) as u32, 0);
+        let frames = call2_ret_f32(W130_FN_80167B80, (this + 0x5BC) as u32, 0);
+        call3_f64(W130_FN_80167B20, frames as f64, (this + 0x5BC) as u32, 0);
     }
     call1(crate::platform::rel(W130_FN_80A77BB0), this as u32);
     w130_state_call(this, crate::platform::rel(W130_TOKEN_80B72F28));
