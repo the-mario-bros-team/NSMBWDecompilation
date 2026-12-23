@@ -1,0 +1,85 @@
+{
+  "name": "slipPenguinIce_c",
+  "base": null,
+  "size": 2276,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "nw4r::g3d::ResFile",
+      "name": "res_file",
+      "note": "dRes_c::getRes(\"ice\", g3d/ice.brres)"
+    },
+    {
+      "offset": 4,
+      "size": 64,
+      "type": "m3d::mdl_c",
+      "name": "model",
+      "note": "m3d::mdl_c::create"
+    },
+    {
+      "offset": 68,
+      "size": 4,
+      "type": "u32",
+      "name": "anm_tex_srt_res",
+      "note": "ResFile::GetResAnmTexSrt result"
+    },
+    {
+      "offset": 72,
+      "size": 44,
+      "type": "m3d::anmTexSrt_c",
+      "name": "anm_tex_srt"
+    },
+    {
+      "offset": 116,
+      "size": 2124,
+      "type": "dIceEfMaker_c",
+      "name": "ice_ef_maker",
+      "note": "dIceEfMaker_c::init at 80AFFBF0"
+    },
+    {
+      "offset": 2240,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "pos"
+    },
+    {
+      "offset": 2252,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "scale",
+      "note": "passed to scnLeaf_c::setScale"
+    },
+    {
+      "offset": 2264,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_x"
+    },
+    {
+      "offset": 2268,
+      "size": 4,
+      "type": "f32",
+      "name": "offset_y"
+    },
+    {
+      "offset": 2272,
+      "size": 2,
+      "type": "u16",
+      "name": "phase_timer"
+    },
+    {
+      "offset": 2274,
+      "size": 1,
+      "type": "u8",
+      "name": "visible"
+    },
+    {
+      "offset": 2275,
+      "size": 1,
+      "type": "u8",
+      "name": "phase"
+    }
+  ]
+}
