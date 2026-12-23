@@ -15,6 +15,6 @@
     {"offset":3464,"size":4,"type":"u32","name":"unk_d88"},
     {"offset":3468,"size":4,"type":"u32","name":"unk_d8c"},
     {"offset":3476,"size":4,"type":"i32","name":"unk_d94"},
-    {"offset":3480,"size":4,"type":"u32","name":"unk_d98"}
+    {"offset":3480,"size":4,"type":"u32","name":"effect","note":"passed to EGG::Effect::__ct"}
   ]
 }
