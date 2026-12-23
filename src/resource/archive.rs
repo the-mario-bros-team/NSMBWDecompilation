@@ -641,6 +641,7 @@
 //! the decoder source/length arguments, which the Ghidra export does not show;
 //! every other body is complete.
 
+use crate::game::layouts::{ArcUnk80269270, ArcUnk80275630, ArcUnk802b3b00, ArcUnk802b5110, ArcUnk802b92e0, ArcUnk802b9680, ArcUnk802b9710, ArcUnk802b9b00, ArcUnk802b9e20, ArcUnk802bd290, ArcUnk802be210, ArcUnk802c3270, ArcUnk802c3980, ArcUnk802c50b0, ArcUnk802c5760, ArcUnk802c6170, ArcUnk802c66f0, ArcUnk802c6c70, ArcUnk802c8620, ArcUnk802c8d10, ArcUnk802c9810, ArcUnk802ca8e0, ArcUnk802cbd90, ArcUnk802ccab0, ArcUnk802ccfc0, ArcUnk802ce7a0, ArcUnk802cf760, ArcUnk802d01b0, ArcUnkCallDrawSlotF32x2D222, ArcUnkCallDrawSlotF32x4D222, ArcUnkCallDrawSlotU32F245, ArcUnkDrainRecordList102, ArcUnkReleaseStream102, ArcUnkReleaseVirtualF, ArcUnkStoreVoiceWord102, ArcUnkVcallCountA, ArcUnkVcallF32PairA, EGGAllocator, EGGAssertHeap, EGGAsyncDisplay, EGGBoundBox2f, EGGColorFader, EGGControllerRumbleMgr, EGGControllerRumbleUnit, EGGCoreController, EGGCoreControllerMgr, EGGCoreStatus, EGGCpuTexture, EGGDisplay, EGGDrawPathBase, EGGDrawPathDOF, EGGDrawPathShadowVolume, EGGDvdFile, EGGExpHeap, EGGFog, EGGFogManager, EGGFrmHeap, EGGFrustum, EGGGfxEngineConfiguration, EGGGraphicsFifo, EGGHeap, EGGIScnProc, EGGLightManager, EGGLightObject, EGGLightTexture, EGGLightTextureManager, EGGLookAtCamera, EGGMatrix34f, EGGModelEx, EGGOrthoData, EGGPerspectiveData, EGGPostEffectBase, EGGPostEffectBlur, EGGPostEffectMask, EGGPostEffectMaskDOF, EGGStreamDecompLZ, EGGStreamDecompSZS, EGGTBufferEGGCoreController, EGGUnitHeap, EGGViewport, Nw4rLytAlphaCompare, Nw4rLytAnimResource, Nw4rLytAnimTransform, Nw4rLytAnimTransformBasic, Nw4rLytArcResourceAccessor, Nw4rLytBlendMode, Nw4rLytBounding, Nw4rLytDetailAnimPaneTree, Nw4rLytDetailTexCoordAry, Nw4rLytDrawInfo, Nw4rLytIndirectStage, Nw4rLytMaterial, Nw4rLytResTexMap, Nw4rLytResourceAccessor, Nw4rLytTexMap, Nw4rMathVEC2, Nw4rSndDetailAxManager, Nw4rSndDetailAxVoice, Nw4rSndDetailAxVoiceManager, Nw4rSndDetailAxVoiceParamBlock, Nw4rSndDetailAxfxImpl, Nw4rSndDetailBank, Nw4rSndDetailBankFileReader, Nw4rSndDetailBasicPlayer, Nw4rSndDetailBasicSound, Nw4rSndDetailChannel, Nw4rSndDetailChannelManager, Nw4rSndDetailEnvGenerator, Nw4rSndDetailExternalSoundPlayer, Nw4rSndDetailFrameHeap, Nw4rSndDetailLfo, Nw4rSndDetailLfoParam, Nw4rSndDetailMmlSeqTrack, Nw4rSndDetailPlayerHeap, Nw4rSndDetailPlayerParamSet, Nw4rSndDvdSoundArchive, Nw4rSndFxChorus, Nw4rSndFxChorusDpl2, Nw4rSndFxDelay, Nw4rSndFxDelayDpl2, Nw4rSndFxReverbHi, Nw4rSndFxReverbHiDpl2, Nw4rSndFxReverbStd, Nw4rSndFxReverbStdDpl2, Nw4rSndMemorySoundArchive, Nw4rSndNandSoundArchive, Nw4rUtLinkListNw4rLytAnimationLink0};
 use crate::engine::startup::SDA_BASE;
 use crate::platform;
 use crate::resource::bres;
@@ -940,6 +941,7 @@ const SOUND_BUFFER_FLUSH_B: usize = 0x8026_8EC0;
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f2d0` at `0x8026F2D0` (368 bytes)
+/// - Symbol: `nw4r::snd::detail::MmlParser::ReadArg( const unsigned char**, nw4r::snd::detail::SeqPlayer*, nw4r::snd::detail::SeqTrack*, nw4r::snd::detail::MmlParser::SeqArgType ) const`
 /// - Evidence: `work/ghidra/main-gb/export/8026f2d0_FUN_8026f2d0.c`
 /// - `// observed:` at `0x80270D20`-style call sites the same file is read
 ///   through a cursor word; `*param_2` is advanced in place.
@@ -1066,6 +1068,7 @@ pub unsafe fn fn_8026f2d0(
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f770` at `0x8026F770` (444 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::Open( const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f770_FUN_8026f770.c`
 ///
 /// # Arguments
@@ -1189,6 +1192,7 @@ pub unsafe fn fn_8026f770(reader: usize, path: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f930` at `0x8026F930` (76 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::Close( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f930_FUN_8026f930.c`
 ///
 /// # Arguments
@@ -1224,6 +1228,7 @@ pub unsafe fn fn_8026f930(reader: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026fc50` at `0x8026FC50` (176 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::LoadHeader( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026fc50_FUN_8026fc50.c`
 ///
 /// # Arguments
@@ -1274,6 +1279,7 @@ pub unsafe fn fn_8026fc50(reader: usize, dst: u32, available: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026fdb0` at `0x8026FDB0` (132 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::NandFileStream::Read( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026fdb0_FUN_8026fdb0.c`
 ///
 /// # Arguments
@@ -1326,6 +1332,7 @@ pub unsafe fn fn_8026fdb0(reader: usize, dst: u32, len: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8019fe70` at `0x8019FE70` (8 bytes)
+/// - Symbol: `ARCGetStartOffset`
 /// - Evidence: `work/ghidra/main-gb/export/8019fe70_FUN_8019fe70.c`
 /// - observed: `return *(undefined4 *)(param_1 + 4);`
 ///
@@ -1352,6 +1359,7 @@ pub unsafe fn arc_file_info_offset(info: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8019fe80` at `0x8019FE80` (8 bytes)
+/// - Symbol: `ARCGetLength`
 /// - Evidence: `work/ghidra/main-gb/export/8019fe80_FUN_8019fe80.c`
 /// - observed: `return *(undefined4 *)(param_1 + 8);`
 ///
@@ -1379,6 +1387,7 @@ pub unsafe fn arc_file_info_size(info: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8019fe90` at `0x8019FE90` (8 bytes)
+/// - Symbol: `ARCClose`
 /// - Evidence: `work/ghidra/main-gb/export/8019fe90_FUN_8019fe90.c`
 /// - observed: `undefined4 FUN_8019fe90(void) { return 1; }`
 ///
@@ -1411,6 +1420,7 @@ pub unsafe fn arc_close_file_stub() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7830` at `0x802B7830` (56 bytes)
+/// - Symbol: `EGG::Archive::countFile( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7830_FUN_802b7830.c`
 /// - observed: `local_8[0] = 0; FUN_802b7a40(param_1,&LAB_802b7810,local_8);
 ///   return local_8[0];`
@@ -1454,6 +1464,7 @@ pub unsafe fn arc_count_files(archive: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b78a0` at `0x802B78A0` (72 bytes)
+/// - Symbol: `EGG::Archive::getFileArray( unsigned char**, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b78a0_FUN_802b78a0.c`
 /// - observed: `local_18 = 0; local_14 = param_2; local_10 = param_3;
 ///   FUN_802b7a40(param_1,&LAB_802b7870,&local_14); return local_18;`
@@ -1503,6 +1514,7 @@ pub unsafe fn arc_get_file_array(archive: usize, files: usize, capacity: u32) ->
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7ac0` at `0x802B7AC0` (64 bytes)
+/// - Symbol: `EGG::DvdFile::initialize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7ac0_FUN_802b7ac0.c`
 /// - observed: `if (*(char *)(unaff_r13 + -0x4880) == '\0') {
 ///   FUN_80228dd0(&DAT_80423870,200); *(r13 + -0x4880) = 1; }`
@@ -1531,6 +1543,7 @@ pub unsafe fn arc_object_list_init() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7b00` at `0x802B7B00` (68 bytes)
+/// - Symbol: `EGG::DvdFile::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7b00_FUN_802b7b00.c`
 /// - observed: `*(undefined1 *)(param_1 + 1) = 0; *param_1 = &DAT_8034fbe0;
 ///   FUN_802b7bc0();`
@@ -1553,8 +1566,8 @@ pub unsafe fn arc_object_list_init() {
 /// # Confidence
 /// high - stores are explicit; only the hidden constructor argument is inferred.
 pub unsafe fn arc_object_construct(this: usize) -> usize {
-    platform::write_u8(this + ARC_OBJECT_OPEN, 0);
-    platform::write_u32(this, ARC_OBJECT_VTABLE as u32);
+    EGGDvdFile::at(this).set_unk_4(0);
+    EGGDvdFile::at(this).set_unk_0(ARC_OBJECT_VTABLE as u32);
     arc_object_reset(this);
     this
 }
@@ -1567,6 +1580,7 @@ pub unsafe fn arc_object_construct(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7b50` at `0x802B7B50` (104 bytes)
+/// - Symbol: `EGG::DvdFile::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7b50_FUN_802b7b50.c`
 /// - observed: `*param_1 = &DAT_8034fbe0; (*(code *)PTR_FUN_8034fbf0)();
 ///   if (0 < param_2) FUN_802b9280(param_1);`
@@ -1592,7 +1606,7 @@ pub unsafe fn arc_object_construct(this: usize) -> usize {
 /// argument is inferred and the slot's body is not exported.
 pub unsafe fn arc_object_destroy(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, ARC_OBJECT_VTABLE as u32);
+        EGGDvdFile::at(this).set_unk_0(ARC_OBJECT_VTABLE as u32);
         let base_dtor = platform::read_u32(ARC_OBJECT_BASE_DTOR) as usize;
         platform::call1(base_dtor, this as u32);
         if deleting > 0 {
@@ -1610,6 +1624,7 @@ pub unsafe fn arc_object_destroy(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7bc0` at `0x802B7BC0` (104 bytes)
+/// - Symbol: `EGG::DvdFile::initiate( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7bc0_FUN_802b7bc0.c`
 /// - observed: `*(int *)(param_1 + 0x78) = param_1; FUN_801b2e20(+8);
 ///   FUN_801b2e20(+0x20); FUN_801b2390(+0xa0,+0xc0,1);
@@ -1629,7 +1644,7 @@ pub unsafe fn arc_object_destroy(this: usize, deleting: i32) -> usize {
 /// high - every store and call is explicit; the OS helper identities come from
 /// their call shapes.
 pub unsafe fn arc_object_reset(this: usize) {
-    platform::write_u32(this + ARC_OBJECT_SELF, this as u32);
+    EGGDvdFile::at(this).set_unk_78(this as u32);
     platform::call1(OS_MUTEX_INIT, (this + ARC_OBJECT_MUTEX_A) as u32);
     platform::call1(OS_MUTEX_INIT, (this + ARC_OBJECT_MUTEX_B) as u32);
     platform::call3(
@@ -1644,8 +1659,8 @@ pub unsafe fn arc_object_reset(this: usize) {
         (this + ARC_OBJECT_COND_A_VALUE) as u32,
         1,
     );
-    platform::write_u32(this + ARC_OBJECT_WAIT_WORD, 0);
-    platform::write_u32(this + ARC_OBJECT_COUNTER, 0);
+    EGGDvdFile::at(this).set_unk_c4(0);
+    EGGDvdFile::at(this).set_unk_38(0);
 }
 
 /// Opens a disc entry into an archive object and publishes it in the global
@@ -1658,6 +1673,7 @@ pub unsafe fn arc_object_reset(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7c30` at `0x802B7C30` (120 bytes)
+/// - Symbol: `EGG::DvdFile::open( long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7c30_FUN_802b7c30.c`
 /// - observed: `if ((flag == 0) && (param_2 != -1)) { uVar1 =
 ///   FUN_801ca990(param_2,this+0x3c); flag = (-uVar1 | uVar1) >> 31;
@@ -1682,20 +1698,20 @@ pub unsafe fn arc_object_reset(this: usize) {
 /// # Confidence
 /// high - both guards, the boolean conversion and both calls are explicit.
 pub unsafe fn arc_object_open(this: usize, entry: u32) -> u8 {
-    if platform::read_u8(this + ARC_OBJECT_OPEN) == 0 && entry != 0xFFFF_FFFF {
+    if EGGDvdFile::at(this).unk_4() == 0 && entry != 0xFFFF_FFFF {
         let opened = platform::call2(
             DVD_FAST_OPEN,
             entry,
             (this + ARC_OBJECT_FILE) as u32,
         );
         let is_open = opened != 0;
-        platform::write_u8(this + ARC_OBJECT_OPEN, is_open as u8);
+        EGGDvdFile::at(this).set_unk_4(is_open as u8);
         if is_open {
             platform::call2(UT_LIST_APPEND, G_ARCHIVE_OBJECT_LIST as u32, this as u32);
             platform::call1(DVD_PATH_PROBE, (this + ARC_OBJECT_FILE) as u32);
         }
     }
-    platform::read_u8(this + ARC_OBJECT_OPEN)
+    EGGDvdFile::at(this).unk_4()
 }
 
 /// Closes the disc entry held by an archive object and removes it from the
@@ -1706,6 +1722,7 @@ pub unsafe fn arc_object_open(this: usize, entry: u32) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7d10` at `0x802B7D10` (92 bytes)
+/// - Symbol: `EGG::DvdFile::close( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7d10_FUN_802b7d10.c`
 /// - observed: `if ((flag != '\0') && (iVar1 = FUN_801caa00(this+0x3c),
 ///   iVar1 != 0)) { flag = 0; FUN_80228f80(&DAT_80423870,this); }`
@@ -1724,10 +1741,10 @@ pub unsafe fn arc_object_open(this: usize, entry: u32) -> u8 {
 /// # Confidence
 /// high - guard, close call and list removal are explicit.
 pub unsafe fn arc_object_close(this: usize) {
-    if platform::read_u8(this + ARC_OBJECT_OPEN) != 0 {
+    if EGGDvdFile::at(this).unk_4() != 0 {
         let closed = platform::call1(DVD_CLOSE, (this + ARC_OBJECT_FILE) as u32);
         if closed != 0 {
-            platform::write_u8(this + ARC_OBJECT_OPEN, 0);
+            EGGDvdFile::at(this).set_unk_4(0);
             platform::call2(UT_LIST_REMOVE, G_ARCHIVE_OBJECT_LIST as u32, this as u32);
         }
     }
@@ -1744,6 +1761,7 @@ pub unsafe fn arc_object_close(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7e50` at `0x802B7E50` (84 bytes)
+/// - Symbol: `EGG::DvdFile::sync( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7e50_FUN_802b7e50.c`
 /// - observed: `FUN_801b2e60(+8); FUN_801b24c0(+0xa0,local_18,1); +0xc4 = 0;
 ///   FUN_801b2f40(+8); return local_18[0];`
@@ -1774,7 +1792,7 @@ pub unsafe fn arc_object_wait(this: usize) -> u32 {
         value.as_mut_ptr() as u32,
         1,
     );
-    platform::write_u32(this + ARC_OBJECT_WAIT_WORD, 0);
+    EGGDvdFile::at(this).set_unk_c4(0);
     platform::call1(OS_MUTEX_UNLOCK, (this + ARC_OBJECT_MUTEX_A) as u32);
     *value
 }
@@ -1792,6 +1810,7 @@ pub unsafe fn arc_object_wait(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f440` at `0x8026F440` (60 bytes)
+/// - Symbol: `nw4r::snd::detail::MmlParser::ParseAllocTrack( const void*, unsigned long, unsigned long* )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f440_FUN_8026f440.c`
 /// - observed: `if (*(char *)(param_2 + param_1) != -2) { *param_3 = 1;
 ///   return param_2; } *param_3 = *(ushort *)(param_2 + param_1 + 1);
@@ -1833,6 +1852,7 @@ pub unsafe fn fn_8026f440(base: usize, cursor: u32, length_out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f480` at `0x8026F480` (60 bytes)
+/// - Symbol: `nw4r::snd::detail::MmlSeqTrack::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f480_FUN_8026f480.c`
 /// - observed: `FUN_80272d90(); *param_1 = &DAT_8034eee0; return param_1;`
 ///
@@ -1853,7 +1873,7 @@ pub unsafe fn fn_8026f440(base: usize, cursor: u32, length_out: usize) -> u32 {
 /// is inferred from the callee's signature.
 pub unsafe fn fn_8026f480(this: usize) -> usize {
     platform::call1(SOUND_CTOR_BASE_A, this as u32);
-    platform::write_u32(this, SOUND_VTABLE_A as u32);
+    Nw4rSndDetailMmlSeqTrack::at(this).set_unk_0(SOUND_VTABLE_A as u32);
     this
 }
 
@@ -1919,6 +1939,7 @@ pub unsafe fn fn_8026f4e0(this: usize, delete_flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f620` at `0x8026F620` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::MmlSeqTrackAllocator::Create( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f620_FUN_8026f620.c`
 /// - observed: `FUN_8026d860(param_1 + 8,param_2,param_3,0xd0);`
 ///
@@ -1948,6 +1969,7 @@ pub unsafe fn fn_8026f620(this: usize, src: u32, len: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f690` at `0x8026F690` (76 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f690_FUN_8026f690.c`
 /// - observed: `FUN_80275640(); *param_1 = &DAT_8034ef68;
 ///   FUN_80275d40(param_1 + 0x42); *(undefined1 *)(param_1 + 0x76) = 0;`
@@ -1972,9 +1994,9 @@ pub unsafe fn fn_8026f620(this: usize, src: u32, len: u32) {
 /// inferred.
 pub unsafe fn fn_8026f690(this: usize) -> usize {
     platform::call1(SOUND_CTOR_BASE_B, this as u32);
-    platform::write_u32(this, SOUND_VTABLE_B as u32);
+    Nw4rSndNandSoundArchive::at(this).set_unk_0(SOUND_VTABLE_B as u32);
     platform::call1(SOUND_BLOCK_INIT, (this + ARCHIVE_BLOCK) as u32);
-    platform::write_u8(this + ARCHIVE_OPEN, 0);
+    Nw4rSndNandSoundArchive::at(this).set_unk_1d8(0);
     this
 }
 
@@ -1985,6 +2007,7 @@ pub unsafe fn fn_8026f690(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f6e0` at `0x8026F6E0` (140 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f6e0_FUN_8026f6e0.c`
 /// - observed: `*param_1 = &DAT_8034ef68; if (+0x1d8 != 0) {
 ///   FUN_801d9850(+0x14c); +0x1d8 = 0; } FUN_802756e0(param_1);
@@ -2008,10 +2031,10 @@ pub unsafe fn fn_8026f690(this: usize) -> usize {
 /// high - every branch and call is explicit.
 pub unsafe fn fn_8026f6e0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, SOUND_VTABLE_B as u32);
-        if platform::read_u8(this + ARCHIVE_OPEN) != 0 {
+        Nw4rSndNandSoundArchive::at(this).set_unk_0(SOUND_VTABLE_B as u32);
+        if Nw4rSndNandSoundArchive::at(this).unk_1d8() != 0 {
             platform::call1(FILE_CLOSE, (this + ARCHIVE_FILE) as u32);
-            platform::write_u8(this + ARCHIVE_OPEN, 0);
+            Nw4rSndNandSoundArchive::at(this).set_unk_1d8(0);
         }
         platform::call1(PATH_RESET, this as u32);
         platform::call2(SOUND_BLOCK_RELEASE, this as u32, 0);
@@ -2030,6 +2053,7 @@ pub unsafe fn fn_8026f6e0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026fb20` at `0x8026FB20` (88 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::NandFileStream::__dt( void )`
 /// - Extent: `0x8026FB20..0x8026FB78` (88 bytes), closing `blr` at `0x8026FB74`.
 /// - Evidence: `work/ghidra/main-gb/export/8026fb20_FUN_8026fb20.c`
 /// - observed: `if ((param_1 != 0) && (FUN_8022aad0(param_1,0), 0 < param_2)) {
@@ -2069,6 +2093,7 @@ pub unsafe fn fn_8026fb20(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026fb90` at `0x8026FB90` (188 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::LoadFileHeader( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026fb90_FUN_8026fb90.c`
 /// - observed: `if (*(char *)(r13 - 0x495c) == '\0') { *(u32 *)(r13 - 0x4960) =
 ///   0x40; flag = 1; } seek(reader+0x14c,0,0); if (==0) { read(...0x40...);
@@ -2128,6 +2153,7 @@ pub unsafe fn fn_8026fb90(reader: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026fd00` at `0x8026FD00` (176 bytes)
+/// - Symbol: `nw4r::snd::NandSoundArchive::LoadLabelStringData( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026fd00_FUN_8026fd00.c`
 /// - observed: `uVar4 = *(uint *)(param_1 + 0x11c); iVar5 = *(int *)(param_1 +
 ///   0x118); if (param_3 < uVar4) return 0; ... seek(+0x14c,iVar5,0); read(...);
@@ -2177,6 +2203,7 @@ pub unsafe fn fn_8026fd00(reader: usize, dst: u32, available: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ff00` at `0x8026FF00` (48 bytes)
+/// - Symbol: `nw4r::snd::detail::PlayerHeap::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ff00_FUN_8026ff00.c`
 /// - observed: `*param_1 = &DAT_8034ef88; param_1[1] = 0; ... param_1[7] = 0;`
 ///
@@ -2192,7 +2219,7 @@ pub unsafe fn fn_8026fd00(reader: usize, dst: u32, available: u32) -> u32 {
 /// # Confidence
 /// high - literal stores, no branches.
 pub unsafe fn fn_8026ff00(this: usize) {
-    platform::write_u32(this, SOUND_BUFFER_VTABLE as u32);
+    Nw4rSndDetailPlayerHeap::at(this).set_unk_0(SOUND_BUFFER_VTABLE as u32);
     for index in 1..8 {
         platform::write_u32(this + index * 4, 0);
     }
@@ -2207,6 +2234,7 @@ pub unsafe fn fn_8026ff00(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ff30` at `0x8026FF30` (196 bytes)
+/// - Symbol: `nw4r::snd::detail::PlayerHeap::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ff30_FUN_8026ff30.c`
 /// - observed: `*param_1 = &DAT_8034ef88; iVar1 = FUN_8027b5f0();
 ///   FUN_801b2e60(iVar1 + 0x354); ... FUN_80268d90(...); FUN_80268ec0(...);
@@ -2233,37 +2261,37 @@ pub unsafe fn fn_8026ff00(this: usize) {
 /// semantics are inferred from their arguments.
 pub unsafe fn fn_8026ff30(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, SOUND_BUFFER_VTABLE as u32);
+        Nw4rSndDetailPlayerHeap::at(this).set_unk_0(SOUND_BUFFER_VTABLE as u32);
 
         let manager = call0_u32(SOUND_BUFFER_MANAGER) as usize;
         platform::call1(OS_MUTEX_LOCK, (manager + 0x354) as u32);
 
-        let start = platform::read_u32(this + 0x0C);
+        let start = Nw4rSndDetailPlayerHeap::at(this).unk_c();
         let cache = call0_u32(SOUND_BUFFER_CACHE) as usize;
         platform::call4(
             SOUND_BUFFER_FLUSH_A,
             cache as u32,
             start,
-            platform::read_u32(this + 0x14).wrapping_sub(start),
+            Nw4rSndDetailPlayerHeap::at(this).unk_14().wrapping_sub(start),
             0,
         );
 
-        let start = platform::read_u32(this + 0x0C);
+        let start = Nw4rSndDetailPlayerHeap::at(this).unk_c();
         let cache = call0_u32(SOUND_BUFFER_CACHE) as usize;
         platform::call4(
             SOUND_BUFFER_FLUSH_B,
             cache as u32,
             start,
-            platform::read_u32(this + 0x14).wrapping_sub(start),
+            Nw4rSndDetailPlayerHeap::at(this).unk_14().wrapping_sub(start),
             0,
         );
 
-        platform::write_u32(this + 0x14, platform::read_u32(this + 0x0C));
+        Nw4rSndDetailPlayerHeap::at(this).set_unk_14(Nw4rSndDetailPlayerHeap::at(this).unk_c());
 
         let manager = call0_u32(SOUND_BUFFER_MANAGER) as usize;
         platform::call1(OS_MUTEX_UNLOCK, (manager + 0x354) as u32);
 
-        platform::write_u32(this + 0x14, 0);
+        Nw4rSndDetailPlayerHeap::at(this).set_unk_14(0);
         if deleting > 0 {
             platform::call1(HEAP_DELETE, this as u32);
         }
@@ -2291,6 +2319,7 @@ pub unsafe fn fn_8026ff30(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_801d8150` at `0x801D8150` (64 bytes)
+/// - Symbol: `CXGetUncompressedSize`
 /// - Evidence: `work/ghidra/main-gb/export/801d8150_FUN_801d8150.c`
 /// - observed: `uVar1 = *param_1; uVar1 = (...) >> 8; if (uVar1 == 0) {
 ///   uVar1 = param_1[1]; uVar1 = ...; } return uVar1;`
@@ -2340,6 +2369,7 @@ pub unsafe fn lz_get_uncompressed_size(data: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_801d8190` at `0x801D8190` (328 bytes)
+/// - Symbol: `CXUncompressLZ`
 /// - Evidence: `work/ghidra/main-gb/export/801d8190_FUN_801d8190.c`
 /// - observed: the initial `*param_1` / `param_1[1]` header decode matches
 ///   [`lz_get_uncompressed_size`], then a tag byte drives an eight-step literal
@@ -2484,6 +2514,7 @@ pub unsafe fn lz_uncompress(src: usize, dst: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b85d0` at `0x802B85D0` (48 bytes)
+/// - Symbol: `EGG::SZSContext_init`
 /// - Evidence: `work/ghidra/main-gb/export/802b85d0_FUN_802b85d0.c`
 /// - observed: `*param_1 = param_2; param_1[1] = 0; +0x12 = 0x10;
 ///   param_1[2] = 0; +0xc..+0xf = 0; *(u16 *)(param_1 + 4) = 0;`
@@ -2521,6 +2552,7 @@ pub unsafe fn lz_stream_init(state: usize, output: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8600` at `0x802B8600` (252 bytes)
+/// - Symbol: `hash_CB89E29D_D6376FDE`
 /// - Evidence: `work/ghidra/main-gb/export/802b8600_FUN_802b8600.c`
 /// - observed: the four comparisons with `0x59`, `0x61`, `0x7a`, `0x30`, the
 ///   shift `(index - 8) * 8`, and the `0 < limit < *remaining` clamp.
@@ -2623,6 +2655,7 @@ pub unsafe fn lz_stream_parse_header(state: usize, src: usize, len: u32) -> i32 
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8700` at `0x802B8700` (620 bytes)
+/// - Symbol: `EGG::SZSContext_decompSZS`
 /// - Evidence: `work/ghidra/main-gb/export/802b8700_FUN_802b8700.c`
 /// - observed: the `+0x0F` phase machine, the `bVar1 + 0x12` long-match length,
 ///   the `CONCAT11(+0x0E, byte) & 0xfff` distance, the `-4` clamp failure and
@@ -2803,6 +2836,7 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8970` at `0x802B8970` (48 bytes)
+/// - Symbol: `EGG::StreamDecompSZS::init( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8970_FUN_802b8970.c`
 /// - observed: `*(param_1 + 4) = param_2; *(param_1 + 8) = param_3;
 ///   FUN_802b85d0(param_1 + 0xc); return 1;`
@@ -2826,8 +2860,8 @@ pub unsafe fn lz_stream_decode(state: usize, src: usize, len: u32) -> i32 {
 /// # Confidence
 /// high - the hidden tail-call argument is confirmed by disassembly.
 pub unsafe fn lz_stream_object_init(this: usize, output: usize, size: u32) -> u32 {
-    platform::write_u32(this + 0x04, output as u32);
-    platform::write_u32(this + 0x08, size);
+    EGGStreamDecompSZS::at(this).set_unk_4(output as u32);
+    EGGStreamDecompSZS::at(this).set_unk_8(size);
     lz_stream_init(this + 0x0C, output);
     1
 }
@@ -2836,6 +2870,7 @@ pub unsafe fn lz_stream_object_init(this: usize, output: usize, size: u32) -> u3
 ///
 /// # Original
 /// - Ghidra: `FUN_802b89a0` at `0x802B89A0` (44 bytes)
+/// - Symbol: `EGG::StreamDecompSZS::decomp( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b89a0_FUN_802b89a0.c`
 /// - observed: `uVar2 = FUN_802b8700(param_1 + 0xc);
 ///   uVar1 = countLeadingZeros(uVar2); return uVar1 >> 5;`
@@ -2881,6 +2916,7 @@ pub unsafe fn lz_stream_object_feed(this: usize, src: usize, len: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7ed0` at `0x802B7ED0` (172 bytes)
+/// - Symbol: `EGG::DvdRipper::loadToMainRAM( long, unsigned char*, EGG::Heap*, EGG::DvdRipper::EAllocDirection, unsigned long, unsigned long*, unsigned long* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7ed0_FUN_802b7ed0.c`
 /// - observed: `uVar3 = FUN_802dcd6c(); FUN_802b7b00(auStack_f8);
 ///   iVar1 = FUN_802b7c30(auStack_f8,(int)((ulonglong)uVar3 >> 0x20));
@@ -2960,6 +2996,7 @@ pub unsafe fn arc_object_open_entry(
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7f80` at `0x802B7F80` (456 bytes)
+/// - Symbol: `EGG::DvdRipper::loadToMainRAM( EGG::DvdFile*, unsigned char*, EGG::Heap*, EGG::DvdRipper::EAllocDirection, unsigned long, unsigned long*, unsigned long* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7f80_FUN_802b7f80.c`
 /// - observed: the `+0x1C` size query, `(size + 0x1f) & 0xffffffe0`,
 ///   `FUN_802b8cc0(size - param_5, align, param_3)`, the two `0x801cab20`
@@ -3112,6 +3149,7 @@ pub unsafe fn arc_object_read_entry(
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8150` at `0x802B8150` (720 bytes)
+/// - Symbol: `EGG::DvdRipper::loadToMainRAMDecomp( EGG::DvdFile*, EGG::StreamDecomp*, unsigned char*, EGG::Heap*, EGG::DvdRipper::EAllocDirection, long, unsigned long, unsigned long, unsigned long*, unsigned long* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8150_FUN_802b8150.c`
 /// - observed: the `+0x1C` archive size, `+0x10` decoder size/position,
 ///   `+0x14` decoder input/allocator allocate, `+0x18` allocator free,
@@ -3326,6 +3364,7 @@ pub unsafe fn arc_object_load_member(
 ///
 /// # Original
 /// - Ghidra: `FUN_801a0040` at `0x801A0040` (8 bytes)
+/// - Symbol: `ARCCloseDir`
 /// - Evidence: `work/ghidra/main-gb/export/801a0040_FUN_801a0040.c`
 /// - observed: `undefined4 FUN_801a0040(void) { return 1; }`
 ///
@@ -3510,6 +3549,7 @@ const CALLBACK_802B9720: usize = 0x802B_9720;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8cc0` at `0x802B8CC0` (436 bytes)
+/// - Symbol: `EGG::Heap::alloc( unsigned long, int, EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8cc0_FUN_802b8cc0.c`
 /// - observed: `FUN_802DCD70` is the CodeWarrior register save; its pair is the
 ///   incoming `(size, align)`, matching the three-argument signature.
@@ -3625,6 +3665,7 @@ pub unsafe fn arc_heap_allocate(size: u32, align: u32, heap: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8a70` at `0x802B8A70` (92 bytes)
+/// - Symbol: `EGG::Allocator::__ct( EGG::Heap*, long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8a70_FUN_802b8a70.c`
 /// - observed: `*(param_1 + 0x14) = param_2; *(param_1 + 0x10) = &DAT_8034fc80;
 ///   *(param_1 + 0x18) = param_3; (**(code **)(*param_2 + 0x10))(param_2,param_1);
@@ -3648,9 +3689,9 @@ pub unsafe fn arc_heap_allocate(size: u32, align: u32, heap: usize) -> u32 {
 /// # Confidence
 /// high for the stores and call shape; medium for the attach-slot meaning.
 pub unsafe fn lz_stream_object_construct(this: usize, decoder: usize, context: u32) -> usize {
-    platform::write_u32(this + 0x14, decoder as u32);
-    platform::write_u32(this + 0x10, LZ_STREAM_OBJECT_VTABLE as u32);
-    platform::write_u32(this + 0x18, context);
+    EGGAllocator::at(this).set_unk_14(decoder as u32);
+    EGGAllocator::at(this).set_unk_10(LZ_STREAM_OBJECT_VTABLE as u32);
+    EGGAllocator::at(this).set_unk_18(context);
     let attach = platform::read_u32(platform::read_u32(decoder) as usize + 0x10);
     platform::call2(attach as usize, decoder as u32, this as u32);
     this
@@ -3665,6 +3706,7 @@ pub unsafe fn lz_stream_object_construct(this: usize, decoder: usize, context: u
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8ad0` at `0x802B8AD0` (64 bytes)
+/// - Symbol: `EGG::Allocator::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8ad0_FUN_802b8ad0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -3700,6 +3742,7 @@ pub unsafe fn lz_stream_object_delete(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8e80` at `0x802B8E80` (152 bytes)
+/// - Symbol: `EGG::Heap::findHeap( MEMiHeapHead* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8e80_FUN_802b8e80.c`
 /// - observed: `lock(0x80423890); if (ready) { loop node = FUN_80228FF0(list,node);
 ///   if (!node) break; } while (node[4] != param_1); unlock; return node;`
@@ -3741,6 +3784,7 @@ pub unsafe fn arc_heap_find_by_user(user: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8f20` at `0x802B8F20` (8 bytes)
+/// - Symbol: `EGG::Heap::findParentHeap( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8f20_FUN_802b8f20.c`
 /// - observed: `return *(undefined4 *)(param_1 + 0x18);`
 ///
@@ -3768,6 +3812,7 @@ pub unsafe fn arc_heap_previous(heap: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8f30` at `0x802B8F30` (64 bytes)
+/// - Symbol: `EGG::Heap::findContainHeap( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8f30_FUN_802b8f30.c`
 /// - observed: `iVar1 = FUN_801d3cf0(); if (iVar1 != 0) uVar2 = FUN_802b8e80();
 ///   return uVar2;`
@@ -3799,6 +3844,7 @@ pub unsafe fn arc_heap_current(address: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8f70` at `0x802B8F70` (152 bytes)
+/// - Symbol: `EGG::Heap::free( void*, EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8f70_FUN_802b8f70.c`
 /// - observed: `if (param_2 != 0 || (ctx = FUN_801d3cf0()) != 0 &&
 ///   (param_2 = FUN_802b8e80(ctx)) != 0) { if (hook) hook(&ctx2);
@@ -3846,6 +3892,7 @@ pub unsafe fn arc_heap_free(block: u32, heap: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9010` at `0x802B9010` (84 bytes)
+/// - Symbol: `EGG::Heap::dispose( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9010_FUN_802b9010.c`
 /// - observed: `while ((n = FUN_80228FF0(param_1 + 0x28,0)) != 0)
 ///   (**(code **)(*n + 8))(n,0xffffffff);`
@@ -3874,6 +3921,7 @@ pub unsafe fn arc_heap_release_clients(heap: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9170` at `0x802B9170` (88 bytes)
+/// - Symbol: `EGG::Heap::becomeCurrentHeap( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9170_FUN_802b9170.c`
 /// - observed: `lock; uVar1 = current; current = param_1; unlock; return uVar1;`
 ///
@@ -3904,6 +3952,7 @@ pub unsafe fn arc_heap_exchange_current(heap: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b91d0` at `0x802B91D0` (60 bytes)
+/// - Symbol: `EGG::Heap::_becomeCurrentHeapWithoutLock( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b91d0_FUN_802b91d0.c`
 /// - observed: `uVar1 = current; current = param_1; FUN_801ac4a0(&current,4);
 ///   return uVar1;`
@@ -3930,6 +3979,7 @@ pub unsafe fn arc_heap_store_current(heap: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9280` at `0x802B9280` (8 bytes)
+/// - Symbol: `__dl( void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9280_FUN_802b9280.c`
 /// - observed: `FUN_802b8f70(param_1,0);`
 ///
@@ -3961,6 +4011,7 @@ pub unsafe fn arc_heap_free_object(block: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8b40` at `0x802B8B40` (64 bytes)
+/// - Symbol: `EGG::Heap::initialize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8b40_FUN_802b8b40.c`
 /// - observed: `FUN_80228dd0(&DAT_80423880,0x20); FUN_801b2e20(&DAT_80423890);
 ///   *(r13 + -0x486c) = 1;`
@@ -3986,6 +4037,7 @@ pub unsafe fn fn_802b8b40() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8b80` at `0x802B8B80` (148 bytes)
+/// - Symbol: `EGG::Heap::__ct( MEMiHeapHead* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8b80_FUN_802b8b80.c`
 /// - observed: `FUN_802ba2d0(); *param_1 = &DAT_8034fd10; param_1[4] = param_2;
 ///   param_1[5] = 0; param_1[6] = 0; param_1[0xd] = r13 + -0x5b60;
@@ -4013,12 +4065,12 @@ pub unsafe fn fn_802b8b40() {
 /// high for the stores and list calls; medium for the dropped base-constructor argument.
 pub unsafe fn fn_802b8b80(this: usize, user: u32) -> usize {
     platform::call1(FN_802BA2D0, this as u32);
-    platform::write_u32(this, ARC_HEAP_BASE_VTABLE as u32);
-    platform::write_u32(this + ARC_HEAP_USER, user);
-    platform::write_u32(this + ARC_HEAP_ALLOC_SLOT, 0);
-    platform::write_u32(this + ARC_HEAP_PREVIOUS, 0);
-    platform::write_u32(this + ARC_HEAP_NAME, G_ARC_SDA_5B60 as u32);
-    platform::write_u16(this + ARC_HEAP_FIELD_1C, 0);
+    platform::write_u32(this + EGGHeap::OFFSET_VPTR, ARC_HEAP_BASE_VTABLE as u32);
+    EGGHeap::at(this).set_unk_10(user);
+    EGGHeap::at(this).set_unk_14(0);
+    EGGHeap::at(this).set_unk_18(0);
+    EGGHeap::at(this).set_name(G_ARC_SDA_5B60 as u32);
+    EGGHeap::at(this).set_unk_1c(0);
     platform::call2(UT_LIST_INIT, (this + ARC_HEAP_CLIENTS) as u32, 8);
     platform::call1(FN_801B2E60, G_ARC_HEAP_LIST_MUTEX as u32);
     platform::call2(UT_LIST_APPEND, G_ARC_HEAP_LIST as u32, this as u32);
@@ -4030,6 +4082,7 @@ pub unsafe fn fn_802b8b80(this: usize, user: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8c20` at `0x802B8C20` (148 bytes)
+/// - Symbol: `EGG::Heap::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8c20_FUN_802b8c20.c`
 /// - observed: `if (param_1 != 0) { *param_1 = &DAT_8034fd10; lock;
 ///   FUN_80228f80(&DAT_80423880,param_1); unlock; FUN_802ba330(param_1,0);
@@ -4054,7 +4107,7 @@ pub unsafe fn fn_802b8b80(this: usize, user: u32) -> usize {
 /// high - null guard, vtable store, remove call and free guard are explicit.
 pub unsafe fn fn_802b8c20(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, ARC_HEAP_BASE_VTABLE as u32);
+        platform::write_u32(this + EGGHeap::OFFSET_VPTR, ARC_HEAP_BASE_VTABLE as u32);
         platform::call1(FN_801B2E60, G_ARC_HEAP_LIST_MUTEX as u32);
         platform::call2(UT_LIST_REMOVE, G_ARC_HEAP_LIST as u32, this as u32);
         platform::call1(FN_801B2F40, G_ARC_HEAP_LIST_MUTEX as u32);
@@ -4070,6 +4123,7 @@ pub unsafe fn fn_802b8c20(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9070` at `0x802B9070` (4 bytes)
+/// - Symbol: `EGG::Heap::dump( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9070_FUN_802b9070.c`
 /// - observed: `void FUN_802b9070(void) { return; }`
 ///
@@ -4090,6 +4144,7 @@ pub unsafe fn fn_802b9070() {}
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9080` at `0x802B9080` (228 bytes)
+/// - Symbol: `EGG::Heap::dumpAll( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9080_FUN_802b9080.c`
 /// - observed: `lock; do { node = FUN_80228ff0(list,node); if (!node) unlock, return;
 ///   call(node[0] + 0x28, node, 4); search for node[6]; } while (true);`
@@ -4144,6 +4199,7 @@ pub unsafe fn fn_802b9080() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9210` at `0x802B9210` (12 bytes)
+/// - Symbol: `__nw( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9210_FUN_802b9210.c`
 /// - observed: `FUN_802b8cc0(param_1,4,0);`
 /// - `// inferred:` the C prints `void`; callers such as `0x802BD4A0` test the
@@ -4171,6 +4227,7 @@ pub unsafe fn fn_802b9210(size: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9220` at `0x802B9220` (8 bytes)
+/// - Symbol: `__nw( unsigned long, void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9220_FUN_802b9220.c`
 /// - observed: `return param_2;`
 ///
@@ -4197,6 +4254,7 @@ pub unsafe fn fn_802b9220(_size: u32, ptr: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9230` at `0x802B9230` (8 bytes)
+/// - Symbol: `__nw( unsigned long, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9230_FUN_802b9230.c`
 /// - observed: `FUN_802b8cc0(param_1,param_2,0);`
 /// - `// inferred:` the C prints `void`; the result is the [`arc_heap_allocate`]
@@ -4225,6 +4283,7 @@ pub unsafe fn fn_802b9230(size: u32, align: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9240` at `0x802B9240` (16 bytes)
+/// - Symbol: `__nw( unsigned long, EGG::Heap*, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9240_FUN_802b9240.c`
 /// - observed: `FUN_802b8cc0(param_1,param_3,param_2);`
 /// - `// inferred:` the call swaps the last two operands of [`arc_heap_allocate`],
@@ -4254,6 +4313,7 @@ pub unsafe fn fn_802b9240(size: u32, heap: usize, align: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9250` at `0x802B9250` (12 bytes)
+/// - Symbol: `__nwa( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9250_FUN_802b9250.c`
 /// - observed: `FUN_802b8cc0(param_1,4,0);`
 /// - `// inferred:` the C prints `void`; the allocation is returned, as with
@@ -4281,6 +4341,7 @@ pub unsafe fn fn_802b9250(size: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9260` at `0x802B9260` (8 bytes)
+/// - Symbol: `__nwa( unsigned long, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9260_FUN_802b9260.c`
 /// - observed: `FUN_802b8cc0(param_1,param_2,0);`
 /// - `// inferred:` the C prints `void`; the allocation is returned.
@@ -4308,6 +4369,7 @@ pub unsafe fn fn_802b9260(size: u32, align: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9270` at `0x802B9270` (16 bytes)
+/// - Symbol: `__nwa( unsigned long, EGG::Heap*, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9270_FUN_802b9270.c`
 /// - observed: `FUN_802b8cc0(param_1,param_3,param_2);`
 /// - `// inferred:` `(size, heap, align)` forwards as `(size, align, heap)`.
@@ -4336,6 +4398,7 @@ pub unsafe fn fn_802b9270(size: u32, heap: usize, align: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9290` at `0x802B9290` (8 bytes)
+/// - Symbol: `__dla( void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9290_FUN_802b9290.c`
 /// - observed: `FUN_802b8f70(param_1,0);`
 ///
@@ -4358,6 +4421,7 @@ pub unsafe fn fn_802b9290(block: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b92a0` at `0x802B92A0` (60 bytes)
+/// - Symbol: `EGG::ExpHeap::__ct( MEMiHeapHead* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b92a0_FUN_802b92a0.c`
 /// - observed: `FUN_802b8b80(); *param_1 = &DAT_8034fd60; return param_1;`
 /// - `// inferred:` the `0x802B8B80` call takes `(this, user)`; the factories call
@@ -4381,7 +4445,7 @@ pub unsafe fn fn_802b9290(block: u32) {
 /// high for the vtable store and base call; medium for the forwarded `user`.
 pub unsafe fn fn_802b92a0(this: usize, user: u32) -> usize {
     platform::in_frame(0x802B_8B80, || fn_802b8b80(this, user));
-    platform::write_u32(this, ARC_HEAP_VTABLE_A as u32);
+    EGGExpHeap::at(this).set_unk_0(ARC_HEAP_VTABLE_A as u32);
     this
 }
 
@@ -4389,6 +4453,7 @@ pub unsafe fn fn_802b92a0(this: usize, user: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9360` at `0x802B9360` (196 bytes)
+/// - Symbol: `EGG::ExpHeap::create( void*, unsigned long, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9360_FUN_802b9360.c`
 /// - observed: `FUN_802dcd74()` pair gives `(base, size)`; `end = (base + size) & ~3;
 ///   aligned = (base + 3) & ~3; if (end < aligned || end - aligned < 0x3c) fail;
@@ -4453,6 +4518,7 @@ pub unsafe fn fn_802b9360(base: usize, size: u32, extra: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9430` at `0x802B9430` (204 bytes)
+/// - Symbol: `EGG::ExpHeap::create( unsigned long, EGG::Heap*, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9430_FUN_802b9430.c`
 /// - observed: `heap = low or current; if (high == -1) high = heap[0x28](heap,4);
 ///   block = heap[0x14](heap,high,4); if (block && (r = FUN_802b9360(block,high,param_3)) == 0)
@@ -4506,6 +4572,7 @@ pub unsafe fn fn_802b9430(size: u32, heap: usize, extra: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9650` at `0x802B9650` (8 bytes)
+/// - Symbol: `EGG::ExpHeap::setAllocMode( unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9650_FUN_802b9650.c`
 /// - observed: `FUN_801d4940(*(undefined4 *)(param_1 + 0x10));`
 ///
@@ -4521,13 +4588,14 @@ pub unsafe fn fn_802b9430(size: u32, heap: usize, extra: u32) -> u32 {
 /// # Confidence
 /// high for the load and call; medium for the callee's contract (`// unknown:`).
 pub unsafe fn fn_802b9650(this: usize) {
-    platform::call1(FN_801D4940, platform::read_u32(this + ARC_HEAP_USER));
+    platform::call1(FN_801D4940, EGGExpHeap::at(this).unk_10());
 }
 
 /// Forwards `*(this + 0x10)` to `0x801D49A0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9660` at `0x802B9660` (8 bytes)
+/// - Symbol: `EGG::ExpHeap::setGroupID( unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9660_FUN_802b9660.c`
 /// - observed: `FUN_801d49a0(*(undefined4 *)(param_1 + 0x10));`
 ///
@@ -4543,13 +4611,14 @@ pub unsafe fn fn_802b9650(this: usize) {
 /// # Confidence
 /// high for the load and call; medium for the callee's contract (`// unknown:`).
 pub unsafe fn fn_802b9660(this: usize) {
-    platform::call1(FN_801D49A0, platform::read_u32(this + ARC_HEAP_USER));
+    platform::call1(FN_801D49A0, EGGExpHeap::at(this).unk_10());
 }
 
 /// Forwards `*(this + 0x10)` and two further words to `0x801D49F0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9670` at `0x802B9670` (8 bytes)
+/// - Symbol: `EGG::ExpHeap::visitAllocated( void (*)( void*, MEMiHeapHead*, unsigned long ), unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9670_FUN_802b9670.c`
 /// - observed: `FUN_801d49f0(*(undefined4 *)(param_1 + 0x10));`
 /// - `// inferred:` the only observed caller (`0x802B9730`) passes three registers;
@@ -4572,13 +4641,14 @@ pub unsafe fn fn_802b9660(this: usize) {
 /// # Confidence
 /// high for the load; medium for the forwarded arity and the callee contract.
 pub unsafe fn fn_802b9670(this: usize, callback: usize, arg: u32) {
-    platform::call3(FN_801D49F0, platform::read_u32(this + ARC_HEAP_USER), callback as u32, arg);
+    platform::call3(FN_801D49F0, EGGExpHeap::at(this).unk_10(), callback as u32, arg);
 }
 
 /// Releases a heap's clients and forwards to `0x801D49F0` through [`fn_802b9670`].
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9730` at `0x802B9730` (64 bytes)
+/// - Symbol: `EGG::ExpHeap::freeAll( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9730_FUN_802b9730.c`
 /// - observed: `FUN_802b9010(); FUN_802b9670(param_1,&LAB_802b9720,param_1);`
 /// - `// inferred:` both calls take `this` in `r4`; Ghidra drops it.
@@ -4605,6 +4675,7 @@ pub unsafe fn fn_802b9730(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9780` at `0x802B9780` (60 bytes)
+/// - Symbol: `EGG::FrmHeap::__ct( MEMiHeapHead* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9780_FUN_802b9780.c`
 /// - observed: `FUN_802b8b80(); *param_1 = &DAT_8034fd90; return param_1;`
 /// - `// inferred:` the `0x802B8B80` call takes `(this, user)`; the factories call
@@ -4627,7 +4698,7 @@ pub unsafe fn fn_802b9730(this: usize) {
 /// high for the vtable store and base call; medium for the forwarded `user`.
 pub unsafe fn fn_802b9780(this: usize, user: u32) -> usize {
     platform::in_frame(0x802B_8B80, || fn_802b8b80(this, user));
-    platform::write_u32(this, ARC_HEAP_VTABLE_B as u32);
+    EGGFrmHeap::at(this).set_unk_0(ARC_HEAP_VTABLE_B as u32);
     this
 }
 
@@ -4635,6 +4706,7 @@ pub unsafe fn fn_802b9780(this: usize, user: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9840` at `0x802B9840` (196 bytes)
+/// - Symbol: `EGG::FrmHeap::create( void*, unsigned long, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9840_FUN_802b9840.c`
 /// - observed: `FUN_802dcd74()` pair gives `(base, size)`; `sub = FUN_801d4b80(aligned + 0x38,
 ///   span - 0x38); holder = FUN_802b9220(0x38, aligned); heap = FUN_802b9780(holder, sub);
@@ -4700,6 +4772,7 @@ pub unsafe fn fn_802b9840(base: usize, size: u32, extra: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b99c0` at `0x802B99C0` (8 bytes)
+/// - Symbol: `EGG::FrmHeap::free( long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b99c0_FUN_802b99c0.c`
 /// - observed: `FUN_801d4d60(*(undefined4 *)(param_1 + 0x10));`
 ///
@@ -4715,13 +4788,14 @@ pub unsafe fn fn_802b9840(base: usize, size: u32, extra: u32) -> u32 {
 /// # Confidence
 /// high for the load and call; medium for the callee's contract (`// unknown:`).
 pub unsafe fn fn_802b99c0(this: usize) {
-    platform::call1(FN_801D4D60, platform::read_u32(this + ARC_HEAP_USER));
+    platform::call1(FN_801D4D60, EGGFrmHeap::at(this).unk_10());
 }
 
 /// Constructs heap type C on top of the base heap object and stores an extra word.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9ab0` at `0x802B9AB0` (76 bytes)
+/// - Symbol: `EGG::UnitHeap::__ct( MEMiHeapHead*, long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9ab0_FUN_802b9ab0.c`
 /// - observed: `FUN_802b8b80(); param_1[0xe] = param_3; *param_1 = &DAT_8034fdc0; return param_1;`
 /// - `// inferred:` the `0x802B8B80` call takes `(this, user)`; the factory calls
@@ -4746,8 +4820,8 @@ pub unsafe fn fn_802b99c0(this: usize) {
 /// high for the stores and base call; medium for the forwarded `user`.
 pub unsafe fn fn_802b9ab0(this: usize, user: u32, extra: u32) -> usize {
     platform::in_frame(0x802B_8B80, || fn_802b8b80(this, user));
-    platform::write_u32(this + ARC_HEAP_EXTRA_38, extra);
-    platform::write_u32(this, ARC_HEAP_VTABLE_C as u32);
+    EGGUnitHeap::at(this).set_unk_38(extra);
+    EGGUnitHeap::at(this).set_unk_0(ARC_HEAP_VTABLE_C as u32);
     this
 }
 
@@ -4755,6 +4829,7 @@ pub unsafe fn fn_802b9ab0(this: usize, user: u32, extra: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9b80` at `0x802B9B80` (212 bytes)
+/// - Symbol: `EGG::UnitHeap::create( void*, unsigned long, unsigned long, long, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9b80_FUN_802b9b80.c`
 /// - observed: `end = (base + size) & ~3; aligned = (base + 3) & ~3; if (end < aligned || span < 0x40)
 ///   fail; sub = FUN_801d5180(aligned + 0x3c, span - 0x3c); holder = FUN_802b9220(0x3c, aligned);
@@ -4822,6 +4897,7 @@ pub unsafe fn fn_802b9b80(base: usize, size: u32, offset: u32, extra: u32) -> u3
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9de0` at `0x802B9DE0` (8 bytes)
+/// - Symbol: `EGG::UnitHeap::countFreeBlock( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9de0_FUN_802b9de0.c`
 /// - observed: `lwz r3,16(r3)`; `b 0x801d5420`; the callee walks the `+0x3C`
 ///   list and returns the node count, so the tail call returns that count.
@@ -4841,13 +4917,14 @@ pub unsafe fn fn_802b9b80(base: usize, size: u32, offset: u32, extra: u32) -> u3
 /// # Confidence
 /// high for the load and call; medium for the callee's contract (`// unknown:`).
 pub unsafe fn fn_802b9de0(this: usize) -> u32 {
-    platform::call1(FN_801D5420, platform::read_u32(this + ARC_HEAP_USER))
+    platform::call1(FN_801D5420, EGGUnitHeap::at(this).unk_10())
 }
 
 /// Returns the heap sub-object plus `0x3C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9df0` at `0x802B9DF0` (36 bytes)
+/// - Symbol: `EGG::UnitHeap::calcHeapSize( unsigned long, unsigned long, long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9df0_FUN_802b9df0.c`
 /// - observed: `return FUN_801d54a0() + 0x3c;`
 ///
@@ -4870,6 +4947,7 @@ pub unsafe fn fn_802b9df0() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9e70` at `0x802B9E70` (60 bytes)
+/// - Symbol: `EGG::AssertHeap::__ct( MEMiHeapHead* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9e70_FUN_802b9e70.c`
 /// - observed: `FUN_802b8b80(); *param_1 = &DAT_8034fdf0; return param_1;`
 /// - `// inferred:` the `0x802B8B80` call takes `(this, user)`; the factories call
@@ -4892,7 +4970,7 @@ pub unsafe fn fn_802b9df0() -> u32 {
 /// high for the vtable store and base call; medium for the forwarded `user`.
 pub unsafe fn fn_802b9e70(this: usize, user: u32) -> usize {
     platform::in_frame(0x802B_8B80, || fn_802b8b80(this, user));
-    platform::write_u32(this, ARC_HEAP_VTABLE_D as u32);
+    EGGAssertHeap::at(this).set_unk_0(ARC_HEAP_VTABLE_D as u32);
     this
 }
 
@@ -4900,6 +4978,7 @@ pub unsafe fn fn_802b9e70(this: usize, user: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b9f30` at `0x802B9F30` (200 bytes)
+/// - Symbol: `EGG::AssertHeap::create( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9f30_FUN_802b9f30.c`
 /// - observed: `FUN_802dcd74()` pair gives `(base, size)`; `sub = FUN_801d4b80(aligned + 0x38,
 ///   span - 0x38, 0); holder = FUN_802b9220(0x38, aligned); heap = FUN_802b9e70(holder, sub);
@@ -4961,6 +5040,7 @@ pub unsafe fn fn_802b9f30(base: usize, size: u32, extra: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ba000` at `0x802BA000` (232 bytes)
+/// - Symbol: `EGG::AssertHeap::create( unsigned long, EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802ba000_FUN_802ba000.c`
 /// - observed: `heap = param_2 or current; if (param_1 == -1) param_1 = heap[0x28](heap,4);
 ///   else if (param_1 == 0) param_1 = FUN_802ba2b0(); block = heap[0x14](heap,param_1,4);
@@ -5093,6 +5173,7 @@ const FN_80267370: usize = 0x8026_7370;
 ///
 /// # Original
 /// - Ghidra: `FUN_80268d90` at `0x80268D90` (300 bytes)
+/// - Symbol: `nw4r::snd::detail::DisposeCallbackManager::Dispose( void*, unsigned long, void* )`
 /// - Evidence: `work/ghidra/main-gb/export/80268d90_FUN_80268d90.c`
 /// - observed: `lock(manager + 0x354); walk DAT_803fc988; call(node[2] + 0xc,
 ///   node, start, start + len); unlock;`
@@ -5156,6 +5237,7 @@ pub unsafe fn fn_80268d90(_cache: usize, start: u32, len: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268ec0` at `0x80268EC0` (300 bytes)
+/// - Symbol: `nw4r::snd::detail::DisposeCallbackManager::DisposeWave( void*, unsigned long, void* )`
 /// - Evidence: `work/ghidra/main-gb/export/80268ec0_FUN_80268ec0.c`
 /// - observed: identical to `0x80268D90` except the slot offset is `+0x10`.
 ///
@@ -5217,6 +5299,7 @@ pub unsafe fn fn_80268ec0(_cache: usize, start: u32, len: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268c60` at `0x80268C60` (140 bytes)
+/// - Symbol: `nw4r::snd::detail::DisposeCallbackManager::GetInstance( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80268c60_FUN_80268c60.c`
 /// - observed: `mask = FUN_801b1140(); if (ready == 0) { head = 0;
 ///   next = prev = &next; FUN_802dc780(&head, FUN_80268cf0, &link); ready = 1; }
@@ -5252,6 +5335,7 @@ pub unsafe fn fn_80268c60() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268cf0` at `0x80268CF0` (92 bytes)
+/// - Symbol: `nw4r::snd::detail::DisposeCallbackManager::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80268cf0_FUN_80268cf0.c`
 /// - observed: `if ((param_1 != 0) && (FUN_80229030(param_1, 0), 0 < param_2)) {
 ///   FUN_802b9280(param_1); } return param_1;`
@@ -5286,6 +5370,7 @@ pub unsafe fn fn_80268cf0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268d50` at `0x80268D50` (48 bytes)
+/// - Symbol: `nw4r::snd::detail::DisposeCallbackManager::RegisterDisposeCallback( nw4r::snd::detail::DisposeCallback* )`
 /// - Evidence: `work/ghidra/main-gb/export/80268d50_FUN_80268d50.c`
 /// - observed: `local_8[0] = param_1 + 4; FUN_80229160(param_1, local_8, param_2);`
 ///
@@ -5310,6 +5395,7 @@ pub unsafe fn fn_80268d50(this: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268c40` at `0x80268C40` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::FreeChannel( nw4r::snd::detail::Channel* )`
 /// - Evidence: `work/ghidra/main-gb/export/80268c40_FUN_80268c40.c`
 /// - observed: `if (param_1 == 0) return; *(param_1 + 0xc0) = 0;
 ///   *(param_1 + 0xc4) = 0;`
@@ -5329,14 +5415,15 @@ pub unsafe fn fn_80268c40(this: usize) {
     if this == 0 {
         return;
     }
-    platform::write_u32(this + 0xC0, 0);
-    platform::write_u32(this + 0xC4, 0);
+    Nw4rSndDetailChannel::at(this).set_unk_c0(0);
+    Nw4rSndDetailChannel::at(this).set_unk_c4(0);
 }
 
 /// Constructs the DVD sound-archive reader.
 ///
 /// # Original
 /// - Ghidra: `FUN_80268ff0` at `0x80268FF0` (76 bytes)
+/// - Symbol: `nw4r::snd::DvdSoundArchive::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80268ff0_FUN_80268ff0.c`
 /// - observed: `FUN_80275640(); *param_1 = &DAT_8034ead0;
 ///   FUN_80275d40(param_1 + 0x42); *(param_1 + 0x62) = 0;`
@@ -5361,9 +5448,9 @@ pub unsafe fn fn_80268c40(this: usize) {
 /// inferred as with [`fn_8026f690`].
 pub unsafe fn fn_80268ff0(this: usize) -> usize {
     platform::call1(SOUND_CTOR_BASE_B, this as u32);
-    platform::write_u32(this, DVD_READER_VTABLE as u32);
+    Nw4rSndDvdSoundArchive::at(this).set_unk_0(DVD_READER_VTABLE as u32);
     platform::call1(SOUND_BLOCK_INIT, (this + ARCHIVE_BLOCK) as u32);
-    platform::write_u8(this + DVD_ARCHIVE_OPEN, 0);
+    Nw4rSndDvdSoundArchive::at(this).set_unk_188(0);
     this
 }
 
@@ -5371,6 +5458,7 @@ pub unsafe fn fn_80268ff0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269040` at `0x80269040` (140 bytes)
+/// - Symbol: `nw4r::snd::DvdSoundArchive::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80269040_FUN_80269040.c`
 /// - observed: `*param_1 = &DAT_8034ead0; if (+0x188 != 0) {
 ///   FUN_801caa00(+0x14c); +0x188 = 0; } FUN_802756e0(param_1);
@@ -5395,10 +5483,10 @@ pub unsafe fn fn_80268ff0(this: usize) -> usize {
 /// [`fn_8026f6e0`].
 pub unsafe fn fn_80269040(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, DVD_READER_VTABLE as u32);
-        if platform::read_u8(this + DVD_ARCHIVE_OPEN) != 0 {
+        Nw4rSndDvdSoundArchive::at(this).set_unk_0(DVD_READER_VTABLE as u32);
+        if Nw4rSndDvdSoundArchive::at(this).unk_188() != 0 {
             platform::call1(DVD_CLOSE, (this + ARCHIVE_FILE) as u32);
-            platform::write_u8(this + DVD_ARCHIVE_OPEN, 0);
+            Nw4rSndDvdSoundArchive::at(this).set_unk_188(0);
         }
         platform::call1(PATH_RESET, this as u32);
         platform::call2(SOUND_BLOCK_RELEASE, this as u32, 0);
@@ -5420,6 +5508,7 @@ pub unsafe fn fn_80269040(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802690d0` at `0x802690D0` (332 bytes)
+/// - Symbol: `nw4r::snd::DvdSoundArchive::Open( const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802690d0_FUN_802690d0.c`
 /// - observed: `iVar2 = FUN_801ca680(param_2); if (iVar2 < 0) return 0;
 ///   fast_open(iVar2, +0x14c); if (== 0) return 0; +0x188 = 1;
@@ -5456,7 +5545,7 @@ pub unsafe fn fn_802690d0(this: usize, path: usize) -> u32 {
     if opened == 0 {
         return 0;
     }
-    platform::write_u8(this + DVD_ARCHIVE_OPEN, 1);
+    Nw4rSndDvdSoundArchive::at(this).set_unk_188(1);
     let mut header = crate::platform::GuestLocal::new( [0u8; 80]);
     let header_addr = header.as_mut_ptr() as usize;
     let read = platform::call5(DVD_READ, (this + ARCHIVE_FILE) as u32, header_addr as u32, 0x40, 0, 2);
@@ -5499,6 +5588,7 @@ pub unsafe fn fn_802690d0(this: usize, path: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269220` at `0x80269220` (76 bytes)
+/// - Symbol: `nw4r::snd::DvdSoundArchive::Close( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80269220_FUN_80269220.c`
 /// - observed: `if (+0x188 != 0) { FUN_801caa00(+0x14c); +0x188 = 0; }
 ///   FUN_802756e0(param_1);`
@@ -5516,9 +5606,9 @@ pub unsafe fn fn_802690d0(this: usize, path: usize) -> u32 {
 /// high - both calls and the flag guard are explicit; the DVD twin of
 /// [`fn_8026f930`].
 pub unsafe fn fn_80269220(this: usize) {
-    if platform::read_u8(this + DVD_ARCHIVE_OPEN) != 0 {
+    if Nw4rSndDvdSoundArchive::at(this).unk_188() != 0 {
         platform::call1(DVD_CLOSE, (this + ARCHIVE_FILE) as u32);
-        platform::write_u8(this + DVD_ARCHIVE_OPEN, 0);
+        Nw4rSndDvdSoundArchive::at(this).set_unk_188(0);
     }
     platform::call1(PATH_RESET, this as u32);
 }
@@ -5527,6 +5617,7 @@ pub unsafe fn fn_80269220(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802693f0` at `0x802693F0` (136 bytes)
+/// - Symbol: `nw4r::snd::DvdSoundArchive::LoadHeader( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802693f0_FUN_802693f0.c`
 /// - observed: `uVar3 = *(uint *)(param_1 + 0x124); if (param_3 < uVar3) return 0;
 ///   read(+0x14c, param_2, uVar3, *(param_1 + 0x120), 2); if (== uVar3) {
@@ -5564,6 +5655,7 @@ pub unsafe fn fn_802693f0(reader: usize, dst: u32, available: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269480` at `0x80269480` (136 bytes)
+/// - Symbol: `nw4r::snd::DvdSoundArchive::LoadLabelStringData( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80269480_FUN_80269480.c`
 /// - observed: identical to `0x802693F0` with `+0x11c`/`+0x118` and
 ///   `FUN_80275e20`.
@@ -5599,6 +5691,7 @@ pub unsafe fn fn_80269480(reader: usize, dst: u32, available: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269a50` at `0x80269A50` (156 bytes)
+/// - Symbol: `nw4r::snd::detail::ExternalSoundPlayer::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80269a50_FUN_80269a50.c`
 /// - observed: `node = *(param_1 + 4); while (node != param_1 + 4) { next = *node;
 ///   FUN_80267370(node - 0x108, param_1); node = next; } FUN_80229030(param_1, 0);
@@ -5622,7 +5715,7 @@ pub unsafe fn fn_80269480(reader: usize, dst: u32, available: u32) -> u32 {
 /// medium - the walk and calls are explicit; the setter's meaning is unknown.
 pub unsafe fn fn_80269a50(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        let mut node = platform::read_u32(this + 4) as usize;
+        let mut node = Nw4rSndDetailExternalSoundPlayer::at(this).unk_4() as usize;
         while node != this + 4 {
             let next = platform::read_u32(node) as usize;
             platform::call2(FN_80267370, node.wrapping_sub(0x108) as u32, this as u32);
@@ -5640,6 +5733,7 @@ pub unsafe fn fn_80269a50(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269af0` at `0x80269AF0` (96 bytes)
+/// - Symbol: `nw4r::snd::detail::ExternalSoundPlayer::DetachSoundActorAll( nw4r::snd::SoundActor* )`
 /// - Evidence: `work/ghidra/main-gb/export/80269af0_FUN_80269af0.c`
 /// - observed: `node = *(param_1 + 4); while (node != param_1 + 4) { next = *node;
 ///   FUN_80267350(node - 0x108, param_2); node = next; }`
@@ -5657,7 +5751,7 @@ pub unsafe fn fn_80269a50(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// medium - the walk is explicit; the setter's meaning is unknown.
 pub unsafe fn fn_80269af0(this: usize, arg: u32) {
-    let mut node = platform::read_u32(this + 4) as usize;
+    let mut node = Nw4rSndDetailExternalSoundPlayer::at(this).unk_4() as usize;
     while node != this + 4 {
         let next = platform::read_u32(node) as usize;
         platform::call2(FN_80267350, node.wrapping_sub(0x108) as u32, arg);
@@ -5669,6 +5763,7 @@ pub unsafe fn fn_80269af0(this: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269dc0` at `0x80269DC0` (72 bytes)
+/// - Symbol: `nw4r::snd::detail::ExternalSoundPlayer::RemoveSound( nw4r::snd::detail::BasicSound* )`
 /// - Evidence: `work/ghidra/main-gb/export/80269dc0_FUN_80269dc0.c`
 /// - observed: `FUN_80229190(param_1, param_2 + 0x108);
 ///   FUN_80267370(param_2, param_1);`
@@ -5694,6 +5789,7 @@ pub unsafe fn fn_80269dc0(list: u32, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269ee0` at `0x80269EE0` (28 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80269ee0_FUN_80269ee0.c`
 /// - observed: `*param_1 = 0; param_1[1] = 0; param_1[2] = param_1 + 2;
 ///   param_1[3] = param_1 + 2;`
@@ -5710,16 +5806,17 @@ pub unsafe fn fn_80269dc0(list: u32, object: usize) {
 /// # Confidence
 /// high - four literal stores.
 pub unsafe fn fn_80269ee0(this: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 4, 0);
-    platform::write_u32(this + 8, (this + 8) as u32);
-    platform::write_u32(this + 12, (this + 8) as u32);
+    Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
+    Nw4rSndDetailFrameHeap::at(this).set_unk_4(0);
+    Nw4rSndDetailFrameHeap::at(this).set_unk_8((this + 8) as u32);
+    Nw4rSndDetailFrameHeap::at(this).set_unk_c((this + 8) as u32);
 }
 
 /// Dispatches through the object's `+0x10`/`+0x0C` slots when a singleton count changed.
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d770` at `0x8026D770` (112 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStdDpl2::OnChangeOutputMode( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d770_FUN_8026d770.c`
 /// - observed: `FUN_80260860(); iVar1 = FUN_802610b0();
 ///   if (param_1[4] != countLeadingZeros(iVar1 - 2) >> 5) {
@@ -5743,7 +5840,7 @@ pub unsafe fn fn_8026d770(this: usize) {
     let singleton = call0_u32(FN_80260860) as usize;
     let value = platform::read_u32(singleton);
     let count = value.wrapping_sub(2).leading_zeros() >> 5;
-    if platform::read_u32(this + 0x10) != count {
+    if Nw4rSndFxReverbStdDpl2::at(this).unk_10() != count {
         let slot10 = platform::read_u32(platform::read_u32(this) as usize + 0x10);
         platform::call1(slot10 as usize, this as u32);
         let slot0c = platform::read_u32(platform::read_u32(this) as usize + 0x0C);
@@ -5755,6 +5852,7 @@ pub unsafe fn fn_8026d770(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d7e0` at `0x8026D7E0` (124 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStdDpl2::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d7e0_FUN_8026d7e0.c`
 /// - observed: `*param_1 = &DAT_8034ec08; (*(code *)PTR_FUN_8034ec18)();
 ///   (**(*param_1 + 0x20))(param_1); if (0 < param_2) FUN_802b9280(param_1);`
@@ -5781,7 +5879,7 @@ pub unsafe fn fn_8026d770(this: usize) {
 /// is inferred.
 pub unsafe fn fn_8026d7e0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_8034EC08 as u32);
+        Nw4rSndFxReverbStdDpl2::at(this).set_unk_0(VTABLE_8034EC08 as u32);
         let slot = platform::read_u32(SLOT_8034EC18) as usize;
         platform::call1(slot, this as u32);
         let slot20 = platform::read_u32(platform::read_u32(this) as usize + 0x20);
@@ -5802,6 +5900,7 @@ pub unsafe fn fn_8026d7e0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d860` at `0x8026D860` (324 bytes)
+/// - Symbol: `nw4r::snd::detail::PoolImpl::CreateImpl( void*, unsigned long, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d860_FUN_8026d860.c`
 /// - observed: `FUN_801b1140(); piVar5 = (param_2 + 3) & ~3;
 ///   uVar1 = (param_4 + 3) & ~3; count = (param_3 - (piVar5 - param_2)) / uVar1;
@@ -5873,6 +5972,7 @@ pub unsafe fn fn_8026d860(list: usize, src: u32, end: u32, stride: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d9b0` at `0x8026D9B0` (128 bytes)
+/// - Symbol: `nw4r::snd::detail::PoolImpl::DestroyImpl( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d9b0_FUN_8026d9b0.c`
 /// - observed: `FUN_801b1140(); node = *list; while (node != 0) { next = *node;
 ///   if (start <= node && node < start + len) { *link = next; link = link_addr; }
@@ -5912,6 +6012,7 @@ pub unsafe fn fn_8026d9b0(list: usize, start: u32, len: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026daa0` at `0x8026DAA0` (92 bytes)
+/// - Symbol: `nw4r::snd::detail::PoolImpl::AllocImpl( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026daa0_FUN_8026daa0.c`
 /// - observed: `FUN_801b1140(); node = *list; if (node == 0) { FUN_801b1180();
 ///   return 0; } *list = *node; FUN_801b1180(); return node;`
@@ -5946,6 +6047,7 @@ pub unsafe fn fn_8026daa0(list: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026db00` at `0x8026DB00` (72 bytes)
+/// - Symbol: `nw4r::snd::detail::PoolImpl::FreeImpl( void* )`
 /// - Evidence: `work/ghidra/main-gb/export/8026db00_FUN_8026db00.c`
 /// - observed: `FUN_801b1140(); *node = *list; *list = node; FUN_801b1180();`
 ///
@@ -5972,6 +6074,7 @@ pub unsafe fn fn_8026db00(list: usize, node: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026dd60` at `0x8026DD60` (76 bytes)
+/// - Symbol: `nw4r::snd::MemorySoundArchive::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026dd60_FUN_8026dd60.c`
 /// - observed: `FUN_80275640(); *param_1 = &DAT_8034ec90; param_1[0x42] = 0;
 ///   FUN_80275d40(param_1 + 0x43);`
@@ -5995,8 +6098,8 @@ pub unsafe fn fn_8026db00(list: usize, node: usize) {
 /// medium - the stores are explicit; the hidden base argument is inferred.
 pub unsafe fn fn_8026dd60(this: usize) -> usize {
     platform::call1(SOUND_CTOR_BASE_B, this as u32);
-    platform::write_u32(this, SIBLING_READER_VTABLE as u32);
-    platform::write_u32(this + 0x108, 0);
+    Nw4rSndMemorySoundArchive::at(this).set_unk_0(SIBLING_READER_VTABLE as u32);
+    Nw4rSndMemorySoundArchive::at(this).set_unk_108(0);
     platform::call1(SOUND_BLOCK_INIT, (this + 0x10C) as u32);
     this
 }
@@ -6005,6 +6108,7 @@ pub unsafe fn fn_8026dd60(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ddb0` at `0x8026DDB0` (88 bytes)
+/// - Symbol: `nw4r::snd::MemorySoundArchive::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ddb0_FUN_8026ddb0.c`
 /// - observed: `if ((param_1 != 0) && (FUN_80275670(param_1, 0), 0 < param_2)) {
 ///   FUN_802b9280(param_1); } return param_1;`
@@ -6038,6 +6142,7 @@ pub unsafe fn fn_8026ddb0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026de90` at `0x8026DE90` (12 bytes)
+/// - Symbol: `nw4r::snd::MemorySoundArchive::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026de90_FUN_8026de90.c`
 /// - observed: `*(param_1 + 0x108) = 0; FUN_802756e0();`
 /// - `// inferred:` the `0x802756E0` call takes `this`; Ghidra drops it.
@@ -6054,7 +6159,7 @@ pub unsafe fn fn_8026ddb0(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// high for the store; medium for the dropped path-reset argument.
 pub unsafe fn fn_8026de90(this: usize) {
-    platform::write_u32(this + 0x108, 0);
+    Nw4rSndMemorySoundArchive::at(this).set_unk_108(0);
     platform::call1(PATH_RESET, this as u32);
 }
 
@@ -6186,6 +6291,7 @@ const OS_PHYSICAL_MEM1_SIZE: usize = 0x8000_0028;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b63b0` at `0x802B63B0` (64 bytes)
+/// - Symbol: `nw4r::lyt::ResourceAccessor::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b63b0_FUN_802b63b0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -6216,6 +6322,7 @@ pub unsafe fn fn_802b63b0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b63f0` at `0x802B63F0` (16 bytes)
+/// - Symbol: `nw4r::lyt::ResourceAccessor::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b63f0_FUN_802b63f0.c`
 /// - observed: `*param_1 = &DAT_8034fba0; return;`
 ///
@@ -6234,7 +6341,7 @@ pub unsafe fn fn_802b63b0(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// high - a single literal store.
 pub unsafe fn fn_802b63f0(this: usize) {
-    platform::write_u32(this, U8_TABLE_BASE_VTABLE as u32);
+    Nw4rLytResourceAccessor::at(this).set_unk_0(U8_TABLE_BASE_VTABLE as u32);
 }
 
 /// Recursively scans a U8 archive for a member with the given name.
@@ -6245,6 +6352,7 @@ pub unsafe fn fn_802b63f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6410` at `0x802B6410` (204 bytes)
+/// - Symbol: `@unnamed@lyt_arcResourceAccessor_cpp@::FindNameResource( ARCHandle*, const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6410_FUN_802b6410.c`
 /// - observed: `FUN_8019ff00(handle, r13 - 0x5b78, &iter);
 ///   while (FUN_8019ff80(&iter, &entry) != 0) { if (entry.is_dir == 0) break;
@@ -6317,6 +6425,7 @@ pub unsafe fn fn_802b6410(handle: usize, name: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6620` at `0x802B6620` (84 bytes)
+/// - Symbol: `nw4r::lyt::ArcResourceAccessor::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6620_FUN_802b6620.c`
 /// - observed: `FUN_802b63f0(); param_1[8] = 0; *param_1 = &DAT_8034fbb8;
 ///   param_1[9] = 0; param_1[10] = param_1 + 10; param_1[0xb] = param_1 + 10;`
@@ -6341,11 +6450,11 @@ pub unsafe fn fn_802b6410(handle: usize, name: usize) -> i32 {
 /// constructor is inferred from the other constructors in this file.
 pub unsafe fn fn_802b6620(this: usize) -> usize {
     fn_802b63f0(this);
-    platform::write_u32(this + U8_TABLE_IMAGE, 0);
-    platform::write_u32(this, U8_TABLE_VTABLE as u32);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + U8_TABLE_LIST, (this + U8_TABLE_LIST) as u32);
-    platform::write_u32(this + 0x2C, (this + U8_TABLE_LIST) as u32);
+    Nw4rLytArcResourceAccessor::at(this).set_unk_20(0);
+    Nw4rLytArcResourceAccessor::at(this).set_unk_0(U8_TABLE_VTABLE as u32);
+    Nw4rLytArcResourceAccessor::at(this).set_unk_24(0);
+    Nw4rLytArcResourceAccessor::at(this).set_unk_28((this + U8_TABLE_LIST) as u32);
+    Nw4rLytArcResourceAccessor::at(this).set_unk_2c((this + U8_TABLE_LIST) as u32);
     this
 }
 
@@ -6353,6 +6462,7 @@ pub unsafe fn fn_802b6620(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6680` at `0x802B6680` (124 bytes)
+/// - Symbol: `nw4r::lyt::ArcResourceAccessor::Attach( void*, const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6680_FUN_802b6680.c`
 /// - observed: `iVar1 = FUN_8019f660(data, this + 4); if (iVar1 != 0) {
 ///   *(this + 0x20) = data; FUN_802e19f8(this + 0x30, name, 0x7f);
@@ -6379,14 +6489,14 @@ pub unsafe fn fn_802b6620(this: usize) -> usize {
 pub unsafe fn fn_802b6680(this: usize, data: usize, name: usize) -> u32 {
     let built = bres::arc_init_handle(data, this + U8_TABLE_HANDLE);
     if built != 0 {
-        platform::write_u32(this + U8_TABLE_IMAGE, data as u32);
+        Nw4rLytArcResourceAccessor::at(this).set_unk_20(data as u32);
         platform::call3(
             FN_STRNCPY,
             (this + U8_TABLE_NAME) as u32,
             name as u32,
             0x7F,
         );
-        platform::write_u8(this + U8_TABLE_NAME_END, 0);
+        Nw4rLytArcResourceAccessor::at(this).set_unk_af(0);
         1
     } else {
         0
@@ -6397,6 +6507,7 @@ pub unsafe fn fn_802b6680(this: usize, data: usize, name: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6700` at `0x802B6700` (20 bytes)
+/// - Symbol: `nw4r::lyt::ArcResourceAccessor::Detach( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6700_FUN_802b6700.c`
 /// - observed: `uVar1 = *(param_1 + 0x20); *(param_1 + 0x20) = 0; return uVar1;`
 ///
@@ -6415,8 +6526,8 @@ pub unsafe fn fn_802b6680(this: usize, data: usize, name: usize) -> u32 {
 /// # Confidence
 /// high - load, store and return are literal.
 pub unsafe fn fn_802b6700(this: usize) -> u32 {
-    let value = platform::read_u32(this + U8_TABLE_IMAGE);
-    platform::write_u32(this + U8_TABLE_IMAGE, 0);
+    let value = Nw4rLytArcResourceAccessor::at(this).unk_20();
+    Nw4rLytArcResourceAccessor::at(this).set_unk_20(0);
     value
 }
 
@@ -6424,6 +6535,7 @@ pub unsafe fn fn_802b6700(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6740` at `0x802B6740` (112 bytes)
+/// - Symbol: `nw4r::lyt::ArcResourceAccessor::GetFont( const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6740_FUN_802b6740.c`
 /// - observed: `puVar2 = *(this + 0x28); while (puVar2 != this + 0x28) {
 ///   if (FUN_802e1ab4(key, puVar2 + 2) == 0) return puVar2[0x22];
@@ -6465,6 +6577,7 @@ pub unsafe fn fn_802b6740(this: usize, key: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b67b0` at `0x802B67B0` (44 bytes)
+/// - Symbol: `nw4r::lyt::detail::EqualsResName( const char*, const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b67b0_FUN_802b67b0.c`
 /// - observed: `uVar2 = FUN_802e1bd0(a, b, 0x10); return
 ///   countLeadingZeros(uVar2) >> 5;`
@@ -6491,6 +6604,7 @@ pub unsafe fn fn_802b67b0(a: usize, b: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b67e0` at `0x802B67E0` (44 bytes)
+/// - Symbol: `nw4r::lyt::detail::EqualsMaterialName( const char*, const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b67e0_FUN_802b67e0.c`
 /// - observed: `uVar2 = FUN_802e1bd0(a, b, 0x14); return
 ///   countLeadingZeros(uVar2) >> 5;`
@@ -6517,6 +6631,7 @@ pub unsafe fn fn_802b67e0(a: usize, b: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6810` at `0x802B6810` (40 bytes)
+/// - Symbol: `nw4r::lyt::detail::TestFileHeader( const nw4r::lyt::res::BinaryFileHeader&, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6810_FUN_802b6810.c`
 /// - observed: `if ((magic == *header) && (*(short *)(header + 1) == -0x101))
 ///   return 1; return 0;`
@@ -6549,6 +6664,7 @@ pub unsafe fn fn_802b6810(header: usize, magic: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6840` at `0x802B6840` (20 bytes)
+/// - Symbol: `nw4r::lyt::detail::TexCoordAry::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6840_FUN_802b6840.c`
 /// - observed: `*param_1 = 0; param_1[1] = 0; *(param_1 + 4) = 0;`
 ///
@@ -6567,15 +6683,16 @@ pub unsafe fn fn_802b6810(header: usize, magic: u32) -> u32 {
 /// # Confidence
 /// high - three literal stores.
 pub unsafe fn fn_802b6840(this: usize) {
-    platform::write_u8(this, 0);
-    platform::write_u8(this + 1, 0);
-    platform::write_u32(this + 4, 0);
+    Nw4rLytDetailTexCoordAry::at(this).set_unk_0(0);
+    Nw4rLytDetailTexCoordAry::at(this).set_unk_1(0);
+    Nw4rLytDetailTexCoordAry::at(this).set_unk_4(0);
 }
 
 /// Releases a child heap owned by a table entry and clears its fields.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6860` at `0x802B6860` (80 bytes)
+/// - Symbol: `nw4r::lyt::detail::TexCoordAry::Free( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6860_FUN_802b6860.c`
 /// - observed: `if (*(this + 4) != 0) { FUN_801d5550(*(r13 - 0x48b8));
 ///   *(this + 4) = 0; *this = 0; this[1] = 0; }`
@@ -6595,15 +6712,15 @@ pub unsafe fn fn_802b6840(this: usize) {
 /// medium - the guard and the five clears are literal; the callee receives
 /// the guarded block in `r4`.
 pub unsafe fn fn_802b6860(this: usize) {
-    if platform::read_u32(this + 4) != 0 {
+    if Nw4rLytDetailTexCoordAry::at(this).unk_4() != 0 {
         platform::call2(
             FN_801D5550,
             platform::read_u32(EGG_ROOT_HEAP),
-            platform::read_u32(this + 4),
+            Nw4rLytDetailTexCoordAry::at(this).unk_4(),
         );
-        platform::write_u32(this + 4, 0);
-        platform::write_u8(this, 0);
-        platform::write_u8(this + 1, 0);
+        Nw4rLytDetailTexCoordAry::at(this).set_unk_4(0);
+        Nw4rLytDetailTexCoordAry::at(this).set_unk_0(0);
+        Nw4rLytDetailTexCoordAry::at(this).set_unk_1(0);
     }
 }
 
@@ -6611,6 +6728,7 @@ pub unsafe fn fn_802b6860(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8420` at `0x802B8420` (48 bytes)
+/// - Symbol: `EGG::StreamDecompLZ::init( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8420_FUN_802b8420.c`
 /// - observed: `*(param_1 + 4) = param_2; *(param_1 + 8) = param_3;
 ///   FUN_801d6880(param_1 + 0xc); return 1;`
@@ -6636,8 +6754,8 @@ pub unsafe fn fn_802b6860(this: usize) {
 /// medium - the two stores and the call are literal; the dropped argument and
 /// the state role are inferred.
 pub unsafe fn fn_802b8420(this: usize, output: usize, total: u32) -> u32 {
-    platform::write_u32(this + 4, output as u32);
-    platform::write_u32(this + 8, total);
+    EGGStreamDecompLZ::at(this).set_unk_4(output as u32);
+    EGGStreamDecompLZ::at(this).set_unk_8(total);
     platform::call2(LZ_BIND_INIT, (this + 0xC) as u32, output as u32);
     1
 }
@@ -6646,6 +6764,7 @@ pub unsafe fn fn_802b8420(this: usize, output: usize, total: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8450` at `0x802B8450` (44 bytes)
+/// - Symbol: `EGG::StreamDecompLZ::decomp( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8450_FUN_802b8450.c`
 /// - observed: `uVar2 = FUN_801d6b60(this + 0xc); return
 ///   countLeadingZeros(uVar2) >> 5;`
@@ -6677,6 +6796,7 @@ pub unsafe fn fn_802b8450(this: usize, src: usize, len: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b84b0` at `0x802B84B0` (44 bytes)
+/// - Symbol: `EGG::StreamDecompRL::decomp( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b84b0_FUN_802b84b0.c`
 /// - observed: `uVar2 = FUN_801d68c0(this + 0xc); return
 ///   countLeadingZeros(uVar2) >> 5;`
@@ -6708,6 +6828,7 @@ pub unsafe fn fn_802b84b0(this: usize, src: usize, len: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8510` at `0x802B8510` (44 bytes)
+/// - Symbol: `EGG::StreamDecompLH::decomp( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8510_FUN_802b8510.c`
 /// - observed: `uVar2 = FUN_801d6f60(this + 0xc); return
 ///   countLeadingZeros(uVar2) >> 5;`
@@ -6740,6 +6861,7 @@ pub unsafe fn fn_802b8510(this: usize, src: usize, len: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b8570` at `0x802B8570` (44 bytes)
+/// - Symbol: `EGG::StreamDecompLRC::decomp( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b8570_FUN_802b8570.c`
 /// - observed: `uVar2 = FUN_801d7d50(this + 0xc); return
 ///   countLeadingZeros(uVar2) >> 5;`
@@ -6777,6 +6899,7 @@ pub unsafe fn fn_802b8570(this: usize, src: usize, len: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ba870` at `0x802BA870` (372 bytes)
+/// - Symbol: `EGG::ConfigurationData::initMemory( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802ba870_FUN_802ba870.c`
 /// - observed: `iVar1 = FUN_802dcd70();` (register-save stub, so `iVar1` is the
 ///   incoming `r3`), four `FUN_801abe..` getters, seven stores into `+0x04`,
@@ -6971,6 +7094,7 @@ const SLOT_8034EB78: usize = 0x8034_EB78;
 ///
 /// # Original
 /// - Ghidra: `FUN_80260800` at `0x80260800` (88 bytes)
+/// - Symbol: `nw4r::ut::LinkList<nw4r::snd::FxBase, 4>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80260800_FUN_80260800.c`
 /// - observed: `if ((param_1 != 0) && (FUN_80229030(param_1,0), 0 < param_2))
 ///   { FUN_802b9280(param_1); } return param_1;`
@@ -7009,6 +7133,7 @@ pub unsafe fn fn_80260800(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80260860` at `0x80260860` (100 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::GetInstance( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80260860_FUN_80260860.c`
 /// - observed: `if (*(char *)(unaff_r13 + -0x4994) == '\0') {
 ///   FUN_802605d0(&DAT_803fc810);
@@ -7048,6 +7173,7 @@ pub unsafe fn fn_80260860() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802608d0` at `0x802608D0` (120 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802608d0_FUN_802608d0.c`
 /// - observed: `if (param_1 != 0) {
 ///   FUN_802dca98(param_1 + 0xb4,FUN_80260800,0xc,3);
@@ -7093,6 +7219,7 @@ pub unsafe fn fn_802608d0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80260ec0` at `0x80260EC0` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::GetZeroBufferAddress( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80260ec0_FUN_80260ec0.c`
 /// - observed: `return *(undefined4 *)(param_1 + 4);`
 ///
@@ -7111,7 +7238,7 @@ pub unsafe fn fn_802608d0(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// high - one load.
 pub unsafe fn fn_80260ec0(this: usize) -> u32 {
-    platform::read_u32(this + 0x04)
+    Nw4rSndDetailAxManager::at(this).unk_4()
 }
 
 /// Appends one record to the manager list under interrupt masking.
@@ -7120,6 +7247,7 @@ pub unsafe fn fn_80260ec0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80260ed0` at `0x80260ED0` (108 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::RegisterCallback( nw4r::snd::detail::AxManager::CallbackListNode*, void (*)( void ) )`
 /// - Evidence: `work/ghidra/main-gb/export/80260ed0_FUN_80260ed0.c`
 /// - observed: `uVar1 = FUN_801b1140(); *(undefined4 *)(param_2 + 8) = param_3;
 ///   local_18[0] = param_1 + 0xc; FUN_80229160(param_1 + 8,local_18,param_2);
@@ -7150,6 +7278,7 @@ pub unsafe fn fn_80260ed0(this: usize, node: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80260f40` at `0x80260F40` (88 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::UnregisterCallback( nw4r::snd::detail::AxManager::CallbackListNode* )`
 /// - Evidence: `work/ghidra/main-gb/export/80260f40_FUN_80260f40.c`
 /// - observed: `uVar1 = FUN_801b1140(); FUN_80229190(param_1 + 8,param_2);
 ///   FUN_801b1180(uVar1);`
@@ -7180,6 +7309,7 @@ pub unsafe fn fn_80260f40(this: usize, node: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a670` at `0x8026A670` (144 bytes)
+/// - Symbol: `nw4r::snd::FxChorus::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a670_FUN_8026a670.c`
 /// - observed: `param_1[1] = 0; param_1[2] = 0; *param_1 = &DAT_8034eaf0;
 ///   *(undefined1 *)(param_1 + 3) = 0; param_1[4] = 0; param_1[5] = 0;
@@ -7212,17 +7342,17 @@ pub unsafe fn fn_8026a670(this: usize) -> usize {
     params[3] = platform::read_u32(SDA2_BASE - 0x47B4);
     params[4] = params[2];
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EAF0 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, params[0]);
-    platform::write_u32(this + 0x1C, params[1]);
-    platform::write_u32(this + 0x20, params[2]);
-    platform::write_u32(this + 0x24, params[3]);
-    platform::write_u32(this + 0x28, params[2]);
+    Nw4rSndFxChorus::at(this).set_unk_4(0);
+    Nw4rSndFxChorus::at(this).set_unk_8(0);
+    Nw4rSndFxChorus::at(this).set_unk_0(VTABLE_8034EAF0 as u32);
+    Nw4rSndFxChorus::at(this).set_unk_c(0);
+    Nw4rSndFxChorus::at(this).set_unk_10(0);
+    Nw4rSndFxChorus::at(this).set_unk_14(0);
+    Nw4rSndFxChorus::at(this).set_unk_18(params[0]);
+    Nw4rSndFxChorus::at(this).set_unk_1c(params[1]);
+    Nw4rSndFxChorus::at(this).set_unk_20(params[2]);
+    Nw4rSndFxChorus::at(this).set_unk_24(params[3]);
+    Nw4rSndFxChorus::at(this).set_unk_28(params[2]);
     platform::call2(FN_8026A880, this as u32, params.as_ptr() as u32);
     this
 }
@@ -7231,6 +7361,7 @@ pub unsafe fn fn_8026a670(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a700` at `0x8026A700` (44 bytes)
+/// - Symbol: `nw4r::snd::FxChorus::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a700_FUN_8026a700.c`
 /// - observed: `iVar1 = FUN_801a8400(param_1 + 0x2c);
 ///   return iVar1 + 0x87U & 0xffffffe0;`
@@ -7259,6 +7390,7 @@ pub unsafe fn fn_8026a700(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a740` at `0x8026A740` (8 bytes)
+/// - Symbol: `nw4r::snd::FxChorus::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a740_FUN_8026a740.c`
 /// - observed: `FUN_802652e0(param_1 + 0x10);`
 ///
@@ -7281,6 +7413,7 @@ pub unsafe fn fn_8026a740(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a810` at `0x8026A810` (100 bytes)
+/// - Symbol: `nw4r::snd::FxChorus::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a810_FUN_8026a810.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0;
@@ -7303,8 +7436,8 @@ pub unsafe fn fn_8026a740(this: usize) {
 /// medium - the sequence is literal; the two mutex helpers' exact save format
 /// is inferred from their use elsewhere in this file.
 pub unsafe fn fn_8026a810(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxChorus::at(this).unk_c() != 0 {
+        Nw4rSndFxChorus::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -7322,6 +7455,7 @@ pub unsafe fn fn_8026a810(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ab10` at `0x8026AB10` (144 bytes)
+/// - Symbol: `nw4r::snd::FxChorusDpl2::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ab10_FUN_8026ab10.c`
 /// - observed: `param_1[1] = 0; param_1[2] = 0; *param_1 = &DAT_8034eb18;
 ///   *(undefined1 *)(param_1 + 3) = 0; param_1[5] = 0; param_1[6] = 0;
@@ -7354,17 +7488,17 @@ pub unsafe fn fn_8026ab10(this: usize) -> usize {
     params[3] = platform::read_f32(SDA2_BASE - 0x4794);
     params[4] = params[2];
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EB18 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_f32(this + 0x1C, params[0]);
-    platform::write_f32(this + 0x20, params[1]);
-    platform::write_f32(this + 0x24, params[2]);
-    platform::write_f32(this + 0x28, params[3]);
-    platform::write_f32(this + 0x2C, params[2]);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_4(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_8(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_0(VTABLE_8034EB18 as u32);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_c(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_14(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_18(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_1c(params[0]);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_20(params[1]);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_24(params[2]);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_28(params[3]);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_2c(params[2]);
     platform::call2(FN_8026ADD0, this as u32, params.as_ptr() as u32);
     this
 }
@@ -7373,6 +7507,7 @@ pub unsafe fn fn_8026ab10(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026aba0` at `0x8026ABA0` (84 bytes)
+/// - Symbol: `nw4r::snd::FxChorusDpl2::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026aba0_FUN_8026aba0.c`
 /// - observed: `iVar2 = FUN_801a8400(param_1 + 0x30);
 ///   uVar1 = iVar2 + 0x87U & 0xffffffe0;
@@ -7411,6 +7546,7 @@ pub unsafe fn fn_8026aba0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ac10` at `0x8026AC10` (8 bytes)
+/// - Symbol: `nw4r::snd::FxChorusDpl2::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ac10_FUN_8026ac10.c`
 /// - observed: `FUN_802652e0(param_1 + 0x14);`
 ///
@@ -7433,6 +7569,7 @@ pub unsafe fn fn_8026ac10(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ad50` at `0x8026AD50` (124 bytes)
+/// - Symbol: `nw4r::snd::FxChorusDpl2::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ad50_FUN_8026ad50.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0;
@@ -7454,8 +7591,8 @@ pub unsafe fn fn_8026ac10(this: usize) {
 /// # Confidence
 /// medium - the branch and calls are literal; the mutex save format is inferred.
 pub unsafe fn fn_8026ad50(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxChorusDpl2::at(this).unk_c() != 0 {
+        Nw4rSndFxChorusDpl2::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -7464,7 +7601,7 @@ pub unsafe fn fn_8026ad50(this: usize) {
             saved.as_mut_ptr() as u32,
             (token.as_mut_ptr() as *mut u32) as u32,
         );
-        if platform::read_u32(this + 0x10) == 1 {
+        if Nw4rSndFxChorusDpl2::at(this).unk_10() == 1 {
             platform::call1(FN_801A9360, (this + 0xD0) as u32);
         } else {
             platform::call1(FN_801A8820, (this + 0x30) as u32);
@@ -7478,6 +7615,7 @@ pub unsafe fn fn_8026ad50(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b070` at `0x8026B070` (112 bytes)
+/// - Symbol: `nw4r::snd::FxChorusDpl2::OnChangeOutputMode( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b070_FUN_8026b070.c`
 /// - observed: `FUN_80260860(); iVar1 = FUN_802610b0();
 ///   uVar2 = countLeadingZeros(iVar1 - 2);
@@ -7501,7 +7639,7 @@ pub unsafe fn fn_8026b070(this: usize) {
     let manager = call0_u32(FN_80260860) as usize;
     let value = platform::read_u32(manager);
     let count = value.wrapping_sub(2).leading_zeros() >> 5;
-    if platform::read_u32(this + 0x10) != count {
+    if Nw4rSndFxChorusDpl2::at(this).unk_10() != count {
         let slot10 = platform::read_u32(platform::read_u32(this) as usize + 0x10);
         platform::call1(slot10 as usize, this as u32);
         let slot0c = platform::read_u32(platform::read_u32(this) as usize + 0x0C);
@@ -7513,6 +7651,7 @@ pub unsafe fn fn_8026b070(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b0e0` at `0x8026B0E0` (124 bytes)
+/// - Symbol: `nw4r::snd::FxChorusDpl2::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b0e0_FUN_8026b0e0.c`
 /// - observed: `if (param_1 != 0) { *param_1 = &DAT_8034eb18;
 ///   (*(code *)PTR_FUN_8034eb28)(); (**(*param_1 + 0x20))(param_1);
@@ -7539,7 +7678,7 @@ pub unsafe fn fn_8026b070(this: usize) {
 /// inferred.
 pub unsafe fn fn_8026b0e0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_8034EB18 as u32);
+        Nw4rSndFxChorusDpl2::at(this).set_unk_0(VTABLE_8034EB18 as u32);
         let slot = platform::read_u32(SLOT_8034EB28) as usize;
         platform::call1(slot, this as u32);
         let slot20 = platform::read_u32(platform::read_u32(this) as usize + 0x20);
@@ -7555,6 +7694,7 @@ pub unsafe fn fn_8026b0e0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b160` at `0x8026B160` (140 bytes)
+/// - Symbol: `nw4r::snd::FxDelay::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b160_FUN_8026b160.c`
 /// - observed: `param_1[1] = 0; param_1[2] = 0; *param_1 = &DAT_8034eb40;
 ///   *(undefined1 *)(param_1 + 3) = 0; param_1[4] = 0; param_1[5] = 0;
@@ -7586,17 +7726,17 @@ pub unsafe fn fn_8026b160(this: usize) -> usize {
     params[3] = params[0];
     params[4] = params[2];
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EB40 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_f32(this + 0x18, params[0]);
-    platform::write_f32(this + 0x1C, params[1]);
-    platform::write_f32(this + 0x20, params[2]);
-    platform::write_f32(this + 0x24, params[0]);
-    platform::write_f32(this + 0x28, params[2]);
+    Nw4rSndFxDelay::at(this).set_unk_4(0);
+    Nw4rSndFxDelay::at(this).set_unk_8(0);
+    Nw4rSndFxDelay::at(this).set_unk_0(VTABLE_8034EB40 as u32);
+    Nw4rSndFxDelay::at(this).set_unk_c(0);
+    Nw4rSndFxDelay::at(this).set_unk_10(0);
+    Nw4rSndFxDelay::at(this).set_unk_14(0);
+    Nw4rSndFxDelay::at(this).set_unk_18(params[0]);
+    Nw4rSndFxDelay::at(this).set_unk_1c(params[1]);
+    Nw4rSndFxDelay::at(this).set_unk_20(params[2]);
+    Nw4rSndFxDelay::at(this).set_unk_24(params[0]);
+    Nw4rSndFxDelay::at(this).set_unk_28(params[2]);
     platform::call2(FN_8026B370, this as u32, params.as_ptr() as u32);
     this
 }
@@ -7605,6 +7745,7 @@ pub unsafe fn fn_8026b160(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b1f0` at `0x8026B1F0` (44 bytes)
+/// - Symbol: `nw4r::snd::FxDelay::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b1f0_FUN_8026b1f0.c`
 /// - observed: `iVar1 = FUN_801a55c0(param_1 + 0x2c);
 ///   return iVar1 + 0x87U & 0xffffffe0;`
@@ -7633,6 +7774,7 @@ pub unsafe fn fn_8026b1f0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b230` at `0x8026B230` (8 bytes)
+/// - Symbol: `nw4r::snd::FxDelay::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b230_FUN_8026b230.c`
 /// - observed: `FUN_802652e0(param_1 + 0x10);`
 ///
@@ -7655,6 +7797,7 @@ pub unsafe fn fn_8026b230(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b300` at `0x8026B300` (100 bytes)
+/// - Symbol: `nw4r::snd::FxDelay::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b300_FUN_8026b300.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0;
@@ -7675,8 +7818,8 @@ pub unsafe fn fn_8026b230(this: usize) {
 /// # Confidence
 /// medium - the sequence is literal; the mutex save format is inferred.
 pub unsafe fn fn_8026b300(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxDelay::at(this).unk_c() != 0 {
+        Nw4rSndFxDelay::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -7694,6 +7837,7 @@ pub unsafe fn fn_8026b300(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b880` at `0x8026B880` (124 bytes)
+/// - Symbol: `nw4r::snd::FxDelayDpl2::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b880_FUN_8026b880.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0;
@@ -7715,8 +7859,8 @@ pub unsafe fn fn_8026b300(this: usize) {
 /// # Confidence
 /// medium - the branch and calls are literal; the mutex save format is inferred.
 pub unsafe fn fn_8026b880(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxDelayDpl2::at(this).unk_c() != 0 {
+        Nw4rSndFxDelayDpl2::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -7725,7 +7869,7 @@ pub unsafe fn fn_8026b880(this: usize) {
             saved.as_mut_ptr() as u32,
             (token.as_mut_ptr() as *mut u32) as u32,
         );
-        if platform::read_u32(this + 0x10) == 1 {
+        if Nw4rSndFxDelayDpl2::at(this).unk_10() == 1 {
             platform::call1(FN_801A64F0, (this + 0x88) as u32);
         } else {
             platform::call1(FN_801A5B60, (this + 0x30) as u32);
@@ -7739,6 +7883,7 @@ pub unsafe fn fn_8026b880(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026bc00` at `0x8026BC00` (112 bytes)
+/// - Symbol: `nw4r::snd::FxDelayDpl2::OnChangeOutputMode( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026bc00_FUN_8026bc00.c`
 /// - observed: `FUN_80260860(); iVar1 = FUN_802610b0();
 ///   uVar2 = countLeadingZeros(iVar1 + -2);
@@ -7760,7 +7905,7 @@ pub unsafe fn fn_8026bc00(this: usize) {
     let manager = call0_u32(FN_80260860) as usize;
     let value = platform::read_u32(manager);
     let count = value.wrapping_sub(2).leading_zeros() >> 5;
-    if platform::read_u32(this + 0x10) != count {
+    if Nw4rSndFxDelayDpl2::at(this).unk_10() != count {
         let slot10 = platform::read_u32(platform::read_u32(this) as usize + 0x10);
         platform::call1(slot10 as usize, this as u32);
         let slot0c = platform::read_u32(platform::read_u32(this) as usize + 0x0C);
@@ -7772,6 +7917,7 @@ pub unsafe fn fn_8026bc00(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026bc70` at `0x8026BC70` (124 bytes)
+/// - Symbol: `nw4r::snd::FxDelayDpl2::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026bc70_FUN_8026bc70.c`
 /// - observed: `if (param_1 != 0) { *param_1 = &DAT_8034eb68;
 ///   (*(code *)PTR_FUN_8034eb78)(); (**(*param_1 + 0x20))(param_1);
@@ -7797,7 +7943,7 @@ pub unsafe fn fn_8026bc00(this: usize) {
 /// inferred.
 pub unsafe fn fn_8026bc70(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_8034EB68 as u32);
+        Nw4rSndFxDelayDpl2::at(this).set_unk_0(VTABLE_8034EB68 as u32);
         let slot = platform::read_u32(SLOT_8034EB78) as usize;
         platform::call1(slot, this as u32);
         let slot20 = platform::read_u32(platform::read_u32(this) as usize + 0x20);
@@ -7813,6 +7959,7 @@ pub unsafe fn fn_8026bc70(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026bdc0` at `0x8026BDC0` (44 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHi::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026bdc0_FUN_8026bdc0.c`
 /// - observed: `iVar1 = FUN_801a3460(param_1 + 0x44);
 ///   return iVar1 + 0x87U & 0xffffffe0;`
@@ -7841,6 +7988,7 @@ pub unsafe fn fn_8026bdc0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026be00` at `0x8026BE00` (8 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHi::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026be00_FUN_8026be00.c`
 /// - observed: `FUN_802652e0(param_1 + 0x10);`
 ///
@@ -7863,6 +8011,7 @@ pub unsafe fn fn_8026be00(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026bed0` at `0x8026BED0` (100 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHi::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026bed0_FUN_8026bed0.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0;
@@ -7883,8 +8032,8 @@ pub unsafe fn fn_8026be00(this: usize) {
 /// # Confidence
 /// medium - the sequence is literal; the mutex save format is inferred.
 pub unsafe fn fn_8026bed0(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxReverbHi::at(this).unk_c() != 0 {
+        Nw4rSndFxReverbHi::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -7905,6 +8054,7 @@ pub unsafe fn fn_8026bed0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026db50` at `0x8026DB50` (36 bytes)
+/// - Symbol: `nw4r::snd::detail::LfoParam::Init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026db50_FUN_8026db50.c`
 /// - observed: `uVar1 = *(undefined4 *)(unaff_r2 + -0x46dc);
 ///   *param_1 = *(undefined4 *)(unaff_r2 + -0x46e0);
@@ -7925,16 +8075,17 @@ pub unsafe fn fn_8026bed0(this: usize) {
 /// high - four literal stores with fixed sources.
 pub unsafe fn fn_8026db50(this: usize) {
     let second = platform::read_u32(SDA2_BASE - 0x46DC);
-    platform::write_u32(this, platform::read_u32(SDA2_BASE - 0x46E0));
-    platform::write_u8(this + 0x0C, 1);
-    platform::write_u32(this + 0x04, second);
-    platform::write_u32(this + 0x08, 0);
+    Nw4rSndDetailLfoParam::at(this).set_unk_0(platform::read_u32(SDA2_BASE - 0x46E0));
+    Nw4rSndDetailLfoParam::at(this).set_unk_c(1);
+    Nw4rSndDetailLfoParam::at(this).set_unk_4(second);
+    Nw4rSndDetailLfoParam::at(this).set_unk_8(0);
 }
 
 /// Resets one stream block's cursor and start word.
 ///
 /// # Original
 /// - Ghidra: `FUN_8026db80` at `0x8026DB80` (20 bytes)
+/// - Symbol: `nw4r::snd::detail::Lfo::Reset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026db80_FUN_8026db80.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x14) =
 ///   *(undefined4 *)(unaff_r2 + -0x46e0); *(undefined4 *)(param_1 + 0x10) = 0;`
@@ -7952,8 +8103,8 @@ pub unsafe fn fn_8026db50(this: usize) {
 /// # Confidence
 /// high - two literal stores.
 pub unsafe fn fn_8026db80(this: usize) {
-    platform::write_u32(this + 0x14, platform::read_u32(SDA2_BASE - 0x46E0));
-    platform::write_u32(this + 0x10, 0);
+    Nw4rSndDetailLfo::at(this).set_unk_14(f32::from_bits(platform::read_u32(SDA2_BASE - 0x46E0)));
+    Nw4rSndDetailLfo::at(this).set_unk_10(0);
 }
 
 // ===========================================================================
@@ -8002,6 +8153,7 @@ const FN_800075D0: usize = 0x8000_75D0;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2720` at `0x802B2720` (36 bytes)
+/// - Symbol: `_GXColorS10::__as( const _GXColorS10& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2720_FUN_802b2720.c`
 /// - observed: `uVar1 = param_2[1]; uVar2 = param_2[2]; uVar3 = param_2[3];
 ///   *param_1 = *param_2; param_1[1..3] = uVar1..3;`
@@ -8038,6 +8190,7 @@ pub unsafe fn fn_802b2720(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2750` at `0x802B2750` (12 bytes)
+/// - Symbol: `nw4r::ut::Color::__as( const _GXColor& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2750_FUN_802b2750.c`
 /// - observed: `*param_1 = *param_2;`
 ///
@@ -8064,6 +8217,7 @@ pub unsafe fn fn_802b2750(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2760` at `0x802B2760` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetTexMapNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2760_FUN_802b2760.c`
 /// - observed: `return *param_1 & 0xf;`
 /// - `// unknown:` the field's meaning; the parser stores the result back into
@@ -8091,6 +8245,7 @@ pub unsafe fn fn_802b2760(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2770` at `0x802B2770` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetTexSRTNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2770_FUN_802b2770.c`
 /// - observed: `return *param_1 >> 4 & 0xf;`
 /// - `// unknown:` the field's meaning; the parser multiplies it by `0x14`.
@@ -8117,6 +8272,7 @@ pub unsafe fn fn_802b2770(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2780` at `0x802B2780` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetTexCoordGenNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2780_FUN_802b2780.c`
 /// - observed: `return *param_1 >> 8 & 0xf;`
 /// - `// unknown:` the field's meaning; the parser multiplies it by four.
@@ -8143,6 +8299,7 @@ pub unsafe fn fn_802b2780(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2790` at `0x802B2790` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetChanCtrlNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2790_FUN_802b2790.c`
 /// - observed: `return *param_1 >> 0x19 & 1;`
 ///
@@ -8168,6 +8325,7 @@ pub unsafe fn fn_802b2790(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b27a0` at `0x802B27A0` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetMatColNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b27a0_FUN_802b27a0.c`
 /// - observed: `return *param_1 >> 0x1b & 1;`
 ///
@@ -8193,6 +8351,7 @@ pub unsafe fn fn_802b27a0(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b27b0` at `0x802B27B0` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::HasTevSwapTable( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b27b0_FUN_802b27b0.c`
 /// - observed: `return *param_1 >> 0xc & 1;`
 ///
@@ -8218,6 +8377,7 @@ pub unsafe fn fn_802b27b0(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b27c0` at `0x802B27C0` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::HasAlphaCompare( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b27c0_FUN_802b27c0.c`
 /// - observed: `return *param_1 >> 0x17 & 1;`
 ///
@@ -8243,6 +8403,7 @@ pub unsafe fn fn_802b27c0(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b27d0` at `0x802B27D0` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::HasBlendMode( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b27d0_FUN_802b27d0.c`
 /// - observed: `return *param_1 >> 0x18 & 1;`
 ///
@@ -8268,6 +8429,7 @@ pub unsafe fn fn_802b27d0(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b27e0` at `0x802B27E0` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetIndTexSRTNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b27e0_FUN_802b27e0.c`
 /// - observed: `return *param_1 >> 0xd & 3;`
 ///
@@ -8293,6 +8455,7 @@ pub unsafe fn fn_802b27e0(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b27f0` at `0x802B27F0` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetIndTexStageNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b27f0_FUN_802b27f0.c`
 /// - observed: `return *param_1 >> 0xf & 7;`
 ///
@@ -8318,6 +8481,7 @@ pub unsafe fn fn_802b27f0(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2800` at `0x802B2800` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::MaterialResourceNum::GetTevStageNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2800_FUN_802b2800.c`
 /// - observed: `return *param_1 >> 0x12 & 0x1f;`
 ///
@@ -8343,6 +8507,7 @@ pub unsafe fn fn_802b2800(word: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2810` at `0x802B2810` (20 bytes)
+/// - Symbol: `nw4r::lyt::TexMap::SetWrapMode( _GXTexWrapMode, _GXTexWrapMode )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2810_FUN_802b2810.c`
 /// - observed: `*(uint *)(param_1 + 0x18) = (param_3 & 3) << 0x17 |
 ///   (param_2 & 3) << 0x19 | *(uint *)(param_1 + 0x18) & 0xf87fffff;`
@@ -8366,15 +8531,16 @@ pub unsafe fn fn_802b2800(word: usize) -> u32 {
 /// # Confidence
 /// high - the mask, both shifts and both stores are literal.
 pub unsafe fn fn_802b2810(this: usize, first: u32, second: u32) {
-    let old = platform::read_u32(this + 0x18);
+    let old = Nw4rLytTexMap::at(this).unk_18();
     let value = ((second & 3) << 0x17) | ((first & 3) << 0x19) | (old & 0xF87F_FFFF);
-    platform::write_u32(this + 0x18, value);
+    Nw4rLytTexMap::at(this).set_unk_18(value);
 }
 
 /// Reads the 2-bit field in bits 0..1 of the byte at `this + 0x02`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2830` at `0x802B2830` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::TexMap::GetWarpModeS( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2830_FUN_802b2830.c`
 /// - observed: `return *(byte *)(param_1 + 2) & 3;`
 ///
@@ -8393,13 +8559,14 @@ pub unsafe fn fn_802b2810(this: usize, first: u32, second: u32) {
 /// # Confidence
 /// high - one byte load and mask, literal in the export.
 pub unsafe fn fn_802b2830(this: usize) -> u8 {
-    platform::read_u8(this + 2) & 3
+    Nw4rLytResTexMap::at(this).unk_2() & 3
 }
 
 /// Reads the 2-bit field in bits 0..1 of the byte at `this + 0x03`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2840` at `0x802B2840` (12 bytes)
+/// - Symbol: `nw4r::lyt::res::TexMap::GetWarpModeT( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2840_FUN_802b2840.c`
 /// - observed: `return *(byte *)(param_1 + 3) & 3;`
 ///
@@ -8418,13 +8585,14 @@ pub unsafe fn fn_802b2830(this: usize) -> u8 {
 /// # Confidence
 /// high - one byte load and mask, literal in the export.
 pub unsafe fn fn_802b2840(this: usize) -> u8 {
-    platform::read_u8(this + 3) & 3
+    Nw4rLytResTexMap::at(this).unk_3() & 3
 }
 
 /// Packs a 3-bit field into bits 20..22 and a 1-bit field into bit 19.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2850` at `0x802B2850` (20 bytes)
+/// - Symbol: `nw4r::lyt::TexMap::SetFilter( _GXTexFilter, _GXTexFilter )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2850_FUN_802b2850.c`
 /// - observed: `*(uint *)(param_1 + 0x18) = (param_3 & 1) << 0x13 |
 ///   (param_2 & 7) << 0x14 | *(uint *)(param_1 + 0x18) & 0xff87ffff;`
@@ -8446,15 +8614,16 @@ pub unsafe fn fn_802b2840(this: usize) -> u8 {
 /// # Confidence
 /// high - the mask, both shifts and both stores are literal.
 pub unsafe fn fn_802b2850(this: usize, first: u32, second: u32) {
-    let old = platform::read_u32(this + 0x18);
+    let old = Nw4rLytTexMap::at(this).unk_18();
     let value = ((second & 1) << 0x13) | ((first & 7) << 0x14) | (old & 0xFF87_FFFF);
-    platform::write_u32(this + 0x18, value);
+    Nw4rLytTexMap::at(this).set_unk_18(value);
 }
 
 /// Reads bits 2..4 of the byte at `this + 0x02`, adds one and truncates to 3 bits.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2870` at `0x802B2870` (20 bytes)
+/// - Symbol: `nw4r::lyt::res::TexMap::GetMinFilter( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2870_FUN_802b2870.c`
 /// - observed: `return (*(byte *)(param_1 + 2) >> 2 & 7) + 1 & 7;`
 ///
@@ -8473,13 +8642,14 @@ pub unsafe fn fn_802b2850(this: usize, first: u32, second: u32) {
 /// # Confidence
 /// high - the shift, add and final mask are literal.
 pub unsafe fn fn_802b2870(this: usize) -> u8 {
-    ((platform::read_u8(this + 2) >> 2 & 7) + 1) & 7
+    ((Nw4rLytResTexMap::at(this).unk_2() >> 2 & 7) + 1) & 7
 }
 
 /// Reads bit 2 of the byte at `this + 0x03`, adds one and truncates to 1 bit.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2890` at `0x802B2890` (20 bytes)
+/// - Symbol: `nw4r::lyt::res::TexMap::GetMagFilter( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b2890_FUN_802b2890.c`
 /// - observed: `return (*(byte *)(param_1 + 3) >> 2 & 1) + 1 & 1;`
 ///
@@ -8498,13 +8668,14 @@ pub unsafe fn fn_802b2870(this: usize) -> u8 {
 /// # Confidence
 /// high - the shift, add and final mask are literal.
 pub unsafe fn fn_802b2890(this: usize) -> u8 {
-    ((platform::read_u8(this + 3) >> 2 & 1) + 1) & 1
+    ((Nw4rLytResTexMap::at(this).unk_3() >> 2 & 1) + 1) & 1
 }
 
 /// Copies one four-byte field from `src` to `dst`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b28b0` at `0x802B28B0` (36 bytes)
+/// - Symbol: `nw4r::lyt::TexCoordGen::__as( const nw4r::lyt::TexCoordGen& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b28b0_FUN_802b28b0.c`
 /// - observed: `uVar1 = param_2[1]; uVar2 = param_2[2]; uVar3 = param_2[3];
 ///   *param_1 = *param_2; param_1[1..3] = uVar1..3;`
@@ -8541,6 +8712,7 @@ pub unsafe fn fn_802b28b0(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b28e0` at `0x802B28E0` (36 bytes)
+/// - Symbol: `nw4r::lyt::ChanCtrl::__as( const nw4r::lyt::ChanCtrl& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b28e0_FUN_802b28e0.c`
 /// - observed: `uVar1 = param_2[1]; uVar2 = param_2[2]; uVar3 = param_2[3];
 ///   *param_1 = *param_2; param_1[1..3] = uVar1..3;`
@@ -8575,6 +8747,7 @@ pub unsafe fn fn_802b28e0(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2910` at `0x802B2910` (36 bytes)
+/// - Symbol: `nw4r::ut::Color::__as( const nw4r::ut::Color& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2910_FUN_802b2910.c`
 /// - observed: `uVar1 = param_2[1]; uVar2 = param_2[2]; uVar3 = param_2[3];
 ///   *param_1 = *param_2; param_1[1..3] = uVar1..3;`
@@ -8609,6 +8782,7 @@ pub unsafe fn fn_802b2910(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2940` at `0x802B2940` (12 bytes)
+/// - Symbol: `nw4r::lyt::TevSwapMode::__as( const nw4r::lyt::TevSwapMode& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2940_FUN_802b2940.c`
 /// - observed: `*param_1 = *param_2;`
 ///
@@ -8635,6 +8809,7 @@ pub unsafe fn fn_802b2940(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2950` at `0x802B2950` (44 bytes)
+/// - Symbol: `nw4r::lyt::TexSRT::__as( const nw4r::lyt::TexSRT& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2950_FUN_802b2950.c`
 /// - observed: `uVar4 = param_2[1]; uVar1 = param_2[2]; uVar3 = param_2[3];
 ///   uVar2 = param_2[4]; *param_1 = *param_2; param_1[1..4] = uVar4, uVar1,
@@ -8675,6 +8850,7 @@ pub unsafe fn fn_802b2950(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2bc0` at `0x802B2BC0` (172 bytes)
+/// - Symbol: `nw4r::lyt::Material::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2bc0_FUN_802b2bc0.c`
 /// - observed: `if (param_1 != 0) { *param_1 = &DAT_8034fb38;
 ///   (*(code *)PTR_FUN_8034fb50)(); if (param_1[0x10] != 0) {
@@ -8707,14 +8883,14 @@ pub unsafe fn fn_802b2950(dst: usize, src: usize) {
 /// argument and the freed block are inferred/unresolved.
 pub unsafe fn fn_802b2bc0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_LAYOUT_HEADER as u32);
+        Nw4rLytMaterial::at(this).set_unk_0(VTABLE_LAYOUT_HEADER as u32);
         platform::call1(platform::read_u32(PTR_BASE_DESTRUCTOR) as usize, this as u32);
-        let block = platform::read_u32(this + 0x40);
+        let block = Nw4rLytMaterial::at(this).unk_40();
         if block != 0 {
             // observed 0x802B2BFC/0x802B2C08: `r4` keeps the `+0x40` block while
             // `r3` takes the root heap, so the slot is `(root, block)`.
             platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), block);
-            platform::write_u32(this + 0x40, 0);
+            Nw4rLytMaterial::at(this).set_unk_40(0);
         }
         platform::call4(FN_802DCA98, (this + 0x28) as u32, FN_800075D0 as u32, 4, 4);
         if this + 4 != 0 {
@@ -8731,6 +8907,7 @@ pub unsafe fn fn_802b2bc0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b68b0` at `0x802B68B0` (148 bytes)
+/// - Symbol: `nw4r::lyt::detail::TexCoordAry::Reserve( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b68b0_FUN_802b68b0.c`
 /// - observed: `if (*param_1 < param_2) { if (*(int *)(param_1 + 4) != 0) {
 ///   FUN_801d5550(*(r13 - 0x48b8)); clear +0x00..+0x01 and +0x04..+0x07; }
@@ -8760,24 +8937,24 @@ pub unsafe fn fn_802b2bc0(this: usize, deleting: i32) -> usize {
 /// medium - the guard, allocation size and stores are literal, but the free
 /// argument is unresolved in the export.
 pub unsafe fn fn_802b68b0(this: usize, count: u32) {
-    if u32::from(platform::read_u8(this)) < count {
-        let block = platform::read_u32(this + 4);
+    if u32::from(Nw4rLytDetailTexCoordAry::at(this).unk_0()) < count {
+        let block = Nw4rLytDetailTexCoordAry::at(this).unk_4();
         if block != 0 {
             // observed 0x802B68D8/0x802B68E8: the live `+0x04` block stays in
             // `r4`; only `r3` is replaced by the root heap.
             platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), block);
-            platform::write_u32(this + 4, 0);
-            platform::write_u8(this, 0);
-            platform::write_u8(this + 1, 0);
+            Nw4rLytDetailTexCoordAry::at(this).set_unk_4(0);
+            Nw4rLytDetailTexCoordAry::at(this).set_unk_0(0);
+            Nw4rLytDetailTexCoordAry::at(this).set_unk_1(0);
         }
         let block = platform::call2(
             FN_801D5540,
             platform::read_u32(EGG_ROOT_HEAP),
             (count & 0xFF) << 5,
         );
-        platform::write_u32(this + 4, block);
+        Nw4rLytDetailTexCoordAry::at(this).set_unk_4(block);
         if block != 0 {
-            platform::write_u8(this, count as u8);
+            Nw4rLytDetailTexCoordAry::at(this).set_unk_0(count as u8);
         }
     }
 }
@@ -8791,6 +8968,7 @@ pub unsafe fn fn_802b68b0(this: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6950` at `0x802B6950` (236 bytes)
+/// - Symbol: `nw4r::lyt::detail::TexCoordAry::SetSize( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6950_FUN_802b6950.c`
 /// - observed: `if (*(int *)(param_1 + 4) == 0) return;
 ///   if (*param_1 < param_2) return; if (*(char *)(r13 - 0x4890) == '\0') {
@@ -8820,10 +8998,10 @@ pub unsafe fn fn_802b68b0(this: usize, count: u32) {
 /// # Confidence
 /// high - the two guards, the eight defaults and the fill loop are literal.
 pub unsafe fn fn_802b6950(this: usize, count: u32) {
-    if platform::read_u32(this + 4) == 0 {
+    if Nw4rLytDetailTexCoordAry::at(this).unk_4() == 0 {
         return;
     }
-    if u32::from(platform::read_u8(this)) < count {
+    if u32::from(Nw4rLytDetailTexCoordAry::at(this).unk_0()) < count {
         return;
     }
     if platform::read_u8(G_RECORD_DEFAULTS_READY) == 0 {
@@ -8839,8 +9017,8 @@ pub unsafe fn fn_802b6950(this: usize, count: u32) {
         platform::write_u32(G_RECORD_DEFAULTS + 0x1C, b);
         platform::write_u8(G_RECORD_DEFAULTS_READY, 1);
     }
-    let base = platform::read_u32(this + 4) as usize;
-    let mut index = u32::from(platform::read_u8(this + 1));
+    let base = Nw4rLytDetailTexCoordAry::at(this).unk_4() as usize;
+    let mut index = u32::from(Nw4rLytDetailTexCoordAry::at(this).unk_1());
     while index < count {
         let at = base + index as usize * RECORD_STRIDE;
         platform::write_u32(at, platform::read_u32(G_RECORD_DEFAULTS));
@@ -8853,13 +9031,14 @@ pub unsafe fn fn_802b6950(this: usize, count: u32) {
         platform::write_u32(at + 0x1C, platform::read_u32(G_RECORD_DEFAULTS + 0x1C));
         index += 1;
     }
-    platform::write_u8(this + 1, count as u8);
+    Nw4rLytDetailTexCoordAry::at(this).set_unk_1(count as u8);
 }
 
 /// Copies one or more 32-byte records from a flat source into the array.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6a40` at `0x802B6A40` (148 bytes)
+/// - Symbol: `nw4r::lyt::detail::TexCoordAry::Copy( const void*, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6a40_FUN_802b6a40.c`
 /// - observed: `bVar6 = *(byte *)(param_1 + 1); if (bVar6 < param_3)
 ///   bVar6 = (byte)param_3; *(byte *)(param_1 + 1) = bVar6; if (param_3 < 1)
@@ -8885,15 +9064,15 @@ pub unsafe fn fn_802b6950(this: usize, count: u32) {
 /// # Confidence
 /// high - the max, the early return and the eight-word copy loop are literal.
 pub unsafe fn fn_802b6a40(this: usize, src: usize, count: u32) {
-    let mut stored = u32::from(platform::read_u8(this + 1));
+    let mut stored = u32::from(Nw4rLytDetailTexCoordAry::at(this).unk_1());
     if stored < count {
         stored = count;
     }
-    platform::write_u8(this + 1, stored as u8);
+    Nw4rLytDetailTexCoordAry::at(this).set_unk_1(stored as u8);
     if (count as i32) < 1 {
         return;
     }
-    let base = platform::read_u32(this + 4) as usize;
+    let base = Nw4rLytDetailTexCoordAry::at(this).unk_4() as usize;
     let mut index = 0usize;
     while index < count as usize {
         let dst = base + index * RECORD_STRIDE;
@@ -8978,6 +9157,7 @@ const FN_801A7690: usize = 0x801A_7690;
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b640` at `0x8026B640` (140 bytes)
+/// - Symbol: `nw4r::snd::FxDelayDpl2::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b640_FUN_8026b640.c`
 /// - observed: `*param_1 = &DAT_8034eb68; ... param_1[7..0xb] = local_28/local_24/
 ///   local_20/local_28/local_20; FUN_8026b900(param_1,&local_28);`
@@ -9007,17 +9187,17 @@ pub unsafe fn fn_8026b640(this: usize) -> usize {
     let w2 = platform::read_f32(SDA2_BASE - 0x4760);
     let params = crate::platform::GuestLocal::new( [w0, w1, w2, w0, w2]);
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EB68 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_f32(this + 0x1C, w0);
-    platform::write_f32(this + 0x20, w1);
-    platform::write_f32(this + 0x24, w2);
-    platform::write_f32(this + 0x28, w0);
-    platform::write_f32(this + 0x2C, w2);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_4(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_8(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_0(VTABLE_8034EB68 as u32);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_c(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_14(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_18(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_1c(w0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_20(w1);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_24(w2);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_28(w0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_2c(w2);
     platform::call2(FN_8026B900, this as u32, params.as_ptr() as u32);
     this
 }
@@ -9026,6 +9206,7 @@ pub unsafe fn fn_8026b640(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b6d0` at `0x8026B6D0` (84 bytes)
+/// - Symbol: `nw4r::snd::FxDelayDpl2::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b6d0_FUN_8026b6d0.c`
 /// - observed: `iVar2 = FUN_801a55c0(param_1 + 0x30);
 ///   uVar1 = iVar2 + 0x87U & 0xffffffe0; iVar2 = FUN_801a6090(param_1 + 0x88);
@@ -9064,6 +9245,7 @@ pub unsafe fn fn_8026b6d0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b740` at `0x8026B740` (8 bytes)
+/// - Symbol: `nw4r::snd::FxDelayDpl2::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b740_FUN_8026b740.c`
 /// - observed: `FUN_802652e0(param_1 + 0x14); return;`
 ///
@@ -9086,6 +9268,7 @@ pub unsafe fn fn_8026b740(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026bcf0` at `0x8026BCF0` (208 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHi::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026bcf0_FUN_8026bcf0.c`
 /// - observed: `*param_1 = &DAT_8034eb90; ... param_1[6..0x10] = local_38/
 ///   local_34/local_30/local_2c/local_28/local_24/5/local_38/0/local_14/
@@ -9118,23 +9301,23 @@ pub unsafe fn fn_8026bcf0(this: usize) -> usize {
     let w6 = platform::read_f32(SDA2_BASE - 0x4738);
     let params = crate::platform::GuestLocal::new( [w0.to_bits(), w1.to_bits(), w2.to_bits(), w3.to_bits(), w4.to_bits(), w5.to_bits(), 5, w0.to_bits(), 0, w6.to_bits(), w5.to_bits()]);
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EB90 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_f32(this + 0x18, w0);
-    platform::write_f32(this + 0x1C, w1);
-    platform::write_f32(this + 0x20, w2);
-    platform::write_f32(this + 0x24, w3);
-    platform::write_f32(this + 0x28, w4);
-    platform::write_f32(this + 0x2C, w5);
-    platform::write_u32(this + 0x30, 5);
-    platform::write_f32(this + 0x34, w0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_f32(this + 0x3C, w6);
-    platform::write_f32(this + 0x40, w5);
+    Nw4rSndFxReverbHi::at(this).set_unk_4(0);
+    Nw4rSndFxReverbHi::at(this).set_unk_8(0);
+    Nw4rSndFxReverbHi::at(this).set_unk_0(VTABLE_8034EB90 as u32);
+    Nw4rSndFxReverbHi::at(this).set_unk_c(0);
+    Nw4rSndFxReverbHi::at(this).set_unk_10(0);
+    Nw4rSndFxReverbHi::at(this).set_unk_14(0);
+    Nw4rSndFxReverbHi::at(this).set_unk_18(w0);
+    Nw4rSndFxReverbHi::at(this).set_unk_1c(w1);
+    Nw4rSndFxReverbHi::at(this).set_unk_20(w2);
+    Nw4rSndFxReverbHi::at(this).set_unk_24(w3);
+    Nw4rSndFxReverbHi::at(this).set_unk_28(w4);
+    Nw4rSndFxReverbHi::at(this).set_unk_2c(w5);
+    Nw4rSndFxReverbHi::at(this).set_unk_30(5);
+    Nw4rSndFxReverbHi::at(this).set_unk_34(w0);
+    Nw4rSndFxReverbHi::at(this).set_unk_38(0);
+    Nw4rSndFxReverbHi::at(this).set_unk_3c(w6);
+    Nw4rSndFxReverbHi::at(this).set_unk_40(w5);
     platform::call2(FN_8026BF40, this as u32, params.as_ptr() as u32);
     this
 }
@@ -9143,6 +9326,7 @@ pub unsafe fn fn_8026bcf0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026c2f0` at `0x8026C2F0` (208 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHiDpl2::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026c2f0_FUN_8026c2f0.c`
 /// - observed: `*param_1 = &DAT_8034ebb8; ... param_1[7..0x11] = local_38/
 ///   local_34/local_30/local_2c/local_28/local_24/5/local_38/0/local_14/
@@ -9175,23 +9359,23 @@ pub unsafe fn fn_8026c2f0(this: usize) -> usize {
     let w6 = platform::read_f32(SDA2_BASE - 0x4718);
     let params = crate::platform::GuestLocal::new( [w0.to_bits(), w1.to_bits(), w2.to_bits(), w3.to_bits(), w4.to_bits(), w5.to_bits(), 5, w0.to_bits(), 0, w6.to_bits(), w5.to_bits()]);
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EBB8 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_f32(this + 0x1C, w0);
-    platform::write_f32(this + 0x20, w1);
-    platform::write_f32(this + 0x24, w2);
-    platform::write_f32(this + 0x28, w3);
-    platform::write_f32(this + 0x2C, w4);
-    platform::write_f32(this + 0x30, w5);
-    platform::write_u32(this + 0x34, 5);
-    platform::write_f32(this + 0x38, w0);
-    platform::write_u32(this + 0x3C, 0);
-    platform::write_f32(this + 0x40, w6);
-    platform::write_f32(this + 0x44, w5);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_4(0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_8(0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_0(VTABLE_8034EBB8 as u32);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_c(0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_14(0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_18(0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_1c(w0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_20(w1);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_24(w2);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_28(w3);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2c(w4);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_30(w5);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_34(5);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_38(w0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_3c(0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_40(w6);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_44(w5);
     platform::call2(FN_8026C5F0, this as u32, params.as_ptr() as u32);
     this
 }
@@ -9200,6 +9384,7 @@ pub unsafe fn fn_8026c2f0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026c3c0` at `0x8026C3C0` (84 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHiDpl2::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026c3c0_FUN_8026c3c0.c`
 /// - observed: `iVar2 = FUN_801a3460(param_1 + 0x48);
 ///   uVar1 = iVar2 + 0x87U & 0xffffffe0; iVar2 = FUN_801a44b0(param_1 + 400);
@@ -9237,6 +9422,7 @@ pub unsafe fn fn_8026c3c0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026c430` at `0x8026C430` (8 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHiDpl2::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026c430_FUN_8026c430.c`
 /// - observed: `FUN_802652e0(param_1 + 0x14); return;`
 ///
@@ -9259,6 +9445,7 @@ pub unsafe fn fn_8026c430(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026c570` at `0x8026C570` (124 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHiDpl2::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026c570_FUN_8026c570.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0; FUN_80265330(param_1 + 0x14,...);
@@ -9279,8 +9466,8 @@ pub unsafe fn fn_8026c430(this: usize) {
 /// medium - the sequence is literal; the mutex save format is the one already
 /// used by [`fn_8026a810`].
 pub unsafe fn fn_8026c570(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxReverbHiDpl2::at(this).unk_c() != 0 {
+        Nw4rSndFxReverbHiDpl2::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -9289,7 +9476,7 @@ pub unsafe fn fn_8026c570(this: usize) {
             saved.as_mut_ptr() as u32,
             (token.as_mut_ptr() as *mut u32) as u32,
         );
-        if platform::read_u32(this + 0x10) == 1 {
+        if Nw4rSndFxReverbHiDpl2::at(this).unk_10() == 1 {
             platform::call1(FN_801A4890, (this + 0x190) as u32);
         } else {
             platform::call1(FN_801A3820, (this + 0x48) as u32);
@@ -9302,6 +9489,7 @@ pub unsafe fn fn_8026c570(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026c9f0` at `0x8026C9F0` (112 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHiDpl2::OnChangeOutputMode( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026c9f0_FUN_8026c9f0.c`
 /// - observed: `FUN_80260860(); iVar1 = FUN_802610b0();
 ///   uVar2 = countLeadingZeros(iVar1 + -2);
@@ -9327,7 +9515,7 @@ pub unsafe fn fn_8026c9f0(this: usize) {
     let instance = call0_u32(FN_80260860);
     let count = platform::call1(FN_802610B0, instance);
     let flag = count.wrapping_sub(2).leading_zeros() >> 5;
-    if platform::read_u32(this + 0x10) != flag {
+    if Nw4rSndFxReverbHiDpl2::at(this).unk_10() != flag {
         let slot10 = platform::read_u32(platform::read_u32(this) as usize + 0x10);
         platform::call1(slot10 as usize, this as u32);
         let slot0c = platform::read_u32(platform::read_u32(this) as usize + 0x0C);
@@ -9339,6 +9527,7 @@ pub unsafe fn fn_8026c9f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ca60` at `0x8026CA60` (124 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHiDpl2::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ca60_FUN_8026ca60.c`
 /// - observed: `if (param_1 != (int *)0x0) { *param_1 = (int)&DAT_8034ebb8;
 ///   (*(code *)PTR_FUN_8034ebc8)(); (**(code **)(*param_1 + 0x20))(param_1);
@@ -9365,7 +9554,7 @@ pub unsafe fn fn_8026c9f0(this: usize) {
 /// inferred.
 pub unsafe fn fn_8026ca60(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_8034EBB8 as u32);
+        Nw4rSndFxReverbHiDpl2::at(this).set_unk_0(VTABLE_8034EBB8 as u32);
         let slot = platform::read_u32(SLOT_8034EBC8) as usize;
         platform::call1(slot, this as u32);
         let slot20 = platform::read_u32(platform::read_u32(this) as usize + 0x20);
@@ -9381,6 +9570,7 @@ pub unsafe fn fn_8026ca60(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026cae0` at `0x8026CAE0` (196 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStd::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026cae0_FUN_8026cae0.c`
 /// - observed: `*param_1 = &DAT_8034ebe0; ... param_1[6..0xf] = local_38/
 ///   local_34/local_30/local_2c/local_28/5/local_38/0/local_18/local_28;
@@ -9412,22 +9602,22 @@ pub unsafe fn fn_8026cae0(this: usize) -> usize {
     let w5 = platform::read_f32(SDA2_BASE - 0x46FC);
     let params = crate::platform::GuestLocal::new( [w0.to_bits(), w1.to_bits(), w2.to_bits(), w3.to_bits(), w4.to_bits(), 5, w0.to_bits(), 0, w5.to_bits(), w4.to_bits()]);
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EBE0 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_f32(this + 0x18, w0);
-    platform::write_f32(this + 0x1C, w1);
-    platform::write_f32(this + 0x20, w2);
-    platform::write_f32(this + 0x24, w3);
-    platform::write_f32(this + 0x28, w4);
-    platform::write_u32(this + 0x2C, 5);
-    platform::write_f32(this + 0x30, w0);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_f32(this + 0x38, w5);
-    platform::write_f32(this + 0x3C, w4);
+    Nw4rSndFxReverbStd::at(this).set_unk_4(0);
+    Nw4rSndFxReverbStd::at(this).set_unk_8(0);
+    Nw4rSndFxReverbStd::at(this).set_unk_0(VTABLE_8034EBE0 as u32);
+    Nw4rSndFxReverbStd::at(this).set_unk_c(0);
+    Nw4rSndFxReverbStd::at(this).set_unk_10(0);
+    Nw4rSndFxReverbStd::at(this).set_unk_14(0);
+    Nw4rSndFxReverbStd::at(this).set_unk_18(w0);
+    Nw4rSndFxReverbStd::at(this).set_unk_1c(w1);
+    Nw4rSndFxReverbStd::at(this).set_unk_20(w2);
+    Nw4rSndFxReverbStd::at(this).set_unk_24(w3);
+    Nw4rSndFxReverbStd::at(this).set_unk_28(w4);
+    Nw4rSndFxReverbStd::at(this).set_unk_2c(5);
+    Nw4rSndFxReverbStd::at(this).set_unk_30(w0);
+    Nw4rSndFxReverbStd::at(this).set_unk_34(0);
+    Nw4rSndFxReverbStd::at(this).set_unk_38(w5);
+    Nw4rSndFxReverbStd::at(this).set_unk_3c(w4);
     platform::call2(FN_8026CD30, this as u32, params.as_ptr() as u32);
     this
 }
@@ -9436,6 +9626,7 @@ pub unsafe fn fn_8026cae0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026cbb0` at `0x8026CBB0` (44 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStd::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026cbb0_FUN_8026cbb0.c`
 /// - observed: `iVar1 = FUN_801a6960(param_1 + 0x40);
 ///   return iVar1 + 0x87U & 0xffffffe0;`
@@ -9464,6 +9655,7 @@ pub unsafe fn fn_8026cbb0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026cbf0` at `0x8026CBF0` (8 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStd::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026cbf0_FUN_8026cbf0.c`
 /// - observed: `FUN_802652e0(param_1 + 0x10); return;`
 ///
@@ -9486,6 +9678,7 @@ pub unsafe fn fn_8026cbf0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026ccc0` at `0x8026CCC0` (100 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStd::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026ccc0_FUN_8026ccc0.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0; FUN_80265330(param_1 + 0x10,...);
@@ -9504,8 +9697,8 @@ pub unsafe fn fn_8026cbf0(this: usize) {
 /// medium - the call sequence is literal; the mutex save format is inferred
 /// from its established use in this file.
 pub unsafe fn fn_8026ccc0(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxReverbStd::at(this).unk_c() != 0 {
+        Nw4rSndFxReverbStd::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -9523,6 +9716,7 @@ pub unsafe fn fn_8026ccc0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d0b0` at `0x8026D0B0` (196 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStdDpl2::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d0b0_FUN_8026d0b0.c`
 /// - observed: `*param_1 = &DAT_8034ec08; ... param_1[7..0x10] = local_38/
 ///   local_34/local_30/local_2c/local_28/5/local_38/0/local_18/local_28;
@@ -9556,22 +9750,22 @@ pub unsafe fn fn_8026d0b0(this: usize) -> usize {
     let w5 = platform::read_f32(SDA2_BASE - 0x46E4);
     let params = crate::platform::GuestLocal::new( [w0.to_bits(), w1.to_bits(), w2.to_bits(), w3.to_bits(), w4.to_bits(), 5, w0.to_bits(), 0, w5.to_bits(), w4.to_bits()]);
 
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this, VTABLE_8034EC08 as u32);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_f32(this + 0x1C, w0);
-    platform::write_f32(this + 0x20, w1);
-    platform::write_f32(this + 0x24, w2);
-    platform::write_f32(this + 0x28, w3);
-    platform::write_f32(this + 0x2C, w4);
-    platform::write_u32(this + 0x30, 5);
-    platform::write_f32(this + 0x34, w0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_f32(this + 0x3C, w5);
-    platform::write_f32(this + 0x40, w4);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_4(0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_8(0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_0(VTABLE_8034EC08 as u32);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_c(0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_14(0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_18(0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_1c(w0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_20(w1);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_24(w2);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_28(w3);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_2c(w4);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_30(5);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_34(w0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_38(0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_3c(w5);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_40(w4);
     platform::call2(FN_8026D3B0, this as u32, params.as_ptr() as u32);
     this
 }
@@ -9580,6 +9774,7 @@ pub unsafe fn fn_8026d0b0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d180` at `0x8026D180` (84 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStdDpl2::GetRequiredMemSize( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d180_FUN_8026d180.c`
 /// - observed: `iVar2 = FUN_801a6960(param_1 + 0x44);
 ///   uVar1 = iVar2 + 0x87U & 0xffffffe0; iVar2 = FUN_801a7690(param_1 + 300);
@@ -9617,6 +9812,7 @@ pub unsafe fn fn_8026d180(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d1f0` at `0x8026D1F0` (8 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStdDpl2::ReleaseWorkBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d1f0_FUN_8026d1f0.c`
 /// - observed: `FUN_802652e0(param_1 + 0x14); return;`
 ///
@@ -9639,6 +9835,7 @@ pub unsafe fn fn_8026d1f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d330` at `0x8026D330` (124 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStdDpl2::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d330_FUN_8026d330.c`
 /// - observed: `if (*(char *)(param_1 + 0xc) != '\0') {
 ///   *(char *)(param_1 + 0xc) = 0; FUN_80265330(param_1 + 0x14,...);
@@ -9659,8 +9856,8 @@ pub unsafe fn fn_8026d1f0(this: usize) {
 /// medium - the sequence is literal; the mutex save format is inferred from
 /// its established use in this file.
 pub unsafe fn fn_8026d330(this: usize) {
-    if platform::read_u8(this + 0x0C) != 0 {
-        platform::write_u8(this + 0x0C, 0);
+    if Nw4rSndFxReverbStdDpl2::at(this).unk_c() != 0 {
+        Nw4rSndFxReverbStdDpl2::at(this).set_unk_c(0);
         let mut saved = crate::platform::GuestLocal::new( [0u32; 4]);
         let mut token = crate::platform::GuestLocal::<u32>::new( 0u32);
         platform::call3(
@@ -9669,7 +9866,7 @@ pub unsafe fn fn_8026d330(this: usize) {
             saved.as_mut_ptr() as u32,
             (token.as_mut_ptr() as *mut u32) as u32,
         );
-        if platform::read_u32(this + 0x10) == 1 {
+        if Nw4rSndFxReverbStdDpl2::at(this).unk_10() == 1 {
             platform::call1(FN_801A7A20, (this + 0x12C) as u32);
         } else {
             platform::call1(FN_801A6CD0, (this + 0x44) as u32);
@@ -9693,6 +9890,7 @@ pub unsafe fn fn_8026d330(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267300` at `0x80267300` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::AttachPlayerHeap( nw4r::snd::detail::PlayerHeap* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267300_FUN_80267300.c`
 /// - observed: `*(undefined4 *)(param_1 + 4) = param_2;`
 ///
@@ -9709,13 +9907,14 @@ pub unsafe fn fn_8026d330(this: usize) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267300(this: usize, value: u32) {
-    platform::write_u32(this + 0x04, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_4(value);
 }
 
 /// Clears the word at `+0x04`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267310` at `0x80267310` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::DetachPlayerHeap( nw4r::snd::detail::PlayerHeap* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267310_FUN_80267310.c`
 /// - observed: `*(undefined4 *)(param_1 + 4) = 0;`
 ///
@@ -9731,13 +9930,14 @@ pub unsafe fn fn_80267300(this: usize, value: u32) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267310(this: usize) {
-    platform::write_u32(this + 0x04, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_4(0);
 }
 
 /// Stores the word at `+0x10`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267320` at `0x80267320` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::AttachSoundPlayer( nw4r::snd::SoundPlayer* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267320_FUN_80267320.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x10) = param_2;`
 ///
@@ -9754,13 +9954,14 @@ pub unsafe fn fn_80267310(this: usize) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267320(this: usize, value: u32) {
-    platform::write_u32(this + 0x10, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_10(value);
 }
 
 /// Clears the word at `+0x10`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267330` at `0x80267330` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::DetachSoundPlayer( nw4r::snd::SoundPlayer* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267330_FUN_80267330.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x10) = 0;`
 ///
@@ -9776,13 +9977,14 @@ pub unsafe fn fn_80267320(this: usize, value: u32) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267330(this: usize) {
-    platform::write_u32(this + 0x10, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_10(0);
 }
 
 /// Stores the word at `+0x14`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267340` at `0x80267340` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::AttachSoundActor( nw4r::snd::SoundActor* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267340_FUN_80267340.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x14) = param_2;`
 ///
@@ -9799,13 +10001,14 @@ pub unsafe fn fn_80267330(this: usize) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267340(this: usize, value: u32) {
-    platform::write_u32(this + 0x14, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_14(value);
 }
 
 /// Clears the word at `+0x14`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267350` at `0x80267350` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::DetachSoundActor( nw4r::snd::SoundActor* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267350_FUN_80267350.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x14) = 0;`
 ///
@@ -9821,13 +10024,14 @@ pub unsafe fn fn_80267340(this: usize, value: u32) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267350(this: usize) {
-    platform::write_u32(this + 0x14, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_14(0);
 }
 
 /// Stores the word at `+0x18`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267360` at `0x80267360` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::AttachExternalSoundPlayer( nw4r::snd::detail::ExternalSoundPlayer* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267360_FUN_80267360.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x18) = param_2;`
 ///
@@ -9844,13 +10048,14 @@ pub unsafe fn fn_80267350(this: usize) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267360(this: usize, value: u32) {
-    platform::write_u32(this + 0x18, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_18(value);
 }
 
 /// Clears the word at `+0x18`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267370` at `0x80267370` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::DetachExternalSoundPlayer( nw4r::snd::detail::ExternalSoundPlayer* )`
 /// - Evidence: `work/ghidra/main-gb/export/80267370_FUN_80267370.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x18) = 0;`
 ///
@@ -9866,13 +10071,14 @@ pub unsafe fn fn_80267360(this: usize, value: u32) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80267370(this: usize) {
-    platform::write_u32(this + 0x18, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_18(0);
 }
 
 /// Returns the handle's enable byte at `+0x99`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267380` at `0x80267380` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::GetVoiceOutCount( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80267380_FUN_80267380.c`
 /// - observed: `return *(undefined1 *)(param_1 + 0x99);`
 ///
@@ -9891,13 +10097,14 @@ pub unsafe fn fn_80267370(this: usize) {
 /// # Confidence
 /// high - the load is literal; only the field's role is inferred.
 pub unsafe fn fn_80267380(this: usize) -> u8 {
-    platform::read_u8(this + 0x99)
+    Nw4rSndDetailBasicSound::at(this).unk_99()
 }
 
 /// Stores a float at `+0xBC`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802674b0` at `0x802674B0` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetPitch( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802674b0_FUN_802674b0.c`
 /// - observed: `*(float *)(param_2 + 0xbc) = (float)param_1;`
 ///
@@ -9914,13 +10121,14 @@ pub unsafe fn fn_80267380(this: usize) -> u8 {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_802674b0(this: usize, value: f32) {
-    platform::write_f32(this + 0xBC, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_bc(value);
 }
 
 /// Stores a float at `+0xB4`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802674c0` at `0x802674C0` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetPan( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802674c0_FUN_802674c0.c`
 /// - observed: `*(float *)(param_2 + 0xb4) = (float)param_1;`
 ///
@@ -9937,13 +10145,14 @@ pub unsafe fn fn_802674b0(this: usize, value: f32) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_802674c0(this: usize, value: f32) {
-    platform::write_f32(this + 0xB4, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_b4(value);
 }
 
 /// Stores a word at `+0xC8`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802674d0` at `0x802674D0` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetOutputLine( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802674d0_FUN_802674d0.c`
 /// - observed: `*(undefined4 *)(param_1 + 200) = param_2;`
 ///
@@ -9960,7 +10169,7 @@ pub unsafe fn fn_802674c0(this: usize, value: f32) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_802674d0(this: usize, value: u32) {
-    platform::write_u32(this + 0xC8, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_c8(value);
 }
 
 // ===========================================================================
@@ -9996,6 +10205,7 @@ pub unsafe fn fn_802674d0(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3300` at `0x802B3300` (8 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetTexMapAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3300_FUN_802b3300.c`
 /// - observed: `return *(undefined4 *)(param_1 + 0x40);`
 ///
@@ -10014,13 +10224,14 @@ pub unsafe fn fn_802674d0(this: usize, value: u32) {
 /// # Confidence
 /// high - the single load is literal; only the field role is inferred.
 pub unsafe fn fn_802b3300(this: usize) -> u32 {
-    platform::read_u32(this + 0x40)
+    Nw4rLytMaterial::at(this).unk_40()
 }
 
 /// Adds the 28-byte-entry count at bits 28..31 of `+0x38` to the base.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3310` at `0x802B3310` (24 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetTexSRTAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3310_FUN_802b3310.c`
 /// - observed: `return *(int *)(param_1 + 0x40) + (*(uint *)(param_1 + 0x38) >> 0x1c) * 0x1c;`
 ///
@@ -10039,8 +10250,8 @@ pub unsafe fn fn_802b3300(this: usize) -> u32 {
 /// # Confidence
 /// high - the shift, mask and stride are literal.
 pub unsafe fn fn_802b3310(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     base.wrapping_add((counts >> 28).wrapping_mul(0x1C))
 }
 
@@ -10048,6 +10259,7 @@ pub unsafe fn fn_802b3310(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3330` at `0x802B3330` (36 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetTexCoordGenAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3330_FUN_802b3330.c`
 /// - observed: `(counts >> 0x1c) * 0x1c + base + (counts >> 0x18 & 0xf) * 0x14`
 ///
@@ -10066,8 +10278,8 @@ pub unsafe fn fn_802b3310(this: usize) -> u32 {
 /// # Confidence
 /// high - the shifts, masks and strides are literal.
 pub unsafe fn fn_802b3330(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = (counts >> 28)
         .wrapping_mul(0x1C)
         .wrapping_add(((counts >> 24) & 0xF).wrapping_mul(0x14));
@@ -10078,6 +10290,7 @@ pub unsafe fn fn_802b3330(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3360` at `0x802B3360` (44 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetChanCtrlAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3360_FUN_802b3360.c`
 /// - observed: `(uVar1 >> 0x12 & 0x3c) + (uVar1 >> 0x18 & 0xf) * 0x14 + base + (uVar1 >> 0x1c) * 0x1c`
 ///
@@ -10096,8 +10309,8 @@ pub unsafe fn fn_802b3330(this: usize) -> u32 {
 /// # Confidence
 /// high - every shift, mask and stride is literal.
 pub unsafe fn fn_802b3360(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = ((counts >> 18) & 0x3C)
         .wrapping_add(((counts >> 24) & 0xF).wrapping_mul(0x14))
         .wrapping_add((counts >> 28).wrapping_mul(0x1C));
@@ -10108,6 +10321,7 @@ pub unsafe fn fn_802b3360(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3390` at `0x802B3390` (52 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetMatColAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3390_FUN_802b3390.c`
 /// - observed: `(uVar1 >> 0x18 & 0xf) * 0x14 + (uVar1 >> 0x1c) * 0x1c + base + (uVar1 >> 6 & 4) + (uVar1 >> 0x12 & 0x3c)`
 ///
@@ -10126,8 +10340,8 @@ pub unsafe fn fn_802b3360(this: usize) -> u32 {
 /// # Confidence
 /// high - every shift, mask and stride is literal.
 pub unsafe fn fn_802b3390(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = ((counts >> 24) & 0xF)
         .wrapping_mul(0x14)
         .wrapping_add((counts >> 28).wrapping_mul(0x1C))
@@ -10140,6 +10354,7 @@ pub unsafe fn fn_802b3390(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b33d0` at `0x802B33D0` (60 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetTevSwapAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b33d0_FUN_802b33d0.c`
 /// - observed: `... + (uVar1 >> 0x12 & 0x3c) + (uVar1 >> 5 & 4) + (uVar1 >> 6 & 4)`
 ///
@@ -10158,8 +10373,8 @@ pub unsafe fn fn_802b3390(this: usize) -> u32 {
 /// # Confidence
 /// high - every shift, mask and stride is literal.
 pub unsafe fn fn_802b33d0(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = ((counts >> 24) & 0xF)
         .wrapping_mul(0x14)
         .wrapping_add((counts >> 28).wrapping_mul(0x1C))
@@ -10173,6 +10388,7 @@ pub unsafe fn fn_802b33d0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3410` at `0x802B3410` (68 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetAlphaComparePtr( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3410_FUN_802b3410.c`
 /// - observed: `... + (uVar1 >> 5 & 4) + (uVar1 >> 6 & 4) + (uVar1 >> 0xc & 4) + (uVar1 >> 0x12 & 0x3c)`
 ///
@@ -10191,8 +10407,8 @@ pub unsafe fn fn_802b33d0(this: usize) -> u32 {
 /// # Confidence
 /// high - every shift, mask and stride is literal.
 pub unsafe fn fn_802b3410(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = ((counts >> 24) & 0xF)
         .wrapping_mul(0x14)
         .wrapping_add((counts >> 28).wrapping_mul(0x1C))
@@ -10207,6 +10423,7 @@ pub unsafe fn fn_802b3410(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3460` at `0x802B3460` (76 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetBlendModePtr( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3460_FUN_802b3460.c`
 /// - observed: `... + (uVar1 >> 0xc & 4) + (uVar1 >> 0x12 & 0x3c) + (uVar1 >> 4 & 4) + (uVar1 >> 5 & 4) + (uVar1 >> 6 & 4)`
 ///
@@ -10225,8 +10442,8 @@ pub unsafe fn fn_802b3410(this: usize) -> u32 {
 /// # Confidence
 /// high - every shift, mask and stride is literal.
 pub unsafe fn fn_802b3460(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = ((counts >> 24) & 0xF)
         .wrapping_mul(0x14)
         .wrapping_add((counts >> 28).wrapping_mul(0x1C))
@@ -10242,6 +10459,7 @@ pub unsafe fn fn_802b3460(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b34b0` at `0x802B34B0` (84 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetIndirectStageAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b34b0_FUN_802b34b0.c`
 /// - observed: `(uVar1 >> 3 & 4) + (uVar1 >> 0xc & 4) + ... + (uVar1 >> 0x1c) * 0x1c`
 ///
@@ -10260,8 +10478,8 @@ pub unsafe fn fn_802b3460(this: usize) -> u32 {
 /// # Confidence
 /// high - every shift, mask and stride is literal.
 pub unsafe fn fn_802b34b0(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = ((counts >> 3) & 4)
         .wrapping_add((counts >> 12) & 4)
         .wrapping_add((counts >> 18) & 0x3C)
@@ -10277,6 +10495,7 @@ pub unsafe fn fn_802b34b0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3510` at `0x802B3510` (92 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetIndTexSRTAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3510_FUN_802b3510.c`
 /// - observed: `... + (uVar1 >> 0xd & 0x1c) + (uVar1 >> 3 & 4)`
 ///
@@ -10295,8 +10514,8 @@ pub unsafe fn fn_802b34b0(this: usize) -> u32 {
 /// # Confidence
 /// high - every shift, mask and stride is literal.
 pub unsafe fn fn_802b3510(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let offset = ((counts >> 12) & 4)
         .wrapping_add((counts >> 18) & 0x3C)
         .wrapping_add((counts >> 4) & 4)
@@ -10313,6 +10532,7 @@ pub unsafe fn fn_802b3510(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3570` at `0x802B3570` (100 bytes)
+/// - Symbol: `nw4r::lyt::Material::GetTevStageAry( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3570_FUN_802b3570.c`
 /// - observed: `... + ((uVar1 >> 0x12 & 3) + (uVar1 >> 0x18 & 0xf)) * 0x14 + (uVar1 >> 0x1c) * 0x1c ...`
 ///
@@ -10332,8 +10552,8 @@ pub unsafe fn fn_802b3510(this: usize) -> u32 {
 /// high - every shift, mask and stride is literal; the combined 20-byte
 /// count is the one arithmetic step that is not a single masked field.
 pub unsafe fn fn_802b3570(this: usize) -> u32 {
-    let base = platform::read_u32(this + 0x40);
-    let counts = platform::read_u32(this + 0x38);
+    let base = Nw4rLytMaterial::at(this).unk_40();
+    let counts = Nw4rLytMaterial::at(this).unk_38();
     let twenty = ((counts >> 18) & 3).wrapping_add((counts >> 24) & 0xF);
     let offset = ((counts >> 3) & 4)
         .wrapping_add((counts >> 13) & 0x1C)
@@ -10351,6 +10571,7 @@ pub unsafe fn fn_802b3570(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b35e0` at `0x802B35E0` (60 bytes)
+/// - Symbol: `nw4r::lyt::Material::SetName( const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b35e0_FUN_802b35e0.c`
 /// - observed: `FUN_802e19f8(param_1 + 0x44,param_2,0x14); *(undefined1 *)(param_1 + 0x58) = 0;`
 ///
@@ -10374,13 +10595,14 @@ pub unsafe fn fn_802b3570(this: usize) -> u32 {
 /// is inferred from the three arguments.
 pub unsafe fn fn_802b35e0(this: usize, source: u32) {
     platform::call3(0x802E_19F8, (this + 0x44) as u32, source, 0x14);
-    platform::write_u8(this + 0x58, 0);
+    Nw4rLytMaterial::at(this).set_unk_58(0);
 }
 
 /// Clears the four words at the start of the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5af0` at `0x802B5AF0` (24 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b5af0_FUN_802b5af0.c`
 /// - observed: `*param_1 = 0; param_1[1] = 0; param_1[2] = 0; param_1[3] = 0;`
 ///
@@ -10399,16 +10621,17 @@ pub unsafe fn fn_802b35e0(this: usize, source: u32) {
 /// # Confidence
 /// high - four literal zero stores.
 pub unsafe fn fn_802b5af0(this: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
+    Nw4rLytAnimResource::at(this).set_unk_0(0);
+    Nw4rLytAnimResource::at(this).set_unk_4(0);
+    Nw4rLytAnimResource::at(this).set_unk_8(0);
+    Nw4rLytAnimResource::at(this).set_unk_c(0);
 }
 
 /// Returns the halfword at `+0x0A` of the child at `+0x08`, or 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5c20` at `0x802B5C20` (28 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::GetGroupNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b5c20_FUN_802b5c20.c`
 /// - observed: `if (*(int *)(param_1 + 8) != 0) return *(undefined2 *)(*(int *)(param_1 + 8) + 10); return 0;`
 ///
@@ -10427,7 +10650,7 @@ pub unsafe fn fn_802b5af0(this: usize) {
 /// # Confidence
 /// high - the guard and both loads are literal.
 pub unsafe fn fn_802b5c20(this: usize) -> u16 {
-    let child = platform::read_u32(this + 0x08);
+    let child = Nw4rLytAnimResource::at(this).unk_8();
     if child == 0 {
         0
     } else {
@@ -10439,6 +10662,7 @@ pub unsafe fn fn_802b5c20(this: usize) -> u16 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5c40` at `0x802B5C40` (32 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::GetGroupArray( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b5c40_FUN_802b5c40.c`
 /// - observed: `iVar1 = *(int *)(param_1 + 8); if (iVar1 != 0) return iVar1 + *(int *)(iVar1 + 0x10); return 0;`
 ///
@@ -10457,7 +10681,7 @@ pub unsafe fn fn_802b5c20(this: usize) -> u16 {
 /// # Confidence
 /// high - the guard, load and addition are literal.
 pub unsafe fn fn_802b5c40(this: usize) -> u32 {
-    let child = platform::read_u32(this + 0x08) as usize;
+    let child = Nw4rLytAnimResource::at(this).unk_8() as usize;
     if child == 0 {
         0
     } else {
@@ -10469,6 +10693,7 @@ pub unsafe fn fn_802b5c40(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5c60` at `0x802B5C60` (32 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::IsDescendingBind( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b5c60_FUN_802b5c60.c`
 /// - observed: `if (*(int *)(param_1 + 8) != 0) return *(byte *)(*(int *)(param_1 + 8) + 0x18) & 1; return 0;`
 ///
@@ -10487,7 +10712,7 @@ pub unsafe fn fn_802b5c40(this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, load and mask are literal.
 pub unsafe fn fn_802b5c60(this: usize) -> u8 {
-    let child = platform::read_u32(this + 0x08) as usize;
+    let child = Nw4rLytAnimResource::at(this).unk_8() as usize;
     if child == 0 {
         0
     } else {
@@ -10499,6 +10724,7 @@ pub unsafe fn fn_802b5c60(this: usize) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5c80` at `0x802B5C80` (28 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::GetAnimationShareInfoNum( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b5c80_FUN_802b5c80.c`
 /// - observed: `if (*(int *)(param_1 + 0xc) != 0) return *(undefined2 *)(*(int *)(param_1 + 0xc) + 0xc); return 0;`
 ///
@@ -10517,7 +10743,7 @@ pub unsafe fn fn_802b5c60(this: usize) -> u8 {
 /// # Confidence
 /// high - the guard and both loads are literal.
 pub unsafe fn fn_802b5c80(this: usize) -> u16 {
-    let child = platform::read_u32(this + 0x0C);
+    let child = Nw4rLytAnimResource::at(this).unk_c();
     if child == 0 {
         0
     } else {
@@ -10529,6 +10755,7 @@ pub unsafe fn fn_802b5c80(this: usize) -> u16 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5ca0` at `0x802B5CA0` (32 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::GetAnimationShareInfoArray( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b5ca0_FUN_802b5ca0.c`
 /// - observed: `iVar1 = *(int *)(param_1 + 0xc); if (iVar1 != 0) return iVar1 + *(int *)(iVar1 + 8); return 0;`
 ///
@@ -10547,7 +10774,7 @@ pub unsafe fn fn_802b5c80(this: usize) -> u16 {
 /// # Confidence
 /// high - the guard, load and addition are literal.
 pub unsafe fn fn_802b5ca0(this: usize) -> u32 {
-    let child = platform::read_u32(this + 0x0C) as usize;
+    let child = Nw4rLytAnimResource::at(this).unk_c() as usize;
     if child == 0 {
         0
     } else {
@@ -10559,6 +10786,7 @@ pub unsafe fn fn_802b5ca0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc210` at `0x802BC210` (20 bytes)
+/// - Symbol: `EGG::Xfb::calcBufferSize( unsigned short, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc210_FUN_802bc210.c`
 /// - observed: `return (param_1 + 0xfU & 0xfff0) * param_2 * 2;`
 ///
@@ -10588,6 +10816,7 @@ pub unsafe fn fn_802bc210(length: u32, count: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc230` at `0x802BC230` (52 bytes)
+/// - Symbol: `EGG::XfbManager::isRegisterd( EGG::Xfb& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bc230_FUN_802bc230.c`
 /// - observed: head is read from `*param_1`; the walk follows `node + 0x0C`
 ///   until it returns to the head.
@@ -10630,6 +10859,7 @@ pub unsafe fn fn_802bc230(list: usize, target: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc8c0` at `0x802BC8C0` (20 bytes)
+/// - Symbol: `EGG::CoreController::getDpdRawPos( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bc8c0_FUN_802bc8c0.c`
 /// - observed: `*param_1 = *(undefined4 *)(param_2 + 0x38); param_1[1] = *(undefined4 *)(param_2 + 0x3c);`
 ///
@@ -10659,6 +10889,7 @@ pub unsafe fn fn_802bc8c0(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc8e0` at `0x802BC8E0` (8 bytes)
+/// - Symbol: `EGG::CoreController::getDpdDistance( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bc8e0_FUN_802bc8e0.c`
 /// - observed: `return (double)*(float *)(param_1 + 0x60);`
 ///
@@ -10677,13 +10908,14 @@ pub unsafe fn fn_802bc8c0(dst: usize, src: usize) {
 /// # Confidence
 /// high - the single load and widening are literal.
 pub unsafe fn fn_802bc8e0(this: usize) -> f64 {
-    platform::read_f32(this + 0x60) as f64
+    EGGCoreController::at(this).unk_60() as f64
 }
 
 /// Returns the signed byte at `+0x76`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc8f0` at `0x802BC8F0` (12 bytes)
+/// - Symbol: `EGG::CoreController::getDpdNumMarks( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bc8f0_FUN_802bc8f0.c`
 /// - observed: `return (int)*(char *)(param_1 + 0x76);`
 ///
@@ -10702,13 +10934,14 @@ pub unsafe fn fn_802bc8e0(this: usize) -> f64 {
 /// # Confidence
 /// high - the single load and sign-extension are literal.
 pub unsafe fn fn_802bc8f0(this: usize) -> i32 {
-    platform::read_u8(this + 0x76) as i8 as i32
+    EGGCoreController::at(this).status_dpd_valid() as i8 as i32
 }
 
 /// Calls `0x801E14E0` with the word at `+0x04` and the flag 1.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc900` at `0x802BC900` (12 bytes)
+/// - Symbol: `EGG::CoreController::startMotor( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc900_FUN_802bc900.c`
 /// - observed: `FUN_801e14e0(*(undefined4 *)(param_1 + 4),1);`
 ///
@@ -10728,13 +10961,14 @@ pub unsafe fn fn_802bc8f0(this: usize) -> i32 {
 /// # Confidence
 /// high - two forwarded arguments are literal; the callee is address-only.
 pub unsafe fn fn_802bc900(this: usize) {
-    platform::call2(0x801E_14E0, platform::read_u32(this + 0x04), 1);
+    platform::call2(0x801E_14E0, EGGCoreController::at(this).unk_4(), 1);
 }
 
 /// Calls `0x801E14E0` with the word at `+0x04` and the flag 0.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc910` at `0x802BC910` (12 bytes)
+/// - Symbol: `EGG::CoreController::stopMotor( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc910_FUN_802bc910.c`
 /// - observed: `FUN_801e14e0(*(undefined4 *)(param_1 + 4),0);`
 ///
@@ -10753,13 +10987,14 @@ pub unsafe fn fn_802bc900(this: usize) {
 /// # Confidence
 /// high - two forwarded arguments are literal; the callee is address-only.
 pub unsafe fn fn_802bc910(this: usize) {
-    platform::call2(0x801E_14E0, platform::read_u32(this + 0x04), 0);
+    platform::call2(0x801E_14E0, EGGCoreController::at(this).unk_4(), 0);
 }
 
 /// Allocates a 0x20-byte child, constructs it and hands it the source object.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc920` at `0x802BC920` (88 bytes)
+/// - Symbol: `EGG::CoreController::createRumbleMgr( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc920_FUN_802bc920.c`
 /// - observed: `iVar1 = FUN_802b9210(0x20); if (iVar1 != 0) uVar2 = FUN_802bdd00(); *(this + 0xb48) = uVar2; FUN_802bdd60(uVar2,param_2,param_1);`
 ///
@@ -10797,6 +11032,7 @@ pub unsafe fn fn_802bc920(this: usize, source: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf9b0` at `0x802BF9B0` (12 bytes)
+/// - Symbol: `EGG::PerspectiveData::isMirrorX( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bf9b0_FUN_802bf9b0.c`
 /// - observed: `return *(byte *)(param_1 + 0x6c) & 1;`
 ///
@@ -10815,13 +11051,14 @@ pub unsafe fn fn_802bc920(this: usize, source: u32) {
 /// # Confidence
 /// high - the load and mask are literal.
 pub unsafe fn fn_802bf9b0(this: usize) -> u8 {
-    platform::read_u8(this + 0x6C) & 1
+    EGGPerspectiveData::at(this).unk_6c() & 1
 }
 
 /// Returns bit 1 of the flag byte at `+0x6C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf9c0` at `0x802BF9C0` (12 bytes)
+/// - Symbol: `EGG::PerspectiveData::isMirrorY( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bf9c0_FUN_802bf9c0.c`
 /// - observed: `return *(byte *)(param_1 + 0x6c) >> 1 & 1;`
 ///
@@ -10840,7 +11077,7 @@ pub unsafe fn fn_802bf9b0(this: usize) -> u8 {
 /// # Confidence
 /// high - the load, shift and mask are literal.
 pub unsafe fn fn_802bf9c0(this: usize) -> u8 {
-    (platform::read_u8(this + 0x6C) >> 1) & 1
+    (EGGPerspectiveData::at(this).unk_6c() >> 1) & 1
 }
 
 // ===========================================================================
@@ -10901,6 +11138,7 @@ const SOUND_MIN_VALUE: usize = SDA2_BASE - 0x4834;
 ///
 /// # Original
 /// - Ghidra: `FUN_80265f40` at `0x80265F40` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::InitParam( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80265f40_FUN_80265f40.c`
 /// - observed: `FUN_80265db0(param_1 + 4);`
 /// - `// unknown:` the callee's field layout; its own export is not translated
@@ -10928,6 +11166,7 @@ pub unsafe fn fn_80265f40(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265f50` at `0x80265F50` (16 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::SetFxSend( nw4r::snd::AuxBus, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80265f50_FUN_80265f50.c`
 /// - observed: `*(float *)(param_2 + param_3 * 4 + 0x34) = (float)param_1;`
 /// - `// inferred:` the value arrives in `f1`, so the C prototype's `double
@@ -10957,6 +11196,7 @@ pub unsafe fn fn_80265f50(this: usize, index: i32, value: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265f60` at `0x80265F60` (16 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::GetFxSend( nw4r::snd::AuxBus ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80265f60_FUN_80265f60.c`
 /// - observed: `return (double)*(float *)(param_1 + param_2 * 4 + 0x34);`
 ///
@@ -10983,6 +11223,7 @@ pub unsafe fn fn_80265f60(this: usize, index: i32) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265f70` at `0x80265F70` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::SetBiquadFilter( int, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80265f70_FUN_80265f70.c`
 /// - observed: `*(undefined1 *)(param_2 + 0x1c) = param_3;
 ///   *(float *)(param_2 + 0x18) = (float)param_1;`
@@ -11006,14 +11247,15 @@ pub unsafe fn fn_80265f60(this: usize, index: i32) -> f64 {
 /// # Confidence
 /// high - both stores and both offsets are literal.
 pub unsafe fn fn_80265f70(this: usize, value: f32, flag: u8) {
-    platform::write_u8(this + 0x1C, flag);
-    platform::write_f32(this + 0x18, value);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_1c(flag);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_18(value);
 }
 
 /// Stores one byte at `+0x1D`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80265f80` at `0x80265F80` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::SetRemoteFilter( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80265f80_FUN_80265f80.c`
 /// - observed: `*(undefined1 *)(param_1 + 0x1d) = param_2;`
 ///
@@ -11033,13 +11275,14 @@ pub unsafe fn fn_80265f70(this: usize, value: f32, flag: u8) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80265f80(this: usize, value: u8) {
-    platform::write_u8(this + 0x1D, value);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_1d(value);
 }
 
 /// Stores a float in the four-word array at `+0x40`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80265f90` at `0x80265F90` (16 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::SetRemoteOutVolume( int, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80265f90_FUN_80265f90.c`
 /// - observed: `*(float *)(param_2 + param_3 * 4 + 0x40) = (float)param_1;`
 ///
@@ -11067,6 +11310,7 @@ pub unsafe fn fn_80265f90(this: usize, index: i32, value: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265fa0` at `0x80265FA0` (16 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::GetRemoteOutVolume( int ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80265fa0_FUN_80265fa0.c`
 /// - observed: `return (double)*(float *)(param_1 + param_2 * 4 + 0x40);`
 ///
@@ -11093,6 +11337,7 @@ pub unsafe fn fn_80265fa0(this: usize, index: i32) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265fb0` at `0x80265FB0` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80265fb0_FUN_80265fb0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -11126,6 +11371,7 @@ pub unsafe fn fn_80265fb0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267390` at `0x80267390` (88 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetPlayerPriority( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80267390_FUN_80267390.c`
 /// - observed: `*(undefined1 *)(param_1 + 0x26) = param_2;
 ///   if (param_1[4] != 0) { FUN_8027a900(param_1[4],param_1); }
@@ -11150,8 +11396,8 @@ pub unsafe fn fn_80265fb0(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// high - the byte store, the child guard and the slot call are literal.
 pub unsafe fn fn_80267390(this: usize, value: u8) {
-    platform::write_u8(this + 0x98, value);
-    let child = platform::read_u32(this + 0x10);
+    Nw4rSndDetailBasicSound::at(this).set_unk_98(value);
+    let child = Nw4rSndDetailBasicSound::at(this).unk_10();
     if child != 0 {
         platform::call2(FN_8027A900, child, this as u32);
     }
@@ -11163,6 +11409,7 @@ pub unsafe fn fn_80267390(this: usize, value: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267400` at `0x80267400` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetInitialVolume( float )`
 /// - Evidence: `work/ghidra/main-gb/export/80267400_FUN_80267400.c`
 /// - observed: `if (param_1 < (double)*(float *)(unaff_r2 + -0x4834))
 ///   { param_1 = (double)*(float *)(unaff_r2 + -0x4834); }
@@ -11187,13 +11434,14 @@ pub unsafe fn fn_80267390(this: usize, value: u8) {
 pub unsafe fn fn_80267400(this: usize, value: f32) {
     let floor = platform::read_f32(SOUND_MIN_VALUE);
     let clamped = if value < floor { floor } else { value };
-    platform::write_f32(this + 0xB0, clamped);
+    Nw4rSndDetailBasicSound::at(this).set_unk_b0(clamped);
 }
 
 /// Copies the child object's `+0x34` word into `+0xC8`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802674e0` at `0x802674E0` (16 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::ResetOutputLine( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802674e0_FUN_802674e0.c`
 /// - observed: `*(undefined4 *)(param_1 + 200) =
 ///   *(undefined4 *)(*(int *)(param_1 + 0x10) + 0x34);`
@@ -11213,14 +11461,15 @@ pub unsafe fn fn_80267400(this: usize, value: f32) {
 /// # Confidence
 /// high - the nested load and the store are literal.
 pub unsafe fn fn_802674e0(this: usize) {
-    let child = platform::read_u32(this + 0x10) as usize;
-    platform::write_u32(this + 0xC8, platform::read_u32(child + 0x34));
+    let child = Nw4rSndDetailBasicSound::at(this).unk_10() as usize;
+    Nw4rSndDetailBasicSound::at(this).set_unk_c8(platform::read_u32(child + 0x34));
 }
 
 /// Stores a float at `+0xCC`, clamped to the shared lower bound.
 ///
 /// # Original
 /// - Ghidra: `FUN_802674f0` at `0x802674F0` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetMainOutVolume( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802674f0_FUN_802674f0.c`
 /// - observed: `if (param_1 < (double)*(float *)(unaff_r2 + -0x4834))
 ///   { param_1 = ...; } *(float *)(param_2 + 0xcc) = (float)param_1;`
@@ -11243,13 +11492,14 @@ pub unsafe fn fn_802674e0(this: usize) {
 pub unsafe fn fn_802674f0(this: usize, value: f32) {
     let floor = platform::read_f32(SOUND_MIN_VALUE);
     let clamped = if value < floor { floor } else { value };
-    platform::write_f32(this + 0xCC, clamped);
+    Nw4rSndDetailBasicSound::at(this).set_unk_cc(clamped);
 }
 
 /// Stores a clamped float in the array at `+0xE0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267510` at `0x80267510` (32 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetRemoteOutVolume( int, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80267510_FUN_80267510.c`
 /// - observed: `if (param_1 < ...) { param_1 = ...; }
 ///   *(float *)(param_2 + param_3 * 4 + 0xe0) = (float)param_1;`
@@ -11281,6 +11531,7 @@ pub unsafe fn fn_80267510(this: usize, index: i32, value: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267530` at `0x80267530` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetRemoteFilter( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80267530_FUN_80267530.c`
 /// - observed: `uVar1 = (**(code **)(*param_1 + 0x24))();
 ///   FUN_80265f80(uVar1,param_2);`
@@ -11315,6 +11566,7 @@ pub unsafe fn fn_80267530(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267570` at `0x80267570` (60 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetPanMode( nw4r::snd::PanMode )`
 /// - Evidence: `work/ghidra/main-gb/export/80267570_FUN_80267570.c`
 /// - observed: `iVar1 = (**(code **)(*param_1 + 0x24))();
 ///   *(undefined4 *)(iVar1 + 0x2c) = param_2;`
@@ -11346,6 +11598,7 @@ pub unsafe fn fn_80267570(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802675b0` at `0x802675B0` (60 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetPanCurve( nw4r::snd::PanCurve )`
 /// - Evidence: `work/ghidra/main-gb/export/802675b0_FUN_802675b0.c`
 /// - observed: `iVar1 = (**(code **)(*param_1 + 0x24))();
 ///   *(undefined4 *)(iVar1 + 0x30) = param_2;`
@@ -11377,6 +11630,7 @@ pub unsafe fn fn_802675b0(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802675f0` at `0x802675F0` (196 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetAmbientInfo( const nw4r::snd::detail::BasicSound::AmbientInfo& )`
 /// - Evidence: `work/ghidra/main-gb/export/802675f0_FUN_802675f0.c`
 /// - observed: `iVar3 = (**(*param_2[2] + 0xc))(param_2[2],param_2[4]);
 ///   if (iVar3 != 0) { FUN_80004364(iVar3,param_2[3],param_2[4]);
@@ -11415,11 +11669,11 @@ pub unsafe fn fn_802675f0(this: usize, record: usize) {
         let second = platform::read_u32(record + 0x04);
         let third = platform::read_u32(record + 0x08);
         let fifth = platform::read_u32(record + 0x10);
-        platform::write_u32(this + 0x1C, owner);
-        platform::write_u32(this + 0x20, second);
-        platform::write_u32(this + 0x24, third);
-        platform::write_u32(this + 0x2C, fifth);
-        platform::write_u32(this + 0x28, block);
+        Nw4rSndDetailBasicSound::at(this).set_unk_1c(owner);
+        Nw4rSndDetailBasicSound::at(this).set_unk_20(second);
+        Nw4rSndDetailBasicSound::at(this).set_unk_24(third);
+        Nw4rSndDetailBasicSound::at(this).set_unk_2c(fifth);
+        Nw4rSndDetailBasicSound::at(this).set_unk_28(block);
         if owner != 0 {
             let owner_slot =
                 platform::read_u32(platform::read_u32(owner as usize) as usize + 0x14) as usize;
@@ -11427,12 +11681,12 @@ pub unsafe fn fn_802675f0(this: usize, record: usize) {
                 owner_slot,
                 owner,
                 block,
-                platform::read_u32(this + 0x9C),
+                Nw4rSndDetailBasicSound::at(this).unk_9c(),
             );
             if count > 4 {
                 count = 4;
             }
-            platform::write_u8(this + 0x99, count as u8);
+            Nw4rSndDetailBasicSound::at(this).set_unk_99(count as u8);
         }
     }
 }
@@ -11441,6 +11695,7 @@ pub unsafe fn fn_802675f0(this: usize, record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267b40` at `0x80267B40` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BiquadFilterHpf::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267b40_FUN_80267b40.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -11473,6 +11728,7 @@ pub unsafe fn fn_80267b40(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267c40` at `0x80267C40` (116 bytes)
+/// - Symbol: `nw4r::snd::detail::ChannelManager::GetInstance( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267c40_FUN_80267c40.c`
 /// - observed: `if (*(char *)(unaff_r13 + -0x4978) == '\0') {
 ///   DAT_803fc958 = 0; DAT_803fc95c = 0; DAT_803fc960 = &DAT_803fc960;
@@ -11520,6 +11776,7 @@ pub unsafe fn fn_80267c40() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267cc0` at `0x80267CC0` (96 bytes)
+/// - Symbol: `nw4r::snd::detail::ChannelManager::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267cc0_FUN_80267cc0.c`
 /// - observed: `if (param_1 != 0) { if (param_1 + 4 != 0) {
 ///   FUN_80229030(param_1 + 4,0); } if (0 < param_2) { FUN_802b9280(param_1); } }
@@ -11556,6 +11813,7 @@ pub unsafe fn fn_80267cc0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267d20` at `0x80267D20` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::ChannelManager::GetRequiredMemSize( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80267d20_FUN_80267d20.c`
 /// - observed: `return (param_2 + 1) * 0xe0;`
 /// - `// unknown:` the first parameter is unused; the export names no row type.
@@ -11583,6 +11841,7 @@ pub unsafe fn fn_80267d20(_this: usize, count: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267d30` at `0x80267D30` (148 bytes)
+/// - Symbol: `nw4r::snd::detail::ChannelManager::Setup( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80267d30_FUN_80267d30.c`
 /// - observed: `uVar1 = FUN_801b1140(); if (*(char *)(param_1 + 0x10) == '\0')
 ///   { uVar2 = FUN_8026d860(param_1,param_2,param_3,0xe0);
@@ -11615,12 +11874,12 @@ pub unsafe fn fn_80267d20(_this: usize, count: i32) -> u32 {
 /// inferred.
 pub unsafe fn fn_80267d30(this: usize, src: u32, end: u32) {
     let mask = call0_u32(IRQ_DISABLE);
-    if platform::read_u8(this + 0x10) == 0 {
+    if Nw4rSndDetailChannelManager::at(this).unk_10() == 0 {
         let list = platform::in_frame(0x8026_D860, || fn_8026d860(this, src, end, 0xE0));
-        platform::write_u32(this + 0x14, list);
-        platform::write_u32(this + 0x18, src);
-        platform::write_u32(this + 0x1C, end);
-        platform::write_u8(this + 0x10, 1);
+        Nw4rSndDetailChannelManager::at(this).set_unk_14(list);
+        Nw4rSndDetailChannelManager::at(this).set_unk_18(src);
+        Nw4rSndDetailChannelManager::at(this).set_unk_1c(end);
+        Nw4rSndDetailChannelManager::at(this).set_unk_10(1);
         platform::call1(IRQ_RESTORE, mask);
     } else {
         platform::call1(IRQ_RESTORE, mask);
@@ -11632,6 +11891,7 @@ pub unsafe fn fn_80267d30(this: usize, src: u32, end: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802627e0` at `0x802627E0` (96 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetVoiceType( nw4r::snd::detail::AxVoice::VoiceType )`
 /// - Evidence: `work/ghidra/main-gb/export/802627e0_FUN_802627e0.c`
 /// - observed: `FUN_801b1140(); if (*param_1 == 0) { FUN_801b1180(); }
 ///   else { *(undefined2 *)(*param_1 + 0x3a) = param_2;
@@ -11657,12 +11917,12 @@ pub unsafe fn fn_80267d30(this: usize, src: u32, end: u32) {
 /// literal.
 pub unsafe fn fn_802627e0(this: usize, value: u16) {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if child == 0 {
         platform::call1(IRQ_RESTORE, mask);
     } else {
         platform::write_u16(child + 0x3A, value);
-        platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 8);
+        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 8);
         platform::call1(IRQ_RESTORE, mask);
     }
 }
@@ -11672,6 +11932,7 @@ pub unsafe fn fn_802627e0(this: usize, value: u16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80262840` at `0x80262840` (96 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::EnableRemote( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/80262840_FUN_80262840.c`
 /// - observed: `FUN_801b1140(); if (*param_1 == 0) { FUN_801b1180(); }
 ///   else { *(undefined2 *)(*param_1 + 0xfe) = param_2;
@@ -11697,12 +11958,12 @@ pub unsafe fn fn_802627e0(this: usize, value: u16) {
 /// literal.
 pub unsafe fn fn_80262840(this: usize, value: u16) {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if child == 0 {
         platform::call1(IRQ_RESTORE, mask);
     } else {
         platform::write_u16(child + 0xFE, value);
-        platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x0080_0000);
+        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x0080_0000);
         platform::call1(IRQ_RESTORE, mask);
     }
 }
@@ -11711,6 +11972,7 @@ pub unsafe fn fn_80262840(this: usize, value: u16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802643d0` at `0x802643D0` (44 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceParamBlock::Set( _AXVPB* )`
 /// - Evidence: `work/ghidra/main-gb/export/802643d0_FUN_802643d0.c`
 /// - observed: `*(undefined2 *)(param_1 + 2) = 0x8000; *param_1 = param_2;
 ///   param_1[1] = 0; *(undefined1 *)(param_1 + 3) = 1;
@@ -11735,18 +11997,19 @@ pub unsafe fn fn_80262840(this: usize, value: u16) {
 /// # Confidence
 /// high - every offset and constant is literal.
 pub unsafe fn fn_802643d0(this: usize, value: u32) {
-    platform::write_u16(this + 0x08, 0x8000);
-    platform::write_u32(this, value);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u8(this + 0x0C, 1);
-    platform::write_u16(this + 0x0E, 0x8000);
-    platform::write_u16(this + 0x0A, 0);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_8(0x8000);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_0(value);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(0);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_c(1);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_e(0x8000);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_a(0);
 }
 
 /// Returns the byte size of `count + 0x10` rows of 0x48 bytes.
 ///
 /// # Original
 /// - Ghidra: `FUN_80264c00` at `0x80264C00` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::GetRequiredMemSize( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80264c00_FUN_80264c00.c`
 /// - observed: `return (param_2 + 0x10) * 0x48;`
 /// - `// unknown:` the first parameter is unused by the export.
@@ -11774,6 +12037,7 @@ pub unsafe fn fn_80264c00(_this: usize, count: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80266230` at `0x80266230` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::StartPrepared( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80266230_FUN_80266230.c`
 /// - observed: `if (*(char *)(param_1 + 0x85) != '\0') { return; }
 ///   *(undefined1 *)(param_1 + 0x84) = 1;`
@@ -11793,16 +12057,17 @@ pub unsafe fn fn_80264c00(_this: usize, count: u32) -> u32 {
 /// # Confidence
 /// high - the guard and the store are literal.
 pub unsafe fn fn_80266230(this: usize) {
-    if platform::read_u8(this + 0x85) != 0 {
+    if Nw4rSndDetailBasicSound::at(this).unk_85() != 0 {
         return;
     }
-    platform::write_u8(this + 0x84, 1);
+    Nw4rSndDetailBasicSound::at(this).set_unk_84(1);
 }
 
 /// Stores a word at `+0x90` and derives the `+0x86` sign flag from it.
 ///
 /// # Original
 /// - Ghidra: `FUN_802666a0` at `0x802666A0` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetAutoStopCounter( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802666a0_FUN_802666a0.c`
 /// - observed: `*(int *)(param_1 + 0x90) = param_2;
 ///   *(byte *)(param_1 + 0x86) = (byte)((byte)((uint)-param_2 >> 0x18) &
@@ -11825,10 +12090,10 @@ pub unsafe fn fn_80266230(this: usize) {
 /// # Confidence
 /// high - the store and the exact bit expression are literal.
 pub unsafe fn fn_802666a0(this: usize, value: u32) {
-    platform::write_u32(this + 0x90, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_90(value);
     let negative_host = ((value as i32).wrapping_neg() as u32 >> 24) as u8;
     let negative_value = (value >> 24) as u8;
-    platform::write_u8(this + 0x86, (negative_host & !negative_value) >> 7);
+    Nw4rSndDetailBasicSound::at(this).set_unk_86((negative_host & !negative_value) >> 7);
 }
 
 // ===========================================================================
@@ -11915,6 +12180,7 @@ const SDA2_RLYT_DEFAULTS: usize = SDA2_BASE - 0x3458;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2b50` at `0x802B2B50` (112 bytes)
+/// - Symbol: `nw4r::lyt::Material::Init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2b50_FUN_802b2b50.c`
 /// - observed: `*(undefined2 *)(param_1 + 0x10) = *(undefined2 *)(r2 - 0x3458);`
 ///   ... four default halfwords, eight `0xFF` halfwords, `0x38 &= 0x1f`,
@@ -11937,17 +12203,17 @@ const SDA2_RLYT_DEFAULTS: usize = SDA2_BASE - 0x3458;
 /// high - every field and default halfword is literal; only the meaning of the
 /// defaults is `// unknown:`.
 pub unsafe fn fn_802b2b50(this: usize) {
-    platform::write_u16(this + 0x10, platform::read_u16(SDA2_RLYT_DEFAULTS));
-    platform::write_u16(this + 0x12, platform::read_u16(SDA2_RLYT_DEFAULTS + 2));
-    platform::write_u16(this + 0x14, platform::read_u16(SDA2_RLYT_DEFAULTS + 4));
-    platform::write_u16(this + 0x16, platform::read_u16(SDA2_RLYT_DEFAULTS + 6));
+    Nw4rLytMaterial::at(this).set_unk_10(platform::read_u16(SDA2_RLYT_DEFAULTS));
+    Nw4rLytMaterial::at(this).set_unk_12(platform::read_u16(SDA2_RLYT_DEFAULTS + 2));
+    Nw4rLytMaterial::at(this).set_unk_14(platform::read_u16(SDA2_RLYT_DEFAULTS + 4));
+    Nw4rLytMaterial::at(this).set_unk_16(platform::read_u16(SDA2_RLYT_DEFAULTS + 6));
     for slot in 0..8usize {
         platform::write_u16(this + 0x18 + slot * 2, 0xFF);
     }
-    platform::write_u32(this + 0x38, platform::read_u32(this + 0x38) & 0x1F);
-    platform::write_u32(this + 0x3C, platform::read_u32(this + 0x3C) & 0x1F);
-    platform::write_u8(this + 0x59, 0);
-    platform::write_u32(this + 0x40, 0);
+    Nw4rLytMaterial::at(this).set_unk_38(Nw4rLytMaterial::at(this).unk_38() & 0x1F);
+    Nw4rLytMaterial::at(this).set_unk_3c(Nw4rLytMaterial::at(this).unk_3c() & 0x1F);
+    Nw4rLytMaterial::at(this).set_unk_59(0);
+    Nw4rLytMaterial::at(this).set_unk_40(0);
 }
 
 /// Grows the 0x1C-byte section array to `count` entries.
@@ -11957,6 +12223,7 @@ pub unsafe fn fn_802b2b50(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3620` at `0x802B3620` (144 bytes)
+/// - Symbol: `nw4r::lyt::Material::SetTextureNum( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3620_FUN_802b3620.c`
 /// - observed: `uVar2 = *(uint *)(param_1 + 0x3c) >> 0x1c; ... p[6] = p[6] &
 ///   0x81fff | 0x180000; *(uint *)(param_1 + 0x3c) = param_2 << 0x1c | ...
@@ -11978,11 +12245,11 @@ pub unsafe fn fn_802b2b50(this: usize) {
 /// # Confidence
 /// high - the bitfield, row stride and all seven field stores are literal.
 pub unsafe fn fn_802b3620(this: usize, count: u32) {
-    let key = platform::read_u32(this + 0x3C);
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     let old = key >> 28;
     if count != 0 {
         let default_word = platform::read_u32(SDA2_SECTION_DEFAULT);
-        let mut entry = platform::read_u32(this + 0x40) as usize + old as usize * 0x1C;
+        let mut entry = Nw4rLytMaterial::at(this).unk_40() as usize + old as usize * 0x1C;
         if old < count {
             let mut remaining = count.wrapping_sub(old) as i32;
             loop {
@@ -12006,7 +12273,7 @@ pub unsafe fn fn_802b3620(this: usize, count: u32) {
             }
         }
     }
-    platform::write_u32(this + 0x3C, (count << 28) | (key & 0x0FFF_FFFF));
+    Nw4rLytMaterial::at(this).set_unk_3c((count << 28) | (key & 0x0FFF_FFFF));
 }
 
 /// Grows the 4-byte sub-array to `count` entries.
@@ -12016,6 +12283,7 @@ pub unsafe fn fn_802b3620(this: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b36b0` at `0x802B36B0` (136 bytes)
+/// - Symbol: `nw4r::lyt::Material::SetTexCoordGenNum( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b36b0_FUN_802b36b0.c`
 /// - observed: `(*(uint *)(param_1 + 0x3c) >> 0x12 & 0x3c) +
 ///   (*(uint *)(param_1 + 0x38) >> 0x1c) * 0x1c + base` ... three byte stores
@@ -12037,13 +12305,13 @@ pub unsafe fn fn_802b3620(this: usize, count: u32) {
 /// # Confidence
 /// high - the address arithmetic and the four stores are literal.
 pub unsafe fn fn_802b36b0(this: usize, count: u32) {
-    let key = platform::read_u32(this + 0x3C);
-    let summary = platform::read_u32(this + 0x38);
+    let key = Nw4rLytMaterial::at(this).unk_3c();
+    let summary = Nw4rLytMaterial::at(this).unk_38();
     let old = (key >> 20) & 0xF;
     if count != 0 {
         let mut entry = ((key >> 18) & 0x3C) as usize
             + (summary >> 28) as usize * 0x1C
-            + platform::read_u32(this + 0x40) as usize
+            + Nw4rLytMaterial::at(this).unk_40() as usize
             + ((summary >> 24) & 0xF) as usize * 0x14;
         if old < count {
             let mut remaining = count.wrapping_sub(old) as i32;
@@ -12060,13 +12328,14 @@ pub unsafe fn fn_802b36b0(this: usize, count: u32) {
             }
         }
     }
-    platform::write_u32(this + 0x3C, ((count & 0xF) << 20) | (key & 0xFF0F_FFFF));
+    Nw4rLytMaterial::at(this).set_unk_3c(((count & 0xF) << 20) | (key & 0xFF0F_FFFF));
 }
 
 /// Grows the 0x10-byte sub-array to `count` entries with `0xFF` defaults.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3740` at `0x802B3740` (292 bytes)
+/// - Symbol: `nw4r::lyt::Material::SetTevStageNum( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3740_FUN_802b3740.c`
 /// - observed: the eleven constants `0xff, 4, 0xff, 0, 0xff, 0xaf, 0x77,
 ///   0x57, 0, 0x61, 0, 0x81, 0, 0, 0, 0` written per 0x10-byte entry; then
@@ -12088,14 +12357,14 @@ pub unsafe fn fn_802b36b0(this: usize, count: u32) {
 /// # Confidence
 /// high - every constant and term of the address expression is literal.
 pub unsafe fn fn_802b3740(this: usize, count: u32) {
-    let key = platform::read_u32(this + 0x3C);
-    let summary = platform::read_u32(this + 0x38);
+    let key = Nw4rLytMaterial::at(this).unk_3c();
+    let summary = Nw4rLytMaterial::at(this).unk_38();
     let old = (key >> 9) & 0x1F;
     if count != 0 {
         let mut entry = ((key >> 5) & 0x1F0) as usize
             + ((summary >> 3) & 4) as usize
             + ((summary >> 13) & 0x1C) as usize
-            + platform::read_u32(this + 0x40) as usize
+            + Nw4rLytMaterial::at(this).unk_40() as usize
             + (((summary >> 18) & 3) + ((summary >> 24) & 0xF)) as usize * 0x14
             + (summary >> 28) as usize * 0x1C
             + ((summary >> 4) & 4) as usize
@@ -12130,13 +12399,14 @@ pub unsafe fn fn_802b3740(this: usize, count: u32) {
             }
         }
     }
-    platform::write_u32(this + 0x3C, ((count & 0x1F) << 9) | (key & 0xFFFF_C1FF));
+    Nw4rLytMaterial::at(this).set_unk_3c(((count & 0x1F) << 9) | (key & 0xFFFF_C1FF));
 }
 
 /// Grows the zeroed 4-byte sub-array to `count` entries.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3870` at `0x802B3870` (196 bytes)
+/// - Symbol: `nw4r::lyt::Material::SetIndStageNum( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3870_FUN_802b3870.c`
 /// - observed: four zero byte stores per 4-byte entry; then
 ///   `+0x3c = (param_2 & 7) << 0xf | ... & 0xfffc7fff`.
@@ -12157,8 +12427,8 @@ pub unsafe fn fn_802b3740(this: usize, count: u32) {
 /// # Confidence
 /// high - the address terms and the four stores are literal.
 pub unsafe fn fn_802b3870(this: usize, count: u32) {
-    let key = platform::read_u32(this + 0x3C);
-    let summary = platform::read_u32(this + 0x38);
+    let key = Nw4rLytMaterial::at(this).unk_3c();
+    let summary = Nw4rLytMaterial::at(this).unk_38();
     let old = (key >> 15) & 7;
     if count != 0 {
         let mut entry = ((key >> 13) & 0x1C) as usize
@@ -12168,7 +12438,7 @@ pub unsafe fn fn_802b3870(this: usize, count: u32) {
             + ((summary >> 4) & 4) as usize
             + ((summary >> 5) & 4) as usize
             + ((summary >> 6) & 4) as usize
-            + platform::read_u32(this + 0x40) as usize
+            + Nw4rLytMaterial::at(this).unk_40() as usize
             + ((summary >> 24) & 0xF) as usize * 0x14
             + (summary >> 28) as usize * 0x1C;
         if old < count {
@@ -12183,7 +12453,7 @@ pub unsafe fn fn_802b3870(this: usize, count: u32) {
             }
         }
     }
-    platform::write_u32(this + 0x3C, ((count & 7) << 15) | (key & 0xFFFC_7FFF));
+    Nw4rLytMaterial::at(this).set_unk_3c(((count & 7) << 15) | (key & 0xFFFC_7FFF));
 }
 
 /// Stores one packed colour/extent field selected by a staged index.
@@ -12194,6 +12464,7 @@ pub unsafe fn fn_802b3870(this: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b3940` at `0x802B3940` (440 bytes)
+/// - Symbol: `nw4r::lyt::Material::SetColorElement( unsigned long, short )`
 /// - Evidence: `work/ghidra/main-gb/export/802b3940_FUN_802b3940.c`
 /// - observed: the `(param_2 - 0x10) < 0x10`, `(param_2 - 4) <= 0xb` and
 ///   `3 < param_2` guards; the clamp `param_3 & ~((int)param_3 >> 0x1f)`
@@ -12246,14 +12517,14 @@ pub unsafe fn fn_802b3940(this: usize, index: u32, value: u32) {
     if index > 3 {
         return;
     }
-    let key = platform::read_u32(this + 0x3C);
+    let key = Nw4rLytMaterial::at(this).unk_3c();
     if (key >> 7) & 1 == 0 {
         return;
     }
-    let summary = platform::read_u32(this + 0x38);
+    let summary = Nw4rLytMaterial::at(this).unk_38();
     let entry = ((summary >> 24) & 0xF) as usize * 0x14
         + (summary >> 28) as usize * 0x1C
-        + platform::read_u32(this + 0x40) as usize
+        + Nw4rLytMaterial::at(this).unk_40() as usize
         + ((summary >> 6) & 4) as usize
         + ((summary >> 18) & 0x3C) as usize;
     platform::write_u8(entry + (index & 3) as usize, clamp_byte(value));
@@ -12267,6 +12538,7 @@ pub unsafe fn fn_802b3940(this: usize, index: u32, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6320` at `0x802B6320` (132 bytes)
+/// - Symbol: `nw4r::lyt::detail::UnbindAnimationLink( nw4r::ut::LinkList<nw4r::lyt::AnimationLink, 0>*, nw4r::lyt::AnimTransform* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6320_FUN_802b6320.c`
 /// - observed: `puVar2 = *(undefined4 **)(iVar1 + 4); ... if (((int)uVar4 == 0)
 ///   || (puVar3[2] == (int)uVar4)) { local_28[0] = puVar3; FUN_802290c0(...);
@@ -12316,6 +12588,7 @@ pub unsafe fn fn_802b6320(this: usize, filter: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6ae0` at `0x802B6AE0` (104 bytes)
+/// - Symbol: `nw4r::lyt::detail::IsModulateVertexColor( nw4r::ut::Color*, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6ae0_FUN_802b6ae0.c`
 /// - observed: `if (param_2 != 0xff) return 1; if (param_1 != 0 && (((*p != -1
 ///   || p[1] != -1) || p[2] != -1) || p[3] != -1)) return 1; return 0;`
@@ -12355,6 +12628,7 @@ pub unsafe fn fn_802b6ae0(handle: usize, mode: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6b50` at `0x802B6B50` (60 bytes)
+/// - Symbol: `nw4r::lyt::detail::MultipleAlpha( nw4r::ut::Color, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6b50_FUN_802b6b50.c`
 /// - observed: `*param_1 = *param_2; if (param_3 == 0xff) return;
 ///   param_3 = (uint)*(byte *)((int)param_2 + 3) * param_3;
@@ -12392,6 +12666,7 @@ pub unsafe fn fn_802b6b50(dst: usize, src: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b71e0` at `0x802B71E0` (304 bytes)
+/// - Symbol: `nw4r::lyt::detail::DrawQuad( const nw4r::math::VEC2&, const nw4r::lyt::Size&, unsigned char, const nw4r::math::VEC2[4]*, const nw4r::ut::Color*, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b71e0_FUN_802b71e0.c`
 /// - observed: the stack block at `r1 + 0x10` starts as four `0xFFFFFFFF`
 ///   words. When the incoming `r7` is non-null its four colours are copied in,
@@ -12436,6 +12711,7 @@ pub unsafe fn fn_802b71e0(a: u32, b: u32, c: u32, d: u32, source: usize, scale: 
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdb40` at `0x802BDB40` (36 bytes)
+/// - Symbol: `EGG::ControllerRumbleUnit::init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdb40_FUN_802bdb40.c`
 /// - observed: `+0x04`, `+0x08`, `+0x0C` zero; `+0x10` and `+0x14` set to the
 ///   `r2 - 0x3f10` float; byte `+0x18` cleared.
@@ -12456,18 +12732,19 @@ pub unsafe fn fn_802b71e0(a: u32, b: u32, c: u32, d: u32, source: usize, scale: 
 /// high - every store is literal.
 pub unsafe fn fn_802bdb40(this: usize) {
     let zero = platform::read_u32(SDA2_FLOAT_ZERO);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x14, zero);
-    platform::write_u32(this + 0x10, zero);
-    platform::write_u8(this + 0x18, 0);
+    EGGControllerRumbleUnit::at(this).set_unk_4(0);
+    EGGControllerRumbleUnit::at(this).set_unk_8(0);
+    EGGControllerRumbleUnit::at(this).set_unk_c(0);
+    EGGControllerRumbleUnit::at(this).set_unk_14(f32::from_bits(zero));
+    EGGControllerRumbleUnit::at(this).set_unk_10(f32::from_bits(zero));
+    EGGControllerRumbleUnit::at(this).set_unk_18(0);
 }
 
 /// Arms a node with a string range and a repeat/direction count.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdb70` at `0x802BDB70` (84 bytes)
+/// - Symbol: `EGG::ControllerRumbleUnit::startPattern( const char*, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdb70_FUN_802bdb70.c`
 /// - observed: `+0x04 = +0x08 = param_2; flags = flags & 0xcf;` then flag
 ///   `0x10` for a negative count or `0x30` for a positive one; `+0x0C = count`;
@@ -12490,22 +12767,23 @@ pub unsafe fn fn_802bdb40(this: usize) {
 /// # Confidence
 /// high - every store and mask is literal.
 pub unsafe fn fn_802bdb70(this: usize, first: usize, count: i32) {
-    platform::write_u32(this + 0x04, first as u32);
-    platform::write_u32(this + 0x08, first as u32);
-    let mut flags = platform::read_u8(this + 0x18) & 0xCF;
+    EGGControllerRumbleUnit::at(this).set_unk_4(first as u32);
+    EGGControllerRumbleUnit::at(this).set_unk_8(first as u32);
+    let mut flags = EGGControllerRumbleUnit::at(this).unk_18() & 0xCF;
     if count < 0 {
         flags |= 0x10;
     } else if count > 0 {
         flags |= 0x30;
     }
-    platform::write_u32(this + 0x0C, count as u32);
-    platform::write_u8(this + 0x18, (flags & 0xFD) | 9);
+    EGGControllerRumbleUnit::at(this).set_unk_c(count as u32);
+    EGGControllerRumbleUnit::at(this).set_unk_18((flags & 0xFD) | 9);
 }
 
 /// Arms a node with a float step and a repeat/direction count.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdbd0` at `0x802BDBD0` (60 bytes)
+/// - Symbol: `EGG::ControllerRumbleUnit::startPowerFrame( float, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdbd0_FUN_802bdbd0.c`
 /// - observed: `+0x10 = (float)param_1; +0x0C = param_3;
 ///   flags = flags & 0xfa; +0x14 = r2 - 0x3f10; flags = flags | 10;` and for a
@@ -12528,13 +12806,13 @@ pub unsafe fn fn_802bdb70(this: usize, first: usize, count: i32) {
 /// # Confidence
 /// high - all four stores and the two masks are literal.
 pub unsafe fn fn_802bdbd0(step: f32, this: usize, count: i32) {
-    platform::write_f32(this + 0x10, step);
-    platform::write_u32(this + 0x0C, count as u32);
-    let flags = platform::read_u8(this + 0x18) & 0xFA;
-    platform::write_u32(this + 0x14, platform::read_u32(SDA2_FLOAT_ZERO));
-    platform::write_u8(this + 0x18, flags | 0x0A);
+    EGGControllerRumbleUnit::at(this).set_unk_10(step);
+    EGGControllerRumbleUnit::at(this).set_unk_c(count as u32);
+    let flags = EGGControllerRumbleUnit::at(this).unk_18() & 0xFA;
+    EGGControllerRumbleUnit::at(this).set_unk_14(f32::from_bits(platform::read_u32(SDA2_FLOAT_ZERO)));
+    EGGControllerRumbleUnit::at(this).set_unk_18(flags | 0x0A);
     if count < 0 {
-        platform::write_u8(this + 0x18, flags | 0x0E);
+        EGGControllerRumbleUnit::at(this).set_unk_18(flags | 0x0E);
     }
 }
 
@@ -12547,6 +12825,7 @@ pub unsafe fn fn_802bdbd0(step: f32, this: usize, count: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdc10` at `0x802BDC10` (236 bytes)
+/// - Symbol: `EGG::ControllerRumbleUnit::calc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdc10_FUN_802bdc10.c`
 /// - observed: the `bVar1 & 8`, `bVar1 & 1`, `bVar1 & 0x10`, `bVar1 & 0x20`,
 ///   `bVar1 & 4` guards, the cursor increment at `+0x08`, the `'*'` compare,
@@ -12570,46 +12849,46 @@ pub unsafe fn fn_802bdbd0(step: f32, this: usize, count: i32) {
 /// high - the control flow and every store are literal; only the constant
 /// meanings are unknown.
 pub unsafe fn fn_802bdc10(this: usize) -> f64 {
-    let flags = platform::read_u8(this + 0x18);
+    let flags = EGGControllerRumbleUnit::at(this).unk_18();
     let zero = platform::read_f32(SDA2_FLOAT_ZERO);
     let mut value = f64::from(zero);
     if (flags & 8) == 0 {
         return f64::from(platform::read_f32(SDA2_QUEUE_INERT));
     }
     if (flags & 1) != 0 {
-        let cursor = platform::read_u32(this + 0x08).wrapping_add(1);
-        platform::write_u32(this + 0x08, cursor);
+        let cursor = EGGControllerRumbleUnit::at(this).unk_8().wrapping_add(1);
+        EGGControllerRumbleUnit::at(this).set_unk_8(cursor);
         let symbol = platform::read_u8(cursor as usize);
         if symbol == 0 {
             if (flags & 0x10) == 0 {
-                platform::write_u8(this + 0x18, platform::read_u8(this + 0x18) & 0xF7);
+                EGGControllerRumbleUnit::at(this).set_unk_18(EGGControllerRumbleUnit::at(this).unk_18() & 0xF7);
             } else {
-                platform::write_u32(this + 0x08, platform::read_u32(this + 0x04));
+                EGGControllerRumbleUnit::at(this).set_unk_8(EGGControllerRumbleUnit::at(this).unk_4());
             }
         } else if symbol == b'*' {
             value = f64::from(platform::read_f32(SDA2_FLOAT_ONE));
         }
-        if (platform::read_u8(this + 0x18) & 0x20) == 0 {
+        if (EGGControllerRumbleUnit::at(this).unk_18() & 0x20) == 0 {
             return value;
         }
     } else {
         let one = platform::read_f32(SDA2_FLOAT_ONE);
-        let accumulated = platform::read_f32(this + 0x14) + platform::read_f32(this + 0x10);
-        platform::write_f32(this + 0x14, accumulated);
+        let accumulated = EGGControllerRumbleUnit::at(this).unk_14() + EGGControllerRumbleUnit::at(this).unk_10();
+        EGGControllerRumbleUnit::at(this).set_unk_14(accumulated);
         if f64::from(one) <= f64::from(accumulated) {
-            platform::write_u32(this + 0x14, platform::read_u32(SDA2_FLOAT_ZERO));
+            EGGControllerRumbleUnit::at(this).set_unk_14(f32::from_bits(platform::read_u32(SDA2_FLOAT_ZERO)));
             value = f64::from(one);
         }
-        if (platform::read_u8(this + 0x18) & 4) != 0 {
+        if (EGGControllerRumbleUnit::at(this).unk_18() & 4) != 0 {
             return value;
         }
     }
-    let remaining = platform::read_u32(this + 0x0C).wrapping_sub(1);
-    platform::write_u32(this + 0x0C, remaining);
+    let remaining = EGGControllerRumbleUnit::at(this).unk_c().wrapping_sub(1);
+    EGGControllerRumbleUnit::at(this).set_unk_c(remaining);
     if (remaining as i32) > 0 {
         return value;
     }
-    platform::write_u8(this + 0x18, platform::read_u8(this + 0x18) & 0xF7);
+    EGGControllerRumbleUnit::at(this).set_unk_18(EGGControllerRumbleUnit::at(this).unk_18() & 0xF7);
     value
 }
 
@@ -12617,6 +12896,7 @@ pub unsafe fn fn_802bdc10(this: usize) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdd00` at `0x802BDD00` (88 bytes)
+/// - Symbol: `EGG::ControllerRumbleMgr::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdd00_FUN_802bdd00.c`
 /// - observed: `*param_1 = &DAT_8034ff88; param_1[7] = 0;
 ///   FUN_80228dd0(param_1 + 1,0x1c); FUN_80228dd0(param_1 + 4,0x1c);`
@@ -12636,8 +12916,8 @@ pub unsafe fn fn_802bdc10(this: usize) -> f64 {
 /// # Confidence
 /// high - the vtable word and both list calls are literal.
 pub unsafe fn fn_802bdd00(this: usize) -> usize {
-    platform::write_u32(this, VT_802BDD00 as u32);
-    platform::write_u32(this + 0x1C, 0);
+    EGGControllerRumbleMgr::at(this).set_unk_0(VT_802BDD00 as u32);
+    EGGControllerRumbleMgr::at(this).set_unk_1c(0);
     platform::call2(FN_80228DD0, (this + 0x04) as u32, 0x1C);
     platform::call2(FN_80228DD0, (this + 0x10) as u32, 0x1C);
     this
@@ -12647,6 +12927,7 @@ pub unsafe fn fn_802bdd00(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdd60` at `0x802BDD60` (140 bytes)
+/// - Symbol: `EGG::ControllerRumbleMgr::createUnit( unsigned char, EGG::CoreController* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdd60_FUN_802bdd60.c`
 /// - observed: `for (uVar3 = 0; (uVar3 & 0xff) < (uint)uVar4; uVar3 = uVar3 + 1)`
 ///   allocating 0x28 bytes, writing `&DAT_8034ff94`, clearing `+0x18`, calling
@@ -12682,13 +12963,14 @@ pub unsafe fn fn_802bdd60(this: usize, count: u32, owner: u32) {
         }
         platform::call2(FN_80228DF0, (this + 0x10) as u32, node);
     }
-    platform::write_u32(this + 0x1C, owner);
+    EGGControllerRumbleMgr::at(this).set_unk_1c(owner);
 }
 
 /// Drains the active list back into the free list and disables the owner.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bddf0` at `0x802BDDF0` (112 bytes)
+/// - Symbol: `EGG::ControllerRumbleMgr::stop( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bddf0_FUN_802bddf0.c`
 /// - observed: `FUN_802bc910(*(undefined4 *)(param_1 + 0x1c)); while
 ///   (*(short *)(param_1 + 0xc) != 0) { uVar1 = FUN_80228ff0(param_1 + 4,0);
@@ -12710,8 +12992,8 @@ pub unsafe fn fn_802bdd60(this: usize, count: u32, owner: u32) {
 /// # Confidence
 /// high - the helper sequence and the count at `+0x0C` are literal.
 pub unsafe fn fn_802bddf0(this: usize) {
-    fn_802bc910(platform::read_u32(this + 0x1C) as usize);
-    while platform::read_u16(this + 0x0C) != 0 {
+    fn_802bc910(EGGControllerRumbleMgr::at(this).unk_1c() as usize);
+    while EGGControllerRumbleMgr::at(this).unk_c() != 0 {
         let node = platform::call2(FN_80228FF0, (this + 0x04) as u32, 0);
         platform::call2(FN_80228F80, (this + 0x04) as u32, node);
         platform::call2(FN_80228DF0, (this + 0x10) as u32, node);
@@ -12722,6 +13004,7 @@ pub unsafe fn fn_802bddf0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdf70` at `0x802BDF70` (80 bytes)
+/// - Symbol: `EGG::ControllerRumbleMgr::startPattern( const char*, int, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdf70_FUN_802bdf70.c`
 /// - observed: `iVar1 = FUN_802be010(param_1,param_4); if (iVar1 != 0)
 ///   FUN_802bdb70(iVar1,param_2,param_3);`
@@ -12754,6 +13037,7 @@ pub unsafe fn fn_802bdf70(this: usize, first: usize, count: i32, recycle: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bdfc0` at `0x802BDFC0` (80 bytes)
+/// - Symbol: `EGG::ControllerRumbleMgr::startPowerFrame( float, int, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802bdfc0_FUN_802bdfc0.c`
 /// - observed: `iVar1 = FUN_802be010(param_2,param_4); if (iVar1 != 0)
 ///   FUN_802bdbd0(param_1,iVar1,param_3);`
@@ -12791,6 +13075,7 @@ pub unsafe fn fn_802bdfc0(step: f64, this: usize, count: i32, recycle: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be010` at `0x802BE010` (172 bytes)
+/// - Symbol: `EGG::ControllerRumbleMgr::getUnitFromList( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802be010_FUN_802be010.c`
 /// - observed: `iVar1 = FUN_80228ff0(param_1 + 0x10,0); if (iVar1 == 0) { if
 ///   ((param_2 != 0) && (iVar1 = FUN_80228ff0(param_1 + 4,0), iVar1 != 0)) {
@@ -12833,6 +13118,7 @@ pub unsafe fn fn_802be010(this: usize, recycle: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be100` at `0x802BE100` (64 bytes)
+/// - Symbol: `EGG::ControllerRumbleUnit::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be100_FUN_802be100.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); } return
 ///   param_1;`
@@ -12864,6 +13150,7 @@ pub unsafe fn fn_802be100(this: usize, size: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be210` at `0x802BE210` (80 bytes)
+/// - Symbol: `EGG::TBuffer<EGG::eCoreDevType>::allocate( int, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802be210_FUN_802be210.c`
 /// - observed: `param_1[1] = param_2; iVar1 = FUN_802b9250(param_2 << 2);
 ///   param_1[2] = iVar1; (**(code **)(*param_1 + 0x14))(param_1,0);`
@@ -12885,9 +13172,9 @@ pub unsafe fn fn_802be100(this: usize, size: i32) -> usize {
 /// # Confidence
 /// high - both stores, the shift and the virtual call are literal.
 pub unsafe fn fn_802be210(this: usize, count: u32) {
-    platform::write_u32(this + 0x04, count);
+    ArcUnk802be210::at(this).set_unk_4(count);
     let block = fn_802b9250(count << 2);
-    platform::write_u32(this + 0x08, block);
+    ArcUnk802be210::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
     let slot = platform::read_u32(vtable + 0x14) as usize;
     platform::call2(slot, this as u32, 0);
@@ -12897,6 +13184,7 @@ pub unsafe fn fn_802be210(this: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be260` at `0x802BE260` (116 bytes)
+/// - Symbol: `EGG::TBuffer<EGG::eCoreDevType>::allocate( int, EGG::Heap*, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802be260_FUN_802be260.c`
 /// - observed: `if (param_3 == 0) param_3 = *(int *)(r13 - 0x4870);
 ///   iVar1 = FUN_802b9270(param_1[1] << 2,param_3,4); param_1[2] = iVar1;
@@ -12925,9 +13213,9 @@ pub unsafe fn fn_802be260(this: usize, count: u32, heap: usize) {
     } else {
         heap
     };
-    platform::write_u32(this + 0x04, count);
+    ArcUnk802be210::at(this).set_unk_4(count);
     let block = fn_802b9270(count << 2, heap, 4);
-    platform::write_u32(this + 0x08, block);
+    ArcUnk802be210::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
     let slot = platform::read_u32(vtable + 0x14) as usize;
     platform::call2(slot, this as u32, heap as u32);
@@ -12937,6 +13225,7 @@ pub unsafe fn fn_802be260(this: usize, count: u32, heap: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be2f0` at `0x802BE2F0` (80 bytes)
+/// - Symbol: `EGG::TBuffer<EGG::CoreController*>::allocate( int, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802be2f0_FUN_802be2f0.c`
 /// - observed: body identical to `FUN_802be210`; `param_1[1] = param_2;
 ///   iVar1 = FUN_802b9250(param_2 << 2); param_1[2] = iVar1;
@@ -12959,9 +13248,9 @@ pub unsafe fn fn_802be260(this: usize, count: u32, heap: usize) {
 /// # Confidence
 /// high - the body is byte-for-byte the same sequence as `FUN_802be210`.
 pub unsafe fn fn_802be2f0(this: usize, count: u32) {
-    platform::write_u32(this + 0x04, count);
+    EGGTBufferEGGCoreController::at(this).set_unk_4(count);
     let block = fn_802b9250(count << 2);
-    platform::write_u32(this + 0x08, block);
+    EGGTBufferEGGCoreController::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
     let slot = platform::read_u32(vtable + 0x14) as usize;
     platform::call2(slot, this as u32, 0);
@@ -12971,6 +13260,7 @@ pub unsafe fn fn_802be2f0(this: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be340` at `0x802BE340` (116 bytes)
+/// - Symbol: `EGG::TBuffer<EGG::CoreController*>::allocate( int, EGG::Heap*, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802be340_FUN_802be340.c`
 /// - observed: body identical to `FUN_802be260`; the `r13 - 0x4870` heap
 ///   fallback, `FUN_802b9270(count << 2,heap,4)` and the `+0x14` virtual call.
@@ -12998,9 +13288,9 @@ pub unsafe fn fn_802be340(this: usize, count: u32, heap: usize) {
     } else {
         heap
     };
-    platform::write_u32(this + 0x04, count);
+    EGGTBufferEGGCoreController::at(this).set_unk_4(count);
     let block = fn_802b9270(count << 2, heap, 4);
-    platform::write_u32(this + 0x08, block);
+    EGGTBufferEGGCoreController::at(this).set_unk_8(block);
     let vtable = platform::read_u32(this) as usize;
     let slot = platform::read_u32(vtable + 0x14) as usize;
     platform::call2(slot, this as u32, heap as u32);
@@ -13010,6 +13300,7 @@ pub unsafe fn fn_802be340(this: usize, count: u32, heap: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be420` at `0x802BE420` (48 bytes)
+/// - Symbol: `EGG::BoundBox2f::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be420_FUN_802be420.c`
 /// - observed: `FUN_802be450(); return param_1;`
 /// - `// inferred:` the callee's argument is the returned pointer.
@@ -13038,6 +13329,7 @@ pub unsafe fn fn_802be420(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be450` at `0x802BE450` (28 bytes)
+/// - Symbol: `EGG::BoundBox2f::resetBound( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be450_FUN_802be450.c`
 /// - observed: `fVar1 = *(float *)(r2 - 0x3ef8); *param_1 = fVar1;
 ///   param_1[1] = fVar1; param_1[2] = -fVar1; param_1[3] = -fVar1;`
@@ -13058,10 +13350,10 @@ pub unsafe fn fn_802be420(this: usize) -> usize {
 /// high - the constant load and four stores are literal.
 pub unsafe fn fn_802be450(this: usize) {
     let extent = platform::read_f32(SDA2_QUAD_EXTENT);
-    platform::write_f32(this, extent);
-    platform::write_f32(this + 4, extent);
-    platform::write_f32(this + 8, -extent);
-    platform::write_f32(this + 0x0C, -extent);
+    EGGBoundBox2f::at(this).set_unk_0(extent);
+    EGGBoundBox2f::at(this).set_unk_4(extent);
+    EGGBoundBox2f::at(this).set_unk_8(-extent);
+    EGGBoundBox2f::at(this).set_unk_c(-extent);
 }
 
 // ===========================================================================
@@ -13145,6 +13437,7 @@ const SOUND_TABLE_802FA560: usize = 0x802F_A560;
 ///
 /// # Original
 /// - Ghidra: `FUN_802610b0` at `0x802610B0` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::GetOutputMode( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802610b0_FUN_802610b0.c`
 /// - observed: `return *param_1;`
 ///
@@ -13163,7 +13456,7 @@ const SOUND_TABLE_802FA560: usize = 0x802F_A560;
 /// # Confidence
 /// high - the single load is literal.
 pub unsafe fn fn_802610b0(this: usize) -> u32 {
-    platform::read_u32(this)
+    Nw4rSndDetailAxManager::at(this).unk_0()
 }
 
 /// Fills a fixed-layout descriptor with two `0x8000` fixed-point halfwords and
@@ -13171,6 +13464,7 @@ pub unsafe fn fn_802610b0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261d60` at `0x80261D60` (68 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80261d60_FUN_80261d60.c`
 /// - observed: `+0x08 = 0x8000; +0x00 = 0; +0x04 = 0; +0x0C = 0; +0x0E =
 ///   0x8000; +0x0A = 0; +0x10 = 0; +0x1C = 0; +0x1D = 0; +0x38 = 0; +0x3C = 0;
@@ -13193,19 +13487,19 @@ pub unsafe fn fn_802610b0(this: usize) -> u32 {
 /// # Confidence
 /// high - every offset and constant is literal.
 pub unsafe fn fn_80261d60(this: usize) {
-    platform::write_u16(this + 0x08, 0x8000);
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u8(this + 0x0C, 0);
-    platform::write_u16(this + 0x0E, 0x8000);
-    platform::write_u16(this + 0x0A, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u8(this + 0x1C, 0);
-    platform::write_u8(this + 0x1D, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u32(this + 0x3C, 0);
-    platform::write_u32(this + 0x40, 0);
-    platform::write_u32(this + 0x44, 0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_8(0x8000);
+    Nw4rSndDetailAxVoice::at(this).set_unk_0(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_4(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_c(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_e(0x8000);
+    Nw4rSndDetailAxVoice::at(this).set_unk_a(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_10(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_1c(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_1d(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_38(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_3c(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_40(0);
+    Nw4rSndDetailAxVoice::at(this).set_unk_44(0);
 }
 
 /// Deleting destructor: frees the object when the delete flag is positive and
@@ -13213,6 +13507,7 @@ pub unsafe fn fn_80261d60(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261db0` at `0x80261DB0` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80261db0_FUN_80261db0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -13246,6 +13541,7 @@ pub unsafe fn fn_80261db0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261df0` at `0x80261DF0` (128 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::Setup( const void*, nw4r::snd::SampleFormat, int )`
 /// - Evidence: `work/ghidra/main-gb/export/80261df0_FUN_80261df0.c`
 /// - observed: `uVar1 = FUN_801b1140(); +0x10 = param_2; +0x14 = param_3;
 ///   +0x18 = param_4; FUN_800046b4(param_1 + 0x1e,0,0x18); +0x1c = 1;
@@ -13269,11 +13565,11 @@ pub unsafe fn fn_80261db0(this: usize, deleting: i32) -> usize {
 /// high - the stores, the 0x18-byte clear and both interrupt calls are literal.
 pub unsafe fn fn_80261df0(this: usize, a: u32, b: u32, c: u32) {
     let mask = call0_u32(IRQ_DISABLE);
-    platform::write_u32(this + 0x10, a);
-    platform::write_u32(this + 0x14, b);
-    platform::write_u32(this + 0x18, c);
+    Nw4rSndDetailAxVoice::at(this).set_unk_10(a);
+    Nw4rSndDetailAxVoice::at(this).set_unk_14(b);
+    Nw4rSndDetailAxVoice::at(this).set_unk_18(c);
     platform::call3(FN_800046B4, (this + 0x1E) as u32, 0, 0x18);
-    platform::write_u8(this + 0x1C, 1);
+    Nw4rSndDetailAxVoice::at(this).set_unk_1c(1);
     platform::call1(IRQ_RESTORE, mask);
 }
 
@@ -13281,6 +13577,7 @@ pub unsafe fn fn_80261df0(this: usize, a: u32, b: u32, c: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802652e0` at `0x802652E0` (68 bytes)
+/// - Symbol: `nw4r::snd::detail::AxfxImpl::DestroyHeap( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802652e0_FUN_802652e0.c`
 /// - observed: `if (*param_1 != 0) { FUN_801d4c10(*param_1); *param_1 = 0; }`
 /// - `// unknown:` the role of `0x801D4C10`; the export shows it receiving the
@@ -13301,10 +13598,10 @@ pub unsafe fn fn_80261df0(this: usize, a: u32, b: u32, c: u32) {
 /// # Confidence
 /// high - the guard, the call argument and the clearing store are literal.
 pub unsafe fn fn_802652e0(this: usize) {
-    let handle = platform::read_u32(this);
+    let handle = Nw4rSndDetailAxfxImpl::at(this).unk_0();
     if handle != 0 {
         platform::call1(FN_801D4C10, handle);
-        platform::write_u32(this, 0);
+        Nw4rSndDetailAxfxImpl::at(this).set_unk_0(0);
     }
 }
 
@@ -13312,6 +13609,7 @@ pub unsafe fn fn_802652e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265330` at `0x80265330` (84 bytes)
+/// - Symbol: `nw4r::snd::detail::AxfxImpl::HookAlloc( void* (**)( unsigned long ), void (**)( void* ) )`
 /// - Evidence: `work/ghidra/main-gb/export/80265330_FUN_80265330.c`
 /// - observed: `FUN_801a9b00(param_2,param_3);
 ///   FUN_801a9af0(FUN_802653d0,&LAB_80265430);
@@ -13347,6 +13645,7 @@ pub unsafe fn fn_80265330(writer: usize, a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265390` at `0x80265390` (52 bytes)
+/// - Symbol: `nw4r::snd::detail::AxfxImpl::RestoreAlloc( void* (*)( unsigned long ), void (*)( void* ) )`
 /// - Evidence: `work/ghidra/main-gb/export/80265390_FUN_80265390.c`
 /// - observed: `FUN_801a9af0(param_2,param_3); *(r13 + -0x4988) = 0;
 ///   return *(r13 + -0x4984);`
@@ -13378,6 +13677,7 @@ pub unsafe fn fn_80265390(_writer: usize, callback: u32, arg: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802653d0` at `0x802653D0` (96 bytes)
+/// - Symbol: `nw4r::snd::detail::AxfxImpl::Alloc( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802653d0_FUN_802653d0.c`
 /// - observed: `FUN_801d4c40(**(undefined4 **)(r13 + -0x4988),param_1,4);
 ///   *(int *)(*(int *)(r13 + -0x4988) + 4) = *(int *)(*(int *)(r13 + -0x4988)
@@ -13417,6 +13717,7 @@ pub unsafe fn fn_802653d0(len: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265470` at `0x80265470` (56 bytes)
+/// - Symbol: `nw4r::snd::detail::Bank::__ct( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/80265470_FUN_80265470.c`
 /// - observed: `FUN_802656f0(); *(undefined4 *)(param_1 + 0xc) = 0;
 ///   return param_1;`
@@ -13441,7 +13742,7 @@ pub unsafe fn fn_802653d0(len: u32) {
 /// parser's hidden argument is not recovered by the export.
 pub unsafe fn fn_80265470(this: usize) -> usize {
     platform::call1(FN_802656F0, this as u32);
-    platform::write_u32(this + 0x0C, 0);
+    Nw4rSndDetailBank::at(this).set_unk_c(0);
     this
 }
 
@@ -13449,6 +13750,7 @@ pub unsafe fn fn_80265470(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802654b0` at `0x802654B0` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::Bank::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802654b0_FUN_802654b0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -13479,6 +13781,7 @@ pub unsafe fn fn_802654b0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267700` at `0x80267700` (20 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::IsAttachedGeneralHandle( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267700_FUN_80267700.c`
 /// - observed: `return (-*(uint *)(param_1 + 8) | *(uint *)(param_1 + 8))
 ///   >> 0x1f;`
@@ -13499,13 +13802,14 @@ pub unsafe fn fn_802654b0(this: usize, deleting: i32) -> usize {
 /// high - the load and the sign-bit test are literal; the expression is exactly
 /// `x != 0`.
 pub unsafe fn fn_80267700(this: usize) -> u32 {
-    (platform::read_u32(this + 0x08) != 0) as u32
+    (Nw4rSndDetailBasicSound::at(this).unk_8() != 0) as u32
 }
 
 /// Reports whether the pointer at `+0x0C` is non-null.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267720` at `0x80267720` (20 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::IsAttachedTempGeneralHandle( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267720_FUN_80267720.c`
 /// - observed: `return (-*(uint *)(param_1 + 0xc) | *(uint *)(param_1 + 0xc))
 ///   >> 0x1f;`
@@ -13526,13 +13830,14 @@ pub unsafe fn fn_80267700(this: usize) -> u32 {
 /// high - the load and the sign-bit test are literal; the expression is exactly
 /// `x != 0`.
 pub unsafe fn fn_80267720(this: usize) -> u32 {
-    (platform::read_u32(this + 0x0C) != 0) as u32
+    (Nw4rSndDetailBasicSound::at(this).unk_c() != 0) as u32
 }
 
 /// Forwards the pointer at `+0x08` to `0x8027A200`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267740` at `0x80267740` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::DetachGeneralHandle( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267740_FUN_80267740.c`
 /// - observed: `FUN_8027a200(*(undefined4 *)(param_1 + 8));`
 /// - `// inferred:` eight bytes is a single tail call, so the callee inherits
@@ -13553,13 +13858,14 @@ pub unsafe fn fn_80267720(this: usize) -> u32 {
 /// # Confidence
 /// high - the single load and tail call are literal.
 pub unsafe fn fn_80267740(this: usize) -> u32 {
-    platform::call1(FN_8027A200, platform::read_u32(this + 0x08))
+    platform::call1(FN_8027A200, Nw4rSndDetailBasicSound::at(this).unk_8())
 }
 
 /// Forwards the pointer at `+0x0C` to `0x8027A200`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267750` at `0x80267750` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::DetachTempGeneralHandle( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267750_FUN_80267750.c`
 /// - observed: `FUN_8027a200(*(undefined4 *)(param_1 + 0xc));`
 ///
@@ -13578,13 +13884,14 @@ pub unsafe fn fn_80267740(this: usize) -> u32 {
 /// # Confidence
 /// high - the single load and tail call are literal.
 pub unsafe fn fn_80267750(this: usize) -> u32 {
-    platform::call1(FN_8027A200, platform::read_u32(this + 0x0C))
+    platform::call1(FN_8027A200, Nw4rSndDetailBasicSound::at(this).unk_c())
 }
 
 /// Stores a value at `+0x9C` and mirrors it into the child's `+0xB0` word.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267760` at `0x80267760` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetId( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80267760_FUN_80267760.c`
 /// - observed: `param_1[0x27] = param_2; iVar1 = (**(code **)(*param_1 + 0x24))
 ///   (); *(int *)(iVar1 + 0xb0) = param_2;`
@@ -13610,7 +13917,7 @@ pub unsafe fn fn_80267750(this: usize) -> u32 {
 /// medium - the stores and the slot offset are literal; the virtual call's
 /// argument list is dropped by the export.
 pub unsafe fn fn_80267760(this: usize, value: u32) {
-    platform::write_u32(this + 0x9C, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_9c(value);
     let vtable = platform::read_u32(this) as usize;
     let slot = platform::read_u32(vtable + 0x24) as usize;
     let child = platform::call1(slot, this as u32) as usize;
@@ -13621,6 +13928,7 @@ pub unsafe fn fn_80267760(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802677a0` at `0x802677A0` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802677a0_FUN_802677a0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -13651,6 +13959,7 @@ pub unsafe fn fn_802677a0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267b80` at `0x80267B80` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BiquadFilterBpf512::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267b80_FUN_80267b80.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -13681,6 +13990,7 @@ pub unsafe fn fn_80267b80(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267bc0` at `0x80267BC0` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BiquadFilterBpf1024::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267bc0_FUN_80267bc0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -13711,6 +14021,7 @@ pub unsafe fn fn_80267bc0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267c00` at `0x80267C00` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::BiquadFilterBpf2048::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267c00_FUN_80267c00.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -13741,6 +14052,7 @@ pub unsafe fn fn_80267c00(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267dd0` at `0x80267DD0` (84 bytes)
+/// - Symbol: `nw4r::snd::detail::ChannelManager::UpdateAllChannel( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267dd0_FUN_80267dd0.c`
 /// - observed: `puVar2 = *(undefined4 **)(param_1 + 8);
 ///   while (puVar2 != (undefined4 *)(param_1 + 8)) {
@@ -13779,6 +14091,7 @@ pub unsafe fn fn_80267dd0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802688c0` at `0x802688C0` (32 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::UpdateSweep( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802688c0_FUN_802688c0.c`
 /// - observed: `param_2 = *(int *)(param_1 + 0x88) + param_2;
 ///   *(int *)(param_1 + 0x88) = param_2; if (param_2 <= *(int *)(param_1 + 0x8c))
@@ -13800,12 +14113,12 @@ pub unsafe fn fn_80267dd0(this: usize) {
 /// # Confidence
 /// high - the add, the compare and both stores are literal.
 pub unsafe fn fn_802688c0(this: usize, delta: i32) {
-    let total = platform::read_i32(this + 0x88).wrapping_add(delta);
-    platform::write_i32(this + 0x88, total);
-    if total <= platform::read_i32(this + 0x8C) {
+    let total = ((Nw4rSndDetailChannel::at(this).unk_88()) as i32).wrapping_add(delta);
+    Nw4rSndDetailChannel::at(this).set_unk_88(total as u32);
+    if total <= (Nw4rSndDetailChannel::at(this).unk_8c()) as i32 {
         return;
     }
-    platform::write_i32(this + 0x88, platform::read_i32(this + 0x8C));
+    Nw4rSndDetailChannel::at(this).set_unk_88(Nw4rSndDetailChannel::at(this).unk_8c());
 }
 
 /// Sets the `+0x84` target, the `+0x8C` limit and the `+0x38` mode byte, then
@@ -13813,6 +14126,7 @@ pub unsafe fn fn_802688c0(this: usize, delta: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802688e0` at `0x802688E0` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::SetSweepParam( float, int, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802688e0_FUN_802688e0.c`
 /// - observed: `*(float *)(param_2 + 0x84) = (float)param_1;
 ///   *(undefined4 *)(param_2 + 0x8c) = param_3;
@@ -13840,16 +14154,17 @@ pub unsafe fn fn_802688c0(this: usize, delta: i32) {
 /// medium - every store is literal; the float-in-`f1` argument order is
 /// inferred from the calling convention.
 pub unsafe fn fn_802688e0(target: f32, this: usize, limit: u32, mode: u8) {
-    platform::write_f32(this + 0x84, target);
-    platform::write_u32(this + 0x8C, limit);
-    platform::write_u8(this + 0x38, mode);
-    platform::write_u32(this + 0x88, 0);
+    Nw4rSndDetailChannel::at(this).set_unk_84(target);
+    Nw4rSndDetailChannel::at(this).set_unk_8c(limit);
+    Nw4rSndDetailChannel::at(this).set_unk_38(mode);
+    Nw4rSndDetailChannel::at(this).set_unk_88(0);
 }
 
 /// Stores a mode byte at `+0x3B` and a float at `+0x54`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80268900` at `0x80268900` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::SetBiquadFilter( int, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80268900_FUN_80268900.c`
 /// - observed: `*(undefined1 *)(param_2 + 0x3b) = param_3;
 ///   *(float *)(param_2 + 0x54) = (float)param_1;`
@@ -13874,14 +14189,15 @@ pub unsafe fn fn_802688e0(target: f32, this: usize, limit: u32, mode: u8) {
 /// medium - both stores are literal; the argument order is inferred from the
 /// float register.
 pub unsafe fn fn_80268900(value: f32, this: usize, mode: u8) {
-    platform::write_u8(this + 0x3B, mode);
-    platform::write_f32(this + 0x54, value);
+    Nw4rSndDetailChannel::at(this).set_unk_3b(mode);
+    Nw4rSndDetailChannel::at(this).set_unk_54(value);
 }
 
 /// Zeroes `+0x00` and stores `scale * value` at `+0x04`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802696f0` at `0x802696F0` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::Reset( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802696f0_FUN_802696f0.c`
 /// - observed: `fVar1 = *(float *)(r2 + -0x47e8); *param_2 = 0;
 ///   param_2[1] = (float)((double)fVar1 * param_1);`
@@ -13906,14 +14222,15 @@ pub unsafe fn fn_80268900(value: f32, this: usize, mode: u8) {
 /// and the argument order are inferred.
 pub unsafe fn fn_802696f0(value: f32, this: usize) {
     let scale = platform::read_f32(SDA2_SOUND_SCALE);
-    platform::write_u32(this, 0);
-    platform::write_f32(this + 0x04, scale * value);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_0(0);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_4(scale * value);
 }
 
 /// Returns the record's stored rate, or the sentinel when it still holds it.
 ///
 /// # Original
 /// - Ghidra: `FUN_80269710` at `0x80269710` (44 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::GetValue( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80269710_FUN_80269710.c`
 /// - observed: `if ((*param_1 == 0) && ((double)*(float *)(r2 + -0x47e4) ==
 ///   (double)(float)param_1[4])) { return (double)*(float *)(r2 + -0x47e4); }
@@ -13939,18 +14256,19 @@ pub unsafe fn fn_802696f0(value: f32, this: usize) {
 /// roles are unknown.
 pub unsafe fn fn_80269710(this: usize) -> f64 {
     let sentinel = platform::read_f32(SDA2_SOUND_SENTINEL);
-    if platform::read_u32(this) == 0
-        && f64::from(sentinel) == f64::from(platform::read_f32(this + 0x10))
+    if Nw4rSndDetailEnvGenerator::at(this).unk_0() == 0
+        && f64::from(sentinel) == f64::from(Nw4rSndDetailEnvGenerator::at(this).unk_10())
     {
         return f64::from(sentinel);
     }
-    f64::from(platform::read_f32(this + 0x04) / platform::read_f32(SDA2_SOUND_SCALE))
+    f64::from(Nw4rSndDetailEnvGenerator::at(this).unk_4() / platform::read_f32(SDA2_SOUND_SCALE))
 }
 
 /// Copies one word from the `0x802FA560` table into `+0x10`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802698a0` at `0x802698A0` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::SetAttack( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802698a0_FUN_802698a0.c`
 /// - observed: `*(undefined4 *)(param_1 + 0x10) =
 ///   *(undefined4 *)(&DAT_802fa560 + param_2 * 4);`
@@ -13974,13 +14292,14 @@ pub unsafe fn fn_80269710(this: usize) -> f64 {
 /// high - the table base, the stride and the store are literal.
 pub unsafe fn fn_802698a0(this: usize, index: i32) {
     let slot = SOUND_TABLE_802FA560 + (index as usize) * 4;
-    platform::write_u32(this + 0x10, platform::read_u32(slot));
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_10(f32::from_bits(platform::read_u32(slot)));
 }
 
 /// Stores `(count + 1)^2 / 4` as a halfword at `+0x16`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802698c0` at `0x802698C0` (24 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::SetHold( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802698c0_FUN_802698c0.c`
 /// - observed: `uVar1 = (param_2 + 1) * (param_2 + 1);
 ///   *(ushort *)(param_1 + 0x16) = (short)((int)uVar1 >> 2) +
@@ -14007,13 +14326,14 @@ pub unsafe fn fn_802698c0(this: usize, count: i32) {
     let square = next.wrapping_mul(next);
     let shifted = square >> 2;
     let correction = if square < 0 && (square & 3) != 0 { 1 } else { 0 };
-    platform::write_u16(this + 0x16, shifted.wrapping_add(correction) as u16);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_16(shifted.wrapping_add(correction) as u16);
 }
 
 /// Stores one byte at `+0x14`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80269980` at `0x80269980` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::SetSustain( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80269980_FUN_80269980.c`
 /// - observed: `*(undefined1 *)(param_1 + 0x14) = param_2;`
 ///
@@ -14033,13 +14353,14 @@ pub unsafe fn fn_802698c0(this: usize, count: i32) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_80269980(this: usize, value: u8) {
-    platform::write_u8(this + 0x14, value);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_14(value);
 }
 
 /// Returns the count word at `+0x04` minus one.
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a650` at `0x8026A650` (12 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::GetCurrentLevel( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/8026a650_FUN_8026a650.c`
 /// - observed: `return *(int *)(param_1 + 4) + -1;`
 ///
@@ -14058,13 +14379,14 @@ pub unsafe fn fn_80269980(this: usize, value: u8) {
 /// # Confidence
 /// high - the load and the decrement are literal.
 pub unsafe fn fn_8026a650(this: usize) -> i32 {
-    platform::read_i32(this + 0x04).wrapping_sub(1)
+    ((Nw4rSndDetailFrameHeap::at(this).unk_4()) as i32).wrapping_sub(1)
 }
 
 /// Re-binds a sibling reader to a new base and re-seeks both stream cursors.
 ///
 /// # Original
 /// - Ghidra: `FUN_8026de10` at `0x8026DE10` (120 bytes)
+/// - Symbol: `nw4r::snd::MemorySoundArchive::Setup( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/8026de10_FUN_8026de10.c`
 /// - observed: `FUN_80275d70(param_1 + 0x10c);
 ///   FUN_802756d0(param_1,param_1 + 0x10c);
@@ -14100,16 +14422,16 @@ pub unsafe fn fn_8026de10(this: usize, base: u32) -> u32 {
     platform::call3(
         BLOCK_SET_CURSOR,
         (this + 0x10C) as u32,
-        platform::read_u32(this + 0x124).wrapping_add(base),
-        platform::read_u32(this + 0x128),
+        Nw4rSndMemorySoundArchive::at(this).unk_124().wrapping_add(base),
+        Nw4rSndMemorySoundArchive::at(this).unk_128(),
     );
     platform::call3(
         SOUND_BLOCK_SET2,
         (this + 0x10C) as u32,
-        platform::read_u32(this + 0x11C).wrapping_add(base),
-        platform::read_u32(this + 0x120),
+        Nw4rSndMemorySoundArchive::at(this).unk_11c().wrapping_add(base),
+        Nw4rSndMemorySoundArchive::at(this).unk_120(),
     );
-    platform::write_u32(this + 0x108, base);
+    Nw4rSndMemorySoundArchive::at(this).set_unk_108(base);
     1
 }
 
@@ -14195,6 +14517,7 @@ const SDA_802BF060_VALUE: usize = SDA_BASE - 0x5B48;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2070` at `0x802B2070` (20 bytes)
+/// - Symbol: `nw4r::math::VEC2::__as( const nw4r::math::VEC2& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2070_FUN_802b2070.c`
 /// - observed: `uVar1 = param_2[1]; *param_1 = *param_2; param_1[1] = uVar1;`
 ///
@@ -14216,8 +14539,8 @@ const SDA_802BF060_VALUE: usize = SDA_BASE - 0x5B48;
 pub unsafe fn fn_802b2070(this: usize, src: usize) {
     let first = platform::read_u32(src);
     let second = platform::read_u32(src + 0x04);
-    platform::write_u32(this, first);
-    platform::write_u32(this + 0x04, second);
+    Nw4rMathVEC2::at(this).set_unk_0(first);
+    Nw4rMathVEC2::at(this).set_unk_4(second);
 }
 
 /// Initialises an empty two-way list head: the link pair at `+0x04` points at
@@ -14225,6 +14548,7 @@ pub unsafe fn fn_802b2070(this: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2090` at `0x802B2090` (24 bytes)
+/// - Symbol: `nw4r::ut::LinkList<nw4r::lyt::AnimationLink, 0>::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2090_FUN_802b2090.c`
 /// - observed: `*param_1 = 0; param_1[1] = param_1 + 1; param_1[2] =
 ///   param_1 + 1;`
@@ -14247,15 +14571,16 @@ pub unsafe fn fn_802b2070(this: usize, src: usize) {
 /// # Confidence
 /// high - the zero store and both self-pointers are literal.
 pub unsafe fn fn_802b2090(this: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, (this + 0x04) as u32);
-    platform::write_u32(this + 0x08, (this + 0x04) as u32);
+    Nw4rUtLinkListNw4rLytAnimationLink0::at(this).set_unk_0(0);
+    Nw4rUtLinkListNw4rLytAnimationLink0::at(this).set_unk_4((this + 0x04) as u32);
+    Nw4rUtLinkListNw4rLytAnimationLink0::at(this).set_unk_8((this + 0x04) as u32);
 }
 
 /// Copies a four-byte record.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2980` at `0x802B2980` (36 bytes)
+/// - Symbol: `nw4r::lyt::IndirectStage::__as( const nw4r::lyt::IndirectStage& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2980_FUN_802b2980.c`
 /// - observed: four byte loads `param_2[0..3]` followed by the four stores
 ///   `param_1[0..3]`.
@@ -14280,16 +14605,17 @@ pub unsafe fn fn_802b2980(this: usize, src: usize) {
     let b1 = platform::read_u8(src + 1);
     let b2 = platform::read_u8(src + 2);
     let b3 = platform::read_u8(src + 3);
-    platform::write_u8(this, b0);
-    platform::write_u8(this + 1, b1);
-    platform::write_u8(this + 2, b2);
-    platform::write_u8(this + 3, b3);
+    Nw4rLytIndirectStage::at(this).set_unk_0(b0);
+    Nw4rLytIndirectStage::at(this).set_unk_1(b1);
+    Nw4rLytIndirectStage::at(this).set_unk_2(b2);
+    Nw4rLytIndirectStage::at(this).set_unk_3(b3);
 }
 
 /// Copies a sixteen-byte record.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b29b0` at `0x802B29B0` (100 bytes)
+/// - Symbol: `nw4r::lyt::TevStage::__as( const nw4r::lyt::TevStage& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b29b0_FUN_802b29b0.c`
 /// - observed: bytes `+0x00..+0x03`, words at `+0x04`/`+0x08` and bytes
 ///   `+0x0C..+0x0F` are all loaded before the matching stores to `param_1`.
@@ -14328,6 +14654,7 @@ pub unsafe fn fn_802b29b0(this: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2a50` at `0x802B2A50` (36 bytes)
+/// - Symbol: `nw4r::lyt::BlendMode::__as( const nw4r::lyt::BlendMode& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2a50_FUN_802b2a50.c`
 /// - observed: four byte loads `param_2[0..3]` followed by the four stores
 ///   `param_1[0..3]`.
@@ -14352,16 +14679,17 @@ pub unsafe fn fn_802b2a50(this: usize, src: usize) {
     let b1 = platform::read_u8(src + 1);
     let b2 = platform::read_u8(src + 2);
     let b3 = platform::read_u8(src + 3);
-    platform::write_u8(this, b0);
-    platform::write_u8(this + 1, b1);
-    platform::write_u8(this + 2, b2);
-    platform::write_u8(this + 3, b3);
+    Nw4rLytBlendMode::at(this).set_unk_0(b0);
+    Nw4rLytBlendMode::at(this).set_unk_1(b1);
+    Nw4rLytBlendMode::at(this).set_unk_2(b2);
+    Nw4rLytBlendMode::at(this).set_unk_3(b3);
 }
 
 /// Returns the smaller of two unsigned values.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2b10` at `0x802B2B10` (16 bytes)
+/// - Symbol: `unsigned char nw4r::ut::@unnamed@lyt_material_cpp@::Min<unsigned char>( unsigned char, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2b10_FUN_802b2b10.c`
 /// - observed: `if (param_1 <= param_2) return param_1; return param_2;`
 ///
@@ -14393,6 +14721,7 @@ pub unsafe fn fn_802b2b10(a: u32, b: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4c40` at `0x802B4C40` (28 bytes)
+/// - Symbol: `nw4r::lyt::TexMap::Get( _GXTlutObj* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b4c40_FUN_802b4c40.c`
 /// - observed: `FUN_801c7520(param_2, *(undefined4 *)(param_1 + 4),
 ///   *(uint *)(param_1 + 0x18) >> 0xd & 3, *(undefined2 *)(param_1 + 0x16));`
@@ -14419,9 +14748,9 @@ pub unsafe fn fn_802b4c40(this: usize, handle: u32) {
     platform::call4(
         FN_801C7520,
         handle,
-        platform::read_u32(this + 0x04),
-        (platform::read_u32(this + 0x18) >> 0x0D) & 3,
-        platform::read_u16(this + 0x16) as u32,
+        Nw4rLytTexMap::at(this).unk_4(),
+        (Nw4rLytTexMap::at(this).unk_18() >> 0x0D) & 3,
+        Nw4rLytTexMap::at(this).unk_16() as u32,
     );
 }
 
@@ -14429,6 +14758,7 @@ pub unsafe fn fn_802b4c40(this: usize, handle: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4d30` at `0x802B4D30` (116 bytes)
+/// - Symbol: `nw4r::lyt::DrawInfo::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b4d30_FUN_802b4d30.c`
 /// - observed: `*param_1 = &DAT_8034fb68; param_1[0xd..0x10] = uVar1;
 ///   param_1[0x11..0x13] = uVar2; FUN_800046b4(param_1 + 0x14,0,1);
@@ -14455,14 +14785,14 @@ pub unsafe fn fn_802b4c40(this: usize, handle: u32) {
 pub unsafe fn fn_802b4d30(this: usize) -> usize {
     let first = platform::read_u32(SDA2_802B4D30_A);
     let second = platform::read_u32(SDA2_802B4D30_B);
-    platform::write_u32(this, VTABLE_8034FB68 as u32);
-    platform::write_u32(this + 0x34, first);
-    platform::write_u32(this + 0x38, first);
-    platform::write_u32(this + 0x3C, first);
-    platform::write_u32(this + 0x40, first);
-    platform::write_u32(this + 0x44, second);
-    platform::write_u32(this + 0x48, second);
-    platform::write_u32(this + 0x4C, second);
+    Nw4rLytDrawInfo::at(this).set_unk_0(VTABLE_8034FB68 as u32);
+    Nw4rLytDrawInfo::at(this).set_unk_34(first);
+    Nw4rLytDrawInfo::at(this).set_unk_38(first);
+    Nw4rLytDrawInfo::at(this).set_unk_3c(first);
+    Nw4rLytDrawInfo::at(this).set_unk_40(first);
+    Nw4rLytDrawInfo::at(this).set_unk_44(second);
+    Nw4rLytDrawInfo::at(this).set_unk_48(second);
+    Nw4rLytDrawInfo::at(this).set_unk_4c(second);
     platform::call3(FN_800046B4, (this + 0x50) as u32, 0, 1);
     platform::call1(FN_801C04D0, (this + 0x04) as u32);
     this
@@ -14473,6 +14803,7 @@ pub unsafe fn fn_802b4d30(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4db0` at `0x802B4DB0` (64 bytes)
+/// - Symbol: `nw4r::lyt::DrawInfo::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b4db0_FUN_802b4db0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -14504,6 +14835,7 @@ pub unsafe fn fn_802b4db0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b50a0` at `0x802B50A0` (12 bytes)
+/// - Symbol: `nw4r::lyt::AnimTransform::GetFrameSize( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b50a0_FUN_802b50a0.c`
 /// - observed: `return *(undefined2 *)(*(int *)(param_1 + 0xc) + 8);`
 ///
@@ -14522,13 +14854,14 @@ pub unsafe fn fn_802b4db0(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// high - the double indirection is literal.
 pub unsafe fn fn_802b50a0(this: usize) -> u16 {
-    platform::read_u16(platform::read_u32(this + 0x0C) as usize + 0x08)
+    platform::read_u16(Nw4rLytAnimTransform::at(this).unk_c() as usize + 0x08)
 }
 
 /// Tests the byte at `+0x0A` of the object referenced by `+0x0C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b50b0` at `0x802B50B0` (24 bytes)
+/// - Symbol: `nw4r::lyt::AnimTransform::IsLoopData( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b50b0_FUN_802b50b0.c`
 /// - observed: `return -(uint)*(byte *)(*(int *)(param_1 + 0xc) + 10) >> 0x1f;`
 ///
@@ -14547,7 +14880,7 @@ pub unsafe fn fn_802b50a0(this: usize) -> u16 {
 /// # Confidence
 /// high - the negate-and-shift is the compiler idiom for "byte != 0".
 pub unsafe fn fn_802b50b0(this: usize) -> u32 {
-    let value = platform::read_u8(platform::read_u32(this + 0x0C) as usize + 0x0A) as u32;
+    let value = platform::read_u8(Nw4rLytAnimTransform::at(this).unk_c() as usize + 0x0A) as u32;
     value.wrapping_neg() >> 31
 }
 
@@ -14555,6 +14888,7 @@ pub unsafe fn fn_802b50b0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b50d0` at `0x802B50D0` (52 bytes)
+/// - Symbol: `nw4r::lyt::AnimTransformBasic::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b50d0_FUN_802b50d0.c`
 /// - observed: `param_1[1..3] = 0; param_1[4] = *(r2 - 0x3f78);
 ///   *param_1 = &DAT_8034fb78; param_1[5] = 0; param_1[6] = 0;
@@ -14576,20 +14910,21 @@ pub unsafe fn fn_802b50b0(this: usize) -> u32 {
 /// # Confidence
 /// high - the vtable, the default load and every store are literal.
 pub unsafe fn fn_802b50d0(this: usize) {
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, platform::read_u32(SDA2_802B50D0_DEFAULT));
-    platform::write_u32(this, VTABLE_8034FB78 as u32);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u16(this + 0x1C, 0);
+    Nw4rLytAnimTransformBasic::at(this).set_unk_4(0);
+    Nw4rLytAnimTransformBasic::at(this).set_unk_8(0);
+    Nw4rLytAnimTransformBasic::at(this).set_unk_c(0);
+    Nw4rLytAnimTransformBasic::at(this).set_unk_10(platform::read_u32(SDA2_802B50D0_DEFAULT));
+    Nw4rLytAnimTransformBasic::at(this).set_unk_0(VTABLE_8034FB78 as u32);
+    Nw4rLytAnimTransformBasic::at(this).set_unk_14(0);
+    Nw4rLytAnimTransformBasic::at(this).set_unk_18(0);
+    Nw4rLytAnimTransformBasic::at(this).set_unk_1c(0);
 }
 
 /// Locates the `pat1`/`pah1`/`pai1` sections inside an `RLAN` block.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5b10` at `0x802B5B10` (260 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::Set( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b5b10_FUN_802b5b10.c`
 /// - observed: `iVar2 = FUN_802b6810(param_2,0x524c414e);` then, only when the
 ///   header revision at `+0x07` is 0 and the version at `+0x06` is 8..10,
@@ -14619,10 +14954,10 @@ pub unsafe fn fn_802b50d0(this: usize) {
 /// medium - the magic, the revision gate, the tag values and the stride are
 /// literal; the section names are inferred from the ASCII tags.
 pub unsafe fn fn_802b5b10(this: usize, header: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
+    Nw4rLytAnimResource::at(this).set_unk_0(0);
+    Nw4rLytAnimResource::at(this).set_unk_4(0);
+    Nw4rLytAnimResource::at(this).set_unk_8(0);
+    Nw4rLytAnimResource::at(this).set_unk_c(0);
     if platform::call2(FN_802B6810, header as u32, 0x524C_414E) == 0 {
         return;
     }
@@ -14631,7 +14966,7 @@ pub unsafe fn fn_802b5b10(this: usize, header: usize) {
     if !accepted {
         return;
     }
-    platform::write_u32(this, header as u32);
+    Nw4rLytAnimResource::at(this).set_unk_0(header as u32);
     let count = platform::read_u16(header + 0x0E) as usize;
     let mut node = header + platform::read_u16(header + 0x0C) as usize;
     let mut index = 0;
@@ -14639,13 +14974,13 @@ pub unsafe fn fn_802b5b10(this: usize, header: usize) {
         let tag = platform::read_u32(node);
         if tag == 0x7061_7431 {
             // observed: 'pat1' - texture section.
-            platform::write_u32(this + 0x08, node as u32);
+            Nw4rLytAnimResource::at(this).set_unk_8(node as u32);
         } else if tag == 0x7061_6831 {
             // observed: 'pah1' - palette section.
-            platform::write_u32(this + 0x0C, node as u32);
+            Nw4rLytAnimResource::at(this).set_unk_c(node as u32);
         } else if tag == 0x7061_6931 {
             // observed: 'pai1' - pattern section.
-            platform::write_u32(this + 0x04, node as u32);
+            Nw4rLytAnimResource::at(this).set_unk_4(node as u32);
         }
         node = node.wrapping_add(platform::read_u32(node + 0x04) as usize);
         index += 1;
@@ -14656,6 +14991,7 @@ pub unsafe fn fn_802b5b10(this: usize, header: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5e10` at `0x802B5E10` (56 bytes)
+/// - Symbol: `nw4r::lyt::detail::AnimPaneTree::Init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b5e10_FUN_802b5e10.c`
 /// - observed: halfwords at `+0x12`, `+0x10`, `+0x14`, `+0x16`, `+0x18`,
 ///   `+0x1A`, `+0x1C`, `+0x1E`, `+0x20`, `+0x22`, `+0x24` and the byte at
@@ -14676,24 +15012,25 @@ pub unsafe fn fn_802b5b10(this: usize, header: usize) {
 /// # Confidence
 /// high - every store is literal.
 pub unsafe fn fn_802b5e10(this: usize) {
-    platform::write_u16(this + 0x12, 0);
-    platform::write_u16(this + 0x10, 0);
-    platform::write_u8(this + 0x26, 0);
-    platform::write_u16(this + 0x14, 0);
-    platform::write_u16(this + 0x16, 0);
-    platform::write_u16(this + 0x18, 0);
-    platform::write_u16(this + 0x1A, 0);
-    platform::write_u16(this + 0x1C, 0);
-    platform::write_u16(this + 0x1E, 0);
-    platform::write_u16(this + 0x20, 0);
-    platform::write_u16(this + 0x22, 0);
-    platform::write_u16(this + 0x24, 0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_12(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_10(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_26(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_14(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_16(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_18(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_1a(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_1c(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_1e(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_20(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_22(0);
+    Nw4rLytDetailAnimPaneTree::at(this).set_unk_24(0);
 }
 
 /// Stores one halfword at `+0x0A`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb0e0` at `0x802BB0E0` (8 bytes)
+/// - Symbol: `EGG::ColorFader::setFrame( unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb0e0_FUN_802bb0e0.c`
 /// - observed: `*(undefined2 *)(param_1 + 10) = param_2;`
 ///
@@ -14713,13 +15050,14 @@ pub unsafe fn fn_802b5e10(this: usize) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_802bb0e0(this: usize, value: u16) {
-    platform::write_u16(this + 0x0A, value);
+    EGGColorFader::at(this).set_unk_a(value);
 }
 
 /// Copies three bytes to `+0x10..+0x12`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb0f0` at `0x802BB0F0` (28 bytes)
+/// - Symbol: `EGG::ColorFader::setColor( nw4r::ut::Color )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb0f0_FUN_802bb0f0.c`
 /// - observed: `*(undefined1 *)(param_1 + 0x10) = *param_2;
 ///   *(undefined1 *)(param_1 + 0x11) = param_2[1];
@@ -14742,15 +15080,16 @@ pub unsafe fn fn_802bb0e0(this: usize, value: u16) {
 /// high - the three loads and stores are literal; the RGB reading is inferred
 /// from the three-byte width only.
 pub unsafe fn fn_802bb0f0(this: usize, src: usize) {
-    platform::write_u8(this + 0x10, platform::read_u8(src));
-    platform::write_u8(this + 0x11, platform::read_u8(src + 1));
-    platform::write_u8(this + 0x12, platform::read_u8(src + 2));
+    platform::write_u8(this + EGGColorFader::OFFSET_UNK_10, platform::read_u8(src));
+    platform::write_u8(this + EGGColorFader::OFFSET_UNK_10 + 0x1, platform::read_u8(src + 1));
+    platform::write_u8(this + EGGColorFader::OFFSET_UNK_10 + 0x2, platform::read_u8(src + 2));
 }
 
 /// Selects one of two modes, writing the mode word and its flag byte.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb110` at `0x802BB110` (56 bytes)
+/// - Symbol: `EGG::ColorFader::setStatus( EGG::Fader::EStatus )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb110_FUN_802bb110.c`
 /// - observed: mode 0 stores `+0x04 = 0`, `+0x13 = 0xff`; mode 1 stores
 ///   `+0x04 = 1`, `+0x13 = 0`; any other value returns without writing.
@@ -14772,11 +15111,11 @@ pub unsafe fn fn_802bb0f0(this: usize, src: usize) {
 /// high - both branches and all four stores are literal.
 pub unsafe fn fn_802bb110(this: usize, mode: i32) {
     if mode == 0 {
-        platform::write_u32(this + 0x04, 0);
-        platform::write_u8(this + 0x13, 0xFF);
+        EGGColorFader::at(this).set_unk_4(0);
+        platform::write_u8(this + EGGColorFader::OFFSET_UNK_10 + 0x3, 0xFF);
     } else if mode == 1 {
-        platform::write_u32(this + 0x04, 1);
-        platform::write_u8(this + 0x13, 0);
+        EGGColorFader::at(this).set_unk_4(1);
+        platform::write_u8(this + EGGColorFader::OFFSET_UNK_10 + 0x3, 0);
     }
 }
 
@@ -14784,6 +15123,7 @@ pub unsafe fn fn_802bb110(this: usize, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb600` at `0x802BB600` (88 bytes)
+/// - Symbol: `EGG::AsyncDisplay::calcS( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb600_FUN_802bb600.c`
 /// - observed: `fVar2 = *(float *)(param_1 + 0x9c) + *(float *)(param_1 + 0xa0);
 ///   *(float *)(param_1 + 0x9c) = fVar2; if (fVar2 <= fVar1) return;` then
@@ -14809,24 +15149,25 @@ pub unsafe fn fn_802bb110(this: usize, mode: i32) {
 /// roles are inferred from the arithmetic.
 pub unsafe fn fn_802bb600(this: usize) {
     let limit = platform::read_f32(SDA2_802BB600_LIMIT);
-    let total = platform::read_f32(this + 0x9C) + platform::read_f32(this + 0xA0);
-    platform::write_f32(this + 0x9C, total);
+    let total = EGGAsyncDisplay::at(this).unk_9c() + EGGAsyncDisplay::at(this).unk_a0();
+    EGGAsyncDisplay::at(this).set_unk_9c(total);
     if total <= limit {
         return;
     }
-    if (platform::read_u8(this + 0x09) & 0x10) != 0 {
-        platform::write_f32(this + 0x9C, total - limit);
-        platform::write_u8(this + 0x09, platform::read_u8(this + 0x09) & 0xEF);
+    if (EGGAsyncDisplay::at(this).unk_9() & 0x10) != 0 {
+        EGGAsyncDisplay::at(this).set_unk_9c(total - limit);
+        EGGAsyncDisplay::at(this).set_unk_9(EGGAsyncDisplay::at(this).unk_9() & 0xEF);
         return;
     }
-    platform::write_f32(this + 0x9C, total - platform::read_f32(this + 0xA0));
-    platform::write_u8(this + 0x09, platform::read_u8(this + 0x09) | 0x10);
+    EGGAsyncDisplay::at(this).set_unk_9c(total - EGGAsyncDisplay::at(this).unk_a0());
+    EGGAsyncDisplay::at(this).set_unk_9(EGGAsyncDisplay::at(this).unk_9() | 0x10);
 }
 
 /// Allocates a 32-byte-aligned buffer and binds it to the object.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc670` at `0x802BC670` (104 bytes)
+/// - Symbol: `EGG::GraphicsFifo::__ct( unsigned long, EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc670_FUN_802bc670.c`
 /// - observed: `*param_1 = &DAT_8034ff60; uVar1 = param_2 + 0x1fU &
 ///   0xffffffe0; param_1[3] = uVar1; iVar2 = FUN_802b8cc0(uVar1 + 0xa0,0x20);
@@ -14855,14 +15196,14 @@ pub unsafe fn fn_802bb600(this: usize) {
 /// medium - all arithmetic and stores are literal; the heap argument is
 /// forwarded in `r5` to the `0x802B8CC0` allocation.
 pub unsafe fn fn_802bc670(this: usize, size: u32, heap: usize) -> usize {
-    platform::write_u32(this, VTABLE_8034FF60 as u32);
+    EGGGraphicsFifo::at(this).set_unk_0(VTABLE_8034FF60 as u32);
     let spanned = size.wrapping_add(0x1F) & 0xFFFF_FFE0;
-    platform::write_u32(this + 0x0C, spanned);
+    EGGGraphicsFifo::at(this).set_unk_c(spanned);
     let block = platform::call3(EGG_ALLOC, spanned.wrapping_add(0xA0), 0x20, heap as u32);
     let aligned = block.wrapping_add(0x1F) & 0xFFFF_FFE0;
-    platform::write_u32(this + 0x08, aligned);
-    let handle = platform::call2(FN_801C1DB0, aligned, platform::read_u32(this + 0x0C));
-    platform::write_u32(this + 0x04, handle);
+    EGGGraphicsFifo::at(this).set_unk_8(aligned);
+    let handle = platform::call2(FN_801C1DB0, aligned, EGGGraphicsFifo::at(this).unk_c());
+    EGGGraphicsFifo::at(this).set_unk_4(handle);
     this
 }
 
@@ -14870,6 +15211,7 @@ pub unsafe fn fn_802bc670(this: usize, size: u32, heap: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc6e0` at `0x802BC6E0` (12 bytes)
+/// - Symbol: `EGG::CoreStatus::init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc6e0_FUN_802bc6e0.c`
 /// - observed: `FUN_800046b4(param_1,0,0xb0);`
 ///
@@ -14895,6 +15237,7 @@ pub unsafe fn fn_802bc6e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd250` at `0x802BD250` (28 bytes)
+/// - Symbol: `EGG::CoreController::getFreeStickX( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bd250_FUN_802bd250.c`
 /// - observed: `if (*(char *)(param_1 + 0x74) == '\0') return (double)
 ///   *(float *)(r2 - 0x3f10); return (double)*(float *)(param_1 + 0x78);`
@@ -14916,16 +15259,17 @@ pub unsafe fn fn_802bc6e0(this: usize) {
 /// # Confidence
 /// high - the guard, both loads and the constant slot are literal.
 pub unsafe fn fn_802bd250(this: usize) -> f64 {
-    if platform::read_u8(this + 0x74) == 0 {
+    if EGGCoreController::at(this).unk_74() == 0 {
         return f64::from(platform::read_f32(SDA2_FLOAT_ZERO));
     }
-    f64::from(platform::read_f32(this + 0x78))
+    f64::from(EGGCoreController::at(this).unk_78())
 }
 
 /// Returns the float at `+0x7C`, or the zero default when `+0x74` is clear.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd270` at `0x802BD270` (28 bytes)
+/// - Symbol: `EGG::CoreController::getFreeStickY( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bd270_FUN_802bd270.c`
 /// - observed: `if (*(char *)(param_1 + 0x74) == '\0') return (double)
 ///   *(float *)(r2 - 0x3f10); return (double)*(float *)(param_1 + 0x7c);`
@@ -14945,16 +15289,17 @@ pub unsafe fn fn_802bd250(this: usize) -> f64 {
 /// # Confidence
 /// high - the guard, both loads and the constant slot are literal.
 pub unsafe fn fn_802bd270(this: usize) -> f64 {
-    if platform::read_u8(this + 0x74) == 0 {
+    if EGGCoreController::at(this).unk_74() == 0 {
         return f64::from(platform::read_f32(SDA2_FLOAT_ZERO));
     }
-    f64::from(platform::read_f32(this + 0x7C))
+    f64::from(EGGCoreController::at(this).unk_7c())
 }
 
 /// Deleting destructor that releases the `+0x08` buffer first.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd7c0` at `0x802BD7C0` (120 bytes)
+/// - Symbol: `EGG::TBuffer<EGG::CoreController*>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd7c0_FUN_802bd7c0.c`
 /// - observed: `if (param_1 != 0) { *param_1 = &DAT_80350004;
 ///   if (param_1[2] != 0) { FUN_802b9290(param_1[2]); param_1[2] = 0; }
@@ -14979,10 +15324,10 @@ pub unsafe fn fn_802bd270(this: usize) -> f64 {
 /// high - the vtable, the two frees and the null guard are literal.
 pub unsafe fn fn_802bd7c0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_80350004 as u32);
-        if platform::read_u32(this + 0x08) != 0 {
-            platform::call1(FN_802B9290, platform::read_u32(this + 0x08));
-            platform::write_u32(this + 0x08, 0);
+        EGGTBufferEGGCoreController::at(this).set_unk_0(VTABLE_80350004 as u32);
+        if EGGTBufferEGGCoreController::at(this).unk_8() != 0 {
+            platform::call1(FN_802B9290, EGGTBufferEGGCoreController::at(this).unk_8());
+            EGGTBufferEGGCoreController::at(this).set_unk_8(0);
         }
         if deleting > 0 {
             platform::call1(HEAP_DELETE, this as u32);
@@ -14995,6 +15340,7 @@ pub unsafe fn fn_802bd7c0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be8d0` at `0x802BE8D0` (84 bytes)
+/// - Symbol: `EGG::BaseCamera::getLookVector( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be8d0_FUN_802be8d0.c`
 /// - observed: `iVar3 = (**(code **)(*param_2 + 8))(param_2); *param_1 =
 ///   *(undefined4 *)(iVar3 + 0x20); param_1[1] = *(undefined4 *)(iVar3 + 0x24);
@@ -15035,6 +15381,7 @@ pub unsafe fn fn_802be8d0(dst: usize, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be930` at `0x802BE930` (84 bytes)
+/// - Symbol: `EGG::BaseCamera::getRightVector( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be930_FUN_802be930.c`
 /// - observed: `puVar3 = (undefined4 *)(**(code **)(*param_2 + 8))(param_2);
 ///   *param_1 = *puVar3; param_1[1] = puVar3[1]; param_1[2] = puVar3[2];`
@@ -15075,6 +15422,7 @@ pub unsafe fn fn_802be930(dst: usize, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be990` at `0x802BE990` (84 bytes)
+/// - Symbol: `EGG::BaseCamera::getUpVector( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be990_FUN_802be990.c`
 /// - observed: `iVar3 = (**(code **)(*param_2 + 8))(param_2); *param_1 =
 ///   *(undefined4 *)(iVar3 + 0x10); param_1[1] = *(undefined4 *)(iVar3 + 0x14);
@@ -15116,6 +15464,7 @@ pub unsafe fn fn_802be990(dst: usize, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf060` at `0x802BF060` (28 bytes)
+/// - Symbol: `EGG::ProjectionData::getWideTVMagX( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bf060_FUN_802bf060.c`
 /// - observed: `if (*(char *)(r13 - 0x47d8) != '\0') return (double)
 ///   *(float *)(r13 - 0x5b48); return (double)*(float *)(r2 - 0x3ed0);`
@@ -15148,6 +15497,7 @@ pub unsafe fn fn_802bf060() -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf420` at `0x802BF420` (20 bytes)
+/// - Symbol: `EGG::OrthoData::setTBLR( float, float, float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802bf420_FUN_802bf420.c`
 /// - observed: `*(float *)(param_5 + 0x50) = (float)param_1; ...;
 ///   *(float *)(param_5 + 0x5c) = (float)param_4;`
@@ -15171,16 +15521,17 @@ pub unsafe fn fn_802bf060() -> f64 {
 /// # Confidence
 /// high - the four stores and their offsets are literal.
 pub unsafe fn fn_802bf420(x: f32, y: f32, z: f32, w: f32, this: usize) {
-    platform::write_f32(this + 0x50, x);
-    platform::write_f32(this + 0x54, y);
-    platform::write_f32(this + 0x58, z);
-    platform::write_f32(this + 0x5C, w);
+    EGGOrthoData::at(this).set_unk_50(x);
+    EGGOrthoData::at(this).set_unk_54(y);
+    EGGOrthoData::at(this).set_unk_58(z);
+    EGGOrthoData::at(this).set_unk_5c(w);
 }
 
 /// Stores one float at `+0x60`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bfe10` at `0x802BFE10` (8 bytes)
+/// - Symbol: `EGG::PerspectiveData::setAspect( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802bfe10_FUN_802bfe10.c`
 /// - observed: `*(float *)(param_2 + 0x60) = (float)param_1;`
 ///
@@ -15200,13 +15551,14 @@ pub unsafe fn fn_802bf420(x: f32, y: f32, z: f32, w: f32, this: usize) {
 /// # Confidence
 /// high - the single store is literal.
 pub unsafe fn fn_802bfe10(value: f32, this: usize) {
-    platform::write_f32(this + 0x60, value);
+    EGGPerspectiveData::at(this).set_unk_60(value);
 }
 
 /// Initialises a record and copies the default word into its three slots.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bff30` at `0x802BFF30` (64 bytes)
+/// - Symbol: `EGG::Viewport::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bff30_FUN_802bff30.c`
 /// - observed: `FUN_802be420(); uVar1 = *(undefined4 *)(r2 - 0x3e98);
 ///   *(undefined4 *)(param_1 + 0x10) = uVar1;
@@ -15233,9 +15585,9 @@ pub unsafe fn fn_802bfe10(value: f32, this: usize) {
 pub unsafe fn fn_802bff30(this: usize) -> usize {
     platform::call1(FN_802BE420, this as u32);
     let value = platform::read_u32(SDA2_802BFF30_DEFAULT);
-    platform::write_u32(this + 0x10, value);
-    platform::write_u32(this + 0x14, value);
-    platform::write_u32(this + 0x18, value);
+    EGGViewport::at(this).set_unk_10(value);
+    EGGViewport::at(this).set_unk_14(value);
+    EGGViewport::at(this).set_unk_18(value);
     this
 }
 
@@ -15322,6 +15674,7 @@ const VTABLE_8034E9B8: usize = 0x8034_E9B8;
 ///
 /// # Original
 /// - Ghidra: `FUN_80262200` at `0x80262200` (152 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetLoopFlag( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/80262200_FUN_80262200.c`
 /// - observed: `uVar1 = FUN_801b1140(); if (*param_1 == 0) { FUN_801b1180(); }
 ///   else { FUN_801b1140(); if (*param_1 == 0) { FUN_801b1180(); } else {
@@ -15352,12 +15705,12 @@ pub unsafe fn fn_80262200(this: usize, value: u16) {
     // observed: each `OSRestoreInterrupts` gets the level its own disable
     // returned (still in `r3`, or `r31` for the outer one).
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
     let inner = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this) as usize;
+    let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if handle == 0 {
         platform::call1(IRQ_RESTORE, inner);
     } else {
@@ -15375,6 +15728,7 @@ pub unsafe fn fn_80262200(this: usize, value: u16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802624a0` at `0x802624A0` (152 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::IsDataAddressCoverd( const void*, const void* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802624a0_FUN_802624a0.c`
 /// - observed: `FUN_801b1140(); if (*param_1 == 0) { FUN_801b1180(); uVar2 = 0;
 ///   } else { uVar3 = param_1[4]; if (uVar3 != 0 && param_2 <= uVar3 &&
@@ -15400,12 +15754,12 @@ pub unsafe fn fn_80262200(this: usize, value: u16) {
 pub unsafe fn fn_802624a0(this: usize, low: u32, high: u32) -> u32 {
     // observed: the disable's result is still in r3 at both restores.
     let mask = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this);
+    let handle = Nw4rSndDetailAxVoice::at(this).unk_0();
     if handle == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return 0;
     }
-    let value = platform::read_u32(this + 0x10);
+    let value = Nw4rSndDetailAxVoice::at(this).unk_10();
     let inside = value != 0 && low <= value && value <= high;
     platform::call1(IRQ_RESTORE, mask);
     inside as u32
@@ -15415,6 +15769,7 @@ pub unsafe fn fn_802624a0(this: usize, low: u32, high: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802626f0` at `0x802626F0` (92 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::VoiceCallback( void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802626f0_FUN_802626f0.c`
 /// - observed: `uVar1 = FUN_801b1140(); puVar3 = *(undefined4 **)(param_1 +
 ///   0x14); *puVar3 = 0; puVar3[1] = 0; uVar2 = FUN_80264ae0();
@@ -15436,7 +15791,7 @@ pub unsafe fn fn_802624a0(this: usize, low: u32, high: u32) -> u32 {
 /// high - all three call targets, the lock and the two clears are literal.
 pub unsafe fn fn_802626f0(this: usize) {
     let outer = call0_u32(IRQ_DISABLE);
-    let node = platform::read_u32(this + 0x14) as usize;
+    let node = Nw4rSndDetailAxVoice::at(this).unk_14() as usize;
     platform::write_u32(node, 0);
     platform::write_u32(node + 0x04, 0);
     let lists = platform::in_frame(0x8026_4AE0, || fn_80264ae0());
@@ -15448,6 +15803,7 @@ pub unsafe fn fn_802626f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80262750` at `0x80262750` (100 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::GetSampleByDspAddress( const void*, unsigned long, nw4r::snd::SampleFormat )`
 /// - Evidence: `work/ghidra/main-gb/export/80262750_FUN_80262750.c`
 /// - observed: `if (param_1 != 0) param_1 += 0x80000000; iVar1 = 0;
 ///   if (param_3 == 3) { uVar2 = param_2 + param_1 * -2; iVar1 = (uVar2 & 0xf)
@@ -15494,6 +15850,7 @@ pub unsafe fn fn_80262750(rate: u32, base: i32, mode: i32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802627c0` at `0x802627C0` (16 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetPriority( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802627c0_FUN_802627c0.c`
 /// - observed: `if (*param_1 == 0) { return; } FUN_801a0510();`
 ///
@@ -15513,7 +15870,7 @@ pub unsafe fn fn_80262750(rate: u32, base: i32, mode: i32) -> i32 {
 /// # Confidence
 /// high - `lwz r3,0(r3)` / `beqlr` / `b 0x801A0510` with r4 untouched.
 pub unsafe fn fn_802627c0(this: usize, priority: u32) {
-    let voice = platform::read_u32(this);
+    let voice = Nw4rSndDetailAxVoice::at(this).unk_0();
     if voice == 0 {
         return;
     }
@@ -15524,6 +15881,7 @@ pub unsafe fn fn_802627c0(this: usize, priority: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80262fe0` at `0x80262FE0` (292 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::IsNeedNextUpdate( const nw4r::snd::detail::AxVoice::MixParam& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80262fe0_FUN_80262fe0.c`
 /// - observed: eleven `if (*(short *)(param_1 + 0x1e + 2*i) != param_2[i])
 ///   return 1;` tests, then `return ((uint)(ushort)param_2[0xb] -
@@ -15558,7 +15916,7 @@ pub unsafe fn fn_80262fe0(this: usize, other: usize) -> u32 {
         index += 1;
     }
     let candidate = platform::read_u16(other + 0x16) as u32;
-    let stored = platform::read_u16(this + 0x34) as u32;
+    let stored = Nw4rSndDetailAxVoice::at(this).unk_34() as u32;
     (candidate.wrapping_sub(stored) | stored.wrapping_sub(candidate)) >> 31
 }
 
@@ -15566,6 +15924,7 @@ pub unsafe fn fn_80262fe0(this: usize, other: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80263110` at `0x80263110` (216 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetAdpcmLoop( const nw4r::snd::detail::AdpcmLoopParam* )`
 /// - Evidence: `work/ghidra/main-gb/export/80263110_FUN_80263110.c`
 /// - observed: `uVar1 = FUN_801b1140(); if (*param_1 == 0) { FUN_801b1180(); }
 ///   else { if (param_1[5] == 3) local = param_2[0..2]; else local = 0;
@@ -15593,12 +15952,12 @@ pub unsafe fn fn_80262fe0(this: usize, other: usize) -> u32 {
 /// the export and the mode/colour roles are inferred.
 pub unsafe fn fn_80263110(this: usize, src: usize) {
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         // observed 0x80263144: `r3` is still the level just returned.
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
-    let block = crate::platform::GuestLocal::<[u16; 3]>::new( if platform::read_u32(this + 0x14) == 3 {
+    let block = crate::platform::GuestLocal::<[u16; 3]>::new( if Nw4rSndDetailAxVoice::at(this).unk_14() == 3 {
         [
             platform::read_u16(src),
             platform::read_u16(src + 2),
@@ -15608,7 +15967,7 @@ pub unsafe fn fn_80263110(this: usize, src: usize) {
         [0; 3]
     });
     let inner = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this) as usize;
+    let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if handle == 0 {
         platform::call1(IRQ_RESTORE, inner);
     } else {
@@ -15618,7 +15977,7 @@ pub unsafe fn fn_80263110(this: usize, src: usize) {
             block.as_ptr() as u32,
             6,
         );
-        platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x40000);
+        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x40000);
         platform::call1(IRQ_RESTORE, inner);
     }
     platform::call1(IRQ_RESTORE, outer);
@@ -15628,6 +15987,7 @@ pub unsafe fn fn_80263110(this: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80263810` at `0x80263810` (136 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetRmtMix( const nw4r::snd::detail::AxVoice::RemoteMixParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/80263810_FUN_80263810.c`
 /// - observed: `local_28 = *param_2; local_24 = param_2[1]; ... local_c =
 ///   param_2[7]; local_26 = 0; local_22 = 0; ... local_a = 0;
@@ -15665,6 +16025,7 @@ pub unsafe fn fn_80263810(this: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264680` at `0x80264680` (224 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceParamBlock::SetVoiceSrcType( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80264680_FUN_80264680.c`
 /// - observed: `FUN_801b1140(); iVar1 = *param_1; if (iVar1 == 0)
 ///   FUN_801b1180(); else { if (param_2 == 0) +0x30 = 2; else if (param_2 == 1)
@@ -15693,7 +16054,7 @@ pub unsafe fn fn_80263810(this: usize, src: usize) {
 pub unsafe fn fn_80264680(this: usize, mode: i32) {
     // observed: the disable's result is still in r3 at both restores.
     let mask = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this) as usize;
+    let handle = Nw4rSndDetailAxVoiceParamBlock::at(this).unk_0() as usize;
     if handle == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
@@ -15712,7 +16073,7 @@ pub unsafe fn fn_80264680(this: usize, mode: i32) {
         platform::write_u16(handle + 0x30, 0);
         platform::write_u16(handle + 0x32, 2);
     }
-    platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 1);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(Nw4rSndDetailAxVoiceParamBlock::at(this).unk_4() | 1);
     platform::call1(IRQ_RESTORE, mask);
 }
 
@@ -15720,6 +16081,7 @@ pub unsafe fn fn_80264680(this: usize, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264ae0` at `0x80264AE0` (140 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::GetInstance( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80264ae0_FUN_80264ae0.c`
 /// - observed: `if (*(char *)(unaff_r13 + -0x4990) == '\0') { DAT_803fc91c = 0;
 ///   DAT_803fc920 = &DAT_803fc920; DAT_803fc924 = &DAT_803fc920; ...;
@@ -15771,6 +16133,7 @@ pub unsafe fn fn_80264ae0() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264b70` at `0x80264B70` (132 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80264b70_FUN_80264b70.c`
 /// - observed: `if (param_1 != 0) { if (param_1 + 0x18 != 0)
 ///   FUN_80229030(param_1 + 0x18,0); if (param_1 + 0xc != 0)
@@ -15813,6 +16176,7 @@ pub unsafe fn fn_80264b70(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264c10` at `0x80264C10` (188 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::Setup( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80264c10_FUN_80264c10.c`
 /// - observed: `if (*(char *)(param_1 + 0x24) == '\0') { uVar2 = 0;
 ///   *(uint *)(param_1 + 0x28) = param_3 / 0x48; if (param_3 / 0x48 != 0) {
@@ -15843,13 +16207,13 @@ pub unsafe fn fn_80264b70(this: usize, deleting: i32) -> usize {
 /// own export is typed `void` while this caller consumes its result, so the
 /// call is transcribed as returning its register.
 pub unsafe fn fn_80264c10(this: usize, src: usize, size: u32) {
-    if platform::read_u8(this + 0x24) != 0 {
+    if Nw4rSndDetailAxVoiceManager::at(this).unk_24() != 0 {
         return;
     }
-    platform::write_u32(this + 0x28, size / 0x48);
+    Nw4rSndDetailAxVoiceManager::at(this).set_unk_28(size / 0x48);
     let mut index = 0;
     let mut cursor = src;
-    while index < platform::read_u32(this + 0x28) {
+    while index < Nw4rSndDetailAxVoiceManager::at(this).unk_28() {
         let record = if cursor != 0 {
             platform::call1(FN_80261D60, cursor as u32) as usize
         } else {
@@ -15865,13 +16229,14 @@ pub unsafe fn fn_80264c10(this: usize, src: usize, size: u32) {
         cursor = cursor.wrapping_add(0x48);
         index += 1;
     }
-    platform::write_u8(this + 0x24, 1);
+    Nw4rSndDetailAxVoiceManager::at(this).set_unk_24(1);
 }
 
 /// Removes one list node, releases its handle and destroys the descriptor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80264f90` at `0x80264F90` (204 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::FreeAxVoice( nw4r::snd::detail::AxVoice* )`
 /// - Evidence: `work/ghidra/main-gb/export/80264f90_FUN_80264f90.c`
 /// - observed: `uVar1 = FUN_801b1140(); if (*param_2 != 0)
 ///   FUN_801a0300(*param_2); FUN_80261db0(param_2,0xffffffff);
@@ -15927,6 +16292,7 @@ pub unsafe fn fn_80264f90(this: usize, node: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265060` at `0x80265060` (148 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::ReserveForFreeAxVoice( nw4r::snd::detail::AxVoice* )`
 /// - Evidence: `work/ghidra/main-gb/export/80265060_FUN_80265060.c`
 /// - observed: `uVar1 = FUN_801b1140(); *(undefined1 *)(param_2 + 0x1d) = 1;
 ///   uVar2 = FUN_801b1140(); FUN_80229190(param_1,param_2 + 0x40);
@@ -15970,6 +16336,7 @@ pub unsafe fn fn_80265060(this: usize, node: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802656f0` at `0x802656F0` (144 bytes)
+/// - Symbol: `nw4r::snd::detail::BankFileReader::__ct( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802656f0_FUN_802656f0.c`
 /// - observed: `*param_1 = 0; param_1[1] = 0; param_1[2] = 0;
 ///   if (*param_2 == 0x52424e4b) { uVar1 = *(ushort *)((int)param_2 + 6);
@@ -16002,9 +16369,9 @@ pub unsafe fn fn_80265060(this: usize, node: usize) {
 /// medium - the magic, the relative offsets and the arithmetic are literal; the
 /// version range and the block roles are inferred.
 pub unsafe fn fn_802656f0(this: usize, header: usize) {
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
+    Nw4rSndDetailBankFileReader::at(this).set_unk_0(0);
+    Nw4rSndDetailBankFileReader::at(this).set_unk_4(0);
+    Nw4rSndDetailBankFileReader::at(this).set_unk_8(0);
     let mut valid = 0u32;
     if platform::read_u32(header) == 0x5242_4E4B {
         let version = platform::read_u16(header + 0x06) as u32;
@@ -16016,15 +16383,15 @@ pub unsafe fn fn_802656f0(this: usize, header: usize) {
     if valid == 0 {
         return;
     }
-    platform::write_u32(this, header as u32);
+    Nw4rSndDetailBankFileReader::at(this).set_unk_0(header as u32);
     let first = platform::read_u32(header + 0x10);
     if first != 0 {
-        platform::write_u32(this + 0x04, header.wrapping_add(first as usize) as u32);
+        Nw4rSndDetailBankFileReader::at(this).set_unk_4(header.wrapping_add(first as usize) as u32);
     }
-    let base = platform::read_u32(this) as usize;
+    let base = Nw4rSndDetailBankFileReader::at(this).unk_0() as usize;
     let second = platform::read_u32(base + 0x18);
     if second != 0 {
-        platform::write_u32(this + 0x08, base.wrapping_add(second as usize) as u32);
+        Nw4rSndDetailBankFileReader::at(this).set_unk_8(base.wrapping_add(second as usize) as u32);
     }
 }
 
@@ -16032,6 +16399,7 @@ pub unsafe fn fn_802656f0(this: usize, header: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265db0` at `0x80265DB0` (196 bytes)
+/// - Symbol: `nw4r::snd::detail::PlayerParamSet::Init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80265db0_FUN_80265db0.c`
 /// - observed: `uVar1 = *(undefined4 *)(unaff_r2 + -0x483c); uVar2 =
 ///   *(undefined4 *)(unaff_r2 + -0x4840); *param_1 = uVar2; param_1[1] =
@@ -16057,56 +16425,57 @@ pub unsafe fn fn_802656f0(this: usize, header: usize) {
 pub unsafe fn fn_80265db0(this: usize) {
     let second = platform::read_u32(SDA2_89_WORD_483C);
     let first = platform::read_u32(SDA2_89_WORD_4840);
-    platform::write_u32(this, first);
-    platform::write_u32(this + 0x04, first);
-    platform::write_u32(this + 0x08, second);
-    platform::write_u32(this + 0x0C, second);
-    platform::write_u32(this + 0x10, second);
-    platform::write_u8(this + 0x18, 0);
-    platform::write_u32(this + 0x14, second);
-    platform::write_u8(this + 0x19, 0);
-    platform::write_u32(this + 0x1C, 1);
-    platform::write_u32(this + 0x20, first);
-    platform::write_u32(this + 0x24, second);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x2C, 0);
-    platform::write_u32(this + 0x30, second);
-    platform::write_u32(this + 0x34, second);
-    platform::write_u32(this + 0x38, second);
-    platform::write_u32(this + 0x3C, first);
-    platform::write_u32(this + 0x40, first);
-    platform::write_u32(this + 0x44, first);
-    platform::write_u32(this + 0x48, first);
-    platform::write_u32(this + 0x4C, first);
-    platform::write_u32(this + 0x50, first);
-    platform::write_u32(this + 0x54, second);
-    platform::write_u32(this + 0x58, second);
-    platform::write_u32(this + 0x5C, second);
-    platform::write_u32(this + 0x60, second);
-    platform::write_u32(this + 0x64, first);
-    platform::write_u32(this + 0x68, first);
-    platform::write_u32(this + 0x6C, second);
-    platform::write_u32(this + 0x70, second);
-    platform::write_u32(this + 0x74, second);
-    platform::write_u32(this + 0x78, second);
-    platform::write_u32(this + 0x7C, first);
-    platform::write_u32(this + 0x80, first);
-    platform::write_u32(this + 0x84, second);
-    platform::write_u32(this + 0x88, second);
-    platform::write_u32(this + 0x8C, second);
-    platform::write_u32(this + 0x90, second);
-    platform::write_u32(this + 0x94, first);
-    platform::write_u32(this + 0x98, first);
-    platform::write_u32(this + 0x9C, second);
-    platform::write_u32(this + 0xA0, second);
-    platform::write_u32(this + 0xA4, second);
-    platform::write_u32(this + 0xA8, second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_0(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_4(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_8(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_c(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_10(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_18(0);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_14(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_19(0);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_1c(1);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_20(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_24(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_28(0);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_2c(0);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_30(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_34(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_38(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_3c(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_40(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_44(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_48(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_4c(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_50(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_54(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_58(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_5c(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_60(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_64(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_68(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_6c(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_70(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_74(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_78(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_7c(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_80(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_84(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_88(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_8c(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_90(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_94(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_98(first);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_9c(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_a0(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_a4(second);
+    Nw4rSndDetailPlayerParamSet::at(this).set_unk_a8(second);
 }
 
 /// Constructs a record with the vtable at `+0x00` and three 0x18-byte blocks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80265e80` at `0x80265E80` (184 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicPlayer::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80265e80_FUN_80265e80.c`
 /// - observed: `*param_1 = &DAT_8034e9b8; param_1[0x14..0x19] = uVar2/uVar1;
 ///   puVar4 = param_1 + 0x1a; if (puVar4 < param_1 + 0x2c) { uVar3 =
@@ -16136,13 +16505,13 @@ pub unsafe fn fn_80265db0(this: usize) {
 pub unsafe fn fn_80265e80(this: usize) -> usize {
     let second = platform::read_f32(SDA2_89_WORD_483C);
     let first = platform::read_f32(SDA2_89_WORD_4840);
-    platform::write_u32(this, VTABLE_8034E9B8 as u32);
-    platform::write_f32(this + 0x50, first);
-    platform::write_f32(this + 0x54, first);
-    platform::write_f32(this + 0x58, second);
-    platform::write_f32(this + 0x5C, second);
-    platform::write_f32(this + 0x60, second);
-    platform::write_f32(this + 0x64, second);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_0(VTABLE_8034E9B8 as u32);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_50(first);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_54(first);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_58(second);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_5c(second);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_60(second);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_64(second);
     let mut word = this + 0x68;
     while word < this + 0xB0 {
         platform::write_f32(word, first);
@@ -16154,7 +16523,7 @@ pub unsafe fn fn_80265e80(this: usize) -> usize {
         word += 0x18;
     }
     fn_80265db0(this + 0x04);
-    platform::write_u32(this + 0xB0, 0xFFFF_FFFF);
+    Nw4rSndDetailBasicPlayer::at(this).set_unk_b0(0xFFFF_FFFF);
     fn_80265db0(this + 0x04);
     this
 }
@@ -16163,6 +16532,7 @@ pub unsafe fn fn_80265e80(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802667d0` at `0x802667D0` (32 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::IsPause( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802667d0_FUN_802667d0.c`
 /// - observed: `if (*(int *)(param_1 + 0x88) == 1) return 1;
 ///   if (*(int *)(param_1 + 0x88) == 2) return 1; return 0;`
@@ -16182,7 +16552,7 @@ pub unsafe fn fn_80265e80(this: usize) -> usize {
 /// # Confidence
 /// high - both compares are literal.
 pub unsafe fn fn_802667d0(this: usize) -> u32 {
-    let mode = platform::read_i32(this + 0x88);
+    let mode = (Nw4rSndDetailBasicSound::at(this).unk_88()) as i32;
     (mode == 1 || mode == 2) as u32
 }
 
@@ -16190,6 +16560,7 @@ pub unsafe fn fn_802667d0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80266d80` at `0x80266D80` (52 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::UpdateMoveValue( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80266d80_FUN_80266d80.c`
 /// - observed: `if (*(int *)(param_1 + 0x70) < *(int *)(param_1 + 0x6c))
 ///   *(int *)(param_1 + 0x70) += 1; if (*(int *)(param_1 + 0xa8) <=
@@ -16212,11 +16583,11 @@ pub unsafe fn fn_802667d0(this: usize) -> u32 {
 /// # Confidence
 /// high - both compares and both increments are literal.
 pub unsafe fn fn_80266d80(this: usize) {
-    if platform::read_i32(this + 0x70) < platform::read_i32(this + 0x6C) {
-        platform::write_i32(this + 0x70, platform::read_i32(this + 0x70) + 1);
+    if ((Nw4rSndDetailBasicSound::at(this).unk_70()) as i32) < (Nw4rSndDetailBasicSound::at(this).unk_6c()) as i32 {
+        Nw4rSndDetailBasicSound::at(this).set_unk_70(((Nw4rSndDetailBasicSound::at(this).unk_70()) as i32 + 1) as u32);
     }
-    if platform::read_i32(this + 0xA8) > platform::read_i32(this + 0xAC) {
-        platform::write_i32(this + 0xAC, platform::read_i32(this + 0xAC) + 1);
+    if (Nw4rSndDetailBasicSound::at(this).unk_a8()) as i32 > (Nw4rSndDetailBasicSound::at(this).unk_ac()) as i32 {
+        Nw4rSndDetailBasicSound::at(this).set_unk_ac(((Nw4rSndDetailBasicSound::at(this).unk_ac()) as i32 + 1) as u32);
     }
 }
 
@@ -16224,6 +16595,7 @@ pub unsafe fn fn_80266d80(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802676c0` at `0x802676C0` (52 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::GetAmbientPriority( const nw4r::snd::detail::BasicSound::AmbientInfo&, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802676c0_FUN_802676c0.c`
 /// - observed: `piVar1 = (int *)*param_1; if (piVar1 == 0) return 0;
 ///   uVar2 = (**(code **)(*piVar1 + 0x10))(piVar1,param_1[3],param_2);`
@@ -16249,7 +16621,7 @@ pub unsafe fn fn_80266d80(this: usize) {
 /// medium - the guard, the slot offset and all three arguments are literal;
 /// the slot's behaviour is unknown.
 pub unsafe fn fn_802676c0(this: usize, value: u32) -> u32 {
-    let object = platform::read_u32(this) as usize;
+    let object = Nw4rSndDetailBasicSound::at(this).unk_0() as usize;
     if object == 0 {
         return 0;
     }
@@ -16257,7 +16629,7 @@ pub unsafe fn fn_802676c0(this: usize, value: u32) -> u32 {
     platform::call3(
         platform::read_u32(vtable + 0x10) as usize,
         object as u32,
-        platform::read_u32(this + 0x0C),
+        Nw4rSndDetailBasicSound::at(this).unk_c(),
         value,
     )
 }
@@ -16266,6 +16638,7 @@ pub unsafe fn fn_802676c0(this: usize, value: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268620` at `0x80268620` (128 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::Start( const nw4r::snd::detail::WaveInfo&, int, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80268620_FUN_80268620.c`
 /// - observed: `*(undefined4 *)(param_1 + 0xb0) = param_3;
 ///   FUN_8026db80(param_1 + 0x1c); FUN_802696f0((double)*(float *)(unaff_r2 +
@@ -16295,24 +16668,25 @@ pub unsafe fn fn_802676c0(this: usize, value: u32) -> u32 {
 /// medium - every call and store is literal; the argument order and the float
 /// constant's role are inferred.
 pub unsafe fn fn_80268620(this: usize, a: u32, b: u32, c: u32) {
-    platform::write_u32(this + 0xB0, b);
+    Nw4rSndDetailChannel::at(this).set_unk_b0(b);
     fn_8026db80(this + 0x1C);
     fn_802696f0(platform::read_f32(SDA2_89_FLOAT_47F0), this);
-    platform::write_u32(this + 0x88, 0);
+    Nw4rSndDetailChannel::at(this).set_unk_88(0);
     platform::call3(
         FN_80281170,
-        platform::read_u32(this + 0xD0),
+        Nw4rSndDetailChannel::at(this).unk_d0(),
         a,
         c,
     );
-    platform::call1(FN_80281370, platform::read_u32(this + 0xD0));
-    platform::write_u8(this + 0x36, 1);
+    platform::call1(FN_80281370, Nw4rSndDetailChannel::at(this).unk_d0());
+    Nw4rSndDetailChannel::at(this).set_unk_36(1);
 }
 
 /// Forces a record into state 4 unless it is already there.
 ///
 /// # Original
 /// - Ghidra: `FUN_802686a0` at `0x802686A0` (104 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::Release( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802686a0_FUN_802686a0.c`
 /// - observed: `if (*param_1 != 4) { if ((param_1[0x34] != 0) &&
 ///   (*(char *)((int)param_1 + 0x39) == '\0')) FUN_80281820(param_1[0x34],1);
@@ -16335,20 +16709,21 @@ pub unsafe fn fn_80268620(this: usize, a: u32, b: u32, c: u32) {
 /// # Confidence
 /// high - the guards, the call and all three stores are literal.
 pub unsafe fn fn_802686a0(this: usize) {
-    if platform::read_u32(this) != 4 {
-        let child = platform::read_u32(this + 0xD0);
-        if child != 0 && platform::read_u8(this + 0x39) == 0 {
+    if Nw4rSndDetailChannel::at(this).unk_0() != 4 {
+        let child = Nw4rSndDetailChannel::at(this).unk_d0();
+        if child != 0 && Nw4rSndDetailChannel::at(this).unk_39() == 0 {
             platform::call2(FN_80281820, child, 1);
         }
-        platform::write_u32(this, 4);
+        Nw4rSndDetailChannel::at(this).set_unk_0(4);
     }
-    platform::write_u8(this + 0x35, 0);
+    Nw4rSndDetailChannel::at(this).set_unk_35(0);
 }
 
 /// Forces state 4 only while the `+0x3A` hold byte is clear.
 ///
 /// # Original
 /// - Ghidra: `FUN_80268710` at `0x80268710` (116 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::NoteOff( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80268710_FUN_80268710.c`
 /// - observed: `if (*(char *)((int)param_1 + 0x3a) == '\0') { if (*param_1 !=
 ///   4) { if ((param_1[0x34] != 0) && (*(char *)((int)param_1 + 0x39) ==
@@ -16372,15 +16747,15 @@ pub unsafe fn fn_802686a0(this: usize) {
 /// # Confidence
 /// high - the extra guard and the shared body are literal.
 pub unsafe fn fn_80268710(this: usize) {
-    if platform::read_u8(this + 0x3A) == 0 {
-        if platform::read_u32(this) != 4 {
-            let child = platform::read_u32(this + 0xD0);
-            if child != 0 && platform::read_u8(this + 0x39) == 0 {
+    if Nw4rSndDetailChannel::at(this).unk_3a() == 0 {
+        if Nw4rSndDetailChannel::at(this).unk_0() != 4 {
+            let child = Nw4rSndDetailChannel::at(this).unk_d0();
+            if child != 0 && Nw4rSndDetailChannel::at(this).unk_39() == 0 {
                 platform::call2(FN_80281820, child, 1);
             }
-            platform::write_u32(this, 4);
+            Nw4rSndDetailChannel::at(this).set_unk_0(4);
         }
-        platform::write_u8(this + 0x35, 0);
+        Nw4rSndDetailChannel::at(this).set_unk_35(0);
     }
 }
 
@@ -16388,6 +16763,7 @@ pub unsafe fn fn_80268710(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_80229190` at `0x80268D80` (4 bytes)
+/// - Symbol: `nw4r::snd::detail::DisposeCallbackManager::UnregisterDisposeCallback( nw4r::snd::detail::DisposeCallback* )`
 /// - Evidence: `work/ghidra/main-gb/export/80268d80_thunk_FUN_80229190.c`
 /// - observed: `iVar2 = *param_2; piVar1 = (int *)param_2[1];
 ///   *(int **)(iVar2 + 4) = piVar1; *piVar1 = iVar2; *param_1 = *param_1 + -1;
@@ -16426,6 +16802,7 @@ pub unsafe fn fn_80268d80(counter: usize, node: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269660` at `0x80269660` (68 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80269660_FUN_80269660.c`
 /// - observed: `fVar1 = *(float *)(unaff_r2 + -0x47f0); fVar2 = *(float *)
 ///   (unaff_r2 + -0x47e8); uVar3 = *(undefined4 *)(unaff_r2 + -0x47ec);
@@ -16454,19 +16831,20 @@ pub unsafe fn fn_80269660(this: usize) {
     let factor = platform::read_f32(SDA2_89_FLOAT_47F0);
     let scale = platform::read_f32(SDA2_SOUND_SCALE);
     let word = platform::read_f32(SDA2_89_WORD_47EC);
-    platform::write_f32(this + 0x10, platform::read_f32(G_802FA75C));
-    platform::write_u16(this + 0x16, 0);
-    platform::write_f32(this + 0x08, word);
-    platform::write_u8(this + 0x14, 0x7F);
-    platform::write_f32(this + 0x0C, word);
-    platform::write_f32(this + 0x04, scale * factor);
-    platform::write_u32(this, 0);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_10(platform::read_f32(G_802FA75C));
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_16(0);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_8(word);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_14(0x7F);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_c(word);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_4(scale * factor);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_0(0);
 }
 
 /// Initialises the same field block, scaling a caller value.
 ///
 /// # Original
 /// - Ghidra: `FUN_802696b0` at `0x802696B0` (64 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::Init( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802696b0_FUN_802696b0.c`
 /// - observed: `fVar1 = *(float *)(unaff_r2 + -0x47e8); uVar2 = *(undefined4 *)
 ///   (unaff_r2 + -0x47ec); param_2[4] = DAT_802fa75c;
@@ -16495,19 +16873,20 @@ pub unsafe fn fn_80269660(this: usize) {
 pub unsafe fn fn_802696b0(value: f32, this: usize) {
     let scale = platform::read_f32(SDA2_SOUND_SCALE);
     let word = platform::read_f32(SDA2_89_WORD_47EC);
-    platform::write_f32(this + 0x10, platform::read_f32(G_802FA75C));
-    platform::write_u16(this + 0x16, 0);
-    platform::write_f32(this + 0x08, word);
-    platform::write_u8(this + 0x14, 0x7F);
-    platform::write_f32(this + 0x0C, word);
-    platform::write_f32(this + 0x04, scale * value);
-    platform::write_u32(this, 0);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_10(platform::read_f32(G_802FA75C));
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_16(0);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_8(word);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_14(0x7F);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_c(word);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_4(scale * value);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_0(0);
 }
 
 /// Tests whether the cheapest node's cost is at or above the caller's limit.
 ///
 /// # Original
 /// - Ghidra: `FUN_80269e10` at `0x80269E10` (196 bytes)
+/// - Symbol: `nw4r::snd::detail::ExternalSoundPlayer::detail_CanPlaySound( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80269e10_FUN_80269e10.c`
 /// - observed: `if (param_1[3] == 0) return 0; if (param_1[3] <= *param_1) {
 ///   uVar4 = 0x80; piVar3 = 0; for (piVar1 = (int *)param_1[1];
@@ -16541,14 +16920,14 @@ pub unsafe fn fn_802696b0(value: f32, this: usize) {
 /// medium - the loop, the clamps and both cost sums are literal; the node roles
 /// and the meaning of the `0x80` start are inferred.
 pub unsafe fn fn_80269e10(this: usize, limit: i32) -> u32 {
-    if platform::read_u32(this + 0x0C) == 0 {
+    if Nw4rSndDetailExternalSoundPlayer::at(this).unk_c() == 0 {
         return 0;
     }
-    if platform::read_i32(this) < platform::read_i32(this + 0x0C) {
+    if Nw4rSndDetailExternalSoundPlayer::at(this).unk_0() < (Nw4rSndDetailExternalSoundPlayer::at(this).unk_c()) as i32 {
         return 1;
     }
     let head = this + 0x04;
-    let mut node = platform::read_u32(this + 0x04) as usize;
+    let mut node = Nw4rSndDetailExternalSoundPlayer::at(this).unk_4() as usize;
     let mut best = 0usize;
     let mut best_cost = 0x80u32;
     while node != head {
@@ -16584,6 +16963,7 @@ pub unsafe fn fn_80269e10(this: usize, limit: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a1b0` at `0x8026A1B0` (240 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::Destroy( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a1b0_FUN_8026a1b0.c`
 /// - observed: `if (*param_1 != 0) { if (param_1[1] != 0) { while
 ///   (param_1[1] != 0) { iVar1 = param_1[3]; if (iVar1 != 0) { iVar2 =
@@ -16616,11 +16996,11 @@ pub unsafe fn fn_80269e10(this: usize, limit: i32) -> u32 {
 /// medium - every offset, guard and call is literal; the ring/slot roles are
 /// inferred from the call arguments.
 pub unsafe fn fn_8026a1b0(this: usize) {
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailFrameHeap::at(this).unk_0() == 0 {
         return;
     }
-    while platform::read_u32(this + 0x04) != 0 {
-        let descriptor = platform::read_u32(this + 0x0C) as usize;
+    while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
+        let descriptor = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
         if descriptor != 0 {
             let mut cursor = descriptor + 0x0C;
             while cursor != platform::read_u32(descriptor + 0x0C) as usize {
@@ -16642,16 +17022,17 @@ pub unsafe fn fn_8026a1b0(this: usize) {
         }
         platform::call2(FN_80229190, (this + 0x04) as u32, descriptor as u32);
     }
-    let handle = platform::read_u32(this);
+    let handle = Nw4rSndDetailFrameHeap::at(this).unk_0();
     platform::call2(FN_801D4D60, handle, 3);
     platform::call1(FN_801D4C10, handle);
-    platform::write_u32(this, 0);
+    Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
 }
 
 /// Tail-forwards `this + 8` into the handle-list range remover.
 ///
 /// # Original
 /// - Ghidra: `FUN_8026f630` at `0x8026F630` (8 bytes)
+/// - Symbol: `nw4r::snd::detail::MmlSeqTrackAllocator::Destroy( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026f630_FUN_8026f630.c`
 /// - observed: `FUN_8026d9b0(param_1 + 8);`
 /// - `// unknown:` the two missing arguments of `0x8026D9B0`; the export prints
@@ -16775,6 +17156,7 @@ const SDA2_90_F32_3F14: usize = SDA2_BASE - 0x3F14;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2a20` at `0x802B2A20` (36 bytes)
+/// - Symbol: `nw4r::lyt::AlphaCompare::__as( const nw4r::lyt::AlphaCompare& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2a20_FUN_802b2a20.c`
 /// - observed: four byte loads `param_2[0..3]` followed by the four stores
 ///   `param_1[0..3]`.
@@ -16799,16 +17181,17 @@ pub unsafe fn fn_802b2a20(this: usize, src: usize) {
     let b1 = platform::read_u8(src + 1);
     let b2 = platform::read_u8(src + 2);
     let b3 = platform::read_u8(src + 3);
-    platform::write_u8(this, b0);
-    platform::write_u8(this + 1, b1);
-    platform::write_u8(this + 2, b2);
-    platform::write_u8(this + 3, b3);
+    Nw4rLytAlphaCompare::at(this).set_unk_0(b0);
+    Nw4rLytAlphaCompare::at(this).set_unk_1(b1);
+    Nw4rLytAlphaCompare::at(this).set_unk_2(b2);
+    Nw4rLytAlphaCompare::at(this).set_unk_3(b3);
 }
 
 /// Returns the sum of two words.
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2a80` at `0x802B2A80` (8 bytes)
+/// - Symbol: `const nw4r::lyt::BlendMode* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::BlendMode>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2a80_FUN_802b2a80.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` the twelve identical one-instruction bodies in
@@ -16839,6 +17222,7 @@ pub unsafe fn fn_802b2a80(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2a90` at `0x802B2A90` (8 bytes)
+/// - Symbol: `const nw4r::lyt::AlphaCompare* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::AlphaCompare>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2a90_FUN_802b2a90.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -16866,6 +17250,7 @@ pub unsafe fn fn_802b2a90(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2aa0` at `0x802B2AA0` (8 bytes)
+/// - Symbol: `const nw4r::lyt::TevStage* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::TevStage>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2aa0_FUN_802b2aa0.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -16893,6 +17278,7 @@ pub unsafe fn fn_802b2aa0(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2ab0` at `0x802B2AB0` (8 bytes)
+/// - Symbol: `const nw4r::lyt::IndirectStage* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::IndirectStage>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2ab0_FUN_802b2ab0.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -16920,6 +17306,7 @@ pub unsafe fn fn_802b2ab0(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2ac0` at `0x802B2AC0` (8 bytes)
+/// - Symbol: `const nw4r::lyt::TevSwapMode* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::TevSwapMode>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2ac0_FUN_802b2ac0.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -16947,6 +17334,7 @@ pub unsafe fn fn_802b2ac0(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2ad0` at `0x802B2AD0` (8 bytes)
+/// - Symbol: `const nw4r::ut::Color* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::ut::Color>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2ad0_FUN_802b2ad0.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -16974,6 +17362,7 @@ pub unsafe fn fn_802b2ad0(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2ae0` at `0x802B2AE0` (8 bytes)
+/// - Symbol: `const nw4r::lyt::ChanCtrl* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::ChanCtrl>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2ae0_FUN_802b2ae0.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -17001,6 +17390,7 @@ pub unsafe fn fn_802b2ae0(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2af0` at `0x802B2AF0` (8 bytes)
+/// - Symbol: `const char* nw4r::lyt::detail::ConvertOffsToPtr<char>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2af0_FUN_802b2af0.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -17028,6 +17418,7 @@ pub unsafe fn fn_802b2af0(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2b00` at `0x802B2B00` (8 bytes)
+/// - Symbol: `const nw4r::lyt::res::Texture* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::res::Texture>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2b00_FUN_802b2b00.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -17055,6 +17446,7 @@ pub unsafe fn fn_802b2b00(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2b20` at `0x802B2B20` (8 bytes)
+/// - Symbol: `const nw4r::lyt::TexCoordGen* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::TexCoordGen>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2b20_FUN_802b2b20.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -17082,6 +17474,7 @@ pub unsafe fn fn_802b2b20(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2b30` at `0x802B2B30` (8 bytes)
+/// - Symbol: `const nw4r::lyt::TexSRT* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::TexSRT>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2b30_FUN_802b2b30.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -17109,6 +17502,7 @@ pub unsafe fn fn_802b2b30(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2b40` at `0x802B2B40` (8 bytes)
+/// - Symbol: `const nw4r::lyt::res::TexMap* nw4r::lyt::detail::ConvertOffsToPtr<nw4r::lyt::res::TexMap>( const void*, unsigned int )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2b40_FUN_802b2b40.c`
 /// - observed: `return param_1 + param_2;`
 /// - `// inferred:` sibling of [`fn_802b2a80`] for a different record type.
@@ -17136,6 +17530,7 @@ pub unsafe fn fn_802b2b40(base: u32, offset: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b49e0` at `0x802B49E0` (52 bytes)
+/// - Symbol: `nw4r::lyt::Material::AddAnimationLink( nw4r::lyt::AnimationLink* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b49e0_FUN_802b49e0.c`
 /// - observed: `local_8[0] = param_1 + 8; FUN_80229160(param_1 + 4,local_8,
 ///   param_2);`
@@ -17167,6 +17562,7 @@ pub unsafe fn fn_802b49e0(this: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4c60` at `0x802B4C60` (208 bytes)
+/// - Symbol: `nw4r::lyt::TexMap::ReplaceImage( TPLPalette*, unsigned long, const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b4c60_FUN_802b4c60.c`
 /// - observed: `if (*(uint *)(param_2 + 8) < 0x80000000) FUN_802281d0(param_2);
 ///   puVar3 = FUN_802282f0(param_2,param_3); puVar5 = *puVar3;
@@ -17205,23 +17601,23 @@ pub unsafe fn fn_802b4c60(this: usize, descriptor: usize, tag: u32) {
     }
     let pair = platform::call2(FN_802282F0, descriptor as u32, tag) as usize;
     let first = platform::read_u32(pair) as usize;
-    let old = platform::read_u32(this + 0x18);
-    platform::write_u32(this, platform::read_u32(first + 0x08));
+    let old = Nw4rLytTexMap::at(this).unk_18();
+    Nw4rLytTexMap::at(this).set_unk_0(platform::read_u32(first + 0x08));
     let half = platform::read_u16(first);
-    platform::write_u16(this + 0x08, platform::read_u16(first + 0x02));
-    platform::write_u16(this + 0x0A, half);
+    Nw4rLytTexMap::at(this).set_unk_8(platform::read_u16(first + 0x02));
+    Nw4rLytTexMap::at(this).set_unk_a(half);
     let shifted = platform::read_u32(first + 0x04) << 28;
-    platform::write_u32(this + 0x18, shifted | (old & 0x0FFF_FFFF));
+    Nw4rLytTexMap::at(this).set_unk_18(shifted | (old & 0x0FFF_FFFF));
     let second = platform::read_u32(pair + 0x04) as usize;
     if second == 0 {
-        platform::write_u32(this + 0x04, 0);
-        platform::write_u32(this + 0x18, shifted | (old & 0x0FFF_9FFF));
-        platform::write_u16(this + 0x16, 0);
+        Nw4rLytTexMap::at(this).set_unk_4(0);
+        Nw4rLytTexMap::at(this).set_unk_18(shifted | (old & 0x0FFF_9FFF));
+        Nw4rLytTexMap::at(this).set_unk_16(0);
     } else {
-        platform::write_u32(this + 0x04, platform::read_u32(second + 0x08));
+        Nw4rLytTexMap::at(this).set_unk_4(platform::read_u32(second + 0x08));
         let low = (platform::read_u32(second + 0x04) & 3) << 13;
-        platform::write_u32(this + 0x18, low | shifted | (old & 0x0FFF_9FFF));
-        platform::write_u16(this + 0x16, platform::read_u16(second));
+        Nw4rLytTexMap::at(this).set_unk_18(low | shifted | (old & 0x0FFF_9FFF));
+        Nw4rLytTexMap::at(this).set_unk_16(platform::read_u16(second));
     }
 }
 
@@ -17229,6 +17625,7 @@ pub unsafe fn fn_802b4c60(this: usize, descriptor: usize, tag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6b90` at `0x802B6B90` (228 bytes)
+/// - Symbol: `nw4r::lyt::detail::SetVertexFormat( bool, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6b90_FUN_802b6b90.c`
 /// - observed: `FUN_801c4070(); FUN_801c37c0(9,1); if (param_1 != 0)
 ///   FUN_801c37c0(0xb,1); for (iVar1 = 0; iVar1 < param_2; iVar1 = iVar1 + 1)
@@ -17279,6 +17676,7 @@ pub unsafe fn fn_802b6b90(optional: i32, count: i32) {
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_801d4a90` at `0x802B9700` (4 bytes)
+/// - Symbol: `EGG::ExpHeap::getSizeForMBlock( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b9700_thunk_FUN_801d4a90.c`
 /// - observed: `return *(undefined4 *)(param_1 + -0xc);`
 /// - `// inferred:` the four-byte entry is a tail jump to `0x801D4A90`, whose
@@ -17307,6 +17705,7 @@ pub unsafe fn fn_802b9700(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bac70` at `0x802BAC70` (128 bytes)
+/// - Symbol: `EGG::Display::__ct( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802bac70_FUN_802bac70.c`
 /// - observed: `*(undefined **)(param_1 + 4) = &DAT_8034feb8; param_1[8] =
 ///   param_2; param_1[9] = 0; +0xc = 0; +0x10 = 0; +0x14 = 0x808080ff;
@@ -17334,15 +17733,15 @@ pub unsafe fn fn_802b9700(this: usize) -> u32 {
 /// medium - every store is literal; the callee roles and the colour meanings
 /// are inferred.
 pub unsafe fn fn_802bac70(this: usize, mode: u8) -> usize {
-    platform::write_u32(this + 0x04, VTABLE_8034FEB8 as u32);
-    platform::write_u8(this + 0x08, mode);
-    platform::write_u8(this + 0x09, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0x8080_80FF);
-    platform::write_u32(this + 0x18, 0x00FF_FFFF);
-    platform::write_u32(this + 0x1C, 0);
-    platform::write_u8(this, 3);
+    EGGDisplay::at(this).set_unk_4(VTABLE_8034FEB8 as u32);
+    EGGDisplay::at(this).set_unk_8(mode);
+    EGGDisplay::at(this).set_unk_9(0);
+    EGGDisplay::at(this).set_unk_c(0);
+    EGGDisplay::at(this).set_unk_10(0);
+    EGGDisplay::at(this).set_unk_14(0x8080_80FF);
+    EGGDisplay::at(this).set_unk_18(0x00FF_FFFF);
+    EGGDisplay::at(this).set_unk_1c(0);
+    EGGDisplay::at(this).set_unk_0(3);
     platform::call0(FN_802331A0);
     platform::call1(FN_801BC3E0, FN_802BAC30 as u32);
     this
@@ -17352,6 +17751,7 @@ pub unsafe fn fn_802bac70(this: usize, mode: u8) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bbdd0` at `0x802BBDD0` (84 bytes)
+/// - Symbol: `EGG::Video::initialize( _GXRenderModeObj*, const EGG::Video::RenderModeObjSet* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bbdd0_FUN_802bbdd0.c`
 /// - observed: `FUN_801bc7a0(); FUN_802bbe30(param_1,param_2,param_3);`
 /// - `// inferred:` the wrapper supplies whatever render state `0x801BC7A0`
@@ -17383,6 +17783,7 @@ pub unsafe fn fn_802bbdd0(this: u32, a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc270` at `0x802BC270` (224 bytes)
+/// - Symbol: `EGG::XfbManager::attach( EGG::Xfb* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc270_FUN_802bc270.c`
 /// - observed: `uVar1 = FUN_801b1140(); ... if ((param_2 != 0) &&
 ///   (iVar2 = FUN_802bc230(param_1,param_2), iVar2 == 0)) { +8 = 0;
@@ -17443,6 +17844,7 @@ pub unsafe fn fn_802bc270(list: usize, node: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc350` at `0x802BC350` (232 bytes)
+/// - Symbol: `EGG::XfbManager::copyEFB( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc350_FUN_802bc350.c`
 /// - observed: `if ((*(char *)(param_1 + 3) == '\x01') && (param_1[1] == 0))
 ///   param_1[1] = *param_1; if (param_1[1] != 0) { if (param_2 != 0) {
@@ -17511,6 +17913,7 @@ pub unsafe fn fn_802bc350(list: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc440` at `0x802BC440` (288 bytes)
+/// - Symbol: `EGG::XfbManager::setNextFrameBuffer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc440_FUN_802bc440.c`
 /// - observed: `if (param_1[2] == 0) { if ((*(char *)(param_1 + 3) == '\x01')
 ///   && (*param_1 != 0)) { *(undefined4 *)(*param_1 + 8) = 0;
@@ -17584,6 +17987,7 @@ pub unsafe fn fn_802bc440(list: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc560` at `0x802BC560` (104 bytes)
+/// - Symbol: `EGG::GraphicsFifo::create( unsigned long, EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc560_FUN_802bc560.c`
 /// - observed: `if (param_2 == 0) param_2 = *(int *)(unaff_r13 + -0x4870);
 ///   iVar1 = FUN_802b9240(0x10,param_2,4); uVar2 = 0; if (iVar1 != 0)
@@ -17627,6 +18031,7 @@ pub unsafe fn fn_802bc560(size: u32, heap: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc6f0` at `0x802BC6F0` (172 bytes)
+/// - Symbol: `EGG::CoreStatus::getFSStickButton( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bc6f0_FUN_802bc6f0.c`
 /// - observed: `fVar1 = *(float *)(param_1 + 0x60); uVar2 = 0;
 ///   if ((fVar1 <= *(float *)(unaff_r2 + -0x3f20)) ||
@@ -17659,7 +18064,7 @@ pub unsafe fn fn_802bc6f0(this: usize) -> u32 {
     let middle = platform::read_f32(SDA2_90_F32_3F18);
     let high = platform::read_f32(SDA2_90_F32_3F14);
     let mut flags = 0u32;
-    let first = platform::read_f32(this + 0x60);
+    let first = EGGCoreStatus::at(this).unk_60();
     if first <= lower || upper <= first {
         if middle < first {
             if high <= first {
@@ -17669,7 +18074,7 @@ pub unsafe fn fn_802bc6f0(this: usize) -> u32 {
             flags = 0x40000;
         }
     }
-    let second = platform::read_f32(this + 0x64);
+    let second = EGGCoreStatus::at(this).unk_64();
     if second <= lower || upper <= second {
         if middle < second {
             if high <= second {
@@ -17686,6 +18091,7 @@ pub unsafe fn fn_802bc6f0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd1e0` at `0x802BD1E0` (104 bytes)
+/// - Symbol: `EGG::CoreController::endFrame( void )`
 /// - Extent: `stwu` prologue at `0x802BD1E0` to the final `blr` at
 ///   `0x802BD244`, 104 bytes - matches `functions.tsv`.
 /// - Evidence: `work/ghidra/main-gb/export/802bd1e0_FUN_802bd1e0.c`
@@ -17711,9 +18117,9 @@ pub unsafe fn fn_802bc6f0(this: usize) -> u32 {
 /// # Confidence
 /// high - both copies and the direct call to [`fn_802bc8c0`] are literal.
 pub unsafe fn fn_802bd1e0(this: usize) {
-    platform::write_u32(this + 0xB20, platform::read_u32(this + 0x24));
-    platform::write_u32(this + 0xB24, platform::read_u32(this + 0x28));
-    platform::write_u32(this + 0xB28, platform::read_u32(this + 0x2C));
+    platform::write_u32(this + 0xB20, EGGCoreController::at(this).unk_24().to_bits());
+    platform::write_u32(this + 0xB24, EGGCoreController::at(this).unk_28().to_bits());
+    platform::write_u32(this + 0xB28, EGGCoreController::at(this).unk_2c().to_bits());
     let mut pair = crate::platform::GuestLocal::new( [0u32; 2]);
     fn_802bc8c0(pair.as_mut_ptr() as usize, this);
     platform::write_u32(this + 0xB2C, pair[0]);
@@ -17724,6 +18130,7 @@ pub unsafe fn fn_802bd1e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd360` at `0x802BD360` (16 bytes)
+/// - Symbol: `EGG::CoreControllerMgr::deleteInstance( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd360_FUN_802bd360.c`
 /// - observed: `*(undefined4 *)(unaff_r13 + -0x4810) = 0;
 ///   *(undefined4 *)(unaff_r13 + -0x480c) = 0;`
@@ -17751,6 +18158,7 @@ pub unsafe fn fn_802bd360() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd3f0` at `0x802BD3F0` (4 bytes)
+/// - Symbol: `EGG::TBuffer<EGG::CoreController*>::errRangeOver( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802bd3f0_FUN_802bd3f0.c`
 /// - observed: `void FUN_802bd3f0(void) { return; }`
 ///
@@ -17774,6 +18182,7 @@ pub unsafe fn fn_802bd3f0() {}
 ///
 /// # Original
 /// - Ghidra: `FUN_802be540` at `0x802BE540` (64 bytes)
+/// - Symbol: `EGG::Matrix34f::makeIdentity( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be540_FUN_802be540.c`
 /// - observed: `uVar1 = *(undefined4 *)(unaff_r2 + -0x3ef0);
 ///   uVar2 = *(undefined4 *)(unaff_r2 + -0x3eec); *param_1 = uVar1;
@@ -17805,9 +18214,9 @@ pub unsafe fn fn_802be540(this: usize) {
         platform::write_u32(this + index * 4, fill);
         index += 1;
     }
-    platform::write_u32(this + 0x14, diagonal);
-    platform::write_u32(this + 0x28, diagonal);
-    platform::write_u32(this, diagonal);
+    EGGMatrix34f::at(this).set_unk_14(diagonal);
+    EGGMatrix34f::at(this).set_unk_28(diagonal);
+    EGGMatrix34f::at(this).set_unk_0(diagonal);
 }
 
 // ===========================================================================
@@ -17933,6 +18342,7 @@ const G_80265100_READY: usize = SDA_BASE - 0x4990;
 ///
 /// # Original
 /// - Ghidra: `FUN_80260950` at `0x80260950` (296 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::Init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80260950_FUN_80260950.c`
 /// - observed: `if (+0x18 != 0) return; memset(&DAT_803fc500,0,0x100);
 ///   FUN_801ac470(&DAT_803fc500,0x100); +0x04 = &DAT_803fc500;
@@ -17963,12 +18373,12 @@ const G_80265100_READY: usize = SDA_BASE - 0x4990;
 /// medium - every store and call is literal; the channel semantics, the
 /// callback identity and the unconditional restore are inferred.
 pub unsafe fn fn_80260950(this: usize) {
-    if platform::read_u8(this + 0x18) != 0 {
+    if Nw4rSndDetailAxManager::at(this).unk_18() != 0 {
         return;
     }
     platform::call3(FN_800046B4, G_80260950_STATE as u32, 0, 0x100);
     platform::call2(FN_801AC470, G_80260950_STATE as u32, 0x100);
-    platform::write_u32(this + 0x04, G_80260950_STATE as u32);
+    Nw4rSndDetailAxManager::at(this).set_unk_4(G_80260950_STATE as u32);
     let mask = call0_u32(IRQ_DISABLE);
     platform::call2(FN_801A0DF0, (this + 0xD8) as u32, (this + 0xE4) as u32);
     platform::call2(FN_801A0E10, (this + 0xDC) as u32, (this + 0xE8) as u32);
@@ -17978,14 +18388,14 @@ pub unsafe fn fn_80260950(this: usize) {
     platform::call2(FN_801A0D80, 0, 0);
     // 0x80261190 - the periodic frame callback; its own body is not translated.
     let timer = platform::call1(FN_801A1FD0, 0x8026_1190);
-    platform::write_u32(this + 0x14, timer);
+    Nw4rSndDetailAxManager::at(this).set_unk_14(timer);
     platform::call3(FN_800046B4, G_80260950_CONTROL as u32, 0, 0x200);
     platform::write_u32(G_80260950_CONTROL + 0x08, (SDA_BASE - 0x49A4) as u32);
     platform::write_u32(G_80260950_CONTROL + 0x0C, (SDA_BASE - 0x49A0) as u32);
     platform::write_u32(G_80260950_CONTROL + 0x10, (SDA_BASE - 0x499C) as u32);
     platform::write_u32(G_80260950_CONTROL + 0x14, (SDA_BASE - 0x4998) as u32);
     platform::write_u32(G_80260950_CONTROL + 0x04, (SDA_BASE - 0x49A8) as u32);
-    platform::write_u8(this + 0x18, 1);
+    Nw4rSndDetailAxManager::at(this).set_unk_18(1);
     platform::call1(IRQ_RESTORE, mask);
 }
 
@@ -17993,6 +18403,7 @@ pub unsafe fn fn_80260950(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261640` at `0x80261640` (244 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::ShutdownEffect( nw4r::snd::AuxBus )`
 /// - Evidence: `work/ghidra/main-gb/export/80261640_FUN_80261640.c`
 /// - observed: `mask = disable; base = this + slot*0xc;
 ///   if (base[0xb4] == 0) restore; else { for (node = base[0xb8];
@@ -18041,13 +18452,13 @@ pub unsafe fn fn_80261640(this: usize, slot: u32) {
     platform::call1(FN_80229110, (base + 0xB4) as u32);
     if slot == 0 {
         platform::call2(FN_801A0CA0, 0, 0);
-        platform::write_u32(this + 0xF4, 0);
+        Nw4rSndDetailAxManager::at(this).set_unk_f4(0);
     } else if slot == 1 {
         platform::call2(FN_801A0D10, 0, 0);
-        platform::write_u32(this + 0xF8, 0);
+        Nw4rSndDetailAxManager::at(this).set_unk_f8(0);
     } else if slot == 2 {
         platform::call2(FN_801A0D80, 0, 0);
-        platform::write_u32(this + 0xFC, 0);
+        Nw4rSndDetailAxManager::at(this).set_unk_fc(0);
     }
     platform::call1(IRQ_RESTORE, mask);
 }
@@ -18056,6 +18467,7 @@ pub unsafe fn fn_80261640(this: usize, slot: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261e70` at `0x80261E70` (320 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::IsPlayFinished( void ) const`
 /// - Extent: `stwu` prologue at `0x80261E70` to the final `blr` at
 ///   `0x80261FAC`, 320 bytes - matches `functions.tsv`.
 /// - Evidence: `work/ghidra/main-gb/export/80261e70_FUN_80261e70.c`
@@ -18085,11 +18497,11 @@ pub unsafe fn fn_80261640(this: usize, slot: u32) {
 /// units and the `0x80000000` bias are inferred from the sibling helpers.
 pub unsafe fn fn_80261e70(this: usize) -> u32 {
     let mask = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this + 0x10) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_10() == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return 0;
     }
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     let position = if child == 0 {
         0
     } else {
@@ -18098,7 +18510,7 @@ pub unsafe fn fn_80261e70(this: usize) -> u32 {
     };
     let manager = platform::in_frame(0x8026_0860, || fn_80260860());
     let raw = fn_80260ec0(manager);
-    let mode = platform::read_u32(this + 0x14);
+    let mode = Nw4rSndDetailAxVoice::at(this).unk_14();
     let unit = if raw != 0 {
         raw.wrapping_add(0x8000_0000)
     } else {
@@ -18132,6 +18544,7 @@ pub unsafe fn fn_80261e70(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80262540` at `0x80262540` (424 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::GetCurrentPlayingSample( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80262540_FUN_80262540.c`
 /// - observed: `mask = disable; if (this[0] == 0 || this[4] == 0) { restore;
 ///   return 0; } hit = FUN_80261e70(this); pos = hit ? (child[0x9e]<<16 |
@@ -18159,13 +18572,13 @@ pub unsafe fn fn_80261e70(this: usize) -> u32 {
 /// meaning of the `mode == 3` ladder is inferred.
 pub unsafe fn fn_80262540(this: usize) -> i32 {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
-    if child == 0 || platform::read_u32(this + 0x10) == 0 {
+    let child = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
+    if child == 0 || Nw4rSndDetailAxVoice::at(this).unk_10() == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return 0;
     }
     let hit = platform::in_frame(0x8026_1E70, || fn_80261e70(this)) != 0;
-    let current = platform::read_u32(this) as usize;
+    let current = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     let position = if hit {
         if current == 0 {
             0
@@ -18179,13 +18592,13 @@ pub unsafe fn fn_80262540(this: usize) -> i32 {
         (platform::read_u16(current + 0xA2) as u32) * 0x10000
             + platform::read_u16(current + 0xA4) as u32
     };
-    let unit = platform::read_u32(this + 0x10);
+    let unit = Nw4rSndDetailAxVoice::at(this).unk_10();
     let unit = if unit != 0 {
         unit.wrapping_add(0x8000_0000)
     } else {
         unit
     };
-    let mode = platform::read_u32(this + 0x14);
+    let mode = Nw4rSndDetailAxVoice::at(this).unk_14();
     let mut result = 0i32;
     if mode == 3 {
         let d = position.wrapping_sub(unit.wrapping_mul(2));
@@ -18206,6 +18619,7 @@ pub unsafe fn fn_80262540(this: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802628a0` at `0x802628A0` (336 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::ResetDelta( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802628a0_FUN_802628a0.c`
 /// - observed: `mask = disable; if (*this == 0) { restore; return; }
 ///   mask2 = disable; if (*this == 0) restore; else { +0x08 += child[0x94]*0x60;
@@ -18234,19 +18648,19 @@ pub unsafe fn fn_80262540(this: usize) -> i32 {
 /// snapshot's meaning is inferred.
 pub unsafe fn fn_802628a0(this: usize) {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if child == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
     }
     let mask2 = call0_u32(IRQ_DISABLE);
-    let child2 = platform::read_u32(this) as usize;
+    let child2 = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if child2 == 0 {
         platform::call1(IRQ_RESTORE, mask2);
     } else {
         let step = (platform::read_u16(child2 + 0x94) as i16).wrapping_mul(0x60) as u16;
-        let cursor = platform::read_u16(this + 0x08).wrapping_add(step);
-        platform::write_u16(this + 0x08, cursor);
+        let cursor = Nw4rSndDetailAxVoice::at(this).unk_8().wrapping_add(step);
+        Nw4rSndDetailAxVoice::at(this).set_unk_8(cursor);
         platform::write_u16(child2 + 0x92, cursor);
         platform::write_u16(child2 + 0x94, 0);
         platform::write_u32(child2 + 0x1C, platform::read_u32(child2 + 0x1C) | 0x100);
@@ -18271,6 +18685,7 @@ pub unsafe fn fn_802628a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80262e90` at `0x80262E90` (328 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetAdpcm( const nw4r::snd::AdpcmParam* )`
 /// - Evidence: `work/ghidra/main-gb/export/80262e90_FUN_80262e90.c`
 /// - observed: `mask = disable; if (*this == 0) { restore; return; }
 ///   mode = this[5]; mode==3 ? memcpy(block, src, 0x20); block[0x20..0x26] =
@@ -18299,12 +18714,12 @@ pub unsafe fn fn_802628a0(this: usize) {
 /// uninitialised.
 pub unsafe fn fn_80262e90(this: usize, source: usize) {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if child == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
     }
-    let mode = platform::read_u32(this + 0x14);
+    let mode = Nw4rSndDetailAxVoice::at(this).unk_14();
     // unknown: the original leaves this block uninitialised for modes outside
     // 1..3; zeroing keeps the reconstruction deterministic.
     let mut block = crate::platform::GuestLocal::new( [0u8; 0x28]);
@@ -18329,12 +18744,12 @@ pub unsafe fn fn_80262e90(this: usize, source: usize) {
         platform::write_u16(base + 0x26, 0);
     }
     let mask2 = call0_u32(IRQ_DISABLE);
-    let child2 = platform::read_u32(this) as usize;
+    let child2 = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if child2 == 0 {
         platform::call1(IRQ_RESTORE, mask2);
     } else {
         platform::call3(FN_80004364, (child2 + 0xA6) as u32, base as u32, 0x28);
-        platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x8000);
+        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x8000);
         platform::call1(IRQ_RESTORE, mask2);
     }
     platform::call1(IRQ_RESTORE, mask);
@@ -18344,6 +18759,7 @@ pub unsafe fn fn_80262e90(this: usize, source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80263b90` at `0x80263B90` (400 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetLpf( unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/80263b90_FUN_80263b90.c`
 /// - observed: `mask = disable; if (*this == 0) { restore; return; }
 ///   if (value < 16000) { if (child[0xe2] == 1) { FUN_801a3290(value,&a,&b);
@@ -18373,7 +18789,7 @@ pub unsafe fn fn_80262e90(this: usize, source: usize) {
 /// cutoff's unit are inferred.
 pub unsafe fn fn_80263b90(this: usize, value: u32) {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if child == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
@@ -18389,13 +18805,13 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
                 second.as_mut_ptr() as u32,
             );
             let mask2 = call0_u32(IRQ_DISABLE);
-            let child2 = platform::read_u32(this) as usize;
+            let child2 = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
             if child2 == 0 {
                 platform::call1(IRQ_RESTORE, mask2);
             } else {
                 platform::write_u16(child2 + 0xE6, first[0]);
                 platform::write_u16(child2 + 0xE8, second[0]);
-                platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x100000);
+                Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x100000);
                 platform::call1(IRQ_RESTORE, mask2);
             }
         } else {
@@ -18409,7 +18825,7 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
                 block.as_mut_ptr().add(3) as u32,
             );
             let mask2 = call0_u32(IRQ_DISABLE);
-            let child2 = platform::read_u32(this) as usize;
+            let child2 = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
             if child2 == 0 {
                 platform::call1(IRQ_RESTORE, mask2);
             } else {
@@ -18419,7 +18835,7 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
                     block.as_ptr() as u32,
                     8,
                 );
-                platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x80000);
+                Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x80000);
                 platform::call1(IRQ_RESTORE, mask2);
             }
         }
@@ -18429,7 +18845,7 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
         block[0] = 0;
         block[1] = 0;
         let mask2 = call0_u32(IRQ_DISABLE);
-        let child2 = platform::read_u32(this) as usize;
+        let child2 = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
         if child2 == 0 {
             platform::call1(IRQ_RESTORE, mask2);
         } else {
@@ -18439,7 +18855,7 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
                 block.as_ptr() as u32,
                 8,
             );
-            platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x80000);
+            Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x80000);
             platform::call1(IRQ_RESTORE, mask2);
         }
     }
@@ -18450,6 +18866,7 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264400` at `0x80264400` (632 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceParamBlock::SetVoiceMix( const _AXPBMIX&, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/80264400_FUN_80264400.c`
 /// - observed: `mask = disable; if (*this == 0) { restore; return; }
 ///   for i in 0..24 { child[0x3c + i*2] = values[i]; flags = i == 0 ?
@@ -18479,7 +18896,7 @@ pub unsafe fn fn_80263b90(this: usize, value: u32) {
 /// entry's `5` assignment is transcribed as the export prints it.
 pub unsafe fn fn_80264400(this: usize, values: usize, publish: i32) {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoiceParamBlock::at(this).unk_0() as usize;
     if child == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
@@ -18510,7 +18927,7 @@ pub unsafe fn fn_80264400(this: usize, values: usize, publish: i32) {
     }
     platform::write_u32(child + 0x34, flags);
     if publish == 0 {
-        platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x12);
+        Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(Nw4rSndDetailAxVoiceParamBlock::at(this).unk_4() | 0x12);
     } else {
         platform::write_u32(child + 0x1C, platform::read_u32(child + 0x1C) | 0x12);
     }
@@ -18521,6 +18938,7 @@ pub unsafe fn fn_80264400(this: usize, values: usize, publish: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264760` at `0x80264760` (492 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceParamBlock::SetVoiceRmtMix( const _AXPBRMTMIX& )`
 /// - Evidence: `work/ghidra/main-gb/export/80264760_FUN_80264760.c`
 /// - observed: `mask = disable; if (*this == 0) { restore; return; }
 ///   flags = 0; for i in 0..16 { child[0x102 + i*2] = values[i];
@@ -18546,7 +18964,7 @@ pub unsafe fn fn_80264400(this: usize, values: usize, publish: i32) {
 /// high - the stride, the `1 << index` packing and both stores are literal.
 pub unsafe fn fn_80264760(this: usize, values: usize) {
     let mask = call0_u32(IRQ_DISABLE);
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailAxVoiceParamBlock::at(this).unk_0() as usize;
     if child == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
@@ -18562,7 +18980,7 @@ pub unsafe fn fn_80264760(this: usize, values: usize) {
         index += 1;
     }
     platform::write_u16(child + 0x100, flags as u16);
-    platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x300_0000);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(Nw4rSndDetailAxVoiceParamBlock::at(this).unk_4() | 0x300_0000);
     platform::call1(IRQ_RESTORE, mask);
 }
 
@@ -18570,6 +18988,7 @@ pub unsafe fn fn_80264760(this: usize, values: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265100` at `0x80265100` (360 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::FreeAllReservedAxVoice( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80265100_FUN_80265100.c`
 /// - Removed: the modelled `_savegpr_22` prologue call (`0x802DCD60`); the
 ///   incoming `r3` is the manager pointer already passed by the caller.
@@ -18654,6 +19073,7 @@ pub unsafe fn fn_80265100(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265780` at `0x80265780` (268 bytes)
+/// - Symbol: `nw4r::snd::detail::BankFileReader::GetInstParam( int, int, int ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80265780_FUN_80265780.c`
 /// - observed: `if (*this == 0) return 0; if (index < 0 || table[2] <= index)
 ///   return 0; entry = table + index*8; node = entry + 0xc; kind = entry[0xd];
@@ -18684,10 +19104,10 @@ pub unsafe fn fn_80265100(manager: usize) {
 /// medium - every branch and offset is literal; the dropped call arguments and
 /// the descriptor meaning are inferred.
 pub unsafe fn fn_80265780(this: usize, index: i32, first: u32, second: u32) -> u32 {
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailBankFileReader::at(this).unk_0() == 0 {
         return 0;
     }
-    let table = platform::read_u32(this + 0x04) as usize;
+    let table = Nw4rSndDetailBankFileReader::at(this).unk_4() as usize;
     if index < 0 || platform::read_i32(table + 0x08) <= index {
         return 0;
     }
@@ -18728,6 +19148,7 @@ pub unsafe fn fn_80265780(this: usize, index: i32, first: u32, second: u32) -> u
 ///
 /// # Original
 /// - Ghidra: `FUN_80265890` at `0x80265890` (416 bytes)
+/// - Symbol: `nw4r::snd::detail::BankFileReader::ReadInstInfo( nw4r::snd::detail::InstInfo*, int, int, int ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80265890_FUN_80265890.c`
 /// - observed: `node = FUN_80265780(this,third,fourth,fifth); if (node == 0)
 ///   return 0; kind = node[9]; kind==0 ? (node[0] < 0 ? return 0 :
@@ -18791,7 +19212,7 @@ pub unsafe fn fn_80265890(this: usize, out: usize, a: u32, b: u32, c: u32) -> u3
     platform::write_u8(out + 0x0C, platform::read_u8(node + 7));
     platform::write_u8(out + 0x15, platform::read_u8(node + 0x0C));
     platform::write_u8(out + 0x16, platform::read_u8(node + 0x0E));
-    let child = platform::read_u32(this) as usize;
+    let child = Nw4rSndDetailBankFileReader::at(this).unk_0() as usize;
     if platform::read_u16(child + 6) < 0x101 {
         platform::write_u8(out + 0x17, 0x7F);
         platform::write_u32(out + 0x18, platform::read_u32(SDA2_BASE - 0x4848));
@@ -18815,6 +19236,7 @@ pub unsafe fn fn_80265890(this: usize, out: usize, a: u32, b: u32, c: u32) -> u3
 ///
 /// # Original
 /// - Ghidra: `FUN_80265a30` at `0x80265A30` (284 bytes)
+/// - Symbol: `nw4r::snd::detail::BankFileReader::GetReferenceToSubRegion( const nw4r::snd::detail::Util::DataRef<void, nw4r::snd::detail::BankFile::InstParam, nw4r::snd::detail::BankFile::RangeTable, nw4r::snd::detail::BankFile::IndexTable>*, int ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80265a30_FUN_80265a30.c`
 /// - observed: `kind = node[1]; if (kind == 1) return node;
 ///   if (kind == 2) { table = FUN_80283a60(node[0], node[4], this[1] + 8);
@@ -18853,7 +19275,7 @@ pub unsafe fn fn_80265a30(this: usize, node: usize, selector: u32) -> usize {
             FN_80283A60,
             platform::read_u8(node) as u32,
             platform::read_u32(node + 4),
-            (platform::read_u32(this + 4) + 8) as u32,
+            (Nw4rSndDetailBankFileReader::at(this).unk_4() + 8) as u32,
         ) as usize;
         if table == 0 {
             return 0;
@@ -18876,7 +19298,7 @@ pub unsafe fn fn_80265a30(this: usize, node: usize, selector: u32) -> usize {
             FN_80283A60,
             platform::read_u8(node) as u32,
             platform::read_u32(node + 4),
-            (platform::read_u32(this + 4) + 8) as u32,
+            (Nw4rSndDetailBankFileReader::at(this).unk_4() + 8) as u32,
         ) as usize;
         if table == 0 {
             return 0;
@@ -18895,6 +19317,7 @@ pub unsafe fn fn_80265a30(this: usize, node: usize, selector: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265ff0` at `0x80265FF0` (224 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::__ct( int, int )`
 /// - Evidence: `work/ghidra/main-gb/export/80265ff0_FUN_80265ff0.c`
 /// - observed: `u1 = r2-0x4834; u2 = r2-0x4838; *this = &DAT_8034e9e0;
 ///   this[1..6] = 0; this[0xc..0xd] = u2; this[0xe..0x12] = u1; this[0x13] = 0;
@@ -18923,60 +19346,61 @@ pub unsafe fn fn_80265a30(this: usize, node: usize, selector: u32) -> usize {
 pub unsafe fn fn_80265ff0(this: usize, kind: u8, value: u32) {
     let upper = platform::read_u32(SDA2_BASE - 0x4834);
     let lower = platform::read_u32(SDA2_BASE - 0x4838);
-    platform::write_u32(this, VTABLE_8034E9E0 as u32);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x30, lower);
-    platform::write_u32(this + 0x34, lower);
-    platform::write_u32(this + 0x38, upper);
-    platform::write_u32(this + 0x3C, upper);
-    platform::write_u32(this + 0x40, upper);
-    platform::write_u32(this + 0x44, upper);
-    platform::write_u32(this + 0x48, upper);
-    platform::write_u32(this + 0x4C, 0);
-    platform::write_u32(this + 0x54, 0);
-    platform::write_u32(this + 0x58, lower);
-    platform::write_u32(this + 0x5C, lower);
-    platform::write_u32(this + 0x60, upper);
-    platform::write_u32(this + 0x64, upper);
-    platform::write_u32(this + 0x68, upper);
-    platform::write_u32(this + 0x6C, 0);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0x74, upper);
-    platform::write_u32(this + 0x78, upper);
-    platform::write_u32(this + 0x7C, 0);
-    platform::write_u32(this + 0x80, 0);
-    platform::write_u32(this + 0x9C, 0xFFFF_FFFF);
-    platform::write_u32(this + 0xA0, upper);
-    platform::write_u32(this + 0xA4, upper);
-    platform::write_u32(this + 0xA8, 0);
-    platform::write_u32(this + 0xAC, 0);
-    platform::write_u32(this + 0xF0, 0);
-    platform::write_u32(this + 0xF4, 0);
-    platform::write_u32(this + 0xF8, 0);
-    platform::write_u32(this + 0xFC, 0);
-    platform::write_u32(this + 0x100, 0);
-    platform::write_u32(this + 0x104, 0);
-    platform::write_u32(this + 0x108, 0);
-    platform::write_u32(this + 0x10C, 0);
-    platform::write_u32(this + 0x1C, 0);
-    platform::write_u32(this + 0x20, 0);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x2C, 0);
-    platform::write_u8(this + 0x99, 1);
-    platform::write_u8(this + 0x98, kind);
-    platform::write_u32(this + 0x50, value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_0(VTABLE_8034E9E0 as u32);
+    Nw4rSndDetailBasicSound::at(this).set_unk_4(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_8(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_10(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_14(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_18(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_30(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_34(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_38(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_3c(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_40(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_44(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_48(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_4c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_54(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_58(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_5c(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_60(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_64(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_68(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_6c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_70(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_74(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_78(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_7c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_80(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_9c(0xFFFF_FFFF);
+    Nw4rSndDetailBasicSound::at(this).set_unk_a0(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_a4(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_a8(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_ac(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_f0(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_f4(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_f8(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_fc(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_100(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_104(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_108(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_10c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_1c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_20(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_24(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_28(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_2c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_99(1);
+    Nw4rSndDetailBasicSound::at(this).set_unk_98(kind);
+    Nw4rSndDetailBasicSound::at(this).set_unk_50(value);
 }
 
 /// Resets the member record's counter and range fields.
 ///
 /// # Original
 /// - Ghidra: `FUN_802660d0` at `0x802660D0` (340 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::InitParam( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802660d0_FUN_802660d0.c`
 /// - observed: `u1 = r2-0x4834; u2 = r2-0x4838; +0x88 = 0;
 ///   +0x8c = 0; +0x84..+0x87 = 0; +0x90 = 0; +0x94 = 0; +0x64 = u1;
@@ -19005,67 +19429,68 @@ pub unsafe fn fn_80265ff0(this: usize, kind: u8, value: u32) {
 pub unsafe fn fn_802660d0(this: usize) {
     let upper = platform::read_u32(SDA2_BASE - 0x4834);
     let lower = platform::read_u32(SDA2_BASE - 0x4838);
-    platform::write_u32(this + 0x88, 0);
-    platform::write_u8(this + 0x8C, 0);
-    platform::write_u8(this + 0x84, 0);
-    platform::write_u8(this + 0x85, 0);
-    platform::write_u8(this + 0x86, 0);
-    platform::write_u8(this + 0x87, 0);
-    platform::write_u32(this + 0x90, 0);
-    platform::write_u32(this + 0x94, 0);
-    platform::write_u32(this + 0x64, upper);
-    platform::write_u32(this + 0x68, upper);
-    platform::write_u32(this + 0x6C, 0);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0x74, lower);
-    platform::write_u32(this + 0x78, lower);
-    platform::write_u32(this + 0x7C, 0);
-    platform::write_u32(this + 0x80, 0);
-    platform::write_u32(this + 0x64, upper);
-    platform::write_u32(this + 0x68, lower);
-    platform::write_u32(this + 0x6C, 1);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0xB0, lower);
-    platform::write_u32(this + 0xBC, lower);
-    platform::write_u32(this + 0xB4, upper);
-    platform::write_u32(this + 0xB8, upper);
-    platform::write_u32(this + 0xA0, lower);
-    platform::write_u32(this + 0xA4, lower);
-    platform::write_u32(this + 0xA8, 0);
-    platform::write_u32(this + 0xAC, 0);
-    platform::write_u32(this + 0xC0, upper);
-    platform::write_u8(this + 0x9A, 0);
-    platform::write_u32(this + 0xC4, upper);
+    Nw4rSndDetailBasicSound::at(this).set_unk_88(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_8c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_84(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_85(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_86(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_87(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_90(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_94(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_64(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_68(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_6c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_70(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_74(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_78(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_7c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_80(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_64(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_68(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_6c(1);
+    Nw4rSndDetailBasicSound::at(this).set_unk_70(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_b0(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_bc(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_b4(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_b8(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_a0(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_a4(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_a8(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_ac(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_c0(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_9a(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_c4(f32::from_bits(upper));
     let mut scaled = 1u32;
-    let owner = platform::read_u32(this + 0x10) as usize;
+    let owner = Nw4rSndDetailBasicSound::at(this).unk_10() as usize;
     if owner != 0 {
         scaled = platform::read_u32(owner + 0x34);
     }
-    platform::write_u32(this + 0xC8, scaled);
-    platform::write_u32(this + 0xCC, lower);
-    platform::write_u32(this + 0xD0, upper);
-    platform::write_u32(this + 0xD4, upper);
-    platform::write_u32(this + 0xD8, upper);
-    platform::write_u32(this + 0xDC, upper);
-    platform::write_u32(this + 0xE0, lower);
-    platform::write_u32(this + 0xE4, lower);
-    platform::write_u32(this + 0xE8, lower);
-    platform::write_u32(this + 0xEC, lower);
-    platform::write_u32(this + 0x30, lower);
-    platform::write_u32(this + 0x34, lower);
-    platform::write_u32(this + 0x38, upper);
-    platform::write_u32(this + 0x3C, upper);
-    platform::write_u32(this + 0x40, upper);
-    platform::write_u32(this + 0x44, upper);
-    platform::write_u32(this + 0x48, upper);
-    platform::write_u32(this + 0x4C, 0);
-    platform::write_u32(this + 0x50, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_c8(scaled);
+    Nw4rSndDetailBasicSound::at(this).set_unk_cc(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_d0(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_d4(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_d8(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_dc(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_e0(lower);
+    Nw4rSndDetailBasicSound::at(this).set_unk_e4(lower);
+    Nw4rSndDetailBasicSound::at(this).set_unk_e8(lower);
+    Nw4rSndDetailBasicSound::at(this).set_unk_ec(lower);
+    Nw4rSndDetailBasicSound::at(this).set_unk_30(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_34(f32::from_bits(lower));
+    Nw4rSndDetailBasicSound::at(this).set_unk_38(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_3c(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_40(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_44(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_48(f32::from_bits(upper));
+    Nw4rSndDetailBasicSound::at(this).set_unk_4c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_50(0);
 }
 
 /// Constructs one stream record and initialises its block.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267e30` at `0x80267E30` (272 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::InitParam( void (*)( nw4r::snd::detail::Channel*, nw4r::snd::detail::Channel::ChannelCallbackStatus, unsigned long ), unsigned long )`
 /// - Extent: `stwu` prologue at `0x80267E30` to the final `blr` at
 ///   `0x80267F3C`, 272 bytes - matches `functions.tsv`.
 /// - Evidence: `work/ghidra/main-gb/export/80267e30_FUN_80267e30.c`
@@ -19100,64 +19525,65 @@ pub unsafe fn fn_80267e30(this: usize, a: u32, b: u32) {
     let lower = platform::read_f32(SDA2_BASE - 0x4818);
     let upper = platform::read_f32(SDA2_BASE - 0x4814);
     let factor = platform::read_f32(SDA2_BASE - 0x47F0);
-    platform::write_u32(this + 0xD4, 0);
-    platform::write_u32(this + 0xC0, a);
-    platform::write_u32(this + 0xC4, b);
-    platform::write_u32(this + 0xC8, 0);
-    platform::write_u32(this + 0xCC, 0);
-    platform::write_u8(this + 0x35, 0);
-    platform::write_u8(this + 0x38, 1);
-    platform::write_u8(this + 0x39, 0);
-    platform::write_u8(this + 0x3A, 0);
-    platform::write_u32(this + 0xB0, 0);
-    platform::write_u32(this + 0xA8, 0x3C);
-    platform::write_u32(this + 0xAC, 0x3C);
-    platform::write_f32(this + 0x90, upper);
-    platform::write_f32(this + 0x94, lower);
-    platform::write_f32(this + 0x98, lower);
-    platform::write_f32(this + 0x9C, upper);
-    platform::write_f32(this + 0x40, upper);
-    platform::write_f32(this + 0x80, lower);
-    platform::write_f32(this + 0x44, upper);
-    platform::write_f32(this + 0x48, lower);
-    platform::write_f32(this + 0x4C, lower);
-    platform::write_f32(this + 0x50, lower);
-    platform::write_u8(this + 0x3B, 0);
-    platform::write_f32(this + 0x54, lower);
-    platform::write_u8(this + 0x3C, 0);
-    platform::write_u32(this + 0x58, 1);
-    platform::write_f32(this + 0x5C, upper);
-    platform::write_f32(this + 0x60, lower);
-    platform::write_f32(this + 0x64, lower);
-    platform::write_f32(this + 0x68, lower);
-    platform::write_f32(this + 0x6C, lower);
-    platform::write_f32(this + 0x70, upper);
-    platform::write_f32(this + 0x74, upper);
-    platform::write_f32(this + 0x78, upper);
-    platform::write_f32(this + 0x7C, upper);
-    platform::write_u8(this + 0xA0, 0xFF);
-    platform::write_u8(this + 0xA1, 0xFF);
-    platform::write_u16(this + 0xA2, 0);
-    platform::write_u16(this + 0xA4, 0);
-    platform::write_f32(this + 0x84, lower);
-    platform::write_u32(this + 0x8C, 0);
-    platform::write_u32(this + 0x88, 0);
+    Nw4rSndDetailChannel::at(this).set_unk_d4(0);
+    Nw4rSndDetailChannel::at(this).set_unk_c0(a);
+    Nw4rSndDetailChannel::at(this).set_unk_c4(b);
+    Nw4rSndDetailChannel::at(this).set_unk_c8(0);
+    Nw4rSndDetailChannel::at(this).set_unk_cc(0);
+    Nw4rSndDetailChannel::at(this).set_unk_35(0);
+    Nw4rSndDetailChannel::at(this).set_unk_38(1);
+    Nw4rSndDetailChannel::at(this).set_unk_39(0);
+    Nw4rSndDetailChannel::at(this).set_unk_3a(0);
+    Nw4rSndDetailChannel::at(this).set_unk_b0(0);
+    Nw4rSndDetailChannel::at(this).set_unk_a8(0x3C);
+    Nw4rSndDetailChannel::at(this).set_unk_ac(0x3C);
+    Nw4rSndDetailChannel::at(this).set_unk_90(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_94(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_98(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_9c(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_40(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_80(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_44(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_48(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_4c(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_50(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_3b(0);
+    Nw4rSndDetailChannel::at(this).set_unk_54(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_3c(0);
+    Nw4rSndDetailChannel::at(this).set_unk_58(1);
+    Nw4rSndDetailChannel::at(this).set_unk_5c(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_60(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_64(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_68(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_6c(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_70(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_74(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_78(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_7c(upper);
+    Nw4rSndDetailChannel::at(this).set_unk_a0(0xFF);
+    Nw4rSndDetailChannel::at(this).set_unk_a1(0xFF);
+    Nw4rSndDetailChannel::at(this).set_unk_a2(0);
+    Nw4rSndDetailChannel::at(this).set_unk_a4(0);
+    Nw4rSndDetailChannel::at(this).set_unk_84(lower);
+    Nw4rSndDetailChannel::at(this).set_unk_8c(0);
+    Nw4rSndDetailChannel::at(this).set_unk_88(0);
     // observed 0x80267F0C: `bl 0x802696B0` runs with r3 = this (the record
     // itself, still live in r3 from the stores above); only the following
     // `bl 0x8026DB50` gets `addi r3,r30,28`. Passing this+0x1C here wrote
     // the 0x7F byte and float words 0x1C too high.
     fn_802696b0(factor, this);
     fn_8026db50(this + 0x1C);
-    platform::write_u8(this + 0x34, 0);
-    platform::write_u32(this + 0xB4, 0);
-    platform::write_u32(this + 0xB8, 0);
-    platform::write_u32(this + 0xBC, 0);
+    Nw4rSndDetailChannel::at(this).set_unk_34(0);
+    Nw4rSndDetailChannel::at(this).set_unk_b4(0);
+    Nw4rSndDetailChannel::at(this).set_unk_b8(0);
+    Nw4rSndDetailChannel::at(this).set_unk_bc(0);
 }
 
 /// Drains a stream record's inner list and optionally frees the record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80269f00` at `0x80269F00` (264 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80269f00_FUN_80269f00.c`
 /// - observed: `if (this == 0) return; if (*this != 0) { while (this[1] != 0) {
 ///   inner = this[3]; if (inner != 0) { link = inner + 0xc;
@@ -19189,10 +19615,10 @@ pub unsafe fn fn_80269f00(this: usize, free_flag: i32) {
     if this == 0 {
         return;
     }
-    let heap = platform::read_u32(this) as usize;
+    let heap = Nw4rSndDetailFrameHeap::at(this).unk_0() as usize;
     if heap != 0 {
-        while platform::read_u32(this + 4) != 0 {
-            let inner = platform::read_u32(this + 0xC) as usize;
+        while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
+            let inner = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
             if inner != 0 {
                 let head = platform::read_u32(inner + 0x0C) as usize;
                 let mut link = inner + 0x0C;
@@ -19216,7 +19642,7 @@ pub unsafe fn fn_80269f00(this: usize, free_flag: i32) {
         }
         platform::call2(FN_801D4D60, heap as u32, 3);
         platform::call1(FN_801D4C10, heap as u32);
-        platform::write_u32(this, 0);
+        Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
     }
     platform::call2(FN_80229030, (this + 4) as u32, 0);
     if free_flag > 0 {
@@ -19228,6 +19654,7 @@ pub unsafe fn fn_80269f00(this: usize, free_flag: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a010` at `0x8026A010` (412 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::Create( void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a010_FUN_8026a010.c`
 /// - observed: `if (*this != 0) { while (this[1] != 0) { inner = this[3];
 ///   drain inner; FUN_80229190(this + 1, inner); } FUN_801d4d60(*this, 3);
@@ -19257,10 +19684,10 @@ pub unsafe fn fn_80269f00(this: usize, free_flag: i32) {
 /// medium - the alignment arithmetic, the `0x14` node size and the link are
 /// literal; the save-pair meaning of `base` is inferred.
 pub unsafe fn fn_8026a010(this: usize, base: u32, extra: u32) -> u32 {
-    let heap = platform::read_u32(this) as usize;
+    let heap = Nw4rSndDetailFrameHeap::at(this).unk_0() as usize;
     if heap != 0 {
-        while platform::read_u32(this + 4) != 0 {
-            let inner = platform::read_u32(this + 0xC) as usize;
+        while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
+            let inner = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
             if inner != 0 {
                 let head = platform::read_u32(inner + 0x0C) as usize;
                 let mut link = inner + 0x0C;
@@ -19284,14 +19711,14 @@ pub unsafe fn fn_8026a010(this: usize, base: u32, extra: u32) -> u32 {
         }
         platform::call2(FN_801D4D60, heap as u32, 3);
         platform::call1(FN_801D4C10, heap as u32);
-        platform::write_u32(this, 0);
+        Nw4rSndDetailFrameHeap::at(this).set_unk_0(0);
     }
     let end = base.wrapping_add(extra);
     let aligned = base.wrapping_add(3) & 0xFFFF_FFFC;
     let mut result = 0u32;
     if end >= aligned {
         let block = platform::call3(FN_801D4B80, aligned, end.wrapping_sub(aligned), 0);
-        platform::write_u32(this, block);
+        Nw4rSndDetailFrameHeap::at(this).set_unk_0(block);
         if block != 0 {
             let node = platform::call3(FN_801D4C40, block, 0x14, 4) as usize;
             if node != 0 {
@@ -19320,6 +19747,7 @@ pub unsafe fn fn_8026a010(this: usize, base: u32, extra: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a2a0` at `0x8026A2A0` (168 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::Alloc( unsigned long, void (*)( void*, unsigned long, void* ), void* )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a2a0_FUN_8026a2a0.c`
 /// - observed: `size = save_pair; node = FUN_801d4c40(*this,
 ///   ((size + 0x1f) & ~0x1f) + 0x20, 0x20); if (node == 0) result = 0;
@@ -19353,7 +19781,7 @@ pub unsafe fn fn_8026a2a0(this: usize, size: u32, a: u32, b: u32) -> u32 {
         let aligned = size.wrapping_add(0x1F) & 0xFFFF_FFE0;
         let node = platform::call3(
             FN_801D4C40,
-            platform::read_u32(this),
+            Nw4rSndDetailFrameHeap::at(this).unk_0(),
             aligned.wrapping_add(0x20),
             0x20,
         ) as usize;
@@ -19365,7 +19793,7 @@ pub unsafe fn fn_8026a2a0(this: usize, size: u32, a: u32, b: u32) -> u32 {
             platform::write_u32(node + 0x0C, size);
             platform::write_u32(node + 0x10, a);
             platform::write_u32(node + 0x14, b);
-            let inner = platform::read_u32(this + 0x0C) as usize;
+            let inner = Nw4rSndDetailFrameHeap::at(this).unk_c() as usize;
             let link = crate::platform::GuestLocal::new( [(inner + 0x0C) as u32]);
             platform::call3(
                 FN_80229160,
@@ -19382,6 +19810,7 @@ pub unsafe fn fn_8026a2a0(this: usize, size: u32, a: u32, b: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a350` at `0x8026A350` (204 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::SaveState( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a350_FUN_8026a350.c`
 /// - observed: `if (FUN_801d4e80(*this, this[1]) == 0) return -1;
 ///   node = FUN_801d4c40(*this, 0x14, 4); if (node == 0) { FUN_801d4f60(*this,0);
@@ -19405,8 +19834,8 @@ pub unsafe fn fn_8026a2a0(this: usize, size: u32, a: u32, b: u32) -> u32 {
 /// medium - the three calls, the `0x14` size and the failure path are literal;
 /// the heap/list roles are inferred from the sibling helpers.
 pub unsafe fn fn_8026a350(this: usize) -> i32 {
-    let heap = platform::read_u32(this);
-    if platform::call2(FN_801D4E80, heap, platform::read_u32(this + 4)) == 0 {
+    let heap = Nw4rSndDetailFrameHeap::at(this).unk_0();
+    if platform::call2(FN_801D4E80, heap, Nw4rSndDetailFrameHeap::at(this).unk_4()) == 0 {
         return -1;
     }
     let node = platform::call3(FN_801D4C40, heap, 0x14, 4) as usize;
@@ -19428,13 +19857,14 @@ pub unsafe fn fn_8026a350(this: usize) -> i32 {
         link.as_ptr() as u32,
         node as u32,
     );
-    platform::read_u32(this + 4).wrapping_sub(1) as i32
+    Nw4rSndDetailFrameHeap::at(this).unk_4().wrapping_sub(1) as i32
 }
 
 /// Stores the first member object's five voice parameters.
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a880` at `0x8026A880` (420 bytes)
+/// - Symbol: `nw4r::snd::FxChorus::SetParam( const nw4r::snd::detail::FxChorusParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a880_FUN_8026a880.c`
 /// - observed: `+0x18..+0x28 = p[0..4]; +0xac = clamp(p0, r2-0x47ac,
 ///   r2-0x47b0); +0xb0 = clamp(p1, r2-0x47b4, r2-0x47b8); +0xb4 =
@@ -19468,34 +19898,19 @@ pub unsafe fn fn_8026a880(this: usize, params: usize) -> u32 {
         platform::write_f32(this + 0x18 + index * 4, values[index]);
         index += 1;
     }
-    platform::write_f32(
-        this + 0xAC,
-        clamp_param_f32(values[0], SDA2_BASE - 0x47AC, SDA2_BASE - 0x47B0),
-    );
-    platform::write_f32(
-        this + 0xB0,
-        clamp_param_f32(values[1], SDA2_BASE - 0x47B4, SDA2_BASE - 0x47B8),
-    );
-    platform::write_f32(
-        this + 0xB4,
-        clamp_param_f32(values[2], SDA2_BASE - 0x47AC, SDA2_BASE - 0x47A8),
-    );
-    platform::write_f32(
-        this + 0xB8,
-        clamp_param_f32(values[3], SDA2_BASE - 0x47B4, SDA2_BASE - 0x47A4),
-    );
-    platform::write_f32(
-        this + 0xC4,
-        clamp_param_f32(values[4], SDA2_BASE - 0x47B4, SDA2_BASE - 0x47B8),
-    );
-    platform::write_u32(this + 0xBC, 0);
-    platform::write_u32(this + 0xC0, 0);
-    platform::write_u32(this + 0xC8, platform::read_u32(SDA2_BASE - 0x47B4));
-    if platform::read_u8(this + 0x0C) == 0 {
+    Nw4rSndFxChorus::at(this).set_unk_ac(clamp_param_f32(values[0], SDA2_BASE - 0x47AC, SDA2_BASE - 0x47B0));
+    Nw4rSndFxChorus::at(this).set_unk_b0(clamp_param_f32(values[1], SDA2_BASE - 0x47B4, SDA2_BASE - 0x47B8));
+    Nw4rSndFxChorus::at(this).set_unk_b4(clamp_param_f32(values[2], SDA2_BASE - 0x47AC, SDA2_BASE - 0x47A8));
+    Nw4rSndFxChorus::at(this).set_unk_b8(clamp_param_f32(values[3], SDA2_BASE - 0x47B4, SDA2_BASE - 0x47A4));
+    Nw4rSndFxChorus::at(this).set_unk_c4(clamp_param_f32(values[4], SDA2_BASE - 0x47B4, SDA2_BASE - 0x47B8));
+    Nw4rSndFxChorus::at(this).set_unk_bc(0);
+    Nw4rSndFxChorus::at(this).set_unk_c0(0);
+    Nw4rSndFxChorus::at(this).set_unk_c8(platform::read_u32(SDA2_BASE - 0x47B4));
+    if Nw4rSndFxChorus::at(this).unk_c() == 0 {
         return 1;
     }
     let voice = platform::call1(FN_801A8400, (this + 0x2C) as u32) as u32;
-    let owner = platform::read_u32(this + 0x10) as usize;
+    let owner = Nw4rSndFxChorus::at(this).unk_10() as usize;
     let mut available = 0u32;
     if owner != 0 {
         available = platform::read_i32(owner + 0x1C).wrapping_sub(owner as i32) as u32;
@@ -19512,6 +19927,7 @@ pub unsafe fn fn_8026a880(this: usize, params: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026add0` at `0x8026ADD0` (508 bytes)
+/// - Symbol: `nw4r::snd::FxChorusDpl2::SetParam( const nw4r::snd::detail::FxChorusParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026add0_FUN_8026add0.c`
 /// - observed: `+0x1c..+0x2c = p[0..4]; the same five clamps stored twice at
 ///   +0x164/+0xb0, +0x168/+0xb4, +0x16c/+0xb8, +0x170/+0xbc and
@@ -19565,13 +19981,13 @@ pub unsafe fn fn_8026add0(this: usize, params: usize) -> u32 {
         index += 1;
     }
     // observed 0x8026AF0C/0x8026AF10: `stw r4,0xC0` / `stw r4,0xC4` with `r4 = 0`.
-    platform::write_u32(this + 0xC0, 0);
-    platform::write_u32(this + 0xC4, 0);
-    platform::write_u32(this + 0xCC, platform::read_u32(SDA2_BASE - 0x4794));
-    platform::write_u32(this + 0x174, 0);
-    platform::write_u32(this + 0x178, 0);
-    platform::write_u32(this + 0x180, platform::read_u32(SDA2_BASE - 0x4794));
-    if platform::read_u8(this + 0x0C) == 0 {
+    Nw4rSndFxChorusDpl2::at(this).set_unk_c0(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_c4(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_cc(platform::read_u32(SDA2_BASE - 0x4794));
+    Nw4rSndFxChorusDpl2::at(this).set_unk_174(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_178(0);
+    Nw4rSndFxChorusDpl2::at(this).set_unk_180(platform::read_u32(SDA2_BASE - 0x4794));
+    if Nw4rSndFxChorusDpl2::at(this).unk_c() == 0 {
         return 1;
     }
     let first = platform::call1(FN_801A8400, (this + 0x30) as u32) as u32;
@@ -19581,7 +19997,7 @@ pub unsafe fn fn_8026add0(this: usize, params: usize) -> u32 {
     if needed < second_size {
         needed = second_size;
     }
-    let owner = platform::read_u32(this + 0x14) as usize;
+    let owner = Nw4rSndFxChorusDpl2::at(this).unk_14() as usize;
     let mut available = 0u32;
     if owner != 0 {
         available = platform::read_i32(owner + 0x1C).wrapping_sub(owner as i32) as u32;
@@ -19589,7 +20005,7 @@ pub unsafe fn fn_8026add0(this: usize, params: usize) -> u32 {
     if available < needed {
         return 0;
     }
-    let dirty = if platform::read_u32(this + 0x10) == 1 {
+    let dirty = if Nw4rSndFxChorusDpl2::at(this).unk_10() == 1 {
         platform::call1(FN_801A91B0, (this + 0xD0) as u32)
     } else {
         platform::call1(FN_801A8670, (this + 0x30) as u32)
@@ -19601,6 +20017,7 @@ pub unsafe fn fn_8026add0(this: usize, params: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b370` at `0x8026B370` (492 bytes)
+/// - Symbol: `nw4r::snd::FxDelay::SetParam( const nw4r::snd::detail::FxDelayParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b370_FUN_8026b370.c`
 /// - observed: `+0x18..+0x28 = p[0..4]; high = max(p3, r2-0x4774);
 ///   old = +0x64; +0x64 = high; +0x68 = clamp(p0, r2-0x4774, p3);
@@ -19637,8 +20054,8 @@ pub unsafe fn fn_8026b370(this: usize, params: usize) -> u32 {
     }
     let floor = platform::read_f32(SDA2_BASE - 0x4774);
     let high = if values[3] < floor { floor } else { values[3] };
-    let previous = platform::read_f32(this + 0x64);
-    platform::write_f32(this + 0x64, high);
+    let previous = Nw4rSndFxDelay::at(this).unk_64();
+    Nw4rSndFxDelay::at(this).set_unk_64(high);
     // The export's third argument is the raw `p[3]`, not the floored value.
     let upper_raw = values[3];
     let first = if values[0] <= upper_raw {
@@ -19647,28 +20064,19 @@ pub unsafe fn fn_8026b370(this: usize, params: usize) -> u32 {
     } else {
         upper_raw
     };
-    platform::write_f32(this + 0x68, first);
-    platform::write_f32(
-        this + 0x6C,
-        clamp_param_f32(values[1], SDA2_BASE - 0x476C, SDA2_BASE - 0x4770),
-    );
-    platform::write_f32(
-        this + 0x70,
-        clamp_param_f32(values[4], SDA2_BASE - 0x476C, SDA2_BASE - 0x4778),
-    );
-    platform::write_f32(
-        this + 0x7C,
-        clamp_param_f32(values[2], SDA2_BASE - 0x476C, SDA2_BASE - 0x4778),
-    );
-    platform::write_u32(this + 0x74, 0);
-    platform::write_u32(this + 0x78, 0);
-    platform::write_u32(this + 0x80, platform::read_u32(SDA2_BASE - 0x476C));
-    if platform::read_u8(this + 0x0C) == 0 {
+    Nw4rSndFxDelay::at(this).set_unk_68(first);
+    Nw4rSndFxDelay::at(this).set_unk_6c(clamp_param_f32(values[1], SDA2_BASE - 0x476C, SDA2_BASE - 0x4770));
+    Nw4rSndFxDelay::at(this).set_unk_70(clamp_param_f32(values[4], SDA2_BASE - 0x476C, SDA2_BASE - 0x4778));
+    Nw4rSndFxDelay::at(this).set_unk_7c(clamp_param_f32(values[2], SDA2_BASE - 0x476C, SDA2_BASE - 0x4778));
+    Nw4rSndFxDelay::at(this).set_unk_74(0);
+    Nw4rSndFxDelay::at(this).set_unk_78(0);
+    Nw4rSndFxDelay::at(this).set_unk_80(platform::read_u32(SDA2_BASE - 0x476C));
+    if Nw4rSndFxDelay::at(this).unk_c() == 0 {
         return 1;
     }
     let size = platform::call1(FN_801A55C0, (this + 0x2C) as u32) as u32;
     let needed = size.wrapping_add(0x87) & 0xFFFF_FFE0;
-    let owner = platform::read_u32(this + 0x10) as usize;
+    let owner = Nw4rSndFxDelay::at(this).unk_10() as usize;
     let mut available = 0u32;
     if owner != 0 {
         available = platform::read_i32(owner + 0x1C).wrapping_sub(owner as i32) as u32;
@@ -19698,6 +20106,7 @@ pub unsafe fn fn_8026b370(this: usize, params: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026b900` at `0x8026B900` (604 bytes)
+/// - Symbol: `nw4r::snd::FxDelayDpl2::SetParam( const nw4r::snd::detail::FxDelayParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026b900_FUN_8026b900.c`
 /// - observed: `+0x1c..+0x2c = p[0..4]; high = max(p3, r2-0x475c);
 ///   old = +0x68; +0xc8 = high; +0x68 = high; +0xcc = clamp(p0,
@@ -19734,9 +20143,9 @@ pub unsafe fn fn_8026b900(this: usize, params: usize) -> u32 {
     }
     let floor = platform::read_f32(SDA2_BASE - 0x475C);
     let high = if values[3] < floor { floor } else { values[3] };
-    let previous = platform::read_f32(this + 0x68);
-    platform::write_f32(this + 0xC8, high);
-    platform::write_f32(this + 0x68, high);
+    let previous = Nw4rSndFxDelayDpl2::at(this).unk_68();
+    Nw4rSndFxDelayDpl2::at(this).set_unk_c8(high);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_68(high);
     let upper_raw = values[3];
     let first = if values[0] <= upper_raw {
         let lower = platform::read_f32(SDA2_BASE - 0x475C);
@@ -19744,24 +20153,24 @@ pub unsafe fn fn_8026b900(this: usize, params: usize) -> u32 {
     } else {
         upper_raw
     };
-    platform::write_f32(this + 0xCC, first);
-    platform::write_f32(this + 0x6C, first);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_cc(first);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_6c(first);
     let second = clamp_param_f32(values[1], SDA2_BASE - 0x4754, SDA2_BASE - 0x4758);
-    platform::write_f32(this + 0xD0, second);
-    platform::write_f32(this + 0x70, second);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_d0(second);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_70(second);
     let fourth = clamp_param_f32(values[4], SDA2_BASE - 0x4754, SDA2_BASE - 0x4760);
-    platform::write_f32(this + 0xD4, fourth);
-    platform::write_f32(this + 0x74, fourth);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_d4(fourth);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_74(fourth);
     let third = clamp_param_f32(values[2], SDA2_BASE - 0x4754, SDA2_BASE - 0x4760);
-    platform::write_f32(this + 0xE0, third);
-    platform::write_f32(this + 0x80, third);
-    platform::write_u32(this + 0x78, 0);
-    platform::write_u32(this + 0x7C, 0);
-    platform::write_u32(this + 0x84, platform::read_u32(SDA2_BASE - 0x4754));
-    platform::write_u32(this + 0xD8, 0);
-    platform::write_u32(this + 0xDC, 0);
-    platform::write_u32(this + 0xE4, platform::read_u32(SDA2_BASE - 0x4754));
-    if platform::read_u8(this + 0x0C) == 0 {
+    Nw4rSndFxDelayDpl2::at(this).set_unk_e0(third);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_80(third);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_78(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_7c(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_84(platform::read_u32(SDA2_BASE - 0x4754));
+    Nw4rSndFxDelayDpl2::at(this).set_unk_d8(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_dc(0);
+    Nw4rSndFxDelayDpl2::at(this).set_unk_e4(platform::read_u32(SDA2_BASE - 0x4754));
+    if Nw4rSndFxDelayDpl2::at(this).unk_c() == 0 {
         return 1;
     }
     let simple = platform::call1(FN_801A55C0, (this + 0x30) as u32) as u32;
@@ -19771,7 +20180,7 @@ pub unsafe fn fn_8026b900(this: usize, params: usize) -> u32 {
     if needed < second_size {
         needed = second_size;
     }
-    let owner = platform::read_u32(this + 0x14) as usize;
+    let owner = Nw4rSndFxDelayDpl2::at(this).unk_14() as usize;
     let mut available = 0u32;
     if owner != 0 {
         available = platform::read_i32(owner + 0x1C).wrapping_sub(owner as i32) as u32;
@@ -19780,7 +20189,7 @@ pub unsafe fn fn_8026b900(this: usize, params: usize) -> u32 {
         return 0;
     }
     let dirty = if high == previous {
-        if platform::read_u32(this + 0x10) == 1 {
+        if Nw4rSndFxDelayDpl2::at(this).unk_10() == 1 {
             platform::call1(FN_801A6420, (this + 0x88) as u32)
         } else {
             platform::call1(FN_801A5A50, (this + 0x30) as u32)
@@ -19794,7 +20203,7 @@ pub unsafe fn fn_8026b900(this: usize, params: usize) -> u32 {
             range.as_mut_ptr() as u32,
             block.as_mut_ptr() as u32,
         );
-        let result = if platform::read_u32(this + 0x10) == 1 {
+        let result = if Nw4rSndFxDelayDpl2::at(this).unk_10() == 1 {
             platform::call1(FN_801A62F0, (this + 0x88) as u32)
         } else {
             platform::call1(FN_801A58C0, (this + 0x30) as u32)
@@ -19809,6 +20218,7 @@ pub unsafe fn fn_8026b900(this: usize, params: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026df50` at `0x8026DF50` (176 bytes)
+/// - Symbol: `nw4r::snd::MemorySoundArchive::detail_GetWaveDataFileAddress( unsigned long ) const`
 /// - Evidence: `work/ghidra/main-gb/export/8026df50_FUN_8026df50.c`
 /// - observed: `if (FUN_80275840(this, key, 0, &info) == 0) return 0;
 ///   if (FUN_80275800(this, info, &a) == 0) return 0;
@@ -19854,7 +20264,7 @@ pub unsafe fn fn_8026df50(this: usize, key: u32) -> i32 {
     if platform::read_u32(base + 0x24) != 0 {
         return 0;
     }
-    platform::read_i32(this + 0x108)
+    ((Nw4rSndMemorySoundArchive::at(this).unk_108()) as i32)
         .wrapping_add(platform::read_i32(base + 0x30))
         .wrapping_add(platform::read_i32(base + 0x14))
 }
@@ -19947,6 +20357,7 @@ unsafe fn call_double(addr: usize, value: f64) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b1c90` at `0x802B1C90` (60 bytes)
+/// - Symbol: `nw4r::lyt::Bounding::__ct( const nw4r::lyt::res::Bounding*, const nw4r::lyt::ResBlockSet& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b1c90_FUN_802b1c90.c`
 /// - observed: `FUN_802ab550(); *param_1 = &DAT_8034fa80; return param_1;`
 /// - `// inferred:` `0x802AB550` is the base constructor; `0x802B1CA4`
@@ -19971,7 +20382,7 @@ unsafe fn call_double(addr: usize, value: f64) -> f64 {
 /// the base constructor's contract is inferred from its position.
 pub unsafe fn fn_802b1c90(this: usize, arg: u32) -> usize {
     platform::call2(FN_802AB550, this as u32, arg);
-    platform::write_u32(this, VTABLE_8034FA80 as u32);
+    Nw4rLytBounding::at(this).set_unk_0(VTABLE_8034FA80 as u32);
     this
 }
 
@@ -19979,6 +20390,7 @@ pub unsafe fn fn_802b1c90(this: usize, arg: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b1e70` at `0x802B1E70` (512 bytes)
+/// - Symbol: `nw4r::lyt::@unnamed@lyt_material_cpp@::SetIndTexMtx( _GXIndTexMtxID, const float[3]* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b1e70_FUN_802b1e70.c`
 /// - observed: `local_18 = *param_2; ... fVar3 = ABS(local_18); ...
 ///   if ((fVar1 <= fVar3) || ...) { fVar1 = *(r2 - 0x3fc8); ... do { if
@@ -20084,6 +20496,7 @@ pub unsafe fn fn_802b1e70(dst: u32, vector: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4940` at `0x802B4940` (20 bytes)
+/// - Symbol: `nw4r::lyt::Material::UnbindAllAnimation( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802b4940_FUN_802b4940.c`
 /// - observed: `(**(code **)(*param_1 + 0x14))(param_1,0);`
 ///
@@ -20110,6 +20523,7 @@ pub unsafe fn fn_802b4940(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4ae0` at `0x802B4AE0` (112 bytes)
+/// - Symbol: `nw4r::lyt::detail::GetTextureSize( nw4r::lyt::Material*, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b4ae0_FUN_802b4ae0.c`
 /// - observed: `if (param_3 < *(uint *)(param_2 + 0x3c) >> 0x1c) {
 ///   iVar3 = *(int *)(param_2 + 0x40) + param_3 * 0x1c;
@@ -20153,6 +20567,7 @@ pub unsafe fn fn_802b4ae0(out: usize, record: usize, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4df0` at `0x802B4DF0` (232 bytes)
+/// - Symbol: `nw4r::lyt::@unnamed@lyt_animation_cpp@::GetStepCurveValue( float, const nw4r::lyt::res::StepKey*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b4df0_FUN_802b4df0.c`
 /// - observed: `if ((param_3 == 1) || (param_1 <= (double)*param_2)) return
 ///   *(undefined2 *)(param_2 + 1); if ((double)param_2[param_3 * 2 + -2] <=
@@ -20219,6 +20634,7 @@ pub unsafe fn fn_802b4df0(value: f64, entries: usize, count: i32) -> u16 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802baed0` at `0x802BAED0` (156 bytes)
+/// - Symbol: `EGG::Display::copyEFBtoXFB( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802baed0_FUN_802baed0.c`
 /// - observed: `if ((*param_1 & 1) != 0) { local_18[0] = *(param_1 + 0x14);
 ///   FUN_801c5ec0(local_18,*(param_1 + 0x18)); } piVar3 =
@@ -20279,6 +20695,7 @@ pub unsafe fn fn_802baed0(state: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb030` at `0x802BB030` (172 bytes)
+/// - Symbol: `EGG::ColorFader::__ct( float, float, float, float, nw4r::ut::Color, EGG::Fader::EStatus )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb030_FUN_802bb030.c`
 /// - observed: `*param_5 = (int)&DAT_8034fed8; *(param_5 + 2) = 0;
 ///   *(undefined2 *)((int)param_5 + 10) = 0x14; param_5[4] = -1;
@@ -20318,20 +20735,20 @@ pub unsafe fn fn_802bb030(
     source: usize,
     arg: u32,
 ) -> usize {
-    platform::write_u32(this, VTABLE_8034FED8 as u32);
-    platform::write_u8(this + 0x08, 0);
-    platform::write_u16(this + 0x0A, 0x14);
-    platform::write_u16(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x14, x.to_bits());
-    platform::write_u32(this + 0x18, y.to_bits());
-    platform::write_u32(this + 0x1C, (x + width).to_bits());
-    platform::write_u32(this + 0x20, (y + height).to_bits());
+    EGGColorFader::at(this).set_unk_0(VTABLE_8034FED8 as u32);
+    EGGColorFader::at(this).set_unk_8(0);
+    EGGColorFader::at(this).set_unk_a(0x14);
+    EGGColorFader::at(this).set_unk_c(0);
+    EGGColorFader::at(this).set_unk_10(0xFFFF_FFFF);
+    EGGColorFader::at(this).set_unk_14(x.to_bits());
+    EGGColorFader::at(this).set_unk_18(y.to_bits());
+    EGGColorFader::at(this).set_unk_1c((x + width).to_bits());
+    EGGColorFader::at(this).set_unk_20((y + height).to_bits());
     let block = crate::platform::GuestLocal::new( [platform::read_u32(source)]);
     platform::call2(FN_802BB0F0, this as u32, block.as_ptr() as u32);
     let slot = platform::read_u32(platform::read_u32(this) as usize + 0x08) as usize;
     platform::call2(slot, this as u32, arg);
-    platform::write_u8(this + 0x08, platform::read_u8(this + 0x08) | 2);
+    EGGColorFader::at(this).set_unk_8(EGGColorFader::at(this).unk_8() | 2);
     this
 }
 
@@ -20339,6 +20756,7 @@ pub unsafe fn fn_802bb030(
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc120` at `0x802BC120` (116 bytes)
+/// - Symbol: `EGG::Xfb::init( unsigned short, unsigned short, EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc120_FUN_802bc120.c`
 /// - observed: `*param_1 = (short)param_2; param_1[1] = (short)param_3;
 ///   uVar1 = FUN_802bc210(param_2,param_3); if (param_4 == 0) param_4 =
@@ -20385,6 +20803,7 @@ pub unsafe fn fn_802bc120(out: usize, first: u32, second: u32, heap: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc1a0` at `0x802BC1A0` (100 bytes)
+/// - Symbol: `EGG::Xfb::__ct( EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc1a0_FUN_802bc1a0.c`
 /// - observed: `piVar1 = (int *)(**(code **)(**(int **)(r13 + -0x4838) + 8))
 ///   (); FUN_802bc120(param_1,*(undefined2 *)(*piVar1 + 4),
@@ -20424,6 +20843,7 @@ pub unsafe fn fn_802bc1a0(out: u32, heap: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc7a0` at `0x802BC7A0` (96 bytes)
+/// - Symbol: `EGG::CoreController::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc7a0_FUN_802bc7a0.c`
 /// - observed: `*param_1 = &DAT_80350030; *(param_1 + 0x2c7) = 0;
 ///   param_1[0x2d2] = 0; param_1[2..4] = 0; FUN_802bc800();
@@ -20447,14 +20867,14 @@ pub unsafe fn fn_802bc1a0(out: u32, heap: u32) -> u32 {
 /// medium - the stores, the `0x2C7` byte offset and the call are literal; the
 /// dropped receiver of `0x802BC800` is inferred from the field overlap.
 pub unsafe fn fn_802bc7a0(this: usize) -> usize {
-    platform::write_u32(this, VTABLE_80350030 as u32);
-    platform::write_u8(this + 0xB1C, 0);
+    EGGCoreController::at(this).set_unk_0(VTABLE_80350030 as u32);
+    EGGCoreController::at(this).set_unk_b1c(0);
     platform::write_u32(this + 0xB48, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
+    EGGCoreController::at(this).set_unk_8(0);
+    EGGCoreController::at(this).set_unk_c(0);
+    EGGCoreController::at(this).set_unk_10(0);
     platform::in_frame(0x802B_C800, || fn_802bc800(this));
-    platform::write_u8(this + 0xB1C, 0);
+    EGGCoreController::at(this).set_unk_b1c(0);
     this
 }
 
@@ -20462,6 +20882,7 @@ pub unsafe fn fn_802bc7a0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc800` at `0x802BC800` (180 bytes)
+/// - Symbol: `EGG::CoreController::sceneReset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc800_FUN_802bc800.c`
 /// - observed: `uVar1 = *(r2 + -0x3f10); *(param_1 + 0xb20) = uVar1; ...
 ///   *(param_1 + 0xb34) = 0; FUN_802be540(param_1 + 0xb7c);
@@ -20519,6 +20940,7 @@ pub unsafe fn fn_802bc800(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc9e0` at `0x802BC9E0` (1012 bytes)
+/// - Symbol: `EGG::CoreController::calc_posture_matrix( EGG::Matrix34f&, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc9e0_FUN_802bc9e0.c`
 /// - observed: `if ((param_3 == 0) || ((*(byte *)(param_1 + 0xbac) & 7) == 7))
 ///   { local_20 = -*(param_1 + 0x2c); ... FUN_802be6b0(&local_28); ...
@@ -20555,9 +20977,9 @@ pub unsafe fn fn_802bc9e0(this: usize, out: usize, enable: i32) {
         let one = platform::read_f32(SDA2_FLOAT_ONE);
         let inert = platform::read_f32(SDA2_QUEUE_INERT);
         let mut first = crate::platform::GuestLocal::new( [
-            -platform::read_f32(this + 0x24),
-            -platform::read_f32(this + 0x28),
-            -platform::read_f32(this + 0x2C),
+            -EGGCoreController::at(this).unk_24(),
+            -EGGCoreController::at(this).unk_28(),
+            -EGGCoreController::at(this).unk_2c(),
         ]);
         platform::in_frame(0x802B_E6B0, || fn_802be6b0(first.as_mut_ptr() as usize));
         let mut third = crate::platform::GuestLocal::new( [one, zero, zero]);
@@ -20624,6 +21046,7 @@ pub unsafe fn fn_802bc9e0(this: usize, out: usize, enable: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd310` at `0x802BD310` (72 bytes)
+/// - Symbol: `EGG::CoreControllerMgr::createInstance( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd310_FUN_802bd310.c`
 /// - observed: `if (*(r13 + -0x4810) == 0) { iVar1 = FUN_802b9210(0xe60);
 ///   uVar2 = 0; if (iVar1 != 0) uVar2 = FUN_802bd4a0();
@@ -20664,6 +21087,7 @@ pub unsafe fn fn_802bd310() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd370` at `0x802BD370` (116 bytes)
+/// - Symbol: `EGG::CoreControllerMgr::getNthController( int )`
 /// - Extent: `stwu` prologue at `0x802BD370` to the final `blr` at
 ///   `0x802BD3E0`, 116 bytes - matches `functions.tsv`.
 /// - Evidence: `work/ghidra/main-gb/export/802bd370_FUN_802bd370.c`
@@ -20692,11 +21116,11 @@ pub unsafe fn fn_802bd310() -> u32 {
 /// medium - the guard, the offset and the read are literal; the handler
 /// receiver is inferred from the embedded list header.
 pub unsafe fn fn_802bd370(this: usize, index: i32) -> u32 {
-    if !(index >= 0 && index < platform::read_i32(this + 0x18)) {
-        let slot = platform::read_u32(platform::read_u32(this + 0x14) as usize + 0x18) as usize;
+    if !(index >= 0 && index < (EGGCoreControllerMgr::at(this).unk_18()) as i32) {
+        let slot = platform::read_u32(EGGCoreControllerMgr::at(this).unk_14() as usize + 0x18) as usize;
         platform::call1(slot, (this + 0x14) as u32);
     }
-    let base = platform::read_u32(this + 0x1C) as isize;
+    let base = EGGCoreControllerMgr::at(this).unk_1c() as isize;
     platform::read_u32((base + index as isize * 4) as usize)
 }
 
@@ -20704,6 +21128,7 @@ pub unsafe fn fn_802bd370(this: usize, index: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd420` at `0x802BD420` (56 bytes)
+/// - Symbol: `EGG::@unnamed@eggController_cpp@::free( void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd420_FUN_802bd420.c`
 /// - observed: `(**(code **)(*(int *)(*(int *)(r13 + -0x47fc) + 0x10) + 0x10))
 ///   (*(int *)(r13 + -0x47fc),param_1); return 1;`
@@ -20734,6 +21159,7 @@ pub unsafe fn fn_802bd420(value: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd460` at `0x802BD460` (60 bytes)
+/// - Symbol: `EGG::CoreControllerMgr::connectCallback( long, long )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd460_FUN_802bd460.c`
 /// - observed: `if (*(code **)(r13 + -0x4804) != (code *)0x0) { local_8 =
 ///   param_1; local_4 = param_2; (**(code **)(r13 + -0x4804))(&local_8); }`
@@ -20764,6 +21190,7 @@ pub unsafe fn fn_802bd460(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd8c0` at `0x802BD8C0` (168 bytes)
+/// - Symbol: `EGG::CoreControllerMgr::beginFrame( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd8c0_FUN_802bd8c0.c`
 /// - observed: `for (iVar3 = 0; iVar3 < *(int *)(param_1 + 0x18); ...) {
 ///   ... if (!bVar1) (**(code **)(*(int *)(param_1 + 0x14) + 0x18))
@@ -20787,15 +21214,15 @@ pub unsafe fn fn_802bd460(first: u32, second: u32) {
 /// medium - the loop, guard and both virtual slots are literal; the receiver
 /// of the guard call is inferred.
 pub unsafe fn fn_802bd8c0(this: usize) {
-    let count = platform::read_i32(this + 0x18);
+    let count = (EGGCoreControllerMgr::at(this).unk_18()) as i32;
     let mut index = 0i32;
     let mut offset = 0usize;
     while index < count {
-        if !(index >= 0 && index < platform::read_i32(this + 0x18)) {
-            let slot = platform::read_u32(platform::read_u32(this + 0x14) as usize + 0x18) as usize;
+        if !(index >= 0 && index < (EGGCoreControllerMgr::at(this).unk_18()) as i32) {
+            let slot = platform::read_u32(EGGCoreControllerMgr::at(this).unk_14() as usize + 0x18) as usize;
             platform::call1(slot, (this + 0x14) as u32);
         }
-        let child = platform::read_u32(platform::read_u32(this + 0x1C) as usize + offset) as usize;
+        let child = platform::read_u32(EGGCoreControllerMgr::at(this).unk_1c() as usize + offset) as usize;
         let slot = platform::read_u32(platform::read_u32(child) as usize + 0x30) as usize;
         platform::call2(slot, child as u32, 0);
         offset += 4;
@@ -20807,6 +21234,7 @@ pub unsafe fn fn_802bd8c0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be580` at `0x802BE580` (68 bytes)
+/// - Symbol: `EGG::Matrix34f::__ct( float, float, float, float, float, float, float, float, float, float, float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802be580_FUN_802be580.c`
 /// - observed: `*param_9 = (float)param_1; param_9[1] = (float)param_2; ...
 ///   param_9[0xb] = in_stack_00000014;`
@@ -20864,6 +21292,7 @@ pub unsafe fn fn_802be580(
 ///
 /// # Original
 /// - Ghidra: `FUN_802be640` at `0x802BE640` (108 bytes)
+/// - Symbol: `EGG::Vector2f::normalise( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be640_FUN_802be640.c`
 /// - observed: `dVar2 = (double)FUN_802be470((double)(*param_1 * *param_1 +
 ///   param_1[1] * param_1[1])); if ((double)*(r2 - 0x3ee8) < dVar2) {
@@ -20904,6 +21333,7 @@ pub unsafe fn fn_802be640(vector: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be6b0` at `0x802BE6B0` (132 bytes)
+/// - Symbol: `EGG::Vector3f::normalise( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802be6b0_FUN_802be6b0.c`
 /// - observed: `dVar2 = (double)FUN_802be470((double)(param_1[2] *
 ///   param_1[2] + *param_1 * *param_1 + param_1[1] * param_1[1]));
@@ -20945,6 +21375,7 @@ pub unsafe fn fn_802be6b0(vector: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be880` at `0x802BE880` (68 bytes)
+/// - Symbol: `EGG::BaseCamera::setG3DCamera( nw4r::g3d::Camera& )`
 /// - Evidence: `work/ghidra/main-gb/export/802be880_FUN_802be880.c`
 /// - observed: `uVar1 = (**(code **)(*param_1 + 8))(); FUN_80253be0(param_2,
 ///   uVar1);`
@@ -20977,6 +21408,7 @@ pub unsafe fn fn_802be880(this: usize, target: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bea00` at `0x802BEA00` (604 bytes)
+/// - Symbol: `EGG::LookAtCamera::doUpdateMatrix( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bea00_FUN_802bea00.c`
 /// - observed: `for (i = 0; i < 12; ...) *(param_1 + 0x34 + i * 4) =
 ///   *(param_1 + 4 + i * 4); ... local_20 = *(param_1 + 100) -
@@ -21012,15 +21444,15 @@ pub unsafe fn fn_802bea00(this: usize) {
         word += 1;
     }
     let mut a = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0x64) - platform::read_f32(this + 0x70),
-        platform::read_f32(this + 0x68) - platform::read_f32(this + 0x74),
-        platform::read_f32(this + 0x6C) - platform::read_f32(this + 0x78),
+        EGGLookAtCamera::at(this).unk_64() - EGGLookAtCamera::at(this).unk_70(),
+        EGGLookAtCamera::at(this).unk_68() - EGGLookAtCamera::at(this).unk_74(),
+        EGGLookAtCamera::at(this).unk_6c() - EGGLookAtCamera::at(this).unk_78(),
     ]);
     platform::in_frame(0x802B_E6B0, || fn_802be6b0(a.as_mut_ptr() as usize));
     let mut b = crate::platform::GuestLocal::new( [
-        platform::read_f32(this + 0x80) * a[2] - platform::read_f32(this + 0x84) * a[1],
-        platform::read_f32(this + 0x84) * a[0] - platform::read_f32(this + 0x7C) * a[2],
-        platform::read_f32(this + 0x7C) * a[1] - platform::read_f32(this + 0x80) * a[0],
+        EGGLookAtCamera::at(this).unk_80() * a[2] - EGGLookAtCamera::at(this).unk_84() * a[1],
+        EGGLookAtCamera::at(this).unk_84() * a[0] - EGGLookAtCamera::at(this).unk_7c() * a[2],
+        EGGLookAtCamera::at(this).unk_7c() * a[1] - EGGLookAtCamera::at(this).unk_80() * a[0],
     ]);
     platform::in_frame(0x802B_E6B0, || fn_802be6b0(b.as_mut_ptr() as usize));
     let mut c = crate::platform::GuestLocal::new( [
@@ -21029,27 +21461,28 @@ pub unsafe fn fn_802bea00(this: usize) {
         a[0] * b[1] - a[1] * b[0],
     ]);
     platform::in_frame(0x802B_E6B0, || fn_802be6b0(c.as_mut_ptr() as usize));
-    let tx = platform::read_f32(this + 0x64);
-    let ty = platform::read_f32(this + 0x68);
-    let tz = platform::read_f32(this + 0x6C);
-    platform::write_f32(this + 0x04, b[0]);
-    platform::write_f32(this + 0x08, b[1]);
-    platform::write_f32(this + 0x0C, b[2]);
-    platform::write_f32(this + 0x10, -(b[2] * tz + (b[0] * tx + b[1] * ty)));
-    platform::write_f32(this + 0x14, c[0]);
-    platform::write_f32(this + 0x18, c[1]);
-    platform::write_f32(this + 0x1C, c[2]);
-    platform::write_f32(this + 0x20, -(c[2] * tz + (c[0] * tx + c[1] * ty)));
-    platform::write_f32(this + 0x24, a[0]);
-    platform::write_f32(this + 0x28, a[1]);
-    platform::write_f32(this + 0x2C, a[2]);
-    platform::write_f32(this + 0x30, -(a[2] * tz + (a[0] * tx + a[1] * ty)));
+    let tx = EGGLookAtCamera::at(this).unk_64();
+    let ty = EGGLookAtCamera::at(this).unk_68();
+    let tz = EGGLookAtCamera::at(this).unk_6c();
+    EGGLookAtCamera::at(this).set_unk_4(b[0]);
+    EGGLookAtCamera::at(this).set_unk_8(b[1]);
+    EGGLookAtCamera::at(this).set_unk_c(b[2]);
+    EGGLookAtCamera::at(this).set_unk_10(-(b[2] * tz + (b[0] * tx + b[1] * ty)));
+    EGGLookAtCamera::at(this).set_unk_14(c[0]);
+    EGGLookAtCamera::at(this).set_unk_18(c[1]);
+    EGGLookAtCamera::at(this).set_unk_1c(c[2]);
+    EGGLookAtCamera::at(this).set_unk_20(-(c[2] * tz + (c[0] * tx + c[1] * ty)));
+    EGGLookAtCamera::at(this).set_unk_24(a[0]);
+    EGGLookAtCamera::at(this).set_unk_28(a[1]);
+    EGGLookAtCamera::at(this).set_unk_2c(a[2]);
+    EGGLookAtCamera::at(this).set_unk_30(-(a[2] * tz + (a[0] * tx + a[1] * ty)));
 }
 
 /// Programs the 2D blit pipeline used by the effect overlay.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bed10` at `0x802BED10` (488 bytes)
+/// - Symbol: `EGG::Graphics::setupGX( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bed10_FUN_802bed10.c`
 /// - observed: `FUN_801c6af0(4,0,0,1,0,0,2); local_4 = *(r2 - 0x3edc);
 ///   FUN_801c6900(4,&local_4); local_8 = *(r2 - 0x3ee0);
@@ -21113,6 +21546,7 @@ pub unsafe fn fn_802bed10() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bef00` at `0x802BEF00` (332 bytes)
+/// - Symbol: `EGG::Graphics::drawFillBox2( EGG::BoundBox2f&, EGG::Color& )`
 /// - Extent: `stwu` prologue at `0x802BEF00` to the final `blr` at
 ///   `0x802BF048`, 332 bytes - matches `functions.tsv`.
 /// - Evidence: `work/ghidra/main-gb/export/802bef00_FUN_802bef00.c`
@@ -21159,6 +21593,7 @@ pub unsafe fn fn_802bef00(rect: u32, descriptor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf3d0` at `0x802BF3D0` (68 bytes)
+/// - Symbol: `EGG::OrthoData::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bf3d0_FUN_802bf3d0.c`
 /// - observed: `param_1[0x11] = 0; *param_1 = &DAT_803500d8; FUN_802bf540();
 ///   return param_1;`
@@ -21181,8 +21616,8 @@ pub unsafe fn fn_802bef00(rect: u32, descriptor: usize) {
 /// medium - the two stores and the call are literal; the dropped receiver is
 /// inferred from the shared object.
 pub unsafe fn fn_802bf3d0(this: usize) -> usize {
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this, VTABLE_803500D8 as u32);
+    EGGOrthoData::at(this).set_unk_44(0);
+    EGGOrthoData::at(this).set_unk_0(VTABLE_803500D8 as u32);
     platform::call1(FN_802BF540, this as u32);
     this
 }
@@ -21538,6 +21973,7 @@ unsafe fn copy_wave_record_80265b50(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802605d0` at `0x802605D0` (528 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802605d0_FUN_802605d0.c`
 /// - observed: two eight-word fill loops, then `FUN_802dc9a0(param_1 + 0x2d,
 ///   &LAB_802607e0, FUN_80260800, 0xc, 3)` and a long store list.
@@ -21563,31 +21999,31 @@ unsafe fn copy_wave_record_80265b50(dst: usize, src: usize) {
 /// from the later accessors.
 pub unsafe fn fn_802605d0(this: usize) -> usize {
     let fallback = platform::read_u32(SDA2_SOUND_LOW_48A8);
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, (this + 0x0C) as u32);
-    platform::write_u32(this + 0x10, (this + 0x0C) as u32);
-    platform::write_u8(this + 0x18, 0);
-    platform::write_u8(this + 0x19, 1);
-    platform::write_u32(this + 0x1C, fallback);
-    platform::write_u32(this + 0x20, fallback);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x2C, fallback);
-    platform::write_u32(this + 0x30, fallback);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u32(this + 0x3C, fallback);
-    platform::write_u32(this + 0x40, fallback);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
-    platform::write_u32(this + 0x4C, 0);
-    platform::write_u32(this + 0x50, 0xFFFF_FFFF);
-    platform::write_u32(this + 0x54, fallback);
-    platform::write_u32(this + 0x58, fallback);
-    platform::write_u32(this + 0x5C, 0);
-    platform::write_u32(this + 0x60, 0);
+    Nw4rSndDetailAxManager::at(this).set_unk_0(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_4(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_8(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_c((this + 0x0C) as u32);
+    Nw4rSndDetailAxManager::at(this).set_unk_10((this + 0x0C) as u32);
+    Nw4rSndDetailAxManager::at(this).set_unk_18(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_19(1);
+    Nw4rSndDetailAxManager::at(this).set_unk_1c(f32::from_bits(fallback));
+    Nw4rSndDetailAxManager::at(this).set_unk_20(f32::from_bits(fallback));
+    Nw4rSndDetailAxManager::at(this).set_unk_24(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_28(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_2c(fallback);
+    Nw4rSndDetailAxManager::at(this).set_unk_30(fallback);
+    Nw4rSndDetailAxManager::at(this).set_unk_34(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_38(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_3c(f32::from_bits(fallback));
+    Nw4rSndDetailAxManager::at(this).set_unk_40(f32::from_bits(fallback));
+    Nw4rSndDetailAxManager::at(this).set_unk_44(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_48(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_4c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_50(0xFFFF_FFFF);
+    Nw4rSndDetailAxManager::at(this).set_unk_54(fallback);
+    Nw4rSndDetailAxManager::at(this).set_unk_58(fallback);
+    Nw4rSndDetailAxManager::at(this).set_unk_5c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_60(0);
     let mut cursor = this + 0x64;
     let mut block = 0;
     while block < 2 {
@@ -21598,10 +22034,10 @@ pub unsafe fn fn_802605d0(this: usize) -> usize {
         cursor += 0x10;
         block += 1;
     }
-    platform::write_u32(this + 0x84, fallback);
-    platform::write_u32(this + 0x88, fallback);
-    platform::write_u32(this + 0x8C, 0);
-    platform::write_u32(this + 0x90, 0);
+    Nw4rSndDetailAxManager::at(this).set_unk_84(fallback);
+    Nw4rSndDetailAxManager::at(this).set_unk_88(fallback);
+    Nw4rSndDetailAxManager::at(this).set_unk_8c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_90(0);
     cursor = this + 0x94;
     block = 0;
     while block < 2 {
@@ -21621,51 +22057,51 @@ pub unsafe fn fn_802605d0(this: usize) -> usize {
         3,
     );
     let alternate = platform::read_u32(SDA2_SOUND_ALT_48A4);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_u32(this + 0x38, 0);
-    platform::write_u32(this + 0x24, 0);
-    platform::write_u32(this + 0x28, 0);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
-    platform::write_u32(this + 0x2C, alternate);
-    platform::write_u32(this + 0x30, alternate);
-    platform::write_u32(this + 0x1C, alternate);
-    platform::write_u32(this + 0x20, alternate);
-    platform::write_u32(this + 0x3C, alternate);
-    platform::write_u32(this + 0x40, alternate);
-    platform::write_u32(this + 0x54, alternate);
-    platform::write_u32(this + 0x58, alternate);
-    platform::write_u32(this + 0x5C, 0);
-    platform::write_u32(this + 0x60, 0);
-    platform::write_u32(this + 0x84, alternate);
-    platform::write_u32(this + 0x88, alternate);
-    platform::write_u32(this + 0x8C, 0);
-    platform::write_u32(this + 0x90, 0);
-    platform::write_u32(this + 0xD8, 0);
-    platform::write_u32(this + 0xE4, 0);
-    platform::write_u32(this + 0xF4, 0);
-    platform::write_u32(this + 0x64, alternate);
-    platform::write_u32(this + 0x68, alternate);
-    platform::write_u32(this + 0x6C, 0);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u32(this + 0x94, alternate);
-    platform::write_u32(this + 0x98, alternate);
-    platform::write_u32(this + 0x9C, 0);
-    platform::write_u32(this + 0xA0, 0);
-    platform::write_u32(this + 0xDC, 0);
-    platform::write_u32(this + 0xE8, 0);
-    platform::write_u32(this + 0xF8, 0);
-    platform::write_u32(this + 0x74, alternate);
-    platform::write_u32(this + 0x78, alternate);
-    platform::write_u32(this + 0x7C, 0);
-    platform::write_u32(this + 0x80, 0);
-    platform::write_u32(this + 0xA4, alternate);
-    platform::write_u32(this + 0xA8, alternate);
-    platform::write_u32(this + 0xAC, 0);
-    platform::write_u32(this + 0xB0, 0);
-    platform::write_u32(this + 0xE0, 0);
-    platform::write_u32(this + 0xEC, 0);
-    platform::write_u32(this + 0xFC, 0);
+    Nw4rSndDetailAxManager::at(this).set_unk_34(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_38(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_24(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_28(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_44(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_48(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_2c(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_30(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_1c(f32::from_bits(alternate));
+    Nw4rSndDetailAxManager::at(this).set_unk_20(f32::from_bits(alternate));
+    Nw4rSndDetailAxManager::at(this).set_unk_3c(f32::from_bits(alternate));
+    Nw4rSndDetailAxManager::at(this).set_unk_40(f32::from_bits(alternate));
+    Nw4rSndDetailAxManager::at(this).set_unk_54(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_58(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_5c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_60(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_84(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_88(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_8c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_90(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_d8(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_e4(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_f4(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_64(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_68(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_6c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_70(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_94(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_98(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_9c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_a0(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_dc(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_e8(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_f8(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_74(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_78(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_7c(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_80(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_a4(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_a8(alternate);
+    Nw4rSndDetailAxManager::at(this).set_unk_ac(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_b0(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_e0(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_ec(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_fc(0);
     this
 }
 
@@ -21673,6 +22109,7 @@ pub unsafe fn fn_802605d0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80260a80` at `0x80260A80` (108 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::GetOutputVolume( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80260a80_FUN_80260a80.c`
 /// - observed: `if (signed cursor < signed duration) low + (cursor as f32) *
 ///   (high - low) / (duration as f32); else high;`
@@ -21695,14 +22132,14 @@ pub unsafe fn fn_802605d0(this: usize) -> usize {
 /// # Confidence
 /// high - the guard, the three loads and the two stores are literal.
 pub unsafe fn fn_80260a80(this: usize) -> f64 {
-    let cursor = platform::read_u32(this + 0x28);
-    let duration = platform::read_u32(this + 0x24);
+    let cursor = Nw4rSndDetailAxManager::at(this).unk_28();
+    let duration = Nw4rSndDetailAxManager::at(this).unk_24();
     let value = if (cursor as i32) < (duration as i32) {
-        let low = platform::read_f32(this + 0x1C);
-        let high = platform::read_f32(this + 0x20);
+        let low = Nw4rSndDetailAxManager::at(this).unk_1c();
+        let high = Nw4rSndDetailAxManager::at(this).unk_20();
         low + ((cursor as f32) * (high - low)) / (duration as f32)
     } else {
-        platform::read_f32(this + 0x20)
+        Nw4rSndDetailAxManager::at(this).unk_20()
     };
     value as f64
 }
@@ -21711,6 +22148,7 @@ pub unsafe fn fn_80260a80(this: usize) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802610c0` at `0x802610C0` (204 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::SetMasterVolume( float, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802610c0_FUN_802610c0.c`
 /// - observed: lower-clamps the new value to `r2 - 0x48a8`, advances the old
 ///   ramp to its final point, writes `+0x28 = 0`, `+0x1C = value`,
@@ -21739,19 +22177,19 @@ pub unsafe fn fn_802610c0(mut value: f64, this: usize, count: i32) {
     if value < lower {
         value = lower;
     }
-    let cursor = platform::read_u32(this + 0x28);
-    let duration = platform::read_u32(this + 0x24);
+    let cursor = Nw4rSndDetailAxManager::at(this).unk_28();
+    let duration = Nw4rSndDetailAxManager::at(this).unk_24();
     let current = if (cursor as i32) < (duration as i32) {
-        let low = platform::read_f32(this + 0x1C);
-        let high = platform::read_f32(this + 0x20);
+        let low = Nw4rSndDetailAxManager::at(this).unk_1c();
+        let high = Nw4rSndDetailAxManager::at(this).unk_20();
         low + (((cursor as i32) as f32) * (high - low)) / ((duration as i32) as f32)
     } else {
-        platform::read_f32(this + 0x20)
+        Nw4rSndDetailAxManager::at(this).unk_20()
     };
-    platform::write_u32(this + 0x28, 0);
-    platform::write_f32(this + 0x1C, current);
-    platform::write_f32(this + 0x20, value as f32);
-    platform::write_u32(this + 0x24, (count.wrapping_add(2) / 3) as u32);
+    Nw4rSndDetailAxManager::at(this).set_unk_28(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_1c(current);
+    Nw4rSndDetailAxManager::at(this).set_unk_20(value as f32);
+    Nw4rSndDetailAxManager::at(this).set_unk_24((count.wrapping_add(2) / 3) as u32);
     if count == 0 {
         let sound = call0_u32(FN_80282EF0);
         platform::call2(FN_80283530, sound, 8);
@@ -21762,6 +22200,7 @@ pub unsafe fn fn_802610c0(mut value: f64, this: usize, count: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261190` at `0x80261190` (344 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::AxCallbackFunc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80261190_FUN_80261190.c`
 /// - observed: repeated `if (*(r13 - 0x4994) == 0) { FUN_802605d0(&DAT_803fc810);
 ///   FUN_802dc780(...); *(r13 - 0x4994) = 1; }` guards around a walk of the
@@ -21807,6 +22246,7 @@ pub unsafe fn fn_80261190() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261b20` at `0x80261B20` (200 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::PrepareReset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80261b20_FUN_80261b20.c`
 /// - observed: when `+0x4C == 0`, collapses the ramp to its end value, writes
 ///   `+0x40 = *(r2 - 0x48a8)`, `+0x44 = 3`, `+0x48 = 0`, `+0x50 = -1`, then
@@ -21828,25 +22268,25 @@ pub unsafe fn fn_80261190() {
 /// medium - the guard, the stores and the timer call are literal; the timer
 /// role is inferred from its callback argument.
 pub unsafe fn fn_80261b20(this: usize) {
-    if platform::read_u32(this + 0x4C) != 0 {
+    if Nw4rSndDetailAxManager::at(this).unk_4c() != 0 {
         return;
     }
-    let cursor = platform::read_u32(this + 0x48);
-    let duration = platform::read_u32(this + 0x44);
+    let cursor = Nw4rSndDetailAxManager::at(this).unk_48();
+    let duration = Nw4rSndDetailAxManager::at(this).unk_44();
     let current = if (cursor as i32) < (duration as i32) {
-        let low = platform::read_f32(this + 0x3C);
-        let high = platform::read_f32(this + 0x40);
+        let low = Nw4rSndDetailAxManager::at(this).unk_3c();
+        let high = Nw4rSndDetailAxManager::at(this).unk_40();
         low + (((cursor as i32) as f32) * (high - low)) / ((duration as i32) as f32)
     } else {
-        platform::read_f32(this + 0x40)
+        Nw4rSndDetailAxManager::at(this).unk_40()
     };
-    platform::write_f32(this + 0x3C, current);
-    platform::write_u32(this + 0x40, platform::read_u32(SDA2_SOUND_LOW_48A8));
-    platform::write_u32(this + 0x44, 3);
-    platform::write_u32(this + 0x48, 0);
-    platform::write_u32(this + 0x50, 0xFFFF_FFFF);
+    Nw4rSndDetailAxManager::at(this).set_unk_3c(current);
+    Nw4rSndDetailAxManager::at(this).set_unk_40(f32::from_bits(platform::read_u32(SDA2_SOUND_LOW_48A8)));
+    Nw4rSndDetailAxManager::at(this).set_unk_44(3);
+    Nw4rSndDetailAxManager::at(this).set_unk_48(0);
+    Nw4rSndDetailAxManager::at(this).set_unk_50(0xFFFF_FFFF);
     let timer = platform::call1(FN_8019F0B0, FN_80261BF0 as u32);
-    platform::write_u32(this + 0x4C, timer);
+    Nw4rSndDetailAxManager::at(this).set_unk_4c(timer);
 }
 
 /// Per-frame sound-manager tick: runs the registered callback and the global
@@ -21854,6 +22294,7 @@ pub unsafe fn fn_80261b20(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261bf0` at `0x80261BF0` (296 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::AiDmaCallbackFunc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80261bf0_FUN_80261bf0.c`
 /// - observed: `(*DAT_803fc85c)();` then, while `r13 - 0x4993` is clear, ramps
 ///   `DAT_803fc84c..DAT_803fc858` and sets the byte when the result equals
@@ -21907,6 +22348,7 @@ pub unsafe fn fn_80261bf0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264220` at `0x80264220` (428 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceParamBlock::Sync( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80264220_FUN_80264220.c`
 /// - observed: writes `+0x92 = (u16)param_1[2]`, selects the nearest of
 ///   `-1`/`+1`/rounded direction in units of `0x60`, clamps the direction so
@@ -21935,14 +22377,14 @@ pub unsafe fn fn_80261bf0() {
 /// selection is inferred from the `0x60` unit.
 pub unsafe fn fn_80264220(this: usize) {
     let mask = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoiceParamBlock::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
     }
-    let handle = platform::read_u32(this) as usize;
-    platform::write_u16(handle + 0x92, platform::read_u16(this + 0x08));
-    let target = platform::read_u16(this + 0x0E) as i32;
-    let base = platform::read_u16(this + 0x08) as i32;
+    let handle = Nw4rSndDetailAxVoiceParamBlock::at(this).unk_0() as usize;
+    platform::write_u16(handle + 0x92, Nw4rSndDetailAxVoiceParamBlock::at(this).unk_8());
+    let target = Nw4rSndDetailAxVoiceParamBlock::at(this).unk_e() as i32;
+    let base = Nw4rSndDetailAxVoiceParamBlock::at(this).unk_8() as i32;
     let difference = target.wrapping_sub(base);
     let steps = difference / 0x60;
     let rounded = (steps as i16) as i32;
@@ -21981,15 +22423,15 @@ pub unsafe fn fn_80264220(this: usize) {
         let quotient = above / 0x60;
         platform::write_u16(handle + 0x94, quotient as u16);
     }
-    if platform::read_u16(handle + 0x94) == 0 && platform::read_u16(this + 0x0A) == 0 {
-        platform::write_u16(handle + 0x92, platform::read_u16(this + 0x0E));
+    if platform::read_u16(handle + 0x94) == 0 && Nw4rSndDetailAxVoiceParamBlock::at(this).unk_a() == 0 {
+        platform::write_u16(handle + 0x92, Nw4rSndDetailAxVoiceParamBlock::at(this).unk_e());
     }
-    let flags = (platform::read_u32(this + 0x04) & 0xFFFF_F9FF) | 0x100;
-    platform::write_u32(this + 0x04, flags);
-    platform::write_u16(this + 0x08, platform::read_u16(handle + 0x92));
-    platform::write_u16(this + 0x0A, platform::read_u16(handle + 0x94));
+    let flags = (Nw4rSndDetailAxVoiceParamBlock::at(this).unk_4() & 0xFFFF_F9FF) | 0x100;
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(flags);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_8(platform::read_u16(handle + 0x92));
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_a(platform::read_u16(handle + 0x94));
     platform::write_u32(handle + 0x1C, platform::read_u32(handle + 0x1C) | flags);
-    platform::write_u32(this + 0x04, 0);
+    Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(0);
     platform::call1(IRQ_RESTORE, mask);
 }
 
@@ -21997,6 +22439,7 @@ pub unsafe fn fn_80264220(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80265b50` at `0x80265B50` (604 bytes)
+/// - Symbol: `nw4r::snd::detail::BankFileReader::ReadWaveInfo( nw4r::snd::detail::WaveInfo*, const nw4r::snd::detail::InstInfo::WaveDataLocation&, const void*, const nw4r::snd::detail::WaveInfo** ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80265b50_FUN_80265b50.c`
 /// - observed: descriptor kind `0` looks the entry up through
 ///   `0x80283a90`/`0x80283b10`/`0x80283a60` and decodes it with
@@ -22104,6 +22547,7 @@ pub unsafe fn fn_80265b50(
 ///
 /// # Original
 /// - Ghidra: `FUN_80266250` at `0x80266250` (488 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::Stop( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80266250_FUN_80266250.c`
 /// - observed: asks the child's `+0x18`/`+0x1C`/`+0x20` slots whether the note
 ///   may run; when it may not, calls the record's own `+0x10` slot. Otherwise
@@ -22144,40 +22588,41 @@ pub unsafe fn fn_80266250(this: usize, duration: u32) {
         virtual_call1_80260000(this, 0x10);
         return;
     }
-    let cursor = platform::read_u32(this + 0x70);
-    let length = platform::read_u32(this + 0x6C);
+    let cursor = Nw4rSndDetailBasicSound::at(this).unk_70();
+    let length = Nw4rSndDetailBasicSound::at(this).unk_6c();
     let first = ramp_80260000(
-        platform::read_f32(this + 0x64),
-        platform::read_f32(this + 0x68),
+        Nw4rSndDetailBasicSound::at(this).unk_64(),
+        Nw4rSndDetailBasicSound::at(this).unk_68(),
         cursor,
         length,
     );
     let second = ramp_80260000(
-        platform::read_f32(this + 0x64),
-        platform::read_f32(this + 0x68),
+        Nw4rSndDetailBasicSound::at(this).unk_64(),
+        Nw4rSndDetailBasicSound::at(this).unk_68(),
         cursor,
         length,
     );
-    platform::write_f32(this + 0x64, second);
-    platform::write_u32(this + 0x68, platform::read_u32(SDA2_SOUND_FLOAT_4834));
-    platform::write_u32(this + 0x6C, (((duration as i32) as f32) * first) as i32 as u32);
-    platform::write_u32(this + 0x70, 0);
-    platform::write_u8(this + 0x98, 0);
-    let owner = platform::read_u32(this + 0x10);
+    Nw4rSndDetailBasicSound::at(this).set_unk_64(second);
+    Nw4rSndDetailBasicSound::at(this).set_unk_68(f32::from_bits(platform::read_u32(SDA2_SOUND_FLOAT_4834)));
+    Nw4rSndDetailBasicSound::at(this).set_unk_6c((((duration as i32) as f32) * first) as i32 as u32);
+    Nw4rSndDetailBasicSound::at(this).set_unk_70(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_98(0);
+    let owner = Nw4rSndDetailBasicSound::at(this).unk_10();
     if owner != 0 {
         platform::call2(FN_8027A900, owner, this as u32);
     }
     virtual_call1_80260000(this, 0x2C);
-    platform::write_u8(this + 0x86, 0);
-    platform::write_u32(this + 0x88, 0);
-    platform::write_u8(this + 0x8C, 0);
-    platform::write_u8(this + 0x87, 1);
+    Nw4rSndDetailBasicSound::at(this).set_unk_86(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_88(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_8c(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_87(1);
 }
 
 /// Restarts one envelope record in fade-in or fade-out mode.
 ///
 /// # Original
 /// - Ghidra: `FUN_80266440` at `0x80266440` (596 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::Pause( bool, int )`
 /// - Evidence: `work/ghidra/main-gb/export/80266440_FUN_80266440.c`
 /// - observed: for `mode == 0`, when `(+0x88 - 1) < 3`, recomputes
 ///   `+0x74..+0x80`, stores `ticks = max(1, duration * (ceiling - value))`,
@@ -22205,12 +22650,12 @@ pub unsafe fn fn_80266250(this: usize, duration: u32) {
 /// fade-in/fade-out split is inferred from the two ceiling choices.
 pub unsafe fn fn_80266440(this: usize, mode: i32, duration: u32) {
     if mode == 0 {
-        if platform::read_u32(this + 0x88).wrapping_sub(1) < 3 {
+        if Nw4rSndDetailBasicSound::at(this).unk_88().wrapping_sub(1) < 3 {
             let value = ramp_80260000(
-                platform::read_f32(this + 0x74),
-                platform::read_f32(this + 0x78),
-                platform::read_u32(this + 0x80),
-                platform::read_u32(this + 0x7C),
+                Nw4rSndDetailBasicSound::at(this).unk_74(),
+                Nw4rSndDetailBasicSound::at(this).unk_78(),
+                Nw4rSndDetailBasicSound::at(this).unk_80(),
+                Nw4rSndDetailBasicSound::at(this).unk_7c(),
             );
             let ceiling = platform::read_f32(SDA2_SOUND_FLOAT_4838);
             let mut ticks = (((duration as i32) as f32) * (ceiling - value)) as i32;
@@ -22218,41 +22663,41 @@ pub unsafe fn fn_80266440(this: usize, mode: i32, duration: u32) {
                 ticks = 1;
             }
             let final_value = ramp_80260000(
-                platform::read_f32(this + 0x74),
-                platform::read_f32(this + 0x78),
-                platform::read_u32(this + 0x80),
-                platform::read_u32(this + 0x7C),
+                Nw4rSndDetailBasicSound::at(this).unk_74(),
+                Nw4rSndDetailBasicSound::at(this).unk_78(),
+                Nw4rSndDetailBasicSound::at(this).unk_80(),
+                Nw4rSndDetailBasicSound::at(this).unk_7c(),
             );
-            platform::write_f32(this + 0x74, final_value);
-            platform::write_u32(this + 0x78, platform::read_u32(SDA2_SOUND_FLOAT_4838));
-            platform::write_u32(this + 0x7C, ticks as u32);
-            platform::write_u32(this + 0x80, 0);
-            platform::write_u32(this + 0x88, 3);
-            platform::write_u8(this + 0x8C, 1);
+            Nw4rSndDetailBasicSound::at(this).set_unk_74(final_value);
+            Nw4rSndDetailBasicSound::at(this).set_unk_78(f32::from_bits(platform::read_u32(SDA2_SOUND_FLOAT_4838)));
+            Nw4rSndDetailBasicSound::at(this).set_unk_7c(ticks as u32);
+            Nw4rSndDetailBasicSound::at(this).set_unk_80(0);
+            Nw4rSndDetailBasicSound::at(this).set_unk_88(3);
+            Nw4rSndDetailBasicSound::at(this).set_unk_8c(1);
         }
-    } else if platform::read_u32(this + 0x88) < 2 || platform::read_u32(this + 0x88) == 3 {
+    } else if Nw4rSndDetailBasicSound::at(this).unk_88() < 2 || Nw4rSndDetailBasicSound::at(this).unk_88() == 3 {
         let value = ramp_80260000(
-            platform::read_f32(this + 0x74),
-            platform::read_f32(this + 0x78),
-            platform::read_u32(this + 0x80),
-            platform::read_u32(this + 0x7C),
+            Nw4rSndDetailBasicSound::at(this).unk_74(),
+            Nw4rSndDetailBasicSound::at(this).unk_78(),
+            Nw4rSndDetailBasicSound::at(this).unk_80(),
+            Nw4rSndDetailBasicSound::at(this).unk_7c(),
         );
         let mut ticks = (((duration as i32) as f32) * value) as i32;
         if ticks < 1 {
             ticks = 1;
         }
         let final_value = ramp_80260000(
-            platform::read_f32(this + 0x74),
-            platform::read_f32(this + 0x78),
-            platform::read_u32(this + 0x80),
-            platform::read_u32(this + 0x7C),
+            Nw4rSndDetailBasicSound::at(this).unk_74(),
+            Nw4rSndDetailBasicSound::at(this).unk_78(),
+            Nw4rSndDetailBasicSound::at(this).unk_80(),
+            Nw4rSndDetailBasicSound::at(this).unk_7c(),
         );
-        platform::write_f32(this + 0x74, final_value);
-        platform::write_u32(this + 0x78, platform::read_u32(SDA2_SOUND_FLOAT_4834));
-        platform::write_u32(this + 0x7C, ticks as u32);
-        platform::write_u32(this + 0x80, 0);
-        platform::write_u32(this + 0x88, 1);
-        platform::write_u8(this + 0x8C, 0);
+        Nw4rSndDetailBasicSound::at(this).set_unk_74(final_value);
+        Nw4rSndDetailBasicSound::at(this).set_unk_78(f32::from_bits(platform::read_u32(SDA2_SOUND_FLOAT_4834)));
+        Nw4rSndDetailBasicSound::at(this).set_unk_7c(ticks as u32);
+        Nw4rSndDetailBasicSound::at(this).set_unk_80(0);
+        Nw4rSndDetailBasicSound::at(this).set_unk_88(1);
+        Nw4rSndDetailBasicSound::at(this).set_unk_8c(0);
     }
 }
 
@@ -22260,6 +22705,7 @@ pub unsafe fn fn_80266440(this: usize, mode: i32, duration: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802666c0` at `0x802666c0` (260 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::FadeIn( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802666c0_FUN_802666c0.c`
 /// - observed: when byte `+0x87` is clear, interpolates `+0x64`/`+0x68` over
 ///   `+0x6C`/`+0x70`, reads the ceiling from `r2 - 0x4838`, writes
@@ -22283,37 +22729,35 @@ pub unsafe fn fn_80266440(this: usize, mode: i32, duration: u32) {
 /// medium - the guard, both interpolations and the stores are literal; the
 /// duplicated interpolation is kept because the export evaluates it twice.
 pub unsafe fn fn_802666c0(this: usize, duration: u32) {
-    if platform::read_u8(this + 0x87) != 0 {
+    if Nw4rSndDetailBasicSound::at(this).unk_87() != 0 {
         return;
     }
-    let cursor = platform::read_u32(this + 0x70);
-    let length = platform::read_u32(this + 0x6C);
+    let cursor = Nw4rSndDetailBasicSound::at(this).unk_70();
+    let length = Nw4rSndDetailBasicSound::at(this).unk_6c();
     let first = ramp_80260000(
-        platform::read_f32(this + 0x64),
-        platform::read_f32(this + 0x68),
+        Nw4rSndDetailBasicSound::at(this).unk_64(),
+        Nw4rSndDetailBasicSound::at(this).unk_68(),
         cursor,
         length,
     );
     let ceiling = platform::read_f32(SDA2_SOUND_FLOAT_4838);
     let final_value = ramp_80260000(
-        platform::read_f32(this + 0x64),
-        platform::read_f32(this + 0x68),
+        Nw4rSndDetailBasicSound::at(this).unk_64(),
+        Nw4rSndDetailBasicSound::at(this).unk_68(),
         cursor,
         length,
     );
-    platform::write_f32(this + 0x64, final_value);
-    platform::write_u32(this + 0x68, platform::read_u32(SDA2_SOUND_FLOAT_4838));
-    platform::write_u32(
-        this + 0x6C,
-        (((duration as i32) as f32) * (ceiling - first)) as i32 as u32,
-    );
-    platform::write_u32(this + 0x70, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_64(final_value);
+    Nw4rSndDetailBasicSound::at(this).set_unk_68(f32::from_bits(platform::read_u32(SDA2_SOUND_FLOAT_4838)));
+    Nw4rSndDetailBasicSound::at(this).set_unk_6c((((duration as i32) as f32) * (ceiling - first)) as i32 as u32);
+    Nw4rSndDetailBasicSound::at(this).set_unk_70(0);
 }
 
 /// Tears down one note record's child, links and callbacks.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267190` at `0x80267190` (364 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::Shutdown( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80267190_FUN_80267190.c`
 /// - observed: reads the child through slot `+0x24`, runs its `+0x18` test and
 ///   optionally its `+0x10` slot, stores `-1` in `+0x9C` and child `+0xB0`,
@@ -22340,59 +22784,60 @@ pub unsafe fn fn_802666c0(this: usize, duration: u32) {
 pub unsafe fn fn_80267190(this: usize) {
     let child = virtual_call1_80260000(this, 0x24) as usize;
     if virtual_call1_80260000(child, 0x18) != 0 {
-        if platform::read_u8(this + 0x87) != 0 {
+        if Nw4rSndDetailBasicSound::at(this).unk_87() != 0 {
             platform::write_u32(child + 0x04, platform::read_u32(SDA2_SOUND_FLOAT_4834));
         }
         virtual_call1_80260000(child, 0x10);
     }
-    platform::write_u32(this + 0x9C, 0xFFFF_FFFF);
+    Nw4rSndDetailBasicSound::at(this).set_unk_9c(0xFFFF_FFFF);
     let owner = virtual_call1_80260000(this, 0x24) as usize;
     platform::write_u32(owner + 0xB0, 0xFFFF_FFFF);
-    if platform::read_u32(this + 0x08) != 0 {
-        platform::call1(FN_8027A200, platform::read_u32(this + 0x08));
+    if Nw4rSndDetailBasicSound::at(this).unk_8() != 0 {
+        platform::call1(FN_8027A200, Nw4rSndDetailBasicSound::at(this).unk_8());
     }
-    if platform::read_u32(this + 0x0C) != 0 {
-        platform::call1(FN_8027A200, platform::read_u32(this + 0x0C));
+    if Nw4rSndDetailBasicSound::at(this).unk_c() != 0 {
+        platform::call1(FN_8027A200, Nw4rSndDetailBasicSound::at(this).unk_c());
     }
     if virtual_call1_80260000(this, 0x18) != 0 {
         virtual_call1_80260000(this, 0x1C);
     }
-    if platform::read_u32(this + 0x04) != 0 {
+    if Nw4rSndDetailBasicSound::at(this).unk_4() != 0 {
         platform::call2(
             FN_8027B0C0,
-            platform::read_u32(this + 0x10),
+            Nw4rSndDetailBasicSound::at(this).unk_10(),
             this as u32,
         );
     }
-    if platform::read_u32(this + 0x10) != 0 {
+    if Nw4rSndDetailBasicSound::at(this).unk_10() != 0 {
         platform::call2(
             FN_8027AD90,
-            platform::read_u32(this + 0x10),
+            Nw4rSndDetailBasicSound::at(this).unk_10(),
             this as u32,
         );
     }
-    let queue = platform::read_u32(this + 0x18);
+    let queue = Nw4rSndDetailBasicSound::at(this).unk_18();
     if queue != 0 {
         platform::in_frame(0x8026_9DC0, || fn_80269dc0(queue, this));
     }
-    let object = platform::read_u32(this + 0x24) as usize;
+    let object = Nw4rSndDetailBasicSound::at(this).unk_24() as usize;
     if object != 0 {
         virtual_call3_80260000(
             object,
             0x10,
-            platform::read_u32(this + 0x28),
+            Nw4rSndDetailBasicSound::at(this).unk_28(),
             this as u32,
         );
-        platform::write_u32(this + 0x28, 0);
+        Nw4rSndDetailBasicSound::at(this).set_unk_28(0);
     }
-    platform::write_u8(this + 0x85, 0);
-    platform::write_u8(this + 0x87, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_85(0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_87(0);
 }
 
 /// Clamps a new value and stores it as the tail of a ramp record.
 ///
 /// # Original
 /// - Ghidra: `FUN_80267420` at `0x80267420` (144 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::SetVolume( float, int )`
 /// - Evidence: `work/ghidra/main-gb/export/80267420_FUN_80267420.c`
 /// - observed: lower-clamps the value to `*(r2 - 0x4834)`, collapses the ramp
 ///   `+0xA0..+0xAC`, writes `+0xA0 = final`, `+0xA4 = value`, `+0xA8 =
@@ -22419,26 +22864,27 @@ pub unsafe fn fn_80267420(mut value: f64, this: usize, duration: u32) {
     if value < lower {
         value = lower;
     }
-    let cursor = platform::read_u32(this + 0xAC);
-    let length = platform::read_u32(this + 0xA8);
+    let cursor = Nw4rSndDetailBasicSound::at(this).unk_ac();
+    let length = Nw4rSndDetailBasicSound::at(this).unk_a8();
     let current = if (cursor as i32) < (length as i32) {
-        let low = platform::read_f32(this + 0xA0);
-        let high = platform::read_f32(this + 0xA4);
+        let low = Nw4rSndDetailBasicSound::at(this).unk_a0();
+        let high = Nw4rSndDetailBasicSound::at(this).unk_a4();
         // observed 0x80267450/0x80267458: `xoris` - signed int-to-float.
         low + ((cursor as i32 as f32) * (high - low)) / (length as i32 as f32)
     } else {
-        platform::read_f32(this + 0xA4)
+        Nw4rSndDetailBasicSound::at(this).unk_a4()
     };
-    platform::write_f32(this + 0xA0, current);
-    platform::write_f32(this + 0xA4, value as f32);
-    platform::write_u32(this + 0xA8, duration);
-    platform::write_u32(this + 0xAC, 0);
+    Nw4rSndDetailBasicSound::at(this).set_unk_a0(current);
+    Nw4rSndDetailBasicSound::at(this).set_unk_a4(value as f32);
+    Nw4rSndDetailBasicSound::at(this).set_unk_a8(duration);
+    Nw4rSndDetailBasicSound::at(this).set_unk_ac(0);
 }
 
 /// Releases one stream handle and removes its record from the stream list.
 ///
 /// # Original
 /// - Ghidra: `FUN_80268790` at `0x80268790` (292 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::Stop( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80268790_FUN_80268790.c`
 /// - observed: when `+0xD0` is non-zero, calls `0x80281390`/`0x802810a0` on it,
 ///   clears `+0xD0` and the two bytes `+0x35`/`+0x36`, runs the `+0xC0`
@@ -22463,30 +22909,30 @@ pub unsafe fn fn_80267420(mut value: f64, this: usize, duration: u32) {
 /// medium - all offsets, flags and callees are literal; the callback roles are
 /// inferred from their storage.
 pub unsafe fn fn_80268790(this: usize) {
-    if platform::read_u32(this + 0xD0) == 0 {
+    if Nw4rSndDetailChannel::at(this).unk_d0() == 0 {
         return;
     }
-    let handle = platform::read_u32(this + 0xD0);
+    let handle = Nw4rSndDetailChannel::at(this).unk_d0();
     platform::call1(FN_80281390, handle);
     platform::call1(FN_802810A0, handle);
-    platform::write_u32(this + 0xD0, 0);
-    platform::write_u8(this + 0x35, 0);
-    platform::write_u8(this + 0x36, 0);
-    let callback = platform::read_u32(this + 0xC0) as usize;
+    Nw4rSndDetailChannel::at(this).set_unk_d0(0);
+    Nw4rSndDetailChannel::at(this).set_unk_35(0);
+    Nw4rSndDetailChannel::at(this).set_unk_36(0);
+    let callback = Nw4rSndDetailChannel::at(this).unk_c0() as usize;
     if callback != 0 {
         platform::call3(
             callback,
             this as u32,
             0,
-            platform::read_u32(this + 0xC4),
+            Nw4rSndDetailChannel::at(this).unk_c4(),
         );
     }
-    let object = platform::read_u32(this + 0xC8) as usize;
+    let object = Nw4rSndDetailChannel::at(this).unk_c8() as usize;
     if object != 0 {
-        virtual_call2_80260000(object, 0x0C, platform::read_u32(this + 0xCC));
+        virtual_call2_80260000(object, 0x0C, Nw4rSndDetailChannel::at(this).unk_cc());
     }
-    if platform::read_u8(this + 0x37) != 0 {
-        platform::write_u8(this + 0x37, 0);
+    if Nw4rSndDetailChannel::at(this).unk_37() != 0 {
+        Nw4rSndDetailChannel::at(this).set_unk_37(0);
         ensure_stream_list_ready_80260000();
         platform::call2(
             FN_80229190,
@@ -22501,6 +22947,7 @@ pub unsafe fn fn_80268790(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268910` at `0x80268910` (320 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::VoiceCallbackFunc( nw4r::snd::detail::Voice*, nw4r::snd::detail::Voice::VoiceCallbackStatus, void* )`
 /// - Evidence: `work/ghidra/main-gb/export/80268910_FUN_80268910.c`
 /// - observed: maps `param_2` `0/1/2/3` to `2/3/1/1` (calling `0x802810a0`
 ///   for `0` and `1`), runs the `+0xC0` callback with that state, calls the
@@ -22539,23 +22986,23 @@ pub unsafe fn fn_80268910(_context: u32, mode: i32, this: usize) {
     } else {
         0
     };
-    let callback = platform::read_u32(this + 0xC0) as usize;
+    let callback = Nw4rSndDetailChannel::at(this).unk_c0() as usize;
     if callback != 0 {
         platform::call3(
             callback,
             this as u32,
             state,
-            platform::read_u32(this + 0xC4),
+            Nw4rSndDetailChannel::at(this).unk_c4(),
         );
     }
-    let object = platform::read_u32(this + 0xC8) as usize;
+    let object = Nw4rSndDetailChannel::at(this).unk_c8() as usize;
     if object != 0 {
-        virtual_call2_80260000(object, 0x0C, platform::read_u32(this + 0xCC));
+        virtual_call2_80260000(object, 0x0C, Nw4rSndDetailChannel::at(this).unk_cc());
     }
-    platform::write_u32(this + 0xD0, 0);
-    platform::write_u8(this + 0x35, 0);
-    platform::write_u8(this + 0x36, 0);
-    platform::write_u8(this + 0x37, 0);
+    Nw4rSndDetailChannel::at(this).set_unk_d0(0);
+    Nw4rSndDetailChannel::at(this).set_unk_35(0);
+    Nw4rSndDetailChannel::at(this).set_unk_36(0);
+    Nw4rSndDetailChannel::at(this).set_unk_37(0);
     ensure_stream_list_ready_80260000();
     platform::call2(
         FN_80229190,
@@ -22569,6 +23016,7 @@ pub unsafe fn fn_80268910(_context: u32, mode: i32, this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269740` at `0x80269740` (348 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::Update( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80269740_FUN_80269740.c`
 /// - observed: state `0` multiplies `+0x04` by `+0x10` until the limit at
 ///   `r2 - 0x47e0` is crossed; state `1` counts `+0x18` down and moves to `2`;
@@ -22594,17 +23042,17 @@ pub unsafe fn fn_80268910(_context: u32, mode: i32, this: usize) {
 /// the state numbering is kept as stored.
 pub unsafe fn fn_80269740(this: usize, count: u32) {
     let mut count = count;
-    let state = platform::read_i32(this);
+    let state = (Nw4rSndDetailEnvGenerator::at(this).unk_0()) as i32;
     if state == 0 {
         let limit = platform::read_f32(SDA2_SOUND_LOW_47E0);
         if (count as i32) > 0 {
             loop {
-                let scaled = platform::read_f32(this + 0x04) * platform::read_f32(this + 0x10);
-                platform::write_f32(this + 0x04, scaled);
+                let scaled = Nw4rSndDetailEnvGenerator::at(this).unk_4() * Nw4rSndDetailEnvGenerator::at(this).unk_10();
+                Nw4rSndDetailEnvGenerator::at(this).set_unk_4(scaled);
                 if limit < scaled {
-                    platform::write_u32(this + 0x04, platform::read_u32(SDA2_SOUND_HIGH_47E4));
-                    platform::write_u32(this, 1);
-                    platform::write_u16(this + 0x18, platform::read_u16(this + 0x16));
+                    Nw4rSndDetailEnvGenerator::at(this).set_unk_4(f32::from_bits(platform::read_u32(SDA2_SOUND_HIGH_47E4)));
+                    Nw4rSndDetailEnvGenerator::at(this).set_unk_0(1);
+                    Nw4rSndDetailEnvGenerator::at(this).set_unk_18(Nw4rSndDetailEnvGenerator::at(this).unk_16());
                     return;
                 }
                 count = count.wrapping_sub(1);
@@ -22616,35 +23064,35 @@ pub unsafe fn fn_80269740(this: usize, count: u32) {
         return;
     }
     if state == 1 {
-        let duration = platform::read_u16(this + 0x18);
+        let duration = Nw4rSndDetailEnvGenerator::at(this).unk_18();
         if (count as i32) < (duration as i32) {
-            platform::write_u16(this + 0x18, duration.wrapping_sub(count as u16));
+            Nw4rSndDetailEnvGenerator::at(this).set_unk_18(duration.wrapping_sub(count as u16));
         } else {
-            platform::write_u16(this + 0x18, 0);
+            Nw4rSndDetailEnvGenerator::at(this).set_unk_18(0);
             count = count.wrapping_sub(duration as u32);
-            platform::write_u32(this, 2);
+            Nw4rSndDetailEnvGenerator::at(this).set_unk_0(2);
         }
-        if platform::read_i32(this) != 2 {
+        if (Nw4rSndDetailEnvGenerator::at(this).unk_0()) as i32 != 2 {
             return;
         }
     } else if state != 2 {
         if state != 4 {
             return;
         }
-        let value = platform::read_f32(this + 0x04)
-            - platform::read_f32(this + 0x0C) * ((count as i32) as f32);
-        platform::write_f32(this + 0x04, value);
+        let value = Nw4rSndDetailEnvGenerator::at(this).unk_4()
+            - Nw4rSndDetailEnvGenerator::at(this).unk_c() * ((count as i32) as f32);
+        Nw4rSndDetailEnvGenerator::at(this).set_unk_4(value);
         return;
     }
-    let value = platform::read_f32(this + 0x04)
-        - platform::read_f32(this + 0x08) * ((count as i32) as f32);
+    let value = Nw4rSndDetailEnvGenerator::at(this).unk_4()
+        - Nw4rSndDetailEnvGenerator::at(this).unk_8() * ((count as i32) as f32);
     let floor = platform::read_u16(
-        SOUND_CURVE_TABLE_802FA460 + platform::read_u8(this + 0x14) as usize * 2,
+        SOUND_CURVE_TABLE_802FA460 + Nw4rSndDetailEnvGenerator::at(this).unk_14() as usize * 2,
     ) as i16 as f32;
-    platform::write_f32(this + 0x04, value);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_4(value);
     if value < floor {
-        platform::write_f32(this + 0x04, floor);
-        platform::write_u32(this, 3);
+        Nw4rSndDetailEnvGenerator::at(this).set_unk_4(floor);
+        Nw4rSndDetailEnvGenerator::at(this).set_unk_0(3);
     }
 }
 
@@ -22652,6 +23100,7 @@ pub unsafe fn fn_80269740(this: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802698e0` at `0x802698E0` (160 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::SetDecay( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802698e0_FUN_802698e0.c`
 /// - observed: keys `0x7F`/`0x7E` read two `r2` floats; keys below `0x32`
 ///   compute `((key * 2 + 1) * *(r2 - 0x47cc)) / *(r2 - 0x47c8)`; the rest
@@ -22686,13 +23135,14 @@ pub unsafe fn fn_802698e0(this: usize, key: i32) {
         (platform::read_f32(SDA2_CURVE_47C4) / ((0x7Ei32.wrapping_sub(key)) as f32))
             / platform::read_f32(SDA2_CURVE_47C8)
     };
-    platform::write_f32(this + 0x08, value);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_8(value);
 }
 
 /// Stores the curve value for one key at `+0x0C`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80269990` at `0x80269990` (160 bytes)
+/// - Symbol: `nw4r::snd::detail::EnvGenerator::SetRelease( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80269990_FUN_80269990.c`
 /// - observed: identical to [`fn_802698e0`] except that the result lands at
 ///   `+0x0C`.
@@ -22726,13 +23176,14 @@ pub unsafe fn fn_80269990(this: usize, key: i32) {
         (platform::read_f32(SDA2_CURVE_47C4) / ((0x7Ei32.wrapping_sub(key)) as f32))
             / platform::read_f32(SDA2_CURVE_47C8)
     };
-    platform::write_f32(this + 0x0C, value);
+    Nw4rSndDetailEnvGenerator::at(this).set_unk_c(value);
 }
 
 /// Pops the lowest-scored node from a priority queue under the buffer mutex.
 ///
 /// # Original
 /// - Ghidra: `FUN_80269b50` at `0x80269b50` (416 bytes)
+/// - Symbol: `nw4r::snd::detail::ExternalSoundPlayer::AppendSound( nw4r::snd::detail::BasicSound* )`
 /// - Evidence: `work/ghidra/main-gb/export/80269b50_FUN_80269b50.c`
 /// - observed: locks `FUN_8027b5f0() + 0x354` through `0x801b2e60`, computes a
 ///   `0..0x7F` score from `+0x98` and `+0x50`, walks the list at `+0x04` to
@@ -22819,6 +23270,7 @@ pub unsafe fn fn_80269b50(list: usize, owner: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80269d00` at `0x80269d00` (188 bytes)
+/// - Symbol: `nw4r::snd::detail::ExternalSoundPlayer::SetPlayableSoundCount( int )`
 /// - Evidence: `work/ghidra/main-gb/export/80269d00_FUN_80269d00.c`
 /// - observed: stores `param_2` in `+0x0C` and, while it is below `+0x00`,
 ///   picks the minimum-scored node of the `+0x04` list and runs its virtual
@@ -22869,6 +23321,7 @@ pub unsafe fn fn_80269d00(list: usize, budget: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026bf40` at `0x8026bf40` (716 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHi::SetParam( const nw4r::snd::detail::FxReverbHiParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026bf40_FUN_8026bf40.c`
 /// - observed: copies `source[0..11]` to `this + 0x18`, then writes the
 ///   clamped mirror set at `+0x154..+0x188`; when byte `+0x0C` is set it asks
@@ -22908,50 +23361,26 @@ pub unsafe fn fn_8026bf40(this: usize, source: usize) -> u32 {
     if peak < low {
         peak = low;
     }
-    let previous = platform::read_f32(this + 0x158);
-    platform::write_f32(this + 0x154, platform::read_f32(source + 0x18));
-    platform::write_f32(this + 0x158, peak);
-    platform::write_f32(
-        this + 0x15C,
-        clamp_voice_80260000(platform::read_f32(source), low, raw_peak),
-    );
-    platform::write_f32(this + 0x160, platform::read_f32(source + 0x20));
-    platform::write_f32(
-        this + 0x164,
-        lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low),
-    );
-    platform::write_f32(
-        this + 0x168,
-        clamp_voice_80260000(platform::read_f32(source + 0x08), low, high),
-    );
-    platform::write_f32(
-        this + 0x16C,
-        clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high),
-    );
-    platform::write_f32(
-        this + 0x170,
-        clamp_voice_80260000(platform::read_f32(source + 0x10), low, high),
-    );
-    platform::write_f32(
-        this + 0x174,
-        clamp_voice_80260000(platform::read_f32(source + 0x24), low, high),
-    );
-    platform::write_f32(
-        this + 0x178,
-        clamp_voice_80260000(platform::read_f32(source + 0x28), low, high),
-    );
-    platform::write_f32(
-        this + 0x184,
-        clamp_voice_80260000(platform::read_f32(source + 0x14), low, high),
-    );
-    platform::write_f32(this + 0x17C, 0.0);
-    platform::write_f32(this + 0x180, 0.0);
-    platform::write_f32(this + 0x188, low);
-    if platform::read_u8(this + 0x0C) == 0 {
+    let previous = Nw4rSndFxReverbHi::at(this).unk_158();
+    Nw4rSndFxReverbHi::at(this).set_unk_154(platform::read_f32(source + 0x18));
+    Nw4rSndFxReverbHi::at(this).set_unk_158(peak);
+    Nw4rSndFxReverbHi::at(this).set_unk_15c(clamp_voice_80260000(platform::read_f32(source), low, raw_peak));
+    Nw4rSndFxReverbHi::at(this).set_unk_160(platform::read_f32(source + 0x20));
+    Nw4rSndFxReverbHi::at(this).set_unk_164(lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low));
+    Nw4rSndFxReverbHi::at(this).set_unk_168(clamp_voice_80260000(platform::read_f32(source + 0x08), low, high));
+    Nw4rSndFxReverbHi::at(this).set_unk_16c(clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high));
+    Nw4rSndFxReverbHi::at(this).set_unk_170(clamp_voice_80260000(platform::read_f32(source + 0x10), low, high));
+    Nw4rSndFxReverbHi::at(this).set_unk_174(clamp_voice_80260000(platform::read_f32(source + 0x24), low, high));
+    Nw4rSndFxReverbHi::at(this).set_unk_178(clamp_voice_80260000(platform::read_f32(source + 0x28), low, high));
+    Nw4rSndFxReverbHi::at(this).set_unk_184(clamp_voice_80260000(platform::read_f32(source + 0x14), low, high));
+    Nw4rSndFxReverbHi::at(this).set_unk_17c(0.0);
+    Nw4rSndFxReverbHi::at(this).set_unk_180(0.0);
+    Nw4rSndFxReverbHi::at(this).set_unk_188(low);
+    if Nw4rSndFxReverbHi::at(this).unk_c() == 0 {
         return 1;
     }
     let size = platform::call1(FN_801A3460, (this + 0x44) as u32);
-    let block = platform::read_u32(this + 0x10);
+    let block = Nw4rSndFxReverbHi::at(this).unk_10();
     let mut available = 0u32;
     if block != 0 {
         available = platform::read_u32(block as usize + 0x1C).wrapping_sub(block);
@@ -22982,6 +23411,7 @@ pub unsafe fn fn_8026bf40(this: usize, source: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026c5f0` at `0x8026c5f0` (852 bytes)
+/// - Symbol: `nw4r::snd::FxReverbHiDpl2::SetParam( const nw4r::snd::detail::FxReverbHiParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026c5f0_FUN_8026c5f0.c`
 /// - observed: same shape as [`fn_8026bf40`] but each clamped value is also
 ///   mirrored at `+0x2D0`, and the readiness check takes the larger of the two
@@ -23018,50 +23448,50 @@ pub unsafe fn fn_8026c5f0(this: usize, source: usize) -> u32 {
     if peak < low {
         peak = low;
     }
-    let previous = platform::read_f32(this + 0x15C);
-    platform::write_f32(this + 0x2D0, platform::read_f32(source + 0x18));
-    platform::write_f32(this + 0x158, platform::read_f32(source + 0x18));
-    platform::write_f32(this + 0x2D4, peak);
-    platform::write_f32(this + 0x15C, peak);
+    let previous = Nw4rSndFxReverbHiDpl2::at(this).unk_15c();
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2d0(platform::read_f32(source + 0x18));
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_158(platform::read_f32(source + 0x18));
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2d4(peak);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_15c(peak);
     let lead = clamp_voice_80260000(platform::read_f32(source), low, raw_peak);
-    platform::write_f32(this + 0x2D8, lead);
-    platform::write_f32(this + 0x160, lead);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2d8(lead);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_160(lead);
     let eighth = platform::read_f32(source + 0x20);
-    platform::write_f32(this + 0x2DC, eighth);
-    platform::write_f32(this + 0x164, eighth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2dc(eighth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_164(eighth);
     let second = lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low);
-    platform::write_f32(this + 0x2E0, second);
-    platform::write_f32(this + 0x168, second);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2e0(second);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_168(second);
     let third = clamp_voice_80260000(platform::read_f32(source + 0x08), low, high);
-    platform::write_f32(this + 0x2E4, third);
-    platform::write_f32(this + 0x16C, third);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2e4(third);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_16c(third);
     let fourth = clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high);
-    platform::write_f32(this + 0x2E8, fourth);
-    platform::write_f32(this + 0x170, fourth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2e8(fourth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_170(fourth);
     let fifth = clamp_voice_80260000(platform::read_f32(source + 0x10), low, high);
-    platform::write_f32(this + 0x2EC, fifth);
-    platform::write_f32(this + 0x174, fifth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2ec(fifth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_174(fifth);
     let ninth = clamp_voice_80260000(platform::read_f32(source + 0x24), low, high);
-    platform::write_f32(this + 0x2F0, ninth);
-    platform::write_f32(this + 0x178, ninth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2f0(ninth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_178(ninth);
     let tenth = clamp_voice_80260000(platform::read_f32(source + 0x28), low, high);
-    platform::write_f32(this + 0x2F4, tenth);
-    platform::write_f32(this + 0x17C, tenth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2f4(tenth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_17c(tenth);
     let sixth = clamp_voice_80260000(platform::read_f32(source + 0x14), low, high);
-    platform::write_f32(this + 0x300, sixth);
-    platform::write_f32(this + 0x188, sixth);
-    platform::write_f32(this + 0x180, 0.0);
-    platform::write_f32(this + 0x184, 0.0);
-    platform::write_f32(this + 0x18C, low);
-    platform::write_f32(this + 0x2F8, 0.0);
-    platform::write_f32(this + 0x2FC, 0.0);
-    platform::write_f32(this + 0x304, low);
-    if platform::read_u8(this + 0x0C) == 0 {
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_300(sixth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_188(sixth);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_180(0.0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_184(0.0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_18c(low);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2f8(0.0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_2fc(0.0);
+    Nw4rSndFxReverbHiDpl2::at(this).set_unk_304(low);
+    if Nw4rSndFxReverbHiDpl2::at(this).unk_c() == 0 {
         return 1;
     }
     let first_size = platform::call1(FN_801A3460, (this + 0x48) as u32);
     let second_size = platform::call1(FN_801A44B0, (this + 0x190) as u32);
-    let block = platform::read_u32(this + 0x14);
+    let block = Nw4rSndFxReverbHiDpl2::at(this).unk_14();
     let mut available = 0u32;
     if block != 0 {
         available = platform::read_u32(block as usize + 0x1C).wrapping_sub(block);
@@ -23072,7 +23502,7 @@ pub unsafe fn fn_8026c5f0(this: usize, source: usize) -> u32 {
         return 0;
     }
     let result = if peak == previous {
-        if platform::read_i32(this + 0x10) == 1 {
+        if (Nw4rSndFxReverbHiDpl2::at(this).unk_10()) as i32 == 1 {
             platform::call1(FN_801A47D0, (this + 0x190) as u32)
         } else {
             platform::call1(FN_801A3760, (this + 0x48) as u32)
@@ -23086,7 +23516,7 @@ pub unsafe fn fn_8026c5f0(this: usize, source: usize) -> u32 {
             saved.as_mut_ptr() as u32,
             word.as_mut_ptr() as u32,
         );
-        let value = if platform::read_i32(this + 0x10) == 1 {
+        let value = if (Nw4rSndFxReverbHiDpl2::at(this).unk_10()) as i32 == 1 {
             platform::call1(FN_801A4700, (this + 0x190) as u32)
         } else {
             platform::call1(FN_801A3690, (this + 0x48) as u32)
@@ -23101,6 +23531,7 @@ pub unsafe fn fn_8026c5f0(this: usize, source: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026cd30` at `0x8026cd30` (664 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStd::SetParam( const nw4r::snd::detail::FxReverbStdParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026cd30_FUN_8026cd30.c`
 /// - observed: copies `source[0..10]` to `this + 0x18`, writes
 ///   `+0xF4 = source[5]`, `+0xF8 = peak`, the clamp set at
@@ -23135,46 +23566,25 @@ pub unsafe fn fn_8026cd30(this: usize, source: usize) -> u32 {
     if peak < low {
         peak = low;
     }
-    let previous = platform::read_f32(this + 0xF8);
-    platform::write_f32(this + 0xF4, platform::read_f32(source + 0x14));
-    platform::write_f32(this + 0xF8, peak);
-    platform::write_f32(
-        this + 0xFC,
-        clamp_voice_80260000(platform::read_f32(source), low, raw_peak),
-    );
-    platform::write_f32(this + 0x100, platform::read_f32(source + 0x1C));
-    platform::write_f32(
-        this + 0x104,
-        lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low),
-    );
-    platform::write_f32(
-        this + 0x108,
-        clamp_voice_80260000(platform::read_f32(source + 0x08), low, high),
-    );
-    platform::write_f32(
-        this + 0x10C,
-        clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high),
-    );
-    platform::write_f32(
-        this + 0x110,
-        clamp_voice_80260000(platform::read_f32(source + 0x20), low, high),
-    );
-    platform::write_f32(
-        this + 0x114,
-        clamp_voice_80260000(platform::read_f32(source + 0x24), low, high),
-    );
-    platform::write_f32(
-        this + 0x120,
-        clamp_voice_80260000(platform::read_f32(source + 0x10), low, high),
-    );
-    platform::write_f32(this + 0x118, 0.0);
-    platform::write_f32(this + 0x11C, 0.0);
-    platform::write_f32(this + 0x124, low);
-    if platform::read_u8(this + 0x0C) == 0 {
+    let previous = Nw4rSndFxReverbStd::at(this).unk_f8();
+    Nw4rSndFxReverbStd::at(this).set_unk_f4(platform::read_f32(source + 0x14));
+    Nw4rSndFxReverbStd::at(this).set_unk_f8(peak);
+    Nw4rSndFxReverbStd::at(this).set_unk_fc(clamp_voice_80260000(platform::read_f32(source), low, raw_peak));
+    Nw4rSndFxReverbStd::at(this).set_unk_100(platform::read_f32(source + 0x1C));
+    Nw4rSndFxReverbStd::at(this).set_unk_104(lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low));
+    Nw4rSndFxReverbStd::at(this).set_unk_108(clamp_voice_80260000(platform::read_f32(source + 0x08), low, high));
+    Nw4rSndFxReverbStd::at(this).set_unk_10c(clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high));
+    Nw4rSndFxReverbStd::at(this).set_unk_110(clamp_voice_80260000(platform::read_f32(source + 0x20), low, high));
+    Nw4rSndFxReverbStd::at(this).set_unk_114(clamp_voice_80260000(platform::read_f32(source + 0x24), low, high));
+    Nw4rSndFxReverbStd::at(this).set_unk_120(clamp_voice_80260000(platform::read_f32(source + 0x10), low, high));
+    Nw4rSndFxReverbStd::at(this).set_unk_118(0.0);
+    Nw4rSndFxReverbStd::at(this).set_unk_11c(0.0);
+    Nw4rSndFxReverbStd::at(this).set_unk_124(low);
+    if Nw4rSndFxReverbStd::at(this).unk_c() == 0 {
         return 1;
     }
     let size = platform::call1(FN_801A6960, (this + 0x40) as u32);
-    let block = platform::read_u32(this + 0x10);
+    let block = Nw4rSndFxReverbStd::at(this).unk_10();
     let mut available = 0u32;
     if block != 0 {
         available = platform::read_u32(block as usize + 0x1C).wrapping_sub(block);
@@ -23205,6 +23615,7 @@ pub unsafe fn fn_8026cd30(this: usize, source: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026d3b0` at `0x8026d3b0` (796 bytes)
+/// - Symbol: `nw4r::snd::FxReverbStdDpl2::SetParam( const nw4r::snd::detail::FxReverbStdParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/8026d3b0_FUN_8026d3b0.c`
 /// - observed: copies `source[0..10]` to `this + 0x1C`, writes
 ///   `+0x1FC`/`+0xF8 = source[5]`, `+0x200`/`+0xFC = peak`, the clamp set at
@@ -23240,50 +23651,50 @@ pub unsafe fn fn_8026d3b0(this: usize, source: usize) -> u32 {
     if peak < low {
         peak = low;
     }
-    let previous = platform::read_f32(this + 0xFC);
+    let previous = Nw4rSndFxReverbStdDpl2::at(this).unk_fc();
     let sixth = platform::read_f32(source + 0x14);
-    platform::write_f32(this + 0x1FC, sixth);
-    platform::write_f32(this + 0xF8, sixth);
-    platform::write_f32(this + 0x200, peak);
-    platform::write_f32(this + 0xFC, peak);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_1fc(sixth);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_f8(sixth);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_200(peak);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_fc(peak);
     // observed 0x8026D490..0x8026D57C: every +0x204..+0x21C value is also stored at
     // its -0x104 twin (+0x100..+0x118).
     let w204 = clamp_voice_80260000(platform::read_f32(source), low, raw_peak);
-    platform::write_f32(this + 0x204, w204);
-    platform::write_f32(this + 0x100, w204);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_204(w204);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_100(w204);
     let w208 = platform::read_f32(source + 0x1C);
-    platform::write_f32(this + 0x208, w208);
-    platform::write_f32(this + 0x104, w208);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_208(w208);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_104(w208);
     let w20c = lower_clamp_voice_80260000(platform::read_f32(source + 0x04), low);
-    platform::write_f32(this + 0x20C, w20c);
-    platform::write_f32(this + 0x108, w20c);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_20c(w20c);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_108(w20c);
     let w210 = clamp_voice_80260000(platform::read_f32(source + 0x08), low, high);
-    platform::write_f32(this + 0x210, w210);
-    platform::write_f32(this + 0x10C, w210);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_210(w210);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_10c(w210);
     let w214 = clamp_voice_80260000(platform::read_f32(source + 0x0C), low, high);
-    platform::write_f32(this + 0x214, w214);
-    platform::write_f32(this + 0x110, w214);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_214(w214);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_110(w214);
     let w218 = clamp_voice_80260000(platform::read_f32(source + 0x20), low, high);
-    platform::write_f32(this + 0x218, w218);
-    platform::write_f32(this + 0x114, w218);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_218(w218);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_114(w218);
     let w21c = clamp_voice_80260000(platform::read_f32(source + 0x24), low, high);
-    platform::write_f32(this + 0x21C, w21c);
-    platform::write_f32(this + 0x118, w21c);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_21c(w21c);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_118(w21c);
     let fourth = clamp_voice_80260000(platform::read_f32(source + 0x10), low, high);
-    platform::write_f32(this + 0x228, fourth);
-    platform::write_f32(this + 0x124, fourth);
-    platform::write_f32(this + 0x11C, 0.0);
-    platform::write_f32(this + 0x120, 0.0);
-    platform::write_f32(this + 0x128, low);
-    platform::write_f32(this + 0x220, 0.0);
-    platform::write_f32(this + 0x224, 0.0);
-    platform::write_f32(this + 0x22C, low);
-    if platform::read_u8(this + 0x0C) == 0 {
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_228(fourth);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_124(fourth);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_11c(0.0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_120(0.0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_128(low);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_220(0.0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_224(0.0);
+    Nw4rSndFxReverbStdDpl2::at(this).set_unk_22c(low);
+    if Nw4rSndFxReverbStdDpl2::at(this).unk_c() == 0 {
         return 1;
     }
     let first_size = platform::call1(FN_801A6960, (this + 0x44) as u32);
     let second_size = platform::call1(FN_801A7690, (this + 0x12C) as u32);
-    let block = platform::read_u32(this + 0x14);
+    let block = Nw4rSndFxReverbStdDpl2::at(this).unk_14();
     let mut available = 0u32;
     if block != 0 {
         available = platform::read_u32(block as usize + 0x1C).wrapping_sub(block);
@@ -23294,7 +23705,7 @@ pub unsafe fn fn_8026d3b0(this: usize, source: usize) -> u32 {
         return 0;
     }
     let result = if peak == previous {
-        if platform::read_i32(this + 0x10) == 1 {
+        if (Nw4rSndFxReverbStdDpl2::at(this).unk_10()) as i32 == 1 {
             platform::call1(FN_801A7960, (this + 0x12C) as u32)
         } else {
             platform::call1(FN_801A6C10, (this + 0x44) as u32)
@@ -23308,7 +23719,7 @@ pub unsafe fn fn_8026d3b0(this: usize, source: usize) -> u32 {
             saved.as_mut_ptr() as u32,
             word.as_mut_ptr() as u32,
         );
-        let value = if platform::read_i32(this + 0x10) == 1 {
+        let value = if (Nw4rSndFxReverbStdDpl2::at(this).unk_10()) as i32 == 1 {
             platform::call1(FN_801A7890, (this + 0x12C) as u32)
         } else {
             platform::call1(FN_801A6B40, (this + 0x44) as u32)
@@ -23323,6 +23734,7 @@ pub unsafe fn fn_8026d3b0(this: usize, source: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026dba0` at `0x8026dba0` (152 bytes)
+/// - Symbol: `nw4r::snd::detail::Lfo::Update( int )`
 /// - Evidence: `work/ghidra/main-gb/export/8026dba0_FUN_8026dba0.c`
 /// - observed: adds to `+0x10` while it stays below `+0x08`; when the addition
 ///   crosses the end, clamps to `+0x08` and feeds the remainder into
@@ -23346,26 +23758,27 @@ pub unsafe fn fn_8026d3b0(this: usize, source: usize) -> u32 {
 /// medium - the branches, the scale and the fractional subtraction are
 /// literal; the clock role is inferred from the field layout.
 pub unsafe fn fn_8026dba0(this: usize, mut amount: u32) {
-    let end = platform::read_u32(this + 0x08);
-    let position = platform::read_u32(this + 0x10);
+    let end = Nw4rSndDetailLfo::at(this).unk_8();
+    let position = Nw4rSndDetailLfo::at(this).unk_10();
     if position < end {
         if position.wrapping_add(amount) <= end {
-            platform::write_u32(this + 0x10, position.wrapping_add(amount));
+            Nw4rSndDetailLfo::at(this).set_unk_10(position.wrapping_add(amount));
             return;
         }
-        platform::write_u32(this + 0x10, end);
+        Nw4rSndDetailLfo::at(this).set_unk_10(end);
         amount = amount.wrapping_sub(end.wrapping_sub(position));
     }
-    let increment = platform::read_f32(this + 0x04) * ((amount as i32) as f32)
+    let increment = Nw4rSndDetailLfo::at(this).unk_4() * ((amount as i32) as f32)
         / platform::read_f32(SDA2_CLOCK_SCALE_46D8);
-    let value = platform::read_f32(this + 0x14) + increment;
-    platform::write_f32(this + 0x14, value - (value as i32 as f32));
+    let value = Nw4rSndDetailLfo::at(this).unk_14() + increment;
+    Nw4rSndDetailLfo::at(this).set_unk_14(value - (value as i32 as f32));
 }
 
 /// Evaluates the quarter-wave table scale for one envelope record.
 ///
 /// # Original
 /// - Ghidra: `FUN_8026dc40` at `0x8026DC40` (280 bytes)
+/// - Symbol: `nw4r::snd::detail::Lfo::GetValue( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/8026dc40_FUN_8026dc40.c`
 /// - observed: returns the idle sentinel when `*this` already equals it or the
 ///   cursor at `+0x08` exceeds `+0x10`; otherwise converts
@@ -23395,12 +23808,12 @@ pub unsafe fn fn_8026dba0(this: usize, mut amount: u32) {
 pub unsafe fn fn_8026dc40(this: usize) -> f64 {
     let sentinel = platform::read_f32(SDA2_CLOCK_IDLE_46E0);
     let mut result = sentinel as f64;
-    if result != platform::read_f32(this) as f64
-        && platform::read_u32(this + 0x08) <= platform::read_u32(this + 0x10)
+    if result != Nw4rSndDetailLfo::at(this).unk_0() as f64
+        && Nw4rSndDetailLfo::at(this).unk_8() <= Nw4rSndDetailLfo::at(this).unk_10()
     {
         let scaled = platform::read_f32(SDA2_CLOCK_SCALE_46C8)
             * (platform::read_f32(SDA2_CLOCK_SCALE_46C4)
-                * platform::read_f32(this + 0x14));
+                * Nw4rSndDetailLfo::at(this).unk_14());
         let index = scaled as i32;
         let entry = if index < 0x20 {
             (platform::read_u8(SOUND_SINE_TABLE_802FA760 + index as usize) as i8) as i32
@@ -23419,8 +23832,8 @@ pub unsafe fn fn_8026dc40(this: usize) -> f64 {
         // `xoris`, bias `43300000_00000000`), which is why only this cast is
         // unsigned in the transcription.
         let normalized = (entry as f32) / platform::read_f32(SDA2_CLOCK_SCALE_46C0);
-        let amplitude = platform::read_u8(this + 0x0C) as f32;
-        result = (normalized * platform::read_f32(this) * amplitude) as f64;
+        let amplitude = Nw4rSndDetailLfo::at(this).unk_c() as f32;
+        result = (normalized * Nw4rSndDetailLfo::at(this).unk_0() * amplitude) as f64;
     }
     result
 }
@@ -23682,6 +24095,7 @@ const SDA2_802B_F32_3E9C: usize = SDA2_BASE - 0x3E9C;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b1d60` at `0x802B1D60` (264 bytes)
+/// - Symbol: `nw4r::lyt::@unnamed@lyt_material_cpp@::CalcTextureMtx( nw4r::math::MTX34*, const nw4r::lyt::TexSRT& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b1d60_FUN_802b1d60.c`
 /// - observed: `angle = r2[-0x3fc4] * param_2[2]; dVar10 = FUN_80237c40(angle);
 ///   dVar11 = FUN_80237bd0(angle); *param_1 = fVar2; param_1[1] = fVar3;
@@ -23737,6 +24151,7 @@ pub unsafe fn fn_802b1d60(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4b50` at `0x802B4B50` (236 bytes)
+/// - Symbol: `nw4r::lyt::TexMap::Get( _GXTexObj* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b4b50_FUN_802b4b50.c`
 /// - observed: `uVar2 = param_1[6]; if ((uVar2 >> 0x1c) - 8 < 3) {
 ///   uVar1 = FUN_801c7340(param_2); ... FUN_801c6fa0(...) } else {
@@ -23814,6 +24229,7 @@ pub unsafe fn fn_802b4b50(desc: usize, handle: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b4ee0` at `0x802B4EE0` (444 bytes)
+/// - Symbol: `nw4r::lyt::@unnamed@lyt_animation_cpp@::GetHermiteCurveValue( float, const nw4r::lyt::res::HermiteKey*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802b4ee0_FUN_802b4ee0.c`
 /// - observed: `if ((param_3 == 1) || (param_1 <= *param_2)) return
 ///   param_2[1]; ... if (param_1 < param_2[param_3 * 3 + -3]) { ... binary
@@ -23897,6 +24313,7 @@ pub unsafe fn fn_802b4ee0(x: f64, points: usize, count: i32) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bac30` at `0x802BAC30` (64 bytes)
+/// - Symbol: `PreRetraceCallback`
 /// - Evidence: `work/ghidra/main-gb/export/802bac30_FUN_802bac30.c`
 /// - observed: `iVar1 = (**(code **)(**(int **)(unaff_r13 + -0x4838) + 0x10))();
 ///   (**(code **)(*(int *)(iVar1 + 4) + 0x1c))();`
@@ -23935,6 +24352,7 @@ pub unsafe fn fn_802bac30() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802baf70` at `0x802BAF70` (132 bytes)
+/// - Symbol: `EGG::Display::calcFrequency( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802baf70_FUN_802baf70.c`
 /// - observed: `iVar3 = FUN_801b5fa0(); iVar4 = iVar3 - *(int *)(param_1 + 0x1c);
 ///   *(int *)(param_1 + 0x24) = iVar4; ... *(int *)(param_1 + 0x1c) = iVar3;
@@ -23960,20 +24378,21 @@ pub unsafe fn fn_802bac30() {
 /// is unspecified in the export, so a `checked_div` guards the host.
 pub unsafe fn fn_802baf70(this: usize) {
     let ticks = call0_u32(FN_801B5FA0);
-    let delta = ticks.wrapping_sub(platform::read_u32(this + 0x1C));
-    platform::write_u32(this + 0x24, delta);
+    let delta = ticks.wrapping_sub(EGGDisplay::at(this).unk_1c());
+    EGGDisplay::at(this).set_unk_24(delta);
     let scale = platform::read_f32(SDA2_802BAF70_SCALE);
     let bus = platform::read_u32(OS_BUS_CLOCK);
-    platform::write_u32(this + 0x1C, ticks);
+    EGGDisplay::at(this).set_unk_1c(ticks);
     let divisor = bus / 500_000;
     let scaled = delta.wrapping_mul(8).checked_div(divisor).unwrap_or(0);
-    platform::write_f32(this + 0x28, scale / scaled as f32);
+    EGGDisplay::at(this).set_unk_28(scale / scaled as f32);
 }
 
 /// Constructs the screen-effect controller record.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb580` at `0x802BB580` (120 bytes)
+/// - Symbol: `EGG::AsyncDisplay::__ct( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb580_FUN_802bb580.c`
 /// - observed: `FUN_802bac70(); *(param_1 + 0x98) = 0;
 ///   *(param_1 + 4) = &DAT_8034ff40; *(param_1 + 0x9c) = r2[-0x3f48]; ...
@@ -24003,13 +24422,13 @@ pub unsafe fn fn_802baf70(this: usize) {
 pub unsafe fn fn_802bb580(this: usize, mode: u8) -> usize {
     platform::call2(FN_802BAC70, this as u32, mode as u32);
     let limit = platform::read_u32(SDA2_802BB600_LIMIT);
-    platform::write_u32(this + 0x98, 0);
-    platform::write_u32(this + 0x04, VTABLE_8034FF40 as u32);
-    platform::write_u32(this + 0x9C, limit);
-    platform::write_u32(this + 0xA4, 0);
-    platform::write_u32(this + 0xA8, 0);
-    platform::write_u32(this + 0xAC, 0);
-    platform::write_u32(this + 0xB8, 0);
+    EGGAsyncDisplay::at(this).set_unk_98(0);
+    EGGAsyncDisplay::at(this).set_unk_4(VTABLE_8034FF40 as u32);
+    EGGAsyncDisplay::at(this).set_unk_9c(f32::from_bits(limit));
+    EGGAsyncDisplay::at(this).set_unk_a4(0);
+    EGGAsyncDisplay::at(this).set_unk_a8(0);
+    EGGAsyncDisplay::at(this).set_unk_ac(0);
+    EGGAsyncDisplay::at(this).set_unk_b8(0);
     platform::write_u32(G_802BB580_SINGLETON, this as u32);
     platform::call1(FN_801B4B20, (this + 0x60) as u32);
     platform::call3(OS_COND_INIT, (this + 0x68) as u32, (this + 0x88) as u32, 4);
@@ -24020,6 +24439,7 @@ pub unsafe fn fn_802bb580(this: usize, mode: u8) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb840` at `0x802BB840` (348 bytes)
+/// - Symbol: `EGG::AsyncDisplay::preVRetrace( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb840_FUN_802bb840.c`
 /// - observed: `uVar2 = FUN_801b5fa0(); *(param_1 + 0x20) = uVar2;
 ///   if (*(int *)(param_1 + 0x98) == 0) { ... FUN_801b23f0(param_1 + 0x68,
@@ -24048,34 +24468,34 @@ pub unsafe fn fn_802bb580(this: usize, mode: u8) -> usize {
 /// XFB list handed to `0x802BC440`, not the manager itself.
 pub unsafe fn fn_802bb840(this: usize) {
     let stamp = call0_u32(FN_801B5FA0);
-    platform::write_u32(this + 0x20, stamp);
-    if platform::read_u32(this + 0x98) == 0 {
-        let count = platform::read_u32(this + 0xA8).wrapping_add(1);
-        platform::write_u32(this + 0xA8, count);
-        if (platform::read_u8(this + 0x08) as u32)
-            <= count.wrapping_sub(platform::read_u32(this + 0xA4))
+    EGGAsyncDisplay::at(this).set_unk_20(stamp);
+    if EGGAsyncDisplay::at(this).unk_98() == 0 {
+        let count = EGGAsyncDisplay::at(this).unk_a8().wrapping_add(1);
+        EGGAsyncDisplay::at(this).set_unk_a8(count);
+        if (EGGAsyncDisplay::at(this).unk_8() as u32)
+            <= count.wrapping_sub(EGGAsyncDisplay::at(this).unk_a4())
         {
-            platform::write_u32(this + 0xA4, count);
-            platform::write_u8(this + 0x09, platform::read_u8(this + 0x09) | 0x08);
+            EGGAsyncDisplay::at(this).set_unk_a4(count);
+            EGGAsyncDisplay::at(this).set_unk_9(EGGAsyncDisplay::at(this).unk_9() | 0x08);
             platform::call3(FN_801B23F0, (this + 0x68) as u32, (this + 0x88) as u32, 0);
-            let budget = platform::read_i32(this + 0xAC);
+            let budget = (EGGAsyncDisplay::at(this).unk_ac()) as i32;
             if budget > 0 {
-                platform::write_i32(this + 0xAC, budget - 1);
+                EGGAsyncDisplay::at(this).set_unk_ac((budget - 1) as u32);
             }
         }
         platform::call1(FN_801B5D80, (this + 0x60) as u32);
     }
-    if platform::read_u8(this + 0x09) & 0x08 == 0 {
+    if EGGAsyncDisplay::at(this).unk_9() & 0x08 == 0 {
         return;
     }
     let now = call0_u32(FN_801BDED0);
-    if (platform::read_u8(this + 0x08) as u32)
-        > now.wrapping_sub(platform::read_u32(this + 0x0C))
+    if (EGGAsyncDisplay::at(this).unk_8() as u32)
+        > now.wrapping_sub(EGGAsyncDisplay::at(this).unk_c())
     {
         return;
     }
     let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER) as usize;
-    if platform::read_u8(this + 0x09) & 1 != 0 {
+    if EGGAsyncDisplay::at(this).unk_9() & 1 != 0 {
         let slot = platform::read_u32(platform::read_u32(manager) as usize + 0x08) as usize;
         let source = platform::call1(slot, manager as u32) as usize;
         let enable = platform::read_u8(source + 0x04) & 1 == 0;
@@ -24085,20 +24505,21 @@ pub unsafe fn fn_802bb840(this: usize) {
         } else {
             platform::write_u8(source + 0x04, platform::read_u8(source + 0x04) & 0xFE);
         }
-        platform::write_u8(this + 0x09, platform::read_u8(this + 0x09) & 0xFE);
+        EGGAsyncDisplay::at(this).set_unk_9(EGGAsyncDisplay::at(this).unk_9() & 0xFE);
     }
     let slot = platform::read_u32(platform::read_u32(manager) as usize + 0x14) as usize;
     let list = platform::call1(slot, manager as u32);
     platform::in_frame(0x802B_C440, || fn_802bc440(list as usize));
     let stamp = call0_u32(FN_801BDED0);
-    platform::write_u32(this + 0x0C, stamp);
-    platform::write_u8(this + 0x09, platform::read_u8(this + 0x09) & 0xF7);
+    EGGAsyncDisplay::at(this).set_unk_c(stamp);
+    EGGAsyncDisplay::at(this).set_unk_9(EGGAsyncDisplay::at(this).unk_9() & 0xF7);
 }
 
 /// Replays the current render-mode size into the previously selected quad.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bb9a0` at `0x802BB9A0` (108 bytes)
+/// - Symbol: `EGG::AsyncDisplay::clearEFB( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bb9a0_FUN_802bb9a0.c`
 /// - observed: `piVar3 = (int *)(**(code **)(**(int **)(unaff_r13 + -0x4838)
 ///   + 8))(); local_18[0] = *(undefined4 *)(param_1 + 0x14); uVar1 =
@@ -24130,7 +24551,7 @@ pub unsafe fn fn_802bb9a0(this: usize) {
     let record = platform::read_u32(holder) as usize;
     let first = platform::read_u16(record + 0x04) as u32;
     let second = platform::read_u16(record + 0x06) as u32;
-    let mut payload = crate::platform::GuestLocal::new( [platform::read_u32(this + 0x14)]);
+    let mut payload = crate::platform::GuestLocal::new( [EGGAsyncDisplay::at(this).unk_14()]);
     call8(
         FN_802BBA30,
         this as u32,
@@ -24148,6 +24569,7 @@ pub unsafe fn fn_802bb9a0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bbe30` at `0x802BBE30` (260 bytes)
+/// - Symbol: `EGG::Video::configure( _GXRenderModeObj*, const EGG::Video::RenderModeObjSet* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bbe30_FUN_802bbe30.c`
 /// - observed: `iVar5 = *param_1; if (param_3 == 0) param_3 = &PTR_DAT_802fcf48;
 ///   if (param_2 == 0) param_2 = FUN_802bbfd0(param_3); if (*param_1 !=
@@ -24214,6 +24636,7 @@ pub unsafe fn fn_802bbe30(slot: usize, mut mode: u32, mut table: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bbf40` at `0x802BBF40` (96 bytes)
+/// - Symbol: `EGG::Video::getTickPerVRetrace( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802bbf40_FUN_802bbf40.c`
 /// - observed: `addi r0,r3,-1; cmpli r0,1; bc 12,1` selects the slow divisor
 ///   (`r2 - 0x3F24`) unless the mode is 1 or 2, which use `r2 - 0x3F28`.
@@ -24249,6 +24672,7 @@ pub unsafe fn fn_802bbf40(mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bbfa0` at `0x802BBFA0` (36 bytes)
+/// - Symbol: `EGG::Video::getTickPerVRetrace( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bbfa0_FUN_802bbfa0.c`
 /// - observed: `FUN_801be010(); FUN_802bbf40();`
 ///
@@ -24275,6 +24699,7 @@ pub unsafe fn fn_802bbfa0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc9c0` at `0x802BC9C0` (16 bytes)
+/// - Symbol: `EGG::CoreController::stopRumbleMgr( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc9c0_FUN_802bc9c0.c`
 /// - observed: `if (*(int *)(param_1 + 0xb48) == 0) return; FUN_802bddf0();`
 /// - `// inferred:` `0x802BDDF0` takes the child list at `+0xB48`; the export
@@ -24307,6 +24732,7 @@ pub unsafe fn fn_802bc9c0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd970` at `0x802BD970` (460 bytes)
+/// - Symbol: `EGG::CoreControllerMgr::endFrame( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd970_FUN_802bd970.c`
 /// - observed: `if (*(int *)(param_1 + 0x18) <= iVar5) return; ... iVar2 =
 ///   FUN_801e0f40(iVar5,&local_28); iVar3 = local_28; if (iVar2 == 0) { ...
@@ -24337,16 +24763,16 @@ pub unsafe fn fn_802bd970(this: usize) {
     let mut index: i32 = 0;
     let mut offset: usize = 0;
     loop {
-        if platform::read_i32(this + 0x18) <= index {
+        if ((EGGCoreControllerMgr::at(this).unk_18()) as i32) <= index {
             return;
         }
-        let locked = index > -1 && index < platform::read_i32(this + 0x18);
+        let locked = index > -1 && index < (EGGCoreControllerMgr::at(this).unk_18()) as i32;
         if !locked {
             let owner = this + 0x14;
             let slot = platform::read_u32(platform::read_u32(owner) as usize + 0x18) as usize;
             platform::call1(slot, owner as u32);
         }
-        let element = platform::read_u32(platform::read_u32(this + 0x1C) as usize + offset) as usize;
+        let element = platform::read_u32(EGGCoreControllerMgr::at(this).unk_1c() as usize + offset) as usize;
         let slot = platform::read_u32(platform::read_u32(element) as usize + 0x34) as usize;
         platform::call1(slot, element as u32);
         let mut record = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -24361,15 +24787,15 @@ pub unsafe fn fn_802bd970(this: usize) {
             false
         };
         if store {
-            if platform::read_u32(this + 0xE20) != 0 {
-                let guard_count = platform::read_i32(this + 0xE28);
+            if EGGCoreControllerMgr::at(this).unk_e20() != 0 {
+                let guard_count = (EGGCoreControllerMgr::at(this).unk_e28()) as i32;
                 let locked = index > -1 && index < guard_count;
                 if !locked {
                     let owner = this + 0xE24;
                     let slot = platform::read_u32(platform::read_u32(owner) as usize + 0x18) as usize;
                     platform::call1(slot, owner as u32);
                 }
-                let table = platform::read_u32(this + 0xE2C) as usize;
+                let table = EGGCoreControllerMgr::at(this).unk_e2c() as usize;
                 let previous = platform::read_i32(table + offset);
                 if value != previous {
                     let locked = index > -1 && index < guard_count;
@@ -24380,19 +24806,19 @@ pub unsafe fn fn_802bd970(this: usize) {
                         platform::call1(slot, owner as u32);
                     }
                     let mut change = crate::platform::GuestLocal::new( [value as u32, previous as u32, index as u32]);
-                    let owner = platform::read_u32(this + 0xE20) as usize;
+                    let owner = EGGCoreControllerMgr::at(this).unk_e20() as usize;
                     let slot = platform::read_u32(platform::read_u32(owner) as usize + 0x08) as usize;
                     platform::call2(slot, owner as u32, change.as_mut_ptr() as u32);
                 }
             }
-            let guard_count = platform::read_i32(this + 0xE28);
+            let guard_count = (EGGCoreControllerMgr::at(this).unk_e28()) as i32;
             let locked = index > -1 && index < guard_count;
             if !locked {
                 let owner = this + 0xE24;
                 let slot = platform::read_u32(platform::read_u32(owner) as usize + 0x18) as usize;
                 platform::call1(slot, owner as u32);
             }
-            let table = platform::read_u32(this + 0xE2C) as usize;
+            let table = EGGCoreControllerMgr::at(this).unk_e2c() as usize;
             platform::write_i32(table + offset, value);
         }
         offset += 4;
@@ -24404,6 +24830,7 @@ pub unsafe fn fn_802bd970(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bde60` at `0x802BDE60` (260 bytes)
+/// - Symbol: `EGG::ControllerRumbleMgr::calc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bde60_FUN_802bde60.c`
 /// - observed: `if (*(short *)(param_1 + 0xc) != 0) { iVar2 =
 ///   FUN_80228ff0(param_1 + 4,0); dVar5 = r2[-0x3f10]; dVar6 = dVar5;
@@ -24430,7 +24857,7 @@ pub unsafe fn fn_802bd970(this: usize) {
 /// medium - the loop, both list calls and the final branch are literal; the
 /// threshold semantics are inferred from [`fn_802bddf0`].
 pub unsafe fn fn_802bde60(this: usize) {
-    if platform::read_u16(this + 0x0C) == 0 {
+    if EGGControllerRumbleMgr::at(this).unk_c() == 0 {
         return;
     }
     let mut node = platform::call2(FN_80228FF0, (this + 0x04) as u32, 0);
@@ -24447,7 +24874,7 @@ pub unsafe fn fn_802bde60(this: usize) {
         }
         node = next;
     }
-    let owner = platform::read_u32(this + 0x1C) as usize;
+    let owner = EGGControllerRumbleMgr::at(this).unk_1c() as usize;
     if total < platform::read_f32(SDA2_FLOAT_ONE) as f64 {
         fn_802bc910(owner);
     } else {
@@ -24459,6 +24886,7 @@ pub unsafe fn fn_802bde60(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be470` at `0x802BE470` (36 bytes)
+/// - Symbol: `EGG::Math<float>::sqrt( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802be470_FUN_802be470.c`
 /// - observed: `dVar1 = (double)thunk_FUN_802e8620(); return (double)(float)dVar1;`
 /// - `// inferred:` the export prints `(void)`; the wrapper forwards its input
@@ -24487,6 +24915,7 @@ pub unsafe fn fn_802be470(value: f64) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be4a0` at `0x802BE4A0` (36 bytes)
+/// - Symbol: `EGG::Math<float>::sin( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802be4a0_FUN_802be4a0.c`
 /// - observed: `dVar1 = (double)FUN_802e84c4(); return (double)(float)dVar1;`
 /// - `// inferred:` the export prints `(void)`; `0x802E84C4` takes the angle
@@ -24515,6 +24944,7 @@ pub unsafe fn fn_802be4a0(angle: f64) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be4d0` at `0x802BE4D0` (36 bytes)
+/// - Symbol: `EGG::Math<float>::cos( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802be4d0_FUN_802be4d0.c`
 /// - observed: `dVar1 = (double)FUN_802e7fbc(); return (double)(float)dVar1;`
 /// - `// inferred:` `0x802E7FBC` takes the angle in `f1` and returns the sine.
@@ -24542,6 +24972,7 @@ pub unsafe fn fn_802be4d0(angle: f64) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802be500` at `0x802BE500` (36 bytes)
+/// - Symbol: `EGG::Math<float>::tan( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802be500_FUN_802be500.c`
 /// - observed: `dVar1 = (double)FUN_802e8590(); return (double)(float)dVar1;`
 /// - `// inferred:` `0x802E8590` takes the angle in `f1` and returns the
@@ -24570,6 +25001,7 @@ pub unsafe fn fn_802be500(angle: f64) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf080` at `0x802BF080` (388 bytes)
+/// - Symbol: `EGG::ProjectionData::unProject( EGG::BaseCamera*, const EGG::Vector2f& )`
 /// - Evidence: `work/ghidra/main-gb/export/802bf080_FUN_802bf080.c`
 /// - observed: `(**(code **)(*param_2 + 0x20))(&local_20,param_2,param_4);
 ///   FUN_802be990(&local_50,param_3); ... *param_1 = *param_1 + local_2c *
@@ -24626,6 +25058,7 @@ pub unsafe fn fn_802bf080(out: usize, frame: usize, basis: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf540` at `0x802BF540` (272 bytes)
+/// - Symbol: `EGG::OrthoData::setDefaultForLytLib( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bf540_FUN_802bf540.c`
 /// - observed: `*(param_1 + 0x48) = r2[-0x3ecc]; *(param_1 + 0x4c) = r2[-0x3ed0];
 ///   iVar3 = (**(code **)(**(int **)(unaff_r13 + -0x4838) + 8))();
@@ -24656,8 +25089,8 @@ pub unsafe fn fn_802bf540(this: usize) {
     let base = platform::read_u32(SDA2_802BF060_DEFAULT);
     let mut vertical = platform::read_f32(SDA2_802B_F32_3EB4) as f64;
     let mut horizontal = platform::read_f32(SDA2_802B_F32_3EB8) as f64;
-    platform::write_u32(this + 0x48, margin);
-    platform::write_u32(this + 0x4C, base);
+    EGGOrthoData::at(this).set_unk_48(f32::from_bits(margin));
+    EGGOrthoData::at(this).set_unk_4c(f32::from_bits(base));
     let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER) as usize;
     let slot = platform::read_u32(platform::read_u32(manager) as usize + 0x08) as usize;
     if platform::call1(slot, manager as u32) != 0 {
@@ -24686,6 +25119,7 @@ pub unsafe fn fn_802bf540(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf650` at `0x802BF650` (100 bytes)
+/// - Symbol: `EGG::OrthoData::setProjection( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bf650_FUN_802bf650.c`
 /// - observed: `dVar1 = (double)FUN_802bf060(); FUN_801c1350((double)
 ///   *(float *)(param_1 + 0x50), ... auStack_48); FUN_801c9840(auStack_48,1);`
@@ -24710,12 +25144,12 @@ pub unsafe fn fn_802bf650(this: usize) {
     let mut record = crate::platform::GuestLocal::new( [0u32; 0x44 / 4]);
     call_blit7(
         FN_801C1350,
-        platform::read_f32(this + 0x50) as f64,
-        platform::read_f32(this + 0x54) as f64,
-        ((platform::read_f32(this + 0x58) as f64 * scale) as f32) as f64,
-        ((platform::read_f32(this + 0x5C) as f64 * scale) as f32) as f64,
-        platform::read_f32(this + 0x48) as f64,
-        platform::read_f32(this + 0x4C) as f64,
+        EGGOrthoData::at(this).unk_50() as f64,
+        EGGOrthoData::at(this).unk_54() as f64,
+        ((EGGOrthoData::at(this).unk_58() as f64 * scale) as f32) as f64,
+        ((EGGOrthoData::at(this).unk_5c() as f64 * scale) as f32) as f64,
+        EGGOrthoData::at(this).unk_48() as f64,
+        EGGOrthoData::at(this).unk_4c() as f64,
         record.as_mut_ptr() as u32,
     );
     platform::call2(FN_801C9840, record.as_mut_ptr() as u32, 1);
@@ -24725,6 +25159,7 @@ pub unsafe fn fn_802bf650(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bf930` at `0x802BF930` (128 bytes)
+/// - Symbol: `EGG::PerspectiveData::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bf930_FUN_802bf930.c`
 /// - observed: `uVar1 = r2[-0x3ed0]; uVar2 = r2[-0x3eac]; fVar3 =
 ///   r2[-0x3ea8]; param_1[0x11] = 0; *param_1 = &DAT_803500a8;
@@ -24752,17 +25187,17 @@ pub unsafe fn fn_802bf930(this: usize) -> usize {
     let first = platform::read_u32(SDA2_802BF060_DEFAULT);
     let second = platform::read_u32(SDA2_802B_WORD_3EAC);
     let angle = platform::read_f32(SDA2_802B_F32_3EA8);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this, VTABLE_803500A8 as u32);
-    platform::write_u8(this + 0x6C, 0);
-    platform::write_u32(this + 0x48, first);
-    platform::write_u32(this + 0x4C, second);
+    EGGPerspectiveData::at(this).set_unk_44(0);
+    EGGPerspectiveData::at(this).set_unk_0(VTABLE_803500A8 as u32);
+    EGGPerspectiveData::at(this).set_unk_6c(0);
+    EGGPerspectiveData::at(this).set_unk_48(f32::from_bits(first));
+    EGGPerspectiveData::at(this).set_unk_4c(f32::from_bits(second));
     platform::in_frame(0x802B_FDA0, || fn_802bfda0(angle as f64, this));
     fn_802bfe10(platform::read_f32(SDA2_802BF060_DEFAULT), this);
     let shared = platform::read_u32(SDA2_802B_WORD_3ECC);
-    platform::write_u32(this + 0x64, shared);
-    platform::write_u32(this + 0x68, shared);
-    platform::write_u8(this + 0x6C, 0);
+    EGGPerspectiveData::at(this).set_unk_64(shared);
+    EGGPerspectiveData::at(this).set_unk_68(shared);
+    EGGPerspectiveData::at(this).set_unk_6c(0);
     this
 }
 
@@ -24770,6 +25205,7 @@ pub unsafe fn fn_802bf930(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bfda0` at `0x802BFDA0` (112 bytes)
+/// - Symbol: `EGG::PerspectiveData::setFovy( float )`
 /// - Evidence: `work/ghidra/main-gb/export/802bfda0_FUN_802bfda0.c`
 /// - observed: `dVar2 = (double)((float)((double)*(float *)(unaff_r2 + -0x3eb0)
 ///   * param_1) * *(float *)(unaff_r2 + -0x3e9c)); *(float *)(param_2 + 0x50) =
@@ -24796,16 +25232,17 @@ pub unsafe fn fn_802bf930(this: usize) -> usize {
 pub unsafe fn fn_802bfda0(value: f64, this: usize) {
     let scaled = ((platform::read_f32(SDA2_802B_F32_3EB0) as f64 * value) as f32)
         * platform::read_f32(SDA2_802B_F32_3E9C);
-    platform::write_f32(this + 0x50, value as f32);
-    platform::write_f32(this + 0x54, platform::in_frame(0x802B_E4A0, || fn_802be4a0(scaled as f64)) as f32);
-    platform::write_f32(this + 0x58, platform::in_frame(0x802B_E4D0, || fn_802be4d0(scaled as f64)) as f32);
-    platform::write_f32(this + 0x5C, platform::in_frame(0x802B_E500, || fn_802be500(scaled as f64)) as f32);
+    EGGPerspectiveData::at(this).set_unk_50(value as f32);
+    EGGPerspectiveData::at(this).set_unk_54(platform::in_frame(0x802B_E4A0, || fn_802be4a0(scaled as f64)) as f32);
+    EGGPerspectiveData::at(this).set_unk_58(platform::in_frame(0x802B_E4D0, || fn_802be4d0(scaled as f64)) as f32);
+    EGGPerspectiveData::at(this).set_unk_5c(platform::in_frame(0x802B_E500, || fn_802be500(scaled as f64)) as f32);
 }
 
 /// Draws the effect quad through the sprite helper.
 ///
 /// # Original
 /// - Ghidra: `FUN_802bfe90` at `0x802BFE90` (84 bytes)
+/// - Symbol: `EGG::PerspectiveData::setG3DCamera( nw4r::g3d::Camera& )`
 /// - Evidence: `work/ghidra/main-gb/export/802bfe90_FUN_802bfe90.c`
 /// - observed: `dVar1 = (double)FUN_802bf060(); FUN_80253c30((double)
 ///   *(float *)(param_1 + 0x50),(double)(float)((double)*(float *)(param_1 +
@@ -24832,10 +25269,10 @@ pub unsafe fn fn_802bfe90(this: usize, mode: u32) {
     let scale = fn_802bf060();
     call_quad5(
         FN_80253C30,
-        platform::read_f32(this + 0x50) as f64,
-        ((platform::read_f32(this + 0x60) as f64 * scale) as f32) as f64,
-        platform::read_f32(this + 0x48) as f64,
-        platform::read_f32(this + 0x4C) as f64,
+        EGGPerspectiveData::at(this).unk_50() as f64,
+        ((EGGPerspectiveData::at(this).unk_60() as f64 * scale) as f32) as f64,
+        EGGPerspectiveData::at(this).unk_48() as f64,
+        EGGPerspectiveData::at(this).unk_4c() as f64,
         mode,
     );
 }
@@ -24844,6 +25281,7 @@ pub unsafe fn fn_802bfe90(this: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bff70` at `0x802BFF70` (128 bytes)
+/// - Symbol: `EGG::Viewport::set( int, int, int, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802bff70_FUN_802bff70.c`
 /// - observed: `*param_1 = (float)((double)CONCAT44(0x43300000,param_2 ^
 ///   0x80000000) - dVar1); ... FUN_802c0010();`
@@ -25101,7 +25539,7 @@ unsafe fn call_listener_102(
 /// Stores one word as two halfwords on a voice handle under interrupt masking.
 unsafe fn store_voice_word_102(this: usize, offset: usize, value: u32, flag: u32) {
     let mask = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this) as usize;
+    let handle = ArcUnkStoreVoiceWord102::at(this).unk_0() as usize;
     if handle == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
@@ -25124,6 +25562,7 @@ unsafe fn vtable_102(object: usize, offset: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80260af0` at `0x80260AF0` (972 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::Update( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80260af0_FUN_80260af0.c`
 /// - observed: three `0x10`-byte channel blocks: `+0x90/+0x8C` and
 ///   `+0x60/+0x5C` counters each advance, the `+0x84..+0x88` and
@@ -25194,16 +25633,16 @@ pub unsafe fn fn_80260af0(this: usize) {
         }
         channel += 1;
     }
-    if platform::read_i32(this + 0x28) < platform::read_i32(this + 0x24) {
-        platform::write_i32(this + 0x28, platform::read_i32(this + 0x28) + 1);
+    if ((Nw4rSndDetailAxManager::at(this).unk_28()) as i32) < (Nw4rSndDetailAxManager::at(this).unk_24()) as i32 {
+        Nw4rSndDetailAxManager::at(this).set_unk_28(((Nw4rSndDetailAxManager::at(this).unk_28()) as i32 + 1) as u32);
         let sound = call0_u32(FN_80282EF0);
         platform::call2(FN_80283530, sound, 8);
     }
-    if platform::read_i32(this + 0x48) < platform::read_i32(this + 0x44) {
-        platform::write_i32(this + 0x48, platform::read_i32(this + 0x48) + 1);
+    if ((Nw4rSndDetailAxManager::at(this).unk_48()) as i32) < (Nw4rSndDetailAxManager::at(this).unk_44()) as i32 {
+        Nw4rSndDetailAxManager::at(this).set_unk_48(((Nw4rSndDetailAxManager::at(this).unk_48()) as i32 + 1) as u32);
     }
-    if platform::read_i32(this + 0x38) < platform::read_i32(this + 0x34) {
-        platform::write_i32(this + 0x38, platform::read_i32(this + 0x38) + 1);
+    if ((Nw4rSndDetailAxManager::at(this).unk_38()) as i32) < (Nw4rSndDetailAxManager::at(this).unk_34()) as i32 {
+        Nw4rSndDetailAxManager::at(this).set_unk_38(((Nw4rSndDetailAxManager::at(this).unk_38()) as i32 + 1) as u32);
     }
     let level = ramp_102(this + 0x2C, this + 0x30, this + 0x34, this + 0x38);
     let depth = ramp_102(this + 0x3C, this + 0x40, this + 0x44, this + 0x48);
@@ -25215,6 +25654,7 @@ pub unsafe fn fn_80260af0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80260fa0` at `0x80260FA0` (260 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::SetOutputMode( nw4r::snd::OutputMode )`
 /// - Evidence: `work/ghidra/main-gb/export/80260fa0_FUN_80260fa0.c`
 /// - observed: `if (*this != mode) { mask; *this = mode; 0x801A18A0(mode);`
 ///   `0x80283530(0x80282EF0(),0x10); for three 0xC-byte slots walk the
@@ -25241,11 +25681,11 @@ pub unsafe fn fn_80260af0(this: usize) {
 /// medium - the guard, the mode ladder and the ring walk are literal; the
 /// `+0x18` slot role is inferred.
 pub unsafe fn fn_80260fa0(this: usize, mode: u32) {
-    if platform::read_u32(this) == mode {
+    if Nw4rSndDetailAxManager::at(this).unk_0() == mode {
         return;
     }
     let mask = call0_u32(IRQ_DISABLE);
-    platform::write_u32(this, mode);
+    Nw4rSndDetailAxManager::at(this).set_unk_0(mode);
     let _ = match mode {
         0 => platform::call1(FN_801A18A0, 0),
         1 => platform::call1(FN_801A18A0, 1),
@@ -25270,7 +25710,7 @@ pub unsafe fn fn_80260fa0(this: usize, mode: u32) {
         index += 1;
     }
     if mode == 2 {
-        platform::write_u32(this + 0xFC, 0);
+        Nw4rSndDetailAxManager::at(this).set_unk_fc(0);
     }
     platform::call1(IRQ_RESTORE, mask);
 }
@@ -25279,6 +25719,7 @@ pub unsafe fn fn_80260fa0(this: usize, mode: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802612f0` at `0x802612F0` (496 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::AppendEffect( nw4r::snd::AuxBus, nw4r::snd::FxBase* )`
 /// - Evidence: `work/ghidra/main-gb/export/802612f0_FUN_802612f0.c`
 /// - observed: `base = this + index*0x10; if (base[0x60] < base[0x5c])
 ///   FUN_80261640(); base[0x54] = lerp; base[0x58] = r2[-0x48a4];
@@ -25363,6 +25804,7 @@ pub unsafe fn fn_802612f0(this: usize, index: u32, entry: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802614e0` at `0x802614E0` (348 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::ClearEffect( nw4r::snd::AuxBus, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802614e0_FUN_802614e0.c`
 /// - observed: `if (mode == 0) { FUN_80261640(); base = this + index*0x10;
 ///   if ((int)base[0x60] < (int)base[0x5c]) { base[0x54] = lerp;
@@ -25415,6 +25857,7 @@ pub unsafe fn fn_802614e0(this: usize, index: u32, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261740` at `0x80261740` (988 bytes)
+/// - Symbol: `nw4r::snd::detail::AxManager::AuxCallbackFunc( void*, void* )`
 /// - Evidence: `work/ghidra/main-gb/export/80261740_FUN_80261740.c`
 /// - observed: `start = 0x801B5FA0(); lazy manager init; copy 3 words
 ///   (or 4 when the manager state is 2) from the payload; if
@@ -25534,6 +25977,7 @@ fn signed_word_102(value: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80261fb0` at `0x80261FB0` (284 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetLoopStart( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80261fb0_FUN_80261fb0.c`
 /// - observed: `mask; if (*this == 0) restore; else { mode = this[5];
 ///   if (value != 0) value += 0x80000000; slot = ladder(mode, value, count);
@@ -25563,11 +26007,11 @@ fn signed_word_102(value: u32) -> u32 {
 /// enclosing mask.
 pub unsafe fn fn_80261fb0(this: usize, value: u32, count: u32) {
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
-    let mode = platform::read_i32(this + 0x14);
+    let mode = (Nw4rSndDetailAxVoice::at(this).unk_14()) as i32;
     let slot = note_slot_102(signed_word_102(value), count, mode);
     store_voice_word_102(this, 0x9A, slot, 0x1000);
     platform::call1(IRQ_RESTORE, outer);
@@ -25577,6 +26021,7 @@ pub unsafe fn fn_80261fb0(this: usize, value: u32, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802620d0` at `0x802620D0` (296 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetLoopEnd( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802620d0_FUN_802620d0.c`
 /// - observed: the same ladder as [`fn_80261fb0`] with `param_3 - 1` as the
 ///   index, storing at `handle + 0x9E`/`+0xA0` and raising bit `0x2000`.
@@ -25600,11 +26045,11 @@ pub unsafe fn fn_80261fb0(this: usize, value: u32, count: u32) {
 /// and the `-1`; every store is literal.
 pub unsafe fn fn_802620d0(this: usize, value: u32, index: i32) {
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
-    let mode = platform::read_i32(this + 0x14);
+    let mode = (Nw4rSndDetailAxVoice::at(this).unk_14()) as i32;
     let slot = note_slot_102(
         signed_word_102(value),
         (index as u32).wrapping_sub(1),
@@ -25618,6 +26063,7 @@ pub unsafe fn fn_802620d0(this: usize, value: u32, index: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802622a0` at `0x802622A0` (500 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::StopAtPoint( const void*, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802622a0_FUN_802622a0.c`
 /// - observed: `mask; if (*this == 0) restore; else { 0x80260860();
 ///   current = 0x80260EC0(); mode = this[5]; first = ladder(mode, current*..);
@@ -25644,18 +26090,18 @@ pub unsafe fn fn_802620d0(this: usize, value: u32, index: i32) {
 /// query's dropped receiver is recovered as [`fn_80260860`]'s result.
 pub unsafe fn fn_802622a0(this: usize, value: u32, index: u32) {
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
-    let mode = platform::read_i32(this + 0x14);
+    let mode = (Nw4rSndDetailAxVoice::at(this).unk_14()) as i32;
     let current = fn_80260ec0(platform::in_frame(0x8026_0860, || fn_80260860()));
     let first = channel_scale_102(signed_word_102(current), mode);
     let second = note_slot_102(signed_word_102(value), index.wrapping_sub(1), mode);
     store_voice_word_102(this, 0x9A, first, 0x1000);
     store_voice_word_102(this, 0x9E, second, 0x2000);
     let mask = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this) as usize;
+    let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if handle == 0 {
         platform::call1(IRQ_RESTORE, mask);
     } else {
@@ -25673,6 +26119,7 @@ pub unsafe fn fn_802622a0(this: usize, value: u32, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802629f0` at `0x802629F0` (948 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetAddr( bool, const void*, unsigned long, unsigned long, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802629f0_FUN_802629f0.c`
 /// - observed: `if (p6 < p4) { query the sound system; the four values come
 ///   from one ladder value; } else if (flag == 0) { the first value comes from
@@ -25708,11 +26155,11 @@ pub unsafe fn fn_802629f0(
     fourth: u32,
 ) {
     let mask = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
     }
-    let mode = platform::read_i32(this + 0x14);
+    let mode = (Nw4rSndDetailAxVoice::at(this).unk_14()) as i32;
     let mut note = flag;
     let high;
     let low;
@@ -25752,7 +26199,7 @@ pub unsafe fn fn_802629f0(
     window[5] = span as u16;
     window[6] = (low >> 16) as u16;
     window[7] = low as u16;
-    let handle = platform::read_u32(this);
+    let handle = Nw4rSndDetailAxVoice::at(this).unk_0();
     if handle != 0 {
         platform::call2(FN_801A31A0, handle, window.as_ptr() as u32);
     }
@@ -25763,6 +26210,7 @@ pub unsafe fn fn_802629f0(
 ///
 /// # Original
 /// - Ghidra: `FUN_80262db0` at `0x80262DB0` (224 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetSrcType( nw4r::snd::detail::AxVoice::SrcType, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80262db0_FUN_80262db0.c`
 /// - observed: `mask; if (*this == 0) restore; else { if (mode == 5) {
 ///   f = value * this[6] / r2[-0x4890]; mode = f <= r2[-0x488C] ?
@@ -25788,13 +26236,13 @@ pub unsafe fn fn_802629f0(
 /// restore argument is dropped by the export.
 pub unsafe fn fn_80262db0(value: f64, this: usize, mode: i32) {
     let mask = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
     }
     let mut selected = mode;
     if mode == 5 {
-        let span = platform::read_i32(this + 0x18) as f64;
+        let span = (Nw4rSndDetailAxVoice::at(this).unk_18()) as i32 as f64;
         let scaled = ((value as f32) * (span as f32)) / platform::read_f32(SDA2_102_F32_4890);
         if scaled <= platform::read_f32(SDA2_102_F32_488C) {
             selected = if scaled <= platform::read_f32(SDA2_102_F32_4888) {
@@ -25814,6 +26262,7 @@ pub unsafe fn fn_80262db0(value: f64, this: usize, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802631f0` at `0x802631F0` (1568 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetMix( const nw4r::snd::detail::AxVoice::MixParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/802631f0_FUN_802631f0.c`
 /// - observed: `mask; if (*this == 0) restore; else { if (+0x1C != 0 ||
 ///   handle[0x38] != 1) copy twelve halfwords from the source into
@@ -25843,7 +26292,7 @@ pub unsafe fn fn_80262db0(value: f64, this: usize, mode: i32) {
 /// recovered from the stack layout and the dirty flag is [`fn_80262fe0`]'s.
 pub unsafe fn fn_802631f0(this: usize, source: usize) -> u32 {
     let mask = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this) as usize;
+    let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if handle == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return 0;
@@ -25852,14 +26301,14 @@ pub unsafe fn fn_802631f0(this: usize, source: usize) -> u32 {
         0x1E, 0x20, 0x22, 0x24, 0x26, 0x28, 0x2A, 0x2C, 0x2E, 0x30, 0x32, 0x34,
     ];
     const ORDER: [usize; 12] = [0, 1, 3, 4, 6, 7, 9, 10, 2, 5, 8, 11];
-    if platform::read_u8(this + 0x1C) != 0 || platform::read_u16(handle + 0x38) != 1 {
+    if Nw4rSndDetailAxVoice::at(this).unk_1c() != 0 || platform::read_u16(handle + 0x38) != 1 {
         let mut index = 0usize;
         while index < 12 {
             let value = platform::read_u16(source + index * 2);
             platform::write_u16(this + FIELDS[index], value);
             index += 1;
         }
-        platform::write_u8(this + 0x1C, 0);
+        Nw4rSndDetailAxVoice::at(this).set_unk_1c(0);
     }
     let dirty = fn_80262fe0(this, source);
     let mut deltas = [0i16; 12];
@@ -25903,6 +26352,7 @@ pub unsafe fn fn_802631f0(this: usize, source: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802638a0` at `0x802638A0` (460 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetSrc( float, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802638a0_FUN_802638a0.c`
 /// - observed: `mask; if (*this == 0) restore; else { f = value * this[6] /
 ///   r2[-0x4890]; if (mode == 0) { mask; store 0x802DCC4C(f *
@@ -25933,15 +26383,15 @@ pub unsafe fn fn_802631f0(this: usize, source: usize) -> u32 {
 /// `0x802DCC4C` return type is inferred from the halfword split.
 pub unsafe fn fn_802638a0(value: f64, this: usize, mode: i32) {
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
-    let span = platform::read_i32(this + 0x18) as f64;
+    let span = (Nw4rSndDetailAxVoice::at(this).unk_18()) as i32 as f64;
     let scaled = ((value * span) as f32) / platform::read_f32(SDA2_102_F32_4890);
     if mode == 0 {
         let inner = call0_u32(IRQ_DISABLE);
-        let handle = platform::read_u32(this) as usize;
+        let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
         if handle == 0 {
             platform::call1(IRQ_RESTORE, inner);
         } else {
@@ -25951,9 +26401,9 @@ pub unsafe fn fn_802638a0(value: f64, this: usize, mode: i32) {
             );
             platform::write_u16(handle + 0xCE, (converted >> 16) as u16);
             platform::write_u16(handle + 0xD0, converted as u16);
-            let flags = platform::read_u32(this + 0x04);
+            let flags = Nw4rSndDetailAxVoice::at(this).unk_4();
             if (flags & 0x10000) == 0 {
-                platform::write_u32(this + 0x04, flags | 0x20000);
+                Nw4rSndDetailAxVoice::at(this).set_unk_4(flags | 0x20000);
             }
             platform::call1(IRQ_RESTORE, inner);
         }
@@ -25971,7 +26421,7 @@ pub unsafe fn fn_802638a0(value: f64, this: usize, mode: i32) {
         window[0] = (converted >> 16) as u16;
         window[1] = converted as u16;
         let inner = call0_u32(IRQ_DISABLE);
-        let handle = platform::read_u32(this) as usize;
+        let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
         if handle == 0 {
             platform::call1(IRQ_RESTORE, inner);
         } else {
@@ -25981,8 +26431,8 @@ pub unsafe fn fn_802638a0(value: f64, this: usize, mode: i32) {
                 window.as_ptr() as u32,
                 0x0E,
             );
-            let flags = platform::read_u32(this + 0x04);
-            platform::write_u32(this + 0x04, (flags & 0xFFFD_FFFF) | 0x1_0000);
+            let flags = Nw4rSndDetailAxVoice::at(this).unk_4();
+            Nw4rSndDetailAxVoice::at(this).set_unk_4((flags & 0xFFFD_FFFF) | 0x1_0000);
             platform::call1(IRQ_RESTORE, inner);
         }
     }
@@ -25993,6 +26443,7 @@ pub unsafe fn fn_802638a0(value: f64, this: usize, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80263a70` at `0x80263A70` (288 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetVe( float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80263a70_FUN_80263a70.c`
 /// - observed: `mask; if (*this == 0) restore; else { first = clamp16(
 ///   r2[-0x486c] * a); second = clamp16(r2[-0x486c] * b); mask;
@@ -26021,7 +26472,7 @@ pub unsafe fn fn_802638a0(value: f64, this: usize, mode: i32) {
 /// are taken from the export's `f1`/`f2` order.
 pub unsafe fn fn_80263a70(first: f64, second: f64, this: usize) {
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
@@ -26039,14 +26490,14 @@ pub unsafe fn fn_80263a70(first: f64, second: f64, this: usize) {
         0xFFFF
     };
     let inner = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, inner);
     } else {
-        if platform::read_u8(this + 0x0C) != 0 {
-            platform::write_u16(this + 0x08, b_value);
-            platform::write_u8(this + 0x0C, 0);
+        if Nw4rSndDetailAxVoice::at(this).unk_c() != 0 {
+            Nw4rSndDetailAxVoice::at(this).set_unk_8(b_value);
+            Nw4rSndDetailAxVoice::at(this).set_unk_c(0);
         }
-        platform::write_u16(this + 0x0E, a_value);
+        Nw4rSndDetailAxVoice::at(this).set_unk_e(a_value);
         platform::call1(IRQ_RESTORE, inner);
     }
     platform::call1(IRQ_RESTORE, outer);
@@ -26056,6 +26507,7 @@ pub unsafe fn fn_80263a70(first: f64, second: f64, this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80263d20` at `0x80263D20` (548 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetBiquad( unsigned char, float )`
 /// - Evidence: `work/ghidra/main-gb/export/80263d20_FUN_80263d20.c`
 /// - observed: `mask; if (*this == 0) restore; else { 0x80260860();
 ///   track = table[index & 0xFF]; if (track == 0 || index == 0) {
@@ -26086,7 +26538,7 @@ pub unsafe fn fn_80263a70(first: f64, second: f64, this: usize) {
 /// `f64` argument is recovered from `extraout_f1`.
 pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
     let outer = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, outer);
         return;
     }
@@ -26102,10 +26554,10 @@ pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
             index,
             window.as_mut_ptr() as u32,
         );
-        let current = platform::read_u32(this) as usize;
+        let current = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
         if current != 0 && platform::read_u16(current + 0xEA) == 2 {
             let inner = call0_u32(IRQ_DISABLE);
-            let handle = platform::read_u32(this) as usize;
+            let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
             if handle == 0 {
                 platform::call1(IRQ_RESTORE, inner);
             } else {
@@ -26114,7 +26566,7 @@ pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
                 platform::write_u16(handle + 0xF8, window[2]);
                 platform::write_u16(handle + 0xFA, window[3]);
                 platform::write_u16(handle + 0xFC, window[4]);
-                platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x40_0000);
+                Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x40_0000);
                 platform::call1(IRQ_RESTORE, inner);
             }
             platform::call1(IRQ_RESTORE, outer);
@@ -26128,7 +26580,7 @@ pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
         block[8] = window[3];
         block[9] = window[4];
         let inner = call0_u32(IRQ_DISABLE);
-        let handle = platform::read_u32(this) as usize;
+        let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
         if handle == 0 {
             platform::call1(IRQ_RESTORE, inner);
         } else {
@@ -26138,12 +26590,12 @@ pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
                 block.as_ptr() as u32,
                 0x14,
             );
-            platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x20_0000);
+            Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x20_0000);
             platform::call1(IRQ_RESTORE, inner);
         }
     } else {
         let inner = call0_u32(IRQ_DISABLE);
-        let handle = platform::read_u32(this) as usize;
+        let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
         if handle == 0 {
             platform::call1(IRQ_RESTORE, inner);
         } else {
@@ -26153,7 +26605,7 @@ pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
                 window.as_ptr() as u32,
                 0x14,
             );
-            platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x20_0000);
+            Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x20_0000);
             platform::call1(IRQ_RESTORE, inner);
         }
     }
@@ -26164,6 +26616,7 @@ pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80263f50` at `0x80263F50` (400 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::SetRemoteFilter( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/80263f50_FUN_80263f50.c`
 /// - observed: `mask; if (*this == 0) restore; else { if (source == 0) {
 ///   store a zero word at handle[0x13c]; flags |= 0x10000000; }
@@ -26190,11 +26643,11 @@ pub unsafe fn fn_80263d20(this: usize, index: u32, value: f64) {
 /// `0x802839D0` output order is read from the export's pointer arguments.
 pub unsafe fn fn_80263f50(this: usize, source: usize) {
     let mask = call0_u32(IRQ_DISABLE);
-    if platform::read_u32(this) == 0 {
+    if Nw4rSndDetailAxVoice::at(this).unk_0() == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
     }
-    let handle = platform::read_u32(this) as usize;
+    let handle = Nw4rSndDetailAxVoice::at(this).unk_0() as usize;
     if source == 0 {
         let mut block = crate::platform::GuestLocal::new( [0u16; 10]);
         block[0] = 0;
@@ -26204,7 +26657,7 @@ pub unsafe fn fn_80263f50(this: usize, source: usize) {
             block.as_ptr() as u32,
             0x14,
         );
-        platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x1000_0000);
+        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x1000_0000);
     } else if platform::read_u16(handle + 0x13C) == 2 {
         let mut values = crate::platform::GuestLocal::new( [0u16; 5]);
         let base = values.as_mut_ptr() as u32;
@@ -26246,7 +26699,7 @@ pub unsafe fn fn_80263f50(this: usize, source: usize) {
             block.as_ptr() as u32,
             0x14,
         );
-        platform::write_u32(this + 0x04, platform::read_u32(this + 0x04) | 0x1000_0000);
+        Nw4rSndDetailAxVoice::at(this).set_unk_4(Nw4rSndDetailAxVoice::at(this).unk_4() | 0x1000_0000);
     }
     platform::call1(IRQ_RESTORE, mask);
 }
@@ -26255,6 +26708,7 @@ pub unsafe fn fn_80263f50(this: usize, source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80264cd0` at `0x80264CD0` (696 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceManager::AcquireAxVoice( unsigned long, void (*)( nw4r::snd::detail::AxVoice*, nw4r::snd::detail::AxVoice::AxVoiceCallbackStatus, void* ), void* )`
 /// - Evidence: `work/ghidra/main-gb/export/80264cd0_FUN_80264cd0.c`
 /// - observed: `mask1; mask2; while (manager[0x18] != 0) { node = manager[0x1c];
 ///   record = node - 0x40; release slot; lazy list init; mask; release handle;
@@ -26288,8 +26742,8 @@ pub unsafe fn fn_80263f50(this: usize, source: usize) {
 pub unsafe fn fn_80264cd0(this: usize, pool: u32, p3: u32, p4: u32) -> usize {
     let mask1 = call0_u32(IRQ_DISABLE);
     let mask2 = call0_u32(IRQ_DISABLE);
-    while platform::read_u32(this + 0x18) != 0 {
-        let node = platform::read_u32(this + 0x1C) as usize;
+    while Nw4rSndDetailAxVoiceManager::at(this).unk_18() != 0 {
+        let node = Nw4rSndDetailAxVoiceManager::at(this).unk_1c() as usize;
         let record = node - 0x40;
         let release = platform::read_u32(node - 8) as usize;
         if release != 0 {
@@ -26337,10 +26791,10 @@ pub unsafe fn fn_80264cd0(this: usize, pool: u32, p3: u32, p4: u32) -> usize {
         platform::call1(IRQ_RESTORE, inner);
     }
     let mut result = 0usize;
-    if platform::read_u32(this + 0x0C) == 0 {
+    if Nw4rSndDetailAxVoiceManager::at(this).unk_c() == 0 {
         platform::call1(IRQ_RESTORE, mask2);
     } else {
-        let mut cursor = crate::platform::GuestLocal::new(platform::read_u32(this + 0x10));
+        let mut cursor = crate::platform::GuestLocal::new(Nw4rSndDetailAxVoiceManager::at(this).unk_10());
         platform::call2(
             FN_802290C0,
             (this + 0x0C) as u32,
@@ -26402,6 +26856,7 @@ unsafe fn call_void_f64_u32_u32(addr: usize, value: f64, a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802654f0` at `0x802654F0` (504 bytes)
+/// - Symbol: `nw4r::snd::detail::Bank::NoteOn( const nw4r::snd::detail::NoteOnInfo& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802654f0_FUN_802654f0.c`
 /// - observed: `if (FUN_80265890(this,&block,desc[0],desc[1],desc[2]) == 0) 0;
 ///   else if (FUN_80265b50(this,record,&block,this[0xc],&handle) == 0) 0;
@@ -26454,7 +26909,7 @@ pub unsafe fn fn_802654f0(this: usize, descriptor: usize) -> i32 {
         this,
         record_ptr,
         block_ptr,
-        platform::read_u32(this + 0x0C),
+        Nw4rSndDetailBank::at(this).unk_c(),
         handle.as_mut_ptr() as usize,
     )) == 0
     {
@@ -26515,6 +26970,7 @@ pub unsafe fn fn_802654f0(this: usize, descriptor: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802667f0` at `0x802667F0` (1412 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::Update( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802667f0_FUN_802667f0.c`
 /// - observed: `state = (**(this + 0x24))(this); if (+0x86 && (state[0x18])())
 ///   { if (this[0x24] == 0) { if (mode == 0 || mode == 3) { (this+0x24)();
@@ -26545,24 +27001,24 @@ pub unsafe fn fn_802654f0(this: usize, descriptor: usize) -> i32 {
 /// argument roles are inferred.
 pub unsafe fn fn_802667f0(this: usize) {
     let state = platform::call1(vtable_102(this, 0x24), this as u32) as usize;
-    if platform::read_u8(this + 0x86) != 0
+    if Nw4rSndDetailBasicSound::at(this).unk_86() != 0
         && platform::call1(vtable_102(state, 0x18), state as u32) != 0
     {
-        let pending = platform::read_i32(this + 0x90);
+        let pending = (Nw4rSndDetailBasicSound::at(this).unk_90()) as i32;
         if pending == 0 {
-            let mode = platform::read_i32(this + 0x88);
+            let mode = (Nw4rSndDetailBasicSound::at(this).unk_88()) as i32;
             if mode == 0 || mode == 3 {
                 platform::call1(vtable_102(this, 0x24), this as u32);
                 platform::call1(vtable_102(this, 0x10), this as u32);
                 return;
             }
         } else {
-            platform::write_i32(this + 0x90, pending - 1);
+            Nw4rSndDetailBasicSound::at(this).set_unk_90((pending - 1) as u32);
         }
     }
     let mut toggled = false;
-    if platform::read_u8(this + 0x85) == 0 {
-        if platform::read_u8(this + 0x84) == 0 {
+    if Nw4rSndDetailBasicSound::at(this).unk_85() == 0 {
+        if Nw4rSndDetailBasicSound::at(this).unk_84() == 0 {
             return;
         }
         if platform::call1(vtable_102(this, 0x14), this as u32) == 0 {
@@ -26571,37 +27027,37 @@ pub unsafe fn fn_802667f0(this: usize) {
         toggled = true;
     }
     if platform::call1(vtable_102(state, 0x1C), state as u32) != 0
-        && platform::read_i32(this + 0x94) != -1
+        && (Nw4rSndDetailBasicSound::at(this).unk_94()) as i32 != -1
     {
-        platform::write_i32(this + 0x94, platform::read_i32(this + 0x94) + 1);
+        Nw4rSndDetailBasicSound::at(this).set_unk_94(((Nw4rSndDetailBasicSound::at(this).unk_94()) as i32 + 1) as u32);
     }
     if platform::call1(vtable_102(state, 0x18), state as u32) == 0 {
         platform::call1(vtable_102(this, 0x10), this as u32);
         return;
     }
-    let mode = platform::read_i32(this + 0x88);
+    let mode = (Nw4rSndDetailBasicSound::at(this).unk_88()) as i32;
     if mode == 1 {
-        if platform::read_i32(this + 0x80) < platform::read_i32(this + 0x7C) {
-            platform::write_i32(this + 0x80, platform::read_i32(this + 0x80) + 1);
+        if ((Nw4rSndDetailBasicSound::at(this).unk_80()) as i32) < (Nw4rSndDetailBasicSound::at(this).unk_7c()) as i32 {
+            Nw4rSndDetailBasicSound::at(this).set_unk_80(((Nw4rSndDetailBasicSound::at(this).unk_80()) as i32 + 1) as u32);
         }
     } else if mode == 3 {
-        if platform::read_i32(this + 0x80) < platform::read_i32(this + 0x7C) {
-            platform::write_i32(this + 0x80, platform::read_i32(this + 0x80) + 1);
+        if ((Nw4rSndDetailBasicSound::at(this).unk_80()) as i32) < (Nw4rSndDetailBasicSound::at(this).unk_7c()) as i32 {
+            Nw4rSndDetailBasicSound::at(this).set_unk_80(((Nw4rSndDetailBasicSound::at(this).unk_80()) as i32 + 1) as u32);
         }
         platform::call1(vtable_102(this, 0x30), this as u32);
     } else if mode == 0 {
         platform::call1(vtable_102(this, 0x30), this as u32);
     }
-    let child = platform::read_u32(this + 0x20) as usize;
+    let child = Nw4rSndDetailBasicSound::at(this).unk_20() as usize;
     if child != 0 {
         platform::call3(
             vtable_102(child, 0x0C),
             child as u32,
-            platform::read_u32(this + 0x28),
+            Nw4rSndDetailBasicSound::at(this).unk_28(),
             this as u32,
         );
     }
-    if platform::read_u32(this + 0x1C) != 0 {
+    if Nw4rSndDetailBasicSound::at(this).unk_1c() != 0 {
         let low = platform::read_u32(SDA2_SOUND_FLOAT_4838);
         let high = platform::read_u32(SDA2_SOUND_FLOAT_4834);
         let mut block = crate::platform::GuestLocal::new( [0u32; 28]);
@@ -26618,7 +27074,7 @@ pub unsafe fn fn_802667f0(this: usize) {
         }
         block[7] = 0;
         block[8] = 0;
-        if platform::read_i32(this + 0x94) == 0 {
+        if (Nw4rSndDetailBasicSound::at(this).unk_94()) as i32 == 0 {
             block[9] = 0;
             block[0] = low;
             block[1] = low;
@@ -26628,18 +27084,18 @@ pub unsafe fn fn_802667f0(this: usize) {
             block[5] = high;
             block[6] = high;
         } else {
-            block[0] = platform::read_u32(this + 0x30);
-            block[1] = platform::read_u32(this + 0x34);
-            block[2] = platform::read_u32(this + 0x38);
-            block[3] = platform::read_u32(this + 0x3C);
-            block[4] = platform::read_u32(this + 0x40);
-            block[5] = platform::read_u32(this + 0x44);
-            block[6] = platform::read_u32(this + 0x48);
-            block[7] = platform::read_u32(this + 0x4C);
-            block[8] = platform::read_u32(this + 0x50);
-            block[9] = platform::read_u32(this + 0x54);
+            block[0] = Nw4rSndDetailBasicSound::at(this).unk_30().to_bits();
+            block[1] = Nw4rSndDetailBasicSound::at(this).unk_34().to_bits();
+            block[2] = Nw4rSndDetailBasicSound::at(this).unk_38().to_bits();
+            block[3] = Nw4rSndDetailBasicSound::at(this).unk_3c().to_bits();
+            block[4] = Nw4rSndDetailBasicSound::at(this).unk_40().to_bits();
+            block[5] = Nw4rSndDetailBasicSound::at(this).unk_44().to_bits();
+            block[6] = Nw4rSndDetailBasicSound::at(this).unk_48().to_bits();
+            block[7] = Nw4rSndDetailBasicSound::at(this).unk_4c();
+            block[8] = Nw4rSndDetailBasicSound::at(this).unk_50();
+            block[9] = Nw4rSndDetailBasicSound::at(this).unk_54();
         }
-        let count = platform::read_u8(this + 0x99) as usize;
+        let count = Nw4rSndDetailBasicSound::at(this).unk_99() as usize;
         row = 0;
         while row < count {
             let source = state + 0x50 + row * 0x18;
@@ -26651,25 +27107,25 @@ pub unsafe fn fn_802667f0(this: usize) {
             }
             row += 1;
         }
-        let mixer = platform::read_u32(this + 0x1C) as usize;
+        let mixer = Nw4rSndDetailBasicSound::at(this).unk_1c() as usize;
         platform::call5(
             vtable_102(mixer, 0x0C),
             mixer as u32,
-            platform::read_u32(this + 0x28),
-            platform::read_u32(this + 0x9C),
+            Nw4rSndDetailBasicSound::at(this).unk_28(),
+            Nw4rSndDetailBasicSound::at(this).unk_9c(),
             count as u32,
             block.as_ptr() as u32,
         );
-        platform::write_u32(this + 0x30, block[0]);
-        platform::write_u32(this + 0x34, block[1]);
-        platform::write_u32(this + 0x38, block[2]);
-        platform::write_u32(this + 0x3C, block[3]);
-        platform::write_u32(this + 0x40, block[4]);
-        platform::write_u32(this + 0x44, block[5]);
-        platform::write_u32(this + 0x48, block[6]);
-        platform::write_u32(this + 0x4C, block[7]);
-        platform::write_u32(this + 0x50, block[8]);
-        platform::write_u32(this + 0x54, block[9]);
+        Nw4rSndDetailBasicSound::at(this).set_unk_30(f32::from_bits(block[0]));
+        Nw4rSndDetailBasicSound::at(this).set_unk_34(f32::from_bits(block[1]));
+        Nw4rSndDetailBasicSound::at(this).set_unk_38(f32::from_bits(block[2]));
+        Nw4rSndDetailBasicSound::at(this).set_unk_3c(f32::from_bits(block[3]));
+        Nw4rSndDetailBasicSound::at(this).set_unk_40(f32::from_bits(block[4]));
+        Nw4rSndDetailBasicSound::at(this).set_unk_44(f32::from_bits(block[5]));
+        Nw4rSndDetailBasicSound::at(this).set_unk_48(f32::from_bits(block[6]));
+        Nw4rSndDetailBasicSound::at(this).set_unk_4c(block[7]);
+        Nw4rSndDetailBasicSound::at(this).set_unk_50(block[8]);
+        Nw4rSndDetailBasicSound::at(this).set_unk_54(block[9]);
         row = 0;
         while row < count {
             let target = state + 0x50 + row * 0x18;
@@ -26682,40 +27138,40 @@ pub unsafe fn fn_802667f0(this: usize) {
             row += 1;
         }
     }
-    let source = platform::read_u32(this + 0x14) as usize;
+    let source = Nw4rSndDetailBasicSound::at(this).unk_14() as usize;
     if source != 0 {
-        platform::write_u32(this + 0x58, platform::read_u32(source + 0x48));
-        platform::write_u32(this + 0x5C, platform::read_u32(source + 0x4C));
-        platform::write_u32(this + 0x60, platform::read_u32(source + 0x50));
+        Nw4rSndDetailBasicSound::at(this).set_unk_58(f32::from_bits(platform::read_u32(source + 0x48)));
+        Nw4rSndDetailBasicSound::at(this).set_unk_5c(f32::from_bits(platform::read_u32(source + 0x4C)));
+        Nw4rSndDetailBasicSound::at(this).set_unk_60(f32::from_bits(platform::read_u32(source + 0x50)));
     }
     platform::call1(vtable_102(this, 0x34), this as u32);
-    if platform::read_u8(this + 0x87) == 0
-        || platform::read_i32(this + 0x70) < platform::read_i32(this + 0x6C)
+    if Nw4rSndDetailBasicSound::at(this).unk_87() == 0
+        || ((Nw4rSndDetailBasicSound::at(this).unk_70()) as i32) < (Nw4rSndDetailBasicSound::at(this).unk_6c()) as i32
     {
         if toggled {
             if platform::call1(vtable_102(state, 0x0C), state as u32) == 0 {
                 platform::call1(vtable_102(this, 0x10), this as u32);
                 return;
             }
-            platform::write_u8(this + 0x85, 1);
-            platform::write_u8(this + 0x84, 0);
+            Nw4rSndDetailBasicSound::at(this).set_unk_85(1);
+            Nw4rSndDetailBasicSound::at(this).set_unk_84(0);
         }
-        if platform::read_i32(this + 0x88) == 1 {
-            if platform::read_i32(this + 0x7C) <= platform::read_i32(this + 0x80) {
+        if (Nw4rSndDetailBasicSound::at(this).unk_88()) as i32 == 1 {
+            if ((Nw4rSndDetailBasicSound::at(this).unk_7c()) as i32) <= (Nw4rSndDetailBasicSound::at(this).unk_80()) as i32 {
                 platform::call2(vtable_102(state, 0x14), state as u32, 1);
-                platform::write_i32(this + 0x88, 2);
+                Nw4rSndDetailBasicSound::at(this).set_unk_88(2);
             }
-        } else if platform::read_i32(this + 0x88) == 3
-            && platform::read_i32(this + 0x7C) <= platform::read_i32(this + 0x80)
+        } else if (Nw4rSndDetailBasicSound::at(this).unk_88()) as i32 == 3
+            && ((Nw4rSndDetailBasicSound::at(this).unk_7c()) as i32) <= (Nw4rSndDetailBasicSound::at(this).unk_80()) as i32
         {
-            platform::write_i32(this + 0x88, 0);
+            Nw4rSndDetailBasicSound::at(this).set_unk_88(0);
         }
-        if platform::read_u8(this + 0x8C) != 0 {
+        if Nw4rSndDetailBasicSound::at(this).unk_8c() != 0 {
             platform::call2(vtable_102(state, 0x14), state as u32, 0);
-            platform::write_u8(this + 0x8C, 0);
+            Nw4rSndDetailBasicSound::at(this).set_unk_8c(0);
         }
     } else {
-        platform::write_u8(this + 0x87, 0);
+        Nw4rSndDetailBasicSound::at(this).set_unk_87(0);
         platform::call1(vtable_102(this, 0x10), this as u32);
     }
 }
@@ -26724,6 +27180,7 @@ pub unsafe fn fn_802667f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80266dc0` at `0x80266DC0` (968 bytes)
+/// - Symbol: `nw4r::snd::detail::BasicSound::UpdateParam( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80266dc0_FUN_80266dc0.c`
 /// - observed: `three ramps at +0xA0/+0xA8, +0x64/+0x6C and +0x74/+0x7C;
 ///   volume = r2[-0x4838] * +0xB0 * chan[0x2c] * ramp0 * ramp1 * ramp2 *
@@ -26753,38 +27210,38 @@ pub unsafe fn fn_802667f0(this: usize) {
 /// low - every multiplier, ramp and store is literal, but the paired-single
 /// prologue is dead and the field roles are unresolved.
 pub unsafe fn fn_80266dc0(this: usize) {
-    let channel = platform::read_u32(this + 0x10) as usize;
+    let channel = Nw4rSndDetailBasicSound::at(this).unk_10() as usize;
     let high = platform::read_f32(SDA2_SOUND_FLOAT_4838);
     let low = platform::read_f32(SDA2_SOUND_FLOAT_4834);
     let ramp0 = ramp_102(this + 0xA0, this + 0xA4, this + 0xA8, this + 0xAC);
     let ramp1 = ramp_102(this + 0x64, this + 0x68, this + 0x6C, this + 0x70);
     let ramp2 = ramp_102(this + 0x74, this + 0x78, this + 0x7C, this + 0x80);
     let volume = high
-        * platform::read_f32(this + 0xB0)
+        * Nw4rSndDetailBasicSound::at(this).unk_b0()
         * platform::read_f32(channel + 0x2C)
         * ramp0 as f32
         * ramp1 as f32
         * ramp2 as f32
-        * platform::read_f32(this + 0x30)
-        * platform::read_f32(this + 0x58);
-    let mut tag = platform::read_u8(this + 0x9A) as u32;
-    let height = low + platform::read_f32(this + 0xB4) + platform::read_f32(this + 0x38)
-        + platform::read_f32(this + 0x60);
+        * Nw4rSndDetailBasicSound::at(this).unk_30()
+        * Nw4rSndDetailBasicSound::at(this).unk_58();
+    let mut tag = Nw4rSndDetailBasicSound::at(this).unk_9a() as u32;
+    let height = low + Nw4rSndDetailBasicSound::at(this).unk_b4() + Nw4rSndDetailBasicSound::at(this).unk_38()
+        + Nw4rSndDetailBasicSound::at(this).unk_60();
     let width = high
-        * platform::read_f32(this + 0xBC)
-        * platform::read_f32(this + 0x34)
-        * platform::read_f32(this + 0x5C);
-    let mut level = platform::read_f32(this + 0xC4) as f64;
-    let depth = low + platform::read_f32(this + 0xB8) + platform::read_f32(this + 0x3C);
-    let blend = platform::read_f32(this + 0xC0)
-        + platform::read_f32(this + 0x44)
+        * Nw4rSndDetailBasicSound::at(this).unk_bc()
+        * Nw4rSndDetailBasicSound::at(this).unk_34()
+        * Nw4rSndDetailBasicSound::at(this).unk_5c();
+    let mut level = Nw4rSndDetailBasicSound::at(this).unk_c4() as f64;
+    let depth = low + Nw4rSndDetailBasicSound::at(this).unk_b8() + Nw4rSndDetailBasicSound::at(this).unk_3c();
+    let blend = Nw4rSndDetailBasicSound::at(this).unk_c0()
+        + Nw4rSndDetailBasicSound::at(this).unk_44()
         + platform::read_f32(channel + 0x30);
     if tag == 0 {
         tag = platform::read_u32(channel + 0x3C);
         level = platform::read_f32(channel + 0x40) as f64;
         if tag == 0 {
-            tag = platform::read_u32(this + 0x4C);
-            level = platform::read_f32(this + 0x48) as f64;
+            tag = Nw4rSndDetailBasicSound::at(this).unk_4c();
+            level = Nw4rSndDetailBasicSound::at(this).unk_48() as f64;
         }
     }
     let mut gains = [0f32; 4];
@@ -26796,16 +27253,16 @@ pub unsafe fn fn_80266dc0(this: usize) {
         index += 1;
     }
     let mut pan = [0f32; 3];
-    pan[1] = low + platform::read_f32(this + 0xD8) + platform::read_f32(channel + 0x5C);
-    pan[2] = low + platform::read_f32(this + 0xDC) + platform::read_f32(channel + 0x60);
+    pan[1] = low + Nw4rSndDetailBasicSound::at(this).unk_d8() + platform::read_f32(channel + 0x5C);
+    pan[2] = low + Nw4rSndDetailBasicSound::at(this).unk_dc() + platform::read_f32(channel + 0x60);
     pan[0] = low
-        + platform::read_f32(this + 0xD4)
+        + Nw4rSndDetailBasicSound::at(this).unk_d4()
         + platform::read_f32(channel + 0x58)
-        + platform::read_f32(this + 0x40);
-    let bias = low + platform::read_f32(this + 0xD0) + platform::read_f32(channel + 0x54);
-    let spread = platform::read_u32(this + 0xC8);
+        + Nw4rSndDetailBasicSound::at(this).unk_40();
+    let bias = low + Nw4rSndDetailBasicSound::at(this).unk_d0() + platform::read_f32(channel + 0x54);
+    let spread = Nw4rSndDetailBasicSound::at(this).unk_c8();
     let slope = high
-        * platform::read_f32(this + 0xCC)
+        * Nw4rSndDetailBasicSound::at(this).unk_cc()
         * platform::read_f32(channel + 0x38);
     let target = platform::call1(vtable_102(this, 0x24), this as u32) as usize;
     platform::write_f32(target + 0x04, volume);
@@ -26851,31 +27308,31 @@ unsafe fn ensure_stream_list_102() {
 
 /// Releases one stream record's handle, callback and list membership.
 unsafe fn release_stream_102(this: usize) {
-    if platform::read_u32(this + 0xD0) == 0 {
+    if ArcUnkReleaseStream102::at(this).unk_d0() == 0 {
         return;
     }
     // observed: r3 is the `+0xD0` handle (`lwz r3,0xd0(r30)`) for both calls.
-    platform::call1(FN_80281390, platform::read_u32(this + 0xD0));
-    platform::call1(FN_802810A0, platform::read_u32(this + 0xD0));
-    platform::write_u32(this + 0xD0, 0);
-    platform::write_u8(this + 0x35, 0);
-    platform::write_u8(this + 0x36, 0);
-    let callback = platform::read_u32(this + 0xC0);
+    platform::call1(FN_80281390, ArcUnkReleaseStream102::at(this).unk_d0());
+    platform::call1(FN_802810A0, ArcUnkReleaseStream102::at(this).unk_d0());
+    ArcUnkReleaseStream102::at(this).set_unk_d0(0);
+    ArcUnkReleaseStream102::at(this).set_unk_35(0);
+    ArcUnkReleaseStream102::at(this).set_unk_36(0);
+    let callback = ArcUnkReleaseStream102::at(this).unk_c0();
     if callback != 0 {
-        platform::call3(callback as usize, this as u32, 0, platform::read_u32(this + 0xC4));
+        platform::call3(callback as usize, this as u32, 0, ArcUnkReleaseStream102::at(this).unk_c4());
     }
-    let owner = platform::read_u32(this + 0xC8) as usize;
+    let owner = ArcUnkReleaseStream102::at(this).unk_c8() as usize;
     if owner != 0 {
         platform::call2(
             vtable_102(owner, 0x0C),
             owner as u32,
-            platform::read_u32(this + 0xCC),
+            ArcUnkReleaseStream102::at(this).unk_cc(),
         );
     }
-    if platform::read_u8(this + 0x37) == 0 {
+    if ArcUnkReleaseStream102::at(this).unk_37() == 0 {
         return;
     }
-    platform::write_u8(this + 0x37, 0);
+    ArcUnkReleaseStream102::at(this).set_unk_37(0);
     ensure_stream_list_102();
     platform::call2(FN_80229190, STREAM_LIST_LINK_80260000 as u32, (this + 0xD8) as u32);
     platform::in_frame(0x8026_DB00, || fn_8026db00(STREAM_LIST_HEAD_80260000, this));
@@ -26885,6 +27342,7 @@ unsafe fn release_stream_102(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80267f40` at `0x80267F40` (1756 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::Update( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/80267f40_FUN_80267f40.c`
 /// - observed: `if (+0x36 == 0) return; if (+0x35) active = 0;
 ///   envelope = FUN_8026DC40(this + 0x1c); advance +0xA4 toward +0xA2 and
@@ -26916,24 +27374,24 @@ unsafe fn release_stream_102(this: usize) {
 /// medium - every counter, clamp and setter call is literal; the release
 /// helper and the `0x80281390` argument are inferred.
 pub unsafe fn fn_80267f40(this: usize, active: u32) {
-    if platform::read_u8(this + 0x36) == 0 {
+    if Nw4rSndDetailChannel::at(this).unk_36() == 0 {
         return;
     }
     let mut active = active;
-    if platform::read_u8(this + 0x35) != 0 {
+    if Nw4rSndDetailChannel::at(this).unk_35() != 0 {
         active = 0;
     }
     let zero = platform::read_f32(SDA2_102_F32_4818);
     let one = platform::read_f32(SDA2_102_F32_4814);
     let mut envelope = fn_8026dc40(this + 0x1C);
-    if platform::read_u16(this + 0xA4) < platform::read_u16(this + 0xA2) {
-        platform::write_u16(this + 0xA4, platform::read_u16(this + 0xA4) + 1);
+    if Nw4rSndDetailChannel::at(this).unk_a4() < Nw4rSndDetailChannel::at(this).unk_a2() {
+        Nw4rSndDetailChannel::at(this).set_unk_a4(Nw4rSndDetailChannel::at(this).unk_a4() + 1);
     }
-    let level = if platform::read_u16(this + 0xA4) < platform::read_u16(this + 0xA2) {
-        let begin = platform::read_u8(this + 0xA0) as u32;
-        let end = platform::read_u8(this + 0xA1) as u32;
-        let step = platform::read_u16(this + 0xA4) as u32;
-        let total = platform::read_u16(this + 0xA2) as u32;
+    let level = if Nw4rSndDetailChannel::at(this).unk_a4() < Nw4rSndDetailChannel::at(this).unk_a2() {
+        let begin = Nw4rSndDetailChannel::at(this).unk_a0() as u32;
+        let end = Nw4rSndDetailChannel::at(this).unk_a1() as u32;
+        let step = Nw4rSndDetailChannel::at(this).unk_a4() as u32;
+        let total = Nw4rSndDetailChannel::at(this).unk_a2() as u32;
         // observed: `subf`/`mullw`/`divw` - a signed divide, so a falling ramp
         // (`end < begin`) rounds toward zero.
         ((begin as i32).wrapping_add(
@@ -26941,21 +27399,21 @@ pub unsafe fn fn_80267f40(this: usize, active: u32) {
         ) as u32)
             & 0xFF
     } else {
-        platform::read_u8(this + 0xA1) as u32
+        Nw4rSndDetailChannel::at(this).unk_a1() as u32
     };
     let volume = one
-        * platform::read_f32(this + 0x90)
-        * platform::read_f32(this + 0x40)
+        * Nw4rSndDetailChannel::at(this).unk_90()
+        * Nw4rSndDetailChannel::at(this).unk_40()
         * (level as f32 / platform::read_f32(SDA2_102_F32_4810));
     // observed: 0x80269710's f1 result is still in f1 for 0x80283760.
     let pitch = fn_80269710(this);
     let mut gain = (one as f64 * call_double(FN_80283760, pitch)) as f32;
-    if platform::read_u8(this + 0x34) == 1 {
+    if Nw4rSndDetailChannel::at(this).unk_34() == 1 {
         let scaled = (platform::read_f32(SDA2_102_F32_480C) as f64 * envelope) as f32 as f64;
         gain = (gain as f64 * call_double(FN_80283760, scaled)) as f32;
     }
-    if platform::read_u32(this) == 4 {
-        let silent = if platform::read_u32(this + 0xC0) == 0 {
+    if Nw4rSndDetailChannel::at(this).unk_0() == 4 {
+        let silent = if Nw4rSndDetailChannel::at(this).unk_c0() == 0 {
             zero == volume * gain
         } else {
             zero == gain
@@ -26966,55 +27424,55 @@ pub unsafe fn fn_80267f40(this: usize, active: u32) {
         }
     }
     let mut fraction = zero;
-    let ramp = platform::read_f32(this + 0x84);
+    let ramp = Nw4rSndDetailChannel::at(this).unk_84();
     if zero != ramp {
-        let total = platform::read_u32(this + 0x8C);
-        if (platform::read_i32(this + 0x88) as u32) < total {
-            let remaining = total.wrapping_sub(platform::read_i32(this + 0x88) as u32) as f32;
+        let total = Nw4rSndDetailChannel::at(this).unk_8c();
+        if (Nw4rSndDetailChannel::at(this).unk_88()) < total {
+            let remaining = total.wrapping_sub(Nw4rSndDetailChannel::at(this).unk_88()) as f32;
             fraction = ramp * remaining / total as f32;
         }
     }
     let mut length = zero
-        + platform::read_i32(this + 0xA8).wrapping_sub(platform::read_i32(this + 0xAC)) as f32
+        + ((Nw4rSndDetailChannel::at(this).unk_a8()) as i32).wrapping_sub((Nw4rSndDetailChannel::at(this).unk_ac()) as i32) as f32
         + fraction
-        + platform::read_f32(this + 0x80);
-    if platform::read_u8(this + 0x34) == 0 {
+        + Nw4rSndDetailChannel::at(this).unk_80();
+    if Nw4rSndDetailChannel::at(this).unk_34() == 0 {
         length += envelope as f32;
     }
     let ticks = (platform::read_f32(SDA2_102_F32_4808) * length) as i32;
-    let mixed = (one as f64 * platform::read_f32(this + 0x9C) as f64) as f32;
-    let mut pitch = (mixed as f64 * platform::read_f32(this + 0x44) as f64) as f32;
+    let mixed = (one as f64 * Nw4rSndDetailChannel::at(this).unk_9c() as f64) as f32;
+    let mut pitch = (mixed as f64 * Nw4rSndDetailChannel::at(this).unk_44() as f64) as f32;
     let ratio = call_double3(
         FN_802835B0,
-        platform::read_f32(this + 0x44) as f64,
-        platform::read_f32(this + 0x9C) as f64,
+        Nw4rSndDetailChannel::at(this).unk_44() as f64,
+        Nw4rSndDetailChannel::at(this).unk_9c() as f64,
         ticks,
     );
     pitch = (ratio as f32 as f64 * pitch as f64) as f32;
-    let mut level2 = zero + platform::read_f32(this + 0x94) + platform::read_f32(this + 0x48);
-    if platform::read_u8(this + 0x34) == 2 {
+    let mut level2 = zero + Nw4rSndDetailChannel::at(this).unk_94() + Nw4rSndDetailChannel::at(this).unk_48();
+    if Nw4rSndDetailChannel::at(this).unk_34() == 2 {
         level2 += envelope as f32;
     }
     let mut spread = [0f32; 3];
-    spread[0] = zero + platform::read_f32(this + 0x64);
-    spread[2] = zero + platform::read_f32(this + 0x6C);
-    spread[1] = zero + platform::read_f32(this + 0x68);
+    spread[0] = zero + Nw4rSndDetailChannel::at(this).unk_64();
+    spread[2] = zero + Nw4rSndDetailChannel::at(this).unk_6c();
+    spread[1] = zero + Nw4rSndDetailChannel::at(this).unk_68();
     let mut scale = [0f32; 4];
-    scale[0] = one * platform::read_f32(this + 0x70);
-    scale[2] = one * platform::read_f32(this + 0x78);
-    scale[1] = one * platform::read_f32(this + 0x74);
-    scale[3] = one * platform::read_f32(this + 0x7C);
-    let extra = zero + platform::read_f32(this + 0x98) + platform::read_f32(this + 0x4C);
-    let level3 = one + platform::read_f32(this + 0x50);
-    let mixed2 = one * platform::read_f32(this + 0x5C);
-    let mode = platform::read_u8(this + 0x3C);
-    let level4 = zero + platform::read_f32(this + 0x60);
+    scale[0] = one * Nw4rSndDetailChannel::at(this).unk_70();
+    scale[2] = one * Nw4rSndDetailChannel::at(this).unk_78();
+    scale[1] = one * Nw4rSndDetailChannel::at(this).unk_74();
+    scale[3] = one * Nw4rSndDetailChannel::at(this).unk_7c();
+    let extra = zero + Nw4rSndDetailChannel::at(this).unk_98() + Nw4rSndDetailChannel::at(this).unk_4c();
+    let level3 = one + Nw4rSndDetailChannel::at(this).unk_50();
+    let mixed2 = one * Nw4rSndDetailChannel::at(this).unk_5c();
+    let mode = Nw4rSndDetailChannel::at(this).unk_3c();
+    let level4 = zero + Nw4rSndDetailChannel::at(this).unk_60();
     if active != 0 {
-        if platform::read_u8(this + 0x38) != 0 {
-            let current = platform::read_i32(this + 0x88);
-            platform::write_i32(this + 0x88, current + 3);
-            if platform::read_i32(this + 0x8C) < current + 3 {
-                platform::write_i32(this + 0x88, platform::read_i32(this + 0x8C));
+        if Nw4rSndDetailChannel::at(this).unk_38() != 0 {
+            let current = (Nw4rSndDetailChannel::at(this).unk_88()) as i32;
+            Nw4rSndDetailChannel::at(this).set_unk_88((current + 3) as u32);
+            if ((Nw4rSndDetailChannel::at(this).unk_8c()) as i32) < current + 3 {
+                Nw4rSndDetailChannel::at(this).set_unk_88(Nw4rSndDetailChannel::at(this).unk_8c());
             }
         }
         fn_8026dba0(this + 0x1C, 3);
@@ -27023,14 +27481,14 @@ pub unsafe fn fn_80267f40(this: usize, active: u32) {
     envelope = fn_8026dc40(this + 0x1C);
     let pitch2 = fn_80269710(this);
     let mut gain2 = (one as f64 * call_double(FN_80283760, pitch2)) as f32;
-    if platform::read_u8(this + 0x34) == 1 {
+    if Nw4rSndDetailChannel::at(this).unk_34() == 1 {
         let scaled = (platform::read_f32(SDA2_102_F32_480C) as f64 * envelope) as f32 as f64;
         gain2 = (gain2 as f64 * call_double(FN_80283760, scaled)) as f32;
     }
-    let render = platform::read_u32(this + 0xD0);
+    let render = Nw4rSndDetailChannel::at(this).unk_d0();
     if render != 0 {
-        platform::call2(FN_80281570, render, platform::read_u32(this + 0xB4));
-        platform::call2(FN_80281590, render, platform::read_u32(this + 0xB8));
+        platform::call2(FN_80281570, render, Nw4rSndDetailChannel::at(this).unk_b4());
+        platform::call2(FN_80281590, render, Nw4rSndDetailChannel::at(this).unk_b8());
         call_void_f64_u32(FN_802814A0, volume as f64, render);
         call_void_f64_f64_u32(FN_802814D0, gain2 as f64, gain as f64, render);
         call_void_f64_u32(FN_80281550, pitch as f64, render);
@@ -27039,12 +27497,12 @@ pub unsafe fn fn_80267f40(this: usize, active: u32) {
         call_void_f64_u32(FN_802815F0, level3 as f64, render);
         call_void_f64_u32_u32(
             FN_80281610,
-            platform::read_f32(this + 0x54) as f64,
+            Nw4rSndDetailChannel::at(this).unk_54() as f64,
             render,
-            platform::read_u8(this + 0x3B) as u32,
+            Nw4rSndDetailChannel::at(this).unk_3b() as u32,
         );
         platform::call2(FN_80281680, render, mode as u32);
-        platform::call2(FN_802816C0, render, platform::read_u32(this + 0x58));
+        platform::call2(FN_802816C0, render, Nw4rSndDetailChannel::at(this).unk_58());
         call_void_f64_u32(FN_802816E0, mixed2 as f64, render);
         call_void_f64_u32(FN_80281710, level4 as f64, render);
         let mut index = 0usize;
@@ -27064,6 +27522,7 @@ pub unsafe fn fn_80267f40(this: usize, active: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80268a50` at `0x80268A50` (492 bytes)
+/// - Symbol: `nw4r::snd::detail::Channel::AllocChannel( int, int, int, void (*)( nw4r::snd::detail::Channel*, nw4r::snd::detail::Channel::ChannelCallbackStatus, unsigned long ), unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/80268a50_FUN_80268a50.c`
 /// - observed: `lazy two-list init at 0x803FC958; record = 0x8026DAA0(list);
 ///   if (record != 0) { FUN_80269660(); FUN_8026DB50(record + 0x1c);
@@ -27152,6 +27611,7 @@ pub unsafe fn fn_80268a50(a: u32, b: u32, c: u32, d: u32, e: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_8026a420` at `0x8026A420` (548 bytes)
+/// - Symbol: `nw4r::snd::detail::FrameHeap::LoadState( int )`
 /// - Evidence: `work/ghidra/main-gb/export/8026a420_FUN_8026a420.c`
 /// - observed: `if (count == 0) { while (this[1] != 0) { drain the inner list
 ///   at this[3]; release it with 0x80229030(inner + 8, 0) and unlink it; }
@@ -27179,25 +27639,25 @@ pub unsafe fn fn_80268a50(a: u32, b: u32, c: u32, d: u32, e: u32) -> usize {
 /// `count`/`this` split follows the save-pair convention of this file.
 pub unsafe fn fn_8026a420(count: i32, this: usize) {
     if count == 0 {
-        while platform::read_u32(this + 4) != 0 {
+        while Nw4rSndDetailFrameHeap::at(this).unk_4() != 0 {
             drain_record_list_102(this);
         }
-        platform::call2(FN_801D4D60, platform::read_u32(this), 3);
-        let node = platform::call3(FN_801D4C40, platform::read_u32(this), 0x14, 4) as usize;
+        platform::call2(FN_801D4D60, Nw4rSndDetailFrameHeap::at(this).unk_0(), 3);
+        let node = platform::call3(FN_801D4C40, Nw4rSndDetailFrameHeap::at(this).unk_0(), 0x14, 4) as usize;
         if node != 0 {
             init_record_node_102(node, this);
         }
     } else {
-        while count < platform::read_i32(this + 4) {
+        while count < (Nw4rSndDetailFrameHeap::at(this).unk_4()) as i32 {
             drain_record_list_102(this);
         }
-        platform::call2(FN_801D4F60, platform::read_u32(this), count as u32);
+        platform::call2(FN_801D4F60, Nw4rSndDetailFrameHeap::at(this).unk_0(), count as u32);
         platform::call2(
             FN_801D4E80,
-            platform::read_u32(this),
-            platform::read_u32(this + 4),
+            Nw4rSndDetailFrameHeap::at(this).unk_0(),
+            Nw4rSndDetailFrameHeap::at(this).unk_4(),
         );
-        let node = platform::call3(FN_801D4C40, platform::read_u32(this), 0x14, 4) as usize;
+        let node = platform::call3(FN_801D4C40, Nw4rSndDetailFrameHeap::at(this).unk_0(), 0x14, 4) as usize;
         if node != 0 {
             init_record_node_102(node, this);
         }
@@ -27206,7 +27666,7 @@ pub unsafe fn fn_8026a420(count: i32, this: usize) {
 
 /// Drains one inner list of [`fn_8026a420`] and unlinks it.
 unsafe fn drain_record_list_102(this: usize) {
-    let inner = platform::read_u32(this + 0x0C) as usize;
+    let inner = ArcUnkDrainRecordList102::at(this).unk_c() as usize;
     if inner != 0 {
         let head = platform::read_u32(inner + 0x0C) as usize;
         let mut link = inner + 0x0C;
@@ -27380,6 +27840,7 @@ fn clz_zero_105(x: u32) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc980` at `0x802BC980` (16 bytes)
+/// - Symbol: `EGG::CoreController::startPatternRumble( const char*, int, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc980_FUN_802bc980.c`
 /// - observed: `if (*(int *)(param_1 + 0xb48) == 0) return; FUN_802bdf70();`
 /// - `// inferred:` this is the start twin of the already-translated stop at
@@ -27417,6 +27878,7 @@ pub unsafe fn fn_802bc980(this: usize, pattern: u32, frames: u32, flag: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802bc9a0` at `0x802BC9A0` (16 bytes)
+/// - Symbol: `EGG::CoreController::startPowerFrameRumble( float, int, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802bc9a0_FUN_802bc9a0.c`
 /// - observed: `if (*(int *)(param_1 + 0xb48) == 0) return; FUN_802bdfc0();`
 /// - `// inferred:` the twin of [`fn_802bc980`]; `0x802BDFC0` is the
@@ -27455,6 +27917,7 @@ pub unsafe fn fn_802bc9a0(this: usize, power: f32, frames: u32, flag: u32) {
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_801c08a0` at `0x802BE530` (4 bytes)
+/// - Symbol: `EGG::Matrix34f::inverseTransposeTo( EGG::Matrix34f& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802be530_thunk_FUN_801c08a0.c`
 /// - observed: the 4-byte body is a single branch to `0x801C08A0`, so Ghidra
 ///   printed the whole callee under the thunk address.
@@ -27483,6 +27946,7 @@ pub unsafe fn fn_802be530(src: usize, dst: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_801c9940` at `0x802BE5D0` (4 bytes)
+/// - Symbol: `EGG::Matrix34f::loadPosMtx( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802be5d0_thunk_FUN_801c9940.c`
 /// - observed: the 4-byte body is a single branch to `0x801C9940`, so Ghidra
 ///   printed the whole callee under the thunk address.
@@ -27510,6 +27974,7 @@ pub unsafe fn fn_802be5d0(matrices: usize, colour: u16) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b7310` at `0x802B7310` (112 bytes)
+/// - Symbol: `nw4r::lyt::BindAnimation( nw4r::lyt::Group*, nw4r::lyt::AnimTransform*, bool, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802b7310_FUN_802b7310.c`
 /// - observed: `u = FUN_802dcd74(); owner = high(u); for (node =
 ///   *(owner + 0x10); node != owner + 0x10; node = *node)
@@ -27550,6 +28015,7 @@ pub unsafe fn fn_802b7310(owner: usize, context: u32, event: u32, argument: u32)
 ///
 /// # Original
 /// - Ghidra: `FUN_802bbfd0` at `0x802BBFD0` (328 bytes)
+/// - Symbol: `EGG::Video::getStandardRenderModeObj( const EGG::Video::RenderModeObjSet* )`
 /// - Evidence: `work/ghidra/main-gb/export/802bbfd0_FUN_802bbfd0.c`
 /// - observed: three `countLeadingZeros(x - 1) >> 5` tests and one
 ///   `countLeadingZeros(x) >> 5` test over `FUN_801dd390`, `FUN_801dd2b0`,
@@ -27649,6 +28115,7 @@ unsafe fn scan_slot_105(owner: usize, cursor: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5cc0` at `0x802B5CC0` (216 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::CalcAnimationNum( nw4r::lyt::Pane*, bool ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b5cc0_FUN_802b5cc0.c`
 /// - observed: `u = FUN_802dcd70(); header = high(u); collector = low(u);
 ///   section = *(header + 4); table = *(section + 0x10); for (i = 0;
@@ -27704,6 +28171,7 @@ pub unsafe fn fn_802b5cc0(header: usize, collector: usize, context: u32) -> u32 
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5da0` at `0x802B5DA0` (104 bytes)
+/// - Symbol: `nw4r::lyt::AnimResource::CalcAnimationNum( nw4r::lyt::Group*, bool ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b5da0_FUN_802b5da0.c`
 /// - observed: `u = FUN_802dcd74(); for (node = *(u_low + 0x10);
 ///   node != u_low + 0x10; node = *node) total += FUN_802b5cc0(u_high,
@@ -27743,6 +28211,7 @@ pub unsafe fn fn_802b5da0(header: usize, owner: usize, context: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b5e50` at `0x802B5E50` (608 bytes)
+/// - Symbol: `nw4r::lyt::detail::AnimPaneTree::Set( nw4r::lyt::Pane*, const nw4r::lyt::AnimResource& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b5e50_FUN_802b5e50.c`
 /// - observed: the first section entry with `+0x15 == 0` that matches
 ///   `FUN_802b67e0(entry, collector + 0xBC)` seeds `found`; then for
@@ -27837,6 +28306,7 @@ pub unsafe fn fn_802b5e50(out: usize, collector: usize, data: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b60b0` at `0x802B60B0` (488 bytes)
+/// - Symbol: `nw4r::lyt::detail::AnimPaneTree::Bind( nw4r::lyt::Layout*, nw4r::lyt::Pane*, nw4r::lyt::ResourceAccessor* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802b60b0_FUN_802b60b0.c`
 /// - observed: `u = FUN_802dcd68(); record = high(u); collector = low(u);
 ///   child = slot0x10(collector); slot0x10(child, *(record + 4), param_4,
@@ -27924,6 +28394,7 @@ pub unsafe fn fn_802b60b0(record: usize, collector: usize, target: usize, mode: 
 ///
 /// # Original
 /// - Ghidra: `FUN_802b6c80` at `0x802B6C80` (1376 bytes)
+/// - Symbol: `nw4r::lyt::detail::DrawQuad( const nw4r::math::VEC2&, const nw4r::lyt::Size&, unsigned char, const nw4r::math::VEC2[4]*, const nw4r::ut::Color* )`
 /// - Evidence: `work/ghidra/main-gb/export/802b6c80_FUN_802b6c80.c`
 /// - observed (listing): `0x801C5570(0x80, 0, 4)`, then four vertices; each
 ///   is x, y, an optional colour word and `count` (s, t) pairs (the per-vertex
@@ -28084,6 +28555,7 @@ unsafe fn call_6f64_ptr_105(
 ///
 /// # Original
 /// - Ghidra: `FUN_802bba30` at `0x802BBA30` (920 bytes)
+/// - Symbol: `EGG::AsyncDisplay::clearEFB( unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, unsigned short, nw4r::ut::Color )`
 /// - Evidence: `work/ghidra/main-gb/export/802bba30_FUN_802bba30.c`
 /// - observed: a fixed sequence of `0x801C6D90`/`0x801C6FF0`/`0x801C1350`/
 ///   `0x801C9840`/`0x801C9C10`/`0x801C9C60` setup calls, then the
@@ -28272,6 +28744,7 @@ const SDA_105_FACTORY_4808: usize = SDA_BASE - 0x4808;
 ///
 /// # Original
 /// - Ghidra: `FUN_802bd4a0` at `0x802BD4A0` (800 bytes)
+/// - Symbol: `EGG::CoreControllerMgr::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802bd4a0_FUN_802bd4a0.c`
 /// - observed: the object receives the `0x8034FFD8` field vtable, the
 ///   `0x80350020`/`0x80350004`/`0x8034FFE8` vtables and three zeroed pairs;
@@ -28303,19 +28776,19 @@ const SDA_105_FACTORY_4808: usize = SDA_BASE - 0x4808;
 /// the slot roles are inferred from the save pair and the vtable stores.
 pub unsafe fn fn_802bd4a0(this: usize) -> usize {
     // observed: `puVar1` is the low word of the `0x802DCD74` save pair.
-    platform::write_u32(this + 0x10, VTABLE_8034FFD8_105 as u32);
+    EGGCoreControllerMgr::at(this).set_unk_10(VTABLE_8034FFD8_105 as u32);
     platform::call1(FN_802BA2D0_105, this as u32);
     let mut defaults = [0u32; 4];
     for (index, slot) in defaults.iter_mut().enumerate() {
         *slot = platform::read_u32(TABLE_802FCF70_105 + index * 4);
     }
-    platform::write_u32(this, VTABLE_80350020_105 as u32);
-    platform::write_u32(this + 0x14, VTABLE_80350004 as u32);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u32(this + 0x1C, 0);
-    platform::write_u32(this + 0xE24, VTABLE_8034FFE8_105 as u32);
-    platform::write_u32(this + 0xE28, 0);
-    platform::write_u32(this + 0xE2C, 0);
+    EGGCoreControllerMgr::at(this).set_unk_0(VTABLE_80350020_105 as u32);
+    EGGCoreControllerMgr::at(this).set_unk_14(VTABLE_80350004 as u32);
+    EGGCoreControllerMgr::at(this).set_unk_18(0);
+    EGGCoreControllerMgr::at(this).set_unk_1c(0);
+    EGGCoreControllerMgr::at(this).set_unk_e24(VTABLE_8034FFE8_105 as u32);
+    EGGCoreControllerMgr::at(this).set_unk_e28(0);
+    EGGCoreControllerMgr::at(this).set_unk_e2c(0);
     if platform::read_u8(SDA_105_INIT_4800) == 0 {
         let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER) as usize;
         let object = platform::in_frame(0x802B_9430, || fn_802b9430(
@@ -28337,7 +28810,7 @@ pub unsafe fn fn_802bd4a0(this: usize) -> usize {
         );
     }
     platform::call2(FN_801EDAF0_105, (this + 0x20) as u32, 0x40);
-    let field_vtable = platform::read_u32(this + 0x10) as usize;
+    let field_vtable = EGGCoreControllerMgr::at(this).unk_10() as usize;
     platform::call1(platform::read_u32(field_vtable + 8) as usize, this as u32);
     platform::call1(platform::read_u32(field_vtable + 0x0C) as usize, this as u32);
     platform::call0(FN_801BCCF0_105);
@@ -28348,10 +28821,10 @@ pub unsafe fn fn_802bd4a0(this: usize) -> usize {
     let mut index = 0i32;
     while index < 4 {
         if platform::read_u32(SDA_105_FACTORY_4808) == 0 {
-            if index >= platform::read_i32(this + 0x18) {
+            if index >= (EGGCoreControllerMgr::at(this).unk_18()) as i32 {
                 virtual0_105(this + 0x14, 0x18);
             }
-            let base = platform::read_u32(this + 0x1C) as usize;
+            let base = EGGCoreControllerMgr::at(this).unk_1c() as usize;
             let block = fn_802b9210(0xBD0) as usize;
             let mut object = 0u32;
             if block != 0 {
@@ -28359,10 +28832,10 @@ pub unsafe fn fn_802bd4a0(this: usize) -> usize {
             }
             platform::write_u32(base + index as usize * 4, object);
         } else {
-            if index >= platform::read_i32(this + 0x18) {
+            if index >= (EGGCoreControllerMgr::at(this).unk_18()) as i32 {
                 virtual0_105(this + 0x14, 0x18);
             }
-            let base = platform::read_u32(this + 0x1C) as usize;
+            let base = EGGCoreControllerMgr::at(this).unk_1c() as usize;
             let factory = platform::read_u32(SDA_105_FACTORY_4808) as usize;
             let object = call0_u32(factory);
             platform::write_u32(base + index as usize * 4, object);
@@ -28372,20 +28845,20 @@ pub unsafe fn fn_802bd4a0(this: usize) -> usize {
     virtual2_105(this + 0xE24, 0x0C, 4, 0);
     let mut slot = 0i32;
     while slot < 4 {
-        if slot >= platform::read_i32(this + 0x18) {
+        if slot >= (EGGCoreControllerMgr::at(this).unk_18()) as i32 {
             virtual0_105(this + 0x14, 0x18);
         }
-        let table = platform::read_u32(this + 0x1C) as usize;
+        let table = EGGCoreControllerMgr::at(this).unk_1c() as usize;
         let object = platform::read_u32(table + slot as usize * 4) as usize;
         platform::write_u32(object + 4, defaults[slot as usize]);
-        if slot >= platform::read_i32(this + 0xE28) {
+        if slot >= (EGGCoreControllerMgr::at(this).unk_e28()) as i32 {
             virtual0_105(this + 0xE24, 0x18);
         }
-        let heads = platform::read_u32(this + 0xE2C) as usize;
+        let heads = EGGCoreControllerMgr::at(this).unk_e2c() as usize;
         platform::write_u32(heads + slot as usize * 4, 0xFD);
         slot += 1;
     }
-    platform::write_u32(this + 0xE20, 0);
+    EGGCoreControllerMgr::at(this).set_unk_e20(0);
     this
 }
 
@@ -28429,6 +28902,7 @@ unsafe fn fill_records_105(dst: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802b2c70` at `0x802B2C70` (1676 bytes)
+/// - Symbol: `nw4r::lyt::Material::ReserveGXMem( unsigned char, unsigned char, unsigned char, unsigned char, bool, unsigned char, unsigned char, bool, bool, bool, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802b2c70_FUN_802b2c70.c`
 /// - observed: the packed word at `+0x38` is compared field by field with the
 ///   eleven requested counts and flags; when any field is smaller the old
@@ -28485,7 +28959,7 @@ pub unsafe fn fn_802b2c70(
     flag_06: u8,
     flag_05: u8,
 ) {
-    let word = platform::read_u32(this + 0x38);
+    let word = Nw4rLytMaterial::at(this).unk_38();
     let grow = (word >> 0x1C) < state_count
         || (word >> 0x18 & 0xF) < count_18
         || (word >> 0x14 & 0xF) < count_14
@@ -28500,14 +28974,14 @@ pub unsafe fn fn_802b2c70(
     if !grow {
         return;
     }
-    let block = platform::read_u32(this + 0x40);
+    let block = Nw4rLytMaterial::at(this).unk_40();
     if block != 0 {
         // observed 0x802B2D3C/0x802B2D48: the old `+0x40` block stays in `r4`
         // while `r3` is the root heap.
         platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), block);
-        platform::write_u32(this + 0x40, 0);
-        platform::write_u32(this + 0x38, platform::read_u32(this + 0x38) & 0x1F);
-        platform::write_u32(this + 0x3C, platform::read_u32(this + 0x3C) & 0x1F);
+        Nw4rLytMaterial::at(this).set_unk_40(0);
+        Nw4rLytMaterial::at(this).set_unk_38(Nw4rLytMaterial::at(this).unk_38() & 0x1F);
+        Nw4rLytMaterial::at(this).set_unk_3c(Nw4rLytMaterial::at(this).unk_3c() & 0x1F);
     }
     let size = (count_12.wrapping_add(count_18)).wrapping_mul(0x14)
         + ((flag_05 as u32)
@@ -28521,7 +28995,7 @@ pub unsafe fn fn_802b2c70(
         + state_count.wrapping_mul(0x1C)
         + (count_09 & 0xFF).wrapping_mul(0x10);
     let base = platform::call2(FN_801D5540, platform::read_u32(EGG_ROOT_HEAP), size) as usize;
-    platform::write_u32(this + 0x40, base as u32);
+    Nw4rLytMaterial::at(this).set_unk_40(base as u32);
     if base == 0 {
         return;
     }
@@ -28537,20 +29011,14 @@ pub unsafe fn fn_802b2c70(
         | (count_14 & 0xF) << 0x14
         | mirrored
         | state_count << 0x1C
-        | platform::read_u32(this + 0x38) & 0x1F;
-    platform::write_u32(this + 0x38, packed);
-    platform::write_u32(
-        this + 0x3C,
-        mirrored | platform::read_u32(this + 0x3C) & 0xF0FF_FFFF,
-    );
+        | Nw4rLytMaterial::at(this).unk_38() & 0x1F;
+    Nw4rLytMaterial::at(this).set_unk_38(packed);
+    Nw4rLytMaterial::at(this).set_unk_3c(mirrored | Nw4rLytMaterial::at(this).unk_3c() & 0xF0FF_FFFF);
     // observed: the first record array starts at the texture-count tail.
     fill_records_105(base + (state_count & 0xF) as usize * 0x1C, count_18 & 0xF);
-    let current = platform::read_u32(this + 0x38);
+    let current = Nw4rLytMaterial::at(this).unk_38();
     let payloads = current & 0xC_0000;
-    platform::write_u32(
-        this + 0x3C,
-        payloads | platform::read_u32(this + 0x3C) & 0xFFF3_FFFF,
-    );
+    Nw4rLytMaterial::at(this).set_unk_3c(payloads | Nw4rLytMaterial::at(this).unk_3c() & 0xFFF3_FFFF);
     // observed: the second array address is the sum of the packed fields.
     let second = base
         + ((current >> 0x0C & 4)
@@ -28563,13 +29031,10 @@ pub unsafe fn fn_802b2c70(
             + (current >> 0x0D & 0x1C)
             + (current >> 3 & 4)) as usize;
     fill_records_105(second, payloads >> 0x12);
-    let bit = platform::read_u32(this + 0x38) & 0x100;
-    platform::write_u32(
-        this + 0x3C,
-        bit | platform::read_u32(this + 0x3C) & 0xFFFF_FEFF,
-    );
+    let bit = Nw4rLytMaterial::at(this).unk_38() & 0x100;
+    Nw4rLytMaterial::at(this).set_unk_3c(bit | Nw4rLytMaterial::at(this).unk_3c() & 0xFFFF_FEFF);
     if bit != 0 {
-        let packed = platform::read_u32(this + 0x38);
+        let packed = Nw4rLytMaterial::at(this).unk_38();
         let record = base
             + (packed >> 0x1C) as usize * 0x1C
             + (packed >> 0x12 & 0x3C) as usize
@@ -28579,13 +29044,10 @@ pub unsafe fn fn_802b2c70(
         platform::write_u8(record + 2, 0);
         platform::write_u8(record + 3, 0);
     }
-    let bit = platform::read_u32(this + 0x38) & 0x80;
-    platform::write_u32(
-        this + 0x3C,
-        bit | platform::read_u32(this + 0x3C) & 0xFFFF_FF7F,
-    );
+    let bit = Nw4rLytMaterial::at(this).unk_38() & 0x80;
+    Nw4rLytMaterial::at(this).set_unk_3c(bit | Nw4rLytMaterial::at(this).unk_3c() & 0xFFFF_FF7F);
     if bit != 0 {
-        let packed = platform::read_u32(this + 0x38);
+        let packed = Nw4rLytMaterial::at(this).unk_38();
         let record = base
             + (packed >> 0x18 & 0xF) as usize * 0x14
             + (packed >> 0x1C) as usize * 0x1C
@@ -28593,13 +29055,10 @@ pub unsafe fn fn_802b2c70(
             + (packed >> 0x12 & 0x3C) as usize;
         platform::write_u32(record, 0xFFFF_FFFF);
     }
-    let bit = platform::read_u32(this + 0x38) & 0x4000;
-    platform::write_u32(
-        this + 0x3C,
-        bit | platform::read_u32(this + 0x3C) & 0xFFFF_BFFF,
-    );
+    let bit = Nw4rLytMaterial::at(this).unk_38() & 0x4000;
+    Nw4rLytMaterial::at(this).set_unk_3c(bit | Nw4rLytMaterial::at(this).unk_3c() & 0xFFFF_BFFF);
     if bit != 0 {
-        let packed = platform::read_u32(this + 0x38);
+        let packed = Nw4rLytMaterial::at(this).unk_38();
         let record = base
             + (packed >> 0x12 & 0x3C) as usize
             + (packed >> 5 & 4) as usize
@@ -28611,13 +29070,10 @@ pub unsafe fn fn_802b2c70(
         platform::write_u8(record + 2, 0xD5);
         platform::write_u8(record + 3, 0xEA);
     }
-    let bit = platform::read_u32(this + 0x38) & 0x40;
-    platform::write_u32(
-        this + 0x3C,
-        bit | platform::read_u32(this + 0x3C) & 0xFFFF_FFBF,
-    );
+    let bit = Nw4rLytMaterial::at(this).unk_38() & 0x40;
+    Nw4rLytMaterial::at(this).set_unk_3c(bit | Nw4rLytMaterial::at(this).unk_3c() & 0xFFFF_FFBF);
     if bit != 0 {
-        let packed = platform::read_u32(this + 0x38);
+        let packed = Nw4rLytMaterial::at(this).unk_38();
         let record = base
             + (packed >> 5 & 4) as usize
             + (packed >> 6 & 4) as usize
@@ -28630,13 +29086,10 @@ pub unsafe fn fn_802b2c70(
         platform::write_u8(record + 2, 0);
         platform::write_u8(record + 3, 0);
     }
-    let bit = platform::read_u32(this + 0x38) & 0x20;
-    platform::write_u32(
-        this + 0x3C,
-        bit | platform::read_u32(this + 0x3C) & 0xFFFF_FFDF,
-    );
+    let bit = Nw4rLytMaterial::at(this).unk_38() & 0x20;
+    Nw4rLytMaterial::at(this).set_unk_3c(bit | Nw4rLytMaterial::at(this).unk_3c() & 0xFFFF_FFDF);
     if bit != 0 {
-        let packed = platform::read_u32(this + 0x38);
+        let packed = Nw4rLytMaterial::at(this).unk_38();
         let record = base
             + (packed >> 0x0C & 4) as usize
             + (packed >> 0x12 & 0x3C) as usize
@@ -28656,6 +29109,7 @@ pub unsafe fn fn_802b2c70(
 ///
 /// # Original
 /// - Ghidra: `FUN_802b20b0` at `0x802B20B0` (1636 bytes)
+/// - Symbol: `nw4r::lyt::Material::__ct( const nw4r::lyt::res::Material*, const nw4r::lyt::ResBlockSet& )`
 /// - Evidence: `work/ghidra/main-gb/export/802b20b0_FUN_802b20b0.c`
 /// - observed: the object takes the `0x8034FB38` vtable, an inline
 ///   `0x802AD910` message queue at `+0x28`, then `0x802B2B50`/`0x802B35E0`
@@ -28688,7 +29142,7 @@ pub unsafe fn fn_802b2c70(
 /// medium - the call order, the offsets and every copy are literal; the roles of
 /// `+0x28`/`+0x48` blocks follow the wave-46/66 headers of this file.
 pub unsafe fn fn_802b20b0(this: usize, source: usize, data: usize) -> usize {
-    platform::write_u32(this, VTABLE_8034FB38_105 as u32);
+    Nw4rLytMaterial::at(this).set_unk_0(VTABLE_8034FB38_105 as u32);
     fn_802b2090(this + 4);
     platform::call5(
         FN_802DC9A0_105,
@@ -28742,7 +29196,7 @@ pub unsafe fn fn_802b20b0(this: usize, source: usize, data: usize) -> usize {
         count_17 as u8,
         count_18 as u8,
     ));
-    if platform::read_u32(this + 0x40) == 0 {
+    if Nw4rLytMaterial::at(this).unk_40() == 0 {
         return this;
     }
     fn_802b3620(this, texture_count as u32);
@@ -28789,7 +29243,7 @@ pub unsafe fn fn_802b20b0(this: usize, source: usize, data: usize) -> usize {
     let mut target = fn_802b3330(this) as usize;
     fn_802b36b0(this, srt_count as u32);
     let mut srt = srts;
-    for _ in 0..((platform::read_u32(this + 0x3C) >> 0x14) & 0xF) {
+    for _ in 0..((Nw4rLytMaterial::at(this).unk_3c() >> 0x14) & 0xF) {
         fn_802b28b0(target, srt);
         srt += 4;
         target += 4;
@@ -28877,6 +29331,7 @@ const FN_80285660_112: usize = 0x8028_5660;
 ///
 /// # Original
 /// - Ghidra: `FUN_802640e0` at `0x802640E0` (316 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoice::CalcOffsetAdpcmParam( unsigned short*, unsigned short*, unsigned short*, unsigned long, const void*, const nw4r::snd::AdpcmParam& )`
 /// - Evidence: `work/ghidra/main-gb/export/802640e0_FUN_802640e0.c`
 /// - observed: `u = FUN_802dcd70(); FUN_80004364(stack,param_6,0x20);
 ///   local_28 = param_6[0x20]; local_26 = param_6[0x22];
@@ -28995,6 +29450,7 @@ pub unsafe fn fn_802640e0(
 ///
 /// # Original
 /// - Ghidra: `FUN_80264950` at `0x80264950` (388 bytes)
+/// - Symbol: `nw4r::snd::detail::AxVoiceParamBlock::SetVoiceRmtIIRCoefs( unsigned short, ... )`
 /// - Evidence: `work/ghidra/main-gb/export/80264950_FUN_80264950.c`
 /// - observed: `u = FUN_802dcd70(); this = high(u); mode = low(u);
 ///   mask = FUN_801b1140(); if (!*this) FUN_801b1180();
@@ -29040,7 +29496,7 @@ pub unsafe fn fn_80264950(
     a4: u32,
 ) {
     let mask = call0_u32(IRQ_DISABLE);
-    let handle = platform::read_u32(this) as usize;
+    let handle = Nw4rSndDetailAxVoiceParamBlock::at(this).unk_0() as usize;
     if handle == 0 {
         platform::call1(IRQ_RESTORE, mask);
         return;
@@ -29050,7 +29506,7 @@ pub unsafe fn fn_80264950(
         // observed: two halfwords at +0x140/+0x142 and bit 29.
         platform::write_u16(handle + 0x140, values[0]);
         platform::write_u16(handle + 0x142, values[1]);
-        platform::write_u32(this + 4, platform::read_u32(this + 4) | 0x2000_0000);
+        Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(Nw4rSndDetailAxVoiceParamBlock::at(this).unk_4() | 0x2000_0000);
     } else if mode == 2 {
         // observed: five halfwords at +0x146..+0x14E and bit 30.
         platform::write_u16(handle + 0x146, values[0]);
@@ -29058,7 +29514,7 @@ pub unsafe fn fn_80264950(
         platform::write_u16(handle + 0x14A, values[2]);
         platform::write_u16(handle + 0x14C, values[3]);
         platform::write_u16(handle + 0x14E, values[4]);
-        platform::write_u32(this + 4, platform::read_u32(this + 4) | 0x4000_0000);
+        Nw4rSndDetailAxVoiceParamBlock::at(this).set_unk_4(Nw4rSndDetailAxVoiceParamBlock::at(this).unk_4() | 0x4000_0000);
     } else {
         platform::call1(IRQ_RESTORE, mask);
         return;
@@ -29104,6 +29560,7 @@ const FN_802B71E0_117: usize = 0x802B_71E0;
 ///
 /// # Original
 /// - Ghidra: `FUN_802b0680` at `0x802B0680` (1844 bytes)
+/// - Symbol: `nw4r::lyt::Window::DrawFrame4( const nw4r::math::VEC2&, const nw4r::lyt::Window::Frame*, const nw4r::lyt::WindowFrameSize&, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802b0680_FUN_802b0680.c`
 /// - observed: `piVar18 = *(int **)(param_3 + 4); if ((uint)piVar18[0xf] >>
 ///   0x1c != 0) { iVar15 = (**(code **)(*piVar18 + 0xc))(piVar18,uVar14,
@@ -29499,14 +29956,14 @@ unsafe fn call_f32x4_u32_ptr_a(
 
 /// Dispatches slot `+0x0C` of the sub-vtable at `+0x28` with two scalars.
 unsafe fn vcall_f32_pair_a(this: usize, x: f32, y: f32) {
-    let slot = platform::read_u32(platform::read_u32(this + 0x28) as usize + 0x0C) as usize;
+    let slot = platform::read_u32(ArcUnkVcallF32PairA::at(this).unk_28() as usize + 0x0C) as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, f32, f32));
     target(this as u32, x, y);
 }
 
 /// Reads slot `+0x3C` of the vtable at `+0x04`: the child count of one panel.
 unsafe fn vcall_count_a(this: usize) -> u32 {
-    let slot = platform::read_u32(platform::read_u32(this + 0x04) as usize + 0x3C) as usize;
+    let slot = platform::read_u32(ArcUnkVcallCountA::at(this).unk_4() as usize + 0x3C) as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32) -> u32);
     target(this as u32)
 }
@@ -29526,6 +29983,7 @@ unsafe fn vcall_state_a(this: usize, state: u32, enable: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0450` at `0x802C0450` (392 bytes)
+/// - Symbol: `@unnamed@eggCpuTexture_cpp@::blendColor( _GXColor*, const _GXColor&, const _GXColor&, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0450_FUN_802c0450.c`
 /// - observed: `lfs f0,0xC190(r2); fcmpo cr0,f1,f0; cror 2,0,2; bc 4,2,...`
 ///   copies `r4[0..4]` to `r3` and returns; then the same test against
@@ -29595,6 +30053,7 @@ pub unsafe fn fn_802c0450(t: f32, out: usize, from: usize, to: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0b60` at `0x802C0B60` (60 bytes)
+/// - Symbol: `EGG::CpuTexture::load( _GXTexMapID ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c0b60_FUN_802c0b60.c`
 /// - observed: `stwu r1,-0x30`; `addi r4,r1,8; bl 0x802C0BA0`;
 ///   `addi r3,r1,8; bl 0x801C74C0`; the block at `r1+8` is `0x24` bytes.
@@ -29630,6 +30089,7 @@ pub unsafe fn fn_802c0b60(pane: usize, material: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c11e0` at `0x802C11E0` (132 bytes)
+/// - Symbol: `EGG::CpuTexture::alloc( EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c11e0_FUN_802c11e0.c`
 /// - observed: `cmpi cr0,r4,0; bc 4,2,...` then `lwz r31,-0x4870(r13)`, so a
 ///   zero selection word is replaced by the `r13` default.
@@ -29681,6 +30141,7 @@ pub unsafe fn fn_802c11e0(pane: usize, selection: u32) {
 ///
 /// # Original
 /// - Ghidra: `thunk_FUN_802c11e0` at `0x802C1270` (4 bytes)
+/// - Symbol: `EGG::CpuTexture::allocWithHeaderDebug( EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1270_thunk_FUN_802c11e0.c`
 /// - observed: the export is byte-for-byte the `0x802C11E0` body because
 ///   Ghidra follows the tail branch; the image word is `4BFFFF70`, i.e.
@@ -29710,6 +30171,7 @@ pub unsafe fn fn_802c1270(pane: usize, selection: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c2300` at `0x802C2300` (88 bytes)
+/// - Symbol: `EGG::DrawGX::LoadTexture( nw4r::g3d::ResTex, _GXTexMapID )`
 /// - Evidence: `work/ghidra/main-gb/export/802c2300_FUN_802c2300.c`
 /// - observed: `lwz r0,0(r3); stw r0,8(r1)` copies the colour to a stack word,
 ///   then `li r5,0; li r6,0; li r7,1; li r8,1; addi r3,r1,0x10;
@@ -29754,6 +30216,7 @@ pub unsafe fn fn_802c2300(source: usize, material: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c2f70` at `0x802C2F70` (136 bytes)
+/// - Symbol: `EGG::DrawGX::DrawDL( EGG::DrawGX::DL, const nw4r::math::MTX34&, _GXColor )`
 /// - Evidence: `work/ghidra/main-gb/export/802c2f70_FUN_802c2f70.c`
 /// - observed: `bl 0x801C9940` and `bl 0x801C99C0` both take the block in `r3`
 ///   and `0` in `r4`; `lwz r0,0(r31); stw r0,8(r1); li r3,4;
@@ -29805,6 +30268,7 @@ pub unsafe fn fn_802c2f70(index: u32, matrix: usize, colour: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c32b0` at `0x802C32B0` (432 bytes)
+/// - Symbol: `EGG::DrawPathBase::createScnProc( MEMAllocator* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c32b0_FUN_802c32b0.c`
 /// - observed: `lwz r12,4(r3); lwz r12,0x3C(r12); bcctr` then
 ///   `rlwinm r4,r0,0,16,31; addi r3,r31,8; bl 0x802C7EF0`, and the loop test
@@ -29867,6 +30331,7 @@ pub unsafe fn fn_802c32b0(panel: usize, arg: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c34b0` at `0x802C34B0` (92 bytes)
+/// - Symbol: `EGG::DrawPathBase::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c34b0_FUN_802c34b0.c`
 /// - observed: `cmpi cr0,r3,0; bc 12,2,end` skips everything for a null object,
 ///   `addi r3,r3,8; li r4,0; bl 0x802C7E30`, then `cmpi cr0,r31,0;
@@ -29906,6 +30371,7 @@ pub unsafe fn fn_802c34b0(panel: usize, flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c35f0` at `0x802C35F0` (64 bytes)
+/// - Symbol: `EGG::PostEffectSimple::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c35f0_FUN_802c35f0.c`
 /// - observed: `cmpi cr0,r3,0; bc 12,2,end`, `cmpi cr0,r4,0; bc 4,1,end`,
 ///   `bl 0x802B9280` (with `r3` still the object) and `mr r3,r31` before the
@@ -29958,6 +30424,7 @@ pub unsafe fn fn_802c35f0(panel: usize, flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3d80` at `0x802C3D80` (2424 bytes)
+/// - Symbol: `EGG::DrawPathDOF::internalDrawStandard( unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3d80_FUN_802c3d80.c`
 /// - observed: the extent is exactly `0x802C3D80..0x802C46F8`; the prologue is
 ///   `stwu r1,-0x160`, `mfspr r0,LR`, `stw r0,0x164(r1)`, `addi r11,r1,0x130`,
@@ -30520,6 +30987,7 @@ unsafe fn call_f64_f64_ptr_B(addr: usize, x: f64, y: f64, p: u32) -> f64 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0110` at `0x802C0110` (52 bytes)
+/// - Symbol: `EGG::Viewport::setupGX( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0110_FUN_802c0110.c`
 ///
 /// # Arguments
@@ -30545,6 +31013,7 @@ pub unsafe fn fn_802c0110(value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c02c0` at `0x802C02C0` (388 bytes)
+/// - Symbol: `EGG::CapTexture::capture( unsigned short, unsigned short, bool, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802c02c0_802c02c0.c`
 /// - observed: `if (param_5 == 0xffffffff) param_5 = *(byte *)(param_1 + 9);`
 ///   then the two halfwords at `+4`/`+6`, shifted left by one when `param_4` is
@@ -30648,6 +31117,7 @@ pub unsafe fn fn_802c02c0(desc: usize, x: u32, y: u32, scale: u32, alpha: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0ba0` at `0x802C0BA0` (128 bytes)
+/// - Symbol: `EGG::CpuTexture::getTexObj( _GXTexObj* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c0ba0_802c0ba0.c`
 /// - observed: `FUN_801c6d90(param_2, desc[0x10], desc[4], desc[6], desc[9],
 ///   desc[0xA], desc[0xB], 0)` followed by `FUN_801c6ff0(z, z, z, param_2,
@@ -30700,6 +31170,7 @@ pub unsafe fn fn_802c0ba0(desc: usize, handle: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0c70` at `0x802C0C70` (448 bytes)
+/// - Symbol: `EGG::CpuTexture::fillNormalMapSphere( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0c70_802c0c70.c`
 /// - observed: the texture object is the incoming `r3` (`lhz r30,4(r3)` /
 ///   `mr r28,r3` right after the prologue); the two halves of
@@ -30782,6 +31253,7 @@ pub unsafe fn fn_802c0c70(texture: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c20e0` at `0x802C20E0` (8 bytes)
+/// - Symbol: `EGG::DrawGX::SetMat_Ind( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c20e0_802c20e0.c`
 /// - observed: `li r3,0; b 0x801C8110` - the body is two instructions and ends
 ///   in a tail branch instead of a `blr`, so the 8-byte `functions.tsv` size is
@@ -30806,6 +31278,7 @@ pub unsafe fn fn_802c20e0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c2250` at `0x802C2250` (100 bytes)
+/// - Symbol: `EGG::DrawGX::SetMat_PE( EGG::DrawGX::ZMode, EGG::DrawGX::Blend )`
 /// - Evidence: `work/ghidra/main-gb/export/802c2250_802c2250.c`
 /// - observed: `FUN_801c8eb0(1); FUN_801c86c0(7,0,1,7,0); FUN_802c3000(param_1);
 ///   FUN_802c3020(param_2);`
@@ -30835,6 +31308,7 @@ pub unsafe fn fn_802c2250(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c30c0` at `0x802C30C0` (88 bytes)
+/// - Symbol: `EGG::DrawGX::SetShadowVolumeBack( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c30c0_802c30c0.c`
 /// - observed: `FUN_801c5860(param_1 == 0 ? 1 : 2);` then
 ///   `r4 = r13 - 0x4734; mode = (*(byte *)(r4 + 3) == 0) ? 3 : 1;
@@ -30869,6 +31343,7 @@ pub unsafe fn fn_802c30c0(flag: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c35b0` at `0x802C35B0` (64 bytes)
+/// - Symbol: `EGG::PostEffectBlur::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c35b0_802c35b0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) FUN_802b9280(); return
 ///   param_1;` - the delete call reads the still-live `r3`, so its argument is
@@ -30901,6 +31376,7 @@ pub unsafe fn fn_802c35b0(block: u32, count: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c38e0` at `0x802C38E0` (156 bytes)
+/// - Symbol: `EGG::DrawPathDOF::updateShimmer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c38e0_802c38e0.c`
 /// - observed: `u = u + speed_u * dt; v = v + speed_v * dt;` then, with `-1`
 ///   and `1` from `r2 - 0x3D3C`/`r2 - 0x3D40` and `2`/`-2` from
@@ -30927,11 +31403,11 @@ pub unsafe fn fn_802c35b0(block: u32, count: i32) -> u32 {
 /// leaf with no prologue, so its 156-byte `functions.tsv` size ends exactly on
 /// the `blr` at `0x802C3978`.
 pub unsafe fn fn_802c38e0(this: usize) {
-    let dt = platform::read_f32(this + 0x7C);
-    let new_u = platform::read_f32(this + 0x5C) + platform::read_f32(this + 0x6C) * dt;
-    let new_v = platform::read_f32(this + 0x60) + platform::read_f32(this + 0x70) * dt;
-    platform::write_f32(this + 0x5C, new_u);
-    platform::write_f32(this + 0x60, new_v);
+    let dt = EGGDrawPathDOF::at(this).unk_7c();
+    let new_u = EGGDrawPathDOF::at(this).unk_5c() + EGGDrawPathDOF::at(this).unk_6c() * dt;
+    let new_v = EGGDrawPathDOF::at(this).unk_60() + EGGDrawPathDOF::at(this).unk_70() * dt;
+    EGGDrawPathDOF::at(this).set_unk_5c(new_u);
+    EGGDrawPathDOF::at(this).set_unk_60(new_v);
 
     let lower = platform::read_f32(SDA2_F32_MINUS_ONE_B);
     let upper = platform::read_f32(SDA2_F32_ONE_B);
@@ -30939,27 +31415,28 @@ pub unsafe fn fn_802c38e0(this: usize) {
     let upper_span = platform::read_f32(SDA2_F32_MINUS_TWO_B);
     if new_u >= lower {
         if new_u > upper {
-            platform::write_f32(this + 0x5C, new_u - upper_span);
+            EGGDrawPathDOF::at(this).set_unk_5c(new_u - upper_span);
         }
     } else {
-        platform::write_f32(this + 0x5C, new_u + span);
+        EGGDrawPathDOF::at(this).set_unk_5c(new_u + span);
     }
 
-    let value = platform::read_f32(this + 0x60);
+    let value = EGGDrawPathDOF::at(this).unk_60();
     if value < lower {
-        platform::write_f32(this + 0x60, value + span);
+        EGGDrawPathDOF::at(this).set_unk_60(value + span);
         return;
     }
     if value <= upper {
         return;
     }
-    platform::write_f32(this + 0x60, value - span);
+    EGGDrawPathDOF::at(this).set_unk_60(value - span);
 }
 
 /// Draws the two-pass screen quad and rebuilds its gradient strips.
 ///
 /// # Original
 /// - Ghidra: `FUN_802c4700` at `0x802C4700` (1664 bytes)
+/// - Symbol: `EGG::DrawPathDOF::internalDrawLite( unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802c4700_802c4700.c`
 /// - observed: `r3` is the object and `r4` the mode (`mr r26,r3` / `mr r22,r4`
 ///   right after the prologue, and `cmpwi cr0,r22,0` selects the arms).
@@ -31025,7 +31502,7 @@ pub unsafe fn fn_802c4700(object: usize, mode: u32) {
         platform::call1(FN_802CEE70_B, render as u32);
         let points = call0_u32(FN_802D2550_B) as usize;
 
-        let divisor = if platform::read_u16(object + 0x1C) & 4 != 0 {
+        let divisor = if EGGDrawPathDOF::at(object).unk_1c() & 4 != 0 {
             4u32
         } else {
             2u32
@@ -31087,7 +31564,7 @@ pub unsafe fn fn_802c4700(object: usize, mode: u32) {
             0xFFFF_FFFF,
         );
 
-        let holder = platform::read_u32(object + 0x80) as usize;
+        let holder = EGGDrawPathDOF::at(object).unk_80() as usize;
         platform::write_u32(holder + 0x04, node as u32);
         platform::write_u32(holder + 0x08, 0);
         platform::write_f32(holder + 0x24, -platform::read_f32(SDA2_F32_HALF_B));
@@ -31147,20 +31624,20 @@ pub unsafe fn fn_802c4700(object: usize, mode: u32) {
         platform::call1(FN_802C2360_B, 7);
         platform::call2(
             FN_802C0B60_B,
-            platform::read_u32(object + 0x88),
+            EGGDrawPathDOF::at(object).unk_88(),
             0,
         );
 
         let seed = platform::read_u32(SDA2_WORD_3CF8_B);
         let half = platform::read_f32(SDA2_F32_HALF_B);
-        let radius = platform::read_f32(object + 0x28);
+        let radius = EGGDrawPathDOF::at(object).unk_28();
         let mut index = 0usize;
         while index < 2 {
             platform::write_f32(sp + 0x18, -radius);
             platform::write_f32(sp + 0x1C, radius);
             let corner = platform::read_f32(sp + 0x18 + index * 4);
             let row_byte = platform::read_u8(object + index + 0x1E);
-            let value = platform::read_f32(object + 0x24)
+            let value = EGGDrawPathDOF::at(object).unk_24()
                 + corner * half
                 + (zero * corner) * half;
             let inside = if index == 0 {
@@ -31437,6 +31914,7 @@ unsafe fn call_f64x3_ptr_c(addr: usize, x: f64, y: f64, z: f64, out: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0010` at `0x802C0010` (44 bytes)
+/// - Symbol: `EGG::Viewport::calc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0010_FUN_802c0010.c`
 /// - `// observed:` `lfs f3,8(r3)` / `lfs f2,0(r3)` / `lfs f1,0xc(r3)` /
 ///   `lfs f0,4(r3)`; `fsubs f2,f3,f2`; `fsubs f0,f1,f0`; `stfs f2,0x10(r3)`;
@@ -31485,6 +31963,7 @@ pub unsafe fn fn_802c0010(record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0240` at `0x802C0240` (124 bytes)
+/// - Symbol: `EGG::CapTexture::configure( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0240_FUN_802c0240.c`
 /// - `// observed:` `bl 0x802C0B30` with `r3` still `param_1` (the export drops
 ///   the argument); `addi r4,r2,-13392` = `r2-0x3450` and four `lbz`;
@@ -31549,6 +32028,7 @@ pub unsafe fn fn_802c0240(record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c05e0` at `0x802C05E0` (1104 bytes)
+/// - Symbol: `hash_6AB7CADA_1FFC19A0`
 /// - Evidence: `work/ghidra/main-gb/export/802c05e0_FUN_802c05e0.c`
 /// - `// observed:` `bl 0x802dcd64` is the Metrowerks `__savegprlr_23`
 ///   helper (`stmw`-style saves, no return value); the export's
@@ -31678,6 +32158,7 @@ pub unsafe fn fn_802c05e0(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c1710` at `0x802C1710` (168 bytes)
+/// - Symbol: `EGG::DrawGX::Initialize( EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1710_FUN_802c1710.c`
 /// - `// observed:` `cmpi cr0,3,r3,0` / `bne` / `lwz r30,-0x4870(r13)`;
 ///   `lis r31,0x8042` + `addi r3,r31,18040` = `0x80424678`;
@@ -31749,6 +32230,7 @@ pub unsafe fn fn_802c1710(record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c17d0` at `0x802C17D0` (8 bytes)
+/// - Symbol: `EGG::DrawGX::GetLightMaskDefault( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c17d0_FUN_802c17d0.c`
 /// - `// observed:` `lwz r3,0xffffa4c0(r13)` (= `r13 - 0x5B40`, `0x80429B40`)
 ///   / `blr` at `0x802C17D4`, so 4 + 4 = 8 - the exact `functions.tsv` size.
@@ -31783,6 +32265,7 @@ pub unsafe fn fn_802c17d0() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c18c0` at `0x802C18C0` (364 bytes)
+/// - Symbol: `EGG::DrawGX::BeginDrawShadowVolume( unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802c18c0_FUN_802c18c0.c`
 /// - `// observed:` `bl 0x802D2F20(0)` / `bl 0x802D2F80(1)` /
 ///   `bl 0x802C1F80(1)` / `bl 0x802C2060(0)` / `bl 0x802C20E0()`;
@@ -31857,6 +32340,7 @@ pub unsafe fn fn_802c18c0(value: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c2f00` at `0x802C2F00` (104 bytes)
+/// - Symbol: `EGG::DrawGX::DrawDL( EGG::DrawGX::DL, const nw4r::math::MTX34& )`
 /// - Evidence: `work/ghidra/main-gb/export/802c2f00_FUN_802c2f00.c`
 /// - `// observed:` `mr r31,r4` / `li r4,0` / `mr r3,r31` / `bl 0x801C9940`;
 ///   `mr r3,r31` / `li r4,0` / `bl 0x801C99C0`; `lis r3,0x8042` +
@@ -31903,6 +32387,7 @@ pub unsafe fn fn_802c2f00(index: u32, object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c31a0` at `0x802C31A0` (88 bytes)
+/// - Symbol: `EGG::DrawGX::SetShadowVolumeSecond( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c31a0_FUN_802c31a0.c`
 /// - `// observed:` `cmpi cr0,3,r3,0` / `li r3,1` / `bne` / `li r3,2` /
 ///   `bl 0x801C5860`; `addi r4,r13,-18228` (= `r13 - 0x4734`) /
@@ -31948,6 +32433,7 @@ pub unsafe fn fn_802c31a0(param_1: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3570` at `0x802C3570` (64 bytes)
+/// - Symbol: `EGG::PostEffectBase::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3570_FUN_802c3570.c`
 /// - `// observed:` `cmpi cr0,3,r3,0` / `beq 0x802C3598`;
 ///   `cmpi cr0,4,r4,0` / `ble 0x802C3598`; `bl 0x802B9280` with `r3` still
@@ -31997,6 +32483,7 @@ pub unsafe fn fn_802c3570(param_1: u32, param_2: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c4d80` at `0x802C4D80` (548 bytes)
+/// - Symbol: `EGG::DrawPathDOF::setTevShimmer( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c4d80_FUN_802c4d80.c`
 /// - `// observed:` `lhz r0,0x1c(r3)` / `rlwinm r0,r0,0,30,30` /
 ///   `beq 0x802C4F8C`; `lfs f1,-0x3D58(r2)` (`0.0f`) compared with `+0x64`
@@ -32310,6 +32797,7 @@ unsafe fn call_u32x2_f32x3_D(addr: usize, a: u32, b: u32, x: f32, y: f32, z: f32
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0e30` at `0x802C0E30` (936 bytes)
+/// - Symbol: `mTexture_c::makeLinearGradient( int, char, unsigned short, unsigned short, _GXColor, _GXColor, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0e30_FUN_802c0e30.c`
 ///
 /// # Algorithm
@@ -32446,6 +32934,7 @@ pub unsafe fn fn_802c0e30(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c1280` at `0x802C1280` (184 bytes)
+/// - Symbol: `EGG::CpuTexture::setColor( unsigned short, unsigned short, _GXColor )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1280_FUN_802c1280.c`
 ///
 /// # Algorithm
@@ -32509,6 +32998,7 @@ pub unsafe fn fn_802c1280(tex: u32, x: u32, y: u32, texel: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c1340` at `0x802C1340` (40 bytes)
+/// - Symbol: `@unnamed@eggDrawGX_cpp@::DrawQuadNormal( unsigned char, unsigned char, unsigned char, unsigned char, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1340_FUN_802c1340.c`
 ///
 /// # Algorithm
@@ -32539,6 +33029,7 @@ pub unsafe fn fn_802c1340(a: u8, b: u8, c: u8, d: u8, high: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c1370` at `0x802C1370` (124 bytes)
+/// - Symbol: `@unnamed@eggDrawGX_cpp@::DrawQuadLineStripNormal( unsigned char, unsigned char, unsigned char, unsigned char, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1370_FUN_802c1370.c`
 ///
 /// # Algorithm
@@ -32570,6 +33061,7 @@ pub unsafe fn fn_802c1370(a: u8, b: u8, c: u8, d: u8, high: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c17c0` at `0x802C17C0` (8 bytes)
+/// - Symbol: `EGG::DrawGX::GetTexMapDefault( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c17c0_FUN_802c17c0.c`
 /// - observed: `lwz r3,0xFFFFB834(r13); blr`.
 ///
@@ -32590,6 +33082,7 @@ pub unsafe fn fn_802c17c0() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c20f0` at `0x802C20F0` (352 bytes)
+/// - Symbol: `EGG::DrawGX::SetMat_Tev( _GXTevStageID, EGG::DrawGX::TevSetting )`
 /// - Evidence: `work/ghidra/main-gb/export/802c20f0_FUN_802c20f0.c`
 ///
 /// # Algorithm
@@ -32650,6 +33143,7 @@ pub unsafe fn fn_802c20f0(tex: u32, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c22c0` at `0x802C22C0` (64 bytes)
+/// - Symbol: `EGG::DrawGX::LoadTexture( const EGG::ResTIMG*, _GXTexMapID )`
 /// - Evidence: `work/ghidra/main-gb/export/802c22c0_FUN_802c22c0.c`
 ///
 /// # Algorithm
@@ -32680,6 +33174,7 @@ pub unsafe fn fn_802c22c0(descriptor: u32, map: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c2700` at `0x802C2700` (576 bytes in `functions.tsv`)
+/// - Symbol: `EGG::DrawGX::CreateDisplayList( EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c2700_FUN_802c2700.c`
 /// - real extent: 2048 bytes, `0x802C2700 .. 0x802C2F00` (the closing `blr` is
 ///   at `0x802C2EFC`). The tsv value stops at the start of the 18-entry jump
@@ -33063,6 +33558,7 @@ pub unsafe fn fn_802c2700(_heap: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3050` at `0x802C3050` (108 bytes)
+/// - Symbol: `EGG::DrawGX::SetShadowVolumeFront( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3050_FUN_802c3050.c`
 ///
 /// # Algorithm
@@ -33093,6 +33589,7 @@ pub unsafe fn fn_802c3050(flag: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3210` at `0x802C3210` (88 bytes)
+/// - Symbol: `EGG::DrawPathBase::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3210_FUN_802c3210.c`
 ///
 /// # Algorithm
@@ -33113,11 +33610,11 @@ pub unsafe fn fn_802c3050(flag: i32) {
 pub unsafe fn fn_802c3210(this: u32) -> u32 {
     platform::call1(FN_802D1D70_D, this);
     let object = this as usize;
-    platform::write_u32(object + 8, 0);
-    platform::write_u16(object + 0xC, 0);
-    platform::write_u32(object + 4, TABLE_803501E0_D);
-    platform::write_u32(object + 0x10, TABLE_803501EC_D);
-    platform::write_u32(object + 0x14, TABLE_803501FC_D);
+    EGGDrawPathBase::at(object).set_unk_8(0);
+    EGGDrawPathBase::at(object).set_unk_c(0);
+    EGGDrawPathBase::at(object).set_unk_4(TABLE_803501E0_D);
+    EGGDrawPathBase::at(object).set_unk_10(TABLE_803501EC_D);
+    EGGDrawPathBase::at(object).set_unk_14(TABLE_803501FC_D);
     this
 }
 
@@ -33269,6 +33766,7 @@ const DAT_80350280_E: usize = 0x8035_0280;
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0a80` at `0x802C0A80` (64 bytes)
+/// - Symbol: `EGG::CpuTexture::__ct( unsigned short, unsigned short, _GXTexFmt, const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0a80_FUN_802c0a80.c`
 /// - observed: `*(undefined2 *)(param_1 + 1) = param_2; *param_1 =
 ///   &DAT_80350110; *(undefined2 *)((int)param_1 + 6) = param_3;
@@ -33295,23 +33793,24 @@ const DAT_80350280_E: usize = 0x8035_0280;
 /// # Confidence
 /// high - every store, constant and offset is literal.
 pub unsafe fn fn_802c0a80(this: usize, width: u16, height: u16, format: u8) {
-    platform::write_u16(this + 0x04, width);
-    platform::write_u32(this, DAT_80350110_E as u32);
-    platform::write_u16(this + 0x06, height);
-    platform::write_u8(this + 0x08, 0);
-    platform::write_u8(this + 0x09, format);
-    platform::write_u8(this + 0x0A, 0);
-    platform::write_u8(this + 0x0B, 0);
-    platform::write_u8(this + 0x0C, 1);
-    platform::write_u8(this + 0x0D, 1);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x14, 0);
+    EGGCpuTexture::at(this).set_unk_4(width);
+    EGGCpuTexture::at(this).set_unk_0(DAT_80350110_E as u32);
+    EGGCpuTexture::at(this).set_unk_6(height);
+    EGGCpuTexture::at(this).set_unk_8(0);
+    EGGCpuTexture::at(this).set_unk_9(format);
+    EGGCpuTexture::at(this).set_unk_a(0);
+    EGGCpuTexture::at(this).set_unk_b(0);
+    EGGCpuTexture::at(this).set_unk_c(1);
+    EGGCpuTexture::at(this).set_unk_d(1);
+    EGGCpuTexture::at(this).set_unk_10(0);
+    EGGCpuTexture::at(this).set_unk_14(0);
 }
 
 /// Deleting destructor of the [`fn_802c0a80`] object.
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0ac0` at `0x802C0AC0` (112 bytes)
+/// - Symbol: `EGG::CpuTexture::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0ac0_FUN_802c0ac0.c`
 /// - observed: `if (param_1 != 0) { *param_1 = &DAT_80350110; if ((*(byte *)
 ///   (param_1 + 2) & 4) != 0) FUN_802b9290(param_1[5]); if (0 < param_2)
@@ -33337,9 +33836,9 @@ pub unsafe fn fn_802c0a80(this: usize, width: u16, height: u16, format: u8) {
 /// are literal.
 pub unsafe fn fn_802c0ac0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, DAT_80350110_E as u32);
-        if platform::read_u8(this + 0x08) & 4 != 0 {
-            fn_802b9290(platform::read_u32(this + 0x14));
+        EGGCpuTexture::at(this).set_unk_0(DAT_80350110_E as u32);
+        if EGGCpuTexture::at(this).unk_8() & 4 != 0 {
+            fn_802b9290(EGGCpuTexture::at(this).unk_14());
         }
         if deleting > 0 {
             arc_heap_free_object(this as u32);
@@ -33352,6 +33851,7 @@ pub unsafe fn fn_802c0ac0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0b30` at `0x802C0B30` (12 bytes)
+/// - Symbol: `EGG::CpuTexture::configure( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0b30_FUN_802c0b30.c`
 /// - observed: `*(undefined1 *)(param_1 + 8) = 1;`
 /// - verified: `0x802C0B30..0x802C0B38` then `4e800020 bclr`; tsv 12 exact,
@@ -33363,13 +33863,14 @@ pub unsafe fn fn_802c0ac0(this: usize, deleting: i32) -> usize {
 /// # Safety
 /// `this + 8` must be writable.
 pub unsafe fn fn_802c0b30(this: usize) {
-    platform::write_u8(this + 0x08, 1);
+    EGGCpuTexture::at(this).set_unk_8(1);
 }
 
 /// Binds a freshly allocated GX texture object to the object's `+0x10` slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0c20` at `0x802C0C20` (76 bytes)
+/// - Symbol: `EGG::CpuTexture::flush( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c0c20_FUN_802c0c20.c`
 /// - observed: `uVar1 = FUN_801c6ba0(*(undefined2 *)(param_1 + 4),
 ///   *(undefined2 *)(param_1 + 6), *(undefined1 *)(param_1 + 9), 0, 1);
@@ -33393,15 +33894,15 @@ pub unsafe fn fn_802c0b30(this: usize) {
 pub unsafe fn fn_802c0c20(this: usize) {
     let texture = platform::call5(
         FN_801C6BA0_E,
-        platform::read_u16(this + 0x04) as u32,
-        platform::read_u16(this + 0x06) as u32,
-        platform::read_u8(this + 0x09) as u32,
+        EGGCpuTexture::at(this).unk_4() as u32,
+        EGGCpuTexture::at(this).unk_6() as u32,
+        EGGCpuTexture::at(this).unk_9() as u32,
         0,
         1,
     );
     platform::call2(
         FN_801AC470_E,
-        platform::read_u32(this + 0x10),
+        EGGCpuTexture::at(this).unk_10(),
         texture,
     );
 }
@@ -33410,6 +33911,7 @@ pub unsafe fn fn_802c0c20(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c1d10` at `0x802C1D10` (612 bytes)
+/// - Symbol: `EGG::DrawGX::ClearEfb( const nw4r::math::MTX34&, bool, bool, bool, _GXColor, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1d10_FUN_802c1d10.c`
 /// - observed: `uVar5 = FUN_802dcd70(); uVar1 = (undefined4)((ulonglong)uVar5
 ///   >> 0x20); uVar3 = FUN_802d2f20((int)uVar5); uVar4 = FUN_802d2f80(param_3);
@@ -33541,6 +34043,7 @@ pub unsafe fn fn_802c1d10(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c1f80` at `0x802C1F80` (216 bytes)
+/// - Symbol: `EGG::DrawGX::SetMat_ColorChannel( EGG::DrawGX::ColorChannel )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1f80_FUN_802c1f80.c`
 /// - observed: `if (param_1 == 0) { FUN_801c6ac0(1); FUN_801c5860(2);
 ///   uVar1 = FUN_802c17d0(); FUN_801c6af0(4,1,0,0,uVar1,2,1);
@@ -33583,6 +34086,7 @@ pub unsafe fn fn_802c1f80(mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c2060` at `0x802C2060` (124 bytes)
+/// - Symbol: `EGG::DrawGX::SetMat_TexGen( EGG::DrawGX::TexGen )`
 /// - Evidence: `work/ghidra/main-gb/export/802c2060_FUN_802c2060.c`
 /// - observed: `if (param_1 == 0) { FUN_801c4a20(0);
 ///   FUN_801c47d0(0,1,4,0x3c,0,0x7d); } else if (param_1 == 1) {
@@ -33610,6 +34114,7 @@ pub unsafe fn fn_802c2060(mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c2360` at `0x802C2360` (920 bytes)
+/// - Symbol: `EGG::DrawGX::SetVtxState( EGG::DrawGX::VtxType )`
 /// - Evidence: `work/ghidra/main-gb/export/802c2360_FUN_802c2360.c`
 /// - observed: `FUN_801c4070(); switch(param_1) { case 0: ... case 0xb: ...
 ///   case 0xc: case 0xd: bVar1 = true; if ((param_1 != 0xb) && (param_1 !=
@@ -33726,6 +34231,7 @@ pub unsafe fn fn_802c2360(mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3020` at `0x802C3020` (36 bytes)
+/// - Symbol: `EGG::DrawGX::SetBlendMode( EGG::DrawGX::Blend )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3020_FUN_802c3020.c`
 /// - observed: `param_1 = param_1 * 0x10; FUN_801c8dc0(*(undefined4 *)
 ///   (&DAT_802fd0a8 + param_1), *(undefined4 *)(&DAT_802fd0ac + param_1),
@@ -33763,6 +34269,7 @@ pub unsafe fn fn_802c3020(index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3630` at `0x802C3630` (348 bytes)
+/// - Symbol: `EGG::DrawPathDOF::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3630_FUN_802c3630.c`
 /// - observed: `FUN_802c3210(); ... *(undefined **)(param_1 + 4) =
 ///   &DAT_80350230; *(undefined **)(param_1 + 0x10) = &DAT_8035023c;
@@ -33805,31 +34312,31 @@ pub unsafe fn fn_802c3020(index: u32) {
 pub unsafe fn fn_802c3630(this: usize) -> usize {
     platform::call1(FN_802C3210_E, this as u32);
 
-    platform::write_u32(this + 0x04, DAT_80350230_E as u32);
-    platform::write_u32(this + 0x10, DAT_8035023C_E as u32);
-    platform::write_u32(this + 0x14, DAT_8035024C_E as u32);
-    platform::write_u32(this + 0x18, DAT_80350280_E as u32);
-    platform::write_u16(this + 0x1C, 1);
-    platform::write_u32(this + 0x20, 1);
-    platform::write_f32(this + 0x24, 30.0);
-    platform::write_f32(this + 0x28, 20.0);
-    platform::write_f32(this + 0x2C, 20.0);
-    platform::write_f32(this + 0x30, 1.6);
-    platform::write_u32(this + 0x34, 0);
-    platform::write_u32(this + 0x38, 2);
-    platform::write_f32(this + 0x5C, 0.0);
-    platform::write_f32(this + 0x60, 0.0);
-    platform::write_f32(this + 0x64, 0.4);
-    platform::write_f32(this + 0x68, 0.2);
-    platform::write_f32(this + 0x6C, -0.0075);
-    platform::write_f32(this + 0x70, -0.0075);
-    platform::write_f32(this + 0x74, 10.0);
-    platform::write_f32(this + 0x78, 15.0);
-    platform::write_f32(this + 0x7C, 1.0);
-    platform::write_u32(this + 0x80, 0);
-    platform::write_u32(this + 0x84, 0);
-    platform::write_u32(this + 0x88, 0);
-    platform::write_u32(this + 0x8C, 0);
+    EGGDrawPathDOF::at(this).set_unk_4(DAT_80350230_E as u32);
+    EGGDrawPathDOF::at(this).set_unk_10(DAT_8035023C_E as u32);
+    EGGDrawPathDOF::at(this).set_unk_14(DAT_8035024C_E as u32);
+    EGGDrawPathDOF::at(this).set_unk_18(DAT_80350280_E as u32);
+    EGGDrawPathDOF::at(this).set_unk_1c(1);
+    EGGDrawPathDOF::at(this).set_unk_20(1);
+    EGGDrawPathDOF::at(this).set_unk_24(30.0);
+    EGGDrawPathDOF::at(this).set_unk_28(20.0);
+    EGGDrawPathDOF::at(this).set_unk_2c(20.0);
+    EGGDrawPathDOF::at(this).set_unk_30(1.6);
+    EGGDrawPathDOF::at(this).set_unk_34(0);
+    EGGDrawPathDOF::at(this).set_unk_38(2);
+    EGGDrawPathDOF::at(this).set_unk_5c(0.0);
+    EGGDrawPathDOF::at(this).set_unk_60(0.0);
+    EGGDrawPathDOF::at(this).set_unk_64(0.4);
+    EGGDrawPathDOF::at(this).set_unk_68(0.2);
+    EGGDrawPathDOF::at(this).set_unk_6c(-0.0075);
+    EGGDrawPathDOF::at(this).set_unk_70(-0.0075);
+    EGGDrawPathDOF::at(this).set_unk_74(10.0);
+    EGGDrawPathDOF::at(this).set_unk_78(15.0);
+    EGGDrawPathDOF::at(this).set_unk_7c(1.0);
+    EGGDrawPathDOF::at(this).set_unk_80(0);
+    EGGDrawPathDOF::at(this).set_unk_84(0);
+    EGGDrawPathDOF::at(this).set_unk_88(0);
+    EGGDrawPathDOF::at(this).set_unk_8c(0);
 
     let block = fn_802b9210(100);
     let member_a = if block != 0 {
@@ -33837,7 +34344,7 @@ pub unsafe fn fn_802c3630(this: usize) -> usize {
     } else {
         0
     };
-    platform::write_u32(this + 0x84, member_a);
+    EGGDrawPathDOF::at(this).set_unk_84(member_a);
 
     let block = fn_802b9210(0x78);
     let member_b = if block != 0 {
@@ -33845,7 +34352,7 @@ pub unsafe fn fn_802c3630(this: usize) -> usize {
     } else {
         0
     };
-    platform::write_u32(this + 0x80, member_b);
+    EGGDrawPathDOF::at(this).set_unk_80(member_b);
     platform::write_u8(member_b as usize + 0x2C, 1);
 
     let block = fn_802b9210(0x1C0);
@@ -33854,13 +34361,13 @@ pub unsafe fn fn_802c3630(this: usize) -> usize {
     } else {
         0
     };
-    platform::write_u32(this + 0x8C, member_c);
+    EGGDrawPathDOF::at(this).set_unk_8c(member_c);
 
     platform::write_u32(member_c as usize, 0);
     platform::write_f32(member_c as usize + 0x34, 0.0);
     platform::write_u32(member_c as usize + 0x2C, 0);
-    platform::write_u8(this + 0x1E, 0xFF);
-    platform::write_u8(this + 0x1F, 0xFF);
+    EGGDrawPathDOF::at(this).set_unk_1e(0xFF);
+    EGGDrawPathDOF::at(this).set_unk_1f(0xFF);
 
     this
 }
@@ -34096,7 +34603,7 @@ unsafe fn fifo_f32_f(value: f32) {
 /// # Safety
 /// `object` must be readable and its interface table valid.
 unsafe fn release_virtual_f(object: usize) -> u32 {
-    let table = platform::read_u32(object + 0x28) as usize;
+    let table = ArcUnkReleaseVirtualF::at(object).unk_28() as usize;
     let slot = platform::read_u32(table + 0x08) as usize;
     platform::call2(slot, object as u32, 1)
 }
@@ -34106,6 +34613,7 @@ unsafe fn release_virtual_f(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0040` at `0x802C0040` (68 bytes)
+/// - Symbol: `EGG::Viewport::setupGXViewport( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0040_FUN_802c0040.c`
 /// - observed: `lfs f1,0(r3)` / `lfs f2,4(r3)` / `lfs f3,0x10(r3)` /
 ///   `lfs f4,0x14(r3)` / `lfs f5,r2-0x3E98` / `lfs f6,r2-0x3E88` then
@@ -34146,6 +34654,7 @@ pub unsafe fn fn_802c0040(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0090` at `0x802C0090` (116 bytes)
+/// - Symbol: `EGG::Viewport::setupGXScissor( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0090_FUN_802c0090.c`
 /// - observed: four `lfs f1,<off>(r31)` / `bl 0x802DCC4C` pairs, with the
 ///   results parked in `r29`, `r30` and `r31`; the loads run
@@ -34179,6 +34688,7 @@ pub unsafe fn fn_802c0090(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0a30` at `0x802C0A30` (68 bytes)
+/// - Symbol: `EGG::CpuTexture::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0a30_FUN_802c0a30.c`
 /// - observed: `lis r6,0x8035` / `addi r6,r6,0x110` stored at `+0x00`, `sth 0`
 ///   at `+0x04` and `+0x06`, `stb 0` at `+0x08`, `stb 6` at `+0x09`, `stb 0`
@@ -34217,6 +34727,7 @@ pub unsafe fn fn_802c0a30(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c0b40` at `0x802C0B40` (28 bytes)
+/// - Symbol: `EGG::CpuTexture::setBuffer( void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c0b40_FUN_802c0b40.c`
 /// - observed: `cmpi cr0,4,r4,0` / `bc 12,2` skips `stw r4,0x10(r3)`, then
 ///   `lbz r0,8(r3)` / `andi. r0,r0,0xFD` / `stb r0,8(r3)`.
@@ -34249,6 +34760,7 @@ pub unsafe fn fn_802c0b40(param_1: usize, param_2: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c13f0` at `0x802C13F0` (800 bytes)
+/// - Symbol: `@unnamed@eggDrawGX_cpp@::DrawCircleYPolygonFan( const nw4r::math::MTX34&, float, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802c13f0_FUN_802c13f0.c`
 /// - observed (raw words, because the export loses the `ps_merge00` block):
 ///   - `r3` (the transform handle) is kept in `r30`, `r4` (the sample count) in
@@ -34419,6 +34931,7 @@ pub unsafe fn fn_802c13f0(handle: usize, count: i32, y_base: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c17e0` at `0x802C17E0` (220 bytes)
+/// - Symbol: `EGG::DrawGX::BeginDrawScreen( bool, bool, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c17e0_FUN_802c17e0.c`
 /// - observed: `0x802C1F80(1)`, `0x802C2060(x)`, `0x802C20E0()`,
 ///   `0x801C88F0(1)`, `0x801C8640(0,0,1,2,3)`, `0x802C20F0(0,x)` with
@@ -34469,6 +34982,7 @@ pub unsafe fn fn_802c17e0(param_1: usize, param_2: u32, param_3: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c1a30` at `0x802C1A30` (728 bytes)
+/// - Symbol: `EGG::DrawGX::BeginDrawShadowVolumeTexture( bool, _GXColor, EGG::DrawGX::Blend, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c1a30_FUN_802c1a30.c`
 /// - observed:
 ///   - `0x802C1F80(1)`, `0x802C2060(1)`, `0x802C20E0()`.
@@ -34570,6 +35084,7 @@ pub unsafe fn fn_802c1a30(param_1: usize, param_2: usize, param_3: u32, param_4:
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3000` at `0x802C3000` (32 bytes)
+/// - Symbol: `EGG::DrawGX::SetZMode( EGG::DrawGX::ZMode )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3000_FUN_802c3000.c`
 /// - observed: `mulli r0,r3,12`, `lis r3,0x8030` / `addi r3,r3,-0x2F88`
 ///   (`0x802FD078`), `lbzx r3,r3,r0`, `lwz r4,4(r5)`, `lbz r5,8(r5)`, then
@@ -34603,6 +35118,7 @@ pub unsafe fn fn_802c3000(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3120` at `0x802C3120` (116 bytes)
+/// - Symbol: `EGG::DrawGX::SetShadowVolumeFirst( bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3120_FUN_802c3120.c`
 /// - observed: `0x801C8E70(1,6,0)`, then `r3 = 2` / `1` on `param_1`
 ///   (`li r3,2`, `li r3,1` when zero) passed to `0x801C5860`, then
@@ -34640,6 +35156,7 @@ pub unsafe fn fn_802c3120(param_1: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c3790` at `0x802C3790` (260 bytes)
+/// - Symbol: `EGG::DrawPathDOF::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c3790_FUN_802c3790.c`
 /// - observed: the four vtable words `0x80350230`, `+0x0C`, `+0x1C` and `+0x50`
 ///   are stored at `+0x04`, `+0x10`, `+0x14` and `+0x18`; then the three
@@ -34788,6 +35305,7 @@ unsafe fn vcall_slot_6c_220a(owner: usize, arg: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c4fb0` at `0x802C4FB0` (248 bytes)
+/// - Symbol: `EGG::DrawPathDOF::allocAndCaptureBlurBuffer( unsigned short, unsigned short, unsigned short, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802c4fb0_FUN_802c4fb0.c`
 /// - observed: `li r5,6; mr r4,r7; mr r3,r6; bl 0x802D3700`, so the factory is
 ///   called as `(param_4, param_5, 6)` and its result stored at `+0x88`.
@@ -34818,7 +35336,7 @@ unsafe fn vcall_slot_6c_220a(owner: usize, arg: usize) {
 /// "shared tint block" reading of `0x802D25F0` is inferred.
 pub unsafe fn fn_802c4fb0(this: usize, width: u32, height: u32, kind_a: u32, kind_b: u32) {
     let pane = platform::call3(FN_802D3700_A, kind_a, kind_b, 6) as usize;
-    platform::write_u32(this + 0x88, pane as u32);
+    EGGDrawPathDOF::at(this).set_unk_88(pane as u32);
 
     let flags = platform::read_u8(pane + 0x18) | 0x08;
     platform::write_u8(pane + 0x18, flags);
@@ -34834,7 +35352,7 @@ pub unsafe fn fn_802c4fb0(this: usize, width: u32, height: u32, kind_a: u32, kin
 
     // observed 0x802C500C: r3 is still the pane 0x802D3700 returned.
     if platform::call1(FN_802D25F0_220A, pane as u32) == 0 {
-        let pane = platform::read_u32(this + 0x88) as usize;
+        let pane = EGGDrawPathDOF::at(this).unk_88() as usize;
         let flags = platform::read_u8(pane + 0x18) | 0x01;
         platform::write_u8(pane + 0x18, flags);
         let flags = platform::read_u8(pane + 0x18) | 0x02;
@@ -34853,7 +35371,7 @@ pub unsafe fn fn_802c4fb0(this: usize, width: u32, height: u32, kind_a: u32, kin
 
     platform::call5(
         FN_802C02C0_A,
-        platform::read_u32(this + 0x88),
+        EGGDrawPathDOF::at(this).unk_88(),
         width,
         height,
         0,
@@ -34874,6 +35392,7 @@ pub unsafe fn fn_802c4fb0(this: usize, width: u32, height: u32, kind_a: u32, kin
 ///
 /// # Original
 /// - Ghidra: `FUN_802c52a0` at `0x802C52A0` (1020 bytes)
+/// - Symbol: `EGG::DrawPathDOF::SetBinaryInner( const EGG::IBinary<EGG::DrawPathDOF>::Bin&, const EGG::IBinary<EGG::DrawPathDOF>::Bin&, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802c52a0_FUN_802c52a0.c`
 /// - observed: the header words are copied with `stw r30,8(r1)`, `stw r31,12(r1)`,
 ///   `stb`/`sth` at `0x10`/`0x11`/`0x13`, `stw r9,0x14(r1)`, `sth r8,0x18(r1)`
@@ -34999,6 +35518,7 @@ unsafe fn blend_f32_220a(t: f64, zero: f64, one: f64, one_f: f32, from: f32, to:
 ///
 /// # Original
 /// - Ghidra: `FUN_802c56d0` at `0x802C56D0` (132 bytes)
+/// - Symbol: `EGG::DrawPathShadowVolume::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c56d0_FUN_802c56d0.c`
 /// - observed: `bl 0x802C3210` first (the wave-219 lane F base constructor),
 ///   then `lis r3,0x8035; addi r3,r3,680` (= `0x803502A8`) plus `+0x0C`/`+0x1C`
@@ -35021,18 +35541,18 @@ unsafe fn blend_f32_220a(t: f64, zero: f64, one: f64, one_f: f32, from: f32, to:
 pub unsafe fn fn_802c56d0(this: usize) -> usize {
     platform::call1(FN_802C3210_E, this as u32);
 
-    platform::write_u32(this + 0x04, DAT_803502A8_220A as u32);
-    platform::write_u32(this + 0x10, DAT_803502B4_220A as u32);
-    platform::write_u32(this + 0x14, DAT_803502C4_220A as u32);
-    platform::write_u16(this + 0x18, 0);
-    platform::write_u8(this + 0x1A, 0);
-    platform::write_u32(this + 0x1C, 0);
-    platform::write_u32(this + 0x20, 0);
-    platform::write_u32(this + 0x24, platform::read_u32(SDA2_WORD_3CF0_220A));
-    platform::write_u32(this + 0x28, 2);
-    platform::write_u32(this + 0x2C, 0);
-    platform::write_u16(this + 0x30, 0xFFFF);
-    platform::write_u8(this + 0x32, 4);
+    EGGDrawPathShadowVolume::at(this).set_unk_4(DAT_803502A8_220A as u32);
+    EGGDrawPathShadowVolume::at(this).set_unk_10(DAT_803502B4_220A as u32);
+    EGGDrawPathShadowVolume::at(this).set_unk_14(DAT_803502C4_220A as u32);
+    EGGDrawPathShadowVolume::at(this).set_unk_18(0);
+    EGGDrawPathShadowVolume::at(this).set_unk_1a(0);
+    EGGDrawPathShadowVolume::at(this).set_unk_1c(0);
+    EGGDrawPathShadowVolume::at(this).set_unk_20(0);
+    EGGDrawPathShadowVolume::at(this).set_unk_24(platform::read_u32(SDA2_WORD_3CF0_220A));
+    EGGDrawPathShadowVolume::at(this).set_unk_28(2);
+    EGGDrawPathShadowVolume::at(this).set_unk_2c(0);
+    EGGDrawPathShadowVolume::at(this).set_unk_30(0xFFFF);
+    EGGDrawPathShadowVolume::at(this).set_unk_32(4);
 
     this
 }
@@ -35041,6 +35561,7 @@ pub unsafe fn fn_802c56d0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6030` at `0x802C6030` (8 bytes)
+/// - Symbol: `EGG::IBinary<EGG::Fog>::GetVersion( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6030_FUN_802c6030.c`
 /// - verified: `li r3,0; bclr` - the whole body, and the tsv size of 8 is the
 ///   two instructions plus the alignment word at `0x802C6038`.
@@ -35058,6 +35579,7 @@ pub unsafe fn fn_802c6030() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6080` at `0x802C6080` (72 bytes)
+/// - Symbol: `EGG::Fog::Reset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6080_FUN_802c6080.c`
 /// - observed: `addi r6,r2,-15932` (= `r2 - 0x3E3C`) and four `lbz`/`stb`
 ///   copies of its bytes to `+0x04..+0x07` - that is the opaque white word
@@ -35079,20 +35601,21 @@ pub unsafe fn fn_802c6030() -> u32 {
 /// # Confidence
 /// high - every store and both source addresses are literal.
 pub unsafe fn fn_802c6080(this: usize) {
-    platform::write_u32(this + 0x04, platform::read_u32(SDA2_OPAQUE_A));
+    EGGFog::at(this).set_unk_4(platform::read_u32(SDA2_OPAQUE_A));
     let default_scale = platform::read_f32(SDA2_ZERO_3CD8_220A);
-    platform::write_f32(this + 0x08, default_scale);
-    platform::write_f32(this + 0x0C, default_scale);
-    platform::write_f32(this + 0x10, default_scale);
-    platform::write_f32(this + 0x14, default_scale);
-    platform::write_u32(this + 0x18, 0);
-    platform::write_u8(this + 0x1C, 0);
+    EGGFog::at(this).set_unk_8(default_scale);
+    EGGFog::at(this).set_unk_c(default_scale);
+    EGGFog::at(this).set_unk_10(default_scale);
+    EGGFog::at(this).set_unk_14(default_scale);
+    EGGFog::at(this).set_unk_18(0);
+    EGGFog::at(this).set_unk_1c(0);
 }
 
 /// Uploads one sprite entry per record in the source object's index range.
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6660` at `0x802C6660` (132 bytes)
+/// - Symbol: `EGG::FogManager::CopyToG3D( nw4r::g3d::ScnRoot* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6660_FUN_802c6660.c`
 /// - observed: the loop bound is the `u16` at `this + 8` (`lhz r0,8(r28);
 ///   cmp cr0,r30,r0; bc 12,0,...` tests `i >= count`), the destination is
@@ -35116,8 +35639,8 @@ pub unsafe fn fn_802c6080(this: usize) {
 /// # Confidence
 /// high - the loop shape, stride and both callees are literal.
 pub unsafe fn fn_802c6660(this: usize, source: u32) {
-    let count = platform::read_u16(this + 0x08) as u32;
-    let table = platform::read_u32(this + 0x0C) as usize;
+    let count = EGGFogManager::at(this).unk_8() as u32;
+    let table = EGGFogManager::at(this).unk_c() as usize;
     let mut index = 0;
     let mut offset = 0usize;
     while index < count {
@@ -35137,6 +35660,7 @@ pub unsafe fn fn_802c6660(this: usize, source: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6d80` at `0x802C6D80` (76 bytes)
+/// - Symbol: `EGG::Frustum::CopyToG3D( nw4r::g3d::Camera ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6d80_FUN_802c6d80.c`
 /// - observed: `lwz r0,0(r3); cmpi cr0,0,r0,0`; on zero the value is copied to
 ///   `r1 + 0x0C` and `0x802C6EF0` is called; otherwise it is copied to
@@ -35158,7 +35682,7 @@ pub unsafe fn fn_802c6660(this: usize, source: u32) {
 /// # Confidence
 /// high - the test and both callee addresses are literal.
 pub unsafe fn fn_802c6d80(this: usize, value: usize) {
-    if platform::read_u32(this) == 0 {
+    if EGGFrustum::at(this).unk_0() == 0 {
         platform::call2(FN_802C6EF0_220A, this as u32, value as u32);
     } else {
         platform::call2(FN_802C6E80_220A, this as u32, value as u32);
@@ -35169,6 +35693,7 @@ pub unsafe fn fn_802c6d80(this: usize, value: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6df0` at `0x802C6DF0` (44 bytes)
+/// - Symbol: `EGG::Frustum::GetGlobalScaleOffset( float*, float*, float*, float* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6df0_FUN_802c6df0.c`
 /// - observed: `lfs r0,-0x47C8(r13)` / `lfs r0,4(r7)` / `lfs r0,-0x47C0(r13)` /
 ///   `lfs r0,4(r3)` paired with four `stfs` - single-precision loads and
@@ -35206,6 +35731,7 @@ pub unsafe fn fn_802c6df0(out_x: usize, out_y: usize, out_z: usize, out_w: usize
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7b70` at `0x802C7B70` (256 bytes)
+/// - Symbol: `EGG::GXUtility::getTexObj( _GXTexObj*, const EGG::ResTIMG& )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7b70_FUN_802c7b70.c`
 /// - observed: `li r0,32; lwz r5,0x1C(r4); cmpi ... ; mr r0,r5` - the offset is
 ///   `desc[0x1C] != 0 ? desc[0x1C] : 0x20`, and `add r4,r4,r0` forms the payload
@@ -35287,6 +35813,7 @@ pub unsafe fn fn_802c7b70(draw: usize, desc: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c83a0` at `0x802C83A0` (48 bytes)
+/// - Symbol: `EGG::LightManager::LightData::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c83a0_FUN_802c83a0.c`
 /// - observed: `mr r31,r3; bl 0x802C9A30; mr r3,r31`, so the callee receives
 ///   the same object in `r3` even though the export shows no argument.
@@ -35372,6 +35899,7 @@ const FN_801C7100_B: usize = 0x801C_7100;
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6020` at `0x802C6020` (8 bytes)
+/// - Symbol: `EGG::IBinary<EGG::Fog>::GetBinaryType( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6020_FUN_802c6020.c`
 /// - `// observed:` two instructions, `addi r3,r13,-0x5B30` then `blr`.
 ///
@@ -35392,6 +35920,7 @@ pub unsafe fn fn_802c6020() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c64f0` at `0x802C64F0` (64 bytes in `functions.tsv`;
+/// - Symbol: `EGG::Fog::__dt( void )`
 ///   the `blr` is at `0x802C652C`, so the instruction extent is 60 bytes and
 ///   the row includes 4 bytes of alignment padding)
 /// - Evidence: `work/ghidra/main-gb/export/802c64f0_FUN_802c64f0.c`
@@ -35434,6 +35963,7 @@ pub unsafe fn fn_802c64f0(ptr: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6ae0` at `0x802C6AE0` (260 bytes)
+/// - Symbol: `EGG::Frustum::ResetOrthographic( float, float, float, float, float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6ae0_FUN_802c6ae0.c`
 /// - `// observed:` the constants are `0.0` (`r2-0x3CBC`), `1.0`
 ///   (`r2-0x3CC8`), `-1.0` (`r2-0x3CB0`) and `0.5` (`r2-0x3CB8`); the
@@ -35498,6 +36028,7 @@ pub unsafe fn fn_802c6ae0(p1: f32, p2: f32, p3: f32, p4: f32, p5: f32, p6: f32, 
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6ce0` at `0x802C6CE0` (76 bytes)
+/// - Symbol: `EGG::Frustum::ConvertToCanvasLU( float, float, float*, float* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6ce0_FUN_802c6ce0.c`
 /// - `// observed:` the scale is the `0.5` at `r2-0x3CB8`; the caller
 ///   `0x802D1A48` loads `f1`/`f2` from floats.
@@ -35536,6 +36067,7 @@ pub unsafe fn fn_802c6ce0(x: f32, y: f32, obj: usize, out_x: usize, out_y: usize
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6d30` at `0x802C6D30` (48 bytes)
+/// - Symbol: `EGG::Frustum::GetScreenSizeToViewSize( float, float ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6d30_FUN_802c6d30.c`
 /// - `// observed:` `fabs`, `fmuls` and `fdivs` are single-precision; the
 ///   caller `0x802C4C80` passes `f1`/`f2` loaded with `lfs`.
@@ -35562,6 +36094,7 @@ pub unsafe fn fn_802c6d30(a: f32, b: f32, obj: usize) -> f32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6e20` at `0x802C6E20` (44 bytes)
+/// - Symbol: `EGG::Frustum::SetProjectionPerspectiveGX_( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6e20_FUN_802c6e20.c`
 /// - `// observed:` the stack block is `r1+8`, 40 bytes, and the epilogue
 ///   releases 48 bytes; the `__savegprlr`-style call is not semantic.
@@ -35590,6 +36123,7 @@ pub unsafe fn fn_802c6e20(src: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6f60` at `0x802C6F60` (144 bytes)
+/// - Symbol: `EGG::Frustum::CalcMtxPerspective_( nw4r::math::MTX44* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6f60_FUN_802c6f60.c`
 /// - `// observed:` the two constants are `0.0` (`r2-0x3CBC`) and `-1.0`
 ///   (`r2-0x3CB0`); the five copied floats come from the helper block at
@@ -35648,6 +36182,7 @@ pub unsafe fn fn_802c6f60(src: u32, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7560` at `0x802C7560` (848 bytes)
+/// - Symbol: `hash_8955FBFF_57E14837`
 /// - Evidence: `work/ghidra/main-gb/export/802c7560_FUN_802c7560.c`
 /// - `// observed:` the export opens with the `__savegprlr_14` helper at
 ///   `0x802DCD44` and closes with `0x802DCD90`; both only save/restore
@@ -35843,6 +36378,7 @@ pub unsafe fn fn_802c7560(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7d30` at `0x802C7D30` (244 bytes)
+/// - Symbol: `hash_3BE39FA6_69C45BE2`
 /// - Evidence: `work/ghidra/main-gb/export/802c7d30_FUN_802c7d30.c`
 /// - `// observed:` the constants are `128.0` (`r2-0x3C78`), `127.0`
 ///   (`r2-0x3C7C`), `0.0` (`r2-0x3C80`) and `255.0` (`r2-0x3C74`); the
@@ -35883,6 +36419,7 @@ pub unsafe fn fn_802c7d30(dst: usize, vector: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c80c0` at `0x802C80C0` (132 bytes)
+/// - Symbol: `EGG::IScnProc::pushBackToScnGroup( nw4r::g3d::ScnGroup* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c80c0_FUN_802c80c0.c`
 /// - `// observed:` the call target is read from `*(u32 *)object + 0x34`;
 ///   the loop counter is masked to 16 bits at every use.
@@ -35908,7 +36445,7 @@ pub unsafe fn fn_802c80c0(table: usize, object: usize) {
         platform::call3(
             method,
             object as u32,
-            platform::read_u32(object + 0xE4),
+            EGGIScnProc::at(object).unk_e4(),
             argument,
         );
         index += 1;
@@ -36166,6 +36703,7 @@ unsafe fn call_f32_u32x4_c(addr: usize, value: f32, a: u32, b: u32, c: u32, d: u
 ///
 /// # Original
 /// - Ghidra: `FUN_802c60d0` at `0x802C60D0` (156 bytes)
+/// - Symbol: `EGG::Fog::CopyToG3D( nw4r::g3d::Fog ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c60d0_FUN_802c60d0.c`
 /// - observed: `lbz r0,0x1c(r3)` / `rlwinm rc r0,r0,0,31,31` selects `0` or
 ///   `lwz r0,0x18(r3)`; `lfs r0,0x8(r3)` / `lfs r1,0xc(r3)` go to
@@ -36193,10 +36731,10 @@ unsafe fn call_f32_u32x4_c(addr: usize, value: f32, a: u32, b: u32, c: u32, d: u
 /// # Confidence
 /// high - every load, store and mask is literal in the disassembly.
 pub unsafe fn fn_802c60d0(this: usize, out: usize) {
-    let visible = if platform::read_u8(this + 0x1C) & 1 == 0 {
+    let visible = if EGGFog::at(this).unk_1c() & 1 == 0 {
         0
     } else {
-        platform::read_u32(this + 0x18)
+        EGGFog::at(this).unk_18()
     };
 
     let mut record = platform::read_u32(out) as usize;
@@ -36206,15 +36744,15 @@ pub unsafe fn fn_802c60d0(this: usize, out: usize) {
 
     record = platform::read_u32(out) as usize;
     if record != 0 {
-        platform::write_f32(record + 0x04, platform::read_f32(this + 0x08));
-        platform::write_f32(record + 0x08, platform::read_f32(this + 0x0C));
+        platform::write_f32(record + 0x04, EGGFog::at(this).unk_8());
+        platform::write_f32(record + 0x08, EGGFog::at(this).unk_c());
     }
 
     record = platform::read_u32(out) as usize;
     if record != 0 {
         // observed: the word is spilled big-endian and read back byte by byte,
         // so +0x14 gets the most significant byte.
-        let colour = platform::read_u32(this + 0x04);
+        let colour = EGGFog::at(this).unk_4();
         platform::write_u8(record + 0x14, (colour >> 24) as u8);
         platform::write_u8(record + 0x15, (colour >> 16) as u8);
         platform::write_u8(record + 0x16, (colour >> 8) as u8);
@@ -36223,7 +36761,7 @@ pub unsafe fn fn_802c60d0(this: usize, out: usize) {
 
     record = platform::read_u32(out) as usize;
     if record != 0 {
-        platform::write_u8(record + 0x18, (platform::read_u8(this + 0x1C) >> 1) & 1);
+        platform::write_u8(record + 0x18, (EGGFog::at(this).unk_1c() >> 1) & 1);
     }
 }
 
@@ -36237,6 +36775,7 @@ pub unsafe fn fn_802c60d0(this: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6550` at `0x802C6550` (128 bytes)
+/// - Symbol: `EGG::FogManager::__ct( unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6550_FUN_802c6550.c`
 /// - observed: `stw 0x80350318` at `+0x00`; `stb r0,0x4(r3)`; `sth r4,0x8(r3)`
 ///   and `sth r4,0xa(r3)`; `rlwinm r5,r4,5,11,26` + `addi r3,r5,16` then
@@ -36262,10 +36801,10 @@ pub unsafe fn fn_802c60d0(this: usize, out: usize) {
 /// 0x10`, which the `rlwinm` mask proves) and the builder arguments are
 /// explicit.
 pub unsafe fn fn_802c6550(this: usize, count: u32) -> usize {
-    platform::write_u32(this, VTABLE_80350318_C as u32);
-    platform::write_u8(this + 0x04, 0);
-    platform::write_u16(this + 0x08, count as u16);
-    platform::write_u16(this + 0x0A, count as u16);
+    EGGFogManager::at(this).set_unk_0(VTABLE_80350318_C as u32);
+    EGGFogManager::at(this).set_unk_4(0);
+    EGGFogManager::at(this).set_unk_8(count as u16);
+    EGGFogManager::at(this).set_unk_a(count as u16);
 
     let block = fn_802b9250((count & 0xFFFF) * 0x20 + 0x10) as usize;
     let array = platform::call5(
@@ -36276,7 +36815,7 @@ pub unsafe fn fn_802c6550(this: usize, count: u32) -> usize {
         0x20,
         count,
     );
-    platform::write_u32(this + 0x0C, array);
+    EGGFogManager::at(this).set_unk_c(array);
     this
 }
 
@@ -36291,6 +36830,7 @@ pub unsafe fn fn_802c6550(this: usize, count: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6a30` at `0x802C6A30` (100 bytes)
+/// - Symbol: `EGG::Frustum::__ct( EGG::Frustum::ProjectionType, const nw4r::math::VEC2&, float, float, EGG::Frustum::CanvasMode )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6a30_FUN_802c6a30.c`
 /// - observed: `lfs r0,r2-0x3CC8` (1.0) stored to `+0x28`, `+0x2C` and
 ///   `+0x30`; `lfs r3,r2-0x3CBC` (0.0) to `+0x20`/`+0x24`; `lfs
@@ -36319,21 +36859,21 @@ pub unsafe fn fn_802c6550(this: usize, count: u32) -> usize {
 /// high - all thirteen stores and the four constant loads are literal; only
 /// the meaning of the constants is inferred.
 pub unsafe fn fn_802c6a30(t0: f64, t1: f64, this: usize, first: u32, source: usize, second: u32) {
-    platform::write_u32(this + 0x38, VTABLE_80350338_C as u32);
-    platform::write_u32(this, first);
-    platform::write_u32(this + 0x04, second);
-    platform::write_u32(this + 0x08, platform::read_u32(source));
-    platform::write_u32(this + 0x0C, platform::read_u32(source + 0x04));
-    platform::write_f32(this + 0x10, platform::read_f32(SDA2_C_45_3CC4));
-    platform::write_f32(this + 0x14, platform::read_f32(SDA2_C_TAN_3CC0));
-    platform::write_f32(this + 0x18, t0 as f32);
-    platform::write_f32(this + 0x1C, t1 as f32);
-    platform::write_f32(this + 0x20, platform::read_f32(SDA2_C_ZERO_3CBC));
-    platform::write_f32(this + 0x24, platform::read_f32(SDA2_C_ZERO_3CBC));
-    platform::write_f32(this + 0x28, platform::read_f32(SDA2_C_ONE_3CC8));
-    platform::write_f32(this + 0x2C, platform::read_f32(SDA2_C_ONE_3CC8));
-    platform::write_f32(this + 0x30, platform::read_f32(SDA2_C_ONE_3CC8));
-    platform::write_u16(this + 0x34, 1);
+    EGGFrustum::at(this).set_unk_38(VTABLE_80350338_C as u32);
+    EGGFrustum::at(this).set_unk_0(first);
+    EGGFrustum::at(this).set_unk_4(second);
+    EGGFrustum::at(this).set_unk_8(f32::from_bits(platform::read_u32(source)));
+    EGGFrustum::at(this).set_unk_c(f32::from_bits(platform::read_u32(source + 0x04)));
+    EGGFrustum::at(this).set_unk_10(platform::read_f32(SDA2_C_45_3CC4));
+    EGGFrustum::at(this).set_unk_14(platform::read_f32(SDA2_C_TAN_3CC0));
+    EGGFrustum::at(this).set_unk_18(t0 as f32);
+    EGGFrustum::at(this).set_unk_1c(t1 as f32);
+    EGGFrustum::at(this).set_unk_20(platform::read_f32(SDA2_C_ZERO_3CBC));
+    EGGFrustum::at(this).set_unk_24(platform::read_f32(SDA2_C_ZERO_3CBC));
+    EGGFrustum::at(this).set_unk_28(platform::read_f32(SDA2_C_ONE_3CC8));
+    EGGFrustum::at(this).set_unk_2c(platform::read_f32(SDA2_C_ONE_3CC8));
+    EGGFrustum::at(this).set_unk_30(platform::read_f32(SDA2_C_ONE_3CC8));
+    EGGFrustum::at(this).set_unk_34(1);
 }
 
 /// Builds the seven-float projection block and submits it.
@@ -36343,6 +36883,7 @@ pub unsafe fn fn_802c6a30(t0: f64, t1: f64, this: usize, first: u32, source: usi
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6e50` at `0x802C6E50` (44 bytes)
+/// - Symbol: `EGG::Frustum::SetProjectionOrthographicGX_( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6e50_FUN_802c6e50.c`
 /// - observed: `addi r4,r1,8` / `bl 0x802c70b0`; `addi r3,r1,8` /
 ///   `bl 0x802d31d0`; frame `0x30`, `blr` at `0x802C6E78`.
@@ -36385,6 +36926,7 @@ pub unsafe fn fn_802c6e50(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c70b0` at `0x802C70B0` (224 bytes)
+/// - Symbol: `EGG::Frustum::GetOrthographicParam_( float* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c70b0_FUN_802c70b0.c`
 /// - observed: `lfs r6,r2-0x3CC8` (1.0), `lfs r3,r2-0x3CB4` (2.0) and
 ///   `lfs r0,r2-0x3CB0` (-1.0); four `fdivs`/`fmuls`/`fadds` pairs exactly as
@@ -36427,8 +36969,8 @@ pub unsafe fn fn_802c70b0(this: usize, out: usize) {
     let local_18 = bounds[3];
 
     let one = platform::read_f32(SDA2_C_ONE_3CC8);
-    let height = platform::read_f32(this + 0x1C);
-    let width = platform::read_f32(this + 0x18);
+    let height = EGGFrustum::at(this).unk_1c();
+    let width = EGGFrustum::at(this).unk_18();
     let two = platform::read_f32(SDA2_C_TWO_3CB4);
     let minus_one = platform::read_f32(SDA2_C_MINUS_ONE_3CB0);
 
@@ -36452,6 +36994,7 @@ pub unsafe fn fn_802c70b0(this: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c78b0` at `0x802C78B0` (64 bytes)
+/// - Symbol: `EGG::GfxEngine::Configuration::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c78b0_FUN_802c78b0.c`
 /// - observed: `cmpi cr0,3,r3,0` / `cmpi cr0,4,r4,0` / `bc 4,1` guard, then
 ///   `bl 0x802b9280` with `r3` still the pointer; `mr r3,r31` on the way out.
@@ -36486,6 +37029,7 @@ pub unsafe fn fn_802c78b0(pointer: usize, count: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7b20` at `0x802C7B20` (12 bytes)
+/// - Symbol: `EGG::GXUtility::getTexMtxID( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7b20_FUN_802c7b20.c`
 /// - observed: `addi r4,r2,-15520` / `lbzx r3,r4,r3` / `blr`, no frame.
 ///
@@ -36516,6 +37060,7 @@ pub unsafe fn fn_802c7b20(index: i32) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7ef0` at `0x802C7EF0` (272 bytes)
+/// - Symbol: `EGG::IScnProc::createScnProc( unsigned short, MEMAllocator* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7ef0_FUN_802c7ef0.c`
 /// - observed: `sth r4,0x4(r3)` then `rlwinm r0,r4,0,16,31` / `mulli r3,r0,12`
 ///   / `bl 0x802b9250` / `stw r3,0x0(r28)`; `addi r3,r1,16` /
@@ -36549,15 +37094,15 @@ pub unsafe fn fn_802c7b20(index: i32) -> u8 {
 /// the slot field meanings (index/owner/mode), which are inferred from the
 /// neighbouring `0x802C8000`/`0x802C8150` bodies.
 pub unsafe fn fn_802c7ef0(this: usize, count: u32, owner: usize) {
-    platform::write_u16(this + 0x04, count as u16);
+    EGGIScnProc::at(this).set_unk_4(count as u16);
 
     let slots = fn_802b9250((count & 0xFFFF) * 0x0C) as usize;
-    platform::write_u32(this, slots as u32);
+    EGGIScnProc::at(this).set_unk_0(slots as u32);
 
     let mut descriptor = crate::platform::GuestLocal::new( [0u8; 80]);
     platform::call1(FN_801C04D0, descriptor.as_mut_ptr() as u32);
 
-    let total = platform::read_u16(this + 0x04) as u32;
+    let total = EGGIScnProc::at(this).unk_4() as u32;
     let mut index = 0u32;
     while index < total {
         let source = if owner == 0 {
@@ -36628,6 +37173,7 @@ pub unsafe fn fn_802c7ef0(this: usize, count: u32, owner: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8840` at `0x802C8840` (640 bytes)
+/// - Symbol: `EGG::LightManager::LoadScnLightInner( nw4r::g3d::ResAnmScn, float, short, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802c8840_FUN_802c8840.c`
 /// - observed: `fmr f31,f1` keeps the first argument in an FPR; `lwz r0,0x0(r4)`
 ///   is the guard; `ori 0x10` writes `+0x1E`; `bl 0x802425e0` is the 0x4C-stride
@@ -36671,16 +37217,16 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
     }
 
     if flags & 2 != 0 {
-        platform::write_u16(this + 0x1E, platform::read_u16(this + 0x1E) | 0x10);
-        platform::write_u32(this + 0x20, platform::read_u32(container));
-        platform::write_u16(this + 0x24, value as u16);
+        EGGLightManager::at(this).set_unk_1e(EGGLightManager::at(this).unk_1e() | 0x10);
+        EGGLightManager::at(this).set_unk_20(platform::read_u32(container));
+        EGGLightManager::at(this).set_unk_24(value as u16);
     }
 
     if flags & 1 == 0 {
         return;
     }
 
-    let record_count = platform::read_u8(this + 0x04) as u32;
+    let record_count = platform::read_u8(this + EGGLightManager::OFFSET_UNK_4) as u32;
     let mut index = 0u32;
     while index < record_count {
         platform::call2(FN_802C97F0_C, this as u32, index);
@@ -36695,7 +37241,7 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
     };
 
     let base = platform::read_u32(container) as usize;
-    let slot_count = platform::read_u8(this + 0x05) as u32;
+    let slot_count = platform::read_u8(this + EGGLightManager::OFFSET_UNK_4 + 0x1) as u32;
     let slot_cap = platform::read_u16(base + 0x3E) as u32;
     let slot_limit = if slot_cap < slot_count {
         slot_cap
@@ -36722,7 +37268,7 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
     let mut offset = 0usize;
     let mut slot = 0u32;
     while slot < slot_limit {
-        let entry = platform::read_u32(this + 0x0C) as usize + offset;
+        let entry = EGGLightManager::at(this).unk_c() as usize + offset;
         platform::write_u8(entry + 0x08, platform::read_u8(entry + 0x08) & 0xFE);
         if selected == 0xFFFF_FFFF || slot == selected {
             let mut local = crate::platform::GuestLocal::new( platform::call2(FN_80242630_C, container as u32, slot));
@@ -36752,7 +37298,7 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
         } else {
             clear_record
         };
-        let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+        let entry = EGGLightManager::at(this).unk_8() as usize + index as usize * 0xA4;
         platform::write_u16(entry + 0x68, platform::read_u16(entry + 0x68) & 0xFFFE);
         clear_offset += 2;
         clear_record += 1;
@@ -36765,7 +37311,7 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
         };
         let mut local = crate::platform::GuestLocal::new( platform::call2(FN_80242680_C, container as u32, index));
         if *local != 0 {
-            let table = platform::read_u32(this + 0x08) as usize;
+            let table = EGGLightManager::at(this).unk_8() as usize;
             let entry = table + index as usize * 0xA4;
             if platform::read_u16(entry + 0x68) & 1 == 0 {
                 let mut previous = 0usize;
@@ -36784,7 +37330,7 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
                     previous as u32,
                     0,
                 );
-                let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+                let entry = EGGLightManager::at(this).unk_8() as usize + index as usize * 0xA4;
                 platform::write_u16(entry + 0xA0, platform::read_u16(entry + 0xA0) | 0x01);
             }
         }
@@ -36800,6 +37346,7 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8ac0` at `0x802C8AC0` (60 bytes)
+/// - Symbol: `EGG::LightManager::CopyToG3D_Ambient( nw4r::g3d::ScnRoot* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c8ac0_FUN_802c8ac0.c`
 /// - observed: `lbz r0,0x5(r3)` is the count; `lwz r6,0xc(r3)` and
 ///   `lwz r5,0x2880(r4)` are re-read every iteration; `lwzx r0,r6,r8` /
@@ -36821,12 +37368,12 @@ pub unsafe fn fn_802c8840(t: f32, this: usize, container: usize, value: u32, fla
 /// # Confidence
 /// high - a single counted copy loop.
 pub unsafe fn fn_802c8ac0(this: usize, target: usize) {
-    let count = platform::read_u8(this + 0x05) as i32;
+    let count = platform::read_u8(this + EGGLightManager::OFFSET_UNK_4 + 0x1) as i32;
     let mut source = 0usize;
     let mut destination = 0usize;
     let mut index = 0i32;
     while index < count {
-        let slot = platform::read_u32(this + 0x0C) as usize + source;
+        let slot = EGGLightManager::at(this).unk_c() as usize + source;
         source += 0x0C;
         let array = platform::read_u32(target + 0x2880) as usize + destination;
         platform::write_u32(array, platform::read_u32(slot));
@@ -36956,6 +37503,7 @@ const G_802C84F0_DEFAULT_RECORD_D: usize = SDA_BASE - 0x5B24;
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6a20` at `0x802C6A20` (16 bytes)
+/// - Symbol: `EGG::IBinary<EGG::Fog>::SetBinaryBlend( const void*, const void*, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6a20_FUN_802c6a20.c`
 /// - observed: `lwz r12,0(r3)` / `lwz r12,0x14(r12)` / `mtspr CTR` /
 ///   `bcctr`; the export records "Could not recover jumptable ... Treating
@@ -36997,6 +37545,7 @@ pub unsafe fn fn_802c6a20(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6dd0` at `0x802C6DD0` (28 bytes)
+/// - Symbol: `EGG::Frustum::SetGlobalScaleOffset( float, float, float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6dd0_FUN_802c6dd0.c`
 /// - observed: `addi r4,r13,-18376` / `addi r3,r13,-18368`, then
 ///   `stfs f1,0(r4)`, `stfs f2,4(r4)`, `stfs f3,-0x47C0(r13)`,
@@ -37035,6 +37584,7 @@ pub unsafe fn fn_802c6dd0(a: f32, b: f32, c: f32, d: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6ef0` at `0x802C6EF0` (104 bytes)
+/// - Symbol: `EGG::Frustum::CopyToG3D_Orthographic_( nw4r::g3d::Camera ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6ef0_FUN_802c6ef0.c`
 /// - observed: frame `0x20`, two callee-saved registers, `bl 0x802C7190` with
 ///   the four out-pointers `r1+0x14`, `r1+0x10`, `r1+0x0C`, `r1+0x08`, then a
@@ -37093,6 +37643,7 @@ pub unsafe fn fn_802c6ef0(owner: usize, holder: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6ff0` at `0x802C6FF0` (188 bytes)
+/// - Symbol: `EGG::Frustum::GetPerspectiveParam_( float* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6ff0_FUN_802c6ff0.c`
 /// - observed: `lfs` of `+8`, `+0xC`, `+0x14`, `+0x18`, `+0x1C`, `+0x20`,
 ///   `+0x24`, `+0x28`, `+0x2C`; `lfs` of `r2 - 0x3CBC` (0.0), `r2 - 0x3CB8`
@@ -37171,6 +37722,7 @@ pub unsafe fn fn_802c6ff0(owner: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7370` at `0x802C7370` (488 bytes)
+/// - Symbol: `EGG::G3DUtility::setUpLightSet( nw4r::g3d::LightSetting&, nw4r::g3d::ResAnmScn, int )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7370_FUN_802c7370.c`
 /// - observed: `stwu r1,-0x40`, `bl 0x802DCD58` (`__savegprlr_20`; the export
 ///   prints its result as a 64-bit value, but the stub only saves `r20..r31`
@@ -37319,6 +37871,7 @@ pub unsafe fn fn_802c7370(table: usize, holder: usize, start: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7a50` at `0x802C7A50` (60 bytes)
+/// - Symbol: `EGG::GlobalDrawState::beginDrawView( unsigned short, const nw4r::math::MTX34&, const EGG::Screen& )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7a50_FUN_802c7a50.c`
 /// - observed: `sth r3,-0x47AC(r13)`, `stw r5,-0x47B0(r13)`, `lis r4,0x8042`
 ///   / `addi r4,r4,18072` (`0x80424698`), `mr r3,r4` (the source argument),
@@ -37361,6 +37914,7 @@ pub unsafe fn fn_802c7a50(mode: u16, source: u32, target: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7a90` at `0x802C7A90` (124 bytes)
+/// - Symbol: `EGG::GlobalDrawState::setDrawSettingGX( bool, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7a90_FUN_802c7a90.c`
 /// - observed: `lwz r0,-0x47A8(r13)` once per bit, with `rlwinm 0,31,31`,
 ///   `rlwinm 31,31,31` and `rlwinm 30,31,31` extracting bits 0, 1 and 2;
@@ -37417,6 +37971,7 @@ pub unsafe fn fn_802c7a90(_unused: u32, finish: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7b30` at `0x802C7B30` (64 bytes)
+/// - Symbol: `EGG::GXUtility::setScaleOffsetPerspective( float*, float, float, float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7b30_FUN_802c7b30.c`
 /// - observed: `lfs f8,r2-0x3C98` (1.0), `lfs` of `+4`, `+8`, `+0xC`, `+0x10`,
 ///   `fdivs f7,f8,f1`, `fdivs f2,f8,f2`, two `fmuls`, `fadds`, and four
@@ -37463,6 +38018,7 @@ pub unsafe fn fn_802c7b30(terms: usize, a: f32, b: f32, c: f32, d: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8450` at `0x802C8450` (160 bytes)
+/// - Symbol: `EGG::LightManager::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c8450_FUN_802c8450.c`
 /// - observed: `stw r4,0(r3)` with `r4 = 0x80350370`; a virtual call through
 ///   the child at `+0x14` (`lwz r12,0(r3)` / `lwz r12,0x18(r12)` / `bcctr`
@@ -37494,20 +38050,20 @@ pub unsafe fn fn_802c7b30(terms: usize, a: f32, b: f32, c: f32, d: f32) {
 /// `flags > 0` test are literal.
 pub unsafe fn fn_802c8450(this: usize, flags: i32) -> usize {
     if this != 0 {
-        let child = platform::read_u32(this + 0x14) as usize;
-        platform::write_u32(this, VTABLE_80350370_D as u32);
+        let child = EGGLightManager::at(this).unk_14() as usize;
+        EGGLightManager::at(this).set_unk_0(VTABLE_80350370_D as u32);
         if child != 0 {
             let table = platform::read_u32(child) as usize;
             let slot = platform::read_u32(table + 0x18) as usize;
             platform::call2(slot, child as u32, 1);
         }
-        fn_802b9290(platform::read_u32(this + 0x10));
+        fn_802b9290(EGGLightManager::at(this).unk_10());
         platform::call2(
             FN_802DCB10_D,
-            platform::read_u32(this + 0x08),
+            EGGLightManager::at(this).unk_8(),
             FN_802C8410_D as u32,
         );
-        fn_802b9290(platform::read_u32(this + 0x0c));
+        fn_802b9290(EGGLightManager::at(this).unk_c());
         if flags > 0 {
             platform::call1(HEAP_DELETE, this as u32);
         }
@@ -37524,6 +38080,7 @@ pub unsafe fn fn_802c8450(this: usize, flags: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c84f0` at `0x802C84F0` (300 bytes)
+/// - Symbol: `EGG::LightManager::Reset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c84f0_FUN_802c84f0.c`
 /// - observed: `lbz 4(r31)` record count with a `0xA4` stride over
 ///   `*(r31+8)`; `bl 0x802C9AF0(record)`; from the second record on,
@@ -37710,6 +38267,7 @@ unsafe fn vcall_u32_slot_E(this: usize, slot_offset: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6540` at `0x802C6540` (16 bytes)
+/// - Symbol: `EGG::IBinary<EGG::Fog>::SetBinary( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6540_FUN_802c6540.c`
 /// - observed: `(**(code **)(*param_1 + 8))();` with the note "Could not
 ///   recover jumptable ... Treating indirect jump as call".
@@ -37739,6 +38297,7 @@ pub unsafe fn fn_802c6540(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c68e0` at `0x802C68E0` (320 bytes)
+/// - Symbol: `EGG::IBinary<EGG::Fog>::GetBinary( void* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c68e0_FUN_802c68e0.c`
 /// - observed: `*param_2 = 0; param_2[1] = 0; *(undefined1 *)(param_2 + 2) = 0;
 ///   *(undefined2 *)((int)param_2 + 9) = 0; *(undefined1 *)((int)param_2 +
@@ -37819,6 +38378,7 @@ pub unsafe fn fn_802c68e0(this: usize, record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6aa0` at `0x802C6AA0` (60 bytes)
+/// - Symbol: `EGG::Frustum::__ct( const EGG::Frustum& )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6aa0_FUN_802c6aa0.c`
 /// - observed: `*(undefined **)(param_1 + 0x38) = &DAT_80350338;
 ///   FUN_802c6bf0(); return param_1;`
@@ -37840,7 +38400,7 @@ pub unsafe fn fn_802c68e0(this: usize, record: usize) {
 /// # Confidence
 /// high - the stored constant, the call and the returned register are literal.
 pub unsafe fn fn_802c6aa0(this: usize) -> usize {
-    platform::write_u32(this + 0x38, DAT_80350338_E as u32);
+    EGGFrustum::at(this).set_unk_38(DAT_80350338_E as u32);
     platform::call0(FN_802C6BF0_E);
     this
 }
@@ -37849,6 +38409,7 @@ pub unsafe fn fn_802c6aa0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6e80` at `0x802C6E80` (108 bytes)
+/// - Symbol: `EGG::Frustum::CopyToG3D_Perspective_( nw4r::g3d::Camera ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6e80_FUN_802c6e80.c`
 /// - observed: `FUN_80253c30((double)*(float *)(param_1 + 0x10),
 ///   (double)(*(float *)(param_1 + 8) / *(float *)(param_1 + 0xc)),
@@ -37886,13 +38447,13 @@ pub unsafe fn fn_802c6aa0(this: usize) -> usize {
 /// both tail addresses are literal. The `f32` shape is proven by the `lfs`
 /// loads in the image, not by the Ghidra prototype.
 pub unsafe fn fn_802c6e80(this: usize, sink: u32) {
-    let ratio = platform::read_f32(this + 0x08) / platform::read_f32(this + 0x0C);
+    let ratio = EGGFrustum::at(this).unk_8() / EGGFrustum::at(this).unk_c();
     call_f32x4_u32_E(
         FN_80253C30_E,
-        platform::read_f32(this + 0x10),
+        EGGFrustum::at(this).unk_10(),
         ratio,
-        platform::read_f32(this + 0x18),
-        platform::read_f32(this + 0x1C),
+        EGGFrustum::at(this).unk_18(),
+        EGGFrustum::at(this).unk_1c(),
         sink,
     );
 
@@ -37909,6 +38470,7 @@ pub unsafe fn fn_802c6e80(this: usize, sink: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8000` at `0x802C8000` (188 bytes)
+/// - Symbol: `EGG::IScnProc::setPriorityScnProc( unsigned short, unsigned char, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c8000_FUN_802c8000.c`
 /// - observed: `param_2 = param_2 * 0xc; iVar1 = *(int *)(*param_1 + param_2 +
 ///   4); if (param_4 == 0) { *(code **)(iVar1 + 0xec) = FUN_802c8150;
@@ -37951,7 +38513,7 @@ pub unsafe fn fn_802c6e80(this: usize, sink: u32) {
 /// are literal; the two bits are described only by their positions.
 pub unsafe fn fn_802c8000(this: usize, index: i32, sink: u32, mode: i32) {
     let offset = (index.wrapping_mul(0xC)) as usize;
-    let base = platform::read_u32(this) as usize;
+    let base = EGGIScnProc::at(this).unk_0() as usize;
     let record = platform::read_u32(base + offset + 0x04) as usize;
 
     platform::write_u32(record + 0xEC, FN_802C8150_E as u32);
@@ -37960,7 +38522,7 @@ pub unsafe fn fn_802c8000(this: usize, index: i32, sink: u32, mode: i32) {
         platform::write_u32(record + 0xE8, (word & 0xFFFF_FFFE) | 2);
         platform::call2(FN_80257670_E, record as u32, sink);
 
-        let base = platform::read_u32(this) as usize;
+        let base = EGGIScnProc::at(this).unk_0() as usize;
         let byte = platform::read_u8(base + offset + 0x0A);
         platform::write_u8(base + offset + 0x0A, byte & 0xFE);
     } else {
@@ -37968,7 +38530,7 @@ pub unsafe fn fn_802c8000(this: usize, index: i32, sink: u32, mode: i32) {
         platform::write_u32(record + 0xE8, (word & 0xFFFF_FFFD) | 1);
         platform::call2(FN_80257640_E, record as u32, sink);
 
-        let base = platform::read_u32(this) as usize;
+        let base = EGGIScnProc::at(this).unk_0() as usize;
         let byte = platform::read_u8(base + offset + 0x0A);
         platform::write_u8(base + offset + 0x0A, byte | 1);
     }
@@ -37978,6 +38540,7 @@ pub unsafe fn fn_802c8000(this: usize, index: i32, sink: u32, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8150` at `0x802C8150` (120 bytes)
+/// - Symbol: `EGG::IScnProc::drawProcFunc( nw4r::g3d::ScnProc*, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c8150_FUN_802c8150.c`
 /// - observed: `FUN_802c7a90(param_2,0); *(ushort *)(unaff_r13 + -0x472e) =
 ///   *(ushort *)(unaff_r13 + -0x472e) & 0xfff0; FUN_802c81d0(param_1,
@@ -38035,6 +38598,7 @@ pub unsafe fn fn_802c8150(object: usize, sink: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c81d0` at `0x802C81D0` (28 bytes)
+/// - Symbol: `EGG::IScnProc::drawProcFuncNoGlobalState( nw4r::g3d::ScnProc*, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802c81d0_FUN_802c81d0.c`
 /// - observed: `iVar1 = **(int **)(param_1 + 0xf0); (**(code **)(*(int *)
 ///   (iVar1 + 8) + 8))(iVar1,*(undefined2 *)(*(int **)(param_1 + 0xf0) + 2));`
@@ -38060,7 +38624,7 @@ pub unsafe fn fn_802c8150(object: usize, sink: u32) {
 /// # Confidence
 /// high - all seven instructions and the `link + 8` load are literal.
 pub unsafe fn fn_802c81d0(this: usize) {
-    let link = platform::read_u32(this + 0xF0) as usize;
+    let link = EGGIScnProc::at(this).unk_f0() as usize;
     let object = platform::read_u32(link) as usize;
     let argument = platform::read_u16(link + 0x08);
     let vtable = platform::read_u32(object + 0x08) as usize;
@@ -38073,6 +38637,7 @@ pub unsafe fn fn_802c81d0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c81f0` at `0x802C81F0` (420 bytes)
+/// - Symbol: `EGG::LightManager::__ct( unsigned long, unsigned long, unsigned char )`
 /// - Evidence: `work/ghidra/main-gb/export/802c81f0_FUN_802c81f0.c`
 /// - observed: `local_18 = CONCAT11(param_2,param_3); *param_1 =
 ///   (int)&DAT_80350370; *(undefined2 *)(param_1 + 1) = local_18;
@@ -38128,16 +38693,16 @@ pub unsafe fn fn_802c81d0(this: usize) {
 /// the roles of the three bytes are described only by the arithmetic they feed.
 pub unsafe fn fn_802c81f0(this: usize, first: u8, second: u8, third: u8) -> usize {
     let pair = ((first as u16) << 8) | second as u16;
-    platform::write_u32(this, DAT_80350370_E as u32);
-    platform::write_u16(this + 0x04, pair);
-    platform::write_u16(this + 0x06, pair);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x14, 0);
-    platform::write_u8(this + 0x1C, third);
-    platform::write_u16(this + 0x1E, 0x40);
-    platform::write_u32(this + 0x20, 0);
-    platform::write_u16(this + 0x24, 0xFFFF);
+    EGGLightManager::at(this).set_unk_0(DAT_80350370_E as u32);
+    EGGLightManager::at(this).set_unk_4(pair);
+    EGGLightManager::at(this).set_unk_6(pair);
+    EGGLightManager::at(this).set_unk_8(0);
+    EGGLightManager::at(this).set_unk_c(0);
+    EGGLightManager::at(this).set_unk_14(0);
+    EGGLightManager::at(this).set_unk_1c(third);
+    EGGLightManager::at(this).set_unk_1e(0x40);
+    EGGLightManager::at(this).set_unk_20(0);
+    EGGLightManager::at(this).set_unk_24(0xFFFF);
 
     let block = platform::call1(FN_802B9210_E, 0x1C) as usize;
     let child = if block != 0 {
@@ -38145,12 +38710,12 @@ pub unsafe fn fn_802c81f0(this: usize, first: u8, second: u8, third: u8) -> usiz
     } else {
         0
     };
-    platform::write_u32(this + 0x14, child);
+    EGGLightManager::at(this).set_unk_14(child);
 
     let lanes = first as u32;
     let limit = if lanes < 8 { lanes } else { 8 };
     let scratch = platform::call1(FN_802B9250_E, (third as u32).wrapping_mul(limit) << 6);
-    platform::write_u32(this + 0x10, scratch);
+    EGGLightManager::at(this).set_unk_10(scratch);
 
     let span = platform::call1(FN_802B9250_E, lanes.wrapping_mul(0xA4).wrapping_add(0x10));
     let table = platform::call5(
@@ -38161,14 +38726,14 @@ pub unsafe fn fn_802c81f0(this: usize, first: u8, second: u8, third: u8) -> usiz
         0xA4,
         lanes,
     );
-    platform::write_u32(this + 0x08, table);
+    EGGLightManager::at(this).set_unk_8(table);
 
     let mirror = platform::call1(FN_802B9250_E, (second as u32).wrapping_mul(0x0C));
-    platform::write_u32(this + 0x0C, mirror);
+    EGGLightManager::at(this).set_unk_c(mirror);
 
     let mut offset = 0usize;
     for index in 0..lanes {
-        let record = platform::read_u32(this + 0x08) as usize + offset;
+        let record = EGGLightManager::at(this).unk_8() as usize + offset;
         platform::write_u16(record + 0x04, index as u16);
         platform::write_u16(record + 0xA0, 0);
         platform::call2(FN_802C97F0_E, this as u32, index);
@@ -38176,7 +38741,7 @@ pub unsafe fn fn_802c81f0(this: usize, first: u8, second: u8, third: u8) -> usiz
     }
 
     for index in 0..(second as u32) {
-        let entry = platform::read_u32(this + 0x0C) as usize + index as usize * 0x0C;
+        let entry = EGGLightManager::at(this).unk_c() as usize + index as usize * 0x0C;
         platform::write_u8(entry + 0x08, 0);
     }
 
@@ -38191,6 +38756,7 @@ pub unsafe fn fn_802c81f0(this: usize, first: u8, second: u8, third: u8) -> usiz
 ///
 /// # Original
 /// - Ghidra: `FUN_802c83d0` at `0x802C83D0` (64 bytes)
+/// - Symbol: `EGG::LightObject::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c83d0_FUN_802c83d0.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;`
@@ -38224,6 +38790,7 @@ pub unsafe fn fn_802c83d0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8b00` at `0x802C8B00` (164 bytes)
+/// - Symbol: `EGG::LightManager::CopyToG3D_World( nw4r::g3d::ScnRoot* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c8b00_FUN_802c8b00.c`
 /// - observed: `uVar6 = FUN_802dcd74(); iVar1 = (int)((ulonglong)uVar6 >>
 ///   0x20); iVar2 = (int)uVar6; if ((*(ushort *)(iVar1 + 0x1e) & 0x10) != 0) {
@@ -38273,13 +38840,13 @@ pub unsafe fn fn_802c83d0(this: usize, deleting: i32) -> usize {
 /// `r3`/`r4`, and Ghidra recovered no prototype at all.
 pub unsafe fn fn_802c8b00(this: usize, owner: usize) {
     let mut block = crate::platform::GuestLocal::new( [0u32; 8]);
-    if platform::read_u16(this + 0x1E) & 0x10 != 0 {
-        block[0] = platform::read_u32(this + 0x20);
+    if EGGLightManager::at(this).unk_1e() & 0x10 != 0 {
+        block[0] = EGGLightManager::at(this).unk_20();
         platform::call3(
             FN_802C7370_E,
             (owner + 0x2878) as u32,
             block.as_mut_ptr() as u32,
-            platform::read_u16(this + 0x24) as i16 as i32 as u32,
+            EGGLightManager::at(this).unk_24() as i16 as i32 as u32,
         );
     }
 
@@ -38287,11 +38854,11 @@ pub unsafe fn fn_802c8b00(this: usize, owner: usize) {
 
     let mut lane_offset = 0usize;
     let mut mirror_offset = 0usize;
-    let lanes = platform::read_u8(this + 0x04);
+    let lanes = platform::read_u8(this + EGGLightManager::OFFSET_UNK_4);
     for _ in 0..lanes {
         platform::call2(
             FN_802CA140_E,
-            platform::read_u32(this + 0x08).wrapping_add(lane_offset as u32),
+            EGGLightManager::at(this).unk_8().wrapping_add(lane_offset as u32),
             platform::read_u32(owner + 0x287C).wrapping_add(mirror_offset as u32),
         );
         lane_offset += 0xA4;
@@ -38503,6 +39070,7 @@ unsafe fn call_ref8_f(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6040` at `0x802C6040` (60 bytes)
+/// - Symbol: `EGG::Fog::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6040_FUN_802c6040.c`
 /// - observed: `lis r4,0x8035; addi r4,r4,0x02F8; stw r4,0(r3); bl 0x802C6080;
 ///   mr r3,r31`.
@@ -38525,7 +39093,7 @@ unsafe fn call_ref8_f(
 /// literal; only the callee's exact field writes are taken from its own
 /// disassembly.
 pub unsafe fn fn_802c6040(this: usize) -> usize {
-    platform::write_u32(this, VTABLE_803502F8_F as u32);
+    EGGFog::at(this).set_unk_0(VTABLE_803502F8_F as u32);
     platform::call1(FN_802C6080_F, this as u32);
     this
 }
@@ -38534,6 +39102,7 @@ pub unsafe fn fn_802c6040(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c65d0` at `0x802C65D0` (108 bytes)
+/// - Symbol: `EGG::FogManager::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c65d0_FUN_802c65d0.c`
 /// - observed: `if (param_1 != 0) { *param_1 = &DAT_80350318;
 ///   FUN_802dcb10(param_1[3],FUN_802c64f0); if (0 < param_2)
@@ -38559,10 +39128,10 @@ pub unsafe fn fn_802c6040(this: usize) -> usize {
 /// are all literal.
 pub unsafe fn fn_802c65d0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_80350318_F as u32);
+        EGGFogManager::at(this).set_unk_0(VTABLE_80350318_F as u32);
         platform::call2(
             FN_802DCB10_F,
-            platform::read_u32(this + 0x0C),
+            EGGFogManager::at(this).unk_c(),
             FN_802C64F0_F as u32,
         );
         if deleting > 0 {
@@ -38576,6 +39145,7 @@ pub unsafe fn fn_802c65d0(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6640` at `0x802C6640` (24 bytes in `functions.tsv`)
+/// - Symbol: `EGG::FogManager::Calc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6640_FUN_802c6640.c`
 /// - observed: `lbz r4,4(r3); rlwinm. r0,r4,0,29,29; beqlr;
 ///   ori r0,r4,4; stb r0,4(r3); blr`.
@@ -38597,17 +39167,18 @@ pub unsafe fn fn_802c65d0(this: usize, deleting: i32) -> usize {
 /// # Confidence
 /// high - the test, the `ori` and the conditional store are literal.
 pub unsafe fn fn_802c6640(this: usize) {
-    let flags = platform::read_u8(this + 0x04);
+    let flags = EGGFogManager::at(this).unk_4();
     if flags & 0x04 != 0 {
         return;
     }
-    platform::write_u8(this + 0x04, flags | 0x04);
+    EGGFogManager::at(this).set_unk_4(flags | 0x04);
 }
 
 /// Copies one 0x36-byte record.
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6bf0` at `0x802C6BF0` (116 bytes)
+/// - Symbol: `EGG::Frustum::CopyFromAnother( const EGG::Frustum& )`
 /// - Evidence: `work/ghidra/main-gb/export/802c6bf0_FUN_802c6bf0.c`
 /// - observed: `*param_1 = *param_2; param_1[1] = param_2[1];` then
 ///   `param_1[2..0xC] = param_2[2..0xC]` and finally
@@ -38648,6 +39219,7 @@ pub unsafe fn fn_802c6bf0(dst: usize, src: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c6d60` at `0x802C6D60` (20 bytes)
+/// - Symbol: `EGG::Frustum::SetProjectionGX( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c6d60_FUN_802c6d60.c`
 /// - observed: `if (*param_1 == 0) { FUN_802c6e50(); return; } FUN_802c6e20();`
 /// - the raw words are `lwz r0,0(r3); cmpwi r0,0; bne 0x802C6D70;
@@ -38672,7 +39244,7 @@ pub unsafe fn fn_802c6bf0(dst: usize, src: usize) {
 /// high for the test and both targets; medium for the forwarded argument,
 /// which the export loses because the branches are tail calls.
 pub unsafe fn fn_802c6d60(this: usize) {
-    if platform::read_u32(this) == 0 {
+    if EGGFrustum::at(this).unk_0() == 0 {
         platform::call1(FN_802C6E50_F, this as u32);
     } else {
         platform::call1(FN_802C6E20_F, this as u32);
@@ -38683,6 +39255,7 @@ pub unsafe fn fn_802c6d60(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7190` at `0x802C7190` (356 bytes)
+/// - Symbol: `EGG::Frustum::GetOrthographicParam_( float*, float*, float*, float* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c7190_FUN_802c7190.c`
 /// - observed mode 0 (`*(this + 4) == 0`): four stores
 ///   `scale_b * (c1 * *(this+0xC) + top)`, `scale_b * (c2 * *(this+0xC) +
@@ -38728,29 +39301,29 @@ pub unsafe fn fn_802c7190(
 ) {
     let offset_x = platform::read_f32(SDA_47C0_F);
     let offset_y = platform::read_f32(SDA_47BC_F);
-    let left = platform::read_f32(this + 0x20) + offset_x;
-    let top = platform::read_f32(this + 0x24) + offset_y;
-    let mode = platform::read_i32(this + 0x04);
+    let left = EGGFrustum::at(this).unk_20() + offset_x;
+    let top = EGGFrustum::at(this).unk_24() + offset_y;
+    let mode = (EGGFrustum::at(this).unk_4()) as i32;
     if mode == 0 {
         let coefficient_a = platform::read_f32(SDA2_3CB8_F);
         let coefficient_b = platform::read_f32(SDA2_3CA8_F);
-        let scale_b = platform::read_f32(this + 0x2C) * platform::read_f32(SDA_47C4_F);
-        let scale_a = platform::read_f32(this + 0x28) * platform::read_f32(SDA_47C8_F);
+        let scale_b = EGGFrustum::at(this).unk_2c() * platform::read_f32(SDA_47C4_F);
+        let scale_a = EGGFrustum::at(this).unk_28() * platform::read_f32(SDA_47C8_F);
         platform::write_f32(
             out_a,
-            scale_b * (coefficient_a * platform::read_f32(this + 0x0C) + top),
+            scale_b * (coefficient_a * EGGFrustum::at(this).unk_c() + top),
         );
         platform::write_f32(
             out_b,
-            scale_b * (coefficient_b * platform::read_f32(this + 0x0C) + top),
+            scale_b * (coefficient_b * EGGFrustum::at(this).unk_c() + top),
         );
         platform::write_f32(
             out_c,
-            scale_a * (coefficient_b * platform::read_f32(this + 0x08) + left),
+            scale_a * (coefficient_b * EGGFrustum::at(this).unk_8() + left),
         );
         platform::write_f32(
             out_d,
-            scale_a * (coefficient_a * platform::read_f32(this + 0x08) + left),
+            scale_a * (coefficient_a * EGGFrustum::at(this).unk_8() + left),
         );
     } else if mode == 1 {
         let neutral = platform::read_f32(SDA2_3CC8_F);
@@ -38758,19 +39331,19 @@ pub unsafe fn fn_802c7190(
         let edge = platform::read_f32(SDA2_3CB0_F);
         let scale_in = platform::read_f32(SDA_47C4_F);
         let scale_out = platform::read_f32(SDA_47C8_F);
-        let size_x = platform::read_f32(this + 0x08);
-        let size_y = platform::read_f32(this + 0x0C);
+        let size_x = EGGFrustum::at(this).unk_8();
+        let size_y = EGGFrustum::at(this).unk_c();
         let span_y = -(scale_in - neutral) * coefficient * size_y;
         let span_x = -(scale_out - neutral) * coefficient * size_x;
         platform::write_f32(out_a, span_y + -scale_in * top);
         platform::write_f32(
             out_b,
-            span_y + -scale_in * (top + edge * size_y * platform::read_f32(this + 0x2C)),
+            span_y + -scale_in * (top + edge * size_y * EGGFrustum::at(this).unk_2c()),
         );
         platform::write_f32(out_c, span_x + scale_out * left);
         platform::write_f32(
             out_d,
-            span_x + scale_out * (left + size_x * platform::read_f32(this + 0x28)),
+            span_x + scale_out * (left + size_x * EGGFrustum::at(this).unk_28()),
         );
     }
 }
@@ -38779,6 +39352,7 @@ pub unsafe fn fn_802c7190(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c78f0` at `0x802C78F0` (340 bytes)
+/// - Symbol: `EGG::GfxEngine::Configuration::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c78f0_FUN_802c78f0.c`
 /// - observed: the vtable lands at `+0x1C`; `+0x00 = 0x280`, `+0x02 = 0x210`,
 ///   `+0x04 = 0`, `+0x08 = 0`, `+0x0C = 0x20`, `+0x0E = 0x100`, `+0x10 = 0`,
@@ -38809,45 +39383,39 @@ pub unsafe fn fn_802c7190(
 /// high - all stores, the three indirect calls and the final `subf` are
 /// literal; `// inferred:` the record is an EGG screen/window descriptor.
 pub unsafe fn fn_802c78f0(this: usize) -> usize {
-    platform::write_u32(this + 0x1C, VTABLE_80350350_F as u32);
-    platform::write_u16(this, 0x0280);
-    platform::write_u16(this + 0x02, 0x0210);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u16(this + 0x0C, 0x0020);
-    platform::write_u16(this + 0x0E, 0x0100);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u16(this + 0x14, 0x0260);
-    platform::write_u16(this + 0x16, 0x0340);
-    platform::write_u8(this + 0x18, 0);
+    EGGGfxEngineConfiguration::at(this).set_unk_1c(VTABLE_80350350_F as u32);
+    EGGGfxEngineConfiguration::at(this).set_unk_0(0x0280);
+    EGGGfxEngineConfiguration::at(this).set_unk_2(0x0210);
+    EGGGfxEngineConfiguration::at(this).set_unk_4(0);
+    EGGGfxEngineConfiguration::at(this).set_unk_8(0);
+    EGGGfxEngineConfiguration::at(this).set_unk_c(0x0020);
+    EGGGfxEngineConfiguration::at(this).set_unk_e(0x0100);
+    EGGGfxEngineConfiguration::at(this).set_unk_10(0);
+    EGGGfxEngineConfiguration::at(this).set_unk_14(0x0260);
+    EGGGfxEngineConfiguration::at(this).set_unk_16(0x0340);
+    EGGGfxEngineConfiguration::at(this).set_unk_18(0);
 
     let manager = platform::read_u32(SDA_802B_WRAPPER_MANAGER);
     if invoke_slot_f(manager, 0x08) != 0 {
         let source = invoke_slot_f(manager, 0x08);
-        platform::write_u16(
-            this,
-            platform::read_u16(platform::read_u32(source as usize) as usize + 0x04),
-        );
+        EGGGfxEngineConfiguration::at(this).set_unk_0(platform::read_u16(platform::read_u32(source as usize) as usize + 0x04));
         let source = invoke_slot_f(manager, 0x08);
-        platform::write_u16(
-            this + 0x02,
-            platform::read_u16(platform::read_u32(source as usize) as usize + 0x06),
-        );
+        EGGGfxEngineConfiguration::at(this).set_unk_2(platform::read_u16(platform::read_u32(source as usize) as usize + 0x06));
     }
     if invoke_slot_f(manager, 0x10) != 0 {
         let source = invoke_slot_f(manager, 0x10);
-        platform::write_u32(this + 0x04, platform::read_u32(source as usize + 0x14));
+        EGGGfxEngineConfiguration::at(this).set_unk_4(platform::read_u32(source as usize + 0x14));
     }
 
     let size = platform::call5(
         FN_801C6BA0_A,
-        platform::read_u16(this) as u32,
-        platform::read_u16(this + 0x02) as u32,
+        EGGGfxEngineConfiguration::at(this).unk_0() as u32,
+        EGGGfxEngineConfiguration::at(this).unk_2() as u32,
         6,
         0,
         0,
     );
-    platform::write_u32(this + 0x10, size.wrapping_mul(3));
+    EGGGfxEngineConfiguration::at(this).set_unk_10(size.wrapping_mul(3));
     this
 }
 
@@ -38855,6 +39423,7 @@ pub unsafe fn fn_802c78f0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7c70` at `0x802C7C70` (184 bytes)
+/// - Symbol: `EGG::GXUtility::getTexObj( _GXTexObj*, nw4r::g3d::ResTex, _GXTexWrapMode, _GXTexWrapMode, _GXTexFilter, _GXTexFilter )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7c70_FUN_802c7c70.c`
 /// - observed: `FUN_8023eb30(descriptor, &word, &half_a, &half_b, &word2,
 ///   &float_a, &float_b, &byte)`; on a non-zero result
@@ -38941,6 +39510,7 @@ pub unsafe fn fn_802c7c70(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c7e30` at `0x802C7E30` (184 bytes)
+/// - Symbol: `EGG::IScnProc::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c7e30_FUN_802c7e30.c`
 /// - observed: with `this = r3` and `deleting = r4`, the vtable lands in the
 ///   `+0x08` base slot; when `*(this + 0x00)` is non-zero the body walks
@@ -38973,9 +39543,9 @@ pub unsafe fn fn_802c7c70(
 /// three callees are literal.
 pub unsafe fn fn_802c7e30(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this + 0x08, VTABLE_80350360_F as u32);
-        if platform::read_u32(this) != 0 {
-            let count = platform::read_u16(this + 0x04) as u32;
+        EGGIScnProc::at(this).set_unk_8(VTABLE_80350360_F as u32);
+        if EGGIScnProc::at(this).unk_0() != 0 {
+            let count = EGGIScnProc::at(this).unk_4() as u32;
             let mut index = 0u32;
             while index < count {
                 let entry = this + index as usize * 0x0C;
@@ -38983,8 +39553,8 @@ pub unsafe fn fn_802c7e30(this: usize, deleting: i32) -> usize {
                 platform::write_u32(entry + 0x04, 0);
                 index += 1;
             }
-            platform::call1(FN_802B9290, platform::read_u32(this));
-            platform::write_u32(this, 0);
+            platform::call1(FN_802B9290, EGGIScnProc::at(this).unk_0());
+            EGGIScnProc::at(this).set_unk_0(0);
         }
         if deleting > 0 {
             platform::call1(HEAP_DELETE, this as u32);
@@ -38997,6 +39567,7 @@ pub unsafe fn fn_802c7e30(this: usize, deleting: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8410` at `0x802C8410` (64 bytes)
+/// - Symbol: `EGG::LightManager::LightData::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c8410_FUN_802c8410.c`
 /// - observed: `if ((param_1 != 0) && (0 < param_2)) { FUN_802b9280(); }
 ///   return param_1;` with `mr r31,r3` and the delete on `r31`.
@@ -39294,6 +39865,7 @@ unsafe fn emit_gx_quad_a(base: f32, half: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9840` at `0x802C9840` (420 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightObject>::GetBinary( void* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c9840_FUN_802c9840.c`
 /// - observed: `stw r6,0x0(r4)` .. `stw r6,0xc(r4)` clear `+0x00..+0x0F`,
 ///   `bl 0x802C9A20` -> `stb r3,0x8(r30)`, `lwz r12,0x0(r28)` /
@@ -39348,6 +39920,7 @@ pub unsafe fn fn_802c9840(this: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9c00` at `0x802C9C00` (60 bytes)
+/// - Symbol: `EGG::LightObject::Calc( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c9c00_FUN_802c9c00.c`
 /// - observed: `lfs f2,0x20(r3)` / `lfs f1,0x24` / `lfs f0,0x28` /
 ///   `lbz r6,0x2c` .. `lbz r0,0x2f`, then the mirrored `stfs` at `+0x6C`,
@@ -39368,13 +39941,13 @@ pub unsafe fn fn_802c9840(this: usize, out: usize) {
 /// # Confidence
 /// high - a pure ten-field copy, byte for byte.
 pub unsafe fn fn_802c9c00(this: usize) {
-    platform::write_f32(this + 0x6C, platform::read_f32(this + 0x20));
-    platform::write_f32(this + 0x70, platform::read_f32(this + 0x24));
-    platform::write_f32(this + 0x74, platform::read_f32(this + 0x28));
-    platform::write_u8(this + 0x78, platform::read_u8(this + 0x2C));
-    platform::write_u8(this + 0x79, platform::read_u8(this + 0x2D));
-    platform::write_u8(this + 0x7A, platform::read_u8(this + 0x2E));
-    platform::write_u8(this + 0x7B, platform::read_u8(this + 0x2F));
+    EGGLightObject::at(this).set_unk_6c(EGGLightObject::at(this).unk_20());
+    EGGLightObject::at(this).set_unk_70(EGGLightObject::at(this).unk_24());
+    EGGLightObject::at(this).set_unk_74(EGGLightObject::at(this).unk_28());
+    platform::write_u8(this + EGGLightObject::OFFSET_UNK_78, platform::read_u8(this + EGGLightObject::OFFSET_UNK_2C));
+    platform::write_u8(this + EGGLightObject::OFFSET_UNK_78 + 0x1, platform::read_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x1));
+    platform::write_u8(this + EGGLightObject::OFFSET_UNK_78 + 0x2, platform::read_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x2));
+    platform::write_u8(this + EGGLightObject::OFFSET_UNK_78 + 0x3, platform::read_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x3));
 }
 
 /// Fills a three-float position triple and scales a four-byte tint from
@@ -39382,6 +39955,7 @@ pub unsafe fn fn_802c9c00(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9e30` at `0x802C9E30` (260 bytes)
+/// - Symbol: `EGG::LightObject::CalcFinalDirColor( const EGG::LightTexture&, nw4r::math::VEC3*, _GXColor* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c9e30_FUN_802c9e30.c`
 /// - observed: `lfs f2,0x94(r3)` / `0x98` / `0x9c` -> `stfs` at `r5+0x0`,
 ///   `+0x4`, `+0x8`; `lhz r0,0x4(r3)`; `rlwinm r0,r0,2,0,29`;
@@ -39411,19 +39985,19 @@ pub unsafe fn fn_802c9c00(this: usize) {
 /// `param_2 + 0x44`, which the export exposes only as a `f32` array indexed by
 /// the `u16` at `this + 0x04`.
 pub unsafe fn fn_802c9e30(this: usize, param_2: usize, position: usize, tint: usize) {
-    platform::write_f32(position + 0x08, platform::read_f32(this + 0x9C));
-    platform::write_f32(position, platform::read_f32(this + 0x94));
-    platform::write_f32(position + 0x04, platform::read_f32(this + 0x98));
+    platform::write_f32(position + 0x08, EGGLightObject::at(this).unk_9c());
+    platform::write_f32(position, EGGLightObject::at(this).unk_94());
+    platform::write_f32(position + 0x04, EGGLightObject::at(this).unk_98());
 
-    let index = platform::read_u16(this + 0x04) as usize;
+    let index = EGGLightObject::at(this).unk_4() as usize;
     let table = platform::read_u32(param_2 + 0x44) as usize;
     let scale = platform::read_f32(table + index * 4);
 
     let source = [
-        platform::read_u8(this + 0x78),
-        platform::read_u8(this + 0x79),
-        platform::read_u8(this + 0x7A),
-        platform::read_u8(this + 0x7B),
+        platform::read_u8(this + EGGLightObject::OFFSET_UNK_78),
+        platform::read_u8(this + EGGLightObject::OFFSET_UNK_78 + 0x1),
+        platform::read_u8(this + EGGLightObject::OFFSET_UNK_78 + 0x2),
+        platform::read_u8(this + EGGLightObject::OFFSET_UNK_78 + 0x3),
     ];
     for (offset, byte) in source.iter().enumerate() {
         platform::write_u8(tint + offset, *byte);
@@ -39443,6 +40017,7 @@ pub unsafe fn fn_802c9e30(this: usize, param_2: usize, position: usize, tint: us
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca8a0` at `0x802CA8A0` (52 bytes)
+/// - Symbol: `EGG::LightObject::SetPosAt( const nw4r::math::VEC3&, const nw4r::math::VEC3& )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca8a0_FUN_802ca8a0.c`
 /// - observed: `lfs f5,0x0(r4)` / `f4,0x4(r4)` / `f3,0x8(r4)`,
 ///   `lfs f2,0x0(r5)` / `f1,0x4(r5)` / `f0,0x8(r5)`, then `stfs` of `f5`/`f4`/
@@ -39470,12 +40045,12 @@ pub unsafe fn fn_802ca8a0(this: usize, first: usize, second: usize) {
     let b = platform::read_f32(second + 0x04);
     let c = platform::read_f32(second + 0x08);
 
-    platform::write_f32(this + 0x14, platform::read_f32(first));
-    platform::write_f32(this + 0x18, platform::read_f32(first + 0x04));
-    platform::write_f32(this + 0x1C, platform::read_f32(first + 0x08));
-    platform::write_f32(this + 0x08, a);
-    platform::write_f32(this + 0x0C, b);
-    platform::write_f32(this + 0x10, c);
+    EGGLightObject::at(this).set_unk_14(platform::read_f32(first));
+    EGGLightObject::at(this).set_unk_18(platform::read_f32(first + 0x04));
+    EGGLightObject::at(this).set_unk_1c(platform::read_f32(first + 0x08));
+    EGGLightObject::at(this).set_unk_8(a);
+    EGGLightObject::at(this).set_unk_c(b);
+    EGGLightObject::at(this).set_unk_10(c);
 
     // observed: the tail branch leaves `this` in r3.
     let _ = platform::call1(FN_802CA780_A, this as u32);
@@ -39485,6 +40060,7 @@ pub unsafe fn fn_802ca8a0(this: usize, first: usize, second: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cb400` at `0x802CB400` (8 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightTexture>::GetVersion( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cb400_FUN_802cb400.c`
 /// - observed: `li r3,2` / `blr` at `0x802CB404`, so `8` bytes is the whole
 ///   body.
@@ -39508,6 +40084,7 @@ pub unsafe fn fn_802cb400() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cb410` at `0x802CB410` (156 bytes)
+/// - Symbol: `@unnamed@eggLightTexture_cpp@::setMaterialCommon( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cb410_FUN_802cb410.c`
 /// - observed: `li r3,1` / `bl 0x801C6AC0`; `li r3,2` / `bl 0x801C5860`;
 ///   two seven-register `bl 0x801C6AF0` ladders (`4,0,1,1,0,1,2` and
@@ -39544,6 +40121,7 @@ pub unsafe fn fn_802cb410() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cc050` at `0x802CC050` (1060 bytes)
+/// - Symbol: `EGG::LightTexture::draw( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802cc050_FUN_802cc050.c`
 /// - observed, in order:
 ///   `sth 0,0x78(r3)`; `stb 1,0x74(r3)`; `lhz r0,-0x4794(r13)` /
@@ -39579,8 +40157,8 @@ pub unsafe fn fn_802cb410() {
 /// divisor and of the two scales is `// unknown:`. The `ldexpf`/GQR ladder in
 /// the export is a `psq_st`/`psq_l` misreading and is not reproduced.
 pub unsafe fn fn_802cc050(this: usize, count: u32) {
-    platform::write_u16(this + 0x78, 0);
-    platform::write_u8(this + 0x74, 1);
+    EGGLightTexture::at(this).set_unk_78(0);
+    EGGLightTexture::at(this).set_unk_74(1);
 
     // observed: `divw` of the argument by the zero-extended `u16` divisor, and
     // `mullw` products truncated back to the `+0x7A`/`+0x7C` halfwords.
@@ -39590,13 +40168,13 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
         .checked_div(divisor as i32)
         .unwrap_or(if (count as i32) < 0 { -1 } else { 0 }) as u32;
     let cell = quotient & 0xFFFF;
-    platform::write_u16(this + 0x7C, cell as u16);
+    EGGLightTexture::at(this).set_unk_7c(cell as u16);
 
     let columns = platform::read_u16(SDA_4798_A) as u32;
     let rows = platform::read_u16(SDA_4796_A) as u32;
     let remainder = count.wrapping_sub(cell.wrapping_mul(divisor));
-    platform::write_u16(this + 0x7A, columns.wrapping_mul(remainder) as u16);
-    platform::write_u16(this + 0x7C, cell.wrapping_mul(rows) as u16);
+    EGGLightTexture::at(this).set_unk_7a(columns.wrapping_mul(remainder) as u16);
+    EGGLightTexture::at(this).set_unk_7c(cell.wrapping_mul(rows) as u16);
 
     // observed: twelve floats at r1+0x18, `1.0` on the diagonal of a 3x4
     // matrix and `0.0` everywhere else.
@@ -39613,9 +40191,9 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
     // diagonal, then the two translation columns.
     block[0] *= platform::read_u16(SDA_4798_A) as f32;
     block[5] *= platform::read_u16(SDA_4796_A) as f32;
-    block[3] = platform::read_u16(this + 0x7A) as f32;
+    block[3] = EGGLightTexture::at(this).unk_7a() as f32;
     let vertical = platform::read_u16(SDA_479E_A) as u32;
-    let shift = platform::read_u16(this + 0x7C) as u32 + rows;
+    let shift = EGGLightTexture::at(this).unk_7c() as u32 + rows;
     block[7] = vertical.wrapping_sub(shift) as i32 as f32;
 
     let _ = platform::call1(FN_801C9A60, 0);
@@ -39624,16 +40202,16 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
     // observed: the `+0x36` bit-0 branch selects between the default tint and
     // the three scaled bytes of the `+0x30` sub-object's `+0x0C` table.
     let mut colour = crate::platform::GuestLocal::new( [0u8; 4]);
-    if platform::read_u8(this + 0x36) & 1 == 0 {
+    if EGGLightTexture::at(this).unk_36() & 1 == 0 {
         for (offset, byte) in colour.iter_mut().enumerate() {
             *byte = platform::read_u8(SDA2_BYTES_3E40_D + offset);
         }
     } else {
-        let owner = platform::read_u32(this + 0x30) as usize;
+        let owner = EGGLightTexture::at(this).unk_30() as usize;
         let inner = platform::read_u32(owner + 0x0C) as usize;
         let table = platform::read_u32(inner + 0x0C) as usize;
-        let entry = table + platform::read_u8(this + 0x35) as usize * 12;
-        let factor = platform::read_f32(this + 0x50);
+        let entry = table + EGGLightTexture::at(this).unk_35() as usize * 12;
+        let factor = EGGLightTexture::at(this).unk_50();
         for offset in 0..3 {
             let byte = platform::read_u8(entry + offset);
             let widened = to_f32_unsigned_a(byte as u32, SDA2_F64_3BF8_A);
@@ -39649,24 +40227,24 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
     let _ = platform::call3(FN_801C5570, 0x80, 0, 4);
     emit_gx_quad_a(origin, half);
 
-    let mode = platform::read_u8(this + 0x37);
+    let mode = EGGLightTexture::at(this).unk_37();
     if mode == 0 || mode == 2 {
         let _ = platform::call2(FN_802C0B60_A, platform::read_u32(SDA_4790_A), 0);
         platform::call0(FN_802CB5F0_A);
-        platform::write_u8(this + 0x75, 3);
-        platform::write_u8(this + 0x76, 1);
+        EGGLightTexture::at(this).set_unk_75(3);
+        EGGLightTexture::at(this).set_unk_76(1);
     } else if mode == 1 {
         platform::call0(FN_802CB7B0_A);
-        platform::write_u8(this + 0x75, 2);
-        platform::write_u8(this + 0x76, 0);
+        EGGLightTexture::at(this).set_unk_75(2);
+        EGGLightTexture::at(this).set_unk_76(0);
     }
 
     // observed: drain the `+0x30` sub-object table while the index is inside
     // the `+0x14` count and the `+0x18` slot is non-null.
     let mut index = 0u32;
-    while (index as i32) < (platform::read_u16(platform::read_u32(this + 0x30) as usize + 0x14) as i32)
+    while (index as i32) < (platform::read_u16(EGGLightTexture::at(this).unk_30() as usize + 0x14) as i32)
     {
-        let owner = platform::read_u32(this + 0x30) as usize;
+        let owner = EGGLightTexture::at(this).unk_30() as usize;
         let array = platform::read_u32(owner + 0x18) as usize;
         let entry = platform::read_u32(array + (index & 0xFFFF) as usize * 4);
         if entry == 0 {
@@ -39679,8 +40257,8 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
 
     // observed: the remainder of the grid row, padded with the full `0xFF`
     // colour; `divw`/`mullw`/`subf` give the cursor modulo the layer count.
-    let layers = platform::read_u8(this + 0x75) as u32;
-    let filled = platform::read_u16(this + 0x78) as u32;
+    let layers = EGGLightTexture::at(this).unk_75() as u32;
+    let filled = EGGLightTexture::at(this).unk_78() as u32;
     // `divw` by a zero `+0x75` gives 0 (the dividend is never negative).
     let mut rest = filled.wrapping_sub(filled.checked_div(layers).unwrap_or(0).wrapping_mul(layers)) as i32;
     if rest > 0 {
@@ -39698,7 +40276,7 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
             rest += 1;
         }
         // observed: `lfs f31,-0x3BEC(r2)` for mode 2, else `-0x3C20(r2)`.
-        let base = if platform::read_u8(this + 0x37) == 2 {
+        let base = if EGGLightTexture::at(this).unk_37() == 2 {
             platform::read_f32(SDA2_3BEC_B)
         } else {
             platform::read_f32(SDA2_F32_3C20_A)
@@ -39707,7 +40285,7 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
         emit_gx_quad_a(base, half);
     }
 
-    platform::write_u8(this + 0x74, 2);
+    EGGLightTexture::at(this).set_unk_74(2);
 }
 
 /// Programs the second GX pass: two state selectors, the texture-coordinate
@@ -39715,6 +40293,7 @@ pub unsafe fn fn_802cc050(this: usize, count: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cc480` at `0x802CC480` (240 bytes)
+/// - Symbol: `EGG::LightTexture::beginDebugDraw( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cc480_FUN_802cc480.c`
 /// - observed: `li r3,1` / `bl 0x802C1F80`; `li r3,1` / `bl 0x802C2060`;
 ///   `bl 0x802C20E0`; `li r3,0` / `li r4,14` / `bl 0x802C2250`;
@@ -39759,6 +40338,7 @@ pub unsafe fn fn_802cc480() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cce10` at `0x802CCE10` (428 bytes)
+/// - Symbol: `EGG::LightTextureManager::__ct( const EGG::LightManager* )`
 /// - Evidence: `work/ghidra/main-gb/export/802cce10_FUN_802cce10.c`
 /// - observed: `lis r7,0x8035` / `addi r7,r7,0x3F8` / `stw r7,0x0(r3)`;
 ///   `stb 0x78,0x4`; `sth 0,0x6`; `stw 0,0x8`; `stw r4,0xC`; `stw 0,0x10`;
@@ -39787,18 +40367,18 @@ pub unsafe fn fn_802cc480() {
 /// high - the layout, both allocations and both flag stores are explicit; the
 /// meaning of the `0x4730` bit is `// inferred:` "wide/3-layer mode".
 pub unsafe fn fn_802cce10(this: usize, owner: u32) -> usize {
-    platform::write_u32(this, DAT_803503F8_A as u32);
-    platform::write_u8(this + 0x04, 0x78);
-    platform::write_u16(this + 0x06, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, owner);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u16(this + 0x14, 0x80);
-    platform::write_u8(this + 0x16, 1);
-    platform::write_u32(this + 0x18, 0);
+    EGGLightTextureManager::at(this).set_unk_0(DAT_803503F8_A as u32);
+    EGGLightTextureManager::at(this).set_unk_4(0x78);
+    EGGLightTextureManager::at(this).set_unk_6(0);
+    EGGLightTextureManager::at(this).set_unk_8(0);
+    EGGLightTextureManager::at(this).set_unk_c(owner);
+    EGGLightTextureManager::at(this).set_unk_10(0);
+    EGGLightTextureManager::at(this).set_unk_14(0x80);
+    EGGLightTextureManager::at(this).set_unk_16(1);
+    EGGLightTextureManager::at(this).set_unk_18(0);
 
     let block = platform::call1(FN_802B9250_A, 0x200);
-    platform::write_u32(this + 0x08, block);
+    EGGLightTextureManager::at(this).set_unk_8(block);
     for slot in 0..8usize {
         let base = block as usize + slot * 0x40;
         for word in 0..16usize {
@@ -39806,19 +40386,19 @@ pub unsafe fn fn_802cce10(this: usize, owner: u32) -> usize {
         }
     }
 
-    let count = platform::read_u16(this + 0x14) as u32;
+    let count = EGGLightTextureManager::at(this).unk_14() as u32;
     let entries = platform::call1(FN_802B9250_A, count << 2);
-    platform::write_u32(this + 0x18, entries);
+    EGGLightTextureManager::at(this).set_unk_18(entries);
     let mut index = 0u32;
-    while (index as i32) < (platform::read_u16(this + 0x14) as i32) {
+    while (index as i32) < (EGGLightTextureManager::at(this).unk_14() as i32) {
         platform::write_u32(entries as usize + index as usize * 4, 0);
         index += 1;
     }
 
     if platform::read_u16(SDA_4730_A) & 0x40 != 0 {
-        platform::write_u8(this + 0x16, 3);
-        let flag = (platform::read_u8(this + 0x04) | 0x80) & 0xBF;
-        platform::write_u8(this + 0x04, flag);
+        EGGLightTextureManager::at(this).set_unk_16(3);
+        let flag = (EGGLightTextureManager::at(this).unk_4() | 0x80) & 0xBF;
+        EGGLightTextureManager::at(this).set_unk_4(flag);
     }
 
     this
@@ -39829,6 +40409,7 @@ pub unsafe fn fn_802cce10(this: usize, owner: u32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd350` at `0x802CD350` (144 bytes)
+/// - Symbol: `EGG::LightTextureManager::setBinaryToTexture( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802cd350_FUN_802cd350.c`
 /// - observed: `addi r11,r1,0x20` / `bl 0x802DCD70` (`__savegprlr_26`),
 ///   `lhz r30,0x6(r3)`, `mr r26,r3`, `mr r28,r4`, `li r27,0`, `li r31,0`;
@@ -39858,12 +40439,12 @@ pub unsafe fn fn_802cce10(this: usize, owner: u32) -> usize {
 /// explicit; only the key semantics of `0x802E1AB4` are `// inferred:` from the
 /// `+0x14` / `+0x54` offsets.
 pub unsafe fn fn_802cd350(this: usize, record: usize) -> u32 {
-    let count = platform::read_u16(this + 0x06) as u32;
+    let count = EGGLightTextureManager::at(this).unk_6() as u32;
     let mut index = 0u32;
     let mut offset = 0u32;
 
     while (index as i32) < (count as i32) {
-        let array = platform::read_u32(this + 0x08) as usize;
+        let array = EGGLightTextureManager::at(this).unk_8() as usize;
         let candidate = platform::read_u32(array + offset as usize);
         let probe = platform::call2(
             FN_802E1AB4_A,
@@ -40054,6 +40635,7 @@ const FN_802CDA80_B: usize = 0x802C_DA80;
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca4c0` at `0x802CA4C0` (156 bytes)
+/// - Symbol: `EGG::LightObject::ImportAnmG3D( const nw4r::g3d::LightAnmResult& )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca4c0_FUN_802ca4c0.c`
 /// - observed: `uVar7 = *(ushort *)(param_1 + 0x68) & 0xf07e;` then the
 ///   twelve stores, then the three `if` arms that OR `0x200`, `0x400` and
@@ -40081,32 +40663,32 @@ const FN_802CDA80_B: usize = 0x802C_DA80;
 /// high - every offset, mask, addend and float source is literal; only the
 /// role of the floats is inferred.
 pub unsafe fn fn_802ca4c0(this: usize, config: usize) {
-    let mut flags = platform::read_u16(this + 0x68) & 0xF07E;
-    platform::write_u16(this + 0x68, flags);
-    platform::write_f32(this + 0x40, platform::read_f32(SDA2_3C44_B));
-    platform::write_f32(this + 0x44, platform::read_f32(SDA2_3C40_B));
-    platform::write_f32(this + 0x48, platform::read_f32(SDA2_3C40_B));
-    platform::write_u8(this + 0x3E, 0);
-    platform::write_u8(this + 0x3F, 0);
-    platform::write_f32(this + 0x64, platform::read_f32(SDA2_3C3C_B));
-    platform::write_f32(this + 0x58, platform::read_f32(SDA2_3C48_B));
-    platform::write_f32(this + 0x4C, platform::read_f32(SDA2_3C48_B));
-    platform::write_f32(this + 0x60, platform::read_f32(SDA2_3C50_B));
-    platform::write_f32(this + 0x54, platform::read_f32(SDA2_3C50_B));
-    platform::write_f32(this + 0x5C, platform::read_f32(SDA2_3C50_B));
-    platform::write_f32(this + 0x50, platform::read_f32(SDA2_3C50_B));
+    let mut flags = EGGLightObject::at(this).unk_68() & 0xF07E;
+    EGGLightObject::at(this).set_unk_68(flags);
+    EGGLightObject::at(this).set_unk_40(platform::read_f32(SDA2_3C44_B));
+    EGGLightObject::at(this).set_unk_44(platform::read_f32(SDA2_3C40_B));
+    EGGLightObject::at(this).set_unk_48(platform::read_f32(SDA2_3C40_B));
+    EGGLightObject::at(this).set_unk_3e(0);
+    EGGLightObject::at(this).set_unk_3f(0);
+    EGGLightObject::at(this).set_unk_64(platform::read_f32(SDA2_3C3C_B));
+    EGGLightObject::at(this).set_unk_58(platform::read_f32(SDA2_3C48_B));
+    EGGLightObject::at(this).set_unk_4c(platform::read_f32(SDA2_3C48_B));
+    EGGLightObject::at(this).set_unk_60(platform::read_f32(SDA2_3C50_B));
+    EGGLightObject::at(this).set_unk_54(platform::read_f32(SDA2_3C50_B));
+    EGGLightObject::at(this).set_unk_5c(platform::read_f32(SDA2_3C50_B));
+    EGGLightObject::at(this).set_unk_50(platform::read_f32(SDA2_3C50_B));
     if platform::read_u32(config + 0x04) & 0x10 != 0 {
         flags |= 0x0200;
-        platform::write_u16(this + 0x68, flags);
+        EGGLightObject::at(this).set_unk_68(flags);
     }
     if platform::read_u32(config + 0x04) & 0x20 != 0 {
-        flags = platform::read_u16(this + 0x68) | 0x0400;
-        platform::write_u16(this + 0x68, flags);
+        flags = EGGLightObject::at(this).unk_68() | 0x0400;
+        EGGLightObject::at(this).set_unk_68(flags);
     }
     if platform::read_u32(config + 0x04) & 0x04 == 0 {
         return;
     }
-    platform::write_u16(this + 0x68, platform::read_u16(this + 0x68) | 0x0001);
+    EGGLightObject::at(this).set_unk_68(EGGLightObject::at(this).unk_68() | 0x0001);
 }
 
 /// Returns the four-byte small-data table at `r13 - 0x5B14`.
@@ -40117,6 +40699,7 @@ pub unsafe fn fn_802ca4c0(this: usize, config: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cb3f0` at `0x802CB3F0` (8 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightTexture>::GetBinaryType( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cb3f0_FUN_802cb3f0.c`
 /// - observed: `return unaff_r13 + -0x5b14;`
 /// - verified: `386da4ec addi r3,r13,-0x5B14` then `4e800020 bclr`; the tsv
@@ -40152,6 +40735,7 @@ pub unsafe fn fn_802cb3f0() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cb5f0` at `0x802CB5F0` (436 bytes)
+/// - Symbol: `@unnamed@eggLightTexture_cpp@::setMaterialNormalSphere( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cb5f0_FUN_802cb5f0.c`
 /// - observed: the fixed setter ladder, the `do { ... } while (iVar1 < 3)`
 ///   loop with `uVar5 = 0; if (iVar1 == 0) uVar5 = 0xf;`, then
@@ -40233,6 +40817,7 @@ pub unsafe fn fn_802cb5f0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cc000` at `0x802CC000` (76 bytes)
+/// - Symbol: `EGG::LightTexture::getRequiredPosAndSize( unsigned short*, unsigned short*, unsigned short*, unsigned short*, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802cc000_FUN_802cc000.c`
 /// - observed: the five `sth` stores and the `divw`/`mullw`/`subf` ladder.
 /// - verified: `0x802CC000..0x802CC044`, `4e800020 bclr` at `0x802CC048`
@@ -40321,6 +40906,7 @@ pub unsafe fn fn_802cc000(
 ///
 /// # Original
 /// - Ghidra: `FUN_802cc730` at `0x802CC730` (704 bytes)
+/// - Symbol: `EGG::LightTexture::addLight( const EGG::LightObject& )`
 /// - Evidence: `work/ghidra/main-gb/export/802cc730_FUN_802cc730.c`
 /// - observed: the guard chain, the `divw`/`mullw`/`subf` column computation,
 ///   the `0x801C8DC0` call when `uVar6 == uVar5`, the `0x804246C8` material
@@ -40370,12 +40956,12 @@ pub unsafe fn fn_802cc730(this: usize, entry: usize) {
     if flags & 0x0020 == 0 {
         return;
     }
-    let style_table = platform::read_u32(this + 0x48) as usize;
+    let style_table = EGGLightTexture::at(this).unk_48() as usize;
     let style = platform::read_u16(entry + 0x04) as usize;
     if platform::read_u8(style_table + style) & 1 == 0 {
         return;
     }
-    if platform::read_u16(this + 0x78) >= 2 && platform::read_u8(this + 0x37) == 1 {
+    if EGGLightTexture::at(this).unk_78() >= 2 && EGGLightTexture::at(this).unk_37() == 1 {
         return;
     }
 
@@ -40389,17 +40975,17 @@ pub unsafe fn fn_802cc730(this: usize, entry: usize) {
         (cell_word.as_mut_ptr() as *mut u32) as u32,
     );
 
-    let columns = platform::read_u8(this + 0x75) as u32;
-    let cursor = platform::read_u16(this + 0x78) as u32;
+    let columns = EGGLightTexture::at(this).unk_75() as u32;
+    let cursor = EGGLightTexture::at(this).unk_78() as u32;
     // `divw` by a zero `+0x75` leaves the cursor as the remainder (no trap).
     let column = cursor.checked_rem(columns).unwrap_or(cursor);
     if cursor == columns {
         platform::call4(FN_801C8DC0_E, 1, 1, 1, 0);
     }
 
-    let material_table = platform::read_u32(this + 0x4C) as usize;
+    let material_table = EGGLightTexture::at(this).unk_4c() as usize;
     let material = platform::read_u8(material_table + style) as usize;
-    let material_base = platform::read_u8(this + 0x76) as u32;
+    let material_base = EGGLightTexture::at(this).unk_76() as u32;
     platform::in_frame(0x802C_0B60, || fn_802c0b60(
         platform::read_u32(DAT_804246C8_B + material * 4) as usize,
         material_base.wrapping_add(column),
@@ -40429,7 +41015,7 @@ pub unsafe fn fn_802cc730(this: usize, entry: usize) {
         (packed_arg.as_mut_ptr() as *mut u32) as u32,
     );
 
-    let mode = platform::read_u8(this + 0x37);
+    let mode = EGGLightTexture::at(this).unk_37();
     if mode == 0 || mode == 2 {
         let blend = platform::read_f32(SDA2_3BE0_B);
         let pad = platform::read_f32(SDA2_3C20_B);
@@ -40471,10 +41057,7 @@ pub unsafe fn fn_802cc730(this: usize, entry: usize) {
         platform::write_f32(GX_FIFO_D, half);
     }
 
-    platform::write_u16(
-        this + 0x78,
-        platform::read_u16(this + 0x78).wrapping_add(1),
-    );
+    EGGLightTexture::at(this).set_unk_78(EGGLightTexture::at(this).unk_78().wrapping_add(1));
 }
 
 /// Allocates and installs one 0x80-byte slot object in a sparse slot table.
@@ -40501,6 +41084,7 @@ pub unsafe fn fn_802cc730(this: usize, entry: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd050` at `0x802CD050` (272 bytes)
+/// - Symbol: `EGG::LightTextureManager::createTexture( const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/802cd050_FUN_802cd050.c`
 /// - observed: `uVar8 = FUN_802dcd74(); iVar1 = (int)((ulonglong)uVar8 >>
 ///   0x20);` with every record field read from `iVar1` and `(int)uVar8`
@@ -40597,6 +41181,7 @@ pub unsafe fn fn_802cd050(record: usize, owner: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd1f0` at `0x802CD1F0` (220 bytes)
+/// - Symbol: `EGG::LightTextureManager::replaceModelTexture( int, EGG::ModelEx* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802cd1f0_FUN_802cd1f0.c`
 /// - observed: `uVar6 = FUN_802dcd74(); iVar1 = (int)((ulonglong)uVar6 >>
 ///   0x20); iVar4 = (int)uVar6 * 4;` with `iVar1` read at `+0x08`/`+0x16`.
@@ -40687,6 +41272,7 @@ pub unsafe fn fn_802cd1f0(record: usize, index: u32, object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd3e0` at `0x802CD3E0` (144 bytes)
+/// - Symbol: `EGG::LightTextureManager::correctLightObject( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cd3e0_FUN_802cd3e0.c`
 /// - observed: the `while (true)` scan with `*(byte *)(*(int *)(param_1 + 0xc)
 ///   + 4)` as bound, the `mulli`-shaped `* 0xa4` stride, the two flag tests,
@@ -40714,13 +41300,13 @@ pub unsafe fn fn_802cd1f0(record: usize, index: u32, object: usize) -> u32 {
 /// high - the bounds, the stride, both flag bits and the null fill are
 /// literal.
 pub unsafe fn fn_802cd3e0(this: usize) {
-    let capacity = platform::read_u16(this + 0x14) as u32;
+    let capacity = EGGLightTextureManager::at(this).unk_14() as u32;
     let mut found = 0u32;
     let mut slot = 0u32;
     let mut index = 0u32;
 
     loop {
-        let descriptor = platform::read_u32(this + 0x0C) as usize;
+        let descriptor = EGGLightTextureManager::at(this).unk_c() as usize;
         if platform::read_u8(descriptor + 0x04) as u32 <= index {
             break;
         }
@@ -40730,11 +41316,11 @@ pub unsafe fn fn_802cd3e0(this: usize) {
         if flags & 0x0001 != 0 && flags & 0x0020 != 0 {
             found += 1;
             platform::write_u32(
-                platform::read_u32(this + 0x18) as usize + slot as usize,
+                EGGLightTextureManager::at(this).unk_18() as usize + slot as usize,
                 entry as u32,
             );
             slot += 4;
-            if platform::read_u16(this + 0x14) as u32 <= found {
+            if EGGLightTextureManager::at(this).unk_14() as u32 <= found {
                 break;
             }
         }
@@ -40744,7 +41330,7 @@ pub unsafe fn fn_802cd3e0(this: usize) {
     let mut offset = found << 2;
     let mut filled = found;
     while filled < capacity {
-        platform::write_u32(platform::read_u32(this + 0x18) as usize + offset as usize, 0);
+        platform::write_u32(EGGLightTextureManager::at(this).unk_18() as usize + offset as usize, 0);
         offset += 4;
         filled += 1;
     }
@@ -40754,6 +41340,7 @@ pub unsafe fn fn_802cd3e0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd470` at `0x802CD470` (52 bytes)
+/// - Symbol: `EGG::LightTextureManager::frameReset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cd470_FUN_802cd470.c`
 /// - observed: `FUN_802cd3e0(); *(undefined4 *)(param_1 + 0x10) = 0;`
 /// - verified: `0x802CD470..0x802CD49C`, `4e800020 bclr` at `0x802CD4A0`
@@ -40775,7 +41362,7 @@ pub unsafe fn fn_802cd3e0(this: usize) {
 /// high - one call and one store.
 pub unsafe fn fn_802cd470(this: usize) {
     fn_802cd3e0(this);
-    platform::write_u32(this + 0x10, 0);
+    EGGLightTextureManager::at(this).set_unk_10(0);
 }
 
 /// Resets one 0x50-byte draw descriptor and lets the object seed it.
@@ -40808,6 +41395,7 @@ pub unsafe fn fn_802cd470(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cdb70` at `0x802CDB70` (392 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightTexture>::GetBinary( void* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802cdb70_FUN_802cdb70.c`
 /// - observed: `uVar4 = FUN_802cb400(); *(undefined1 *)(param_2 + 2) = uVar4;`
 ///   followed by the object's virtual `+0x10`, the four-byte copy from
@@ -41146,6 +41734,7 @@ unsafe fn vcall_inner3_C221(object: usize, selector: u32, flags: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c97f0` at `0x802C97F0` (28 bytes)
+/// - Symbol: `EGG::LightManager::BecomeInvalidLight( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802c97f0_FUN_802c97f0.c`
 /// - observed: `mulli r0,r4,164`; `lwz r3,0x8(r3)`; `add r3,r3,r0`;
 ///   `lhz r0,0xa0(r3)`; `rlwinm r0,r0,0,16,30` (clear bit 0); `sth r0,0xa0(r3)`;
@@ -41167,7 +41756,7 @@ unsafe fn vcall_inner3_C221(object: usize, selector: u32, flags: u32) {
 /// # Confidence
 /// high - the stride, the offset and the mask are literal.
 pub unsafe fn fn_802c97f0(this: usize, index: u32) {
-    let record = platform::read_u32(this + 0x08) as usize + (index as usize).wrapping_mul(0xA4);
+    let record = EGGLightManager::at(this).unk_8() as usize + (index as usize).wrapping_mul(0xA4);
     let flags = platform::read_u16(record + 0xA0);
     platform::write_u16(record + 0xA0, flags & 0xFFFE);
 }
@@ -41184,6 +41773,7 @@ pub unsafe fn fn_802c97f0(this: usize, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9a20` at `0x802C9A20` (8 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightObject>::GetVersion( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c9a20_FUN_802c9a20.c`
 /// - observed: the whole body is `li r3,2` / `blr`, so 4 + 4 = 8 bytes.
 ///
@@ -41221,6 +41811,7 @@ pub unsafe fn fn_802c9a20() -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9af0` at `0x802C9AF0` (272 bytes)
+/// - Symbol: `EGG::LightObject::Reset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c9af0_FUN_802c9af0.c`
 /// - observed: `lis r5,0x8030` / `addi r4,r5,-0x2E30` + `lfs f4,-0x2E30(r5)` =
 ///   the three words at `0x802FD1D0`; `lfs f1,-0x3C58(r2)` (`-10000.0`),
@@ -41316,6 +41907,7 @@ pub unsafe fn fn_802c9af0(record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca3e0` at `0x802CA3E0` (216 bytes)
+/// - Symbol: `EGG::LightObject::CopyFromG3D( const nw4r::g3d::ResAnmLight&, float, EGG::LightObject*, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca3e0_FUN_802ca3e0.c`
 /// - observed: `li r0,-1` / `stw r0,0x28(r1)` / `stw r0,0x40(r1)`;
 ///   `mr r3,r4` / `addi r4,r1,8` / `bl 0x80241EB0`; `cmpi r31,0` then
@@ -41360,7 +41952,7 @@ pub unsafe fn fn_802ca3e0(t: f32, this: usize, source: usize, previous: usize, m
     let flags = platform::read_u32(base as usize + 0x04);
     if mode == 0 || flags & 4 != 0 {
         if flags & 4 == 0 {
-            platform::write_u16(this + 0x68, platform::read_u16(this + 0x68) & 0xFFFE);
+            EGGLightObject::at(this).set_unk_68(EGGLightObject::at(this).unk_68() & 0xFFFE);
             if previous != 0 {
                 platform::write_u16(
                     previous + 0x68,
@@ -41372,7 +41964,7 @@ pub unsafe fn fn_802ca3e0(t: f32, this: usize, source: usize, previous: usize, m
             if previous != 0 {
                 let copied = platform::call2(FN_802CA6D0_C221, previous as u32, base);
                 if copied != 0 {
-                    platform::write_u16(previous + 0x06, platform::read_u16(this + 0x04));
+                    platform::write_u16(previous + 0x06, EGGLightObject::at(this).unk_4());
                     platform::write_u16(
                         previous + 0x68,
                         platform::read_u16(previous + 0x68) | 0x0002,
@@ -41400,6 +41992,7 @@ pub unsafe fn fn_802ca3e0(t: f32, this: usize, source: usize, previous: usize, m
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca6d0` at `0x802CA6D0` (168 bytes)
+/// - Symbol: `EGG::LightObject::ImportAnmG3D_Spec( const nw4r::g3d::LightAnmResult& )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca6d0_FUN_802ca6d0.c`
 /// - observed: `lwz r0,0x4(r4)` / `rlwinm rc r0,r0,0,28,28`; `bl 0x802CA4C0`
 ///   with `r3`/`r4` still the two arguments; `li r0,1` / `stb r0,0x3d(r30)`;
@@ -41462,6 +42055,7 @@ pub unsafe fn fn_802ca6d0(record: usize, scratch: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cbe20` at `0x802CBE20` (80 bytes)
+/// - Symbol: `EGG::LightTexture::configure( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cbe20_FUN_802cbe20.c`
 /// - observed: `bl 0x802C0240` with `r3` still the argument (the export drops
 ///   it); `li r4,0` / `bl 0x802C1270`; `li r3,0` / `stb r3,0xa(r31)` /
@@ -41487,9 +42081,9 @@ pub unsafe fn fn_802ca6d0(record: usize, scratch: usize) -> u32 {
 pub unsafe fn fn_802cbe20(this: usize) {
     platform::in_frame(0x802C_0240, || fn_802c0240(this));
     fn_802c11e0(this, 0);
-    platform::write_u8(this + 0x0A, 0);
-    platform::write_u8(this + 0x0B, 0);
-    platform::write_u8(this + 0x18, platform::read_u8(this + 0x18) & 0xEF);
+    EGGLightTexture::at(this).set_unk_a(0);
+    EGGLightTexture::at(this).set_unk_b(0);
+    EGGLightTexture::at(this).set_unk_18(EGGLightTexture::at(this).unk_18() & 0xEF);
 }
 
 // ---------------------------------------------------------------------------
@@ -41520,6 +42114,7 @@ pub unsafe fn fn_802cbe20(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cbe70` at `0x802CBE70` (388 bytes)
+/// - Symbol: `EGG::LightTexture::initDrawSetting( unsigned short, unsigned short, unsigned short, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/802cbe70_FUN_802cbe70.c`
 /// - observed: `lis r0,0x4330` twice on `r1+0x48`/`r1+0x50` with the argument
 ///   words at `r1+0x4C`/`r1+0x54`, `lfd f0,...` and `fsubs` against the
@@ -41635,6 +42230,7 @@ pub unsafe fn fn_802cbe70(x: u32, y: u32, width: i32, height: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cc570` at `0x802CC570` (444 bytes)
+/// - Symbol: `EGG::LightTexture::debugDraw( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802cc570_FUN_802cc570.c`
 /// - observed: `li r3,0` / `bl 0x802D2FE0` and the closing
 ///   `bl 0x802D2FE0` with the saved `r29`; `sth r31,0x78(r30)` with
@@ -41670,7 +42266,7 @@ pub unsafe fn fn_802cbe70(x: u32, y: u32, width: i32, height: i32) {
 /// literal; the tile/texcoord reading is inferred.
 pub unsafe fn fn_802cc570(this: usize, index: u32) {
     let saved_depth = platform::call1(FN_802D2FE0_A, 0);
-    platform::write_u16(this + 0x78, 0);
+    EGGLightTexture::at(this).set_unk_78(0);
 
     let across = platform::read_u16(G_TILE_ACROSS_4794_C221) as i32;
     // `divw` by zero leaves -1 for a negative dividend, 0 otherwise; the
@@ -41678,18 +42274,12 @@ pub unsafe fn fn_802cc570(this: usize, index: u32) {
     let row = (index as i32)
         .checked_div(across)
         .unwrap_or(if (index as i32) < 0 { -1 } else { 0 });
-    platform::write_u16(this + 0x7C, row as u16);
+    EGGLightTexture::at(this).set_unk_7c(row as u16);
     let row = row & 0xFFFF;
     let column = (index as i32).wrapping_sub(row.wrapping_mul(across));
-    platform::write_u16(
-        this + 0x7A,
-        (platform::read_u16(G_TILE_ROW_STEP_4798_C221) as i32)
-            .wrapping_mul(column) as u16,
-    );
-    platform::write_u16(
-        this + 0x7C,
-        row.wrapping_mul(platform::read_u16(G_TILE_COL_STEP_4796_C221) as i32) as u16,
-    );
+    EGGLightTexture::at(this).set_unk_7a((platform::read_u16(G_TILE_ROW_STEP_4798_C221) as i32)
+            .wrapping_mul(column) as u16);
+    EGGLightTexture::at(this).set_unk_7c(row.wrapping_mul(platform::read_u16(G_TILE_COL_STEP_4796_C221) as i32) as u16);
 
     platform::in_frame(0x802C_0B60, || fn_802c0b60(this, 0));
 
@@ -41711,10 +42301,10 @@ pub unsafe fn fn_802cc570(this: usize, index: u32) {
     // fill, i.e. two of the three 0x10-byte sub-quads are re-origined.
     platform::write_f32(
         base as usize + 0x0C,
-        platform::read_u16(this + 0x7A) as f32,
+        EGGLightTexture::at(this).unk_7a() as f32,
     );
     let span = platform::read_u16(G_TILE_SPAN_Y_479E_C221) as i32;
-    let used = platform::read_u16(this + 0x7C) as i32
+    let used = EGGLightTexture::at(this).unk_7c() as i32
         + platform::read_u16(G_TILE_COL_STEP_4796_C221) as i32;
     platform::write_f32(base as usize + 0x1C, span.wrapping_sub(used) as f32);
 
@@ -41757,6 +42347,7 @@ pub unsafe fn fn_802cc570(this: usize, index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd9f0` at `0x802CD9F0` (144 bytes)
+/// - Symbol: `EGG::LightTextureManager::GetBinaryInner( EGG::IBinary<EGG::LightTextureManager>::Bin* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802cd9f0_FUN_802cd9f0.c`
 /// - observed: `bl 0x802DCD70` is `__savegprlr_26` (`stw r26..r31`), so `r3`
 ///   and `r4` are live-in arguments and not a `u64` return;
@@ -41837,6 +42428,7 @@ pub unsafe fn fn_802cd9f0(owner: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce010` at `0x802CE010` (656 bytes)
+/// - Symbol: `EGG::ModelEx::drawShapeDirectly( unsigned long, bool, bool, nw4r::math::MTX34* )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce010_FUN_802ce010.c`
 /// - observed: `bl 0x802DCD74` is `__savegprlr_27`, so `r3..r7` are the five
 ///   live-in arguments; `cmpi r5,0` / `cmpi r6,0` guard the body;
@@ -42183,6 +42775,7 @@ unsafe fn type_probe_d(object: usize, descriptor: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8c30` at `0x802C8C30` (212 bytes)
+/// - Symbol: `EGG::LightManager::AnmScnRes_GetAmbLightColor( EGG::LightManager::AmbientObject*, nw4r::g3d::ResAnmAmbLight, float ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c8c30_FUN_802c8c30.c`
 /// - observed: frame `0x20`, `mr r31,r4` / `mr r30,r5`; `lwz r0,0x0(r5)` then
 ///   `cmpi cr0,0,r0,0`; the non-zero arm runs `mr r3,r30` / `addi r4,r1,8` /
@@ -42267,6 +42860,7 @@ pub unsafe fn fn_802c8c30(owner: usize, slot: usize, holder: *mut u32, time: f32
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9a10` at `0x802C9A10` (8 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightObject>::GetBinaryType( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c9a10_FUN_802c9a10.c`
 /// - observed: `addi r3,r13,-23328` (= `r13 - 0x5B20`) then `blr`.
 ///
@@ -42301,6 +42895,7 @@ pub unsafe fn fn_802c9a10() -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca860` at `0x802CA860` (28 bytes)
+/// - Symbol: `EGG::LightObject::SetPos( const nw4r::math::VEC3& )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca860_FUN_802ca860.c`
 /// - observed: `lfs f2,0(r4)` / `lfs f1,4(r4)` / `lfs f0,8(r4)`, then
 ///   `stfs` to `0x14`, `0x18`, `0x1C` of `r3`, then `b 0x802CA780` (a tail
@@ -42331,9 +42926,9 @@ pub unsafe fn fn_802c9a10() -> usize {
 /// the derived block at `+0x20` is documented as a "difference of the two
 /// vectors".
 pub unsafe fn fn_802ca860(this: usize, source: usize) {
-    platform::write_f32(this + 0x14, platform::read_f32(source));
-    platform::write_f32(this + 0x18, platform::read_f32(source + 0x04));
-    platform::write_f32(this + 0x1C, platform::read_f32(source + 0x08));
+    EGGLightObject::at(this).set_unk_14(platform::read_f32(source));
+    EGGLightObject::at(this).set_unk_18(platform::read_f32(source + 0x04));
+    EGGLightObject::at(this).set_unk_1c(platform::read_f32(source + 0x08));
     platform::call1(FN_802CA780_D, this as u32);
 }
 
@@ -42345,6 +42940,7 @@ pub unsafe fn fn_802ca860(this: usize, source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cb4b0` at `0x802CB4B0` (316 bytes)
+/// - Symbol: `@unnamed@eggLightTexture_cpp@::setMaterialAmbient( const _GXColor& )`
 /// - Evidence: `work/ghidra/main-gb/export/802cb4b0_FUN_802cb4b0.c`
 /// - observed: sixteen literal `bl` calls with `li`-loaded arguments, in the
 ///   order `0x801C4A20(0)`, `0x801C47D0(0,1,4,0x3C,0,0x7D)`,
@@ -42412,6 +43008,7 @@ pub unsafe fn fn_802cb4b0(source: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cb7b0` at `0x802CB7B0` (384 bytes)
+/// - Symbol: `@unnamed@eggLightTexture_cpp@::setMaterialCrossOver( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cb7b0_FUN_802cb7b0.c`
 /// - observed: `0x801C4A20(2)`, two `0x801C47D0` calls (`0x3C`/`0x1E`), then
 ///   `0x801C8110(0)`, `0x801C88F0(2)`, `0x801C8640(0,0,1,2,3)`, and a
@@ -42492,6 +43089,7 @@ pub unsafe fn fn_802cb7b0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cb930` at `0x802CB930` (600 bytes)
+/// - Symbol: `EGG::LightTexture::initialize( unsigned short, EGG::Heap* )`
 /// - Evidence: `work/ghidra/main-gb/export/802cb930_FUN_802cb930.c`
 /// - observed: `addi r11,r1,0x30` then `bl 0x802DCD68` - the CodeWarrior
 ///   "save r24..r31" fragment, which writes nothing else, so the `r3`/`r4`
@@ -42653,6 +43251,7 @@ pub unsafe fn fn_802cb930(value: u32, heap: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cc9f0` at `0x802CC9F0` (180 bytes)
+/// - Symbol: `EGG::LightTexture::capture( const _GXColor&, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802cc9f0_FUN_802cc9f0.c`
 /// - observed: `lbz r0,0x74(r3)` / `cmpli cr0,0,r0,2` / `bne` to the epilogue;
 ///   the enable arm ORs `3` into `+0x18` and copies four bytes from `r4` to
@@ -42691,7 +43290,7 @@ pub unsafe fn fn_802cb930(value: u32, heap: usize) {
 /// arguments are literal. `// inferred:` the `+0x74 == 2` test is read as a
 /// "colour pending" state; the export proves the compare and the clear only.
 pub unsafe fn fn_802cc9f0(this: usize, colour: usize, enabled: u32) {
-    if platform::read_u8(this + 0x74) != 2 {
+    if EGGLightTexture::at(this).unk_74() != 2 {
         return;
     }
 
@@ -42700,19 +43299,19 @@ pub unsafe fn fn_802cc9f0(this: usize, colour: usize, enabled: u32) {
         let c1 = platform::read_u8(colour + 0x01);
         let c2 = platform::read_u8(colour + 0x02);
         let c3 = platform::read_u8(colour + 0x03);
-        platform::write_u8(this + 0x18, platform::read_u8(this + 0x18) | 0x03);
-        platform::write_u8(this + 0x19, c0);
-        platform::write_u8(this + 0x1A, c1);
-        platform::write_u8(this + 0x1B, c2);
-        platform::write_u8(this + 0x1C, c3);
+        EGGLightTexture::at(this).set_unk_18(EGGLightTexture::at(this).unk_18() | 0x03);
+        EGGLightTexture::at(this).set_unk_19(c0);
+        EGGLightTexture::at(this).set_unk_1a(c1);
+        EGGLightTexture::at(this).set_unk_1b(c2);
+        EGGLightTexture::at(this).set_unk_1c(c3);
     } else {
-        platform::write_u8(this + 0x18, platform::read_u8(this + 0x18) & 0xFD);
+        EGGLightTexture::at(this).set_unk_18(EGGLightTexture::at(this).unk_18() & 0xFD);
     }
 
     let x = platform::read_u16(SDA_802CC9F0_X_D)
-        .wrapping_add(platform::read_u16(this + 0x7A));
+        .wrapping_add(EGGLightTexture::at(this).unk_7a());
     let y = platform::read_u16(SDA_802CC9F0_Y_D)
-        .wrapping_add(platform::read_u16(this + 0x7C));
+        .wrapping_add(EGGLightTexture::at(this).unk_7c());
 
     platform::call5(
         FN_802C02C0_A,
@@ -42723,7 +43322,7 @@ pub unsafe fn fn_802cc9f0(this: usize, colour: usize, enabled: u32) {
         0xFFFF_FFFF,
     );
 
-    platform::write_u8(this + 0x74, 0);
+    EGGLightTexture::at(this).set_unk_74(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -42735,6 +43334,7 @@ pub unsafe fn fn_802cc9f0(this: usize, colour: usize, enabled: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cdd00` at `0x802CDD00` (456 bytes)
+/// - Symbol: `EGG::ModelEx::__ct( nw4r::g3d::ScnObj* )`
 /// - Evidence: `work/ghidra/main-gb/export/802cdd00_FUN_802cdd00.c`
 /// - observed: each probe stores a descriptor address in a stack word
 ///   (`0x80308FA8`, `0x80308FF0`, `0x80308FD8`, `0x80309000`), loads
@@ -42778,21 +43378,21 @@ pub unsafe fn fn_802cdd00(this: usize, object: usize) -> usize {
         object = 0;
     }
 
-    platform::write_u32(this + 0x00, object as u32);
-    platform::write_u32(this + 0x04, 5);
-    platform::write_u16(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
+    EGGModelEx::at(this).set_unk_0(object as u32);
+    EGGModelEx::at(this).set_unk_4(5);
+    EGGModelEx::at(this).set_unk_8(0);
+    EGGModelEx::at(this).set_unk_c(0);
 
     if object != 0 && type_probe_d(object, G_80308FF0_D) {
-        platform::write_u32(this + 0x04, 1);
+        EGGModelEx::at(this).set_unk_4(1);
     } else {
-        let first = platform::read_u32(this + 0x00) as usize;
+        let first = EGGModelEx::at(this).unk_0() as usize;
         if first != 0 && type_probe_d(first, G_80308FD8_D) {
-            platform::write_u32(this + 0x04, 0);
+            EGGModelEx::at(this).set_unk_4(0);
         } else {
-            let second = platform::read_u32(this + 0x00) as usize;
+            let second = EGGModelEx::at(this).unk_0() as usize;
             if second != 0 && type_probe_d(second, G_80309000_D) {
-                platform::write_u32(this + 0x04, 2);
+                EGGModelEx::at(this).set_unk_4(2);
             }
         }
     }
@@ -42808,6 +43408,7 @@ pub unsafe fn fn_802cdd00(this: usize, object: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cded0` at `0x802CDED0` (108 bytes)
+/// - Symbol: `EGG::ModelEx::getNumMaterial( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802cded0_FUN_802cded0.c`
 /// - observed: `lwz r0,0x4(r3)` / `cmpli cr0,0,r0,1` (`ble` arm) /
 ///   `cmpi cr0,0,r0,2`; the low arm does `lwz r4,0x0(r3)` /
@@ -42841,14 +43442,14 @@ pub unsafe fn fn_802cdd00(this: usize, object: usize) -> usize {
 /// the same as `x != 0` for inputs above `0x7FFFFFFF`, and the translation
 /// keeps the exact bit expression.
 pub unsafe fn fn_802cded0(this: usize) -> u32 {
-    let kind = platform::read_u32(this + 0x04);
+    let kind = EGGModelEx::at(this).unk_4();
 
     if kind < 2 {
-        let object = platform::read_u32(this) as usize;
+        let object = EGGModelEx::at(this).unk_0() as usize;
         let mut word = crate::platform::GuestLocal::new( platform::read_u32(object + 0xE8));
         platform::call1(FN_8023B8C0_D, (word.as_mut_ptr() as *mut u32) as u32) & 0xFFFF
     } else if kind == 2 {
-        let object = platform::read_u32(this) as usize;
+        let object = EGGModelEx::at(this).unk_0() as usize;
         let word = platform::read_u32(object + 0xE8);
         (word.wrapping_neg() | word) >> 31
     } else {
@@ -42864,6 +43465,7 @@ pub unsafe fn fn_802cded0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce620` at `0x802CE620` (144 bytes)
+/// - Symbol: `EGG::ModelEx::getResMat( unsigned short ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802ce620_FUN_802ce620.c`
 /// - observed: `lwz r6,0x4(r3)` (kind); the `kind == 0 || kind == 1` flag is
 ///   built with two `cmpi`/`beq` and a `li r0,0`; the hit arm loads
@@ -42898,10 +43500,10 @@ pub unsafe fn fn_802cded0(this: usize) -> u32 {
 /// literal. `// partial:` the Ghidra signature drops `r4`; the two callers in
 /// the export set it, so it is modelled as the second argument.
 pub unsafe fn fn_802ce620(this: usize, index: u32) -> u32 {
-    let kind = platform::read_u32(this + 0x04);
+    let kind = EGGModelEx::at(this).unk_4();
 
     if kind == 0 || kind == 1 {
-        let object = platform::read_u32(this) as usize;
+        let object = EGGModelEx::at(this).unk_0() as usize;
         if object != 0 {
             let mut word = crate::platform::GuestLocal::new( platform::read_u32(object + 0xE8));
             return platform::call2(FN_8023B800_D, (word.as_mut_ptr() as *mut u32) as u32, index);
@@ -42909,7 +43511,7 @@ pub unsafe fn fn_802ce620(this: usize, index: u32) -> u32 {
     }
 
     let object = if kind == 2 {
-        platform::read_u32(this) as usize
+        EGGModelEx::at(this).unk_0() as usize
     } else {
         0
     };
@@ -43069,6 +43671,7 @@ unsafe fn call_u32x8_221e(
 ///
 /// # Original
 /// - Ghidra: `FUN_802c8bb0` at `0x802C8BB0` (120 bytes)
+/// - Symbol: `EGG::LightManager::CopyToG3D_View( nw4r::g3d::ScnRoot*, const nw4r::math::MTX34& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c8bb0_FUN_802c8bb0.c`
 /// - observed: `bl 0x802DCD70` is the `__savegprlr_26` fragment (`mr r26,r3;
 ///   mr r27,r4; mr r28,r5`), so the three arguments are the caller's `r3..r5`.
@@ -43117,6 +43720,7 @@ pub unsafe fn fn_802c8bb0(entries: usize, owner: usize, transform: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9a30` at `0x802C9A30` (184 bytes)
+/// - Symbol: `EGG::LightObject::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802c9a30_FUN_802c9a30.c`
 /// - observed: `lis r8,0x8035; addi r8,r8,928` stores `0x803503A0` at `+0x00`,
 ///   then `sth r7,4`/`sth r7,6` clear `+0x04..+0x07`.
@@ -43145,37 +43749,31 @@ pub unsafe fn fn_802c8bb0(entries: usize, owner: usize, transform: usize) {
 /// # Confidence
 /// high - every store offset and every constant address is literal.
 pub unsafe fn fn_802c9a30(this: usize) {
-    platform::write_u32(this, ARC_INSTANCE_VTABLE_221E as u32);
-    platform::write_u16(this + 0x04, 0);
-    platform::write_u16(this + 0x06, 0);
-    platform::write_f32(this + 0x08, platform::read_f32(ARC_DEFAULT_BLOCK_221E));
-    platform::write_f32(
-        this + 0x0C,
-        platform::read_f32(ARC_DEFAULT_BLOCK_221E + 0x04),
-    );
-    platform::write_f32(
-        this + 0x10,
-        platform::read_f32(ARC_DEFAULT_BLOCK_221E + 0x08),
-    );
-    platform::write_f32(this + 0x14, platform::read_f32(SDA2_NEG_10000_221E));
-    platform::write_f32(this + 0x18, platform::read_f32(SDA2_POS_10000_221E));
-    platform::write_f32(this + 0x1C, platform::read_f32(SDA2_POS_10000_221E));
-    platform::write_f32(this + 0x20, platform::read_f32(SDA2_ZERO_221E));
-    platform::write_f32(this + 0x24, platform::read_f32(SDA2_NEG_ONE_221E));
-    platform::write_f32(this + 0x28, platform::read_f32(SDA2_ZERO_221E));
-    platform::write_u32(this + 0x2C, platform::read_u32(SDA2_WORD_NEG1_221E));
-    platform::write_f32(this + 0x30, platform::read_f32(SDA2_ONE_221E));
-    platform::write_f32(this + 0x34, platform::read_f32(SDA2_ONE_221E));
-    platform::write_u32(this + 0x38, platform::read_u32(SDA2_WORD_FF_221E));
-    platform::write_u8(this + 0x3C, 0);
-    platform::write_u8(this + 0x3D, 1);
-    platform::write_u8(this + 0x3E, 0);
-    platform::write_u8(this + 0x3F, 0);
-    platform::write_f32(this + 0x40, platform::read_f32(SDA2_DEG_90_221E));
-    platform::write_f32(this + 0x44, platform::read_f32(SDA2_HALF_221E));
-    platform::write_f32(this + 0x48, platform::read_f32(SDA2_HALF_221E));
-    platform::write_f32(this + 0x64, platform::read_f32(SDA2_SIXTEEN_221E));
-    platform::write_u16(this + 0x68, 0x0661);
+    EGGLightObject::at(this).set_unk_0(ARC_INSTANCE_VTABLE_221E as u32);
+    EGGLightObject::at(this).set_unk_4(0);
+    EGGLightObject::at(this).set_unk_6(0);
+    EGGLightObject::at(this).set_unk_8(platform::read_f32(ARC_DEFAULT_BLOCK_221E));
+    EGGLightObject::at(this).set_unk_c(platform::read_f32(ARC_DEFAULT_BLOCK_221E + 0x04));
+    EGGLightObject::at(this).set_unk_10(platform::read_f32(ARC_DEFAULT_BLOCK_221E + 0x08));
+    EGGLightObject::at(this).set_unk_14(platform::read_f32(SDA2_NEG_10000_221E));
+    EGGLightObject::at(this).set_unk_18(platform::read_f32(SDA2_POS_10000_221E));
+    EGGLightObject::at(this).set_unk_1c(platform::read_f32(SDA2_POS_10000_221E));
+    EGGLightObject::at(this).set_unk_20(platform::read_f32(SDA2_ZERO_221E));
+    EGGLightObject::at(this).set_unk_24(platform::read_f32(SDA2_NEG_ONE_221E));
+    EGGLightObject::at(this).set_unk_28(platform::read_f32(SDA2_ZERO_221E));
+    EGGLightObject::at(this).set_unk_2c(platform::read_u32(SDA2_WORD_NEG1_221E));
+    EGGLightObject::at(this).set_unk_30(platform::read_f32(SDA2_ONE_221E));
+    EGGLightObject::at(this).set_unk_34(platform::read_f32(SDA2_ONE_221E));
+    EGGLightObject::at(this).set_unk_38(platform::read_u32(SDA2_WORD_FF_221E));
+    EGGLightObject::at(this).set_unk_3c(0);
+    EGGLightObject::at(this).set_unk_3d(1);
+    EGGLightObject::at(this).set_unk_3e(0);
+    EGGLightObject::at(this).set_unk_3f(0);
+    EGGLightObject::at(this).set_unk_40(platform::read_f32(SDA2_DEG_90_221E));
+    EGGLightObject::at(this).set_unk_44(platform::read_f32(SDA2_HALF_221E));
+    EGGLightObject::at(this).set_unk_48(platform::read_f32(SDA2_HALF_221E));
+    EGGLightObject::at(this).set_unk_64(platform::read_f32(SDA2_SIXTEEN_221E));
+    EGGLightObject::at(this).set_unk_68(0x0661);
 }
 
 /// Rebuilds the three cached basis vectors of one instance from a transform.
@@ -43187,6 +43785,7 @@ pub unsafe fn fn_802c9a30(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9c40` at `0x802C9C40` (484 bytes)
+/// - Symbol: `EGG::LightObject::CalcView( const nw4r::math::MTX34& )`
 /// - Evidence: `work/ghidra/main-gb/export/802c9c40_FUN_802c9c40.c`
 /// - observed: `lhz r0,0x68(r3); rlwinm. r0,r0,0,31,31` is the halfword bit-0
 ///   guard, `lbz r0,0x3c(r3)` the mode, and the `cmpi` ladder dispatches to
@@ -43231,10 +43830,10 @@ pub unsafe fn fn_802c9a30(this: usize) {
 /// disassembly (transform in `r4` for one, in `r3` for the other) and the
 /// helpers' internals are not part of this lane.
 pub unsafe fn fn_802c9c40(this: usize, transform: usize) {
-    if (platform::read_u16(this + 0x68) & 0x0001) == 0 {
+    if (EGGLightObject::at(this).unk_68() & 0x0001) == 0 {
         return;
     }
-    let mode = platform::read_u8(this + 0x3C);
+    let mode = EGGLightObject::at(this).unk_3c();
     match mode {
         0 => {}
         1 => {
@@ -43244,9 +43843,9 @@ pub unsafe fn fn_802c9c40(this: usize, transform: usize) {
             local[2] = -platform::read_f32(transform + 0x28);
             let distance = call_ptr_f32_221e(FN_801C14C0_221E, local.as_ptr() as u32);
             if !(distance > platform::read_f32(SDA2_ZERO_221E)) {
-                platform::write_f32(this + 0x70, platform::read_f32(SDA2_ZERO_221E));
-                platform::write_f32(this + 0x6C, platform::read_f32(SDA2_ZERO_221E));
-                platform::write_f32(this + 0x74, platform::read_f32(SDA2_ONE_221E));
+                EGGLightObject::at(this).set_unk_70(platform::read_f32(SDA2_ZERO_221E));
+                EGGLightObject::at(this).set_unk_6c(platform::read_f32(SDA2_ZERO_221E));
+                EGGLightObject::at(this).set_unk_74(platform::read_f32(SDA2_ONE_221E));
             } else {
                 let mut direction = crate::platform::GuestLocal::new( [0.0f32; 3]);
                 platform::call3(
@@ -43256,9 +43855,9 @@ pub unsafe fn fn_802c9c40(this: usize, transform: usize) {
                     direction.as_mut_ptr() as u32,
                 );
                 let scale = platform::read_f32(SDA2_NEG_ONE_221E);
-                platform::write_f32(this + 0x6C, direction[0] * scale);
-                platform::write_f32(this + 0x70, direction[1] * scale);
-                platform::write_f32(this + 0x74, direction[2] * scale);
+                EGGLightObject::at(this).set_unk_6c(direction[0] * scale);
+                EGGLightObject::at(this).set_unk_70(direction[1] * scale);
+                EGGLightObject::at(this).set_unk_74(direction[2] * scale);
                 platform::call2(
                     FN_801C1470_221E,
                     (this + 0x6C) as u32,
@@ -43267,45 +43866,45 @@ pub unsafe fn fn_802c9c40(this: usize, transform: usize) {
             }
         }
         2 => {
-            platform::write_f32(this + 0x94, platform::read_f32(this + 0x20));
-            platform::write_f32(this + 0x98, platform::read_f32(this + 0x24));
-            platform::write_f32(this + 0x9C, platform::read_f32(this + 0x28));
-            platform::write_f32(this + 0x88, platform::read_f32(this + 0x08));
-            platform::write_f32(this + 0x8C, platform::read_f32(this + 0x0C));
-            platform::write_f32(this + 0x90, platform::read_f32(this + 0x10));
-            platform::write_f32(this + 0x7C, platform::read_f32(this + 0x14));
-            platform::write_f32(this + 0x80, platform::read_f32(this + 0x18));
-            platform::write_f32(this + 0x84, platform::read_f32(this + 0x1C));
+            EGGLightObject::at(this).set_unk_94(EGGLightObject::at(this).unk_20());
+            EGGLightObject::at(this).set_unk_98(EGGLightObject::at(this).unk_24());
+            EGGLightObject::at(this).set_unk_9c(EGGLightObject::at(this).unk_28());
+            EGGLightObject::at(this).set_unk_88(EGGLightObject::at(this).unk_8());
+            EGGLightObject::at(this).set_unk_8c(EGGLightObject::at(this).unk_c());
+            EGGLightObject::at(this).set_unk_90(EGGLightObject::at(this).unk_10());
+            EGGLightObject::at(this).set_unk_7c(EGGLightObject::at(this).unk_14());
+            EGGLightObject::at(this).set_unk_80(EGGLightObject::at(this).unk_18());
+            EGGLightObject::at(this).set_unk_84(EGGLightObject::at(this).unk_1c());
             return;
         }
         3 => {
             let negated = platform::read_f32(SDA2_NEG_ONE_221E);
-            let length = platform::read_f32(this + 0x34);
+            let length = EGGLightObject::at(this).unk_34();
             let zero = platform::read_f32(SDA2_ZERO_221E);
-            platform::write_f32(this + 0x88, zero);
-            platform::write_f32(this + 0x94, zero);
-            platform::write_f32(this + 0x8C, zero);
-            platform::write_f32(this + 0x98, zero);
-            platform::write_f32(this + 0x9C, negated);
-            platform::write_f32(this + 0x90, negated * length);
-            platform::write_f32(this + 0x84, zero);
-            platform::write_f32(this + 0x80, zero);
-            platform::write_f32(this + 0x7C, zero);
+            EGGLightObject::at(this).set_unk_88(zero);
+            EGGLightObject::at(this).set_unk_94(zero);
+            EGGLightObject::at(this).set_unk_8c(zero);
+            EGGLightObject::at(this).set_unk_98(zero);
+            EGGLightObject::at(this).set_unk_9c(negated);
+            EGGLightObject::at(this).set_unk_90(negated * length);
+            EGGLightObject::at(this).set_unk_84(zero);
+            EGGLightObject::at(this).set_unk_80(zero);
+            EGGLightObject::at(this).set_unk_7c(zero);
             return;
         }
         4 => {
             let one = platform::read_f32(SDA2_ONE_221E);
-            let length = platform::read_f32(this + 0x34);
+            let length = EGGLightObject::at(this).unk_34();
             let zero = platform::read_f32(SDA2_ZERO_221E);
-            platform::write_f32(this + 0x7C, zero);
-            platform::write_f32(this + 0x94, zero);
-            platform::write_f32(this + 0x80, zero);
-            platform::write_f32(this + 0x98, zero);
-            platform::write_f32(this + 0x9C, one);
-            platform::write_f32(this + 0x84, one * length);
-            platform::write_f32(this + 0x90, zero);
-            platform::write_f32(this + 0x8C, zero);
-            platform::write_f32(this + 0x88, zero);
+            EGGLightObject::at(this).set_unk_7c(zero);
+            EGGLightObject::at(this).set_unk_94(zero);
+            EGGLightObject::at(this).set_unk_80(zero);
+            EGGLightObject::at(this).set_unk_98(zero);
+            EGGLightObject::at(this).set_unk_9c(one);
+            EGGLightObject::at(this).set_unk_84(one * length);
+            EGGLightObject::at(this).set_unk_90(zero);
+            EGGLightObject::at(this).set_unk_8c(zero);
+            EGGLightObject::at(this).set_unk_88(zero);
             return;
         }
         _ => return,
@@ -43334,6 +43933,7 @@ pub unsafe fn fn_802c9c40(this: usize, transform: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca290` at `0x802CA290` (324 bytes)
+/// - Symbol: `EGG::LightObject::CopyToG3D_View( nw4r::g3d::LightObj&, const nw4r::math::MTX34& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802ca290_FUN_802ca290.c`
 /// - observed: `lwz r0,0x0(r4); rlwinm. r0,r0,0,29,29` is the `cell[0] & 4`
 ///   gate; `lhz r0,0x68(r3); rlwinm. r0,r0,0,20,20` is the `+0x68 & 0x800`
@@ -43375,19 +43975,19 @@ pub unsafe fn fn_802ca290(this: usize, cell: usize, transform: usize) {
     if (platform::read_u32(cell) & 0x0000_0004) == 0 {
         return;
     }
-    if (platform::read_u16(this + 0x68) & 0x0800) != 0 {
+    if (EGGLightObject::at(this).unk_68() & 0x0800) != 0 {
         call_cell_f32x3_221e(
             FN_8025F5F0_221E,
             cell as u32,
-            platform::read_f32(this + 0x20),
-            platform::read_f32(this + 0x24),
-            platform::read_f32(this + 0x28),
+            EGGLightObject::at(this).unk_20(),
+            EGGLightObject::at(this).unk_24(),
+            EGGLightObject::at(this).unk_28(),
         );
         return;
     }
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);
-    match platform::read_u8(this + 0x3D) {
+    match EGGLightObject::at(this).unk_3d() {
         1 => {
             platform::call3(
                 FN_80238420_221E,
@@ -43438,6 +44038,7 @@ pub unsafe fn fn_802ca290(this: usize, cell: usize, transform: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca780` at `0x802CA780` (212 bytes)
+/// - Symbol: `EGG::LightObject::CalcDirDist( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca780_FUN_802ca780.c`
 /// - observed: three `fsubs` pairs (`0x08-0x14`, `0x0C-0x18`, `0x10-0x1C`)
 ///   stored to `+0x20`/`+0x24`/`+0x28`.
@@ -43470,38 +44071,29 @@ pub unsafe fn fn_802ca290(this: usize, cell: usize, transform: usize) {
 /// call cannot pass (see its note), exactly as the earlier waves recorded for
 /// the same helper.
 pub unsafe fn fn_802ca780(this: usize) {
-    platform::write_f32(
-        this + 0x20,
-        platform::read_f32(this + 0x08) - platform::read_f32(this + 0x14),
-    );
-    platform::write_f32(
-        this + 0x24,
-        platform::read_f32(this + 0x0C) - platform::read_f32(this + 0x18),
-    );
-    platform::write_f32(
-        this + 0x28,
-        platform::read_f32(this + 0x10) - platform::read_f32(this + 0x1C),
-    );
-    let x = platform::read_f32(this + 0x20);
-    let y = platform::read_f32(this + 0x24);
-    let z = platform::read_f32(this + 0x28);
+    EGGLightObject::at(this).set_unk_20(EGGLightObject::at(this).unk_8() - EGGLightObject::at(this).unk_14());
+    EGGLightObject::at(this).set_unk_24(EGGLightObject::at(this).unk_c() - EGGLightObject::at(this).unk_18());
+    EGGLightObject::at(this).set_unk_28(EGGLightObject::at(this).unk_10() - EGGLightObject::at(this).unk_1c());
+    let x = EGGLightObject::at(this).unk_20();
+    let y = EGGLightObject::at(this).unk_24();
+    let z = EGGLightObject::at(this).unk_28();
     // observed: `ps_mul` [x*x, y*y] (rounded), fused `ps_madd` z*z + x*x,
     // then `ps_sum0` adds y*y.
     let xx = platform::fmuls(x as f64, x as f64) as f64;
     let yy = platform::fmuls(y as f64, y as f64) as f64;
     let squared = platform::fadds(platform::fmadds(z as f64, z as f64, xx) as f64, yy);
-    platform::write_f32(this + 0x34, squared);
+    EGGLightObject::at(this).set_unk_34(squared);
     if !(squared > platform::read_f32(SDA2_ZERO_221E)) {
-        platform::write_f32(this + 0x28, platform::read_f32(SDA2_ZERO_221E));
-        platform::write_f32(this + 0x24, platform::read_f32(SDA2_ZERO_221E));
-        platform::write_f32(this + 0x20, platform::read_f32(SDA2_ZERO_221E));
+        EGGLightObject::at(this).set_unk_28(platform::read_f32(SDA2_ZERO_221E));
+        EGGLightObject::at(this).set_unk_24(platform::read_f32(SDA2_ZERO_221E));
+        EGGLightObject::at(this).set_unk_20(platform::read_f32(SDA2_ZERO_221E));
     } else {
         let inverse = call_f64_ret_f64_221e(FN_80237BA0_221E, squared as f64) as f32;
         let length = squared * inverse;
         let scale = platform::read_f32(SDA2_ONE_221E) / length;
-        platform::write_f32(this + 0x20, x * scale);
-        platform::write_f32(this + 0x24, y * scale);
-        platform::write_f32(this + 0x28, z * scale);
+        EGGLightObject::at(this).set_unk_20(x * scale);
+        EGGLightObject::at(this).set_unk_24(y * scale);
+        EGGLightObject::at(this).set_unk_28(z * scale);
     }
 }
 
@@ -43509,6 +44101,7 @@ pub unsafe fn fn_802ca780(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca880` at `0x802CA880` (28 bytes)
+/// - Symbol: `EGG::LightObject::SetAt( const nw4r::math::VEC3& )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca880_FUN_802ca880.c`
 /// - observed: three `lfs`/`stfs` pairs copy `0(r4)`,`4(r4)`,`8(r4)` into
 ///   `+0x08`,`+0x0C`,`+0x10`, then `b 0x802CA780` closes over the same `r3`.
@@ -43532,9 +44125,9 @@ pub unsafe fn fn_802ca780(this: usize) {
 /// # Confidence
 /// high - the three copies and the tail branch are literal.
 pub unsafe fn fn_802ca880(this: usize, vector: usize) {
-    platform::write_f32(this + 0x08, platform::read_f32(vector));
-    platform::write_f32(this + 0x0C, platform::read_f32(vector + 0x04));
-    platform::write_f32(this + 0x10, platform::read_f32(vector + 0x08));
+    EGGLightObject::at(this).set_unk_8(platform::read_f32(vector));
+    EGGLightObject::at(this).set_unk_c(platform::read_f32(vector + 0x04));
+    EGGLightObject::at(this).set_unk_10(platform::read_f32(vector + 0x08));
     fn_802ca780(this);
 }
 
@@ -43542,6 +44135,7 @@ pub unsafe fn fn_802ca880(this: usize, vector: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd160` at `0x802CD160` (132 bytes)
+/// - Symbol: `EGG::LightTextureManager::deleteTexture( int )`
 /// - Evidence: `work/ghidra/main-gb/export/802cd160_FUN_802cd160.c`
 /// - observed: `cmpi r4,0` / `cmpi r4,0x80` bound the index to `0..0x7F`;
 ///   `lwz r3,8(r3); rlwinm r31,r4,2,0,29; lwzx r3,r3,r31` loads the slot
@@ -43572,7 +44166,7 @@ pub unsafe fn fn_802cd160(this: usize, index: i32) -> u32 {
     if index < 0 || index >= 0x80 {
         return 0;
     }
-    let base = platform::read_u32(this + 0x08) as usize;
+    let base = EGGLightTextureManager::at(this).unk_8() as usize;
     let slot = base + index as usize * 4;
     let object = platform::read_u32(slot) as usize;
     if object == 0 {
@@ -43589,6 +44183,7 @@ pub unsafe fn fn_802cd160(this: usize, index: i32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cdb60` at `0x802CDB60` (16 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightTexture>::SetBinary( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802cdb60_FUN_802cdb60.c`
 /// - observed: the whole body is `lwz r12,0x0(r3); lwz r12,0x8(r12);
 ///   mtspr 288,r12; bcctr 20,0`; the Ghidra warning "Treating indirect jump as
@@ -43619,6 +44214,7 @@ pub unsafe fn fn_802cdb60(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce2a0` at `0x802CE2A0` (364 bytes)
+/// - Symbol: `EGG::ModelEx::drawShapeDirectlyAsShadowVolume( EGG::ModelEx::ShadowVolumeType )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce2a0_FUN_802ce2a0.c`
 /// - observed: the single leading call is `li r3,0; bl 0x801C4A20`.
 /// - observed: the `cmpi` ladder keeps `r3` (`this`) and `r4` (mode) in
@@ -43675,6 +44271,7 @@ pub unsafe fn fn_802ce2a0(this: u32, mode: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce410` at `0x802CE410` (524 bytes)
+/// - Symbol: `EGG::ModelEx::replaceTexture( const char*, const _GXTexObj&, bool, EGG::TextureReplaceResult*, unsigned short, bool, unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce410_FUN_802ce410.c`
 /// - observed: `bl 0x802DCD50` is `__savegprlr_18`, so the eight arguments are
 ///   the entry `r3..r10` (`r19..r26`); `lwz r0,4(r3)` and
@@ -44021,6 +44618,7 @@ unsafe fn call_ptr_w5_F(addr: usize, p: *mut u32, a: u32, b: u32, c: u32, d: u32
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9830` at `0x802C9830` (16 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightObject>::SetBinary( const void* )`
 /// - Evidence: `work/ghidra/main-gb/export/802c9830_FUN_802c9830.c`
 /// - observed: `(**(code **)(*param_1 + 8))();` together with the export's
 ///   "Could not recover jumptable at 0x802c983c - Treating indirect jump as
@@ -44057,6 +44655,7 @@ pub unsafe fn fn_802c9830(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c99f0` at `0x802C99F0` (16 bytes)
+/// - Symbol: `EGG::IBinary<EGG::LightObject>::SetBinaryBlend( const void*, const void*, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802c99f0_FUN_802c99f0.c`
 /// - observed: `(**(code **)(*param_1 + 0x14))();` plus the same
 ///   "Could not recover jumptable at 0x802c99fc" note.
@@ -44090,6 +44689,7 @@ pub unsafe fn fn_802c99f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802c9f40` at `0x802C9F40` (512 bytes)
+/// - Symbol: `EGG::LightObject::InitGX( _GXLightObj* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802c9f40_FUN_802c9f40.c`
 /// - observed: `0x802C9F50`/`0x802C9F68` test bits `0x01` and `0x40` of the
 ///   `+0x68` halfword and skip to `0x802CA114` unless both are set, where the
@@ -44135,7 +44735,7 @@ pub unsafe fn fn_802c99f0(this: usize) {
 /// callees are literal; only the `psq_l` load type is inferred (from the
 /// sibling `lfs` reads of the same fields).
 pub unsafe fn fn_802c9f40(this: usize, state: usize) {
-    let flags = platform::read_u16(this + 0x68);
+    let flags = EGGLightObject::at(this).unk_68();
     if flags & 0x0001 == 0 || flags & 0x0040 == 0 {
         let mut word = crate::platform::GuestLocal::new( [0u32; 1]);
         word[0] = platform::read_u32(SDA2_3E40_F);
@@ -44144,17 +44744,17 @@ pub unsafe fn fn_802c9f40(this: usize, state: usize) {
     }
 
     let mut mode_word = crate::platform::GuestLocal::new( [0u32; 1]);
-    mode_word[0] = platform::read_u32(this + 0x78);
+    mode_word[0] = EGGLightObject::at(this).unk_78();
     call_u32_ref_F(FN_801C6870_F, state as u32, mode_word.as_ptr());
 
-    match platform::read_u8(this + 0x3D) {
+    match EGGLightObject::at(this).unk_3d() {
         1 => {
             let scale = platform::read_f32(SDA2_3C30_F);
             call_f32x3_w_F(
                 FN_801C66E0_F,
-                platform::read_f32(this + 0x94) * scale,
-                platform::read_f32(this + 0x98) * scale,
-                platform::read_f32(this + 0x9C) * scale,
+                EGGLightObject::at(this).unk_94() * scale,
+                EGGLightObject::at(this).unk_98() * scale,
+                EGGLightObject::at(this).unk_9c() * scale,
                 state as u32,
             );
             call_f32x3_w_F(
@@ -44168,9 +44768,9 @@ pub unsafe fn fn_802c9f40(this: usize, state: usize) {
         0 => {
             call_f32x3_w_F(
                 FN_801C66E0_F,
-                platform::read_f32(this + 0x7C),
-                platform::read_f32(this + 0x80),
-                platform::read_f32(this + 0x84),
+                EGGLightObject::at(this).unk_7c(),
+                EGGLightObject::at(this).unk_80(),
+                EGGLightObject::at(this).unk_84(),
                 state as u32,
             );
             call_f32x3_w_F(
@@ -44184,32 +44784,32 @@ pub unsafe fn fn_802c9f40(this: usize, state: usize) {
         2 => {
             call_f32x3_w_F(
                 FN_801C66E0_F,
-                platform::read_f32(this + 0x7C),
-                platform::read_f32(this + 0x80),
-                platform::read_f32(this + 0x84),
+                EGGLightObject::at(this).unk_7c(),
+                EGGLightObject::at(this).unk_80(),
+                EGGLightObject::at(this).unk_84(),
                 state as u32,
             );
             call_f32x3_w_F(
                 FN_801C6710_F,
-                platform::read_f32(this + 0x94),
-                platform::read_f32(this + 0x98),
-                platform::read_f32(this + 0x9C),
+                EGGLightObject::at(this).unk_94(),
+                EGGLightObject::at(this).unk_98(),
+                EGGLightObject::at(this).unk_9c(),
                 state as u32,
             );
         }
         _ => {}
     }
 
-    if platform::read_u16(this + 0x68) & 0x0080 != 0 {
+    if EGGLightObject::at(this).unk_68() & 0x0080 != 0 {
         call_f32x3_w_F(
             FN_801C6450_F,
-            platform::read_f32(this + 0x4C),
-            platform::read_f32(this + 0x50),
-            platform::read_f32(this + 0x54),
+            EGGLightObject::at(this).unk_4c(),
+            EGGLightObject::at(this).unk_50(),
+            EGGLightObject::at(this).unk_54(),
             state as u32,
         );
     } else {
-        let mut value = platform::read_f32(this + 0x40);
+        let mut value = EGGLightObject::at(this).unk_40();
         if !(value > platform::read_f32(SDA2_3C50_F)) {
             value = platform::read_f32(SDA2_3C2C_F);
         }
@@ -44217,31 +44817,31 @@ pub unsafe fn fn_802c9f40(this: usize, state: usize) {
             FN_801C6470_F,
             value,
             state as u32,
-            platform::read_u8(this + 0x3E) as u32,
+            EGGLightObject::at(this).unk_3e() as u32,
         );
     }
 
-    if platform::read_u16(this + 0x68) & 0x0100 != 0 {
+    if EGGLightObject::at(this).unk_68() & 0x0100 != 0 {
         call_f32x3_w_F(
             FN_801C6460_F,
-            platform::read_f32(this + 0x58),
-            platform::read_f32(this + 0x5C),
-            platform::read_f32(this + 0x60),
+            EGGLightObject::at(this).unk_58(),
+            EGGLightObject::at(this).unk_5c(),
+            EGGLightObject::at(this).unk_60(),
             state as u32,
         );
     } else {
         call_f32x2_ww_F(
             FN_801C6610_F,
-            platform::read_f32(this + 0x34) * platform::read_f32(this + 0x44),
-            platform::read_f32(this + 0x48),
+            EGGLightObject::at(this).unk_34() * EGGLightObject::at(this).unk_44(),
+            EGGLightObject::at(this).unk_48(),
             state as u32,
-            platform::read_u8(this + 0x3F) as u32,
+            EGGLightObject::at(this).unk_3f() as u32,
         );
     }
 
-    if platform::read_u16(this + 0x68) & 0x0800 != 0 {
+    if EGGLightObject::at(this).unk_68() & 0x0800 != 0 {
         let low = platform::read_f32(SDA2_3C50_F);
-        let span = platform::read_f32(this + 0x64) * platform::read_f32(SDA2_3C40_F);
+        let span = EGGLightObject::at(this).unk_64() * platform::read_f32(SDA2_3C40_F);
         let limit = platform::read_f32(SDA2_3C48_F);
         call_f32x6_w_F(
             FN_801C6430_F,
@@ -44260,6 +44860,7 @@ pub unsafe fn fn_802c9f40(this: usize, state: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca140` at `0x802CA140` (336 bytes)
+/// - Symbol: `EGG::LightObject::CopyToG3D_World( nw4r::g3d::LightObj& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802ca140_FUN_802ca140.c`
 /// - observed: the same `+0x68` bit `0x01`/`0x40` guard; the skip arm at
 ///   `0x802CA26C` is `lwz r0,0x0(r4); rlwinm r0,r0,0,30,28; stw r0,0x0(r4)`,
@@ -44295,7 +44896,7 @@ pub unsafe fn fn_802c9f40(this: usize, state: usize) {
 /// high - every branch, offset, constant and callee address is literal, and
 /// the two `bc 4,2` arms were re-derived as "bit set skips the `ori`".
 pub unsafe fn fn_802ca140(this: usize, state: usize) {
-    let flags = platform::read_u16(this + 0x68);
+    let flags = EGGLightObject::at(this).unk_68();
     if flags & 0x0001 == 0 || flags & 0x0040 == 0 {
         let word = platform::read_u32(state);
         platform::write_u32(state, word & !0x04);
@@ -44303,28 +44904,28 @@ pub unsafe fn fn_802ca140(this: usize, state: usize) {
     }
 
     platform::call1(FN_8025F420_F, state as u32);
-    if platform::read_u16(this + 0x68) & 0x0200 == 0 {
+    if EGGLightObject::at(this).unk_68() & 0x0200 == 0 {
         platform::write_u32(state, platform::read_u32(state) | 0x10);
     }
-    if platform::read_u16(this + 0x68) & 0x0400 == 0 {
+    if EGGLightObject::at(this).unk_68() & 0x0400 == 0 {
         platform::write_u32(state, platform::read_u32(state) | 0x20);
     }
 
     let mut mode_word = crate::platform::GuestLocal::new( [0u32; 1]);
-    mode_word[0] = platform::read_u32(this + 0x78);
+    mode_word[0] = EGGLightObject::at(this).unk_78();
     platform::write_u32(state, platform::read_u32(state) | 0x04);
     call_u32_ref_F(FN_8025F440_F, state as u32, mode_word.as_ptr());
 
-    if platform::read_u16(this + 0x68) & 0x0080 != 0 {
+    if EGGLightObject::at(this).unk_68() & 0x0080 != 0 {
         call_f32x3_w_F(
             FN_8025F530_F,
-            platform::read_f32(this + 0x4C),
-            platform::read_f32(this + 0x50),
-            platform::read_f32(this + 0x54),
+            EGGLightObject::at(this).unk_4c(),
+            EGGLightObject::at(this).unk_50(),
+            EGGLightObject::at(this).unk_54(),
             state as u32,
         );
     } else {
-        let mut value = platform::read_f32(this + 0x40);
+        let mut value = EGGLightObject::at(this).unk_40();
         if !(value > platform::read_f32(SDA2_3C50_F)) {
             value = platform::read_f32(SDA2_3C2C_F);
         }
@@ -44332,30 +44933,30 @@ pub unsafe fn fn_802ca140(this: usize, state: usize) {
             FN_8025F4F0_F,
             value,
             state as u32,
-            platform::read_u8(this + 0x3E) as u32,
+            EGGLightObject::at(this).unk_3e() as u32,
         );
     }
 
-    if platform::read_u16(this + 0x68) & 0x0100 != 0 {
+    if EGGLightObject::at(this).unk_68() & 0x0100 != 0 {
         call_f32x3_w_F(
             FN_8025F5B0_F,
-            platform::read_f32(this + 0x58),
-            platform::read_f32(this + 0x5C),
-            platform::read_f32(this + 0x60),
+            EGGLightObject::at(this).unk_58(),
+            EGGLightObject::at(this).unk_5c(),
+            EGGLightObject::at(this).unk_60(),
             state as u32,
         );
     } else {
         call_f32x2_ww_F(
             FN_8025F570_F,
-            platform::read_f32(this + 0x34) * platform::read_f32(this + 0x44),
-            platform::read_f32(this + 0x48),
+            EGGLightObject::at(this).unk_34() * EGGLightObject::at(this).unk_44(),
+            EGGLightObject::at(this).unk_48(),
             state as u32,
-            platform::read_u8(this + 0x3F) as u32,
+            EGGLightObject::at(this).unk_3f() as u32,
         );
     }
 
-    if platform::read_u16(this + 0x68) & 0x0800 != 0 {
-        call_f32_w_F(FN_8025F630_F, platform::read_f32(this + 0x64), state as u32);
+    if EGGLightObject::at(this).unk_68() & 0x0800 != 0 {
+        call_f32_w_F(FN_8025F630_F, EGGLightObject::at(this).unk_64(), state as u32);
     }
 }
 
@@ -44363,6 +44964,7 @@ pub unsafe fn fn_802ca140(this: usize, state: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ca560` at `0x802CA560` (360 bytes)
+/// - Symbol: `EGG::LightObject::ImportAnmG3D_Diff( const nw4r::g3d::LightAnmResult& )`
 /// - Evidence: `work/ghidra/main-gb/export/802ca560_FUN_802ca560.c`
 /// - observed: `bl 0x802CA4C0` runs with the untouched entry registers, so the
 ///   callee receives `(this, record)`; the export's empty argument list hides
@@ -44403,55 +45005,55 @@ pub unsafe fn fn_802ca560(this: usize, record: usize) {
 
     match platform::read_u32(record + 0x04) & 0x03 {
         0 => {
-            platform::write_u8(this + 0x3D, 0);
-            platform::write_u8(this + 0x2C, platform::read_u8(record + 0x20));
-            platform::write_u8(this + 0x2D, platform::read_u8(record + 0x21));
-            platform::write_u8(this + 0x2E, platform::read_u8(record + 0x22));
-            platform::write_u8(this + 0x2F, platform::read_u8(record + 0x23));
+            EGGLightObject::at(this).set_unk_3d(0);
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C, platform::read_u8(record + 0x20));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x1, platform::read_u8(record + 0x21));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x2, platform::read_u8(record + 0x22));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x3, platform::read_u8(record + 0x23));
             platform::call3(
                 FN_802CA8A0_F,
                 this as u32,
                 (record + 0x08) as u32,
                 (record + 0x08) as u32,
             );
-            platform::write_f32(this + 0x40, platform::read_f32(SDA2_3C50_F));
-            platform::write_u8(this + 0x3E, 0);
-            platform::write_f32(this + 0x44, platform::read_f32(record + 0x28));
-            platform::write_f32(this + 0x48, platform::read_f32(record + 0x2C));
-            platform::write_u8(this + 0x3F, platform::read_u32(record + 0x24) as u8);
+            EGGLightObject::at(this).set_unk_40(platform::read_f32(SDA2_3C50_F));
+            EGGLightObject::at(this).set_unk_3e(0);
+            EGGLightObject::at(this).set_unk_44(platform::read_f32(record + 0x28));
+            EGGLightObject::at(this).set_unk_48(platform::read_f32(record + 0x2C));
+            EGGLightObject::at(this).set_unk_3f(platform::read_u32(record + 0x24) as u8);
         }
         1 => {
-            platform::write_u8(this + 0x3D, 1);
-            platform::write_u8(this + 0x2C, platform::read_u8(record + 0x20));
-            platform::write_u8(this + 0x2D, platform::read_u8(record + 0x21));
-            platform::write_u8(this + 0x2E, platform::read_u8(record + 0x22));
-            platform::write_u8(this + 0x2F, platform::read_u8(record + 0x23));
+            EGGLightObject::at(this).set_unk_3d(1);
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C, platform::read_u8(record + 0x20));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x1, platform::read_u8(record + 0x21));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x2, platform::read_u8(record + 0x22));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x3, platform::read_u8(record + 0x23));
             platform::call3(
                 FN_802CA8A0_F,
                 this as u32,
                 (record + 0x08) as u32,
                 (record + 0x14) as u32,
             );
-            platform::write_u8(this + 0x3E, 0);
-            platform::write_u8(this + 0x3F, 0);
+            EGGLightObject::at(this).set_unk_3e(0);
+            EGGLightObject::at(this).set_unk_3f(0);
         }
         2 => {
-            platform::write_u8(this + 0x3D, 2);
-            platform::write_u8(this + 0x2C, platform::read_u8(record + 0x20));
-            platform::write_u8(this + 0x2D, platform::read_u8(record + 0x21));
-            platform::write_u8(this + 0x2E, platform::read_u8(record + 0x22));
-            platform::write_u8(this + 0x2F, platform::read_u8(record + 0x23));
+            EGGLightObject::at(this).set_unk_3d(2);
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C, platform::read_u8(record + 0x20));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x1, platform::read_u8(record + 0x21));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x2, platform::read_u8(record + 0x22));
+            platform::write_u8(this + EGGLightObject::OFFSET_UNK_2C + 0x3, platform::read_u8(record + 0x23));
             platform::call3(
                 FN_802CA8A0_F,
                 this as u32,
                 (record + 0x08) as u32,
                 (record + 0x14) as u32,
             );
-            platform::write_u8(this + 0x3E, platform::read_u32(record + 0x30) as u8);
-            platform::write_f32(this + 0x40, platform::read_f32(record + 0x34));
-            platform::write_u8(this + 0x3F, platform::read_u32(record + 0x24) as u8);
-            platform::write_f32(this + 0x44, platform::read_f32(record + 0x28));
-            platform::write_f32(this + 0x48, platform::read_f32(record + 0x2C));
+            EGGLightObject::at(this).set_unk_3e(platform::read_u32(record + 0x30) as u8);
+            EGGLightObject::at(this).set_unk_40(platform::read_f32(record + 0x34));
+            EGGLightObject::at(this).set_unk_3f(platform::read_u32(record + 0x24) as u8);
+            EGGLightObject::at(this).set_unk_44(platform::read_f32(record + 0x28));
+            EGGLightObject::at(this).set_unk_48(platform::read_f32(record + 0x2C));
         }
         _ => {}
     }
@@ -44461,6 +45063,7 @@ pub unsafe fn fn_802ca560(this: usize, record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cbb90` at `0x802CBB90` (508 bytes)
+/// - Symbol: `EGG::LightTexture::__ct( const char*, const EGG::LightTextureManager* )`
 /// - Evidence: `work/ghidra/main-gb/export/802cbb90_FUN_802cbb90.c`
 /// - observed: `lhz r0,-0x5b18(r13)` is passed as both `r4` and `r5` with
 ///   `r6 = 6` to `0x802C0A80`; the two vtable words are `0x803503C0` at
@@ -44507,21 +45110,21 @@ pub unsafe fn fn_802cbb90(this: usize, name: usize, owner: usize) -> usize {
         6,
     );
 
-    platform::write_u32(this + 0x30, owner as u32);
+    EGGLightTexture::at(this).set_unk_30(owner as u32);
     let empty = platform::read_f32(SDA2_3C20_F);
-    platform::write_u32(this + 0x2C, VTABLE_803503D0_F as u32);
-    platform::write_u32(this, VTABLE_803503C0_F as u32);
-    platform::write_u8(this + 0x34, platform::read_u16(owner + 0x14) as u8);
-    platform::write_u8(this + 0x35, 0);
-    platform::write_u8(this + 0x36, 0);
-    platform::write_u8(this + 0x37, 0);
-    platform::write_f32(this + 0x38, empty);
-    platform::write_f32(this + 0x3C, empty);
-    platform::write_f32(this + 0x40, empty);
-    platform::write_u32(this + 0x44, 0);
-    platform::write_u32(this + 0x48, 0);
-    platform::write_u32(this + 0x4C, 0);
-    platform::write_f32(this + 0x50, platform::read_f32(SDA2_3C1C_F));
+    EGGLightTexture::at(this).set_unk_2c(VTABLE_803503D0_F as u32);
+    EGGLightTexture::at(this).set_unk_0(VTABLE_803503C0_F as u32);
+    EGGLightTexture::at(this).set_unk_34(platform::read_u16(owner + 0x14) as u8);
+    EGGLightTexture::at(this).set_unk_35(0);
+    EGGLightTexture::at(this).set_unk_36(0);
+    EGGLightTexture::at(this).set_unk_37(0);
+    EGGLightTexture::at(this).set_unk_38(empty);
+    EGGLightTexture::at(this).set_unk_3c(empty);
+    EGGLightTexture::at(this).set_unk_40(empty);
+    EGGLightTexture::at(this).set_unk_44(0);
+    EGGLightTexture::at(this).set_unk_48(0);
+    EGGLightTexture::at(this).set_unk_4c(0);
+    EGGLightTexture::at(this).set_unk_50(platform::read_f32(SDA2_3C1C_F));
 
     let mut length = platform::call1(FN_STRLEN, name as u32);
     if length > 0x1E {
@@ -44536,17 +45139,17 @@ pub unsafe fn fn_802cbb90(this: usize, name: usize, owner: usize) -> usize {
         index += 1;
     }
     platform::write_u8(this + 0x54 + length as usize, 0);
-    platform::write_u8(this + 0x74, 0);
+    EGGLightTexture::at(this).set_unk_74(0);
 
-    let count = platform::read_u8(this + 0x34) as u32;
-    platform::write_u32(this + 0x44, platform::call1(FN_802B9250_E, count << 2));
-    platform::write_u32(this + 0x48, platform::call1(FN_802B9250_E, count));
-    platform::write_u32(this + 0x4C, platform::call1(FN_802B9250_E, count));
+    let count = EGGLightTexture::at(this).unk_34() as u32;
+    EGGLightTexture::at(this).set_unk_44(platform::call1(FN_802B9250_E, count << 2));
+    EGGLightTexture::at(this).set_unk_48(platform::call1(FN_802B9250_E, count));
+    EGGLightTexture::at(this).set_unk_4c(platform::call1(FN_802B9250_E, count));
 
     let fill = platform::read_f32(SDA2_3C1C_F);
-    let words = platform::read_u32(this + 0x44) as usize;
-    let bytes_a = platform::read_u32(this + 0x48) as usize;
-    let bytes_b = platform::read_u32(this + 0x4C) as usize;
+    let words = EGGLightTexture::at(this).unk_44() as usize;
+    let bytes_a = EGGLightTexture::at(this).unk_48() as usize;
+    let bytes_b = EGGLightTexture::at(this).unk_4c() as usize;
     let mut entry = 0usize;
     while entry < count as usize {
         platform::write_u8(bytes_b + entry, 0);
@@ -44562,6 +45165,7 @@ pub unsafe fn fn_802cbb90(this: usize, name: usize, owner: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd2d0` at `0x802CD2D0` (124 bytes)
+/// - Symbol: `EGG::LightTextureManager::getTextureIndex( const char* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802cd2d0_FUN_802cd2d0.c`
 /// - observed: the export opens with `FUN_802dcd74()` returning an
 ///   `undefined8`; that address is the compiler's register-save stub
@@ -44593,8 +45197,8 @@ pub unsafe fn fn_802cbb90(this: usize, name: usize, owner: usize) -> usize {
 /// high - the hidden arguments are proven by the save-stub artefact and the
 /// loop, the stride and the comparison are literal.
 pub unsafe fn fn_802cd2d0(this: usize, name: usize) -> i32 {
-    let count = platform::read_u16(this + 0x06) as u32;
-    let table = platform::read_u32(this + 0x08) as usize;
+    let count = EGGLightTextureManager::at(this).unk_6() as u32;
+    let table = EGGLightTextureManager::at(this).unk_8() as usize;
     let mut index = 0u32;
     while index < count {
         let entry = platform::read_u32(table + index as usize * 4) as usize;
@@ -44610,6 +45214,7 @@ pub unsafe fn fn_802cd2d0(this: usize, name: usize) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cd970` at `0x802CD970` (128 bytes)
+/// - Symbol: `EGG::LightTextureManager::SetBinaryInner( const EGG::IBinary<EGG::LightTextureManager>::Bin& )`
 /// - Evidence: `work/ghidra/main-gb/export/802cd970_FUN_802cd970.c`
 /// - observed: `lbz r0,0x8(r4)` gates the body; the cursor starts at
 ///   `record + 0x20`, `lhz 0x10(r4)` bounds the loop, and each step advances
@@ -44653,6 +45258,7 @@ pub unsafe fn fn_802cd970(this: usize, record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cda80` at `0x802CDA80` (188 bytes)
+/// - Symbol: `EGG::LightTextureManager::setupEnvmap( nw4r::g3d::ResMat, _GXTexCoordID )`
 /// - Evidence: `work/ghidra/main-gb/export/802cda80_FUN_802cda80.c`
 /// - observed: the first local is `*this + 0x1A8` and is handed to
 ///   `0x8023D020` with `(arg, 1, -1, -1)`.
@@ -44689,14 +45295,14 @@ pub unsafe fn fn_802cda80(this: usize, arg: usize) {
     let mut block = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 6]);
     let base = block.as_mut_ptr();
 
-    block[5] = (platform::read_u32(this) as usize + 0x1A8) as u32;
+    block[5] = (EGGLightTextureManager::at(this).unk_0() as usize + 0x1A8) as u32;
     call_ptr_w4_F(FN_8023D020_F, base.add(5), arg as u32, 1, 0xFFFF_FFFF, 0xFFFF_FFFF);
 
     let offset = platform::read_i32(platform::read_u32(this) as usize + 0x3C);
     let anchor = if offset == 0 {
         0usize
     } else {
-        platform::read_u32(this) as usize + offset as usize
+        EGGLightTextureManager::at(this).unk_0() as usize + offset as usize
     };
     block[4] = (anchor + 0xE0) as u32;
 
@@ -44717,6 +45323,7 @@ pub unsafe fn fn_802cda80(this: usize, arg: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cdf40` at `0x802CDF40` (196 bytes)
+/// - Symbol: `EGG::ModelEx::setCondition( EGG::ModelEx::Condition )`
 /// - Evidence: `work/ghidra/main-gb/export/802cdf40_FUN_802cdf40.c`
 /// - observed: `(**(code **)(*(int *)*param_1 + 0x20))(*param_1, 3, 0)` then
 ///   the same slot with `(1, 0)` for `param_2 == 2`; `(3, 1)` then `(1, 1)`
@@ -44745,11 +45352,11 @@ pub unsafe fn fn_802cda80(this: usize, arg: usize) {
 /// forward are literal.
 pub unsafe fn fn_802cdf40(this: usize, mode: i32) {
     if mode == 2 {
-        let object = platform::read_u32(this) as usize;
+        let object = EGGModelEx::at(this).unk_0() as usize;
         vcall_state_a(object, 3, 0);
         vcall_state_a(object, 1, 0);
     } else if mode == 0 {
-        let object = platform::read_u32(this) as usize;
+        let object = EGGModelEx::at(this).unk_0() as usize;
         vcall_state_a(object, 3, 1);
         vcall_state_a(object, 1, 1);
     } else if mode == 1 {
@@ -44822,6 +45429,7 @@ const SDA2_F32_3BBC_A222: usize = 0x8042_F4C4;
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce6b0` at `0x802CE6B0` (52 bytes)
+/// - Symbol: `EGG::ModelEx::getDrawMode( unsigned long )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce6b0_FUN_802ce6b0.c`
 /// - observed: `uVar1 = 2; if ((param_1 & 8) == 0) { if ((param_1 & 2) != 0)
 ///   uVar1 = 6; if ((param_1 & 4) != 0) uVar1 = uVar1 | 8; } else uVar1 = 0xe;`
@@ -44869,6 +45477,7 @@ pub unsafe fn fn_802ce6b0(flags: u32) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce6f0` at `0x802CE6F0` (76 bytes)
+/// - Symbol: `EGG::ModelEx::getDrawCtrl( unsigned long, bool* )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce6f0_FUN_802ce6f0.c`
 /// - observed: `uVar1 = 1; if ((param_1 & 8) == 0) { bVar2 = (param_1 & 2) == 0;
 ///   if (!bVar2) uVar1 = 0x11; if ((param_1 & 4) != 0) uVar1 = uVar1 | 8; }
@@ -44929,6 +45538,7 @@ pub unsafe fn fn_802ce6f0(flags: u32, out: *mut u8) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce740` at `0x802CE740` (92 bytes)
+/// - Symbol: `EGG::PostEffectBase::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce740_FUN_802ce740.c`
 /// - observed: `li r0,0; lfs f1,r2-0x3BC0; lfs f0,r2-0x3BBC;`
 ///   `stw vtable,+0x28; stw r0,+0x00; stw r0,+0x04..+0x10; stfs f1,+0x14;
@@ -44969,23 +45579,24 @@ pub unsafe fn fn_802ce740(this: usize) {
     let zero = platform::read_f32(SDA2_F32_3BC0_A222);
     let one = platform::read_f32(SDA2_F32_3BBC_A222);
 
-    platform::write_u32(this + 0x00, 0);
-    platform::write_u32(this + 0x04, 0);
-    platform::write_u32(this + 0x08, 0);
-    platform::write_u32(this + 0x0C, 0);
-    platform::write_u32(this + 0x10, 0);
-    platform::write_f32(this + 0x14, zero);
-    platform::write_f32(this + 0x18, zero);
-    platform::write_f32(this + 0x1C, one);
-    platform::write_f32(this + 0x20, one);
-    platform::write_f32(this + 0x24, zero);
-    platform::write_u32(this + 0x28, VTABLE_80350444_A222 as u32);
+    EGGPostEffectBase::at(this).set_unk_0(0);
+    EGGPostEffectBase::at(this).set_unk_4(0);
+    EGGPostEffectBase::at(this).set_unk_8(0);
+    EGGPostEffectBase::at(this).set_unk_c(0);
+    EGGPostEffectBase::at(this).set_unk_10(0);
+    EGGPostEffectBase::at(this).set_unk_14(zero);
+    EGGPostEffectBase::at(this).set_unk_18(zero);
+    EGGPostEffectBase::at(this).set_unk_1c(one);
+    EGGPostEffectBase::at(this).set_unk_20(one);
+    EGGPostEffectBase::at(this).set_unk_24(zero);
+    EGGPostEffectBase::at(this).set_unk_28(VTABLE_80350444_A222 as u32);
 }
 
 /// Tail-forwards the constant mode `0xB` to `fn_802c2360`.
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce850` at `0x802CE850` (8 bytes)
+/// - Symbol: `EGG::PostEffectBase::setVtxState( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce850_FUN_802ce850.c`
 /// - observed: `FUN_802c2360(0xb); return;`
 /// - verified: the 8 shipped bytes are exactly `li r3,11; b 0x802C2360` at
@@ -45017,6 +45628,7 @@ pub unsafe fn fn_802ce850() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce940` at `0x802CE940` (108 bytes)
+/// - Symbol: `EGG::PostEffectBase::setMatColorChannel( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce940_FUN_802ce940.c`
 /// - observed: `FUN_801c6ac0(0); FUN_801c6af0(4,0,0,0,0,1,2);
 ///   FUN_801c6af0(5,0,0,0,0,1,2); FUN_801c5860(2);`
@@ -45188,6 +45800,7 @@ unsafe fn call_f32x4_u32_B222(
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce9b0` at `0x802CE9B0` (8 bytes)
+/// - Symbol: `EGG::PostEffectBase::setMatInd( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce9b0_FUN_802ce9b0.c`
 /// - observed: `li r3,0` / `b 0x801C8110`; the body is a tail branch, so there
 ///   is no `blr` and no stack frame.
@@ -45223,6 +45836,7 @@ pub unsafe fn fn_802ce9b0() {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ce9c0` at `0x802CE9C0` (124 bytes in `functions.tsv`)
+/// - Symbol: `EGG::PostEffectBase::setMatPE( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802ce9c0_FUN_802ce9c0.c`
 /// - observed: `0x801C86C0(7,0,1,7,0)` and `0x801C8E70(0,7,0)`.
 /// - observed: the descriptor is a single word on the stack, filled from
@@ -45285,6 +45899,7 @@ pub unsafe fn fn_802ce9c0(mode: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cea40` at `0x802CEA40` (172 bytes)
+/// - Symbol: `EGG::PostEffectBase::setBlendModeInternal( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cea40_FUN_802cea40.c`
 /// - observed: `lwz r0,0(r3)` / `cmpli cr0,0,r0,0xa` / `bclr 12,1` (return when
 ///   `*mode > 10`) / `lis r3,0x8035` / `addi r3,r3,0x418` / `lwzx` / `bcctr`,
@@ -45362,6 +45977,7 @@ pub unsafe fn fn_802cea40(mode: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ceaf0` at `0x802CEAF0` (356 bytes in `functions.tsv`)
+/// - Symbol: `EGG::PostEffectBase::scaleRGBA( _GXColor*, const _GXColor&, float, bool )`
 /// - Evidence: `work/ghidra/main-gb/export/802ceaf0_FUN_802ceaf0.c`
 /// - observed: each source byte is widened with the `CONCAT44(0x43300000, byte)`
 ///   minus `*(f64 *)(r2 - 0x3BB8)` (`2^52`) idiom and then multiplied with
@@ -45560,6 +46176,7 @@ unsafe fn call_sincos_C222(angle: f32, out_a: usize, out_b: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cec60` at `0x802CEC60` (288 bytes)
+/// - Symbol: `EGG::PostEffectBase::blendRGBA( _GXColor*, float, const _GXColor&, const _GXColor& )`
 /// - Evidence: `work/ghidra/main-gb/export/802cec60_FUN_802cec60.c`
 /// - observed: `stwu r1,-0x40`; `lbz r7,0x0(r4)` / `lbz r0,0x0(r5)` /
 ///   `subf r0,r7,r0` / `xoris r0,r0,0x8000`, the same for `+1`/`+2`/`+3`;
@@ -45633,6 +46250,7 @@ pub unsafe fn fn_802cec60(t: f32, out: usize, from: usize, to: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802ced80` at `0x802CED80` (228 bytes)
+/// - Symbol: `EGG::PostEffectBase::getBaseTexMtx( nw4r::math::MTX34* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/802ced80_FUN_802ced80.c`
 /// - observed: `lfs f1,0x24(r3)`; `lfs f2,-0x3BA0(r2)` (`pi`);
 ///   `fmuls f1,f2,f1`; `lfs f0,-0x3B9C(r2)` (`40.743664`); `fmuls f1,f0,f1`;
@@ -45671,7 +46289,7 @@ pub unsafe fn fn_802cec60(t: f32, out: usize, from: usize, to: usize) {
 pub unsafe fn fn_802ced80(this: usize, out: usize) {
     let pi = platform::read_f32(SDA2_F32_PI_3BA0_C222);
     let turn = platform::read_f32(SDA2_F32_TURN_3B9C_C222);
-    let angle = turn * (pi * platform::read_f32(this + 0x24));
+    let angle = turn * (pi * EGGPostEffectBase::at(this).unk_24());
 
     let mut sine = crate::platform::GuestLocal::<f32>::new( 0f32);
     let mut cosine = crate::platform::GuestLocal::<f32>::new( 0f32);
@@ -45734,6 +46352,7 @@ pub unsafe fn fn_802ced80(this: usize, out: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cee70` at `0x802CEE70` (244 bytes)
+/// - Symbol: `EGG::PostEffectBase::setProjection( const EGG::Screen& )`
 /// - Evidence: `work/ghidra/main-gb/export/802cee70_FUN_802cee70.c`
 /// - observed: `lbz r0,-0x4788(r13)` / `X31_954` (the `and.` with `0x7F`) /
 ///   `bc 4,2` guard, then `lis r5,0x8042` / `addi r4,r5,0x4700` and three
@@ -45980,7 +46599,7 @@ const FN_801C83D0_D222: usize = 0x801C_83D0;
 
 /// Calls `(this, f1, f2)` through slot `slot` of the table at `this + 0x28`.
 unsafe fn call_draw_slot_f32x2_d222(this: usize, slot: usize, x: f32, y: f32) {
-    let table = platform::read_u32(this + ARC_DRAW_TABLE_FIELD_D222) as usize;
+    let table = ArcUnkCallDrawSlotF32x2D222::at(this).unk_28() as usize;
     let target = platform::read_u32(table + slot) as usize;
     let call = crate::platform::guest_fn!(target, fn(u32, f32, f32));
     call(this as u32, x, y);
@@ -45996,7 +46615,7 @@ unsafe fn call_draw_slot_f32x4_d222(
     c: f32,
     d: f32,
 ) {
-    let table = platform::read_u32(this + ARC_DRAW_TABLE_FIELD_D222) as usize;
+    let table = ArcUnkCallDrawSlotF32x4D222::at(this).unk_28() as usize;
     let target = platform::read_u32(table + slot) as usize;
     let call = crate::platform::guest_fn!(target, fn(u32, f32, f32, f32, f32));
     call(this as u32, a, b, c, d);
@@ -46033,6 +46652,7 @@ unsafe fn clamped_colour_byte_d222(value: f32) -> u8 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cef70` at `0x802CEF70` (224 bytes)
+/// - Symbol: `EGG::PostEffectBlur::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cef70_FUN_802cef70.c`
 /// - observed: `bl 0x802CE740`; `lwz r0,0xffffc470(r2)` (= `0xD7D7D7D7`) is
 ///   spilled to `0x8(r1)` and re-read as four `lbz`; `lfs f1,0xffffc474(r2)`
@@ -46069,10 +46689,10 @@ pub unsafe fn fn_802cef70(this: usize) -> u32 {
     let zero = platform::read_f32(SDA2_ZERO_D222);
     let quad = platform::read_u32(SDA2_RECORD_BYTES_D222).to_be_bytes();
 
-    platform::write_u32(this + ARC_DRAW_TABLE_FIELD_D222, ARC_DRAW_TABLE_D222 as u32);
-    platform::write_u8(this + ARC_DRAW_GROUPS_D222, 1);
-    platform::write_f32(this + 0x30, one);
-    platform::write_f32(this + 0x34, one);
+    EGGPostEffectBlur::at(this).set_unk_28(ARC_DRAW_TABLE_D222 as u32);
+    EGGPostEffectBlur::at(this).set_unk_2c(1);
+    EGGPostEffectBlur::at(this).set_unk_30(one);
+    EGGPostEffectBlur::at(this).set_unk_34(one);
 
     let mut record = 0;
     while record < 4 {
@@ -46104,6 +46724,7 @@ pub unsafe fn fn_802cef70(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cf050` at `0x802CF050` (400 bytes)
+/// - Symbol: `EGG::PostEffectBlur::draw( float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/802cf050_FUN_802cf050.c`
 /// - observed: `lwz r12,0x28(r3)` / `lwz r12,0x14(r12)` / `bcctr` is the first
 ///   virtual call (table slot `+0x14`); the four `bl`s to `0x802CE940`,
@@ -46154,7 +46775,7 @@ pub unsafe fn fn_802cf050(this: usize, x: f32, y: f32) {
     platform::call1(FN_802CE9B0_D222, this as u32);
     platform::call1(FN_802CE9C0_D222, this as u32);
 
-    let sizes = platform::read_u32(this + ARC_DRAW_SIZES_D222) as usize;
+    let sizes = EGGPostEffectBlur::at(this).unk_4() as usize;
     // observed: the `0x4330_0000_<u16>` doubles minus `2^52`, i.e. the two
     // divisors converted to f32.
     let columns = platform::read_u16(sizes + ARC_SIZE_COLUMNS_D222) as f32;
@@ -46164,7 +46785,7 @@ pub unsafe fn fn_802cf050(this: usize, x: f32, y: f32) {
     let scale_y = one / rows;
 
     let mut group = 0u32;
-    while group < platform::read_u8(this + ARC_DRAW_GROUPS_D222) as u32 {
+    while group < EGGPostEffectBlur::at(this).unk_2c() as u32 {
         let record = this + ((group << 4) & 0x0FF0) as usize;
         let count = platform::read_u8(record + ARC_RECORD_BITS_D222) as i32;
         let remainder = count.wrapping_sub(1);
@@ -46184,10 +46805,10 @@ pub unsafe fn fn_802cf050(this: usize, x: f32, y: f32) {
                 chunk & 0xFF,
             ));
 
-            let f1 = platform::read_f32(this + 0x14);
-            let f2 = platform::read_f32(this + 0x18);
-            let f3 = x * platform::read_f32(this + ARC_DRAW_GAIN_X_D222);
-            let f4 = y * platform::read_f32(this + ARC_DRAW_GAIN_Y_D222);
+            let f1 = EGGPostEffectBlur::at(this).unk_14();
+            let f2 = EGGPostEffectBlur::at(this).unk_18();
+            let f3 = x * EGGPostEffectBlur::at(this).unk_1c();
+            let f4 = y * EGGPostEffectBlur::at(this).unk_20();
             call_draw_slot_f32x4_d222(this, 0x18, f1, f2, f3, f4);
 
             platform::call1(FN_802C3020_B, 2);
@@ -46230,6 +46851,7 @@ pub unsafe fn fn_802cf050(this: usize, x: f32, y: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cf1e0` at `0x802CF1E0` (1296 bytes; `blr` at
+/// - Symbol: `EGG::PostEffectBlur::setMaterialMulti( unsigned char, unsigned char, float, float )`
 ///   `0x802CF6EC`, i.e. 1292 bytes of body plus the 4 alignment bytes before
 ///   `0x802CF6F0`, so the `functions.tsv` value `1296` covers the body)
 /// - Evidence: `work/ghidra/main-gb/export/802cf1e0_FUN_802cf1e0.c`
@@ -46308,7 +46930,7 @@ pub unsafe fn fn_802cf1e0(this: usize, index: u32, scale_a: f32, scale_b: f32, c
     let zero = platform::read_f32(SDA2_ZERO_D222);
 
     let base_angle = platform::read_f32(record + ARC_RECORD_ANGLE_D222)
-        - pi * platform::read_f32(this + ARC_DRAW_ANGLE_D222);
+        - pi * EGGPostEffectBlur::at(this).unk_24();
 
     platform::call1(FN_801C4A20_D222, slices);
 
@@ -46362,7 +46984,7 @@ pub unsafe fn fn_802cf1e0(this: usize, index: u32, scale_a: f32, scale_b: f32, c
     let narrow_abcd = narrow_abc && byte_d < 0x80;
     let narrow_e = (byte_e as i32) - 0x80 < 0;
 
-    let gain = platform::read_f32(this + ARC_DRAW_SLICE_GAIN_D222);
+    let gain = EGGPostEffectBlur::at(this).unk_30();
     let gain_abc = gain * if narrow_abcd { two } else { one };
     let gain_e = gain * if narrow_e { two } else { one };
 
@@ -46393,7 +47015,7 @@ pub unsafe fn fn_802cf1e0(this: usize, index: u32, scale_a: f32, scale_b: f32, c
             FN_801C8790_D222,
             stage,
             stage,
-            platform::read_u32(this + ARC_DRAW_TEXMAP_D222),
+            EGGPostEffectBlur::at(this).unk_8(),
             0xFF,
         );
         platform::call5(FN_801C82F0_D222, stage, 0x0F, 8, 0x0E, colour_in);
@@ -46508,6 +47130,7 @@ unsafe fn call_u32x3_f32_E222(addr: usize, a: u32, b: u32, c: u32, value: f32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cf6f0` at `0x802CF6F0` (100 bytes)
+/// - Symbol: `EGG::PostEffectMask::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cf6f0_FUN_802cf6f0.c`
 /// - observed: `FUN_802ce740(); uVar3 = *(undefined4 *)(unaff_r2 + -0x3e3c);
 ///   uVar1 = *(undefined4 *)(unaff_r2 + -0x3b60); uVar2 = *(undefined4 *)
@@ -46542,12 +47165,12 @@ unsafe fn call_u32x3_f32_E222(addr: usize, a: u32, b: u32, c: u32, value: f32) {
 pub unsafe fn fn_802cf6f0(this: usize) -> usize {
     platform::call1(FN_802CE740_E222, this as u32);
 
-    platform::write_u32(this + 0x28, DAT_80350480_E222 as u32);
-    platform::write_u32(this + 0x2C, 0);
-    platform::write_u32(this + 0x30, platform::read_u32(SDA2_3E3C_E222));
-    platform::write_f32(this + 0x34, platform::read_f32(SDA2_3B60_E222));
-    platform::write_f32(this + 0x38, platform::read_f32(SDA2_3B5C_E222));
-    platform::write_u8(this + 0x1BC, 1);
+    EGGPostEffectMask::at(this).set_unk_28(DAT_80350480_E222 as u32);
+    EGGPostEffectMask::at(this).set_unk_2c(0);
+    EGGPostEffectMask::at(this).set_unk_30(platform::read_u32(SDA2_3E3C_E222));
+    EGGPostEffectMask::at(this).set_unk_34(platform::read_f32(SDA2_3B60_E222));
+    EGGPostEffectMask::at(this).set_unk_38(platform::read_f32(SDA2_3B5C_E222));
+    EGGPostEffectMask::at(this).set_unk_1bc(1);
 
     this
 }
@@ -46556,6 +47179,7 @@ pub unsafe fn fn_802cf6f0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cfba0` at `0x802CFBA0` (352 bytes)
+/// - Symbol: `EGG::PostEffectMaskDOF::__ct( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cfba0_FUN_802cfba0.c`
 /// - observed: `FUN_802ce740(); uVar1 = *(undefined4 *)(unaff_r2 + -0x3b4c);
 ///   uVar2 = *(undefined4 *)(unaff_r2 + -0x3b50); uVar3 = *(undefined4 *)
@@ -46601,15 +47225,15 @@ pub unsafe fn fn_802cf6f0(this: usize) -> usize {
 pub unsafe fn fn_802cfba0(this: usize) -> usize {
     platform::call1(FN_802CE740_E222, this as u32);
 
-    platform::write_u32(this + 0x28, DAT_803504A0_E222 as u32);
-    platform::write_u8(this + 0x2C, 8);
-    platform::write_f32(this + 0x44, platform::read_f32(SDA2_3B50_E222));
-    platform::write_f32(this + 0x48, platform::read_f32(SDA2_3B4C_E222));
-    platform::write_f32(this + 0x4C, platform::read_f32(SDA2_3B48_E222));
-    platform::write_f32(this + 0x50, platform::read_f32(SDA2_3B4C_E222));
-    platform::write_f32(this + 0x54, platform::read_f32(SDA2_3B4C_E222));
-    platform::write_u32(this + 0x5C, 2);
-    platform::write_u32(this + 0x60, 2);
+    EGGPostEffectMaskDOF::at(this).set_unk_28(DAT_803504A0_E222 as u32);
+    EGGPostEffectMaskDOF::at(this).set_unk_2c(8);
+    EGGPostEffectMaskDOF::at(this).set_unk_44(platform::read_f32(SDA2_3B50_E222));
+    EGGPostEffectMaskDOF::at(this).set_unk_48(platform::read_f32(SDA2_3B4C_E222));
+    EGGPostEffectMaskDOF::at(this).set_unk_4c(platform::read_f32(SDA2_3B48_E222));
+    EGGPostEffectMaskDOF::at(this).set_unk_50(platform::read_f32(SDA2_3B4C_E222));
+    EGGPostEffectMaskDOF::at(this).set_unk_54(platform::read_f32(SDA2_3B4C_E222));
+    EGGPostEffectMaskDOF::at(this).set_unk_5c(2);
+    EGGPostEffectMaskDOF::at(this).set_unk_60(2);
 
     let mut index = 0usize;
     while index < 3 {
@@ -46620,11 +47244,11 @@ pub unsafe fn fn_802cfba0(this: usize) -> usize {
     }
 
     let pane = build_pane(0x40, 0x40, 6);
-    platform::write_u32(this + 0x3C, pane);
+    EGGPostEffectMaskDOF::at(this).set_unk_3c(pane);
     dispatch_pane(pane);
 
     platform::in_frame(0x802C_FD00, || fn_802cfd00(this));
-    platform::write_u32(this, 0);
+    EGGPostEffectMaskDOF::at(this).set_unk_0(0);
 
     this
 }
@@ -46667,6 +47291,7 @@ unsafe fn dispatch_pane(pane: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_802cfd00` at `0x802CFD00` (816 bytes)
+/// - Symbol: `EGG::PostEffectMaskDOF::setUpGradation( void )`
 /// - Evidence: `work/ghidra/main-gb/export/802cfd00_FUN_802cfd00.c`
 /// - observed, channel pass: for each of the three panes at
 ///   `+0x30 + 4*channel` the body reads the pane's `+0x04` halfword as `count`,
@@ -46772,7 +47397,7 @@ pub unsafe fn fn_802cfd00(this: usize) {
     }
 
     // ---- fourth-pane pass: mirrored columns ------------------------------
-    let pane = platform::read_u32(this + 0x3C);
+    let pane = EGGPostEffectMaskDOF::at(this).unk_3c();
     let width = platform::read_u16(pane as usize + 4) as u32;
     let height = platform::read_u16(pane as usize + 6) as u32;
     let half = width >> 1;
@@ -46954,10 +47579,10 @@ pub unsafe fn fn_802cfd00(this: usize) {
 /// tail-call form are literal; only the meaning of the flag byte and the
 /// `f32` arity of the target are inferred from `0x802C3980`.
 pub unsafe fn fn_802c3460(this: usize, x: f32, y: f32) {
-    if platform::read_u8(this) & 1 == 0 {
+    if ArcUnk802c3270::at(this).unk_0() & 1 == 0 {
         return;
     }
-    let slot = platform::read_u32(platform::read_u32(this + 0x04) as usize + 0x40) as usize;
+    let slot = platform::read_u32(ArcUnk802c3270::at(this).unk_4() as usize + 0x40) as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, f32, f32));
     target(this as u32, x, y);
 }
@@ -47013,10 +47638,10 @@ pub unsafe fn fn_802c3460(this: usize, x: f32, y: f32) {
 /// differing by four; the `u32` argument follows literally from the `r4` tests
 /// in `0x802C3CB0`.
 pub unsafe fn fn_802c3490(this: usize, mode: u32) {
-    if platform::read_u8(this) & 1 == 0 {
+    if ArcUnk802c3270::at(this).unk_0() & 1 == 0 {
         return;
     }
-    let slot = platform::read_u32(platform::read_u32(this + 0x04) as usize + 0x44) as usize;
+    let slot = platform::read_u32(ArcUnk802c3270::at(this).unk_4() as usize + 0x44) as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, u32));
     target(this as u32, mode);
 }
@@ -47504,8 +48129,8 @@ pub unsafe fn fn_802c3980(this: usize, _x: f32, _y: f32) {
     let hi = platform::read_f32(record + 0x1C);
     let span = hi - lo;
 
-    let offset = platform::read_f32(this + 0x24);
-    let scale = platform::read_f32(this + 0x28);
+    let offset = ArcUnk802c3980::at(this).unk_24();
+    let scale = ArcUnk802c3980::at(this).unk_28();
 
     let low = bound_e237(
         min_e237(-offset, neg_eps),
@@ -47543,38 +48168,38 @@ pub unsafe fn fn_802c3980(this: usize, _x: f32, _y: f32) {
         }
     }
 
-    let mut child = platform::read_u32(this + 0x84) as usize;
+    let mut child = ArcUnk802c3980::at(this).unk_84() as usize;
     platform::write_f32(child + 0x48, middle_out);
-    child = platform::read_u32(this + 0x84) as usize;
+    child = ArcUnk802c3980::at(this).unk_84() as usize;
     platform::write_f32(child + 0x44, low);
-    child = platform::read_u32(this + 0x84) as usize;
+    child = ArcUnk802c3980::at(this).unk_84() as usize;
     platform::write_f32(child + 0x4C, high_out);
 
-    let mut state = platform::read_u32(this + 0x38);
+    let mut state = ArcUnk802c3980::at(this).unk_38();
     if state >= 3 {
-        platform::write_u32(this + 0x38, 2);
+        ArcUnk802c3980::at(this).set_unk_38(2);
     }
-    state = platform::read_u32(this + 0x38);
-    child = platform::read_u32(this + 0x84) as usize;
+    state = ArcUnk802c3980::at(this).unk_38();
+    child = ArcUnk802c3980::at(this).unk_84() as usize;
     let slot_word = platform::read_u32(TABLE_802FD1A4_E237 + ((state << 2) as usize));
     platform::write_u32(child + 0x5C, slot_word);
 
-    let kind = platform::read_u32(this + 0x34);
-    child = platform::read_u32(this + 0x80) as usize;
+    let kind = ArcUnk802c3980::at(this).unk_34();
+    child = ArcUnk802c3980::at(this).unk_80() as usize;
     let mode_byte = platform::read_u8(SDA2_BYTES_3D30_E237 + kind as usize);
     platform::write_u8(child + 0x38, mode_byte);
 
-    let kind_again = platform::read_u32(this + 0x34);
+    let kind_again = ArcUnk802c3980::at(this).unk_34();
     let height = if kind_again == 2 {
         platform::read_f32(SDA2_F_3D58_E237)
     } else {
-        platform::read_f32(this + 0x30)
+        ArcUnk802c3980::at(this).unk_30()
     };
-    child = platform::read_u32(this + 0x80) as usize;
+    child = ArcUnk802c3980::at(this).unk_80() as usize;
     platform::write_f32(child + 0x44, height);
 
-    child = platform::read_u32(this + 0x80) as usize;
-    let source_byte = platform::read_u8(this + 0x1E) as u32;
+    child = ArcUnk802c3980::at(this).unk_80() as usize;
+    let source_byte = ArcUnk802c3980::at(this).unk_1e() as u32;
     let divisor = platform::read_u8(child + 0x38) as u32;
     let divisor_f = divisor as f32;
 
@@ -47706,13 +48331,13 @@ pub unsafe fn fn_802c3cb0(this: usize, mode: u32) {
     if mode == 0 {
         let gate = platform::read_u32(G_PANE_GATE_5B00_E238);
         if gate & 0x02 == 0 {
-            let flag_bit = ((platform::read_u16(this + 0x1C) as u32) >> 1) & 1;
+            let flag_bit = ((ArcUnk802c3980::at(this).unk_1c() as u32) >> 1) & 1;
             platform::call2(FN_802D2270_E238, flag_bit, this as u32);
         }
         platform::call0(FN_802D2F10_220A);
     }
 
-    if platform::read_u32(this + 0x20) == 2 {
+    if ArcUnk802c3980::at(this).unk_20() == 2 {
         platform::call2(FN_802C4700_E238, this as u32, mode);
     } else {
         platform::in_frame(0x802C_3D80, || fn_802c3d80(this, mode));
@@ -47724,10 +48349,10 @@ pub unsafe fn fn_802c3cb0(this: usize, mode: u32) {
             platform::in_frame(0x802D_21F0, || crate::runtime::cpp::fn_802d21f0(3, this as i32));
         }
         2 => {
-            let pane = platform::read_u32(this + 0x88) as usize;
+            let pane = ArcUnk802c3980::at(this).unk_88() as usize;
             if pane != 0 {
                 platform::in_frame(0x802D_3370, || crate::runtime::cpp::fn_802d3370(pane));
-                platform::write_u32(this + 0x88, 0);
+                ArcUnk802c3980::at(this).set_unk_88(0);
             }
         }
         _ => {}
@@ -48201,47 +48826,47 @@ pub unsafe fn fn_802c50b0(this: usize, record: usize) {
     }
 
     let record_flags = platform::read_u16(record + 0x10);
-    let mut flags = platform::read_u16(this + 0x1C) & 0x0008;
+    let mut flags = ArcUnk802c50b0::at(this).unk_1c() & 0x0008;
     if record_flags & 0x0002 != 0 {
         flags |= 0x0002;
     }
-    platform::write_u16(this + 0x1C, flags);
+    ArcUnk802c50b0::at(this).set_unk_1c(flags);
 
-    let mut flags = platform::read_u16(this + 0x1C);
+    let mut flags = ArcUnk802c50b0::at(this).unk_1c();
     if record_flags & 0x0001 != 0 {
         flags |= 0x0001;
     } else {
         flags &= 0xFFFE;
     }
-    platform::write_u16(this + 0x1C, flags);
+    ArcUnk802c50b0::at(this).set_unk_1c(flags);
 
-    let mut flags = platform::read_u16(this + 0x1C);
+    let mut flags = ArcUnk802c50b0::at(this).unk_1c();
     if record_flags & 0x0004 != 0 {
         flags |= 0x0004;
     } else {
         flags &= 0xFFFB;
     }
-    platform::write_u16(this + 0x1C, flags);
+    ArcUnk802c50b0::at(this).set_unk_1c(flags);
 
     let mode_index = (platform::read_u8(record + 0x14) as usize).wrapping_mul(4);
     let mode_word = platform::read_u32(TABLE_802FD198_F240 + mode_index);
-    platform::write_u32(this + 0x20, mode_word);
+    ArcUnk802c50b0::at(this).set_unk_20(mode_word);
 
-    platform::write_u8(this + 0x1E, platform::read_u8(record + 0x12));
-    platform::write_u8(this + 0x1F, platform::read_u8(record + 0x13));
-    platform::write_u32(this + 0x34, platform::read_u8(record + 0x15) as u32);
-    platform::write_u32(this + 0x38, platform::read_u8(record + 0x16) as u32);
+    ArcUnk802c50b0::at(this).set_unk_1e(platform::read_u8(record + 0x12));
+    ArcUnk802c50b0::at(this).set_unk_1f(platform::read_u8(record + 0x13));
+    ArcUnk802c50b0::at(this).set_unk_34(platform::read_u8(record + 0x15) as u32);
+    ArcUnk802c50b0::at(this).set_unk_38(platform::read_u8(record + 0x16) as u32);
 
-    platform::write_f32(this + 0x24, platform::read_f32(record + 0x18));
-    platform::write_f32(this + 0x28, platform::read_f32(record + 0x1C));
-    platform::write_f32(this + 0x2C, platform::read_f32(record + 0x20));
-    platform::write_f32(this + 0x30, platform::read_f32(record + 0x24));
-    platform::write_f32(this + 0x6C, platform::read_f32(record + 0x28));
-    platform::write_f32(this + 0x70, platform::read_f32(record + 0x2C));
-    platform::write_f32(this + 0x64, platform::read_f32(record + 0x30));
-    platform::write_f32(this + 0x68, platform::read_f32(record + 0x34));
-    platform::write_f32(this + 0x74, platform::read_f32(record + 0x38));
-    platform::write_f32(this + 0x78, platform::read_f32(record + 0x3C));
+    ArcUnk802c50b0::at(this).set_unk_24(platform::read_f32(record + 0x18));
+    ArcUnk802c50b0::at(this).set_unk_28(platform::read_f32(record + 0x1C));
+    ArcUnk802c50b0::at(this).set_unk_2c(platform::read_f32(record + 0x20));
+    ArcUnk802c50b0::at(this).set_unk_30(platform::read_f32(record + 0x24));
+    ArcUnk802c50b0::at(this).set_unk_6c(platform::read_f32(record + 0x28));
+    ArcUnk802c50b0::at(this).set_unk_70(platform::read_f32(record + 0x2C));
+    ArcUnk802c50b0::at(this).set_unk_64(platform::read_f32(record + 0x30));
+    ArcUnk802c50b0::at(this).set_unk_68(platform::read_f32(record + 0x34));
+    ArcUnk802c50b0::at(this).set_unk_74(platform::read_f32(record + 0x38));
+    ArcUnk802c50b0::at(this).set_unk_78(platform::read_f32(record + 0x3C));
 }
 
 // ---------------------------------------------------------------------------
@@ -48285,7 +48910,7 @@ pub unsafe fn fn_802c50b0(this: usize, record: usize) {
 /// inferred.
 pub unsafe fn fn_802c51d0(this: usize, record: usize) {
     platform::write_u16(record + 0x10, 0);
-    let flags = platform::read_u16(this + 0x1C);
+    let flags = ArcUnk802c50b0::at(this).unk_1c();
     let mut out = 0u16;
     if flags & 0x0002 != 0 {
         out |= 0x0002;
@@ -48298,26 +48923,26 @@ pub unsafe fn fn_802c51d0(this: usize, record: usize) {
     }
     platform::write_u16(record + 0x10, out);
 
-    let index = platform::read_u32(this + 0x20) as usize;
+    let index = ArcUnk802c50b0::at(this).unk_20() as usize;
     platform::write_u8(
         record + 0x14,
         platform::read_u8(SDA2_BYTE_TABLE_3D68_F240 + index),
     );
-    platform::write_u8(record + 0x12, platform::read_u8(this + 0x1E));
-    platform::write_u8(record + 0x13, platform::read_u8(this + 0x1F));
-    platform::write_u8(record + 0x15, platform::read_u32(this + 0x34) as u8);
-    platform::write_u8(record + 0x16, platform::read_u32(this + 0x38) as u8);
+    platform::write_u8(record + 0x12, ArcUnk802c50b0::at(this).unk_1e());
+    platform::write_u8(record + 0x13, ArcUnk802c50b0::at(this).unk_1f());
+    platform::write_u8(record + 0x15, ArcUnk802c50b0::at(this).unk_34() as u8);
+    platform::write_u8(record + 0x16, ArcUnk802c50b0::at(this).unk_38() as u8);
 
-    platform::write_f32(record + 0x18, platform::read_f32(this + 0x24));
-    platform::write_f32(record + 0x1C, platform::read_f32(this + 0x28));
-    platform::write_f32(record + 0x20, platform::read_f32(this + 0x2C));
-    platform::write_f32(record + 0x24, platform::read_f32(this + 0x30));
-    platform::write_f32(record + 0x30, platform::read_f32(this + 0x64));
-    platform::write_f32(record + 0x34, platform::read_f32(this + 0x68));
-    platform::write_f32(record + 0x28, platform::read_f32(this + 0x6C));
-    platform::write_f32(record + 0x2C, platform::read_f32(this + 0x70));
-    platform::write_f32(record + 0x38, platform::read_f32(this + 0x74));
-    platform::write_f32(record + 0x3C, platform::read_f32(this + 0x78));
+    platform::write_f32(record + 0x18, ArcUnk802c50b0::at(this).unk_24());
+    platform::write_f32(record + 0x1C, ArcUnk802c50b0::at(this).unk_28());
+    platform::write_f32(record + 0x20, ArcUnk802c50b0::at(this).unk_2c());
+    platform::write_f32(record + 0x24, ArcUnk802c50b0::at(this).unk_30());
+    platform::write_f32(record + 0x30, ArcUnk802c50b0::at(this).unk_64());
+    platform::write_f32(record + 0x34, ArcUnk802c50b0::at(this).unk_68());
+    platform::write_f32(record + 0x28, ArcUnk802c50b0::at(this).unk_6c());
+    platform::write_f32(record + 0x2C, ArcUnk802c50b0::at(this).unk_70());
+    platform::write_f32(record + 0x38, ArcUnk802c50b0::at(this).unk_74());
+    platform::write_f32(record + 0x3C, ArcUnk802c50b0::at(this).unk_78());
 }
 
 // ---------------------------------------------------------------------------
@@ -48382,13 +49007,13 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
 
     match mode {
         0 => {
-            platform::write_u32(this + 0x2C, state_word);
-            if viewport_one && (platform::read_u16(this + 0x18) & 0x0002) == 0 {
+            ArcUnk802c5760::at(this).set_unk_2c(state_word);
+            if viewport_one && (ArcUnk802c5760::at(this).unk_18() & 0x0002) == 0 {
                 platform::write_u32(G_802C7A90_STATE_D, state_word & 0x7FFF_FFFE);
             }
         }
         1 => {
-            let flags = platform::read_u16(this + 0x18);
+            let flags = ArcUnk802c5760::at(this).unk_18();
             let child;
             if viewport_one {
                 if flags & 0x0002 != 0 {
@@ -48398,7 +49023,7 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                         fctiwz_low16_f240(platform::read_f32(geometry + 0x0C)) as u32,
                         1,
                     ) as usize;
-                    platform::write_u32(this + 0x1C, child as u32);
+                    ArcUnk802c5760::at(this).set_unk_1c(child as u32);
                     platform::write_u8(
                         child + 0x18,
                         platform::read_u8(child + 0x18) | 0x02,
@@ -48429,7 +49054,7 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                     fctiwz_low16_f240(platform::read_f32(geometry + 0x0C)) as u32,
                     6,
                 ) as usize;
-                platform::write_u32(this + 0x1C, child as u32);
+                ArcUnk802c5760::at(this).set_unk_1c(child as u32);
                 platform::write_u8(child + 0x18, platform::read_u8(child + 0x18) | 0x01);
                 copy_default_tint_f240(child);
                 platform::call5(
@@ -48442,12 +49067,12 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                 );
             }
 
-            let child = platform::read_u32(this + 0x1C) as usize;
+            let child = ArcUnk802c5760::at(this).unk_1c() as usize;
             if child != 0 {
                 platform::write_u8(child + 0x18, platform::read_u8(child + 0x18) & 0xEF);
             }
 
-            let kind = platform::read_u16(this + 0x30) as i16;
+            let kind = ArcUnk802c5760::at(this).unk_30() as i16;
             if (kind as u32) < 32 {
                 let pane = platform::call3(
                     FN_802D3700_A,
@@ -48455,7 +49080,7 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                     fctiwz_low16_f240(platform::read_f32(geometry + 0x0C)) as u32,
                     6,
                 ) as usize;
-                platform::write_u32(this + 0x20, pane as u32);
+                ArcUnk802c5760::at(this).set_unk_20(pane as u32);
                 platform::call5(
                     FN_802C02C0_A,
                     pane as u32,
@@ -48464,18 +49089,18 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                     0,
                     0x16,
                 );
-                let pane = platform::read_u32(this + 0x20) as usize;
+                let pane = ArcUnk802c5760::at(this).unk_20() as usize;
                 platform::write_u8(pane + 0x0C, 0);
                 platform::write_u8(pane + 0x0D, 0);
             }
 
             let state = platform::read_u32(G_802C7A90_STATE_D);
             platform::write_u32(G_802C7A90_STATE_D, (state & 0xFFFF_FFFE) | 0x02);
-            platform::in_frame(0x802C_18C0, || fn_802c18c0(platform::read_u8(this + 0x32)));
+            platform::in_frame(0x802C_18C0, || fn_802c18c0(ArcUnk802c5760::at(this).unk_32()));
         }
         2 => {
-            platform::write_u32(G_802C7A90_STATE_D, platform::read_u32(this + 0x2C));
-            if platform::read_u16(this + 0x18) & 0x0010 != 0 {
+            platform::write_u32(G_802C7A90_STATE_D, ArcUnk802c5760::at(this).unk_2c());
+            if ArcUnk802c5760::at(this).unk_18() & 0x0010 != 0 {
                 return;
             }
 
@@ -48496,15 +49121,15 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
             let mut window = crate::platform::GuestLocal::new( [0u8; 0x40]);
             let window_ptr = window.as_mut_ptr() as usize;
             platform::call1(FN_802D0830_A, window_ptr as u32);
-            let child = platform::read_u32(this + 0x1C);
+            let child = ArcUnk802c5760::at(this).unk_1c();
             if child != 0 {
                 platform::write_u32(window_ptr + 0x04, child);
                 platform::write_u32(window_ptr + 0x08, 0);
             }
 
-            match platform::read_u32(this + 0x28) {
+            match ArcUnk802c5760::at(this).unk_28() {
                 5 | 6 => {
-                    let mut preset = if platform::read_u32(this + 0x28) == 5 {
+                    let mut preset = if ArcUnk802c5760::at(this).unk_28() == 5 {
                         10u32
                     } else {
                         12u32
@@ -48522,22 +49147,22 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                     platform::call2(
                         FN_801C8FC0,
                         1,
-                        platform::read_u8(this + 0x1A) as u32,
+                        ArcUnk802c5760::at(this).unk_1a() as u32,
                     );
-                    let colour = crate::platform::GuestLocal::new( platform::read_u32(this + 0x24));
+                    let colour = crate::platform::GuestLocal::new( ArcUnk802c5760::at(this).unk_24());
                     platform::in_frame(0x802C_2F70, || fn_802c2f70(17, rect_ptr, (colour.as_ptr() as *const u32) as usize));
                     platform::call2(FN_801C8FC0, 0, 0);
                     platform::call1(FN_802D2F80_A, saved & 0xFF);
                 }
                 _ => {
                     let ready = if platform::read_u16(G_RENDER_FLAGS_5B38_F240) & 0x0004 != 0
-                        && platform::read_u16(this + 0x18) & 0x0001 != 0
+                        && ArcUnk802c5760::at(this).unk_18() & 0x0001 != 0
                     {
                         1u32
                     } else {
                         0u32
                     };
-                    let mask = platform::read_u16(this + 0x18) & 0x0001;
+                    let mask = ArcUnk802c5760::at(this).unk_18() & 0x0001;
                     let mut width = fctiwz_low16_f240(platform::read_f32(geometry + 0x08));
                     let mut height = fctiwz_low16_f240(platform::read_f32(geometry + 0x0C));
                     if mask == 0 {
@@ -48554,8 +49179,8 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
 
                     if platform::read_u16(G_RENDER_FLAGS_5B38_F240) & 0x0008 != 0 {
                         if viewport_one {
-                            if platform::read_u16(this + 0x18) & 0x0002 == 0 {
-                                let colour = platform::read_u8(this + 0x1A);
+                            if ArcUnk802c5760::at(this).unk_18() & 0x0002 == 0 {
+                                let colour = ArcUnk802c5760::at(this).unk_1a();
                                 platform::write_u8(pane + 0x19, 0);
                                 platform::write_u8(pane + 0x1A, 0);
                                 platform::write_u8(pane + 0x1B, 0);
@@ -48587,7 +49212,7 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                     }
 
                     if viewport_one
-                        && platform::read_u16(this + 0x18) & 0x0020 == 0
+                        && ArcUnk802c5760::at(this).unk_18() & 0x0020 == 0
                     {
                         vcall_f32_pair_a(
                             window_ptr,
@@ -48603,9 +49228,9 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                     let handle = fn_802c17c0();
                     platform::in_frame(0x802C_0B60, || fn_802c0b60(pane, handle));
 
-                    let mut word = crate::platform::GuestLocal::new( platform::read_u32(this + 0x24));
+                    let mut word = crate::platform::GuestLocal::new( ArcUnk802c5760::at(this).unk_24());
                     let table_index =
-                        (platform::read_u32(this + 0x28) as usize).wrapping_mul(4);
+                        (ArcUnk802c5760::at(this).unk_28() as usize).wrapping_mul(4);
                     let table_word = platform::read_u32(TABLE_802FD1B0_F240 + table_index);
                     platform::in_frame(0x802C_1A30, || fn_802c1a30(1, (word.as_mut_ptr() as *mut u32) as usize, table_word, ready));
 
@@ -48613,11 +49238,11 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                         platform::call5(FN_801C86C0, 4, 0, 0, 7, 0);
                     }
 
-                    let second = platform::read_u32(this + 0x20) as usize;
+                    let second = ArcUnk802c5760::at(this).unk_20() as usize;
                     if second != 0 {
                         platform::call1(
                             FN_8024D2C0_F240,
-                            platform::read_u16(this + 0x30) as i16 as u32,
+                            ArcUnk802c5760::at(this).unk_30() as i16 as u32,
                         );
                         platform::in_frame(0x802C_0B60, || fn_802c0b60(second, 1));
                         platform::call1(FN_801C88F0, 2);
@@ -48642,8 +49267,8 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
                 }
             }
 
-            let first = platform::read_u32(this + 0x1C) as usize;
-            if platform::read_u16(this + 0x18) & 0x0002 != 0 {
+            let first = ArcUnk802c5760::at(this).unk_1c() as usize;
+            if ArcUnk802c5760::at(this).unk_18() & 0x0002 != 0 {
                 let colour_state = platform::call1(FN_802D2F20_A, 0);
                 let blend_state = platform::call1(FN_802D2F80_A, 1);
                 vcall_f32_pair_a(
@@ -48657,12 +49282,12 @@ pub unsafe fn fn_802c5760(this: usize, mode: u32) {
 
             if first != 0 {
                 platform::call1(FN_802D3370_A, first as u32);
-                platform::write_u32(this + 0x1C, 0);
+                ArcUnk802c5760::at(this).set_unk_1c(0);
             }
-            let second = platform::read_u32(this + 0x20) as usize;
+            let second = ArcUnk802c5760::at(this).unk_20() as usize;
             if second != 0 {
                 platform::call1(FN_802D3370_A, second as u32);
-                platform::write_u32(this + 0x20, 0);
+                ArcUnk802c5760::at(this).set_unk_20(0);
             }
         }
         _ => {}
@@ -48718,16 +49343,16 @@ pub unsafe fn fn_802c6170(this: usize, record: usize) {
     if platform::read_u8(record + 0x08) != 0 {
         return;
     }
-    platform::write_f32(this + 0x08, platform::read_f32(record + 0x10));
-    platform::write_f32(this + 0x0C, platform::read_f32(record + 0x14));
-    platform::write_f32(this + 0x10, platform::read_f32(record + 0x18));
-    platform::write_f32(this + 0x14, platform::read_f32(record + 0x1C));
-    platform::write_u8(this + 0x04, platform::read_u8(record + 0x20));
-    platform::write_u8(this + 0x05, platform::read_u8(record + 0x21));
-    platform::write_u8(this + 0x06, platform::read_u8(record + 0x22));
-    platform::write_u8(this + 0x07, platform::read_u8(record + 0x23));
-    platform::write_u32(this + 0x18, platform::read_u8(record + 0x24) as u32);
-    platform::write_u8(this + 0x1C, platform::read_u8(record + 0x25));
+    ArcUnk802c6170::at(this).set_unk_8(platform::read_f32(record + 0x10));
+    ArcUnk802c6170::at(this).set_unk_c(platform::read_f32(record + 0x14));
+    ArcUnk802c6170::at(this).set_unk_10(platform::read_f32(record + 0x18));
+    ArcUnk802c6170::at(this).set_unk_14(platform::read_f32(record + 0x1C));
+    ArcUnk802c6170::at(this).set_unk_4(platform::read_u8(record + 0x20));
+    ArcUnk802c6170::at(this).set_unk_5(platform::read_u8(record + 0x21));
+    ArcUnk802c6170::at(this).set_unk_6(platform::read_u8(record + 0x22));
+    ArcUnk802c6170::at(this).set_unk_7(platform::read_u8(record + 0x23));
+    ArcUnk802c6170::at(this).set_unk_18(platform::read_u8(record + 0x24) as u32);
+    ArcUnk802c6170::at(this).set_unk_1c(platform::read_u8(record + 0x25));
 }
 
 // ---------------------------------------------------------------------------
@@ -48756,16 +49381,16 @@ pub unsafe fn fn_802c6170(this: usize, record: usize) {
 /// # Confidence
 /// high - every load and store is literal.
 pub unsafe fn fn_802c61d0(this: usize, record: usize) {
-    platform::write_f32(record + 0x10, platform::read_f32(this + 0x08));
-    platform::write_f32(record + 0x14, platform::read_f32(this + 0x0C));
-    platform::write_f32(record + 0x18, platform::read_f32(this + 0x10));
-    platform::write_f32(record + 0x1C, platform::read_f32(this + 0x14));
-    platform::write_u8(record + 0x20, platform::read_u8(this + 0x04));
-    platform::write_u8(record + 0x21, platform::read_u8(this + 0x05));
-    platform::write_u8(record + 0x22, platform::read_u8(this + 0x06));
-    platform::write_u8(record + 0x23, platform::read_u8(this + 0x07));
-    platform::write_u8(record + 0x24, platform::read_u32(this + 0x18) as u8);
-    platform::write_u8(record + 0x25, platform::read_u8(this + 0x1C));
+    platform::write_f32(record + 0x10, ArcUnk802c6170::at(this).unk_8());
+    platform::write_f32(record + 0x14, ArcUnk802c6170::at(this).unk_c());
+    platform::write_f32(record + 0x18, ArcUnk802c6170::at(this).unk_10());
+    platform::write_f32(record + 0x1C, ArcUnk802c6170::at(this).unk_14());
+    platform::write_u8(record + 0x20, ArcUnk802c6170::at(this).unk_4());
+    platform::write_u8(record + 0x21, ArcUnk802c6170::at(this).unk_5());
+    platform::write_u8(record + 0x22, ArcUnk802c6170::at(this).unk_6());
+    platform::write_u8(record + 0x23, ArcUnk802c6170::at(this).unk_7());
+    platform::write_u8(record + 0x24, ArcUnk802c6170::at(this).unk_18() as u8);
+    platform::write_u8(record + 0x25, ArcUnk802c6170::at(this).unk_1c());
 }
 
 // ---------------------------------------------------------------------------
@@ -48981,13 +49606,13 @@ pub unsafe fn fn_802c66f0(this: usize, record: usize) {
         return;
     }
 
-    let limit = platform::read_u16(this + 0x0A);
+    let limit = ArcUnk802c66f0::at(this).unk_a();
     let wanted = platform::read_u16(record + 0x10);
     let count = if wanted < limit { wanted } else { limit } as u32;
 
     let mut index = 0u32;
     while index < count {
-        let elements = platform::read_u32(this + 0x0C) as usize;
+        let elements = ArcUnk802c66f0::at(this).unk_c() as usize;
         let element = elements + index as usize * 0x20;
         let source = record + 0x14 + index as usize * 0x30;
         let slot = platform::read_u32(platform::read_u32(element) as usize + 0x08) as usize;
@@ -49026,12 +49651,12 @@ pub unsafe fn fn_802c66f0(this: usize, record: usize) {
 /// # Confidence
 /// high - the header store, the strides and the callee are literal.
 pub unsafe fn fn_802c6840(this: usize, block: usize) {
-    let count = platform::read_u16(this + 0x0A);
+    let count = ArcUnk802c66f0::at(this).unk_a();
     platform::write_u16(block + 0x10, count);
 
     let mut index = 0u32;
     while index < count as u32 {
-        let elements = platform::read_u32(this + 0x0C) as usize;
+        let elements = ArcUnk802c66f0::at(this).unk_c() as usize;
         let element = elements + index as usize * 0x20;
         let state = block + 0x14 + index as usize * 0x30;
         platform::in_frame(0x802C_68E0, || fn_802c68e0(element, state));
@@ -49066,7 +49691,7 @@ pub unsafe fn fn_802c6840(this: usize, block: usize) {
 /// # Confidence
 /// high - the five instructions are literal.
 pub unsafe fn fn_802c68c0(this: usize) -> i32 {
-    let count = platform::read_u16(this + 0x0A) as i32;
+    let count = ArcUnk802c66f0::at(this).unk_a() as i32;
     (count - 1) * 0x30 + 0x44
 }
 
@@ -49109,13 +49734,13 @@ pub unsafe fn fn_802c6790(this: usize, from: usize, to: usize, t: f32) {
         return;
     }
 
-    let limit = platform::read_u16(this + 0x0A);
+    let limit = ArcUnk802c66f0::at(this).unk_a();
     let wanted = platform::read_u16(from + 0x10);
     let count = if wanted < limit { wanted } else { limit } as u32;
 
     let mut index = 0u32;
     while index < count {
-        let elements = platform::read_u32(this + 0x0C) as usize;
+        let elements = ArcUnk802c66f0::at(this).unk_c() as usize;
         let element = elements + index as usize * 0x20;
         let source = from + 0x14 + index as usize * 0x30;
         let target = to + 0x14 + index as usize * 0x30;
@@ -49225,13 +49850,13 @@ pub unsafe fn fn_802c7300(this: usize, deleting: i32) -> usize {
 pub unsafe fn fn_802c8d10(this: usize, record: usize) {
     match platform::read_u8(record + 0x08) {
         0 => {
-            let limit = platform::read_u8(this + 0x04) as u16;
+            let limit = ArcUnk802c8d10::at(this).unk_4() as u16;
             let wanted = platform::read_u16(record + 0x10);
             let count = if wanted < limit { wanted } else { limit } as u32;
 
             let mut index = 0u32;
             while index < count {
-                let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+                let entry = ArcUnk802c8d10::at(this).unk_8() as usize + index as usize * 0xA4;
                 let block = record + 0x30 + index as usize * 0x50;
                 let slot =
                     platform::read_u32(platform::read_u32(entry) as usize + 0x08) as usize;
@@ -49239,11 +49864,11 @@ pub unsafe fn fn_802c8d10(this: usize, record: usize) {
                 index += 1;
             }
 
-            let rows = platform::read_u32(this + 0x0C) as usize;
+            let rows = ArcUnk802c8d10::at(this).unk_c() as usize;
             for byte in 0..4 {
                 platform::write_u8(rows + byte, platform::read_u8(record + 0x14 + byte));
             }
-            let rows = platform::read_u32(this + 0x0C) as usize;
+            let rows = ArcUnk802c8d10::at(this).unk_c() as usize;
             for byte in 0..4 {
                 platform::write_u8(rows + 0x0C + byte, platform::read_u8(record + 0x18 + byte));
             }
@@ -49252,10 +49877,10 @@ pub unsafe fn fn_802c8d10(this: usize, record: usize) {
             }
         }
         1 => {
-            let rows_limit = platform::read_u8(this + 0x05) as u32;
+            let rows_limit = ArcUnk802c8d10::at(this).unk_5() as u32;
             let rows = if rows_limit < 8 { rows_limit } else { 8 };
 
-            let row_array = platform::read_u32(this + 0x0C) as usize;
+            let row_array = ArcUnk802c8d10::at(this).unk_c() as usize;
             let mut index = 0u32;
             while index < rows {
                 let row = row_array + index as usize * 0x0C;
@@ -49272,13 +49897,13 @@ pub unsafe fn fn_802c8d10(this: usize, record: usize) {
                 platform::write_u8(this + 0x18 + byte, platform::read_u8(record + 0x34 + byte));
             }
 
-            let limit = platform::read_u8(this + 0x04) as u16;
+            let limit = ArcUnk802c8d10::at(this).unk_4() as u16;
             let wanted = platform::read_u16(record + 0x10);
             let count = if wanted < limit { wanted } else { limit } as u32;
 
             let mut index = 0u32;
             while index < count {
-                let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+                let entry = ArcUnk802c8d10::at(this).unk_8() as usize + index as usize * 0xA4;
                 let block = record + 0x48 + index as usize * 0x50;
                 let slot =
                     platform::read_u32(platform::read_u32(entry) as usize + 0x08) as usize;
@@ -49287,13 +49912,13 @@ pub unsafe fn fn_802c8d10(this: usize, record: usize) {
             }
         }
         2 => {
-            let limit = platform::read_u8(this + 0x06) as u16;
+            let limit = ArcUnk802c8d10::at(this).unk_6() as u16;
             let wanted = platform::read_u16(record + 0x10);
             let count = if wanted < limit { wanted } else { limit } as u32;
 
             let mut index = 0u32;
             while index < count {
-                let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+                let entry = ArcUnk802c8d10::at(this).unk_8() as usize + index as usize * 0xA4;
                 let block = record + 0x28 + index as usize * 0x50;
                 let slot =
                     platform::read_u32(platform::read_u32(entry) as usize + 0x08) as usize;
@@ -49305,7 +49930,7 @@ pub unsafe fn fn_802c8d10(this: usize, record: usize) {
                 platform::write_u8(this + 0x18 + byte, platform::read_u8(record + 0x14 + byte));
             }
 
-            let rows_limit = platform::read_u8(this + 0x07) as u16;
+            let rows_limit = ArcUnk802c8d10::at(this).unk_7() as u16;
             let rows_wanted = platform::read_u16(record + 0x12);
             let rows = if rows_wanted < rows_limit {
                 rows_wanted
@@ -49317,7 +49942,7 @@ pub unsafe fn fn_802c8d10(this: usize, record: usize) {
                 let packed = record
                     + 0x28
                     + platform::read_u16(record + 0x10) as usize * 0x50;
-                let row_array = platform::read_u32(this + 0x0C) as usize;
+                let row_array = ArcUnk802c8d10::at(this).unk_c() as usize;
                 let mut index = 0u32;
                 while index < rows {
                     let row = row_array + index as usize * 0x0C;
@@ -49369,21 +49994,21 @@ pub unsafe fn fn_802c8d10(this: usize, record: usize) {
 /// # Confidence
 /// high - every count, stride, store and the two zeroed tail bytes are literal.
 pub unsafe fn fn_802c9310(this: usize, block: usize) {
-    let records = platform::read_u8(this + 0x06) as u32;
-    let rows = platform::read_u8(this + 0x07) as u32;
+    let records = ArcUnk802c8d10::at(this).unk_6() as u32;
+    let rows = ArcUnk802c8d10::at(this).unk_7() as u32;
 
     platform::write_u16(block + 0x10, records as u16);
     platform::write_u16(block + 0x12, rows as u16);
 
     let mut index = 0u32;
     while index < records {
-        let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+        let entry = ArcUnk802c8d10::at(this).unk_8() as usize + index as usize * 0xA4;
         platform::in_frame(0x802C_9840, || fn_802c9840(entry, block + 0x28 + index as usize * 0x50));
         index += 1;
     }
 
     let packed = block + 0x28 + records as usize * 0x50;
-    let row_array = platform::read_u32(this + 0x0C) as usize;
+    let row_array = ArcUnk802c8d10::at(this).unk_c() as usize;
     let mut index = 0u32;
     while index < rows {
         let row = row_array + index as usize * 0x0C;
@@ -49427,8 +50052,8 @@ pub unsafe fn fn_802c9310(this: usize, block: usize) {
 /// # Confidence
 /// high - the five arithmetic instructions are literal.
 pub unsafe fn fn_802c9810(this: usize) -> i32 {
-    let records = platform::read_u8(this + 0x06) as i32;
-    let rows = platform::read_u8(this + 0x07) as i32;
+    let records = ArcUnk802c9810::at(this).unk_6() as i32;
+    let rows = ArcUnk802c9810::at(this).unk_7() as i32;
     (records - 1) * 0x50 + rows * 8 + 0x78
 }
 
@@ -49479,7 +50104,7 @@ pub unsafe fn fn_802c9420(this: usize, from: usize, to: usize, t: f32) {
         return;
     }
 
-    let record_limit = platform::read_u8(this + 0x06) as u16;
+    let record_limit = ArcUnk802c8d10::at(this).unk_6() as u16;
     let record_wanted = platform::read_u16(from + 0x10);
     let records = if record_wanted < record_limit {
         record_wanted
@@ -49489,7 +50114,7 @@ pub unsafe fn fn_802c9420(this: usize, from: usize, to: usize, t: f32) {
 
     let mut index = 0u32;
     while index < records {
-        let entry = platform::read_u32(this + 0x08) as usize + index as usize * 0xA4;
+        let entry = ArcUnk802c8d10::at(this).unk_8() as usize + index as usize * 0xA4;
         let source = from + 0x28 + index as usize * 0x50;
         let target = to + 0x28 + index as usize * 0x50;
         let slot = platform::read_u32(platform::read_u32(entry) as usize + 0x14) as usize;
@@ -49518,7 +50143,7 @@ pub unsafe fn fn_802c9420(this: usize, from: usize, to: usize, t: f32) {
         platform::write_u8(this + 0x18 + byte, bytes[byte]);
     }
 
-    let row_limit = platform::read_u8(this + 0x07) as u16;
+    let row_limit = ArcUnk802c8d10::at(this).unk_7() as u16;
     let row_wanted = platform::read_u16(from + 0x12);
     let rows = if row_wanted < row_limit {
         row_wanted
@@ -49526,7 +50151,7 @@ pub unsafe fn fn_802c9420(this: usize, from: usize, to: usize, t: f32) {
         row_limit
     } as u32;
 
-    let row_array = platform::read_u32(this + 0x0C) as usize;
+    let row_array = ArcUnk802c8d10::at(this).unk_c() as usize;
     let mut index = 0u32;
     while index < rows {
         let a = platform::read_u32(from_packed + index as usize * 8);
@@ -49586,12 +50211,12 @@ pub unsafe fn fn_802c9420(this: usize, from: usize, to: usize, t: f32) {
 /// high - the flag masks, the indirect record selection, both callees and the
 /// two-argument guard are literal.
 pub unsafe fn fn_802c8620(this: usize, owner: usize) {
-    if platform::read_u16(this + 0x1E) & 0x0002 == 0 {
-        let count = platform::read_u8(this + 0x04) as u32;
+    if ArcUnk802c8620::at(this).unk_1e() & 0x0002 == 0 {
+        let count = ArcUnk802c8620::at(this).unk_4() as u32;
         let mut index = 0u32;
         let mut offset = 0usize;
         while index < count {
-            let table = platform::read_u32(this + 0x08) as usize;
+            let table = ArcUnk802c8620::at(this).unk_8() as usize;
             let record = table + offset;
             if platform::read_u16(record + 0x68) & 0x0002 != 0 {
                 let linked = platform::read_u16(record + 0x06) as u32;
@@ -49605,9 +50230,9 @@ pub unsafe fn fn_802c8620(this: usize, owner: usize) {
             index += 1;
         }
 
-        let flags = platform::read_u16(this + 0x1E);
-        platform::write_u16(this + 0x1E, flags | 0x0004);
-        platform::in_frame(0x802C_D470, || fn_802cd470(platform::read_u32(this + 0x14) as usize));
+        let flags = ArcUnk802c8620::at(this).unk_1e();
+        ArcUnk802c8620::at(this).set_unk_1e(flags | 0x0004);
+        platform::in_frame(0x802C_D470, || fn_802cd470(ArcUnk802c8620::at(this).unk_14() as usize));
     }
 
     if owner != 0 {
@@ -49699,18 +50324,18 @@ const FN_802CCDA0_F242: usize = 0x802C_CDA0;
 /// update and both call shapes are literal; only the meaning of `+0x10` as a
 /// display-list state bank is inferred from [`fn_802c9f40`].
 pub unsafe fn fn_802c86f0(this: usize, transform: usize, bank: u32, owner: usize) {
-    let count = platform::read_u8(this + 0x04) as u32;
+    let count = ArcUnk802c8620::at(this).unk_4() as u32;
     let published = if count < 8 { count } else { 8 };
 
-    platform::write_u8(this + 0x1D, bank as u8);
-    let flags = platform::read_u16(this + 0x1E);
-    platform::write_u16(this + 0x1E, flags | 0x0008);
+    ArcUnk802c8620::at(this).set_unk_1d(bank as u8);
+    let flags = ArcUnk802c8620::at(this).unk_1e();
+    ArcUnk802c8620::at(this).set_unk_1e(flags | 0x0008);
 
-    let states = platform::read_u32(this + 0x10) as usize + bank as usize * published as usize * 0x40;
+    let states = ArcUnk802c8620::at(this).unk_10() as usize + bank as usize * published as usize * 0x40;
 
     let mut index = 0u32;
     while index < count {
-        let records = platform::read_u32(this + 0x08) as usize;
+        let records = ArcUnk802c8620::at(this).unk_8() as usize;
         let record = records + index as usize * 0xA4;
         platform::in_frame(0x802C_9C40, || fn_802c9c40(record, transform));
         if index < published {
@@ -49761,13 +50386,13 @@ pub unsafe fn fn_802c86f0(this: usize, transform: usize, bank: u32, owner: usize
 /// # Confidence
 /// high - the three masks, the gate and the reload are literal.
 pub unsafe fn fn_802c8810(this: usize) {
-    let flags = platform::read_u16(this + 0x1E);
+    let flags = ArcUnk802c8620::at(this).unk_1e();
     if flags & 0x0008 == 0 && flags & 0x0004 == 0 {
-        platform::write_u16(this + 0x1E, flags & !0x0010);
+        ArcUnk802c8620::at(this).set_unk_1e(flags & !0x0010);
     }
 
-    let flags = platform::read_u16(this + 0x1E);
-    platform::write_u16(this + 0x1E, flags & !0x000C);
+    let flags = ArcUnk802c8620::at(this).unk_1e();
+    ArcUnk802c8620::at(this).set_unk_1e(flags & !0x000C);
 }
 
 // ---------------------------------------------------------------------------
@@ -49818,18 +50443,15 @@ pub unsafe fn fn_802ca8e0(this: usize, record: usize) {
 
     match mode {
         0 | 1 => {
-            platform::write_u8(
-                this + 0x3D,
-                if mode == 0 {
+            ArcUnk802ca8e0::at(this).set_unk_3d(if mode == 0 {
                     1
                 } else {
                     platform::read_u8(record + 0x13)
-                },
-            );
-            platform::write_u8(this + 0x3C, platform::read_u8(record + 0x12));
-            platform::write_u8(this + 0x3E, platform::read_u8(record + 0x10));
-            platform::write_u8(this + 0x3F, platform::read_u8(record + 0x11));
-            platform::write_u16(this + 0x04, platform::read_u16(record + 0x14));
+                });
+            ArcUnk802ca8e0::at(this).set_unk_3c(platform::read_u8(record + 0x12));
+            ArcUnk802ca8e0::at(this).set_unk_3e(platform::read_u8(record + 0x10));
+            ArcUnk802ca8e0::at(this).set_unk_3f(platform::read_u8(record + 0x11));
+            ArcUnk802ca8e0::at(this).set_unk_4(platform::read_u16(record + 0x14));
 
             let mut flags = platform::read_u16(record + 0x16);
             if mode == 0 {
@@ -49837,16 +50459,16 @@ pub unsafe fn fn_802ca8e0(this: usize, record: usize) {
             } else {
                 flags &= !0x0002;
             }
-            platform::write_u16(this + 0x68, flags);
-            platform::write_u16(this + 0x06, 0);
+            ArcUnk802ca8e0::at(this).set_unk_68(flags);
+            ArcUnk802ca8e0::at(this).set_unk_6(0);
         }
         2 => {
-            platform::write_u8(this + 0x3D, platform::read_u8(record + 0x13));
-            platform::write_u8(this + 0x3C, platform::read_u8(record + 0x12));
-            platform::write_u8(this + 0x3E, platform::read_u8(record + 0x10));
-            platform::write_u8(this + 0x3F, platform::read_u8(record + 0x11));
-            platform::write_u16(this + 0x68, platform::read_u16(record + 0x16));
-            platform::write_u16(this + 0x06, platform::read_u16(record + 0x4C));
+            ArcUnk802ca8e0::at(this).set_unk_3d(platform::read_u8(record + 0x13));
+            ArcUnk802ca8e0::at(this).set_unk_3c(platform::read_u8(record + 0x12));
+            ArcUnk802ca8e0::at(this).set_unk_3e(platform::read_u8(record + 0x10));
+            ArcUnk802ca8e0::at(this).set_unk_3f(platform::read_u8(record + 0x11));
+            ArcUnk802ca8e0::at(this).set_unk_68(platform::read_u16(record + 0x16));
+            ArcUnk802ca8e0::at(this).set_unk_6(platform::read_u16(record + 0x4C));
         }
         _ => {
             fn_802c9c00(this);
@@ -49867,28 +50489,19 @@ pub unsafe fn fn_802ca8e0(this: usize, record: usize) {
     fn_802ca880(this, second.as_ptr() as usize);
 
     let scale = platform::read_f32(record + 0x30);
-    platform::write_u8(
-        this + 0x2C,
-        (platform::read_u8(record + 0x34) as f32 * scale) as i32 as u8,
-    );
-    platform::write_u8(
-        this + 0x2D,
-        (platform::read_u8(record + 0x35) as f32 * scale) as i32 as u8,
-    );
-    platform::write_u8(
-        this + 0x2E,
-        (platform::read_u8(record + 0x36) as f32 * scale) as i32 as u8,
-    );
-    platform::write_u8(this + 0x2F, platform::read_u8(record + 0x37));
+    ArcUnk802ca8e0::at(this).set_unk_2c((platform::read_u8(record + 0x34) as f32 * scale) as i32 as u8);
+    ArcUnk802ca8e0::at(this).set_unk_2d((platform::read_u8(record + 0x35) as f32 * scale) as i32 as u8);
+    ArcUnk802ca8e0::at(this).set_unk_2e((platform::read_u8(record + 0x36) as f32 * scale) as i32 as u8);
+    ArcUnk802ca8e0::at(this).set_unk_2f(platform::read_u8(record + 0x37));
 
-    platform::write_f32(this + 0x30, 1.0);
-    platform::write_u8(this + 0x38, platform::read_u8(record + 0x38));
-    platform::write_u8(this + 0x39, platform::read_u8(record + 0x39));
-    platform::write_u8(this + 0x3A, platform::read_u8(record + 0x3A));
-    platform::write_u8(this + 0x3B, platform::read_u8(record + 0x3B));
-    platform::write_f32(this + 0x40, platform::read_f32(record + 0x3C));
-    platform::write_f32(this + 0x44, platform::read_f32(record + 0x40));
-    platform::write_f32(this + 0x48, platform::read_f32(record + 0x44));
+    ArcUnk802ca8e0::at(this).set_unk_30(1.0);
+    ArcUnk802ca8e0::at(this).set_unk_38(platform::read_u8(record + 0x38));
+    ArcUnk802ca8e0::at(this).set_unk_39(platform::read_u8(record + 0x39));
+    ArcUnk802ca8e0::at(this).set_unk_3a(platform::read_u8(record + 0x3A));
+    ArcUnk802ca8e0::at(this).set_unk_3b(platform::read_u8(record + 0x3B));
+    ArcUnk802ca8e0::at(this).set_unk_40(platform::read_f32(record + 0x3C));
+    ArcUnk802ca8e0::at(this).set_unk_44(platform::read_f32(record + 0x40));
+    ArcUnk802ca8e0::at(this).set_unk_48(platform::read_f32(record + 0x44));
 
     fn_802c9c00(this);
 }
@@ -49925,34 +50538,34 @@ pub unsafe fn fn_802ca8e0(this: usize, record: usize) {
 /// # Confidence
 /// high - every load/store pair is literal.
 pub unsafe fn fn_802cad00(this: usize, record: usize) {
-    platform::write_u8(record + 0x13, platform::read_u8(this + 0x3D));
-    platform::write_u8(record + 0x10, platform::read_u8(this + 0x3E));
-    platform::write_u8(record + 0x11, platform::read_u8(this + 0x3F));
-    platform::write_u8(record + 0x12, platform::read_u8(this + 0x3C));
-    platform::write_u16(record + 0x14, platform::read_u16(this + 0x04));
-    platform::write_u16(record + 0x16, platform::read_u16(this + 0x68));
-    platform::write_u16(record + 0x4C, platform::read_u16(this + 0x06));
+    platform::write_u8(record + 0x13, ArcUnk802ca8e0::at(this).unk_3d());
+    platform::write_u8(record + 0x10, ArcUnk802ca8e0::at(this).unk_3e());
+    platform::write_u8(record + 0x11, ArcUnk802ca8e0::at(this).unk_3f());
+    platform::write_u8(record + 0x12, ArcUnk802ca8e0::at(this).unk_3c());
+    platform::write_u16(record + 0x14, ArcUnk802ca8e0::at(this).unk_4());
+    platform::write_u16(record + 0x16, ArcUnk802ca8e0::at(this).unk_68());
+    platform::write_u16(record + 0x4C, ArcUnk802ca8e0::at(this).unk_6());
 
-    platform::write_f32(record + 0x18, platform::read_f32(this + 0x14));
-    platform::write_f32(record + 0x1C, platform::read_f32(this + 0x18));
-    platform::write_f32(record + 0x20, platform::read_f32(this + 0x1C));
-    platform::write_f32(record + 0x24, platform::read_f32(this + 0x08));
-    platform::write_f32(record + 0x28, platform::read_f32(this + 0x0C));
-    platform::write_f32(record + 0x2C, platform::read_f32(this + 0x10));
+    platform::write_f32(record + 0x18, ArcUnk802ca8e0::at(this).unk_14());
+    platform::write_f32(record + 0x1C, ArcUnk802ca8e0::at(this).unk_18());
+    platform::write_f32(record + 0x20, ArcUnk802ca8e0::at(this).unk_1c());
+    platform::write_f32(record + 0x24, ArcUnk802ca8e0::at(this).unk_8());
+    platform::write_f32(record + 0x28, ArcUnk802ca8e0::at(this).unk_c());
+    platform::write_f32(record + 0x2C, ArcUnk802ca8e0::at(this).unk_10());
 
-    platform::write_f32(record + 0x30, platform::read_f32(this + 0x30));
-    platform::write_u8(record + 0x34, platform::read_u8(this + 0x2C));
-    platform::write_u8(record + 0x35, platform::read_u8(this + 0x2D));
-    platform::write_u8(record + 0x36, platform::read_u8(this + 0x2E));
-    platform::write_u8(record + 0x37, platform::read_u8(this + 0x2F));
-    platform::write_u8(record + 0x38, platform::read_u8(this + 0x38));
-    platform::write_u8(record + 0x39, platform::read_u8(this + 0x39));
-    platform::write_u8(record + 0x3A, platform::read_u8(this + 0x3A));
-    platform::write_u8(record + 0x3B, platform::read_u8(this + 0x3B));
+    platform::write_f32(record + 0x30, ArcUnk802ca8e0::at(this).unk_30());
+    platform::write_u8(record + 0x34, ArcUnk802ca8e0::at(this).unk_2c());
+    platform::write_u8(record + 0x35, ArcUnk802ca8e0::at(this).unk_2d());
+    platform::write_u8(record + 0x36, ArcUnk802ca8e0::at(this).unk_2e());
+    platform::write_u8(record + 0x37, ArcUnk802ca8e0::at(this).unk_2f());
+    platform::write_u8(record + 0x38, ArcUnk802ca8e0::at(this).unk_38());
+    platform::write_u8(record + 0x39, ArcUnk802ca8e0::at(this).unk_39());
+    platform::write_u8(record + 0x3A, ArcUnk802ca8e0::at(this).unk_3a());
+    platform::write_u8(record + 0x3B, ArcUnk802ca8e0::at(this).unk_3b());
 
-    platform::write_f32(record + 0x3C, platform::read_f32(this + 0x40));
-    platform::write_f32(record + 0x40, platform::read_f32(this + 0x44));
-    platform::write_f32(record + 0x44, platform::read_f32(this + 0x48));
+    platform::write_f32(record + 0x3C, ArcUnk802ca8e0::at(this).unk_40());
+    platform::write_f32(record + 0x40, ArcUnk802ca8e0::at(this).unk_44());
+    platform::write_f32(record + 0x44, ArcUnk802ca8e0::at(this).unk_48());
 }
 
 // ---------------------------------------------------------------------------
@@ -50125,11 +50738,11 @@ pub unsafe fn fn_802cae00(this: usize, from: usize, to: usize, t: f32) {
 /// and the return value are literal.
 pub unsafe fn fn_802cbd90(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_803503C0_F as u32);
-        platform::write_u32(this + 0x2C, VTABLE_803503D0_F as u32);
-        fn_802b9290(platform::read_u32(this + 0x44));
-        fn_802b9290(platform::read_u32(this + 0x48));
-        fn_802b9290(platform::read_u32(this + 0x4C));
+        ArcUnk802cbd90::at(this).set_unk_0(VTABLE_803503C0_F as u32);
+        ArcUnk802cbd90::at(this).set_unk_2c(VTABLE_803503D0_F as u32);
+        fn_802b9290(ArcUnk802cbd90::at(this).unk_44());
+        fn_802b9290(ArcUnk802cbd90::at(this).unk_48());
+        fn_802b9290(ArcUnk802cbd90::at(this).unk_4c());
         if this != 0 {
             platform::in_frame(0x802C_0AC0, || fn_802c0ac0(this, 0));
         }
@@ -50374,10 +50987,10 @@ pub unsafe fn fn_802ccab0(this: usize, record: usize) {
     let mode = platform::read_u8(record + 0x08);
 
     if mode == 0 {
-        let pane_count = platform::read_u8(this + 0x34) as u32;
+        let pane_count = ArcUnk802ccab0::at(this).unk_34() as u32;
         let source_count = platform::read_u16(record + 0x10) as u32;
 
-        platform::write_u8(this + 0x37, platform::read_u8(record + 0x34));
+        ArcUnk802ccab0::at(this).set_unk_37(platform::read_u8(record + 0x34));
         let count = if source_count < pane_count {
             source_count
         } else {
@@ -50387,7 +51000,7 @@ pub unsafe fn fn_802ccab0(this: usize, record: usize) {
         if source_count > pane_count {
             let mut index = 0u32;
             while index < count {
-                let flags = platform::read_u32(this + 0x48) as usize;
+                let flags = ArcUnk802ccab0::at(this).unk_48() as usize;
                 let current = platform::read_u8(flags + index as usize);
                 platform::write_u8(
                     flags + index as usize,
@@ -50395,24 +51008,24 @@ pub unsafe fn fn_802ccab0(this: usize, record: usize) {
                 );
 
                 let entry = record + 0x3C + index as usize * 8;
-                let values = platform::read_u32(this + 0x44) as usize;
+                let values = ArcUnk802ccab0::at(this).unk_44() as usize;
                 platform::write_f32(values + index as usize * 4, platform::read_f32(entry));
-                let bytes = platform::read_u32(this + 0x4C) as usize;
+                let bytes = ArcUnk802ccab0::at(this).unk_4c() as usize;
                 platform::write_u8(bytes + index as usize, platform::read_u8(entry + 0x04));
 
                 index += 1;
             }
         }
 
-        let flags = platform::read_u8(this + 0x36);
-        platform::write_u8(this + 0x36, flags & !1);
-        platform::write_u8(this + 0x35, 0);
-        platform::write_f32(this + 0x50, platform::read_f32(SDA2_F32_3C1C_A));
+        let flags = ArcUnk802ccab0::at(this).unk_36();
+        ArcUnk802ccab0::at(this).set_unk_36(flags & !1);
+        ArcUnk802ccab0::at(this).set_unk_35(0);
+        ArcUnk802ccab0::at(this).set_unk_50(platform::read_f32(SDA2_F32_3C1C_A));
     } else if mode <= 2 {
-        let pane_count = platform::read_u8(this + 0x34) as u32;
+        let pane_count = ArcUnk802ccab0::at(this).unk_34() as u32;
         let source_count = platform::read_u16(record + 0x10) as u32;
 
-        platform::write_u8(this + 0x37, platform::read_u8(record + 0x34));
+        ArcUnk802ccab0::at(this).set_unk_37(platform::read_u8(record + 0x34));
         let count = if source_count < pane_count {
             source_count
         } else {
@@ -50429,16 +51042,16 @@ pub unsafe fn fn_802ccab0(this: usize, record: usize) {
                     platform::read_u8(entry + 0x05) & 1 != 0
                 };
 
-                let flags = platform::read_u32(this + 0x48) as usize;
+                let flags = ArcUnk802ccab0::at(this).unk_48() as usize;
                 let current = platform::read_u8(flags + index as usize);
                 platform::write_u8(
                     flags + index as usize,
                     if flag { current | 1 } else { current & !1 },
                 );
 
-                let values = platform::read_u32(this + 0x44) as usize;
+                let values = ArcUnk802ccab0::at(this).unk_44() as usize;
                 platform::write_f32(values + index as usize * 4, platform::read_f32(entry));
-                let bytes = platform::read_u32(this + 0x4C) as usize;
+                let bytes = ArcUnk802ccab0::at(this).unk_4c() as usize;
                 platform::write_u8(bytes + index as usize, platform::read_u8(entry + 0x04));
 
                 entry += 8;
@@ -50446,17 +51059,14 @@ pub unsafe fn fn_802ccab0(this: usize, record: usize) {
             }
         }
 
-        let flags = platform::read_u8(this + 0x36);
-        platform::write_u8(
-            this + 0x36,
-            if platform::read_u8(record + 0x12) & 1 != 0 {
+        let flags = ArcUnk802ccab0::at(this).unk_36();
+        ArcUnk802ccab0::at(this).set_unk_36(if platform::read_u8(record + 0x12) & 1 != 0 {
                 flags | 1
             } else {
                 flags & !1
-            },
-        );
-        platform::write_u8(this + 0x35, platform::read_u8(record + 0x13));
-        platform::write_f32(this + 0x50, platform::read_f32(record + 0x3C));
+            });
+        ArcUnk802ccab0::at(this).set_unk_35(platform::read_u8(record + 0x13));
+        ArcUnk802ccab0::at(this).set_unk_50(platform::read_f32(record + 0x3C));
     }
 }
 
@@ -50497,8 +51107,8 @@ pub unsafe fn fn_802ccab0(this: usize, record: usize) {
 /// high - the header copy, the entry loop, the three index loads and the tail
 /// are literal.
 pub unsafe fn fn_802cccb0(this: usize, record: usize) {
-    platform::write_u8(record + 0x34, platform::read_u8(this + 0x37));
-    platform::write_u16(record + 0x10, platform::read_u8(this + 0x34) as u16);
+    platform::write_u8(record + 0x34, ArcUnk802ccab0::at(this).unk_37());
+    platform::write_u16(record + 0x10, ArcUnk802ccab0::at(this).unk_34() as u16);
     platform::call3(
         FN_802E19F8_F243,
         (record + 0x14) as u32,
@@ -50506,18 +51116,18 @@ pub unsafe fn fn_802cccb0(this: usize, record: usize) {
         0x20,
     );
 
-    let count = platform::read_u8(this + 0x34) as u32;
+    let count = ArcUnk802ccab0::at(this).unk_34() as u32;
     let mut index = 0u32;
     while index < count {
         let entry = record + 0x48 + index as usize * 8;
 
-        let flags = platform::read_u32(this + 0x48) as usize;
+        let flags = ArcUnk802ccab0::at(this).unk_48() as usize;
         platform::write_u8(entry + 0x05, platform::read_u8(flags + index as usize) & 1);
 
-        let values = platform::read_u32(this + 0x44) as usize;
+        let values = ArcUnk802ccab0::at(this).unk_44() as usize;
         platform::write_f32(entry, platform::read_f32(values + index as usize * 4));
 
-        let bytes = platform::read_u32(this + 0x4C) as usize;
+        let bytes = ArcUnk802ccab0::at(this).unk_4c() as usize;
         platform::write_u8(entry + 0x04, platform::read_u8(bytes + index as usize));
 
         index += 1;
@@ -50525,14 +51135,14 @@ pub unsafe fn fn_802cccb0(this: usize, record: usize) {
 
     platform::write_u8(
         record + 0x12,
-        if platform::read_u8(this + 0x36) & 1 != 0 {
+        if ArcUnk802ccab0::at(this).unk_36() & 1 != 0 {
             1
         } else {
             0
         },
     );
-    platform::write_u8(record + 0x13, platform::read_u8(this + 0x35));
-    platform::write_f32(record + 0x3C, platform::read_f32(this + 0x50));
+    platform::write_u8(record + 0x13, ArcUnk802ccab0::at(this).unk_35());
+    platform::write_f32(record + 0x3C, ArcUnk802ccab0::at(this).unk_50());
 }
 
 // ---------------------------------------------------------------------------
@@ -50563,7 +51173,7 @@ pub unsafe fn fn_802cccb0(this: usize, record: usize) {
 /// # Confidence
 /// high - the four arithmetic instructions are literal.
 pub unsafe fn fn_802ccda0(this: usize) -> i32 {
-    let count = platform::read_u8(this + 0x34) as u32;
+    let count = ArcUnk802ccab0::at(this).unk_34() as u32;
     (((count.wrapping_sub(1) << 3) & 0x1FFF_FFF8) + 0x50) as i32
 }
 
@@ -50661,7 +51271,7 @@ pub unsafe fn fn_802cdb50(_this: usize) {}
 /// object release and the return value are literal.
 pub unsafe fn fn_802ccfc0(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, DAT_803503F8_A as u32);
+        ArcUnk802ccfc0::at(this).set_unk_0(DAT_803503F8_A as u32);
 
         let mut index = 0i32;
         while index < 0x80 {
@@ -50669,8 +51279,8 @@ pub unsafe fn fn_802ccfc0(this: usize, deleting: i32) -> usize {
             index += 1;
         }
 
-        fn_802b9290(platform::read_u32(this + 0x08));
-        fn_802b9290(platform::read_u32(this + 0x18));
+        fn_802b9290(ArcUnk802ccfc0::at(this).unk_8());
+        fn_802b9290(ArcUnk802ccfc0::at(this).unk_18());
 
         if deleting > 0 {
             platform::call1(FN_802B9280, this as u32);
@@ -51090,15 +51700,15 @@ pub unsafe fn fn_802ceae4(_mode: usize) {
 pub unsafe fn fn_802ce7a0(this: usize, x: f32, y: f32) {
     // observed: here the `+0x28` sub-vtable's slot is `+0x10` (not the `+0x0C`
     // of `vcall_f32_pair_a`); r3 = this, f1/f2 = x/y.
-    let slot = platform::read_u32(platform::read_u32(this + 0x28) as usize + 0x10) as usize;
+    let slot = platform::read_u32(ArcUnk802ce7a0::at(this).unk_28() as usize + 0x10) as usize;
     let target = crate::platform::guest_fn!(slot, fn(u32, f32, f32));
     target(this as u32, x, y);
     fn_802ce850();
 
-    let f1 = platform::read_f32(this + 0x14);
-    let f2 = platform::read_f32(this + 0x18);
-    let f3 = x * platform::read_f32(this + 0x1C);
-    let f4 = y * platform::read_f32(this + 0x20);
+    let f1 = ArcUnk802ce7a0::at(this).unk_14();
+    let f2 = ArcUnk802ce7a0::at(this).unk_18();
+    let f3 = x * ArcUnk802ce7a0::at(this).unk_1c();
+    let f4 = y * ArcUnk802ce7a0::at(this).unk_20();
     call_draw_slot_f32x4_d222(this, 0x18, f1, f2, f3, f4);
 }
 
@@ -51219,11 +51829,11 @@ pub unsafe fn fn_802ce840() {}
 /// high - both loads, the zero test and the two call targets are literal; the
 /// pane/material split follows from [`fn_802c0b60`]'s own signature.
 pub unsafe fn fn_802ce8f0(this: usize) {
-    platform::in_frame(0x802C_0B60, || fn_802c0b60(this + 0x04, platform::read_u32(this + 0x08)));
+    platform::in_frame(0x802C_0B60, || fn_802c0b60(this + 0x04, ArcUnk802ce7a0::at(this).unk_8()));
 
-    let second = platform::read_u32(this + 0x0C);
+    let second = ArcUnk802ce7a0::at(this).unk_c();
     if second != 0 {
-        platform::in_frame(0x802C_0B60, || fn_802c0b60(second as usize, platform::read_u32(this + 0x10)));
+        platform::in_frame(0x802C_0B60, || fn_802c0b60(second as usize, ArcUnk802ce7a0::at(this).unk_10()));
     }
 }
 
@@ -51419,11 +52029,11 @@ pub unsafe fn fn_802c3530(this: usize, deleting: i32) -> usize {
 /// from the disassembly; the GX setter names follow the wave-222 lane's
 /// shape-based naming, not documented GX names.
 pub unsafe fn fn_802cf760(this: usize) {
-    call_draw_slot_u32_f245(this, 0x14, platform::read_u32(this + 0x0C));
+    call_draw_slot_u32_f245(this, 0x14, ArcUnk802cf760::at(this).unk_c());
 
     let mut colour = crate::platform::GuestLocal::new( [0u8; 4]);
     fn_802ceaf0(
-        platform::read_f32(this + 0x34),
+        ArcUnk802cf760::at(this).unk_34(),
         colour.as_mut_ptr() as usize,
         this + 0x30,
         0,
@@ -51441,20 +52051,20 @@ pub unsafe fn fn_802cf760(this: usize) {
     platform::call1(FN_801C8130_D222, 1);
     platform::call3(FN_801C8600_D222, 1, 0, 0);
 
-    let mode = platform::read_u32(this + 0x2C);
+    let mode = ArcUnk802cf760::at(this).unk_2c();
     // observed: `r30 = (+0x2C == 0) ? +0x1BC : 0`.
     let scale = if mode == 0 {
-        u32::from(platform::read_u8(this + 0x1BC))
+        u32::from(ArcUnk802cf760::at(this).unk_1bc())
     } else {
         0
     };
-    let second_pane = platform::read_u32(this + 0x0C) != 0;
+    let second_pane = ArcUnk802cf760::at(this).unk_c() != 0;
 
     platform::call4(
         FN_801C8790_D222,
         0,
         0,
-        platform::read_u32(this + 0x08),
+        ArcUnk802cf760::at(this).unk_8(),
         0xFF,
     );
     platform::call2(FN_801C8560_D222, 0, 0x0C);
@@ -51474,17 +52084,17 @@ pub unsafe fn fn_802cf760(this: usize) {
                     FN_801C8790_D222,
                     1,
                     0,
-                    platform::read_u32(this + 0x10),
+                    ArcUnk802cf760::at(this).unk_10(),
                     0xFF,
                 );
                 platform::call5(FN_801C82F0_D222, 1, 0x0F, 8, 0, 0x0F);
                 platform::call6(FN_801C8370_D222, 1, 0, 0, 0, 1, 0);
                 platform::call5(FN_801C8330_D222, 1, 7, 4, 0, 7);
                 platform::call6(FN_801C83D0_D222, 1, 0, 0, 0, 1, 0);
-                platform::write_u32(this, 0);
+                ArcUnk802cf760::at(this).set_unk_0(0);
             } else {
                 platform::call1(FN_801C88F0_D222, 1);
-                platform::write_u32(this, 10);
+                ArcUnk802cf760::at(this).set_unk_0(10);
             }
         }
         1 => {
@@ -51494,39 +52104,39 @@ pub unsafe fn fn_802cf760(this: usize) {
                     FN_801C8790_D222,
                     1,
                     0,
-                    platform::read_u32(this + 0x08),
+                    ArcUnk802cf760::at(this).unk_8(),
                     0xFF,
                 );
                 platform::call5(FN_801C82F0_D222, 1, 0x0F, 0, 9, 0x0F);
-                platform::call6(FN_801C8370_D222, 1, 0, 0, u32::from(platform::read_u8(this + 0x1BC)), 1, 0);
+                platform::call6(FN_801C8370_D222, 1, 0, 0, u32::from(ArcUnk802cf760::at(this).unk_1bc()), 1, 0);
                 platform::call5(FN_801C8330_D222, 1, 7, 7, 7, 7);
                 platform::call6(FN_801C83D0_D222, 1, 0, 0, 0, 1, 0);
                 platform::call4(
                     FN_801C8790_D222,
                     2,
                     1,
-                    platform::read_u32(this + 0x10),
+                    ArcUnk802cf760::at(this).unk_10(),
                     0xFF,
                 );
                 platform::call5(FN_801C82F0_D222, 2, 0x0F, 8, 0, 0x0F);
                 platform::call6(FN_801C8370_D222, 2, 0, 0, 0, 1, 0);
                 platform::call5(FN_801C8330_D222, 2, 7, 4, 0, 7);
                 platform::call6(FN_801C83D0_D222, 2, 0, 0, 0, 1, 0);
-                platform::write_u32(this, 0);
+                ArcUnk802cf760::at(this).set_unk_0(0);
             } else {
                 platform::call1(FN_801C88F0_D222, 2);
                 platform::call4(
                     FN_801C8790_D222,
                     1,
                     0,
-                    platform::read_u32(this + 0x08),
+                    ArcUnk802cf760::at(this).unk_8(),
                     0xFF,
                 );
                 platform::call5(FN_801C82F0_D222, 1, 0x0F, 0, 9, 0x0F);
-                platform::call6(FN_801C8370_D222, 1, 0, 0, u32::from(platform::read_u8(this + 0x1BC)), 1, 0);
+                platform::call6(FN_801C8370_D222, 1, 0, 0, u32::from(ArcUnk802cf760::at(this).unk_1bc()), 1, 0);
                 platform::call5(FN_801C8330_D222, 1, 7, 7, 7, 7);
                 platform::call6(FN_801C83D0_D222, 1, 0, 0, 0, 1, 0);
-                platform::write_u32(this, 10);
+                ArcUnk802cf760::at(this).set_unk_0(10);
             }
         }
         _ => {}
@@ -51552,7 +52162,7 @@ pub unsafe fn fn_802cf760(this: usize) {
 /// high - the table load, the slot offset and the argument registers are
 /// literal in the caller.
 unsafe fn call_draw_slot_u32_f245(this: usize, slot: usize, arg: u32) {
-    let table = platform::read_u32(this + ARC_DRAW_TABLE_FIELD_D222) as usize;
+    let table = ArcUnkCallDrawSlotU32F245::at(this).unk_28() as usize;
     let target = platform::read_u32(table + slot) as usize;
     let call = crate::platform::guest_fn!(target, fn(u32, u32));
     call(this as u32, arg);
@@ -51796,12 +52406,12 @@ pub unsafe fn fn_802d01b0(this: usize) {
     platform::in_frame(0x802C_ED80, || fn_802ced80(this, matrix.as_mut_ptr() as usize));
     platform::call3(FN_801C9A80_C, matrix.as_ptr() as u32, 30, 1);
     platform::call1(FN_801C8110, 1);
-    platform::call3(FN_801C8040_C, 0, 0, platform::read_u32(this + 0x08));
+    platform::call3(FN_801C8040_C, 0, 0, ArcUnk802d01b0::at(this).unk_8());
     platform::call3(FN_801C7F40_C, 0, 0, 0);
 
-    let index = platform::read_u32(this + 0x5C) as usize;
+    let index = ArcUnk802d01b0::at(this).unk_5c().to_bits() as usize;
     let mut pane = platform::read_u32(this + 0x30 + index * 4);
-    let mode = platform::read_u32(this + 0x60);
+    let mode = ArcUnk802d01b0::at(this).unk_60().to_bits();
 
     match mode {
         0 => {
@@ -51819,7 +52429,7 @@ pub unsafe fn fn_802d01b0(this: usize) {
             let two = platform::read_f32(SDA2_3B30_TWO_F246);
             let zero = platform::read_f32(SDA2_3B4C_ZERO_F246);
             let limit = platform::read_f32(SDA2_3B2C_1023_1024_F246);
-            let span = platform::read_f32(this + 0x4C) - platform::read_f32(this + 0x48);
+            let span = ArcUnk802d01b0::at(this).unk_4c() - ArcUnk802d01b0::at(this).unk_48();
 
             // observed: `f31` starts as `(f32)(s32)1`, i.e. 1.0.
             let mut scale = platform::read_f32(SDA2_3B48_ONE_F246) / span;
@@ -51847,20 +52457,20 @@ pub unsafe fn fn_802d01b0(this: usize) {
                 (exponent - 2) as i8 as u32,
             );
 
-            let mut value = half - factor * (platform::read_f32(this + 0x44) * scale);
-            if platform::read_u8(this + 0x2C) & 0x08 != 0 {
+            let mut value = half - factor * (ArcUnk802d01b0::at(this).unk_44() * scale);
+            if platform::read_u8(this + ArcUnk802d01b0::OFFSET_UNK_2C) & 0x08 != 0 {
                 let quantum = platform::read_f32(SDA2_3B24_128_F246);
                 let unit = platform::read_f32(SDA2_3B20_1_128_F246);
                 value = (value * quantum) as i32 as f32 * unit;
             }
-            platform::write_f32(this + 0x50, value);
-            platform::write_f32(this + 0x54, zero);
+            ArcUnk802d01b0::at(this).set_unk_50(value);
+            ArcUnk802d01b0::at(this).set_unk_54(zero);
 
             platform::call4(FN_801C7750_F246, 1, 1, 64, 0);
             platform::call3(FN_801C77D0_F246, 1, 0, 0);
         }
         1 => {
-            pane = platform::read_u32(this + 0x3C);
+            pane = ArcUnk802d01b0::at(this).unk_3c().to_bits();
             platform::call1(FN_801C88F0, 2);
             platform::call5(FN_801C8640_A, 0, 0, 1, 2, 3);
             platform::call1(FN_801C8130, 0);
@@ -51873,7 +52483,7 @@ pub unsafe fn fn_802d01b0(this: usize) {
             platform::call6(FN_801C83D0_105, 1, 0, 0, 0, 1, 0);
             call8(FN_801C7D90_B, 1, 0, 0, 0, 1, 6, 6, 1);
 
-            platform::write_f32(this + 0x54, platform::read_f32(this + 0x4C));
+            ArcUnk802d01b0::at(this).set_unk_54(ArcUnk802d01b0::at(this).unk_4c());
 
             let half = platform::read_f32(SDA2_3B50_HALF_F246);
             let limit = platform::read_f32(SDA2_3B2C_1023_1024_F246);
@@ -51884,8 +52494,8 @@ pub unsafe fn fn_802d01b0(this: usize) {
             platform::call3(FN_801C7E00, 1, block.as_ptr() as u32, 8);
 
             // observed: `(f32)(s32)1024` from the same 0x43300000 ladder.
-            let value = half / 1024.0 - platform::read_f32(this + 0x44);
-            platform::write_f32(this + 0x50, value);
+            let value = half / 1024.0 - ArcUnk802d01b0::at(this).unk_44();
+            ArcUnk802d01b0::at(this).set_unk_50(value);
 
             platform::call4(FN_801C7750_F246, 1, 1, 0, 64);
             platform::call3(FN_801C77D0_F246, 1, 0, 0);
@@ -51908,8 +52518,8 @@ pub unsafe fn fn_802d01b0(this: usize) {
             platform::call3(FN_801C7E00, 1, block.as_ptr() as u32, 0xFFFF_FFFF);
 
             let zero = platform::read_f32(SDA2_3B4C_ZERO_F246);
-            platform::write_f32(this + 0x54, zero);
-            platform::write_f32(this + 0x50, zero);
+            ArcUnk802d01b0::at(this).set_unk_54(zero);
+            ArcUnk802d01b0::at(this).set_unk_50(zero);
         }
         _ => {}
     }
@@ -51983,8 +52593,8 @@ pub unsafe fn fn_802d01b0(this: usize) {
 pub unsafe fn fn_802d0890(this: usize) {
     call_draw_slot_u32_f245(this, 0x14, 0);
 
-    let scale = platform::read_f32(this + 0x30);
-    let mut colour = crate::platform::GuestLocal::new( platform::read_u32(this + 0x2C));
+    let scale = ArcUnk802d01b0::at(this).unk_30();
+    let mut colour = crate::platform::GuestLocal::new( ArcUnk802d01b0::at(this).unk_2c().to_bits());
     if !(scale < platform::read_f32(SDA2_3B18_ONE_F246)) {
         let source = crate::platform::GuestLocal::new( *colour);
         fn_802ceaf0(
@@ -52011,19 +52621,19 @@ pub unsafe fn fn_802d0890(this: usize) {
     platform::call2(FN_801C8560_B, 0, 12);
     platform::call2(FN_801C85B0_F, 0, 28);
     platform::call2(FN_801C8500_A, 0, (colour.as_ptr() as *const u32) as u32);
-    platform::call4(FN_801C8790, 0, 0, platform::read_u32(this + 0x08), 0xFF);
+    platform::call4(FN_801C8790, 0, 0, ArcUnk802d01b0::at(this).unk_8(), 0xFF);
     platform::call5(FN_801C82F0_105, 0, 0x0F, 8, 0x0E, 0x0F);
     platform::call6(
         FN_801C8370_105,
         0,
         0,
         0,
-        platform::read_u32(this + 0x34),
+        ArcUnk802d01b0::at(this).unk_34().to_bits(),
         1,
         0,
     );
 
-    match platform::read_u32(this + 0x38) {
+    match ArcUnk802d01b0::at(this).unk_38().to_bits() {
         0 => {
             platform::call5(FN_801C8330_105, 0, 7, 7, 7, 6);
         }
@@ -52042,7 +52652,7 @@ pub unsafe fn fn_802d0890(this: usize) {
         0,
         0,
         0,
-        platform::read_u32(this + 0x34),
+        ArcUnk802d01b0::at(this).unk_34().to_bits(),
         1,
         0,
     );
@@ -52268,7 +52878,7 @@ pub unsafe fn fn_802d4690(this: usize) -> u32 {
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
 pub unsafe fn fn_802d45e0(this: usize, name: u32, mode: u32) -> u32 {
-    let handle = platform::read_u32(this + 0x4C4);
+    let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B160_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
 }
@@ -52320,13 +52930,13 @@ pub unsafe fn fn_802d45e0(this: usize, name: u32, mode: u32) -> u32 {
 /// high - the default `-1`, the null guard, the argument moves and the `clz`
 /// boolean are all literal.
 pub unsafe fn fn_802d4620(this: usize, name: u32, value: u32) -> u32 {
-    let target = platform::read_u32(this + 0x08);
+    let target = ArcUnk802d01b0::at(this).unk_8();
     let mode = if target != 0 {
         platform::call2(FN_80275730_F246, target, value)
     } else {
         0xFFFF_FFFF
     };
-    let handle = platform::read_u32(this + 0x4C4);
+    let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B160_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
 }
@@ -52369,7 +52979,7 @@ pub unsafe fn fn_802d4620(this: usize, name: u32, value: u32) -> u32 {
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
 pub unsafe fn fn_802d44f0(this: usize, name: u32, mode: u32) -> u32 {
-    let handle = platform::read_u32(this + 0x4C4);
+    let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B270_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
 }
@@ -52506,13 +53116,13 @@ const OS_RECEIVE_MESSAGE_F247: usize = 0x801B_24C0;
 /// boolean are literal; the body is instruction-identical to [`fn_802d4620`]
 /// except for the lookup address.
 pub unsafe fn fn_802d4530(this: usize, name: u32, value: u32) -> u32 {
-    let target = platform::read_u32(this + 0x08);
+    let target = ArcUnk802d01b0::at(this).unk_8();
     let mode = if target != 0 {
         platform::call2(FN_80275730_F246, target, value)
     } else {
         0xFFFF_FFFF
     };
-    let handle = platform::read_u32(this + 0x4C4);
+    let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B270_F246, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
 }
@@ -52555,7 +53165,7 @@ pub unsafe fn fn_802d4530(this: usize, name: u32, value: u32) -> u32 {
 /// high - the handle arithmetic, the call and the `clz`-based boolean are
 /// literal.
 pub unsafe fn fn_802d4400(this: usize, name: u32, mode: u32) -> u32 {
-    let handle = platform::read_u32(this + 0x4C4);
+    let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B1C0_F247, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
 }
@@ -52599,13 +53209,13 @@ pub unsafe fn fn_802d4400(this: usize, name: u32, mode: u32) -> u32 {
 /// high - every instruction matches [`fn_802d4530`]; only the lookup address
 /// differs.
 pub unsafe fn fn_802d4440(this: usize, name: u32, value: u32) -> u32 {
-    let target = platform::read_u32(this + 0x08);
+    let target = ArcUnk802d01b0::at(this).unk_8();
     let mode = if target != 0 {
         platform::call2(FN_80275730_F246, target, value)
     } else {
         0xFFFF_FFFF
     };
-    let handle = platform::read_u32(this + 0x4C4);
+    let handle = ArcUnk802d01b0::at(this).unk_4c4();
     let result = platform::call4(FN_8027B1C0_F247, handle + 0x0C, name, mode, 0);
     (result == 0) as u32
 }
@@ -53566,7 +54176,7 @@ pub unsafe fn fn_802d65c0(this: usize, argument: u32, archive: u32) -> u32 {
 /// high - every load, call, argument move and store is literal, and the three
 /// registration callees are already translated.
 pub unsafe fn fn_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
-    let handle = platform::read_u32(this + 0x5BC);
+    let handle = ArcUnk802d01b0::at(this).unk_5bc();
     if crate::audio::seq::fn_80277a90(handle as usize) != 0 {
         return handle;
     }
@@ -53576,8 +54186,8 @@ pub unsafe fn fn_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
         return 0;
     }
 
-    let record = platform::read_u32(this + 0x100);
-    platform::write_u32(this + 0x8A4, record);
+    let record = ArcUnk802d01b0::at(this).unk_100();
+    ArcUnk802d01b0::at(this).set_unk_8a4(record);
     if record == 0 {
         return result;
     }
@@ -53630,7 +54240,7 @@ pub unsafe fn fn_802d4a90(this: usize, argument: u32, archive: u32) -> u32 {
 /// high - the frame, the single call and the zero store are literal.
 pub unsafe fn fn_802d4b60(this: usize) {
     crate::runtime::cpp::fn_802d65e0(this);
-    platform::write_u32(this + 0x8A4, 0);
+    ArcUnk802d01b0::at(this).set_unk_8a4(0);
 }
 
 // ---------------------------------------------------------------------------
@@ -54373,12 +54983,12 @@ pub unsafe fn fn_802d4eb8(this: usize, record: usize) -> u32 {
         }
     }
 
-    let resource = platform::read_u32(this + 0x0C);
+    let resource = ArcUnk802d01b0::at(this).unk_c();
     if resource != 0 {
         platform::in_frame(0x802B_9730, || fn_802b9730(resource as usize));
     }
-    platform::write_u32(this, 0);
-    platform::write_u32(this + 4, 0);
+    ArcUnk802d01b0::at(this).set_unk_0(0);
+    ArcUnk802d01b0::at(this).set_unk_4(0);
     1
 }
 
@@ -55162,11 +55772,11 @@ pub unsafe fn fn_802d6630(_this: usize) {}
 /// # Confidence
 /// high - both loop bounds, both comparisons and the stride are literal.
 pub unsafe fn fn_80279da0(this: usize, low: u32, high: u32) {
-    let secondary = platform::read_u32(this + 0x18) as usize;
+    let secondary = ArcUnk80275630::at(this).unk_18() as usize;
     if secondary != 0 {
         clear_range_field(secondary, low, high, 0x00);
     }
-    let primary = platform::read_u32(this + 0x14) as usize;
+    let primary = ArcUnk80275630::at(this).unk_14() as usize;
     if primary != 0 {
         clear_range_field(primary, low, high, 0x00);
     }
@@ -55207,11 +55817,11 @@ pub unsafe fn fn_80279da0(this: usize, low: u32, high: u32) {
 /// high - the only differences from [`fn_80279da0`] are the two `0x8`
 /// displacements, which are literal.
 pub unsafe fn fn_80279e50(this: usize, low: u32, high: u32) {
-    let secondary = platform::read_u32(this + 0x18) as usize;
+    let secondary = ArcUnk80275630::at(this).unk_18() as usize;
     if secondary != 0 {
         clear_range_field(secondary, low, high, 0x04);
     }
-    let primary = platform::read_u32(this + 0x14) as usize;
+    let primary = ArcUnk80275630::at(this).unk_14() as usize;
     if primary != 0 {
         clear_range_field(primary, low, high, 0x04);
     }
@@ -55381,7 +55991,7 @@ pub unsafe fn fn_8027a130(this: usize, value: u32) {
 /// # Confidence
 /// high - the single load and tail call are literal.
 pub unsafe fn fn_80275630(this: usize, value: u32) {
-    let wrapper = platform::read_u32(this + 0x10) as usize;
+    let wrapper = ArcUnk80275630::at(this).unk_10() as usize;
     crate::audio::seq::fn_80275730(wrapper, value);
 }
 
@@ -56484,11 +57094,11 @@ pub unsafe fn fn_802d8230(this: usize, direction: usize, pair: usize) {
 /// high - the flag update and the three stores are literal.
 pub unsafe fn fn_802d8330(this: usize, value: f64) {
     let value = value as f32;
-    let flags = platform::read_u32(this + 0x28);
-    platform::write_u32(this + 0x28, flags | 0x04);
-    platform::write_f32(this + 0x2C, value);
-    platform::write_f32(this + 0x30, value);
-    platform::write_f32(this + 0x34, value);
+    let flags = ArcUnk802d01b0::at(this).unk_28().to_bits();
+    ArcUnk802d01b0::at(this).set_unk_28(f32::from_bits(flags | 0x04));
+    ArcUnk802d01b0::at(this).set_unk_2c(value);
+    ArcUnk802d01b0::at(this).set_unk_30(value);
+    ArcUnk802d01b0::at(this).set_unk_34(value);
 }
 
 // ---------------------------------------------------------------------------
@@ -56525,14 +57135,14 @@ pub unsafe fn fn_802d8330(this: usize, value: f64) {
 /// # Confidence
 /// high - every load, the flag update and the three stores are literal.
 pub unsafe fn fn_802d8350(this: usize, source: usize) {
-    let flags = platform::read_u32(this + 0x28);
+    let flags = ArcUnk802d01b0::at(this).unk_28().to_bits();
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 0x04);
     let z = platform::read_f32(source + 0x08);
-    platform::write_u32(this + 0x28, flags | 0x04);
-    platform::write_f32(this + 0x2C, x);
-    platform::write_f32(this + 0x30, y);
-    platform::write_f32(this + 0x34, z);
+    ArcUnk802d01b0::at(this).set_unk_28(f32::from_bits(flags | 0x04));
+    ArcUnk802d01b0::at(this).set_unk_2c(x);
+    ArcUnk802d01b0::at(this).set_unk_30(y);
+    ArcUnk802d01b0::at(this).set_unk_34(z);
 }
 
 // ---------------------------------------------------------------------------
@@ -56569,14 +57179,14 @@ pub unsafe fn fn_802d8350(this: usize, source: usize) {
 /// # Confidence
 /// high - every load, the flag update and the three stores are literal.
 pub unsafe fn fn_802d8380(this: usize, source: usize) {
-    let flags = platform::read_u32(this + 0x28);
+    let flags = ArcUnk802d01b0::at(this).unk_28().to_bits();
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 0x04);
     let z = platform::read_f32(source + 0x08);
-    platform::write_u32(this + 0x28, flags | 0x01);
-    platform::write_f32(this + 0x38, x);
-    platform::write_f32(this + 0x3C, y);
-    platform::write_f32(this + 0x40, z);
+    ArcUnk802d01b0::at(this).set_unk_28(f32::from_bits(flags | 0x01));
+    ArcUnk802d01b0::at(this).set_unk_38(x);
+    ArcUnk802d01b0::at(this).set_unk_3c(y);
+    ArcUnk802d01b0::at(this).set_unk_40(z);
 }
 
 // ---------------------------------------------------------------------------
@@ -56623,8 +57233,8 @@ pub unsafe fn fn_802d8380(this: usize, source: usize) {
 /// high - the register rotation, the flag update and the tail callee are
 /// literal and the callee is already translated.
 pub unsafe fn fn_802d83b0(this: usize, source: usize) {
-    let flags = platform::read_u32(this + 0x28);
-    platform::write_u32(this + 0x28, flags | 0x02);
+    let flags = ArcUnk802d01b0::at(this).unk_28().to_bits();
+    ArcUnk802d01b0::at(this).set_unk_28(f32::from_bits(flags | 0x02));
     crate::runtime::dvd::fn_801c0500(source, this + 0x44);
 }
 
@@ -56754,7 +57364,7 @@ pub unsafe fn fn_802d8a90(this: usize, message: u32) {
     let mut index: i32 = 0;
     while index < count {
         // observed 0x802D8AD4: the base word is reloaded on every pass.
-        let bucket = platform::read_u32(this + 0x14) | index as u32;
+        let bucket = ArcUnk802d01b0::at(this).unk_14() | index as u32;
         platform::in_frame(0x8028_6B70, || crate::render::gx_band::fn_80286b70(effect_table, bucket, message));
         index += 1;
     }
@@ -56801,7 +57411,7 @@ pub unsafe fn fn_802d8a90(this: usize, message: u32) {
 /// for the `+0x14` base role.
 pub unsafe fn fn_802d8b10(this: usize, index: u32, message: u32) {
     let effect_table = crate::render::gx_band::fn_80286630();
-    let base = platform::read_u32(this + 0x14);
+    let base = ArcUnk802d01b0::at(this).unk_14();
     platform::in_frame(0x8028_6B70, || crate::render::gx_band::fn_80286b70(effect_table, base | index, base | message));
 }
 
@@ -56865,7 +57475,7 @@ pub unsafe fn fn_802d8b70(this: usize, source: usize, index: u32, install: u32) 
     const BLOCK: usize = 0x8041_7028;
 
     let effect_table = crate::render::gx_band::fn_80286630();
-    let bucket = platform::read_u32(this + 0x14) | index;
+    let bucket = ArcUnk802d01b0::at(this).unk_14() | index;
 
     if install != 0 {
         let mut offset = 0;
@@ -56964,7 +57574,7 @@ pub unsafe fn fn_802d8d30(this: usize, name: usize) -> usize {
     let vtable = platform::read_u32(this) as usize;
     let method = platform::read_u32(vtable + 0x0C) as usize;
     let result = platform::call2(method, this as u32, id);
-    let bucket = platform::read_u32(this + 0x14) | result;
+    let bucket = ArcUnk802d01b0::at(this).unk_14() | result;
     platform::in_frame(0x8028_6810, || crate::render::gx_band::fn_80286810(effect_table, entry, bucket, 0))
 }
 
@@ -57054,7 +57664,7 @@ pub unsafe fn fn_802da2d0(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - both list offsets and both translated helpers are literal.
 pub unsafe fn fn_802d9f40(this: usize, node: usize) {
-    let owner = platform::read_u32(this + 0x08) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_8() as usize;
     if owner == 0 {
         return;
     }
@@ -57096,7 +57706,7 @@ pub unsafe fn fn_802d9f40(this: usize, node: usize) {
 /// # Confidence
 /// high - two zero-extending loads and one add.
 pub unsafe fn fn_802d9f10(this: usize) -> u32 {
-    let child = platform::read_u32(this + 0x08) as usize;
+    let child = ArcUnk802d01b0::at(this).unk_8() as usize;
     if child == 0 {
         return 0;
     }
@@ -57136,7 +57746,7 @@ pub unsafe fn fn_802d9f10(this: usize) -> u32 {
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9ef0(this: usize) -> u32 {
-    let child = platform::read_u32(this + 0x08) as usize;
+    let child = ArcUnk802d01b0::at(this).unk_8() as usize;
     if child == 0 {
         return 0;
     }
@@ -57176,7 +57786,7 @@ pub unsafe fn fn_802d9ef0(this: usize) -> u32 {
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9ed0(this: usize) -> u32 {
-    let child = platform::read_u32(this + 0x08) as usize;
+    let child = ArcUnk802d01b0::at(this).unk_8() as usize;
     if child == 0 {
         return 0;
     }
@@ -57280,7 +57890,7 @@ const FN_80286F00_D255: usize = 0x8028_6F00;
 /// # Confidence
 /// high - both list offsets and both translated helpers are literal.
 pub unsafe fn fn_802d9dd0(this: usize, node: usize) {
-    let owner = platform::read_u32(this + 0x10) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_10() as usize;
     if owner == 0 {
         return;
     }
@@ -57324,7 +57934,7 @@ pub unsafe fn fn_802d9dd0(this: usize, node: usize) {
 /// # Confidence
 /// high - two zero-extending loads and one add.
 pub unsafe fn fn_802d9da0(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x10) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_10() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57365,7 +57975,7 @@ pub unsafe fn fn_802d9da0(this: usize) -> u32 {
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9d80(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x10) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_10() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57406,7 +58016,7 @@ pub unsafe fn fn_802d9d80(this: usize) -> u32 {
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9d60(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x10) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_10() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57451,7 +58061,7 @@ pub unsafe fn fn_802d9d60(this: usize) -> u32 {
 /// # Confidence
 /// high - both list offsets and both translated helpers are literal.
 pub unsafe fn fn_802d9c60(this: usize, node: usize) {
-    let owner = platform::read_u32(this + 0x18) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_18() as usize;
     if owner == 0 {
         return;
     }
@@ -57494,7 +58104,7 @@ pub unsafe fn fn_802d9c60(this: usize, node: usize) {
 /// # Confidence
 /// high - two zero-extending loads and one add.
 pub unsafe fn fn_802d9c30(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x18) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_18() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57534,7 +58144,7 @@ pub unsafe fn fn_802d9c30(this: usize) -> u32 {
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9c10(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x18) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_18() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57574,7 +58184,7 @@ pub unsafe fn fn_802d9c10(this: usize) -> u32 {
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9bf0(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x18) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_18() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57619,7 +58229,7 @@ pub unsafe fn fn_802d9bf0(this: usize) -> u32 {
 /// # Confidence
 /// high - both list offsets and both translated helpers are literal.
 pub unsafe fn fn_802d9af0(this: usize, node: usize) {
-    let owner = platform::read_u32(this + 0x20) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_20() as usize;
     if owner == 0 {
         return;
     }
@@ -57664,7 +58274,7 @@ pub unsafe fn fn_802d9af0(this: usize, node: usize) {
 /// # Confidence
 /// high - two zero-extending loads and one add.
 pub unsafe fn fn_802d9ac0(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x20) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_20() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57784,7 +58394,7 @@ const RECORD_VTABLE_E257: usize = 0x8035_0928;
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9aa0(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x20) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_20() as usize;
     if owner == 0 {
         return 0;
     }
@@ -57825,7 +58435,7 @@ pub unsafe fn fn_802d9aa0(this: usize) -> u32 {
 /// # Confidence
 /// high - one guarded halfword load.
 pub unsafe fn fn_802d9a80(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x20) as usize;
+    let owner = ArcUnk802d01b0::at(this).unk_20() as usize;
     if owner == 0 {
         return 0;
     }
@@ -58277,7 +58887,7 @@ pub unsafe fn fn_802da3b0(record: usize, release: i32) -> usize {
 /// high - the two moves and the tail branch are literal; the bucket
 /// description is now the translated [`fn_802867a0`].
 pub unsafe fn fn_80285a20(this: usize) -> u32 {
-    let pool = platform::read_u32(this + 0x20) as usize;
+    let pool = ArcUnk80275630::at(this).unk_20() as usize;
     fn_802867a0(pool, this)
 }
 
@@ -58527,7 +59137,7 @@ unsafe fn settle_node_d258(node: usize) {
 /// high - the two loads, the virtual call, the argument reload and the tail
 /// call are literal.
 pub unsafe fn fn_802da670(this: usize, owner: usize, param_3: u32, credit: i16) -> u32 {
-    let vtable = platform::read_u32(this + 0x1c) as usize;
+    let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
     let notify = platform::read_u32(vtable + 0x24) as usize;
     platform::call1(notify, this as u32);
     platform::in_frame(0x8028_58E0, || crate::render::gx_band::fn_802858e0(this, owner, param_3, credit))
@@ -58619,7 +59229,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
         }
     }
 
-    if platform::read_u32(this + 0x50) & 1 != 0 {
+    if ArcUnk80275630::at(this).unk_50() & 1 != 0 {
         return;
     }
 
@@ -58653,27 +59263,21 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
         }
     }
 
-    platform::write_u32(
-        this + 0x50,
-        platform::read_u32(this + 0x50) | 0x0001_0000,
-    );
+    ArcUnk80275630::at(this).set_unk_50(ArcUnk80275630::at(this).unk_50() | 0x0001_0000);
 
     let mut entries = crate::platform::GuestLocal::new( [0u32; 1030]);
     loop {
-        if platform::read_u32(this + 0x50) & 0x0001_0000 == 0 {
+        if ArcUnk80275630::at(this).unk_50() & 0x0001_0000 == 0 {
             break;
         }
-        platform::write_u32(
-            this + 0x50,
-            platform::read_u32(this + 0x50) & !0x0001_0000,
-        );
+        ArcUnk80275630::at(this).set_unk_50(ArcUnk80275630::at(this).unk_50() & !0x0001_0000);
 
         loop {
             // observed 0x80285F80: virtual +0x18 over the collected array.
             let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
-                platform::read_u16(this + 0x2c) as i32,
+                ArcUnk80275630::at(this).unk_2c() as i32,
             )) as u16;
             let mut i = 0u16;
             while i < count {
@@ -58701,7 +59305,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
-                platform::read_u16(this + 0x2c) as i32,
+                ArcUnk80275630::at(this).unk_2c() as i32,
             )) as u16;
             let mut i = 0u16;
             while i < count {
@@ -58722,7 +59326,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
-                platform::read_u16(this + 0x2c) as i32,
+                ArcUnk80275630::at(this).unk_2c() as i32,
             )) as u16;
             let mut i = 0u16;
             while i < count {
@@ -58734,7 +59338,7 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
                 this + 0x24,
                 entries.as_mut_ptr() as usize,
-                platform::read_u16(this + 0x2c) as i32,
+                ArcUnk80275630::at(this).unk_2c() as i32,
             )) as u16;
             let mut i = 0u16;
             while i < count {
@@ -58743,14 +59347,14 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
             }
 
             // observed 0x8028611C: the driver chain at *(this + 0x20) + 0x10.
-            let driver = platform::read_u32(this + 0x20) as usize;
+            let driver = ArcUnk80275630::at(this).unk_20() as usize;
             if platform::read_u32(driver + 0x10) == 0 {
                 break;
             }
             platform::in_frame(0x8029_70D0, || crate::render::gx_band::fn_802970d0(driver + 0x10));
         }
 
-        if platform::read_u32(this + 0x50) & 0x0001_0000 != 0 {
+        if ArcUnk80275630::at(this).unk_50() & 0x0001_0000 != 0 {
             let mut node = 0usize;
             loop {
                 let next = crate::runtime::bt::fn_80228ff0(this + 0x24, node as u32) as usize;
@@ -58827,10 +59431,10 @@ pub unsafe fn fn_80285e40(this: usize, flags: u32) {
 /// high for the guard bit, the target load, the slot and the tail call; medium
 /// for the "inactive" reading of the flag.
 pub unsafe fn fn_80286270(this: usize, _param: u32) -> u32 {
-    if platform::read_u32(this + 0x50) & 0x02 == 0 {
+    if ArcUnk80275630::at(this).unk_50() & 0x02 == 0 {
         return this as u32;
     }
-    let target = platform::read_u32(this + 0x9c) as usize;
+    let target = ArcUnk80275630::at(this).unk_9c() as usize;
     let vtable = platform::read_u32(target) as usize;
     let method = platform::read_u32(vtable + 0x10) as usize;
     platform::call2(method, target as u32, this as u32)
@@ -58877,7 +59481,7 @@ pub unsafe fn fn_80286270(this: usize, _param: u32) -> u32 {
 /// high - two moves and one branch are literal; medium for the release
 /// description, which is read from the untranslated target's words.
 pub unsafe fn fn_80287260(this: usize) -> u32 {
-    let manager = platform::read_u32(this + 0xbc) as usize;
+    let manager = ArcUnk80275630::at(this).unk_bc() as usize;
     platform::call2(FN_80285A40_D258, manager as u32, this as u32)
 }
 
@@ -58931,11 +59535,11 @@ pub unsafe fn fn_80287260(this: usize) -> u32 {
 /// high - the guards, the two unconditional calls, the parent walk and the
 /// release call are literal.
 pub unsafe fn fn_80287270(this: usize) {
-    if platform::read_u32(this + 0xf0) != 0 {
-        platform::write_u32(this + 0xf0, 0);
+    if ArcUnk80275630::at(this).unk_f0() != 0 {
+        ArcUnk80275630::at(this).set_unk_f0(0);
     }
 
-    let flagged = platform::read_u32(this + 0x20) & 1 != 0;
+    let flagged = ArcUnk80275630::at(this).unk_20() & 1 != 0;
     if flagged {
         platform::in_frame(0x8028_71D0, || crate::render::gx_band::fn_802871d0(this));
     }
@@ -58945,7 +59549,7 @@ pub unsafe fn fn_80287270(this: usize) {
         return;
     }
 
-    let manager = platform::read_u32(this + 0xbc) as usize;
+    let manager = ArcUnk80275630::at(this).unk_bc() as usize;
     let mut entries = crate::platform::GuestLocal::new( [0u32; 1030]);
     let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
         manager + 0x24,
@@ -59021,12 +59625,12 @@ pub unsafe fn fn_80287270(this: usize) {
 /// high - the slot, the child pointer store and the forwarded argument set are
 /// literal.
 pub unsafe fn fn_802daa20(this: usize, resource: usize, param_3: usize, param_4: u8) -> u32 {
-    let vtable = platform::read_u32(this + 0x1c) as usize;
+    let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
     let notify = platform::read_u32(vtable + 0x2c) as usize;
     platform::call1(notify, this as u32);
 
     let child = crate::runtime::cpp::fn_802da6e0(resource);
-    platform::write_u32(this + 0x154, child as u32);
+    ArcUnk802d01b0::at(this).set_unk_154(child as u32);
     platform::in_frame(0x8028_77C0, || crate::render::gx_band::fn_802877c0(this, resource, param_3, param_4))
 }
 
@@ -59089,12 +59693,12 @@ pub unsafe fn fn_802daaa0(
     credit: u32,
     param_6: usize,
 ) -> u32 {
-    let child = platform::read_u32(this + 0x154) as usize;
+    let child = ArcUnk802d01b0::at(this).unk_154() as usize;
     if child == 0 {
         return 0;
     }
 
-    let record = if platform::read_u32(this + 0xf4) != 0 {
+    let record = if ArcUnk802d01b0::at(this).unk_f4() != 0 {
         child + 0x04
     } else {
         child
@@ -59175,7 +59779,7 @@ pub unsafe fn fn_802daaa0(
 /// high - every guard, bit, callee and store offset is literal; medium for the
 /// role names (descriptor, child, context).
 pub unsafe fn fn_802daae0(this: usize) {
-    let child = platform::read_u32(this + 0x154) as usize;
+    let child = ArcUnk802d01b0::at(this).unk_154() as usize;
     if child == 0
         || (platform::read_u32(child + 0x04) == 0 && platform::read_u32(child + 0x08) == 0)
     {
@@ -59183,40 +59787,37 @@ pub unsafe fn fn_802daae0(this: usize) {
         return;
     }
 
-    let record = if platform::read_u32(this + 0xf4) != 0 {
+    let record = if ArcUnk802d01b0::at(this).unk_f4() != 0 {
         child + 0x04
     } else {
         child
     };
 
     if platform::read_u32(record + 0x04) & 0x0000_0002 != 0 {
-        platform::write_f32(this + 0x28, crate::runtime::cpp::fn_802dbce0(child));
+        ArcUnk802d01b0::at(this).set_unk_28(crate::runtime::cpp::fn_802dbce0(child));
     }
     if platform::read_u32(record + 0x04) & 0x0000_0004 != 0 {
-        platform::write_u16(this + 0x30, crate::runtime::cpp::fn_802dbd40(child));
+        platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_30, crate::runtime::cpp::fn_802dbd40(child));
     }
     if platform::read_u32(record + 0x04) & 0x0000_0008 != 0 {
-        platform::write_u16(this + 0x32, crate::runtime::cpp::fn_802dbd90(child));
+        platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_30 + 0x2, crate::runtime::cpp::fn_802dbd90(child));
     }
     if platform::read_u32(record + 0x04) & 0x0000_0010 != 0 {
-        platform::write_u8(
-            this + 0x66,
-            crate::runtime::cpp::fn_802dbde0(child) as u8,
-        );
+        platform::write_u8(this + ArcUnk802d01b0::OFFSET_UNK_64 + 0x2, crate::runtime::cpp::fn_802dbde0(child) as u8);
     }
     if platform::read_u32(record + 0x04) & 0x0000_0020 != 0 {
-        platform::write_f32(this + 0x6c, crate::runtime::cpp::fn_802dbe30(child));
+        ArcUnk802d01b0::at(this).set_unk_6c(crate::runtime::cpp::fn_802dbe30(child));
     }
     if platform::read_u32(record + 0x04) & 0x0000_0040 != 0 {
-        platform::write_f32(this + 0x68, crate::runtime::cpp::fn_802dbe90(child));
+        ArcUnk802d01b0::at(this).set_unk_68(crate::runtime::cpp::fn_802dbe90(child));
     }
     if platform::read_u32(record + 0x04) & 0x0000_0080 != 0 {
-        platform::write_f32(this + 0x7c, crate::runtime::cpp::fn_802dbef0(child));
+        ArcUnk802d01b0::at(this).set_unk_7c(crate::runtime::cpp::fn_802dbef0(child));
     }
     if platform::read_u32(record + 0x04) & 0x0000_0100 != 0 {
-        let context = platform::read_u32(this + 0xb8) as usize;
+        let context = ArcUnk802d01b0::at(this).unk_b8() as usize;
         let delta = crate::runtime::cpp::fn_802dbf50(child);
-        platform::write_f32(this + 0x7c, platform::read_f32(context + 0x54) + delta);
+        ArcUnk802d01b0::at(this).set_unk_7c(platform::read_f32(context + 0x54) + delta);
     }
     if platform::read_u32(record + 0x04) & 0x0000_0200 != 0 {
         platform::in_frame(0x802D_AD20, || crate::runtime::cpp::fn_802dad20(this));
@@ -59231,9 +59832,9 @@ pub unsafe fn fn_802daae0(this: usize) {
     }
     if platform::read_u32(record + 0x04) & 0x4000_0000 != 0 {
         let source = crate::runtime::cpp::fn_802dc480(child);
-        platform::write_f32(this + 0x9c, platform::read_f32(source));
-        platform::write_f32(this + 0xa0, platform::read_f32(source + 0x04));
-        platform::write_f32(this + 0xa4, platform::read_f32(source + 0x08));
+        ArcUnk802d01b0::at(this).set_unk_9c(platform::read_f32(source));
+        ArcUnk802d01b0::at(this).set_unk_a0(platform::read_f32(source + 0x04));
+        ArcUnk802d01b0::at(this).set_unk_a4(platform::read_f32(source + 0x08));
         platform::in_frame(0x8028_91C0, || crate::render::gx_band::fn_802891c0(this));
     }
 
@@ -59282,7 +59883,7 @@ pub unsafe fn fn_802daae0(this: usize) {
 /// high - the guard bit, the list offsets, the bound and the virtual slot are
 /// literal.
 pub unsafe fn fn_80288aa0(this: usize) {
-    if platform::read_u32(this + 0x20) & 0x0200 != 0 {
+    if ArcUnk80275630::at(this).unk_20() & 0x0200 != 0 {
         return;
     }
 
@@ -59290,7 +59891,7 @@ pub unsafe fn fn_80288aa0(this: usize) {
     let count = platform::in_frame(0x8029_57D0, || crate::render::gx_band::fn_802957d0(
         this + 0xc0,
         entries.as_mut_ptr() as usize,
-        platform::read_u16(this + 0xc8) as i32,
+        platform::read_u16(this + ArcUnk80275630::OFFSET_UNK_C8) as i32,
     )) as u16;
 
     let mut i = 0u16;
@@ -59354,25 +59955,25 @@ pub unsafe fn fn_80288aa0(this: usize) {
 /// high - the two guards, the state branch, the call order and the counter
 /// updates are literal; medium for the matrix role names.
 pub unsafe fn fn_80288b30(this: usize) {
-    if platform::read_u32(this + 0x20) & 0x0200 != 0 {
+    if ArcUnk80275630::at(this).unk_20() & 0x0200 != 0 {
         return;
     }
-    if platform::read_u32(this + 0xb4) != 0 {
+    if ArcUnk80275630::at(this).unk_b4() != 0 {
         return;
     }
 
-    let pending = platform::read_u16(this + 0xe8);
-    platform::write_u32(this + 0xb4, 1);
+    let pending = ArcUnk80275630::at(this).unk_e8();
+    ArcUnk80275630::at(this).set_unk_b4(1);
 
     if pending != 0 {
-        let parent = platform::read_u32(this + 0xbc) as usize;
+        let parent = ArcUnk80275630::at(this).unk_bc() as usize;
         platform::write_u32(
             parent + 0x50,
             platform::read_u32(parent + 0x50) | 0x0001_0000,
         );
     }
 
-    if platform::read_u32(this + 0x0c) == 1 {
+    if ArcUnk80275630::at(this).unk_c() == 1 {
         let first = crate::runtime::bt::fn_80228ff0(this + 0xc0, 0) as usize;
 
         let mut source = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -59390,22 +59991,22 @@ pub unsafe fn fn_80288b30(this: usize) {
             local.as_mut_ptr() as usize,
         );
 
-        if platform::read_u16(this + 0xde) != 0 {
-            let value = platform::read_u16(this + 0xde) - 1;
-            platform::write_u16(this + 0xde, value);
+        if ArcUnk80275630::at(this).unk_de() != 0 {
+            let value = ArcUnk80275630::at(this).unk_de() - 1;
+            ArcUnk80275630::at(this).set_unk_de(value);
         } else {
             platform::in_frame(0x8028_8490, || crate::render::gx_band::fn_80288490(
                 this,
                 first as u32,
                 local.as_mut_ptr() as usize,
             ));
-            platform::write_u32(this + 0xe4, platform::read_u32(this + 0xe4) + 1);
+            ArcUnk80275630::at(this).set_unk_e4(ArcUnk80275630::at(this).unk_e4() + 1);
         }
-    } else if platform::read_u16(this + 0xde) != 0 {
-        let value = platform::read_u16(this + 0xde) - 1;
-        platform::write_u16(this + 0xde, value);
+    } else if ArcUnk80275630::at(this).unk_de() != 0 {
+        let value = ArcUnk80275630::at(this).unk_de() - 1;
+        ArcUnk80275630::at(this).set_unk_de(value);
     } else {
-        platform::write_u32(this + 0xe4, platform::read_u32(this + 0xe4) + 1);
+        ArcUnk80275630::at(this).set_unk_e4(ArcUnk80275630::at(this).unk_e4() + 1);
     }
 }
 
@@ -59644,25 +60245,25 @@ unsafe fn clear_matrix_w_d259(matrix: usize) {
 /// high - every branch, matrix call and store offset is literal; medium for the
 /// interpretation of the field roles.
 pub unsafe fn fn_80288c50(this: usize) {
-    let state = platform::read_u32(this + 0x0c);
+    let state = ArcUnk80275630::at(this).unk_c();
     if state != 1 && state != 2 {
         return;
     }
 
-    let mask = platform::read_u32(this + 0x24);
+    let mask = ArcUnk80275630::at(this).unk_24();
     if mask & 0x0001_0000 == 0 && mask & 0x0000_8000 == 0 {
         return;
     }
 
-    platform::write_f32(this + 0xb0, 0.0);
-    platform::write_f32(this + 0xac, 0.0);
-    platform::write_f32(this + 0xa8, 0.0);
-    platform::write_u8(this + 0x120, 1);
+    ArcUnk80275630::at(this).set_unk_b0(0.0);
+    ArcUnk80275630::at(this).set_unk_ac(0.0);
+    ArcUnk80275630::at(this).set_unk_a8(0.0);
+    ArcUnk80275630::at(this).set_unk_120(1);
 
     let mut node_matrix = crate::platform::GuestLocal::new( [0u32; 12]);
     platform::in_frame(0x8028_9070, || crate::render::gx_band::fn_80289070(this, node_matrix.as_mut_ptr() as usize));
 
-    let context = platform::read_u32(platform::read_u32(this + 0xbc) as usize + 0x20) as usize;
+    let context = platform::read_u32(ArcUnk80275630::at(this).unk_bc() as usize + 0x20) as usize;
     let mut local = crate::platform::GuestLocal::new( [0u32; 12]);
     crate::runtime::dvd::fn_801c0540(
         context + 0xC02C,
@@ -59767,7 +60368,7 @@ pub unsafe fn fn_80288c50(this: usize) {
 /// # Confidence
 /// high - the entry is three instructions and the shared tail is literal.
 pub unsafe fn fn_802919f0(this: usize) -> u32 {
-    let handle = platform::read_u32(this + 0xc8) as usize;
+    let handle = ArcUnk80275630::at(this).unk_c8() as usize;
     release_handle_d259(this, handle)
 }
 
@@ -59900,13 +60501,13 @@ pub unsafe fn fn_80291d30(
 ) -> u32 {
     let layer = if layer == 0 { 1 } else { layer };
 
-    platform::write_u32(this + 0x10, 0);
-    platform::write_u32(this + 0x0c, 1);
-    platform::write_u32(this + 0xc8, owner as u32);
+    ArcUnk80275630::at(this).set_unk_10(0);
+    ArcUnk80275630::at(this).set_unk_c(1);
+    ArcUnk80275630::at(this).set_unk_c8(owner as u32);
     let users = platform::read_u32(owner + 0x10).wrapping_add(1);
     platform::write_u32(owner + 0x10, users);
-    platform::write_u32(this + 0xd8, 0);
-    platform::write_u16(this + 0xe2, 0);
+    ArcUnk80275630::at(this).set_unk_d8(0);
+    ArcUnk80275630::at(this).set_unk_e2(0);
 
     crate::render::gx_band::fn_80294b20();
 
@@ -59914,22 +60515,22 @@ pub unsafe fn fn_80291d30(
     let payload = record + platform::read_u32(record + 0x04) as usize + 0x0c;
     platform::in_frame(0x8029_1A10, || crate::render::gx_band::fn_80291a10(this + 0x20, payload, owner));
 
-    platform::write_f32(this + 0xc4, value);
+    ArcUnk80275630::at(this).set_unk_c4(value);
 
     let context = platform::read_u32(owner + 0x20) as usize;
     let rng = platform::read_u32(context + 0xec)
         .wrapping_mul(0x0003_43fd)
         .wrapping_add(0x0026_9ec3);
     platform::write_u32(context + 0xec, rng);
-    platform::write_u16(this + 0xde, (rng >> 16) as u16);
-    platform::write_u16(this + 0xe0, layer as u16);
+    ArcUnk80275630::at(this).set_unk_de((rng >> 16) as u16);
+    ArcUnk80275630::at(this).set_unk_e0(layer as u16);
 
     let rng = platform::read_u32(context + 0xec)
         .wrapping_mul(0x0003_43fd)
         .wrapping_add(0x0026_9ec3);
     platform::write_u32(context + 0xec, rng);
     let intensity = (rng >> 16) % 254;
-    platform::write_u8(this + 0x99, (intensity as i32 - 126) as u8);
+    ArcUnk80275630::at(this).set_unk_99((intensity as i32 - 126) as u8);
 
     let mut i = 0usize;
     while i < 3 {
@@ -59986,9 +60587,9 @@ pub unsafe fn fn_80291d30(
         );
     }
 
-    platform::write_f32(this + 0xcc, platform::read_f32(SDA_8042EC5C_D259));
-    platform::write_f32(this + 0xd0, 0.0);
-    platform::write_f32(this + 0xd4, 0.0);
+    ArcUnk80275630::at(this).set_unk_cc(platform::read_f32(SDA_8042EC5C_D259));
+    ArcUnk80275630::at(this).set_unk_d0(0.0);
+    ArcUnk80275630::at(this).set_unk_d4(0.0);
 
     if descriptor == 0 || source == 0 {
         return 1;
@@ -60008,7 +60609,7 @@ pub unsafe fn fn_80291d30(
             offset.as_mut_ptr() as usize,
         );
 
-        let record = platform::read_u32(this + 0xc8) as usize;
+        let record = ArcUnk80275630::at(this).unk_c8() as usize;
         platform::in_frame(0x8029_4440, || crate::render::gx_band::fn_80294440(record, matrix.as_mut_ptr() as usize));
         clear_matrix_w_d259(matrix.as_mut_ptr() as usize);
         crate::runtime::dvd::fn_801c07a0(
@@ -60039,10 +60640,7 @@ pub unsafe fn fn_80291d30(
         let base = platform::read_f32(source + 0x30)
             * platform::read_f32(source + 0x38)
             * platform::read_f32(record + 0x58);
-        platform::write_f32(
-            this + 0x30,
-            platform::read_f32(SDA_8042EC90_D259) * (amount * base),
-        );
+        ArcUnk80275630::at(this).set_unk_30(platform::read_f32(SDA_8042EC90_D259) * (amount * base));
 
         let record = platform::read_u32(source + 0xc8) as usize;
         let mode_source = platform::read_u32(record + 0x24) as usize;
@@ -60066,10 +60664,7 @@ pub unsafe fn fn_80291d30(
             ),
         };
         let base = first * second * platform::read_f32(record + 0x5c);
-        platform::write_f32(
-            this + 0x34,
-            platform::read_f32(SDA_8042EC90_D259) * (amount * base),
-        );
+        ArcUnk80275630::at(this).set_unk_34(platform::read_f32(SDA_8042EC90_D259) * (amount * base));
     }
 
     if platform::read_u8(descriptor + 3) != 0 {
@@ -60218,7 +60813,7 @@ pub unsafe fn fn_80291d30(
 /// # Confidence
 /// high - the entry is three instructions and the shared tail is literal.
 pub unsafe fn fn_80292870(this: usize) -> u32 {
-    let owner = platform::read_u32(this + 0x20) as usize;
+    let owner = ArcUnk80275630::at(this).unk_20() as usize;
     release_record_d259(owner, this)
 }
 
@@ -60291,12 +60886,12 @@ pub unsafe fn fn_80292880() {}
 /// # Confidence
 /// high - the virtual slot, the child store and the tail call are literal.
 pub unsafe fn fn_802db1a0(this: usize, param_2: usize, param_3: usize) -> u32 {
-    let vtable = platform::read_u32(this + 0x1c) as usize;
+    let vtable = ArcUnk802d01b0::at(this).unk_1c() as usize;
     let method = platform::read_u32(vtable + 0x24) as usize;
     platform::call3(method, this as u32, param_2 as u32, param_3 as u32);
 
     let child = crate::runtime::cpp::fn_802dad00(param_2);
-    platform::write_u32(this + 0xbc, child);
+    ArcUnk802d01b0::at(this).set_unk_bc(child);
 
     platform::in_frame(0x8029_29D0, || crate::render::gx_band::fn_802929d0(this, param_2, param_3))
 }
@@ -60401,7 +60996,7 @@ pub unsafe fn fn_802db210(
         return 0;
     }
 
-    let manager = platform::read_u32(this + 0xbc) as usize;
+    let manager = ArcUnk802d01b0::at(this).unk_bc() as usize;
     if manager == 0 {
         return node as u32;
     }
@@ -60409,10 +61004,10 @@ pub unsafe fn fn_802db210(
         return node as u32;
     }
 
-    let context = platform::read_u32(this + 0x20) as usize;
+    let context = ArcUnk802d01b0::at(this).unk_20() as usize;
     let mut derived = 1u32;
     if platform::read_u32(context + 0xf4) == 0
-        && platform::read_u32(this + 0x24) == platform::read_u32(context + 0xb8)
+        && ArcUnk802d01b0::at(this).unk_24() == platform::read_u32(context + 0xb8)
     {
         derived = 0;
     }
@@ -60508,21 +61103,21 @@ pub unsafe fn fn_802db210(
 /// # Confidence
 /// high - the guards, bit test, byte copies and tail call are literal.
 pub unsafe fn fn_802db4b0(this: usize) {
-    let manager = platform::read_u32(this + 0xbc) as usize;
+    let manager = ArcUnk802d01b0::at(this).unk_bc() as usize;
     if manager != 0
         && (platform::read_u32(manager + 0x04) != 0
             || platform::read_u32(manager + 0x08) != 0)
     {
-        let context = platform::read_u32(this + 0x20) as usize;
+        let context = ArcUnk802d01b0::at(this).unk_20() as usize;
         let mut derived = 1u32;
         if platform::read_u32(context + 0xf4) == 0
-            && platform::read_u32(this + 0x24) == platform::read_u32(context + 0xb8)
+            && ArcUnk802d01b0::at(this).unk_24() == platform::read_u32(context + 0xb8)
         {
             derived = 0;
         }
         let base = manager + if derived != 0 { 0x08 } else { 0 };
         if platform::read_u32(base + 0x04) & 0x0000_1000 != 0 {
-            platform::write_u8(this + 0x6c, 1);
+            platform::write_u8(this + ArcUnk802d01b0::OFFSET_UNK_6C, 1);
             let source = crate::runtime::cpp::fn_802dc080(manager) as usize;
             let mut i = 0usize;
             while i < 4 {
@@ -60577,15 +61172,15 @@ pub unsafe fn fn_802db4b0(this: usize) {
 /// high - the guards, both bit tests, the copy offsets and the tail call are
 /// literal.
 pub unsafe fn fn_802db590(this: usize, source: usize) {
-    let manager = platform::read_u32(this + 0xbc) as usize;
+    let manager = ArcUnk802d01b0::at(this).unk_bc() as usize;
     if manager != 0
         && (platform::read_u32(manager + 0x04) != 0
             || platform::read_u32(manager + 0x08) != 0)
     {
-        let context = platform::read_u32(this + 0x20) as usize;
+        let context = ArcUnk802d01b0::at(this).unk_20() as usize;
         let mut derived = 1u32;
         if platform::read_u32(context + 0xf4) == 0
-            && platform::read_u32(this + 0x24) == platform::read_u32(context + 0xb8)
+            && ArcUnk802d01b0::at(this).unk_24() == platform::read_u32(context + 0xb8)
         {
             derived = 0;
         }
@@ -60593,15 +61188,15 @@ pub unsafe fn fn_802db590(this: usize, source: usize) {
 
         if platform::read_u32(base + 0x04) & 0x0004_0000 != 0 {
             let values = crate::runtime::cpp::fn_802dc2a0(manager) as usize;
-            platform::write_f32(this + 0x58, platform::read_f32(values));
-            platform::write_f32(this + 0x5c, platform::read_f32(values + 0x04));
+            ArcUnk802d01b0::at(this).set_unk_58(platform::read_f32(values));
+            ArcUnk802d01b0::at(this).set_unk_5c(platform::read_f32(values + 0x04));
         }
 
         if platform::read_u32(base + 0x04) & 0x0010_0000 != 0 {
             let values = crate::runtime::cpp::fn_802dc370(manager) as usize;
-            platform::write_f32(this + 0x60, platform::read_f32(values));
-            platform::write_f32(this + 0x64, platform::read_f32(values + 0x04));
-            platform::write_f32(this + 0x68, platform::read_f32(values + 0x08));
+            ArcUnk802d01b0::at(this).set_unk_60(platform::read_f32(values));
+            ArcUnk802d01b0::at(this).set_unk_64(platform::read_f32(values + 0x04));
+            ArcUnk802d01b0::at(this).set_unk_68(platform::read_f32(values + 0x08));
         }
     }
 
@@ -60685,15 +61280,15 @@ pub unsafe fn fn_802db590(this: usize, source: usize) {
 /// high - the phase compare, the vtable slot offset and the zero store are
 /// literal.
 pub unsafe fn fn_802db870(this: usize) {
-    if platform::read_u32(this + 8) == 1 {
-        let object = platform::read_u32(this + 4) as usize;
+    if ArcUnk802d01b0::at(this).unk_8() == 1 {
+        let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
         let slot = platform::read_u32(vtable + 0x10) as usize;
         // observed: `bcctr` tail branch with `r3 = object`.
         platform::call1(slot, object as u32);
         return;
     }
-    platform::write_u32(this + 8, 0);
+    ArcUnk802d01b0::at(this).set_unk_8(0);
 }
 
 /// Copies the ten-byte raw value block into the record while its phase is `2`.
@@ -60733,10 +61328,10 @@ pub unsafe fn fn_802db870(this: usize) {
 /// sign extension is written with [`crate::platform::read_u16`] because the
 /// following `sth` stores the identical bit pattern.
 pub unsafe fn fn_802db910(this: usize, values: usize) {
-    if platform::read_u32(this + 8) != 2 {
+    if ArcUnk802d01b0::at(this).unk_8() != 2 {
         return;
     }
-    platform::write_u16(this + 0x20, platform::read_u16(values));
+    platform::write_u16(this + ArcUnk802d01b0::OFFSET_UNK_20, platform::read_u16(values));
     let mut i = 0usize;
     while i < 8 {
         platform::write_u8(this + 0x22 + i, platform::read_u8(values + 2 + i));
@@ -60790,24 +61385,24 @@ pub unsafe fn fn_802db910(this: usize, values: usize) {
 /// high - the readiness test, both phase stores, the three virtual slots and the
 /// state test are literal.
 pub unsafe fn fn_802dba60(this: usize) -> u32 {
-    let object = platform::read_u32(this + 4) as usize;
+    let object = ArcUnk802d01b0::at(this).unk_4() as usize;
     let vtable = platform::read_u32(object) as usize;
     let ready = platform::call1(platform::read_u32(vtable + 0x0c) as usize, object as u32);
     if ready != 0 {
-        platform::write_u32(this + 8, 1);
-        let object = platform::read_u32(this + 4) as usize;
+        ArcUnk802d01b0::at(this).set_unk_8(1);
+        let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
         let set_block = platform::read_u32(vtable + 0x88) as usize;
         platform::call2(set_block, object as u32, (this + 0x14) as u32);
-        let object = platform::read_u32(this + 4) as usize;
+        let object = ArcUnk802d01b0::at(this).unk_4() as usize;
         let vtable = platform::read_u32(object) as usize;
         let advance = platform::read_u32(vtable + 0x94) as usize;
         platform::call1(advance, object as u32);
     } else {
-        platform::write_u32(this + 8, 2);
+        ArcUnk802d01b0::at(this).set_unk_8(2);
     }
 
-    let pair = platform::read_u32(this + 4).wrapping_add(0x74) as usize;
+    let pair = ArcUnk802d01b0::at(this).unk_4().wrapping_add(0x74) as usize;
     let child = crate::render::gx_band::fn_802967e0(pair) as usize;
     let state = if child == 0 {
         0
@@ -62686,7 +63281,7 @@ const FN_80194C50_D273: usize = 0x8019_4C50;
 /// high - every load, call, argument move and store is literal, and all five
 /// callees are translated.
 pub unsafe fn fn_802d49b0(this: usize, argument: u32, argument2: u32, which: i32) -> u32 {
-    let handle = platform::read_u32(this + 0x5BC);
+    let handle = ArcUnk802d01b0::at(this).unk_5bc();
     if crate::audio::seq::fn_80277a90(handle as usize) != 0 {
         return handle;
     }
@@ -62701,8 +63296,8 @@ pub unsafe fn fn_802d49b0(this: usize, argument: u32, argument2: u32, which: i32
         return 0;
     }
 
-    let record = platform::read_u32(this + 0x100);
-    platform::write_u32(this + 0x8A4, record);
+    let record = ArcUnk802d01b0::at(this).unk_100();
+    ArcUnk802d01b0::at(this).set_unk_8a4(record);
     if record == 0 {
         return result;
     }
@@ -63258,8 +63853,8 @@ pub unsafe fn fn_802be0c0(this: usize, size: i32) -> usize {
 /// high - the mask, the call, both loads and both stores are literal.
 pub unsafe fn fn_802dc2b0(this: usize, source: usize, mode: u32) {
     crate::runtime::cpp::fn_802dc5d0(this, 0x0004_0000, mode);
-    platform::write_f32(this + 0x60, platform::read_f32(source));
-    platform::write_f32(this + 0x64, platform::read_f32(source + 4));
+    ArcUnk802d01b0::at(this).set_unk_60(platform::read_f32(source));
+    ArcUnk802d01b0::at(this).set_unk_64(platform::read_f32(source + 4));
 }
 
 // ===========================================================================
@@ -63462,12 +64057,12 @@ unsafe fn d281_sample_u16(data: usize, count: u32, frame: f32) -> u32 {
 /// call are literal.
 pub unsafe fn fn_802b5110(this: usize, deleting: i32) -> usize {
     if this != 0 {
-        let first = platform::read_u32(this + 0x18) as usize;
-        platform::write_u32(this, VTABLE_8034FB78 as u32);
+        let first = ArcUnk802b5110::at(this).unk_18() as usize;
+        ArcUnk802b5110::at(this).set_unk_0(VTABLE_8034FB78 as u32);
         if first != 0 {
             platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), first as u32);
         }
-        let second = platform::read_u32(this + 0x14) as usize;
+        let second = ArcUnk802b5110::at(this).unk_14() as usize;
         if second != 0 {
             platform::call2(FN_801D5550, platform::read_u32(EGG_ROOT_HEAP), second as u32);
         }
@@ -63558,8 +64153,8 @@ pub unsafe fn fn_802b51a0(this: usize, record: usize, third: u32) {
 /// store are literal.
 pub unsafe fn fn_802b51c0(this: usize, descriptor: usize, owner: usize, count2: u32) {
     let count = platform::read_u16(descriptor + 0x0C) as u32;
-    platform::write_u32(this + 0x0C, descriptor as u32);
-    platform::write_u32(this + 0x14, 0);
+    ArcUnk802b5110::at(this).set_unk_c(descriptor as u32);
+    ArcUnk802b5110::at(this).set_unk_14(0);
     if count != 0 {
         let heap = platform::read_u32(EGG_ROOT_HEAP);
         let block = platform::call2(FN_801D5540, heap, count.wrapping_mul(4)) as usize;
@@ -63579,12 +64174,12 @@ pub unsafe fn fn_802b51c0(this: usize, descriptor: usize, owner: usize, count2: 
                 platform::write_u32(block + index * 4, value);
             }
         }
-        platform::write_u32(this + 0x14, block as u32);
+        ArcUnk802b5110::at(this).set_unk_14(block as u32);
     }
 
     let heap = platform::read_u32(EGG_ROOT_HEAP);
     let slots = platform::call2(FN_801D5540, heap, count2.wrapping_mul(0x10)) as usize;
-    platform::write_u32(this + 0x18, slots as u32);
+    ArcUnk802b5110::at(this).set_unk_18(slots as u32);
     if slots != 0 {
         for index in 0..count2 as usize {
             let slot = slots + index * 0x10;
@@ -63594,7 +64189,7 @@ pub unsafe fn fn_802b51c0(this: usize, descriptor: usize, owner: usize, count2: 
             platform::write_u16(slot + 0x0C, 0);
             platform::write_u8(slot + 0x0E, 0);
         }
-        platform::write_u16(this + 0x1C, count2 as u16);
+        ArcUnk802b5110::at(this).set_unk_1c(count2 as u16);
     }
 }
 
@@ -63641,7 +64236,7 @@ pub unsafe fn fn_802b51c0(this: usize, descriptor: usize, owner: usize, count2: 
 /// and the two binding helpers are literal; [`scan_slot_105`] is the same
 /// inline scan the export uses in [`fn_802b60b0`].
 pub unsafe fn fn_802b5330(this: usize, source: usize, third: u32, mode: u8) {
-    let descriptor = platform::read_u32(this + 0x0C) as usize;
+    let descriptor = ArcUnk802b5110::at(this).unk_c() as usize;
     let base = descriptor + platform::read_u32(descriptor + 0x10) as usize;
     let count = platform::read_u16(descriptor + 0x0E) as u32;
     let mut index = 0u32;
@@ -63710,7 +64305,7 @@ pub unsafe fn fn_802b5330(this: usize, source: usize, third: u32, mode: u8) {
 /// `0x802B67E0` call receives the node in `r4` from the preceding `add`, which
 /// is why it is passed explicitly here.
 pub unsafe fn fn_802b5500(this: usize, source: usize, mode: u8) {
-    let descriptor = platform::read_u32(this + 0x0C) as usize;
+    let descriptor = ArcUnk802b5110::at(this).unk_c() as usize;
     let base = descriptor + platform::read_u32(descriptor + 0x10) as usize;
     let count = platform::read_u16(descriptor + 0x0E) as u32;
     let mut index = 0u32;
@@ -63776,7 +64371,7 @@ pub unsafe fn fn_802b5500(this: usize, source: usize, mode: u8) {
 /// high - the tag switch, every key offset and the three writes are literal;
 /// the tag names are inferred from the four-character immediates.
 pub unsafe fn fn_802b5620(this: usize, index: u32, target: usize) {
-    let descriptor = platform::read_u32(this + 0x0C) as usize;
+    let descriptor = ArcUnk802b5110::at(this).unk_c() as usize;
     let base = descriptor + platform::read_u32(descriptor + 0x10) as usize;
     let node = descriptor + platform::read_u32(base + index as usize * 4) as usize;
     let count = platform::read_u8(node + 0x14) as usize;
@@ -63784,7 +64379,7 @@ pub unsafe fn fn_802b5620(this: usize, index: u32, target: usize) {
     while child_index < count {
         let offset = platform::read_u32(node + 0x18 + child_index * 4) as usize;
         let child = node + offset;
-        let frame = platform::read_f32(this + 0x10);
+        let frame = ArcUnk802b5110::at(this).unk_10();
         let keys = platform::read_u8(child + 4) as usize;
         match platform::read_u32(child) {
             D281_TAG_RLPA => {
@@ -63884,7 +64479,7 @@ pub unsafe fn fn_802b5620(this: usize, index: u32, target: usize) {
 /// literal; the tag names come from the `'RLxx'` immediates and the
 /// `0x802B4C60` "indirect texture payload" role from the module notes.
 pub unsafe fn fn_802b5800(this: usize, index: u32, target: usize) {
-    let descriptor = platform::read_u32(this + 0x0C) as usize;
+    let descriptor = ArcUnk802b5110::at(this).unk_c() as usize;
     let base = descriptor + platform::read_u32(descriptor + 0x10) as usize;
     let node = descriptor + platform::read_u32(base + index as usize * 4) as usize;
     let count = platform::read_u8(node + 0x14) as usize;
@@ -63892,7 +64487,7 @@ pub unsafe fn fn_802b5800(this: usize, index: u32, target: usize) {
     while child_index < count {
         let offset = platform::read_u32(node + 0x18 + child_index * 4) as usize;
         let child = node + offset;
-        let frame = platform::read_f32(this + 0x10);
+        let frame = ArcUnk802b5110::at(this).unk_10();
         let keys = platform::read_u8(child + 4) as usize;
         match platform::read_u32(child) {
             D281_TAG_RLMC => {
@@ -63935,7 +64530,7 @@ pub unsafe fn fn_802b5800(this: usize, index: u32, target: usize) {
                 }
             }
             D281_TAG_RLTP => {
-                let patterns = platform::read_u32(this + 0x14) as usize;
+                let patterns = ArcUnk802b5110::at(this).unk_14() as usize;
                 if patterns != 0 {
                     for key_index in 0..keys {
                         let key =
@@ -64170,9 +64765,9 @@ pub unsafe fn fn_80269600(this: usize, release: i32) -> usize {
 /// pass as [`crate::runtime::bt::fn_8022a750`]; it keeps `r3`/`r4`/`r5` in
 /// place, exactly like the original branch.
 pub unsafe fn fn_80269510(this: usize, destination: u32, length: u32) -> i32 {
-    let cursor = platform::read_u32(this + 0x18);
-    let base = platform::read_u32(this + W283_WINDOW_BASE);
-    let window = platform::read_u32(this + W283_WINDOW_LEN);
+    let cursor = ArcUnk80269270::at(this).unk_18();
+    let base = ArcUnk80269270::at(this).unk_70();
+    let window = ArcUnk80269270::at(this).unk_74();
     let end = base.wrapping_add(window);
     let mut want = length;
     if cursor.wrapping_add(length) > end {
@@ -64205,7 +64800,7 @@ pub unsafe fn fn_80269510(this: usize, destination: u32, length: u32) -> i32 {
 /// # Confidence
 /// high - one word load and the return.
 pub unsafe fn fn_802695c0(this: usize) -> u32 {
-    platform::read_u32(this + W283_WINDOW_LEN)
+    ArcUnk80269270::at(this).unk_74()
 }
 
 /// Moves the read cursor inside the window (slot 15).
@@ -64253,9 +64848,9 @@ pub unsafe fn fn_802695c0(this: usize) -> u32 {
 /// [`crate::runtime::bt::fn_80229e20`], so the tail is expressed as that call
 /// with the same `(this + 0x14, position, 0)` arguments.
 pub unsafe fn fn_80269540(this: usize, offset: i32, origin: u32) {
-    let base = platform::read_u32(this + W283_WINDOW_BASE) as i32;
-    let cursor = platform::read_u32(this + 0x18) as i32;
-    let length = platform::read_u32(this + W283_WINDOW_LEN) as i32;
+    let base = ArcUnk80269270::at(this).unk_70() as i32;
+    let cursor = ArcUnk80269270::at(this).unk_18() as i32;
+    let length = ArcUnk80269270::at(this).unk_74() as i32;
     let mut position = match origin {
         0 => base.wrapping_add(offset),
         1 => cursor.wrapping_add(offset),
@@ -64303,8 +64898,8 @@ pub unsafe fn fn_80269540(this: usize, offset: i32, origin: u32) {
 /// high - the two loads, the subtract direction and the missing clamp are
 /// literal.
 pub unsafe fn fn_802695d0(this: usize) -> u32 {
-    let base = platform::read_u32(this + W283_WINDOW_BASE);
-    let cursor = platform::read_u32(this + 0x18);
+    let base = ArcUnk80269270::at(this).unk_70();
+    let cursor = ArcUnk80269270::at(this).unk_18();
     cursor.wrapping_sub(base)
 }
 
@@ -64499,7 +65094,7 @@ pub unsafe fn fn_802693e0() -> u32 {
 /// (it is overwritten with `0` before the first call), and the 0x40-byte copy
 /// is the file-info block at `+0x14C` that `0x802690D0` fills.
 pub unsafe fn fn_80269270(this: usize, object: usize, size: u32, base: u32, len: u32) -> usize {
-    if platform::read_u8(this + DVD_ARCHIVE_OPEN) == 0 {
+    if ArcUnk80269270::at(this).unk_188() == 0 {
         return 0;
     }
     if size < B284_WINDOW_SIZE {
@@ -64574,7 +65169,7 @@ pub unsafe fn fn_80269320(
     base: u32,
     len: u32,
 ) -> usize {
-    if platform::read_u8(this + DVD_ARCHIVE_OPEN) == 0 {
+    if ArcUnk80269270::at(this).unk_188() == 0 {
         return 0;
     }
     if size < B284_WINDOW_SIZE {
@@ -64752,17 +65347,17 @@ pub unsafe fn fn_80265270(out: u32, base: u32, len: u32) -> u32 {
 /// the ratio are literal; the value `0.7111111` matches the `256/360` step
 /// documented for `0x80237CA0` in `render::geometry`.
 pub unsafe fn fn_802c6c70(this: usize, angle: f32) {
-    if platform::read_f32(this + 0x10) == angle {
+    if ArcUnk802c6c70::at(this).unk_10() == angle {
         return;
     }
-    platform::write_f32(this + 0x10, angle);
+    ArcUnk802c6c70::at(this).set_unk_10(angle);
     let half = angle * platform::read_f32(W287_F32_SDA2_3CB8);
     let scaled = platform::read_f32(W287_F32_SDA2_3CAC) * half;
     let mut sin = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let mut cos = crate::platform::GuestLocal::<f32>::new( 0.0f32);
     let kernel = crate::platform::guest_fn!(W287_FN_80237CA0, fn(f64, *mut f32, *mut f32));
     kernel(scaled as f64, sin.as_mut_ptr() as *mut f32, cos.as_mut_ptr() as *mut f32);
-    platform::write_f32(this + 0x14, *cos / *sin);
+    ArcUnk802c6c70::at(this).set_unk_14(*cos / *sin);
 }
 
 // ===========================================================================
@@ -64873,9 +65468,9 @@ const ARC_HEAP_OBJECT_HEADER: usize = 0x38;
 /// literal.
 pub unsafe fn fn_802b92e0(this: usize, deleting: i32) -> u32 {
     if this != 0 {
-        platform::write_u32(this, ARC_HEAP_VTABLE_A as u32);
+        ArcUnk802b92e0::at(this).set_unk_0(ARC_HEAP_VTABLE_A as u32);
         arc_heap_release_clients(this);
-        platform::call1(FN_801D4430, platform::read_u32(this + ARC_HEAP_USER));
+        platform::call1(FN_801D4430, ArcUnk802b92e0::at(this).unk_10());
         platform::in_frame(0x802B_8C20, || fn_802b8c20(this, 0));
         if deleting > 0 {
             arc_heap_free_object(this as u32);
@@ -64929,7 +65524,7 @@ pub unsafe fn fn_802b9710(this: usize, allocator: usize, align: u32) {
     platform::call3(
         FN_801D5560,
         allocator as u32,
-        platform::read_u32(this + ARC_HEAP_USER),
+        ArcUnk802b9710::at(this).unk_10(),
         align,
     );
 }
@@ -64960,7 +65555,7 @@ pub unsafe fn fn_802b9710(this: usize, allocator: usize, align: u32) {
 /// # Confidence
 /// high - the bit test, assert operands and allocator call are literal.
 pub unsafe fn fn_802b9590(this: usize, size: u32, align: u32) -> u32 {
-    if platform::read_u16(this + ARC_HEAP_FLAGS) & 1 != 0 {
+    if ArcUnk802b92e0::at(this).unk_1c() & 1 != 0 {
         platform::call3(
             C290_FN_OS_PANIC,
             C290_STR_EGG_EXP_HEAP_CPP as u32,
@@ -64970,7 +65565,7 @@ pub unsafe fn fn_802b9590(this: usize, size: u32, align: u32) -> u32 {
     }
     platform::call3(
         FN_801D4460,
-        platform::read_u32(this + ARC_HEAP_USER),
+        ArcUnk802b92e0::at(this).unk_10(),
         size,
         align,
     )
@@ -64994,7 +65589,7 @@ pub unsafe fn fn_802b9590(this: usize, size: u32, align: u32) -> u32 {
 /// # Confidence
 /// high - two instructions.
 pub unsafe fn fn_802b9610(this: usize, block: u32) {
-    platform::call2(FN_801D4710, platform::read_u32(this + ARC_HEAP_USER), block);
+    platform::call2(FN_801D4710, ArcUnk802b92e0::at(this).unk_10(), block);
 }
 
 /// Destroys the heap object through its own deleting destructor.
@@ -65066,7 +65661,7 @@ pub unsafe fn fn_802b9500(this: usize) {
 pub unsafe fn fn_802b9620(this: usize, block: u32, new_size: u32) -> u32 {
     platform::call3(
         FN_801D4510,
-        platform::read_u32(this + ARC_HEAP_USER),
+        ArcUnk802b92e0::at(this).unk_10(),
         block,
         new_size,
     )
@@ -65094,7 +65689,7 @@ pub unsafe fn fn_802b9620(this: usize, block: u32, new_size: u32) -> u32 {
 /// high - the callee's free-list walk is directly visible in
 /// `0x801D47E0`.
 pub unsafe fn fn_802b9630(this: usize) -> u32 {
-    platform::call1(FN_801D47E0, platform::read_u32(this + ARC_HEAP_USER))
+    platform::call1(FN_801D47E0, ArcUnk802b92e0::at(this).unk_10())
 }
 
 /// Reports the largest free block for the requested alignment.
@@ -65118,7 +65713,7 @@ pub unsafe fn fn_802b9630(this: usize) -> u32 {
 /// # Confidence
 /// high - two instructions; the best-fit scan is visible in `0x801D4860`.
 pub unsafe fn fn_802b9640(this: usize, align: u32) -> u32 {
-    platform::call2(FN_801D4860, platform::read_u32(this + ARC_HEAP_USER), align)
+    platform::call2(FN_801D4860, ArcUnk802b92e0::at(this).unk_10(), align)
 }
 
 /// Trims the MEM expanded heap and resizes its backing block in the parent.
@@ -65156,13 +65751,13 @@ pub unsafe fn fn_802b9640(this: usize, align: u32) -> u32 {
 pub unsafe fn fn_802b9680(this: usize) -> u32 {
     let trimmed = platform::call1(
         FN_801D4AA0,
-        platform::read_u32(this + ARC_HEAP_USER),
+        ArcUnk802b9680::at(this).unk_10(),
     );
     let size = trimmed.wrapping_add(ARC_HEAP_OBJECT_HEADER as u32);
     if size <= ARC_HEAP_OBJECT_HEADER as u32 {
         return 0;
     }
-    let previous = platform::read_u32(this + ARC_HEAP_PREVIOUS) as usize;
+    let previous = ArcUnk802b9680::at(this).unk_18() as usize;
     if previous != 0 {
         let resize = platform::read_u32(
             platform::read_u32(previous) as usize + ARC_HEAP_RESIZE_SLOT,
@@ -65170,7 +65765,7 @@ pub unsafe fn fn_802b9680(this: usize) -> u32 {
         platform::call3(
             resize as usize,
             previous as u32,
-            platform::read_u32(this + ARC_HEAP_BACKING),
+            ArcUnk802b9680::at(this).unk_14(),
             size,
         );
     }
@@ -65209,9 +65804,9 @@ pub unsafe fn fn_802b9680(this: usize) -> u32 {
 /// high - the guard, vtable store and release sequence are literal.
 pub unsafe fn fn_802b9b00(this: usize, deleting: i32) -> u32 {
     if this != 0 {
-        platform::write_u32(this, ARC_HEAP_VTABLE_C as u32);
+        ArcUnk802b9b00::at(this).set_unk_0(ARC_HEAP_VTABLE_C as u32);
         arc_heap_release_clients(this);
-        platform::call1(FN_801D52E0, platform::read_u32(this + ARC_HEAP_USER));
+        platform::call1(FN_801D52E0, ArcUnk802b9b00::at(this).unk_10());
         platform::in_frame(0x802B_8C20, || fn_802b8c20(this, 0));
         if deleting > 0 {
             arc_heap_free_object(this as u32);
@@ -65263,7 +65858,7 @@ pub unsafe fn fn_802b9dd0(this: usize, allocator: usize, align: u32) {
     platform::call3(
         FN_801D55A0,
         allocator as u32,
-        platform::read_u32(this + ARC_HEAP_USER),
+        ArcUnk802b9b00::at(this).unk_10(),
         align,
     );
 }
@@ -65299,10 +65894,10 @@ pub unsafe fn fn_802b9dd0(this: usize, allocator: usize, align: u32) {
 /// high - both compares and the tail call are literal; the `+0x40` word is the
 /// unit size written by `0x801D5180`.
 pub unsafe fn fn_802b9cf0(this: usize, size: u32, align: u32) -> u32 {
-    if (align as i32) > (platform::read_u32(this + ARC_HEAP_EXTRA_38) as i32) {
+    if (align as i32) > (ArcUnk802b9b00::at(this).unk_38() as i32) {
         return 0;
     }
-    let heap = platform::read_u32(this + ARC_HEAP_USER);
+    let heap = ArcUnk802b9b00::at(this).unk_10();
     if size > platform::read_u32(heap as usize + C290_UNIT_SIZE) {
         return 0;
     }
@@ -65327,7 +65922,7 @@ pub unsafe fn fn_802b9cf0(this: usize, size: u32, align: u32) -> u32 {
 /// # Confidence
 /// high - two instructions.
 pub unsafe fn fn_802b9d30(this: usize, block: u32) {
-    platform::call2(FN_801D53B0, platform::read_u32(this + ARC_HEAP_USER), block);
+    platform::call2(FN_801D53B0, ArcUnk802b9b00::at(this).unk_10(), block);
 }
 
 /// Destroys the unit-heap object through its deleting destructor.
@@ -65397,7 +65992,7 @@ pub unsafe fn fn_802b9c60(this: usize) {
 /// name is `// inferred:` a size query because it returns a size, not a block.
 pub unsafe fn fn_802b9d40(this: usize, _block: u32, size: u32) -> u32 {
     let unit_size = platform::read_u32(
-        platform::read_u32(this + ARC_HEAP_USER) as usize + C290_UNIT_SIZE,
+        ArcUnk802b9b00::at(this).unk_10() as usize + C290_UNIT_SIZE,
     );
     if unit_size >= size {
         unit_size
@@ -65429,7 +66024,7 @@ pub unsafe fn fn_802b9d40(this: usize, _block: u32, size: u32) -> u32 {
 /// high - the multiply and both loads are literal; `0x801D5420` walks the
 /// `+0x3C` list.
 pub unsafe fn fn_802b9e20(this: usize) -> u32 {
-    let heap = platform::read_u32(this + ARC_HEAP_USER);
+    let heap = ArcUnk802b9e20::at(this).unk_10();
     let unit_size = platform::read_u32(heap as usize + C290_UNIT_SIZE);
     let free_nodes = fn_802b9de0(this);
     unit_size.wrapping_mul(free_nodes)
@@ -65461,10 +66056,10 @@ pub unsafe fn fn_802b9e20(this: usize) -> u32 {
 /// # Confidence
 /// high - the compare, count call and two guarded returns are literal.
 pub unsafe fn fn_802b9d60(this: usize, align: u32) -> u32 {
-    if (align as i32) > (platform::read_u32(this + ARC_HEAP_EXTRA_38) as i32) {
+    if (align as i32) > (ArcUnk802b9b00::at(this).unk_38() as i32) {
         return 0;
     }
-    let heap = platform::read_u32(this + ARC_HEAP_USER);
+    let heap = ArcUnk802b9b00::at(this).unk_10();
     if platform::call1(FN_801D5420, heap) == 0 {
         return 0;
     }
@@ -65665,9 +66260,9 @@ unsafe fn b292_call10(
 /// medium - every offset, mask, loop bound and GX call is literal; the record
 /// section roles are inferred from the identical `ui::lyt` twin.
 pub unsafe fn fn_802b3b00(this: usize, flag: u32, alpha: u32) -> u32 {
-    let packed = platform::read_u32(this + 0x38);
-    let flags = platform::read_u32(this + 0x3C);
-    let base = platform::read_u32(this + 0x40) as usize;
+    let packed = ArcUnk802b3b00::at(this).unk_38();
+    let flags = ArcUnk802b3b00::at(this).unk_3c();
+    let base = ArcUnk802b3b00::at(this).unk_40() as usize;
     let state_count = ((packed >> 28) & 0xF) as usize;
     let count_18 = ((packed >> 24) & 0xF) as usize;
     let count_14 = ((packed >> 20) & 0xF) as usize;
@@ -66448,7 +67043,7 @@ pub unsafe fn fn_802b4a90(this: usize, descriptor: u32, value: u32) -> u32 {
 /// high - the vtable store, both guards and the two calls are literal.
 pub unsafe fn fn_802bd290(this: usize, release: i32) -> usize {
     if this != 0 {
-        platform::write_u32(this, VTABLE_80350020_105 as u32);
+        ArcUnk802bd290::at(this).set_unk_0(VTABLE_80350020_105 as u32);
         if this == platform::read_u32(G_802BD360_STATE_NEXT) as usize {
             fn_802bd360();
         }
