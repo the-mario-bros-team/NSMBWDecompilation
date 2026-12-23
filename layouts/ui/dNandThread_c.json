@@ -1,0 +1,64 @@
+{
+  "name": "dNandThread_c",
+  "base": null,
+  "size": 128,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable",
+      "evidence": "ctor 0x800CEC10 stores 0x80317A30"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "os_thread",
+      "evidence": "create 0x800CFAB0 resumes it (EGG::Thread)"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50",
+      "evidence": "ctor stores two vtables while building the member after it"
+    },
+    {
+      "offset": 84,
+      "size": 24,
+      "type": "OSMutex",
+      "name": "mutex",
+      "evidence": "ctor OSInitMutex; commands are posted only when OSTryLockMutex succeeds"
+    },
+    {
+      "offset": 108,
+      "size": 8,
+      "type": "OSCond",
+      "name": "cond",
+      "evidence": "ctor OSInitCond; signalled after a command is posted"
+    },
+    {
+      "offset": 116,
+      "size": 4,
+      "type": "u32",
+      "name": "command",
+      "evidence": "1 exist check, 4 save (worker 0x800CF9D0 dispatches 1..6)"
+    },
+    {
+      "offset": 120,
+      "size": 4,
+      "type": "u32",
+      "name": "nand_error",
+      "evidence": "setNandError 0x800CFB30"
+    },
+    {
+      "offset": 124,
+      "size": 1,
+      "type": "u8",
+      "name": "files_exist",
+      "evidence": "existCheck 0x800CEE90 sets 1 when both files exist"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "name": "dInfo_enemy_s",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_00",
+      "evidence": "SetMapEnemyInfo 0x800BBBD0 writes it"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_04",
+      "evidence": "0x800BBBD0; clear_entries sets -1"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_08",
+      "evidence": "0x800BBBF0; clear_entries sets 2"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0c",
+      "evidence": "copied by SetWorldMapEnemy 0x800BBB70"
+    }
+  ]
+}

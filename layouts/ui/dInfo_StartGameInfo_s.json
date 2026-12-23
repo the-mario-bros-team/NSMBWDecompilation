@@ -1,0 +1,85 @@
+{
+  "name": "dInfo_StartGameInfo_s",
+  "base": null,
+  "size": 16,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_00",
+      "evidence": "startGame 0x800BB780 copies the record to 0x80315B90"
+    },
+    {
+      "offset": 4,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_04",
+      "evidence": "startGame 0x800BB780 copies the record to 0x80315B90"
+    },
+    {
+      "offset": 5,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_05",
+      "evidence": "startGame 0x800BB780 copies the record to 0x80315B90; low byte of the stage scene argument"
+    },
+    {
+      "offset": 6,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_06",
+      "evidence": "startGame 0x800BB780 copies the record to 0x80315B90; low nibble is bits 8..11 of the scene argument"
+    },
+    {
+      "offset": 7,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_07",
+      "evidence": "startGame 0x800BB780 copies the record to 0x80315B90"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_08",
+      "evidence": "startGame 0x800BB780 copies the record to 0x80315B90"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "stage_word",
+      "evidence": "startGame 0x800BB780 copies the record to 0x80315B90 as one word covering +0xC..+0xF"
+    },
+    {
+      "offset": 12,
+      "size": 1,
+      "type": "u8",
+      "name": "world_no",
+      "evidence": "getWorldNo 0x800B2350 returns it; passed to dMj2dGame_c::getStartKinokoKind as the world"
+    },
+    {
+      "offset": 13,
+      "size": 1,
+      "type": "u8",
+      "name": "course_no",
+      "evidence": "getCourseNo 0x800B2360 returns it; compared against course numbers"
+    },
+    {
+      "offset": 14,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0e",
+      "evidence": "startGame writes the world number for course 0x26"
+    },
+    {
+      "offset": 15,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0f",
+      "evidence": "startGame writes the mapped course number for course 0x26"
+    }
+  ]
+}

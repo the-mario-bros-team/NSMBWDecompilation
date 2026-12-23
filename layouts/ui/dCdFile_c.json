@@ -1,0 +1,64 @@
+{
+  "name": "dCdFile_c",
+  "base": null,
+  "size": 944,
+  "vptr": 0,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "vptr",
+      "name": "vtable",
+      "evidence": "__vt__9dCdFile_c"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "course_no",
+      "evidence": "loadCourseData 0x8008DFF0 stores its argument"
+    },
+    {
+      "offset": 8,
+      "size": 56,
+      "type": "u32[14]",
+      "name": "blocks",
+      "evidence": "loadCourseData: address of each block in the file"
+    },
+    {
+      "offset": 64,
+      "size": 56,
+      "type": "u32[14]",
+      "name": "block_sizes",
+      "evidence": "loadCourseData: size of each block"
+    },
+    {
+      "offset": 120,
+      "size": 56,
+      "type": "u32[14]",
+      "name": "block_counts",
+      "evidence": "loadCourseData: size / entry size (table 0x802F00F8)"
+    },
+    {
+      "offset": 176,
+      "size": 256,
+      "type": "u32[64]",
+      "name": "area_objects",
+      "evidence": "loadCourseData: first object of each area id"
+    },
+    {
+      "offset": 432,
+      "size": 256,
+      "type": "u32[64]",
+      "name": "area_object_count",
+      "evidence": "loadCourseData: objects per area id"
+    },
+    {
+      "offset": 688,
+      "size": 256,
+      "type": "u32[64]",
+      "name": "area_object_first",
+      "evidence": "loadCourseData: index of the first object of each area id"
+    }
+  ]
+}
