@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaKameckForCastleDemo};
 use crate::game::bases::*;
 
@@ -92,7 +93,7 @@ pub unsafe fn fn_806ab6e0(actor: usize) {
         0x8019_7300,
         actor + DaKameckForCastleDemo::OFFSET_UNK_8B4,
         0,
-        platform::read_u32(platform::read_u32(0x8042_A488) as usize + 0x5BC)
+        object_method(0x8042_A488, 0x5BC) as u32
     );
     DaKameckForCastleDemo::at(actor).set_unk_8b4(crate::platform::rel(0x807F_4308));
     DaKameckForCastleDemo::at(actor).set_unk_918(platform::read_u32(crate::platform::rel(0x807C_A59C)));
@@ -253,8 +254,7 @@ pub unsafe fn fn_806ac260(this: usize) {
 /// medium - the slot, the store and the sign extension are literal; the virtual
 /// call prints no arguments, so the receiver is taken as `r3` (the actor).
 pub unsafe fn fn_806ac430(actor: usize, rate: u32) {
-    let vtable = platform::read_u32(actor + DaKameckForCastleDemo::OFFSET_VPTR) as usize;
-    let frame = abi_call1!(platform::read_u32(vtable + 0x2B8) as usize, actor) as i16;
+    let frame = abi_call1!(actor_method(actor, 0x2B8), actor) as i16;
     abi_call3!(0x8015_F4F0, actor + DBaseActor::OFFSET_ANGLE + 0x2, frame as i32 as u32, rate);
 }
 
@@ -496,8 +496,7 @@ pub unsafe fn fn_806ae010(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

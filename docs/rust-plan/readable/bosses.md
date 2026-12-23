@@ -20,6 +20,19 @@
   is only the width the code already used.
 - `dIggyWanKusari_c` and its 0x8C-byte piece have views; the piece is not an actor.
 
+## Third round
+
+- Single-use virtual-table locals are now `actor_method` / `object_method` calls (both in `boss.rs`).
+- Elements of arrays inside an object (`this + index * stride`) name their field offset.
+- Looked-up players and actors read existing fields through the player and actor views.
+- Helpers that sit in the `dEnBossKoopaJrBase_c` virtual table use that class's layout.
+- `dIggyWanKusari_c` has one layout, in `layouts/stage/`.
+
+What stays raw, and why: virtual slot reads from a kept vtable local; engine globals, module
+tables and stack buffers; pointers whose class nothing here proves (chain walks through `+0x30`,
+records behind a looked-up pointer or a computed element, parameters of helpers that are in no
+virtual table and have no caller in the listing).
+
 ## Left
 
 About 610 of 1,966 functions still have a raw pointer access, and about 1,150 layout fields are

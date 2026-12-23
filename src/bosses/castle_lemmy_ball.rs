@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DBaseActor, DaCastleLemmyBall};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -41,8 +42,7 @@ use crate::game::bases::*;
 /// are assumed to be `this`, and the `0x8015F470` float ABI is inferred from its
 /// call sites.
 pub unsafe fn fn_80671620(this: usize) {
-    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x370) as usize, this);
+    abi_call1!(actor_method(this, 0x370), this);
     vmethod0(this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0x14);
 
     let clamp = call_f32x2_u32(
@@ -51,8 +51,7 @@ pub unsafe fn fn_80671620(this: usize) {
         platform::read_f32(crate::platform::rel(0x807C_90AC)),
         (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
     );
-    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
+    abi_call1!(actor_method(this, 0x304), this);
     platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
     if clamp == 0 {
@@ -180,8 +179,7 @@ pub unsafe fn fn_80671740(this: usize) {
 /// `CONCAT44(0x43300000, ...)` blocks are Ghidra's byte-to-float conversion, and
 /// the vtable arguments are inferred.
 pub unsafe fn fn_80671810(this: usize) {
-    let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-    abi_call1!(platform::read_u32(vtable + 0x370) as usize, this);
+    abi_call1!(actor_method(this, 0x370), this);
     vmethod0(this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0x14);
 
     let state = DActor::at(this as usize).action_state() as i32;
@@ -192,8 +190,7 @@ pub unsafe fn fn_80671810(this: usize) {
             platform::read_f32(crate::platform::rel(0x807C_90AC)),
             (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
         );
-        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
-        abi_call1!(platform::read_u32(vtable + 0x304) as usize, this);
+        abi_call1!(actor_method(this, 0x304), this);
         platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
 
         // observed: the CONCAT44(0x43300000, byte) sequence only widens the
@@ -1305,10 +1302,9 @@ pub unsafe fn fn_80672e20(node: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
         // observed: Ghidra prints `(**(code **)(*child + 0xc))()` with no
         // arguments; the receiver is the child itself.
-        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+        if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
         current = child;
@@ -1351,8 +1347,7 @@ pub unsafe fn fn_80672f00(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

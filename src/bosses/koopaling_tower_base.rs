@@ -9,6 +9,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActorMultiState};
 use crate::bosses::boss::actor_method;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa};
@@ -298,8 +299,7 @@ pub unsafe fn fn_800b05b0(this: usize) -> usize {
     let mut link = 0;
     while link < 5 {
         let next = read_u32(node + 0x30) as usize;
-        let vtable = read_u32(next) as usize;
-        if platform::call1(read_u32(vtable + 0x0C) as usize, next as u32) != 0 {
+        if platform::call1(object_method(next, 0x0C), next as u32) != 0 {
             return node;
         }
         node = next;
@@ -347,8 +347,7 @@ pub unsafe fn fn_800b0690(this: usize, path: usize) -> bool {
     if colon != 0 {
         rhs = colon as usize + 1;
     }
-    let vtable = read_u32(this) as usize;
-    let object_path = platform::call1(read_u32(vtable + 0x20) as usize, this as u32);
+    let object_path = platform::call1(object_method(this, 0x20), this as u32);
     let lhs_colon = platform::call2(0x802E_1C40, object_path, 0x3A);
     platform::call2(0x802E_1AB4, lhs_colon + 1, rhs as u32) == 0
 }
@@ -749,8 +748,7 @@ pub unsafe fn fn_800aa7b0(this: usize) {
 pub unsafe fn fn_800a9440(this: usize, other: usize) {
     tower_timer(this);
     let record = DEnBoss::at(this).hit_points() as usize;
-    let vtable = read_u32(record) as usize;
-    if platform::call1(read_u32(vtable + 0x18) as usize, record as u32) == 0 {
+    if platform::call1(object_method(record, 0x18), record as u32) == 0 {
         return;
     }
     rewind_mat_clr(this);
@@ -1727,11 +1725,9 @@ pub unsafe fn fn_800ab590(this: usize) -> u32 {
 /// and the two opaque descriptors, whose meaning lives in the callees.
 pub unsafe fn fn_800ab650(this: usize) -> u32 {
     let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
-    let vtable = read_u32(state_manager) as usize;
-    let current = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
-    let current_vtable = read_u32(current) as usize;
+    let current = platform::call1(object_method(state_manager, 0x28), state_manager as u32) as usize;
     let matches = platform::call2(
-        read_u32(current_vtable + 0x14) as usize,
+        object_method(current, 0x14),
         current as u32,
         state::BLITZ_CREATE,
     );
@@ -1802,11 +1798,9 @@ pub unsafe fn fn_800ab650(this: usize) -> u32 {
 /// and the `+0x66C` bound, which the surrounding band does not name.
 pub unsafe fn fn_800ab700(this: usize) -> u32 {
     let state_manager = this + DActorMultiState::OFFSET_STATE_MGR;
-    let vtable = read_u32(state_manager) as usize;
-    let current = platform::call1(read_u32(vtable + 0x28) as usize, state_manager as u32) as usize;
-    let current_vtable = read_u32(current) as usize;
+    let current = platform::call1(object_method(state_manager, 0x28), state_manager as u32) as usize;
     let matches = platform::call2(
-        read_u32(current_vtable + 0x14) as usize,
+        object_method(current, 0x14),
         current as u32,
         state::BLITZ_SHOOT,
     );

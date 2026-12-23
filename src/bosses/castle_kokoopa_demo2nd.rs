@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DaCastleKokoopaDemo2nd};
 use crate::game::bases::*;
 
@@ -278,8 +279,7 @@ pub unsafe fn fn_80670520(this: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let wanted = if separator != 0 { separator + 1 } else { name };
 
-    let vtable = platform::read_u32(this) as usize;
-    let accessor = platform::read_u32(vtable + 0x20) as usize;
+    let accessor = object_method(this, 0x20);
     let own = abi_call1!(accessor, this) as usize;
 
     let own_separator = abi_call2!(0x802E_1C40, own, 0x3A) as usize;

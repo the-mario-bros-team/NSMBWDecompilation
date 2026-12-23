@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaCastleBossKey};
 use crate::bosses::boss::actor_method;
 use crate::game::bases::*;
@@ -721,7 +722,7 @@ pub unsafe fn fn_8066bea0(sender: usize, other: usize) {
         }
     }
 
-    let target = platform::read_u32(platform::read_u32(0x8042_9D40) as usize + 0x18) as usize;
+    let target = object_method(0x8042_9D40, 0x18);
     if target != 0 {
         platform::write_u32(target + 0x454, 1);
         platform::write_u32(target + 0x458, target_word);

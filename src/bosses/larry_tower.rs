@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DEnBoss, DEnTorideKokoopa, DaEnBossLarry};
 use crate::game::bosses::*;
 
@@ -366,8 +367,7 @@ pub unsafe fn fn_80c34f10(this: usize) {
         2,
     );
 
-    let body_vtable = platform::read_u32(this + DEnTorideKokoopa::OFFSET_MODEL) as usize;
-    let body_slot = platform::read_u32(body_vtable + 0x18) as usize;
+    let body_slot = object_method(this + DEnTorideKokoopa::OFFSET_MODEL, 0x18);
     platform::call2(body_slot, a + 0x604, a + 0x67C);
     platform::call3(0x8016_6340, a + 0x67C, 0, 0);
 

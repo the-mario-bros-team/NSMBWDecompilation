@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::DIggyWanKusariPiece;
 use crate::game::stage::*;
 
@@ -69,8 +70,7 @@ pub unsafe fn fn_800badc0(this: usize) {
         value.as_ptr() as u32,
         0,
     );
-    let vtable = read_u32(this + 4) as usize;
-    let update = read_u32(vtable + 0x14) as usize;
+    let update = object_method(this + 4, 0x14);
     platform::call1(update, DIggyWanKusariPiece::at(this).model_addr());
 }
 

@@ -696,8 +696,8 @@ pub unsafe fn fn_80c43860(base: usize) {
         platform::write_u32(slot + 0xE80, 0);
         let other = platform::call1(0x8005_F900, index) as usize;
         if other != 0
-            && platform::call1(0x8007_0CB0, (other + 0x1EC) as u32) != 0
-            && platform::read_u8(other + 0x349) == platform::read_u8(base + 0x349)
+            && platform::call1(0x8007_0CB0, (other + DActor::OFFSET_BC) as u32) != 0
+            && DActor::at(other).unk_349() == platform::read_u8(base + 0x349)
         {
             platform::call2(0x8013_7510, other as u32, 1);
             platform::write_u32(base + 0xE7C, 100);

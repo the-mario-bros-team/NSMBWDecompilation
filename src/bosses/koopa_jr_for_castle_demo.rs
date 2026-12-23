@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::{actor_method, object_method};
 use crate::game::layouts::{DActor, DBaseActor, DaKoopaJrForCastleDemo};
 use crate::game::bases::*;
 
@@ -1058,8 +1059,7 @@ pub unsafe fn fn_806bdac0(this: usize) {
 /// high - the table, multiplier and truncation are explicit. The C prints no
 /// argument for the virtual; the Rust keeps that shape.
 pub unsafe fn fn_806be160(actor: usize) -> i32 {
-    let vtable = platform::read_u32(actor + DaKoopaJrForCastleDemo::OFFSET_VPTR) as usize;
-    let function = platform::read_u32(vtable + 0x404) as usize;
+    let function = actor_method(actor, 0x404);
     let angle = abi_call1!(function, actor as u32) as u16 as i16;
     let variant = DActor::at(actor).facing() as usize;
     let facing = platform::read_u8(0x8042_C1A0 + variant) as i8 as i32;
@@ -1105,10 +1105,9 @@ pub unsafe fn fn_806be930(node: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
         // observed: Ghidra prints `(**(code **)(*child + 0xc))()` with no
         // arguments; the receiver is the child itself.
-        if abi_call1!(platform::read_u32(vtable + 0x0C) as usize, child) != 0 {
+        if abi_call1!(object_method(child, 0x0C), child) != 0 {
             return current;
         }
         current = child;
@@ -1152,8 +1151,7 @@ pub unsafe fn fn_806bea10(this: usize, mut name: u32) -> bool {
     if colon != 0 {
         name = colon + 1;
     }
-    let vtable = platform::read_u32(this) as usize;
-    let own = abi_call1!(platform::read_u32(vtable + 0x20) as usize, this);
+    let own = abi_call1!(object_method(this, 0x20), this);
     let own_colon = abi_call2!(0x802E_1C40, own, 0x3A);
     abi_call2!(0x802E_1AB4, own_colon.wrapping_add(1), name) == 0
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DaFloorJrCMgr};
 use crate::game::bases::*;
@@ -789,8 +790,7 @@ pub unsafe fn fn_80687380(this: usize, count: i32, heap: usize) {
     let array = abi_call3!(0x802B_9270, (count as u32) * 0x14, heap, 4) as usize;
     platform::write_u32(this + 8, array as u32);
 
-    let vtable = platform::read_u32(this) as usize;
-    abi_call2!(platform::read_u32(vtable + 0x14) as usize, this, heap);
+    abi_call2!(object_method(this, 0x14), this, heap);
 }
 
 /// Deleting destructor for a `0x8015F800`-based state object.

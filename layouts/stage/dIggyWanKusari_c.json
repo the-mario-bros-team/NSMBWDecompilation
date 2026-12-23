@@ -4,11 +4,32 @@
   "size": null,
   "fields": [
     {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14",
+      "evidence": "fn_800b9230 frees the chain unless it equals the value of 0x8016A5D0"
+    },
+    {
       "offset": 28,
       "size": 4,
       "type": "u32",
       "name": "node_count",
       "evidence": "u32 set to extra+2 in fn_800b9050"
+    },
+    {
+      "offset": 32,
+      "size": 4,
+      "type": "u32",
+      "name": "head_node",
+      "evidence": "first piece of the +0x88 linked list"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "source_actor",
+      "evidence": "object the chain hangs from; its points at +0x62c and +0x638 place the links"
     },
     {
       "offset": 40,

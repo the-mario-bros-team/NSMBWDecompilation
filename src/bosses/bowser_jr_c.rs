@@ -989,17 +989,11 @@ pub unsafe fn fn_80c32680(actor: usize) {
         let guard = platform::call5(0x8006_4610, 0x137, 0, point.as_ptr() as u32, 0, 0) as usize;
         DaEnBossKoopaJrC::at(actor).set_effect_c74(guard as u32);
         platform::write_u32(guard + 0x738, actor as u32);
-        platform::write_f32(
-            guard + 0xAC,
-            platform::read_f32(crate::platform::rel(0x80C5_81E8)) + DEnBossKoopaJrBase::at(actor).spawn_x(),
-        );
+        DBaseActor::at(guard).pos().set_x(platform::read_f32(crate::platform::rel(0x80C5_81E8)) + DEnBossKoopaJrBase::at(actor).spawn_x());
         let value = vcall_f32_arg1(guard + 0x60, 0x314, guard as u32);
         // observed: `fmuls f1,f2,f1` at 0x80C32714 - single precision.
         let scale = platform::read_f32(crate::platform::rel(0x80C5_81EC));
-        platform::write_f32(
-            guard + 0xB0,
-            DaEnBossKoopaJrC::at(actor).unk_7a0() + scale * value,
-        );
+        DBaseActor::at(guard).pos().set_y(DaEnBossKoopaJrC::at(actor).unk_7a0() + scale * value);
     }
 
     // observed: the second spawn reloads the three words into its own slot,
@@ -1012,19 +1006,13 @@ pub unsafe fn fn_80c32680(actor: usize) {
     let partner = platform::call5(0x8006_4610, 0x12A, 0, second.as_ptr() as u32, 0, 0) as usize;
     DEnBossKoopaJrBase::at(actor).set_partner(partner as u32);
     platform::write_u32(partner + 0x738, actor as u32);
-    platform::write_f32(
-        partner + 0xAC,
-        platform::read_f32(crate::platform::rel(0x80C5_81F0)) + DEnBossKoopaJrBase::at(actor).spawn_x(),
-    );
+    DBaseActor::at(partner).pos().set_x(platform::read_f32(crate::platform::rel(0x80C5_81F0)) + DEnBossKoopaJrBase::at(actor).spawn_x());
 
     let owner = class_call1(actor, 0x3F0, actor as u32) as usize;
     let value = vcall_f32_arg1(owner + DActor::OFFSET_VPTR, 0x314, owner as u32);
     // observed: `fmuls f1,f2,f1` at 0x80C3279C - single precision.
     let scale = platform::read_f32(crate::platform::rel(0x80C5_81F4));
-    platform::write_f32(
-        partner + 0xB0,
-        DaEnBossKoopaJrC::at(actor).unk_7a0() + scale * value,
-    );
+    DBaseActor::at(partner).pos().set_y(DaEnBossKoopaJrC::at(actor).unk_7a0() + scale * value);
 }
 
 /// Binds the `clown_wait` clip to the `+0x644` animation object.

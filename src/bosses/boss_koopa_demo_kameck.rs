@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::bosses::boss::object_method;
 use crate::game::layouts::{DaEnBossKoopaDemoKameck};
 use crate::game::bosses::*;
 
@@ -106,8 +107,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
     let mut has_rider = false;
     if rider != 0 {
         let mut tag = crate::platform::GuestLocal::<u32>::new( 0x802F_8FF0u32);
-        let vtable = platform::read_u32(rider) as usize;
-        let slot = platform::read_u32(vtable + 0x08) as usize;
+        let slot = object_method(rider, 0x08);
         let matched = platform::call2(slot, rider as u32, (tag.as_mut_ptr() as *mut u32) as u32);
         if matched != 0 {
             has_rider = true;
@@ -116,8 +116,7 @@ pub unsafe fn fn_80c2a600(actor: usize) {
     if !has_rider {
         rider = 0;
     }
-    let rider_vtable = platform::read_u32(rider) as usize;
-    let rider_slot = platform::read_u32(rider_vtable + 0x20) as usize;
+    let rider_slot = object_method(rider, 0x20);
     platform::call3(rider_slot, rider as u32, 0x0003_0001, 0);
 
     let mut damage_anim = crate::platform::GuestLocal::new( platform::call2(0x8023_A0B0, a + 0x548, crate::platform::rel(0x80C6_2D68)));

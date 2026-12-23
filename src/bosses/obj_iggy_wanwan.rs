@@ -1027,9 +1027,9 @@ pub unsafe fn fn_8070d790(this: usize) {
     let lane = (DaObjIggyWanwan::at(this as usize).lane()) as usize;
     let cell = (DaObjIggyWanwan::at(this as usize).cell()) as usize;
     let base = this + lane * 0x48 + cell * 0x0C;
-    let dx = platform::read_f32(base + 0x6F8) - DBaseActor::at(this as usize).pos().x();
-    let dy = platform::read_f32(base + 0x6FC) - DBaseActor::at(this as usize).pos().y();
-    let dz = platform::read_f32(base + 0x700) - DBaseActor::at(this as usize).pos().z();
+    let dx = platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6F8) - DBaseActor::at(this as usize).pos().x();
+    let dy = platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6FC) - DBaseActor::at(this as usize).pos().y();
+    let dz = platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_700) - DBaseActor::at(this as usize).pos().z();
     DBaseActor::at(this as usize).speed().set_x(dx);
     DBaseActor::at(this as usize).speed().set_y(dy);
     DBaseActor::at(this as usize).speed().set_z(dz);
@@ -1048,17 +1048,16 @@ pub unsafe fn fn_8070d790(this: usize) {
 
     let base = this + lane * 0x48 + cell * 0x0C;
     let delta = crate::platform::GuestLocal::new( [
-        platform::read_f32(base + 0x6F8) - x,
-        platform::read_f32(base + 0x6FC) - y,
-        platform::read_f32(base + 0x700) - z,
+        platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6F8) - x,
+        platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6FC) - y,
+        platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_700) - z,
     ]);
     if call_f32_1(0x801C_14C0, ((delta.as_ptr() as *const [f32; 3])) as u32) < limit {
-        DBaseActor::at(this as usize).pos().set_x(platform::read_f32(base + 0x6F8));
-        DBaseActor::at(this as usize).pos().set_y(platform::read_f32(base + 0x6FC));
-        DBaseActor::at(this as usize).pos().set_z(platform::read_f32(base + 0x700));
-        let vtable = platform::read_u32(this + DActor::OFFSET_VPTR) as usize;
+        DBaseActor::at(this as usize).pos().set_x(platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6F8));
+        DBaseActor::at(this as usize).pos().set_y(platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_6FC));
+        DBaseActor::at(this as usize).pos().set_z(platform::read_f32(base + DaObjIggyWanwan::OFFSET_UNK_700));
         abi_call2!(
-            platform::read_u32(vtable + 0xD4) as usize,
+            actor_method(this, 0xD4),
             this,
             crate::platform::rel(0x8082_F670u32)
         );
