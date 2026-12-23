@@ -369,7 +369,7 @@ pub(crate) unsafe fn call0_ret(addr: usize) -> u32 {
 /// # Confidence
 /// high - the queue test, both stores and the two sync calls are literal; the
 /// operation number is the dispatcher's arm index.
-pub unsafe fn fn_800cef70(task: usize) -> u32 {
+pub unsafe fn queue_nand_space_check_800cef70(task: usize) -> u32 {
     let thread = DNandThread::at(task);
     if platform::call1(OS_TRY_LOCK_MUTEX, thread.mutex_addr()) == 0 {
         return 0;
@@ -383,7 +383,7 @@ pub unsafe fn fn_800cef70(task: usize) -> u32 {
 
 /// Selects save operation `5` (the verification step).
 ///
-/// The byte-for-byte twin of [`fn_800cef70`] with operation `5`, whose handler
+/// The byte-for-byte twin of [`queue_nand_space_check_800cef70`] with operation `5`, whose handler
 /// is `0x800CF590` ([`save_verify`]).
 ///
 /// # Original (untabled)
@@ -394,10 +394,10 @@ pub unsafe fn fn_800cef70(task: usize) -> u32 {
 /// - Reach: the four-byte main-image tail branch `b 0x800CF520` at
 ///   `0x800E1684` (preceded by `lwz r3,-0x56C8(r13)`); no data word names it.
 /// - Table: none.
-/// - Observed: the body of [`fn_800cef70`] with `li r0,5` instead of `li r0,2`
+/// - Observed: the body of [`queue_nand_space_check_800cef70`] with `li r0,5` instead of `li r0,2`
 ///   (the compare at `0x800CF544`, the `bt cr0.eq` exit at `0x800CF548` and the
 ///   two sync calls are identical).
-/// - Polarity: identical to [`fn_800cef70`] - a zero queue result returns `0`.
+/// - Polarity: identical to [`queue_nand_space_check_800cef70`] - a zero queue result returns `0`.
 ///
 /// # Arguments
 /// - `task`: the global save task (`0x80429FB8`).
@@ -409,11 +409,11 @@ pub unsafe fn fn_800cef70(task: usize) -> u32 {
 /// Writes `+0x74`/`+0x78`, drains `+0x54` and resumes the worker at `+0x6C`.
 ///
 /// # Safety
-/// Same contract as [`fn_800cef70`].
+/// Same contract as [`queue_nand_space_check_800cef70`].
 ///
 /// # Confidence
-/// high - identical structure to [`fn_800cef70`], operation number aside.
-pub unsafe fn fn_800cf520(task: usize) -> u32 {
+/// high - identical structure to [`queue_nand_space_check_800cef70`], operation number aside.
+pub unsafe fn queue_nand_load_command_800cf520(task: usize) -> u32 {
     let thread = DNandThread::at(task);
     if platform::call1(OS_TRY_LOCK_MUTEX, thread.mutex_addr()) == 0 {
         return 0;
@@ -427,7 +427,7 @@ pub unsafe fn fn_800cf520(task: usize) -> u32 {
 
 /// Selects save operation `3` (the `0x800CF960` reporting arm).
 ///
-/// The third copy of [`fn_800cef70`], with operation `3`, whose handler is
+/// The third copy of [`queue_nand_space_check_800cef70`], with operation `3`, whose handler is
 /// `0x800CF960` (it reports through `0x800CFB30`).
 ///
 /// # Original (untabled)
@@ -438,8 +438,8 @@ pub unsafe fn fn_800cf520(task: usize) -> u32 {
 /// - Reach: the four-byte main-image tail branch `b 0x800CF8F0` at
 ///   `0x800180E4` (preceded by `lwz r3,-0x56C8(r13)`); no data word names it.
 /// - Table: none.
-/// - Observed: the body of [`fn_800cef70`] with `li r0,3` instead of `li r0,2`.
-/// - Polarity: identical to [`fn_800cef70`] - a zero queue result returns `0`.
+/// - Observed: the body of [`queue_nand_space_check_800cef70`] with `li r0,3` instead of `li r0,2`.
+/// - Polarity: identical to [`queue_nand_space_check_800cef70`] - a zero queue result returns `0`.
 ///
 /// # Arguments
 /// - `task`: the global save task (`0x80429FB8`).
@@ -451,11 +451,11 @@ pub unsafe fn fn_800cf520(task: usize) -> u32 {
 /// Writes `+0x74`/`+0x78`, drains `+0x54` and resumes the worker at `+0x6C`.
 ///
 /// # Safety
-/// Same contract as [`fn_800cef70`].
+/// Same contract as [`queue_nand_space_check_800cef70`].
 ///
 /// # Confidence
-/// high - identical structure to [`fn_800cef70`], operation number aside.
-pub unsafe fn fn_800cf8f0(task: usize) -> u32 {
+/// high - identical structure to [`queue_nand_space_check_800cef70`], operation number aside.
+pub unsafe fn queue_nand_delete_command_800cf8f0(task: usize) -> u32 {
     let thread = DNandThread::at(task);
     if platform::call1(OS_TRY_LOCK_MUTEX, thread.mutex_addr()) == 0 {
         return 0;
@@ -555,7 +555,7 @@ pub unsafe fn fn_800ced30(task: usize, free: i32) -> usize {
 // here, next to the rest of the `0x800E18xx..0x800E1Fxx` scene cluster.
 // ---------------------------------------------------------------------------
 
-/// `r13 - 0x6F4A` -> `0x80428736`: scene byte cleared by [`fn_800e1b80`].
+/// `r13 - 0x6F4A` -> `0x80428736`: scene byte cleared by [`detach_scene_stage_banks_800e1b80`].
 ///
 /// It sits two bytes below the finished flag (`0x8042873C`); `// inferred:` it
 /// is a second scene-state latch because the same block is cleared by the base
@@ -602,7 +602,7 @@ pub(crate) const G_SCENE_FLAG_6F4A: usize = SDA_BASE - 0x6F4A;
 /// high - the mode test, the two fade calls, the resource id `749`, the owner
 /// register and the tail call are literal. `// inferred:` `749` is a resource
 /// id because `0x80162B00` is the resource creator.
-pub unsafe fn fn_800e1ae0(this: usize, mode: i32) -> u32 {
+pub unsafe fn prepare_scene_banks_800e1ae0(this: usize, mode: i32) -> u32 {
     if mode == 2 {
         // 0x800E1B04: the fade context is returned in r3, then consumed by
         // 0x80108230 (it loads `r3 + 8`).
@@ -683,7 +683,7 @@ pub unsafe fn fn_800e1b50() -> u32 {
 /// # Confidence
 /// high - the mode test, the SDA byte store, both calls and the tail call are
 /// literal.
-pub unsafe fn fn_800e1b80(this: usize, mode: i32) -> u32 {
+pub unsafe fn detach_scene_stage_banks_800e1b80(this: usize, mode: i32) -> u32 {
     if mode == 2 {
         platform::write_u8(G_SCENE_FLAG_6F4A, 0);
         // 0x800E1BAC: r3 is the fade context for 0x801082D0 (`r3 + 8`).

@@ -59,7 +59,7 @@ pub unsafe fn da_py_mng_create_yoshi(object: usize, mode: u32, source: usize) ->
             0,
         );
     } else {
-        let flags = platform::read_u32(source + 4);
+        let flags = FBase::at(source).params();
         handle = platform::call5(
             SPAWN_80064610,
             0xE,
@@ -71,7 +71,7 @@ pub unsafe fn da_py_mng_create_yoshi(object: usize, mode: u32, source: usize) ->
         if handle != 0
             && crate::game::worldmap::wm_attach_complete(handle as usize, source, 1) != 0
         {
-            let vtable = platform::read_u32(handle as usize + 0x60) as usize;
+            let vtable = platform::read_u32(handle as usize + DActor::OFFSET_VPTR) as usize;
             let method = platform::read_u32(vtable + 0x270) as usize;
             platform::call2(method, handle, (flags >> 0x10) & 0xFF);
         }
@@ -313,7 +313,7 @@ pub unsafe fn da_py_mng_set_player(index: usize, source: usize) {
     let value = if source == 0 {
         0
     } else {
-        platform::read_u32(source)
+        FBase::at(source).id()
     };
     platform::write_u32(W88_SLOT_TABLE_A_80354E10 + index * 4, value);
 }
@@ -430,12 +430,12 @@ pub unsafe fn da_py_mng_set_yoshi(source: usize) -> u32 {
         return 0;
     }
 
-    let id = platform::read_u32(source);
+    let id = FBase::at(source).id();
     let mut slot = 0usize;
     while slot < 4 {
         let entry = W88_SLOT_TABLE_B_80354E20 + slot * 4;
-        if platform::read_u32(entry) == 0 {
-            platform::write_u32(entry, id);
+        if FBase::at(entry as usize).id() == 0 {
+            FBase::at(entry as usize).set_id(id);
             return 1;
         }
         slot += 1;
@@ -474,12 +474,12 @@ pub unsafe fn da_py_mng_release_yoshi(source: usize) {
         return;
     }
 
-    let id = platform::read_u32(source);
+    let id = FBase::at(source).id();
     let mut slot = 0usize;
     while slot < 4 {
         let entry = W88_SLOT_TABLE_B_80354E20 + slot * 4;
-        if platform::read_u32(entry) == id {
-            platform::write_u32(entry, 0);
+        if FBase::at(entry as usize).id() == id {
+            FBase::at(entry as usize).set_id(0);
             return;
         }
         slot += 1;
@@ -1435,7 +1435,7 @@ pub unsafe fn da_py_mng_create_course_init() {
             da_py_mng_get_player_set_pos(base.as_mut_ptr() as usize, index as u32, selector as u32);
             let record = cd_get_file_p(index as usize);
             let mut facing =
-                platform::read_u8(platform::read_u32(record + 0xC) as usize + 0x11);
+                platform::read_u8(platform::read_u32(record as usize + FBase::OFFSET_UPDATE_REQUEST) as usize + 0x11);
             if platform::read_u8(W88_BYTE_8042A21C) != 0 {
                 let notice = platform::read_u32(W98_NOTICE_80429F7C) as usize;
                 if (DInfo::at(notice).unk_af4()) as i32 >= 0 {
@@ -1631,14 +1631,14 @@ pub unsafe fn da_py_mng_get_player_index(character: u32) -> u32 {
 /// 100 bytes, matching `functions.tsv`; the four bytes at `0x800601D4` are
 /// padding in front of the untranslated `0x800601E0` getter.
 pub unsafe fn da_py_mng_change_item_kinopio_plr_no(handle: usize) -> u32 {
-    let actor = da_py_mng_get_player(platform::read_u32(handle) as usize) as usize;
+    let actor = da_py_mng_get_player(FBase::at(handle).id() as usize) as usize;
     if actor == 0 {
         return 0;
     }
     if call_actor_slot1(actor, W210_ALIVE_SLOT) == 0 {
         return 0;
     }
-    platform::write_u32(handle, 0);
+    FBase::at(handle).set_id(0);
     1
 }
 
@@ -1754,7 +1754,7 @@ pub unsafe fn da_py_mng_inc_coin(slot: u32) {
         let character =
             platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + handle as usize * 4) as usize;
         let cell = W88_CHAR_AUX_80354EA0 + character * 4;
-        platform::write_u32(cell, platform::read_u32(cell).wrapping_add(1));
+        FBase::at(cell as usize).set_id(FBase::at(cell as usize).id().wrapping_add(1));
         return;
     }
 
@@ -1936,11 +1936,11 @@ pub unsafe fn da_py_mng_add_rest(slot: u32, amount: i32, flag: i32) {
         platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + handle as usize * 4) as usize;
     let cell = W88_CHAR_COUNTER_80354E90 + character * 4;
     let ceiling = platform::read_u32(W210_COUNTER_CEILING_80427900_A) as i32;
-    let mut value = amount.wrapping_add(platform::read_u32(cell) as i32);
+    let mut value = amount.wrapping_add(FBase::at(cell as usize).id() as i32);
     if value >= ceiling {
         value = ceiling;
     }
-    platform::write_u32(cell, value as u32);
+    FBase::at(cell as usize).set_id(value as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -2027,12 +2027,12 @@ pub unsafe fn da_py_mng_dec_rest(slot: u32) -> i32 {
     let character =
         platform::read_u32(W88_SLOT_CHAR_ID_80354E60 + handle as usize * 4) as usize;
     let cell = W88_CHAR_COUNTER_80354E90 + character * 4;
-    let current = platform::read_u32(cell) as i32;
+    let current = FBase::at(cell as usize).id() as i32;
     if current < 1 {
         return 0;
     }
     let next = current - 1;
-    platform::write_u32(cell, next as u32);
+    FBase::at(cell as usize).set_id(next as u32);
     if character == 0 {
         platform::write_u32(W88_WORD_80429CE8, 0);
     }
@@ -2201,7 +2201,7 @@ pub unsafe fn da_py_mng_start_star_bgm() {
 ///
 /// # Side effects
 /// Clears a bit in [`W210_PRESENCE_80429CE4_B`] and clears cue `4` through
-/// [`crate::audio::ax::fn_8019bd20`].
+/// [`crate::audio::ax::clear_cue_bit_8019bd20`].
 ///
 /// # Safety
 /// The slot table and every resolved actor's `+0x1070` word must be readable;
@@ -2224,7 +2224,7 @@ pub unsafe fn da_py_mng_stop_star_bgm() {
     }
     let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
     platform::write_u32(W210_PRESENCE_80429CE4_B, flags & !1);
-    crate::audio::ax::fn_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 4);
+    crate::audio::ax::clear_cue_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 4);
 }
 
 // ---------------------------------------------------------------------------
@@ -2293,7 +2293,7 @@ pub unsafe fn da_py_mng_start_miss_bgm(index: usize) {
 ///
 /// # Side effects
 /// Writes [`W210_PRESENCE_80429CE4_B`] and calls
-/// [`crate::audio::ax::fn_8019bc50`] with cue `0x200`.
+/// [`crate::audio::ax::apply_cue_to_scene_mgr_8019bc50`] with cue `0x200`.
 ///
 /// # Safety
 /// The game-sound object at [`W74_SOUND_8042A4A8`] must be initialised.
@@ -2307,7 +2307,7 @@ pub unsafe fn da_py_mng_start_yoshi_bgm() {
         return;
     }
     platform::write_u32(W210_PRESENCE_80429CE4_B, flags | 2);
-    crate::audio::ax::fn_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
+    crate::audio::ax::apply_cue_to_scene_mgr_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
 }
 
 // ---------------------------------------------------------------------------
@@ -2330,7 +2330,7 @@ pub unsafe fn da_py_mng_start_yoshi_bgm() {
 ///
 /// # Side effects
 /// Clears bit 1 of [`W210_PRESENCE_80429CE4_B`] and clears cue `0x200`
-/// through [`crate::audio::ax::fn_8019bd20`].
+/// through [`crate::audio::ax::clear_cue_bit_8019bd20`].
 ///
 /// # Safety
 /// The slot table must resolve; each actor's event-flag array must be valid
@@ -2353,7 +2353,7 @@ pub unsafe fn da_py_mng_stop_yoshi_bgm() {
     }
     let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
     platform::write_u32(W210_PRESENCE_80429CE4_B, flags & !2);
-    crate::audio::ax::fn_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
+    crate::audio::ax::clear_cue_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x200);
 }
 
 // ---------------------------------------------------------------------------
@@ -2398,14 +2398,14 @@ pub unsafe fn da_py_mng_check_last_alive_player() {
         if platform::read_u32(W210_PRESENCE_80429CE4_B) & 4 != 0 {
             let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
             platform::write_u32(W210_PRESENCE_80429CE4_B, flags & !4);
-            crate::audio::ax::fn_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
+            crate::audio::ax::clear_cue_bit_8019bd20(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
         }
         return;
     }
     if platform::read_u32(W210_PRESENCE_80429CE4_B) & 4 == 0 {
         let flags = platform::read_u32(W210_PRESENCE_80429CE4_B);
         platform::write_u32(W210_PRESENCE_80429CE4_B, flags | 4);
-        crate::audio::ax::fn_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
+        crate::audio::ax::apply_cue_to_scene_mgr_8019bc50(platform::read_u32(W74_SOUND_8042A4A8), 0x400);
     }
 }
 
@@ -3037,11 +3037,11 @@ pub unsafe fn da_py_mng_check_correct_create_info() {
 
     for slot in 0..4 {
         let id_entry = W88_SLOT_CHAR_ID_80354E60 + slot * 4;
-        if platform::read_u32(id_entry) > 3 {
-            platform::write_u32(id_entry, 0);
+        if FBase::at(id_entry as usize).id() > 3 {
+            FBase::at(id_entry as usize).set_id(0);
         }
 
-        let id = platform::read_u32(id_entry) as usize;
+        let id = FBase::at(id_entry as usize).id() as usize;
 
         let block = platform::read_u32(W88_BLOCK_80354E70 + id * 4);
         if block > 6 {

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DActorGroupIdMngCBlock, DActorGroupIdMngCNode, DActorGroupIdMngCRecord};
 use crate::game::player::*;
 
 
@@ -58,12 +59,12 @@ pub unsafe fn d_actor_group_id_mng_process(owner: u32, block: usize, id: u32, mo
             hash_d824959_f_6_ac811_a5(owner, block, id, mode, extra);
             return;
         }
-        let record = platform::read_u32(node + 0x08) as usize;
-        node = platform::read_u32(node + 0x04) as usize;
-        if platform::read_u16(block + 0x02) == platform::read_u16(record + 0x0E)
-            && platform::read_u16(block + 0x04) == platform::read_u16(record + 0x10)
-            && id == platform::read_u32(record + 0x1C)
-            && mode == platform::read_u8(record + 0x20) as u32
+        let record = DActorGroupIdMngCNode::at(node).unk_8() as usize;
+        node = DActorGroupIdMngCNode::at(node).unk_4() as usize;
+        if DActorGroupIdMngCBlock::at(block).unk_2() == DActorGroupIdMngCRecord::at(record).unk_e()
+            && DActorGroupIdMngCBlock::at(block).unk_4() == DActorGroupIdMngCRecord::at(record).unk_10()
+            && id == DActorGroupIdMngCRecord::at(record).unk_1c()
+            && mode == DActorGroupIdMngCRecord::at(record).unk_20() as u32
         {
             return;
         }

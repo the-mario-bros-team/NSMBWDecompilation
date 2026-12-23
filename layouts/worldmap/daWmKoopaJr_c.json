@@ -11,6 +11,13 @@
       "name": "unk_1a4"
     },
     {
+      "offset": 540,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_21c",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
       "offset": 640,
       "size": 4,
       "type": "f32",

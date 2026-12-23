@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8011b1b0Current};
 use crate::game::layouts::{DActor, DBaseActor, FBase};
 use crate::game::worldmap::*;
 
@@ -165,7 +166,7 @@ pub unsafe fn da_fire_ball_player_killcheck_ride(object: usize) -> bool {
         return false;
     }
     let handle = platform::call1(FUN_800D9900, (object + 0x2DC) as u32) as usize;
-    (platform::read_u32(handle + 0x3C) & 0x1000) != 0
+    (FBase::at(handle as usize).manager().draw_node().owner() & 0x1000) != 0
 }
 
 /// Returns the object's `0x1FE000` flag field.
@@ -372,7 +373,7 @@ pub unsafe fn s_f_state_id_da_fire_ball_player_finalize_state(a: u32, b: u32) {
 pub unsafe fn s_f_state_virtual_id_da_fire_ball_player_super_id(object: usize) -> usize {
     let mut current = object;
     for _ in 0..5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = ActUnk8011b1b0Current::at(current as usize).unk_30() as usize;
         if vcall0(child, 0xC) != 0 {
             return current;
         }
@@ -515,23 +516,23 @@ pub unsafe fn da_fire_ball_player_check_init_line(object: usize, out: usize) -> 
 /// medium - every branch and call is literal; the sound id `0x268` and the
 /// `r13 - 0x5920` bank are named from the call site.
 pub unsafe fn da_fire_ball_player_fireball_collcheck(object: usize, event: usize) {
-    if platform::read_u32(event + 0x34) & 2 == 0 {
+    if FBase::at(event).manager().draw_node().prev() & 2 == 0 {
         return;
     }
-    let source = platform::read_u32(event + 4) as usize;
+    let source = FBase::at(event).params() as usize;
     let target = FBase::at(object).params() as usize;
     platform::write_u8(object + DBaseActor::OFFSET_MATRIX + 0x25, platform::read_u8(object + DBaseActor::OFFSET_MATRIX + 0x25) | 2);
     if DActor::at(source).kind() as i8 == 3 {
         if FBase::at(source).profile_name() == 0x1F5 {
-            if read_f32(target + 0xEC) < read_f32(R2_5BA0_ZERO) {
-                platform::write_u32(target + 0xEC, platform::read_u32(R2_5B88_FOUR));
+            if DBaseActor::at(target).speed().y() < read_f32(R2_5BA0_ZERO) {
+                DBaseActor::at(target).speed().set_y(f32::from_bits(platform::read_u32(R2_5B88_FOUR)));
             }
         } else {
             let _ = vcall60_0(source, 0x224);
             platform::call1(W94_FUN_80040EC0, target as u32);
         }
     } else if DActor::at(source).kind() as i8 != 1 {
-        if platform::read_u8(event + 0x2D) == 6 {
+        if platform::read_u8(event + FBase::OFFSET_MANAGER + 0x1D) == 6 {
             let bank = platform::read_u32(SDA_5920_WORD);
             let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
             platform::call2(
@@ -547,7 +548,7 @@ pub unsafe fn da_fire_ball_player_fireball_collcheck(object: usize, event: usize
                 0,
             );
             platform::call1(W94_FUN_80040EC0, target as u32);
-        } else if platform::read_u8(event + 0x2C) == 3 {
+        } else if platform::read_u8(event + FBase::OFFSET_MANAGER + 0x1C) == 3 {
             platform::call1(W94_FUN_80040EC0, target as u32);
         }
     }

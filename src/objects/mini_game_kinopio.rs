@@ -89,6 +89,7 @@ pub unsafe fn initialize_state_ready_806fa270(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fa310` at `0x806FA310` (168 bytes)
+/// - Symbol: `daMiniGameKinopio_c::executeState_Ready()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fa310_FUN_806fa310.c`
 ///
@@ -135,6 +136,7 @@ pub unsafe fn execute_state_ready_806fa310(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fa3d0` at `0x806FA3D0` (284 bytes)
+/// - Symbol: `daMiniGameKinopio_c::initializeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fa3d0_FUN_806fa3d0.c`
 ///
@@ -210,6 +212,7 @@ pub unsafe fn initialize_state_wait_806fa3d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fa500` at `0x806FA500` (260 bytes)
+/// - Symbol: `daMiniGameKinopio_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fa500_FUN_806fa500.c`
 ///
@@ -361,7 +364,7 @@ pub unsafe fn fn_806fab00(interface: usize, object: u32) -> u32 {
 
 /// Initialises a `daMiniGameGunBatteryMgrObj_c` manager after model loading.
 ///
-/// Runs the model/part initialiser [`fn_806f9e20`], then copies the three
+/// Runs the model/part initialiser [`load_kinopio_model_parts_806f9e20`], then copies the three
 /// speed words at `0x807CC358` into `+0xDC..+0xE4`, asks `0x80096240` for the
 /// manager's archive index, and stores the per-index limit word from
 /// `0x8042C1A4 + index * 2`. It finishes by copying the movement words at
@@ -380,7 +383,7 @@ pub unsafe fn fn_806fab00(interface: usize, object: u32) -> u32 {
 /// The constant `1` (the C function returns `1` on every path).
 ///
 /// # Side effects
-/// Writes the transform/speed fields and calls [`fn_806f9e20`], `0x80096240`
+/// Writes the transform/speed fields and calls [`load_kinopio_model_parts_806f9e20`], `0x80096240`
 /// and a virtual method.
 ///
 /// # Safety
@@ -389,8 +392,8 @@ pub unsafe fn fn_806fab00(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - every call and store is explicit; the class name is `// inferred:`
 /// from the adjacent `daMiniGameGunBatteryMgrObj_c` state table.
-pub unsafe fn fn_806f9d50(actor: usize) -> u32 {
-    crate::platform::in_frame(crate::platform::rel(0x806F_9E20u32), || fn_806f9e20(actor));
+pub unsafe fn init_gun_battery_manager_806f9d50(actor: usize) -> u32 {
+    crate::platform::in_frame(crate::platform::rel(0x806F_9E20u32), || load_kinopio_model_parts_806f9e20(actor));
 
     let speed = platform::read_u32(crate::platform::rel(0x807C_C358));
     DBaseActor::at(actor).scale().set_x(f32::from_bits(speed));
@@ -454,7 +457,7 @@ pub unsafe fn fn_806f9d50(actor: usize) -> u32 {
 /// medium - every call and offset is explicit; the class attribution is
 /// `// inferred:` from the adjacent state table, and the dropped `this` is
 /// recorded above.
-pub unsafe fn fn_806f9e20(actor: usize) {
+pub unsafe fn load_kinopio_model_parts_806f9e20(actor: usize) {
     // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is a
     // main.dol allocator/arena handle and 0x20 the alignment.
     abi_call5!(

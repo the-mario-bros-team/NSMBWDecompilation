@@ -3,5 +3,12 @@
   "base": null,
   "size": null,
   "vptr": null,
-  "fields": []
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_0"
+    }
+  ]
 }

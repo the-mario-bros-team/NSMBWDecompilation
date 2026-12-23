@@ -16,6 +16,7 @@ use crate::game::layouts::{DActorState, DaItemKey};
 ///
 /// # Original
 /// - Ghidra: `FUN_80696ea0` at `0x80696EA0` (176 bytes)
+/// - Symbol: `daItemKey_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80696ea0_FUN_80696ea0.c`
 ///
@@ -27,13 +28,13 @@ use crate::game::layouts::{DActorState, DaItemKey};
 /// Nothing.
 ///
 /// # Side effects
-/// Runs `0x8006CDE0`/`0x8006CD40` and [`fn_80696e00`]; when `+0x443` is set and
+/// Runs `0x8006CDE0`/`0x8006CD40` and [`flag_key_grounded_80696e00`]; when `+0x443` is set and
 /// `+0x442` is not `0xFF` it truncates `+0x430` and `-+0x434` to 16-bit
 /// screen coordinates, emits through `0x800777B0` and dispatches the `+0x394`
 /// vtable slot `+0x18` with `0x8082B3A0`.
 ///
 /// # Safety
-/// `this` must be live and both probe blocks behind [`fn_80696e00`] valid.
+/// `this` must be live and both probe blocks behind [`flag_key_grounded_80696e00`] valid.
 ///
 /// # Confidence
 /// high - the two guards, the `fctiwz`/`& 0xFFFF` coordinate conversion, the
@@ -45,7 +46,7 @@ pub unsafe fn execute_state_wait_80696ea0(this: usize) {
     // the bl.
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8006_CD40, this);
-    crate::platform::in_frame(crate::platform::rel(0x8069_6E00u32), || fn_80696e00(this));
+    crate::platform::in_frame(crate::platform::rel(0x8069_6E00u32), || flag_key_grounded_80696e00(this));
 
     if crate::game::layouts::DaItemKey::at(this as usize).unk_443() != 0 && crate::game::layouts::DaItemKey::at(this as usize).unk_442() != 0xFF {
         abi_call4!(
@@ -64,6 +65,7 @@ pub unsafe fn execute_state_wait_80696ea0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80696f70` at `0x80696F70` (132 bytes)
+/// - Symbol: `daItemKey_c::executeState_GetUpDemo()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80696f70_FUN_80696f70.c`
 ///
@@ -123,7 +125,7 @@ pub unsafe fn execute_state_get_up_demo(this: usize) {
 ///
 /// # Confidence
 /// high - both strings and every call are explicit.
-pub unsafe fn fn_80696d50(actor: usize) {
+pub unsafe fn load_ship_key_model_80696d50(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -231,7 +233,7 @@ pub unsafe fn class_init_806969b0() -> usize {
 ///
 /// # Confidence
 /// high - same two-call wrapper as [`sand_pillar_release_object`].
-pub unsafe fn fn_80697550(object: usize, free: i32) -> usize {
+pub unsafe fn delete_key_object_80697550(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -267,7 +269,7 @@ pub unsafe fn fn_80697550(object: usize, free: i32) -> usize {
 /// high - same four-argument probe as the already translated `fn_80667d00`,
 /// with the extra `+0x443` flag store; the independent `probe != 0` arm and the
 /// `0x8000` mask are literal.
-pub unsafe fn fn_80696e00(this: usize) {
+pub unsafe fn flag_key_grounded_80696e00(this: usize) {
     let probe = abi_call1!(0x8006_DB30, this + DActor::OFFSET_BC);
     let hit = abi_call4!(0x800D_9940, this + DActor::OFFSET_RC, probe, 0, 0);
 

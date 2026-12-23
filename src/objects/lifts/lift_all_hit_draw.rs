@@ -20,6 +20,7 @@ use crate::game::layouts::{DaLiftAllHitDrawPoint};
 ///
 /// # Original
 /// - Ghidra: `FUN_800be340` at `0x800BE340` (80 bytes)
+/// - Symbol: `daLiftAllHitDraw_c::init( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800be340_FUN_800be340.c`
 /// - observed: `FUN_800690c0(param_1, 0xffffffff, DAT_80377c48, 0, 0x20);`,
 ///   `FUN_800be000(param_1);` and `thunk_FUN_8016a8e0(param_1);`.
@@ -65,6 +66,7 @@ pub unsafe fn init_800be340(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800bd7a0` at `0x800BD7A0` (452 bytes)
+/// - Symbol: `daLiftAllHitDraw_c::toge_hline_texset( int, int, float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/800bd7a0_FUN_800bd7a0.c`
 /// - observed: `dVar12 = -extraout_f1;`, the `r2-0x6908`/`r2-0x690C` loads, the
 ///   twelve `*(float *)(iVar11 + 0x6020...)` stores, `local_88[0] =
@@ -113,7 +115,7 @@ pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, 
         let x2 = upper;
         let x3 = current;
         let base = matrix_base + 0x6020;
-        write_f32(base, x0);
+        FBase::at(base as usize).set_id(x0.to_bits());
         DaLiftAllHitDrawBase::at(base as usize).set_unk_4(bottom);
         DaLiftAllHitDrawBase::at(base as usize).set_unk_8(z);
         DaLiftAllHitDrawBase::at(base as usize).set_unk_c(x1);
@@ -137,11 +139,11 @@ pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, 
         );
         platform::call2(W104_NODE_BIND, node as u32, draw as u32);
         if mode != 0 {
-            write_u16(flags, 0x8000);
+            write_u16(flags + FBase::OFFSET_ID, 0x8000);
         }
         current += step;
         upper += step;
-        write_u32(state, 1);
+        FBase::at(state).set_id(1);
         node += 0x600;
         draw += 0x300;
         flags += 0x20;
@@ -165,6 +167,7 @@ pub unsafe fn toge_hline_texset(top: f64, bottom: f64, this: usize, index: i32, 
 ///
 /// # Original
 /// - Ghidra: `FUN_800be000` at `0x800BE000` (832 bytes)
+/// - Symbol: `daLiftAllHitDraw_c::texset( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800be000_FUN_800be000.c`
 /// - observed: the eight-way unrolled `+0x9228`/`+0x9028` zeroing, the
 ///   `FUN_800df180(*(int *)(unaff_r13 + -0x5648) + 4, ...)` call, the
@@ -255,6 +258,7 @@ pub unsafe fn texset(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800be390` at `0x800BE390` (436 bytes)
+/// - Symbol: `daLiftAllHitDraw_c::move( mVec3_c& )`
 /// - Evidence: `work/ghidra/main-gb/export/800be390_FUN_800be390.c`
 /// - observed: `local_114 = *pfVar3 + *(float *)(iVar2 + 0x9020);`, the two
 ///   nested `0x10`-iteration loops, `if (*(int *)(iVar10 + 0x9228) != 0)`,
@@ -279,7 +283,7 @@ pub unsafe fn texset(this: usize) {
 /// `GQR0` prologue block is not reproduced, and the rotation helper is called as
 /// `0x8016EEF0` exactly as the export shows.
 pub unsafe fn da_lift_all_hit_draw_move(this: usize, point: usize) {
-    let px = read_f32(point) + DaLiftAllHitDraw::at(this).unk_9020();
+    let px = f32::from_bits(FBase::at(point).id()) + DaLiftAllHitDraw::at(this).unk_9020();
     let py = DaLiftAllHitDrawPoint::at(point).unk_4() + DaLiftAllHitDraw::at(this).unk_9024();
     let pz = DaLiftAllHitDrawPoint::at(point).unk_8();
     let bias = read_f32(W104_F_6914);
@@ -292,7 +296,7 @@ pub unsafe fn da_lift_all_hit_draw_move(this: usize, point: usize) {
             if read_u32(this + DaLiftAllHitDraw::OFFSET_UNK_9228 + row * 4 + column * 0x40) != 0 {
                 let cell = this + DaLiftAllHitDraw::OFFSET_UNK_6020 + row * 0x30 + column * 0x300;
                 let node = this + FBase::OFFSET_MANAGER + 12 + row * 0x60 + column * 0x600;
-                let cell_x = read_f32(cell);
+                let cell_x = f32::from_bits(FBase::at(cell).id());
                 let cell_y = DaLiftAllHitDrawCell::at(cell as usize).unk_4();
                 let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
                 call3_f32_ptr(
@@ -376,6 +380,7 @@ pub unsafe fn da_lift_all_hit_draw_move(this: usize, point: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800bd970` at `0x800BD970` (1680 bytes)
+/// - Symbol: `daLiftAllHitDraw_c::hline_texset( int, int, float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/800bd970_FUN_800bd970.c`
 /// - observed: `local_bc = param_2 - *(float *)(&DAT_802f0de8 + param_5 * 8)`,
 ///   the `+0x9630` bit `2` guard, the `+0x9628` count, the twelve-word

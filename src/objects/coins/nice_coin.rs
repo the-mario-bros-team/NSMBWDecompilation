@@ -14,6 +14,7 @@ use crate::game::layouts::{DActorState, DaNiceCoin};
 ///
 /// # Original
 /// - Ghidra: `FUN_80705080` at `0x80705080` (232 bytes)
+/// - Symbol: `daNiceCoin_c::executeState_Search()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80705080_FUN_80705080.c`
 ///
@@ -70,6 +71,7 @@ pub unsafe fn execute_state_search_80705080(owner: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80704e60` at `0x80704E60` (76 bytes)
+/// - Symbol: `daNiceCoin_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80704e60_FUN_80704e60.c`
 ///
@@ -126,7 +128,7 @@ pub unsafe fn class_init_80704e60() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, the two calls and the signed test are literal.
-pub unsafe fn fn_807053c0(object: usize, free: i32) -> usize {
+pub unsafe fn delete_boat_light_807053c0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {

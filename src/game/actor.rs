@@ -824,7 +824,7 @@ pub(crate) unsafe fn actor_hit_state_step(
 // |---|---|---|---|
 // | `0x80014B30` | `0x80014B30..0x80014B74` | 68 | constructor for the class whose vtable is `0x802FF670` |
 
-/// `0x802FF670`: vtable installed at `this + 0` by [`fn_80014b30`]. Its two
+/// `0x802FF670`: vtable installed at `this + 0` by [`init_base_object_80014b30`]. Its two
 /// RTTI header words are zero; the methods are `0x80014B80`, `0x8000F720`,
 /// `0x8016A090`, `0x8016A0E0`, `0x80014BF0` and `0x80014EF0`.
 pub(crate) const W273_VTABLE_802FF670: u32 = 0x802F_F670;
@@ -867,7 +867,7 @@ pub(crate) const W273_VTABLE_802FF670: u32 = 0x802F_F670;
 /// # Confidence
 /// high - the call, the address pair and both stores are literal; low for the
 /// class identity (no RTTI name and no caller in `main.dol`).
-pub unsafe fn fn_80014b30(this: usize) -> usize {
+pub unsafe fn init_base_object_80014b30(this: usize) -> usize {
     // observed 0x80014B44: Ghidra prints no argument, but r3 is still `this`.
     let _ = call1(FN_8016A010, this as u32);
     let object = Unk802FF670::at(this);

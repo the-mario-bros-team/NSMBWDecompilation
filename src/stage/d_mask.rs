@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SMaskBuffersS;
 use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DMask};
 use crate::game::stage::*;
@@ -112,7 +113,7 @@ pub unsafe fn d_mask_construct(this: usize) {
 /// here as `void`, so the returned handle is taken from the call's `r3`.
 pub unsafe fn d_mask_set_texture(this: usize, index: u32) {
     let handle = platform::call1(0x800C_AB10, index);
-    write_u32(DMask::at(this).unk_4() as usize + 8, handle);
+    SMaskBuffersS::at(DMask::at(this).unk_4() as usize).set_unk_8(handle);
 }
 
 // ---------------------------------------------------------------------------
@@ -225,7 +226,7 @@ pub unsafe fn d_mask_draw(this: usize) {
 pub unsafe fn d_mask_execute(this: usize) {
     // r3 = the object at `*(this+4)+0xC`; its vtable's slot 8, tail-called
     // with that object as `this`.
-    let object = read_u32(DMask::at(this).unk_4() as usize + 0xc);
+    let object = SMaskBuffersS::at(DMask::at(this).unk_4() as usize).unk_c();
     let vtable = SVtableObjectS::at(object as usize).vtable() as usize;
     let function = read_u32(vtable + 8) as usize;
     platform::call1(function, object);

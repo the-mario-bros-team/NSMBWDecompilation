@@ -244,7 +244,7 @@ pub unsafe fn battle_item_release_kinopio_model(this: usize) -> u32 {
 /// # Confidence
 /// medium - the offsets and constants are literal; the three `0x8016Exxx`
 /// calls are `// inferred:` as rotation writers from the neighbouring
-/// [`fn_8064b5e0`] body.
+/// [`bind_waterbubble_animation_8064b5e0`] body.
 pub unsafe fn battle_item_copy_transform_to_pane(this: usize) -> u32 {
     let base_actor = DBaseActor::at(this);
     let x = base_actor.pos().x();

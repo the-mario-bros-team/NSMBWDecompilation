@@ -61,7 +61,7 @@ pub unsafe fn da_jr_clown_a_da_jr_clown_a_c(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - same two-call wrapper as [`sand_pillar_release_object`].
-pub unsafe fn fn_80698ee0(object: usize, free: i32) -> usize {
+pub unsafe fn release_destroyed_object_80698ee0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -93,7 +93,7 @@ pub unsafe fn fn_80698ee0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - same two-call wrapper as [`sand_pillar_release_object`].
-pub unsafe fn fn_80698f40(object: usize, free: i32) -> usize {
+pub unsafe fn release_destroyed_object_80698f40(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -124,7 +124,7 @@ pub unsafe fn fn_80698f40(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the `lis`/`ori` pair returns one literal word.
-pub unsafe fn fn_80698fa0() -> usize {
+pub unsafe fn return_data_80357e5c_80698fa0() -> usize {
     0x8035_7E5C
 }
 
@@ -149,7 +149,7 @@ pub unsafe fn fn_80698fa0() -> usize {
 ///
 /// # Confidence
 /// high - the `lis`/`ori` pair returns one literal word.
-pub unsafe fn fn_80698fb0() -> usize {
+pub unsafe fn return_data_80357e1c_80698fb0() -> usize {
     0x8035_7E1C
 }
 
@@ -174,7 +174,7 @@ pub unsafe fn fn_80698fb0() -> usize {
 ///
 /// # Confidence
 /// high - the `lis`/`ori` pair returns one literal word.
-pub unsafe fn fn_80698fc0() -> usize {
+pub unsafe fn return_data_80357ddc_80698fc0() -> usize {
     0x8035_7DDC
 }
 
@@ -202,7 +202,7 @@ pub unsafe fn fn_80698fc0() -> usize {
 /// # Confidence
 /// high - the `20.0`, `16.0`, `36.0`, `24.0`, `0.5` and `0.0` constants map to
 /// `0x807CA004..0x807CA050`, and the four inclusive comparisons are literal.
-pub unsafe fn fn_80697dc0(this: usize, point: usize, offset: usize) -> u32 {
+pub unsafe fn test_point_padded_box_80697dc0(this: usize, point: usize, offset: usize) -> u32 {
     let dy = DBaseActor::at(this).speed().y() - platform::read_f32(offset + 4);
     let dx = DBaseActor::at(this).speed().x() - platform::read_f32(offset);
     let scaled_dy = dy * 20.0;
@@ -253,8 +253,8 @@ pub unsafe fn fn_80697dc0(this: usize, point: usize, offset: usize) -> u32 {
 /// # Confidence
 /// high - the two descriptors, the counter reload and the `+0x394 + 0x28` /
 /// `+0x14` chain are literal.
-pub unsafe fn fn_80697f10(this: usize) {
-    if platform::in_frame(crate::platform::rel(0x8069_7D00u32), || fn_80697d00(this)) == 0 {
+pub unsafe fn toggle_callback_80697f10(this: usize) {
+    if platform::in_frame(crate::platform::rel(0x8069_7D00u32), || gate_scan_actors_80697d00(this)) == 0 {
         let counter = DaJrClownA::at(this).unk_d7c() as i32 - 1;
         DaJrClownA::at(this).set_unk_d7c(counter as u32);
         if counter < 0 {
@@ -304,7 +304,7 @@ pub unsafe fn fn_80697f10(this: usize) {
 /// high - `lwz r12,0x60(r3); lwz r12,0x36C(r12)`, `lbzx` into `0x8042C1A0`
 /// followed by `extsb`, `mullw` and the closing `extsh r3,r0` are all read from
 /// the raw words.
-pub unsafe fn fn_80698a20(this: usize) -> i32 {
+pub unsafe fn scale_virtual_by_character_80698a20(this: usize) -> i32 {
     let raw = actor_method0(this, 0x36C) as i32;
     let index = DActor::at(this).facing() as usize;
     let scale = platform::read_u8(0x8042_C1A0 + index) as i8 as i32;
@@ -336,9 +336,9 @@ pub unsafe fn fn_80698a20(this: usize) -> i32 {
 ///
 /// # Confidence
 /// medium - the list id, the offsets, the radius subtraction and the call are
-/// literal and copied from [`fn_806a4110`], which has the same shape;
+/// literal and copied from [`scan_overlap_actor_lists_806a4110`], which has the same shape;
 /// `0x80697DC0` has no Rust body yet, so it is called by address.
-pub unsafe fn fn_80697d00(this: usize) -> u32 {
+pub unsafe fn gate_scan_actors_80697d00(this: usize) -> u32 {
     let mut actor = abi_call2!(0x8016_2D50, 299, 0) as usize;
     while actor != 0 {
         // observed 0x80697D2C..0x80697D44: all three position words are read
@@ -380,10 +380,10 @@ pub unsafe fn fn_80697d00(this: usize) -> u32 {
 /// readable string.
 ///
 /// # Confidence
-/// high - byte-identical to the already translated [`fn_806b6cc0`]; the `0x3A`
+/// high - byte-identical to the already translated [`compare_name_suffix_806b6cc0`]; the `0x3A`
 /// separator and both helper calls are literal, including the missing null
 /// check on the object-name lookup.
-pub unsafe fn fn_80699190(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80699190(object: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A);
     let tail = if separator != 0 {
         (separator as usize) + 1
@@ -428,7 +428,7 @@ pub unsafe fn fn_80699190(object: usize, name: usize) -> bool {
 /// index, and the `2.0`-style flag selection from `0.0`, `1.0` and `-1.0` are
 /// literal; the `fcmpu` against `1.0` yields `diff <= 0.0`, reproduced as the
 /// literal `-1.0`/`1.0` selection so the unordered case also matches.
-pub unsafe fn fn_80697c30(this: usize) {
+pub unsafe fn clamp_height_window_80697c30(this: usize) {
     let x = DBaseActor::at(this).pos().x();
     let low = DaJrClownA::at(this).unk_77c();
     let high = DaJrClownA::at(this).unk_778();
@@ -490,7 +490,7 @@ pub unsafe fn fn_80697c30(this: usize) {
 /// high - `lfs`/`fdivs`/`stfs` prove the two `f32` divisions are single
 /// precision; the slot offsets `0x35C`, `0x2DC`, `0x37C`, `0x5F8`, `0xC` and
 /// `0x10` and the `bne` short-circuit are literal.
-pub unsafe fn fn_80698090(this: usize, target: usize) {
+pub unsafe fn rescale_velocity_rearm_80698090(this: usize, target: usize) {
     let scale = actor_method0_f32(this, 0x35C);
     DBaseActor::at(this).speed().set_x(platform::read_f32(target) / scale);
 
@@ -515,8 +515,8 @@ pub unsafe fn fn_80698090(this: usize, target: usize) {
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
 ///
 /// The body is five unrolled levels followed by a self-recursive tail on the
-/// advanced node, which is the same walk the translated [`fn_80659260`] and
-/// [`fn_806535e0`] bodies perform.
+/// advanced node, which is the same walk the translated [`find_ancestor_with_child_80659260`] and
+/// [`find_hit_ancestor_806535e0`] bodies perform.
 ///
 /// # Original
 /// - Ghidra: `FUN_806990b0` at `0x8069_90B0` (224 bytes)
@@ -542,7 +542,7 @@ pub unsafe fn fn_80698090(this: usize, target: usize) {
 /// high - the raw words load the child into `r3` (`lwz r3,0x30(r31)`) before
 /// every `bcctr`, so the receiver is explicit: slot `+0xC` of the *child*, and
 /// the returned value is the parent of the matching child.
-pub unsafe fn fn_806990b0(mut object: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_806990b0(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -552,7 +552,7 @@ pub unsafe fn fn_806990b0(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8069_90B0u32), || fn_806990b0(object))
+    platform::in_frame(crate::platform::rel(0x8069_90B0u32), || find_ancestor_with_child_806990b0(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

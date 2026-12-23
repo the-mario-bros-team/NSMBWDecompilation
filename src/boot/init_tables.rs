@@ -40,6 +40,7 @@
 //! `FUN_800046b4(*ppuVar1,0)`; the instruction stream shows the third argument
 //! in `r5` (`lwz r5,4(r29)`), i.e. the pair's size.
 
+use crate::game::layouts::{Obj80094950, Obj80094950Last, Obj8024da70, Obj8024da70Block, Obj8024da70Entry, ObjW229InstallStateDescriptor, ObjW229bBuildStateState};
 use crate::boot::entry::{SDA1_BASE, SDA2_BASE};
 use crate::boot::{cache, mem};
 use crate::platform;
@@ -152,20 +153,20 @@ pub unsafe fn init_tables() {
 //
 // | slot | table word  | target       | extent | Rust body |
 // |-----:|-------------|--------------|-------:|-----------|
-// | 1 | `0x802ED9E4` | `0x8000D720` | 32 B | [`fn_8000d720`] |
+// | 1 | `0x802ED9E4` | `0x8000D720` | 32 B | [`init_list_sentinel_8000d720`] |
 // | 2 | `0x802ED9E8` | `0x800129A0` | 6,204 B | [`crate::ui::hud::sinit_d_course_select_guide_cpp`] (already translated) |
 // | 3 | `0x802ED9EC` | `0x80016A80` | 1,012 B | [`crate::ui::hud::sinit_d_warning_battery_cpp`] (already translated) |
 // | 4 | `0x802ED9F0` | `0x80018330` | 2,168 B | [`crate::ui::hud::sinit_d_warning_error_info_cpp`] (already translated) |
 // | 5 | `0x802ED9F4` | `0x80019560` | 824 B | [`crate::ui::hud::sinit_d_warning_nunchuk_cpp`] (already translated) |
 // | 6 | `0x802ED9F8` | `0x8001A280` | 824 B | [`crate::ui::hud::sinit_d_warning_other_cpp`] (already translated) |
 // | 7 | `0x802ED9FC` | `0x8001AF70` | 824 B | [`crate::ui::hud::sinit_d_warning_yo_ko_cpp`] (already translated) |
-// | 8 | `0x802EDA00` | `0x8001D2C0` | 964 B | [`fn_8001d2c0`] |
-// | 9 | `0x802EDA04` | `0x8001EC70` | 1,704 B | [`fn_8001ec70`] |
-// | 10 | `0x802EDA08` | `0x800207A0` | 88 B | [`fn_800207a0`] |
-// | 11 | `0x802EDA0C` | `0x800233B0` | 1,296 B | [`fn_800233b0`] |
-// | 12 | `0x802EDA10` | `0x80026140` | 1,704 B | [`fn_80026140`] |
+// | 8 | `0x802EDA00` | `0x8001D2C0` | 964 B | [`build_four_state_records_8001d2c0`] |
+// | 9 | `0x802EDA04` | `0x8001EC70` | 1,704 B | [`build_eight_state_records_8001ec70`] |
+// | 10 | `0x802EDA08` | `0x800207A0` | 88 B | [`register_object_array_800207a0`] |
+// | 11 | `0x802EDA0C` | `0x800233B0` | 1,296 B | [`build_six_state_records_800233b0`] |
+// | 12 | `0x802EDA10` | `0x80026140` | 1,704 B | [`build_eight_state_records_80026140`] |
 // | 13 | `0x802EDA14` | `0x80026E20` | 292 B | [`fn_80026e20`] |
-// | 14 | `0x802EDA18` | `0x80028150` | 112 B | [`fn_80028150`] |
+// | 14 | `0x802EDA18` | `0x80028150` | 112 B | [`write_float_vectors_80028150`] |
 //
 // Slots 2-7 already had translated bodies in `src/ui/hud.rs` when this lane
 // ran, so they are referenced rather than duplicated. The remaining eight
@@ -233,8 +234,9 @@ unsafe fn w229b_build_state(
     tag: u32,
     release: u32,
 ) {
+    let state_view = ObjW229bBuildStateState::at(state);
     platform::call2(FN_8015F7C0, state as u32, name as u32);
-    platform::write_u32(state, vtable);
+    state_view.set_unk_0(vtable);
     let mut index = 0usize;
     while index < 9 {
         platform::write_u32(
@@ -243,14 +245,14 @@ unsafe fn w229b_build_state(
         );
         index += 1;
     }
-    platform::write_u32(state + 0x30, tag);
+    state_view.set_unk_30(tag);
     platform::call3(FN_802DC780, state as u32, release, event as u32);
 }
 
 /// [`w229b_build_state`] for the callers whose nine-word copy is emitted with
 /// the three 12-byte source groups in reverse order.
 ///
-/// observed: `fn_8001d2c0` reads `data + 0x18..0x20`, then `+0x0C..0x14`, then
+/// observed: `build_four_state_records_8001d2c0` reads `data + 0x18..0x20`, then `+0x0C..0x14`, then
 /// `+0x00..0x08` into `state + 0x0C..0x2C` (`0x8001D3A0..0x8001D400` and the
 /// matching blocks at `0x8001D478`/`0x8001D544`/`0x8001D610`).
 unsafe fn w229b_build_state_reversed_groups(
@@ -307,7 +309,7 @@ unsafe fn w229b_build_state_reversed_groups(
 ///
 /// # Confidence
 /// high - all three stores and both constants are literal.
-pub unsafe fn fn_8000d720() {
+pub unsafe fn init_list_sentinel_8000d720() {
     // observed: r3 = 0x80351680 - 0x0C = 0x80351674.
     const HEAD: usize = 0x8035_1680;
     const NODE: usize = 0x8035_1674;
@@ -352,7 +354,7 @@ pub unsafe fn fn_8000d720() {
 /// `0x8001D3C0` (re-loaded before each of the four registry calls), a
 /// function entry; its role is still recorded only as "the word the registry
 /// stores", not as a verified callback.
-pub unsafe fn fn_8001d2c0() {
+pub unsafe fn build_four_state_records_8001d2c0() {
     const SRC: usize = 0x8030_14E0;
     const REG: usize = 0x8035_2658;
     const STATE_BASE: usize = 0x8035_2670;
@@ -398,7 +400,7 @@ pub unsafe fn fn_8001d2c0() {
 
 /// Builds eight `daBullet_c` state descriptors.
 ///
-/// Same descriptor shape as [`fn_8001d2c0`], with the preamble absent. The
+/// Same descriptor shape as [`build_four_state_records_8001d2c0`], with the preamble absent. The
 /// eight source records start at `0x80301948` (`0x24`-byte stride), the
 /// descriptors at `0x80352768` (`0x40`-byte stride, state at node `+0x0C`),
 /// vtable `0x80301B5C`, and the no-op release word `0x8002F380`.
@@ -426,7 +428,7 @@ pub unsafe fn fn_8001d2c0() {
 /// # Confidence
 /// high - all bases are literal and every record uses the same block shape;
 /// only the release word is mechanically named.
-pub unsafe fn fn_8001ec70() {
+pub unsafe fn build_eight_state_records_8001ec70() {
     const STATE_BASE: usize = 0x8035_2768;
     const VTABLE: u32 = 0x8030_1B5C;
     const RELEASE: u32 = 0x8002_F380;
@@ -488,7 +490,7 @@ pub unsafe fn fn_8001ec70() {
 /// # Confidence
 /// high - the five call arguments are literal (`0x80352974`, `0x80020800`,
 /// `0x80020850`, `60`, `3`), and so are the registry arguments.
-pub unsafe fn fn_800207a0() {
+pub unsafe fn register_object_array_800207a0() {
     // observed: r3..r7 = array, ctor, dtor, stride, count.
     platform::call5(
         FN_802DC9A0,
@@ -529,7 +531,7 @@ pub unsafe fn fn_800207a0() {
 ///
 /// # Confidence
 /// high - all bases are literal and the six blocks are mechanically identical.
-pub unsafe fn fn_800233b0() {
+pub unsafe fn build_six_state_records_800233b0() {
     const STATE_BASE: usize = 0x8035_2A28;
     const VTABLE: u32 = 0x8030_2358;
     const RELEASE: u32 = 0x8002_3920;
@@ -586,7 +588,7 @@ pub unsafe fn fn_800233b0() {
 ///
 /// # Confidence
 /// high - all bases and both divergent tag words are literal.
-pub unsafe fn fn_80026140() {
+pub unsafe fn build_eight_state_records_80026140() {
     const STATE_BASE: usize = 0x8035_2BA8;
     const VTABLE: u32 = 0x8030_2978;
     const RELEASE: u32 = 0x8002_6850;
@@ -684,7 +686,7 @@ pub unsafe fn fn_80026e20() {
 /// medium-high - the five loads and eight stores are literal; the SDA floats
 /// live in the zero-filled tail of `main.elf`'s data segment, so their values
 /// are established at run time and are deliberately not baked in.
-pub unsafe fn fn_80028150() {
+pub unsafe fn write_float_vectors_80028150() {
     let f3 = platform::read_f32(SDA2_BASE - 0x7D1C);
     let f4 = platform::read_f32(SDA2_BASE - 0x7CF8);
     let f2 = platform::read_f32(SDA2_BASE - 0x7CEC);
@@ -883,6 +885,7 @@ unsafe fn w229_install_state(
     destructor: usize,
     handler: Option<usize>,
 ) {
+    let descriptor_view = ObjW229InstallStateDescriptor::at(descriptor);
     // observed: all nine source words are loaded before the first call.
     let mut words = [0u32; 9];
     let mut word = 0;
@@ -908,9 +911,9 @@ unsafe fn w229_install_state(
         );
         slot += 1;
     }
-    platform::write_u32(descriptor, vtable);
+    descriptor_view.set_unk_0(vtable);
     if let Some(handler) = handler {
-        platform::write_u32(descriptor + 0x30, handler as u32);
+        descriptor_view.set_unk_30(handler as u32);
     }
     platform::call3(
         FN_802DC780,
@@ -971,7 +974,7 @@ unsafe fn w229_install_state(
 /// high - the six blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_8002a230() {
+pub unsafe fn install_six_states_8002a230() {
     // StateID_Wait (0x80303510)
     w229_install_state(
         0x8035_2E20,
@@ -1087,7 +1090,7 @@ pub unsafe fn fn_8002a230() {
 /// high - the five blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_8002b8c0() {
+pub unsafe fn install_five_states_8002b8c0() {
     // StateID_Search (0x803039C0)
     w229_install_state(
         0x8035_2FC0,
@@ -1193,7 +1196,7 @@ pub unsafe fn fn_8002b8c0() {
 /// high - the four blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_8002c410() {
+pub unsafe fn install_four_states_8002c410() {
     // StateID_Wait (0x80303E10)
     w229_install_state(
         0x8035_3100,
@@ -1290,7 +1293,7 @@ pub unsafe fn fn_8002c410() {
 /// high - the six blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_8002e660() {
+pub unsafe fn install_six_states_8002e660() {
     // StateID_Wait (0x80304318)
     w229_install_state(
         0x8035_3240,
@@ -1407,7 +1410,7 @@ pub unsafe fn fn_8002e660() {
 /// high - the four blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_80030ab0() {
+pub unsafe fn install_four_states_80030ab0() {
     // StateID_DieOther (0x803047D8)
     w229_install_state(
         0x8035_33E0,
@@ -1502,7 +1505,7 @@ pub unsafe fn fn_80030ab0() {
 /// high - the four blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_80032ab0() {
+pub unsafe fn install_four_states_80032ab0() {
     // StateID_Walk (0x80304CB8)
     w229_install_state(
         0x8035_34E0,
@@ -1599,7 +1602,7 @@ pub unsafe fn fn_80032ab0() {
 /// high - the six blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_80034e10() {
+pub unsafe fn install_six_states_80034e10() {
     // StateID_Walk (0x803051D8)
     w229_install_state(
         0x8035_35E0,
@@ -1714,7 +1717,7 @@ pub unsafe fn fn_80034e10() {
 /// high - the two blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_80036390() {
+pub unsafe fn install_two_states_80036390() {
     // StateID_DieFumi (0x80305630)
     w229_install_state(
         0x8035_3760,
@@ -1787,7 +1790,7 @@ pub unsafe fn fn_80036390() {
 /// high - the four blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_8003d4b0() {
+pub unsafe fn install_four_states_8003d4b0() {
     // StateID_GoWait (0x8030628C)
     w229_install_state(
         0x8035_3B98,
@@ -1890,7 +1893,7 @@ pub unsafe fn fn_8003d4b0() {
 /// high - the nine blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_8003fe10() {
+pub unsafe fn install_nine_states_8003fe10() {
     // StateID_Walk (0x80306848)
     w229_install_state(
         0x8035_3C98,
@@ -2042,7 +2045,7 @@ pub unsafe fn fn_8003fe10() {
 /// high - the six blocks repeat the same template and differ only in their
 /// literal addresses; every store and all three calls per block are
 /// reproduced, including the reversed nine-word copy.
-pub unsafe fn fn_80042f20() {
+pub unsafe fn install_six_states_80042f20() {
     // StateID_Wait (0x80307268)
     w229_install_state(
         0x8035_4000,
@@ -2169,7 +2172,7 @@ pub unsafe fn fn_80042f20() {
 // [`SDA2_BASE`] and `r13` is [`SDA1_BASE`].
 // ---------------------------------------------------------------------------
 
-/// `SDA1_BASE - 0x5A08`: the ring radius written by [`fn_80044920`].
+/// `SDA1_BASE - 0x5A08`: the ring radius written by [`store_scaled_radius_80044920`].
 const SDA1_RING_RADIUS_C230: usize = SDA1_BASE - 0x5A08;
 
 /// `SDA2_BASE - 0x78B0`: first factor of the ring radius (`32.0f`).
@@ -2179,37 +2182,37 @@ const SDA2_RING_SCALE_C230: usize = SDA2_BASE - 0x78B0;
 const SDA2_RING_FACTOR_C230: usize = SDA2_BASE - 0x78A4;
 
 /// `SDA2_BASE - 0x6114`: word copied into the parameter block by
-/// [`fn_8005d750`] and [`fn_8006c020`] (`0x17`).
+/// [`init_param_block_8005d750`] and [`init_param_block_8006c020`] (`0x17`).
 const SDA2_BLOCK_WORD_C230: usize = SDA2_BASE - 0x6114;
 
-/// `SDA2_BASE - 0x60FC`: word copied into SDA1 by [`fn_8005d750`] and
-/// [`fn_8006c020`] (`0x26`).
+/// `SDA2_BASE - 0x60FC`: word copied into SDA1 by [`init_param_block_8005d750`] and
+/// [`init_param_block_8006c020`] (`0x26`).
 const SDA2_TAIL_WORD_C230: usize = SDA2_BASE - 0x60FC;
 
 /// `SDA2_BASE - 0x7648`: first float of the parameter block written by
-/// [`fn_8005d750`] (`2160.0f`).
+/// [`init_param_block_8005d750`] (`2160.0f`).
 const SDA2_BLOCK_F0_C230: usize = SDA2_BASE - 0x7648;
 
-/// `SDA2_BASE - 0x7644`: second float written by [`fn_8005d750`] (`-30.0f`).
+/// `SDA2_BASE - 0x7644`: second float written by [`init_param_block_8005d750`] (`-30.0f`).
 const SDA2_BLOCK_F1_C230: usize = SDA2_BASE - 0x7644;
 
-/// `SDA2_BASE - 0x7640`: third float written by [`fn_8005d750`] (`-478.0f`).
+/// `SDA2_BASE - 0x7640`: third float written by [`init_param_block_8005d750`] (`-478.0f`).
 const SDA2_BLOCK_F2_C230: usize = SDA2_BASE - 0x7640;
 
 /// `SDA2_BASE - 0x7468`: first float of the parameter block written by
-/// [`fn_8006c020`] (`2160.0f`).
+/// [`init_param_block_8006c020`] (`2160.0f`).
 const SDA2_BLOCK2_F0_C230: usize = SDA2_BASE - 0x7468;
 
-/// `SDA2_BASE - 0x7464`: second float written by [`fn_8006c020`] (`-30.0f`).
+/// `SDA2_BASE - 0x7464`: second float written by [`init_param_block_8006c020`] (`-30.0f`).
 const SDA2_BLOCK2_F1_C230: usize = SDA2_BASE - 0x7464;
 
-/// `SDA2_BASE - 0x7460`: third float written by [`fn_8006c020`] (`-478.0f`).
+/// `SDA2_BASE - 0x7460`: third float written by [`init_param_block_8006c020`] (`-478.0f`).
 const SDA2_BLOCK2_F2_C230: usize = SDA2_BASE - 0x7460;
 
-/// `SDA2_BASE - 0x74FC`: first float written by [`fn_800660a0`] (`9.0f`).
+/// `SDA2_BASE - 0x74FC`: first float written by [`copy_impulse_pair_800660a0`] (`9.0f`).
 const SDA2_IMPULSE_A_C230: usize = SDA2_BASE - 0x74FC;
 
-/// `SDA2_BASE - 0x74F8`: second float written by [`fn_800660a0`] (`12.0f`).
+/// `SDA2_BASE - 0x74F8`: second float written by [`copy_impulse_pair_800660a0`] (`12.0f`).
 const SDA2_IMPULSE_B_C230: usize = SDA2_BASE - 0x74F8;
 
 /// Runs a static constructor and registers the object's destructor.
@@ -2270,7 +2273,7 @@ unsafe fn w230_construct_and_register(
 ///
 /// # Confidence
 /// high - five instructions, all literal.
-pub unsafe fn fn_80044920() {
+pub unsafe fn store_scaled_radius_80044920() {
     let radius =
         platform::read_f32(SDA2_RING_SCALE_C230) * platform::read_f32(SDA2_RING_FACTOR_C230);
     platform::write_f32(SDA1_RING_RADIUS_C230, radius);
@@ -2317,7 +2320,7 @@ pub unsafe fn fn_80044920() {
 /// # Confidence
 /// high - both blocks repeat the wave-229 template and differ only in their
 /// literal addresses; every store and all three calls are reproduced.
-pub unsafe fn fn_80044c70() {
+pub unsafe fn install_two_states_80044c70() {
     // StateID_NetWait (0x80307868)
     w229_install_state(
         0x8035_4180,
@@ -2381,7 +2384,7 @@ pub unsafe fn fn_80044c70() {
 /// # Confidence
 /// high - every load, store and call is literal; only the dead stack copies
 /// are elided.
-pub unsafe fn fn_8005d750() {
+pub unsafe fn init_param_block_8005d750() {
     platform::write_u32(0x8030_9614, platform::read_u32(SDA2_BLOCK_WORD_C230));
     platform::write_f32(0x8030_9620, platform::read_f32(SDA2_BLOCK_F0_C230));
     platform::write_f32(0x8030_9624, platform::read_f32(SDA2_BLOCK_F1_C230));
@@ -2424,7 +2427,7 @@ pub unsafe fn fn_8005d750() {
 /// # Confidence
 /// high - the unrolled loop bounds and both strides are literal, and the
 /// destination interval ends exactly at `0x80354E10`.
-pub unsafe fn fn_8005df00() {
+pub unsafe fn copy_tuning_blocks_8005df00() {
     // observed: four blocks of 15 two-word iterations.
     let mut block = 0;
     while block < 4 {
@@ -2483,7 +2486,7 @@ pub unsafe fn fn_8005df00() {
 /// # Confidence
 /// high - eight call sites, four literal object addresses and four literal
 /// node addresses; the constructors return nothing that the body reads.
-pub unsafe fn fn_80061310() {
+pub unsafe fn construct_and_register_four_80061310() {
     w230_construct_and_register(0x8035_4EE0, 0x8005_B3A0, 0x8005_B3E0, 0x8035_4ED0);
     w230_construct_and_register(0x8035_4F84, 0x800C_E800, 0x800C_E820, 0x8035_4F78);
     w230_construct_and_register(0x8035_4FF0, 0x8006_90F0, 0x8006_9110, 0x8035_4FE0);
@@ -2529,7 +2532,7 @@ pub unsafe fn fn_80061310() {
 /// high - the two blocks differ only in literals and in the presence of the
 /// getter, which the instruction stream shows as an extra `bl 0x800613B0`
 /// before the second name setter.
-pub unsafe fn fn_80061b60() {
+pub unsafe fn install_two_states_80061b60() {
     // StateID_SearchID (0x80309890): no state object.
     w229_install_state(
         0x8035_5CC0,
@@ -2585,8 +2588,8 @@ pub unsafe fn fn_80061b60() {
 /// writable as required by [`w229_install_state`].
 ///
 /// # Confidence
-/// high - identical template to [`fn_80044c70`], only the literals differ.
-pub unsafe fn fn_80062980() {
+/// high - identical template to [`install_two_states_80044c70`], only the literals differ.
+pub unsafe fn install_two_states_80062980() {
     // StateID_Search (0x80309B90)
     w229_install_state(
         0x8035_5D40,
@@ -2648,7 +2651,7 @@ pub unsafe fn fn_80062980() {
 /// # Confidence
 /// high - both blocks repeat the wave-229 template, and the absence of a
 /// `+0x30` store is visible in both.
-pub unsafe fn fn_80063c40() {
+pub unsafe fn install_two_states_80063c40() {
     // StateID_SearchID (0x80309ED4)
     w229_install_state(
         0x8035_5DC0,
@@ -2701,7 +2704,7 @@ pub unsafe fn fn_80063c40() {
 ///
 /// # Confidence
 /// high - six instructions, all literal.
-pub unsafe fn fn_800660a0() {
+pub unsafe fn copy_impulse_pair_800660a0() {
     platform::write_f32(SDA1_BASE - 0x5978, platform::read_f32(SDA2_IMPULSE_A_C230));
     platform::write_f32(SDA1_BASE - 0x5974, platform::read_f32(SDA2_IMPULSE_B_C230));
 }
@@ -2747,7 +2750,7 @@ pub unsafe fn fn_80066360() {
 ///   the last word at `0x8006C08C`.
 /// - Table: slot 41 of the 181-pointer `.ctors` table at `0x802ED9E0`
 ///   (table word `0x802EDA84`).
-/// - Shape: byte-for-byte the same sequence as [`fn_8005d750`], with the
+/// - Shape: byte-for-byte the same sequence as [`init_param_block_8005d750`], with the
 ///   block, registry node and SDA destination moved.
 ///
 /// # Arguments
@@ -2765,7 +2768,7 @@ pub unsafe fn fn_80066360() {
 /// # Observed data
 /// The block already holds `{6, 0x80427920, 6, 0, 4, 0x80427928, 0, 0, 0}` in
 /// the image. The dead stack copies at `r1+8..0x10` are omitted, as in
-/// [`fn_8005d750`].
+/// [`init_param_block_8005d750`].
 ///
 /// # Safety
 /// The block at `0x8030F020` must be writable through `+0x40`, and the two SDA
@@ -2774,7 +2777,7 @@ pub unsafe fn fn_80066360() {
 /// # Confidence
 /// high - every load, store and call is literal; only the dead stack copies
 /// are elided.
-pub unsafe fn fn_8006c020() {
+pub unsafe fn init_param_block_8006c020() {
     platform::write_u32(0x8030_F02C, platform::read_u32(SDA2_BLOCK_WORD_C230));
     platform::write_f32(0x8030_F038, platform::read_f32(SDA2_BLOCK2_F0_C230));
     platform::write_f32(0x8030_F03C, platform::read_f32(SDA2_BLOCK2_F1_C230));
@@ -2890,7 +2893,7 @@ pub unsafe fn fn_8006cf20() {
 /// high - one literal store.
 const D230_SDA_58B8: usize = SDA1_BASE - 0x58B8;
 
-/// `r13 - 0x5818` - the byte guard used by [`fn_8008dc40`].
+/// `r13 - 0x5818` - the byte guard used by [`init_guarded_words_8008dc40`].
 ///
 /// # Original
 /// `lbz r0,-0x5818(r13)` / `extsb. r0,r0` / `bnelr`, then `stb r0,-0x5818(r13)`
@@ -2912,7 +2915,7 @@ const D230_SDA_5808: usize = SDA1_BASE - 0x5808;
 /// high - two zero stores.
 const D230_SDA_5790: usize = SDA1_BASE - 0x5790;
 
-/// `0x8030F520` - first row of the matrix table written by [`fn_8007ec20`].
+/// `0x8030F520` - first row of the matrix table written by [`fill_row_blocks_8007ec20`].
 ///
 /// # Original
 /// `lis r31,0x8031` / `addi r31,r31,-2784` (`0x8030F520`). The four blocks
@@ -2924,14 +2927,14 @@ const D230_SDA_5790: usize = SDA1_BASE - 0x5790;
 const D230_MATRIX_BASE: usize = 0x8030_F520;
 
 /// `0x80355F30` - first of the four 12-byte registry nodes linked by
-/// [`fn_8007ec20`].
+/// [`fill_row_blocks_8007ec20`].
 ///
 /// # Confidence
 /// high - `lis r30,0x8035` / `addi r30,r30,24368`; nodes are `+0x00`, `+0x0C`,
 /// `+0x18` and `+0x24`.
 const D230_REGISTRY_BASE: usize = 0x8035_5F30;
 
-/// `0x80355FB8` - the static `d_profile` instance built by [`fn_8008f8c0`].
+/// `0x80355FB8` - the static `d_profile` instance built by [`register_profile_8008f8c0`].
 ///
 /// # Confidence
 /// high - `lis r31,0x8035` / `addi r31,r31,24504`.
@@ -2965,13 +2968,13 @@ const FN_80160080_D230: usize = 0x8016_0080;
 /// block when `param_2 > 0`.
 const FN_80160110_D230: usize = 0x8016_0110;
 
-/// `0x802D7AA0` - base-object constructor used by the graph in [`fn_80094950`].
+/// `0x802D7AA0` - base-object constructor used by the graph in [`construct_object_table_80094950`].
 ///
 /// observed: installs `0x803507B8` at `object + 0x00`, clears `+0x24`/`+0x04`,
 /// runs the `+0x74`/`+0x7C` sub-constructors and dispatches `+0x98`.
 const FN_802D7AA0_D230: usize = 0x802D_7AA0;
 
-/// The 62 five-float rows written by [`fn_8007ec20`].
+/// The 62 five-float rows written by [`fill_row_blocks_8007ec20`].
 ///
 /// # Original
 /// Every value is loaded from `r2 - 0x7230..0x71FC` in `.sdata2`
@@ -3051,7 +3054,7 @@ const D230_ROWS: [[f32; 5]; 62] = [
 ];
 
 /// Field offsets of `0x803104D8` that receive the `0x802FD328` vector in
-/// [`fn_80087100`].
+/// [`broadcast_vec3_80087100`].
 ///
 /// # Original
 /// 60 triple stores in ascending order; the gaps `0x84..0xA4`, `0xB4..0xF8`
@@ -3069,7 +3072,7 @@ const D230_VEC3_A: [usize; 60] = [
 ];
 
 /// Field offsets of `0x803106B8` that receive the `0x802FD328` vector in
-/// [`fn_80087100`].
+/// [`broadcast_vec3_80087100`].
 ///
 /// # Original
 /// 24 triple stores: `+0x0C..+0x74`, `+0xA8..+0xB0`; the gaps are the fields
@@ -3083,7 +3086,7 @@ const D230_VEC3_B: [usize; 24] = [
 ];
 
 /// Consecutive word offsets of `0x80355F60` that receive the `0x802FD328`
-/// vector in [`fn_80087100`].
+/// vector in [`broadcast_vec3_80087100`].
 ///
 /// # Original
 /// 18 triple stores at `+0x00..+0x44`, i.e. the whole three-word stride runs
@@ -3100,7 +3103,7 @@ const D230_VEC3_C: [usize; 18] = [
 ///
 /// # Original
 /// Host-side factoring of the four repeated fill blocks in
-/// [`fn_8007ec20`]. The compiler stores the five words at `row + 8, +12, +16,
+/// [`fill_row_blocks_8007ec20`]. The compiler stores the five words at `row + 8, +12, +16,
 /// +20, +24` for every `0x20`-byte row; the order of the stores is preserved.
 ///
 /// # Arguments
@@ -3132,7 +3135,7 @@ unsafe fn d230_fill_rows(start: usize, first: usize, count: usize) {
 ///
 /// # Original
 /// Host-side factoring of the repeated `stw rX,base+off` triples in
-/// [`fn_80087100`]. The vector is the `.rodata` word triple at `0x802FD328`;
+/// [`broadcast_vec3_80087100`]. The vector is the `.rodata` word triple at `0x802FD328`;
 /// the object field offsets are listed in the three `D230_VEC3_*` tables below.
 ///
 /// # Arguments
@@ -3161,7 +3164,7 @@ unsafe fn d230_store_vec3(base: usize, offsets: &[usize], value: [u32; 3]) {
 /// Builds one of the `dEnemyCarry_c` state records.
 ///
 /// # Original
-/// Host-side factoring of the two identical blocks in [`fn_8009f070`]. It is
+/// Host-side factoring of the two identical blocks in [`install_two_carry_states_8009f070`]. It is
 /// the same template as lane C's `w229_install_state`: the state getter runs
 /// first, then `0x8015F7C0(descriptor, name)`, the nine-word copy in the
 /// reversed three-group order, the vtable, the state object at `+0x30`, and
@@ -3225,7 +3228,7 @@ unsafe fn d230_install_carry_state(
 ///
 /// # Confidence
 /// high - the measured extent is one instruction.
-pub unsafe fn fn_80076bb0() {}
+pub unsafe fn noop_80076bb0() {}
 
 /// Initialises one small-data word to `0x00010000`.
 ///
@@ -3287,7 +3290,7 @@ pub unsafe fn fn_8007e170() {
 /// high - the four fills are the same five-store row template and every
 /// offset/constant was read from the body; the four registrations follow each
 /// fill in program order.
-pub unsafe fn fn_8007ec20() {
+pub unsafe fn fill_row_blocks_8007ec20() {
     // block 0: two rows, then node +0x00
     d230_fill_rows(D230_MATRIX_BASE + 0x08, 0, 2);
     platform::call3(FN_802DC780, 0, 0x8007_F6E0, D230_REGISTRY_BASE as u32);
@@ -3331,7 +3334,7 @@ pub unsafe fn fn_8007ec20() {
 /// # Confidence
 /// high - every destination offset is listed literally in the body and the
 /// source triple is read from `0x802FD328` in `work/dol/main.elf`.
-pub unsafe fn fn_80087100() {
+pub unsafe fn broadcast_vec3_80087100() {
     let value = [
         platform::read_u32(0x802F_D328),
         platform::read_u32(0x802F_D32C),
@@ -3369,7 +3372,7 @@ pub unsafe fn fn_80087100() {
 ///
 /// # Confidence
 /// high - the guard and the two literal stores are complete.
-pub unsafe fn fn_8008dc40() {
+pub unsafe fn init_guarded_words_8008dc40() {
     if platform::read_u8(D230_SDA_5818) != 0 {
         return;
     }
@@ -3429,7 +3432,7 @@ pub unsafe fn fn_8008deb0() {
 ///
 /// # Confidence
 /// high - the measured extent is one instruction.
-pub unsafe fn fn_8008dfe0() {}
+pub unsafe fn noop_8008dfe0() {}
 
 /// Builds the static `d_profile` instance.
 ///
@@ -3458,7 +3461,7 @@ pub unsafe fn fn_8008dfe0() {}
 ///
 /// # Confidence
 /// high - the two call argument sets and the node displacement are literal.
-pub unsafe fn fn_8008f8c0() {
+pub unsafe fn register_profile_8008f8c0() {
     platform::call3(
         FN_80160080_D230,
         D230_PROFILE as u32,
@@ -3531,14 +3534,14 @@ pub unsafe fn fn_80092be0() {
 /// # Confidence
 /// high - the offsets, vtables, destructors and counts are literal in the
 /// body; the eleven derived objects repeat one template exactly.
-pub unsafe fn fn_80094950() {
+pub unsafe fn construct_object_table_80094950() {
     // Three leaf objects, each `0x120` bytes: constructor, vtable, registration.
     let leaf = [0x0Cusize, 0x12C, 0x24C];
     let mut index = 0usize;
     while index < leaf.len() {
         let object = 0x8035_60D0 + leaf[index];
         platform::call1(FN_802D7AA0_D230, object as u32);
-        platform::write_u32(object, 0x8032_97F8);
+        Obj80094950::at(object).set_unk_0(0x8032_97F8);
         platform::call3(FN_802DC780, object as u32, 0x8009_4DE0, (object - 0x0C) as u32);
         index += 1;
     }
@@ -3554,14 +3557,14 @@ pub unsafe fn fn_80094950() {
     while index < derived.len() {
         let object = 0x8035_60D0 + derived[index];
         platform::call1(FN_802D7AA0_D230, object as u32);
-        platform::write_u32(object + 0x114, 0);
-        platform::write_u32(object + 0x118, 0);
-        platform::write_u8(object + 0x11C, 0);
-        platform::write_u8(object + 0x11D, 0);
-        platform::write_u32(object + 0x120, 0);
-        platform::write_u32(object + 0x124, 0);
-        platform::write_u32(object, 0x8032_989C);
-        let vtable = platform::read_u32(object) as usize;
+        Obj80094950::at(object).set_unk_114(0);
+        Obj80094950::at(object).set_unk_118(0);
+        Obj80094950::at(object).set_unk_11c(0);
+        Obj80094950::at(object).set_unk_11d(0);
+        Obj80094950::at(object).set_unk_120(0);
+        Obj80094950::at(object).set_unk_124(0);
+        Obj80094950::at(object).set_unk_0(0x8032_989C);
+        let vtable = Obj80094950::at(object).unk_0() as usize;
         let method = platform::read_u32(vtable + 0x98) as usize;
         platform::call1(method, object as u32);
         platform::call3(
@@ -3607,9 +3610,10 @@ pub unsafe fn fn_80094950() {
 
     // Final object: vtable, two zero words, registration.
     let last = 0x8035_60D0 + 0x152C;
-    platform::write_u32(last, 0x8031_0A78);
-    platform::write_u32(last + 0x24, 0);
-    platform::write_u32(last + 0x28, 0);
+    let last_view = Obj80094950Last::at(last);
+    last_view.set_unk_0(0x8031_0A78);
+    last_view.set_unk_24(0);
+    last_view.set_unk_28(0);
     platform::call3(FN_802DC780, last as u32, 0x8008_8FD0, (last - 0x0C) as u32);
 }
 
@@ -3644,7 +3648,7 @@ pub unsafe fn fn_80094950() {
 /// # Confidence
 /// high - the two blocks repeat the lane C template exactly; the names read
 /// `"dEnemyCarry_c::StateID_Carry"` and `"...::StateID_Throw"` from the image.
-pub unsafe fn fn_8009f070() {
+pub unsafe fn install_two_carry_states_8009f070() {
     d230_install_carry_state(
         0x8035_7B28,
         0x8035_7B34,
@@ -3671,19 +3675,19 @@ pub unsafe fn fn_8009f070() {
 //
 // | slot | table word   | target       | extent | Rust body |
 // |-----:|--------------|--------------|-------:|-----------|
-// | 57 | `0x802EDAC4` | `0x800A1E20` | 1,704 B | [`fn_800a1e20`] |
-// | 58 | `0x802EDAC8` | `0x800A6A00` | 1,704 B | [`fn_800a6a00`] |
-// | 59 | `0x802EDACC` | `0x800A82C0` | 1,092 B | [`fn_800a82c0`] |
-// | 60 | `0x802EDAD0` | `0x800AED40` | 5,784 B | [`fn_800aed40`] |
-// | 61 | `0x802EDAD4` | `0x800B1490` |    72 B | [`fn_800b1490`] |
+// | 57 | `0x802EDAC4` | `0x800A1E20` | 1,704 B | [`build_eight_states_800a1e20`] |
+// | 58 | `0x802EDAC8` | `0x800A6A00` | 1,704 B | [`build_eight_states_800a6a00`] |
+// | 59 | `0x802EDACC` | `0x800A82C0` | 1,092 B | [`build_five_states_800a82c0`] |
+// | 60 | `0x802EDAD0` | `0x800AED40` | 5,784 B | [`build_28_states_800aed40`] |
+// | 61 | `0x802EDAD4` | `0x800B1490` |    72 B | [`construct_font_manager_800b1490`] |
 // | 62 | `0x802EDAD8` | `0x800B28F0` |   824 B | [`crate::game::stage::sinit_d_fukidashi_info_cpp`] (already translated) |
-// | 63 | `0x802EDADC` | `0x800B5840` |   120 B | [`fn_800b5840`] |
-// | 64 | `0x802EDAE0` | `0x800B80C0` |    24 B | [`fn_800b80c0`] |
-// | 65 | `0x802EDAE4` | `0x800B8340` |   256 B | [`fn_800b8340`] |
-// | 66 | `0x802EDAE8` | `0x800B8FA0` |   168 B | [`fn_800b8fa0`] |
+// | 63 | `0x802EDADC` | `0x800B5840` |   120 B | [`init_param_block_800b5840`] |
+// | 64 | `0x802EDAE0` | `0x800B80C0` |    24 B | [`write_pair_u16_800b80c0`] |
+// | 65 | `0x802EDAE4` | `0x800B8340` |   256 B | [`copy_float_table_800b8340`] |
+// | 66 | `0x802EDAE8` | `0x800B8FA0` |   168 B | [`copy_float_table_800b8fa0`] |
 // | 67 | `0x802EDAEC` | `0x800BA5E0` | 1,236 B | [`crate::game::stage::sinit_d_iggy_wan_kusari_cpp`] (already translated) |
 // | 68 | `0x802EDAF0` | `0x800BBC90` |   124 B | [`crate::game::stage::fn_800bbc90`] (already translated) |
-// | 69 | `0x802EDAF4` | `0x800BFE50` |    28 B | [`fn_800bfe50`] |
+// | 69 | `0x802EDAF4` | `0x800BFE50` |    28 B | [`broadcast_float_800bfe50`] |
 // | 70 | `0x802EDAF8` | `0x800C75B0` | 4,772 B | [`crate::game::stage::sinit_d_line_mng_cpp`] (already translated) |
 //
 // Slots 62, 67, 68 and 70 already had translated bodies in `src/game/stage.rs`
@@ -3750,7 +3754,7 @@ unsafe fn w231b_build_state(
 /// # Confidence
 /// high - the eight blocks repeat one template exactly and the name strings sit
 /// at the literal pointers below.
-pub unsafe fn fn_800a1e20() {
+pub unsafe fn build_eight_states_800a1e20() {
     const NAMES: [usize; 8] = [
         0x8031_35C8,
         0x8031_35E0,
@@ -3780,7 +3784,7 @@ pub unsafe fn fn_800a1e20() {
 /// # Original (untabled)
 /// - Ghidra: none - `functions.tsv` has no row for `0x800A6A00`.
 /// - Extent: `0x800A6A00..0x800A70A8` (1,704 bytes); `stwu r1,-0x150(r1)`
-///   with the same `0x802DCD6C` save sequence as [`fn_800a1e20`].
+///   with the same `0x802DCD6C` save sequence as [`build_eight_states_800a1e20`].
 /// - Table: slot 58 of the `.ctors` table at `0x802ED9E0`
 ///   (table word `0x802EDAC8`).
 /// - observed: eight repetitions of the template with destination base
@@ -3803,7 +3807,7 @@ pub unsafe fn fn_800a1e20() {
 ///
 /// # Confidence
 /// high - the template and the eight name pointers are literal.
-pub unsafe fn fn_800a6a00() {
+pub unsafe fn build_eight_states_800a6a00() {
     const NAMES: [usize; 8] = [
         0x8031_3D50,
         0x8031_3D74,
@@ -3857,7 +3861,7 @@ pub unsafe fn fn_800a6a00() {
 /// # Confidence
 /// high - five identical blocks, literal name pointers and the shared
 /// `dEn_c` vtable.
-pub unsafe fn fn_800a82c0() {
+pub unsafe fn build_five_states_800a82c0() {
     const NAMES: [usize; 5] = [
         0x8031_3F84,
         0x8031_3F98,
@@ -3911,7 +3915,7 @@ pub unsafe fn fn_800a82c0() {
 /// # Confidence
 /// high - all twenty-eight blocks are the same template; the three different
 /// tag words come from the literal `lis`/`addi` pairs of their getters.
-pub unsafe fn fn_800aed40() {
+pub unsafe fn build_28_states_800aed40() {
     const NAMES: [usize; 28] = [
         0x8031_4AE0,
         0x8031_4B04,
@@ -4016,7 +4020,7 @@ pub unsafe fn fn_800aed40() {
 /// # Confidence
 /// high - one constructor call and one registry call, both with literal
 /// operands.
-pub unsafe fn fn_800b1490() {
+pub unsafe fn construct_font_manager_800b1490() {
     platform::in_frame(0x800B_11D0, || crate::game::stage::d_font_mng_construct(0x8035_8848));
     platform::call3(FN_802DC780, 0x8035_8848, 0x800B_1250, 0x8035_8838);
 }
@@ -4051,7 +4055,7 @@ pub unsafe fn fn_800b1490() {
 /// # Confidence
 /// high - every stored constant is a literal `lwz`/`lfs` from `r2` with the
 /// resolved values above.
-pub unsafe fn fn_800b5840() {
+pub unsafe fn init_param_block_800b5840() {
     platform::write_u32(0x8031_55E4, platform::read_u32(SDA2_BASE - 0x6114));
     platform::write_f32(0x8031_55F0, platform::read_f32(SDA2_BASE - 0x6AE0));
     platform::write_f32(0x8031_55F4, platform::read_f32(SDA2_BASE - 0x6ADC));
@@ -4087,7 +4091,7 @@ pub unsafe fn fn_800b5840() {
 ///
 /// # Confidence
 /// high - the body is a literal halfword pair.
-pub unsafe fn fn_800b80c0() {
+pub unsafe fn write_pair_u16_800b80c0() {
     platform::write_u16(SDA1_BASE - 0x5720, 0x2AAB);
     platform::write_u16(SDA1_BASE - 0x571E, 0xD555);
 }
@@ -4119,7 +4123,7 @@ pub unsafe fn fn_800b80c0() {
 ///
 /// # Confidence
 /// high - the constant loads and the 48 stores are fully linear.
-pub unsafe fn fn_800b8340() {
+pub unsafe fn copy_float_table_800b8340() {
     let one = platform::read_f32(SDA2_BASE - 0x6A54);
     let half = platform::read_f32(SDA2_BASE - 0x6A50);
     let one_four = platform::read_f32(SDA2_BASE - 0x6A4C);
@@ -4173,7 +4177,7 @@ pub unsafe fn fn_800b8340() {
 ///
 /// # Confidence
 /// high - the constant loads and the 26 stores are fully linear.
-pub unsafe fn fn_800b8fa0() {
+pub unsafe fn copy_float_table_800b8fa0() {
     let twenty = platform::read_f32(SDA2_BASE - 0x6A10);
     let sixty_four = platform::read_f32(SDA2_BASE - 0x6A04);
     let twenty_four = platform::read_f32(SDA2_BASE - 0x6A0C);
@@ -4217,7 +4221,7 @@ pub unsafe fn fn_800b8fa0() {
 ///
 /// # Confidence
 /// high - three identical stores of one literal.
-pub unsafe fn fn_800bfe50() {
+pub unsafe fn broadcast_float_800bfe50() {
     let value = platform::read_f32(SDA2_BASE - 0x68D0);
     platform::write_f32(0x8035_8DF0, value);
     platform::write_f32(0x8035_8DF4, value);
@@ -4239,19 +4243,19 @@ pub unsafe fn fn_800bfe50() {
 // stops at that branch. None of the ten addresses has a `functions.tsv` row.
 // ---------------------------------------------------------------------------
 
-/// `0x80359C50`: twelve-float table filled by [`fn_800cd150`].
+/// `0x80359C50`: twelve-float table filled by [`fill_float_table_800cd150`].
 const TABLE_80359C50_C231: usize = 0x8035_9C50;
-/// `r2 - 0x6704` (`0.0f`), first fill value of [`fn_800cd150`].
+/// `r2 - 0x6704` (`0.0f`), first fill value of [`fill_float_table_800cd150`].
 const F32_SDA2_6704_C231: usize = SDA2_BASE - 0x6704;
-/// `r2 - 0x6700` (`1.0f`), second fill value of [`fn_800cd150`].
+/// `r2 - 0x6700` (`1.0f`), second fill value of [`fill_float_table_800cd150`].
 const F32_SDA2_6700_C231: usize = SDA2_BASE - 0x6700;
-/// `r13 - 0x56DC` (`0x80429FA4`): one-shot guard of [`fn_800cd6c0`].
+/// `r13 - 0x56DC` (`0x80429FA4`): one-shot guard of [`init_guarded_word_800cd6c0`].
 const GUARD_56DC_C231: usize = SDA1_BASE - 0x56DC;
-/// `0x803178B4`: word written by [`fn_800cd6c0`].
+/// `0x803178B4`: word written by [`init_guarded_word_800cd6c0`].
 const WORD_803178B4_C231: usize = 0x8031_78B4;
-/// `0x803178F0`: timing record initialised by [`fn_800cd9e0`].
+/// `0x803178F0`: timing record initialised by [`init_param_block_800cd9e0`].
 const RECORD_803178F0_C231: usize = 0x8031_78F0;
-/// `r2 - 0x6114`: word (`23`) copied to the record by [`fn_800cd9e0`].
+/// `r2 - 0x6114`: word (`23`) copied to the record by [`init_param_block_800cd9e0`].
 const WORD_SDA2_6114_C231: usize = SDA2_BASE - 0x6114;
 /// `r2 - 0x66E0`: first timing float (`2160.0f`).
 const F32_SDA2_66E0_C231: usize = SDA2_BASE - 0x66E0;
@@ -4259,56 +4263,56 @@ const F32_SDA2_66E0_C231: usize = SDA2_BASE - 0x66E0;
 const F32_SDA2_66DC_C231: usize = SDA2_BASE - 0x66DC;
 /// `r2 - 0x66D8`: third timing float (`-478.0f`).
 const F32_SDA2_66D8_C231: usize = SDA2_BASE - 0x66D8;
-/// `0x800CDA50`: tag/destructor registered by [`fn_800cd9e0`].
+/// `0x800CDA50`: tag/destructor registered by [`init_param_block_800cd9e0`].
 const FN_800CDA50_C231: usize = 0x800C_DA50;
-/// `0x80359C80`: registration node of [`fn_800cd9e0`].
+/// `0x80359C80`: registration node of [`init_param_block_800cd9e0`].
 const NODE_80359C80_C231: usize = 0x8035_9C80;
-/// `r13 - 0x56D8` (`0x80429FA8`): SDA word written by [`fn_800cd9e0`].
+/// `r13 - 0x56D8` (`0x80429FA8`): SDA word written by [`init_param_block_800cd9e0`].
 const SDA_56D8_C231: usize = SDA1_BASE - 0x56D8;
-/// `r2 - 0x60FC`: word (`26`) copied to SDA1 by [`fn_800cd9e0`].
+/// `r2 - 0x60FC`: word (`26`) copied to SDA1 by [`init_param_block_800cd9e0`].
 const WORD_SDA2_60FC_C231: usize = SDA2_BASE - 0x60FC;
-/// `0x800CDA70`: constructor of the object built by [`fn_800cde70`].
+/// `0x800CDA70`: constructor of the object built by [`construct_and_register_object_800cde70`].
 const FN_800CDA70_C231: usize = 0x800C_DA70;
-/// `0x80359C9C`: object constructed by [`fn_800cde70`].
+/// `0x80359C9C`: object constructed by [`construct_and_register_object_800cde70`].
 const OBJECT_80359C9C_C231: usize = 0x8035_9C9C;
-/// `0x800CDAB0`: destructor registered by [`fn_800cde70`].
+/// `0x800CDAB0`: destructor registered by [`construct_and_register_object_800cde70`].
 const FN_800CDAB0_C231: usize = 0x800C_DAB0;
-/// `0x80359C90`: registration node of [`fn_800cde70`].
+/// `0x80359C90`: registration node of [`construct_and_register_object_800cde70`].
 const NODE_80359C90_C231: usize = 0x8035_9C90;
 /// `r13 - 0x56B0` (`0x80429FD0`): two-word object cleared by
 /// [`fn_800d05f0`].
 const SDA_56B0_C231: usize = SDA1_BASE - 0x56B0;
-/// `0x80370D10`: four-element array constructed by [`fn_800d08b0`].
+/// `0x80370D10`: four-element array constructed by [`register_object_array_800d08b0`].
 const ARRAY_80370D10_C231: usize = 0x8037_0D10;
-/// `0x800D0910`: element constructor used by [`fn_800d08b0`].
+/// `0x800D0910`: element constructor used by [`register_object_array_800d08b0`].
 const FN_800D0910_C231: usize = 0x800D_0910;
-/// `0x800D0940`: element destructor used by [`fn_800d08b0`].
+/// `0x800D0940`: element destructor used by [`register_object_array_800d08b0`].
 const FN_800D0940_C231: usize = 0x800D_0940;
-/// `0x800D0980`: tag/destructor registered by [`fn_800d08b0`].
+/// `0x800D0980`: tag/destructor registered by [`register_object_array_800d08b0`].
 const FN_800D0980_C231: usize = 0x800D_0980;
-/// `0x80370D00`: registration node of [`fn_800d08b0`].
+/// `0x80370D00`: registration node of [`register_object_array_800d08b0`].
 const NODE_80370D00_C231: usize = 0x8037_0D00;
-/// `0x8005DB00`: constructor of the object built by [`fn_800d7050`].
+/// `0x8005DB00`: constructor of the object built by [`construct_and_register_object_800d7050`].
 const FN_8005DB00_C231: usize = 0x8005_DB00;
-/// `0x80370DA0`: object constructed by [`fn_800d7050`].
+/// `0x80370DA0`: object constructed by [`construct_and_register_object_800d7050`].
 const OBJECT_80370DA0_C231: usize = 0x8037_0DA0;
-/// `0x8005DBE0`: destructor registered by [`fn_800d7050`].
+/// `0x8005DBE0`: destructor registered by [`construct_and_register_object_800d7050`].
 const FN_8005DBE0_C231: usize = 0x8005_DBE0;
-/// `0x80370D90`: registration node of [`fn_800d7050`].
+/// `0x80370D90`: registration node of [`construct_and_register_object_800d7050`].
 const NODE_80370D90_C231: usize = 0x8037_0D90;
-/// `0x803504E0`: halfword table read by [`fn_800e2a50`].
+/// `0x803504E0`: halfword table read by [`convert_u16_to_floats_800e2a50`].
 const TABLE_803504E0_C231: usize = 0x8035_04E0;
 /// `r13 - 0x5628` (`0x8042A058`): first float written by
-/// [`fn_800e2a50`].
+/// [`convert_u16_to_floats_800e2a50`].
 const SDA_5628_C231: usize = SDA1_BASE - 0x5628;
 /// `r13 - 0x6F38` (`0x80428748`): pair whose `+4` word is written by
 /// [`fn_800e37e0`].
 const SDA_6F38_C231: usize = SDA1_BASE - 0x6F38;
 /// `r13 - 0x6A78` (`0x80428C08`): source word of [`fn_800e37e0`].
 const SDA_6A78_C231: usize = SDA1_BASE - 0x6A78;
-/// `0x80371AA0`: four-word record initialised by [`fn_800e5330`].
+/// `0x80371AA0`: four-word record initialised by [`init_record_800e5330`].
 const RECORD_80371AA0_C231: usize = 0x8037_1AA0;
-/// `0x8015F600`: tail callee of [`fn_800e5330`].
+/// `0x8015F600`: tail callee of [`init_record_800e5330`].
 const FN_8015F600_C231: usize = 0x8015_F600;
 /// `r13 - 0x55E0` (`0x8042A0A0`): pair written by the tail callee.
 const SDA_55E0_C231: usize = SDA1_BASE - 0x55E0;
@@ -4342,7 +4346,7 @@ const WORD_8031B080_C231: usize = 0x8031_B080;
 /// # Confidence
 /// high - every offset and both float constants are read literally from the
 /// body and from `work/dol/main.elf`.
-pub unsafe fn fn_800cd150() {
+pub unsafe fn fill_float_table_800cd150() {
     let zero = platform::read_f32(F32_SDA2_6704_C231);
     let one = platform::read_f32(F32_SDA2_6700_C231);
     let values = [
@@ -4383,7 +4387,7 @@ pub unsafe fn fn_800cd150() {
 /// # Confidence
 /// high - the guard, the four-byte assembly of the constant and the single
 /// store are complete.
-pub unsafe fn fn_800cd6c0() {
+pub unsafe fn init_guarded_word_800cd6c0() {
     if platform::read_u8(GUARD_56DC_C231) != 0 {
         return;
     }
@@ -4421,7 +4425,7 @@ pub unsafe fn fn_800cd6c0() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal; the constants
 /// were read from `work/dol/main.elf`.
-pub unsafe fn fn_800cd9e0() {
+pub unsafe fn init_param_block_800cd9e0() {
     platform::write_u32(
         RECORD_803178F0_C231 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_C231),
@@ -4473,7 +4477,7 @@ pub unsafe fn fn_800cd9e0() {
 ///
 /// # Confidence
 /// high - both calls and the `-0x0C` node displacement are literal.
-pub unsafe fn fn_800cde70() {
+pub unsafe fn construct_and_register_object_800cde70() {
     let _ = platform::call1(FN_800CDA70_C231, OBJECT_80359C9C_C231 as u32);
     platform::call3(
         FN_802DC780,
@@ -4539,7 +4543,7 @@ pub unsafe fn fn_800d05f0() {
 /// # Confidence
 /// high - the five constructor arguments and the registration triple are
 /// literal.
-pub unsafe fn fn_800d08b0() {
+pub unsafe fn register_object_array_800d08b0() {
     platform::call5(
         FN_802DC9A0,
         ARRAY_80370D10_C231 as u32,
@@ -4581,7 +4585,7 @@ pub unsafe fn fn_800d08b0() {
 ///
 /// # Confidence
 /// high - both calls and the `-0x10` node displacement are literal.
-pub unsafe fn fn_800d7050() {
+pub unsafe fn construct_and_register_object_800d7050() {
     let _ = platform::call1(FN_8005DB00_C231, OBJECT_80370DA0_C231 as u32);
     platform::call3(
         FN_802DC780,
@@ -4621,7 +4625,7 @@ pub unsafe fn fn_800d7050() {
 /// # Confidence
 /// high - the conversion is the standard unsigned-integer widening and every
 /// halfword was read from `work/dol/main.elf`.
-pub unsafe fn fn_800e2a50() {
+pub unsafe fn convert_u16_to_floats_800e2a50() {
     let source = TABLE_803504E0_C231;
     platform::write_f32(SDA_5628_C231, platform::read_u16(source + 0x0C) as f32);
     platform::write_f32(SDA_5628_C231 + 4, platform::read_u16(source + 0x0E) as f32);
@@ -4690,7 +4694,7 @@ pub unsafe fn fn_800e37e0() {
 ///
 /// # Confidence
 /// high - all four stores and all three tail-call operands are literal.
-pub unsafe fn fn_800e5330() {
+pub unsafe fn init_record_800e5330() {
     platform::write_u32(RECORD_80371AA0_C231, 0x8031_B0CC);
     platform::write_u32(RECORD_80371AA0_C231 + 0x34, 0x0008_7400);
     platform::write_u32(RECORD_80371AA0_C231 + 0x38, 0x0008_0000);
@@ -4718,7 +4722,7 @@ pub unsafe fn fn_800e5330() {
 // `work/dol/main.elf`; none of the ten addresses has a `functions.tsv` row.
 // Slots 85 and 98 are one-shot SDA/record initialisers. Slots 88, 90 and 92-97
 // are eight instances of one state-descriptor installer that mirrors the
-// lane-C `fn_800cd9e0` shape: fill a 0x24-byte descriptor record (`+0x0C`
+// lane-C `init_param_block_800cd9e0` shape: fill a 0x24-byte descriptor record (`+0x0C`
 // word, three floats at `+0x18..+0x20`), push a registration node with
 // `0x802DC780(node = r5, callback = r4, id = r3)` and publish one SDA word.
 // The three `stfs` into the caller's frame before the call are dead stores and
@@ -4728,10 +4732,10 @@ pub unsafe fn fn_800e5330() {
 /// `r13 - 0x55A8` (`0x8042A0D8`): two-word SDA1 pair cleared by
 /// [`fn_800e77a0`].
 const SDA_55A8_E232: usize = SDA1_BASE - 0x55A8;
-/// `0x8031C7F8`: descriptor record patched by [`fn_800fffc0`].
+/// `0x8031C7F8`: descriptor record patched by [`copy_half_word_800fffc0`].
 const RECORD_8031C7F8_E232: usize = 0x8031_C7F8;
 /// `r2 - 0x5FE8` (`0x8042D098`): halfword (`1`) copied into the record by
-/// [`fn_800fffc0`].
+/// [`copy_half_word_800fffc0`].
 const HALF_SDA2_5FE8_E232: usize = SDA2_BASE - 0x5FE8;
 /// `r2 - 0x6114`: word (`23`) stored at descriptor-record `+0x0C` by the
 /// installers that read it instead of materialising the immediate.
@@ -4739,124 +4743,124 @@ const WORD_SDA2_6114_E232: usize = SDA2_BASE - 0x6114;
 /// `r2 - 0x60FC`: word (`38`) published to SDA1 by every installer.
 const WORD_SDA2_60FC_E232: usize = SDA2_BASE - 0x60FC;
 
-/// `0x8031BBC8`: 0x24-byte descriptor record installed by [`fn_800f2300`].
+/// `0x8031BBC8`: 0x24-byte descriptor record installed by [`init_param_block_800f2300`].
 const RECORD_8031BBC8_E232: usize = 0x8031_BBC8;
-/// `r2 - 0x6170` (`2160.0f`), first timing value of [`fn_800f2300`].
+/// `r2 - 0x6170` (`2160.0f`), first timing value of [`init_param_block_800f2300`].
 const F32_SDA2_6170_E232: usize = SDA2_BASE - 0x6170;
-/// `r2 - 0x616C` (`-30.0f`), second timing value of [`fn_800f2300`].
+/// `r2 - 0x616C` (`-30.0f`), second timing value of [`init_param_block_800f2300`].
 const F32_SDA2_616C_E232: usize = SDA2_BASE - 0x616C;
-/// `r2 - 0x6168` (`-478.0f`), third timing value of [`fn_800f2300`].
+/// `r2 - 0x6168` (`-478.0f`), third timing value of [`init_param_block_800f2300`].
 const F32_SDA2_6168_E232: usize = SDA2_BASE - 0x6168;
-/// `0x800F2370`: shutdown callback installed by [`fn_800f2300`].
+/// `0x800F2370`: shutdown callback installed by [`init_param_block_800f2300`].
 const FN_800F2370_E232: usize = 0x800F_2370;
-/// `0x80373C90`: registration node of [`fn_800f2300`].
+/// `0x80373C90`: registration node of [`init_param_block_800f2300`].
 const NODE_80373C90_E232: usize = 0x8037_3C90;
-/// `r13 - 0x5568` (`0x8042A118`): SDA word written by [`fn_800f2300`].
+/// `r13 - 0x5568` (`0x8042A118`): SDA word written by [`init_param_block_800f2300`].
 const SDA_5568_E232: usize = SDA1_BASE - 0x5568;
 
-/// `0x8031BC38`: 0x24-byte descriptor record installed by [`fn_800f2a60`].
+/// `0x8031BC38`: 0x24-byte descriptor record installed by [`init_param_block_800f2a60`].
 const RECORD_8031BC38_E232: usize = 0x8031_BC38;
-/// `r2 - 0x6148` (`2160.0f`), first timing value of [`fn_800f2a60`].
+/// `r2 - 0x6148` (`2160.0f`), first timing value of [`init_param_block_800f2a60`].
 const F32_SDA2_6148_E232: usize = SDA2_BASE - 0x6148;
-/// `r2 - 0x6144` (`-30.0f`), second timing value of [`fn_800f2a60`].
+/// `r2 - 0x6144` (`-30.0f`), second timing value of [`init_param_block_800f2a60`].
 const F32_SDA2_6144_E232: usize = SDA2_BASE - 0x6144;
-/// `r2 - 0x6140` (`-478.0f`), third timing value of [`fn_800f2a60`].
+/// `r2 - 0x6140` (`-478.0f`), third timing value of [`init_param_block_800f2a60`].
 const F32_SDA2_6140_E232: usize = SDA2_BASE - 0x6140;
-/// `0x800F2AD0`: shutdown callback installed by [`fn_800f2a60`].
+/// `0x800F2AD0`: shutdown callback installed by [`init_param_block_800f2a60`].
 const FN_800F2AD0_E232: usize = 0x800F_2AD0;
-/// `0x80373CB0`: registration node of [`fn_800f2a60`].
+/// `0x80373CB0`: registration node of [`init_param_block_800f2a60`].
 const NODE_80373CB0_E232: usize = 0x8037_3CB0;
-/// `r13 - 0x5558` (`0x8042A128`): SDA word written by [`fn_800f2a60`].
+/// `r13 - 0x5558` (`0x8042A128`): SDA word written by [`init_param_block_800f2a60`].
 const SDA_5558_E232: usize = SDA1_BASE - 0x5558;
 
-/// `0x8031BCE8`: 0x24-byte descriptor record installed by [`fn_800f5f40`].
+/// `0x8031BCE8`: 0x24-byte descriptor record installed by [`init_param_block_800f5f40`].
 const RECORD_8031BCE8_E232: usize = 0x8031_BCE8;
-/// `r2 - 0x60F4` (`2160.0f`), first timing value of [`fn_800f5f40`].
+/// `r2 - 0x60F4` (`2160.0f`), first timing value of [`init_param_block_800f5f40`].
 const F32_SDA2_60F4_E232: usize = SDA2_BASE - 0x60F4;
-/// `r2 - 0x60F0` (`-30.0f`), second timing value of [`fn_800f5f40`].
+/// `r2 - 0x60F0` (`-30.0f`), second timing value of [`init_param_block_800f5f40`].
 const F32_SDA2_60F0_E232: usize = SDA2_BASE - 0x60F0;
-/// `r2 - 0x60EC` (`-478.0f`), third timing value of [`fn_800f5f40`].
+/// `r2 - 0x60EC` (`-478.0f`), third timing value of [`init_param_block_800f5f40`].
 const F32_SDA2_60EC_E232: usize = SDA2_BASE - 0x60EC;
-/// `0x800F5FB0`: shutdown callback installed by [`fn_800f5f40`].
+/// `0x800F5FB0`: shutdown callback installed by [`init_param_block_800f5f40`].
 const FN_800F5FB0_E232: usize = 0x800F_5FB0;
-/// `0x80373CD0`: registration node of [`fn_800f5f40`].
+/// `0x80373CD0`: registration node of [`init_param_block_800f5f40`].
 const NODE_80373CD0_E232: usize = 0x8037_3CD0;
-/// `r13 - 0x5548` (`0x8042A138`): SDA word written by [`fn_800f5f40`].
+/// `r13 - 0x5548` (`0x8042A138`): SDA word written by [`init_param_block_800f5f40`].
 const SDA_5548_E232: usize = SDA1_BASE - 0x5548;
 
-/// `0x8031BE30`: 0x24-byte descriptor record installed by [`fn_800f6eb0`].
+/// `0x8031BE30`: 0x24-byte descriptor record installed by [`init_param_block_800f6eb0`].
 const RECORD_8031BE30_E232: usize = 0x8031_BE30;
-/// `r2 - 0x60BC` (`2160.0f`), first timing value of [`fn_800f6eb0`].
+/// `r2 - 0x60BC` (`2160.0f`), first timing value of [`init_param_block_800f6eb0`].
 const F32_SDA2_60BC_E232: usize = SDA2_BASE - 0x60BC;
-/// `r2 - 0x60B8` (`-30.0f`), second timing value of [`fn_800f6eb0`].
+/// `r2 - 0x60B8` (`-30.0f`), second timing value of [`init_param_block_800f6eb0`].
 const F32_SDA2_60B8_E232: usize = SDA2_BASE - 0x60B8;
-/// `r2 - 0x60B4` (`-478.0f`), third timing value of [`fn_800f6eb0`].
+/// `r2 - 0x60B4` (`-478.0f`), third timing value of [`init_param_block_800f6eb0`].
 const F32_SDA2_60B4_E232: usize = SDA2_BASE - 0x60B4;
-/// `0x800F6F20`: shutdown callback installed by [`fn_800f6eb0`].
+/// `0x800F6F20`: shutdown callback installed by [`init_param_block_800f6eb0`].
 const FN_800F6F20_E232: usize = 0x800F_6F20;
-/// `0x80373CE0`: registration node of [`fn_800f6eb0`].
+/// `0x80373CE0`: registration node of [`init_param_block_800f6eb0`].
 const NODE_80373CE0_E232: usize = 0x8037_3CE0;
-/// `r13 - 0x5530` (`0x8042A150`): SDA word written by [`fn_800f6eb0`].
+/// `r13 - 0x5530` (`0x8042A150`): SDA word written by [`init_param_block_800f6eb0`].
 const SDA_5530_E232: usize = SDA1_BASE - 0x5530;
 
-/// `0x8031BED8`: 0x24-byte descriptor record installed by [`fn_800f91e0`].
+/// `0x8031BED8`: 0x24-byte descriptor record installed by [`init_param_block_800f91e0`].
 const RECORD_8031BED8_E232: usize = 0x8031_BED8;
-/// `r2 - 0x6098` (`2160.0f`), first timing value of [`fn_800f91e0`].
+/// `r2 - 0x6098` (`2160.0f`), first timing value of [`init_param_block_800f91e0`].
 const F32_SDA2_6098_E232: usize = SDA2_BASE - 0x6098;
-/// `r2 - 0x6094` (`-30.0f`), second timing value of [`fn_800f91e0`].
+/// `r2 - 0x6094` (`-30.0f`), second timing value of [`init_param_block_800f91e0`].
 const F32_SDA2_6094_E232: usize = SDA2_BASE - 0x6094;
-/// `r2 - 0x6090` (`-478.0f`), third timing value of [`fn_800f91e0`].
+/// `r2 - 0x6090` (`-478.0f`), third timing value of [`init_param_block_800f91e0`].
 const F32_SDA2_6090_E232: usize = SDA2_BASE - 0x6090;
-/// `0x800F9250`: shutdown callback installed by [`fn_800f91e0`].
+/// `0x800F9250`: shutdown callback installed by [`init_param_block_800f91e0`].
 const FN_800F9250_E232: usize = 0x800F_9250;
-/// `0x80373CF0`: registration node of [`fn_800f91e0`].
+/// `0x80373CF0`: registration node of [`init_param_block_800f91e0`].
 const NODE_80373CF0_E232: usize = 0x8037_3CF0;
-/// `r13 - 0x5528` (`0x8042A158`): SDA word written by [`fn_800f91e0`].
+/// `r13 - 0x5528` (`0x8042A158`): SDA word written by [`init_param_block_800f91e0`].
 const SDA_5528_E232: usize = SDA1_BASE - 0x5528;
 
-/// `0x8031C09C`: 0x24-byte descriptor record installed by [`fn_800fd500`].
+/// `0x8031C09C`: 0x24-byte descriptor record installed by [`init_param_block_800fd500`].
 const RECORD_8031C09C_E232: usize = 0x8031_C09C;
-/// `r2 - 0x6054` (`2160.0f`), first timing value of [`fn_800fd500`].
+/// `r2 - 0x6054` (`2160.0f`), first timing value of [`init_param_block_800fd500`].
 const F32_SDA2_6054_E232: usize = SDA2_BASE - 0x6054;
-/// `r2 - 0x6050` (`-30.0f`), second timing value of [`fn_800fd500`].
+/// `r2 - 0x6050` (`-30.0f`), second timing value of [`init_param_block_800fd500`].
 const F32_SDA2_6050_E232: usize = SDA2_BASE - 0x6050;
-/// `r2 - 0x604C` (`-478.0f`), third timing value of [`fn_800fd500`].
+/// `r2 - 0x604C` (`-478.0f`), third timing value of [`init_param_block_800fd500`].
 const F32_SDA2_604C_E232: usize = SDA2_BASE - 0x604C;
-/// `0x800FD570`: shutdown callback installed by [`fn_800fd500`].
+/// `0x800FD570`: shutdown callback installed by [`init_param_block_800fd500`].
 const FN_800FD570_E232: usize = 0x800F_D570;
-/// `0x80373D00`: registration node of [`fn_800fd500`].
+/// `0x80373D00`: registration node of [`init_param_block_800fd500`].
 const NODE_80373D00_E232: usize = 0x8037_3D00;
-/// `r13 - 0x5520` (`0x8042A160`): SDA word written by [`fn_800fd500`].
+/// `r13 - 0x5520` (`0x8042A160`): SDA word written by [`init_param_block_800fd500`].
 const SDA_5520_E232: usize = SDA1_BASE - 0x5520;
 
-/// `0x8031C1B8`: 0x24-byte descriptor record installed by [`fn_800fd9c0`].
+/// `0x8031C1B8`: 0x24-byte descriptor record installed by [`init_param_block_800fd9c0`].
 const RECORD_8031C1B8_E232: usize = 0x8031_C1B8;
-/// `r2 - 0x6048` (`2160.0f`), first timing value of [`fn_800fd9c0`].
+/// `r2 - 0x6048` (`2160.0f`), first timing value of [`init_param_block_800fd9c0`].
 const F32_SDA2_6048_E232: usize = SDA2_BASE - 0x6048;
-/// `r2 - 0x6044` (`-30.0f`), second timing value of [`fn_800fd9c0`].
+/// `r2 - 0x6044` (`-30.0f`), second timing value of [`init_param_block_800fd9c0`].
 const F32_SDA2_6044_E232: usize = SDA2_BASE - 0x6044;
-/// `r2 - 0x6040` (`-478.0f`), third timing value of [`fn_800fd9c0`].
+/// `r2 - 0x6040` (`-478.0f`), third timing value of [`init_param_block_800fd9c0`].
 const F32_SDA2_6040_E232: usize = SDA2_BASE - 0x6040;
-/// `0x800FDA30`: shutdown callback installed by [`fn_800fd9c0`].
+/// `0x800FDA30`: shutdown callback installed by [`init_param_block_800fd9c0`].
 const FN_800FDA30_E232: usize = 0x800F_DA30;
-/// `0x80373D10`: registration node of [`fn_800fd9c0`].
+/// `0x80373D10`: registration node of [`init_param_block_800fd9c0`].
 const NODE_80373D10_E232: usize = 0x8037_3D10;
-/// `r13 - 0x5518` (`0x8042A168`): SDA word written by [`fn_800fd9c0`].
+/// `r13 - 0x5518` (`0x8042A168`): SDA word written by [`init_param_block_800fd9c0`].
 const SDA_5518_E232: usize = SDA1_BASE - 0x5518;
 
-/// `0x8031C1F0`: 0x24-byte descriptor record installed by [`fn_800fdfa0`].
+/// `0x8031C1F0`: 0x24-byte descriptor record installed by [`init_param_block_800fdfa0`].
 const RECORD_8031C1F0_E232: usize = 0x8031_C1F0;
-/// `r2 - 0x6038` (`2160.0f`), first timing value of [`fn_800fdfa0`].
+/// `r2 - 0x6038` (`2160.0f`), first timing value of [`init_param_block_800fdfa0`].
 const F32_SDA2_6038_E232: usize = SDA2_BASE - 0x6038;
-/// `r2 - 0x6034` (`-30.0f`), second timing value of [`fn_800fdfa0`].
+/// `r2 - 0x6034` (`-30.0f`), second timing value of [`init_param_block_800fdfa0`].
 const F32_SDA2_6034_E232: usize = SDA2_BASE - 0x6034;
-/// `r2 - 0x6030` (`-478.0f`), third timing value of [`fn_800fdfa0`].
+/// `r2 - 0x6030` (`-478.0f`), third timing value of [`init_param_block_800fdfa0`].
 const F32_SDA2_6030_E232: usize = SDA2_BASE - 0x6030;
-/// `0x800FE010`: shutdown callback installed by [`fn_800fdfa0`].
+/// `0x800FE010`: shutdown callback installed by [`init_param_block_800fdfa0`].
 const FN_800FE010_E232: usize = 0x800F_E010;
-/// `0x80373D20`: registration node of [`fn_800fdfa0`].
+/// `0x80373D20`: registration node of [`init_param_block_800fdfa0`].
 const NODE_80373D20_E232: usize = 0x8037_3D20;
-/// `r13 - 0x5510` (`0x8042A170`): SDA word written by [`fn_800fdfa0`].
+/// `r13 - 0x5510` (`0x8042A170`): SDA word written by [`init_param_block_800fdfa0`].
 const SDA_5510_E232: usize = SDA1_BASE - 0x5510;
 
 /// Clears the two-word SDA1 pair at `0x8042A0D8`.
@@ -4919,7 +4923,7 @@ pub unsafe fn fn_800e77a0() {
 /// # Confidence
 /// high - the reads, stores and the one call are all literal; the constants
 /// were read from `work/dol/main.elf`.
-pub unsafe fn fn_800f2300() {
+pub unsafe fn init_param_block_800f2300() {
     platform::write_u32(
         RECORD_8031BBC8_E232 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E232),
@@ -4974,7 +4978,7 @@ pub unsafe fn fn_800f2300() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_800f2a60() {
+pub unsafe fn init_param_block_800f2a60() {
     platform::write_u32(
         RECORD_8031BC38_E232 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E232),
@@ -5031,7 +5035,7 @@ pub unsafe fn fn_800f2a60() {
 ///
 /// # Confidence
 /// high - the reads, stores, immediates and the one call are all literal.
-pub unsafe fn fn_800f5f40() {
+pub unsafe fn init_param_block_800f5f40() {
     platform::write_u32(RECORD_8031BCE8_E232 + 0x0C, 0x17);
     platform::write_f32(
         RECORD_8031BCE8_E232 + 0x18,
@@ -5083,7 +5087,7 @@ pub unsafe fn fn_800f5f40() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_800f6eb0() {
+pub unsafe fn init_param_block_800f6eb0() {
     platform::write_u32(
         RECORD_8031BE30_E232 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E232),
@@ -5139,7 +5143,7 @@ pub unsafe fn fn_800f6eb0() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_800f91e0() {
+pub unsafe fn init_param_block_800f91e0() {
     platform::write_u32(
         RECORD_8031BED8_E232 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E232),
@@ -5195,7 +5199,7 @@ pub unsafe fn fn_800f91e0() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_800fd500() {
+pub unsafe fn init_param_block_800fd500() {
     platform::write_u32(
         RECORD_8031C09C_E232 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E232),
@@ -5251,7 +5255,7 @@ pub unsafe fn fn_800fd500() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_800fd9c0() {
+pub unsafe fn init_param_block_800fd9c0() {
     platform::write_u32(
         RECORD_8031C1B8_E232 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E232),
@@ -5307,7 +5311,7 @@ pub unsafe fn fn_800fd9c0() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_800fdfa0() {
+pub unsafe fn init_param_block_800fdfa0() {
     platform::write_u32(
         RECORD_8031C1F0_E232 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E232),
@@ -5359,7 +5363,7 @@ pub unsafe fn fn_800fdfa0() {
 ///
 /// # Confidence
 /// high - the load, the address construction and the store are literal.
-pub unsafe fn fn_800fffc0() {
+pub unsafe fn copy_half_word_800fffc0() {
     platform::write_u16(
         RECORD_8031C7F8_E232 + 2,
         platform::read_u16(HALF_SDA2_5FE8_E232),
@@ -5401,137 +5405,137 @@ const WORD_SDA2_6114_E233: usize = SDA2_BASE - 0x6114;
 /// `r2 - 0x60FC`: word (`38`) published to SDA1 by every installer.
 const WORD_SDA2_60FC_E233: usize = SDA2_BASE - 0x60FC;
 
-/// `0x8031D378`: 0x24-byte descriptor record installed by [`fn_80101430`].
+/// `0x8031D378`: 0x24-byte descriptor record installed by [`init_param_block_80101430`].
 const RECORD_8031D378_E233: usize = 0x8031_D378;
-/// `0x8031D39C`: second table owned by [`fn_80101430`] (`record + 0x24`).
+/// `0x8031D39C`: second table owned by [`init_param_block_80101430`] (`record + 0x24`).
 const SECONDARY_8031D39C_E233: usize = 0x8031_D39C;
-/// `r2 - 0x5F8C` (`2160.0f`), first timing value of [`fn_80101430`].
+/// `r2 - 0x5F8C` (`2160.0f`), first timing value of [`init_param_block_80101430`].
 const F32_SDA2_5F8C_E233: usize = SDA2_BASE - 0x5F8C;
-/// `r2 - 0x5F88` (`-30.0f`), second timing value of [`fn_80101430`].
+/// `r2 - 0x5F88` (`-30.0f`), second timing value of [`init_param_block_80101430`].
 const F32_SDA2_5F88_E233: usize = SDA2_BASE - 0x5F88;
-/// `r2 - 0x5F84` (`-478.0f`), third timing value of [`fn_80101430`].
+/// `r2 - 0x5F84` (`-478.0f`), third timing value of [`init_param_block_80101430`].
 const F32_SDA2_5F84_E233: usize = SDA2_BASE - 0x5F84;
-/// `0x80101580`: shutdown callback installed by [`fn_80101430`].
+/// `0x80101580`: shutdown callback installed by [`init_param_block_80101430`].
 const FN_80101580_E233: usize = 0x8010_1580;
-/// `0x80373D40`: registration node of [`fn_80101430`].
+/// `0x80373D40`: registration node of [`init_param_block_80101430`].
 const NODE_80373D40_E233: usize = 0x8037_3D40;
-/// `r13 - 0x54E8` (`0x8042A198`): SDA word written by [`fn_80101430`].
+/// `r13 - 0x54E8` (`0x8042A198`): SDA word written by [`init_param_block_80101430`].
 const SDA_54E8_E233: usize = SDA1_BASE - 0x54E8;
-/// `r13 - 0x54DC` (`0x8042A1A4`): `.bss` guard byte of [`fn_80101430`].
+/// `r13 - 0x54DC` (`0x8042A1A4`): `.bss` guard byte of [`init_param_block_80101430`].
 const GUARD_54DC_E233: usize = SDA1_BASE - 0x54DC;
-/// `r2 - 0x5FB8` (`1.0f`), first pair component of [`fn_80101430`].
+/// `r2 - 0x5FB8` (`1.0f`), first pair component of [`init_param_block_80101430`].
 const F32_SDA2_5FB8_E233: usize = SDA2_BASE - 0x5FB8;
-/// `r2 - 0x5FA4` (`30.0f`), repeated pair component of [`fn_80101430`].
+/// `r2 - 0x5FA4` (`30.0f`), repeated pair component of [`init_param_block_80101430`].
 const F32_SDA2_5FA4_E233: usize = SDA2_BASE - 0x5FA4;
-/// `r2 - 0x5F9C` (`0.0f`), filler of the secondary table in [`fn_80101430`].
+/// `r2 - 0x5F9C` (`0.0f`), filler of the secondary table in [`init_param_block_80101430`].
 const F32_SDA2_5F9C_E233: usize = SDA2_BASE - 0x5F9C;
-/// `r2 - 0x5F80` (`15.0f`), first pair component of [`fn_80101430`].
+/// `r2 - 0x5F80` (`15.0f`), first pair component of [`init_param_block_80101430`].
 const F32_SDA2_5F80_E233: usize = SDA2_BASE - 0x5F80;
-/// `r2 - 0x5FA8` (`10.0f`), third pair component of [`fn_80101430`].
+/// `r2 - 0x5FA8` (`10.0f`), third pair component of [`init_param_block_80101430`].
 const F32_SDA2_5FA8_E233: usize = SDA2_BASE - 0x5FA8;
-/// `r2 - 0x5F7C` (`600.0f`), third triplet component of [`fn_80101430`].
+/// `r2 - 0x5F7C` (`600.0f`), third triplet component of [`init_param_block_80101430`].
 const F32_SDA2_5F7C_E233: usize = SDA2_BASE - 0x5F7C;
-/// `r2 - 0x5F78` (`-600.0f`), first triplet component of [`fn_80101430`].
+/// `r2 - 0x5F78` (`-600.0f`), first triplet component of [`init_param_block_80101430`].
 const F32_SDA2_5F78_E233: usize = SDA2_BASE - 0x5F78;
 
-/// `0x8031D890`: 0x24-byte descriptor record installed by [`fn_80101720`].
+/// `0x8031D890`: 0x24-byte descriptor record installed by [`init_param_block_80101720`].
 const RECORD_8031D890_E233: usize = 0x8031_D890;
-/// `r2 - 0x5F70` (`2160.0f`), first timing value of [`fn_80101720`].
+/// `r2 - 0x5F70` (`2160.0f`), first timing value of [`init_param_block_80101720`].
 const F32_SDA2_5F70_E233: usize = SDA2_BASE - 0x5F70;
-/// `r2 - 0x5F6C` (`-30.0f`), second timing value of [`fn_80101720`].
+/// `r2 - 0x5F6C` (`-30.0f`), second timing value of [`init_param_block_80101720`].
 const F32_SDA2_5F6C_E233: usize = SDA2_BASE - 0x5F6C;
-/// `r2 - 0x5F68` (`-478.0f`), third timing value of [`fn_80101720`].
+/// `r2 - 0x5F68` (`-478.0f`), third timing value of [`init_param_block_80101720`].
 const F32_SDA2_5F68_E233: usize = SDA2_BASE - 0x5F68;
-/// `0x80101790`: shutdown callback installed by [`fn_80101720`].
+/// `0x80101790`: shutdown callback installed by [`init_param_block_80101720`].
 const FN_80101790_E233: usize = 0x8010_1790;
-/// `0x80373D50`: registration node of [`fn_80101720`].
+/// `0x80373D50`: registration node of [`init_param_block_80101720`].
 const NODE_80373D50_E233: usize = 0x8037_3D50;
-/// `r13 - 0x54D8` (`0x8042A1A8`): SDA word written by [`fn_80101720`].
+/// `r13 - 0x54D8` (`0x8042A1A8`): SDA word written by [`init_param_block_80101720`].
 const SDA_54D8_E233: usize = SDA1_BASE - 0x54D8;
 
-/// `0x80321488`: 0x24-byte descriptor record installed by [`fn_80102e80`].
+/// `0x80321488`: 0x24-byte descriptor record installed by [`init_param_block_80102e80`].
 const RECORD_80321488_E233: usize = 0x8032_1488;
-/// `r2 - 0x5F00` (`2160.0f`), first timing value of [`fn_80102e80`].
+/// `r2 - 0x5F00` (`2160.0f`), first timing value of [`init_param_block_80102e80`].
 const F32_SDA2_5F00_E233: usize = SDA2_BASE - 0x5F00;
-/// `r2 - 0x5EFC` (`-30.0f`), second timing value of [`fn_80102e80`].
+/// `r2 - 0x5EFC` (`-30.0f`), second timing value of [`init_param_block_80102e80`].
 const F32_SDA2_5EFC_E233: usize = SDA2_BASE - 0x5EFC;
-/// `r2 - 0x5EF8` (`-478.0f`), third timing value of [`fn_80102e80`].
+/// `r2 - 0x5EF8` (`-478.0f`), third timing value of [`init_param_block_80102e80`].
 const F32_SDA2_5EF8_E233: usize = SDA2_BASE - 0x5EF8;
-/// `0x80102EF0`: shutdown callback installed by [`fn_80102e80`].
+/// `0x80102EF0`: shutdown callback installed by [`init_param_block_80102e80`].
 const FN_80102EF0_E233: usize = 0x8010_2EF0;
-/// `0x803748D0`: registration node of [`fn_80102e80`].
+/// `0x803748D0`: registration node of [`init_param_block_80102e80`].
 const NODE_803748D0_E233: usize = 0x8037_48D0;
-/// `r13 - 0x5420` (`0x8042A260`): SDA word written by [`fn_80102e80`].
+/// `r13 - 0x5420` (`0x8042A260`): SDA word written by [`init_param_block_80102e80`].
 const SDA_5420_E233: usize = SDA1_BASE - 0x5420;
 
-/// `0x803214C0`: 0x24-byte descriptor record installed by [`fn_80103730`].
+/// `0x803214C0`: 0x24-byte descriptor record installed by [`init_param_block_80103730`].
 const RECORD_803214C0_E233: usize = 0x8032_14C0;
-/// `r2 - 0x5EF0` (`2160.0f`), first timing value of [`fn_80103730`].
+/// `r2 - 0x5EF0` (`2160.0f`), first timing value of [`init_param_block_80103730`].
 const F32_SDA2_5EF0_E233: usize = SDA2_BASE - 0x5EF0;
-/// `r2 - 0x5EEC` (`-30.0f`), second timing value of [`fn_80103730`].
+/// `r2 - 0x5EEC` (`-30.0f`), second timing value of [`init_param_block_80103730`].
 const F32_SDA2_5EEC_E233: usize = SDA2_BASE - 0x5EEC;
-/// `r2 - 0x5EE8` (`-478.0f`), third timing value of [`fn_80103730`].
+/// `r2 - 0x5EE8` (`-478.0f`), third timing value of [`init_param_block_80103730`].
 const F32_SDA2_5EE8_E233: usize = SDA2_BASE - 0x5EE8;
-/// `0x801037A0`: shutdown callback installed by [`fn_80103730`].
+/// `0x801037A0`: shutdown callback installed by [`init_param_block_80103730`].
 const FN_801037A0_E233: usize = 0x8010_37A0;
-/// `0x803748E0`: registration node of [`fn_80103730`].
+/// `0x803748E0`: registration node of [`init_param_block_80103730`].
 const NODE_803748E0_E233: usize = 0x8037_48E0;
-/// `r13 - 0x5418` (`0x8042A268`): SDA word written by [`fn_80103730`].
+/// `r13 - 0x5418` (`0x8042A268`): SDA word written by [`init_param_block_80103730`].
 const SDA_5418_E233: usize = SDA1_BASE - 0x5418;
 
-/// `0x80321890`: 0x24-byte descriptor record installed by [`fn_80103a30`].
+/// `0x80321890`: 0x24-byte descriptor record installed by [`init_param_block_80103a30`].
 const RECORD_80321890_E233: usize = 0x8032_1890;
-/// `r2 - 0x5EC8` (`2160.0f`), first timing value of [`fn_80103a30`].
+/// `r2 - 0x5EC8` (`2160.0f`), first timing value of [`init_param_block_80103a30`].
 const F32_SDA2_5EC8_E233: usize = SDA2_BASE - 0x5EC8;
-/// `r2 - 0x5EC4` (`-30.0f`), second timing value of [`fn_80103a30`].
+/// `r2 - 0x5EC4` (`-30.0f`), second timing value of [`init_param_block_80103a30`].
 const F32_SDA2_5EC4_E233: usize = SDA2_BASE - 0x5EC4;
-/// `r2 - 0x5EC0` (`-478.0f`), third timing value of [`fn_80103a30`].
+/// `r2 - 0x5EC0` (`-478.0f`), third timing value of [`init_param_block_80103a30`].
 const F32_SDA2_5EC0_E233: usize = SDA2_BASE - 0x5EC0;
-/// `0x80103AA0`: shutdown callback installed by [`fn_80103a30`].
+/// `0x80103AA0`: shutdown callback installed by [`init_param_block_80103a30`].
 const FN_80103AA0_E233: usize = 0x8010_3AA0;
-/// `0x803748F0`: registration node of [`fn_80103a30`].
+/// `0x803748F0`: registration node of [`init_param_block_80103a30`].
 const NODE_803748F0_E233: usize = 0x8037_48F0;
-/// `r13 - 0x5410` (`0x8042A270`): SDA word written by [`fn_80103a30`].
+/// `r13 - 0x5410` (`0x8042A270`): SDA word written by [`init_param_block_80103a30`].
 const SDA_5410_E233: usize = SDA1_BASE - 0x5410;
 
-/// `0x803218C8`: 0x24-byte descriptor record installed by [`fn_80105f40`].
+/// `0x803218C8`: 0x24-byte descriptor record installed by [`init_param_block_80105f40`].
 const RECORD_803218C8_E233: usize = 0x8032_18C8;
-/// `r2 - 0x5E88` (`2160.0f`), first timing value of [`fn_80105f40`].
+/// `r2 - 0x5E88` (`2160.0f`), first timing value of [`init_param_block_80105f40`].
 const F32_SDA2_5E88_E233: usize = SDA2_BASE - 0x5E88;
-/// `r2 - 0x5E84` (`-30.0f`), second timing value of [`fn_80105f40`].
+/// `r2 - 0x5E84` (`-30.0f`), second timing value of [`init_param_block_80105f40`].
 const F32_SDA2_5E84_E233: usize = SDA2_BASE - 0x5E84;
-/// `r2 - 0x5E80` (`-478.0f`), third timing value of [`fn_80105f40`].
+/// `r2 - 0x5E80` (`-478.0f`), third timing value of [`init_param_block_80105f40`].
 const F32_SDA2_5E80_E233: usize = SDA2_BASE - 0x5E80;
-/// `0x80105FB0`: shutdown callback installed by [`fn_80105f40`].
+/// `0x80105FB0`: shutdown callback installed by [`init_param_block_80105f40`].
 const FN_80105FB0_E233: usize = 0x8010_5FB0;
-/// `0x80374900`: registration node of [`fn_80105f40`].
+/// `0x80374900`: registration node of [`init_param_block_80105f40`].
 const NODE_80374900_E233: usize = 0x8037_4900;
-/// `r13 - 0x5408` (`0x8042A278`): SDA word written by [`fn_80105f40`].
+/// `r13 - 0x5408` (`0x8042A278`): SDA word written by [`init_param_block_80105f40`].
 const SDA_5408_E233: usize = SDA1_BASE - 0x5408;
 
-/// `0x80321BB0`: 0x24-byte descriptor record installed by [`fn_80106d60`].
+/// `0x80321BB0`: 0x24-byte descriptor record installed by [`init_param_block_80106d60`].
 const RECORD_80321BB0_E233: usize = 0x8032_1BB0;
-/// `r2 - 0x5E48` (`2160.0f`), first timing value of [`fn_80106d60`].
+/// `r2 - 0x5E48` (`2160.0f`), first timing value of [`init_param_block_80106d60`].
 const F32_SDA2_5E48_E233: usize = SDA2_BASE - 0x5E48;
-/// `r2 - 0x5E44` (`-30.0f`), second timing value of [`fn_80106d60`].
+/// `r2 - 0x5E44` (`-30.0f`), second timing value of [`init_param_block_80106d60`].
 const F32_SDA2_5E44_E233: usize = SDA2_BASE - 0x5E44;
-/// `r2 - 0x5E40` (`-478.0f`), third timing value of [`fn_80106d60`].
+/// `r2 - 0x5E40` (`-478.0f`), third timing value of [`init_param_block_80106d60`].
 const F32_SDA2_5E40_E233: usize = SDA2_BASE - 0x5E40;
-/// `0x80106DD0`: shutdown callback installed by [`fn_80106d60`].
+/// `0x80106DD0`: shutdown callback installed by [`init_param_block_80106d60`].
 const FN_80106DD0_E233: usize = 0x8010_6DD0;
-/// `0x80374910`: registration node of [`fn_80106d60`].
+/// `0x80374910`: registration node of [`init_param_block_80106d60`].
 const NODE_80374910_E233: usize = 0x8037_4910;
-/// `r13 - 0x5400` (`0x8042A280`): SDA word written by [`fn_80106d60`].
+/// `r13 - 0x5400` (`0x8042A280`): SDA word written by [`init_param_block_80106d60`].
 const SDA_5400_E233: usize = SDA1_BASE - 0x5400;
 
 /// `r13 - 0x53D8` (`0x8042A2A8`): SDA word set to `255` by [`fn_80108f00`].
 const SDA_53D8_E233: usize = SDA1_BASE - 0x53D8;
 
 /// `0x803749A0`: scene singleton whose first word is cleared by
-/// [`fn_8010aef0`]; `crate::game::worldmap` records the same address as the
+/// [`construct_and_register_object_8010aef0`]; `crate::game::worldmap` records the same address as the
 /// scene/renderer object.
 const SCENE_803749A0_E233: usize = 0x8037_49A0;
-/// `0x80374990`: registration node of [`fn_8010aef0`].
+/// `0x80374990`: registration node of [`construct_and_register_object_8010aef0`].
 const NODE_80374990_E233: usize = 0x8037_4990;
 /// `0x80014330`: clears one word of an object; documented in
 /// [`crate::ui::hud::gx_state_save_construct`].
@@ -5540,29 +5544,29 @@ const FN_80014330_E233: usize = 0x8001_4330;
 /// [`crate::game::actor::gx_state_save_destroy`].
 const FN_80014340_E233: usize = 0x8001_4340;
 
-/// `r13 - 0x53AC` (`0x8042A2D4`): `.bss` guard byte of [`fn_8010d0f0`].
+/// `r13 - 0x53AC` (`0x8042A2D4`): `.bss` guard byte of [`fill_float_block_8010d0f0`].
 const GUARD_53AC_E233: usize = SDA1_BASE - 0x53AC;
-/// `0x80374E80`: ten-float block filled by [`fn_8010d0f0`].
+/// `0x80374E80`: ten-float block filled by [`fill_float_block_8010d0f0`].
 const RECORD_80374E80_E233: usize = 0x8037_4E80;
-/// `r2 - 0x5D70` (`0.8f`), field `+0x0C` of [`fn_8010d0f0`].
+/// `r2 - 0x5D70` (`0.8f`), field `+0x0C` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D70_E233: usize = SDA2_BASE - 0x5D70;
-/// `r2 - 0x5D6C` (`0.8f`), field `+0x10` of [`fn_8010d0f0`].
+/// `r2 - 0x5D6C` (`0.8f`), field `+0x10` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D6C_E233: usize = SDA2_BASE - 0x5D6C;
-/// `r2 - 0x5D68` (`1.0f`), field `+0x14` of [`fn_8010d0f0`].
+/// `r2 - 0x5D68` (`1.0f`), field `+0x14` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D68_E233: usize = SDA2_BASE - 0x5D68;
-/// `r2 - 0x5D64` (`1.0f`), field `+0x18` of [`fn_8010d0f0`].
+/// `r2 - 0x5D64` (`1.0f`), field `+0x18` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D64_E233: usize = SDA2_BASE - 0x5D64;
-/// `r2 - 0x5D58` (`0.8f`), field `+0x1C` of [`fn_8010d0f0`].
+/// `r2 - 0x5D58` (`0.8f`), field `+0x1C` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D58_E233: usize = SDA2_BASE - 0x5D58;
-/// `r2 - 0x5D54` (`0.8f`), field `+0x20` of [`fn_8010d0f0`].
+/// `r2 - 0x5D54` (`0.8f`), field `+0x20` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D54_E233: usize = SDA2_BASE - 0x5D54;
-/// `r2 - 0x5D60` (`1.1f`), field `+0x24` of [`fn_8010d0f0`].
+/// `r2 - 0x5D60` (`1.1f`), field `+0x24` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D60_E233: usize = SDA2_BASE - 0x5D60;
-/// `r2 - 0x5D5C` (`1.1f`), field `+0x28` of [`fn_8010d0f0`].
+/// `r2 - 0x5D5C` (`1.1f`), field `+0x28` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D5C_E233: usize = SDA2_BASE - 0x5D5C;
-/// `r2 - 0x5D50` (`640.0f`), field `+0x2C` of [`fn_8010d0f0`].
+/// `r2 - 0x5D50` (`640.0f`), field `+0x2C` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D50_E233: usize = SDA2_BASE - 0x5D50;
-/// `r2 - 0x5D4C` (`352.0f`), field `+0x30` of [`fn_8010d0f0`].
+/// `r2 - 0x5D4C` (`352.0f`), field `+0x30` of [`fill_float_block_8010d0f0`].
 const F32_SDA2_5D4C_E233: usize = SDA2_BASE - 0x5D4C;
 
 /// Installs the descriptor at `0x8031D378` and its secondary float table.
@@ -5601,7 +5605,7 @@ const F32_SDA2_5D4C_E233: usize = SDA2_BASE - 0x5D4C;
 ///
 /// # Confidence
 /// high - every read, store, branch target and constant is literal.
-pub unsafe fn fn_80101430() {
+pub unsafe fn init_param_block_80101430() {
     platform::write_u32(
         RECORD_8031D378_E233 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E233),
@@ -5710,7 +5714,7 @@ pub unsafe fn fn_80101430() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_80101720() {
+pub unsafe fn init_param_block_80101720() {
     platform::write_u32(
         RECORD_8031D890_E233 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E233),
@@ -5765,7 +5769,7 @@ pub unsafe fn fn_80101720() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_80102e80() {
+pub unsafe fn init_param_block_80102e80() {
     platform::write_u32(
         RECORD_80321488_E233 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E233),
@@ -5820,7 +5824,7 @@ pub unsafe fn fn_80102e80() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_80103730() {
+pub unsafe fn init_param_block_80103730() {
     platform::write_u32(
         RECORD_803214C0_E233 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E233),
@@ -5875,7 +5879,7 @@ pub unsafe fn fn_80103730() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_80103a30() {
+pub unsafe fn init_param_block_80103a30() {
     platform::write_u32(
         RECORD_80321890_E233 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E233),
@@ -5930,7 +5934,7 @@ pub unsafe fn fn_80103a30() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_80105f40() {
+pub unsafe fn init_param_block_80105f40() {
     platform::write_u32(
         RECORD_803218C8_E233 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E233),
@@ -5985,7 +5989,7 @@ pub unsafe fn fn_80105f40() {
 ///
 /// # Confidence
 /// high - the reads, stores and the one call are all literal.
-pub unsafe fn fn_80106d60() {
+pub unsafe fn init_param_block_80106d60() {
     platform::write_u32(
         RECORD_80321BB0_E233 + 0x0C,
         platform::read_u32(WORD_SDA2_6114_E233),
@@ -6070,7 +6074,7 @@ pub unsafe fn fn_80108f00() {
 /// high - the addresses and the two calls are literal; the role of
 /// `0x803749A0` is inferred from the shared scene-singleton use in
 /// `crate::game::worldmap`.
-pub unsafe fn fn_8010aef0() {
+pub unsafe fn construct_and_register_object_8010aef0() {
     platform::call1(FN_80014330_E233, SCENE_803749A0_E233 as u32);
     platform::call3(
         FN_802DC780,
@@ -6111,7 +6115,7 @@ pub unsafe fn fn_8010aef0() {
 ///
 /// # Confidence
 /// high - every load, store and the guard test are literal.
-pub unsafe fn fn_8010d0f0() {
+pub unsafe fn fill_float_block_8010d0f0() {
     if platform::read_u8(GUARD_53AC_E233) != 0 {
         return;
     }
@@ -6247,7 +6251,7 @@ unsafe fn w234b_install(entry: &W234B_Descriptor) {
     );
 }
 
-/// `r13 - 0x5390` (`0x8042A2F0`): first SDA word cleared by [`fn_8010f840`].
+/// `r13 - 0x5390` (`0x8042A2F0`): first SDA word cleared by [`broadcast_float_8010f840`].
 const SDA_5390_E234: usize = SDA1_BASE - 0x5390;
 /// `r2 - 0x5D20`: the float both SDA words receive (`0.0f` in the image).
 const F32_SDA2_5D20_E234: usize = SDA2_BASE - 0x5D20;
@@ -6278,13 +6282,13 @@ const F32_SDA2_5D20_E234: usize = SDA2_BASE - 0x5D20;
 ///
 /// # Confidence
 /// high - the whole body is five literal instructions.
-pub unsafe fn fn_8010f840() {
+pub unsafe fn broadcast_float_8010f840() {
     let value = platform::read_f32(F32_SDA2_5D20_E234);
     platform::write_f32(SDA_5390_E234, value);
     platform::write_f32(SDA_5390_E234 + 4, value);
 }
 
-/// `0x8011FE20`: destructor-shaped callback registered by [`fn_8010fc90`].
+/// `0x8011FE20`: destructor-shaped callback registered by [`install_one_row_8010fc90`].
 const FN_8011FE20_E234: usize = 0x8011_FE20;
 
 /// Installs the descriptor at `0x803750C4`.
@@ -6317,7 +6321,7 @@ const FN_8011FE20_E234: usize = 0x8011_FE20;
 /// # Confidence
 /// high - the address of the tenth word is spelled out literally; the
 /// `worldmap` helper returns `0x80358104` per the DOL words.
-pub unsafe fn fn_8010fc90() {
+pub unsafe fn install_one_row_8010fc90() {
     let rows = [W234B_Descriptor {
         state: 0x8037_50C4,
         name: 0x8032_324C,
@@ -6333,9 +6337,9 @@ pub unsafe fn fn_8010fc90() {
 }
 
 /// `0x80114940`: release callback shared by the six descriptors of
-/// [`fn_80114440`].
+/// [`install_rows_and_copy_tail_80114440`].
 const FN_80114940_E234: usize = 0x8011_4940;
-/// `0x80375278`: first of the nine tail floats of [`fn_80114440`].
+/// `0x80375278`: first of the nine tail floats of [`install_rows_and_copy_tail_80114440`].
 const TAIL_80375278_E234: usize = 0x8037_5278;
 /// `r2 - 0x5C70` (`1.5f`), first tail float.
 const F32_SDA2_5C70_E234: usize = SDA2_BASE - 0x5C70;
@@ -6392,7 +6396,7 @@ const W234B_TAIL_80114440_E234: [usize; 9] = [
 ///
 /// # Confidence
 /// high - the six blocks and the nine reads are literal.
-pub unsafe fn fn_80114440() {
+pub unsafe fn install_rows_and_copy_tail_80114440() {
     for entry in W234B_ROWS_80114440_E234.iter() {
         w234b_install(entry);
     }
@@ -6474,11 +6478,11 @@ const F32_SDA2_5C2C_E234: usize = SDA2_BASE - 0x5C2C;
 const F32_SDA2_5C28_E234: usize = SDA2_BASE - 0x5C28;
 /// `r2 - 0x5C24` (`96.0f`), fifth column.
 const F32_SDA2_5C24_E234: usize = SDA2_BASE - 0x5C24;
-/// Column order of the two 18-float rows written by [`fn_80115510`].
+/// Column order of the two 18-float rows written by [`copy_columns_and_install_rows_80115510`].
 const W234B_COLUMNS_80115510_E234: [u8; 18] = [
     0, 0, 0, 1, 2, 1, 2, 1, 1, 3, 3, 3, 3, 4, 3, 4, 3, 3,
 ];
-/// First of the two 18-float rows written by [`fn_80115510`].
+/// First of the two 18-float rows written by [`copy_columns_and_install_rows_80115510`].
 const ROWS_803752A0_E234: usize = 0x8037_52A0;
 /// `0x80115910`: release callback shared by the four descriptors.
 const FN_80115910_E234: usize = 0x8011_5910;
@@ -6511,7 +6515,7 @@ const FN_80115910_E234: usize = 0x8011_5910;
 ///
 /// # Confidence
 /// high - the row pattern is the literal column order of the 36 `stfs`.
-pub unsafe fn fn_80115510() {
+pub unsafe fn copy_columns_and_install_rows_80115510() {
     let columns = [
         F32_SDA2_5C34_E234,
         F32_SDA2_5C30_E234,
@@ -6580,15 +6584,15 @@ const W234B_ROWS_80115510_E234: [W234B_Descriptor; 4] = [
 const FN_80115A90_E234: usize = 0x8011_5A90;
 /// `0x8011A410`: constructor argument (19 instructions past this body).
 const ARG_8011A410_E234: usize = 0x8011_A410;
-/// `0x8011A450`: registration tag of [`fn_8011a380`].
+/// `0x8011A450`: registration tag of [`init_scaled_pair_8011a380`].
 const FN_8011A450_E234: usize = 0x8011_A450;
-/// `0x80375440`: first of the two `0x80`-byte records built by [`fn_8011a380`].
+/// `0x80375440`: first of the two `0x80`-byte records built by [`init_scaled_pair_8011a380`].
 const RECORD_80375440_E234: usize = 0x8037_5440;
-/// `0x80375430`: registry node of [`fn_8011a380`].
+/// `0x80375430`: registry node of [`init_scaled_pair_8011a380`].
 const NODE_80375430_E234: usize = 0x8037_5430;
-/// `r2 - 0x5BA8` (`480.0f`), base value of [`fn_8011a380`].
+/// `r2 - 0x5BA8` (`480.0f`), base value of [`init_scaled_pair_8011a380`].
 const F32_SDA2_5BA8_E234: usize = SDA2_BASE - 0x5BA8;
-/// `r2 - 0x5C00` (`256.0f`), scale value of [`fn_8011a380`].
+/// `r2 - 0x5C00` (`256.0f`), scale value of [`init_scaled_pair_8011a380`].
 const F32_SDA2_5C00_E234: usize = SDA2_BASE - 0x5C00;
 /// `r13 - 0x6380` (`0x80429300`, `1.0f`): first multiplier of both values.
 const F32_SDA1_6380_E234: usize = SDA1_BASE - 0x6380;
@@ -6634,7 +6638,7 @@ const SDA_537C_E234: usize = SDA1_BASE - 0x537C;
 ///
 /// # Confidence
 /// high - every multiply, store order and call argument is literal.
-pub unsafe fn fn_8011a380() {
+pub unsafe fn init_scaled_pair_8011a380() {
     let unit = platform::read_f32(F32_SDA1_6380_E234);
     let half = platform::read_f32(F32_SDA2_5C10_E234);
     let width = platform::read_f32(F32_SDA2_5BA8_E234) * unit;
@@ -6659,7 +6663,7 @@ pub unsafe fn fn_8011a380() {
     );
 }
 
-/// `0x8012B1B0`: destructor-shaped callback registered by [`fn_8011b020`].
+/// `0x8012B1B0`: destructor-shaped callback registered by [`install_one_row_8011b020`].
 const FN_8012B1B0_E234: usize = 0x8012_B1B0;
 
 /// Installs the descriptor at `0x8037556C`.
@@ -6689,7 +6693,7 @@ const FN_8012B1B0_E234: usize = 0x8012_B1B0;
 ///
 /// # Confidence
 /// high - the tenth word is the literal constant the accessor returns.
-pub unsafe fn fn_8011b020() {
+pub unsafe fn install_one_row_8011b020() {
     let rows = [W234B_Descriptor {
         state: 0x8037_556C,
         name: 0x8032_3EB0,
@@ -6704,7 +6708,7 @@ pub unsafe fn fn_8011b020() {
     }
 }
 
-/// `0x80358B60`: 18-word layout block copied to `0x803755A0` by [`fn_801221f0`].
+/// `0x80358B60`: 18-word layout block copied to `0x803755A0` by [`copy_floats_and_install_rows_801221f0`].
 ///
 /// The block is in `.bss`, so the copy carries values produced by an earlier
 /// constructor; it is reproduced as a read, not as zeros.
@@ -6743,7 +6747,7 @@ const FN_80123130_E234: usize = 0x8012_3130;
 /// # Confidence
 /// high - the copy is word-for-word and the table rows come from the same
 /// literal stores.
-pub unsafe fn fn_801221f0() {
+pub unsafe fn copy_floats_and_install_rows_801221f0() {
     let mut index = 0usize;
     while index < 18 {
         platform::write_f32(
@@ -6933,7 +6937,7 @@ const W234B_ROWS_801221F0_E234: [W234B_Descriptor; 19] = [
 ];
 
 /// `0x80124A80`: release callback shared by the five descriptors of
-/// [`fn_80124680`].
+/// [`install_rows_80124680`].
 const FN_80124A80_E234: usize = 0x8012_4A80;
 
 /// Installs five descriptors at `0x80375AD8`.
@@ -6962,7 +6966,7 @@ const FN_80124A80_E234: usize = 0x8012_4A80;
 ///
 /// # Confidence
 /// high - the five blocks are identical apart from the table words.
-pub unsafe fn fn_80124680() {
+pub unsafe fn install_rows_80124680() {
     for entry in W234B_ROWS_80124680_E234.iter() {
         w234b_install(entry);
     }
@@ -7017,11 +7021,11 @@ const W234B_ROWS_80124680_E234: [W234B_Descriptor; 5] = [
     },
 ];
 
-/// `r13 - 0x5370` (`0x8042A310`): scale word written by [`fn_80147bd0`].
+/// `r13 - 0x5370` (`0x8042A310`): scale word written by [`install_rows_and_init_block_80147bd0`].
 const SDA_5370_E234: usize = SDA1_BASE - 0x5370;
-/// `0x8042B848`: source of the `3.628f` scale written by [`fn_80147bd0`].
+/// `0x8042B848`: source of the `3.628f` scale written by [`install_rows_and_init_block_80147bd0`].
 const F32_8042B848_E234: usize = 0x8042_B848;
-/// `r13 - 0x5369` (`0x8042A317`): `.bss` guard byte of [`fn_80147bd0`].
+/// `r13 - 0x5369` (`0x8042A317`): `.bss` guard byte of [`install_rows_and_init_block_80147bd0`].
 const GUARD_5369_E234: usize = SDA1_BASE - 0x5369;
 /// `0x80325360`: first of the three float triplets of the guarded block.
 const BLOCK_80325360_E234: usize = 0x8032_5360;
@@ -7084,7 +7088,7 @@ const NODE_803768A0_E234: usize = 0x8037_68A0;
 /// # Confidence
 /// high - the fifty rows and the tail are literal; only the runtime role of
 /// `0x80325360` is inferred from its use as a float-triplet block.
-pub unsafe fn fn_80147bd0() {
+pub unsafe fn install_rows_and_init_block_80147bd0() {
     platform::write_f32(
         SDA_5370_E234,
         platform::read_f32(F32_8042B848_E234),
@@ -7584,9 +7588,9 @@ const W234B_ROWS_80147BD0_E234: [W234B_Descriptor; 50] = [
     },
 ];
 
-/// `r13 - 0x535C` (`0x8042A324`): `.bss` guard byte of [`fn_801573b0`].
+/// `r13 - 0x535C` (`0x8042A324`): `.bss` guard byte of [`copy_guarded_block_801573b0`].
 const GUARD_535C_E234: usize = SDA1_BASE - 0x535C;
-/// `0x80376F78`: first word of the `0xE4`-byte block of [`fn_801573b0`].
+/// `0x80376F78`: first word of the `0xE4`-byte block of [`copy_guarded_block_801573b0`].
 const BLOCK_80376F78_E234: usize = 0x8037_6F78;
 /// `0x8042C498`: halfword (480) stored at `+0xE0` of the block.
 const HALF_8042C498_E234: usize = 0x8042_C498;
@@ -7682,7 +7686,7 @@ const W234B_BLOCK_801573B0_E234: [(usize, usize); 56] = [
 /// # Confidence
 /// high - every destination offset and source word is literal; the guard test
 /// and the halfword store are copied one-for-one.
-pub unsafe fn fn_801573b0() {
+pub unsafe fn copy_guarded_block_801573b0() {
     if platform::read_u8(GUARD_535C_E234) != 0 {
         return;
     }
@@ -7744,17 +7748,17 @@ pub unsafe fn fn_801573b0() {
 // ---------------------------------------------------------------------------
 
 /// `0x8015F800`: release callback registered for the header built by
-/// [`fn_8015f940`].
+/// [`init_header_and_register_8015f940`].
 ///
 /// observed: `if (param_1 != 0 && 0 < param_2) 0x802B9280(); return param_1;`
 /// (`work/ghidra/main-gb/export/8015f800_FUN_8015f800.c`).
 const FN_8015F800_B235: usize = 0x8015_F800;
-/// `0x80377A04`: shared name-header word installed by [`fn_8015f940`] (the same
+/// `0x80377A04`: shared name-header word installed by [`init_header_and_register_8015f940`] (the same
 /// address as [`W229B_TAG_SHARED`]).
 const HEADER_80377A04_B235: usize = 0x8037_7A04;
-/// `0x803779F8`: registry node pushed by [`fn_8015f940`].
+/// `0x803779F8`: registry node pushed by [`init_header_and_register_8015f940`].
 const NODE_803779F8_B235: usize = 0x8037_79F8;
-/// `r13 - 0x5320` (`0x8042A360`): name counter reset by [`fn_8015f940`].
+/// `r13 - 0x5320` (`0x8042A360`): name counter reset by [`init_header_and_register_8015f940`].
 const SDA_5320_B235: usize = SDA1_BASE - 0x5320;
 
 /// Initialises the shared header at `0x80377A04` with a null name.
@@ -7788,7 +7792,7 @@ const SDA_5320_B235: usize = SDA1_BASE - 0x5320;
 ///
 /// # Confidence
 /// high - four literal constants and the two calls; the byte trace matches.
-pub unsafe fn fn_8015f940() {
+pub unsafe fn init_header_and_register_8015f940() {
     // observed: the counter is cleared before the header is named.
     platform::write_u32(SDA_5320_B235, 0);
     platform::call2(FN_8015F7C0, HEADER_80377A04_B235 as u32, 0);
@@ -7834,7 +7838,7 @@ pub unsafe fn fn_80161440() {
     platform::write_u32(SDA_52EC_B235, 101);
 }
 
-/// Four three-`u16` rows written by [`fn_8016aa20`], in address order.
+/// Four three-`u16` rows written by [`write_u16_rows_8016aa20`], in address order.
 ///
 /// observed: the rows are the zero row and the three one-hot rows
 /// `[1,0,0]`, `[0,1,0]`, `[0,0,1]`; the last three share a single `1`.
@@ -7870,7 +7874,7 @@ const ROWS_8042A3F0_B235: [(usize, [u16; 3]); 4] = [
 ///
 /// # Confidence
 /// high - twelve stores with literal addresses and literal values.
-pub unsafe fn fn_8016aa20() {
+pub unsafe fn write_u16_rows_8016aa20() {
     for (base, row) in ROWS_8042A3F0_B235.iter() {
         let mut index = 0usize;
         while index < 3 {
@@ -7881,7 +7885,7 @@ pub unsafe fn fn_8016aa20() {
 }
 
 /// One `{ code, kind, slot }` row of the five-entry table written by
-/// [`fn_8016c190`].
+/// [`fill_handler_table_8016c190`].
 struct B235_Handler {
     /// Word at `+0`: handler code pointer.
     code: u32,
@@ -7895,7 +7899,7 @@ struct B235_Handler {
 const HANDLERS_80377AE4_B235: usize = 0x8037_7AE4;
 /// `0x80377B20`: mount-queue object initialised after the rows.
 const QUEUE_80377B20_B235: usize = 0x8037_7B20;
-/// Rows written by [`fn_8016c190`], in address order.
+/// Rows written by [`fill_handler_table_8016c190`], in address order.
 const ROWS_8016C190_B235: [B235_Handler; 5] = [
     B235_Handler {
         code: 0x8032_97E0,
@@ -7958,7 +7962,7 @@ const ROWS_8016C190_B235: [B235_Handler; 5] = [
 /// # Confidence
 /// high - fifteen literal stores and one call; the callee is already
 /// reconstructed as `crate::resource::registry::mount_queue_init`.
-pub unsafe fn fn_8016c190() {
+pub unsafe fn fill_handler_table_8016c190() {
     let mut base = HANDLERS_80377AE4_B235;
     for row in ROWS_8016C190_B235.iter() {
         platform::write_u32(base, row.code);
@@ -7970,7 +7974,7 @@ pub unsafe fn fn_8016c190() {
 }
 
 /// `0x80377C30`: first of the two three-word list heads written by
-/// [`fn_8016da60`].
+/// [`init_list_heads_8016da60`].
 const HEAD_A_80377C30_B235: usize = 0x8037_7C30;
 /// `0x80377C3C`: second list head.
 const HEAD_B_80377C3C_B235: usize = 0x8037_7C3C;
@@ -8007,7 +8011,7 @@ const SDA_5248_B235: usize = SDA1_BASE - 0x5248;
 ///
 /// # Confidence
 /// high - six literal stores and one tail call; the trace matches.
-pub unsafe fn fn_8016da60() {
+pub unsafe fn init_list_heads_8016da60() {
     platform::write_u32(HEAD_B_80377C3C_B235 + 4, HEAD_B_80377C3C_B235 as u32);
     platform::write_u32(HEAD_A_80377C30_B235 + 4, NODE_80377B1C_B235 as u32);
     platform::write_u32(HEAD_A_80377C30_B235, NODE_80377B1C_B235 as u32);
@@ -8018,12 +8022,12 @@ pub unsafe fn fn_8016da60() {
 }
 
 /// `r2 - 0x535C` (`0x8042DD24`): `1.0f`, the basis value of
-/// [`fn_8016f190`].
+/// [`construct_identity_matrix_8016f190`].
 const F32_SDA2_535C_B235: usize = SDA2_BASE - 0x535C;
 /// `r2 - 0x5358` (`0x8042DD28`): `0.0f`, the repeated filler of
-/// [`fn_8016f190`].
+/// [`construct_identity_matrix_8016f190`].
 const F32_SDA2_5358_B235: usize = SDA2_BASE - 0x5358;
-/// `0x80377C58`: twelve-float destination of [`fn_8016f190`].
+/// `0x80377C58`: twelve-float destination of [`construct_identity_matrix_8016f190`].
 const BLOCK_80377C58_B235: usize = 0x8037_7C58;
 
 /// Packs a twelve-float basis block through the `0x8016EBA0` helper.
@@ -8059,7 +8063,7 @@ const BLOCK_80377C58_B235: usize = 0x8037_7C58;
 /// high - the operand order is read from the `fmr`/`stfs` sequence and the
 /// callee is already reconstructed as
 /// [`crate::resource::registry::m_mtx_construct`].
-pub unsafe fn fn_8016f190() {
+pub unsafe fn construct_identity_matrix_8016f190() {
     let one = platform::read_f32(F32_SDA2_535C_B235);
     let zero = platform::read_f32(F32_SDA2_5358_B235);
     let values = [
@@ -8069,7 +8073,7 @@ pub unsafe fn fn_8016f190() {
 }
 
 /// `0x80377CA8`: four-element, 24-byte-stride array built by
-/// [`fn_8016f670`].
+/// [`register_object_array_8016f670`].
 const ARRAY_80377CA8_B235: usize = 0x8037_7CA8;
 /// `0x8016F6D0`: element constructor of the array.
 const FN_8016F6D0_B235: usize = 0x8016_F6D0;
@@ -8108,7 +8112,7 @@ const NODE_80377C98_B235: usize = 0x8037_7C98;
 /// # Confidence
 /// high - both calls are literal and use the same argument order as the
 /// wave-228/234 array constructors.
-pub unsafe fn fn_8016f670() {
+pub unsafe fn register_object_array_8016f670() {
     platform::call5(
         FN_802DC9A0,
         ARRAY_80377CA8_B235 as u32,
@@ -8125,13 +8129,13 @@ pub unsafe fn fn_8016f670() {
     );
 }
 
-/// `0x80377DC8`: twelve-float block written by [`fn_80170bf0`].
+/// `0x80377DC8`: twelve-float block written by [`scatter_float_pair_80170bf0`].
 const BLOCK_80377DC8_B235: usize = 0x8037_7DC8;
 /// `r2 - 0x5324` (`0x8042DD5C`): `0.0f`, the block filler.
 const F32_SDA2_5324_B235: usize = SDA2_BASE - 0x5324;
 /// `r2 - 0x5328` (`0x8042DD58`): `1.0f`, the basis entry.
 const F32_SDA2_5328_B235: usize = SDA2_BASE - 0x5328;
-/// `(offset, source)` for the twelve stores of [`fn_80170bf0`]: source `0` is
+/// `(offset, source)` for the twelve stores of [`scatter_float_pair_80170bf0`]: source `0` is
 /// the `r2-0x5324` filler and source `1` the `r2-0x5328` basis.
 const STORES_80170BF0_B235: [(usize, usize); 12] = [
     (0x00, 0),
@@ -8174,7 +8178,7 @@ const STORES_80170BF0_B235: [(usize, usize); 12] = [
 /// # Confidence
 /// high - twelve stores with literal offsets; the sources are read, not
 /// folded, because the original copies them.
-pub unsafe fn fn_80170bf0() {
+pub unsafe fn scatter_float_pair_80170bf0() {
     let sources = [
         platform::read_f32(F32_SDA2_5324_B235),
         platform::read_f32(F32_SDA2_5328_B235),
@@ -8427,7 +8431,7 @@ const GUARD_80378071_C235: usize = 0x8037_8071;
 ///
 /// # Confidence
 /// high - two identical guarded blocks with literal arguments.
-pub unsafe fn fn_80190f00() {
+pub unsafe fn construct_guarded_objects_80190f00() {
     if platform::read_u8(GUARD_80378070_C235) == 0 {
         platform::call1(FN_8018B080_C235, DESC_80378064_C235);
         platform::call3(
@@ -8600,9 +8604,9 @@ pub unsafe fn fn_8022b220() {
     platform::write_u32(SDA_4A40_C235, SDA_4A68_C235 as u32);
 }
 
-/// `0x803DA0D8`: guard byte cleared by [`fn_8022b3f0`].
+/// `0x803DA0D8`: guard byte cleared by [`reset_guard_and_mutex_8022b3f0`].
 const GUARD_803DA0D8_C235: usize = 0x803D_A0D8;
-/// `0x803DA0DC`: mutex handed to `0x801B2E20` by [`fn_8022b3f0`].
+/// `0x803DA0DC`: mutex handed to `0x801B2E20` by [`reset_guard_and_mutex_8022b3f0`].
 const MUTEX_803DA0DC_C235: u32 = 0x803D_A0DC;
 /// `0x801B2E20`: mutex constructor (`OSInitMutex` elsewhere in the tree).
 const FN_801B2E20_C235: usize = 0x801B_2E20;
@@ -8633,7 +8637,7 @@ const FN_801B2E20_C235: usize = 0x801B_2E20;
 ///
 /// # Confidence
 /// high - the body is five literal instructions plus the tail call.
-pub unsafe fn fn_8022b3f0() {
+pub unsafe fn reset_guard_and_mutex_8022b3f0() {
     platform::write_u8(GUARD_803DA0D8_C235, 0);
     platform::call1(FN_801B2E20_C235, MUTEX_803DA0DC_C235);
 }
@@ -8686,7 +8690,7 @@ const GUARD_8042AC61_C235: usize = SDA1_BASE - 0x4A1F;
 ///
 /// # Confidence
 /// high - two identical guarded blocks with literal arguments.
-pub unsafe fn fn_80233110() {
+pub unsafe fn construct_guarded_objects_80233110() {
     if platform::read_u8(GUARD_8042AC60_C235) == 0 {
         platform::call1(FN_80229360_C235, DESC_8042AC54_C235);
         platform::call3(
@@ -8709,9 +8713,9 @@ pub unsafe fn fn_80233110() {
     }
 }
 
-/// `0x803DEF40`: base of the block filled by [`fn_8024da70`] (`r31`).
+/// `0x803DEF40`: base of the block filled by [`init_large_state_block_8024da70`] (`r31`).
 const BASE_803DEF40_C235: usize = 0x803D_EF40;
-/// `r13 - 0x49D0` (`0x8042ACB0`): first state word cleared by [`fn_8024da70`].
+/// `r13 - 0x49D0` (`0x8042ACB0`): first state word cleared by [`init_large_state_block_8024da70`].
 const SDA_49D0_C235: usize = SDA1_BASE - 0x49D0;
 /// `r13 - 0x49CC` (`0x8042ACB4`): second state word cleared.
 const SDA_49CC_C235: usize = SDA1_BASE - 0x49CC;
@@ -8814,22 +8818,23 @@ const W235C_HEADER_8024DA70_C235: [u32; 10] = [
 /// # Confidence
 /// medium-high - every offset, immediate and loop count is literal; only the
 /// meaning of the five called constructors is inferred from their shape.
-pub unsafe fn fn_8024da70() {
+pub unsafe fn init_large_state_block_8024da70() {
     let base = BASE_803DEF40_C235;
+    let base_view = Obj8024da70::at(base);
     platform::write_u8(SDA_49D0_C235, 1);
-    platform::write_u8(base, 1);
-    platform::write_u8(base + 1, 0);
-    platform::write_u8(base + 2, 1);
-    platform::write_u8(base + 3, 0);
-    platform::write_u32(base + 4, 2);
-    platform::write_u32(base + 8, 0);
+    base_view.set_unk_0(1);
+    base_view.set_unk_1(0);
+    base_view.set_unk_2(1);
+    base_view.set_unk_3(0);
+    base_view.set_unk_4(2);
+    base_view.set_unk_8(0);
     let _ = platform::call3(FN_800046B4_C235, (base + 0x0C) as u32, 0, 0x6C);
 
-    platform::write_u8(base + 0x180, 0);
-    platform::write_u16(base + 0x200, 0);
-    platform::write_u32(base + 0x204, 0);
-    platform::write_u32(base + 0x208, 0);
-    platform::write_u32(base + 0x20C, 0);
+    base_view.set_unk_180(0);
+    base_view.set_unk_200(0);
+    base_view.set_unk_204(0);
+    base_view.set_unk_208(0);
+    base_view.set_unk_20c(0);
     platform::write_u8(SDA_49CC_C235, 0);
     platform::write_u32(SDA_49C8_C235, 0);
     let mut offset = 0x210usize;
@@ -8838,9 +8843,9 @@ pub unsafe fn fn_8024da70() {
         offset += 4;
     }
     platform::write_u32(SDA_49C4_C235, 0);
-    platform::write_u32(base + 0x230, 0);
-    platform::write_u32(base + 0x234, 0);
-    platform::write_u32(base + 0x238, 0);
+    base_view.set_unk_230(0);
+    base_view.set_unk_234(0);
+    base_view.set_unk_238(0);
 
     let mut word = 0usize;
     while word < W235C_HEADER_8024DA70_C235.len() {
@@ -8854,8 +8859,8 @@ pub unsafe fn fn_8024da70() {
         record += 1;
     }
 
-    platform::write_u32(base + 0xA40, 0);
-    platform::write_u32(base + 0xA44, 0xFFFF_FFFF);
+    base_view.set_unk_a40(0);
+    base_view.set_unk_a44(0xFFFF_FFFF);
     let mut scratch = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut element = 0usize;
     while element < 32 {
@@ -8869,6 +8874,7 @@ pub unsafe fn fn_8024da70() {
     }
 
     let block = base + 0x1048;
+    let block_view = Obj8024da70Block::at(block);
     let _ = platform::call6(
         FN_8025F6D0_C235,
         block as u32,
@@ -8886,7 +8892,7 @@ pub unsafe fn fn_8024da70() {
         0x44,
         0x80,
     );
-    platform::write_u32(block + 0x10, 0xFFFF_FFFF);
+    block_view.set_unk_10(0xFFFF_FFFF);
     let mut word = 0usize;
     while word < 4 {
         platform::write_u32(block + 0x14 + word * 4, 0);
@@ -8902,18 +8908,19 @@ pub unsafe fn fn_8024da70() {
     platform::write_u32(SDA_49B8_C235, 0);
     platform::write_u8(SDA_49B8_C235 + 4, 0);
     let entry = base + 0x54E8;
-    platform::write_u32(entry, VTABLE_8034E708_C235);
+    let entry_view = Obj8024da70Entry::at(entry);
+    entry_view.set_unk_0(VTABLE_8034E708_C235);
     platform::call1(FN_801C04D0_C235, (entry + 8) as u32);
     platform::call1(FN_801C04D0_C235, (entry + 0x38) as u32);
     platform::call1(FN_801C04D0_C235, (entry + 0x68) as u32);
-    platform::write_u8(entry + 4, 0);
-    platform::write_u8(entry + 5, 0);
-    platform::write_u8(entry + 6, 0);
-    platform::write_u8(entry + 7, 0);
+    entry_view.set_unk_4(0);
+    entry_view.set_unk_5(0);
+    entry_view.set_unk_6(0);
+    entry_view.set_unk_7(0);
 }
 
 /// `r13 - 0x49A8` (`0x8042ACD8`): first of five words written by
-/// [`fn_80261d20`].
+/// [`store_five_pointers_80261d20`].
 const SDA_49A8_C235: usize = SDA1_BASE - 0x49A8;
 
 /// Installs five consecutive SDA pointers.
@@ -8941,7 +8948,7 @@ const SDA_49A8_C235: usize = SDA1_BASE - 0x49A8;
 ///
 /// # Confidence
 /// high - five literal stores.
-pub unsafe fn fn_80261d20() {
+pub unsafe fn store_five_pointers_80261d20() {
     let values = [
         0x8034_EA58u32,
         0x8034_EA48,
@@ -9094,7 +9101,7 @@ pub unsafe fn fn_802753b0() {
 // wave-235 SDA list; slot 168 is the only body with arithmetic.
 // ---------------------------------------------------------------------------
 
-/// `0x803FD2D0`: render-thread context reset by [`fn_8027b5a0`].
+/// `0x803FD2D0`: render-thread context reset by [`construct_and_register_object_8027b5a0`].
 ///
 /// The same word is the `thread` argument of `render::gx_band::nw4r_snd_task_thread_create`
 /// (the render-thread creator), so the object is a thread context rather than a
@@ -9135,7 +9142,7 @@ const FN_802804B0_B236: u32 = 0x8028_04B0;
 ///
 /// # Confidence
 /// high - both callees and all four literals are visible in the body.
-pub unsafe fn fn_8027b5a0() {
+pub unsafe fn construct_and_register_object_8027b5a0() {
     platform::call1(FN_80280490_B236, THREAD_803FD2D0_B236 as u32);
     platform::call3(
         FN_802DC780,
@@ -9231,9 +9238,9 @@ pub unsafe fn fn_802841c0() {
 ///
 /// # Confidence
 /// high - the table word points at a bare return.
-pub unsafe fn fn_80294b10() {}
+pub unsafe fn noop_80294b10() {}
 
-/// `0x8034F668`: first table pointer published by [`fn_80297290`].
+/// `0x8034F668`: first table pointer published by [`store_seven_table_ptrs_80297290`].
 const TBL_8034F668_B236: u32 = 0x8034_F668;
 /// `0x8034F658`: second table pointer.
 const TBL_8034F658_B236: u32 = 0x8034_F658;
@@ -9291,7 +9298,7 @@ const SDA_48D8_B236: usize = SDA1_BASE - 0x48D8;
 ///
 /// # Confidence
 /// high - seven literal pairs and seven stores with no branches.
-pub unsafe fn fn_80297290() {
+pub unsafe fn store_seven_table_ptrs_80297290() {
     platform::write_u32(SDA_48F0_B236, TBL_8034F668_B236);
     platform::write_u32(SDA_48EC_B236, TBL_8034F658_B236);
     platform::write_u32(SDA_48E8_B236, TBL_8034F688_B236);
@@ -9301,7 +9308,7 @@ pub unsafe fn fn_80297290() {
     platform::write_u32(SDA_48D8_B236, TBL_8034F648_B236);
 }
 
-/// `0x804237B0`: first 3x4 matrix filled by [`fn_8029d230`].
+/// `0x804237B0`: first 3x4 matrix filled by [`write_float_matrices_8029d230`].
 const MTX_804237B0_B236: usize = 0x8042_37B0;
 /// `r2 - 0x4168` (`0x8042EF18`): the `1.0` constant (`0x3F800000`).
 const F32_SDA2_4168_B236: usize = SDA2_BASE - 0x4168;
@@ -9339,7 +9346,7 @@ const F32_SDA2_4164_B236: usize = SDA2_BASE - 0x4164;
 /// # Confidence
 /// high - straight-line stores with two literal floats; the two-matrix reading
 /// is derived from the store offsets.
-pub unsafe fn fn_8029d230() {
+pub unsafe fn write_float_matrices_8029d230() {
     let one = platform::read_f32(F32_SDA2_4168_B236);
     let zero = platform::read_f32(F32_SDA2_4164_B236);
 
@@ -9522,7 +9529,7 @@ pub unsafe fn fn_802b1d50() {
     platform::write_u32(SDA_4898_B236, SDA_48C0_B236 as u32);
 }
 
-/// `0x800000F8`: OS bus clock in Hz, the input of [`fn_802bb000`].
+/// `0x800000F8`: OS bus clock in Hz, the input of [`scale_bus_clock_802bb000`].
 const OS_BUS_CLOCK_B236: usize = 0x8000_00F8;
 /// `r13 - 0x4830` (`0x8042AE50`): the derived timer-scale word.
 const SDA_4830_B236: usize = SDA1_BASE - 0x4830;
@@ -9562,7 +9569,7 @@ const SDA_4830_B236: usize = SDA1_BASE - 0x4830;
 /// # Confidence
 /// medium - the instruction sequence is exact and the arithmetic is verified
 /// numerically, but the consumer of the stored scale is not identified.
-pub unsafe fn fn_802bb000() {
+pub unsafe fn scale_bus_clock_802bb000() {
     let ticks = platform::read_u32(OS_BUS_CLOCK_B236) >> 2;
     // observed: mulhwu (top 32 bits) of 0x431BDE83, then `rlwinm ..,17,15,31`
     // keeps bits 15..31, i.e. the combined `>> 47` plus a 17-bit mask.
@@ -9652,13 +9659,13 @@ const FLAG_80424504_C236: usize = 0x8042_4504;
 ///
 /// # Confidence
 /// high - the whole body is an address setup, one call and two literal stores.
-pub unsafe fn fn_802be3d0() {
+pub unsafe fn construct_and_set_vtable_802be3d0() {
     platform::call1(FN_802BC7A0_C236, OBJ_804238D8_C236 as u32);
     platform::write_u32(OBJ_804238D8_C236, VTABLE_8034FFA0_C236);
     platform::write_u8(FLAG_80424504_C236, 0xFE);
 }
 
-/// `0x80424558`: 12-float (3x4) matrix written by [`fn_802be5e0`].
+/// `0x80424558`: 12-float (3x4) matrix written by [`store_matrix_constants_802be5e0`].
 const MATRIX_80424558_C236: usize = 0x8042_4558;
 
 /// Writes a Y-mirror 3x4 matrix at `0x80424558`.
@@ -9690,7 +9697,7 @@ const MATRIX_80424558_C236: usize = 0x8042_4558;
 /// # Confidence
 /// high - the constants, their negations and the copy order are literal; the
 /// callee's body is a flat twelve-store copy.
-pub unsafe fn fn_802be5e0() {
+pub unsafe fn store_matrix_constants_802be5e0() {
     let zero = platform::read_f32(SDA2_BASE - 0x3EF0);
     let one = platform::read_f32(SDA2_BASE - 0x3EEC);
     // The binary calls 0x802BE580 with eight float registers and four stack
@@ -9717,7 +9724,7 @@ pub unsafe fn fn_802be5e0() {
     }
 }
 
-/// `0x80424588`: three four-float rows written by [`fn_802be740`].
+/// `0x80424588`: three four-float rows written by [`store_float_rows_802be740`].
 const ROWS_80424588_C236: usize = 0x8042_4588;
 /// `r13 - 0x47F8` (`0x8042AE88`): first 2-float SDA pair.
 const SDA_47F8_C236: usize = SDA1_BASE - 0x47F8;
@@ -9754,7 +9761,7 @@ const SDA_47E8_C236: usize = SDA1_BASE - 0x47E8;
 ///
 /// # Confidence
 /// high - every store and both constants are literal.
-pub unsafe fn fn_802be740() {
+pub unsafe fn store_float_rows_802be740() {
     let zero = platform::read_f32(SDA2_BASE - 0x3EE8);
     let one = platform::read_f32(SDA2_BASE - 0x3EE4);
     platform::write_f32(SDA_47F8_C236, zero);
@@ -9826,11 +9833,11 @@ pub unsafe fn fn_802bf050() {
 ///
 /// # Confidence
 /// high - the instruction stream is unambiguous.
-pub unsafe fn fn_802c3200() {}
+pub unsafe fn noop_802c3200() {}
 
-/// `r13 - 0x47C8` (`0x8042AEB8`): first pair written by [`fn_802c7340`].
+/// `r13 - 0x47C8` (`0x8042AEB8`): first pair written by [`store_float_pairs_802c7340`].
 const SDA_47C8_C236: usize = SDA1_BASE - 0x47C8;
-/// `r13 - 0x47C0` (`0x8042AEC0`): second pair written by [`fn_802c7340`].
+/// `r13 - 0x47C0` (`0x8042AEC0`): second pair written by [`store_float_pairs_802c7340`].
 const SDA_47C0_C236: usize = SDA1_BASE - 0x47C0;
 
 /// Writes two constant float pairs.
@@ -9857,7 +9864,7 @@ const SDA_47C0_C236: usize = SDA1_BASE - 0x47C0;
 ///
 /// # Confidence
 /// high - four literal stores with two SDA2 loads.
-pub unsafe fn fn_802c7340() {
+pub unsafe fn store_float_pairs_802c7340() {
     let one = platform::read_f32(SDA2_BASE - 0x3CC8);
     let zero = platform::read_f32(SDA2_BASE - 0x3CBC);
     platform::write_f32(SDA_47C8_C236, one);
@@ -9890,13 +9897,13 @@ pub unsafe fn fn_802c7340() {
 ///
 /// # Confidence
 /// high - the instruction stream is unambiguous.
-pub unsafe fn fn_802c7b10() {}
+pub unsafe fn noop_802c7b10() {}
 
-/// `0x803504E0`: six-word block written by [`fn_802d1ce0`].
+/// `0x803504E0`: six-word block written by [`store_float_fields_802d1ce0`].
 const BLOCK_803504E0_C236: usize = 0x8035_04E0;
-/// `r13 - 0x4768` (`0x8042AF18`): first pair written by [`fn_802d1ce0`].
+/// `r13 - 0x4768` (`0x8042AF18`): first pair written by [`store_float_fields_802d1ce0`].
 const SDA_4768_C236: usize = SDA1_BASE - 0x4768;
-/// `r13 - 0x4760` (`0x8042AF20`): second pair written by [`fn_802d1ce0`].
+/// `r13 - 0x4760` (`0x8042AF20`): second pair written by [`store_float_fields_802d1ce0`].
 const SDA_4760_C236: usize = SDA1_BASE - 0x4760;
 
 /// Writes six words and two SDA pairs from four SDA2 constants.
@@ -9929,7 +9936,7 @@ const SDA_4760_C236: usize = SDA1_BASE - 0x4760;
 ///
 /// # Confidence
 /// high - every store and the two unaligned pairs are literal.
-pub unsafe fn fn_802d1ce0() {
+pub unsafe fn store_float_fields_802d1ce0() {
     let tall = platform::read_f32(SDA2_BASE - 0x3AF0);
     let one = platform::read_f32(SDA2_BASE - 0x3B10);
     let wide = platform::read_f32(SDA2_BASE - 0x3AEC);
@@ -9983,10 +9990,10 @@ pub unsafe fn fn_802d1d90() {
     platform::call1(FN_802D0CC0_C236, OBJ_80424798_C236 as u32);
 }
 
-/// `0x80424AF0`: base of the eight-record table written by [`fn_802d5fb0`].
+/// `0x80424AF0`: base of the eight-record table written by [`fill_float_records_802d5fb0`].
 const TABLE_80424AF0_C236: usize = 0x8042_4AF0;
 
-/// Host-side factoring of the repeated `stfs` runs in [`fn_802d5fb0`].
+/// Host-side factoring of the repeated `stfs` runs in [`fill_float_records_802d5fb0`].
 ///
 /// # Original
 /// Host-side helper; no binary address. The original is a straight run of
@@ -10040,7 +10047,7 @@ unsafe fn c236_store_floats(dst: usize, values: &[f32]) {
 ///
 /// # Confidence
 /// high - the loads and the eight record runs are fully linear.
-pub unsafe fn fn_802d5fb0() {
+pub unsafe fn fill_float_records_802d5fb0() {
     let f9 = platform::read_f32(SDA2_BASE - 0x3A90);
     let f8 = platform::read_f32(SDA2_BASE - 0x3A8C);
     let f7 = platform::read_f32(SDA2_BASE - 0x3A88);

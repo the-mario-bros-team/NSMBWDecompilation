@@ -25,7 +25,7 @@ use crate::game::bases::*;
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806b79e0`] and, when `+0x530` is non-zero, virtual `+0x18` on the
+/// Calls [`spawn_magicattack_st_ring_806b79e0`] and, when `+0x530` is non-zero, virtual `+0x18` on the
 /// interface with state `0x8082C5C0`.
 ///
 /// # Safety
@@ -35,7 +35,7 @@ use crate::game::bases::*;
 /// high - the gate and both calls are explicit.
 pub unsafe fn da_kokoopa_ring_execute_state_wait(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B79E0; it stays in r3.
-    platform::in_frame(crate::platform::rel(0x806B_79E0u32), || fn_806b79e0(actor));
+    platform::in_frame(crate::platform::rel(0x806B_79E0u32), || spawn_magicattack_st_ring_806b79e0(actor));
     if DaKokoopaRing::at(actor as usize).unk_530() != 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C5C0));
     }
@@ -109,7 +109,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_vanish(actor: usize) {
 /// medium - every operand, branch and store is literal; the upper bits of the
 /// packed effect argument are not used by this body but their meaning is not
 /// visible here.
-pub unsafe fn fn_806b7b70(this: usize, value: f32) {
+pub unsafe fn probe_down_emit_impact_806b7b70(this: usize, value: f32) {
     let mut distance = crate::platform::GuestLocal::new( [0u32; 2]);
     let origin = crate::platform::GuestLocal::new( [
         DBaseActor::at(this as usize).pos().x().to_bits(),
@@ -213,9 +213,9 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
     // Block Q - `+0x100C` ends up 1.0 on all three paths. The two 1.0 cells are
     // distinct (`0x807CAB54` and `0x807CABD4`) but hold the same value, and both
     // `bl` sites pass `this` (r3 is never rewritten before them).
-    let rate = if fn_806b7830(this) == 0 {
+    let rate = if extract_third_nibble_806b7830(this) == 0 {
         platform::read_f32(crate::platform::rel(0x807C_AB54))
-    } else if fn_806b7830(this) == 1 {
+    } else if extract_third_nibble_806b7830(this) == 1 {
         platform::read_f32(crate::platform::rel(0x807C_ABD4))
     } else {
         platform::read_f32(crate::platform::rel(0x807C_AB54))
@@ -253,9 +253,9 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         platform::write_f32(this + DaKokoopaRing::OFFSET_WEIGHTS + slot * 4, weight);
     }
 
-    // Block T - the ring direction. `fn_806b7800` returns 0 or 1 and indexes the
+    // Block T - the ring direction. `extract_second_nibble_806b7800` returns 0 or 1 and indexes the
     // two-entry 1.2 float pair at `0x807CAB7C`.
-    let variant = fn_806b7800(this) as usize;
+    let variant = extract_second_nibble_806b7800(this) as usize;
     let radius = platform::read_f32(crate::platform::rel(0x807C_AB7C) + variant * 4);
     // observed: `rlwinm r0,r0,13,0,18` is `slwi r0,r0,13`, so only the low three
     // bits of `+0x1048` survive in the halfword that `sth`/`extsh` handle.
@@ -337,7 +337,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         0,
     );
     DaKokoopaRing::at(this as usize).set_unk_1040((hit == 1) as u8);
-    platform::in_frame(crate::platform::rel(0x806B_7340u32), || fn_806b7340(this));
+    platform::in_frame(crate::platform::rel(0x806B_7340u32), || reorient_display_objects_806b7340(this));
 
     // Block X - the two ring effects. Each is a `+0xA0` virtual of a distinct
     // NW4R handle (`+0x1274` and `+0x1388`) receiving `f1 = +0xE0`,
@@ -381,7 +381,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         0,
     );
 
-    // Block Y - `fn_806B7690` runs when any probe is non-zero: `bc 4,2` after
+    // Block Y - `emit_ringburst_effects_806b7690` runs when any probe is non-zero: `bc 4,2` after
     // the first two calls branches on `!= 0`, and `bc 12,2` after the third
     // skips the call on `== 0`. The intuitive `q1 == 0 && q2 == 0 && q3 != 0`
     // reading would invert the last test, so the branches are transcribed.
@@ -390,7 +390,7 @@ pub unsafe fn da_kokoopa_ring_initialize_state_move(this: usize) {
         || abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0) != 0
         || abi_call1!(0x8006_DB30, this + DActor::OFFSET_BC) != 0
     {
-        platform::in_frame(crate::platform::rel(0x806B_7690u32), || fn_806b7690(this));
+        platform::in_frame(crate::platform::rel(0x806B_7690u32), || emit_ringburst_effects_806b7690(this));
     }
 
     // Block Z.
@@ -600,7 +600,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
 
     if DaKokoopaRing::at(this as usize).unk_1040() == 0 && probe == 1 {
         DaKokoopaRing::at(this as usize).set_unk_1040(1);
-        platform::in_frame(crate::platform::rel(0x806B_7B70u32), || fn_806b7b70(this, *height));
+        platform::in_frame(crate::platform::rel(0x806B_7B70u32), || probe_down_emit_impact_806b7b70(this, *height));
     } else if DaKokoopaRing::at(this as usize).unk_1040() != 0 && probe == 0 {
         DaKokoopaRing::at(this as usize).set_unk_1040(0);
         let surface = call_f32x2_u32x2(
@@ -611,7 +611,7 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
             (height.as_mut_ptr() as *mut f32) as u32,
         );
         if surface == 1 {
-            platform::in_frame(crate::platform::rel(0x806B_7B70u32), || fn_806b7b70(this, *height));
+            platform::in_frame(crate::platform::rel(0x806B_7B70u32), || probe_down_emit_impact_806b7b70(this, *height));
         }
     }
 
@@ -635,9 +635,9 @@ pub unsafe fn da_kokoopa_ring_execute_state_move(this: usize) {
     );
 
     if DBaseActor::at(this as usize).pos().x() < platform::read_f32(crate::platform::rel(0x807C_AB78))
-        || (fn_806b7860(this) == 0 && (DaKokoopaRing::at(this as usize).unk_1044() as i32) > 999)
+        || (extract_fourth_nibble_806b7860(this) == 0 && (DaKokoopaRing::at(this as usize).unk_1044() as i32) > 999)
     {
-        platform::in_frame(crate::platform::rel(0x806B_7690u32), || fn_806b7690(this));
+        platform::in_frame(crate::platform::rel(0x806B_7690u32), || emit_ringburst_effects_806b7690(this));
     }
 }
 
@@ -768,7 +768,7 @@ pub unsafe fn da_kokoopa_ring_c_class_init() -> usize {
 /// # Confidence
 /// high - all three resource strings, the loop bound and the stride are
 /// explicit.
-pub unsafe fn fn_806b7170(actor: usize) {
+pub unsafe fn load_wendy_models_806b7170(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaKokoopaRing::OFFSET_ALLOCATOR,
@@ -812,7 +812,7 @@ pub unsafe fn fn_806b7170(actor: usize) {
 /// Runs the `wendy` state initialiser.
 ///
 /// Resets the ring count from the table at `0x807CABAC`, reloads the model
-/// (through [`fn_806b7170`]), fills the scale/speed words, fills the 15
+/// (through [`load_wendy_models_806b7170`]), fills the scale/speed words, fills the 15
 /// position blocks and 120 speed entries, rebuilds the layout, and selects one
 /// of two interface states.
 ///
@@ -830,7 +830,7 @@ pub unsafe fn fn_806b7170(actor: usize) {
 /// # Side effects
 /// Writes `+0xDC..+0xE4`, `+0x120`, `+0x318..+0x32C`, `+0x534`, `+0x53C`,
 /// `+0x540..+0xADF`, `+0xAE0..+0xCBF` (15 blocks), `+0xCC0..+0xCD0`,
-/// `+0x1048`; calls `0x806B7800`, [`fn_806b7170`], `0x806B77D0`, `0x806B7340`
+/// `+0x1048`; calls `0x806B7800`, [`load_wendy_models_806b7170`], `0x806B77D0`, `0x806B7340`
 /// and `0x806B7830`, then the interface virtual `+0x18`.
 ///
 /// # Safety
@@ -840,10 +840,10 @@ pub unsafe fn fn_806b7170(actor: usize) {
 /// # Confidence
 /// high - every constant, loop count and store is explicit. `0x806B7340` is
 /// GQR-rejected but is called by address, as the C does.
-pub unsafe fn fn_806b6f10(actor: usize) -> u32 {
+pub unsafe fn run_wendy_state_init_806b6f10(actor: usize) -> u32 {
     let variant = abi_call1!(crate::platform::rel(0x806B_7800), actor);
     DaKokoopaRing::at(actor as usize).set_record_count((platform::read_u32(crate::platform::rel(0x807C_ABAC) + variant as usize * 4)) as i32);
-    platform::in_frame(crate::platform::rel(0x806B_7170u32), || fn_806b7170(actor));
+    platform::in_frame(crate::platform::rel(0x806B_7170u32), || load_wendy_models_806b7170(actor));
 
     let shared_scale = platform::read_u32(crate::platform::rel(0x807C_AB84));
     let speed_a = platform::read_u32(crate::platform::rel(0x807C_AB4C));
@@ -932,7 +932,7 @@ pub unsafe fn fn_806b6f10(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the sign test and both loops are explicit.
-pub unsafe fn fn_806b74b0(actor: usize) -> u32 {
+pub unsafe fn update_ring_holders_806b74b0(actor: usize) -> u32 {
     let interface = vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x28) as usize;
     let result = vmethod1(interface, 0x14, crate::platform::rel(0x8082_C580));
     if (result as i32) >= 0 {
@@ -969,7 +969,7 @@ pub unsafe fn fn_806b74b0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the effect name, slot and position block are explicit.
-pub unsafe fn fn_806b79e0(actor: usize) {
+pub unsafe fn spawn_magicattack_st_ring_806b79e0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor as usize).pos().x().to_bits(),
         DBaseActor::at(actor as usize).pos().y().to_bits(),
@@ -1016,7 +1016,7 @@ pub unsafe fn fn_806b79e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the mask, the shift and the clamp are literal.
-pub unsafe fn fn_806b77d0(actor: usize) -> u32 {
+pub unsafe fn extract_low_nibble_806b77d0(actor: usize) -> u32 {
     let value = platform::read_u32(actor + 4) & 0xF;
     if value < 8 {
         value
@@ -1046,7 +1046,7 @@ pub unsafe fn fn_806b77d0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask, the shift and the clamp are literal.
-pub unsafe fn fn_806b7800(actor: usize) -> u32 {
+pub unsafe fn extract_second_nibble_806b7800(actor: usize) -> u32 {
     let value = (platform::read_u32(actor + 4) >> 4) & 0xF;
     if value < 2 {
         value
@@ -1076,7 +1076,7 @@ pub unsafe fn fn_806b7800(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask, the shift and the clamp are literal.
-pub unsafe fn fn_806b7830(actor: usize) -> u32 {
+pub unsafe fn extract_third_nibble_806b7830(actor: usize) -> u32 {
     let value = (platform::read_u32(actor + 4) >> 8) & 0xF;
     if value < 2 {
         value
@@ -1106,7 +1106,7 @@ pub unsafe fn fn_806b7830(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask, the shift and the clamp are literal.
-pub unsafe fn fn_806b7860(actor: usize) -> u32 {
+pub unsafe fn extract_fourth_nibble_806b7860(actor: usize) -> u32 {
     let value = (platform::read_u32(actor + 4) >> 12) & 0xF;
     if value < 2 {
         value
@@ -1145,7 +1145,7 @@ pub unsafe fn fn_806b7860(actor: usize) -> u32 {
 /// # Confidence
 /// medium - control flow, the angle triple and all nine call sites are literal;
 /// the third argument of `0x80064AF0` has no visible meaning.
-pub unsafe fn fn_806b7340(this: usize) {
+pub unsafe fn reorient_display_objects_806b7340(this: usize) {
     let threshold = platform::read_f32(crate::platform::rel(0x807C_AB58)); // 0.1
     let count = DaKokoopaRing::at(this as usize).record_count();
     let mut index = 0i32;
@@ -1226,7 +1226,7 @@ pub unsafe fn fn_806b7340(this: usize) {
 /// medium - all four arms, the retry loop and the vtable slot are literal. The
 /// `0x80377DC8` record argument is a `main.dol` zero-fill cell whose value is
 /// not shipped, so it is passed by address.
-pub unsafe fn fn_806b7890(this: usize) {
+pub unsafe fn refresh_ring_burst_slots_806b7890(this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_AB48));
     let step = platform::read_f32(crate::platform::rel(0x807C_AB50)); // 16.0
     let mut slot = 0u32;
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_806b7890(this: usize) {
 /// # Confidence
 /// medium - offsets, the five-entry table and the message id are literal; the
 /// five-argument effect contract and the role of the index array are inferred.
-pub unsafe fn fn_806b7690(this: usize) {
+pub unsafe fn emit_ringburst_effects_806b7690(this: usize) {
     let lifetime = platform::read_f32(crate::platform::rel(0x807C_AB5C)); // 5500.0
     let count = (DaKokoopaRing::at(this as usize).record_count() as u32);
     let mut slot = 0u32;
@@ -1412,7 +1412,7 @@ pub unsafe fn fn_806b7690(this: usize) {
 /// # Confidence
 /// high - identical word sequence to [`s_f_state_virtual_id_da_kazan_mgr_destruct`]; a separate body because
 /// each class registers its own destructor.
-pub unsafe fn fn_806b8cf0(this: usize, free: i32) -> usize {
+pub unsafe fn delete_destructor_806b8cf0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

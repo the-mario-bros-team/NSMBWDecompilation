@@ -1,0 +1,20 @@
+{
+  "name": "PreGameState",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 948,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b4"
+    },
+    {
+      "offset": 952,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3b8"
+    }
+  ]
+}

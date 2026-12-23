@@ -2,7 +2,7 @@
 //! Its own fields start at 0x524: a heap allocator, two model and texture-SRT holder blocks, a background counter and four effect sub-objects.
 //! The one state function in this unit is the fire-state entry (da_en_large_barnar_initialize_state_fire), which arms the animation holder and sets the fire timer.
 //! The state objects (destruct, is-same-name, execute and finalize) belong to the state table, not to the actor.
-//! Start at da_en_large_barnar_c_class_init for the layout and at fn_80ab7210 for teardown.
+//! Start at da_en_large_barnar_c_class_init for the layout and at da_en_large_barnar_destruct for teardown.
 
 #![allow(unused_imports)]
 
@@ -203,7 +203,7 @@ pub unsafe fn fn_80ab6df0(object: u32) {
 /// high - all four repeated teardown groups and the final holder releases are
 /// literal. The export's per-group non-null tests are redundant (the address
 /// `actor + offset` cannot be null for a live object) and are not repeated.
-pub unsafe fn fn_80ab7210(actor: usize, free_flag: i32) -> usize {
+pub unsafe fn da_en_large_barnar_destruct(actor: usize, free_flag: i32) -> usize {
     let barnar = DaEnLargeBarnar::at(actor);
     if actor != 0 {
         for offset in [0xAC0usize, 0x998, 0x86C, 0x744] {
@@ -281,7 +281,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_large_barnar_destruct(state: usize, mod
 ///
 /// # Confidence
 /// high - byte-identical to [`s_f_state_virtual_id_da_en_large_barnar_destruct`].
-pub unsafe fn fn_80ab75d0(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_large_barnar_create_80ab75d0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {

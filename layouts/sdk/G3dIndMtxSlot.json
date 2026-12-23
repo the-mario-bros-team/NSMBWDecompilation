@@ -1,0 +1,14 @@
+{
+  "name": "G3dIndMtxSlot",
+  "base": null,
+  "size": 1,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_0"
+    }
+  ]
+}

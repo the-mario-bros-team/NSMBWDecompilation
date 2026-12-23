@@ -464,7 +464,7 @@ pub unsafe fn fn_80a82010(this: usize) {
 ///
 /// # Confidence
 /// high - the guard and the forwarded call are literal.
-pub unsafe fn fn_80a82300(first: u32, second: u32, third: u32) {
+pub unsafe fn da_en_iga_puku_normal_vs_yoshi_hit_check(first: u32, second: u32, third: u32) {
     if crate::platform::call4(D_EN_ENFUMI_CHECK, first, second, third, 1) == 0 {
         call3(D_EN_NORMAL_VS_YOSHI_HIT_CHECK, first, second, third);
     }
@@ -1126,7 +1126,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_iga_puku_destruct(state: usize, mode: i
 ///
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_en_iga_puku_destruct`] apart from the duplicated mode test.
-pub unsafe fn fn_80a83a90(state: usize, mode: i32) -> usize {
+pub unsafe fn da_en_iga_puku_create_80a83a90(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {

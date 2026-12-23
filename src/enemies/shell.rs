@@ -6,7 +6,7 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnShell};
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnShell, DaPlBase, ShellBounds, ShellNode, ShellOther, ShellParam2, ShellSource};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{GAME_HEAP, D_ACTOR_CHANGE_POS_ANGLE, D_ACTOR_SET_SOFT_LIGHT_ENEMY, D_HEAP_ALLOCATOR_CREATE_FRM_HEAP, D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, D_AUDIO_CVT_SND_OBJCT_POS, D_RES_GET_RES, S_STATE_ID_DT, ANM_CHR_CREATE, MDL_CREATE, SCN_LEAF_SET_SCALE, SCN_LEAF_SET_LOCAL_MTX, SCN_LEAF_CALC, M_MTX_XROT_M, M_MTX_YROT_M, M_MTX_ZROT_M, RES_FILE_GET_RES_MDL, RES_FILE_GET_RES_ANM_CHR, D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN, D_BASE_ACTOR_GET_CENTER_POS, D_EN_POS_MOVE, ANM_TEX_PAT_CREATE, ANM_TEX_PAT_SET_ANM, ANM_TEX_PAT_SET_FRAME, PSMTX_CONCAT, PSMTX_TRANS, RES_FILE_GET_RES_ANM_TEX_PAT, DL, STRCMP, STRRCHR, D_BASE_ACTOR_CALC_SPEED_Y, D_BC_SET, DA_PY_MNG_GET_PLAYER, MDL_DT, LEVEL_EFFECT_CLEANUP, EFFECT_DT, FANM_DT, D_HEAP_ALLOCATOR_DT, D_EN_DT, F_BASE_DL};
 use crate::ui::hud::*;
@@ -182,7 +182,7 @@ pub unsafe fn da_en_shell_create_shell(
     );
     platform::call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, p32(shell.model_addr() as usize));
 
-    if platform::read_u16(this + 8).wrapping_sub(0x36) < 2 {
+    if platform::read_u16(this + crate::game::layouts::FBase::OFFSET_PROFILE_NAME).wrapping_sub(0x36) < 2 {
         let mut clip = GuestLocal::new([platform::call2(
             RES_FILE_GET_RES_ANM_CHR,
             p32(this + 0x544),
@@ -487,6 +487,8 @@ pub unsafe fn da_en_shell_draw_shell(this: usize) -> u32 {
 /// high - operand order, offsets and the state value are literal; only the
 /// meaning of the `+0x504` slot value `4` is inferred.
 pub unsafe fn da_en_shell_set_kick_slide(this: usize, param_2: usize, other: usize) {
+    let other_body = DBaseActor::at(other);
+    let param_2_obj = ShellParam2::at(param_2);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let digit_slot = vtable_method(other, 0x60, 0x6C);
@@ -500,7 +502,7 @@ pub unsafe fn da_en_shell_set_kick_slide(this: usize, param_2: usize, other: usi
     let side = call_2f_2u(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
         body.pos().x() + body.center_offset().x(),
-        read_f32(other + 0xAC) + read_f32(other + 0xD0),
+        other_body.pos().x() + other_body.center_offset().x(),
         0,
         0,
     ) as u8;
@@ -515,8 +517,8 @@ pub unsafe fn da_en_shell_set_kick_slide(this: usize, param_2: usize, other: usi
     platform::call2(select, p32(this), slot_index as u32);
 
     let aim = GuestLocal::new([
-        read_f32(param_2 + 0x90),
-        read_f32(param_2 + 0x94),
+        param_2_obj.unk_90(),
+        param_2_obj.unk_94(),
         read_f32(F32_SDA2_7A98_E),
     ]);
     let publish = vtable_method(this, 0x60, 0x2EC);
@@ -560,37 +562,40 @@ pub unsafe fn da_en_shell_set_kick_slide(this: usize, param_2: usize, other: usi
 /// the semantics of `0x800757B0`/`0x800709C0`/`0x80075FD0` (the trio also used
 /// by `crate::game::bases`) and the role of `+0x1080` are inferred.
 pub unsafe fn da_en_shell_check_mugen_combo(this: usize, other: usize) -> u32 {
+    let other_act = DActor::at(other);
+    let other_body = DBaseActor::at(other);
+    let other_obj = ShellOther::at(other);
     let shell = DaEnShell::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     if crate::game::layouts::FBase::at(this as usize).params() & 0x0010_0000 == 0 {
         return 0;
     }
-    if platform::read_u32(other + 0x10D4) & 1 != 0 {
+    if other_obj.unk_10d4() & 1 != 0 {
         return 0;
     }
-    if read_f32(other + 0xEC) > read_f32(F32_SDA2_7AD0_E) {
+    if other_body.speed().y() > read_f32(F32_SDA2_7AD0_E) {
         return 0;
     }
 
     let side = act.facing();
     let widened = (platform::read_u8(0x8042_C1A0 + side as usize) as i8 as f32);
     let mut probe = GuestLocal::new([
-        read_f32(other + 0xAC) + read_f32(F32_SDA2_7A84_E) * widened,
-        read_f32(other + 0xB0),
-        read_f32(other + 0xB4),
+        other_body.pos().x() + read_f32(F32_SDA2_7A84_E) * widened,
+        other_body.pos().y(),
+        other_body.pos().z(),
     ]);
     let mut height = GuestLocal::new(read_f32(F32_SDA2_7AD0_E));
     let traced = platform::call5(
         FN_800757B0_E,
         p32(probe.as_mut_ptr() as usize),
         p32((height.as_mut_ptr() as *mut f32) as usize),
-        platform::read_u8(other + 0x38F) as u32,
+        other_act.layer() as u32,
         1,
         0xFFFF_FFFF,
     );
 
-    if traced != 0 && read_f32(other + 0xB0) < read_f32(F32_SDA2_7AC8_E) + *height {
+    if traced != 0 && other_body.pos().y() < read_f32(F32_SDA2_7AC8_E) + *height {
         return 0;
     }
 
@@ -646,7 +651,7 @@ pub unsafe fn da_en_shell_check_mugen_combo(this: usize, other: usize) -> u32 {
 
     let delta = (*out - start[0]).abs();
     // observed: `lbz` / `extsb` / `cmpwi 2`: a signed byte.
-    let limit = if (platform::read_u8(other + 0x1080) as i8) < 2 {
+    let limit = if (other_obj.unk_1080() as i8) < 2 {
         read_f32(F32_SDA2_7A7C_E)
     } else {
         read_f32(F32_SDA2_7A80_E)
@@ -804,7 +809,7 @@ pub unsafe fn da_en_shell_cull_check(this: usize) -> u32 {
         platform::call2(
             FN_80064D10_E,
             p32(this),
-            platform::read_u8(this + 0x390) as u32,
+            platform::read_u8(this + DActor::OFFSET_UNK_390) as u32,
         );
         1
     } else {
@@ -848,12 +853,13 @@ pub unsafe fn da_en_shell_cull_check_shell(this: usize) -> bool {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let bounds = platform::read_u32(G_SDA_5880_E) as usize;
+    let bounds_obj = ShellBounds::at(bounds as usize);
     let radius = read_f32(F32_SDA2_7A6C_E) * act.visible_size().x();
     let margin = read_f32(F32_SDA2_7A68_E);
-    let min_x = read_f32(bounds + 0x38);
-    let min_y = read_f32(bounds + 0x3C);
-    let width = read_f32(bounds + 0x40);
-    let height = read_f32(bounds + 0x44);
+    let min_x = bounds_obj.unk_38();
+    let min_y = bounds_obj.unk_3c();
+    let width = bounds_obj.unk_40();
+    let height = bounds_obj.unk_44();
     let x = body.pos().x();
     let y = body.pos().y() + act.visible_size().y();
 
@@ -1001,19 +1007,22 @@ pub unsafe fn da_en_shell_block_hit_init(this: usize) {
 /// high - the table index, the `0.35f` gain, the three store values and both
 /// `+0x150` guards are literal; only the field roles are named.
 pub unsafe fn da_en_shell_set_slide_throw_speed(this: usize, source: usize) {
+    let source_act = DActor::at(source);
+    let source_body = DBaseActor::at(source);
+    let source_obj = ShellSource::at(source);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let direction = act.facing();
-    let source_speed = read_f32(source + 0xE8);
+    let source_speed = source_body.speed().x();
     let mut speed = read_f32(TABLE_SDA2_LANE_SPEED_F + direction as usize * 4);
     if direction as u32 == (source_speed < read_f32(F32_SDA2_7AD0_F)) as u32 {
         speed += read_f32(F32_SDA2_7A58_F) * source_speed;
     }
 
     act.cc().set_unk_8(0);
-    let state = platform::read_u8(source + 0x38C);
+    let state = source_act.kind();
     if state == 1 {
-        if platform::read_u32(source + 0x27E0) == 0 {
+        if source_obj.unk_27e0() == 0 {
             act.cc().set_unk_8(p32(source));
         }
     } else if state == 2 {
@@ -1058,10 +1067,11 @@ pub unsafe fn da_en_shell_set_slide_throw_speed(this: usize, source: usize) {
 /// # Confidence
 /// high - the table index, the `0.5f` constant and the store are literal.
 pub unsafe fn da_en_shell_set_slide_kick_speed(this: usize, source: usize) {
+    let source_body = DBaseActor::at(source);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let direction = act.facing();
-    let source_speed = read_f32(source + 0xE8);
+    let source_speed = source_body.speed().x();
     let mut speed = read_f32(TABLE_SDA2_LANE_SPEED_F + direction as usize * 4);
     if direction as u32 == (source_speed < read_f32(F32_SDA2_7AD0_F)) as u32 {
         speed += read_f32(F32_SDA2_7A6C_F) * source_speed;
@@ -1140,7 +1150,7 @@ pub unsafe fn da_en_shell_kick_se(this: usize, kind: u32) {
             p32(this),
         );
         let player = platform::call1(
-            W203_FN_80069530,
+            D_AUDIO_GET_REMOTE_PLAYER,
             (act.owner_player() as u8) as i8 as i32 as u32,
         );
         let mut record = GuestLocal::new([0u32; 2]);
@@ -1537,12 +1547,13 @@ pub unsafe fn da_en_shell_initialize_state_carry(this: usize) {
     act.set_owner_player((digit) as i8);
 
     let player = platform::call1(DA_PY_MNG_GET_PLAYER, digit as i8 as i32 as u32) as usize;
-    let layer = if platform::read_u8(player + 0x1035) == 1 {
+    let player_obj = DaPlBase::at(player as usize);
+    let layer = if player_obj.unk_1035() == 1 {
         0u8
     } else {
         1u8
     };
-    platform::write_u8(this + 0x391, layer);
+    platform::write_u8(this + DActor::OFFSET_UNK_391, layer);
     let contact = platform::read_u8(TABLE_8042BB18_A + layer as usize);
     act.cc().set_unk_9f(contact);
     act.bc().set_unk_e5(contact);
@@ -1552,7 +1563,7 @@ pub unsafe fn da_en_shell_initialize_state_carry(this: usize) {
     shell.set_unk_7a8(act.cc().unk_24());
     shell.set_unk_7ac(act.cc().unk_28());
 
-    let mode = platform::read_u32(player + 0x1090);
+    let mode = (player_obj.powerup() as u32);
     if mode != 3 && mode != 0 {
         act.cc().set_unk_1c(read_f32(F32_SDA2_7AD0_F));
         act.cc().set_unk_20(read_f32(F32_SDA2_7A14_A));
@@ -1961,7 +1972,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_shell_destruct(ptr: usize, size: i32) -
 pub unsafe fn s_f_state_virtual_id_da_en_shell_super_id(this: usize) -> usize {
     let mut node = this;
     for _ in 0..5 {
-        let child = platform::read_u32(node + 0x30) as usize;
+        let child = ShellNode::at(node as usize).unk_30() as usize;
         let method = vtable_method(child, 0x00, 0x0C);
         if platform::call1(method, p32(child)) != 0 {
             return node;

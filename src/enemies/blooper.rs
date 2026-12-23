@@ -1602,7 +1602,7 @@ pub unsafe fn alloc_gesso_actor() -> usize {
 /// Returns the constant data word `0x80377A04`.
 ///
 /// The class state table uses this producer for a descriptor's tenth word,
-/// the same pattern as [`fn_80a5f510`] in the `daEnGabon_c` block.
+/// the same pattern as [`return_data_80357bf4_80a5f510`] in the `daEnGabon_c` block.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a61540` at `0x80A61540` (12 bytes)
@@ -1620,7 +1620,7 @@ pub unsafe fn alloc_gesso_actor() -> usize {
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a61540() -> u32 {
+pub unsafe fn return_data_80377a04_80a61540() -> u32 {
     0x8037_7A04
 }
 
@@ -2351,7 +2351,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_gesso_destruct(state: usize, mode: i32)
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a65410() -> u32 {
+pub unsafe fn return_data_80357bf4_80a65410() -> u32 {
     0x8035_7BF4
 }
 

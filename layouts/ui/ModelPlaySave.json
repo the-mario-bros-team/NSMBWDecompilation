@@ -1,0 +1,20 @@
+{
+  "name": "ModelPlaySave",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2796,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_aec"
+    },
+    {
+      "offset": 2800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_af0"
+    }
+  ]
+}

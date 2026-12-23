@@ -64,7 +64,7 @@ pub unsafe fn da_en_boss_castle_lemmy_initialize_state_chase_ed(actor: usize) {
 ///   state counter at `+0x360`.
 ///
 /// # Side effects
-/// Ground contact zeroes the vertical velocity. State 1 calls [`fn_80c07870`]
+/// Ground contact zeroes the vertical velocity. State 1 calls [`spawn_witchcraft_effect_80c07870`]
 /// and advances when the `+0x658` slot returns an object whose `+0x8A0`
 /// equals `0x80C573BC`. State 2 multiplies the byte at `+0x89D` by
 /// `0x80C573D4` after lifting it through the `0x43300000` integer-to-double
@@ -76,7 +76,7 @@ pub unsafe fn da_en_boss_castle_lemmy_initialize_state_chase_ed(actor: usize) {
 /// # Confidence
 /// medium - branches and arithmetic are exact; the sub-object role is
 /// inferred, and the effect spawner is translated in wave 6 as
-/// [`fn_80c07870`].
+/// [`spawn_witchcraft_effect_80c07870`].
 pub unsafe fn da_en_boss_castle_lemmy_execute_state_demo_awake_end(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
     platform::call1(0x8006_CDE0, actor as u32);
@@ -173,7 +173,7 @@ pub unsafe fn da_en_boss_castle_lemmy_initialize_state_fill_air(actor: usize) {
 /// # Side effects
 /// Updates the model and physics, zeroes `+0xEC` when the floor probe hits,
 /// writes the phase scale `+0x8A4` and may call `0x806B4ED0`, class slot
-/// `+0xD4`, or [`fn_80c07870`].
+/// `+0xD4`, or [`spawn_witchcraft_effect_80c07870`].
 ///
 /// # Safety
 /// The model, class vtable and phase object returned by slot `+0x658` must be
@@ -203,7 +203,7 @@ pub unsafe fn da_en_boss_castle_lemmy_execute_state_fill_air(actor: usize) {
                 vcall2(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_FAF4));
             }
         } else {
-            platform::in_frame(crate::platform::rel(0x80C0_7870u32), || fn_80c07870(actor));
+            platform::in_frame(crate::platform::rel(0x80C0_7870u32), || spawn_witchcraft_effect_80c07870(actor));
         }
     }
 }
@@ -272,7 +272,7 @@ pub unsafe fn da_en_boss_castle_lemmy_initialize_state_chase_st(actor: usize) {
 /// `+0x1000`; after the jump it is forced to zero. When the clip finishes and
 /// `+0xFF8` is set, the class's `+0x678` and `+0x520` slots produce the signed
 /// heading at `+0x1004`, scaled by the side table at `0x8042C1A0`. The body
-/// then always calls [`fn_80c077c0`] and may rebind `jump_st` when the phase
+/// then always calls [`step_heading_toward_target_80c077c0`] and may rebind `jump_st` when the phase
 /// reports `+0x8B4`.
 ///
 /// # Original
@@ -320,7 +320,7 @@ pub unsafe fn da_en_boss_castle_lemmy_execute_state_chase_lst(actor: usize) {
         }
     }
 
-    fn_80c077c0(
+    step_heading_toward_target_80c077c0(
         platform::read_f32(crate::platform::rel(0x80C5_AD20)) as f64,
         actor,
         actor + DBaseActor::OFFSET_ANGLE + 0x2,
@@ -409,7 +409,7 @@ pub unsafe fn da_en_boss_castle_lemmy_finalize_state_demo_awake_end(this: usize)
 /// medium - the effect name and every call are literal; the two slot-`+0x288`
 /// queries are printed without their argument, so they are translated as
 /// no-argument calls.
-pub unsafe fn fn_80c07870(actor: usize) {
+pub unsafe fn spawn_witchcraft_effect_80c07870(actor: usize) {
     let source = vcall1(actor + DaEnBossCastleLemmy::OFFSET_VPTR, 0x658, actor as u32) as usize;
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(source).pos().x(),
@@ -541,7 +541,7 @@ pub unsafe fn da_en_boss_castle_lemmy_c_class_init() -> usize {
 /// # Confidence
 /// high - the store and both teardown calls match the sibling destructors;
 /// only `0x8016D4B0` is printed without its receiver.
-pub unsafe fn fn_80c06c90(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_boss_object_80c06c90(this: usize, free_it: i32) -> usize {
     if this != 0 {
         let sub = this + DaEnBossCastleLemmy::OFFSET_EFFECT_EC4;
         platform::write_u32(sub, 0x8032_9958);
@@ -581,7 +581,7 @@ pub unsafe fn fn_80c06c90(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - ids, offsets and store order are exact.
-pub unsafe fn fn_80c06eb0(actor: usize) {
+pub unsafe fn spawn_side_effects_80c06eb0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x80C5_8590));
     let x = DaEnBossCastleLemmy::at(actor).anchor_x();
     let y = DaEnBossCastleLemmy::at(actor).anchor_y();
@@ -645,7 +645,7 @@ pub unsafe fn fn_80c06eb0(actor: usize) {
 /// # Confidence
 /// high - the whole body is one arithmetic chain; the bias and threshold are
 /// read from their original data addresses.
-pub unsafe fn fn_80c077c0(rate: f64, _actor: usize, heading: usize, target: i32) -> bool {
+pub unsafe fn step_heading_toward_target_80c077c0(rate: f64, _actor: usize, heading: usize, target: i32) -> bool {
     let current = read_i16(heading) as i32;
     let delta = u32_to_f64(((target - current) as u32) ^ 0x8000_0000, crate::platform::rel(0x80C5_73B0));
     let magnitude = delta as f32;
@@ -715,8 +715,8 @@ pub unsafe fn fn_80c06c50(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression and the two guards are literal; the callee
-/// roles follow the already-translated [`fn_80c046d0`].
-pub unsafe fn fn_80c09cc0(this: usize, free_it: i32) -> usize {
+/// roles follow the already-translated [`clear_state_object_80c046d0`].
+pub unsafe fn destroy_object_80c09cc0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -753,7 +753,7 @@ pub unsafe fn fn_80c09cc0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - the five unrolled probes, the recursive argument and the returned
 /// node are literal; the probe itself is the wave-3 [`chain_probe`] shape.
-pub unsafe fn fn_80c09ed0(node: usize) -> usize {
+pub unsafe fn find_pending_chain_node_80c09ed0(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -766,7 +766,7 @@ pub unsafe fn fn_80c09ed0(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C0_9ED0u32), || fn_80c09ed0(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C0_9ED0u32), || find_pending_chain_node_80c09ed0(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -797,7 +797,7 @@ pub unsafe fn fn_80c09ed0(node: usize) -> usize {
 /// # Confidence
 /// medium - the byte flow is literal; `0x802E1C40`/`0x802E1AB4` are named as
 /// `strchr`/`strcmp` from their calling shape only.
-pub unsafe fn fn_80c09fb0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c09fb0(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -814,7 +814,7 @@ pub unsafe fn fn_80c09fb0(object: usize, name: usize) -> bool {
 // ---------------------------------------------------------------------------
 //
 // All seven bodies are the same three-part shape already documented in
-// `fn_80c067c0`: test the object, run the base teardown `0x8015F800(object, 0)`
+// `destroy_sub_object_80c067c0`: test the object, run the base teardown `0x8015F800(object, 0)`
 // and release the block with `0x802B9280` only when `free_it > 0`. They return
 // `this` unchanged. The 92-byte variants differ from the 88-byte ones only in
 // alignment padding.
@@ -841,7 +841,7 @@ pub unsafe fn fn_80c09fb0(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80c09d20(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_state_object_80c09d20(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {

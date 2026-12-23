@@ -6,6 +6,25 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DaEnWaterPaipo};
+
+/// Module data at `0x8042_9DD0`.
+const DATA_80429DD0: usize = 0x8042_9DD0;
+/// Module data at `0x80B7_95F8`.
+const STATE_80B795F8: usize = 0x80B7_95F8;
+/// Module data at `0x80B6_C6A8`.
+const VTABLE_80B6C6A8: usize = 0x80B6_C6A8;
+/// Module data at `0x8037_7C48`.
+const DATA_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const DATA_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B6_C6A0`.
+const STR_PAIPO: u32 = 0x80B6_C6A0;
+/// Module data at `0x80B6_C690`.
+const STR_G3D_PAIPO_BRRES: u32 = 0x80B6_C690;
+/// Module data at `0x80B3_285C`.
+const F32_80B3285C: usize = 0x80B3_285C;
 
 
 /// Clamps the actor's height to the scene floor and enters `0x80B795F8`.
@@ -32,13 +51,13 @@ use crate::game::enemies::*;
 /// medium - the clamp and the state switch are literal; the `+0x8FEC4` field's
 /// role is `// inferred:` from its use as a floor.
 pub unsafe fn da_en_water_paipo_execute_state_waki(actor: usize) {
-    call1(W94_FN_8006CDE0, actor as u32);
-    call1(W94_FN_800955F0, actor as u32);
-    let scene = platform::read_u32(W94_DAT_80429DD0) as usize;
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    let scene = platform::read_u32(DATA_80429DD0) as usize;
     let floor = read_f32(scene + 0x8FEC4);
     if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() < floor {
         crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(floor);
-        switch_state(actor, crate::platform::rel(W94_STATE_80B795F8));
+        switch_state(actor, crate::platform::rel(STATE_80B795F8));
     }
 }
 
@@ -72,8 +91,8 @@ pub unsafe fn da_en_water_paipo_execute_state_waki(actor: usize) {
 /// offset are literal; the angle's role beyond "phase of a vertical bob" is
 /// `// inferred:` from the single call site.
 pub unsafe fn da_en_water_paipo_execute_state_move(this: usize) {
-    call1(FN_8006CD90, this as u32);
-    call1(FN_800955F0, this as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_X, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
 
     let angle = crate::game::layouts::DaEnWaterPaipo::at(this as usize).unk_550().wrapping_add(0x300);
     crate::game::layouts::DaEnWaterPaipo::at(this as usize).set_unk_550(angle);
@@ -81,7 +100,7 @@ pub unsafe fn da_en_water_paipo_execute_state_move(this: usize) {
     // observed: `psq_l f1,0(r1+0xA),qr3,W=1` re-reads the halfword just stored;
     // `GQR3 = 0x00050005` makes it `(f32)(u16)` with scale 1.
     let widened = crate::game::layouts::DaEnWaterPaipo::at(this as usize).unk_550() as f32;
-    let warped = call1_f64_ret_f64(FN_80237BD0, (read_f32(crate::platform::rel(0x80B3_2874)) * widened) as f64);
+    let warped = call1_f64_ret_f64(MATH_SIN_F_IDX, (read_f32(crate::platform::rel(0x80B3_2874)) * widened) as f64);
 
     let stage = platform::read_u32(0x8042_9DD0) as usize;
     let lift = (read_f32(crate::platform::rel(0x80B3_2878)) as f64 * warped) as f32;
@@ -113,13 +132,14 @@ pub unsafe fn da_en_water_paipo_execute_state_move(this: usize) {
 /// # Confidence
 /// high - the size, the vtable and every store are literal.
 pub unsafe fn da_en_water_paipo_c_class_init() -> usize {
-    let actor = call1(W94_FN_801628C0, 0x558) as usize;
+    let actor = call1(F_BASE_NW, 0x558) as usize;
+    let water_paipo = DaEnWaterPaipo::at(actor as usize);
     if actor != 0 {
-        call1(W94_FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W94_VT_80B6C6A8) as u32);
-        call1(W94_FN_80069020, (actor + 0x524) as u32);
-        platform::write_u32(actor + 0x540, 0);
-        call1(W94_FN_8016A2F0, (actor + 0x544) as u32);
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + VPTR, crate::platform::rel(VTABLE_80B6C6A8) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, water_paipo.unk_524_addr());
+        water_paipo.set_unk_540(0);
+        call1(SMDL_CT, water_paipo.unk_544_addr());
     }
     actor
 }
@@ -147,35 +167,36 @@ pub unsafe fn da_en_water_paipo_c_class_init() -> usize {
 /// # Confidence
 /// high - both resource names, the element size and every call are literal.
 pub unsafe fn fn_80b222e0(actor: usize) {
+    let water_paipo = DaEnWaterPaipo::at(actor);
     call5(
-        W94_FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        water_paipo.unk_524_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W94_DAT_80377C48),
+        platform::read_u32(DATA_80377C48),
         0,
         0x20,
     );
     let model = call3(
-        W94_FN_800DF180,
-        platform::read_u32(W94_DAT_8042A038) + 4,
-        crate::platform::rel(W94_STR_PAIPO),
-        crate::platform::rel(W94_STR_G3D_PAIPO_BRRES),
+        D_RES_GET_RES,
+        platform::read_u32(DATA_8042A038) + 4,
+        crate::platform::rel(STR_PAIPO),
+        crate::platform::rel(STR_G3D_PAIPO_BRRES),
     );
-    platform::write_u32(actor + 0x540, model);
+    water_paipo.set_unk_540(model);
 
-    let clip = call2(W94_FN_80239E30, (actor + 0x540) as u32, crate::platform::rel(W94_STR_PAIPO));
+    let clip = call2(RES_FILE_GET_RES_MDL, (actor + DaEnWaterPaipo::OFFSET_UNK_540) as u32, crate::platform::rel(STR_PAIPO));
     let mut clip_ref = crate::platform::GuestLocal::new( [clip]);
     call6(
-        W94_FN_8016A3A0,
-        (actor + 0x544) as u32,
+        SMDL_CREATE,
+        water_paipo.unk_544_addr(),
         clip_ref.as_mut_ptr() as u32,
-        (actor + 0x524) as u32,
+        water_paipo.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(W94_FN_80064BD0, (actor + 0x544) as u32);
-    call1(W94_FN_800690E0, (actor + 0x524) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, water_paipo.unk_544_addr());
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, water_paipo.unk_524_addr());
 }
 
 /// Spawns the fifteen-word effect block below the actor.
@@ -207,22 +228,23 @@ pub unsafe fn fn_80b222e0(actor: usize) {
 /// layout expected by `0x800B8700` is `// inferred:` from the printed field
 /// writes.
 pub unsafe fn fn_80b22540(actor: usize) -> u32 {
+    let water_paipo = DaEnWaterPaipo::at(actor);
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
     record[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
     record[2] = (crate::game::layouts::DBaseActor::at(actor as usize).pos().y() - 10.0f32).to_bits();
     record[3] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
-    record[4] = read_f32(crate::platform::rel(W94_F32_80B3285C)).to_bits();
-    record[5] = read_f32(crate::platform::rel(W94_F32_80B3285C)).to_bits();
-    record[6] = read_f32(crate::platform::rel(W94_F32_80B3285C)).to_bits();
+    record[4] = read_f32(crate::platform::rel(F32_80B3285C)).to_bits();
+    record[5] = read_f32(crate::platform::rel(F32_80B3285C)).to_bits();
+    record[6] = read_f32(crate::platform::rel(F32_80B3285C)).to_bits();
 
     let result = call3(
-        W94_FN_800B8700,
-        (actor + 0x484) as u32,
+        D_ICE_MNG_CREATE_ICE,
+        water_paipo.unk_484_addr(),
         record.as_mut_ptr() as u32,
         1,
     );
     call4(
-        W94_FN_802DCA98,
+        DESTROY_ARR,
         record.as_mut_ptr() as u32,
         crate::platform::rel(W94_FN_80A0B5A0) as u32,
         0x3C,
@@ -256,9 +278,9 @@ pub unsafe fn fn_80b22540(actor: usize) -> u32 {
 /// high - the null guard, call order and `> 0` test are literal.
 pub unsafe fn s_f_state_virtual_id_da_en_water_paipo_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
-        call2(FN_8015F800, this as u32, 0);
+        call2(S_STATE_ID_DT, this as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, this as u32);
+            call1(DL, this as u32);
         }
     }
     this

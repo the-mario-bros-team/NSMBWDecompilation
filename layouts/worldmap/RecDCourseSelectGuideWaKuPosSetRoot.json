@@ -1,0 +1,19 @@
+{
+  "name": "RecDCourseSelectGuideWaKuPosSetRoot",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_0",
+      "note": "array; elements are read through WmWordCell"
+    },
+    {
+      "offset": 980,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_3d4",
+      "note": "array; elements are read through WmWordCell"
+    }
+  ]
+}

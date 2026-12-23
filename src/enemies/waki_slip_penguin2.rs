@@ -8,6 +8,11 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DBase};
+
+/// Class vtable installed at +0x60 by da_waki_slip_penguin2_c_class_init.
+const CLASS_VT: usize = 0x8081_1BF0;
+
 /// Allocates and constructs a member of the `0x3A8`-byte family.
 ///
 /// Requests `0x3A8` bytes, runs the *other* base constructor `0x80064110` and
@@ -35,11 +40,12 @@ use crate::game::bases::*;
 /// only the class name is `// unknown:`.
 pub unsafe fn da_waki_slip_penguin2_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3A8) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         // observed: no vtable store accompanies this base constructor, unlike
         // the 0x80066FC0 callers.
         abi_call1!(0x8006_4110, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_1BF0));
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }

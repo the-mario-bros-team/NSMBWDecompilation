@@ -33,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the three branches and their strings are explicit.
-pub unsafe fn fn_8065b660(actor: usize) {
+pub unsafe fn load_front_black_model_8065b660(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaBossKoopaBGEffect::OFFSET_ALLOCATOR,
@@ -156,7 +156,7 @@ pub unsafe fn da_boss_koopa_bg_effect_c_class_init() -> usize {
 /// None.
 ///
 /// # Returns
-/// `0x80377A04`, the same registration pointer returned by [`fn_80656f50`].
+/// `0x80377A04`, the same registration pointer returned by [`return_data_80377a04_80656f50`].
 ///
 /// # Side effects
 /// None.
@@ -166,7 +166,7 @@ pub unsafe fn da_boss_koopa_bg_effect_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the body is the literal `return 0x80377a04`.
-pub unsafe fn fn_8065b590() -> u32 {
+pub unsafe fn return_data_80377a04_8065b590() -> u32 {
     0x8037_7A04
 }
 
@@ -184,16 +184,16 @@ pub unsafe fn fn_8065b590() -> u32 {
 /// `1` in `r3`, the C's `return 1`.
 ///
 /// # Side effects
-/// One virtual call and the whole [`fn_8065b820`] transform rewrite.
+/// One virtual call and the whole [`rebuild_model_transform_8065b820`] transform rewrite.
 ///
 /// # Safety
 /// `actor` must be live with both sub-objects constructed.
 ///
 /// # Confidence
 /// high - the call order and the constant return are literal.
-pub unsafe fn fn_8065b7d0(actor: usize) -> u32 {
+pub unsafe fn notify_interface_and_rebuild_8065b7d0(actor: usize) -> u32 {
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
-    platform::in_frame(crate::platform::rel(0x8065_B820u32), || fn_8065b820(actor));
+    platform::in_frame(crate::platform::rel(0x8065_B820u32), || rebuild_model_transform_8065b820(actor));
     1
 }
 
@@ -222,7 +222,7 @@ pub unsafe fn fn_8065b7d0(actor: usize) -> u32 {
 /// # Confidence
 /// high - every offset, constant and call is explicit; the float arguments are
 /// single precision even though the C prints `(double)`.
-pub unsafe fn fn_8065b820(actor: usize) {
+pub unsafe fn rebuild_model_transform_8065b820(actor: usize) {
     // observed: the scale is a single float broadcast to f1/f2/f3.
     let scale = platform::read_f32(crate::platform::rel(0x807C_8AD0));
     call_f32x3_u32(0x8016_A130, scale, scale, scale, (actor + DaBossKoopaBGEffect::OFFSET_MODEL) as u32);
@@ -302,7 +302,7 @@ pub unsafe fn fn_8065b8c0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_8065bb40(object: usize, free: i32) -> usize {
+pub unsafe fn release_heap_object_8065bb40(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -333,9 +333,9 @@ pub unsafe fn fn_8065bb40(object: usize, free: i32) -> usize {
 /// Every visited `+0x30` pointer must address a live object with a vtable.
 ///
 /// # Confidence
-/// medium - identical to [`fn_8065b320`] and folded into a loop for the same
+/// medium - identical to [`find_ancestor_with_child_8065b320`] and folded into a loop for the same
 /// reason; the probe slot and offset are literal.
-pub unsafe fn fn_8065bc80(object: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_8065bc80(object: usize) -> usize {
     let mut current = object;
     loop {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -368,9 +368,9 @@ pub unsafe fn fn_8065bc80(object: usize) -> usize {
 /// Both strings must be readable NUL-terminated C strings.
 ///
 /// # Confidence
-/// medium - byte-for-byte the same body as [`fn_8065b400`]; the helper roles are
+/// medium - byte-for-byte the same body as [`compare_name_suffix_8065b400`]; the helper roles are
 /// `// inferred:` from their argument shapes.
-pub unsafe fn fn_8065bd60(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_8065bd60(object: usize, name: usize) -> bool {
     let mut wanted = name;
     let colon = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if colon != 0 {

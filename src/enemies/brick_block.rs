@@ -81,7 +81,7 @@ pub unsafe fn fn_80a2d660(this: usize) -> u32 {
 /// # Confidence
 /// high - the unsigned load, the compare against `2` and both import addends
 /// are literal; the two callees are the bases already named by
-/// `fn_80a1c7a0`.
+/// `bounce_block_on_hit_80a1c7a0`.
 pub unsafe fn fn_80a2d460(this: usize) -> u32 {
     let brick = DaEnBrickBlock::at(this);
     if brick.category() == 2 {

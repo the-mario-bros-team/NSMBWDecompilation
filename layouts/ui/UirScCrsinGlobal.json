@@ -1,0 +1,14 @@
+{
+  "name": "UirScCrsinGlobal",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2958,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b8e"
+    }
+  ]
+}

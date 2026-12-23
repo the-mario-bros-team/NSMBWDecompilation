@@ -889,7 +889,7 @@ pub unsafe fn s_f_state_id_da_en_gake_noko_is_same_name(object: usize, state_nam
 /// Returns the constant data word `0x80357BB4`.
 ///
 /// Wave 21 left this twelve-byte producer untranslated. It is the same kind
-/// of descriptor word as [`fn_80a61540`]: the class table installs the
+/// of descriptor word as [`return_data_80377a04_80a61540`]: the class table installs the
 /// returned constant in one of its records.
 ///
 /// # Original
@@ -908,7 +908,7 @@ pub unsafe fn s_f_state_id_da_en_gake_noko_is_same_name(object: usize, state_nam
 ///
 /// # Confidence
 /// high - the export is a single constant return.
-pub unsafe fn fn_80a61180() -> u32 {
+pub unsafe fn return_data_80357bb4_80a61180() -> u32 {
     0x8035_7BB4
 }
 

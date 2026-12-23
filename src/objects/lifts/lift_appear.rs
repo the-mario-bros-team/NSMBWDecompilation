@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DLiftAppearC};
 use crate::game::stage::*;
 use crate::game::layouts::{DLiftAppear};
 
@@ -23,6 +24,7 @@ use crate::game::layouts::{DLiftAppear};
 ///
 /// # Original
 /// - Ghidra: `FUN_800bfe90` at `0x800BFE90` (248 bytes)
+/// - Symbol: `dLiftAppear_c::calc_boyon( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800bfe90_FUN_800bfe90.c`
 /// - observed: the `+10` state byte tests for `1` and `3`,
 ///   `dVar6 = (double)(param_1[1] - (param_1[1] * [r2-0x68b0] +
@@ -68,13 +70,13 @@ pub unsafe fn calc_boyon(this: usize) {
             value = read_f32(W100_F_68B4) - level * cosine;
         }
         write_f32(this + DLiftAppear::OFFSET_UNK_4, level);
-        write_f32(this, value);
+        DLiftAppearC::at(this).set_unk_0(value);
     } else if state == 3 {
-        let mut value = read_f32(this) + read_f32(W100_F_68A4);
+        let mut value = DLiftAppearC::at(this).unk_0() + read_f32(W100_F_68A4);
         if value <= read_f32(W100_F_68A0) {
             write_u8(this + DLiftAppear::OFFSET_UNK_A, 0);
             value = read_f32(W100_F_68B8);
         }
-        write_f32(this, value);
+        DLiftAppearC::at(this).set_unk_0(value);
     }
 }

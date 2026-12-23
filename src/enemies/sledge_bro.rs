@@ -8,7 +8,30 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnHimanBros, FBase};
+
+/// Module data at `0x80B7_2D68`.
+const DESC_80B72D68: usize = 0x80B7_2D68;
+/// Module data at `0x80B4_B830`.
+const STR_JUMP_ST_B830: usize = 0x80B4_B830;
+/// Module data at `0x80B2_DCD0`.
+const DATA_80B2DCD0: usize = 0x80B2_DCD0;
+/// Module data at `0x80B4_B838`.
+const STR_JUMP_ED_B838: usize = 0x80B4_B838;
+/// Module data at `0x80B4_B840`.
+const STR_JUMP_ATTACK_B840: usize = 0x80B4_B840;
+/// Module data at `0x80B2_DCDC`.
+const DATA_80B2DCDC: usize = 0x80B2_DCDC;
+/// Module data at `0x80B4_B860`.
+const STR_JUMP_ATTACK_ED_B860: usize = 0x80B4_B860;
+/// Module data at `0x80B2_DC44`.
+const DATA_80B2DC44: usize = 0x80B2_DC44;
+/// Module data at `0x80B2_DCA8`.
+const TBL_80B2DCA8: usize = 0x80B2_DCA8;
+/// Module data at `0x80B4_B788`.
+const TBL_THROW: usize = 0x80B4_B788;
+/// Module data at `0x80B4_B7B0`.
+const TBL_JUMP_THROW: usize = 0x80B4_B7B0;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DEn, DaEnHimanBros, FBase, SledgeBroEffect, SledgeBroReference, SledgeBroTarget};
 
 /// `dBc_c::getFootAttr( void )`.
 const D_BC_GET_FOOT_ATTR: usize = 0x8007_0720;
@@ -42,13 +65,13 @@ const F_11: usize = DAT_80B2DCCC;
 const F_16: usize = DAT_80B2DC4C;
 const F_28: usize = DAT_80B2DCD4;
 const F_3: usize = DAT_80B2DCD8;
-const STATE_TURN: usize = W121_DESC_80B72D68;
-const STR_JUMP_ST: usize = W121_STR_JUMP_ST;
-const F_5_5: usize = W121_DAT_80B2DCD0;
-const STR_JUMP_ED: usize = W121_STR_JUMP_ED;
-const STR_JUMP_ATTACK: usize = W121_STR_JUMP_ATTACK;
-const F_5_75: usize = W121_DAT_80B2DCDC;
-const STR_JUMP_ATTACK_ED: usize = W121_STR_JUMP_ATTACK_ED;
+const STATE_TURN: usize = DESC_80B72D68;
+const STR_JUMP_ST: usize = STR_JUMP_ST_B830;
+const F_5_5: usize = DATA_80B2DCD0;
+const STR_JUMP_ED: usize = STR_JUMP_ED_B838;
+const STR_JUMP_ATTACK: usize = STR_JUMP_ATTACK_B840;
+const F_5_75: usize = DATA_80B2DCDC;
+const STR_JUMP_ATTACK_ED: usize = STR_JUMP_ATTACK_ED_B860;
 const STATE_ATTACK: u32 = 0x80B7_2B68;
 const STR_DA_EN_HIMAN_BROS_C_STATE_ID_ATTACK: u32 = 0x80B4_BCA0;
 const STATE_ATTACK_ED: u32 = 0x80B7_2BA8;
@@ -72,7 +95,7 @@ const STR_DA_EN_HIMAN_BROS_C_STATE_ID_DIE_FALL: u32 = 0x80B4_BDFC;
 const F_32: usize = DAT_80B2DC7C;
 const F_2: usize = DAT_80B2DC78;
 const STR_FFF: usize = DAT_80B2DC9C;
-const F_1: usize = W121_DAT_80B2DC44;
+const F_1: usize = DATA_80B2DC44;
 
 
 // ---------------------------------------------------------------------------
@@ -288,12 +311,13 @@ pub unsafe fn da_en_himan_bros_execute_state_attack(actor: usize) {
         );
         if at_attack != 0 && bros.target_latched() == 0 {
             let effect = platform::in_frame(rel(0x80A7_3F20u32), || fn_80a73f20(actor));
+            let effect_obj = SledgeBroEffect::at(effect as usize);
             if effect == 0 {
                 bros.set_target_id(0 as u32);
                 bros.set_target_latched(0);
                 act.set_action_state(3 as u32);
             } else {
-                platform::write_u32(effect + 0x410, fbase.id());
+                effect_obj.set_unk_410(fbase.id());
                 bros.set_target_id(platform::read_u32(effect));
                 bros.set_target_latched(1);
                 act.set_action_state(2 as u32);
@@ -301,6 +325,7 @@ pub unsafe fn da_en_himan_bros_execute_state_attack(actor: usize) {
         }
     } else if phase == 2 {
         let target = platform::in_frame(rel(0x80A7_3ED0u32), || fn_80a73ed0(actor));
+        let target_obj = SledgeBroTarget::at(target as usize);
         if target == 0 {
             bros.set_target_id(0 as u32);
             bros.set_target_latched(0);
@@ -312,7 +337,7 @@ pub unsafe fn da_en_himan_bros_execute_state_attack(actor: usize) {
                 bros.anim_addr(),
             );
             if at_hit != 0 {
-                platform::write_u32(target + 0x414, 1);
+                target_obj.set_unk_414(1);
                 bros.set_target_latched(0);
                 act.set_action_state(3 as u32);
             }
@@ -419,8 +444,9 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_st(actor: usize) {
         );
         if at_hit != 0 {
             let effect = platform::in_frame(rel(0x80A7_3F20u32), || fn_80a73f20(actor));
+            let effect_obj = SledgeBroEffect::at(effect as usize);
             if effect != 0 {
-                platform::write_u32(effect + 0x410, fbase.id());
+                effect_obj.set_unk_410(fbase.id());
                 bros.set_target_id(platform::read_u32(effect));
                 bros.set_target_latched(1);
             }
@@ -483,6 +509,7 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_attack(actor: usize) {
         }
 
         let target = platform::in_frame(rel(0x80A7_3ED0u32), || fn_80a73ed0(actor));
+        let target_obj = SledgeBroTarget::at(target as usize);
         if target == 0 {
             bros.set_target_latched(0);
             act.set_action_state(2 as u32);
@@ -493,7 +520,7 @@ pub unsafe fn da_en_himan_bros_execute_state_jump_attack(actor: usize) {
                 bros.anim_addr(),
             );
             if at_hit != 0 {
-                platform::write_u32(target + 0x414, 1);
+                target_obj.set_unk_414(1);
                 bros.set_target_latched(0);
                 act.set_action_state(2 as u32);
             }
@@ -714,7 +741,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_walk(actor: usize) {
 
     body.speed().set_y(ro_f32(F_0));
     let variant = bros.speed_variant() as usize;
-    body.speed().set_x(read_f32(rel(W121_TBL_80B2DCA8) + variant * 4));
+    body.speed().set_x(read_f32(rel(TBL_80B2DCA8) + variant * 4));
 }
 
 /// Starts the Attack state. It plays the throw clip for the current side, zeroes the speed, and
@@ -740,7 +767,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_attack(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
-    let clip = platform::read_u32(rel(W121_TBL_THROW) + side * 4) as usize;
+    let clip = platform::read_u32(rel(TBL_THROW) + side * 4) as usize;
 
     // observed: `4503601774854148.0 - 0x80B2DCC0`, where the subtrahend is the
     // 2^52 + 2^31 integer bias, i.e. exactly 4.0.
@@ -805,7 +832,7 @@ pub unsafe fn da_en_himan_bros_initialize_state_jump_attack(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let side = act.facing() as usize;
-    let clip = platform::read_u32(rel(W121_TBL_JUMP_THROW) + side * 4) as usize;
+    let clip = platform::read_u32(rel(TBL_JUMP_THROW) + side * 4) as usize;
 
     // observed: `4503601774854144.0 - 0x80B2DCC0` is exactly 0.0.
     platform::in_frame(rel(0x80A7_4570u32), || fn_80a74570(0.0, actor, clip, 1));
@@ -1111,7 +1138,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_himan_bros_destruct(state: usize, flag:
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80a76150() -> u32 {
+pub unsafe fn return_data_80357bf4_80a76150() -> u32 {
     0x8035_7BF4
 }
 
@@ -1133,7 +1160,7 @@ pub unsafe fn fn_80a76150() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80a76160() -> u32 {
+pub unsafe fn return_data_80357bb4_80a76160() -> u32 {
     0x8035_7BB4
 }
 
@@ -1160,11 +1187,11 @@ pub unsafe fn fn_80a76160() -> u32 {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the recursive tail are explicit.
-pub unsafe fn fn_80a76250(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_himan_bros_super_id(object: usize) -> usize {
     let mut current = object;
     let mut level = 0;
     while level < 5 {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let vtable = platform::read_u32(child) as usize;
         // inferred: the child is still in r3 at the call site.
         if call1(platform::read_u32(vtable + 0x0C) as usize, child as u32) != 0 {
@@ -1172,7 +1199,7 @@ pub unsafe fn fn_80a76250(object: usize) -> usize {
         }
         if level == 4 {
             // observed: the recursive call receives the fifth child itself.
-            return platform::in_frame(rel(0x80A7_6250u32), || fn_80a76250(child));
+            return platform::in_frame(rel(0x80A7_6250u32), || s_f_state_virtual_id_da_en_himan_bros_super_id(child));
         }
         current = child;
         level += 1;
@@ -1309,7 +1336,7 @@ pub unsafe fn fn_80a735d0(actor: usize) {
     );
     bros.set_res_file(model);
 
-    let animation = call2(RES_FILE_GET_RES_MDL, (actor + 0x540) as u32, rel(STR_BROS_MEGA) as u32);
+    let animation = call2(RES_FILE_GET_RES_MDL, (actor + DaEnHimanBros::OFFSET_RES_FILE) as u32, rel(STR_BROS_MEGA) as u32);
     let holder = GuestLocal::new([animation]);
     call6(
         MDL_CREATE,
@@ -1322,7 +1349,7 @@ pub unsafe fn fn_80a735d0(actor: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, bros.model().addr);
 
-    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, rel(STR_WALK) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnHimanBros::OFFSET_RES_FILE) as u32, rel(STR_WALK) as u32);
     // observed: Ghidra lays the clip word below the animation word
     // (`local_28`/`local_24`), but 0x801650D0 receives the animation first.
     let pair = GuestLocal::new([animation, clip]);
@@ -1471,7 +1498,7 @@ pub unsafe fn fn_80a739c0(actor: usize) {
     platform::in_frame(rel(0x80A7_3F80u32), || fn_80a73f80(actor, bros.step_pos_a().addr as usize, 0xD));
     platform::in_frame(rel(0x80A7_3F80u32), || fn_80a73f80(actor, bros.step_pos_b().addr as usize, 0x10));
     call3(BMDL_GET_NODE_WORLD_MTX, bros.model().addr, 4, bros.side_mtx_addr());
-    call3(BMDL_GET_NODE_WORLD_MTX, bros.model().addr, 8, (actor + 0x710) as u32);
+    call3(BMDL_GET_NODE_WORLD_MTX, bros.model().addr, 8, (actor + DaEnHimanBros::OFFSET_SIDE_MTX + 48) as u32);
 }
 
 /// Copies the current target's matrix into side_mtx at the slot for the target's side.
@@ -1496,8 +1523,9 @@ pub unsafe fn fn_80a739c0(actor: usize) {
 pub unsafe fn fn_80a73a50(actor: usize) {
     // inferred: the only live receiver at the `FUN_80a73ed0()` call site.
     let target = platform::in_frame(rel(0x80A7_3ED0u32), || fn_80a73ed0(actor)) as usize;
+    let target_obj = SledgeBroTarget::at(target as usize);
     if target != 0 {
-        let side = platform::read_u8(target + 0x348) as usize;
+        let side = target_obj.unk_348() as usize;
         call2(
             rel(FN_806F48A0),
             target as u32,
@@ -1567,25 +1595,26 @@ pub unsafe fn fn_80a73e20(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let reference = platform::read_u32(DAT_80429E00) as usize;
+    let reference_obj = SledgeBroReference::at(reference as usize);
     let x = body.pos().x();
     let y = body.pos().y();
     let half_x = act.visible_size().x();
     let half_y = act.visible_size().y();
 
-    if read_f32(reference + 0x3C) - ro_f32(F_32) < y {
+    if reference_obj.unk_3c() - ro_f32(F_32) < y {
         return 0;
     }
     if y + ro_f32(F_2) * half_y
-        < (read_f32(reference + 0x3C) - read_f32(reference + 0x44)) - ro_f32(F_16)
+        < (reference_obj.unk_3c() - reference_obj.unk_44()) - ro_f32(F_16)
     {
         return 0;
     }
-    if x + half_x < read_f32(reference + 0x38) {
+    if x + half_x < reference_obj.unk_38() {
         return 0;
     }
 
     // observed: `countLeadingZeros(cond) >> 5` is `cond == 0`.
-    if read_f32(reference + 0x38) + read_f32(reference + 0x40) < x - half_x {
+    if reference_obj.unk_38() + reference_obj.unk_40() < x - half_x {
         0
     } else {
         1
@@ -1621,10 +1650,11 @@ pub unsafe fn fn_80a73ed0(actor: usize) -> usize {
         return 0;
     }
     let target = call1(F_MANAGER_SEARCH_BASE_BY_ID, bros.target_id()) as usize;
+    let target_obj = SledgeBroTarget::at(target as usize);
     if target == 0 {
         return 0;
     }
-    if platform::read_u32(target + 0x414) != 0 {
+    if target_obj.unk_414() != 0 {
         return 0;
     }
     target
@@ -1778,16 +1808,17 @@ pub unsafe fn fn_80a740a0(actor: usize) {
     let act = DActor::at(actor);
     let mut slot = 0usize;
     while slot < 4 {
-        platform::write_u8(actor + slot + 0x694, 0);
+        platform::write_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS, 0);
 
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
+        let player_act = DActor::at(player as usize);
         if player != 0
-            && call1(D_BC_IS_FOOT, (player + 0x1EC) as u32) != 0
-            && platform::read_u8(player + 0x349) == act.unk_349()
+            && call1(D_BC_IS_FOOT, player_act.bc().addr) != 0
+            && player_act.unk_349() == act.unk_349()
         {
             call2(D_AC_PY_START_QUAKE_ACTION, player as u32, 0);
             bros.set_player_latch_timer(0x78);
-            platform::write_u8(actor + slot + 0x694, 1);
+            platform::write_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS, 1);
         }
 
         slot += 1;
@@ -1817,7 +1848,7 @@ pub unsafe fn fn_80a74140(actor: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
-        if player != 0 && platform::read_u8(actor + slot + 0x694) != 0 {
+        if player != 0 && platform::read_u8(actor + slot + DaEnHimanBros::OFFSET_QUAKE_SLOTS) != 0 {
             // inferred: the fetched player is the only candidate receiver.
             call1(D_AC_PY_END_QUAKE_ACTION, player);
         }
@@ -1948,7 +1979,7 @@ pub unsafe fn fn_80a744d0(actor: usize) {
 pub unsafe fn fn_80a74570(blend: f64, actor: usize, clip: usize, flag: u32) {
     let bros = DaEnHimanBros::at(actor);
     let mut animation = GuestLocal::new([0u32; 1]);
-    animation[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + 0x540) as u32, clip as u32);
+    animation[0] = call2(RES_FILE_GET_RES_ANM_CHR, (actor + DaEnHimanBros::OFFSET_RES_FILE) as u32, clip as u32);
 
     call4(
         ANM_CHR_SET_ANM,

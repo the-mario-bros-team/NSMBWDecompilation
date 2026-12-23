@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::ui::hud::*;
 use crate::game::layouts::{DWarningYoKo};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirWarningYoKoThis};
 
 
 /// Constructs the `extensionControllerYokomochi` warning scene.
@@ -43,11 +45,11 @@ pub unsafe fn warning_yo_ko_ct(this: usize) -> usize {
     platform::call1(FN_800C8950, p32(this + 4));
 
     platform::write_u32(warning.state_mgr_addr() as usize, VT_YOKO_MEMBER_19C_FIRST);
-    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x4, VT_SHARED_MEMBER_1A4);
-    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x8, VT_YOKO_MEMBER_A4);
-    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0xC, VT_YOKO_MEMBER_A8);
-    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x10, p32(this));
-    platform::write_u32(this + DWarningYoKo::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(this + DWarningYoKo::OFFSET_STATE_MGR).set_unk_4( VT_SHARED_MEMBER_1A4);
+    UiStateMgr::at(this + DWarningYoKo::OFFSET_STATE_MGR).set_unk_8( VT_YOKO_MEMBER_A4);
+    UiStateMgr::at(this + DWarningYoKo::OFFSET_STATE_MGR).set_unk_c( VT_YOKO_MEMBER_A8);
+    UiStateMgr::at(this + DWarningYoKo::OFFSET_STATE_MGR).set_unk_10( p32(this));
+    UiStateMgr::at(this + DWarningYoKo::OFFSET_STATE_MGR).set_unk_14( 0);
 
     call4(
         FN_8015FC90,
@@ -486,9 +488,10 @@ pub unsafe fn warning_yo_ko_window_close_setup(this: usize) {
 /// medium - the virtual slot and store are literal; the "binding accepted"
 /// role of the `0` result is inferred from the two return paths.
 pub unsafe fn s_f_state_fct_build_8001ada0(this: usize, object: usize) -> usize {
+    let this_fields = UirWarningYoKoThis::at(this);
     let accept = vtable_method(object, 0, 0xC);
     if platform::call1(accept, p32(object)) == 0 {
-        platform::write_u32(this + 0xC, p32(object));
+        this_fields.set_unk_c(p32(object));
         this + 4
     } else {
         0

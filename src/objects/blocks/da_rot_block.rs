@@ -29,6 +29,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaRotBlock};
 ///
 /// # Original
 /// - Ghidra: `FUN_800620F0` at `0x800620F0` (192 bytes)
+/// - Symbol: `daRotBlock_c::rot_block_init( float, float )`
 /// - Evidence: `work/ghidra/main-gb/export/800620f0_FUN_800620f0.c`
 ///
 /// # Arguments
@@ -55,10 +56,7 @@ pub unsafe fn rot_block_init(object: usize, a: f32, b: f32) {
         object + DBaseActor::OFFSET_POS,
         DBaseActor::at(object).pos().x() + F32_HALF_8042BAA8_D * a,
     );
-    write_f32(
-        object + DBaseActor::OFFSET_POS + 4,
-        DBaseActor::at(object).pos().y() + F32_NEG_HALF_8042BAAC_D * b,
-    );
+    DBaseActor::at(object).pos().set_y(DBaseActor::at(object).pos().y() + F32_NEG_HALF_8042BAAC_D * b);
 
     // observed 0x800620FC `fcmpu cr0,f1,f2` + 0x80062128 `bc 4,1`: the branch
     // is taken when `a > b` is false, so `f7 = (a > b) ? a : b`. The `else`

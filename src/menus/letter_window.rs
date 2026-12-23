@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DLetterWindow};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirLetterWindowThis};
 
 
 /// Constructs the screen whose interface context is `0x80824C40` in place.
@@ -46,11 +48,11 @@ pub unsafe fn letter_window_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DLetterWindow::OFFSET_VPTR, crate::platform::rel(0x807D_8028));
     platform::write_u32(letter.state_mgr_addr() as usize, crate::platform::rel(0x807D_80A8));
-    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_80D8));
-    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_80F0));
-    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DLetterWindow::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DLetterWindow::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DLetterWindow::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_80D8));
+    UiStateMgr::at(actor + DLetterWindow::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_80F0));
+    UiStateMgr::at(actor + DLetterWindow::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DLetterWindow::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -195,7 +197,7 @@ pub unsafe fn fn_8061c700(element: usize, free: i32) -> usize {
 /// high - the archive names, the clip count and every field offset are literal;
 /// the class link is `// inferred:` from the constructor [`letter_window_construct`], which
 /// installs this exact vtable family.
-pub unsafe fn fn_8061c8a0(screen: usize) -> bool {
+pub unsafe fn load_letter_window_layout_8061c8a0(screen: usize) -> bool {
     let letter = DLetterWindow::at(screen);
     let loaded = abi_call3!(0x800C_8CB0, screen + DLetterWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_7FECu32), 0);
     if loaded != 0 {
@@ -542,7 +544,7 @@ pub unsafe fn letter_window_execute_state_exit_anime_end_wait(screen: usize) {
 /// The states are `StartWait`, `StartAnimeEndWait`,
 /// `ButtonOnStageAnimeEndWait`, `ButtonInputWait`, `HitAnimeEndWait` and
 /// `ExitAnimeEndWait`. All use the shared state vtable `0x807D8368` and the
-/// destructor [`fn_8061d5c0`].
+/// destructor [`destroy_letter_window_state_8061d5c0`].
 ///
 /// # Original
 /// `FUN_8061d110`, `0x8061D110`, 1,200 bytes,
@@ -565,7 +567,7 @@ pub unsafe fn letter_window_execute_state_exit_anime_end_wait(screen: usize) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit.
-pub unsafe fn fn_8061d110() {
+pub unsafe fn register_letter_window_states_8061d110() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -640,7 +642,7 @@ pub unsafe fn fn_8061d110() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8061d5c0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_letter_window_state_8061d5c0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -673,10 +675,11 @@ pub unsafe fn fn_8061d5c0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the store and both returns are literal; the virtual slot's contract
 /// (a zero means "accept") is fixed only by this body.
-pub unsafe fn fn_8061cf40(this: usize, node: usize) -> u32 {
+pub unsafe fn link_node_into_list_8061cf40(this: usize, node: usize) -> u32 {
+    let this_fields = UirLetterWindowThis::at(this);
     let vtable = ptr_at(node);
     if abi_call1!(ptr_at(vtable + 0x0C), node) == 0 {
-        platform::write_u32(this + 0x0C, node as u32);
+        this_fields.set_unk_c(node as u32);
         (this + 4) as u32
     } else {
         0

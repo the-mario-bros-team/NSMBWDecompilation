@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SFarBgEffectS;
 use crate::game::layouts::SArchiveCellS;
 use crate::game::layouts::SVtableObjectS;
 use crate::game::layouts::{DActor, DBaseActor, DBg, DaFarBG, DaFarBGCMdlDataT, FBase, FBaseStageFieldsS, MVec2, MVec3, SFarBgCellGroupS, SFarBgCellS, SFarBgGridS, SFarBgParamNodeS, SFarBgQuadS, SFarBgRowGroupS, SFarBgTileS, SResDictNodeS, SSceneColliderS};
@@ -1752,7 +1753,7 @@ pub unsafe fn da_far_bg_create_model(
                 read_f32(W89_R2_5C1C_ZERO) as f64,
                 far_bgc_mdl_data_t.effect(),
             );
-            platform::write_u8(far_bgc_mdl_data_t.effect() as usize + 0x34, 1);
+            SFarBgEffectS::at(far_bgc_mdl_data_t.effect() as usize).set_unk_34(1);
             far_bgc_mdl_data_t.set_flag_11(1);
             let mut cursor = controller;
             let mut matched = 0usize;
@@ -1801,7 +1802,7 @@ pub unsafe fn da_far_bg_create_model(
                 read_f32(W89_R2_5C20_ONE) as f64,
                 far_bgc_mdl_data_t.effect(),
             );
-            platform::write_u8(far_bgc_mdl_data_t.effect() as usize + 0x34, 0);
+            SFarBgEffectS::at(far_bgc_mdl_data_t.effect() as usize).set_unk_34(0);
         }
     }
     if extra != 0 {

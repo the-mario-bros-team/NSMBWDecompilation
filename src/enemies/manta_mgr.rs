@@ -1,7 +1,7 @@
 //! daMantaMgr_c: the respawn spawner of the manta group (unit manta_mgr, file d_basesNP), a 0x4A0-byte object built on dActor_c. It is not an enemy itself.
 //! It keeps a collision plane and height, and a respawn timer armed from its flags word; when the timer expires it retires the matching spawns and creates one actor (profile 0x20F) per collected record.
 //! Its records are filled from the stage spawn specs by fn_806f2100, which keeps only the specs on the spawner's own side (character byte at +0x349).
-//! States: create (fn_806f1d70, the start) and execute (fn_806f1e10, the per-frame step, with the timer step fn_806f1ea0).
+//! States: create (da_manta_mgr_create, the start) and execute (da_manta_mgr_execute, the per-frame step, with the timer step fn_806f1ea0).
 //! Start at fn_806f2100 for the record collection and at fn_806f1fd0 for the spawn.
 
 #![allow(unused_imports)]
@@ -84,7 +84,7 @@ pub unsafe fn da_manta_mgr_c_class_init() -> usize {
 /// # Confidence
 /// medium - every store and both branches are literal; the meaning of the
 /// `+0x394` countdown follows from [`fn_806f1ea0`].
-pub unsafe fn fn_806f1d70(actor: usize) -> bool {
+pub unsafe fn da_manta_mgr_create(actor: usize) -> bool {
     let mgr = DaMantaMgr::at(actor);
     let act = DActor::at(actor);
     let plane = platform::read_f32(0x8042_BB0C);
@@ -128,7 +128,7 @@ pub unsafe fn fn_806f1d70(actor: usize) -> bool {
 /// # Confidence
 /// medium - the call order and the constant return are literal; `0x80064F50`
 /// is a main.dol actor notification whose exact role is `// unknown:`.
-pub unsafe fn fn_806f1e10(actor: usize) -> u32 {
+pub unsafe fn da_manta_mgr_execute(actor: usize) -> u32 {
     platform::in_frame(rel(0x806F_1EA0u32), || fn_806f1ea0(actor));
     abi_call2!(0x8006_4F50, actor, 0);
     1
@@ -369,7 +369,7 @@ pub unsafe fn fn_806f1fd0(actor: usize) {
 /// the signed `2^52 + 2^31` bias idiom (`0x807CC0D8`), the constants
 /// `0x807CC0E0 = -1800.0`, `0x807CC0E4 = 1500.0` and `0x807CC0E8 = 80.0` were
 /// read from the REL, and the `subf`/`neg` pair flips `spec[4] - originY` into
-/// `originY - spec[4]` exactly as in [`fn_8068f220`].
+/// `originY - spec[4]` exactly as in [`spawn_group_object_8068f220`].
 pub unsafe fn fn_806f2100(this: usize) {
     let mgr = DaMantaMgr::at(this);
     let act = DActor::at(this);
@@ -385,7 +385,7 @@ pub unsafe fn fn_806f2100(this: usize) {
     mgr.set_unk_398(0 as i32);
 
     // observed: 0x8030A040 + 0xE0 * 40 is the type-0xE0 record; +4/+8 are its
-    // world origin, the same cells fn_8068f220 reads as record[4]/record[8].
+    // world origin, the same cells spawn_group_object_8068f220 reads as record[4]/record[8].
     let origin_x = platform::read_u32(0x8030_C344u32 as usize) as i32;
     let origin_y = platform::read_u32(0x8030_C348u32 as usize) as i32;
 

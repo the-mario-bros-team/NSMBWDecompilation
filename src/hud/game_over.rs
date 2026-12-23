@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DGameOver};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirGameOverManager};
 
 
 /// Constructs a `dFileSelect_c` screen in place.
@@ -59,11 +61,11 @@ pub unsafe fn game_over_construct(actor: usize) -> usize {
     game_over.set_unk_328(0);
     game_over.set_unk_32c(0);
     platform::write_u32(game_over.state_mgr_addr() as usize, crate::platform::rel(0x807D_7B58));
-    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_7B88));
-    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_7BA0));
-    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DGameOver::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DGameOver::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DGameOver::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_7B88));
+    UiStateMgr::at(actor + DGameOver::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_7BA0));
+    UiStateMgr::at(actor + DGameOver::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DGameOver::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -119,7 +121,7 @@ pub unsafe fn game_over_execute_state_fade_in_end_wait(this: usize) {
 /// Runs only when both `+0x374` and `+0x376` are set: it calls `+0x330`'s
 /// `vtable[0x10]`, resets the `+0x70` layout with `0x800C9560`, then calls the
 /// vtable at `+0x78` slot `0x10` with `this+0x70` as the receiver, and finally
-/// runs [`fn_8061b530`].
+/// runs [`spawn_game_over_effect_8061b530`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8061b450` at `0x8061B450` (120 bytes)
@@ -134,7 +136,7 @@ pub unsafe fn game_over_execute_state_fade_in_end_wait(this: usize) {
 /// Always `1`.
 ///
 /// # Side effects
-/// Two virtual calls, one layout reset and the [`fn_8061b530`] teardown.
+/// Two virtual calls, one layout reset and the [`spawn_game_over_effect_8061b530`] teardown.
 ///
 /// # Safety
 /// `this`, `this+0x330` and `this+0x70` must be live.
@@ -142,7 +144,7 @@ pub unsafe fn game_over_execute_state_fade_in_end_wait(this: usize) {
 /// # Confidence
 /// medium - both gate bytes, both receivers and every slot are literal;
 /// `0x800C9560` and `0x8061B530` stay address-only.
-pub unsafe fn fn_8061b450(this: usize) -> u32 {
+pub unsafe fn tear_down_game_over_layout_8061b450(this: usize) -> u32 {
     let game_over = DGameOver::at(this);
     if game_over.unk_374() != 0 && game_over.unk_376() != 0 {
         let wrapper = game_over.state_mgr_addr() as usize;
@@ -255,10 +257,11 @@ pub unsafe fn game_over_initialize_state_on_stage_anime_end_wait(this: usize) {
 /// accessors `0x800CE260..0x800CE320`, not provable from this body alone.
 pub unsafe fn game_over_finalize_state_exit_anime_end_wait() {
     let manager = platform::read_u32(0x8042_A040);
+    let manager_fields = UirGameOverManager::at(manager as usize);
     let players = platform::read_u32(0x8042_9F7C);
     // `0x800E0380(manager, -1)` returns the record of the current slot.
     let image = abi_call2!(0x800E_0380, manager, 0xFFFF_FFFF);
-    let slot = (platform::read_u8(manager as usize + 0x26) as i8) as i32;
+    let slot = (manager_fields.unk_26() as i8) as i32;
 
     // Four palette bytes: `0x800CE320(image, i)` reads the signed byte at +0x1A+i.
     let mut palette = [0u8; 4];
@@ -360,7 +363,7 @@ pub unsafe fn fn_8061aff0(this: usize, count: u32) -> usize {
 
 /// Loads the `gameOver` layout for the screen object at the same layout offsets.
 ///
-/// Byte-for-byte the same body as [`fn_8060c400`] with the `corseClear_`
+/// Byte-for-byte the same body as [`load_course_clear_layout_8060c400`] with the `corseClear_`
 /// prefix replaced by `gameOver_`, the `A00_inText` animation replaced by
 /// `A00_Text`, and the animation data table at `0x807C_6948` replaced by
 /// `0x807C_6C4C`; only the five region pointer slots differ.
@@ -389,7 +392,7 @@ pub unsafe fn fn_8061aff0(this: usize, count: u32) -> usize {
 /// archive, prefix, suffix, animation and pane strings are all explicit, and
 /// the pointer slots `0x807D_7860/78D0/7940/79B0/7A20` resolve to the five
 /// `gameOver_<region>_inText.brlan` names in the REL.
-pub unsafe fn fn_8061b260(this: usize) -> bool {
+pub unsafe fn load_game_over_layout_8061b260(this: usize) -> bool {
     let game_over = DGameOver::at(this);
     let loaded = abi_call3!(0x800C_8CB0, this + DGameOver::OFFSET_LAYOUT, crate::platform::rel(0x807D_7A5Cu32), 1);
     if loaded == 0 {
@@ -606,9 +609,9 @@ pub unsafe fn game_over_execute_state_on_stage_anime_end_wait(screen: usize) {
 /// `this`, `+0x370` and `+0x208` must be live.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_8060c6d0`] with the `0x807C6C58` constant
+/// high - identical shape to [`spawn_course_clear_effect_8060c6d0`] with the `0x807C6C58` constant
 /// and the game-over name; record index 3 stays unwritten (`// unknown:`).
-pub unsafe fn fn_8061b530(this: usize) {
+pub unsafe fn spawn_game_over_effect_8061b530(this: usize) {
     let game_over = DGameOver::at(this);
     let actor = game_over.unk_370() as usize;
 
@@ -674,7 +677,7 @@ pub unsafe fn fn_8061b530(this: usize) {
 /// # Confidence
 /// high - state strings and shared vtable `0x807D7D64` are explicit; the
 /// class-name callback is kept as `// unknown:`.
-pub unsafe fn fn_8061bce0() {
+pub unsafe fn register_game_over_states_8061bce0() {
     platform::write_u32(crate::platform::rel(0x807D_77D4), platform::read_u32(0x8042_CF6C));
     // observed: three configuration words copied from REL data.
     platform::write_u32(crate::platform::rel(0x807D_77E0), platform::read_u32(crate::platform::rel(0x807C_6C5C)));
@@ -683,7 +686,7 @@ pub unsafe fn fn_8061bce0() {
 
     // unknown: 0x8061C080 has no exported body; it is the class-name node
     // callback and receives `(0, 0xFFFFFFFF)` on teardown.
-    fn_80600160(0, crate::platform::rel(0x8061_C080), crate::platform::rel(0x8082_4B20));
+    push_registry_node_80600160(0, crate::platform::rel(0x8061_C080), crate::platform::rel(0x8082_4B20));
     platform::write_u32(crate::platform::rel(0x8082_4B2C), platform::read_u32(0x8042_CF84));
 
     register_state_desc(
@@ -742,7 +745,7 @@ pub unsafe fn fn_8061bce0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8061c0a0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_game_over_state_8061c0a0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

@@ -46,8 +46,8 @@ pub unsafe fn class_init_806fc9c0() -> usize {
 /// # Confidence
 /// high - the vtable literal, the register size `0x166`, the global address and
 /// the four register arguments are all explicit; the body is the same idiom as
-/// [`fn_806f8ad0`].
-pub unsafe fn fn_806fca20(this: usize) -> usize {
+/// [`construct_gun_battery_mgr_806f8ad0`].
+pub unsafe fn construct_wire_mesh_mgr_806fca20(this: usize) -> usize {
     // observed: the raw words still hold `this` in r3 at the `bl 0x8006_4110`.
     abi_call1!(0x8006_4110, this);
     platform::write_u32(this + crate::game::layouts::DaMiniGameWireMeshMgrObj::OFFSET_VPTR, crate::platform::rel(0x8080_3330));

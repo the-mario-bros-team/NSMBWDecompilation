@@ -92,7 +92,7 @@ pub unsafe fn da_boss_koopa_jr_demo_sort_players(actor: usize) {
 /// # Confidence
 /// high - the subtraction, the compiler's `fabs` idiom and one comparison are
 /// all literal.
-pub unsafe fn fn_80663000(actor: usize) -> bool {
+pub unsafe fn check_chosen_actor_near_x_80663000(actor: usize) -> bool {
     let chosen = DaBossKoopaJrDemo::at(actor).unk_470() as usize;
     let delta = DaBossKoopaJrDemo::at(actor).unk_3ec() - platform::read_f32(chosen + 0xAC);
     // observed: `if (fVar1 <= 0.0) fVar1 = -fVar1;` is the fabs idiom.
@@ -154,7 +154,7 @@ pub unsafe fn da_boss_koopa_jr_demo_is_player_entry(_actor: usize, slot: u32) ->
 /// # Confidence
 /// medium - the three-way guard is literal; the meaning of the character code
 /// `0x25` and of the flag word `0x80429F80` is `// inferred:`.
-pub unsafe fn fn_80663210() -> bool {
+pub unsafe fn check_selection_allowed_80663210() -> bool {
     let manager = platform::read_u32(0x8042_A1C8) as usize;
     let character = platform::read_u8(manager + 0x120C);
     if call0_ret(0x800F_BFB0) != 0
@@ -223,7 +223,7 @@ pub unsafe fn da_boss_koopa_jr_demo_check_restart() -> u32 {
 /// literal. The export's opening `0x43300000`/`xoris` block and the
 /// `0x802DCD74`/`0x802DCDC0` calls are the `_savegpr`/`_restgpr` frame around a
 /// removed unreachable block, not arithmetic.
-pub unsafe fn fn_80662f40(this: usize) {
+pub unsafe fn republish_approach_coords_80662f40(this: usize) {
     let count = platform::read_u32(0x8042_9CA0);
     let lift = platform::read_f32(crate::platform::rel(0x807C_8C08)); // 32.0
 
@@ -337,7 +337,7 @@ pub unsafe fn da_boss_koopa_jr_demo_calc_player_walk_pos(this: usize) {
 /// `fcmpo`/`fneg` absolute-value fold and the post-call re-read of the stack
 /// ratio are literal, and the loop bound is the same `0x80429CA0` count as
 /// [`da_boss_koopa_jr_demo_calc_player_walk_pos`].
-pub unsafe fn fn_80663050(this: usize) -> u32 {
+pub unsafe fn score_player_x_offsets_80663050(this: usize) -> u32 {
     let count = platform::read_i32(0x8042_9CA0);
     let mut result = 1u32;
 
@@ -377,7 +377,7 @@ pub unsafe fn fn_80663050(this: usize) -> u32 {
 //
 // Each cluster is anchored by its `StateID` registration table: the
 // `s_da<Class>_c__StateID_*` strings name the class, and the callback passed
-// to `fn_80600160` is the destructor used by that table. Constructors carry no
+// to `push_registry_node_80600160` is the destructor used by that table. Constructors carry no
 // class string, so their class attribution is `// inferred:` from the adjacent
 // table and the vtable cluster.
 // ---------------------------------------------------------------------------
@@ -406,7 +406,7 @@ pub unsafe fn fn_80663050(this: usize) -> u32 {
 /// # Side effects
 /// Writes the class configuration words, builds five 0x30-byte state
 /// descriptors plus their `desc - 0x10` link nodes, and pushes six nodes onto
-/// the global registry through [`fn_80600160`].
+/// the global registry through [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data/BSS descriptors must be writable; run once during boot.
@@ -414,7 +414,7 @@ pub unsafe fn fn_80663050(this: usize) -> u32 {
 /// # Confidence
 /// high - every name, parameter block, vtable and getter call is explicit; only
 /// the role of `0x80665040` is unknown.
-pub unsafe fn fn_80664ba0() {
+pub unsafe fn register_koopa_jr_demo_states_80664ba0() {
     platform::write_u32(crate::platform::rel(0x807E_78C4), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x807E_78D0), platform::read_u32(crate::platform::rel(0x807C_8C24)));
     platform::write_u32(crate::platform::rel(0x807E_78D4), platform::read_u32(crate::platform::rel(0x807C_8C28)));
@@ -422,7 +422,7 @@ pub unsafe fn fn_80664ba0() {
 
     // unknown: 0x80665040 has no exported function body; it is stored as the
     // callback of the class-name node and receives `(0, 0xFFFFFFFF)` on teardown.
-    fn_80600160(0, crate::platform::rel(0x8066_5040), crate::platform::rel(0x8082_8ED8));
+    push_registry_node_80600160(0, crate::platform::rel(0x8066_5040), crate::platform::rel(0x8082_8ED8));
     platform::write_u32(crate::platform::rel(0x8082_8EE4), platform::read_u32(0x8042_CF84));
 
     register_state_desc(
@@ -502,7 +502,7 @@ pub unsafe fn fn_80664ba0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80665060(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_demo_state_80665060(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -534,7 +534,7 @@ pub unsafe fn fn_80665060(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the four battle-state registrations all name this callback.
-pub unsafe fn fn_806650c0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_battle_state_806650c0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -559,25 +559,25 @@ pub unsafe fn fn_806650c0(state: usize, free: i32) -> usize {
 //
 // The second is the `0x530`-byte transform actor built by [`da_boss_koopa_rubble_c_class_init`]
 // (vtable `0x807E7DA8`, transform `+0x3F0`, matrix `+0x7C`), whose writer is
-// [`fn_80665750`].
+// [`rebuild_rubble_transform_80665750`].
 //
 // The third is the `0x528`-byte sibling built by [`da_boss_koopa_scaffold_c_class_init`] (vtable
 // `0x807E8108`, transform `+0x3F0`, timer `+0x430`), with its offset writer
-// [`fn_80666d00`] and timer start [`fn_80666e40`].
+// [`rebuild_scaffold_transform_80666d00`] and timer start [`fn_80666e40`].
 //
 // The fourth is the actor at `0x80667D00..0x80668300`: a ground probe
 // (`+0x1EC`/`+0x274`/`+0x2DC`), a point emitter, an interface reset, a frame
 // driver and a destructor.
 //
 // The fifth is the `lift_zen_kaiten` elevator built by [`class_init_80668480`]: the
-// variant initialiser [`fn_806687a0`] indexes the three parallel 12-byte
+// variant initialiser [`bind_elevator_variant_806687a0`] indexes the three parallel 12-byte
 // tables at `0x807C8D40`/`0x807C8D44`/`0x807C8D48` and reuses the BRRES
-// loader [`fn_80668670`]; the six-element `0xE4`-stride array at `+0x418` is
+// loader [`load_lift_zen_kaiten_80668670`]; the six-element `0xE4`-stride array at `+0x418` is
 // built and torn down here.
 //
 // The sixth is the contiguous `0x80669230..0x80669530` run: the rider slot
-// query [`fn_80669230`], the contact gate [`fn_806692b0`], the slot claim
-// [`fn_806693d0`] and the two-pass `0x60`-byte element array
+// query [`find_cannon_pipe_player_80669230`], the contact gate [`gate_cannon_pipe_contact_806692b0`], the slot claim
+// [`claim_cannon_pipe_slot_806693d0`] and the two-pass `0x60`-byte element array
 // (`+0x69C..+0x75C`) with its per-variant pointer table.
 
 /// Allocates and constructs the `0x490`-byte four-player placement actor.
@@ -639,7 +639,7 @@ pub unsafe fn da_boss_koopa_jr_demo_c_class_init() -> usize {
 /// # Confidence
 /// medium - the call and the store are literal; what `+0x15C` gates is
 /// `// unknown:`.
-pub unsafe fn fn_806632d0() -> u32 {
+pub unsafe fn start_placement_sequence_806632d0() -> u32 {
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let manager = platform::read_u32(0x8042_9F10) as usize;
     platform::write_u32(manager + 0x15C, 1);
@@ -985,7 +985,7 @@ pub unsafe fn da_boss_koopa_jr_demo_execute_state_demo_after_jr_c_battle(this: u
 /// medium - every branch, store, call and constant is literal. The wave-143
 /// prose compared the state against `this + 0x360`; the raw words compare
 /// `[0x80162D00(+0x3D8)] + 0x360` instead, which is what this body does.
-pub unsafe fn fn_806639a0(this: usize) {
+pub unsafe fn run_player_contact_machine_806639a0(this: usize) {
     let player_state = platform::read_u32(0x8042_9C94) as usize;
     let countdown = DaBossKoopaJrDemo::at(this as usize).unk_3d0() as i32;
     if countdown > 0 {
@@ -1147,7 +1147,7 @@ pub unsafe fn fn_806639a0(this: usize) {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80665120() -> u32 {
+pub unsafe fn return_data_80352730_80665120() -> u32 {
     0x8035_2730
 }
 
@@ -1165,7 +1165,7 @@ pub unsafe fn fn_80665120() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80665130() -> u32 {
+pub unsafe fn return_data_803526f0_80665130() -> u32 {
     0x8035_26F0
 }
 
@@ -1183,7 +1183,7 @@ pub unsafe fn fn_80665130() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80665140() -> u32 {
+pub unsafe fn return_data_803526b0_80665140() -> u32 {
     0x8035_26B0
 }
 
@@ -1201,7 +1201,7 @@ pub unsafe fn fn_80665140() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80665150() -> u32 {
+pub unsafe fn return_data_80352670_80665150() -> u32 {
     0x8035_2670
 }
 
@@ -1223,7 +1223,7 @@ pub unsafe fn fn_80665150() -> u32 {
 ///
 /// # Side effects
 /// One `0x8015F470(1.0, value, &+0x484)` timing call, three matrix setters, three
-/// [`fn_8065c210`] lerps, and when the state is `2` and [`da_boss_koopa_jr_demo_check_restart`] answers
+/// [`clamp_and_lerp_floats_8065c210`] lerps, and when the state is `2` and [`da_boss_koopa_jr_demo_check_restart`] answers
 /// `0` a `+0x474 - 32.0` write into `+0x454`.
 ///
 /// # Safety
@@ -1232,7 +1232,7 @@ pub unsafe fn fn_80665150() -> u32 {
 /// # Confidence
 /// high - both lerp pairs, the `0x807C8BF0 = 1.0` / `0x807C8C08 = 32.0`
 /// constants, the three matrix calls and the `+0x3E0 == 2` gate are literal.
-pub unsafe fn fn_80663df0(value: f32, this: usize) {
+pub unsafe fn drive_placement_cursor_lerp_80663df0(value: f32, this: usize) {
     // observed: 0x8015F470 takes (f1, f2, r3) and 0x807C8BF0 is 1.0.
     call_f32x2_u32(
         0x8015_F470,
@@ -1243,22 +1243,22 @@ pub unsafe fn fn_80663df0(value: f32, this: usize) {
 
     // observed: each 0x8065C210 result is left in f1, which the following
     // setter stores.
-    let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_448, this + DaBossKoopaJrDemo::OFFSET_UNK_44C);
+    let value = clamp_and_lerp_floats_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_448, this + DaBossKoopaJrDemo::OFFSET_UNK_44C);
     call_f32_u32(0x800E_7DE0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);
 
-    let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_460, this + DaBossKoopaJrDemo::OFFSET_UNK_464);
+    let value = clamp_and_lerp_floats_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_460, this + DaBossKoopaJrDemo::OFFSET_UNK_464);
     call_f32_u32(0x800E_80C0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);
 
     if DaBossKoopaJrDemo::at(this).unk_3e0() == 2 && da_boss_koopa_jr_demo_check_restart() == 0 {
         DaBossKoopaJrDemo::at(this).set_unk_454(DaBossKoopaJrDemo::at(this).unk_474() - platform::read_f32(crate::platform::rel(0x807C_8C08)));
-        let value = fn_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_450, this + DaBossKoopaJrDemo::OFFSET_UNK_454);
+        let value = clamp_and_lerp_floats_8065c210(DaBossKoopaJrDemo::at(this).unk_484(), this + DaBossKoopaJrDemo::OFFSET_UNK_450, this + DaBossKoopaJrDemo::OFFSET_UNK_454);
         call_f32_u32(0x800E_7ED0, value, (this + DaBossKoopaJrDemo::OFFSET_DISP) as u32);
     }
 }
 
 /// Compares the part of `name` after the first `:` with the object's own name.
 ///
-/// Same body as [`fn_806628d0`]; this is the second of five copies in the
+/// Same body as [`compare_name_suffix_806628d0`]; this is the second of five copies in the
 /// `0x8066` block.
 ///
 /// # Original
@@ -1282,7 +1282,7 @@ pub unsafe fn fn_80663df0(value: f32, this: usize) {
 /// # Confidence
 /// high - the instruction words are identical to `0x806628d0` except for the
 /// three branch displacements, which land on the same relative targets.
-pub unsafe fn fn_80665320(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80665320(object: usize, name: usize) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
 
@@ -1315,7 +1315,7 @@ pub unsafe fn fn_80665320(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - identical byte pattern to `0x806627F0`; the query's `this` argument
 /// is dropped by Ghidra and inferred to be the child object.
-pub unsafe fn fn_80665240(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_80665240(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_80665240(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_5240u32), || fn_80665240(current))
+    platform::in_frame(crate::platform::rel(0x8066_5240u32), || find_ancestor_with_child_80665240(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

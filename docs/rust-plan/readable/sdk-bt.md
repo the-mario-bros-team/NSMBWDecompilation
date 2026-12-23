@@ -5,18 +5,20 @@ Files: `src/runtime/bt.rs`, `cpp.rs`, `link.rs`, `init.rs`, `ids.rs`. Earlier ba
 
 ## Done
 
-- `cpp.rs`: EGG classes and C runtime records read through views in `layouts/sdk/`.
-- `bt.rs`, first batch (the first 400 functions with raw accesses, by file order): pointers to
-  control blocks and message buffers read through `Bte*` views, nw4r and IOS records through `Sdk*`
-  views. Field names come from the offset constants the file already had (`HID_REC_STATE` ->
-  `state`); other fields are `unk_<offset>`.
-- Which structure each pointer is was classified from the function's symbol name and body by
-  helpers and only sampled. Widths, order and offsets were compared per function with the source
-  from before (no differences); signedness is what the Rust already had.
+- Pointers to SDK structures read through views in `layouts/sdk/`: `Bte*` for the Bluetooth
+  stack, `EGG*` for EGG classes, `Sdk*` for nw4r, IOS and OS records, and the C runtime records.
+  Field names come from the offset constants the files already had; other fields are
+  `unk_<offset>`.
+- What stays raw is listed with a reason in [`sdk-bt-raw.md`](sdk-bt-raw.md): byte streams,
+  addresses and other byte arrays, out-parameters, single words at a pointer, offsets chosen at run
+  time, and addresses handed to callees. Fixed addresses keep their named constants.
+- No call target or code pointer inside the files' address spans lacks a Rust body.
+- 63 functions of `bt.rs`, 4 of `cpp.rs` and 1 of `init.rs` are still `fn_<address>`: the name
+  table has no symbol for them.
 
-## Left
+## Treat with care
 
-- `bt.rs`: the remaining functions with raw accesses, and pointers in the first batch that were not
-  classified (byte cursors, BD_ADDR and device-class bytes, out-parameters).
-- Accesses at fixed addresses keep their named constants.
-- `bt.rs` functions that are still `fn_<address>` have no symbol in the name table.
+- Which structure a pointer is was decided by helpers from the symbol name and body, and only
+  sampled. Addresses, widths and order were compared per function with the source from before (no
+  differences), so a wrong choice gives a wrong view name, not a changed access. Signedness is what
+  the Rust already had.

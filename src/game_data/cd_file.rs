@@ -16,6 +16,9 @@
 use crate::game::layouts::DCdFile;
 use crate::game::stage::*;
 use crate::game::stage::SECTION_DIVISORS as BLOCK_ENTRY_SIZES;
+use crate::game::layouts::{CourseBlockHeader};
+use crate::game::layouts::{CdRangePoint};
+use crate::game::layouts::{CdRangeRect};
 
 /// Blocks in a course file.
 const BLOCKS: usize = 14;
@@ -97,10 +100,11 @@ pub unsafe fn parse_course_file(this: usize, course: i32) {
             write_u32(block_count + b * 4, 0);
         } else {
             let header = file + a * BLOCK_HEADER;
-            let offset_a = read_u32(header) as usize;
-            let size_a = read_u32(header + 4);
-            let offset_b = read_u32(header + 8) as usize;
-            let size_b = read_u32(header + 0xc);
+            let header_view = CourseBlockHeader::at(header);
+            let offset_a = header_view.unk_0() as usize;
+            let size_a = header_view.unk_4();
+            let offset_b = header_view.unk_8() as usize;
+            let size_b = header_view.unk_c();
             // The bytes per entry of each block (a non-zero table).
             let entry_a = read_u32(BLOCK_ENTRY_SIZES + a * 4);
             let entry_b = read_u32(BLOCK_ENTRY_SIZES + b * 4);
@@ -239,19 +243,21 @@ pub unsafe fn section4b_u16_4(stage: usize, id: u32) -> u16 {
 /// # Confidence
 /// high - checked against the listing.
 pub unsafe fn rect_contains_point(_this: u32, point: usize, rect: usize) -> u32 {
-    let x = call1_f64(CAMERA_X_WRAP, read_f32(point) as f64) as i32;
-    let rect_x = read_u16(rect) as i32;
-    let rect_y = read_u16(rect + 2) as i32;
+    let rect_view = CdRangeRect::at(rect);
+    let point_view = CdRangePoint::at(point);
+    let x = call1_f64(CAMERA_X_WRAP, point_view.unk_0() as f64) as i32;
+    let rect_x = rect_view.unk_0() as i32;
+    let rect_y = rect_view.unk_2() as i32;
     if x < rect_x - RANGE_MARGIN {
         return 0;
     }
-    let y = (-read_f32(point + 4)) as i32;
+    let y = (-point_view.unk_4()) as i32;
     if y < rect_y - RANGE_MARGIN {
         return 0;
     }
-    let right = (read_u16(rect) as u32 + read_u16(rect + 4) as u32 + 0x80) as i32;
+    let right = (rect_view.unk_0() as u32 + rect_view.unk_4() as u32 + 0x80) as i32;
     if x < right {
-        let bottom = read_u16(rect + 2) as u32 + read_u16(rect + 6) as u32 + 0x80;
+        let bottom = rect_view.unk_2() as u32 + rect_view.unk_6() as u32 + 0x80;
         // The compiler's branch-free `y < bottom`, kept bit for bit.
         let mixed = bottom ^ (y as u32);
         let above = ((mixed as i32) >> 1) as u32;
@@ -275,17 +281,19 @@ pub unsafe fn rect_contains_point(_this: u32, point: usize, rect: usize) -> u32 
 /// # Confidence
 /// high - checked against the listing.
 pub unsafe fn rect_overlaps(_this: u32, a: usize, b: usize) -> u32 {
-    let dx = (read_u16(a) as i16 as i32 + (read_u16(a + 4) as u32 >> 1) as i32)
-        - (read_u16(b) as i16 as i32 + (read_u16(b + 4) as u32 >> 1) as i32);
+    let b_view = CdRangeRect::at(b);
+    let a_view = CdRangeRect::at(a);
+    let dx = (a_view.unk_0() as i16 as i32 + (a_view.unk_4() as u32 >> 1) as i32)
+        - (b_view.unk_0() as i16 as i32 + (b_view.unk_4() as u32 >> 1) as i32);
     // `neg` then `extsh`: -32768 stays negative.
     let dx = (dx as i16).wrapping_abs() as i32;
-    let dy = (read_u16(a + 2) as i16 as i32 + (read_u16(a + 6) as u32 >> 1) as i32)
-        - (read_u16(b + 2) as i16 as i32 + (read_u16(b + 6) as u32 >> 1) as i32);
+    let dy = (a_view.unk_2() as i16 as i32 + (a_view.unk_6() as u32 >> 1) as i32)
+        - (b_view.unk_2() as i16 as i32 + (b_view.unk_6() as u32 >> 1) as i32);
     let dy = (dy as i16).wrapping_abs() as i32;
     let width_limit =
-        (((read_u16(a + 4) as u32 + read_u16(b + 4) as u32) >> 1) as i16 as i32) + RANGE_MARGIN;
+        (((a_view.unk_4() as u32 + b_view.unk_4() as u32) >> 1) as i16 as i32) + RANGE_MARGIN;
     let height_limit =
-        (((read_u16(a + 6) as u32 + read_u16(b + 6) as u32) >> 1) as i16 as i32) + RANGE_MARGIN;
+        (((a_view.unk_6() as u32 + b_view.unk_6() as u32) >> 1) as i16 as i32) + RANGE_MARGIN;
     (dx - width_limit < 0 && dy - height_limit < 0) as u32
 }
 

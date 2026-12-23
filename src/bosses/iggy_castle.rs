@@ -45,7 +45,7 @@ use crate::game::bosses::*;
 /// # Confidence
 /// high - every load, store and call is present; only the accumulator's
 /// internal meaning is inferred.
-pub unsafe fn fn_80c00d50(actor: usize) {
+pub unsafe fn copy_rider_x_advance_offset_80c00d50(actor: usize) {
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(rider + 0x6E4)));
 
@@ -82,7 +82,7 @@ pub unsafe fn fn_80c00d50(actor: usize) {
 ///
 /// # Confidence
 /// high - exact call sequence and constants.
-pub unsafe fn fn_80c00ea0(actor: usize) {
+pub unsafe fn play_sled_hurt_reaction_80c00ea0(actor: usize) {
     call_f64_2(
         0x800E_81C0,
         platform::read_f32(crate::platform::rel(0x80C5_722C)) as f64,
@@ -116,7 +116,7 @@ pub unsafe fn fn_80c00ea0(actor: usize) {
 /// # Confidence
 /// medium - the call and stores are exact; the argument block's third word is
 /// an inferred scale/colour component.
-pub unsafe fn fn_80c00ff0(actor: usize) {
+pub unsafe fn spawn_dizzy_effect_80c00ff0(actor: usize) {
     platform::call2(0x8016_A1A0, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32, 0);
 
     let mut effect = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -166,7 +166,7 @@ pub unsafe fn fn_80c00ff0(actor: usize) {
 /// # Confidence
 /// high - the stack arrays, call order and stores match the export exactly;
 /// only the two matrix-builder prototypes are inferred from their arguments.
-pub unsafe fn fn_80c01120(actor: usize) {
+pub unsafe fn rebuild_model_transform_80c01120(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor as usize).pos().x(),
         DBaseActor::at(actor as usize).pos().y(),
@@ -274,7 +274,7 @@ pub unsafe fn fn_80c01120(actor: usize) {
 /// # Confidence
 /// medium - the effect name, slot offsets and call order are exact; the two
 /// sampled values' meaning is inferred.
-pub unsafe fn fn_80c012e0(actor: usize) {
+pub unsafe fn play_witchcraft_effect_80c012e0(actor: usize) {
     let rider = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
 
     let mut position = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -319,7 +319,7 @@ pub unsafe fn fn_80c012e0(actor: usize) {
 /// Repeats the sled wait action and re-checks the rider's hurt flag.
 ///
 /// Sends action `0xD4` with the string at `0x80C6C958`, resyncs the transform
-/// through [`fn_80c00d50`], and re-enters [`fn_80c00ea0`] when the rider's flag
+/// through [`copy_rider_x_advance_offset_80c00d50`], and re-enters [`play_sled_hurt_reaction_80c00ea0`] when the rider's flag
 /// at `+0x6F8` is set.
 ///
 /// # Original
@@ -331,7 +331,7 @@ pub unsafe fn fn_80c012e0(actor: usize) {
 /// * `actor` - sled actor.
 ///
 /// # Side effects
-/// Calls action slot `+0xD4`, [`fn_80c00d50`] and possibly [`fn_80c00ea0`].
+/// Calls action slot `+0xD4`, [`copy_rider_x_advance_offset_80c00d50`] and possibly [`play_sled_hurt_reaction_80c00ea0`].
 ///
 /// # Safety
 /// `actor` must be a live sled actor.
@@ -340,11 +340,11 @@ pub unsafe fn fn_80c012e0(actor: usize) {
 /// high - exact sequence; the action string's text is not in the export.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_driving_st(actor: usize) {
     vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C958));
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
     }
 }
 
@@ -429,11 +429,11 @@ pub unsafe fn da_en_boss_castle_iggy_initialize_state_driving(actor: usize) {
 /// the probe's return meaning is inferred from the two action strings.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_driving(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
         vcall2(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0xD4, actor as u32, crate::platform::rel(0x80C6_C9D8));
     }
 
@@ -559,11 +559,11 @@ pub unsafe fn da_en_boss_castle_iggy_finalize_state_funny_action(actor: usize) {
 /// high - exact call order and branch.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_funny_action(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
     }
 
     if DaEnBossCastleIggy::at(actor).follow_facing() != 0 {
@@ -659,11 +659,11 @@ pub unsafe fn da_en_boss_castle_iggy_initialize_state_topple(actor: usize) {
 /// return is used only as the export uses it.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_topple(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
     }
 
     vcall1(actor + DaEnBossCastleIggy::OFFSET_VPTR, 0x480, actor as u32);
@@ -764,11 +764,11 @@ pub unsafe fn da_en_boss_castle_iggy_initialize_state_upside_down(actor: usize) 
 /// high - state numbers, clip names, ids and branch conditions are exact.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_upside_down(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
 
     let rider = DaEnBossCastleIggy::at(actor).unk_e80() as usize;
     if platform::read_u8(rider + 0x6F8) != 0 {
-        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || fn_80c00ea0(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_0EA0u32), || play_sled_hurt_reaction_80c00ea0(actor));
     }
 
     match DActor::at(actor as usize).action_state() as i32 {
@@ -798,7 +798,7 @@ pub unsafe fn da_en_boss_castle_iggy_execute_state_upside_down(actor: usize) {
             }
         }
         2 => {
-            platform::in_frame(crate::platform::rel(0x80C0_0FF0u32), || fn_80c00ff0(actor));
+            platform::in_frame(crate::platform::rel(0x80C0_0FF0u32), || spawn_dizzy_effect_80c00ff0(actor));
             let rider2 = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
             if platform::read_u8(rider2 + 0x791) == 0
                 && DEn::at(actor).timer_0() == 0
@@ -873,7 +873,7 @@ pub unsafe fn da_en_boss_castle_iggy_finalize_state_demo_wait(actor: usize) {
 
 /// Two-state sled follow-up: effect spawn then hit-confirm.
 ///
-/// State 1 plays the witchcraft effect through [`fn_80c012e0`], then asks the
+/// State 1 plays the witchcraft effect through [`play_witchcraft_effect_80c012e0`], then asks the
 /// rider's object at `+0x394` for its linked object (slot `+0x28`) and tests
 /// that object's slot `+0x18` against `0x8082F6F0`; a match advances the state.
 /// State 2 scales the rider's byte at `+0x61C` by `0x80C57268` and forwards it
@@ -900,11 +900,11 @@ pub unsafe fn da_en_boss_castle_iggy_finalize_state_demo_wait(actor: usize) {
 /// meaning is inferred.
 pub unsafe fn da_en_boss_castle_iggy_execute_state_demo_awake_end(actor: usize) {
     vcall1(actor + DEnTorideKokoopa::OFFSET_MODEL, 0x1C, (actor + DEnTorideKokoopa::OFFSET_MODEL) as u32);
-    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || fn_80c00d50(actor));
+    platform::in_frame(crate::platform::rel(0x80C0_0D50u32), || copy_rider_x_advance_offset_80c00d50(actor));
 
     match DActor::at(actor as usize).action_state() as i32 {
         1 => {
-            platform::in_frame(crate::platform::rel(0x80C0_12E0u32), || fn_80c012e0(actor));
+            platform::in_frame(crate::platform::rel(0x80C0_12E0u32), || play_witchcraft_effect_80c012e0(actor));
 
             let rider = DaEnBossCastleIggy::at(actor).unk_e84() as usize;
             // observed: `lwzu r12,0x394(r3)`: the object is embedded at `+0x394`.
@@ -1058,7 +1058,7 @@ pub unsafe fn da_en_boss_castle_iggy_fun_80_b1_d450(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - control flow and constants are exact; callee roles are inferred.
-pub unsafe fn fn_80c046d0(this: usize, free_it: i32) -> usize {
+pub unsafe fn clear_state_object_80c046d0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -1093,7 +1093,7 @@ pub unsafe fn fn_80c046d0(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the call pattern is exact, but the string-helper names are inferred.
-pub unsafe fn fn_80c04a10(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c04a10(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1122,7 +1122,7 @@ pub unsafe fn fn_80c04a10(object: usize, name: usize) -> bool {
 ///
 /// # Side effects
 /// Registers five 0x30-byte states with vtable `0x80C5A200` and runner
-/// [`fn_80c046d0`], twelve 0x34-byte action states with vtable `0x80C5A1CC` and
+/// [`clear_state_object_80c046d0`], twelve 0x34-byte action states with vtable `0x80C5A1CC` and
 /// runner `0x80C04730`, and one final 0x30-byte state with `0x80C5A200`.
 /// Every state name is one of the `daEnBossCastleIggy_c::StateID_*` strings.
 ///
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_80c04a10(object: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - 18 complete blocks with contiguous descriptors and recovered names.
-pub unsafe fn fn_80c03880() {
+pub unsafe fn register_iggy_states_80c03880() {
     // observed: s_daEnBossCastleIggy_c__StateID_Dr_80c59ee0
     register_state(crate::platform::rel(0x80C6C918), crate::platform::rel(0x80C59C58), crate::platform::rel(0x80C5A200), 0, crate::platform::rel(0x80C0_46D0usize), crate::platform::rel(0x80C6C908), crate::platform::rel(0x80C59EE0));
     // observed: s_daEnBossCastleIggy_c__StateID_Dr_80c59f0c
@@ -1187,14 +1187,14 @@ pub unsafe fn fn_80c03880() {
 ///
 /// # Side effects
 /// Calls `0x800A8B10(this, 0)` (base teardown), then `0x80162920(this)` when
-/// `free_it > 0`. The body is identical to [`fn_80c04c10`].
+/// `free_it > 0`. The body is identical to [`destroy_object_80c04c10`].
 ///
 /// # Safety
 /// `this` must be null or a valid actor.
 ///
 /// # Confidence
 /// high - exact control flow and callees.
-pub unsafe fn fn_80c003c0(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_iggy_actor_80c003c0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x800A_8B10, this as u32, 0);
         if free_it > 0 {
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_80c003c0(this: usize, free_it: i32) -> usize {
 ///
 /// # Side effects
 /// Clears through `0x8015F800`, releases through `0x802B9280` when positive.
-/// The body is byte-for-byte the same shape as [`fn_80c046d0`].
+/// The body is byte-for-byte the same shape as [`clear_state_object_80c046d0`].
 ///
 /// # Safety
 /// `this` must be null or a valid state object.
@@ -1228,8 +1228,8 @@ pub unsafe fn fn_80c003c0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - identical control flow to the already-translated runner at
 /// `0x80C046D0`; the role is proven by the Iggy registrar.
-pub unsafe fn fn_80c04730(this: usize, free_it: i32) -> usize {
-    fn_80c046d0(this, free_it)
+pub unsafe fn forward_80c04730(this: usize, free_it: i32) -> usize {
+    clear_state_object_80c046d0(this, free_it)
 }
 
 /// Recursively resolves an object chain, stopping at the first element whose
@@ -1258,7 +1258,7 @@ pub unsafe fn fn_80c04730(this: usize, free_it: i32) -> usize {
 /// high - the chain order and the `== 0` tests are exact, and each probe loads
 /// the receiver itself: `lwz r3,[node+0x30]` (`0x80C04944`, `0x80C04964`, ...)
 /// before `mtspr CTR; bcctrl`, so the slot is called with `r3 = object`.
-pub unsafe fn fn_80c04930(this: usize) -> usize {
+pub unsafe fn resolve_chain_probe_80c04930(this: usize) -> usize {
     // observed: the receiver is the object loaded from `+0x30`, so the probe
     // passes it explicitly in `r3`.
     let mut node = this;
@@ -1276,7 +1276,7 @@ pub unsafe fn fn_80c04930(this: usize) -> usize {
                     node = platform::read_u32(node + 0x30) as usize;
                     probe = chain_probe(node);
                     if probe == 0 {
-                        node = platform::in_frame(crate::platform::rel(0x80C0_4930u32), || fn_80c04930(platform::read_u32(node + 0x30) as usize));
+                        node = platform::in_frame(crate::platform::rel(0x80C0_4930u32), || resolve_chain_probe_80c04930(platform::read_u32(node + 0x30) as usize));
                     }
                 }
             }
@@ -1308,7 +1308,7 @@ pub unsafe fn fn_80c04930(this: usize) -> usize {
 /// # Side effects
 /// Writes the vtable words and the zero-initialized fields listed above, stores
 /// the state-id factory address `0x80350068` at `+0xEBC`, and registers the
-/// element constructor/destructor pair [`fn_80c00500`]/[`fn_80c00550`] with
+/// element constructor/destructor pair [`init_controller_element_80c00500`]/[`destroy_controller_element_80c00550`] with
 /// `0x802DC9A0`.
 ///
 /// # Safety
@@ -1410,7 +1410,7 @@ pub unsafe fn fn_80c00380(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three stores and the sub-object call are literal.
-pub unsafe fn fn_80c00500(this: usize) -> usize {
+pub unsafe fn init_controller_element_80c00500(this: usize) -> usize {
     platform::write_u32(this + 0x04, 0);
     platform::write_u32(this + 0x08, 0);
     platform::write_u32(this, crate::platform::rel(0x80C5_9B90));
@@ -1438,11 +1438,11 @@ pub unsafe fn fn_80c00500(this: usize) -> usize {
 /// runs only when `free_it > 0`.
 ///
 /// # Safety
-/// `this` must be null or an element from [`fn_80c00500`].
+/// `this` must be null or an element from [`init_controller_element_80c00500`].
 ///
 /// # Confidence
 /// high - the comma expression in the export makes the call order explicit.
-pub unsafe fn fn_80c00550(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_controller_element_80c00550(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x802B_E7C0, this as u32, 0);
         if free_it > 0 {
@@ -1477,7 +1477,7 @@ pub unsafe fn fn_80c00550(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - the stores and calls are literal; the export repeats the null test
 /// before `0x802D7B20`, which is preserved as an outer guard.
-pub unsafe fn fn_80c005b0(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_controller_element_80c005b0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, 0x8032_9958);
         platform::call1(0x8016_D4B0, this as u32);
@@ -1513,7 +1513,7 @@ pub unsafe fn fn_80c005b0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - id, offsets and store order are exact; the effect role is inferred
 /// from the sibling spawners and the `+0xE80/+0xE84` rider/sled slots.
-pub unsafe fn fn_80c00900(actor: usize) {
+pub unsafe fn spawn_effect_10d_80c00900(actor: usize) {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut pos = crate::platform::GuestLocal::at_frame(8, [
         DaEnBossCastleIggy::at(actor).unk_e94(),
@@ -1541,14 +1541,14 @@ pub unsafe fn fn_80c00900(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x80064610(0x10C, 0, &pos, 0, 0)` and stores the handle at `+0xE80`.
-/// Unlike [`fn_80c00900`] it does not copy the position into the effect.
+/// Unlike [`spawn_effect_10d_80c00900`] it does not copy the position into the effect.
 ///
 /// # Safety
 /// `actor` must be a valid actor.
 ///
 /// # Confidence
 /// high - id and destination offsets are exact.
-pub unsafe fn fn_80c00980(actor: usize) {
+pub unsafe fn spawn_effect_10c_80c00980(actor: usize) {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut pos = crate::platform::GuestLocal::at_frame(8, [
         DaEnBossCastleIggy::at(actor).unk_e94(),
@@ -1599,7 +1599,7 @@ pub unsafe fn fn_80c00980(actor: usize) {
 /// # Confidence
 /// medium - the order and the release test are literal; `0x8016D4B0` is
 /// printed without arguments, so its receiver is recovered by convention.
-pub unsafe fn fn_80c00630(this: usize, free_it: i32) -> usize {
+pub unsafe fn clear_vtable_and_teardown_80c00630(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::write_u32(this, 0x8032_9958);
         // unknown: the export prints `func_0x8016d4b0();`; the receiver is the
@@ -1689,8 +1689,8 @@ pub unsafe fn fn_80c04b00(param_1: u32, param_2: u32) {
 // ---------------------------------------------------------------------------
 //
 // These are the two complete state-id factory tables. The twelve Castle Iggy
-// entries are called by the Iggy registrar [`fn_80c03880`]; the twelve Castle
-// Roy entries are called by the Roy registrar [`fn_80c146b0`]. In both
+// entries are called by the Iggy registrar [`register_iggy_states_80c03880`]; the twelve Castle
+// Roy entries are called by the Roy registrar [`register_roy_states_80c146b0`]. In both
 // registrars the shape is:
 //
 //     uVar = FUN_80cNNNNN();   // one of the bodies below
@@ -1709,7 +1709,7 @@ pub unsafe fn fn_80c04b00(param_1: u32, param_2: u32) {
 
 /// Returns the opaque Castle Iggy state id `0x80358704`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1728,13 +1728,13 @@ pub unsafe fn fn_80c04b00(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c04790() -> u32 {
+pub unsafe fn return_data_80358704_80c04790() -> u32 {
     0x8035_8704
 }
 
 /// Returns the opaque Castle Iggy state id `0x803586C4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1753,13 +1753,13 @@ pub unsafe fn fn_80c04790() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c047a0() -> u32 {
+pub unsafe fn return_data_803586c4_80c047a0() -> u32 {
     0x8035_86C4
 }
 
 /// Returns the opaque Castle Iggy state id `0x803576F4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1778,13 +1778,13 @@ pub unsafe fn fn_80c047a0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c047b0() -> u32 {
+pub unsafe fn return_data_803576f4_80c047b0() -> u32 {
     0x8035_76F4
 }
 
 /// Returns the opaque Castle Iggy state id `0x803583C4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1803,13 +1803,13 @@ pub unsafe fn fn_80c047b0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c047c0() -> u32 {
+pub unsafe fn return_data_803583c4_80c047c0() -> u32 {
     0x8035_83C4
 }
 
 /// Returns the opaque Castle Iggy state id `0x80358484`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1828,13 +1828,13 @@ pub unsafe fn fn_80c047c0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c047d0() -> u32 {
+pub unsafe fn return_data_80358484_80c047d0() -> u32 {
     0x8035_8484
 }
 
 /// Returns the opaque Castle Iggy state id `0x80358444`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1853,13 +1853,13 @@ pub unsafe fn fn_80c047d0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c047e0() -> u32 {
+pub unsafe fn return_data_80358444_80c047e0() -> u32 {
     0x8035_8444
 }
 
 /// Returns the opaque Castle Iggy state id `0x80358404`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1878,13 +1878,13 @@ pub unsafe fn fn_80c047e0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c047f0() -> u32 {
+pub unsafe fn return_data_80358404_80c047f0() -> u32 {
     0x8035_8404
 }
 
 /// Returns the opaque Castle Iggy state id `0x80358384`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1903,13 +1903,13 @@ pub unsafe fn fn_80c047f0() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c04800() -> u32 {
+pub unsafe fn return_data_80358384_80c04800() -> u32 {
     0x8035_8384
 }
 
 /// Returns the opaque Castle Iggy state id `0x80358344`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1928,13 +1928,13 @@ pub unsafe fn fn_80c04800() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c04810() -> u32 {
+pub unsafe fn return_data_80358344_80c04810() -> u32 {
     0x8035_8344
 }
 
 /// Returns the opaque Castle Iggy state id `0x80358304`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1953,13 +1953,13 @@ pub unsafe fn fn_80c04810() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c04820() -> u32 {
+pub unsafe fn return_data_80358304_80c04820() -> u32 {
     0x8035_8304
 }
 
 /// Returns the opaque Castle Iggy state id `0x803582C4`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -1978,13 +1978,13 @@ pub unsafe fn fn_80c04820() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c04830() -> u32 {
+pub unsafe fn return_data_803582c4_80c04830() -> u32 {
     0x8035_82C4
 }
 
 /// Returns the opaque Castle Iggy state id `0x80358284`.
 ///
-/// `// inferred:` state-id factory; [`fn_80c03880`] calls it once and copies
+/// `// inferred:` state-id factory; [`register_iggy_states_80c03880`] calls it once and copies
 /// the result into the state's `+0x30` field.
 ///
 /// # Original
@@ -2003,6 +2003,6 @@ pub unsafe fn fn_80c04830() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c04840() -> u32 {
+pub unsafe fn return_data_80358284_80c04840() -> u32 {
     0x8035_8284
 }

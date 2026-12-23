@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayBase};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{ModelPlayWidget};
 
 
 /// Constructs a `dModelPlayArrow_c` screen in place.
@@ -45,11 +47,11 @@ pub unsafe fn model_play_base_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DModelPlayBase::OFFSET_VPTR, crate::platform::rel(0x807D_AC50));
     platform::write_u32(model_play_base.state_mgr_addr() as usize, crate::platform::rel(0x807D_ACD0));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_AD00));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_AD18));
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DModelPlayBase::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_AD00));
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_AD18));
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DModelPlayBase::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -73,7 +75,7 @@ pub unsafe fn model_play_base_construct(actor: usize) -> usize {
 // `+0x244` (animation id), `+0x248` (widget handle bound by `0x800C8EB0`) and
 // `+0x24C` (`N_model1_Pos_00` handle). The descriptors handed to the state
 // object are `0x80825888` / `0x80825908`, i.e. the `StartWait` and `Action`
-// entries that [`fn_80626240`] registers as `dModelPlayBase_c::StateID_*`.
+// entries that [`register_model_play_base_states_80626240`] registers as `dModelPlayBase_c::StateID_*`.
 // `+0x27F` is the busy byte, `+0x284` a two-valued mode word and `+0x288` the
 // coin counter that [`model_play_base_initialize_state_collection_coin_count`] decrements.
 // ---------------------------------------------------------------------------
@@ -231,7 +233,7 @@ pub unsafe fn fn_80625640(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every string pointer, count and destination field is literal.
-pub unsafe fn fn_806257e0(screen: usize) -> bool {
+pub unsafe fn load_model_play_base_layout_806257e0(screen: usize) -> bool {
     let model_play_base = DModelPlayBase::at(screen);
     let loaded = abi_call3!(0x800C_8CB0, screen + DModelPlayBase::OFFSET_LAYOUT, crate::platform::rel(0x807D_ABF8u32), 0);
     if loaded != 0 {
@@ -264,7 +266,7 @@ pub unsafe fn fn_806257e0(screen: usize) -> bool {
 /// # Arguments
 /// * `screen` - owner of the counter at `+0x288`. The export declares no
 ///   parameters, but it writes through the `0x802DCD70` save helper, which
-///   only returns the incoming `this` (same pattern as [`fn_806fcae0`]).
+///   only returns the incoming `this` (same pattern as [`construct_wire_mesh_mgr_obj_806fcae0`]).
 ///
 /// # Returns
 /// Nothing.
@@ -282,7 +284,7 @@ pub unsafe fn fn_806257e0(screen: usize) -> bool {
 /// medium - the loop bounds, the call arguments and the store are literal; the
 /// meaning of the three indices is `// unknown:`, as is the layout of the
 /// record set.
-pub unsafe fn fn_806258d0(screen: usize) {
+pub unsafe fn count_model_play_collected_coins_806258d0(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     // observed: the opening 0x802DCD70 and closing 0x802DCDBC calls are the
     // compiler's save/restore fragments and have no Rust-visible effect.
@@ -329,16 +331,17 @@ pub unsafe fn fn_806258d0(screen: usize) {
 /// medium - the twelve loads, the constant word and the effect name are
 /// literal; the roles of the copied fields and of `0x800B37E0` are
 /// `// unknown:`.
-pub unsafe fn fn_80625ac0(screen: usize) {
+pub unsafe fn spawn_model_play_coin_vanish_effect_80625ac0(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     let widget = model_play_base.unk_248() as usize;
+    let widget_view = ModelPlayWidget::at(widget);
 
     // observed: the 16-word block at `r1+8`; words 0..2 are single-precision
     // copies of `+0x90`/`+0xA0`/`0x807C6F80`, word 3 (`r1+0x14`) is left
     // uninitialised, and words 4..15 copy the twelve words at `widget+0x84`.
     let mut record = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 16]);
-    record[0] = platform::read_u32(widget + 0x90);
-    record[1] = platform::read_u32(widget + 0xA0);
+    record[0] = widget_view.unk_90();
+    record[1] = widget_view.unk_a0();
     record[2] = platform::read_u32(crate::platform::rel(0x807C_6F80));
     for word in 0..12usize {
         record[4 + word] = platform::read_u32(widget + 0x84 + word * 4);
@@ -534,7 +537,7 @@ pub unsafe fn model_play_base_finalize_state_date_scroll(screen: usize) {
 ///
 /// # Side effects
 /// Decrements `+0x288`, calls `0x80625970`, starts layout animation `3`, calls
-/// [`fn_80625ac0`] to spawn `Wm_2d_moviecoinvanish`, sets `+0x27F` and plays
+/// [`spawn_model_play_coin_vanish_effect_80625ac0`] to spawn `Wm_2d_moviecoinvanish`, sets `+0x27F` and plays
 /// sound `0xA8`.
 ///
 /// # Safety
@@ -544,7 +547,7 @@ pub unsafe fn model_play_base_finalize_state_date_scroll(screen: usize) {
 /// medium - the decrement, the two calls and the sound id are literal;
 /// `0x80625970` itself is `// partial:` (its export is a bad-instruction halt,
 /// so only its address survives), and the counter role is `// inferred:` from
-/// [`fn_806258d0`].
+/// [`count_model_play_collected_coins_806258d0`].
 pub unsafe fn model_play_base_initialize_state_collection_coin_count(screen: usize) {
     let model_play_base = DModelPlayBase::at(screen);
     model_play_base.set_unk_288(((model_play_base.unk_288() as i32) - 1) as u32);
@@ -552,7 +555,7 @@ pub unsafe fn model_play_base_initialize_state_collection_coin_count(screen: usi
     // `halt_baddata()`, so only the call address is recoverable.
     platform::call1(crate::platform::rel(0x8062_5970), screen as u32);
     abi_call3!(0x800C_92F0, screen + DModelPlayBase::OFFSET_LAYOUT, 3, 0);
-    crate::platform::in_frame(crate::platform::rel(0x8062_5AC0u32), || fn_80625ac0(screen));
+    crate::platform::in_frame(crate::platform::rel(0x8062_5AC0u32), || spawn_model_play_coin_vanish_effect_80625ac0(screen));
     model_play_base.set_unk_27f(1);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0xA8, 1);
 }
@@ -668,7 +671,7 @@ pub unsafe fn model_play_base_execute_state_exit_anime_end_wait(screen: usize) {
 ///
 /// # Confidence
 /// high - every load and the tail branch are literal.
-pub unsafe fn fn_80625970(this: usize) -> u32 {
+pub unsafe fn show_model_play_count_80625970(this: usize) -> u32 {
     let model_play_base = DModelPlayBase::at(this);
     abi_call4!(
         0x800B_3B60,
@@ -684,7 +687,7 @@ pub unsafe fn fn_80625970(this: usize) -> u32 {
 ///
 /// The states are `StartWait`, `OnStageAnimeEndWait`, `ActionWait`,
 /// `DateScroll`, `CollectionCoinCount` and `ExitAnimeEndWait`. All use the
-/// shared state vtable `0x807DAF88` and the destructor [`fn_806266f0`].
+/// shared state vtable `0x807DAF88` and the destructor [`destroy_model_play_base_state_806266f0`].
 ///
 /// # Original
 /// `FUN_80626240`, `0x80626240`, 1,200 bytes,
@@ -707,7 +710,7 @@ pub unsafe fn fn_80625970(this: usize) -> u32 {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit.
-pub unsafe fn fn_80626240() {
+pub unsafe fn register_model_play_base_states_80626240() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -782,7 +785,7 @@ pub unsafe fn fn_80626240() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806266f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_model_play_base_state_806266f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

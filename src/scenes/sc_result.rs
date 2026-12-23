@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DScResult, DScene};
 use crate::game::layouts::{GXRenderModeObj};
+use crate::game::layouts::{UirScResultWorld};
 
 
 /// Constructs a `dScResult_c` screen in place.
@@ -96,7 +97,7 @@ pub unsafe fn sc_result_construct(actor: usize) -> usize {
 /// Registers the two `dScResult_c` state descriptors.
 ///
 /// The states are `ResultStartWait` and `ResultEndWait`. Both use state vtable
-/// `0x8081E624` and destructor [`fn_807af400`].
+/// `0x8081E624` and destructor [`destroy_sc_result_state_807af400`].
 ///
 /// # Original
 /// `FUN_807af240`, `0x807AF240`, 448 bytes,
@@ -119,7 +120,7 @@ pub unsafe fn sc_result_construct(actor: usize) -> usize {
 /// # Confidence
 /// high - both state strings, parameter blocks and the shared vtable are
 /// explicit.
-pub unsafe fn fn_807af240() {
+pub unsafe fn register_sc_result_states_807af240() {
     register_state_desc(
         crate::platform::rel(0x8083_39A0),
         crate::platform::rel(0x8081_E5D8), // dScResult_c::StateID_ResultStartWait
@@ -160,7 +161,7 @@ pub unsafe fn fn_807af240() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807af400(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_sc_result_state_807af400(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -232,7 +233,7 @@ pub unsafe fn fn_807ae8a0(this: usize, count: u32) -> usize {
 
 /// Initialises one pane's two rectangles and the `+0x198` scale block.
 ///
-/// The `Wm_mr_`-family twin of [`fn_807adc00`]: reads the screen width/height
+/// The `Wm_mr_`-family twin of [`init_multi_pane_rects_807adc00`]: reads the screen width/height
 /// from `[0x8042A480]` (`+6`/`+4`), builds the rect at `+0xD4` and the second
 /// rect at `+0x1BC` through `0x802BF420` / `0x802BFFF0`, publishes the
 /// `10000.0`/`1.0` block at `+0x198..+0x1B8` and binds the record returned by
@@ -259,11 +260,11 @@ pub unsafe fn fn_807ae8a0(this: usize, count: u32) -> usize {
 /// float-to-int helper used by the height branch.
 ///
 /// # Confidence
-/// high - same word stream as [`fn_807b08b0`] (identical offsets, both rect
+/// high - same word stream as [`init_world9_pane_rects_807b08b0`] (identical offsets, both rect
 /// calls and all nine stores) with `+0x1A0` loaded from `0x807D07A8` (`10000.0`)
 /// instead of `6000.0`; the `0.0` and `1.0` words are `0x807D0794` and
 /// `0x807D079C`.
-pub unsafe fn fn_807aeea0(this: usize) {
+pub unsafe fn init_result_pane_rects_807aeea0(this: usize) {
     let result = DScResult::at(this);
     let mut record = crate::platform::GuestLocal::new( [0u32; 2]); // observed: `undefined4 local_48[2]` at `r1+8`
     record[0] = abi_call1!(0x8016_4B20, 1);
@@ -407,7 +408,7 @@ pub unsafe fn fn_807ae940(state: usize, free: i32) -> usize {
 /// high - the `lis/lwz` of the resource singleton, all five immediates
 /// (`li r4,0x24`, `li r5,8`, `li r6,2`, `li r7,1`, `li r8,1`), the
 /// `mr r3,r31; li r4,1` argument pair and both branch targets are literal.
-pub unsafe fn fn_807aee30(this: usize) {
+pub unsafe fn open_result_env_scene_807aee30(this: usize) {
     // inferred: (resource, 0x24, 8, 2, 1, 1) is the same named-material key
     // family as `sc_world9_de_mo_init_light` / `fn_807b5bf0`.
     abi_call6!(
@@ -454,13 +455,14 @@ pub unsafe fn fn_807aee30(this: usize) {
 /// # Confidence
 /// high - the three `0x807AC26x` calls are the translated `vmethod0(this, 8)`
 /// tail-call stubs, so they become `vmethod1(obj, 0x08, resource)` exactly as in
-/// [`fn_807ada10`]; every name and offset is literal in the REL.
-pub unsafe fn fn_807aecb0(_unused: u32, course: u32) {
+/// [`bind_multi_env_world_resources_807ada10`]; every name and offset is literal in the REL.
+pub unsafe fn bind_result_env_world_resources_807aecb0(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
+    let world_fields = UirScResultWorld::at(world);
     let light = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E400u32), crate::platform::rel(0x8081_E3BCu32));
     vmethod1(world, 0x08, light);
-    let map = platform::read_u32(world + 0x14) as usize;
+    let map = world_fields.unk_14() as usize;
     let lightmap = abi_call3!(0x800D_F180, archive + 4, crate::platform::rel(0x8081_E400u32), crate::platform::rel(0x8081_E3D4u32));
     vmethod1(map, 0x08, lightmap);
     let fog = abi_call1!(0x8016_4B80, course) as usize;
@@ -493,15 +495,15 @@ pub unsafe fn fn_807aecb0(_unused: u32, course: u32) {
 /// # Side effects
 /// Resolves the `MainSelect` resource into a local pair, starts the world
 /// animation through `0x802C8840(0.0, world, &entry, -1, 3)`, and when
-/// `course == 1` also runs [`fn_807aecb0`].
+/// `course == 1` also runs [`bind_result_env_world_resources_807aecb0`].
 ///
 /// # Safety
 /// The `Env_world` archive group must be present and the world live.
 ///
 /// # Confidence
-/// high - the [`fn_807adad0`] body with the `0x8081E398` string block;
+/// high - the [`start_multi_main_select_world_807adad0`] body with the `0x8081E398` string block;
 /// `0x807D0794` reads as `0.0f32` in the shipped REL.
-pub unsafe fn fn_807aed70(_unused: u32, course: u32) {
+pub unsafe fn start_result_main_select_world_807aed70(_unused: u32, course: u32) {
     let archive = platform::read_u32(0x8042_A038) as usize;
     let world = abi_call1!(0x8016_4B70, course) as usize;
     let mut file = crate::platform::GuestLocal::new( [abi_call3!(
@@ -527,7 +529,7 @@ pub unsafe fn fn_807aed70(_unused: u32, course: u32) {
         3,
     );
     if course == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x807A_ECB0u32), || fn_807aecb0(_unused, course));
+        crate::platform::in_frame(crate::platform::rel(0x807A_ECB0u32), || bind_result_env_world_resources_807aecb0(_unused, course));
     }
 }
 
@@ -678,7 +680,7 @@ pub unsafe fn fn_807af210(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - a straight-line list of 20 calls and 11 immediates, all read from the
 /// raw words; `0x802DCD74`/`0x802DCDC0`-style helpers are absent from this body.
-pub unsafe fn fn_807ae400() {
+pub unsafe fn reset_result_display_list_807ae400() {
     // observed: `r3` arrives live and is forwarded to 0x80163220 unchanged,
     // matching game_setup_draw_func; the exporter declares this body `void(void)`.
     platform::call0(0x8016_3220);
@@ -725,7 +727,7 @@ pub unsafe fn fn_807ae400() {
 /// # Confidence
 /// high - the call, `cntlzw` and `rlwinm 27,5,31` implement `value == 0`;
 /// the export's `countLeadingZeros >> 5` agrees.
-pub unsafe fn fn_807ae6a0(this: usize) -> u32 {
+pub unsafe fn check_result_query_zero_807ae6a0(this: usize) -> u32 {
     if abi_call1!(0x8016_2A20, this) == 0 {
         1
     } else {

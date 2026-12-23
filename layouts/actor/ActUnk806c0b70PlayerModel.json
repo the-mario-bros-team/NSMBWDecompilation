@@ -1,0 +1,20 @@
+{
+  "name": "ActUnk806c0b70PlayerModel",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_400"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434"
+    }
+  ]
+}

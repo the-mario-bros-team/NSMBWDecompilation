@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnkDaMiniGameGunBatteryMgrObjCEntry, FBase};
+use crate::game::layouts::{PlUnk80429f50};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaMiniGameGunBatteryMgrObj};
@@ -50,7 +52,7 @@ pub unsafe fn da_mini_game_gun_battery_mgr_obj_c(actor: usize) -> usize {
     // observed: three 12-byte entries are cleared from +0x7C up to +0xA0.
     let mut entry = actor + DBaseActor::OFFSET_MATRIX;
     while entry < actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0 {
-        platform::write_u8(entry, 0);
+        ActUnkDaMiniGameGunBatteryMgrObjCEntry::at(entry as usize).set_unk_0(0);
         DaMiniGameGunBatteryMgrObjEntry::at(entry as usize).set_unk_4(0);
         DaMiniGameGunBatteryMgrObjEntry::at(entry as usize).set_unk_8(0xFFFF_FFFF);
         entry += 0x0C;
@@ -78,6 +80,7 @@ pub unsafe fn da_mini_game_gun_battery_mgr_obj_c(actor: usize) -> usize {
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Ghidra: `FUN_806f8dd0` at `0x806F8DD0` (88 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::create()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8dd0_FUN_806f8dd0.c`
 ///
 /// # Arguments
@@ -98,7 +101,7 @@ pub unsafe fn da_mini_game_gun_battery_mgr_obj_c(actor: usize) -> usize {
 /// medium - the stores are literal; `0x8005FEF0` takes no arguments and its
 /// role (a fresh frame/time base) is `// inferred:` from the field name only.
 pub unsafe fn create_806f8dd0(actor: usize) -> u32 {
-    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
+    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 0x4, 0);
     DBaseActor::at(actor).scale().set_z(f32::from_bits(0));
     let stamp = call0_ret(0x8005_FEF0);
     DBaseActor::at(actor).speed().set_x(f32::from_bits(stamp));
@@ -117,6 +120,7 @@ pub unsafe fn create_806f8dd0(actor: usize) -> u32 {
 /// # Original
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Ghidra: `FUN_806f8eb0` at `0x806F8EB0` (36 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::hitBalloon( int player, int lives )`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8eb0_FUN_806f8eb0.c`
 ///
 /// # Arguments
@@ -189,6 +193,7 @@ pub unsafe fn fn_806f8d90(this: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F8EE0` at `0x806F8EE0` (140 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::addResultRest()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8ee0_FUN_806f8ee0.c`
 ///
@@ -217,7 +222,7 @@ pub unsafe fn add_result_rest(actor: usize) {
             if count > 0 {
                 let id = actor_method0(player as usize, 0x6C) as usize;
                 // observed: `(int)*pcVar2` sign-extends the id byte.
-                let id_value = platform::read_u8(id) as i8 as i32 as u32;
+                let id_value = platform::read_u8(id + FBase::OFFSET_ID) as i8 as i32 as u32;
                 abi_call3!(0x8006_0460, id_value, count, 0);
             }
         }
@@ -233,6 +238,7 @@ pub unsafe fn add_result_rest(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F8F70` at `0x806F8F70` (72 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::checkMessageClose()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8f70_FUN_806f8f70.c`
 ///
@@ -253,16 +259,16 @@ pub unsafe fn add_result_rest(actor: usize) {
 /// `0x80429F50 -> +4 -> +0x1C` is `// inferred:` from the identical chain in
 /// `character_change_select_base_execute_state_select_wait`, and the `0x100`/`0x800` bits are kept unnamed.
 pub unsafe fn check_message_close(actor: usize) -> u32 {
-    let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 8) - 1;
-    platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 8, timer);
+    let timer = DBaseActor::at(actor).speed().z().to_bits() as i32 - 1;
+    DBaseActor::at(actor).speed().set_z(f32::from_bits(timer as u32));
     // observed: 0x80429F50 holds the player-record pointer array; entry +4 is
     // the record whose flags live at +0x1C (same chain as character_change_select_base_execute_state_select_wait).
     let records = platform::read_u32(0x8042_9F50) as usize;
-    let record = platform::read_u32(records + 4) as usize;
+    let record = PlUnk80429f50::at(records).unk_4() as usize;
     let flags = DaMiniGameGunBatteryMgrObjRecord::at(record).unk_1c();
     let mut expired = 0u32;
     if (flags & 0x100 != 0 || flags & 0x800 != 0) && timer < 1 {
-        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 8, 0);
+        DBaseActor::at(actor).speed().set_z(0.0);
         expired = 1;
     }
     expired
@@ -272,6 +278,7 @@ pub unsafe fn check_message_close(actor: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F8FC0` at `0x806F8FC0` (8 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::setMessageCloseWait( int value )`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f8fc0_FUN_806f8fc0.c`
 ///
@@ -302,6 +309,7 @@ pub unsafe fn set_message_close_wait(actor: usize, frames: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F9010` at `0x806F9010` (72 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::initializeState_ShowRule()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9010_FUN_806f9010.c`
 ///
@@ -324,7 +332,7 @@ pub unsafe fn set_message_close_wait(actor: usize, frames: u32) {
 pub unsafe fn initialize_state_show_rule(actor: usize) {
     DBaseActor::at(actor).speed().set_y(f32::from_bits(0));
     DBaseActor::at(actor).scale().set_x(f32::from_bits(0));
-    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
+    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 0x4, 0);
     abi_call1!(0x8005_C930, platform::read_u32(0x8042_9C94));
     let global = platform::read_u32(0x8042_9FD8) as usize;
     Unk80429FD8::at(global).set_unk_1d(1);
@@ -341,6 +349,7 @@ pub unsafe fn initialize_state_show_rule(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F9060` at `0x806F9060` (464 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::executeState_ShowRule()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9060_FUN_806f9060.c`
 ///
@@ -366,8 +375,8 @@ pub unsafe fn initialize_state_show_rule(actor: usize) {
 pub unsafe fn execute_state_show_rule_806f9060(actor: usize) {
     let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
     if state == 0 {
-        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
-        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
+        let timer = DBaseActor::at(actor).speed().y().to_bits() as i32 - 1;
+        DBaseActor::at(actor).speed().set_y(f32::from_bits(timer as u32));
         if timer < 1 {
             let manager = platform::read_u32(0x8042_A440) as usize;
             let value = vmethod0(manager, 0x10) as i32;
@@ -381,8 +390,8 @@ pub unsafe fn execute_state_show_rule_806f9060(actor: usize) {
             }
         }
     } else if state == 1 {
-        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
-        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
+        let timer = DBaseActor::at(actor).speed().y().to_bits() as i32 - 1;
+        DBaseActor::at(actor).speed().set_y(f32::from_bits(timer as u32));
         if timer < 1 {
             // unknown: 0x800B49B0 finishes the board reveal.
             platform::call0(0x800B_49B0);
@@ -406,11 +415,11 @@ pub unsafe fn execute_state_show_rule_806f9060(actor: usize) {
             DBaseActor::at(actor).scale().set_x(f32::from_bits(3));
         }
     } else if state == 3 {
-        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1);
+        DBaseActor::at(actor).speed().set_y(f32::from_bits((DBaseActor::at(actor).speed().y().to_bits() as i32 - 1) as u32));
         // observed: Ghidra prints the callee without arguments; the manager is
         // still in r3, so the this pointer is passed here.
         let result = check_message_close(actor);
-        if platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) < 1 || result != 0 {
+        if (DBaseActor::at(actor).speed().y().to_bits() as i32) < 1 || result != 0 {
             let cue = if result != 0 { 0x5DA } else { 0x5DB };
             abi_call3!(
                 0x8019_5380,
@@ -438,6 +447,7 @@ pub unsafe fn execute_state_show_rule_806f9060(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F9250` at `0x806F9250` (148 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::initializeState_Play()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9250_FUN_806f9250.c`
 ///
@@ -464,7 +474,7 @@ pub unsafe fn initialize_state_play_806f9250(actor: usize) {
     DBg::at(event).set_unk_90114(0x0F);
     DBg::at(event).set_unk_90110(word);
     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DD, 1);
-    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 1);
+    platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 0x4, 1);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
     abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 3);
     DBaseActor::at(actor).scale().set_x(f32::from_bits(0));
@@ -479,6 +489,7 @@ pub unsafe fn initialize_state_play_806f9250(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F92F0` at `0x806F92F0` (176 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::executeState_Play()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f92f0_FUN_806f92f0.c`
 ///
@@ -512,7 +523,7 @@ pub unsafe fn execute_state_play_806f92f0(actor: usize) {
         word.as_mut_ptr() as u32,
     );
     DBg::at(event).set_unk_90110(word[0]);
-    let left = platform::read_i32(actor + DBaseActor::OFFSET_SCALE + 8);
+    let left = DBaseActor::at(actor).scale().z().to_bits() as i32;
     let right = platform::read_i32(actor + DBaseActor::OFFSET_SPEED);
     if left == right && left > 0 && right > 0 {
         vmethod1(actor + DaMiniGameGunBatteryMgrObj::OFFSET_UNK_A0, 0x18, crate::platform::rel(0x8082_ED30));
@@ -526,6 +537,7 @@ pub unsafe fn execute_state_play_806f92f0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F93B0` at `0x806F93B0` (84 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::initializeState_ShowResult()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f93b0_FUN_806f93b0.c`
 ///
@@ -561,6 +573,7 @@ pub unsafe fn initialize_state_show_result_806f93b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806F9410` at `0x806F9410` (488 bytes)
+/// - Symbol: `daMiniGameGunBatteryMgrObj_c::executeState_ShowResult()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806f9410_FUN_806f9410.c`
 ///
@@ -586,17 +599,17 @@ pub unsafe fn initialize_state_show_result_806f93b0(actor: usize) {
 pub unsafe fn execute_state_show_result_806f9410(actor: usize) {
     let state = platform::read_i32(actor + DBaseActor::OFFSET_SCALE);
     if state == 0 {
-        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
-        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
+        let timer = DBaseActor::at(actor).speed().y().to_bits() as i32 - 1;
+        DBaseActor::at(actor).speed().set_y(f32::from_bits(timer as u32));
         if timer < 1 {
             DBaseActor::at(actor).scale().set_x(f32::from_bits(1));
             DBaseActor::at(actor).speed().set_y(f32::from_bits(0x50));
         }
     } else if state == 1 {
-        let timer = platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1;
-        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, timer);
+        let timer = DBaseActor::at(actor).speed().y().to_bits() as i32 - 1;
+        DBaseActor::at(actor).speed().set_y(f32::from_bits(timer as u32));
         if timer < 1 {
-            platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 4, 0);
+            platform::write_u8(actor + DBaseActor::OFFSET_SCALE + 0x4, 0);
             // unknown: 0x800B4950 ends the result tally.
             platform::call0(0x800B_4950);
             let any = platform::read_i32(actor + DBaseActor::OFFSET_ACTOR_LINK_NEXT) > 0
@@ -615,11 +628,11 @@ pub unsafe fn execute_state_show_result_806f9410(actor: usize) {
             DBaseActor::at(actor).speed().set_y(f32::from_bits(300));
         }
     } else if state == 2 {
-        platform::write_i32(actor + DBaseActor::OFFSET_SPEED + 4, platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) - 1);
+        DBaseActor::at(actor).speed().set_y(f32::from_bits((DBaseActor::at(actor).speed().y().to_bits() as i32 - 1) as u32));
         // observed: the callee is printed without arguments; the manager is
         // still in r3, so the this pointer is passed here.
         let result = check_message_close(actor);
-        if platform::read_i32(actor + DBaseActor::OFFSET_SPEED + 4) < 1 || result != 0 {
+        if (DBaseActor::at(actor).speed().y().to_bits() as i32) < 1 || result != 0 {
             let cue = if result != 0 { 0x5DA } else { 0x5DB };
             abi_call3!(
                 0x8019_5380,
@@ -705,7 +718,7 @@ pub unsafe fn class_init_806f8aa0() -> usize {
 /// # Confidence
 /// high - the descriptor layout, parameter blocks and vtable are explicit; the
 /// class prefix is visible even though Ghidra truncates the state suffix.
-pub unsafe fn fn_806f98c0() {
+pub unsafe fn register_gun_battery_states_806f98c0() {
     register_state_desc(
         crate::platform::rel(0x8082_ECB0),
         crate::platform::rel(0x8080_27D4),
@@ -769,7 +782,7 @@ pub unsafe fn fn_806f9b40(state: usize, free: i32) -> usize {
 /// Same four-instruction setup as [`fn_806f8a10`]: `mr r5,r3`, `mr r3,r4`,
 /// `addi r12,r5,24`, `bl 0x802DCBFC`. Its sibling [`fn_806f9890`] forwards the
 /// neighbouring descriptor at `first + 0xC`, and the registration helper
-/// [`fn_806f98c0`] follows directly below.
+/// [`register_gun_battery_states_806f98c0`] follows directly below.
 ///
 /// # Original
 /// - Ghidra: `FUN_806F9860` at `0x806F9860` (48 bytes)

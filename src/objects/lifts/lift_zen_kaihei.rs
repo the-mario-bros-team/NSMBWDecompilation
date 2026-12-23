@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806e4da0Animator, ActUnk806e4da0Motion};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaLiftZenKaihei};
@@ -15,6 +16,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_806E5680` at `0x806E5680` (68 bytes)
+/// - Symbol: `daLiftZenKaihei_c::executeState_MoveNormal()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e5680_FUN_806e5680.c`
 ///
@@ -27,7 +29,7 @@ use crate::game::layouts::{FBase};
 /// # Side effects
 /// Runs the state dispatcher (`0x806E4F10`), the particle update
 /// (`0x800D7820`), the state body (`0x806E4F30`) and the position apply
-/// [`fn_806e52d0`].
+/// [`apply_lift_zen_kaihei_axis_806e52d0`].
 ///
 /// # Safety
 /// `actor` must be live and its state byte `+0x588` valid for the dispatcher.
@@ -42,7 +44,7 @@ pub unsafe fn execute_state_move_normal_806e5680(actor: usize) {
     abi_call1!(crate::platform::rel(0x806E_4F10), actor);
     abi_call1!(0x800D_7820, actor + 0x428);
     abi_call1!(crate::platform::rel(0x806E_4F30), actor);
-    fn_806e52d0(actor);
+    apply_lift_zen_kaihei_axis_806e52d0(actor);
 }
 
 
@@ -67,9 +69,9 @@ pub unsafe fn execute_state_move_normal_806e5680(actor: usize) {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`fn_806e0720`] except the branch words
+/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
 /// (`0x4BA79E99`, `0x4BBD3909`).
-pub unsafe fn fn_806e5940(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_zen_kaihei_state_806e5940(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -160,7 +162,7 @@ pub unsafe fn fn_806e5a90(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both strings, the priority and the clip binding are explicit.
-pub unsafe fn fn_806e4da0(actor: usize) {
+pub unsafe fn load_lift_zen_kaihei_resources_806e4da0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -210,7 +212,7 @@ pub unsafe fn fn_806e4da0(actor: usize) {
 // ---------------------------------------------------------------------------
 // `lift_zen_kaihei` member tail (0x806E4E90..0x806E5680)
 //
-// The class whose model/clip loader is the already translated [`fn_806e4da0`]:
+// The class whose model/clip loader is the already translated [`load_lift_zen_kaihei_resources_806e4da0`]:
 // accessor `+0x3D0`, resource `+0x3EC`, model `+0x3F0`, clip `+0x3FC`. The
 // bodies below add the clip play call, the axis-flag save/restore used while
 // riding, the state-event selector and the per-frame composite.
@@ -240,7 +242,7 @@ pub unsafe fn fn_806e4da0(actor: usize) {
 ///
 /// # Confidence
 /// high - the string, the five arguments and the virtual call are literal.
-pub unsafe fn fn_806e4e90(actor: usize, mode: u32) {
+pub unsafe fn play_lift_zen_kaihei_clip_806e4e90(actor: usize, mode: u32) {
     let clip = abi_call2!(0x8023_A190, actor + DaLiftZenKaihei::OFFSET_BRRES_RESOURCE, crate::platform::rel(0x807F_D208u32));
     let mut clip_slot = crate::platform::GuestLocal::new( [clip]);
     abi_call5!(
@@ -276,7 +278,7 @@ pub unsafe fn fn_806e4e90(actor: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the one flag and the two word copies are literal.
-pub unsafe fn fn_806e52a0(actor: usize) {
+pub unsafe fn save_lift_zen_kaihei_axis_806e52a0(actor: usize) {
     if DaLiftZenKaihei::at(actor).axis_y_flag() == 0 {
         DaLiftZenKaihei::at(actor).set_saved_axis_pos(DBaseActor::at(actor).pos().x());
     } else {
@@ -308,7 +310,7 @@ pub unsafe fn fn_806e52a0(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch, the add and both stores are literal.
-pub unsafe fn fn_806e52d0(actor: usize) {
+pub unsafe fn apply_lift_zen_kaihei_axis_806e52d0(actor: usize) {
     let position = DaLiftZenKaihei::at(actor).saved_axis_pos() + DaLiftZenKaihei::at(actor).axis_offset();
     if DaLiftZenKaihei::at(actor).axis_y_flag() == 0 {
         DBaseActor::at(actor).pos().set_x(position);
@@ -341,7 +343,7 @@ pub unsafe fn fn_806e52d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the mask, both event pointers and the reset are literal.
-pub unsafe fn fn_806e5300(actor: usize, flags: u32) {
+pub unsafe fn select_lift_zen_kaihei_event_806e5300(actor: usize, flags: u32) {
     if (flags >> 0xC) & 0xF == 0 {
         vmethod1(actor + 0x394, 0x18, crate::platform::rel(0x8082_E1D0));
     } else {
@@ -412,7 +414,7 @@ pub unsafe fn fn_806e4f10(this: usize) {
 /// # Confidence
 /// high - all 220 words decode; `unaff_GQR0`/`ldexpf` in the export are the four
 /// `psq_st f28..f31,qr0,0` prologue spills and contain no arithmetic.
-pub unsafe fn fn_806e4f30(this: usize) {
+pub unsafe fn drive_lift_zen_kaihei_crossfade_806e4f30(this: usize) {
     let clip = this + 0x3FC;
     // observed: 0x80166380/0x80166360 return the clip start/end time in f1; the
     // export's `double` is the missing-prototype rendering.
@@ -427,9 +429,9 @@ pub unsafe fn fn_806e4f30(this: usize) {
     // with the `main.dol` BSS type tag at 0x803717E0.
     let animator = this + 0x428;
     let motion =
-        abi_call1!(ptr_at(platform::read_u32(animator) as usize + 0x28), animator) as usize;
+        abi_call1!(ptr_at(ActUnk806e4da0Animator::at(animator).unk_0() as usize + 0x28), animator) as usize;
     let has = abi_call2!(
-        ptr_at(platform::read_u32(motion) as usize + 0x14),
+        ptr_at(ActUnk806e4da0Motion::at(motion as usize).unk_0() as usize + 0x14),
         motion,
         0x8037_17E0u32
     ) != 0;
@@ -508,8 +510,8 @@ pub unsafe fn fn_806e4f30(this: usize) {
 ///
 /// # Side effects
 /// Writes the particle setup, the transform, the animation owner and its two
-/// callbacks, then runs `fn_806e52a0`, `0x806E4DA0`, `0x8007FA40`,
-/// `0x8007F900`, `fn_806e5300` and `fn_806e52d0`.
+/// callbacks, then runs `save_lift_zen_kaihei_axis_806e52a0`, `0x806E4DA0`, `0x8007FA40`,
+/// `0x8007F900`, `select_lift_zen_kaihei_event_806e5300` and `apply_lift_zen_kaihei_axis_806e52d0`.
 ///
 /// # Safety
 /// `this` must hold `0x4B0` writable bytes and a valid `+0x394` interface.
@@ -522,7 +524,7 @@ pub unsafe fn fn_806e4f30(this: usize) {
 /// idiom is `index as f32`: the `fsubs` pair subtracts exactly and rounds the
 /// small result to single. This function carries the allocated object in the
 /// incoming `r3`; Ghidra dropped it and bound `r3` to its `_savegpr` return.
-pub unsafe fn fn_806e5370(this: usize) -> u32 {
+pub unsafe fn construct_lift_zen_kaihei_806e5370(this: usize) -> u32 {
     let flags = platform::read_u32(this + FBase::OFFSET_PARAMS);
     let index = (flags >> 12) & 0xF;
     let latch = (flags >> 24) & 1;
@@ -536,7 +538,7 @@ pub unsafe fn fn_806e5370(this: usize) -> u32 {
         (flags >> 20) & 0xF,
         (flags >> 8) & 3,
     );
-    fn_806e52a0(this);
+    save_lift_zen_kaihei_axis_806e52a0(this);
 
     // observed: both `fsubs` operands are `2^52 + index` and `2^52`, so the
     // difference is the exact single-precision value of `index`.
@@ -574,8 +576,8 @@ pub unsafe fn fn_806e5370(this: usize) -> u32 {
     DaLiftZenKaihei::at(this).set_unk_570(1);
 
     abi_call1!(0x8007_F900, this + DaLiftZenKaihei::OFFSET_UNK_4A0);
-    crate::platform::in_frame(crate::platform::rel(0x806E_5300u32), || fn_806e5300(this, flags));
-    fn_806e52d0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806E_5300u32), || select_lift_zen_kaihei_event_806e5300(this, flags));
+    apply_lift_zen_kaihei_axis_806e52d0(this);
     1
 }
 
@@ -609,8 +611,8 @@ pub unsafe fn fn_806e5370(this: usize) -> u32 {
 /// # Confidence
 /// high - every call, offset and the constant return are literal; the three
 /// floats spilled to the frame before `0x801C0BD0` are that call's lost
-/// position arguments, the same idiom as [`fn_806c9b70`] and [`fn_806e2d00`].
-pub unsafe fn fn_806e5580(actor: usize) -> u32 {
+/// position arguments, the same idiom as [`place_lift_down_on_model_806c9b70`] and [`rebind_lift_water_wheel_model_806e2d00`].
+pub unsafe fn rebuild_lift_zen_kaihei_matrix_806e5580(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
     // observed: the C prints only the matrix argument; the three stack floats

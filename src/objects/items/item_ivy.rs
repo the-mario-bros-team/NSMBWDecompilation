@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a8aa90};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -19,6 +20,7 @@ use crate::game::layouts::{DaEnItemIvyBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b370` at `0x80A8B370` (104 bytes)
+/// - Symbol: `daEnItemIvy_c::initializeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b370_FUN_80a8b370.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -56,12 +58,13 @@ pub unsafe fn initialize_state_move_80a8b370(actor: usize) {
 ///
 /// The collision timer `+0x6F8` decrements first. Both animation holders
 /// advance through their vtable slots (`+0x54C` `+0x1C`, `+0x5C8` `+0x14`),
-/// then [`fn_80a8b300`] steps the rate. Once the timer is zero, a non-blocked
-/// [`fn_80a8b230`] clears `+0x6F4`; a blocked probe with `+0x6F4 == 0` enters
+/// then [`step_ivy_anim_rate_80a8b300`] steps the rate. Once the timer is zero, a non-blocked
+/// [`test_ivy_step_target_80a8b230`] clears `+0x6F4`; a blocked probe with `+0x6F4 == 0` enters
 /// the state record `0x80B73C38`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b3f0` at `0x80A8B3F0` (184 bytes)
+/// - Symbol: `daEnItemIvy_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b3f0_FUN_80a8b3f0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -84,18 +87,18 @@ pub unsafe fn execute_state_move_80a8b3f0(actor: usize) {
 
     let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
     call1(
-        platform::read_u32(animation_vtable + 0x1C) as usize,
+        FBase::at(animation_vtable).manager().connect_node().next() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
     );
     let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
-        platform::read_u32(sub_vtable + 0x14) as usize,
+        FBase::at(sub_vtable).manager().connect_node().child() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 
-    fn_80a8b300(actor);
+    step_ivy_anim_rate_80a8b300(actor);
     if DaEnItemIvy::at(actor).unk_6f8() == 0 {
-        if crate::platform::in_frame(crate::platform::rel(0x80A8_B230u32), || fn_80a8b230(actor)) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x80A8_B230u32), || test_ivy_step_target_80a8b230(actor)) == 0 {
             DaEnItemIvy::at(actor).set_unk_6f4(0);
         } else if DaEnItemIvy::at(actor).unk_6f4() == 0 {
             switch_state(actor, crate::platform::rel(DESC_80B73C38));
@@ -105,13 +108,14 @@ pub unsafe fn execute_state_move_80a8b3f0(actor: usize) {
 
 /// Per-frame variant that advances the second holder only on a tick bit.
 ///
-/// [`fn_80a8b300`] steps the rate, `0x80168080` advances the holder at
+/// [`step_ivy_anim_rate_80a8b300`] steps the rate, `0x80168080` advances the holder at
 /// `+0x58C`, and `0x802DCC4C` (the time-base read) decides whether the
 /// `+0x54C` holder advances: it is skipped when the low nibble is zero.
 /// The `+0x5C8` holder always advances.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b4d0` at `0x80A8B4D0` (104 bytes)
+/// - Symbol: `daEnItemIvy_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b4d0_FUN_80a8b4d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -128,7 +132,7 @@ pub unsafe fn execute_state_move_80a8b3f0(actor: usize) {
 /// high - the mask and both holder calls are explicit; the export prints
 /// `FUN_80a8b300()` without the actor, which `r3` still carries.
 pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
-    fn_80a8b300(actor);
+    step_ivy_anim_rate_80a8b300(actor);
     // observed: the frame 0x80168080 returns is still in f1 for the
     // float-to-unsigned conversion 0x802DCC4C.
     let frame = call1_ret_f32(FN_80168080, (actor + 0x58C) as u32);
@@ -137,13 +141,13 @@ pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
     if (ticks & 0xF) != 0 {
         let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
         call1(
-            platform::read_u32(animation_vtable + 0x1C) as usize,
+            FBase::at(animation_vtable).manager().connect_node().next() as usize,
             (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
         );
     }
     let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
-        platform::read_u32(sub_vtable + 0x14) as usize,
+        FBase::at(sub_vtable).manager().connect_node().child() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 }
@@ -152,6 +156,7 @@ pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8b560` at `0x80A8B560` (80 bytes)
+/// - Symbol: `daEnItemIvy_c::executeState_DemoWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8b560_FUN_80a8b560.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -169,12 +174,12 @@ pub unsafe fn execute_state_wait_80a8b4d0(actor: usize) {
 pub unsafe fn execute_state_demo_wait(actor: usize) {
     let animation_vtable = DaEnItemIvy::at(actor).unk_54c() as usize;
     call1(
-        platform::read_u32(animation_vtable + 0x1C) as usize,
+        FBase::at(animation_vtable).manager().connect_node().next() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_54C) as u32,
     );
     let sub_vtable = DaEnItemIvy::at(actor).unk_5c8() as usize;
     call1(
-        platform::read_u32(sub_vtable + 0x14) as usize,
+        FBase::at(sub_vtable).manager().connect_node().child() as usize,
         (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32,
     );
 }
@@ -191,6 +196,7 @@ pub unsafe fn execute_state_demo_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a8a970` at `0x80A8A970` (212 bytes)
+/// - Symbol: `daEnItemIvy_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a8a970_FUN_80a8a970.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -271,19 +277,19 @@ pub unsafe fn class_init_80a8a970() -> usize {
 /// # Confidence
 /// high - every branch, constant and store is explicit; the stack vectors are
 /// modelled with the same word layout the export prints.
-pub unsafe fn fn_80a8aa90(actor: usize) -> u32 {
+pub unsafe fn init_item_ivy_variant_80a8aa90(actor: usize) -> u32 {
     let setup = FBase::at(actor).params();
     let variant = setup & 0xF;
     DaEnItemIvy::at(actor).set_unk_6e8(variant);
     DaEnItemIvy::at(actor).set_unk_6ec((setup >> 4) & 0xF);
     if variant == 1 {
-        write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2E744)));
+        ActUnk80a8aa90::at(actor).set_unk_b0(DBaseActor::at(actor).pos().y() + read_f32(crate::platform::rel(DAT_80B2E744)));
     }
     DaEnItemIvy::at(actor).set_unk_6e4(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E748))));
     DBaseActor::at(actor).angle().set_x((0) as i16);
     DBaseActor::at(actor).angle().set_y((0) as i16);
     DBaseActor::at(actor).angle().set_z((0) as i16);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || fn_80a8ae30(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_AE30u32), || bind_tsuta_model_80a8ae30(actor));
 
     // Seven words of probe scratch: words 0..3 are the near vector, words 4..6
     // a trailing zero used by the original stack layout.
@@ -295,12 +301,12 @@ pub unsafe fn fn_80a8aa90(actor: usize) -> u32 {
             DBaseActor::at(actor).angle().set_z((0x8000 as u16) as i16);
         }
         probe[1] = platform::read_u32(crate::platform::rel(DAT_80B2E74C));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || fn_80a8acf0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || rebuild_ivy_matrix_80a8acf0(actor));
         switch_state(actor, crate::platform::rel(DESC_80B73BF8));
     } else {
         platform::write_u8(actor + DActor::OFFSET_EXEC_STOP_MASK, DActor::at(actor).exec_stop_mask() & 0xF7);
         switch_state(actor, crate::platform::rel(DESC_80B73C78));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || fn_80a8acf0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_ACF0u32), || rebuild_ivy_matrix_80a8acf0(actor));
         probe[1] = (DaEnItemIvy::at(actor).unk_6dc() - DBaseActor::at(actor).pos().y()).to_bits();
     }
     probe[0] = platform::read_u32(crate::platform::rel(DAT_80B2E750));
@@ -378,7 +384,7 @@ pub unsafe fn fn_80a8acc0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the matrix path and all six calls are explicit; words 3/7/11 of the
 /// 3x4 output are the translation by definition of `0x80168180`.
-pub unsafe fn fn_80a8acf0(actor: usize) {
+pub unsafe fn rebuild_ivy_matrix_80a8acf0(actor: usize) {
     let mut position = [
         DBaseActor::at(actor).pos().x().to_bits(),
         DBaseActor::at(actor).pos().y().to_bits(),
@@ -478,7 +484,7 @@ pub unsafe fn fn_80a8acf0(actor: usize) {
 /// # Confidence
 /// high - every call, string and flag is explicit; only the roles of the two
 /// animation holders are inferred from their vtables.
-pub unsafe fn fn_80a8ae30(actor: usize) {
+pub unsafe fn bind_tsuta_model_80a8ae30(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x52C) as u32,
@@ -630,7 +636,7 @@ pub unsafe fn fn_80a8ae30(actor: usize) {
 /// # Confidence
 /// medium - the flow is explicit, but the roles of `0x8008E770` and of the
 /// `0x23` result are inferred from their use as side/blocked flags.
-pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
+pub unsafe fn check_ivy_floor_blocked_80a8b130(dy: f64, actor: usize) -> u32 {
     let mut probe = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x().to_bits(),
         ((DaEnItemIvy::at(actor).unk_6dc() as f64 + dy) as f32).to_bits(),
@@ -674,7 +680,7 @@ pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
 }
 
 /// Decides whether the fall/step probe has reached its target and re-tests the
-/// floor through [`fn_80a8b130`].
+/// floor through [`check_ivy_floor_blocked_80a8b130`].
 ///
 /// The target test depends on the side nibble: side `3` waits for
 /// `+0x6DC - +0xB0 < -8.0`, the other sides for `8.0 < +0x6DC - +0xB0`. When
@@ -702,7 +708,7 @@ pub unsafe fn fn_80a8b130(dy: f64, actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both threshold comparisons and all three probe offsets are explicit.
-pub unsafe fn fn_80a8b230(actor: usize) -> u32 {
+pub unsafe fn test_ivy_step_target_80a8b230(actor: usize) -> u32 {
     let delta = DaEnItemIvy::at(actor).unk_6dc() - DBaseActor::at(actor).pos().y();
     let reached = if DaEnItemIvy::at(actor).unk_6ec() == 3 {
         delta < read_f32(crate::platform::rel(DAT_80B2E750))
@@ -714,14 +720,14 @@ pub unsafe fn fn_80a8b230(actor: usize) -> u32 {
     }
 
     let probe = if DaEnItemIvy::at(actor).unk_6ec() == 3 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E758)) as f64, actor))
+        crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || check_ivy_floor_blocked_80a8b130(read_f32(crate::platform::rel(DAT_80B2E758)) as f64, actor))
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E75C)) as f64, actor))
+        crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || check_ivy_floor_blocked_80a8b130(read_f32(crate::platform::rel(DAT_80B2E75C)) as f64, actor))
     };
     if probe != 0 {
         DaEnItemIvy::at(actor).set_unk_6f0(1);
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || fn_80a8b130(read_f32(crate::platform::rel(DAT_80B2E74C)) as f64, actor))
+    crate::platform::in_frame(crate::platform::rel(0x80A8_B130u32), || check_ivy_floor_blocked_80a8b130(read_f32(crate::platform::rel(DAT_80B2E74C)) as f64, actor))
 }
 
 /// Steps the animation rate `+0x6E4` toward `0.0` or `1.0` by `0.1`.
@@ -746,7 +752,7 @@ pub unsafe fn fn_80a8b230(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one branch, one constant and two clamps.
-pub unsafe fn fn_80a8b300(actor: usize) {
+pub unsafe fn step_ivy_anim_rate_80a8b300(actor: usize) {
     if DaEnItemIvy::at(actor).unk_6f0() != 0 {
         let next = DaEnItemIvy::at(actor).unk_6e4() - read_f32(crate::platform::rel(DAT_80B2E760));
         DaEnItemIvy::at(actor).set_unk_6e4(next);
@@ -792,7 +798,7 @@ pub unsafe fn fn_80a8b300(actor: usize) {
 ///
 /// # Confidence
 /// high - all six calls and the `> 0` guard are explicit.
-pub unsafe fn fn_80a8b5b0(actor: usize, mode: i32) -> usize {
+pub unsafe fn delete_ivy_item_80a8b5b0(actor: usize, mode: i32) -> usize {
     if actor != 0 {
         call2(FN_8007F810, (actor + 0x5F4) as u32, 0xFFFF_FFFF);
         call2(FN_801676A0, (actor + DaEnItemIvy::OFFSET_UNK_5C8) as u32, 0xFFFF_FFFF);
@@ -811,7 +817,7 @@ pub unsafe fn fn_80a8b5b0(actor: usize, mode: i32) -> usize {
 
 /// Common state callback of the small `0x528`-byte class.
 ///
-/// Same body as [`fn_80a8a5c0`]: `0x8015F800(state, 0)` and, for a positive
+/// Same body as [`delete_tsuta_state_80a8a5c0`]: `0x8015F800(state, 0)` and, for a positive
 /// `mode`, `0x802B9280(state)`.
 ///
 /// # Original
@@ -834,7 +840,7 @@ pub unsafe fn fn_80a8b5b0(actor: usize, mode: i32) -> usize {
 ///
 /// # Confidence
 /// high - the three-way body is identical to the two callbacks above.
-pub unsafe fn fn_80a8b8d0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_ivy_state_80a8b8d0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -872,7 +878,7 @@ pub unsafe fn fn_80a8b8d0(state: usize, mode: i32) -> usize {
 /// forms as inverted `<=` tests; the bits are `bclr 4,0` (return unless
 /// `f1 < f0`) and `bclr 4,1` (return unless `f1 > f0`), and the callee's role
 /// is inferred from its disassembly.
-pub unsafe fn fn_80a8b0c0(this: usize) {
+pub unsafe fn gate_ivy_height_80a8b0c0(this: usize) {
     if DaEnItemIvy::at(this).unk_6e8() != 0 {
         return;
     }

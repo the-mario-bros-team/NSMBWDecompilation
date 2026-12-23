@@ -181,7 +181,7 @@ pub unsafe fn fn_807b3e10(obj: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// low - the fold is literal, but the export drops the argument that
-/// [`fn_807b1af0`] passes to the same callee, so only the sequence is certain.
+/// [`advance_course_in_actor_807b1af0`] passes to the same callee, so only the sequence is certain.
 pub unsafe fn fn_807b3f50(this: u32) -> u32 {
     let value = crate::platform::call1(0x800E_1BE0, this);
     (value.wrapping_neg() | value) >> 31
@@ -220,7 +220,7 @@ pub unsafe fn sc_game_over_execute_state_save_end_wait() {
 /// The states are `LoGoStartWait`, `DrawDispEndWait`,
 /// `MultiCourseSelectSceneWait`, `GameOverDispEndWait`, `ContinueEndWait` and
 /// `SaveEndWait`. All use state vtable `0x8081F684` and destructor
-/// [`fn_807b48f0`].
+/// [`destroy_sc_game_over_state_807b48f0`].
 ///
 /// # Original
 /// `FUN_807b4440`, `0x807B4440`, 1,200 bytes,
@@ -243,7 +243,7 @@ pub unsafe fn sc_game_over_execute_state_save_end_wait() {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_807b4440() {
+pub unsafe fn register_sc_game_over_states_807b4440() {
     register_state_desc(
         crate::platform::rel(0x8083_3F28),
         crate::platform::rel(0x8081_F588), // dScGameOver_c::StateID_LoGoStartWait
@@ -316,7 +316,7 @@ pub unsafe fn fn_807b4440() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_807b48f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_sc_game_over_state_807b48f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -454,7 +454,7 @@ pub unsafe fn fn_807b4410(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the three calls and their literal layer ids are in the export.
-pub unsafe fn fn_807b3a10() {
+pub unsafe fn stop_game_over_background_layers_807b3a10() {
     call0_ret(0x8000_67A0);
     abi_call2!(0x8009_3F10, 0, 3);
     abi_call2!(0x8009_3F10, 0, 2);

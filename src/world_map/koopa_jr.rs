@@ -12,8 +12,18 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{ActorProf284, DBaseActor, DaWmKoopaJr, DaWmPlayer};
 use super::engine::*;
+
+/// Data table at `0x807C_F1A0`, indexed by `da_wm_koopa_jr_create_model`.
+const TBL_807CF1A0: usize = 0x807C_F1A0;
+
+/// Data table at `0x807C_F238`, indexed by `fn_8076da10`.
+const TBL_807CF238: usize = 0x807C_F238;
+
+/// Data table at `0x8081_6A50`, indexed by `da_wm_koopa_jr_create_model`.
+const TBL_80816A50: usize = 0x8081_6A50;
 
 /// `"koopaJr_all_root"`
 const STR_KOOPAJR_ALL_ROOT: usize = 0x8081_6AB0;
@@ -114,7 +124,7 @@ pub unsafe fn da_wm_koopa_jr_ctor(this: usize) -> usize {
 /// the raw words; `0x80169020`/`0x801690E0` volume tests and the
 /// `0x8006C500(0x284,0)` lookup are `main.dol` interfaces named by shape, and
 /// `0x8042DCDC` is the external speed scale.
-pub unsafe fn fn_8076da30(this: usize) -> u32 {
+pub unsafe fn run_boarding_sequence_8076da30(this: usize) -> u32 {
     let koopa_jr = DaWmKoopaJr::at(this);
     let body = DBaseActor::at(this);
     // observed: the entry loads; the r3 receiver survives the f31 spill.
@@ -490,7 +500,7 @@ pub unsafe fn fn_8076da30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - `lis r4,0x807D; lfs f0,-0xDCC(r4)` resolves to `0x807CF234 = 0.01`.
-pub unsafe fn fn_8076d8b0(this: usize) {
+pub unsafe fn reset_scale_state_8076d8b0(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     let body = DBaseActor::at(this);
     let scale = platform::read_f32(crate::platform::rel(0x807C_F234)); // 0.01
@@ -525,11 +535,11 @@ pub unsafe fn fn_8076d8b0(this: usize) {
 /// entries read `0, 5, 7, 0xB`.
 pub unsafe fn fn_8076da10(this: usize, index: u32) {
     let koopa_jr = DaWmKoopaJr::at(this);
-    let value = platform::read_u32(crate::platform::rel(0x807C_F238) + index as usize * 4);
+    let value = platform::read_u32(crate::platform::rel(TBL_807CF238) + index as usize * 4);
     koopa_jr.set_unk_340((value) as i32);
 }
 
-/// Invalidates the `+0x35C` handle and falls through to [`fn_8076d8b0`].
+/// Invalidates the `+0x35C` handle and falls through to [`reset_scale_state_8076d8b0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8076d8a0` at `0x8076D8A0` (12 bytes)
@@ -543,7 +553,7 @@ pub unsafe fn fn_8076da10(this: usize, index: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x35C = -1` and then runs the [`fn_8076d8b0`] stores.
+/// Writes `+0x35C = -1` and then runs the [`reset_scale_state_8076d8b0`] stores.
 ///
 /// # Safety
 /// `this` must be writable through `+0xE4`.
@@ -555,7 +565,7 @@ pub unsafe fn fn_8076d8a0(this: usize) {
     let koopa_jr = DaWmKoopaJr::at(this);
     koopa_jr.set_unk_35c(-1);
     // observed: tail branch (b 0x8076D8B0), same receiver in r3.
-    fn_8076d8b0(this);
+    reset_scale_state_8076d8b0(this);
 }
 
 /// Runs `0x8076DA10` and latches `+0x33C`.
@@ -653,7 +663,7 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
         let clip = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A4,
-            platform::read_u32(crate::platform::rel(0x8081_6A50) + slot * 4)
+            platform::read_u32(crate::platform::rel(TBL_80816A50) + slot * 4)
         );
         let mut binding = crate::platform::GuestLocal::new( [*model]);
         let mut source = crate::platform::GuestLocal::new( [clip]);
@@ -668,9 +678,8 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
             0
         );
         // observed: the six bytes at 0x807CF1A0 are all zero.
-        platform::write_u8(
-            this + 0x21C + slot * 0x38,
-            platform::read_u8(crate::platform::rel(0x807C_F1A0) + slot),
+        WmByteCell::at(this + DaWmKoopaJr::OFFSET_UNK_21C + slot * 0x38).set_value(
+            platform::read_u8(crate::platform::rel(TBL_807CF1A0) + slot),
         );
         // observed: 0x807CF230 is 0.0f.
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F230)), record as u32);
@@ -722,8 +731,8 @@ pub unsafe fn da_wm_koopa_jr_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the vtable fetch, slot `0x14` and the reversed call order (virtual
-/// first, `0x800F6920` second) are explicit; it is the mirror of [`fn_8076ec00`].
-pub unsafe fn fn_8076d620(this: usize) -> u32 {
+/// first, `0x800F6920` second) are explicit; it is the mirror of [`finish_ship_actor_8076ec00`].
+pub unsafe fn close_animation_and_finish_8076d620(this: usize) -> u32 {
     vmethod0(this + 0x1A8, 0x14);
     abi_call2!(0x800F_6920, this, 1);
     1
@@ -830,14 +839,14 @@ pub unsafe fn da_wm_koopa_jr_calc_model(this: usize) {
 /// # Confidence
 /// high - the guard, the three table reads, the `0x38` stride and the mixed
 /// float/integer register use are literal.
-pub unsafe fn fn_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) {
+pub unsafe fn repoint_animation_binding_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) {
     let koopa_jr = DaWmKoopaJr::at(this);
     if (koopa_jr.unk_354() as u32) != index as u32 {
         let mut binding = crate::platform::GuestLocal::new( [0u32; 4]);
         binding[0] = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             this + 0x1A4,
-            platform::read_u32(crate::platform::rel(0x8081_6A50) + index * 4)
+            platform::read_u32(crate::platform::rel(TBL_80816A50) + index * 4)
         );
         let slot = this + index * 0x38 + 0x1E8;
         abi_call4!(
@@ -845,7 +854,7 @@ pub unsafe fn fn_8076e490(this: usize, index: usize, f1: f32, f2: f32, f3: f32) 
             slot,
             this + 0x1A8,
             binding.as_mut_ptr() as u32,
-            platform::read_u32(crate::platform::rel(0x807C_F1A0) + index * 4)
+            platform::read_u32(crate::platform::rel(TBL_807CF1A0) + index * 4)
         );
         call_f32_u32x2(MDL_SET_ANM, f1, (this + 0x1A8) as u32, slot as u32);
         call_f32_u32(BANM_SET_RATE, f2, slot as u32);

@@ -309,7 +309,7 @@ pub unsafe fn da_en_boss_castle_wendy_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the nested null test and the call order are literal.
-pub unsafe fn fn_80c15cf0(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_actor_80c15cf0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         if this + DaEnBossCastleWendy::OFFSET_EFFECT != 0 {
             platform::call2(0x802D_7B20, (this + DaEnBossCastleWendy::OFFSET_EFFECT) as u32, 0);
@@ -342,7 +342,7 @@ pub unsafe fn fn_80c15cf0(this: usize, free_it: i32) -> usize {
 /// `1`, always.
 ///
 /// # Side effects
-/// Writes the actor position, calls [`fn_80c4a940`], writes three absolute
+/// Writes the actor position, calls [`init_wendy_actor_80c4a940`], writes three absolute
 /// DOL words and spawns effect `0x111`.
 ///
 /// # Safety
@@ -351,7 +351,7 @@ pub unsafe fn fn_80c15cf0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// medium - all arithmetic is literal; the export prints
 /// `FUN_80c4a940()` without its receiver, reconstructed as `actor`.
-pub unsafe fn fn_80c15d60(actor: usize) -> u32 {
+pub unsafe fn move_to_spawn_and_attach_effect_80c15d60(actor: usize) -> u32 {
     let z = platform::read_f32(crate::platform::rel(0x80C5_7838));
     DaEnBossCastleWendy::at(actor).set_base_x(DBaseActor::at(actor).pos().x());
     DaEnBossCastleWendy::at(actor).set_base_y(DBaseActor::at(actor).pos().y());
@@ -362,7 +362,7 @@ pub unsafe fn fn_80c15d60(actor: usize) -> u32 {
     DBaseActor::at(actor).pos().set_y(y);
     DBaseActor::at(actor).pos().set_z(z);
 
-    platform::in_frame(crate::platform::rel(0x80C4_A940u32), || fn_80c4a940(actor));
+    platform::in_frame(crate::platform::rel(0x80C4_A940u32), || init_wendy_actor_80c4a940(actor));
 
     platform::write_u32(crate::platform::rel(0x8082_FFE8), DaEnBossCastleWendy::at(actor).base_z().to_bits());
     platform::write_u32(crate::platform::rel(0x8082_FFE4), DaEnBossCastleWendy::at(actor).base_y().to_bits());
@@ -405,7 +405,7 @@ pub unsafe fn fn_80c15d60(actor: usize) -> u32 {
 /// high - the store order, the probe arguments and both mode constants are
 /// literal. The GQR/`ldexpf` preamble is compiler bookkeeping and is not
 /// translated.
-pub unsafe fn fn_80c15e50(height: f64, actor: usize) {
+pub unsafe fn probe_ground_impact_80c15e50(height: f64, actor: usize) {
     DaEnBossCastleWendy::at(actor).set_unk_fb0(height as f32);
 
     let mut position = crate::platform::GuestLocal::new( [
@@ -496,7 +496,7 @@ pub unsafe fn fn_80c15e50(height: f64, actor: usize) {
 ///
 /// # Confidence
 /// high - the four loops and the two pointer loads are literal.
-pub unsafe fn fn_80c16320(value: i32, target_ptr: usize, step_ptr: usize) -> i32 {
+pub unsafe fn align_value_to_step_80c16320(value: i32, target_ptr: usize, step_ptr: usize) -> i32 {
     let step = platform::read_i32(step_ptr);
     if step == 0 {
         return platform::read_i32(target_ptr);
@@ -548,7 +548,7 @@ pub unsafe fn fn_80c16320(value: i32, target_ptr: usize, step_ptr: usize) -> i32
 ///
 /// # Confidence
 /// high - the short-circuit order and the two table reads are literal.
-pub unsafe fn fn_80c16520(actor: usize) -> i32 {
+pub unsafe fn select_duration_80c16520(actor: usize) -> i32 {
     let object = DEnBoss::at(actor).hit_points() as usize;
     let mut both = true;
     let first = vcall1(object, 0x0C, object as u32);
@@ -613,7 +613,7 @@ pub unsafe fn da_en_boss_castle_wendy_jump_effect(actor: usize) {
 
 /// Clears an object through the base teardown, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09cc0`].
+/// Same shape as [`destroy_object_80c09cc0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -635,7 +635,7 @@ pub unsafe fn da_en_boss_castle_wendy_jump_effect(actor: usize) {
 ///
 /// # Confidence
 /// high - the two guards, the teardown and the release are literal.
-pub unsafe fn fn_80c181d0(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_object_80c181d0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -670,8 +670,8 @@ pub unsafe fn fn_80c181d0(this: usize, free_it: i32) -> usize {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c15a20`] after relocation.
-pub unsafe fn fn_80c18390(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c15a20`] after relocation.
+pub unsafe fn find_pending_chain_node_80c18390(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -684,7 +684,7 @@ pub unsafe fn fn_80c18390(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C1_8390u32), || fn_80c18390(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C1_8390u32), || find_pending_chain_node_80c18390(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -715,7 +715,7 @@ pub unsafe fn fn_80c18390(node: usize) -> usize {
 /// # Confidence
 /// medium - the byte flow is literal; `0x802E1C40`/`0x802E1AB4` are named as
 /// `strchr`/`strcmp` from their calling shape only.
-pub unsafe fn fn_80c18470(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c18470(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -1027,6 +1027,6 @@ pub unsafe fn fn_80c18290() -> usize {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c182a0() -> u32 {
+pub unsafe fn return_data_803586c4_80c182a0() -> u32 {
     0x8035_86C4
 }

@@ -1770,7 +1770,7 @@ pub unsafe fn dres_set_res(
 /// # Confidence
 /// high - the lookup, the wrap, the zero test and both literal return values
 /// are explicit; the `u16` masking is the `rlwinm` pair.
-pub unsafe fn fn_800df130(table: usize, name: usize) -> u32 {
+pub unsafe fn release_res_ref_800df130(table: usize, name: usize) -> u32 {
     let slot = platform::in_frame(0x800D_F570, || bres::d_res_get_res_info(table, name)) as usize;
     let slot_view = DResInfo::at(slot);
     if slot == 0 {
@@ -2325,7 +2325,7 @@ pub unsafe fn dres_mng_destroy(this: usize, deleting: i32) -> usize {
 /// medium - the guard, both stack copies and all three calls are literal; the
 /// callback's role is inferred from the BRRES helpers it forwards to and from
 /// the `dResMng_c` vtable slot that names it.
-pub unsafe fn fn_800df760(_manager: usize, image: u32, kind: u32) -> u32 {
+pub unsafe fn bind_g3d_image_800df760(_manager: usize, image: u32, kind: u32) -> u32 {
     if kind == 0x6733_6420 {
         let mut slot = crate::platform::GuestLocal::new( [image]);
         let slot_addr = slot.as_mut_ptr() as usize;
@@ -3386,8 +3386,8 @@ pub unsafe fn mount_entry_lookup(path: usize) -> i32 {
 /// # Confidence
 /// high - the probe call, the `entry + 1` fold and the return are literal; the
 /// `+ 1` fold is the same predicate already used by `sc_crsin_execute_state_create_replay_heap_proc` and
-/// `fn_807b6d60` in `game::bases`.
-pub unsafe fn fn_8016b410(path: usize) -> u32 {
+/// `open_named_object_archive_807b6d60` in `game::bases`.
+pub unsafe fn check_mount_entry_absent_8016b410(path: usize) -> u32 {
     let entry = mount_entry_lookup(path);
     let plus_one = entry.wrapping_add(1);
     ((plus_one.wrapping_neg() | plus_one) as u32) >> 31
@@ -18182,13 +18182,13 @@ pub unsafe fn m3d_fanm_check_frame(value: f64, element: usize) -> bool {
     }
 }
 
-/// `0x8042AED8`: render-state bit word set to `5` by [`fn_80169220`] before
+/// `0x8042AED8`: render-state bit word set to `5` by [`draw_view_with_camera_80169220`] before
 /// the render-target pass ([`crate::resource::archive::egg_global_draw_state_begin_draw_view`]); the
 /// matching end pass reads its bits 0/1/2.
 const G_RENDER_STATE_8042AED8: usize = 0x8042_AED8;
 
 /// `0x80424798`: static extent record copy-assigned from the caller's object
-/// by [`fn_80169220`].
+/// by [`draw_view_with_camera_80169220`].
 const G_EXTENT_RECORD_80424798: usize = 0x8042_4798;
 
 /// Binds a render-target object to the context-derived transform block.
@@ -18247,7 +18247,7 @@ const G_EXTENT_RECORD_80424798: usize = 0x8042_4798;
 /// render target and `0x80424798` its extent record is `// inferred:` from
 /// [`crate::resource::archive::egg_global_draw_state_begin_draw_view`] and
 /// [`crate::resource::archive::fn_802c5760`], which read the same two words.
-pub unsafe fn fn_80169220(state: u32, object: usize) {
+pub unsafe fn draw_view_with_camera_80169220(state: u32, object: usize) {
     let node = m3d_get_camera(state);
     let mut holder = crate::platform::GuestLocal::new( node);
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 12]);
@@ -21028,7 +21028,7 @@ pub unsafe fn fn_80160a70(table: usize) {
 ///
 /// # Confidence
 /// high - the three clears, the list size/stride and the return are literal.
-pub unsafe fn fn_8016f740(this: usize) -> usize {
+pub unsafe fn init_list_record_8016f740(this: usize) -> usize {
     let ut_list_record = UtListRecord::at(this);
     ut_list_record.set_unk_4(0);
     ut_list_record.set_unk_14(0);
@@ -21039,10 +21039,10 @@ pub unsafe fn fn_8016f740(this: usize) -> usize {
 
 /// Constructs a second raw list-bearing registry record.
 ///
-/// Byte-for-byte twin of [`fn_8016f740`], directly before its own deleting
+/// Byte-for-byte twin of [`init_list_record_8016f740`], directly before its own deleting
 /// destructor [`fn_8016ff20`]. The same clears (`+0x00`, `+0x04`, `+0x14`) and
 /// the same [`FN_UT_LIST_INIT`] call with link offset `0x14` are present. The
-/// instruction words match [`fn_8016f740`] except for the `bl` displacement,
+/// instruction words match [`init_list_record_8016f740`] except for the `bl` displacement,
 /// which differs only because the body sits at a different address.
 ///
 /// # Original (untabled)
@@ -21073,8 +21073,8 @@ pub unsafe fn fn_8016f740(this: usize) -> usize {
 /// `this..this+0x15` must be writable.
 ///
 /// # Confidence
-/// high - a literal copy of [`fn_8016f740`].
-pub unsafe fn fn_8016fed0(this: usize) -> usize {
+/// high - a literal copy of [`init_list_record_8016f740`].
+pub unsafe fn init_list_record_8016fed0(this: usize) -> usize {
     let ut_list_record = UtListRecord::at(this);
     ut_list_record.set_unk_4(0);
     ut_list_record.set_unk_14(0);
@@ -21183,13 +21183,13 @@ pub unsafe fn fn_8016fed0(this: usize) -> usize {
 // Constants introduced by this lane (suffixed `_A286`)
 // ---------------------------------------------------------------------------
 
-/// `0x80328AC0`: `"%s/%sNP.rel"`, the path format used by [`fn_80160300`].
+/// `0x80328AC0`: `"%s/%sNP.rel"`, the path format used by [`mount_module_80160300`].
 ///
 /// observed: `lis r28,0x8033` at `0x80160348` and `addi r5,r28,-30016` at
 /// `0x80160380`; the resolved word is `0x80328AC0`.
 const W286_FMT_REL_80328AC0: usize = 0x8032_8AC0;
 
-/// `0x80328ACC`: `"%s/%sNP.map"`, the path format used by [`fn_801605b0`].
+/// `0x80328ACC`: `"%s/%sNP.map"`, the path format used by [`register_module_file_801605b0`].
 ///
 /// observed: `lis r5,0x8033` / `addi r5,r5,-30004` at `0x80160730`/`0x80160734`.
 const W286_FMT_MAP_80328ACC: usize = 0x8032_8ACC;
@@ -21258,7 +21258,7 @@ const W286_SDA_PENDING_MOUNT: usize = SDA_BASE - 0x5300;
 ///
 /// # Confidence
 /// high - a single load and return.
-pub unsafe fn fn_80160180(this: usize) -> u32 {
+pub unsafe fn get_module_value_80160180(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     dynamic_module_control.unk_20()
 }
@@ -21275,7 +21275,7 @@ pub unsafe fn fn_80160180(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x801608B0`.
 /// - Extent: `0x801608B0..0x8016090C` (92 bytes, 23 words); one zero word
-///   follows, then [`fn_80160910`] at `0x80160910`.
+///   follows, then [`get_region_name_80160910`] at `0x80160910`.
 /// - Table: slot 2 of the `0x80328AF0` array (word `0x80328AF8`, offset
 ///   `+0x008`).
 /// - observed: `lwz r0,0x14(r3)`; null -> `li r3,0`; `bl 0x802B9700`;
@@ -21295,7 +21295,7 @@ pub unsafe fn fn_80160180(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both loads, the null guard and the single addition are literal.
-pub unsafe fn fn_801608b0(this: usize) -> u32 {
+pub unsafe fn module_size_801608b0(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     let reader = dynamic_module_control.unk_14() as usize;
     let reader_view = ModuleReader::at(reader);
@@ -21337,7 +21337,7 @@ pub unsafe fn fn_801608b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask, scale and indexed load are literal.
-pub unsafe fn fn_80160910(this: usize) -> u32 {
+pub unsafe fn get_region_name_80160910(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     let index = (dynamic_module_control.unk_24() & 3) as usize;
     platform::read_u32(W286_REGION_NAMES_80328AD8 + index * 4)
@@ -21352,7 +21352,7 @@ pub unsafe fn fn_80160910(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x801605A0`.
 /// - Extent: `0x801605A0..0x801605A4` (4 bytes, 1 word); three zero words
-///   follow, then [`fn_801605b0`] at `0x801605B0`.
+///   follow, then [`register_module_file_801605b0`] at `0x801605B0`.
 /// - Table: slot 4 of the `0x80328AF0` array (word `0x80328B00`, offset
 ///   `+0x010`).
 /// - observed: `4E800020 bclr 20,0` only.
@@ -21362,7 +21362,7 @@ pub unsafe fn fn_80160910(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is one `blr`.
-pub unsafe fn fn_801605a0() {}
+pub unsafe fn noop_801605a0() {}
 
 // ---------------------------------------------------------------------------
 // slot 5 - 0x80160300
@@ -21379,7 +21379,7 @@ pub unsafe fn fn_801605a0() {}
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80160300`.
 /// - Extent: `0x80160300..0x801604AC` (428 bytes, 107 words); one zero word
-///   follows, then [`fn_801604b0`] at `0x801604B0`.
+///   follows, then [`poll_module_load_801604b0`] at `0x801604B0`.
 /// - Table: slot 5 of the `0x80328AF0` array (word `0x80328B04`, offset
 ///   `+0x014`).
 /// - observed: `_savegpr_27`; early `lwz r0,0x14` return `1`; `lwz r0,-21244(r13)`
@@ -21413,7 +21413,7 @@ pub unsafe fn fn_801605a0() {}
 /// high - every path, store, compare and retry bound is literal. The
 /// formatter's `r6`/`r7` varargs are passed through the reconstructed
 /// signature of [`crate::engine::main_loop::snprintf`].
-pub unsafe fn fn_80160300(this: usize) -> u32 {
+pub unsafe fn mount_module_80160300(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     if dynamic_module_control.unk_14() != 0 {
         return 1;
@@ -21518,7 +21518,7 @@ pub unsafe fn fn_80160300(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x801604B0`.
 /// - Extent: `0x801604B0..0x8016053C` (140 bytes, 35 words); one zero word
-///   follows, then [`fn_80160540`] at `0x80160540`.
+///   follows, then [`release_module_reader_80160540`] at `0x80160540`.
 /// - Table: slot 6 of the `0x80328AF0` array (word `0x80328B08`, offset
 ///   `+0x018`).
 /// - observed: `lwz r0,0x2C(r3)`; `lwz r0,0x14(r3)`; `lis r3,0x8016` /
@@ -21542,7 +21542,7 @@ pub unsafe fn fn_80160300(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every guard, store and call is literal.
-pub unsafe fn fn_801604b0(this: usize) -> u32 {
+pub unsafe fn poll_module_load_801604b0(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     if dynamic_module_control.unk_2c() == 0 {
         if dynamic_module_control.unk_14() != 0 {
@@ -21569,7 +21569,7 @@ pub unsafe fn fn_801604b0(this: usize) -> u32 {
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x80160540`.
 /// - Extent: `0x80160540..0x80160594` (84 bytes, 21 words); two zero words
-///   follow, then [`fn_801605a0`] at `0x801605A0`.
+///   follow, then [`noop_801605a0`] at `0x801605A0`.
 /// - Table: slot 7 of the `0x80328AF0` array (word `0x80328B0C`, offset
 ///   `+0x01C`). The same word is also slot `+0x1C` of three `d_basesNP`
 ///   tables (`0x806619F8`, `0x80661AC4`, `0x80661C70`).
@@ -21592,7 +21592,7 @@ pub unsafe fn fn_801604b0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard, slot offset and store are literal.
-pub unsafe fn fn_80160540(this: usize) -> u32 {
+pub unsafe fn release_module_reader_80160540(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     let reader = dynamic_module_control.unk_14();
     if reader != 0 {
@@ -21655,7 +21655,7 @@ pub unsafe fn fn_80160540(this: usize) -> u32 {
 /// are documented by their offsets only because the export is untabled, and
 /// the sign test on the `+0x20` result is reproduced as `<= 0` from
 /// `cmpwi`/`bc 4,1`.
-pub unsafe fn fn_801605b0(this: usize) -> u32 {
+pub unsafe fn register_module_file_801605b0(this: usize) -> u32 {
     let dynamic_module_control = DynamicModuleControl::at(this);
     let mut reader = dynamic_module_control.unk_14() as usize;
     if reader == 0 {
@@ -21761,7 +21761,7 @@ pub unsafe fn fn_801605b0(this: usize) -> u32 {
     1
 }
 
-/// Tail thunk from the profile entry table to [`fn_801605b0`].
+/// Tail thunk from the profile entry table to [`register_module_file_801605b0`].
 ///
 /// # Original (untabled)
 /// - address `0x8008F8B0`, measured extent `0x8008F8B0..0x8008F8B4` (4 bytes)
@@ -21775,18 +21775,18 @@ pub unsafe fn fn_801605b0(this: usize) -> u32 {
 ///   re-translated
 ///
 /// # Safety
-/// Same contract as [`fn_801605b0`]: `this` must be a live handle.
+/// Same contract as [`register_module_file_801605b0`]: `this` must be a live handle.
 ///
 /// # Confidence
 /// high - the single instruction and its `b` target are observed, and the
-/// target is the already-translated `fn_801605b0`.
-pub unsafe fn fn_8008f8b0(this: usize) -> u32 {
-    fn_801605b0(this)
+/// target is the already-translated `register_module_file_801605b0`.
+pub unsafe fn forward_8008f8b0(this: usize) -> u32 {
+    register_module_file_801605b0(this)
 }
 
 /// Releases both pending objects of a handle after a failed `.map` open.
 ///
-/// This is the inlined fail block of [`fn_801605b0`], not a separate original
+/// This is the inlined fail block of [`register_module_file_801605b0`], not a separate original
 /// function.
 ///
 /// # Safety
@@ -21822,7 +21822,7 @@ unsafe fn fn_801605b0_fail(this: usize) -> u32 {
 // `blr`, does not overlap an extent and is not a pointer-run interior.
 
 /// `0x8016A0F0` - jumptable dispatcher used by [`m3d_scn_leaf_calc`] and
-/// [`fn_8016a220`]. Its export hides the forwarded arguments, so the calls use
+/// [`reset_res_holder_8016a220`]. Its export hides the forwarded arguments, so the calls use
 /// the address and the argument count observed in the body.
 const W292_FN_8016A0F0: usize = 0x8016_A0F0;
 
@@ -21872,7 +21872,7 @@ const W292_FN_8016A0F0: usize = 0x8016_A0F0;
 /// # Confidence
 /// high - the two dispatcher triples, the virtual argument list and the flag
 /// polarity are literal and mirror [`m3d_scn_leaf_calc`].
-pub unsafe fn fn_8016a220(this: usize, flag: i32) {
+pub unsafe fn reset_res_holder_8016a220(this: usize, flag: i32) {
     let res_holder = ResHolder::at(this);
     platform::call3(W292_FN_8016A0F0, this as u32, 4, 0);
     let object = res_holder.unk_4() as usize;

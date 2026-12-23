@@ -20,6 +20,9 @@ use crate::game::stage::{
     W94_F_MAGNITUDE_FLOOR as F_REST_LENGTH, W94_F_MIN_MAGNITUDE as F_REST_THRESHOLD,
     W94_F_MOVE_EPSILON as F_SHAKE_THRESHOLD, W94_T_ROW_SCALE as PAD_EXTRA_POINTS,
 };
+use crate::game::layouts::{GameKeyVec};
+use crate::game::layouts::{UirGameKeyCoreController};
+use crate::game::layouts::{UirGameKeyCoreTo};
 
 /// `dGameKeyCore_c`'s vtable.
 const VTABLE_GAME_KEY_CORE: u32 = 0x8031_5610;
@@ -295,7 +298,8 @@ pub unsafe fn game_key_core_trigger_any_menu(this: usize, mask: u32) -> u32 {
 unsafe fn set_remote_mode_from_pad(core: DGameKeyCore, channel: usize) {
     let manager = read_u32(PAD_MANAGER) as usize;
     let controller = read_u32(manager + 4 + channel * 4) as usize;
-    match read_i32(controller + 0x10) {
+    let controller_fields = UirGameKeyCoreController::at(controller);
+    match controller_fields.unk_10() {
         0 => core.set_remote_mode(MODE_SIDEWAYS),
         1 => core.set_remote_mode(MODE_NUNCHUK),
         _ => {}
@@ -409,10 +413,12 @@ unsafe fn copy_vec3(to: Vec3, from: Vec3) {
 
 /// Copies the three words at address `from` into `to`.
 unsafe fn copy_vec3_at(to: Vec3, from: usize) {
+    let from_view = GameKeyVec::at(from);
     let to = to.addr as usize;
-    write_u32(to, read_u32(from));
-    write_u32(to + 4, read_u32(from + 4));
-    write_u32(to + 8, read_u32(from + 8));
+    let to_fields = UirGameKeyCoreTo::at(to);
+    to_fields.set_unk_0(from_view.unk_0());
+    to_fields.set_unk_4(from_view.unk_4());
+    to_fields.set_unk_8(from_view.unk_8());
 }
 
 /// Copies `from` into `to`, two words.
@@ -422,9 +428,11 @@ unsafe fn copy_vec2(to: Vec2, from: Vec2) {
 
 /// Copies the two words at address `from` into `to`.
 unsafe fn copy_vec2_at(to: Vec2, from: usize) {
+    let from_view = GameKeyVec::at(from);
     let to = to.addr as usize;
-    write_u32(to, read_u32(from));
-    write_u32(to + 4, read_u32(from + 4));
+    let to_fields = UirGameKeyCoreTo::at(to);
+    to_fields.set_unk_0(from_view.unk_0());
+    to_fields.set_unk_4(from_view.unk_4());
 }
 
 /// Updates `acc_vertical_angle`, the tilt as a binary angle.

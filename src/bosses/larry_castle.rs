@@ -89,7 +89,7 @@ pub unsafe fn da_en_boss_castle_larry_execute_state_die_fumi(actor: usize) {
 ///
 /// # Confidence
 /// high - the two thresholds and the interpolation are literal.
-pub unsafe fn fn_80c05cb0(t: f64, low: usize, high: usize) -> f64 {
+pub unsafe fn lerp_clamped_f32_80c05cb0(t: f64, low: usize, high: usize) -> f64 {
     if t < platform::read_f32(crate::platform::rel(0x80C5_72D8)) as f64 {
         return platform::read_f32(low) as f64;
     }
@@ -211,7 +211,7 @@ pub unsafe fn da_en_boss_castle_larry_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - identical shape to the shared state destructor, exact callees.
-pub unsafe fn fn_80c04c10(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_object_80c04c10(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x800A_8B10, this as u32, 0);
         if free_it > 0 {
@@ -246,7 +246,7 @@ pub unsafe fn fn_80c04c10(this: usize, free_it: i32) -> usize {
 /// medium - the store and callee are exact; the export omits the call argument,
 /// and `this` is passed here by inference from the sibling constructors at
 /// `0x80C2E4D0`/`0x80C30150`, which call the same helper with a sub-object.
-pub unsafe fn fn_80c04c80(this: usize) -> usize {
+pub unsafe fn init_controller_vtable_80c04c80(this: usize) -> usize {
     platform::call1(0x802D_7AA0, this as u32);
     platform::write_u32(this, crate::platform::rel(0x80C5_A938));
     this
@@ -274,7 +274,7 @@ pub unsafe fn fn_80c04c80(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - exact control flow and callees.
-pub unsafe fn fn_80c04cc0(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_controller_80c04cc0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x802D_7B20, this as u32, 0);
         if free_it > 0 {
@@ -326,7 +326,7 @@ pub unsafe fn fn_80c04cc0(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80c067c0(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_sub_object_80c067c0(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -362,7 +362,7 @@ pub unsafe fn fn_80c067c0(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - the loop condition, the minimum-speed clamp and the step count are
 /// exact.
-pub unsafe fn fn_80c050d0(actor: usize, list: usize) -> i32 {
+pub unsafe fn count_fall_steps_80c050d0(actor: usize, list: usize) -> i32 {
     let mut steps = 0i32;
     let mut height = DBaseActor::at(actor).pos().y();
     let mut speed = DBaseActor::at(actor).speed().y() as f64;
@@ -419,7 +419,7 @@ pub unsafe fn fn_80c050d0(actor: usize, list: usize) -> i32 {
 ///
 /// # Confidence
 /// medium - the candidate set, the `FLT_MAX` seed and the comparison are exact.
-pub unsafe fn fn_80c05200(manager: usize) -> u32 {
+pub unsafe fn select_closest_route_node_80c05200(manager: usize) -> u32 {
     let current = platform::read_u32(manager + 0xEAC);
     let deltas = [
         platform::read_i32(crate::platform::rel(0x80C5_7300)), // -1
@@ -492,7 +492,7 @@ pub unsafe fn fn_80c05200(manager: usize) -> u32 {
 /// # Confidence
 /// medium - the two-slot loop and every offset are literal; the probe's
 /// in/out argument split is reconstructed from the stack layout.
-pub unsafe fn fn_80c04ef0(actor: usize) -> u32 {
+pub unsafe fn probe_slots_and_tick_80c04ef0(actor: usize) -> u32 {
     let tick_table = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let tick = platform::read_u32(tick_table + 0x10) as usize;
     platform::call1(tick, (actor + DActorMultiState::OFFSET_STATE_MGR) as u32);
@@ -570,7 +570,7 @@ pub unsafe fn fn_80c04ef0(actor: usize) -> u32 {
 /// The wave-20 body advanced once more before the recursive call (it recursed
 /// on the seventh link instead of the sixth). The loop below now mirrors the
 /// five probes and the `*(param_1 + 0x30)` argument exactly.
-pub unsafe fn fn_80c06980(node: usize) -> usize {
+pub unsafe fn find_pending_chain_node_80c06980(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -583,7 +583,7 @@ pub unsafe fn fn_80c06980(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C0_6980u32), || fn_80c06980(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C0_6980u32), || find_pending_chain_node_80c06980(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -614,7 +614,7 @@ pub unsafe fn fn_80c06980(node: usize) -> usize {
 /// # Confidence
 /// medium - the byte flow is literal; the `0x802E1C40`/`0x802E1AB4` callees
 /// are named as `strchr`/`strcmp` from their calling shape only.
-pub unsafe fn fn_80c06a60(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c06a60(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -661,7 +661,7 @@ pub unsafe fn fn_80c06a60(object: usize, name: usize) -> bool {
 /// medium - the export prints both lookup calls without arguments; the
 /// disassembly at `0x80C051C8`/`0x80C051CC` shows the handle returned by the
 /// first call feeding the second, and the copy offsets are literal.
-pub unsafe fn fn_80c051b0(out: usize, manager: usize) {
+pub unsafe fn copy_manager_position_80c051b0(out: usize, manager: usize) {
     let handle = platform::call1(0x800A_A2A0, manager as u32);
     let object = platform::call1(0x8005_F900, handle) as usize;
     // observed: the export loads Z, then Y, then X before the three stores.
@@ -851,7 +851,7 @@ pub unsafe fn fn_80c06840() -> usize {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c06850() -> u32 {
+pub unsafe fn return_data_80358204_80c06850() -> u32 {
     0x8035_8204
 }
 
@@ -879,7 +879,7 @@ pub unsafe fn fn_80c06850() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c06860() -> u32 {
+pub unsafe fn return_data_80358184_80c06860() -> u32 {
     0x8035_8184
 }
 
@@ -907,7 +907,7 @@ pub unsafe fn fn_80c06860() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c06870() -> u32 {
+pub unsafe fn return_data_80358744_80c06870() -> u32 {
     0x8035_8744
 }
 
@@ -935,7 +935,7 @@ pub unsafe fn fn_80c06870() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c06880() -> u32 {
+pub unsafe fn return_data_80358704_80c06880() -> u32 {
     0x8035_8704
 }
 
@@ -963,6 +963,6 @@ pub unsafe fn fn_80c06880() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c06890() -> u32 {
+pub unsafe fn return_data_803586c4_80c06890() -> u32 {
     0x8035_86C4
 }

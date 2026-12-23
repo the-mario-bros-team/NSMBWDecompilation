@@ -107,6 +107,83 @@
       "type": "u8",
       "name": "unk_14",
       "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 21,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_15",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 22,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_16",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 23,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 25,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_19",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 26,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1a",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 27,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1b",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 28,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1c",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 29,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1d",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 30,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1e",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 31,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1f",
+      "evidence": "accessed as u8 in bt.rs"
     }
   ]
 }

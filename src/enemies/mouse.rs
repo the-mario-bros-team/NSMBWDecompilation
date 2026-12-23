@@ -667,7 +667,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_mouse_destruct(descriptor: usize, mode:
 ///
 /// # Confidence
 /// high - the instruction sequence is identical to [`s_f_state_virtual_id_da_en_mouse_destruct`].
-pub unsafe fn fn_80acd640(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn da_en_mouse_create_80acd640(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(S_STATE_ID_DT, descriptor as u32, 0);
         if mode > 0 {
@@ -695,7 +695,7 @@ pub unsafe fn fn_80acd640(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80acd6a0() -> u32 {
+pub unsafe fn return_data_80357bf4_80acd6a0() -> u32 {
     0x8035_7BF4
 }
 
@@ -717,7 +717,7 @@ pub unsafe fn fn_80acd6a0() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80acd6b0() -> u32 {
+pub unsafe fn return_data_80357bb4_80acd6b0() -> u32 {
     0x8035_7BB4
 }
 
@@ -1220,7 +1220,7 @@ pub unsafe fn fn_80acb690(this: usize) {
 /// # Confidence
 /// medium - every store is literal; `0x80ACB000`/`0x80ACB5D0` stay untranslated,
 /// so their argument handling is only as good as the export's print.
-pub unsafe fn fn_80acb990(this: usize) -> u32 {
+pub unsafe fn da_en_mouse_execute(this: usize) -> u32 {
     let mouse = DaEnMouse::at(this);
     if !en114_has_name(this, rel(STATE_SLAVE)) {
         let alive = if platform::in_frame(rel(0x80AC_AED0u32), || fn_80acaed0(this)) == 0 {
@@ -1276,7 +1276,7 @@ pub unsafe fn fn_80acb990(this: usize) -> u32 {
 /// # Confidence
 /// medium - the dispatch and both calls are literal; the meaning of the
 /// contact classes is inferred from the `0x800964A0` return values.
-pub unsafe fn fn_80acc150(this: usize, arg: u32, record: usize) {
+pub unsafe fn da_en_mouse_normal_vs_pl_hit_check(this: usize, arg: u32, record: usize) {
     let speed = DBaseActor::at(this).speed();
     let hit = MouseContact::at(record).hit_id();
     let kind = crate::platform::call4(D_EN_ENFUMI_CHECK, this as u32, arg, record as u32, 0);
@@ -1323,7 +1323,7 @@ pub unsafe fn fn_80acc150(this: usize, arg: u32, record: usize) {
 /// # Confidence
 /// high - the null guard, the order of the four calls and the count test are
 /// literal.
-pub unsafe fn fn_80accf90(this: usize, count: i32) -> usize {
+pub unsafe fn da_en_mouse_destruct(this: usize, count: i32) -> usize {
     let mouse = DaEnMouse::at(this);
     if this != 0 {
         if mouse.clip_anm_addr() as usize != 0 {

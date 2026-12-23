@@ -1,0 +1,20 @@
+{
+  "name": "ScCrsinSlot",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_2c"
+    }
+  ]
+}

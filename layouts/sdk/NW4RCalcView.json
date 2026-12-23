@@ -1,0 +1,39 @@
+{
+  "name": "NW4RCalcView",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1c"
+    },
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 60,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3c"
+    },
+    {
+      "offset": 112,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs.",
+  "size": null
+}

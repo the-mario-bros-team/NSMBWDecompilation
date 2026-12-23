@@ -1,6 +1,6 @@
 //! `daWmKoopaShip_c`: the Koopa airship of the world map, 33 functions.
 //!
-//! Start at [`fn_8076ecf0`] (it loads the model resources). The fields are
+//! Start at [`build_ship_prop_actor_8076ecf0`] (it loads the model resources). The fields are
 //! typed by the [`DaWmKoopaShip`] view of guest memory
 //! (`layouts/worldmap/daWmKoopaShip_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -11,8 +11,19 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::Rec80770970Probe;
 use crate::game::layouts::{ActorProf272, ActorProf280, DBaseActor, DWCamera, DWmDemoActor, DaWmKoopaShip, DaWmPlayer, FBase, Obj808327E0, Obj808327EC, Rec8076e660Found, Rec8076eaa0Manager, Rec8076ef80First, Rec8076ef80Object, Rec8076ef80Second, Rec8076ff80Record, Rec807706b0Owner, Rec80770aa0Actor, Rec80770c50Owner, RecDaWmKoopaShipSetupActor, WmKoopaShipUnk1e0, WmKoopaShipUnk4b4};
 use super::engine::*;
+
+/// Data table at `0x8081_6D30`, indexed by `build_ship_prop_actor_8076ecf0`.
+const TBL_80816D30: usize = 0x8081_6D30;
+
+/// Data table at `0x8083_2800`, indexed by `run_boarding_state_table_8076ef80`.
+const TBL_80832800: usize = 0x8083_2800;
+
+/// Data table at `0x8083_2880`, indexed by `run_boarding_state_table_8076ef80`.
+const TBL_80832880: usize = 0x8083_2880;
 
 /// `"cobKoopaShip"`
 const STR_COBKOOPASHIP: usize = 0x8081_6D68;
@@ -62,7 +73,7 @@ const STR_COBKOOPASHIP_SV: usize = 0x8081_6D78;
 /// medium - every call, offset and store is literal; `0x801C1650` and
 /// `0x802BE470` survive only as address-only calls, so their internal argument
 /// split is `// unknown:`.
-pub unsafe fn fn_807700f0(actor: usize, target: usize) -> u32 {
+pub unsafe fn advance_reposition_step_807700f0(actor: usize, target: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let cursor = platform::read_u32(crate::platform::rel(0x8083_27E4));
     // observed: `r4` (the target position) passes straight through to
@@ -124,7 +135,7 @@ pub unsafe fn fn_807700f0(actor: usize, target: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both name tables, both indices and every call are literal.
-pub unsafe fn fn_807701c0(actor: usize) {
+pub unsafe fn rebuild_ship_panes_807701c0(actor: usize) {
     let koopa_ship = DaWmKoopaShip::at(actor);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, actor + 0x3D8);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, actor + 0x410);
@@ -208,7 +219,7 @@ pub unsafe fn fn_807701c0(actor: usize) {
 /// medium - the state values, every constant and every store are literal; the
 /// meaning of states `9`..`0x0C` and of `0x8006C500` is `// inferred:` from the
 /// surrounding offsets.
-pub unsafe fn fn_807702a0(actor: usize) -> u32 {
+pub unsafe fn run_approach_state_machine_807702a0(actor: usize) -> u32 {
     let koopa_ship = DaWmKoopaShip::at(actor);
     let body = DBaseActor::at(actor);
     let mut finished = 0u32;
@@ -335,7 +346,7 @@ pub unsafe fn fn_807702a0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the arithmetic and the conversion constant are literal; the
 /// double-to-float truncation is inferred from the C cast order.
-pub unsafe fn fn_80770620(_unused: u32, frames: u32) -> f64 {
+pub unsafe fn convert_frames_to_rise_distance_80770620(_unused: u32, frames: u32) -> f64 {
     // observed: `lfd` of the double 3.1415926 at 0x807C_F328, `fmul`/`fdiv` in
     // double, and `frames` through `xoris` / the 2^52 + 2^31 bias (signed).
     let scale = read_f64(crate::platform::rel(0x807C_F328));
@@ -366,7 +377,7 @@ pub unsafe fn fn_80770620(_unused: u32, frames: u32) -> f64 {
 ///
 /// # Confidence
 /// high - three literal stores, including the overwrite.
-pub unsafe fn fn_80770680(actor: usize) {
+pub unsafe fn rearm_second_state_machine_80770680(actor: usize) {
     let koopa_ship = DaWmKoopaShip::at(actor);
     koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i32);
     koopa_ship.set_unk_4a0(6);
@@ -398,7 +409,7 @@ pub unsafe fn fn_80770680(actor: usize) {
 /// # Confidence
 /// medium - every branch and constant is literal; the role of the `+0x370`
 /// word and of `0x8006CC00`/`0x8006CD40` is `// unknown:`.
-pub unsafe fn fn_807706b0(actor: usize) {
+pub unsafe fn run_second_state_machine_807706b0(actor: usize) {
     let koopa_ship = DaWmKoopaShip::at(actor);
     let demo = DWmDemoActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -485,7 +496,7 @@ pub unsafe fn fn_80770830(actor: usize) {
 ///
 /// # Side effects
 /// Builds a five-word probe with `0x80775860`, tests the position with
-/// `fn_80770970`, starts the warp effect `0x8079E030` with the camera at
+/// `check_reached_stage_side_80770970`, starts the warp effect `0x8079E030` with the camera at
 /// `0x8042A1A0` and polls it with `0x8079E1E0`.
 ///
 /// # Safety
@@ -495,7 +506,7 @@ pub unsafe fn fn_80770830(actor: usize) {
 /// medium - every call and store is literal; `0x80775860`, `0x8079E030` and
 /// `0x8079E1E0` have no surviving prototype, so their roles are `// inferred:`
 /// from the probe buffer and the state order.
-pub unsafe fn fn_80770840(actor: usize) -> u32 {
+pub unsafe fn run_arrival_warp_machine_80770840(actor: usize) -> u32 {
     let koopa_ship = DaWmKoopaShip::at(actor);
     let body = DBaseActor::at(actor);
     let mut result = 0u32;
@@ -508,7 +519,7 @@ pub unsafe fn fn_80770840(actor: usize) -> u32 {
             probe.as_mut_ptr() as u32,
             platform::read_u32(0x8042_A18C)
         );
-        if crate::platform::in_frame(crate::platform::rel(0x8077_0970u32), || fn_80770970(actor, probe.as_ptr() as *const f32)) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x8077_0970u32), || check_reached_stage_side_80770970(actor, probe.as_ptr() as *const f32)) == 0 {
             result = 1;
         } else {
             koopa_ship.set_unk_4b0((2) as i32);
@@ -568,12 +579,12 @@ pub unsafe fn fn_80770840(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the compares and the two outcomes are literal; the meaning of the
 /// `0x800FC040` result is `// inferred:` from the two asymmetric limits.
-pub unsafe fn fn_80770970(actor: usize, probe: *const f32) -> u32 {
+pub unsafe fn check_reached_stage_side_80770970(actor: usize, probe: *const f32) -> u32 {
     let body = DBaseActor::at(actor);
     let mut result = 0u32;
     let side = call0_ret(0x800F_C040);
     if side == 0 {
-        if body.pos().z() < platform::read_f32(probe as usize + (2) * 4) {
+        if body.pos().z() < WmFloatCell::at(probe as usize + Rec80770970Probe::OFFSET_UNK_0 + (2) * 4).value() {
             result = 1;
         }
     } else if side == 1 && platform::read_f32(probe as usize) < body.pos().x() {
@@ -610,7 +621,7 @@ pub unsafe fn fn_80770970(actor: usize, probe: *const f32) -> u32 {
 /// # Confidence
 /// medium - every call, id and offset is literal; the probe layout is inferred
 /// from the `auStack_18`/`local_14` pair and the effect ids stay `// unknown:`.
-pub unsafe fn fn_807709f0(actor: usize, value: u8) {
+pub unsafe fn start_handover_effect_807709f0(actor: usize, value: u8) {
     let koopa_ship = DaWmKoopaShip::at(actor);
     let body = DBaseActor::at(actor);
     if !body.draw_enabled() {
@@ -646,7 +657,7 @@ pub unsafe fn fn_807709f0(actor: usize, value: u8) {
     );
 }
 
-/// Broadcasts [`fn_807709f0`] to every live ship actor.
+/// Broadcasts [`start_handover_effect_807709f0`] to every live ship actor.
 ///
 /// # Original
 /// - Ghidra: `FUN_80770aa0` at `0x80770aa0` (116 bytes)
@@ -654,25 +665,25 @@ pub unsafe fn fn_807709f0(actor: usize, value: u8) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80770aa0_FUN_80770aa0.c`
 ///
 /// # Arguments
-/// * `value` - byte forwarded to `fn_807709f0`.
+/// * `value` - byte forwarded to `start_handover_effect_807709f0`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
 /// Walks the `0x284`-type actor chain with `0x80162D50` and calls
-/// `fn_807709f0` on each actor whose `+0x124` byte is set.
+/// `start_handover_effect_807709f0` on each actor whose `+0x124` byte is set.
 ///
 /// # Safety
 /// The actor chain must be stable for the duration of the walk.
 ///
 /// # Confidence
 /// high - the chain walk, the type id and the flag test are literal.
-pub unsafe fn fn_80770aa0(value: u32) {
+pub unsafe fn broadcast_to_ship_actors_80770aa0(value: u32) {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) as usize;
     while actor != 0 {
         if Rec80770aa0Actor::at(actor).unk_124() != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8077_09F0u32), || fn_807709f0(actor, value as u8));
+            crate::platform::in_frame(crate::platform::rel(0x8077_09F0u32), || start_handover_effect_807709f0(actor, value as u8));
         }
         actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, actor) as usize;
     }
@@ -752,7 +763,7 @@ pub unsafe fn da_wm_koopa_ship_setup() {
 /// # Confidence
 /// high - the zero test, the `+8` load and the signed `3` comparison are the
 /// whole body.
-pub unsafe fn fn_8076fe40() -> u32 {
+pub unsafe fn check_manager_past_third_state_8076fe40() -> u32 {
     let manager = platform::read_u32(crate::platform::rel(0x8083_27E0)) as usize;
     let manager_obj = Obj808327E0::at(manager);
     if manager == 0 {
@@ -786,7 +797,7 @@ pub unsafe fn fn_8076fe40() -> u32 {
 /// # Confidence
 /// high - the two dependent global loads and the untouched `r6` literal are
 /// literal; the fourth argument really is the `lis` constant `0x80430000`.
-pub unsafe fn fn_8076fef0(this: usize) -> u32 {
+pub unsafe fn query_actor_node_position_8076fef0(this: usize) -> u32 {
     abi_call4!(
         DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
@@ -819,7 +830,7 @@ pub unsafe fn fn_8076fef0(this: usize) -> u32 {
 /// # Confidence
 /// high - the `0x18`/`0x38` allocation sizes, the `0.5`/`0.1`/`0.2`/`6`/`80`
 /// seeds and the `0x1E` field are literal.
-pub unsafe fn fn_8076fc60(this: usize) {
+pub unsafe fn build_ship_route_controller_8076fc60(this: usize) {
     let koopa_ship = DaWmKoopaShip::at(this);
     if platform::read_u32(crate::platform::rel(0x8083_27E0)) != 0 {
         return;
@@ -858,7 +869,7 @@ pub unsafe fn fn_8076fc60(this: usize) {
     };
     platform::write_u32(crate::platform::rel(0x8083_27E4), value);
     abi_call2!(0x8010_3D40, value, config.as_ptr() as u32);
-    crate::platform::in_frame(crate::platform::rel(0x8076_FDA0u32), || fn_8076fda0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_FDA0u32), || append_route_records_to_stops_8076fda0(this));
 }
 
 /// Rebuilds the `cobKoopaShip` child transform from the scene record's name.
@@ -905,7 +916,7 @@ pub unsafe fn fn_8076fc60(this: usize) {
 /// export's `CONCAT44` is the compiler's unsigned conversion, reproduced as
 /// `f64::from_bits(0x4330_0000_0000_0000 | (value ^ 0x8000_0000))` minus the
 /// double at `0x807CF318`. `// inferred:` the parsed number is a ship variant id.
-pub unsafe fn fn_8076ff80(this: usize) {
+pub unsafe fn rebuild_child_transform_from_name_8076ff80(this: usize) {
     let koopa_ship = DaWmKoopaShip::at(this);
     let scene = platform::read_u32(0x8042_A18C);
     let name = platform::read_u32(crate::platform::rel(0x8081_6BA0));
@@ -983,7 +994,7 @@ pub unsafe fn fn_8076ff80(this: usize) {
 ///
 /// # Side effects
 /// - kinds `0`/`2`: class virtual vtable `+0x60` slot `+0x60` with
-///   `(this, value, manager[0x164])`, then [`fn_807702a0`].
+///   `(this, value, manager[0x164])`, then [`run_approach_state_machine_807702a0`].
 /// - kind `1`: `0x8076F970(this, value, manager[0x164])`, `+0x39C += 1` when
 ///   `+0x3A0` is set, then `0x8076FB00(this, -1)`.
 /// - kinds `3`/`4`: `0x8076F970(this, value, manager[0x164])` and
@@ -997,9 +1008,9 @@ pub unsafe fn fn_8076ff80(this: usize) {
 ///
 /// # Confidence
 /// medium - every branch, offset and call target is literal; the four-arm
-/// dispatch is shared with [`fn_80770c50`], and the role of the arms is
+/// dispatch is shared with [`refresh_ship_published_state_80770c50`], and the role of the arms is
 /// `// inferred:` from the `+0x39C`/`+0x3A0` rider pair and the Y integration.
-pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
+pub unsafe fn update_ship_frame_by_kind_8076eaa0(this: usize) -> u32 {
     let koopa_ship = DaWmKoopaShip::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -1016,7 +1027,7 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
                 value,
                 Rec8076eaa0Manager::at(manager as usize).unk_164()
             );
-            crate::platform::in_frame(crate::platform::rel(0x8077_02A0u32), || fn_807702a0(this));
+            crate::platform::in_frame(crate::platform::rel(0x8077_02A0u32), || run_approach_state_machine_807702a0(this));
         } else if kind == 1 {
             let value = abi_call1!(D_CS_SEQ_MNG_GET_CUT_NAME, manager);
             abi_call3!(
@@ -1089,7 +1100,7 @@ pub unsafe fn fn_8076eaa0(this: usize) -> u32 {
 /// words; the only `// unknown:` items are the engine routines, which are called
 /// by address. The two table entries are the C strings `cobKoopaShip`
 /// (`0x80816B90`) and `cobKoopaShipFloat` (`0x80816D18`).
-pub unsafe fn fn_8076ecf0(this: usize) {
+pub unsafe fn build_ship_prop_actor_8076ecf0(this: usize) {
     let koopa_ship = DaWmKoopaShip::at(this);
     // unknown: 0x8016A960 initialises an NW4R-style layout object; G_GAME_HEAP is
     // the main.dol arena handle and 0x20 the alignment.
@@ -1128,7 +1139,7 @@ pub unsafe fn fn_8076ecf0(this: usize) {
         let part = crate::platform::GuestLocal::new( abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             (holder.as_ptr() as *const u32) as u32,
-            platform::read_u32(crate::platform::rel(0x8081_6D30) + i * 4),
+            platform::read_u32(crate::platform::rel(TBL_80816D30) + i * 4),
         ));
         let record = this + 0x3D8 + i * 0x38;
         // observed: the C's overlapping `local_34`/`local_38` pair is just
@@ -1159,8 +1170,8 @@ pub unsafe fn fn_8076ecf0(this: usize) {
         koopa_ship.heap_allocator_addr(),
         0,
     );
-    crate::platform::in_frame(crate::platform::rel(0x8076_FC60u32), || fn_8076fc60(this));
-    crate::platform::in_frame(crate::platform::rel(0x8076_FF80u32), || fn_8076ff80(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_FC60u32), || build_ship_route_controller_8076fc60(this));
+    crate::platform::in_frame(crate::platform::rel(0x8076_FF80u32), || rebuild_child_transform_from_name_8076ff80(this));
     abi_call1!(M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT, koopa_ship.heap_allocator_addr());
     abi_call5!(
         0x800F_6710,
@@ -1196,7 +1207,7 @@ pub unsafe fn fn_8076ecf0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes the fields above and may call [`fn_80770680`]/[`fn_807706b0`] or the
+/// Writes the fields above and may call [`rearm_second_state_machine_80770680`]/[`run_second_state_machine_807706b0`] or the
 /// `+0x60` class vtable slot `+0x68`.
 ///
 /// # Safety
@@ -1207,7 +1218,7 @@ pub unsafe fn fn_8076ecf0(this: usize) {
 /// `20` (`0x80816C04`) and `30` (`0x80816C0C`) and the `+0x60`/`+0x68` virtual
 /// dispatch decode literally. The `lha` loads are reproduced as
 /// `read_u16(..) as i16 as i32`.
-pub unsafe fn fn_8076f970(this: usize, event: i32, pressed: i32) {
+pub unsafe fn dispatch_ship_input_event_8076f970(this: usize, event: i32, pressed: i32) {
     let koopa_ship = DaWmKoopaShip::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
@@ -1218,7 +1229,7 @@ pub unsafe fn fn_8076f970(this: usize, event: i32, pressed: i32) {
     if pressed != 0 {
         match event {
             0x1A => koopa_ship.set_unk_3a0(0),
-            0x3F => fn_80770680(this),
+            0x3F => rearm_second_state_machine_80770680(this),
             0x94 => {
                 if !body.draw_enabled()
                     || platform::read_u8(0x8042_A24D) == 7
@@ -1240,7 +1251,7 @@ pub unsafe fn fn_8076f970(this: usize, event: i32, pressed: i32) {
     }
 
     match event {
-        0x3F => crate::platform::in_frame(crate::platform::rel(0x8077_06B0u32), || fn_807706b0(this)),
+        0x3F => crate::platform::in_frame(crate::platform::rel(0x8077_06B0u32), || run_second_state_machine_807706b0(this)),
         0x94 => {
             let hold = koopa_ship.unk_498();
             if hold < 1 {
@@ -1286,8 +1297,8 @@ pub unsafe fn fn_8076f970(this: usize, event: i32, pressed: i32) {
 ///
 /// # Confidence
 /// high - the two calls and their order are explicit; the body is the mirror of
-/// [`fn_8076d620`] with the interface offset `0x1A0` instead of `0x1A8`.
-pub unsafe fn fn_8076ec00(this: usize) -> u32 {
+/// [`close_animation_and_finish_8076d620`] with the interface offset `0x1A0` instead of `0x1A8`.
+pub unsafe fn finish_ship_actor_8076ec00(this: usize) -> u32 {
     abi_call2!(0x800F_6920, this, 1);
     vmethod0(this + 0x1A0, 0x14);
     1
@@ -1323,7 +1334,7 @@ pub unsafe fn fn_8076ec00(this: usize) -> u32 {
 /// medium - `// observed:` the constants (`0.1`, `0.0`), the call arguments and
 /// all six stores are literal; `// unknown:` the contract of `0x80106B40` (the
 /// destination is a three-float vector, so it is treated as a position read).
-pub unsafe fn fn_8076fe70(this: usize) {
+pub unsafe fn seed_ship_route_fields_8076fe70(this: usize) {
     let koopa_ship = DaWmKoopaShip::at(this);
     let body = DBaseActor::at(this);
     koopa_ship.set_unk_474(0);
@@ -1375,7 +1386,7 @@ pub unsafe fn fn_8076fe70(this: usize) {
 /// medium - `// observed:` both dereferences, the `-1`, the `"shipRoute"`
 /// pointer table slot and the argument order are literal; `// unknown:` the
 /// semantics of the two `main.dol` callees beyond this call shape.
-pub unsafe fn fn_8076ff10(position: u32) {
+pub unsafe fn resolve_ship_route_entry_8076ff10(position: u32) {
     let controller = platform::read_u32(crate::platform::rel(0x8083_27E0));
     let world = platform::read_u32(0x8042_A18C);
     let count = platform::read_u32(controller as usize + 8).wrapping_sub(1);
@@ -1479,7 +1490,7 @@ pub unsafe fn da_wm_koopa_ship_ctor(this: usize) -> usize {
 /// # Confidence
 /// high - the `-1` sentinel, the two signed halfword comparisons, the step
 /// advance and the `u16` stores are all literal.
-pub unsafe fn fn_8076fb00(this: usize, frame: i32) -> u32 {
+pub unsafe fn set_frame_and_advance_playback_8076fb00(this: usize, frame: i32) -> u32 {
     let koopa_ship = DaWmKoopaShip::at(this);
     let body = DBaseActor::at(this);
     let mut accepted = 0u32;
@@ -1538,7 +1549,7 @@ pub unsafe fn fn_8076fb00(this: usize, frame: i32) -> u32 {
 /// # Confidence
 /// high - both float constants, the `0x10000` dividend and every offset are
 /// literal; the `0.0/0.0/1.0` local is an explicit three-word vector.
-pub unsafe fn fn_8076fba0(this: usize, frames: i32) {
+pub unsafe fn start_loop_animation_at_source_8076fba0(this: usize, frames: i32) {
     let koopa_ship = DaWmKoopaShip::at(this);
     let body = DBaseActor::at(this);
     // observed: the three-word local fed to 0x800F6410 is (0.0, 0.0, 1.0).
@@ -1583,7 +1594,7 @@ pub unsafe fn fn_8076fba0(this: usize, frames: i32) {
 ///
 /// # Arguments
 /// * `_this` - the caller's actor; the body never reads `r3`. The only
-///   existing call site (`fn_8076fc60`) passes its `this` in `r3`, so this
+///   existing call site (`build_ship_route_controller_8076fc60`) passes its `this` in `r3`, so this
 ///   body keeps that exact one-argument signature.
 ///
 /// # Returns
@@ -1599,7 +1610,7 @@ pub unsafe fn fn_8076fba0(this: usize, frames: i32) {
 /// medium - the count, the `2` threshold, the `"shipRoute"` pointer table
 /// slot and the three call shapes are literal; the semantics of the list
 /// callees are `// unknown:` beyond this call shape.
-pub unsafe fn fn_8076fda0(_this: usize) {
+pub unsafe fn append_route_records_to_stops_8076fda0(_this: usize) {
     let world = platform::read_u32(0x8042_A18C);
     let controller = platform::read_u32(crate::platform::rel(0x8083_27E0)) as usize;
     let controller_obj = Obj808327E0::at(controller);
@@ -1810,7 +1821,7 @@ pub unsafe fn da_wm_koopa_ship_calc_model(this: usize) {
 /// high - all five states, both phases, every offset, every table entry and the
 /// branch polarities were re-derived from the raw words; the helper calls use the
 /// existing `fn_8076xxxx` bodies with the register that body actually reads.
-pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
+pub unsafe fn run_boarding_state_table_8076ef80(this: usize, state: i32, flag: i32) {
     let koopa_ship = DaWmKoopaShip::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
@@ -1841,7 +1852,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 0x807C_F2AC, 0x807C_F2B4, 0x807C_F2B8,
             ];
             for (index, source) in SOURCES.iter().enumerate() {
-                platform::write_u32(crate::platform::rel(0x8083_2800) + index * 4, platform::read_u32(crate::platform::rel(*source)));
+                platform::write_u32(crate::platform::rel(TBL_80832800) + index * 4, platform::read_u32(crate::platform::rel(*source)));
             }
             platform::write_u8(crate::platform::rel(0x8083_27FC), 1);
         }
@@ -1859,7 +1870,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 0x807C_F2C8, 0x807C_F2B4, 0x807C_F2CC,
             ];
             for (index, source) in SOURCES.iter().enumerate() {
-                platform::write_u32(crate::platform::rel(0x8083_2880) + index * 4, platform::read_u32(crate::platform::rel(*source)));
+                platform::write_u32(crate::platform::rel(TBL_80832880) + index * 4, platform::read_u32(crate::platform::rel(*source)));
             }
             platform::write_u8(crate::platform::rel(0x8083_2878), 1);
         }
@@ -1890,7 +1901,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
             koopa_ship.set_unk_388(ship_obj.unk_b0() + offset_y);
             koopa_ship.set_unk_38c(ship_obj.unk_b4() + offset_z);
 
-            if fn_8076fe40() == 0 {
+            if check_manager_past_third_state_8076fe40() == 0 {
                 body.pos().set_x(offset_x);
                 body.pos().set_y(offset_y);
                 body.pos().set_z(offset_z);
@@ -1901,15 +1912,15 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 body.angle().set_y((angle) as i16);
                 body.move_angle().set_y((angle) as i16);
             } else {
-                crate::platform::in_frame(crate::platform::rel(0x8076_FE70u32), || fn_8076fe70(this));
+                crate::platform::in_frame(crate::platform::rel(0x8076_FE70u32), || seed_ship_route_fields_8076fe70(this));
             }
 
             body.set_forward_speed(platform::read_f32(crate::platform::rel(0x807C_F2D8)));
             let zero = platform::read_f32(crate::platform::rel(0x807C_F2A4));
             body.set_gravity(zero);
             body.set_fall_speed_limit(zero);
-            let view = fn_80789b10(platform::read_u8(0x8042_A24D) as i32);
-            let object = fn_80789a80(view, 0, 0) as usize;
+            let view = read_placement_word_80789b10(platform::read_u8(0x8042_A24D) as i32);
+            let object = dispatch_kind_handler_80789a80(view, 0, 0) as usize;
             Rec8076ef80Object::at(object).set_unk_124(0);
             koopa_ship.set_unk_3c8(0);
         } else if state == 0x29 {
@@ -1953,8 +1964,8 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
             let vehicle = abi_call2!(D_BASE_SEARCH_BASE_BY_PROF_NAME, 0x272, 0) as usize;
             let vehicle_obj2 = ActorProf272::at(vehicle);
             koopa_ship.set_unk_1e0(vehicle as u32);
-            crate::platform::in_frame(crate::platform::rel(0x8076_FBA0u32), || fn_8076fba0(this, platform::read_u16(crate::platform::rel(0x8081_6C5C)) as i16 as i32));
-            crate::platform::in_frame(crate::platform::rel(0x8076_FB00u32), || fn_8076fb00(this, -1));
+            crate::platform::in_frame(crate::platform::rel(0x8076_FBA0u32), || start_loop_animation_at_source_8076fba0(this, platform::read_u16(crate::platform::rel(0x8081_6C5C)) as i16 as i32));
+            crate::platform::in_frame(crate::platform::rel(0x8076_FB00u32), || set_frame_and_advance_playback_8076fb00(this, -1));
         } else if state == 0x2F {
             koopa_ship.set_unk_498(platform::read_u16(crate::platform::rel(0x8081_6C5E)) as i16 as i32);
             koopa_ship.set_unk_49c(0x78);
@@ -1967,18 +1978,18 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
         0x29 => {
             let context = platform::read_u32(0x8042_A1AC);
             let count = abi_call1!(0x8010_1630, context) as i32;
-            let matched = if count > 0 { crate::platform::in_frame(crate::platform::rel(0x8077_0840u32), || fn_80770840(this)) } else { 0 };
+            let matched = if count > 0 { crate::platform::in_frame(crate::platform::rel(0x8077_0840u32), || run_arrival_warp_machine_80770840(this)) } else { 0 };
             if (count > 0 && matched != 0) || abi_call1!(0x8010_1630, context) == 0 {
-                if fn_8076fe40() == 0 {
+                if check_manager_past_third_state_8076fe40() == 0 {
                     platform::call1(D_BASE_ACTOR_CALC_SPEED, this as u32);
                     abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                 } else {
                     let mut buffer = crate::platform::GuestLocal::new( [0u32; 3]);
                     // observed: 0x8076FEF0 only forwards its r3 as the third
                     // argument of 0x801006E0; the buffer address is that r3.
-                    fn_8076fef0(buffer.as_mut_ptr() as usize);
+                    query_actor_node_position_8076fef0(buffer.as_mut_ptr() as usize);
                     // observed: `addi r4,r1,32` (the buffer) for 0x807700F0.
-                    if crate::platform::in_frame(crate::platform::rel(0x8077_00F0u32), || fn_807700f0(this, buffer.as_ptr() as usize)) != 0 {
+                    if crate::platform::in_frame(crate::platform::rel(0x8077_00F0u32), || advance_reposition_step_807700f0(this, buffer.as_ptr() as usize)) != 0 {
                         let object = abi_call2!(
                             D_BASE_SEARCH_BASE_BY_PROF_NAME,
                             abi_call1!(D_WM_LIB_GET_WORLD_BOSS_PROF_ID, platform::read_u8(0x8042_A24D) as u32)
@@ -2027,12 +2038,12 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 }
             }
 
-            if fn_8076fe40() != 0 {
+            if check_manager_past_third_state_8076fe40() != 0 {
                 return;
             }
             let dx = koopa_ship.unk_384() - body.pos().x();
             let dz = koopa_ship.unk_38c() - body.pos().z();
-            // unknown: 0x802BE470 is the vector length used by fn_8076fef0.
+            // unknown: 0x802BE470 is the vector length used by query_actor_node_position_8076fef0.
             let distance = call_f32_u32x2_f32(MATH_FLOAT_SQRT, dx * dx + dz * dz, 0, 0);
             if distance < platform::read_f32(crate::platform::rel(0x807C_F2EC)) {
                 let object = abi_call2!(
@@ -2048,7 +2059,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
         }
         0x2B => match koopa_ship.unk_398() {
             0 => {
-                if fn_8076fe40() == 0 {
+                if check_manager_past_third_state_8076fe40() == 0 {
                     abi_call5!(
                         S_LIB_ADD_CALC_ANGLE,
                         this + 0x102,
@@ -2066,7 +2077,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 }
             }
             1 => {
-                if fn_8076fe40() == 0 {
+                if check_manager_past_third_state_8076fe40() == 0 {
                     platform::call1(D_BASE_ACTOR_CALC_SPEED, this as u32);
                     abi_call1!(D_BASE_ACTOR_POS_MOVE, this);
                     let _ = call_f32x4_u32(
@@ -2107,9 +2118,9 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
                 } else {
                     let mut buffer = crate::platform::GuestLocal::new( [0u32; 3]);
                     // observed: 0x8076FF10 forwards its r3 to 0x801006C0.
-                    crate::platform::in_frame(crate::platform::rel(0x8076_FF10u32), || fn_8076ff10(buffer.as_mut_ptr() as u32));
+                    crate::platform::in_frame(crate::platform::rel(0x8076_FF10u32), || resolve_ship_route_entry_8076ff10(buffer.as_mut_ptr() as u32));
                     // observed: `addi r4,r1,20` (the buffer) for 0x807700F0.
-                    if crate::platform::in_frame(crate::platform::rel(0x8077_00F0u32), || fn_807700f0(this, buffer.as_ptr() as usize)) != 0 {
+                    if crate::platform::in_frame(crate::platform::rel(0x8077_00F0u32), || advance_reposition_step_807700f0(this, buffer.as_ptr() as usize)) != 0 {
                         wm_camera.set_unk_604((7) as i32);
                         wm_camera.set_unk_5f4(((this + 0x3A4) as u32) as i32);
                         wm_camera.set_unk_5f0((0) as i32);
@@ -2168,7 +2179,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
 /// `0x808327F0..0x808327F8`, then, when the owner's `+0x124` byte is set,
 /// selects the `0x17` state for kind `1` and the `0x25` state for kinds `3`/`4`
 /// (through `0x807995A0`/`0x807995C0`), adds bit `1` of `0x808327E8` when
-/// `fn_80770d90` reports the actor in range, and always clears it first.
+/// `test_actor_near_carrier_80770d90` reports the actor in range, and always clears it first.
 ///
 /// # Safety
 /// The owner and `0x8042A1A0` must be live actors.
@@ -2177,7 +2188,7 @@ pub unsafe fn fn_8076ef80(this: usize, state: i32, flag: i32) {
 /// medium - the bit masks, kinds and state ids are literal; the meaning of the
 /// `+0x18C` byte and of the two state queries is `// inferred:` from the pair
 /// `0x17`/`0x25`.
-pub unsafe fn fn_80770c50(owner: usize) {
+pub unsafe fn refresh_ship_published_state_80770c50(owner: usize) {
     let player = platform::read_u32(0x8042_A1A0) as usize;
     let wm_player = DaWmPlayer::at(player);
 
@@ -2200,7 +2211,7 @@ pub unsafe fn fn_80770c50(owner: usize) {
                     || (wm_player.unk_18c() != 0
                         && abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x17)
                 {
-                    in_range = crate::platform::in_frame(crate::platform::rel(0x8077_0D90u32), || fn_80770d90(owner)) != 0;
+                    in_range = crate::platform::in_frame(crate::platform::rel(0x8077_0D90u32), || test_actor_near_carrier_80770d90(owner)) != 0;
                 }
             }
         } else {
@@ -2209,7 +2220,7 @@ pub unsafe fn fn_80770c50(owner: usize) {
                 || (wm_player.unk_18c() != 0
                     && abi_call1!(crate::platform::rel(0x8079_95C0), player) == 0x25)
             {
-                in_range = crate::platform::in_frame(crate::platform::rel(0x8077_0D90u32), || fn_80770d90(owner)) != 0;
+                in_range = crate::platform::in_frame(crate::platform::rel(0x8077_0D90u32), || test_actor_near_carrier_80770d90(owner)) != 0;
             }
         }
 
@@ -2246,7 +2257,7 @@ pub unsafe fn fn_80770c50(owner: usize) {
 /// # Confidence
 /// medium - the guard, both position sources and the compare are literal;
 /// `0x801C1650`/`0x802BE470` remain address-only calls.
-pub unsafe fn fn_80770d90(actor: usize) -> u32 {
+pub unsafe fn test_actor_near_carrier_80770d90(actor: usize) -> u32 {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let player = platform::read_u32(0x8042_A1A0) as usize;
@@ -2306,14 +2317,14 @@ pub unsafe fn fn_80770d90(actor: usize) -> u32 {
 ///
 /// # Safety
 /// `this` must be a live ride actor and the sound manager at `0x8042A27C` must
-/// be initialised; the globals stay live for [`fn_80770c50`] to consume.
+/// be initialised; the globals stay live for [`refresh_ship_published_state_80770c50`] to consume.
 ///
 /// # Confidence
 /// high - the `rlwinm.` + `beq`/`cmpi`/`bne` fold to "kind is 0 or 2", all three
 /// store groups and the six tail-call registers are read from the raw words.
 /// `// unknown:` the `0x24` effect id; `0x80105440` is the same six-argument
 /// effect spawner used at `0x8077...` (`abi_call6!`).
-pub unsafe fn fn_80770be0(this: usize) {
+pub unsafe fn publish_ship_ride_80770be0(this: usize) {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     platform::write_u16(crate::platform::rel(0x8083_27E8), 0);
@@ -2364,9 +2375,9 @@ pub unsafe fn fn_80770be0(this: usize) {
 ///
 /// # Confidence
 /// high - the pool id `0x284`, the `& 0xF` mask and the carry of the previous
-/// record into `r4` are literal. The existing [`fn_80770c50`] doc already calls
+/// record into `r4` are literal. The existing [`refresh_ship_published_state_80770c50`] doc already calls
 /// this the spawn-by-type factory.
-pub unsafe fn fn_8076e660(kind: u32) -> u32 {
+pub unsafe fn find_registry_actor_by_kind_8076e660(kind: u32) -> u32 {
     let mut previous = 0u32;
     loop {
         let found = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, previous);

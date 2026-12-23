@@ -376,6 +376,12 @@
       "name": "unk_13b"
     },
     {
+      "offset": 357,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_165"
+    },
+    {
       "offset": 1212,
       "size": 4,
       "type": "u32",
@@ -622,6 +628,18 @@
       "name": "unk_548"
     },
     {
+      "offset": 1356,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_54c"
+    },
+    {
+      "offset": 1360,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_550"
+    },
+    {
       "offset": 1364,
       "size": 1,
       "type": "u8",
@@ -632,6 +650,12 @@
       "size": 1,
       "type": "u8",
       "name": "unk_555"
+    },
+    {
+      "offset": 1366,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_556"
     },
     {
       "offset": 1367,
@@ -646,6 +670,12 @@
       "name": "unk_558"
     },
     {
+      "offset": 1369,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_559"
+    },
+    {
       "offset": 1370,
       "size": 1,
       "type": "u8",
@@ -656,6 +686,12 @@
       "size": 1,
       "type": "u8",
       "name": "unk_55b"
+    },
+    {
+      "offset": 1373,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_55d"
     },
     {
       "offset": 1374,
@@ -692,6 +728,12 @@
       "size": 4,
       "type": "u32",
       "name": "unk_56c"
+    },
+    {
+      "offset": 1396,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_574"
     }
   ],
   "note": "SDK structure; names describe what the code does with each field (src/runtime/input.rs)."

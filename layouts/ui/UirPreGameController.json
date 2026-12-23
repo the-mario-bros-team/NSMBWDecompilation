@@ -1,0 +1,14 @@
+{
+  "name": "UirPreGameController",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_50"
+    }
+  ]
+}

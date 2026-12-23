@@ -1,0 +1,14 @@
+{
+  "name": "daEnBlockMainCOther",
+  "base": "dActor_c",
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1090"
+    }
+  ]
+}

@@ -69,7 +69,7 @@ pub unsafe fn da_wm_tower_ctor(actor: usize) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `0x80818C9C..0x80818CB0` and `0x80832C5C`; calls [`fn_80600160`]
+/// Writes `0x80818C9C..0x80818CB0` and `0x80832C5C`; calls [`push_registry_node_80600160`]
 /// with node `0x80832C50`.
 ///
 /// # Safety
@@ -77,12 +77,12 @@ pub unsafe fn da_wm_tower_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// medium - every store is explicit, but the class has no name string.
-pub unsafe fn fn_80785bb0() {
+pub unsafe fn register_class_object_80785bb0() {
     platform::write_u32(crate::platform::rel(0x8081_8C9C), platform::read_u32(0x8042_CF6C));
     platform::write_u32(crate::platform::rel(0x8081_8CA8), platform::read_u32(crate::platform::rel(0x807C_F924)));
     platform::write_u32(crate::platform::rel(0x8081_8CAC), platform::read_u32(crate::platform::rel(0x807C_F928)));
     platform::write_u32(crate::platform::rel(0x8081_8CB0), platform::read_u32(crate::platform::rel(0x807C_F92C)));
-    fn_80600160(0, crate::platform::rel(0x8078_5C40), crate::platform::rel(0x8083_2C50));
+    push_registry_node_80600160(0, crate::platform::rel(0x8078_5C40), crate::platform::rel(0x8083_2C50));
     platform::write_u32(crate::platform::rel(0x8083_2C5C), platform::read_u32(0x8042_CF84));
 }
 

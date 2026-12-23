@@ -1,0 +1,11 @@
+{
+  "name": "RecDAcPySetDamage2Target",
+  "fields": [
+    {
+      "offset": 288,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_120"
+    }
+  ]
+}

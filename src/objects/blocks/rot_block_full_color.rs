@@ -35,7 +35,7 @@ use crate::game::layouts::{DaRotBlock, DaRotBlockFullColor};
 ///
 /// # Confidence
 /// high - allocation size, both vtables and all three `0x802DC9A0` records are
-/// explicit; `// inferred:` the pairing with [`fn_8072cab0`].
+/// explicit; `// inferred:` the pairing with [`load_chika_model_8072cab0`].
 pub unsafe fn class_init_8072cdb0() -> usize {
     let actor = abi_call1!(0x8016_28C0, 19_000) as usize;
     if actor != 0 {
@@ -134,7 +134,7 @@ pub unsafe fn fn_8072cf80(this: usize) -> u32 {
 /// `0x80237C40`/`0x80237BD0` and the "polar offset" reading of
 /// `+0x4A30`/`+0x4A34` are `// inferred:` (the same pairing is labelled in the
 /// translated [`da_ship_gear_execute_ride`] and [`da_wm_island_calc_sway_offset`]).
-pub unsafe fn fn_8072ce80(this: usize) {
+pub unsafe fn rotate_full_color_offset_8072ce80(this: usize) {
     let offset_x = DaRotBlockFullColor::at(this).offset_x();
     let offset_z = DaRotBlockFullColor::at(this).offset_z();
     let raw_angle = DBaseActor::at(this).angle().z() as u16;

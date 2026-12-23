@@ -7,12 +7,14 @@
 
 #![allow(unused_imports)]
 
-use crate::game::layouts::{DActor, DBaseActor, DaGabonRock, FBase};
+use crate::game::layouts::{DActor, DBaseActor, DaGabonRock, FBase, SpikeBallListener, SpikeBallObject, SpikeBallOwner, SpikeBallScene, SpikeBallTarget};
 use crate::platform::GuestLocal;
 use crate::enemies::common_ag::{MDL_SET_ANM, D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN, D_BC_CHECK_WATER, D_SCORE_MNG_SCORE_SET, PSMTX_TRANS, D_BASE_ACTOR_CALC_SPEED_Y, D_BC_GET_UNIT_TYPE, D_BC_GET_UNIT_KIND, BANM_GET_FRAME, FANM_SET_FRAME, S_LIB_CHASE};
 use crate::game::bases::*;
 use crate::platform::rel;
 
+
+use super::common_ag::*;
 
 /// Rebinds the throw_rock clip for the actor's variant, applies its first frame, and zeroes the
 /// three speed components.
@@ -146,7 +148,8 @@ pub unsafe fn da_gabon_rock_initialize_state_fall(actor: usize) {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let owner = abi_call1!(0x8016_2D00, rock.unk_468()) as usize;
-    act.set_facing(platform::read_u8(owner + 0x348));
+    let owner_act = DActor::at(owner as usize);
+    act.set_facing(owner_act.facing());
     body.speed().set_x(platform::read_f32(rel(0x807C_9A70)));
     body.speed().set_y(f32::from_bits(platform::read_u32(rel(0x807C_9AFC))));
     body.speed().set_z(f32::from_bits(platform::read_u32(rel(0x807C_9AFC))));
@@ -434,7 +437,8 @@ pub unsafe fn da_gabon_rock_initialize_state_roll(actor: usize) {
     let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     let owner = abi_call1!(0x8016_2D00, rock.unk_468()) as usize;
-    let slot = platform::read_u8(owner + 0x348);
+    let owner_act = DActor::at(owner as usize);
+    let slot = owner_act.facing();
     let index = slot as usize * 4;
 
     act.set_facing(slot);
@@ -513,7 +517,7 @@ pub unsafe fn da_gabon_rock_execute_state_drop(actor: usize) {
         0,
     );
     if contact == 1 {
-        vmethod1(actor + 0x394, 0x18, rel(0x8082_AD30));
+        vmethod1(actor + crate::enemies::common_ag::STATE_MGR, 0x18, rel(0x8082_AD30));
     }
 }
 
@@ -778,8 +782,9 @@ pub unsafe fn da_gabon_rock_execute_state_fall(this: usize) {
         );
         if hit == 1 {
             let listener = rock.unk_394() as usize;
-            let slot = platform::read_u32(listener + 0x18) as usize;
-            abi_call2!(slot, this + 0x394, rel(0x8082_ACF0u32));
+            let listener_obj = SpikeBallListener::at(listener as usize);
+            let slot = listener_obj.unk_18() as usize;
+            abi_call2!(slot, this + crate::enemies::common_ag::STATE_MGR, rel(0x8082_ACF0u32));
         }
         return;
     }
@@ -902,20 +907,23 @@ pub unsafe fn da_gabon_rock_execute_state_bind(this: usize) {
     let rock = DaGabonRock::at(this);
     let act = DActor::at(this);
     let owner = abi_call1!(0x8016_2D00, rock.unk_468()) as usize;
-    if owner != 0 && platform::read_u8(owner + 0x390) == 0 {
-        let view = vmethod0(owner + 0x394, 0x28) as usize;
+    let owner_obj = SpikeBallOwner::at(owner as usize);
+    let owner_body = DBaseActor::at(owner as usize);
+    let owner_act = DActor::at(owner as usize);
+    if owner != 0 && !owner_act.unk_390() {
+        let view = vmethod0(owner + STATE_MGR, 0x28) as usize;
         let status = vmethod1(view, 0x14, 0x8035_8004);
         // observed: the sign bit of `(-status | status)` is clear for `0`.
         if (status.wrapping_neg() | status) >> 0x1F == 0
-            && platform::read_u8(owner + 0x36C) != 1
+            && owner_act.unk_36c() != 1
         {
             if platform::read_f32(rel(0x807C_9A70)) <= rock.unk_4a8() {
                 // observed: 0x807CB9C8-era `8.0` is loaded from 0x807C9B80.
-                rock.set_unk_4a8(platform::read_f32(owner + 0xB0) - platform::read_f32(rel(0x807C_9B80)));
+                rock.set_unk_4a8(owner_body.pos().y() - platform::read_f32(rel(0x807C_9B80)));
             }
-            let frame = call_f32_1(BANM_GET_FRAME, (owner + 0x584) as u32);
+            let frame = call_f32_1(BANM_GET_FRAME, owner_obj.unk_584_addr());
             call_f32_u32(FANM_SET_FRAME, frame, rock.unk_430_addr());
-            if call_f32_u32(0x8016_90E0, platform::read_f32(rel(0x807C_9B84)), rock.unk_430_addr())
+            if call_f32_u32(FANM_CHECK_FRAME, platform::read_f32(rel(0x807C_9B84)), rock.unk_430_addr())
                 == 0
             {
                 return;
@@ -927,7 +935,7 @@ pub unsafe fn da_gabon_rock_execute_state_bind(this: usize) {
 
     let elapsed = call_f32_1(BANM_GET_FRAME, rock.unk_430_addr());
     if !(elapsed <= platform::read_f32(rel(0x807C_9B20))) {
-        vmethod1(this + 0x394, 0x18, rel(0x8082_AD70));
+        vmethod1(this + crate::enemies::common_ag::STATE_MGR, 0x18, rel(0x8082_AD70));
     } else {
         abi_call1!(0x8016_2510, this);
     }
@@ -983,7 +991,7 @@ pub unsafe fn fn_8068b5f0(actor: usize) {
     rock.set_unk_3ec(resource);
 
     let pane = platform::read_u32(rel(0x807E_F070) + variant * 4);
-    let model = abi_call2!(0x8023_9E30, actor + 0x3EC, pane);
+    let model = abi_call2!(0x8023_9E30, actor + DaGabonRock::OFFSET_UNK_3EC, pane);
     let mut model_binding = GuestLocal::new([model]);
     abi_call6!(
         0x8016_9D90,
@@ -997,7 +1005,7 @@ pub unsafe fn fn_8068b5f0(actor: usize) {
     abi_call1!(0x8006_4BD0, rock.unk_3f0_addr() as usize);
 
     let clip_name = platform::read_u32(rel(0x807E_F008) + variant * 4);
-    let clip = abi_call2!(0x8023_A0B0, actor + 0x3EC, clip_name);
+    let clip = abi_call2!(0x8023_A0B0, actor + DaGabonRock::OFFSET_UNK_3EC, clip_name);
     let mut clip_binding = GuestLocal::new([model]);
     let mut clip_source = GuestLocal::new([clip]);
     abi_call5!(
@@ -1040,39 +1048,40 @@ pub unsafe fn fn_8068b5f0(actor: usize) {
 /// name is `// unknown:`.
 pub unsafe fn da_gabon_rock_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x720) as usize;
+    let object_obj = SpikeBallObject::at(object as usize);
     if object != 0 {
         // observed: Ghidra drops the `this` argument of 0x80066FC0.
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, rel(0x807E_F0B8));
-        abi_call1!(0x8006_9020, object + 0x3D0);
-        platform::write_u32(object + 0x3EC, 0);
-        abi_call1!(0x8016_9CD0, object + 0x3F0);
-        abi_call1!(0x8016_8D10, object + 0x430);
-        platform::write_u32(object + 0x430, rel(0x807E_3E98));
-        platform::write_u32(object + 0x468, 0);
-        platform::write_u32(object + 0x498, 0);
-        platform::write_u32(object + 0x4A0, 0);
-        platform::write_u32(object + 0x4A8, platform::read_u32(rel(0x807C_9A70)));
-        abi_call1!(0x802D_7AA0, object + 0x4AC);
-        platform::write_u32(object + 0x5C0, 0);
-        platform::write_u32(object + 0x5C4, 0);
-        platform::write_u8(object + 0x5C8, 0);
-        platform::write_u8(object + 0x5C9, 0);
-        platform::write_u32(object + 0x5CC, 0);
-        platform::write_u32(object + 0x5D0, 0);
-        platform::write_u32(object + 0x4AC, 0x8032_989C);
+        platform::write_u32(object + VPTR, rel(0x807E_F0B8));
+        abi_call1!(0x8006_9020, object_obj.unk_3d0_addr() as usize);
+        object_obj.set_unk_3ec(0);
+        abi_call1!(0x8016_9CD0, object_obj.unk_3f0_addr() as usize);
+        abi_call1!(0x8016_8D10, object + SpikeBallObject::OFFSET_UNK_430);
+        object_obj.set_unk_430(rel(0x807E_3E98));
+        object_obj.set_unk_468(0);
+        object_obj.set_unk_498(0);
+        object_obj.set_unk_4a0(0);
+        object_obj.set_unk_4a8(platform::read_u32(rel(0x807C_9A70)));
+        abi_call1!(0x802D_7AA0, object + SpikeBallObject::OFFSET_UNK_4AC);
+        object_obj.set_unk_5c0(0);
+        object_obj.set_unk_5c4(0);
+        object_obj.set_unk_5c8(0);
+        object_obj.set_unk_5c9(0);
+        object_obj.set_unk_5cc(0);
+        object_obj.set_unk_5d0(0);
+        object_obj.set_unk_4ac(0x8032_989C);
         // observed: the C calls vtable slot +0x98 on the just-built block.
-        vmethod0(object + 0x4AC, 0x98);
+        vmethod0(object + SpikeBallObject::OFFSET_UNK_4AC, 0x98);
 
-        abi_call1!(0x802D_7AA0, object + 0x5E4);
-        platform::write_u32(object + 0x6F8, 0);
-        platform::write_u32(object + 0x6FC, 0);
-        platform::write_u8(object + 0x700, 0);
-        platform::write_u8(object + 0x701, 0);
-        platform::write_u32(object + 0x704, 0);
-        platform::write_u32(object + 0x708, 0);
-        platform::write_u32(object + 0x5E4, 0x8032_989C);
-        vmethod0(object + 0x5E4, 0x98);
+        abi_call1!(0x802D_7AA0, object + SpikeBallObject::OFFSET_UNK_5E4);
+        object_obj.set_unk_6f8(0);
+        object_obj.set_unk_6fc(0);
+        object_obj.set_unk_700(0);
+        object_obj.set_unk_701(0);
+        object_obj.set_unk_704(0);
+        object_obj.set_unk_708(0);
+        object_obj.set_unk_5e4(0x8032_989C);
+        vmethod0(object + SpikeBallObject::OFFSET_UNK_5E4, 0x98);
     }
     object
 }
@@ -1116,10 +1125,10 @@ pub unsafe fn fn_8068c030(actor: usize) {
     let rock = DaGabonRock::at(actor);
     match rock.unk_48c() {
         2 => {
-            vmethod1(actor + 0x394, 0x18, rel(0x8082_ADB0));
+            vmethod1(actor + crate::enemies::common_ag::STATE_MGR, 0x18, rel(0x8082_ADB0));
         }
         3 => {
-            vmethod1(actor + 0x394, 0x18, rel(0x8082_ADF0));
+            vmethod1(actor + crate::enemies::common_ag::STATE_MGR, 0x18, rel(0x8082_ADF0));
         }
         _ => {}
     }
@@ -1154,14 +1163,15 @@ pub unsafe fn fn_8068c080(actor: usize) -> bool {
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
     let scene = platform::read_u32(0x8042_9E00) as usize;
-    let min_x = platform::read_f32(scene + 0x38);
-    let max_x = min_x + platform::read_f32(scene + 0x40);
-    let near_z = platform::read_f32(scene + 0x3C) - platform::read_f32(scene + 0x44);
+    let scene_obj = SpikeBallScene::at(scene as usize);
+    let min_x = scene_obj.unk_38();
+    let max_x = min_x + scene_obj.unk_40();
+    let near_z = scene_obj.unk_3c() - scene_obj.unk_44();
 
     if (fbase.params() & 1) == 1 {
         let y = body.pos().y();
         let x = body.pos().x();
-        return y <= platform::read_f32(scene + 0x3C)
+        return y <= scene_obj.unk_3c()
             && near_z <= y
             && min_x <= x
             && x <= max_x;
@@ -1207,7 +1217,7 @@ pub unsafe fn fn_8068c080(actor: usize) -> bool {
 pub unsafe fn fn_8068c140(actor: usize, arg: u32) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
-    let view = vmethod0(actor + 0x394, 0x28) as usize;
+    let view = vmethod0(actor + crate::enemies::common_ag::STATE_MGR, 0x28) as usize;
     // observed: `-1 < (int)(-uVar3 | uVar3)` is the compiler's zero test.
     let state = vmethod1(view, 0x14, rel(0x8082_ADB0));
     if state == 0 {
@@ -1470,14 +1480,14 @@ pub unsafe fn fn_8068c720(actor: usize) {
 pub unsafe fn fn_8068b860(actor: usize) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
-    let source = vmethod0(actor + 0x394, 0x28) as usize;
+    let source = vmethod0(actor + STATE_MGR, 0x28) as usize;
     let attached = vmethod1(source, 0x14, rel(0x8082_AC30));
 
     if attached != 0 {
         let mut matrix = GuestLocal::new([0u32; 12]);
         platform::in_frame(rel(0x8068_B9F0u32), || fn_8068b9f0(matrix.as_mut_ptr() as usize, actor));
         for (index, word) in matrix.iter().enumerate() {
-            platform::write_u32(actor + 0x7C + index * 4, *word);
+            platform::write_u32(actor + DBaseActor::OFFSET_MATRIX + index * 4, *word);
         }
     } else {
         let mut position = GuestLocal::new([
@@ -1546,13 +1556,14 @@ pub unsafe fn fn_8068b860(actor: usize) {
 /// medium - the twelve copied words and the resolver are literal; the export
 /// prints `0x8016F150` without arguments, so `out` is the inferred `r3`.
 pub unsafe fn fn_8068b9f0(out: usize, actor: usize) {
+    let gabon_rock = DaGabonRock::at(actor);
     // inferred: the default-matrix fill receives the output block in `r3`.
     abi_call1!(0x8016_F150, out);
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(actor + 0x468)) as usize;
+    let target = abi_call1!(0x8016_2D00, gabon_rock.unk_468()) as usize;
     if target != 0 {
         for index in 0..12 {
-            platform::write_u32(out + index * 4, platform::read_u32(target + 0x7C + index * 4));
+            platform::write_u32(out + index * 4, platform::read_u32(target + SpikeBallTarget::OFFSET_UNK_7C + index * 4));
         }
     }
 }
@@ -1586,7 +1597,7 @@ pub unsafe fn fn_8068bb00(actor: usize) {
 
     let mut block = GuestLocal::new([0u8; 0x3C]);
     abi_call3!(0x8016_8180, rock.unk_3f0_addr() as usize, 0, block.as_mut_ptr() as u32);
-    abi_call2!(0x8016_F130, block.as_mut_ptr() as u32, actor + 0x478);
+    abi_call2!(0x8016_F130, block.as_mut_ptr() as u32, actor + DaGabonRock::OFFSET_UNK_478);
 }
 
 /// Reports whether the rock stands on a lift: both ground probes at its position must hit, and the
@@ -1698,19 +1709,21 @@ pub unsafe fn fn_8068bbf0(actor: usize) {
 /// medium - every call, offset and argument is literal; the meaning of the
 /// descriptor byte and the two scene constants is unresolved.
 pub unsafe fn fn_8068bc40(actor: usize, other: usize) {
+    let other_body = DBaseActor::at(other);
+    let act = DActor::at(actor);
     let body = DBaseActor::at(actor);
     call_f32x2(
         D_ACTOR_GET_TRG_TO_SRC_DIR_MAIN,
         body.pos().x() + body.center_offset().x(),
-        platform::read_f32(other + 0xAC) + platform::read_f32(other + 0xD0),
+        other_body.pos().x() + other_body.center_offset().x(),
     );
 
     let descriptor_ptr = actor_method0(other, 0x6C) as usize;
     let descriptor = platform::read_u8(descriptor_ptr);
 
     let mut point = GuestLocal::new([
-        platform::read_u32(actor + 0x1D8),
-        platform::read_u32(actor + 0x1DC),
+        act.cc().unk_90().to_bits(),
+        act.cc().unk_94().to_bits(),
         platform::read_u32(rel(0x807C_9B14)),
     ]);
     abi_call5!(
@@ -1787,7 +1800,7 @@ pub unsafe fn fn_8068c210(actor: usize, slot: u32) {
     let rock = DaGabonRock::at(actor);
     let body = DBaseActor::at(actor);
     // observed: `-1 < (int)(-state | state)` is the compiler's zero test.
-    let view = vmethod0(actor + 0x394, 0x28) as usize;
+    let view = vmethod0(actor + crate::enemies::common_ag::STATE_MGR, 0x28) as usize;
     if vmethod1(view, 0x14, rel(0x8082_ADF0)) != 0 {
         return;
     }
@@ -1802,14 +1815,14 @@ pub unsafe fn fn_8068c210(actor: usize, slot: u32) {
         0
     );
 
-    let view = vmethod0(actor + 0x394, 0x28) as usize;
+    let view = vmethod0(actor + crate::enemies::common_ag::STATE_MGR, 0x28) as usize;
     if vmethod1(view, 0x14, rel(0x8082_AD70)) != 0 {
         // observed: `lfs 0x0(r31)` = 0.0 and `lfs 0xb4(r31)` = 1.8.
         body.speed().set_x(platform::read_f32(rel(0x807C_9A70)));
         body.speed().set_y(platform::read_f32(rel(0x807C_9B24)));
         body.speed_target().set_x(platform::read_f32(rel(0x807C_9A70)));
     } else {
-        let view = vmethod0(actor + 0x394, 0x28) as usize;
+        let view = vmethod0(actor + crate::enemies::common_ag::STATE_MGR, 0x28) as usize;
 
         // observed: `lbzx` into the `0x8042C1A0` table followed by `extsb`, then
         // the signed `0x4330000080000000` (2^52 + 2^31) conversion magic.
@@ -1858,7 +1871,7 @@ pub unsafe fn fn_8068c210(actor: usize, slot: u32) {
 /// `state` must be null or live; `free` must describe the owning allocator.
 ///
 /// # Confidence
-/// high - word-for-word identical to [`fn_806876d0`] except for the two `bl`
+/// high - word-for-word identical to [`release_state_object_806876d0`] except for the two `bl`
 /// displacements.
 pub unsafe fn s_f_state_virtual_id_da_gabon_rock_destruct(state: usize, free: i32) -> usize {
     if state != 0 {

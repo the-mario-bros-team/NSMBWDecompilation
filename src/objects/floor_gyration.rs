@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80681600SlotPtr};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -37,7 +38,7 @@ use crate::game::layouts::{DaFloorGyrationNode};
 ///
 /// # Confidence
 /// high - the three indexed tables and the store offsets are explicit.
-pub unsafe fn fn_80681b90(actor: usize) {
+pub unsafe fn load_circle_ground_model_80681b90(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x458,
@@ -75,12 +76,13 @@ pub unsafe fn fn_80681b90(actor: usize) {
 /// Heap-allocating constructor for the `0x4F8`-byte `circle_ground` board.
 ///
 /// The `+0x60` vtable is `0x807ECFC8`, which sits directly after the
-/// `circle_ground` model writer [`fn_80681b90`] in the export, and the two
+/// `circle_ground` model writer [`load_circle_ground_model_80681b90`] in the export, and the two
 /// sub-objects it starts (`+0x3E4` and `+0x458`, plus the `+0x478` animator) are
 /// the ones that writer fills.
 ///
 /// # Original
 /// - Ghidra: `FUN_80681600` at `0x80681600` (108 bytes)
+/// - Symbol: `daFloorGyration_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80681600_FUN_80681600.c`
 ///
@@ -122,7 +124,7 @@ pub unsafe fn class_init_80681600() -> usize {
 
 /// Releases an object through two helpers and returns it (duplicate twin).
 ///
-/// Byte-identical to [`fn_80681480`] apart from the relocated branch words: it
+/// Byte-identical to [`destroy_floor_dokan_80681480`] apart from the relocated branch words: it
 /// calls `0x8015F800(this, 0)` when `this` is non-null and `0x802B9280(this, 0)`
 /// when `count` is positive, then returns `this`.
 ///
@@ -145,7 +147,7 @@ pub unsafe fn class_init_80681600() -> usize {
 /// `this` must be null or a live object owned by this allocator.
 ///
 /// # Confidence
-/// high - the words match [`fn_80681480`] instruction for instruction; only the
+/// high - the words match [`destroy_floor_dokan_80681480`] instruction for instruction; only the
 /// two branch displacements differ.
 pub unsafe fn fn_80681fa0(this: usize, count: i32) -> usize {
     if this != 0 {
@@ -200,7 +202,7 @@ pub unsafe fn fn_80681fa0(this: usize, count: i32) -> usize {
 /// # Confidence
 /// medium - the `qr3` load is u16 (GQR3 = 0x00050005); the `+0x6C` virtual's
 /// return byte is only inferred to be a slot index from this function's use.
-pub unsafe fn fn_80681c50(this: usize) {
+pub unsafe fn recompute_pivot_offsets_80681c50(this: usize) {
     // observed: the save helper 0x802DCD74 at the head preserves r3, so `this`
     // is the entry argument.
     let zero = platform::read_f32(crate::platform::rel(0x807C_96FC));
@@ -221,7 +223,7 @@ pub unsafe fn fn_80681c50(this: usize) {
                 // index; -1 means "no slot".
                 let slot_ptr =
                     abi_call1!(ptr_at(ptr_at(child + 0x60) + 0x6C), child as u32) as usize;
-                let index = platform::read_u8(slot_ptr) as i8;
+                let index = ActUnk80681600SlotPtr::at(slot_ptr as usize).unk_0() as i8;
                 if index != -1 {
                     platform::write_u8(this + DaFloorGyration::OFFSET_UNK_4EC + index as usize, 1);
                 }

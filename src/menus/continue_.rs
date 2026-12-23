@@ -5,10 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DContinue};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{ContinueCard};
+use crate::game::layouts::{UirContinueSlot};
+use crate::game::layouts::{UirContinueNode};
 
 
 /// Constructs the screen whose interface context is `0x808232C0` in place.
@@ -48,11 +51,11 @@ pub unsafe fn continue_construct(actor: usize) -> usize {
     platform::write_u32(actor + DContinue::OFFSET_VPTR, crate::platform::rel(0x807D_30F0));
     abi_call1!(0x800C_8950, actor + DContinue::OFFSET_LAYOUT);
     platform::write_u32(continue_screen.state_mgr_addr() as usize, crate::platform::rel(0x807D_3170));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_31A0));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_31B8));
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DContinue::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_31A0));
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_31B8));
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DContinue::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -456,11 +459,12 @@ pub unsafe fn continue_execute_state_continue_count_up(screen: usize) {
     for index in 0..4 {
         if platform::read_u8(screen + index + 0x2D8) != 0 {
             let slot = screen + index * 4 + 0x2A8;
-            let mut value = platform::read_i32(slot) + 1;
-            platform::write_i32(slot, value);
+            let slot_fields = UirContinueSlot::at(slot);
+            let mut value = slot_fields.unk_0() + 1;
+            slot_fields.set_unk_0(value);
             if value > 99 {
                 value = 99;
-                platform::write_i32(slot, 99);
+                slot_fields.set_unk_0(99);
             }
             let mut digits = 1u32;
             while value > 9 {
@@ -1016,10 +1020,11 @@ pub unsafe fn continue_set_card_position(this: usize) {
 pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32) {
     let slot = platform::read_u32(crate::platform::rel(0x807C_6908) + index as usize * 4);
     let node = platform::read_u32(owner + slot as usize * 4 + 0x284) as usize;
+    let node_fields = UirContinueNode::at(node);
 
     let scale = platform::read_f32(crate::platform::rel(0x807C_6918))
         * platform::read_f32(crate::platform::rel(0x807C_691C))
-        * platform::read_f32(node + 0x4C)
+        * node_fields.unk_4c()
         * (count as f32);
 
     let mut record = crate::platform::GuestLocal::new( [0u32; 15]);
@@ -1087,7 +1092,7 @@ pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32)
 /// `ContinueCountUpWait`, `ContinueCountUp`, `RestCountUpWait`, `RestCountUp`,
 /// `ColorRecover`, `EndWait`, `ExitAnimeEndWait` and
 /// `BlackExitAnimeEndWait`. All use the shared state vtable `0x807D3588` and
-/// the destructor [`fn_8060bee0`].
+/// the destructor [`destroy_continue_state_8060bee0`].
 ///
 /// # Original
 /// `FUN_8060b680`, `0x8060B680`, 2,140 bytes,
@@ -1110,7 +1115,7 @@ pub unsafe fn continue_effect_continue_inc(owner: usize, index: u32, count: u32)
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit in the C.
-pub unsafe fn fn_8060b680() {
+pub unsafe fn register_continue_states_8060b680() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -1225,7 +1230,7 @@ pub unsafe fn fn_8060b680() {
 ///
 /// # Confidence
 /// high - identical to the other registered-state destructors in this module.
-pub unsafe fn fn_8060bee0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_continue_state_8060bee0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

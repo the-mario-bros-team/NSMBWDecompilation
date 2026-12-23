@@ -5,6 +5,18 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 258,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_102"
+    },
+    {
+      "offset": 492,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_1ec"
+    },
+    {
       "offset": 1316,
       "size": 4,
       "type": "dHeapAllocator_c:0x1C",
@@ -52,6 +64,30 @@
       "type": "u32",
       "name": "tex_pat",
       "note": "vptr written in fn_80a5d330 (two stores); create in fn_80a5d590; setAnm in fn_80a5e230; isStop, setFrame and setRate in the execute states and fn_80a5e590; vtable slot +0x14 called on it in fn_80a5e3e0, fn_80a5e6a0, fn_80a5e8c0, fn_80a5eb00; size 0x2C as the sibling units"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c8"
+    },
+    {
+      "offset": 1484,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5cc"
+    },
+    {
+      "offset": 1512,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e8"
     },
     {
       "offset": 1532,

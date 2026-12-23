@@ -6,6 +6,10 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::WmFloatCell;
+use crate::game::layouts::RecDWmSplineGetLengthToWeights;
+use crate::game::layouts::RecDWmSplineCalcCurrentPointSegments;
+use crate::game::layouts::RecDWmSplineCalcCurrentPointPoints;
 use crate::game::layouts::{RecDWmSplineCalcCurrentPointTrack, RecDWmSplineCalcSplinePointCurrent, RecDWmSplineCalcSplinePointCursor, RecDWmSplineCalcSplinePointCurve, RecDWmSplineCalcSplinePointExtra, RecDWmSplineCalcSplinePointNext, RecDWmSplineCalcSplinePointPrev, RecDWmSplineCreateDummyPointCurrent, RecDWmSplineCreateDummyPointNextBase, RecDWmSplineCreateDummyPointPrev, RecDWmSplineCreateDummyPointPrev2, RecDWmSplineCreateDummyPointRecord, RecDWmSplineGetLengthToParam1, RecDWmSplineGetLengthToParam2, RecWmObjectReleaseObject};
 
 
@@ -68,7 +72,7 @@ pub unsafe fn d_wm_spline_get_length_to(param_1: usize, param_2: usize) -> f64 {
             visited += 1;
             // observed: the weight is read at `weights + offset - 8`; the
             // offset starts at 0x14, so the first weight is at +0x0C.
-            let weight = read_f32(weights + weight_offset - 8);
+            let weight = WmFloatCell::at(weights + RecDWmSplineGetLengthToWeights::OFFSET_UNK_0 + weight_offset - 8).value();
             weight_offset += 0x14;
             // observed: the C rounds every addition through `float`.
             sum = (sum + weight as f64) as f32 as f64;
@@ -200,7 +204,7 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
     let mut remaining = count;
     if count > 0 {
         loop {
-            let duration = platform::read_f32(segments + offset + 0x0C) as f64;
+            let duration = WmFloatCell::at(segments + RecDWmSplineCalcCurrentPointSegments::OFFSET_UNK_C + offset).value() as f64;
             if value <= duration {
                 let base = segments + (segment as usize) * 0x14;
                 let points_count = platform::read_u32(base) as i32 - 1;
@@ -211,7 +215,7 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
                 if points_count > 0 {
                     loop {
                         point = next;
-                        let limit = platform::read_f32(points + offset) as f64;
+                        let limit = WmFloatCell::at(points + RecDWmSplineCalcCurrentPointPoints::OFFSET_UNK_0 + offset).value() as f64;
                         if value <= limit {
                             break;
                         }
@@ -230,7 +234,7 @@ pub unsafe fn d_wm_spline_calc_current_point(mut value: f64, out: usize, track: 
                 let point_index = point;
                 let point_count = platform::read_u32(base) as i32;
                 let point_scale =
-                    platform::read_f32(points + point_index as usize * 4) as f64;
+                    WmFloatCell::at(points + RecDWmSplineCalcCurrentPointPoints::OFFSET_UNK_0 + point_index as usize * 4).value() as f64;
                 let bias = read_f64(SDA2_5E70_DOUBLE);
                 let numerator = (unsigned_to_double(point_index) - bias) as f32
                     + (value / point_scale) as f32;

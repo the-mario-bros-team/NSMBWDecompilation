@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk807262c0Character, ActUnk807262c0HolderVtable};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn};
@@ -64,7 +65,7 @@ pub unsafe fn da_prop_block_c(actor: usize) -> usize {
 // ---------------------------------------------------------------------------
 //
 // `daPropBlock_c` is the interactive prop block (carry/throw/down states).
-// The class name and four state names come from `fn_80727d60`; the
+// The class name and four state names come from `register_prop_states_80727d60`; the
 // registration callback is the destructor `0x807280E0`. Fields used here are
 // `// inferred:`: `+0x60` vtable, `+0xE8..+0xF0` velocity, `+0x12C` flags,
 // `+0x175`/`+0x38D` player/state bytes, `+0x3D0` model instance, `+0x3EC`
@@ -180,7 +181,7 @@ pub unsafe fn initialize_state_down_80727bd0(actor: usize) {
 ///
 /// # Confidence
 /// high - the BRRES/pane names and the parent call are explicit.
-pub unsafe fn fn_80726af0(actor: usize) {
+pub unsafe fn load_prop_model_80726af0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x52C,
@@ -221,7 +222,7 @@ pub unsafe fn fn_80726af0(actor: usize) {
 // ---------------------------------------------------------------------------
 //
 // The carried `block_fly` actor constructed at `0x807262F0` and given
-// `g3d/block_fly.brres` by [`fn_80726af0`]. Its class name `daPropBlock_c`
+// `g3d/block_fly.brres` by [`load_prop_model_80726af0`]. Its class name `daPropBlock_c`
 // sits at `0x8080B298`; the neighbouring wave-4 bodies call the family
 // `daPowBlock_c`, and [`initialize_state_down_80727bd0`] already uses the `daPropBlock_c` name
 // for the same state family. Fields used below are `// inferred:` from the
@@ -250,7 +251,7 @@ pub unsafe fn fn_80726af0(actor: usize) {
 ///
 /// # Side effects
 /// Copies the spawn height `+0xB4` to `+0x850`, loads the `block_fly` model
-/// through [`fn_80726af0`], resets the collision sub-object `+0x5C4`, the
+/// through [`load_prop_model_80726af0`], resets the collision sub-object `+0x5C4`, the
 /// interface block `+0x148`, the three
 /// collision records `+0x818..+0x840` and the mover block `+0x1EC`, and builds
 /// the effect block `+0x734`.
@@ -261,7 +262,7 @@ pub unsafe fn fn_80726af0(actor: usize) {
 /// # Confidence
 /// medium - every store and call is explicit; the `+0x04` bitfield and the
 /// `0x8008C3E0`/`0x8008C330` pair are `// unknown:` engine bookkeeping.
-pub unsafe fn fn_807263d0(actor: usize) -> u32 {
+pub unsafe fn init_prop_block_807263d0(actor: usize) -> u32 {
 
     platform::write_u32(
         actor + DaPropBlock::OFFSET_UNK_88C,
@@ -271,7 +272,7 @@ pub unsafe fn fn_807263d0(actor: usize) -> u32 {
 
     // observed: the C prints `FUN_80726af0()` without an argument, but the same
     // register still holds the actor, exactly as in its own export.
-    crate::platform::in_frame(crate::platform::rel(0x8072_6AF0u32), || fn_80726af0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8072_6AF0u32), || load_prop_model_80726af0(actor));
 
     abi_call2!(0x800D_8280, actor + 0x5C4, actor);
     DaPropBlock::at(actor).set_unk_86c(1);
@@ -307,7 +308,7 @@ pub unsafe fn fn_807263d0(actor: usize) -> u32 {
     );
 
     DaPropBlock::at(actor).set_unk_880(0);
-    crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || fn_80727190(actor, 0));
+    crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(actor, 0));
     DaPropBlock::at(actor).set_unk_85c(0xFFFF_FFFF);
     DaPropBlock::at(actor).set_scale_x(1.0);
 
@@ -341,7 +342,7 @@ pub unsafe fn fn_807263d0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both guards, both guard arguments and the reset call are literal.
-pub unsafe fn fn_80726640(this: usize) -> u32 {
+pub unsafe fn release_prop_contact_80726640(this: usize) -> u32 {
     if crate::game::layouts::DaPropBlock::at(this as usize).unk_884() != 0 {
         abi_call3!(
             0x800B_3720,
@@ -385,7 +386,7 @@ pub unsafe fn fn_80726640(this: usize) -> u32 {
 /// medium - the guards and calls are literal; the roles of `0x8012DE80`,
 /// `0x80056E30` and the direction of `0x8016F130` are `// inferred:` from the
 /// argument shapes.
-pub unsafe fn fn_807266b0(this: usize) {
+pub unsafe fn place_carried_block_807266b0(this: usize) {
     let player = abi_call1!(0x8005_F900, (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32) as usize;
     if player != 0 && abi_call2!(0x8005_6CF0, player, 4) == 0 {
         // unknown: 0x8012DE80 fills three floats from the player object.
@@ -429,7 +430,7 @@ pub unsafe fn fn_807266b0(this: usize) {
 ///
 /// # Side effects
 /// When interface virtual `+0x28` resolves to an object whose virtual `+0x14`
-/// returns non-zero, calls [`fn_807266b0`]. Then raises the position by `8.0`,
+/// returns non-zero, calls [`place_carried_block_807266b0`]. Then raises the position by `8.0`,
 /// normalises the angle triple with `0x80064AF0`, builds `+0x7C`, writes the
 /// three rotations, binds matrix and `+0xDC` into the `+0x54C` model, and
 /// concatenates a `10.0`-high offset into `+0x704`.
@@ -440,10 +441,10 @@ pub unsafe fn fn_807266b0(this: usize) {
 /// # Confidence
 /// medium - every call and offset is literal; the interface chain role is
 /// `// inferred:` from the two virtual slots.
-pub unsafe fn fn_80726750(this: usize) {
+pub unsafe fn rebuild_prop_matrix_80726750(this: usize) {
     let interface = vmethod0(this + DActorMultiState::OFFSET_STATE_MGR, 0x28) as usize;
     if vmethod1(interface, 0x14, crate::platform::rel(0x8083_05D8)) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8072_66B0u32), || fn_807266b0(this));
+        crate::platform::in_frame(crate::platform::rel(0x8072_66B0u32), || place_carried_block_807266b0(this));
     }
 
     let mut position = crate::platform::GuestLocal::new( [
@@ -523,7 +524,7 @@ pub unsafe fn fn_80726750(this: usize) {
 /// # Confidence
 /// medium - all constants and branches are literal; `0x800B2EE0` is an
 /// unnamed two-way random/side selector.
-pub unsafe fn fn_80726c90(this: usize, source: usize) {
+pub unsafe fn select_prop_throw_80726c90(this: usize, source: usize) {
     let kind = DActor::at(source).kind() as i8;
     if kind == 1 || kind == 2 {
         if this == 0 || abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) == 0 {
@@ -585,11 +586,11 @@ pub unsafe fn fn_80726c90(this: usize, source: usize) {
 ///
 /// # Confidence
 /// high - the three stores and both virtual slots are literal.
-pub unsafe fn fn_80726fc0(this: usize, holder: usize) {
+pub unsafe fn rebind_prop_holder_80726fc0(this: usize, holder: usize) {
     let holder_vtable = platform::read_u32(holder + DBase::OFFSET_VPTR) as usize;
-    let character_of = platform::read_u32(holder_vtable + 0x6C) as usize;
+    let character_of = ActUnk807262c0HolderVtable::at(holder_vtable).unk_6c() as usize;
     let character = abi_call1!(character_of, holder) as usize;
-    crate::game::layouts::DActor::at(this as usize).set_owner_player((platform::read_u8(character)) as i8);
+    crate::game::layouts::DActor::at(this as usize).set_owner_player((ActUnk807262c0Character::at(character).unk_0()) as i8);
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_76c(holder as u32);
 
     let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
@@ -620,7 +621,7 @@ pub unsafe fn fn_80726fc0(this: usize, holder: usize) {
 /// # Confidence
 /// medium - the loop, the write-back and the clear are literal; the meaning of
 /// `0x8015F4F0`'s `0x800` argument is `// unknown:`.
-pub unsafe fn fn_80727030(this: usize) {
+pub unsafe fn step_prop_yaw_80727030(this: usize) {
     if crate::game::layouts::DaPropBlock::at(this as usize).unk_870() != 0 {
         let mut angle = crate::platform::GuestLocal::new( crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16);
         let result = abi_call3!(0x8015_F4F0, (angle.as_mut_ptr() as *mut u16) as u32, 0, 0x800);
@@ -657,7 +658,7 @@ pub unsafe fn fn_80727030(this: usize) {
 /// # Confidence
 /// medium - the guard, the descriptor, the triple and the flag are literal;
 /// `0x8007FB10` has no recovered prototype.
-pub unsafe fn fn_80727190(this: usize, holder: u32) {
+pub unsafe fn build_prop_block_80727190(this: usize, holder: u32) {
     if crate::game::layouts::DaPropBlock::at(this as usize).unk_880() == 0 {
         let mut position = crate::platform::GuestLocal::new( [1.0f32; 3]);
         abi_call6!(
@@ -703,7 +704,7 @@ pub unsafe fn fn_80727190(this: usize, holder: u32) {
 /// # Confidence
 /// medium - the table stride and the two flags are literal; the player field
 /// at `+0x381` is `// inferred:` from the comparison.
-pub unsafe fn fn_80727220(this: usize) {
+pub unsafe fn emit_prop_event_80727220(this: usize) {
     let slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8;
     let mut triggered = false;
     if slot == -1 {
@@ -748,7 +749,7 @@ pub unsafe fn fn_80727220(this: usize) {
 /// # Confidence
 /// medium - every mask, probe and store is literal; the mover query roles are
 /// `// inferred:` from the count.
-pub unsafe fn fn_807272c0(this: usize) {
+pub unsafe fn follow_carrier_position_807272c0(this: usize) {
     // observed: the C also loads the Z word into `local_1c` but never stores it
     // back, so only X and Y are tracked here.
     let mut x = crate::game::layouts::DBaseActor::at(this as usize).pos().x().to_bits();
@@ -807,6 +808,7 @@ pub unsafe fn fn_807272c0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807274D0` at `0x807274d0` (408 bytes)
+/// - Symbol: `daPropBlock_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807274d0_FUN_807274d0.c`
 ///
@@ -835,7 +837,7 @@ pub unsafe fn fn_807272c0(this: usize) {
 /// address-only call.
 pub unsafe fn execute_state_wait_807274d0(this: usize) {
     if crate::game::layouts::DaPropBlock::at(this as usize).unk_87c() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || fn_80727190(this, 0));
+        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(this, 0));
     }
 
     abi_call1!(0x8006_CDE0, this);
@@ -888,7 +890,7 @@ pub unsafe fn execute_state_wait_807274d0(this: usize) {
         abi_call3!(0x8006_51C0, this, 3, impulse.as_mut_ptr() as u32);
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x8072_7030u32), || fn_80727030(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_7030u32), || step_prop_yaw_80727030(this));
     // unknown: 0x80727180 is truncated with `halt_baddata()` in the export.
     abi_call1!(crate::platform::rel(0x8072_7180), this);
 }
@@ -897,6 +899,7 @@ pub unsafe fn execute_state_wait_807274d0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80727670` at `0x80727670` (88 bytes)
+/// - Symbol: `daPropBlock_c::initializeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80727670_FUN_80727670.c`
 ///
@@ -933,6 +936,7 @@ pub unsafe fn initialize_state_carry_80727670(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80727720` at `0x80727720` (460 bytes)
+/// - Symbol: `daPropBlock_c::executeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80727720_FUN_80727720.c`
 ///
@@ -965,7 +969,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
     if kind == 0 {
         crate::game::layouts::DActor::at(this as usize).cc().set_unk_2d(0);
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || fn_80727190(this, carrier as u32));
+        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(this, carrier as u32));
     }
 
     let flags = crate::game::layouts::DActor::at(this as usize).unk_12c();
@@ -997,7 +1001,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
 
     abi_call2!(0x8006_EF40, this + DActor::OFFSET_BC, 0);
     if crate::game::layouts::DaPropBlock::at(this as usize).unk_880() != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8072_66B0u32), || fn_807266b0(this));
+        crate::platform::in_frame(crate::platform::rel(0x8072_66B0u32), || place_carried_block_807266b0(this));
         abi_call1!(0x8007_FDA0, this + 0x734);
     }
 
@@ -1020,7 +1024,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
         } else {
             crate::game::layouts::DaPropBlock::at(this as usize).set_unk_888(1);
         }
-        crate::platform::in_frame(crate::platform::rel(0x8072_7220u32), || fn_80727220(this));
+        crate::platform::in_frame(crate::platform::rel(0x8072_7220u32), || emit_prop_event_80727220(this));
     }
 }
 
@@ -1028,6 +1032,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807278F0` at `0x807278f0` (252 bytes)
+/// - Symbol: `daPropBlock_c::initializeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807278f0_FUN_807278f0.c`
 ///
@@ -1042,7 +1047,7 @@ pub unsafe fn execute_state_carry_80727720(this: usize) {
 /// # Side effects
 /// Adds the carrier's `+0xE8` (scaled by `0.75`) to the direction-dependent
 /// `2.5`/`-2.5` launch speed, sets `-1.5` vertical speed, runs
-/// [`fn_807272c0`], seeds the `0x12`-frame launch state, resets the engine
+/// [`follow_carrier_position_807272c0`], seeds the `0x12`-frame launch state, resets the engine
 /// block, clears the carrier mask bit for the slot and restores the stored
 /// height into `+0xB4`.
 ///
@@ -1062,7 +1067,7 @@ pub unsafe fn initialize_state_throw_807278f0(this: usize) {
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(0.0);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(launch);
 
-    crate::platform::in_frame(crate::platform::rel(0x8072_72C0u32), || fn_807272c0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_72C0u32), || follow_carrier_position_807272c0(this));
 
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_864(0x12);
     crate::game::layouts::DaPropBlock::at(this as usize).set_unk_868(0);
@@ -1088,6 +1093,7 @@ pub unsafe fn initialize_state_throw_807278f0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80727A30` at `0x80727a30` (412 bytes)
+/// - Symbol: `daPropBlock_c::executeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80727a30_FUN_80727a30.c`
 ///
@@ -1125,13 +1131,13 @@ pub unsafe fn execute_state_throw_80727a30(this: usize) {
         crate::game::layouts::DaPropBlock::at(this as usize).set_unk_864((next) as u32);
     }
     if (crate::game::layouts::DaPropBlock::at(this as usize).unk_864() as i32) == 0 && crate::game::layouts::DaPropBlock::at(this as usize).unk_87c() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || fn_80727190(this, 0));
+        crate::platform::in_frame(crate::platform::rel(0x8072_7190u32), || build_prop_block_80727190(this, 0));
         crate::game::layouts::DaPropBlock::at(this as usize).set_unk_804(0x1800);
     }
 
     abi_call1!(0x8006_CDE0, this);
     abi_call1!(0x8009_55F0, this);
-    crate::platform::in_frame(crate::platform::rel(0x8072_7030u32), || fn_80727030(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_7030u32), || step_prop_yaw_80727030(this));
 
     if abi_call1!(0x8007_2BC0, this + DActor::OFFSET_BC) != 0 {
         let half = platform::read_f32(crate::platform::rel(0x807C_D29C));
@@ -1203,8 +1209,8 @@ pub unsafe fn execute_state_throw_80727a30(this: usize) {
 /// # Confidence
 /// medium - all 62 words decode and the ladder is literal; only the
 /// decompose/recompose split of `0x80241710`/`0x80241AA0` is inherited from the
-/// merged sibling [`fn_80722180`], and the component adjusted here is `+4`.
-pub unsafe fn fn_807268c0(this: usize, node_index: u32, transform: usize, model: usize) {
+/// merged sibling [`add_yaw_offset_to_joint_80722180`], and the component adjusted here is `+4`.
+pub unsafe fn apply_plp_node_pose_807268c0(this: usize, node_index: u32, transform: usize, model: usize) {
     // unknown: 0x8023B300(model, node_index) resolves a named model node.
     let node = abi_call2!(0x8023_B300, model, node_index) as usize;
     let name_offset = DaPropBlockNode::at(node).unk_8();
@@ -1282,7 +1288,7 @@ pub unsafe fn fn_80727180(actor: usize) -> u32 {
 /// Registers the four `daPropBlock_c` state descriptors.
 ///
 /// Each descriptor uses vtable `0x8080B310`, nine parameter words from a
-/// 0x24-byte block, callback [`fn_807280e0`], and a node at `descriptor-0x10`.
+/// 0x24-byte block, callback [`delete_prop_state_807280e0`], and a node at `descriptor-0x10`.
 /// Four shared words at `0x8080AEFC..0x8080AF08` are copied after the states.
 ///
 /// # Original
@@ -1304,7 +1310,7 @@ pub unsafe fn fn_80727180(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all four state strings and every descriptor field are explicit.
-pub unsafe fn fn_80727d60() {
+pub unsafe fn register_prop_states_80727d60() {
     // observed: 0x802DCD70/0x802DCDBC are compiler save/restore fragments.
     register_state_desc(
         crate::platform::rel(0x8083_0598),
@@ -1368,7 +1374,7 @@ pub unsafe fn fn_80727d60() {
 ///
 /// # Confidence
 /// high - standard registered destructor shape.
-pub unsafe fn fn_807280e0(state: usize, free: i32) -> usize {
+pub unsafe fn delete_prop_state_807280e0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1382,6 +1388,7 @@ pub unsafe fn fn_807280e0(state: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_807262c0` at `0x807262C0` (48 bytes)
+/// - Symbol: `daPropBlock_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807262c0_FUN_807262c0.c`
 ///

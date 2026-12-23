@@ -424,7 +424,7 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
     let act = DActor::at(actor);
     let line = DaEnLineBirikyu::at(actor);
     let sup = DaEnBirikyu::at(actor);
-    let linked = fn_80abc9a0(actor) as usize;
+    let linked = get_player_link_80abc9a0(actor) as usize;
     let linked_obj = AmpLineLinked::at(linked as usize);
     if linked == 0 {
         call1(F_BASE_DELETE_REQUEST, actor as u32);
@@ -505,7 +505,7 @@ pub unsafe fn da_en_line_birikyu_execute(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the single load is literal.
-pub unsafe fn fn_80abc9a0(actor: usize) -> u32 {
+pub unsafe fn get_player_link_80abc9a0(actor: usize) -> u32 {
     let line = DaEnLineBirikyu::at(actor);
     line.player_link()
 }

@@ -1,0 +1,26 @@
+{
+  "name": "nw4rG3dResAnmTexPatAnmData",
+  "base": null,
+  "size": 12,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 2,
+      "type": "u16",
+      "name": "key_count"
+    },
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "f32",
+      "name": "rate"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "f32",
+      "name": "start_time"
+    }
+  ]
+}

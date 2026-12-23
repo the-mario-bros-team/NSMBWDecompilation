@@ -20,6 +20,7 @@ use crate::game::layouts::{DKinokoliftDr};
 ///
 /// # Original
 /// - Ghidra: `FUN_800bca40` at `0x800BCA40` (24 bytes)
+/// - Symbol: `dKinokoliftDr_c::calc( float, unsigned short )`
 /// - Evidence: `work/ghidra/main-gb/export/800bca40_FUN_800bca40.c`
 /// - observed: `fVar1 = *(float *)(unaff_r2 + -0x693c);`,
 ///   `*(undefined2 *)(param_2 + 0xe00) = param_3;`,

@@ -77,7 +77,7 @@ pub unsafe fn sequence_bg_construct(screen: usize) -> usize {
 /// # Confidence
 /// high - the archive, layout, animation and pane strings are explicit. The
 /// names of the NW4R helpers are left as addresses.
-pub unsafe fn fn_80640180(screen: usize) -> bool {
+pub unsafe fn load_sequence_bg_layout_80640180(screen: usize) -> bool {
     let sequence_bg = DSequenceBG::at(screen);
     let loaded = abi_call3!(0x800C_8CB0, screen + DSequenceBG::OFFSET_LAYOUT, crate::platform::rel(0x807E_18D0u32), 0);
     if loaded != 0 {
@@ -140,7 +140,7 @@ pub unsafe fn fn_80640180(screen: usize) -> bool {
 /// medium - the loop, string tables and call sequence are explicit; the exact
 /// roles of `0x800046B4`, `0x802E1A68`, `0x802B3300`, `0x802B4C60` and virtual
 /// slot `+0x68` are inferred from shape.
-pub unsafe fn fn_80640240(screen: usize) {
+pub unsafe fn apply_sequence_bg_masks_80640240(screen: usize) {
     // observed: 0x802DCD6C/0x802DCDB8 are the outlined register save/restore
     // pair; Ghidra's `iVar1` is the incoming `screen` in r3.
     let mut name = crate::platform::GuestLocal::new( [0u8; 136]);

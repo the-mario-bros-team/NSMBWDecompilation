@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806d5290Flag, ActUnk806d5290Id, ActUnk806d5290Node, ActUnk806d5290Record, ActUnk806d5290Slot, ActUnk806d5290Weight};
+use crate::game::layouts::{ActUnk806d5680};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -17,6 +19,7 @@ use crate::game::layouts::{DaLiftRideOffItem};
 ///
 /// # Original
 /// - Ghidra: `FUN_806d6e90` at `0x806D6E90` (88 bytes)
+/// - Symbol: `daLiftRideOff_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d6e90_FUN_806d6e90.c`
 ///
@@ -28,7 +31,7 @@ use crate::game::layouts::{DaLiftRideOffItem};
 ///
 /// # Side effects
 /// Runs the frame prolog `0x8006CD40`, then switches to `0x8082D7D0` when
-/// [`fn_806d6890`] reports a rider.
+/// [`check_ride_off_record_children_806d6890`] reports a rider.
 ///
 /// # Safety
 /// `actor` must be live.
@@ -37,7 +40,7 @@ use crate::game::layouts::{DaLiftRideOffItem};
 /// high - the prolog, the gate and the state object are literal.
 pub unsafe fn execute_state_wait_806d6e90(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
-    if fn_806d6890(actor) != 0 {
+    if check_ride_off_record_children_806d6890(actor) != 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_D7D0));
     }
 }
@@ -46,6 +49,7 @@ pub unsafe fn execute_state_wait_806d6e90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d6f20` at `0x806D6F20` (128 bytes)
+/// - Symbol: `daLiftRideOff_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d6f20_FUN_806d6f20.c`
 ///
@@ -58,7 +62,7 @@ pub unsafe fn execute_state_wait_806d6e90(actor: usize) {
 ///
 /// # Side effects
 /// Runs the frame prolog `0x8006CD40`, recomputes the count with
-/// [`fn_806d6b70`], redraws through `0x806D6680`, switches to `0x8082D810` when
+/// [`sum_ride_off_rider_load_806d6b70`], redraws through `0x806D6680`, switches to `0x8082D810` when
 /// the count increased, and caches the new count byte.
 ///
 /// # Safety
@@ -70,7 +74,7 @@ pub unsafe fn execute_state_wait_806d6e90(actor: usize) {
 /// read.
 pub unsafe fn execute_state_move_806d6f20(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
-    let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
+    let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || sum_ride_off_rider_load_806d6b70(actor));
     let previous = DaLiftRideOff::at(actor).previous_count();
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
     if (previous as u32) < count {
@@ -83,6 +87,7 @@ pub unsafe fn execute_state_move_806d6f20(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d6fd0` at `0x806D6FD0` (128 bytes)
+/// - Symbol: `daLiftRideOff_c::executeState_Stop()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d6fd0_FUN_806d6fd0.c`
 ///
@@ -95,7 +100,7 @@ pub unsafe fn execute_state_move_806d6f20(actor: usize) {
 ///
 /// # Side effects
 /// Runs the frame prolog `0x8006CD40`, recomputes the count with
-/// [`fn_806d6b70`], redraws through `0x806D6680`, switches to `0x8082D7D0` when
+/// [`sum_ride_off_rider_load_806d6b70`], redraws through `0x806D6680`, switches to `0x8082D7D0` when
 /// `count <= previous`, and caches the new count byte.
 ///
 /// # Safety
@@ -106,7 +111,7 @@ pub unsafe fn execute_state_move_806d6f20(actor: usize) {
 /// comparison and the target state; both are literal.
 pub unsafe fn execute_state_stop(actor: usize) {
     platform::call1(0x8006_CD40, actor as u32);
-    let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || fn_806d6b70(actor));
+    let count = crate::platform::in_frame(crate::platform::rel(0x806D_6B70u32), || sum_ride_off_rider_load_806d6b70(actor));
     let previous = DaLiftRideOff::at(actor).previous_count();
     abi_call2!(crate::platform::rel(0x806D_6680), actor, count);
     if count <= previous as u32 {
@@ -143,7 +148,7 @@ pub unsafe fn execute_state_stop(actor: usize) {
 ///
 /// # Confidence
 /// high - all strings, offsets and five binding calls are explicit.
-pub unsafe fn fn_806d5680(actor: usize) {
+pub unsafe fn load_ride_off_resources_806d5680(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D4,
@@ -236,6 +241,7 @@ pub unsafe fn fn_806d5680(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d5290` at `0x806D5290` (276 bytes)
+/// - Symbol: `daLiftRideOff_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d5290_FUN_806d5290.c`
 ///
@@ -322,7 +328,7 @@ pub unsafe fn class_init_806d5290() -> usize {
 /// # Confidence
 /// high - two literal byte stores.
 pub unsafe fn fn_806d53f0(record: usize) {
-    platform::write_u8(record, 0xFF);
+    ActUnk806d5290Record::at(record).set_unk_0(0xFF);
     DaLiftRideOffRecord::at(record).set_unk_1(0xFF);
 }
 
@@ -349,7 +355,7 @@ pub unsafe fn fn_806d53f0(record: usize) {
 /// # Confidence
 /// high - three literal byte stores.
 pub unsafe fn fn_806d5400(record: usize, index: u8) {
-    platform::write_u8(record, index);
+    ActUnk806d5290Record::at(record).set_unk_0(index);
     DaLiftRideOffRecord::at(record).set_unk_1(index);
     DaLiftRideOffRecord::at(record).set_unk_2(0);
 }
@@ -376,8 +382,8 @@ pub unsafe fn fn_806d5400(record: usize, index: u8) {
 ///
 /// # Confidence
 /// high - the comparison and the arithmetic shift are literal.
-pub unsafe fn fn_806d5420(record: usize) -> u32 {
-    if platform::read_u8(record) < 8 {
+pub unsafe fn check_ride_off_digit_806d5420(record: usize) -> u32 {
+    if ActUnk806d5290Record::at(record).unk_0() < 8 {
         return 1;
     }
     // observed 0x806D543C: `rlwinm r3,r0,1,31,31` returns 1 when record[1] < 8
@@ -410,11 +416,11 @@ pub unsafe fn fn_806d5420(record: usize) -> u32 {
 /// # Confidence
 /// medium - all offsets, the `0x58` stride and the index arithmetic are
 /// literal; `0x800D81D0` is an unprototyped panel setter and the first
-/// [`fn_806d5420`] call omits its argument in the export.
-pub unsafe fn fn_806d5450(record: usize, panels: usize) {
-    if fn_806d5420(record) != 0 {
+/// [`check_ride_off_digit_806d5420`] call omits its argument in the export.
+pub unsafe fn advance_ride_off_digit_806d5450(record: usize, panels: usize) {
+    if check_ride_off_digit_806d5420(record) != 0 {
         if DaLiftRideOffRecord::at(record).unk_2() == 0 {
-            let current = platform::read_u8(record) as usize;
+            let current = ActUnk806d5290Record::at(record).unk_0() as usize;
             let previous = DaLiftRideOffRecord::at(record).unk_1() as usize;
             let step = platform::read_f32(crate::platform::rel(0x807C_B684));
             if current == previous {
@@ -427,8 +433,8 @@ pub unsafe fn fn_806d5450(record: usize, panels: usize) {
                     call_f32_u32(0x800D_81D0, step, (panels + previous * 0x58) as u32);
                 }
             }
-            if platform::read_u8(record) < 8 {
-                platform::write_u8(record, platform::read_u8(record) + 1);
+            if ActUnk806d5290Record::at(record).unk_0() < 8 {
+                ActUnk806d5290Record::at(record).set_unk_0(ActUnk806d5290Record::at(record).unk_0() + 1);
             }
             if DaLiftRideOffRecord::at(record).unk_1() < 8 {
                 DaLiftRideOffRecord::at(record).set_unk_1(DaLiftRideOffRecord::at(record).unk_1() - 1);
@@ -461,7 +467,7 @@ pub unsafe fn fn_806d5450(record: usize, panels: usize) {
 /// # Confidence
 /// high - the two literal stores are explicit.
 pub unsafe fn fn_806d5540(slot: usize) {
-    platform::write_u32(slot, 0);
+    ActUnk806d5290Slot::at(slot).set_unk_0(0);
     DaLiftRideOffSlot::at(slot).set_unk_4(0);
 }
 
@@ -486,7 +492,7 @@ pub unsafe fn fn_806d5540(slot: usize) {
 ///
 /// # Confidence
 /// high - the guard and the single decrement are literal.
-pub unsafe fn fn_806d5550(slot: usize) {
+pub unsafe fn age_ride_off_slot_806d5550(slot: usize) {
     if DaLiftRideOffSlot::at(slot).unk_4() != 0 {
         DaLiftRideOffSlot::at(slot).set_unk_4(DaLiftRideOffSlot::at(slot).unk_4() - 1);
     }
@@ -514,8 +520,8 @@ pub unsafe fn fn_806d5550(slot: usize) {
 ///
 /// # Confidence
 /// high - the two stores are literal.
-pub unsafe fn fn_806d5570(slot: usize, id: u32) {
-    platform::write_u32(slot, id);
+pub unsafe fn claim_ride_off_slot_806d5570(slot: usize, id: u32) {
+    ActUnk806d5290Slot::at(slot).set_unk_0(id);
     DaLiftRideOffSlot::at(slot).set_unk_4(0x1E);
 }
 
@@ -570,7 +576,7 @@ pub unsafe fn fn_806d5580(slot: usize) -> u32 {
 /// # Confidence
 /// high - every call and offset matches the `kazan_rock` transform writer in
 /// this file; the float arguments are single precision.
-pub unsafe fn fn_806d58b0(actor: usize) {
+pub unsafe fn update_ride_off_transform_806d58b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -638,7 +644,7 @@ pub unsafe fn fn_806d58b0(actor: usize) {
 /// medium - the call order, offsets and table base are literal; the role of
 /// the two float parameters and of the name table is inferred from the
 /// `0x8016xxxx` transform pair.
-pub unsafe fn fn_806d5810(first: f32, second: f32, actor: usize, index: usize, blend: u32) {
+pub unsafe fn build_ride_off_panel_animation_806d5810(first: f32, second: f32, actor: usize, index: usize, blend: u32) {
     let mut animation = crate::platform::GuestLocal::new( [0u32; 4]);
     animation[0] = abi_call2!(
         0x8023_A0B0,
@@ -683,7 +689,7 @@ pub unsafe fn fn_806d5810(first: f32, second: f32, actor: usize, index: usize, b
 ///
 /// # Confidence
 /// high - the loop bounds and the helper call are literal.
-pub unsafe fn fn_806d5bb0(actor: usize) {
+pub unsafe fn clear_ride_off_digit_records_806d5bb0(actor: usize) {
     let mut record = actor + 0x784;
     loop {
         fn_806d53f0(record);
@@ -708,7 +714,7 @@ pub unsafe fn fn_806d5bb0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806d5450`] for each digit record, passing the flat panel base
+/// Calls [`advance_ride_off_digit_806d5450`] for each digit record, passing the flat panel base
 /// `+0x4C4`.
 ///
 /// # Safety
@@ -716,10 +722,10 @@ pub unsafe fn fn_806d5bb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds, the stride and the panel base are literal.
-pub unsafe fn fn_806d5c00(actor: usize) {
+pub unsafe fn advance_ride_off_digits_806d5c00(actor: usize) {
     let mut record = actor + 0x784;
     loop {
-        crate::platform::in_frame(crate::platform::rel(0x806D_5450u32), || fn_806d5450(record, actor + 0x4C4));
+        crate::platform::in_frame(crate::platform::rel(0x806D_5450u32), || advance_ride_off_digit_806d5450(record, actor + 0x4C4));
         record += 3;
         if record >= actor + 0x7B4 {
             break;
@@ -751,10 +757,10 @@ pub unsafe fn fn_806d5c00(actor: usize) {
 /// # Confidence
 /// high - the scan, the helper calls and the sound id are literal; the
 /// eight-byte stack buffer is what the export declares.
-pub unsafe fn fn_806d5c60(actor: usize, index: u8) {
+pub unsafe fn arm_ride_off_digit_806d5c60(actor: usize, index: u8) {
     let mut record = actor + 0x784;
     loop {
-        if fn_806d5420(record) == 0 {
+        if check_ride_off_digit_806d5420(record) == 0 {
             fn_806d5400(record, index);
             break;
         }
@@ -791,7 +797,7 @@ pub unsafe fn fn_806d5c60(actor: usize, index: u8) {
 ///
 /// # Confidence
 /// high - the loop bounds and stride are literal.
-pub unsafe fn fn_806d5d00(actor: usize) {
+pub unsafe fn clear_ride_off_slots_806d5d00(actor: usize) {
     let mut slot = actor + 0x7B4;
     loop {
         fn_806d5540(slot);
@@ -816,17 +822,17 @@ pub unsafe fn fn_806d5d00(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806d5550`] for each slot in `+0x7B4..+0xBB4`.
+/// Calls [`age_ride_off_slot_806d5550`] for each slot in `+0x7B4..+0xBB4`.
 ///
 /// # Safety
 /// `actor` must own the slot ring.
 ///
 /// # Confidence
 /// high - the loop bounds and stride are literal.
-pub unsafe fn fn_806d5d50(actor: usize) {
+pub unsafe fn age_ride_off_slots_806d5d50(actor: usize) {
     let mut slot = actor + 0x7B4;
     loop {
-        fn_806d5550(slot);
+        age_ride_off_slot_806d5550(slot);
         slot += 8;
         if slot >= actor + 0xBB4 {
             break;
@@ -856,11 +862,11 @@ pub unsafe fn fn_806d5d50(actor: usize) {
 ///
 /// # Confidence
 /// high - the list walk, the counter store and both returns are literal.
-pub unsafe fn fn_806d5da0(actor: usize, id: u32) -> u32 {
+pub unsafe fn refresh_ride_off_slot_806d5da0(actor: usize, id: u32) -> u32 {
     if id != 0 {
         let mut slot = actor + 0x7B4;
         loop {
-            if fn_806d5580(slot) != 0 && id == platform::read_u32(slot) {
+            if fn_806d5580(slot) != 0 && id == ActUnk806d5290Slot::at(slot as usize).unk_0() {
                 DaLiftRideOffSlot::at(slot as usize).set_unk_4(0x1E);
                 return 1;
             }
@@ -888,19 +894,19 @@ pub unsafe fn fn_806d5da0(actor: usize, id: u32) -> u32 {
 /// 1 when a free slot was claimed, else 0.
 ///
 /// # Side effects
-/// Writes the id and arms the counter through [`fn_806d5570`].
+/// Writes the id and arms the counter through [`claim_ride_off_slot_806d5570`].
 ///
 /// # Safety
 /// `actor` must own the slot ring.
 ///
 /// # Confidence
 /// high - the scan, the helper call and both returns are literal.
-pub unsafe fn fn_806d5e30(actor: usize, id: u32) -> u32 {
+pub unsafe fn claim_ride_off_slot_806d5e30(actor: usize, id: u32) -> u32 {
     if id != 0 {
         let mut slot = actor + 0x7B4;
         loop {
             if fn_806d5580(slot) == 0 {
-                fn_806d5570(slot, id);
+                claim_ride_off_slot_806d5570(slot, id);
                 return 1;
             }
             slot += 8;
@@ -933,7 +939,7 @@ pub unsafe fn fn_806d5e30(actor: usize, id: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the accumulation loop is literal.
-pub unsafe fn fn_806d5eb0(actor: usize) -> i32 {
+pub unsafe fn count_ride_off_live_slots_806d5eb0(actor: usize) -> i32 {
     let mut count = 0;
     let mut slot = actor + 0x7B4;
     loop {
@@ -976,7 +982,7 @@ pub unsafe fn fn_806d5eb0(actor: usize) -> i32 {
 /// # Confidence
 /// high - the prolog/epilog pair and every store match the sibling actor at
 /// `0x806F0140`, which uses the same `0x5C` record layout.
-pub unsafe fn fn_806d5f20(actor: usize) {
+pub unsafe fn init_ride_off_motion_records_806d5f20(actor: usize) {
     let mut record = actor + 0xBB4;
     loop {
         let unit = platform::read_f32(crate::platform::rel(0x807C_B688));
@@ -1021,7 +1027,7 @@ pub unsafe fn fn_806d5f20(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds and the helper address are literal.
-pub unsafe fn fn_806d61c0(actor: usize) {
+pub unsafe fn reset_ride_off_motion_records_806d61c0(actor: usize) {
     let mut record = actor + 0xBB4;
     loop {
         abi_call1!(0x800D_AE80, record);
@@ -1054,7 +1060,7 @@ pub unsafe fn fn_806d61c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the indirect call and the loop bounds are literal.
-pub unsafe fn fn_806d6210(actor: usize) {
+pub unsafe fn destroy_ride_off_motion_records_806d6210(actor: usize) {
     let mut record = actor + 0xBB4;
     loop {
         vmethod0(record, 0xC);
@@ -1086,7 +1092,7 @@ pub unsafe fn fn_806d6210(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds and the helper address are literal.
-pub unsafe fn fn_806d6270(actor: usize) {
+pub unsafe fn release_ride_off_motion_records_806d6270(actor: usize) {
     let mut record = actor + 0xBB4;
     loop {
         abi_call1!(0x800D_AED0, record);
@@ -1119,7 +1125,7 @@ pub unsafe fn fn_806d6270(actor: usize) {
 ///
 /// # Confidence
 /// high - the four comparisons and the two bound constants are literal.
-pub unsafe fn fn_806d64d0(actor: usize) -> bool {
+pub unsafe fn test_ride_off_out_of_bounds_806d64d0(actor: usize) -> bool {
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y();
     if x < platform::read_f32(crate::platform::rel(0x807C_B6FC)) {
@@ -1158,7 +1164,7 @@ pub unsafe fn fn_806d64d0(actor: usize) -> bool {
 /// # Confidence
 /// medium - the flags and both slots are literal; the first indirect call is
 /// printed without arguments and r3 is assumed to still hold `actor`.
-pub unsafe fn fn_806d6610(actor: usize) {
+pub unsafe fn update_ride_off_models_806d6610(actor: usize) {
     if DaLiftRideOff::at(actor).model_redraw_flag() != 0 {
         vmethod0(actor + 0x3F4, 0x1C);
     }
@@ -1189,7 +1195,7 @@ pub unsafe fn fn_806d6610(actor: usize) {
 ///
 /// # Confidence
 /// high - the nested walk and the two offsets are literal.
-pub unsafe fn fn_806d6890(actor: usize) -> u32 {
+pub unsafe fn check_ride_off_record_children_806d6890(actor: usize) -> u32 {
     let mut record = actor + 0xBB4;
     loop {
         let mut node = DaLiftRideOffRecord::at(record as usize).unk_10() as usize;
@@ -1233,7 +1239,7 @@ pub unsafe fn fn_806d6890(actor: usize) -> u32 {
 /// medium - the bounds, the ids and the comparison are literal; only the
 /// rounded-up word count of the unrolled loop is folded back into an element
 /// loop.
-pub unsafe fn fn_806d68e0(needle: usize, array: usize, count: u32) -> u32 {
+pub unsafe fn contains_ride_off_id_806d68e0(needle: usize, array: usize, count: u32) -> u32 {
     if count > 0x7F {
         return 1;
     }
@@ -1264,7 +1270,7 @@ pub unsafe fn fn_806d68e0(needle: usize, array: usize, count: u32) -> u32 {
 /// Always 1.
 ///
 /// # Side effects
-/// Refreshes the holders ([`fn_806d6610`]), runs the score pass
+/// Refreshes the holders ([`update_ride_off_models_806d6610`]), runs the score pass
 /// `0x806D62C0`, updates the `+0x394` model, and while the actor stays inside
 /// the visible bounds refreshes the digit timers, the panel animations, the
 /// motion records and the ridden ring. Outside the bounds it posts the
@@ -1277,22 +1283,22 @@ pub unsafe fn fn_806d68e0(needle: usize, array: usize, count: u32) -> u32 {
 /// medium - the call order and argument is literal, but four callees
 /// (`0x806D62C0`, `0x806D6530`, `0x806D65A0`, `0x806D5FB0`) decompile with
 /// unrecovered GQR state and are invoked by address without a body.
-pub unsafe fn fn_806d6d50(actor: usize) -> u32 {
+pub unsafe fn step_ride_off_panel_806d6d50(actor: usize) -> u32 {
     // Rust helpers run inside their own original frame (`in_frame`), as the
     // `bl`s did, so their guest callees see the same stack.
-    platform::in_frame(crate::platform::rel(0x806D_6610u32), || fn_806d6610(actor));
+    platform::in_frame(crate::platform::rel(0x806D_6610u32), || update_ride_off_models_806d6610(actor));
     abi_call1!(crate::platform::rel(0x806D_62C0), actor);
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
 
-    if !platform::in_frame(crate::platform::rel(0x806D_64D0u32), || fn_806d64d0(actor)) {
+    if !platform::in_frame(crate::platform::rel(0x806D_64D0u32), || test_ride_off_out_of_bounds_806d64d0(actor)) {
         abi_call1!(crate::platform::rel(0x806D_6530), actor);
         abi_call1!(crate::platform::rel(0x806D_65A0), actor);
-        platform::in_frame(crate::platform::rel(0x806D_5C00u32), || fn_806d5c00(actor));
+        platform::in_frame(crate::platform::rel(0x806D_5C00u32), || advance_ride_off_digits_806d5c00(actor));
         abi_call1!(crate::platform::rel(0x806D_5A90), actor);
-        platform::in_frame(crate::platform::rel(0x806D_58B0u32), || fn_806d58b0(actor));
+        platform::in_frame(crate::platform::rel(0x806D_58B0u32), || update_ride_off_transform_806d58b0(actor));
         abi_call1!(crate::platform::rel(0x806D_5FB0), actor);
-        platform::in_frame(crate::platform::rel(0x806D_6210u32), || fn_806d6210(actor));
-        platform::in_frame(crate::platform::rel(0x806D_5D50u32), || fn_806d5d50(actor));
+        platform::in_frame(crate::platform::rel(0x806D_6210u32), || destroy_ride_off_motion_records_806d6210(actor));
+        platform::in_frame(crate::platform::rel(0x806D_5D50u32), || age_ride_off_slots_806d5d50(actor));
     } else {
         abi_call2!(0x8006_4D10, actor, 1);
     }
@@ -1339,7 +1345,7 @@ pub unsafe fn fn_806d6e00(actor: usize) -> u32 {
 ///   to `+0xEF0`, each with a rider chain at `+0x10`.
 ///
 /// # Returns
-/// The clamped load accumulator plus [`fn_806d5eb0`]'s live-slot count.
+/// The clamped load accumulator plus [`count_ride_off_live_slots_806d5eb0`]'s live-slot count.
 ///
 /// # Side effects
 /// Walks every rider chain with `0x806D6950`, which accumulates into the
@@ -1352,7 +1358,7 @@ pub unsafe fn fn_806d6e00(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the loop bounds, stride and accumulator are literal; the weight/id
 /// split inside `0x806D6950` is inferred from its `param_3`/`param_4` use.
-pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
+pub unsafe fn sum_ride_off_rider_load_806d6b70(actor: usize) -> u32 {
     let mut weight = crate::platform::GuestLocal::new( [0u32; 2]);
     let mut ids = crate::platform::GuestLocal::new( [0u8; 512]);
     let end = actor + DaLiftRideOff::OFFSET_UNK_EF0;
@@ -1380,7 +1386,7 @@ pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
         }
     }
 
-    weight[0] + crate::platform::in_frame(crate::platform::rel(0x806D_5EB0u32), || fn_806d5eb0(actor)) as u32
+    weight[0] + crate::platform::in_frame(crate::platform::rel(0x806D_5EB0u32), || count_ride_off_live_slots_806d5eb0(actor)) as u32
 }
 
 /// Full destructor of the `0xF10`-byte number-panel lift actor.
@@ -1409,7 +1415,7 @@ pub unsafe fn fn_806d6b70(actor: usize) -> u32 {
 /// high - every release call, offset and element count is literal. The C's three
 /// `param_1 + offset != 0` tests are redundant with the outer null guard and are
 /// folded into it.
-pub unsafe fn fn_806d7050(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_off_806d7050(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + 0xBB4, crate::platform::rel(0x8069_48F0u32), 0x5C, 9);
         abi_call2!(0x8016_5E70, actor + DaLiftRideOff::OFFSET_WARNING_CLIP, 0xFFFF_FFFF);
@@ -1448,7 +1454,7 @@ pub unsafe fn fn_806d7050(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806d73f0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_off_copy_806d73f0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -1486,7 +1492,7 @@ pub unsafe fn fn_806d73f0(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - all stores are literal; the six constants are float globals loaded
 /// through the paired-single prologue, so they are written as `f32` reads.
-pub unsafe fn fn_806d5970(actor: usize) {
+pub unsafe fn init_ride_off_first_panel_806d5970(actor: usize) {
     let mut record = actor + 0x4C4;
     while record < actor + 0x784 {
         DaLiftRideOffRecord::at(record as usize).set_unk_3c(platform::read_f32(crate::platform::rel(0x807C_B6C0)));
@@ -1525,7 +1531,7 @@ pub unsafe fn fn_806d5970(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Identical to [`fn_806d5970`] except that each record is finished with
+/// Identical to [`init_ride_off_first_panel_806d5970`] except that each record is finished with
 /// `0x80088E80` instead of `0x80088DD0`.
 ///
 /// # Safety
@@ -1534,7 +1540,7 @@ pub unsafe fn fn_806d5970(actor: usize) {
 /// # Confidence
 /// medium - the two bodies differ only in the finishing call, which the export
 /// prints literally.
-pub unsafe fn fn_806d5a90(actor: usize) {
+pub unsafe fn init_ride_off_second_panel_806d5a90(actor: usize) {
     let mut record = actor + 0x4C4;
     while record < actor + 0x784 {
         DaLiftRideOffRecord::at(record as usize).set_unk_3c(platform::read_f32(crate::platform::rel(0x807C_B6C0)));
@@ -1578,7 +1584,7 @@ pub unsafe fn fn_806d5a90(actor: usize) {
 /// # Confidence
 /// high - straight-line arithmetic with one sin call; the `fctiwz` truncation
 /// is written as an `as i32` cast.
-pub unsafe fn fn_806d65a0(this: usize) {
+pub unsafe fn advance_ride_off_tilt_806d65a0(this: usize) {
     let phase = DaLiftRideOff::at(this).tilt_phase().wrapping_add(0x200);
     DaLiftRideOff::at(this).set_tilt_phase(phase);
 
@@ -1613,7 +1619,7 @@ pub unsafe fn fn_806d65a0(this: usize) {
 ///
 /// # Confidence
 /// high - the same oscillator as [`nice_boat_oscillate_base_height`] on the next slot pair.
-pub unsafe fn fn_806d6530(this: usize) {
+pub unsafe fn oscillate_ride_off_height_806d6530(this: usize) {
     let phase = DaLiftRideOff::at(this).bob_phase().wrapping_sub(0x100);
     DaLiftRideOff::at(this).set_bob_phase(phase);
 
@@ -1621,10 +1627,7 @@ pub unsafe fn fn_806d6530(this: usize) {
         0x8023_7BD0,
         phase as f32 * platform::read_f32(crate::platform::rel(0x807C_B704)),
     );
-    platform::write_f32(
-        this + DBaseActor::OFFSET_POS + 4,
-        DaLiftRideOff::at(this).base_height() + platform::read_f32(crate::platform::rel(0x807C_B6B8)) * sine,
-    );
+    ActUnk806d5680::at(this).set_unk_b0(DaLiftRideOff::at(this).base_height() + platform::read_f32(crate::platform::rel(0x807C_B6B8)) * sine);
 }
 
 /// Runs `0x806D6270` and reports success.
@@ -1681,7 +1684,7 @@ pub unsafe fn fn_806d6e30(this: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the `0x8082_D840` table on first use, restarts the digit animation
-/// through [`fn_806d5810`], posts sounds `0x2B6..0x2BA` or `0x2BB`, updates
+/// through [`build_ride_off_panel_animation_806d5810`], posts sounds `0x2B6..0x2BA` or `0x2BB`, updates
 /// `+0x46C`, and binds/unbinds the `warning` clip via `0x8016_5FD0`.
 ///
 /// # Safety
@@ -1692,7 +1695,7 @@ pub unsafe fn fn_806d6e30(this: usize) -> u32 {
 /// high - every branch, offset, table entry and id is literal; only the
 /// `0x8016_5FD0` clip binder and the two `0x8016xxxx` animation calls are
 /// unnamed.
-pub unsafe fn fn_806d6680(this: usize, index: u32) {
+pub unsafe fn redraw_ride_off_count_806d6680(this: usize, index: u32) {
     // observed: 0x802D_CD74 / 0x802D_CDC0 are the compiler save/restore
     // fragments, not calls; the incoming r3/r4 are used unchanged.
     if platform::read_u8(crate::platform::rel(0x8082_D854)) == 0 {
@@ -1707,7 +1710,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
     let previous = DaLiftRideOff::at(this).cached_count() as u32;
     if index != previous {
         if index < 5 {
-            crate::platform::in_frame(crate::platform::rel(0x806D_5810u32), || fn_806d5810(
+            crate::platform::in_frame(crate::platform::rel(0x806D_5810u32), || build_ride_off_panel_animation_806d5810(
                 platform::read_f32(crate::platform::rel(0x807C_B6B4)),
                 platform::read_f32(crate::platform::rel(0x807C_B6B0)),
                 this,
@@ -1715,7 +1718,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
                 1,
             ));
         } else {
-            crate::platform::in_frame(crate::platform::rel(0x806D_5810u32), || fn_806d5810(
+            crate::platform::in_frame(crate::platform::rel(0x806D_5810u32), || build_ride_off_panel_animation_806d5810(
                 platform::read_f32(crate::platform::rel(0x807C_B6B4)),
                 platform::read_f32(crate::platform::rel(0x807C_B6B0)),
                 this,
@@ -1746,7 +1749,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
             0x2BB,
-            platform::read_u32(this),
+            ActUnk806d5680::at(this).unk_0(),
             position.as_mut_ptr() as u32,
             0
         );
@@ -1809,7 +1812,7 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
 ///
 /// # Side effects
 /// Writes up to `count + 1` words into `ids`, writes `weight`, arms the ridden
-/// slot ring through [`fn_806d5da0`]/[`fn_806d5e30`], and recurses into chain
+/// slot ring through [`refresh_ride_off_slot_806d5da0`]/[`claim_ride_off_slot_806d5e30`], and recurses into chain
 /// links and `0x8016_2D00`-resolved followers.
 ///
 /// # Safety
@@ -1820,8 +1823,8 @@ pub unsafe fn fn_806d6680(this: usize, index: u32) {
 /// # Confidence
 /// medium - the kinds, offsets, clamp and recursion are literal, but the
 /// `param_3`/`param_4` roles (weight word first, id array second) are inferred
-/// from [`fn_806d6b70`], and `0x8005_7CC0`/`0x8011_F3F0` have no Rust bodies.
-pub unsafe fn fn_806d6950(
+/// from [`sum_ride_off_rider_load_806d6b70`], and `0x8005_7CC0`/`0x8011_F3F0` have no Rust bodies.
+pub unsafe fn collect_ride_off_riders_806d6950(
     root: usize,
     node: usize,
     weight: *mut u32,
@@ -1836,25 +1839,25 @@ pub unsafe fn fn_806d6950(
     let mut chain = 0usize;
     let kind = DaLiftRideOffNode::at(node).unk_8();
     if kind == 0x19B {
-        let id = platform::read_u32(node);
-        if fn_806d68e0(id as usize, ids as usize, count) == 0 {
+        let id = ActUnk806d5290Node::at(node).unk_0();
+        if contains_ride_off_id_806d68e0(id as usize, ids as usize, count) == 0 {
             platform::write_u32(ids as usize + count as usize * 4, id);
             chain = node + 0x460;
             count += 1;
             // unknown: 0x8011_F3F0 maps the node to the id used by the ring.
             let handle = abi_call1!(0x8011_F3F0, node);
-            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || fn_806d5da0(root, handle)) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || fn_806d5e30(root, handle));
+            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || refresh_ride_off_slot_806d5da0(root, handle)) == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || claim_ride_off_slot_806d5e30(root, handle));
             }
         }
     } else if kind == 0x1A1 {
-        let id = platform::read_u32(node);
-        if fn_806d68e0(id as usize, ids as usize, count) == 0 {
+        let id = ActUnk806d5290Node::at(node).unk_0();
+        if contains_ride_off_id_806d68e0(id as usize, ids as usize, count) == 0 {
             platform::write_u32(ids as usize + count as usize * 4, id);
             chain = node + 0x4CC;
             count += 1;
-            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || fn_806d5da0(root, id)) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || fn_806d5e30(root, id));
+            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || refresh_ride_off_slot_806d5da0(root, id)) == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || claim_ride_off_slot_806d5e30(root, id));
             }
         }
     }
@@ -1866,33 +1869,33 @@ pub unsafe fn fn_806d6950(
             // whose first byte is the rider count (accepted below 4).
             let table = actor_method0(node, 0x6C) as usize;
             if platform::read_u8(table) < 4 {
-                let id = platform::read_u32(node);
-                if fn_806d68e0(id as usize, ids as usize, count) == 0 {
+                let id = ActUnk806d5290Node::at(node).unk_0();
+                if contains_ride_off_id_806d68e0(id as usize, ids as usize, count) == 0 {
                     platform::write_u32(ids as usize + count as usize * 4, id);
                     // unknown: 0x8005_7CC0 returns this rider's per-frame load.
                     let amount = abi_call1!(0x8005_7CC0, node);
-                    let total = platform::read_u32(weight as usize).wrapping_add(amount);
-                    platform::write_u32(weight as usize, total);
+                    let total = ActUnk806d5290Weight::at(weight as usize).unk_0().wrapping_add(amount);
+                    ActUnk806d5290Weight::at(weight as usize).set_unk_0(total);
                     if total > 0x80 {
-                        platform::write_u32(weight as usize, 0x80);
+                        ActUnk806d5290Weight::at(weight as usize).set_unk_0(0x80);
                     }
                     let child = abi_call1!(
                         0x8016_2D00,
                         DaLiftRideOffNode::at(node).unk_2a78()
                     ) as usize;
-                    count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(root, child, weight, ids, count + 1));
+                    count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || collect_ride_off_riders_806d6950(root, child, weight, ids, count + 1));
                 }
             }
         } else if state == 3 {
-            let id = platform::read_u32(node);
-            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || fn_806d5da0(root, id)) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || fn_806d5e30(root, id));
+            let id = ActUnk806d5290Node::at(node).unk_0();
+            if crate::platform::in_frame(crate::platform::rel(0x806D_5DA0u32), || refresh_ride_off_slot_806d5da0(root, id)) == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x806D_5E30u32), || claim_ride_off_slot_806d5e30(root, id));
             }
         }
     } else {
         let mut item = DaLiftRideOffChain::at(chain as usize).unk_c() as usize;
         while item != 0 {
-            count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || fn_806d6950(
+            count = crate::platform::in_frame(crate::platform::rel(0x806D_6950u32), || collect_ride_off_riders_806d6950(
                 root,
                 DaLiftRideOffItem::at(item).unk_4() as usize,
                 weight,
@@ -1941,10 +1944,10 @@ pub unsafe fn fn_806d6950(
 /// high - the node list `0x807CB6A0` reads `01 02 04 05 07 08 0A 0B` (the
 /// literal `1` preamble plus bytes `+1..+7`), the offsets are `12.0`
 /// (`0x807C_B6EC`) and `28.0` (`0x807C_B6F0`), and the record bounds, stride
-/// and 52-byte transform block match the sibling constructor [`fn_806d5f20`].
+/// and 52-byte transform block match the sibling constructor [`init_ride_off_motion_records_806d5f20`].
 /// The stacked `z` additions are computed but never consumed; they are omitted
 /// here.
-pub unsafe fn fn_806d5fb0(actor: usize) {
+pub unsafe fn rebuild_ride_off_trail_806d5fb0(actor: usize) {
 
     let mut transform = crate::platform::GuestLocal::new( [0u8; 52]);
     let mut sample = crate::platform::GuestLocal::new( [0f32; 3]);
@@ -1998,7 +2001,7 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
 /// class byte is `1` or `2` and whose virtual `+0x6C` id byte is below `4` is
 /// bucketed by its `+0xAC` distance into eight `48.0`-wide bands starting at
 /// `-192.0`. When `other` is class `1` and its id slot is still empty, the
-/// band is passed to [`fn_806d5c60`], which arms the first free digit
+/// band is passed to [`arm_ride_off_digit_806d5c60`], which arms the first free digit
 /// record, and the slot is set
 /// to `4`. The eight band counters end up at `+0x3A` of the eight `0x58`-byte
 /// panel records from `+0x4C4`.
@@ -2016,7 +2019,7 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
 ///
 /// # Side effects
 /// Decrements the four `+0xF06..+0xF0A` bytes, walks every motion list, may
-/// call [`fn_806d5c60`] and `0x80056CF0`, and rewrites the eight counter bytes.
+/// call [`arm_ride_off_digit_806d5c60`] and `0x80056CF0`, and rewrites the eight counter bytes.
 /// Ends with the restore helper `0x802DCDAC`.
 ///
 /// # Safety
@@ -2029,12 +2032,12 @@ pub unsafe fn fn_806d5fb0(actor: usize) {
 /// constants are literal; the `mfcr`/`rlwinm r0,r0,1,31,31` pair was checked to
 /// extract the `fcmpo` LT bit (the following `beq` tests the `.`-form result),
 /// so the band test is `dx < threshold`.
-pub unsafe fn fn_806d62c0(this: usize) {
+pub unsafe fn tally_ride_off_nearby_riders_806d62c0(this: usize) {
     let mut slot = this + 0xF06;
     while slot < this + DaLiftRideOff::OFFSET_PREVIOUS_COUNT {
-        let value = platform::read_u8(slot);
+        let value = platform::read_u8(slot + ActUnk806d5290Slot::OFFSET_UNK_0);
         if value != 0 {
-            platform::write_u8(slot, value - 1);
+            platform::write_u8(slot + ActUnk806d5290Slot::OFFSET_UNK_0, value - 1);
         }
         slot += 1;
     }
@@ -2052,7 +2055,7 @@ pub unsafe fn fn_806d62c0(this: usize) {
             let mut target = 0usize;
             if class == 1 || class == 2 {
                 let id = actor_method0(actor, 0x6C) as usize;
-                if platform::read_u8(id) < 4 {
+                if ActUnk806d5290Id::at(id).unk_0() < 4 {
                     target = actor;
                 }
             }
@@ -2078,14 +2081,14 @@ pub unsafe fn fn_806d62c0(this: usize) {
                     let id = actor_method0(target, 0x6C) as usize;
                     // observed: `extsb` then an unsigned compare, so only the
                     // bytes `0..4` reach the body.
-                    let index = platform::read_u8(id);
+                    let index = ActUnk806d5290Id::at(id).unk_0();
                     if index < 4 {
                         let flag = this + index as usize + 0xF06;
-                        if platform::read_u8(flag) == 0
+                        if ActUnk806d5290Flag::at(flag).unk_0() == 0
                             && abi_call2!(0x8005_6CF0, target, 0x1C) != 0
                         {
-                            crate::platform::in_frame(crate::platform::rel(0x806D_5C60u32), || fn_806d5c60(this, band as u8));
-                            platform::write_u8(flag, 4);
+                            crate::platform::in_frame(crate::platform::rel(0x806D_5C60u32), || arm_ride_off_digit_806d5c60(this, band as u8));
+                            ActUnk806d5290Flag::at(flag).set_unk_0(4);
                         }
                     }
                 }

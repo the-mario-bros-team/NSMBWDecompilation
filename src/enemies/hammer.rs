@@ -3,7 +3,7 @@
 //! States: a wait state that shrinks the scale on a countdown and probes a target handle, and a move state that spins the yaw and pitch and spawns a slide effect.
 //! The move state is entered through da_hammer_initialize_state_move, which sets the speed, speed target and gravity.
 //! fn_8068f810 builds the model transform each frame; fn_8068f960 is the ground ceiling test used by fn_8068fda0.
-//! Start with the three state functions; fn_80690030, fn_80690150 and fn_80690180 belong to other classes.
+//! Start with the three state functions; da_hammer_create, da_hammer_draw and da_hammer_pre_draw belong to other classes.
 
 #![allow(unused_imports)]
 
@@ -207,8 +207,8 @@ pub unsafe fn da_hammer_execute_state_move(actor: usize) {
 /// `owner` must be live or `0`; `free` must match the allocation state.
 ///
 /// # Confidence
-/// high - byte-for-byte the same shape as [`fn_80743260`].
-pub unsafe fn fn_80690030(owner: usize, free: i32) -> usize {
+/// high - byte-for-byte the same shape as [`destroy_owner_80743260`].
+pub unsafe fn da_hammer_create(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
         if free > 0 {
@@ -293,7 +293,7 @@ pub unsafe fn fn_8068fda0(actor: usize) {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80690150(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_hammer_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -345,7 +345,7 @@ pub unsafe fn fn_80690150(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_80690180(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_hammer_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 

@@ -487,6 +487,77 @@ use crate::game::layouts::{HbmChildPane};
 use crate::game::layouts::{HbmCursorPane};
 use crate::game::layouts::{LytHermiteKey};
 use crate::game::layouts::{MyPrintContext};
+use crate::game::layouts::{HbmButtonEvent};
+use crate::game::layouts::{UtColor};
+use crate::game::layouts::{DialogVertexBuffer};
+use crate::game::layouts::{HbmKpadSource};
+use crate::game::layouts::{HbmAnimLinkNode};
+use crate::game::layouts::{HbmAnimRecord};
+use crate::game::layouts::{HbmDialogNode};
+use crate::game::layouts::{UtVec3};
+use crate::game::layouts::{WipeFaderHolder};
+use crate::game::layouts::{LytAnimBind};
+use crate::game::layouts::{UtVec2};
+use crate::game::layouts::{LytAnimOwner};
+use crate::game::layouts::{LytAnimTarget};
+use crate::game::layouts::{HbmTextRunPage};
+use crate::game::layouts::{HbmInterface};
+use crate::game::layouts::{HbmAnimSlot};
+use crate::game::layouts::{HbmAnimDocument};
+use crate::game::layouts::{HbmDialogDocument};
+use crate::game::layouts::{HbmGroupNode};
+use crate::game::layouts::{HbmChunkNode};
+use crate::game::layouts::{HbmMenuPane};
+use crate::game::layouts::{HbmMenuDialog};
+use crate::game::layouts::{HbmPlayerOwner};
+use crate::game::layouts::{HbmWidgetLayout};
+use crate::game::layouts::{HbmGuiPrimary};
+use crate::game::layouts::{UirMenuOwner};
+use crate::game::layouts::{UirMenuEvent};
+use crate::game::layouts::{UirMenuCursor};
+use crate::game::layouts::{UirMenuOwner2};
+use crate::game::layouts::{UirMenuCursor2};
+use crate::game::layouts::{UirMenuPane};
+use crate::game::layouts::{UirMenuPane2};
+use crate::game::layouts::{UirMenuThis};
+use crate::game::layouts::{UirMenuOwner3};
+use crate::game::layouts::{UirMenuManager};
+use crate::game::layouts::{UirMenuBack};
+use crate::game::layouts::{UirMenuForward};
+use crate::game::layouts::{UirMenuTail};
+use crate::game::layouts::{UirMenuEntry2};
+use crate::game::layouts::{UirMenuEntry3};
+use crate::game::layouts::{UirMenuRecord4};
+use crate::game::layouts::{UirMenuMenu};
+use crate::game::layouts::{UirMenuParam1};
+use crate::game::layouts::{UirMenuObject};
+use crate::game::layouts::{UirMenuChildObject};
+use crate::game::layouts::{UirMenuChild};
+use crate::game::layouts::{UirMenuRecord6};
+use crate::game::layouts::{UirMenuDocument};
+use crate::game::layouts::{UirMenuChunk};
+use crate::game::layouts::{UirMenuOwner4};
+use crate::game::layouts::{UirMenuIcon};
+use crate::game::layouts::{UirMenuControlPane};
+use crate::game::layouts::{UirMenuPane6};
+use crate::game::layouts::{UirMenuPane7};
+use crate::game::layouts::{UirMenuChildObject2};
+use crate::game::layouts::{UirMenuBlock3};
+use crate::game::layouts::{UirMenuBlock4};
+use crate::game::layouts::{UirMenuPane8};
+use crate::game::layouts::{UirMenuOwner6};
+use crate::game::layouts::{UirMenuPane9};
+use crate::game::layouts::{UirMenuOwner7};
+use crate::game::layouts::{UirMenuPane13};
+use crate::game::layouts::{UirMenuPane14};
+use crate::game::layouts::{UirMenuPane15};
+use crate::game::layouts::{UirMenuFrameOwner};
+use crate::game::layouts::{UirMenuSlot};
+use crate::game::layouts::{UirMenuWidget};
+use crate::game::layouts::{UirMenuNode2};
+use crate::game::layouts::{UirMenuList};
+use crate::game::layouts::{UirMenuArg};
+use crate::game::layouts::{UirMenuAddress};
 
 // ---------------------------------------------------------------------------
 // Name tables and callees (called by address; definitions live outside)
@@ -683,8 +754,9 @@ pub unsafe fn menu_dialog_result(dialog: usize) -> i32 {
 /// # Confidence
 /// high - the sentinel, the `+8` id and the `next` walk are all explicit.
 pub unsafe fn menu_find_list_node(owner: usize, id: u32) -> usize {
+    let owner_fields = UirMenuOwner::at(owner);
     let head = owner + 4;
-    let mut node = read_word(owner, 4) as usize;
+    let mut node = owner_fields.unk_4() as usize;
 
     while node != head {
         if HbmMenuNode::at(node).unk_8() == id {
@@ -720,14 +792,15 @@ pub unsafe fn menu_find_list_node(owner: usize, id: u32) -> usize {
 /// # Confidence
 /// high - the success test, the three writes and the copy limit are explicit.
 pub unsafe fn menu_bind_message(node: usize, message: u32, text: u32) -> bool {
+    let node_view = HbmMenuNode::at(node);
     let attached = platform::call2(FN_8019F660, message, (node + 4) as u32);
     if attached == 0 {
         return false;
     }
 
-    write_word(node, 0x20, message);
+    node_view.set_unk_20(message);
     let _ = platform::call3(FN_802E19F8, (node + 0x30) as u32, text, 0x7F);
-    write_byte(node, 0xAF, 0);
+    node_view.set_unk_af(0);
     true
 }
 
@@ -757,8 +830,9 @@ pub unsafe fn menu_bind_message(node: usize, message: u32, text: u32) -> bool {
 /// high - the sentinel, the name comparison and the returned `+0x88` word are
 /// all visible.
 pub unsafe fn menu_find_named_value(owner: usize, name: u32) -> u32 {
+    let owner_fields = UirMenuOwner::at(owner);
     let head = owner + 0x28;
-    let mut node = read_word(owner, 0x28) as usize;
+    let mut node = owner_fields.unk_28() as usize;
 
     while node != head {
         if platform::call2(FN_802E1AB4, name, (node + 8) as u32) == 0 {
@@ -819,7 +893,8 @@ pub unsafe fn menu_event_is_button(event: usize) -> bool {
 /// # Confidence
 /// high - one word and two halfword comparisons.
 pub unsafe fn menu_event_matches(event: usize, id: u32) -> bool {
-    id == read_word(event, 0)
+    let event_view = HbmButtonEvent::at(event);
+    id == event_view.unk_0()
         && read_u16(event, 4) == 0xFEFF
         && read_u16(event, 6) == 8
 }
@@ -849,7 +924,9 @@ pub unsafe fn menu_event_matches(event: usize, id: u32) -> bool {
 /// # Confidence
 /// high - the copy and the exact signed arithmetic are visible.
 pub unsafe fn menu_scale_color_alpha(dst: usize, src: usize, scale: u32) {
-    write_word(dst, 0, read_word(src, 0));
+    let src_view = UtColor::at(src);
+    let dst_view = UtColor::at(dst);
+    platform::write_u32(dst, platform::read_u32(src));
     if scale == 0xFF {
         return;
     }
@@ -857,10 +934,10 @@ pub unsafe fn menu_scale_color_alpha(dst: usize, src: usize, scale: u32) {
     // observed: param_3 = (uint)src[3] * param_3;
     //           iVar1 = param_3 / 0xff + (param_3 >> 0x1f);
     //           dst[3] = (char)iVar1 - (char)(iVar1 >> 0x1f);
-    let product = (read_byte(src, 3) as u32).wrapping_mul(scale) as i32;
+    let product = (src_view.unk_3() as u32).wrapping_mul(scale) as i32;
     let quotient = product / 0xFF + (product >> 31);
     let alpha = (quotient as u8).wrapping_sub((quotient >> 31) as u8);
-    write_byte(dst, 3, alpha);
+    dst_view.set_unk_3(alpha);
 }
 
 // ===========================================================================
@@ -998,11 +1075,12 @@ pub unsafe fn dialog_parse_entry(this: usize) {
     let mut dst = this + 0xA0;
     loop {
         let cursor = second_text + offset + second_len;
-        if platform::read_u8(cursor) == 0 || text + limit <= cursor {
+        let cursor_fields = UirMenuCursor::at(cursor);
+        if cursor_fields.unk_0() == 0 || text + limit <= cursor {
             break;
         }
-        if platform::read_u8(cursor) == b',' {
-            let value = if platform::read_u8(cursor + 1) == b'1' {
+        if cursor_fields.unk_0() == b',' {
+            let value = if cursor_fields.unk_1() == b'1' {
                 1u32
             } else {
                 0u32
@@ -1203,15 +1281,18 @@ pub unsafe fn menu_set_button_layout(this: usize, enabled: u32) {
     let primary_owner = home_button.unk_238() as usize;
     let gui = HbmGuiManager::at(primary_owner);
     let primary = gui.unk_10() as usize;
-    write_word(primary, 0x44, x);
-    write_word(primary, 0x48, y);
+    let primary_view = HbmGuiPrimary::at(primary);
+    primary_view.set_unk_44(x);
+    primary_view.set_unk_48(y);
 
     if data_info.unk_20() == 0 {
         for offset in [0x23Cusize, 0x240, 0x244, 0x248] {
             let owner = read_word(this, offset) as usize;
-            let layout = read_word(owner, 0x10) as usize;
-            write_word(layout, 0x44, x);
-            write_word(layout, 0x48, y);
+            let owner_fields = UirMenuOwner2::at(owner);
+            let layout = owner_fields.unk_10() as usize;
+            let layout_view = HbmWidgetLayout::at(layout);
+            layout_view.set_unk_44(x);
+            layout_view.set_unk_48(y);
         }
     }
 }
@@ -1666,10 +1747,10 @@ unsafe fn find_dialog_group(mode: i32) -> i32 {
     let mut cursor = TABLE_802F5B18;
 
     loop {
-        if platform::read_i32(cursor) == 5 && platform::read_i32(cursor + 4) == mode {
+        if UirMenuCursor2::at(cursor).unk_0() == 5 && UirMenuCursor2::at(cursor).unk_4() == mode {
             return group;
         }
-        if platform::read_i32(cursor + 8) == 5 && platform::read_i32(cursor + 0xC) == mode {
+        if UirMenuCursor2::at(cursor).unk_8() == 5 && UirMenuCursor2::at(cursor).unk_c() == mode {
             return group + 1;
         }
         cursor += 0x10;
@@ -1734,8 +1815,9 @@ pub unsafe fn menu_confirm_pending(this: usize) {
             }
 
             let pane = read_word(this, (0xB0 + index) as usize * 4) as usize;
+            let pane_fields = UirMenuPane::at(pane);
             let _ = platform::call1(FN_80171400, pane as u32);
-            write_word(pane, 0x14, 1);
+            pane_fields.set_unk_14(1);
             write_word(this, flag_offset, 0);
         }
         i += 1;
@@ -1745,8 +1827,9 @@ pub unsafe fn menu_confirm_pending(this: usize) {
     let slot8_offset = 0x20usize + count as usize * 4;
     if read_word(this, slot8_offset) != 0 {
         let pane = home_button.unk_448() as usize;
+        let pane_fields_2 = UirMenuPane2::at(pane);
         let _ = platform::call1(FN_80171400, pane as u32);
-        write_word(pane, 0x14, 1);
+        pane_fields_2.set_unk_14(1);
         // observed: piVar1[piVar1[3] + 9] = 0.
         write_word(this, 0x24usize + count as usize * 4, 0);
     }
@@ -1758,15 +1841,17 @@ pub unsafe fn menu_confirm_pending(this: usize) {
             if home_button.unk_1c() == 0 {
                 let index = find_dialog_group(0x14);
                 let pane = read_word(this, (0xBC + index) as usize * 4) as usize;
+                let pane_view = HbmMenuPane::at(pane);
                 let _ = platform::call1(FN_80171400, pane as u32);
-                write_word(pane, 0x14, 1);
+                pane_view.set_unk_14(1);
                 write_word(this, slot8_offset, 0);
             }
         } else {
             let index = find_dialog_group(3);
             let pane = read_word(this, (0xBC + index) as usize * 4) as usize;
+            let pane_view_2 = HbmMenuPane::at(pane);
             let _ = platform::call1(FN_80171400, pane as u32);
-            write_word(pane, 0x14, 1);
+            pane_view_2.set_unk_14(1);
             write_word(this, slot8_offset, 0);
         }
     }
@@ -2080,15 +2165,16 @@ pub unsafe fn dialog_vertex_buffer_free(this: usize) {
 /// heap operands are `lwz r3,0x80378008` (`0x8017E674..678` and
 /// `0x8017E690..698`), i.e. the stored word rather than the address.
 pub unsafe fn dialog_vertex_buffer_reserve(this: usize, count: u32) {
+    let buffer_view = DialogVertexBuffer::at(this);
     let hbm_lyt_tex_coord_ary = HbmLytTexCoordAry::at(this);
     if (hbm_lyt_tex_coord_ary.unk_0() as u32) < count {
         if hbm_lyt_tex_coord_ary.unk_4() != 0 {
             let heap = platform::read_u32(HEAP_DAT_80378008);
             let _ = platform::call2(FN_801D5550, heap, hbm_lyt_tex_coord_ary.unk_4());
-            platform::write_u8(this + 4, 0);
-            platform::write_u8(this + 5, 0);
-            platform::write_u8(this + 6, 0);
-            platform::write_u8(this + 7, 0);
+            buffer_view.set_unk_4(0);
+            buffer_view.set_unk_5(0);
+            buffer_view.set_unk_6(0);
+            buffer_view.set_unk_7(0);
             hbm_lyt_tex_coord_ary.set_unk_0(0);
             hbm_lyt_tex_coord_ary.set_unk_1(0);
         }
@@ -2198,8 +2284,9 @@ pub unsafe fn dialog_list_insert(owner: usize, node: usize) {
 /// high - the sentinel walk, the `+0x14` name field and the `-4` result are
 /// all explicit.
 pub unsafe fn dialog_find_child_by_name(owner: usize, name: u32) -> usize {
+    let owner_fields = UirMenuOwner::at(owner);
     let head = owner + 4;
-    let mut node = read_word(owner, 4) as usize;
+    let mut node = owner_fields.unk_4() as usize;
 
     loop {
         if node == head {
@@ -2717,7 +2804,8 @@ pub unsafe fn home_button_set_vi_black(this: usize, value: u32) {
 /// # Confidence
 /// high - one load.
 pub unsafe fn anim_transform_get_frame_size(this: usize) -> u16 {
-    let record = platform::read_u32(this + 0xC) as usize;
+    let this_fields = UirMenuThis::at(this);
+    let record = this_fields.unk_c() as usize;
     platform::read_u16(record + 8)
 }
 
@@ -2936,14 +3024,15 @@ pub unsafe fn group_anm_controller_do_calc(this: usize) {
         platform::call1(activate, p32(this));
 
         let owner = anm_group.unk_24() as usize;
-        write_word(owner, 0x10, anm_group.unk_c());
+        let owner_fields = UirMenuOwner3::at(owner);
+        owner_fields.set_unk_10(anm_group.unk_c());
     }
 
     let list_owner = anm_group.unk_20() as usize;
     let end = list_owner + 0x10;
     let mut node = platform::read_u32(end) as usize;
     while node != end {
-        let child = read_word(node, 8) as usize;
+        let child = HbmGroupNode::at(node).unk_8() as usize;
         let update = vtable_method(child, 0, 0x58);
         platform::call4(
             update,
@@ -3136,9 +3225,10 @@ pub unsafe fn remote_spk_is_play_ready(base: usize, index: u32) -> u32 {
 /// four image coefficients are used by address and the export contains an
 /// unreachable-block warning after the closing branch.
 pub unsafe fn unnamed_lyt_animation_cpp_get_hermite_curve_value(value: f64, table: usize, count: i32) -> f64 {
-    let first_time = platform::read_f32(table) as f64;
+    let key_view_3 = LytHermiteKey::at(table);
+    let first_time = key_view_3.unk_0() as f64;
     if count == 1 || value <= first_time {
-        return platform::read_f32(table + 4) as f64;
+        return key_view_3.unk_4() as f64;
     }
 
     let last = count as usize * 3;
@@ -4136,17 +4226,18 @@ pub unsafe fn controller_clear_callback(this: usize) {
 /// high - the two paths, all three colour words and the twelve bit tests are
 /// literal.
 pub unsafe fn controller_set_kpad(this: usize, source: usize, copy_position: u32) {
+    let source_view = HbmKpadSource::at(source);
     let controller = HbmController::at(this);
-    let event = platform::read_u32(source) as usize;
+    let event = source_view.unk_0() as usize;
     let kpad = HbmKpadData::at(event);
     if event == 0 {
         return;
     }
 
     if copy_position != 0 {
-        if kpad.unk_5c() == 2 && platform::read_i32(source + 0x0C) == 2 {
-            controller.set_unk_8(platform::read_u32(source + 0x04));
-            controller.set_unk_c(platform::read_u32(source + 0x08));
+        if kpad.unk_5c() == 2 && source_view.unk_c() == 2 {
+            controller.set_unk_8(source_view.unk_4());
+            controller.set_unk_c(source_view.unk_8());
         } else {
             controller.set_unk_8(kpad.unk_20());
             controller.set_unk_c(kpad.unk_24());
@@ -4161,7 +4252,7 @@ pub unsafe fn controller_set_kpad(this: usize, source: usize, copy_position: u32
     if kpad.unk_5c() != 2 {
         return;
     }
-    if platform::read_i32(source + 0x0C) != 2 {
+    if source_view.unk_c() != 2 {
         return;
     }
 
@@ -4465,9 +4556,10 @@ pub unsafe fn remote_spk_connect(this: usize, index: u32) {
 /// `r3`/`r4` parameter pair.
 pub unsafe fn remote_spk_play(record_group: usize, player: u32, value: u32, mode: u8) {
     let manager = record_group;
+    let manager_fields = UirMenuManager::at(manager);
     let index = player;
 
-    if platform::read_u8(manager + 0x1EC) != 0 {
+    if manager_fields.unk_1ec() != 0 {
         let mut handle = crate::platform::GuestLocal::new( [0u32; 10]);
         platform::call3(
             FN_8019F9B0,
@@ -4691,20 +4783,24 @@ pub unsafe fn unnamed_hbm_ax_sound_cpp_audio_sound_thread_proc() {
 /// # Confidence
 /// high - the same six stores appear in all three callers.
 unsafe fn unlink_record(list: usize, node: usize) {
-    let forward = platform::read_u32(node + 0x2E20);
-    let back = platform::read_u32(node + 0x2E24);
+    let record_view = HbmAnimRecord::at(node);
+    let link_view = HbmAnimLinkNode::at(list);
+    let forward = record_view.unk_2e20();
+    let forward_fields = UirMenuForward::at(forward as usize);
+    let back = record_view.unk_2e24();
+    let back_fields = UirMenuBack::at(back as usize);
     if back == 0 {
-        platform::write_u32(list, forward);
+        link_view.set_unk_0(forward);
     } else {
-        platform::write_u32(back as usize + 0x2E20, forward);
+        back_fields.set_unk_2e20(forward);
     }
     if forward == 0 {
-        platform::write_u32(list + 4, back);
+        link_view.set_unk_4(back);
     } else {
-        platform::write_u32(forward as usize + 0x2E24, back);
+        forward_fields.set_unk_2e24(back);
     }
-    platform::write_u32(node + 0x2E20, 0);
-    platform::write_u32(node + 0x2E24, 0);
+    record_view.set_unk_2e20(0);
+    record_view.set_unk_2e24(0);
 }
 
 /// Plays the `midi_00_home_button_mid` sound for one menu item.
@@ -4767,13 +4863,14 @@ pub unsafe fn homebutton_play_seq(menu: u32) {
             manager + 0x14334
         };
         let tail = platform::read_u32(list + 4);
+        let tail_fields = UirMenuTail::at(tail as usize);
         if tail == 0 {
             platform::write_u32(list, p32(record));
             platform::write_u32(list + 4, p32(record));
             anim_node.set_unk_2e20(0);
             anim_node.set_unk_2e24(0);
         } else {
-            platform::write_u32(tail as usize + 0x2E20, p32(record));
+            tail_fields.set_unk_2e20(p32(record));
             anim_node.set_unk_2e24(tail);
             anim_node.set_unk_2e20(0);
             platform::write_u32(list + 4, p32(record));
@@ -5298,7 +5395,8 @@ pub unsafe fn m_wipe_fader_dt(this: usize, flag: i32) -> usize {
 /// high - the lookup and load are literal.
 pub unsafe fn manager_get_component(this: usize, index: u16) -> u32 {
     let entry = platform::call2(FN_8018A6E0, p32(this + 8), index as u32) as usize;
-    read_word(entry, 4)
+    let entry_fields = UirMenuEntry2::at(entry);
+    entry_fields.unk_4()
 }
 
 /// Closes every pane in the list.
@@ -5330,7 +5428,8 @@ pub unsafe fn manager_calc(this: usize) {
     let mut index: u32 = 0;
     while index < count as u32 {
         let entry = platform::call2(FN_8018A6E0, p32(this + 8), index & 0xFFFF) as usize;
-        let object = read_word(entry, 4) as usize;
+        let entry_fields = UirMenuEntry3::at(entry);
+        let object = entry_fields.unk_4() as usize;
         let close = vtable_method(object, 0, 0x10);
         // observed: r3 = object (`lwz r3,0x4(r3)`) at the `bctrl`.
         platform::call1(close, p32(object));
@@ -5606,7 +5705,8 @@ pub unsafe fn homebutton_set_volume_all_seq(level: f64) {
     let mut record_offset = 0usize;
     while index < 4 {
         let record = manager + record_offset;
-        if platform::read_u8(record + 0x2E1C) != 0 {
+        let record_fields = UirMenuRecord4::at(record);
+        if record_fields.unk_2e1c() != 0 {
             platform::call2(FN_801948C0, p32(record), offset as u32);
         }
         index += 1;
@@ -6515,12 +6615,13 @@ pub unsafe fn homebutton_speaker_callback() {
 /// consumed as the release flag, matching the export.
 pub unsafe fn homebutton_retry_simple_sync_callback() {
     let menu = platform::read_u32(DAT_80377FB8) as usize;
+    let menu_fields = UirMenuMenu::at(menu);
     let value = call0_r(FN_801ABA80);
     let mut released = false;
 
     if value == 0 {
         if call0_r(FN_801DFAC0) != 0 {
-            platform::write_u8(menu + 0x91, 1);
+            menu_fields.set_unk_91(1);
             released = true;
         }
     } else if call0_r(FN_801DFAD0) != 0 {
@@ -6600,6 +6701,7 @@ pub unsafe fn color_dt(this: usize, flag: i32) -> usize {
 /// high - the call sequence and all operands are literal; `param_2` is
 /// unused in the export, and the FIFO write is the documented MMIO address.
 pub unsafe fn detail_draw_line(param_1: usize, param_2: u32, param_3: usize) {
+    let param_1_fields = UirMenuParam1::at(param_1);
     let _ = param_2;
     let mut local_18 = crate::platform::GuestLocal::new( [0u32; 3]);
     platform::call0(FN_801C4070);
@@ -6621,7 +6723,7 @@ pub unsafe fn detail_draw_line(param_1: usize, param_2: u32, param_3: usize) {
     platform::call4(FN_801C8DC0, 1, 4, 5, 0xF);
     platform::call2(FN_801C57A0, 6, 0);
     platform::call3(FN_801C5570, 0xB0, 0, 5);
-    platform::write_u32(0xCC00_8000, platform::read_u32(param_1 + 4));
+    platform::write_u32(0xCC00_8000, param_1_fields.unk_4());
 }
 
 // ===========================================================================
@@ -6788,29 +6890,32 @@ unsafe fn list_contains_marker(object: usize) -> bool {
 /// medium - the list arithmetic and the recursive shape are literal; the
 /// meaning of the marker and of the `+0xF4` tag word is inferred.
 pub unsafe fn unnamed_lyt_layout_cpp_set_tag_processor_impl(node: usize, value: u32) {
+    let dialog_view = HbmDialogNode::at(node);
     // observed 0x8017F7BC: the save thunk preserves incoming r3/r4; the
     // recursive call below proves `node` is r3 and `value` is r4.
     if list_contains_marker(node) {
-        platform::write_u32(node + 0xF4, value);
+        dialog_view.set_unk_f4(value);
     }
 
-    let mut outer = platform::read_u32(node + 0x14) as usize;
+    let mut outer = dialog_view.unk_14() as usize;
     let outer_sentinel = node + 0x14;
     while outer != outer_sentinel {
         let object = outer - 4;
+        let object_fields = UirMenuObject::at(object);
         if list_contains_marker(object) {
-            platform::write_u32(object + 0xF4, value);
+            object_fields.set_unk_f4(value);
         }
 
-        let mut child = platform::read_u32(outer + 0x10) as usize;
+        let mut child = HbmDialogDocument::at(outer).unk_10() as usize;
         let child_sentinel = outer + 0x10;
         while child != child_sentinel {
             let child_object = child - 4;
+            let child_object_fields = UirMenuChildObject::at(child_object);
             if list_contains_marker(child_object) {
-                platform::write_u32(child_object + 0xF4, value);
+                child_object_fields.set_unk_f4(value);
             }
 
-            let mut grand = platform::read_u32(child + 0x10) as usize;
+            let mut grand = UirMenuChild::at(child).unk_10() as usize;
             let grand_sentinel = child + 0x10;
             while grand != grand_sentinel {
                 platform::in_frame(0x8017_F7A0, || unnamed_lyt_layout_cpp_set_tag_processor_impl(grand - 4, value));
@@ -7027,12 +7132,13 @@ pub unsafe fn edit4b_init(this: usize, width: u32, height: u32, value: u32) {
 /// medium - the comparison and scaling are literal; `r2` is mapped to the
 /// documented `SDA2_BASE`, and the two words there are unnamed constants.
 pub unsafe fn m_vec3_normalize(vector: usize) {
+    let vector_view = UtVec3::at(vector);
     let magnitude = call_f32_ptr_ret(FN_801C14C0, p32(vector));
     if read_f32(SDA2_MAGNITUDE_LIMIT) < magnitude.abs() {
         let scale = read_f32(SDA2_SCALE_NUMERATOR) / magnitude;
-        platform::write_f32(vector, read_f32(vector) * scale);
-        platform::write_f32(vector + 4, read_f32(vector + 4) * scale);
-        platform::write_f32(vector + 8, read_f32(vector + 8) * scale);
+        vector_view.set_unk_0(vector_view.unk_0() * scale);
+        vector_view.set_unk_4((f32::from_bits(vector_view.unk_4()) * scale).to_bits());
+        vector_view.set_unk_8((f32::from_bits(vector_view.unk_8()) * scale).to_bits());
     }
 }
 
@@ -7062,13 +7168,14 @@ pub unsafe fn m_vec3_normalize(vector: usize) {
 /// medium - the stores are literal; the two `r2-relative` defaults are unnamed
 /// constants and the mode query's meaning is inferred.
 pub unsafe fn m_wipe_fader_ct(this: usize, colour: u32, status: u32) -> usize {
+    let holder_view = WipeFaderHolder::at(this);
     // observed: `r3..r5` pass straight through to 0x8016DC00.
     platform::call3(FN_8016DC00, p32(this), colour, status);
-    platform::write_u32(this, VT_80329C28);
-    platform::write_u32(this + 0x4C, 0);
+    holder_view.set_unk_0(VT_80329C28);
+    holder_view.set_unk_4c(0);
     platform::call1(FN_801C04D0, p32(this + 0x14));
-    platform::write_u32(this + 0x50, 0);
-    platform::write_u32(this + 0x54, 0);
+    holder_view.set_unk_50(0);
+    holder_view.set_unk_54(0);
 
     let mode = call0_r(FN_801DD1D0) & 0xFF;
     let source = if mode == 1 {
@@ -7076,7 +7183,7 @@ pub unsafe fn m_wipe_fader_ct(this: usize, colour: u32, status: u32) -> usize {
     } else {
         SDA2_MODE_OTHER_VALUE
     };
-    platform::write_f32(this + 0x48, read_f32(source));
+    holder_view.set_unk_48(read_f32(source));
     this
 }
 
@@ -7105,8 +7212,9 @@ pub unsafe fn m_wipe_fader_ct(this: usize, colour: u32, status: u32) -> usize {
 /// medium - the clear and the payload arithmetic are literal; the slot is a
 /// tail call in the original.
 pub unsafe fn pane_manager_create_layout_scene(this: usize, event: usize) {
+    let event_fields = UirMenuEvent::at(event);
     platform::write_u32(DAT_80377DF8, 0);
-    let argument = platform::read_u32(event + 0x10).wrapping_add(0x10);
+    let argument = event_fields.unk_10().wrapping_add(0x10);
     // inferred: Ghidra did not recover the argument list of the indirect call.
     let method = vtable_method(this, 0, 0x5C);
     platform::call2(method, p32(this), argument);
@@ -7378,22 +7486,26 @@ pub unsafe fn homebutton_motor_callback() {
 /// medium - the loop and all offsets are literal; the second comparison
 /// operand comes from the call-site register.
 pub unsafe fn anim_transform_basic_bind(this: usize, target: usize) {
-    let document = platform::read_u32(this + 0xC) as usize;
-    let table = document + platform::read_u32(document + 0x10) as usize;
-    let count = platform::read_u16(document + 0xE) as usize;
+    let bind_view = LytAnimBind::at(this);
+    let document = bind_view.unk_c() as usize;
+    let document_view = HbmAnimDocument::at(document);
+    let table = document + document_view.unk_10() as usize;
+    let count = document_view.unk_e() as usize;
 
     for index in 0..count {
         let record = document + platform::read_u32(table + index * 4) as usize;
-        if platform::read_u8(record + 0x15) != 1 {
+        let record_fields = UirMenuRecord6::at(record);
+        if record_fields.unk_15() != 1 {
             continue;
         }
         if !menu_name_eq20(p32(target + 4), p32(record)) {
             continue;
         }
 
-        let slot = platform::read_u32(this + 0x18) as usize + index * 0x10;
-        platform::write_u32(slot + 8, p32(this));
-        platform::write_u16(slot + 0xC, index as u16);
+        let slot = bind_view.unk_18() as usize + index * 0x10;
+        let slot_view = HbmAnimSlot::at(slot);
+        slot_view.set_unk_8(p32(this));
+        slot_view.set_unk_c(index as u16);
         platform::call2(FN_80183500, p32(target), p32(slot));
     }
 }
@@ -7432,12 +7544,14 @@ pub unsafe fn anim_transform_basic_bind(this: usize, target: usize) {
 /// high - the cornder arithmetic, the colour offsets and the row stride are
 /// literal in the unrolled body.
 pub unsafe fn detail_draw_quad(a: usize, b: usize, count: i32, rows: usize, colour: usize) {
+    let b_view = UtVec2::at(b);
+    let a_view = UtVec2::at(a);
     platform::call3(FN_801C5570, 0x80, 0, 4);
 
-    let a0 = read_f32(a);
-    let a1 = read_f32(a + 4);
-    let b0 = read_f32(b);
-    let b1 = read_f32(b + 4);
+    let a0 = a_view.unk_0();
+    let a1 = a_view.unk_4();
+    let b0 = b_view.unk_0();
+    let b1 = b_view.unk_4();
 
     push_vertex(a0, a1, colour, 0, rows, count);
     push_vertex(a0 + b0, a1, colour, 4, rows, count);
@@ -7610,23 +7724,28 @@ fn scale_alpha(word: u32, scale: u32) -> u32 {
 /// saturating `i16` conversion standing in for the export's `psq_st` sequence,
 /// and the tag names are inferred from the NW4R brlan chunk layout.
 pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usize) {
+    let target_view = LytAnimTarget::at(target);
+    let owner_view = LytAnimOwner::at(owner);
     const TAG_RLMC: u32 = 0x524C_4D43;
     const TAG_RLTS: u32 = 0x524C_5453;
     const TAG_RLTP: u32 = 0x524C_5450;
     const TAG_RLIM: u32 = 0x524C_494D;
 
-    let document = platform::read_u32(owner + 0xC) as usize;
-    let list = document + platform::read_u32(document + 0x10) as usize;
+    let document = owner_view.unk_c() as usize;
+    let document_fields = UirMenuDocument::at(document);
+    let list = document + document_fields.unk_10() as usize;
     let chunk = list + platform::read_u32(list + index as usize * 4) as usize;
+    let chunk_fields = UirMenuChunk::at(chunk);
 
-    let time = read_f32(owner + 0x10) as f64;
+    let time = owner_view.unk_10() as f64;
     let addend = read_f32(F_802F5E2C) as f64;
-    let count = platform::read_u8(chunk + 0x14) as usize;
+    let count = chunk_fields.unk_14() as usize;
 
     for chunk_index in 0..count {
         let node = chunk + platform::read_u32(chunk + 0x18 + chunk_index * 4) as usize;
-        let tag = platform::read_u32(node);
-        let entries = platform::read_u8(node + 4) as usize;
+        let node_view = HbmChunkNode::at(node);
+        let tag = node_view.unk_0();
+        let entries = node_view.unk_4() as usize;
 
         match tag {
             TAG_RLMC => {
@@ -7651,7 +7770,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
                 }
             }
             TAG_RLTS => {
-                let limit = (platform::read_u32(target + 0x4C) >> 24) & 0xF;
+                let limit = (target_view.unk_4c() >> 24) & 0xF;
                 for entry_index in 0..entries {
                     let entry =
                         node + platform::read_u32(node + 8 + entry_index * 4) as usize;
@@ -7674,11 +7793,11 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
                 }
             }
             TAG_RLTP => {
-                let table = platform::read_u32(owner + 0x14) as usize;
+                let table = owner_view.unk_14() as usize;
                 if table == 0 {
                     continue;
                 }
-                let limit = (platform::read_u32(target + 0x50) >> 28) & 0xF;
+                let limit = (target_view.unk_50() >> 28) & 0xF;
                 for entry_index in 0..entries {
                     let entry =
                         node + platform::read_u32(node + 8 + entry_index * 4) as usize;
@@ -7702,7 +7821,7 @@ pub unsafe fn anim_transform_basic_animate(owner: usize, index: u32, target: usi
                 }
             }
             TAG_RLIM => {
-                let limit = (platform::read_u32(target + 0x4C) >> 0x12) & 3;
+                let limit = (target_view.unk_4c() >> 0x12) & 3;
                 for entry_index in 0..entries {
                     let entry =
                         node + platform::read_u32(node + 8 + entry_index * 4) as usize;
@@ -7838,7 +7957,8 @@ pub unsafe fn home_button_init(this: usize) {
     home_button.set_unk_20c(0);
 
     let owner = platform::read_u32(DAT_80377FB8) as usize;
-    let scale = read_f32(platform::read_u32(owner + 4) as usize + 0x30);
+    let owner_fields = UirMenuOwner4::at(owner);
+    let scale = read_f32(owner_fields.unk_4() as usize + 0x30);
     home_button.set_unk_61c((read_f32(DAT_802F5DA0) / scale) as i32 as u32);
     home_button.set_unk_620((read_f32(DAT_802F5DA4) / scale) as i32 as u32);
 
@@ -7913,14 +8033,15 @@ pub unsafe fn home_button_init(this: usize) {
 
     for player in 0..4usize {
         let owner = platform::read_u32(this + 0x23C + player * 4) as usize;
+        let owner_view = HbmPlayerOwner::at(owner);
         platform::call2(
             vtable_method(owner, 0, 0x24),
             p32(owner),
             p32(this + 0x258),
         );
         let pane = platform::call3(
-            vtable_method(platform::read_u32(owner + 0x10) as usize, 0, 0x3C),
-            platform::read_u32(owner + 0x10),
+            vtable_method(owner_view.unk_10() as usize, 0, 0x3C),
+            owner_view.unk_10(),
             platform::read_u32(S_N_TRANS),
             1,
         ) as usize;
@@ -7966,7 +8087,8 @@ pub unsafe fn home_button_init(this: usize) {
         platform::read_u32(S_LET_ICN_00),
         1,
     ) as usize;
-    platform::write_u8(icon + 0xCF, platform::read_u8(icon + 0xCF) & 0xFE);
+    let icon_fields = UirMenuIcon::at(icon);
+    icon_fields.set_unk_cf(icon_fields.unk_cf() & 0xFE);
 
     let group = home_button.unk_238() as usize;
     let gui_3 = HbmGuiManager::at(group);
@@ -7976,10 +8098,8 @@ pub unsafe fn home_button_init(this: usize) {
         S_N_CNTRL_01 as u32,
         1,
     ) as usize;
-    platform::write_u8(
-        control_pane + 0xCF,
-        (platform::read_u8(control_pane + 0xCF) & 0xFE) | 1,
-    );
+    let control_pane_fields = UirMenuControlPane::at(control_pane);
+    control_pane_fields.set_unk_cf((control_pane_fields.unk_cf() & 0xFE) | 1);
 
     for index in 0..5usize {
         let group = home_button.unk_238() as usize;
@@ -7990,7 +8110,8 @@ pub unsafe fn home_button_init(this: usize) {
             platform::read_u32(S_B_OPTN_BTN_00 + index * 4),
             1,
         ) as usize;
-        platform::write_u8(pane + 0xCF, platform::read_u8(pane + 0xCF) & 0xFE);
+        let pane_fields = UirMenuPane6::at(pane);
+        pane_fields.set_unk_cf(pane_fields.unk_cf() & 0xFE);
     }
 
     for index in 0..3usize {
@@ -8002,14 +8123,16 @@ pub unsafe fn home_button_init(this: usize) {
             platform::read_u32(S_T_MSG_00 + index * 4),
             1,
         ) as usize;
-        platform::write_u8(pane + 0xCF, platform::read_u8(pane + 0xCF) & 0xFE);
+        let pane_fields_2 = UirMenuPane7::at(pane);
+        pane_fields_2.set_unk_cf(pane_fields_2.unk_cf() & 0xFE);
     }
 
     platform::in_frame(0x8017_3E40, || remote_spk_start(home_button.unk_2bc() as usize));
     platform::call2(FN_801769B0, p32(this), 0);
 
     let owner = platform::read_u32(DAT_80377FB8) as usize;
-    let scale = read_f32(platform::read_u32(owner + 4) as usize + 0x30);
+    let owner_fields_2 = UirMenuOwner4::at(owner);
+    let scale = read_f32(owner_fields_2.unk_4() as usize + 0x30);
     let ticks = read_f32(DAT_802F5DB0) / scale;
     home_button.set_unk_460(1);
     home_button.set_unk_454(0);
@@ -8163,10 +8286,11 @@ unsafe fn build_pane_group(
         list_view.set_unk_20(p32(child));
 
         let child_object = list_view.unk_20() as usize;
+        let child_object_fields = UirMenuChildObject2::at(child_object);
         let sentinel = child_object + 0x10;
-        let mut node = platform::read_u32(child_object + 0x10) as usize;
+        let mut node = child_object_fields.unk_10() as usize;
         while node != sentinel {
-            let object = platform::read_u32(node + 8) as usize;
+            let object = HbmGroupNode::at(node).unk_8() as usize;
             platform::call3(
                 vtable_method(object, 0, 0x44),
                 p32(object),
@@ -8233,10 +8357,11 @@ pub unsafe fn home_button_create(this: usize) {
 
     let node = home_button.unk_24c() as usize;
     let resource = home_button.unk_4() as usize;
+    let interface_view = HbmInterface::at(resource);
     let data_info = HbmDataInfo::at(resource);
     menu_bind_message(
         node,
-        platform::read_u32(resource),
+        interface_view.unk_0(),
         p32(S_DAT_8032AE38),
     );
 
@@ -8290,8 +8415,9 @@ pub unsafe fn home_button_create(this: usize) {
     );
 
     let child = gui.unk_10() as usize;
+    let primary_view = HbmGuiPrimary::at(child);
     let sentinel = child + 0x14;
-    let mut walk = platform::read_u32(child + 0x14) as usize;
+    let mut walk = primary_view.unk_14() as usize;
     while walk != sentinel {
         if platform::call2(FN_802E1AB4, p32(walk + 0xB0), S_BACK_01 as u32) == 0 {
             let value = platform::read_u32(DAT_802F5D8C);
@@ -8337,24 +8463,26 @@ pub unsafe fn home_button_create(this: usize) {
     );
 
     let block = platform::call1(FN_80174DF0, 0xC) as usize;
+    let block_fields = UirMenuBlock3::at(block);
     if block != 0 {
-        platform::write_u32(block, PTR_8032AF30 as u32);
-        platform::write_u32(block + 8, p32(this));
+        block_fields.set_unk_0(PTR_8032AF30 as u32);
+        block_fields.set_unk_8(p32(this));
         home_button.set_unk_254(p32(block));
     }
 
     let block = platform::call1(FN_80174DF0, 0x2C) as usize;
+    let block_fields_2 = UirMenuBlock4::at(block);
     let block_view = HbmCreateBlock::at(block);
     if block != 0 {
         let owner = home_button.unk_254() as usize;
-        platform::write_u32(block, PTR_80329E10 as u32);
+        block_fields_2.set_unk_0(PTR_80329E10 as u32);
         block_view.set_unk_4(p32(owner));
         block_view.set_unk_14(platform::read_u32(DAT_8032A304));
         if owner != 0 {
             platform::call2(vtable_method(owner, 0, 0xC), p32(owner), p32(block));
         }
         platform::call2(FN_8018A5C0, p32(block + 8), 8);
-        platform::write_u32(block, PTR_80329D70 as u32);
+        block_fields_2.set_unk_0(PTR_80329D70 as u32);
         block_view.set_unk_24(0);
         platform::call2(FN_8018A5C0, p32(block + 0x18), 8);
         home_button.set_unk_250(p32(block));
@@ -8582,11 +8710,11 @@ unsafe fn find_menu_pair(first: i32, second: i32) -> i32 {
     let mut cursor = TABLE_802F5B18;
 
     loop {
-        if platform::read_i32(cursor) == first && platform::read_i32(cursor + 4) == second {
+        if UirMenuCursor2::at(cursor).unk_0() == first && UirMenuCursor2::at(cursor).unk_4() == second {
             return group;
         }
-        if platform::read_i32(cursor + 8) == first
-            && platform::read_i32(cursor + 0xC) == second
+        if UirMenuCursor2::at(cursor).unk_8() == first
+            && UirMenuCursor2::at(cursor).unk_c() == second
         {
             return group + 1;
         }
@@ -8613,8 +8741,9 @@ unsafe fn find_menu_pair(first: i32, second: i32) -> i32 {
 #[inline]
 unsafe fn activate_pair(menu: usize, first: i32, second: i32) {
     let pane = indexed_word(menu, 0xBC + find_menu_pair(first, second)) as usize;
+    let pane_view = HbmMenuPane::at(pane);
     let _ = platform::call1(FN_80171400, pane as u32);
-    write_word(pane, 0x14, 1);
+    pane_view.set_unk_14(1);
 }
 
 /// Clears the `+0x14` word of the `+0x2F0` pane selected by a pair.
@@ -8631,7 +8760,8 @@ unsafe fn activate_pair(menu: usize, first: i32, second: i32) {
 #[inline]
 unsafe fn clear_pair(menu: usize, first: i32, second: i32) {
     let pane = indexed_word(menu, 0xBC + find_menu_pair(first, second)) as usize;
-    write_word(pane, 0x14, 0);
+    let pane_view = HbmMenuPane::at(pane);
+    pane_view.set_unk_14(0);
 }
 
 /// Activates one pane from a direct menu index slot.
@@ -8648,8 +8778,9 @@ unsafe fn clear_pair(menu: usize, first: i32, second: i32) {
 #[inline]
 unsafe fn activate_slot(menu: usize, index: i32) {
     let pane = indexed_word(menu, index) as usize;
+    let pane_fields = UirMenuPane8::at(pane);
     let _ = platform::call1(FN_80171400, pane as u32);
-    write_word(pane, 0x14, 1);
+    pane_fields.set_unk_14(1);
 }
 
 /// Clears one pane from a direct menu index slot.
@@ -8719,7 +8850,8 @@ unsafe fn find_entry_pair(menu: usize, entry: i32, kind: i32) -> i32 {
 #[inline]
 unsafe fn layout_pane(menu: usize, owner_offset: usize, name: usize) -> usize {
     let owner = read_word(menu, owner_offset) as usize;
-    let control = read_word(owner, 0x10) as usize;
+    let owner_fields = UirMenuOwner6::at(owner);
+    let control = owner_fields.unk_10() as usize;
     platform::call3(
         vtable_method(control, 0, 0x3C),
         p32(control),
@@ -8741,12 +8873,9 @@ unsafe fn layout_pane(menu: usize, owner_offset: usize, name: usize) -> usize {
 /// high - one read-modify-write of bit 0.
 #[inline]
 unsafe fn set_pane_visible(pane: usize, visible: bool) {
-    let value = read_byte(pane, 0xCF);
-    write_byte(
-        pane,
-        0xCF,
-        if visible { value | 1 } else { value & 0xFE },
-    );
+    let pane_fields = UirMenuPane9::at(pane);
+    let value = pane_fields.unk_cf();
+    pane_fields.set_unk_cf(if visible { value | 1 } else { value & 0xFE });
 }
 
 /// Runs the `(5, id)` interface sound callback, or the fallback if unset.
@@ -9058,7 +9187,8 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                 }
                 home_button.set_unk_14(4);
                 let owner = read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
-                home_button.set_unk_234((read_f32(DAT_802F5DD4) / read_f32(owner + 0x30)) as i32 as u32);
+                let owner_fields = UirMenuOwner7::at(owner);
+                home_button.set_unk_234((read_f32(DAT_802F5DD4) / owner_fields.unk_30()) as i32 as u32);
             }
         }
         4 => {
@@ -9103,7 +9233,8 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                     }
                     menu_confirm_pending(menu);
                     let pane = indexed_word(menu, 0x114) as usize;
-                    platform::write_u32(pane + 0x18, 2);
+                    let dialog_view = HbmMenuDialog::at(pane);
+                    dialog_view.set_unk_18(2);
                     activate_slot(menu, 0x114);
                 }
 
@@ -9183,7 +9314,8 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                 activate_slot(menu, 0x10C);
                 home_button.set_unk_14(8);
                 let pane = indexed_word(menu, 0x114) as usize;
-                platform::write_u32(pane + 0x18, 0);
+                let dialog_view_2 = HbmMenuDialog::at(pane);
+                dialog_view_2.set_unk_18(0);
                 menu_sound_event(menu, 0x15);
             }
         }
@@ -9450,8 +9582,9 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
                 if !skip {
                     if home_button.unk_99() != 0 {
                         let pane = indexed_word(menu, 0x10B) as usize;
+                        let pane_fields = UirMenuPane13::at(pane);
                         let _ = platform::call1(FN_80171400, pane as u32);
-                        platform::write_u32(pane + 0x14, 0);
+                        pane_fields.set_unk_14(0);
                         set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize), false);
                         set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize), false);
                         let dialog = indexed_word(menu, 0x114) as usize;
@@ -9501,8 +9634,9 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         if apply {
             if pending != (home_button.unk_74() as i32) {
                 let pane = indexed_word(menu, 0x106 + pending) as usize;
+                let pane_fields_2 = UirMenuPane14::at(pane);
                 let _ = platform::call1(FN_80171400, pane as u32);
-                platform::write_u32(pane + 0x14, 1);
+                pane_fields_2.set_unk_14(1);
                 home_button.set_unk_74(home_button.unk_6c());
             }
             home_button.set_unk_6c(0);
@@ -9527,8 +9661,9 @@ pub unsafe fn home_button_calc(menu: usize, records: usize) {
         if apply {
             if pending != (home_button.unk_78() as i32) {
                 let pane = indexed_word(menu, 0xBC + pending) as usize;
+                let pane_fields_3 = UirMenuPane15::at(pane);
                 let _ = platform::call1(FN_80171400, pane as u32);
-                platform::write_u32(pane + 0x14, 1);
+                pane_fields_3.set_unk_14(1);
                 home_button.set_unk_78(home_button.unk_70());
             }
             home_button.set_unk_70(0);
@@ -9665,7 +9800,8 @@ pub unsafe fn home_button_update(menu: usize, records: usize) {
     let resource = home_button.unk_4() as usize;
     let data_info = HbmDataInfo::at(resource);
     let frame_owner = read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
-    let frame_delta = read_f32(frame_owner + 0x30);
+    let frame_owner_fields = UirMenuFrameOwner::at(frame_owner);
+    let frame_delta = frame_owner_fields.unk_30();
     let frames = (read_f32(DAT_802F5DCC) + read_f32(DAT_802F5DE4) / frame_delta) as i32;
     let slide = read_f32(DAT_802F5DAC) as f64;
 
@@ -9994,7 +10130,8 @@ pub unsafe fn home_button_update_controller(menu: usize, player: u32) {
         }
     } else if (home_button.unk_0() as i32) == 1 && (home_button.unk_14() as i32) == 5 {
         let slot = indexed_word(menu, 0x106 + (home_button.unk_18() as i32)) as usize;
-        if read_word(slot, 0x14) != 1 {
+        let slot_fields = UirMenuSlot::at(slot);
+        if slot_fields.unk_14() != 1 {
             let widget = indexed_word(menu, 0xAB + player as i32) as usize;
             if read_word(controller_get_controller(widget), 0x10) != 0 {
                 home_button.set_unk_1c(home_button.unk_61c());
@@ -10188,8 +10325,9 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
         } else {
             let index = find_entry_pair(menu, selected, 0);
             let pane = indexed_word(menu, 0xB0 + index) as usize;
+            let pane_view_6 = HbmMenuPane::at(pane);
             let _ = platform::call1(FN_80171400, pane as u32);
-            platform::write_u32(pane + 0x14, 1);
+            pane_view_6.set_unk_14(1);
             if (home_button.unk_0() as i32) == 0 {
                 if (home_button.unk_68() as i32) > 2 {
                     menu_sound_event(menu, 4);
@@ -10214,7 +10352,8 @@ pub unsafe fn home_button_start_point_event(menu: usize, button_table: usize, se
     if changed && selection != 0 {
         let player = read_i32(selection, 0);
         let widget = indexed_word(menu, player + 0xAB) as usize;
-        if read_byte(widget, 0x1C) == 0
+        let widget_fields = UirMenuWidget::at(widget);
+        if widget_fields.unk_1c() == 0
             && read_f32(menu + (player + 0x88) as usize * 4) <= read_f32(DAT_802F5D90)
         {
             platform::write_u32(
@@ -10390,8 +10529,9 @@ pub unsafe fn home_button_start_left_event(menu: usize, button_table: usize) {
         } else {
             let index = find_entry_pair(menu, selected, 2);
             let pane = indexed_word(menu, 0xB0 + index) as usize;
+            let pane_view_6 = HbmMenuPane::at(pane);
             let _ = platform::call1(FN_80171400, pane as u32);
-            platform::write_u32(pane + 0x14, 1);
+            pane_view_6.set_unk_14(1);
         }
     }
 }
@@ -10620,7 +10760,8 @@ pub unsafe fn home_button_start_trig_event(menu: usize, button_table: usize) {
                     }
 
                     let frame_owner = read_word(platform::read_u32(DAT_80377FB8) as usize, 4) as usize;
-                    home_button.set_unk_230((read_f32(DAT_802F5DB0) / read_f32(frame_owner + 0x30)) as i32 as u32);
+                    let frame_owner_fields = UirMenuFrameOwner::at(frame_owner);
+                    home_button.set_unk_230((read_f32(DAT_802F5DB0) / frame_owner_fields.unk_30()) as i32 as u32);
                     set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_00) as usize), true);
                     set_pane_visible(layout_pane(menu, 0x238, platform::read_u32(S_T_MSG_01) as usize), true);
                     menu_sound_event(menu, 5);
@@ -10801,6 +10942,7 @@ unsafe fn write_stream_colour(stream: usize, colour: u32) {
 /// export writes it because the record flavour's unit (bytes or halfwords) is
 /// not provable from this export alone.
 pub unsafe fn my_print_base_flush(page: usize) {
+    let page_view = HbmTextRunPage::at(page);
     // The stream is the 0x64-byte object `0x80230780` constructs; 0x100 bytes
     // give the paired-single helpers room and keep the base 8-byte aligned.
     let mut stream = crate::platform::GuestLocal::new( [0u64; 0x20]);
@@ -10808,7 +10950,7 @@ pub unsafe fn my_print_base_flush(page: usize) {
     let context_view = MyPrintContext::at(ctx);
 
     platform::call1(FN_80230780, ctx as u32);
-    if read_byte(page, 0x15) == 0 || read_i32(page, 4) == 0 {
+    if page_view.unk_15() == 0 || read_i32(page, 4) == 0 {
         platform::call2(FN_802307E0, ctx as u32, 0xFFFF_FFFF);
         return;
     }
@@ -10820,7 +10962,7 @@ pub unsafe fn my_print_base_flush(page: usize) {
 
     let mut record = platform::call2(FN_80228FF0, p32(page + 8), 0) as usize;
     while record != 0 {
-        if read_byte(page, 0x14) != 0 {
+        if page_view.unk_14() != 0 {
             let scale = HbmPrintGlyphPage::at(record).unk_10();
             call_f64_u32(FN_8022D3C0, scale as f64, ctx as u32);
 
@@ -10888,7 +11030,7 @@ const DAT_80377DF8_B273: usize = 0x8037_7DF8;
 const FN_802B9210: usize = 0x802B_9210;
 /// `0x80378018`: runtime type-descriptor word for the pane interface.
 const TYPE_80378018_B273: u32 = 0x8037_8018;
-/// `0x80377FD8`: descriptor compared by the `fn_80172840` notify walk.
+/// `0x80377FD8`: descriptor compared by the `notify_typed_pane_children_80172840` notify walk.
 const TYPE_80377FD8_B273: u32 = 0x8037_7FD8;
 /// `0x80378028`: runtime type-descriptor word of the pane manager object.
 const TYPE_80378028_B273: u32 = 0x8037_8028;
@@ -10897,8 +11039,8 @@ const TYPE_80378028_B273: u32 = 0x8037_8028;
 /// whether `descriptor` is reachable.
 ///
 /// # Original
-/// Host-side factoring of the two identical walks in [`fn_80172840`] and
-/// [`fn_801723c0`]: the slot result is compared with the wanted word, then the
+/// Host-side factoring of the two identical walks in [`notify_typed_pane_children_80172840`] and
+/// [`clone_pane_node_list_801723c0`]: the slot result is compared with the wanted word, then the
 /// word at its `+0x00` is followed until it is zero.
 ///
 /// # Safety
@@ -10923,7 +11065,7 @@ unsafe fn type_chain_contains_b273(obj: usize, descriptor: u32) -> bool {
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the `+0x48` pane hit-test call in
-/// [`fn_80171e10`], which loads `f30`/`f31` into `f1`/`f2` and five words into
+/// [`forward_pane_hit_test_80171e10`], which loads `f30`/`f31` into `f1`/`f2` and five words into
 /// `r4..r8` before the `bcctrl`.
 ///
 /// # Safety
@@ -10951,7 +11093,7 @@ unsafe fn call_f32x2_u32x6(
 ///
 /// # Original
 /// Host-side factoring of the two identical 0x30-byte initialisations inside
-/// [`fn_801723c0`] (`0x8017243C..0x8017246C` and `0x801724A0..0x801724CC`).
+/// [`clone_pane_node_list_801723c0`] (`0x8017243C..0x8017246C` and `0x801724A0..0x801724CC`).
 ///
 /// # Safety
 /// `node` must be 0x30 writable bytes; `0x80377DF8` must be readable.
@@ -10995,7 +11137,7 @@ unsafe fn init_component_b273(node: usize) {
 /// # Confidence
 /// medium - the loop, lookup and slot are literal; the child role is inferred
 /// from the list shape and the sibling slot 4.
-pub unsafe fn fn_80171bc0(this: usize) {
+pub unsafe fn dispatch_pane_children_0c_80171bc0(this: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11010,7 +11152,7 @@ pub unsafe fn fn_80171bc0(this: usize) {
 
 /// Slot 4 of `0x80329D78`: dispatches virtual `+0x18` on every child.
 ///
-/// Identical to [`fn_80171bc0`] except for the virtual slot (`+0x18`).
+/// Identical to [`dispatch_pane_children_0c_80171bc0`] except for the virtual slot (`+0x18`).
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x80172080`.
@@ -11026,11 +11168,11 @@ pub unsafe fn fn_80171bc0(this: usize) {
 /// One indirect call per child.
 ///
 /// # Safety
-/// Same requirements as [`fn_80171bc0`].
+/// Same requirements as [`dispatch_pane_children_0c_80171bc0`].
 ///
 /// # Confidence
 /// medium - the slot is literal; the child role is inferred.
-pub unsafe fn fn_80172080(this: usize) {
+pub unsafe fn dispatch_pane_children_18_80172080(this: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11077,7 +11219,7 @@ pub unsafe fn fn_80172080(this: usize) {
 ///
 /// # Confidence
 /// high - the install words, list calls and release guard are literal.
-pub unsafe fn fn_80172190(this: usize, flags: u32) -> usize {
+pub unsafe fn destroy_pane_manager_80172190(this: usize, flags: u32) -> usize {
     let pane_manager = HbmGuiPaneManager::at(this);
     if this == 0 {
         return this;
@@ -11151,7 +11293,7 @@ pub unsafe fn fn_80172190(this: usize, flags: u32) -> usize {
 /// # Confidence
 /// medium - the calls and stores are literal; the key/owner roles are inferred
 /// from the sibling accessors.
-pub unsafe fn fn_80171c60(this: usize, child: usize) {
+pub unsafe fn add_pane_child_80171c60(this: usize, child: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let key = platform::call1(vtable_method(child, 0, 0x20), p32(child));
     platform::call2(vtable_method(child, 0, 0x54), p32(child), p32(this));
@@ -11196,11 +11338,11 @@ pub unsafe fn fn_80171c60(this: usize, child: usize) {
 ///
 /// # Confidence
 /// high - the comparison, unlink and release paths are literal.
-pub unsafe fn fn_80171d40(this: usize, target: usize) {
+pub unsafe fn remove_pane_child_80171d40(this: usize, target: usize) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let mut node = ut_list_get_next((this + 8) as *const u8, core::ptr::null()) as usize;
     while node != 0 {
-        if read_word(node, 4) as usize == target {
+        if UirMenuNode2::at(node).unk_4() as usize == target {
             break;
         }
         node = ut_list_get_next((this + 8) as *const u8, node as *const u8) as usize;
@@ -11252,7 +11394,7 @@ pub unsafe fn fn_80171d40(this: usize, target: usize) {
 /// # Confidence
 /// medium - the register flow is literal; the hit-test and out-parameter roles
 /// are inferred from the neighbouring slot shapes.
-pub unsafe fn fn_80171e10(
+pub unsafe fn forward_pane_hit_test_80171e10(
     this: usize,
     arg1: u32,
     arg2: u32,
@@ -11342,7 +11484,7 @@ pub unsafe fn fn_80171e10(
 ///
 /// # Confidence
 /// high - loop, lookup and slot are literal.
-pub unsafe fn fn_80172100(this: usize, value: u32) {
+pub unsafe fn dispatch_pane_children_50_80172100(this: usize, value: u32) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11379,7 +11521,7 @@ pub unsafe fn fn_80172100(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - comparison, result load and miss value are literal.
-pub unsafe fn fn_801727c0(this: usize, key: u32) -> u32 {
+pub unsafe fn find_pane_entry_by_key_801727c0(this: usize, key: u32) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11422,7 +11564,7 @@ pub unsafe fn fn_801727c0(this: usize, key: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - the chain walk and slot are literal; the notify role is inferred.
-pub unsafe fn fn_80172840(this: usize, value: u32) {
+pub unsafe fn notify_typed_pane_children_80172840(this: usize, value: u32) {
     let pane_manager = HbmGuiPaneManager::at(this);
     let count = pane_manager.unk_10();
     let mut index: u32 = 0;
@@ -11473,10 +11615,11 @@ pub unsafe fn fn_80172840(this: usize, value: u32) {
 /// # Confidence
 /// medium - the allocation, store and call sequence is literal; the clone role
 /// and the two type tests are inferred.
-pub unsafe fn fn_801723c0(this: usize, list: usize) {
+pub unsafe fn clone_pane_node_list_801723c0(this: usize, list: usize) {
+    let list_fields = UirMenuList::at(list);
     let pane_manager = HbmGuiPaneManager::at(this);
     let sentinel = list + 4;
-    let mut node = read_word(list, 4) as usize;
+    let mut node = list_fields.unk_4() as usize;
     while node != sentinel {
         let heap = pane_manager.unk_14() as usize;
         let component;
@@ -11545,7 +11688,7 @@ pub unsafe fn fn_801723c0(this: usize, list: usize) {
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172df0(_this: usize) {}
+pub unsafe fn noop_80172df0(_this: usize) {}
 
 /// Slot 3 of `0x80329D78`: empty virtual member.
 ///
@@ -11559,7 +11702,7 @@ pub unsafe fn fn_80172df0(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172de0(_this: usize) {}
+pub unsafe fn noop_80172de0(_this: usize) {}
 
 /// Slot 9 of `0x80329D78`: virtual predicate that always returns zero.
 ///
@@ -11574,7 +11717,7 @@ pub unsafe fn fn_80172de0(_this: usize) {}
 ///
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80172e80(_this: usize) -> u32 {
+pub unsafe fn return_0_80172e80(_this: usize) -> u32 {
     0
 }
 
@@ -11631,7 +11774,7 @@ pub unsafe fn fn_80171a90(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the store, guard and tail dispatch are literal.
-pub unsafe fn fn_80172e40(this: usize, object: usize) -> u32 {
+pub unsafe fn set_manager_object_owner_80172e40(this: usize, object: usize) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
     pane_manager.set_unk_4(p32(object));
     if object == 0 {
@@ -11663,8 +11806,9 @@ pub unsafe fn fn_80172e40(this: usize, object: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two loads, addend and slot are literal.
-pub unsafe fn fn_801723a0(this: usize, arg: usize) -> u32 {
-    let inner = read_word(arg, 0x10) as usize;
+pub unsafe fn forward_inner_pane_5c_801723a0(this: usize, arg: usize) -> u32 {
+    let arg_fields = UirMenuArg::at(arg);
+    let inner = arg_fields.unk_10() as usize;
     platform::call2(
         vtable_method(this, 0, 0x5C),
         p32(this),
@@ -11689,12 +11833,13 @@ pub unsafe fn fn_801723a0(this: usize, arg: usize) -> u32 {
 /// The forwarded `+0x60` result.
 ///
 /// # Safety
-/// Same requirements as [`fn_801723a0`].
+/// Same requirements as [`forward_inner_pane_5c_801723a0`].
 ///
 /// # Confidence
 /// high - the two loads, addend and slot are literal.
-pub unsafe fn fn_80172680(this: usize, arg: usize) -> u32 {
-    let inner = read_word(arg, 0x10) as usize;
+pub unsafe fn forward_inner_pane_60_80172680(this: usize, arg: usize) -> u32 {
+    let arg_fields = UirMenuArg::at(arg);
+    let inner = arg_fields.unk_10() as usize;
     platform::call2(
         vtable_method(this, 0, 0x60),
         p32(this),
@@ -11719,7 +11864,7 @@ pub unsafe fn fn_80172680(this: usize, arg: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_80172a40(this: usize) -> u32 {
+pub unsafe fn get_unk_24_80172a40(this: usize) -> u32 {
     let pane_manager = HbmGuiPaneManager::at(this);
     pane_manager.unk_24()
 }
@@ -11762,10 +11907,11 @@ pub unsafe fn fn_80172a40(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the loop, both release paths and the calls are literal.
-pub unsafe fn fn_801726a0(this: usize, list: usize) {
+pub unsafe fn remove_pane_entries_from_list_801726a0(this: usize, list: usize) {
+    let list_fields = UirMenuList::at(list);
     let pane_manager = HbmGuiPaneManager::at(this);
     let sentinel = list + 4;
-    let mut node = read_word(list, 4) as usize;
+    let mut node = list_fields.unk_4() as usize;
     while node != sentinel {
         let key = (node - 4) as u32;
         let mut entry = ut_list_get_next((this + 0x18) as *const u8, core::ptr::null()) as usize;
@@ -11822,7 +11968,7 @@ pub unsafe fn fn_801726a0(this: usize, list: usize) {
 // so PaneComponent derives from both, matching the two base tables the clone
 // body initialises.
 //
-// Install site: `0x801723F0` inside `fn_801723c0` (slot 21 of `0x80329D78`):
+// Install site: `0x801723F0` inside `clone_pane_node_list_801723c0` (slot 21 of `0x80329D78`):
 // `lis r25,0x8033` / `addi r25,r25,-25400` (= `0x8032_9CC8`) / `stw r25,0(r3)`,
 // i.e. the clone body stamps the header onto every new 0x30-byte component.
 // No other `lis`/`addi` pair or raw data word materialises the header.
@@ -11834,7 +11980,7 @@ const FN_80171680_A274: usize = 0x8017_1680;
 ///
 /// # Original
 /// Host-side shim; no binary address of its own. Mirrors the four calls in
-/// [`fn_80172a50`], each of which sets `r3 = 8`, `r4 = &colour` and `f1..f5`
+/// [`draw_component_frame_quads_80172a50`], each of which sets `r3 = 8`, `r4 = &colour` and `f1..f5`
 /// before `bl 0x80171680`. The existing [`gui_draw_line`] body only models the
 /// `r3`/`r4` GX-state half of the callee, so this shim keeps the five floats
 /// visible instead of silently dropping them.
@@ -11866,7 +12012,7 @@ unsafe fn draw_quad_a274(colour: u32, f1: f32, f2: f32, f3: f32, f4: f32, f5: f3
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172070(_this: usize) {}
+pub unsafe fn noop_80172070(_this: usize) {}
 
 /// Slot 4 of `0x80329CD0`: draws the four-quad frame of the component.
 ///
@@ -11904,7 +12050,7 @@ pub unsafe fn fn_80172070(_this: usize) {}
 /// # Confidence
 /// high - every load, the colour switch and all four call groups are literal;
 /// the four float sets were folded from the `fmuls`/`fadds`/`fsubs` pairs.
-pub unsafe fn fn_80172a50(this: usize) {
+pub unsafe fn draw_component_frame_quads_80172a50(this: usize) {
     let component = HbmGuiPaneComponent::at(this);
     let owner = component.unk_28() as usize;
     if platform::call1(vtable_method(owner, 0, 0x50), p32(owner)) == 0 {
@@ -11989,7 +12135,7 @@ pub unsafe fn homebutton_gui_pane_component_dt(this: usize, flags: u32) -> usize
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_80171ac0(this: usize) -> u32 {
+pub unsafe fn get_unk_20_80171ac0(this: usize) -> u32 {
     let component = HbmGuiPaneComponent::at(this);
     component.unk_20()
 }
@@ -12017,7 +12163,8 @@ pub unsafe fn fn_80171ac0(this: usize) -> u32 {
 /// high - the add and load are literal.
 pub unsafe fn fn_80171a70(this: usize, index: u32) -> u8 {
     let address = this.wrapping_add(index as usize);
-    read_byte(address, 4)
+    let address_fields = UirMenuAddress::at(address);
+    address_fields.unk_4()
 }
 
 /// Slot 8 of `0x80329CD0`: stores a byte at `(this + index) + 4`.
@@ -12041,7 +12188,8 @@ pub unsafe fn fn_80171a70(this: usize, index: u32) -> u8 {
 /// high - the add and store are literal.
 pub unsafe fn fn_80171ad0(this: usize, index: u32, value: u8) {
     let address = this.wrapping_add(index as usize);
-    write_byte(address, 4, value);
+    let address_fields = UirMenuAddress::at(address);
+    address_fields.set_unk_4(value);
 }
 
 /// Slot 13 of `0x80329CD0`: copies a 3-float vector into `+0xC`.
@@ -12070,14 +12218,15 @@ pub unsafe fn fn_80171ad0(this: usize, index: u32, value: u8) {
 ///
 /// # Confidence
 /// high - the guard, three copies and flag store are literal.
-pub unsafe fn fn_80171fd0(this: usize, _flags: u32, vec: usize) {
+pub unsafe fn copy_component_vector_80171fd0(this: usize, _flags: u32, vec: usize) {
+    let vec_view = UtVec3::at(vec);
     let component = HbmGuiPaneComponent::at(this);
     if component.unk_1c() == 0 {
         return;
     }
-    component.set_unk_c(platform::read_u32(vec));
-    component.set_unk_10(platform::read_u32(vec + 4));
-    component.set_unk_14(platform::read_u32(vec + 8));
+    component.set_unk_c(vec_view.unk_0().to_bits());
+    component.set_unk_10(vec_view.unk_4());
+    component.set_unk_14(vec_view.unk_8());
     component.set_unk_18(1);
 }
 
@@ -12098,7 +12247,7 @@ pub unsafe fn fn_80171fd0(this: usize, _flags: u32, vec: usize) {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_80172e10(this: usize, value: u32) {
+pub unsafe fn set_unk_1c_80172e10(this: usize, value: u32) {
     let component = HbmGuiPaneComponent::at(this);
     component.set_unk_1c(value);
 }
@@ -12107,7 +12256,7 @@ pub unsafe fn fn_80172e10(this: usize, value: u32) {
 ///
 /// # Original
 /// Host-side helper; no binary address. Models the `+0x5C` and `+0x38` calls in
-/// [`fn_80171850`], which load `f1`/`f2` from `f30`/`f31` and pass `r3 = this`
+/// [`drive_component_animation_80171850`], which load `f1`/`f2` from `f30`/`f31` and pass `r3 = this`
 /// before `bcctrl 20,0l`.
 ///
 /// # Safety
@@ -12167,7 +12316,7 @@ unsafe fn call_f32x2_a274(addr: usize, this: usize, f1: f32, f2: f32) -> u32 {
 ///
 /// # Confidence
 /// high - every branch, mode value and call is literal.
-pub unsafe fn fn_80171850(
+pub unsafe fn drive_component_animation_80171850(
     this: usize,
     index: u32,
     _arg3: u32,
@@ -12258,7 +12407,7 @@ pub unsafe fn fn_80171850(
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80171ae0(_this: usize) {}
+pub unsafe fn noop_80171ae0(_this: usize) {}
 
 /// Slot 10 of `0x80329CD0`: empty virtual member.
 ///
@@ -12272,7 +12421,7 @@ pub unsafe fn fn_80171ae0(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80171af0(_this: usize) {}
+pub unsafe fn noop_80171af0(_this: usize) {}
 
 /// Slot 11 of `0x80329CD0`: empty virtual member.
 ///
@@ -12285,7 +12434,7 @@ pub unsafe fn fn_80171af0(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80172e20(_this: usize) {}
+pub unsafe fn noop_80172e20(_this: usize) {}
 
 /// Slot 12 of `0x80329CD0`: empty virtual member.
 ///
@@ -12299,7 +12448,7 @@ pub unsafe fn fn_80172e20(_this: usize) {}
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_80171a80(_this: usize) {}
+pub unsafe fn noop_80171a80(_this: usize) {}
 
 /// Slot 15 of `0x80329CD0`: virtual predicate that always returns zero.
 ///
@@ -12315,7 +12464,7 @@ pub unsafe fn fn_80171a80(_this: usize) {}
 ///
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80172e00(_this: usize) -> u32 {
+pub unsafe fn return_0_80172e00(_this: usize) -> u32 {
     0
 }
 
@@ -12336,7 +12485,7 @@ pub unsafe fn fn_80172e00(_this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single byte load.
-pub unsafe fn fn_80171fc0(this: usize) -> u8 {
+pub unsafe fn get_unk_24_80171fc0(this: usize) -> u8 {
     let component = HbmGuiPaneComponent::at(this);
     component.unk_24()
 }
@@ -12360,7 +12509,7 @@ pub unsafe fn fn_80171fc0(this: usize) -> u8 {
 ///
 /// # Confidence
 /// high - a single store.
-pub unsafe fn fn_80171d30(this: usize, value: u32) {
+pub unsafe fn set_unk_28_80171d30(this: usize, value: u32) {
     let component = HbmGuiPaneComponent::at(this);
     component.set_unk_28(value);
 }
@@ -12397,7 +12546,7 @@ pub unsafe fn fn_80171d30(this: usize, value: u32) {
 ///
 /// # Confidence
 /// high - the five unrolled levels and the tail call are literal.
-pub unsafe fn fn_80172d00(this: usize) -> u32 {
+pub unsafe fn check_component_visible_chain_80172d00(this: usize) -> u32 {
     let component = HbmGuiPaneComponent::at(this);
     let mut node = component.unk_2c() as usize;
     for _ in 0..5 {
@@ -12429,7 +12578,7 @@ pub unsafe fn fn_80172d00(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_80172e30(this: usize) -> u32 {
+pub unsafe fn get_unk_2c_80172e30(this: usize) -> u32 {
     let component = HbmGuiPaneComponent::at(this);
     component.unk_2c()
 }
@@ -12479,7 +12628,7 @@ pub unsafe fn fn_80172e30(this: usize) -> u32 {
 /// otherwise through `0x802B9280`), and finally releases `this` when `flags` is
 /// greater than zero. Returns `this` in every path.
 ///
-/// This is the base half of [`fn_80172190`]; the derived destructor calls the
+/// This is the base half of [`destroy_pane_manager_80172190`]; the derived destructor calls the
 /// same two stores and the same `+8` drain inline because it must also retire
 /// the derived `+0x18` list first.
 ///
@@ -12515,7 +12664,7 @@ pub unsafe fn fn_80172e30(this: usize) -> u32 {
 /// # Confidence
 /// high - the install words, both release paths and the flag guard are
 /// literal.
-pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
+pub unsafe fn destroy_pane_manager_base_80171b00(this: usize, flags: u32) -> usize {
     let component = HbmGuiPaneComponent::at(this);
     if this == 0 {
         return this;
@@ -12555,7 +12704,7 @@ pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
 // "homebutton::gui::Interface", 0}. So Component derives from Interface only,
 // the same two-word record shape `PaneComponent` uses for its bases.
 //
-// Install: `0x801723EC` inside [`fn_801723c0`] (`lis r23,0x8033` at
+// Install: `0x801723EC` inside [`clone_pane_node_list_801723c0`] (`lis r23,0x8033` at
 // `0x801723D4` / `addi r23,r23,-24960` at `0x801723EC`); both allocation paths
 // store it at `+0x00` (`0x80172444`, `0x801724A4`). No other text instruction
 // pair and no raw data word materialises `0x80329E80`.
@@ -12563,7 +12712,7 @@ pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
 // Sharing: 18 of the 21 slots name bodies the `PaneComponent` run
 // (`0x80329CD0`) already owns, and slots 0 and 3 also belong to the
 // `PaneManager`/`Manager` runs. Only slots 4, 5 and 20 are in no other table.
-// Slots 5 (`component_dt`) and 16 (`fn_80171850`) are the only prologue-shaped
+// Slots 5 (`component_dt`) and 16 (`drive_component_animation_80171850`) are the only prologue-shaped
 // targets and both are already translated, so this lane adds the two remaining
 // uncovered leaves instead of redefining any shared body.
 
@@ -12580,7 +12729,7 @@ pub unsafe fn fn_80171b00(this: usize, flags: u32) -> usize {
 ///
 /// # Confidence
 /// high - the body is one instruction.
-pub unsafe fn fn_801720f0(_this: usize) {}
+pub unsafe fn noop_801720f0(_this: usize) {}
 
 /// Slot 20 of `0x80329E88`: virtual predicate that always returns one.
 ///
@@ -12598,7 +12747,7 @@ pub unsafe fn fn_801720f0(_this: usize) {}
 ///
 /// # Confidence
 /// high - immediate and return are literal.
-pub unsafe fn fn_80171a60(_this: usize) -> u32 {
+pub unsafe fn return_1_80171a60(_this: usize) -> u32 {
     1
 }
 // ===========================================================================
@@ -12649,7 +12798,7 @@ pub unsafe fn fn_80171a60(_this: usize) -> u32 {
 /// # Confidence
 /// high - the guard, the call and the return are literal, and the table slot
 /// proves the destructor role.
-pub unsafe fn fn_80170940(this: usize, release: i32) -> usize {
+pub unsafe fn destroy_grid_palette_80170940(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -12693,7 +12842,7 @@ pub unsafe fn fn_80170940(this: usize, release: i32) -> usize {
 /// # Confidence
 /// high - the guard, the call and the return are literal, and the vtable slot
 /// proves the destructor role.
-pub unsafe fn fn_80171590(this: usize, release: i32) -> usize {
+pub unsafe fn destroy_dialog_pane_list_80171590(this: usize, release: i32) -> usize {
     if this != 0 && release > 0 {
         platform::call1(0x802B_9280, this as u32);
     }

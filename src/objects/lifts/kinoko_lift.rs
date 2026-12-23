@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806b33c0IdPtr, ActUnk806b33c0Record};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActorState, DaKinokoLift, FBase};
@@ -20,6 +21,7 @@ use crate::game::layouts::{DaKinokoLiftNode, DaKinokoLiftPos};
 ///
 /// # Original
 /// - Ghidra: `FUN_806b42d0` at `0x806B42D0` (76 bytes)
+/// - Symbol: `daKinokoLift_c::executeState_MoveChild()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806b42d0_FUN_806b42d0.c`
 ///
@@ -56,8 +58,8 @@ pub unsafe fn execute_state_move_child(actor: usize) {
 // created with `0x802DC9A0(stride, count)`: a 3×`0x60` block at `+0x3F0`, a
 // `0x100`×`0xC` block at `+0x558`, a 9×8 block at `+0x1160`, a 9×`0xC` block
 // at `+0x11C8`, a 3×8 block at `+0x1234` and a 3×`0x40` block at `+0x1254`.
-// [`fn_806b38b0`]/[`fn_806b3960`]/[`fn_806b3900`] walk the 3×`0x60` block;
-// [`fn_806b3570`]/[`fn_806b35f0`]/[`fn_806b3690`] destroy it together with the
+// [`reset_kinoko_elements_806b38b0`]/[`release_kinoko_elements_806b3960`]/[`destroy_kinoko_elements_806b3900`] walk the 3×`0x60` block;
+// [`destroy_kinoko_lift_806b3570`]/[`destroy_kinoko_lift_806b35f0`]/[`destroy_kinoko_lift_806b3690`] destroy it together with the
 // other arrays. No string names this class, so the attribution is
 // `// unknown:`.
 
@@ -220,7 +222,7 @@ pub unsafe fn fn_806b3530(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the array descriptor, base call and optional free are explicit.
-pub unsafe fn fn_806b3570(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_kinoko_lift_806b3570(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + FBase::OFFSET_MANAGER + 32, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
         // observed: the repeated `param_1 != 0` tests are Ghidra copies of the
@@ -257,7 +259,7 @@ pub unsafe fn fn_806b3570(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - both array descriptors and the base call are explicit; the class is
 /// `// unknown:`.
-pub unsafe fn fn_806b35f0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_kinoko_lift_806b35f0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + 0xC38, crate::platform::rel(0x8060_1D10u32), 8, 9);
         abi_call4!(0x802D_CA98, actor + FBase::OFFSET_MANAGER + 32, crate::platform::rel(0x806B_3530u32), 0x0C, 0x100);
@@ -294,7 +296,7 @@ pub unsafe fn fn_806b35f0(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - all four array descriptors and the base call are explicit; the class
 /// is `// unknown:`.
-pub unsafe fn fn_806b3690(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_kinoko_lift_806b3690(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call4!(0x802D_CA98, actor + 0xD0C, crate::platform::rel(0x8060_1D10u32), 8, 3);
         abi_call4!(0x802D_CA98, actor + 0xCA0, crate::platform::rel(0x806B_3530u32), 0x0C, 9);
@@ -329,7 +331,7 @@ pub unsafe fn fn_806b3690(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop bounds and stride are explicit.
-pub unsafe fn fn_806b38b0(actor: usize) {
+pub unsafe fn reset_kinoko_elements_806b38b0(actor: usize) {
     let mut element = actor + 0x3F0;
     loop {
         abi_call1!(0x800D_AE80, element);
@@ -363,7 +365,7 @@ pub unsafe fn fn_806b38b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop and the virtual slot are explicit.
-pub unsafe fn fn_806b3900(actor: usize) {
+pub unsafe fn destroy_kinoko_elements_806b3900(actor: usize) {
     let mut element = actor + 0x3F0;
     loop {
         vmethod0(element, 0x0C);
@@ -395,7 +397,7 @@ pub unsafe fn fn_806b3900(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop bounds and stride are explicit.
-pub unsafe fn fn_806b3960(actor: usize) {
+pub unsafe fn release_kinoko_elements_806b3960(actor: usize) {
     let mut element = actor + 0x3F0;
     loop {
         abi_call1!(0x800D_AED0, element);
@@ -437,7 +439,7 @@ pub unsafe fn fn_806b3960(actor: usize) {
 /// high - the list walk, the type id and the byte compare are literal; that the
 /// second argument is the previous actor is visible in the loop's reuse of the
 /// result.
-pub unsafe fn fn_806b3b50(kind: u32) -> usize {
+pub unsafe fn find_kinoko_lift_by_kind_806b3b50(kind: u32) -> usize {
     let mut actor = 0usize;
     loop {
         // unknown: 0x80162D50 returns the next actor of the given type.
@@ -477,9 +479,9 @@ pub unsafe fn fn_806b3b50(kind: u32) -> usize {
 /// high - `lwz`/`lhz`/`stw`/`sth`, the `lwzu r12,0x394(r3)` load and the
 /// `bcctr` through slot `+0x18` are literal; the "jump table" Ghidra reported
 /// at `0x806B3BD4` is this indirect call, not a table.
-pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
+pub unsafe fn apply_kinoko_record_header_806b3bb0(actor: usize, record: usize) {
     let value = DaKinokoLiftRecord::at(record).unk_394();
-    DaKinokoLift::at(actor).set_unk_1328(platform::read_u32(record));
+    DaKinokoLift::at(actor).set_unk_1328(ActUnk806b33c0Record::at(record).unk_0());
     DaKinokoLift::at(actor).set_unk_1356(value);
     vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C2D8));
 }
@@ -499,17 +501,17 @@ pub unsafe fn fn_806b3bb0(actor: usize, record: usize) {
 /// The resolved record, or `0` when the lookup fails.
 ///
 /// # Side effects
-/// On success runs `fn_806b3bb0(actor, record)`.
+/// On success runs `apply_kinoko_record_header_806b3bb0(actor, record)`.
 ///
 /// # Safety
 /// `0x806B3B50` and the record table must be live.
 ///
 /// # Confidence
 /// high - the lookup, the null guard and the follow-up call are literal.
-pub unsafe fn fn_806b3be0(actor: usize) -> usize {
-    let record = crate::platform::in_frame(crate::platform::rel(0x806B_3B50u32), || fn_806b3b50(DaKinokoLift::at(actor).unk_135c() as u32));
+pub unsafe fn load_kinoko_lift_record_806b3be0(actor: usize) -> usize {
+    let record = crate::platform::in_frame(crate::platform::rel(0x806B_3B50u32), || find_kinoko_lift_by_kind_806b3b50(DaKinokoLift::at(actor).unk_135c() as u32));
     if record != 0 {
-        fn_806b3bb0(actor, record);
+        apply_kinoko_record_header_806b3bb0(actor, record);
     }
     record
 }
@@ -542,7 +544,7 @@ pub unsafe fn fn_806b3be0(actor: usize) -> usize {
 /// # Confidence
 /// high - the three buckets, both state tests and the mask shift are literal;
 /// the virtual slot is the same player-id getter used by the actor family.
-pub unsafe fn fn_806b39b0(this: usize) -> u32 {
+pub unsafe fn compute_kinoko_occupied_mask_806b39b0(this: usize) -> u32 {
     let mut mask = 0u32;
     let mut bucket = this + 0x3F0;
     while bucket < this + 0x510 {
@@ -554,7 +556,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                 let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x6C) as usize;
                 let id_ptr = abi_call1!(method, element) as usize;
-                let id = platform::read_u8(id_ptr) as i8 as i32;
+                let id = ActUnk806b33c0IdPtr::at(id_ptr).unk_0() as i8 as i32;
                 if (id as u32) < 4 {
                     mask |= 1u32 << id;
                     let linked = abi_call1!(0x8012_DBE0, element) as usize;
@@ -562,7 +564,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                         let vtable = DaKinokoLiftLinked::at(linked).unk_60() as usize;
                         let method = platform::read_u32(vtable + 0x6C) as usize;
                         let id_ptr = abi_call1!(method, linked) as usize;
-                        let id = platform::read_u8(id_ptr) as i8 as i32;
+                        let id = ActUnk806b33c0IdPtr::at(id_ptr).unk_0() as i8 as i32;
                         if (id as u32) < 4 {
                             mask |= 1u32 << id;
                         }
@@ -572,7 +574,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
                 let vtable = platform::read_u32(element + DBase::OFFSET_VPTR) as usize;
                 let method = platform::read_u32(vtable + 0x6C) as usize;
                 let id_ptr = abi_call1!(method, element) as usize;
-                let id = platform::read_u8(id_ptr) as i8 as i32;
+                let id = ActUnk806b33c0IdPtr::at(id_ptr).unk_0() as i8 as i32;
                 if (id as u32) < 4 {
                     mask |= 1u32 << id;
                 }
@@ -618,7 +620,7 @@ pub unsafe fn fn_806b39b0(this: usize) -> u32 {
 /// mapping is taken from the raw stream because Ghidra's `undefined8` model of
 /// the parameter pair splits it in the wrong place. The meaning of
 /// `0x800690C0`'s third word (the `0x80377C48` cell) is unknown.
-pub unsafe fn fn_806b3ac0(this: usize, arg: usize, a: f32, b: f32) {
+pub unsafe fn stage_kinoko_render_payload_806b3ac0(this: usize, arg: usize, a: f32, b: f32) {
     // unknown: 0x800690C0(dst, -1, *(0x80377C48), 0, 0x20) sets up the scratch
     // buffer at this+0x3D4.
     abi_call5!(
@@ -678,7 +680,7 @@ pub unsafe fn fn_806b3ac0(this: usize, arg: usize, a: f32, b: f32) {
 /// # Confidence
 /// high - the raw stream is fully decoded; the only callees are sin/cos and the
 /// `qr3` load is `u16` (GQR3 = 0x00050005).
-pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
+pub unsafe fn write_kinoko_rail_endpoints_806b3770(this: usize, pos: *const f32, angle: i16) {
     // observed: `lfs` pair at entry; the position is re-read after the trig
     // calls, so both reads are kept.
     let input_x = platform::read_f32(pos as usize);
@@ -736,7 +738,7 @@ pub unsafe fn fn_806b3770(this: usize, pos: *const f32, angle: i16) {
 /// # Confidence
 /// high - byte-for-byte the same word sequence as [`s_f_state_virtual_id_da_kazan_mgr_destruct`]; the `bl`
 /// displacements resolve to `0x8015_F800` and `0x802B_9280`.
-pub unsafe fn fn_806b46f0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_kinoko_base_806b46f0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

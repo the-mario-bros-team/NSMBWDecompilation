@@ -1,0 +1,20 @@
+{
+  "name": "nw4rG3dResVtxClr",
+  "base": null,
+  "size": 29,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "array_offset"
+    },
+    {
+      "offset": 28,
+      "size": 1,
+      "type": "u8",
+      "name": "array_stride"
+    }
+  ]
+}

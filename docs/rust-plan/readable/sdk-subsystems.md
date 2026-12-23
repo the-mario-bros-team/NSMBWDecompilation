@@ -4,19 +4,22 @@ Files: `src/subsystems/`, `main_loop.rs`, `homebutton.rs`, `nw4r.rs`, `bres.rs`,
 `boot/init_tables.rs`. Layouts in `layouts/sdk/`; rename rows from the symbol
 map are in `../renames/engine.tsv`.
 
-## State
+## State: SYSTEM DONE
 
-- Views applied to the pointers of `r80080_800c0`, `r800c0_80100`,
-  `r80100_80140`, `r80140_80180`, `r80200_80260`, `r80260_802ed`, and to the
-  named classes of `bres.rs` and `homebutton.rs`.
-- Every function in these files has a doc; every name-table address in the SDK
-  range has a Rust body.
-- About 3,800 raw accesses left: `r80005_80014`, `r80014_80040`,
-  `r80040_80080`, `r80180_801c0`, `r801c0_80200`, `bres.rs`, `main_loop.rs`,
-  `init_tables.rs`, and leftovers in the finished files.
-- `src/subsystems/` functions have no symbol, so most views are
-  `Obj_<address>` records, and some shared ones are grouped by field shape
-  only (provisional).
+Views are applied to the object pointers of every file listed above. Every
+function has a doc, every name-table address in the SDK range has a Rust body,
+and every symbol there has a rename row.
+
+What stays raw, on purpose:
+
+- Non-objects: stack records, string and byte buffers, caller output pointers,
+  value arrays, global tables, hardware registers and the FIFO.
+- Vtable pointer loads, stores and slot reads.
+- Arrays walked by a computed address (`this + 0x780 + i * 12`).
+
+What stays unnamed: `src/subsystems/` has no symbols, so most views there are
+`Obj_<address>` records with `unk_<offset>` fields. Some shared records are
+grouped only by field shape (provisional).
 
 ## Trap
 

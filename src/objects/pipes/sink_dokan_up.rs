@@ -41,7 +41,7 @@ use crate::game::layouts::{FBase};
 /// high - every table, constant and blit argument is literal; the roles of
 /// `+0x550`/`+0x644`/`+0x648` are `// inferred:`. The four `qr0` brackets are
 /// `f28..f31` register saves only, retiring the wave-30/101 rejection.
-pub unsafe fn fn_807373b0(this: usize) {
+pub unsafe fn paint_sink_dokan_tiles_807373b0(this: usize) {
     let x = DBaseActor::at(this).pos().x() - 8.0;
     let mut y = DBaseActor::at(this).pos().y() - 8.0;
     let idx = (DaSinkDokanUp::at(this).unk_63c() as usize) * 4;
@@ -126,10 +126,10 @@ pub unsafe fn fn_807373b0(this: usize) {
 /// `this` must be live and the collision query initialised.
 ///
 /// # Confidence
-/// high - the mirrored counterpart of `fn_80736890`; the `±24.0` offsets, the
+/// high - the mirrored counterpart of `sweep_sink_dokan_right_80736890`; the `±24.0` offsets, the
 /// `8.0` start offset and the `16.0` step/scale come from `0x807CDB00`/
 /// `0x807CDB04`/`0x807CDB08`.
-pub unsafe fn fn_80737270(this: usize) {
+pub unsafe fn sweep_sink_dokan_up_80737270(this: usize) {
     // 0x807CDB00 = 16.0 (step and result scale), 0x807CDB04 = 24.0,
     // 0x807CDB08 = 8.0.
     let count = (platform::read_u32(this + FBase::OFFSET_PARAMS) >> 16) & 0xFF;

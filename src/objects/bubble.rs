@@ -13,6 +13,7 @@ use crate::game::layouts::DBase;
 ///
 /// # Original
 /// - Ghidra: `FUN_80668480` at `0x80668480` (76 bytes)
+/// - Symbol: `daBubble_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80668480_FUN_80668480.c`
 ///
@@ -25,7 +26,7 @@ use crate::game::layouts::DBase;
 /// # Side effects
 /// Installs vtable `0x807E85E0` at `+0x60`; the variant fields at
 /// `+0x318..+0x324` and the model array at `+0x418` are filled by
-/// [`fn_806687a0`].
+/// [`bind_elevator_variant_806687a0`].
 ///
 /// # Safety
 /// Must run on the target allocator.

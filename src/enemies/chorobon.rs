@@ -229,14 +229,14 @@ pub unsafe fn s_f_state_virtual_id_da_en_chorobon_destruct(descriptor: usize, mo
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a35bd0() -> u32 {
+pub unsafe fn return_data_80358004_80a35bd0() -> u32 {
     0x8035_8004
 }
 
 /// Returns the fixed state-descriptor pointer `0x80357BF4`.
 ///
-/// The same word is returned by [`fn_80ac44d0`], [`fn_80ac0370`] and
-/// [`fn_80a38d60`], so it is a shared base state rather than a class-private
+/// The same word is returned by [`return_data_80357bf4_80ac44d0`], [`return_data_80357bf4_80ac0370`] and
+/// [`return_data_80357bf4_80a38d60`], so it is a shared base state rather than a class-private
 /// one.
 ///
 /// # Original
@@ -255,7 +255,7 @@ pub unsafe fn fn_80a35bd0() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a35be0() -> u32 {
+pub unsafe fn return_data_80357bf4_80a35be0() -> u32 {
     0x8035_7BF4
 }
 

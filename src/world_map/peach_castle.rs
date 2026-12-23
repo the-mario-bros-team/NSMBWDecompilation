@@ -14,6 +14,12 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DInfo, DWmActor, DWmDemoActor, DaWmPeachCastle, RecDaWmPeachCastleCreateModelRecord};
 use super::engine::*;
 
+/// Data table at `0x807C_F4D4`, indexed by `da_wm_peach_castle_create_model`.
+const TBL_807CF4D4: usize = 0x807C_F4D4;
+
+/// Data table at `0x8081_75BC`, indexed by `da_wm_peach_castle_create_model`.
+const TBL_808175BC: usize = 0x8081_75BC;
+
 /// `"cobPeachCastle"`
 const STR_COBPEACHCASTLE: usize = 0x8081_75D8;
 /// `"g3d/model.brres"`
@@ -78,7 +84,7 @@ pub unsafe fn da_wm_peach_castle_ctor(this: usize) -> usize {
 ///
 /// # Side effects
 /// Calls [`da_wm_peach_castle_create_model`] (model load), [`da_wm_peach_castle_calc_model`] (transform) and
-/// [`fn_807770b0`] (per-frame), copies the position `+0xAC..+0xB4` to
+/// [`run_peach_actor_frame_807770b0`] (per-frame), copies the position `+0xAC..+0xB4` to
 /// `+0x128..+0x130` and writes the constant `0x807CF4D0` to `+0x134`.
 ///
 /// # Safety
@@ -91,7 +97,7 @@ pub unsafe fn d_collection_coin_date_create(this: usize) -> u32 {
     let body = DBaseActor::at(this);
     crate::platform::in_frame(crate::platform::rel(0x8077_7150u32), || da_wm_peach_castle_create_model(this));
     crate::platform::in_frame(crate::platform::rel(0x8077_72A0u32), || da_wm_peach_castle_calc_model(this));
-    crate::platform::in_frame(crate::platform::rel(0x8077_70B0u32), || fn_807770b0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_70B0u32), || run_peach_actor_frame_807770b0(this));
     wm.saved_pos().set_x(body.pos().x());
     wm.saved_pos().set_y(body.pos().y());
     wm.saved_pos().set_z(body.pos().z());
@@ -113,8 +119,8 @@ pub unsafe fn d_collection_coin_date_create(this: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Rebuilds the `FlagA0` pane ([`fn_807774d0`]), updates the model through
-/// its vtable slot `+0x18`, clears `+0x2B8` ([`fn_80777130`]) and, unless the
+/// Rebuilds the `FlagA0` pane ([`rebuild_flag_pane_807774d0`]), updates the model through
+/// its vtable slot `+0x18`, clears `+0x2B8` ([`set_unk_2b8_80777130`]) and, unless the
 /// actor state is `8`, queues event `9` through `0x801016B0`.
 ///
 /// # Safety
@@ -123,12 +129,12 @@ pub unsafe fn d_collection_coin_date_create(this: usize) -> u32 {
 /// # Confidence
 /// medium - the export drops the `this` argument of `0x807774D0`; the vtable
 /// call and the event arguments are literal.
-pub unsafe fn fn_807770b0(this: usize) {
+pub unsafe fn run_peach_actor_frame_807770b0(this: usize) {
     // observed: the export prints `FUN_807774d0()` without its `this`.
-    crate::platform::in_frame(crate::platform::rel(0x8077_74D0u32), || fn_807774d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8077_74D0u32), || rebuild_flag_pane_807774d0(this));
     // observed: the C calls the vtable slot at +0x18 with (model, animation).
     vmethod1(this + 0x1A8, 0x18, (this + 0x290) as u32);
-    fn_80777130(this);
+    set_unk_2b8_80777130(this);
     let state = abi_call1!(0x800F_D820, this);
     if state != 8 {
         abi_call5!(
@@ -163,7 +169,7 @@ pub unsafe fn fn_807770b0(this: usize) {
 ///
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_80777130(this: usize) {
+pub unsafe fn set_unk_2b8_80777130(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     peach_castle.set_unk_2b8(0);
 }
@@ -226,7 +232,7 @@ pub unsafe fn da_wm_peach_castle_create_model(this: usize) {
         0
     );
     for index in 0..3usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_75BC) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_808175BC) + index * 4);
         let pane = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1A4, name);
         let mut model_arg = crate::platform::GuestLocal::new( [model]);
         let mut pane_arg = crate::platform::GuestLocal::new( [pane]);
@@ -239,7 +245,7 @@ pub unsafe fn da_wm_peach_castle_create_model(this: usize) {
             peach_castle.heap_allocator_addr(),
             0
         );
-        RecDaWmPeachCastleCreateModelRecord::at(record).set_unk_34(platform::read_u32(crate::platform::rel(0x807C_F4D4) + index * 4) as u8);
+        RecDaWmPeachCastleCreateModelRecord::at(record).set_unk_34(platform::read_u32(crate::platform::rel(TBL_807CF4D4) + index * 4) as u8);
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4E0)),
@@ -331,9 +337,9 @@ pub unsafe fn da_wm_peach_castle_calc_model(this: usize) {
 ///
 /// # Side effects
 /// Events `0x11`/`0x13` build the main `LeftDoor` pane
-/// ([`fn_80777550`]); events `0x4E`/`0x14` build the second door
-/// ([`fn_807775e0`]) and event `0x4E` also reopens the castle gate
-/// ([`fn_80777670`]). Each start sets the clip speed, then plays sound cue
+/// ([`rebuild_left_door_pane_80777550`]); events `0x4E`/`0x14` build the second door
+/// ([`rebuild_second_left_door_pane_807775e0`]) and event `0x4E` also reopens the castle gate
+/// ([`open_castle_gate_80777670`]). Each start sets the clip speed, then plays sound cue
 /// `0x31` or `0x32`. The tail polls `0x80169020` and raises `+0x139` when the
 /// animation is finished; any other event raises it immediately.
 ///
@@ -355,7 +361,7 @@ pub unsafe fn d_collection_coin_date_vt_0x60(this: usize, event: i32, start: u32
     }
     if start != 0 {
         if event == 0x11 || event == 0x13 {
-            crate::platform::in_frame(crate::platform::rel(0x8077_7550u32), || fn_80777550(this));
+            crate::platform::in_frame(crate::platform::rel(0x8077_7550u32), || rebuild_left_door_pane_80777550(this));
             call_f32_u32(
                 FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),
@@ -375,9 +381,9 @@ pub unsafe fn d_collection_coin_date_vt_0x60(this: usize, event: i32, start: u32
             );
         } else if event == 0x4E || event == 0x14 {
             if event == 0x4E {
-                crate::platform::in_frame(crate::platform::rel(0x8077_7670u32), || fn_80777670(this as u32));
+                crate::platform::in_frame(crate::platform::rel(0x8077_7670u32), || open_castle_gate_80777670(this as u32));
             }
-            crate::platform::in_frame(crate::platform::rel(0x8077_75E0u32), || fn_807775e0(this));
+            crate::platform::in_frame(crate::platform::rel(0x8077_75E0u32), || rebuild_second_left_door_pane_807775e0(this));
             call_f32_u32(
                 FANM_SET_FRAME,
                 platform::read_f32(crate::platform::rel(0x807C_F4E0)),
@@ -433,7 +439,7 @@ pub unsafe fn d_collection_coin_date_vt_0x60(this: usize, event: i32, start: u32
 ///
 /// # Confidence
 /// high - both pane ids, the name pointer and the clip constant are literal.
-pub unsafe fn fn_807774d0(this: usize) {
+pub unsafe fn rebuild_flag_pane_807774d0(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x1E8);
     abi_call5!(
@@ -481,7 +487,7 @@ pub unsafe fn fn_807774d0(this: usize) {
 ///
 /// # Confidence
 /// high - both pane ids, the name pointer and the clip constants are literal.
-pub unsafe fn fn_80777550(this: usize) {
+pub unsafe fn rebuild_left_door_pane_80777550(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x220);
     abi_call5!(
@@ -525,7 +531,7 @@ pub unsafe fn fn_80777550(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same as [`fn_80777550`] but for the door record at `+0x258`; the pane is
+/// Same as [`rebuild_left_door_pane_80777550`] but for the door record at `+0x258`; the pane is
 /// still bound as slot `1` of the group at `+0x290`.
 ///
 /// # Safety
@@ -534,7 +540,7 @@ pub unsafe fn fn_80777550(this: usize) {
 /// # Confidence
 /// high - the duplicate body differs only in the record offset, which is
 /// literal.
-pub unsafe fn fn_807775e0(this: usize) {
+pub unsafe fn rebuild_second_left_door_pane_807775e0(this: usize) {
     let peach_castle = DaWmPeachCastle::at(this);
     abi_call1!(DS_CHR_LIB_RELEASE_ANIM, this + 0x258);
     abi_call5!(
@@ -588,7 +594,7 @@ pub unsafe fn fn_807775e0(this: usize) {
 /// # Confidence
 /// medium - the calls and the store are literal; the meaning of the
 /// allocation (gate effect vs. message) is inferred from the caller.
-pub unsafe fn fn_80777670(this: u32) {
+pub unsafe fn open_castle_gate_80777670(this: u32) {
     if platform::call1(0x800F_D8A0, this) == 0 {
         let object = abi_call2!(
             D_SAVE_MNG_GET_SAVE_GAME,

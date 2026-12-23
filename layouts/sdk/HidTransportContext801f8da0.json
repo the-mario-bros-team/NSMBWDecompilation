@@ -1,0 +1,14 @@
+{
+  "name": "HidTransportContext801f8da0",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/input.rs."
+}

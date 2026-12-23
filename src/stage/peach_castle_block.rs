@@ -372,7 +372,7 @@ pub unsafe fn da_peach_castle_block_state_destruct(state: usize, free: i32) -> u
 /// Five unrolled levels of `child = object->+0x30`, stopping when the child's
 /// virtual `+0xC` returns non-zero and returning the *parent*, followed by a
 /// self-recursive tail on the advanced node. Byte-identical to the translated
-/// [`fn_806990b0`], [`fn_80659260`] and [`fn_806535e0`] walks; the raw words of
+/// [`find_ancestor_with_child_806990b0`], [`find_ancestor_with_child_80659260`] and [`find_hit_ancestor_806535e0`] walks; the raw words of
 /// `0x807203D0`, `0x80722700` and `0x80723A30` are identical, so this is one
 /// routine duplicated per class.
 ///
@@ -400,7 +400,7 @@ pub unsafe fn da_peach_castle_block_state_destruct(state: usize, free: i32) -> u
 /// high - every `bcctr` is preceded by `lwz r3,0x30(r31)` + `lwz r12,0(r3)` +
 /// `lwz r12,0xc(r12)`, so the receiver and the slot are explicit, and the tail
 /// `bl 0x807203d0` after the fifth level is the same unrolled walk as
-/// [`fn_806990b0`].
+/// [`find_ancestor_with_child_806990b0`].
 pub unsafe fn peach_castle_block_walk_child_chain(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
@@ -441,7 +441,7 @@ pub unsafe fn peach_castle_block_walk_child_chain(mut object: usize) -> usize {
 /// # Confidence
 /// high - the `0x3A` separator, both lookups and the equality test are literal;
 /// the helper identities (`strchr`/`strcmp`) are the same ones used by the
-/// sibling `fn_80700ed0`.
+/// sibling `compare_name_suffix_80700ed0`.
 pub unsafe fn peach_castle_block_compare_name_suffix(this: usize, name: usize) -> bool {
     let mut wanted = name;
     let separator = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;

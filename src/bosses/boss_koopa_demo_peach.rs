@@ -65,7 +65,7 @@ pub unsafe fn da_en_boss_koopa_demo_peach_execute_state_call(actor: usize) {
 ///
 /// # Confidence
 /// high - the archive/model/clip strings and every object call are literal.
-pub unsafe fn fn_80c2c5d0(actor: usize) {
+pub unsafe fn load_peach_model_80c2c5d0(actor: usize) {
     platform::call5(
         0x8006_90C0,
         (actor + DaEnBossKoopaDemoPeach::OFFSET_ALLOCATOR_524) as u32,
@@ -213,7 +213,7 @@ pub unsafe fn fn_80c2c8a0(this: usize) -> u32 {
 
 /// Resolves five `+0x30` links and recurses on the sixth.
 ///
-/// See [`fn_80c18390`] for the shared shape.
+/// See [`find_pending_chain_node_80c18390`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -233,8 +233,8 @@ pub unsafe fn fn_80c2c8a0(this: usize) -> u32 {
 /// Every `+0x30` link must be readable and hold a valid vtable pointer.
 ///
 /// # Confidence
-/// high - the body matches the translated [`fn_80c18390`] after relocation.
-pub unsafe fn fn_80c2e290(node: usize) -> usize {
+/// high - the body matches the translated [`find_pending_chain_node_80c18390`] after relocation.
+pub unsafe fn resolve_chain_probe_80c2e290(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -247,13 +247,13 @@ pub unsafe fn fn_80c2e290(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C2_E290u32), || fn_80c2e290(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C2_E290u32), || resolve_chain_probe_80c2e290(platform::read_u32(current + 0x30) as usize))
     }
 }
 
 /// Compares the `:` suffix of an object name with a candidate suffix.
 ///
-/// See [`fn_80c18470`] for the shared shape.
+/// See [`compare_name_suffix_80c18470`] for the shared shape.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -275,7 +275,7 @@ pub unsafe fn fn_80c2e290(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are named from their calling shape only.
-pub unsafe fn fn_80c2e370(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80c2e370(object: usize, name: usize) -> bool {
     let mut rhs = name;
     let colon = platform::call2(0x802E_1C40, name as u32, 0x3A) as usize;
     if colon != 0 {
@@ -289,7 +289,7 @@ pub unsafe fn fn_80c2e370(object: usize, name: usize) -> bool {
 
 /// Clears an object through the base teardown, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09cc0`].
+/// Same shape as [`destroy_object_80c09cc0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -297,8 +297,8 @@ pub unsafe fn fn_80c2e370(object: usize, name: usize) -> bool {
 /// `work/ghidra/rel-d_en_bossNP/export/80c2e150_FUN_80c2e150.c`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80c0df20`] after relocation.
-pub unsafe fn fn_80c2e150(this: usize, free_it: i32) -> usize {
+/// high - byte-identical to [`destroy_object_80c0df20`] after relocation.
+pub unsafe fn clear_object_80c2e150(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -400,7 +400,7 @@ pub unsafe fn fn_80c2e460(param_1: u32, param_2: u32) {
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` first entry of the six-body run at
-/// `0x80C2C430..0x80C2C480`; the byte shape is the same as [`fn_80c218d0`].
+/// `0x80C2C430..0x80C2C480`; the byte shape is the same as [`return_data_80377a04_80c218d0`].
 /// No decompiled caller or module relocation names the run.
 ///
 /// # Original
@@ -421,14 +421,14 @@ pub unsafe fn fn_80c2e460(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the export body is one constant return and the 12-byte size matches
 /// `functions.tsv`.
-pub unsafe fn fn_80c2c430() -> u32 {
+pub unsafe fn return_data_80377a04_80c2c430() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` second entry of the six-body `0x80C2C430` run (see
-/// [`fn_80c2c430`]).
+/// [`return_data_80377a04_80c2c430`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c2c440` at `0x80C2C440` (12 bytes)
@@ -446,14 +446,14 @@ pub unsafe fn fn_80c2c430() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c2c440() -> u32 {
+pub unsafe fn return_data_80377a04_80c2c440() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` third entry of the six-body `0x80C2C430` run (see
-/// [`fn_80c2c430`]).
+/// [`return_data_80377a04_80c2c430`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c2c450` at `0x80C2C450` (12 bytes)
@@ -471,14 +471,14 @@ pub unsafe fn fn_80c2c440() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c2c450() -> u32 {
+pub unsafe fn return_data_80377a04_80c2c450() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` fourth entry of the six-body `0x80C2C430` run (see
-/// [`fn_80c2c430`]).
+/// [`return_data_80377a04_80c2c430`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c2c460` at `0x80C2C460` (12 bytes)
@@ -496,14 +496,14 @@ pub unsafe fn fn_80c2c450() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c2c460() -> u32 {
+pub unsafe fn return_data_80377a04_80c2c460() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` fifth entry of the six-body `0x80C2C430` run (see
-/// [`fn_80c2c430`]).
+/// [`return_data_80377a04_80c2c430`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_80c2c470` at `0x80C2C470` (12 bytes)
@@ -521,14 +521,14 @@ pub unsafe fn fn_80c2c460() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c2c470() -> u32 {
+pub unsafe fn return_data_80377a04_80c2c470() -> u32 {
     0x8037_7A04
 }
 
 /// Returns the opaque state word `0x80377A04`.
 ///
 /// `// inferred:` sixth and last entry of the run at
-/// `0x80C2C430..0x80C2C480`. The next function is [`fn_80c2c5d0`], `0x150`
+/// `0x80C2C430..0x80C2C480`. The next function is [`load_peach_model_80c2c5d0`], `0x150`
 /// bytes later, which fixes the run's upper boundary.
 ///
 /// # Original
@@ -547,6 +547,6 @@ pub unsafe fn fn_80c2c470() -> u32 {
 ///
 /// # Confidence
 /// high - the export body is one constant return.
-pub unsafe fn fn_80c2c480() -> u32 {
+pub unsafe fn return_data_80377a04_80c2c480() -> u32 {
     0x8037_7A04
 }

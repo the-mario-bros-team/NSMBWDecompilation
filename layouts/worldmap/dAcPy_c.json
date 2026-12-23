@@ -1,0 +1,60 @@
+{
+  "name": "dAcPy_c",
+  "base": "daPlBase_c",
+  "fields": [
+    {
+      "offset": 4148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1034"
+    },
+    {
+      "offset": 5420,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_152c"
+    },
+    {
+      "offset": 5428,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_1534"
+    },
+    {
+      "offset": 5464,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1558"
+    },
+    {
+      "offset": 5468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_155c"
+    },
+    {
+      "offset": 5472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1560"
+    },
+    {
+      "offset": 8272,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_2050"
+    },
+    {
+      "offset": 10892,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2a8c"
+    },
+    {
+      "offset": 10894,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_2a8e"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "name": "GlobalSharedActorManager80429d40C247Unk18Unk60",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":284,"size":4,"type":"u32","name":"unk_11c"}
+  ]
+}

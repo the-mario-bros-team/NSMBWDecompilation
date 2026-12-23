@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80650b00Angles};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaBigShell};
@@ -30,16 +31,16 @@ use crate::game::layouts::{DaBigShellAngles, DaBigShellPosition};
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x8015F7C0` and [`fn_80600160`], writing the BSS state object.
+/// Calls `0x8015F7C0` and [`push_registry_node_80600160`], writing the BSS state object.
 ///
 /// # Safety
-/// Run once after [`fn_80600160`]'s list is initialised and the REL data is
+/// Run once after [`push_registry_node_80600160`]'s list is initialised and the REL data is
 /// available.
 ///
 /// # Confidence
 /// high - the state name string is present and the store sequence is
 /// mechanical.
-pub unsafe fn fn_806510c0() {
+pub unsafe fn register_big_shell_wait_state_806510c0() {
     // observed: 0x802DCD74 is a compiler save-register thunk; omitted.
     // observed: nine data words for the `StateID_Wait` object.
     let uvar1 = platform::read_u32(crate::platform::rel(0x807E_52A0));
@@ -67,14 +68,14 @@ pub unsafe fn fn_806510c0() {
     platform::write_u32(crate::platform::rel(0x8082_8428), uvar2);
     platform::write_u32(crate::platform::rel(0x8082_842C), puvar3);
 
-    fn_80600160(crate::platform::rel(0x8082_8400), crate::platform::rel(0x8065_11D0), crate::platform::rel(0x8082_83F0));
+    push_registry_node_80600160(crate::platform::rel(0x8082_8400), crate::platform::rel(0x8065_11D0), crate::platform::rel(0x8082_83F0));
 }
 
 // ---------------------------------------------------------------------------
 // State/collision helpers around the 0x3E0-byte object (0x806511D0..0x80651910)
 // ---------------------------------------------------------------------------
 
-/// Destroys the state object registered by [`fn_806510c0`].
+/// Destroys the state object registered by [`register_big_shell_wait_state_806510c0`].
 ///
 /// This is the callback linked to `daBigShell_c::StateID_Wait` at
 /// `0x80828400`. It runs the generic state/name destructor `0x8015F800` and,
@@ -87,7 +88,7 @@ pub unsafe fn fn_806510c0() {
 /// Synthetic base `0x80600000`; not a runtime address.
 ///
 /// # Arguments
-/// * `state` - state object pointer (context passed by [`fn_80600180`]).
+/// * `state` - state object pointer (context passed by [`destroy_registry_nodes_80600180`]).
 /// * `free` - positive when the object storage must be released.
 ///
 /// # Returns
@@ -251,7 +252,7 @@ pub unsafe fn fn_80650b00(object: usize, free: i32) -> usize {
 /// argument of `0x801C0BD0`; the three position words it keeps in stack
 /// temporaries are that call's lost `f32` arguments (the same prototype is
 /// visible in `8064c620_FUN_8064c620.c`).
-pub unsafe fn fn_80650d40(
+pub unsafe fn set_big_shell_part_transform_80650d40(
     actor: usize,
     position: *const u32,
     angles: *const u16,
@@ -263,7 +264,7 @@ pub unsafe fn fn_80650d40(
     let position_x = f32::from_bits(platform::read_u32(position as usize));
     let position_y = f32::from_bits(DaBigShellPosition::at(position as usize).unk_4());
     let position_z = f32::from_bits(DaBigShellPosition::at(position as usize).unk_8());
-    let angle_x = platform::read_u16(angles as usize);
+    let angle_x = ActUnk80650b00Angles::at(angles as usize).unk_0();
     let angle_y = DaBigShellAngles::at(angles as usize).unk_2();
     let angle_z = DaBigShellAngles::at(angles as usize).unk_4();
 
@@ -324,7 +325,7 @@ pub unsafe fn fn_80650d40(
 ///
 /// # Confidence
 /// high - model names, part offsets, and call sequence are explicit.
-pub unsafe fn fn_80650e60(actor: usize) {
+pub unsafe fn load_big_shell_model_parts_80650e60(actor: usize) {
     // unknown: 0x800690C0 constructs a resource accessor; 0x80377C48 is a
     // main.dol allocator/arena handle, 0x20 the alignment.
     abi_call5!(

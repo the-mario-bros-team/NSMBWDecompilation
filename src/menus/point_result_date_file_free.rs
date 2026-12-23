@@ -5,11 +5,14 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DPointResultDateFileFree};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{PointResultFreeColumn};
 use crate::game::layouts::{PointResultFreeSource};
+use crate::game::layouts::{PointResultColumn};
+use crate::game::layouts::{UirPointResultDateFileFreeRecord2};
 
 
 /// Constructs a `dPointResultDateFile_c` screen in place.
@@ -48,11 +51,11 @@ pub unsafe fn point_result_date_file_free_construct(actor: usize) -> usize {
     platform::write_u32(actor + DPointResultDateFileFree::OFFSET_VPTR, crate::platform::rel(0x807D_FF60));
     abi_call1!(0x800C_8950, actor + DPointResultDateFileFree::OFFSET_LAYOUT);
     platform::write_u32(point_result_date_file_free.state_mgr_addr() as usize, crate::platform::rel(0x807D_FFE0));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_0010));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_0028));
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DPointResultDateFileFree::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807E_0010));
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807E_0028));
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DPointResultDateFileFree::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -262,7 +265,8 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
         let want = platform::read_u32(crate::platform::rel(0x807C_7F70) + k * 4); // {0, 1, 3, 2}
         for i in 0..4usize {
             let record = this + 0x2CC + i * 0x1C;
-            if platform::read_u32(record + 0x14) == want {
+            let record_fields = UirPointResultDateFileFreeRecord2::at(record);
+            if record_fields.unk_14() == want {
                 // observed: the original leaves `+0x1A`/`+0x1B` from the stack;
                 // they are never copied back, so zero-filled staging is exact.
                 copy_player_record_short(staging_base + k * 0x1C, record);
@@ -311,8 +315,8 @@ pub unsafe fn point_result_date_file_free_execute_state_initial(this: usize) {
 /// # Confidence
 /// high - the two guards, the `-1` scan argument and the
 /// `cntlzw`/`rlwinm r3,r0,27,5,31` fold are literal; the fold is `1` only for a
-/// zero probe value (identical in shape to `fn_80623260`).
-pub unsafe fn fn_8063a560(this: u32) -> u32 {
+/// zero probe value (identical in shape to `check_mode_select_pad_idle_80623260`).
+pub unsafe fn check_point_result_pad_idle_8063a560(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -361,7 +365,7 @@ pub unsafe fn fn_8063a560(this: u32) -> u32 {
 /// high - the two loop bounds (`cmpi 3`/`cmpi 4`) and the single forwarded
 /// column register are literal; the outer counter is provably dead in the raw
 /// words (`r31` is only incremented and compared).
-pub unsafe fn fn_8063a850(this: usize) {
+pub unsafe fn upload_point_result_record_block_8063a850(this: usize) {
     for _row in 0..4usize {
         for column in 0..3usize {
             // unknown: 0x8063A740 is the per-column record upload; its body is
@@ -404,7 +408,7 @@ pub unsafe fn fn_8063a850(this: usize) {
 /// the four offsets `0x25C/0x26C/0x27C/0x28C`, and the flags `1,0,0,1` are
 /// literal; the `_savegpr_24`/`_restgpr_24` calls are compiler helpers and are
 /// not emitted.
-pub unsafe fn fn_8063a680(this: usize) {
+pub unsafe fn rebind_point_result_player_anims_8063a680(this: usize) {
     for index in 0..4usize {
         let id = platform::read_u32(this + index * 0x1C + 0x2E0) as usize;
         let source = this + id * 4;
@@ -464,10 +468,11 @@ pub unsafe fn fn_8063a680(this: usize) {
 /// shape (`id` selects a group of three consecutive objects) pins the bit order
 /// to `0,1,2`; the three `rlwimi` inserts are encoded with `SH` values `0,31,30`,
 /// which Ghidra folds to `>> 0/1/2 & 1` and are spelled that way here.
-pub unsafe fn fn_8063a8c0(this: usize, index: u32) {
+pub unsafe fn apply_point_result_player_bits_8063a8c0(this: usize, index: u32) {
     let entry = this + index as usize * 0x1C;
-    let flags = platform::read_u8(entry + 0x2CC);
-    let id = platform::read_u32(entry + 0x2E0) as usize;
+    let column_view = PointResultColumn::at(entry);
+    let flags = column_view.unk_2cc();
+    let id = column_view.unk_2e0() as usize;
 
     for member in 0..3usize {
         let table = [crate::platform::rel(0x807C_7FC0usize), crate::platform::rel(0x807C_7FD0), crate::platform::rel(0x807C_7FE0)][member];
@@ -562,7 +567,7 @@ pub unsafe fn point_result_date_file_free_initialize_state_on_satge_wait(this: u
 /// inline strings at `0x807DFF08`/`0x807DFF3C`, the indirect `+0x14` call, and
 /// the four binder calls with the literal counts `5`/`0x65,0x10`/`0x10`/`0xC`
 /// are all explicit in `0x8063A470..0x8063A55C`.
-pub unsafe fn fn_8063a470(this: usize) -> u32 {
+pub unsafe fn load_point_result_free_layout_8063a470(this: usize) -> u32 {
     let point_result_date_file_free = DPointResultDateFileFree::at(this);
     if point_result_date_file_free.unk_33c() != 0 {
         return 1;
@@ -623,13 +628,13 @@ pub unsafe fn fn_8063a470(this: usize) -> u32 {
 /// high - all captures happen before the stores in the raw words, the shift
 /// sources (`+0x2CC >> 24`, `+0x2E4 >> 24`, `+0x2E4 >> 16`) are explicit, and
 /// the final `+0x300 = 1` overwrites the earlier extract as shipped.
-pub unsafe fn fn_8063a740(this: usize, column: i32) {
+pub unsafe fn cascade_point_result_columns_8063a740(this: usize, column: i32) {
     if column >= 3 {
         return;
     }
     let mut record = (this as isize + column as isize * 0x1C) as usize;
     for _ in column..3 {
-        if platform::read_u8(record + 0x2E5) == 0 && PointResultFreeColumn::at(record).unk_301() != 0 {
+        if PointResultColumn::at(record).unk_2e5() == 0 && PointResultFreeColumn::at(record).unk_301() != 0 {
             let old_2cc = PointResultFreeColumn::at(record).unk_2cc();
             let old_2d0 = PointResultFreeColumn::at(record).unk_2d0();
             let old_2d4 = PointResultFreeColumn::at(record).unk_2d4();
@@ -637,14 +642,14 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
             let old_2dc = PointResultFreeColumn::at(record).unk_2dc();
             let old_2e0 = PointResultFreeColumn::at(record).unk_2e0();
             let old_2e4 = PointResultFreeColumn::at(record).unk_2e4();
-            platform::write_u8(record + 0x2CC, PointResultFreeColumn::at(record).unk_2e8());
+            PointResultColumn::at(record).set_unk_2cc(PointResultFreeColumn::at(record).unk_2e8());
             PointResultFreeColumn::at(record).set_unk_2d0(PointResultFreeColumn::at(record).unk_2ec());
             PointResultFreeColumn::at(record).set_unk_2d4(PointResultFreeColumn::at(record).unk_2f0());
             PointResultFreeColumn::at(record).set_unk_2d8(PointResultFreeColumn::at(record).unk_2f4());
             PointResultFreeColumn::at(record).set_unk_2dc(PointResultFreeColumn::at(record).unk_2f8());
             PointResultFreeColumn::at(record).set_unk_2e0(PointResultFreeColumn::at(record).unk_2fc());
-            platform::write_u8(record + 0x2E5, PointResultFreeColumn::at(record).unk_301());
-            platform::write_u8(record + 0x2E4, 1);
+            PointResultColumn::at(record).set_unk_2e5(PointResultFreeColumn::at(record).unk_301());
+            PointResultColumn::at(record).set_unk_2e4(1);
             PointResultFreeColumn::at(record).set_unk_2e8((old_2cc >> 24) as u8);
             PointResultFreeColumn::at(record).set_unk_2ec(old_2d0);
             PointResultFreeColumn::at(record).set_unk_2f0(old_2d4);
@@ -666,7 +671,7 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
 ///
 /// The states are `Initial`, `OnSatgeWait`, `OnSatgeAnimeEndCheck` and
 /// `GoalDeMoEndWait` (the `Satge` spelling is in the original strings). All use
-/// state vtable `0x807E0220` and destructor [`fn_8063b250`].
+/// state vtable `0x807E0220` and destructor [`destroy_point_result_free_state_8063b250`].
 ///
 /// # Original
 /// `FUN_8063af10`, `0x8063AF10`, 824 bytes,
@@ -689,7 +694,7 @@ pub unsafe fn fn_8063a740(this: usize, column: i32) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_8063af10() {
+pub unsafe fn register_point_result_free_states_8063af10() {
     register_state_desc(
         crate::platform::rel(0x8082_6EA0),
         crate::platform::rel(0x807E_0150), // dPointResultDateFileFree_c::StateID_Initial
@@ -746,7 +751,7 @@ pub unsafe fn fn_8063af10() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8063b250(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_point_result_free_state_8063b250(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

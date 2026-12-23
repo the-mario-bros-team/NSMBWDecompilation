@@ -1,7 +1,7 @@
 //! `dWmCameraMove_c`: the eased camera movement state the map cameras embed, 3
 //! functions.
 //!
-//! Start at [`fn_80c509b0`] (its first function). The fields are typed by the
+//! Start at [`compute_camera_velocity_80c509b0`] (its first function). The fields are typed by the
 //! [`DWmCameraMove`] view of guest memory
 //! (`layouts/worldmap/dWmCameraMove_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -12,6 +12,7 @@
 #![allow(unused_imports)]
 
 use crate::game::bosses::*;
+use crate::game::layouts::WmWordCell;
 use crate::game::layouts::{DWmCameraMove};
 
 
@@ -44,7 +45,7 @@ use crate::game::layouts::{DWmCameraMove};
 /// medium - the stores and the comparison are literal; `0x80160AE0` and
 /// `0x801C14C0` are unresolved helpers whose roles are inferred from their
 /// argument shapes.
-pub unsafe fn fn_80c509b0(object: usize) {
+pub unsafe fn compute_camera_velocity_80c509b0(object: usize) {
     let camera_move = DWmCameraMove::at(object);
     let previous_x = camera_move.unk_c();
     let previous_y = camera_move.unk_10();
@@ -106,12 +107,12 @@ pub unsafe fn fn_80c509b0(object: usize) {
 ///
 /// # Confidence
 /// high - the guard and every index are literal.
-pub unsafe fn fn_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
+pub unsafe fn init_flash_block_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
     let camera_move = DWmCameraMove::at(block);
     if camera_move.unk_29() == 0 {
         let zero = platform::read_u32(crate::platform::rel(0x80C5_9298));
         for index in [0usize, 1, 2, 3, 4, 5, 9] {
-            platform::write_u32(block + index * 4, zero);
+            WmWordCell::at(block + DWmCameraMove::OFFSET_UNK_0 + index * 4).set_value(zero);
         }
         camera_move.set_unk_2c(a as f32);
         camera_move.set_unk_30(b as f32);
@@ -143,7 +144,7 @@ pub unsafe fn fn_80c508f0(a: f64, b: f64, c: f64, d: f64, block: usize) {
 ///
 /// # Confidence
 /// high - every store offset is literal.
-pub unsafe fn fn_80c508a0(block: usize) {
+pub unsafe fn clear_flash_block_80c508a0(block: usize) {
     let camera_move = DWmCameraMove::at(block);
     let zero = platform::read_u32(crate::platform::rel(0x80C5_9298));
     platform::write_u32(block, zero);

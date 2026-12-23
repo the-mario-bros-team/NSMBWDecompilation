@@ -1,0 +1,20 @@
+{
+  "name": "ActUnk80b06a50Class",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 108,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_6c"
+    },
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d4"
+    }
+  ]
+}

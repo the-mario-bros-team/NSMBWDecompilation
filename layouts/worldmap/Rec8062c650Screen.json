@@ -1,0 +1,12 @@
+{
+  "name": "Rec8062c650Screen",
+  "fields": [
+    {
+      "offset": 1301,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_515",
+      "note": "array; elements are read through WmByteCell"
+    }
+  ]
+}

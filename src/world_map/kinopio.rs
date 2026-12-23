@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmWordCell;
+use crate::game::layouts::Obj80429F50;
 use crate::game::layouts::{ActorProf2A7, CourseSelectManagerUnk538, DBaseActor, DCourseSelectManager, DWCamera, DWmActor, DaWmKinopio, Rec8076c900Record, Rec8076c900Reference, Rec8076d140Object, Rec8076d1f0Record, Ret80100530, SceneA18C, WmKinopioUnk188, WmKinopioUnk188Unk4};
 use super::engine::*;
 
@@ -90,7 +92,7 @@ pub unsafe fn da_wm_kinopio_ctor(this: usize) -> usize {
 /// pool cells and the `0xBF8` camera-record stride included); `0x8076D280`,
 /// `0x8076AF60`, `0x80792A10`/`0x80792A20` and `0x807999D0` are unclaimed
 /// helpers invoked with the shapes shown.
-pub unsafe fn fn_8076c900(this: usize) {
+pub unsafe fn run_airship_sequence_8076c900(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     let body = DBaseActor::at(this);
     let world = platform::read_u32(0x8042_A27C) as usize;
@@ -188,7 +190,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                 kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
             let index = platform::read_i32(0x8042_A464);
-            let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
+            let record = WmWordCell::at(platform::read_u32(0x8042_9F50) as usize + Obj80429F50::OFFSET_UNK_4 + index as usize * 4).value() as usize;
             let flagged = Rec8076c900Record::at(record).unk_1c() & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
@@ -239,7 +241,7 @@ pub unsafe fn fn_8076c900(this: usize) {
                 kinopio.set_unk_198(kinopio.unk_198() - 1);
             }
             let index = platform::read_i32(0x8042_A464);
-            let record = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + index as usize * 4 + 4) as usize;
+            let record = WmWordCell::at(platform::read_u32(0x8042_9F50) as usize + Obj80429F50::OFFSET_UNK_4 + index as usize * 4).value() as usize;
             let flagged = Rec8076c900Record::at(record).unk_1c() & 0x900 != 0;
             if kinopio.unk_198() == 0 || flagged {
                 let g = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
@@ -433,7 +435,7 @@ pub unsafe fn fn_8076c900(this: usize) {
 ///
 /// # Confidence
 /// high - `li r0,0; stw r0,0x190(r3); blr`.
-pub unsafe fn fn_8076c6b0(this: usize) {
+pub unsafe fn set_unk_190_8076c6b0(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     kinopio.set_unk_190(0);
 }
@@ -465,7 +467,7 @@ pub unsafe fn fn_8076c6b0(this: usize) {
 /// # Confidence
 /// high - the two constant addresses were re-read from the ELF (`100.0` and
 /// `1.9`) and every store displacement is explicit in the raw words.
-pub unsafe fn fn_8076c360(this: usize) -> u32 {
+pub unsafe fn seed_ship_transform_8076c360(this: usize) -> u32 {
     let wm = DWmActor::at(this);
     let body = DBaseActor::at(this);
     abi_call1!(crate::platform::rel(0x8076_C4E0), this);
@@ -506,7 +508,7 @@ pub unsafe fn fn_8076c360(this: usize) -> u32 {
 /// # Confidence
 /// high - the short-circuit order, the `li r3,0` argument and the two branch
 /// conditions are literal.
-pub unsafe fn fn_8076d280() -> u32 {
+pub unsafe fn check_ship_route_ready_8076d280() -> u32 {
     let mut ready = 0u32;
     if call0_ret(0x800F_C9C0) != 0 && abi_call1!(0x800F_CA20, 0) == 0 {
         ready = 1;
@@ -519,7 +521,7 @@ pub unsafe fn fn_8076d280() -> u32 {
 /// Allocates a `0xC`-byte descriptor (`0x802B9210`), constructs it with
 /// `0x800D6CC0(size, 4)`, stores the result at `+0x188` and enables it with
 /// `0x800D6DF0(handle, 1, 1, 1)`. Then binds the `character_SV` /
-/// `g3d/model.brres` pair through `0x800F6710`, and when [`fn_8076d280`]
+/// `g3d/model.brres` pair through `0x800F6710`, and when [`check_ship_route_ready_8076d280`]
 /// reports the ship route ready, creates the `0x28F` graphics object with
 /// flag `0x10000` and stores it at `+0x1B8`.
 ///
@@ -551,7 +553,7 @@ pub unsafe fn fn_8076d280() -> u32 {
 /// # Confidence
 /// high - the allocation size, the `4` alignment hint, all five
 /// `0x800F6710` arguments and the `0x28F`/`0x10000` pair are literal.
-pub unsafe fn fn_8076c4e0(this: usize) {
+pub unsafe fn create_ship_model_8076c4e0(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     let storage = abi_call1!(0x802B_9210, 0x0C) as usize;
     let mut handle = 0u32;
@@ -568,7 +570,7 @@ pub unsafe fn fn_8076c4e0(this: usize) {
         crate::platform::rel(STR_CHARACTER_SV),
         1
     );
-    if crate::platform::in_frame(crate::platform::rel(0x8076_D280u32), || fn_8076d280()) != 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8076_D280u32), || check_ship_route_ready_8076d280()) != 0 {
         let object = abi_call5!(0x800F_2A00, 0x28F, this, 0x1_0000, 0, 0);
         kinopio.set_unk_1b8((object) as i32);
     }
@@ -604,12 +606,12 @@ pub unsafe fn fn_8076c4e0(this: usize) {
 ///
 /// # Safety
 /// `this` must be live and `+0x188` must hold the descriptor created by
-/// [`fn_8076c4e0`].
+/// [`create_ship_model_8076c4e0`].
 ///
 /// # Confidence
 /// high - the argument order of `0x800D6F40` (`r4` position, `r5` angles, `r6`
 /// scale) and both constants were re-read from the ELF.
-pub unsafe fn fn_8076c580(this: usize) {
+pub unsafe fn push_ship_transform_to_model_8076c580(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     let body = DBaseActor::at(this);
     // observed 0x8076C59C..0x8076C5A4: r3 is still `this`
@@ -652,7 +654,7 @@ pub unsafe fn fn_8076c580(this: usize) {
 /// `0x80377DD0` into `+0xAC..+0xB4`, overrides `+0xAC` with `-500.0`
 /// (`0x807CF148`), then calls the virtual slot `+0x5C` of
 /// `*(*(this + 0x188) + 4)` with `(5.0, 5.0, 0.0, 4)`. Clears the byte at
-/// `+0x1B4` and tail-runs [`fn_8076c6b0`].
+/// `+0x1B4` and tail-runs [`set_unk_190_8076c6b0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8076c620` at `0x8076C620` (144 bytes)
@@ -676,17 +678,17 @@ pub unsafe fn fn_8076c580(this: usize) {
 ///
 /// # Side effects
 /// Six float stores, one virtual call and one byte store, then
-/// [`fn_8076c6b0`].
+/// [`set_unk_190_8076c6b0`].
 ///
 /// # Safety
-/// `+0x188` must hold the descriptor from [`fn_8076c4e0`] and its second word
+/// `+0x188` must hold the descriptor from [`create_ship_model_8076c4e0`] and its second word
 /// must point at a live object with vtable slot `+0x5C`.
 ///
 /// # Confidence
 /// high - the vtable offset `0x5C`, the `r4 = 4` argument and all three float
 /// constants were re-read from the ELF; the `-500.0` override of `+0xAC` is
 /// written after the `0x80377DC8` default, exactly as in the raw words.
-pub unsafe fn fn_8076c620(this: usize) {
+pub unsafe fn reset_ship_transform_8076c620(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     let body = DBaseActor::at(this);
     body.pos().set_x(platform::read_f32(0x8037_7DC8));
@@ -706,7 +708,7 @@ pub unsafe fn fn_8076c620(this: usize) {
     );
 
     kinopio.set_unk_1b4(0);
-    fn_8076c6b0(this);
+    set_unk_190_8076c6b0(this);
 }
 
 /// Fires the `+0x84` virtual of the `+0x188` sub-object when its animation
@@ -743,7 +745,7 @@ pub unsafe fn fn_8076c620(this: usize) {
 /// # Confidence
 /// high - the state window, both float constants, the `0x50`/`0x28` field
 /// offsets, the `+0x84` slot and the `1000` wrap are all literal.
-pub unsafe fn fn_8076d140(this: usize) {
+pub unsafe fn advance_animation_loop_counter_8076d140(this: usize) {
     let kinopio = DaWmKinopio::at(this);
     if (kinopio.unk_1a8() as u32).wrapping_sub(2) < 8 {
         let object = platform::read_u32(kinopio.unk_188() as usize + 4) as usize;
@@ -801,7 +803,7 @@ pub unsafe fn fn_8076d140(this: usize) {
 /// high - the `1.9` scale, the `+4`/`+8`/`+0xC`/`+0x10` record layout, the
 /// hand-built stack buffer and the `0x80377DD4` address are literal; the
 /// meaning of the callee is `// unknown:` beyond its argument shape.
-pub unsafe fn fn_8076d1f0(this: usize, name: u32, record: usize) {
+pub unsafe fn reseed_effect_at_route_position_8076d1f0(this: usize, name: u32, record: usize) {
     let kinopio = DaWmKinopio::at(this);
     let world = platform::read_u32(0x8042_A18C);
     // observed: Ghidra prints a 16-byte local; 0x801006E0 writes the vec3.

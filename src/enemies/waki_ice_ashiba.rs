@@ -12,6 +12,12 @@ use crate::game::bases::*;
 // Character-matched child spawner (0x80747FA0..0x80748D50)
 // ---------------------------------------------------------------------------
 
+use super::common_ag::*;
+use crate::game::layouts::{DBase};
+
+/// Class vtable installed at +0x60 by da_waki_ice_ashiba_c_class_init.
+const CLASS_VT: usize = 0x8081_0F2C;
+
 /// Allocates and initialises the `0x3A0`-byte object with vtable `0x80810F2C`.
 ///
 /// # Original
@@ -36,11 +42,12 @@ use crate::game::bases::*;
 /// high - the size, the vtable store and the allocation call are literal.
 pub unsafe fn da_waki_ice_ashiba_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x3A0) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         // unknown: 0x80064110 is the class base constructor; Ghidra drops the
         // receiver, which is the freshly allocated object.
-        platform::call1(0x8006_4110, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_0F2C));
+        platform::call1(D_ACTOR_CT, object as u32);
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }

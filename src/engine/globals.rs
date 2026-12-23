@@ -615,7 +615,7 @@ const W289_FN_802B9210: usize = 0x802B_9210;
 ///
 /// # Confidence
 /// high - the size, constructor pair, index shift and slot table are literal.
-pub unsafe fn fn_80101ff0(heap: u32, index: i32) {
+pub unsafe fn construct_replay_slot_80101ff0(heap: u32, index: i32) {
     let previous = platform::call1(W289_FN_8016E4F0, heap);
     let raw = platform::call1(W289_FN_802B9210, 0xF0) as usize;
     let mut object = raw;
@@ -1098,7 +1098,7 @@ pub unsafe fn d_cs_seq_mng_get_cut_name(param_1: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the single call, the null test and the `+4` load are literal.
-pub unsafe fn fn_80101630(param_1: u32) -> u32 {
+pub unsafe fn get_cut_data_value_80101630(param_1: u32) -> u32 {
     let record = d_cs_seq_mng_get_cut_data_p(param_1);
     let record_view = CutDataRow::at(record as usize);
     if record == 0 {
@@ -1132,7 +1132,7 @@ pub unsafe fn fn_80101630(param_1: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the four `stw` instructions are explicit; the callers' argument
-/// mapping is documented at [`fn_801016b0`].
+/// mapping is documented at [`find_free_cut_slot_801016b0`].
 pub unsafe fn hash_9_b3838_c4_6_cfeab03(dst: u32, a: u32, b: u32, c: u32, d: u32) {
     platform::write_u32(dst as usize, a);
     platform::write_u32(dst as usize + 4, d);
@@ -1171,7 +1171,7 @@ pub unsafe fn hash_9_b3838_c4_6_cfeab03(dst: u32, a: u32, b: u32, c: u32, d: u32
 /// # Confidence
 /// medium - the loop and the inherited-argument behaviour are observed, but the
 /// stored values' meaning is unknown.
-pub unsafe fn fn_801016b0(
+pub unsafe fn find_free_cut_slot_801016b0(
     param_1: u32,
     arg_2: u32,
     arg_3: u32,
@@ -1752,7 +1752,7 @@ pub unsafe fn d_sc_w_map_init_load_game() {
 /// # Confidence
 /// medium - the arithmetic, the two calls and the `+4` bias are literal; the
 /// field roles are the ones the `game::bases` call sites already use.
-pub unsafe fn fn_80100200(dst: u32, scene: u32, key: u32) {
+pub unsafe fn get_point_pos_80100200(dst: u32, scene: u32, key: u32) {
     let scene_view = DaWmMap::at(scene as usize);
     let index = scene_view.cur_index();
     let table = scene
@@ -2816,7 +2816,7 @@ pub unsafe fn d_hbm_manage_create_instance(heap: u32) {
 //   0x8042A214 / 0x803740E8   append 0x80101E20
 //
 // `0x807B1C20` (the base-REL stage/player mount,
-// [`crate::game::bases::fn_807b1c20`]) consumes the first two lists by
+// [`crate::game::bases::mount_stage_archives_807b1c20`]) consumes the first two lists by
 // appending their names to the resource manager at `0x8042A038 + 4`; the third
 // list is not read there and its owner is `// unknown:`.
 
@@ -2824,7 +2824,7 @@ pub unsafe fn d_hbm_manage_create_instance(heap: u32) {
 /// resource-name list at [`E282_NAMES_80373D88`].
 ///
 /// observed: `lwz r0,-0x5474(r13)` / `stw r0,-0x5474(r13)` in
-/// [`fn_80101ce0`], and the matching `lwz r0,-0x5474(r13)` increment in the
+/// [`release_names_80101ce0`], and the matching `lwz r0,-0x5474(r13)` increment in the
 /// append body `0x80101C60`.
 const E282_COUNT_8042A20C: usize = SDA_BASE - 0x5474;
 
@@ -2838,7 +2838,7 @@ const E282_COUNT_8042A214: usize = SDA_BASE - 0x546C;
 
 /// `0x80373D88`: word array of owned name strings, grown by `0x80101C60`.
 ///
-/// observed: `lis r31,0x8037` / `addi r31,r31,0x3D88` in [`fn_80101ce0`].
+/// observed: `lis r31,0x8037` / `addi r31,r31,0x3D88` in [`release_names_80101ce0`].
 const E282_NAMES_80373D88: usize = 0x8037_3D88;
 
 /// `0x80373DC8`: word array of owned name strings, grown by `0x80101D40`.
@@ -2893,8 +2893,8 @@ const E282_FN_802B9290: usize = 0x802B_9290;
 /// # Confidence
 /// high - the counter, array base, index scale and free call are literal; the
 /// "player resource name" role is `// inferred:` from
-/// [`crate::game::bases::fn_807b1c20`].
-pub unsafe fn fn_80101ce0() {
+/// [`crate::game::bases::mount_stage_archives_807b1c20`].
+pub unsafe fn release_names_80101ce0() {
     loop {
         let count = platform::read_i32(E282_COUNT_8042A20C);
         if count == 0 {
@@ -2909,7 +2909,7 @@ pub unsafe fn fn_80101ce0() {
 
 /// Releases every name stored in the second player resource-name list.
 ///
-/// Same pre-decrement drain as [`fn_80101ce0`], over
+/// Same pre-decrement drain as [`release_names_80101ce0`], over
 /// [`E282_COUNT_8042A210`] / [`E282_NAMES_80373DC8`].
 ///
 /// # Original (untabled)
@@ -2919,7 +2919,7 @@ pub unsafe fn fn_80101ce0() {
 ///   and the next body starts at `0x80101E20`.
 /// - Reach: no branch and no data word in the main image names it.
 /// - Table: none.
-/// - Observed: identical to [`fn_80101ce0`] with `lis r31,0x8037` /
+/// - Observed: identical to [`release_names_80101ce0`] with `lis r31,0x8037` /
 ///   `addi r31,r31,15816` (`0x80373DC8`), `-0x5470(r13)` and the same
 ///   `bl 0x802B9290`; `4082FFE0 bc 4,2` closes the loop.
 ///
@@ -2937,8 +2937,8 @@ pub unsafe fn fn_80101ce0() {
 /// block.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_80101ce0`], only the pair differs.
-pub unsafe fn fn_80101dc0() {
+/// high - identical shape to [`release_names_80101ce0`], only the pair differs.
+pub unsafe fn release_names_80101dc0() {
     loop {
         let count = platform::read_i32(E282_COUNT_8042A210);
         if count == 0 {
@@ -2953,7 +2953,7 @@ pub unsafe fn fn_80101dc0() {
 
 /// Releases every name stored in the third player resource-name list.
 ///
-/// Same pre-decrement drain as [`fn_80101ce0`], over
+/// Same pre-decrement drain as [`release_names_80101ce0`], over
 /// [`E282_COUNT_8042A214`] / [`E282_NAMES_803740E8`]. This is the list whose
 /// consumer is `// unknown:`; nothing in the main image reads it.
 ///
@@ -2964,7 +2964,7 @@ pub unsafe fn fn_80101dc0() {
 ///   and the next body starts at `0x80101F00`.
 /// - Reach: no branch and no data word in the main image names it.
 /// - Table: none.
-/// - Observed: identical to [`fn_80101ce0`] with `lis r31,0x8037` /
+/// - Observed: identical to [`release_names_80101ce0`] with `lis r31,0x8037` /
 ///   `addi r31,r31,16616` (`0x803740E8`), `-0x546C(r13)` and the same
 ///   `bl 0x802B9290`; `4082FFE0 bc 4,2` closes the loop.
 ///
@@ -2982,8 +2982,8 @@ pub unsafe fn fn_80101dc0() {
 /// block.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_80101ce0`], only the pair differs.
-pub unsafe fn fn_80101ea0() {
+/// high - identical shape to [`release_names_80101ce0`], only the pair differs.
+pub unsafe fn release_names_80101ea0() {
     loop {
         let count = platform::read_i32(E282_COUNT_8042A214);
         if count == 0 {
@@ -3008,7 +3008,7 @@ pub unsafe fn fn_80101ea0() {
 // are not pointer-run interiors.
 //
 // The two append bodies are the exact writers of the counters and arrays that
-// [`fn_80101ce0`] and [`fn_80101dc0`] drain; the third list's append body at
+// [`release_names_80101ce0`] and [`release_names_80101dc0`] drain; the third list's append body at
 // `0x80101E20` stays untabled. `0x80100430` is the neighbour of
 // [`da_wm_map_get_start_point_name`]/[`hash_6954_b07_d_895_e50_a6`]/[`hash_5_c65_ba4_a_5035_daa7`] on the same `0x338C` course
 // row.
@@ -3101,7 +3101,7 @@ pub unsafe fn fn_80100430(scene: u32, arg: u32) -> u32 {
 ///
 /// The body reads the live count, allocates `strlen(name) + 1` bytes, stores
 /// the copy at `0x80373D88[count]`, copies the string, then increments
-/// `0x8042A20C`. The counter/array pair is the one [`fn_80101ce0`] drains.
+/// `0x8042A20C`. The counter/array pair is the one [`release_names_80101ce0`] drains.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x80101C60`.
@@ -3139,8 +3139,8 @@ pub unsafe fn fn_80100430(scene: u32, arg: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the counter, the array fold, the allocation size and the copy are
-/// literal; the list identity is fixed by [`fn_80101ce0`].
-pub unsafe fn fn_80101c60(name: u32) -> u32 {
+/// literal; the list identity is fixed by [`release_names_80101ce0`].
+pub unsafe fn append_name_to_list_80101c60(name: u32) -> u32 {
     let index = platform::read_u32(E282_COUNT_8042A20C);
     let length = platform::call1(FUN_802DC69C, name);
     let size = length.wrapping_add(1);
@@ -3156,9 +3156,9 @@ pub unsafe fn fn_80101c60(name: u32) -> u32 {
 // 0x80101D40 - append a name to the second resource-name list
 // ---------------------------------------------------------------------------
 
-/// The second-list twin of [`fn_80101c60`]: the copy lands at
+/// The second-list twin of [`append_name_to_list_80101c60`]: the copy lands at
 /// `0x80373DC8[count]` and the counter is `0x8042A210`. The pair is drained
-/// by [`fn_80101dc0`].
+/// by [`release_names_80101dc0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row and no export for `0x80101D40`.
@@ -3193,9 +3193,9 @@ pub unsafe fn fn_80101c60(name: u32) -> u32 {
 /// capacity.
 ///
 /// # Confidence
-/// high - the only differences from [`fn_80101c60`] are the documented
+/// high - the only differences from [`append_name_to_list_80101c60`] are the documented
 /// counter/array addresses.
-pub unsafe fn fn_80101d40(name: u32) -> u32 {
+pub unsafe fn append_name_to_list_80101d40(name: u32) -> u32 {
     let index = platform::read_u32(E282_COUNT_8042A210);
     let length = platform::call1(FUN_802DC69C, name);
     let size = length.wrapping_add(1);
@@ -3219,7 +3219,7 @@ pub unsafe fn fn_80101d40(name: u32) -> u32 {
 // one `blr`, do not overlap an extent and are not pointer-run interiors.
 //
 // `0x80101E20` is the writer of the third counter/array pair that
-// [`fn_80101ea0`] drains, completing the append/drain family of
+// [`release_names_80101ea0`] drains, completing the append/drain family of
 // `0x80101C60`/`0x80101D40`. `0x801004B0` is [`fn_80100430`]'s counted twin
 // on the same `0x338C` course row.
 
@@ -3232,7 +3232,7 @@ pub unsafe fn fn_80101d40(name: u32) -> u32 {
 ///
 /// The body reads the live count, allocates `strlen(name) + 1` bytes, stores
 /// the copy at `0x803740E8[count]`, copies the string, then increments
-/// `0x8042A214`. The pair is drained by [`fn_80101ea0`], which owns exactly
+/// `0x8042A214`. The pair is drained by [`release_names_80101ea0`], which owns exactly
 /// this array and counter.
 ///
 /// # Original (untabled)
@@ -3251,7 +3251,7 @@ pub unsafe fn fn_80101d40(name: u32) -> u32 {
 ///   `addi r0,r3,1`; `stw r0,r13,-21612`; epilogue; `4E800020 blr`.
 /// - Polarity: no branch.
 /// - Decoder note: `addi r31,r31,16616` is `0x40E8`, so the array base is
-///   `0x803740E8`; the body is byte-for-byte [`fn_80101c60`] with only the
+///   `0x803740E8`; the body is byte-for-byte [`append_name_to_list_80101c60`] with only the
 ///   array and counter words changed.
 ///
 /// # Arguments
@@ -3270,8 +3270,8 @@ pub unsafe fn fn_80101d40(name: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the counter, the array fold, the allocation size and the copy are
-/// literal; the list identity is fixed by [`fn_80101ea0`].
-pub unsafe fn fn_80101e20(name: u32) -> u32 {
+/// literal; the list identity is fixed by [`release_names_80101ea0`].
+pub unsafe fn append_name_to_list_80101e20(name: u32) -> u32 {
     let index = platform::read_u32(E282_COUNT_8042A214);
     let length = platform::call1(FUN_802DC69C, name);
     let size = length.wrapping_add(1);

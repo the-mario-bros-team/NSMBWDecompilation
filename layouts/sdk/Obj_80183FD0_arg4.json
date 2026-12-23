@@ -1,0 +1,14 @@
+{
+  "name": "Obj_80183FD0_arg4",
+  "base": null,
+  "size": 81,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 80,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_50"
+    }
+  ]
+}

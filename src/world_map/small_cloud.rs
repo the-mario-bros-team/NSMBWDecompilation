@@ -14,6 +14,15 @@ use crate::game::bases::*;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DaWmSmallCloud, FBase};
 
+/// Data table at `0x8081_7EE0`, indexed by `da_wm_small_cloud_create_model`.
+const TBL_80817EE0: usize = 0x8081_7EE0;
+
+/// Data table at `0x8081_7F38`, indexed by `get_map_node_position_8077a000`.
+const TBL_80817F38: usize = 0x8081_7F38;
+
+/// Data table at `0x8083_2BB0`, indexed by `da_wm_small_cloud_create_model`.
+const TBL_80832BB0: usize = 0x8083_2BB0;
+
 /// `"g3d/model.brres"`
 const STR_G3D_MODEL_BRRES: usize = 0x8081_7EF8;
 /// `daWmSmallCloud_c`'s vtable.
@@ -88,7 +97,7 @@ pub unsafe fn da_wm_small_cloud_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - one store; only the field's role is `// unknown:`.
-pub unsafe fn fn_80779f90(this: usize) {
+pub unsafe fn set_unk_1f4_80779f90(this: usize) {
     let small_cloud = DaWmSmallCloud::at(this);
     small_cloud.set_unk_1f4(0);
 }
@@ -118,14 +127,14 @@ pub unsafe fn fn_80779f90(this: usize) {
 /// # Confidence
 /// high - the `rlwinm 2,22,29` byte index, the `lwzx` and the tail branch are
 /// literal; only the unused incoming `r4`/`r5` are ignored.
-pub unsafe fn fn_8077a000(this: usize, _r4: u32, _r5: u32, r6: u32) -> u32 {
+pub unsafe fn get_map_node_position_8077a000(this: usize, _r4: u32, _r5: u32, r6: u32) -> u32 {
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
     let index = (fbase.params() & 0xFF) as usize;
     abi_call4!(
         DA_WM_MAP_GET_NODE_POS,
         platform::read_u32(0x8042_A18C),
-        platform::read_u32(crate::platform::rel(0x8081_7F38) + index * 4),
+        platform::read_u32(crate::platform::rel(TBL_80817F38) + index * 4),
         body.pos().addr,
         r6
     )
@@ -198,7 +207,7 @@ pub unsafe fn da_wm_small_cloud_create_model(this: usize) {
     let mut model = crate::platform::GuestLocal::new( [abi_call2!(
         RES_FILE_GET_RES_MDL,
         this + 0x1A8,
-        platform::read_u32(crate::platform::rel(0x8081_7EE0) + variant * 4)
+        platform::read_u32(crate::platform::rel(TBL_80817EE0) + variant * 4)
     )]);
     abi_call6!(
         SMDL_CREATE,
@@ -215,7 +224,7 @@ pub unsafe fn da_wm_small_cloud_create_model(this: usize) {
         for index in 0..4 {
             platform::write_u32(
                 crate::platform::rel(0x8083_2BB0) + index * 4,
-                platform::read_u32(crate::platform::rel(0x8081_7EE0) + index * 4),
+                platform::read_u32(crate::platform::rel(TBL_80817EE0) + index * 4),
             );
         }
         platform::write_u8(crate::platform::rel(0x8083_2BC0), 1);
@@ -224,7 +233,7 @@ pub unsafe fn da_wm_small_cloud_create_model(this: usize) {
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(
         RES_FILE_GET_RES_ANM_CHR,
         this + 0x1A8,
-        platform::read_u32(crate::platform::rel(0x8083_2BB0) + variant * 4)
+        platform::read_u32(crate::platform::rel(TBL_80832BB0) + variant * 4)
     )]);
     let mut model_copy = crate::platform::GuestLocal::new( [model[0]]);
     abi_call5!(
@@ -316,7 +325,7 @@ pub unsafe fn da_wm_small_cloud_calc_model(this: usize) {
 ///
 /// # Side effects
 /// Resets the `+0x1B8` slot twice (`1.0` through `0x801680E0`, `0.0` through
-/// `0x80168FE0`), runs `0x8077A000` and [`fn_80779f90`], and for variant
+/// `0x80168FE0`), runs `0x8077A000` and [`set_unk_1f4_80779f90`], and for variant
 /// `(+0x04 & 0xFF) == 3` clears the `+0x1AC` adapter and sets `+0x124` from
 /// whether `0x800FAE40(5, 0x17)` returns non-zero.
 ///
@@ -328,7 +337,7 @@ pub unsafe fn da_wm_small_cloud_calc_model(this: usize) {
 /// the low-byte mask `rlwinm 0,24,31` and the inverted `beq` target are literal.
 /// `0x8077A000` is called with only `this` because `r4`-`r6` still hold the
 /// leftovers of the preceding `bl`; Ghidra likewise prints one argument.
-pub unsafe fn fn_80779ef0(this: usize) {
+pub unsafe fn rearm_effect_slot_80779ef0(this: usize) {
     let small_cloud = DaWmSmallCloud::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -343,7 +352,7 @@ pub unsafe fn fn_80779ef0(this: usize) {
         (this + 0x1B8) as u32,
     );
     abi_call1!(crate::platform::rel(0x8077_A000), this);
-    fn_80779f90(this);
+    set_unk_1f4_80779f90(this);
     if (fbase.params() & 0xFF) == 3 {
         abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, small_cloud.model_addr(), 0, 0);
         if abi_call2!(D_WM_LIB_IS_COURSE_CLEAR, 5, 0x17) == 0 {

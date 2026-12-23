@@ -1,0 +1,32 @@
+{
+  "name": "UirSelectCursorSource",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 76,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4c"
+    },
+    {
+      "offset": 80,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_50"
+    },
+    {
+      "offset": 185,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_b9"
+    },
+    {
+      "offset": 186,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_ba"
+    }
+  ]
+}

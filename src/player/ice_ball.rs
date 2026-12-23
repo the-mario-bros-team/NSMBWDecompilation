@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::layouts::{DActor, DBaseActor, DaIceBall};
 use crate::game::worldmap::*;
 
@@ -362,7 +363,7 @@ pub unsafe fn da_ice_ball_check_delete_bg(object: usize) -> u32 {
         return 1;
     }
     let collider = platform::call1(FUN_800D9900, (object + 0x2DC) as u32) as usize;
-    if collider == 0 || (platform::read_u32(collider + 0x3C) & 0x1000) == 0 {
+    if collider == 0 || (FBase::at(collider).manager().draw_node().owner() & 0x1000) == 0 {
         0
     } else {
         1

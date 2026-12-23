@@ -868,3 +868,26 @@ address	new_name	evidence
 0x80A98950	daEnJumpPuku_c::hitCallback_HipAttk	slot 68 of daEnJumpPuku_c's own vtable 0x80B51720 (phase1-class-bases.tsv); the slot is hitCallback_HipAttk in named sibling vtables
 0x80A34F80	daEnChorobon_c::createIceActor	slot 137 of daEnChorobon_c's own vtable 0x80B3D998 (phase1-class-bases.tsv); the slot is createIceActor in named sibling vtables
 0x80A47EB0	daEnCrasher_c::hitCallback_Fire	slot 74 of daEnCrasher_c's own vtable 0x80B42868 (phase1-class-bases.tsv); the slot is hitCallback_Fire in named sibling vtables
+0x8074B250	sFStateVirtualID_c<daWakiKoopaFire_c>::__dt	REL vtable 0x80811648 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x8074EC30	sFStateID_c<daWakiWoodBox_c>::__dt	REL vtable 0x8081207C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x8074ED50	sFStateID_c<daWakiWoodBox_c>::executeState	REL vtable 0x8081207C has the shape of main vtable 0x8032269C (sFStateID_c), slot +0x2c; type argument from phase1-rel-owners.tsv
+0x80A54C60	sFStateVirtualID_c<daEnDosun_c>::__dt	REL vtable 0x80B45A84 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B09250	sFStateVirtualID_c<daEnSuperBigPileLeft_c>::__dt	REL vtable 0x80B67138 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B0A0B0	sFStateVirtualID_c<daEnSuperBigPileRight_c>::__dt	REL vtable 0x80B67534 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B0B4B0	sFStateVirtualID_c<daEnSyncroBarnar_c>::__dt	REL vtable 0x80B67C34 has the shape of main vtable 0x8032326C (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x80B1C3A0	sFStateVirtualID_c<daEnWalkPakkun_c>::__dt	REL vtable 0x80B6B298 has the shape of main vtable 0x803265B0 (sFStateVirtualID_c), slot +0x8; type argument from phase1-rel-owners.tsv
+0x8074B390	sFStateVirtualID_c<daWakiKoopaFire_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x8074ED80	sFStateID_c<daWakiWoodBox_c>::finalizeState	same instructions as main's sFStateID_c instantiations, relocated addresses aside (12 instructions); type argument from phase1-rel-owners.tsv
+0x80A0D150	sFStateVirtualID_c<daEnBasa_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A11360	sFStateVirtualID_c<daEnBigHanachan_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A54DC0	sFStateVirtualID_c<daEnDosun_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A5F610	sFStateVirtualID_c<daEnGabon_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A73060	sFStateVirtualID_c<daEnHanachan_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80A76250	sFStateVirtualID_c<daEnHimanBros_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80AF8800	sFStateVirtualID_c<daEnRouletBlock_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B093B0	sFStateVirtualID_c<daEnSuperBigPileLeft_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B0A210	sFStateVirtualID_c<daEnSuperBigPileRight_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B0B610	sFStateVirtualID_c<daEnSyncroBarnar_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B12D80	sFStateVirtualID_c<daEnTogeMet_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B18740	sFStateVirtualID_c<daEnUnizoo_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv
+0x80B1C4F0	sFStateVirtualID_c<daEnWalkPakkun_c>::superID	same instructions as main's sFStateVirtualID_c instantiations, relocated addresses aside (56 instructions); type argument from phase1-rel-owners.tsv

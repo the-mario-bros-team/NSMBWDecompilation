@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806dec80First, ActUnk806dec80FlagAt, ActUnk806dec80TagPointer};
+use crate::game::layouts::{ActUnkExecuteStateOrderMove, ActUnkExecuteStateReverseMove};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -18,6 +20,7 @@ use crate::game::layouts::{DaLiftSpinRotationChild, DaLiftSpinRotationNode, DaLi
 ///
 /// # Original
 /// - Ghidra: `FUN_806dfcc0` at `0x806DFCC0` (120 bytes)
+/// - Symbol: `daLiftSpinRotation_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dfcc0_FUN_806dfcc0.c`
 ///
@@ -29,7 +32,7 @@ use crate::game::layouts::{DaLiftSpinRotationChild, DaLiftSpinRotationNode, DaLi
 /// Nothing.
 ///
 /// # Side effects
-/// When virtual `+0xE4` of the actor returns `2`, calls [`fn_806dfc40`] with the
+/// When virtual `+0xE4` of the actor returns `2`, calls [`steer_lift_spin_model_806dfc40`] with the
 /// negated `+0x6AA` angle, copies `+0x602` into `+0x5F4` and switches the
 /// interface to `0x8082DF28`.
 ///
@@ -40,7 +43,7 @@ use crate::game::layouts::{DaLiftSpinRotationChild, DaLiftSpinRotationNode, DaLi
 /// high - the return test, the negation and the three stores/calls are literal.
 pub unsafe fn execute_state_wait_806dfcc0(actor: usize) {
     if actor_method0(actor, 0xE4) == 2 {
-        fn_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
+        steer_lift_spin_model_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
         crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_5f4(crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_602());
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF28));
     }
@@ -51,6 +54,7 @@ pub unsafe fn execute_state_wait_806dfcc0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dff70` at `0x806DFF70` (220 bytes)
+/// - Symbol: `daLiftSpinRotation_c::executeState_OrderWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dff70_FUN_806dff70.c`
 ///
@@ -65,7 +69,7 @@ pub unsafe fn execute_state_wait_806dfcc0(actor: usize) {
 /// Decrements `+0x664` when non-zero, reads virtual `+0xE4` of the actor once,
 /// and then: at zero clears `+0x6A8` and switches the interface to `0x8082DFA8`;
 /// otherwise, when the virtual call returned `2` and the height differs from
-/// `+0x624 + +0x648`, runs [`fn_806dfc40`] with the negated `+0x6AA` angle,
+/// `+0x624 + +0x648`, runs [`steer_lift_spin_model_806dfc40`] with the negated `+0x6AA` angle,
 /// copies `+0x602` into `+0x5F4` and switches the interface to `0x8082DF28`.
 ///
 /// # Safety
@@ -85,7 +89,7 @@ pub unsafe fn execute_state_order_wait(actor: usize) {
     } else if state == 2 {
         let rest = crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_624() + crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_648();
         if crate::game::layouts::DBaseActor::at(actor as usize).pos().y() != rest {
-            fn_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
+            steer_lift_spin_model_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
             crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_5f4(crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_602());
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF28));
         }
@@ -100,7 +104,7 @@ pub unsafe fn execute_state_order_wait(actor: usize) {
 /// is at most it. On a clamp the height is stored, `+0x6A9` becomes `2` and the
 /// interface switches to `0x8082DF68`. Otherwise, when `+0x654` is zero, the
 /// position is copied into a stack vector and sound `0x2C0` (variant 0) or
-/// `0x2C1` is spawned; finally state `2` re-aims through [`fn_806dfc40`] with
+/// `0x2C1` is spawned; finally state `2` re-aims through [`steer_lift_spin_model_806dfc40`] with
 /// the negated `+0x6AA` angle, else the interface switches to `0x8082DF68`.
 ///
 /// # Original
@@ -149,7 +153,7 @@ pub unsafe fn execute_state_order_move(actor: usize) {
     } else {
         if (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_654() as i32) == 0 {
             let sound = platform::read_u32(0x8042_9D60);
-            let owner = platform::read_u32(actor);
+            let owner = ActUnkExecuteStateOrderMove::at(actor).unk_0();
             if variant == 0 {
                 // observed: this branch fills the 16-byte slot at r1+0x10.
                 let mut sample = crate::platform::GuestLocal::new( [0u32; 4]);
@@ -177,7 +181,7 @@ pub unsafe fn execute_state_order_move(actor: usize) {
             }
         }
         if state == 2 {
-            fn_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
+            steer_lift_spin_model_806dfc40(actor, (crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6aa() as i16).wrapping_neg());
         } else {
             vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DF68));
         }
@@ -216,7 +220,7 @@ pub unsafe fn execute_state_order_move(actor: usize) {
 ///
 /// # Side effects
 /// Writes `+0x660`, `+0xEC`, `+0xB0`, `+0x6A9`, `+0x5F4` and `+0x102`/`+0x63A`
-/// through [`fn_806dfc40`]; runs `0x8006_CD40`; posts sound `0x2C2` through
+/// through [`steer_lift_spin_model_806dfc40`]; runs `0x8006_CD40`; posts sound `0x2C2` through
 /// `0x8019_9390` when `+0x654` is zero; dispatches the state descriptors
 /// `0x8082_DEE8`/`0x8082_DF28` through virtual `+0x18` of the `+0x394` interface.
 ///
@@ -274,7 +278,7 @@ pub unsafe fn execute_state_reverse_move(this: usize) {
         vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_DEE8));
     } else if state == 2 {
         if crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6a9() == 0 {
-            fn_806dfc40(
+            steer_lift_spin_model_806dfc40(
                 this,
                 (crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_6aa() as i16).wrapping_neg(),
             );
@@ -294,12 +298,12 @@ pub unsafe fn execute_state_reverse_move(this: usize) {
                     0x8019_9390,
                     platform::read_u32(0x8042_9D60),
                     0x2C2,
-                    platform::read_u32(this),
+                    ActUnkExecuteStateReverseMove::at(this).unk_0(),
                     position.as_mut_ptr() as u32,
                     0
                 );
             }
-            fn_806dfc40(this, -819);
+            steer_lift_spin_model_806dfc40(this, -819);
         }
     }
 }
@@ -309,6 +313,7 @@ pub unsafe fn execute_state_reverse_move(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dec80` at `0x806DEC80` (160 bytes)
+/// - Symbol: `daLiftSpinRotation_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dec80_FUN_806dec80.c`
 ///
@@ -329,7 +334,7 @@ pub unsafe fn execute_state_reverse_move(this: usize) {
 ///
 /// # Confidence
 /// high - the size, vtable, base constructor and all six initialisations are
-/// literal; the class name comes from the panes bound in [`fn_806df570`], so the
+/// literal; the class name comes from the panes bound in [`bind_lift_spin_panes_806df570`], so the
 /// C-level class identity stays `// inferred:`.
 pub unsafe fn class_init_806dec80() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x700) as usize;
@@ -372,7 +377,7 @@ pub unsafe fn class_init_806dec80() -> usize {
 ///
 /// # Confidence
 /// high - the position sums, the angle slots and the seven calls are literal.
-pub unsafe fn fn_806df1c0(actor: usize) {
+pub unsafe fn rebuild_lift_spin_transform_806df1c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x() + DaLiftSpinRotation::at(actor).unk_6ec(),
         DBaseActor::at(actor).pos().y() + DaLiftSpinRotation::at(actor).unk_6f0(),
@@ -434,7 +439,7 @@ pub unsafe fn fn_806df1c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the offset, the angle zeroes and the calls are literal.
-pub unsafe fn fn_806df2c0(actor: usize) {
+pub unsafe fn rebuild_lift_spin_lower_806df2c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DaLiftSpinRotation::at(actor).unk_608(),
         DBaseActor::at(actor).pos().y() - platform::read_f32(crate::platform::rel(0x807C_BA40)),
@@ -491,7 +496,7 @@ pub unsafe fn fn_806df2c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three angle loads, the height offset and the calls are literal.
-pub unsafe fn fn_806df3b0(actor: usize) {
+pub unsafe fn rebuild_lift_spin_upper_806df3b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DaLiftSpinRotation::at(actor).unk_608(),
         DBaseActor::at(actor).pos().y() - platform::read_f32(crate::platform::rel(0x807C_BA70)),
@@ -544,7 +549,7 @@ pub unsafe fn fn_806df3b0(actor: usize) {
 ///
 /// # Side effects
 /// Opens `s_g3d_bolt_brres_807fc3b4` through `0x800DF180`, binds the
-/// `DAT_807fc3c4` pane with priority `0x20`, rebinds through [`fn_806df570`] and
+/// `DAT_807fc3c4` pane with priority `0x20`, rebinds through [`bind_lift_spin_panes_806df570`] and
 /// closes the accessor with `0x800690E0`.
 ///
 /// # Safety
@@ -552,7 +557,7 @@ pub unsafe fn fn_806df3b0(actor: usize) {
 ///
 /// # Confidence
 /// high - both resource strings, the priorities and the four calls are literal.
-pub unsafe fn fn_806df4b0(actor: usize) {
+pub unsafe fn bind_lift_spin_bolt_806df4b0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D4,
@@ -582,7 +587,7 @@ pub unsafe fn fn_806df4b0(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x6AC);
 
-    crate::platform::in_frame(crate::platform::rel(0x806D_F570u32), || fn_806df570(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F570u32), || bind_lift_spin_panes_806df570(actor));
     abi_call1!(0x8006_90E0, actor + 0x3D4);
 }
 
@@ -610,7 +615,7 @@ pub unsafe fn fn_806df4b0(actor: usize) {
 ///
 /// # Confidence
 /// high - all four resource strings and both binding sequences are literal.
-pub unsafe fn fn_806df570(actor: usize) {
+pub unsafe fn bind_lift_spin_panes_806df570(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
@@ -671,7 +676,7 @@ pub unsafe fn fn_806df570(actor: usize) {
 /// # Confidence
 /// high - the four-iteration bound, the two record tests and the call are
 /// literal.
-pub unsafe fn fn_806df770(actor: usize) {
+pub unsafe fn end_lift_spin_switch_806df770(actor: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let mut reset = false;
@@ -715,7 +720,7 @@ pub unsafe fn fn_806df770(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and all four halfword updates are literal.
-pub unsafe fn fn_806dfc40(actor: usize, delta: i16) {
+pub unsafe fn steer_lift_spin_model_806dfc40(actor: usize, delta: i16) {
     if DaLiftSpinRotation::at(actor).unk_654() == 0 {
         let heading = DBaseActor::at(actor).angle().y() as u16;
         if DActor::at(actor).facing() == 1 {
@@ -761,7 +766,7 @@ pub unsafe fn fn_806dfc40(actor: usize, delta: i16) {
 /// transmute wrappers (`call_f64x5_u32x5`, `call_u32x9`), and the two
 /// `2^52` constants must stay apart: `0x807CBA60` is `2^52 + 2^31` (signed
 /// literals 56/112) while `0x807CBA68` is plain `2^52` (the unsigned nibbles).
-pub unsafe fn fn_806ded20(this: usize) -> u32 {
+pub unsafe fn init_lift_spin_flipper_806ded20(this: usize) -> u32 {
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_654(0);
     abi_call1!(crate::platform::rel(0x806D_F4B0), this);
 
@@ -900,7 +905,7 @@ pub unsafe fn fn_806ded20(this: usize) -> u32 {
 /// # Confidence
 /// medium - every float, offset and immediate is literal; the ten-argument
 /// builder's contract is not visible in this REL.
-pub unsafe fn fn_806df630(this: usize, y: f32) {
+pub unsafe fn build_lift_spin_beam_panels_806df630(this: usize, y: f32) {
     let half = platform::read_f32(crate::platform::rel(0x807C_BA40)); // 8.0
     let zero = platform::read_f32(crate::platform::rel(0x807C_BA54)); // 0.0
     let offset = y - half;
@@ -986,7 +991,7 @@ pub unsafe fn fn_806df630(this: usize, y: f32) {
 /// # Confidence
 /// high - the same word-for-word body as [`fn_806511d0`]; only the two `bl`
 /// displacements differ (`0x4BA7F0B9`, `0x4BBD8B29`).
-pub unsafe fn fn_806e0720(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_spin_806e0720(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1003,7 +1008,7 @@ pub unsafe fn fn_806e0720(state: usize, free: i32) -> usize {
 /// nor dying (`+0xE0` slot), records per-slot presence in a 4-word local array
 /// indexed by the signed byte returned from the `+0x6C` slot, plays the
 /// "step on/off" cues and folds the four `+0x678` state words forward. The four
-/// `+0x698` presence words are the input of [`fn_806df770`].
+/// `+0x698` presence words are the input of [`end_lift_spin_switch_806df770`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806df820` at `0x806DF820` (564 bytes)
@@ -1031,7 +1036,7 @@ pub unsafe fn fn_806e0720(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the child walk, the five gates, the signed-byte array index, the
 /// magnitude comparison and the four-slot state machine are literal.
-pub unsafe fn fn_806df820(actor: usize) -> u32 {
+pub unsafe fn track_lift_spin_players_806df820(actor: usize) -> u32 {
     // observed: the four words are zeroed at `r1+8` (`r27`/`r30`) and set
     // with `stwx` at `r1 + 8 + tag * 4`, so they live in the original's frame.
     let flags = crate::platform::GuestLocal::at_frame(8, [0u32; 4]);
@@ -1056,9 +1061,9 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                     abi_call1!(platform::read_u32(vtable + 0x6C) as usize, subject) as usize;
                 // observed: `extsb` then `<<2` - a signed byte index into the
                 // 4-word array, with no bounds check in the binary.
-                let tag = (platform::read_u8(tag_pointer) as i8) as i32;
+                let tag = (ActUnk806dec80TagPointer::at(tag_pointer as usize).unk_0() as i8) as i32;
                 let flag_at = flags_at.wrapping_add((tag as u32) << 2) as usize;
-                platform::write_u32(flag_at, 1);
+                ActUnk806dec80FlagAt::at(flag_at).set_unk_0(1);
                 call_f32_u32(
                     0x8012_8E60,
                     crate::game::layouts::DBaseActor::at(actor as usize).pos().x() + crate::game::layouts::DaLiftSpinRotation::at(actor as usize).unk_6ec(),
@@ -1071,7 +1076,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
                         best = value;
                     }
                     mode = 2;
-                    platform::write_u32(flag_at, 2);
+                    ActUnk806dec80FlagAt::at(flag_at).set_unk_0(2);
                 }
                 if mode == 0 {
                     mode = 1;
@@ -1107,7 +1112,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
         platform::write_u32(actor + DaLiftSpinRotation::OFFSET_UNK_678 + i * 4, flag);
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || fn_806df770(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F770u32), || end_lift_spin_switch_806df770(actor));
     crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_6aa(best as i16 as u16);
     crate::game::layouts::DaLiftSpinRotation::at(actor as usize).set_unk_65c(mode);
     mode
@@ -1150,7 +1155,7 @@ pub unsafe fn fn_806df820(actor: usize) -> u32 {
 /// `+4`/`+0xC` node fields, the kind test and the `lha`/`sth` angle copy (a
 /// halfword move, not a float) are literal; the Ghidra export's `void`
 /// signature ate the `r3` receiver, which the bracket helper passes through.
-pub unsafe fn fn_806dfa60(this: usize) {
+pub unsafe fn recount_lift_spin_seats_806dfa60(this: usize) {
     let mut occupied = [0u32; 4];
 
     for table_index in 0..2usize {
@@ -1188,13 +1193,13 @@ pub unsafe fn fn_806dfa60(this: usize) {
     for pair in 0..2usize {
         let first = this + 0x668 + pair * 8;
         let wanted = pair * 2;
-        if platform::read_u32(first) == 0 && occupied[wanted] == 1 {
+        if ActUnk806dec80First::at(first).unk_0() == 0 && occupied[wanted] == 1 {
             changed = 1;
         }
-        if platform::read_u32(first) == 1 && occupied[wanted] == 0 {
+        if ActUnk806dec80First::at(first).unk_0() == 1 && occupied[wanted] == 0 {
             changed = 1;
         }
-        platform::write_u32(first, occupied[wanted]);
+        ActUnk806dec80First::at(first).set_unk_0(occupied[wanted]);
         if DaLiftSpinRotationFirst::at(first as usize).unk_4() == 0 && occupied[wanted + 1] == 1 {
             changed = 1;
         }
@@ -1227,7 +1232,7 @@ pub unsafe fn fn_806dfa60(this: usize) {
 ///
 /// # Side effects
 /// Calls virtual `+0x10` of the `+0x394` pane and virtual `+0xC` of the four
-/// panes, runs the presence sweep [`fn_806dfa60`], installs the box parameters
+/// panes, runs the presence sweep [`recount_lift_spin_seats_806dfa60`], installs the box parameters
 /// `0x80`/`0x10`/`1`/`0x20`/`0x10`, rebuilds the box through `0x800D_F890`,
 /// stores the three `home - position` offsets at `+0x62C..+0x634`, calls
 /// `0x8006_4F50(this, 0)` and then the three transform writers.
@@ -1240,9 +1245,9 @@ pub unsafe fn fn_806dfa60(this: usize) {
 /// high - the five virtual calls (slots `0x10`/`0xC`, receivers `this+0x394`
 /// and `this+0x474`..`this+0x594`), the five halfword stores, the three
 /// `fsubs` pairs and the four tail calls are literal in the raw words.
-pub unsafe fn fn_806defd0(this: usize) -> u32 {
+pub unsafe fn rebind_lift_spin_panes_806defd0(this: usize) -> u32 {
     vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
-    crate::platform::in_frame(crate::platform::rel(0x806D_FA60u32), || fn_806dfa60(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_FA60u32), || recount_lift_spin_seats_806dfa60(this));
     vmethod0(this + 0x474, 0xC);
     vmethod0(this + 0x4D4, 0xC);
     vmethod0(this + 0x534, 0xC);
@@ -1260,9 +1265,9 @@ pub unsafe fn fn_806defd0(this: usize) -> u32 {
     crate::game::layouts::DaLiftSpinRotation::at(this as usize).set_unk_634(crate::game::layouts::DaLiftSpinRotation::at(this as usize).unk_628() - crate::game::layouts::DBaseActor::at(this as usize).pos().z());
 
     abi_call2!(0x8006_4F50, this, 0);
-    crate::platform::in_frame(crate::platform::rel(0x806D_F1C0u32), || fn_806df1c0(this));
-    crate::platform::in_frame(crate::platform::rel(0x806D_F2C0u32), || fn_806df2c0(this));
-    crate::platform::in_frame(crate::platform::rel(0x806D_F3B0u32), || fn_806df3b0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F1C0u32), || rebuild_lift_spin_transform_806df1c0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F2C0u32), || rebuild_lift_spin_lower_806df2c0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_F3B0u32), || rebuild_lift_spin_upper_806df3b0(this));
     1
 }
 

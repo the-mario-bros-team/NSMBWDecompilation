@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806dce40Field};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaLiftSlideKinoko, FBase};
@@ -16,6 +17,7 @@ use crate::game::layouts::{DaLiftSlideKinokoNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_806ddf50` at `0x806DDF50` (204 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_StretchMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ddf50_FUN_806ddf50.c`
 ///
@@ -31,7 +33,7 @@ use crate::game::layouts::{DaLiftSlideKinokoNode};
 /// Otherwise it advances `+0x720` by `0x2C8`, clamps a negative result to
 /// `0x8000`, and posts sound `0x2C3` through `0x80199390` with the actor id and
 /// the position copied by `0x8006A4B0`. It finally stores the phase-to-height
-/// conversion from `0x806DDA10` into `+0x710` and calls [`fn_806ddaf0`].
+/// conversion from `0x806DDA10` into `+0x710` and calls [`recompute_lift_slide_planes_806ddaf0`].
 ///
 /// # Safety
 /// `actor` must be live and the `+0x394` interface constructed.
@@ -50,7 +52,7 @@ pub unsafe fn execute_state_stretch_move(actor: usize) {
             crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0x8000);
         }
         let sound = platform::read_u32(0x8042_9D60);
-        let id = platform::read_u32(actor);
+        let id = FBase::at(actor).id();
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
@@ -64,13 +66,14 @@ pub unsafe fn execute_state_stretch_move(actor: usize) {
     }
     let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_710(height);
-    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || fn_806ddaf0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || recompute_lift_slide_planes_806ddaf0(actor));
 }
 
 /// Steps the second bite/gear countdown and re-applies the plane heights.
 ///
 /// # Original
 /// - Ghidra: `FUN_806de1c0` at `0x806DE1C0` (204 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_ShrinkMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de1c0_FUN_806de1c0.c`
 ///
@@ -104,7 +107,7 @@ pub unsafe fn execute_state_shrink_move(actor: usize) {
             crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_720(0);
         }
         let sound = platform::read_u32(0x8042_9D60);
-        let id = platform::read_u32(actor);
+        let id = FBase::at(actor).id();
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
         abi_call5!(
@@ -118,7 +121,7 @@ pub unsafe fn execute_state_shrink_move(actor: usize) {
     }
     let height = call_u32x2_f32(crate::platform::rel(0x806D_DA10), actor as u32, crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).unk_720() as u32);
     crate::game::layouts::DaLiftSlideKinoko::at(actor as usize).set_unk_710(height);
-    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || fn_806ddaf0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806D_DAF0u32), || recompute_lift_slide_planes_806ddaf0(actor));
 }
 
 /// Counts down the effect timer; on expiry resets the `+0x394` interface,
@@ -126,6 +129,7 @@ pub unsafe fn execute_state_shrink_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806de0b0` at `0x806DE0B0` (132 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_ShrinkReady()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de0b0_FUN_806de0b0.c`
 ///
@@ -170,6 +174,7 @@ pub unsafe fn execute_state_shrink_ready(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806de320` at `0x806DE320` (132 bytes)
+/// - Symbol: `daLiftSlideKinoko_c::executeState_StretchReady()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806de320_FUN_806de320.c`
 ///
@@ -231,7 +236,7 @@ pub unsafe fn execute_state_stretch_ready(this: usize) {
 ///
 /// # Confidence
 /// high - both pane names, priorities and the accessor release are explicit.
-pub unsafe fn fn_806dd650(actor: usize) {
+pub unsafe fn load_lift_slide_kinoko_resources_806dd650(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D4,
@@ -282,6 +287,7 @@ pub unsafe fn fn_806dd650(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806dce40` at `0x806DCE40` (204 bytes)
+/// - Symbol: `daLiftSlideKinoko_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806dce40_FUN_806dce40.c`
 ///
@@ -344,7 +350,7 @@ pub unsafe fn class_init_806dce40() -> usize {
 ///
 /// # Confidence
 /// high - the two `f32` expressions and the four constants are literal.
-pub unsafe fn fn_806dd510(actor: usize) {
+pub unsafe fn place_lift_slide_planes_806dd510(actor: usize) {
     let base = platform::read_f32(crate::platform::rel(0x807C_B9C4)) + DBaseActor::at(actor).pos().y();
     let scaled = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * DaLiftSlideKinoko::at(actor).cycle_phase();
     platform::write_f32(
@@ -385,7 +391,7 @@ pub unsafe fn fn_806dd510(actor: usize) {
 /// # Confidence
 /// high - both virtual slots, the kind byte, the flag test and the query word are
 /// literal; only the meaning of `0x80353A64` is `// unknown:`.
-pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
+pub unsafe fn test_lift_slide_child_mode_806dda70(owner: usize, node: usize) -> u32 {
     let _ = owner;
     let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
     if DaLiftSlideKinokoChild::at(child).unk_38c() == 3 && (DaLiftSlideKinokoChild::at(child).unk_4fc() & 1) != 0 {
@@ -414,7 +420,7 @@ pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Re-runs [`fn_806ddba0`], then
+/// Re-runs [`rescale_lift_slide_riders_806ddba0`], then
 /// pushes `0x800DB2D0(0x807CB9E8, 0x807CB9EC, (1 + rate / 0x807CB98C), +0x5BC)`
 /// and mirrors the resulting half-height into `+0x668` and `+0x6C8`, copying the
 /// `+0x71C` word into `+0x66C` and `+0x6CC`.
@@ -426,8 +432,8 @@ pub unsafe fn fn_806dda70(owner: usize, node: usize) -> u32 {
 /// medium - the stores are literal; the export widens the single-precision
 /// arithmetic to `double` because `0x800DB2D0` has no prototype, so the ratio is
 /// rebuilt in `f32`.
-pub unsafe fn fn_806ddaf0(actor: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806D_DBA0u32), || fn_806ddba0(actor));
+pub unsafe fn recompute_lift_slide_planes_806ddaf0(actor: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x806D_DBA0u32), || rescale_lift_slide_riders_806ddba0(actor));
 
     let span = platform::read_f32(crate::platform::rel(0x807C_B98C));
     let rate = platform::read_f32(crate::platform::rel(0x807C_B9D8)) * DaLiftSlideKinoko::at(actor).unk_710();
@@ -466,7 +472,7 @@ pub unsafe fn fn_806ddaf0(actor: usize) {
 /// # Side effects
 /// Walks the two lists whose offsets come from the words at `0x807CB9F0` and
 /// `0x807CB9F4` (`value * 0x60 + 0x5CC`): sets bit `3` of every node's `+0x30`
-/// byte when [`fn_806dda70`] reports the node, then re-applies the
+/// byte when [`test_lift_slide_child_mode_806dda70`] reports the node, then re-applies the
 /// `+0x274 & 0x3F` test for kinds `3` and `0`. It computes
 /// `0x807CB9F8 * (1 + 0x807CB9D8 * phase / 0x807CB98C)`, rescales the `+0x24`
 /// height of every unflagged node of the first list by the ratio against `+0x714`
@@ -479,7 +485,7 @@ pub unsafe fn fn_806ddaf0(actor: usize) {
 /// medium - every offset, mask and constant is literal; the `double` division in
 /// the export is the missing-prototype rendering of a single-precision divide,
 /// and the two list selectors are read back from `.sdata` rather than assumed.
-pub unsafe fn fn_806ddba0(actor: usize) {
+pub unsafe fn rescale_lift_slide_riders_806ddba0(actor: usize) {
 
     let mut index = 0usize;
     while index < 2 {
@@ -487,7 +493,7 @@ pub unsafe fn fn_806ddba0(actor: usize) {
         let mut node = platform::read_u32(actor + offset) as usize;
         while node != 0 {
             let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
-            if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || test_lift_slide_child_mode_806dda70(actor, node)) != 0 {
                 platform::write_u8(node + DaLiftSlideKinokoNode::OFFSET_UNK_30, DaLiftSlideKinokoNode::at(node).unk_30() | 8);
             }
             let kind = DActor::at(child).kind() as i8;
@@ -511,7 +517,7 @@ pub unsafe fn fn_806ddba0(actor: usize) {
     let mut node = DaLiftSlideKinoko::at(actor).rider_list_head() as usize;
     while node != 0 {
         let child = DaLiftSlideKinokoNode::at(node).unk_4() as usize;
-        if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || fn_806dda70(actor, node)) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806D_DA70u32), || test_lift_slide_child_mode_806dda70(actor, node)) == 0 {
             let mut rescale = true;
             let kind = DActor::at(child).kind() as i8;
             if kind == 3 || kind == 0 {
@@ -569,7 +575,7 @@ pub unsafe fn fn_806ddba0(actor: usize) {
 /// medium - all offsets, mask values and the final copy are literal; the callee
 /// of virtual slot `+0x6C` is unprototyped, so the returned byte is read through
 /// the returned pointer.
-pub unsafe fn fn_806ddd40(actor: usize) {
+pub unsafe fn refresh_lift_slide_presence_806ddd40(actor: usize) {
     let mut presence = [0i32; 4];
 
     let mut index = 0usize;
@@ -614,11 +620,11 @@ pub unsafe fn fn_806ddd40(actor: usize) {
         let mut lane = 0usize;
         while lane < 2 {
             let field = base + lane * 4;
-            let current = platform::read_i32(field);
+            let current = ActUnk806dce40Field::at(field as usize).unk_0();
             if (current == 0 && wanted[lane] == 1) || (current == 1 && wanted[lane] == 0) {
                 changed = true;
             }
-            platform::write_i32(field, wanted[lane]);
+            ActUnk806dce40Field::at(field as usize).set_unk_0(wanted[lane]);
             lane += 1;
         }
         pair += 1;
@@ -656,7 +662,7 @@ pub unsafe fn fn_806ddd40(actor: usize) {
 /// high - every record size, holder offset and call is literal; the
 /// `+0x474 != 0` test is the compiler's always-true address check and is kept as
 /// the export prints it.
-pub unsafe fn fn_806de400(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_slide_kinoko_806de400(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call4!(0x802D_CA98, object + 0x5BC, crate::platform::rel(0x8066_91D0u32), 0x60, 3);
         if object + 0x474 != 0 {
@@ -697,7 +703,7 @@ pub unsafe fn fn_806de400(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806deb00(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_slide_actor_806deb00(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -734,7 +740,7 @@ pub unsafe fn fn_806deb00(actor: usize, free: i32) -> usize {
 /// descriptors are literal; the two `qr3` cases depend on the main.dol GQR3
 /// word, and the `% 348` magic multiplier (`0x2F159903`) is trusted as the
 /// unsigned remainder the spec lane verified numerically.
-pub unsafe fn fn_806dd730(this: usize) {
+pub unsafe fn select_lift_slide_pose_806dd730(this: usize) {
     // observed: main.dol frame counter at 0x8042A200; bit 4 of the flags word
     // at `+4` (`0x806DD760 rlwinm 28,31,31`) adds 174 before the `% 348` reduction.
     let mut counter = platform::read_u32(0x8042_A200);
@@ -799,7 +805,7 @@ pub unsafe fn fn_806dd730(this: usize) {
     // descriptor in r4.
     vmethod1(this + DActorState::OFFSET_STATE_MGR, 0x18, descriptor);
 
-    // observed: `lhz r4,0x720` then `fn_806DDA10(this, half)`, whose f32 result
+    // observed: `lhz r4,0x720` then `compute_lift_slide_height_806dda10(this, half)`, whose f32 result
     // lands in `+0x710`. 0x806DDA10 is still untranslated, hence `abi`-style.
     let half = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_720() as u32;
     let value = call_u32x2_f32(crate::platform::rel(0x806D_DA10), this as u32, half);
@@ -829,7 +835,7 @@ pub unsafe fn fn_806dd730(this: usize) {
 /// # Confidence
 /// high - `fneg`/`fmuls`/`fadds` after one cosine; Ghidra renders `double`
 /// only because of the `psq_st` prologue, and the call sites read `f1`.
-pub unsafe fn fn_806dda10(this: usize, angle: i16) -> f32 {
+pub unsafe fn compute_lift_slide_height_806dda10(this: usize, angle: i16) -> f32 {
     let amplitude = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_70c();
     let cosine = f32_of_f32(
         0x8023_7C40,
@@ -866,7 +872,7 @@ pub unsafe fn fn_806dda10(this: usize, angle: i16) -> f32 {
 /// high - the `32.0`/`0.0625`/`0.5` pool values, the halfword constants and
 /// the `0x800DF890` halfword result are literal; the `0x8016A150` scale slot
 /// holds three `1.0`s from `0x807CC110`, matching the raw `stfs` triple.
-pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
+pub unsafe fn reset_lift_slide_state_806dd1a0(this: usize) -> u32 {
     // `lwz r12,0x394(r3)`: the interface is embedded at `+0x394`; that word is
     // its vtable.
     let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
@@ -875,7 +881,7 @@ pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
     // no argument; the raw stream passes this actor in `r3`, so call the
     // original address with the live receiver.
     abi_call1!(crate::platform::rel(0x806D_DD40), this);
-    fn_806dd510(this);
+    place_lift_slide_planes_806dd510(this);
     abi_call1!(crate::platform::rel(0x806D_D550), this);
     vmethod0(this + 0x5BC, 0xC);
     vmethod0(this + 0x61C, 0xC);
@@ -940,7 +946,7 @@ pub unsafe fn fn_806dd1a0(this: usize) -> u32 {
 /// chain, the `1.0` at `0x807CB9B0` and the `+0x3F8`/`+0x6EC` offsets are all
 /// literal in the raw stream and match the already-translated `rebuild_rope_attachment`
 /// twin; only the render-chain roles are `// unknown:`.
-pub unsafe fn fn_806dd550(this: usize) {
+pub unsafe fn seed_lift_slide_model_806dd550(this: usize) {
     let mut descriptor = crate::platform::GuestLocal::new( [0x802F_8FF0u32]);
     let mut target = crate::game::layouts::DaLiftSlideKinoko::at(this as usize).unk_3f8() as usize;
     if target == 0 || vmethod1(target, 0x08, descriptor.as_mut_ptr() as u32) == 0 {

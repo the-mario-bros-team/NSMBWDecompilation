@@ -523,7 +523,7 @@ pub unsafe fn gear_gyration_reset_panes_regroup(this: usize) -> u32 {
 
 /// Recomputes the four gated pivot offsets at `+0xC50` from `+0xC48`.
 ///
-/// The sibling of [`fn_80681c50`] at a different offset: for each slot flagged
+/// The sibling of [`recompute_pivot_offsets_80681c50`] at a different offset: for each slot flagged
 /// in `+0xC64` but not in `+0xC60` it stores `160.0 * +0xC4C * sin(angle) * 0.5`
 /// (negated when `+0x348` is clear), then copies `+0xC60..+0xC63` into
 /// `+0xC64..+0xC67` and clears the source bytes.
@@ -609,7 +609,7 @@ pub unsafe fn gear_gyration_recompute_pivot_offsets(this: usize) {
 /// `state` must be null or live; `free` must describe the owning allocator.
 ///
 /// # Confidence
-/// high - word-for-word identical to [`fn_806876d0`] except for the two `bl`
+/// high - word-for-word identical to [`release_state_object_806876d0`] except for the two `bl`
 /// displacements.
 pub unsafe fn gear_gyration_deleting_destructor(state: usize, free: i32) -> usize {
     if state != 0 {

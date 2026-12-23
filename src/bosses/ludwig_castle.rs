@@ -75,7 +75,7 @@ pub unsafe fn da_en_boss_castle_ludwig_execute_state_demo_awake_end(actor: usize
     DaEnBossCastleLudwig::at(actor).set_disp_center_y(elapsed);
 
     if (DActor::at(actor as usize).action_state() as i32) == 1 {
-        platform::in_frame(crate::platform::rel(0x80C0_AB10u32), || fn_80c0ab10(actor));
+        platform::in_frame(crate::platform::rel(0x80C0_AB10u32), || probe_tile_grid_80c0ab10(actor));
 
         let mut limit = DaEnBossCastleLudwig::at(actor).vertical_speed() + DaEnBossCastleLudwig::at(actor).vertical_accel();
         let ceiling = platform::read_f32(crate::platform::rel(0x80C5_74A4));
@@ -473,9 +473,9 @@ pub unsafe fn da_en_boss_castle_ludwig_execute_state_go_up_to_airship(actor: usi
 ///
 /// The object installs vtables `0x80C676C8`, `0x80C67D78` and `0x80C5B970`,
 /// links the back-pointer `+0xEC0`, and builds two arrays with `0x802DC9A0`:
-/// two elements of `0x128` bytes at `+0xEC4` (constructor [`fn_80c0a250`],
-/// destructor [`fn_80c005b0`]) and three elements of `0x10` bytes at
-/// `+0x114C` (constructor `0x80C0A330`, destructor [`fn_80c0a350`]).
+/// two elements of `0x128` bytes at `+0xEC4` (constructor [`init_array_element_80c0a250`],
+/// destructor [`destroy_controller_element_80c005b0`]) and three elements of `0x10` bytes at
+/// `+0x114C` (constructor `0x80C0A330`, destructor [`destroy_array_element_80c0a350`]).
 /// It also initializes the phase-effect object at `+0x11BC` and zeroes
 /// `+0x117C..+0x11A0` and `+0x12D0..+0x12E0`.
 ///
@@ -572,7 +572,7 @@ pub unsafe fn da_en_boss_castle_ludwig_c_class_init() -> usize {
 /// medium - the export prints the `0x802D7AA0` call without its receiver; the
 /// receiver is inferred from the sibling constructors that always pass the
 /// sub-object address.
-pub unsafe fn fn_80c0a250(this: usize) -> usize {
+pub unsafe fn init_array_element_80c0a250(this: usize) -> usize {
     platform::call1(0x802D_7AA0, this as u32);
     platform::write_u32(this, 0x8032_9958);
     DBaseActor::at(this).set_gravity(0.0);
@@ -606,7 +606,7 @@ pub unsafe fn fn_80c0a250(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - guard and calls are literal.
-pub unsafe fn fn_80c0a350(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_array_element_80c0a350(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x802B_E7C0, this as u32, 0);
         if free_it > 0 {
@@ -647,7 +647,7 @@ pub unsafe fn fn_80c0a350(this: usize, free_it: i32) -> usize {
 ///
 /// # Confidence
 /// high - the offset table, stores and call order are exact.
-pub unsafe fn fn_80c0a6f0(actor: usize) {
+pub unsafe fn spawn_rig_effects_80c0a6f0(actor: usize) {
     let spread = platform::read_f32(crate::platform::rel(0x80C5_7480)) * platform::read_f32(crate::platform::rel(0x80C5_B83C));
     let mut offsets = [
         -spread,
@@ -712,7 +712,7 @@ pub unsafe fn fn_80c0a6f0(actor: usize) {
 ///
 /// # Confidence
 /// high - id, position and store are literal.
-pub unsafe fn fn_80c0a890(actor: usize) {
+pub unsafe fn spawn_effect_187_80c0a890(actor: usize) {
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
         DaEnBossCastleLudwig::at(actor).base_x().to_bits(),
@@ -753,7 +753,7 @@ pub unsafe fn fn_80c0a890(actor: usize) {
 /// # Confidence
 /// medium - the query arguments and result test are exact; the meaning of
 /// `0x30` and of the global grids is inferred.
-pub unsafe fn fn_80c0ac50(x: f64, y: f64, actor: usize) -> bool {
+pub unsafe fn test_collision_cell_80c0ac50(x: f64, y: f64, actor: usize) -> bool {
     let grid = platform::read_u32(0x8042_9DD0);
     let side = DActor::at(actor).layer() as u32;
     let x_word = (x as i32) as u32 & 0xFFFF;
@@ -800,7 +800,7 @@ pub unsafe fn fn_80c0ac50(x: f64, y: f64, actor: usize) -> bool {
 /// # Confidence
 /// medium - the slot offsets and constants are exact; the virtual receivers
 /// are printed without arguments.
-pub unsafe fn fn_80c0b2c0(actor: usize) -> i32 {
+pub unsafe fn select_duration_80c0b2c0(actor: usize) -> i32 {
     let mut active = true;
     let probe = DEnBoss::at(actor).hit_points() as usize;
     if vcall0(probe, 0xC) == 0 && vcall0(probe, 0x10) == 0 {
@@ -836,7 +836,7 @@ pub unsafe fn fn_80c0b2c0(actor: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the three-distance selection is literal.
-pub unsafe fn fn_80c0b440(x: f64, actor: usize) -> u8 {
+pub unsafe fn select_closest_rig_80c0b440(x: f64, actor: usize) -> u8 {
     let zero = platform::read_f32(crate::platform::rel(0x80C5_7474));
 
     let first = DaEnBossCastleLudwig::at(actor).rig_0() as usize;
@@ -892,9 +892,9 @@ pub unsafe fn fn_80c0b440(x: f64, actor: usize) -> u8 {
 /// `actor+0x11BC` must be a live effect object.
 ///
 /// # Confidence
-/// high - mirrors the translated [`fn_80c07870`] with a different name,
+/// high - mirrors the translated [`spawn_witchcraft_effect_80c07870`] with a different name,
 /// position source and scale table.
-pub unsafe fn fn_80c0b520(actor: usize) {
+pub unsafe fn spawn_witchcraftup_effect_80c0b520(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DaEnBossCastleLudwig::at(actor).base_x().to_bits(),
         (DaEnBossCastleLudwig::at(actor).base_y()
@@ -957,7 +957,7 @@ pub unsafe fn fn_80c0b520(actor: usize) {
 ///
 /// # Confidence
 /// high - the signed index scaling and both loads are literal.
-pub unsafe fn fn_80c0b4e0(actor: usize) {
+pub unsafe fn set_y_from_rig_80c0b4e0(actor: usize) {
     let index = DaEnBossCastleLudwig::at(actor).rig_slot() as usize;
     let rig = platform::read_u32(actor + DaEnBossCastleLudwig::OFFSET_RIG_0 + index * 4) as usize;
     DBaseActor::at(actor).pos().set_y(DaEnBossCastleLudwig::at(actor).base_height() + platform::read_f32(rig + 0xB0));
@@ -991,7 +991,7 @@ pub unsafe fn fn_80c0b4e0(actor: usize) {
 /// # Confidence
 /// medium - the flow and the `:` split are exact; the helper roles
 /// (`strchr`/`strcmp` shapes) are inferred from the arguments.
-pub unsafe fn fn_80c0e230(this: usize, candidate: u32) -> u32 {
+pub unsafe fn compare_object_name_80c0e230(this: usize, candidate: u32) -> u32 {
     let mut candidate = candidate;
     let colon = platform::call2(0x802E_1C40, candidate, 0x3A);
     if colon != 0 {
@@ -1036,7 +1036,7 @@ pub unsafe fn fn_80c0e230(this: usize, candidate: u32) -> u32 {
 /// # Confidence
 /// medium - the list walk, the three appends and the unlink are literal; the
 /// `0x802BE800` list role and the paired-single staging are inferred.
-pub unsafe fn fn_80c0a910(actor: usize) {
+pub unsafe fn spawn_chain_effects_80c0a910(actor: usize) {
     // The export stages local_68/local_64/local_60 as one three-float vector.
     // `addi r5,r1,8`: 0x80064610 keeps this slot's address in `0x80429D98`.
     let mut node = crate::platform::GuestLocal::at_frame(8, [0f32; 3]);
@@ -1137,7 +1137,7 @@ pub unsafe fn fn_80c0a910(actor: usize) {
 /// # Confidence
 /// medium - the loop bounds, the `16.0`/`64.0` offsets and the sound call are
 /// literal; the `0x80C0AC50` tile semantics and the GQR staging are inferred.
-pub unsafe fn fn_80c0ab10(actor: usize) {
+pub unsafe fn probe_tile_grid_80c0ab10(actor: usize) {
     let mut hit = false;
 
     let mut row = 0usize;
@@ -1265,7 +1265,7 @@ pub unsafe fn da_en_boss_castle_ludwig_post_execute(actor: usize, mode: u32) {
 
 /// Resolves five `+0x30` links and recurses on the next one.
 ///
-/// Identical control flow to [`fn_80c09ed0`]; the export differs only in the
+/// Identical control flow to [`find_pending_chain_node_80c09ed0`]; the export differs only in the
 /// relocated link addresses.
 ///
 /// # Original
@@ -1287,8 +1287,8 @@ pub unsafe fn da_en_boss_castle_ludwig_post_execute(actor: usize, mode: u32) {
 ///
 /// # Confidence
 /// high - the body is byte-identical to `0x80C11A70` and matches
-/// [`fn_80c09ed0`] instruction for instruction after relocation.
-pub unsafe fn fn_80c0e150(node: usize) -> usize {
+/// [`find_pending_chain_node_80c09ed0`] instruction for instruction after relocation.
+pub unsafe fn find_pending_chain_node_80c0e150(node: usize) -> usize {
     let mut current = node;
     let mut probes = 0;
     while probes < 4 {
@@ -1301,7 +1301,7 @@ pub unsafe fn fn_80c0e150(node: usize) -> usize {
     if chain_probe(current) != 0 {
         current
     } else {
-        platform::in_frame(crate::platform::rel(0x80C0_E150u32), || fn_80c0e150(platform::read_u32(current + 0x30) as usize))
+        platform::in_frame(crate::platform::rel(0x80C0_E150u32), || find_pending_chain_node_80c0e150(platform::read_u32(current + 0x30) as usize))
     }
 }
 
@@ -1336,7 +1336,7 @@ pub unsafe fn fn_80c0e150(node: usize) -> usize {
 ///
 /// # Confidence
 /// high - the comma expression and both guards are literal.
-pub unsafe fn fn_80c0df20(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_object_80c0df20(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -1348,7 +1348,7 @@ pub unsafe fn fn_80c0df20(this: usize, free_it: i32) -> usize {
 
 /// Clears an object through the base teardown, then releases it if asked.
 ///
-/// Same shape as [`fn_80c09cc0`].
+/// Same shape as [`destroy_object_80c09cc0`].
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -1356,8 +1356,8 @@ pub unsafe fn fn_80c0df20(this: usize, free_it: i32) -> usize {
 /// `work/ghidra/rel-d_en_bossNP/export/80c0df80_FUN_80c0df80.c`.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80c0df20`] after relocation.
-pub unsafe fn fn_80c0df80(this: usize, free_it: i32) -> usize {
+/// high - byte-identical to [`destroy_object_80c0df20`] after relocation.
+pub unsafe fn destroy_object_80c0df80(this: usize, free_it: i32) -> usize {
     if this != 0 {
         platform::call2(0x8015_F800, this as u32, 0);
         if free_it > 0 {
@@ -1507,7 +1507,7 @@ pub unsafe fn fn_80c0dff0() -> usize {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c0e000() -> u32 {
+pub unsafe fn return_data_80358704_80c0e000() -> u32 {
     0x8035_8704
 }
 
@@ -1535,7 +1535,7 @@ pub unsafe fn fn_80c0e000() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c0e010() -> u32 {
+pub unsafe fn return_data_803586c4_80c0e010() -> u32 {
     0x8035_86C4
 }
 
@@ -1591,7 +1591,7 @@ pub unsafe fn fn_80c0e020() -> usize {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c0e030() -> u32 {
+pub unsafe fn return_data_80358584_80c0e030() -> u32 {
     0x8035_8584
 }
 
@@ -1619,7 +1619,7 @@ pub unsafe fn fn_80c0e030() -> u32 {
 /// # Confidence
 /// high - the export body is a single literal constant return and the 12-byte
 /// size matches `functions.tsv`.
-pub unsafe fn fn_80c0e040() -> u32 {
+pub unsafe fn return_data_803583c4_80c0e040() -> u32 {
     0x8035_83C4
 }
 
@@ -1685,7 +1685,7 @@ pub unsafe fn fn_80c0e060() -> usize {
 //
 // The last untranslated entry of the `0x80C00000` bucket is the eight-byte
 // accessor below. It sits just past the rig height adder `0x80C0B4E0`
-// (`fn_80c0b4e0`), whose 40 bytes end at `0x80C0B508`; Ghidra's C export for
+// (`set_y_from_rig_80c0b4e0`), whose 40 bytes end at `0x80C0B508`; Ghidra's C export for
 // `0x80C0B510` stops at `halt_baddata()`, so the body was decoded from the raw
 // REL text (`lwz r3,0x770(r3)` / `b`) and the branch field was resolved from
 // the REL relocation stream (module 0, `R_PPC_REL24`, addend `0x80162D00`).
@@ -1706,7 +1706,7 @@ pub unsafe fn fn_80c0e060() -> usize {
 /// lookup. Two of them pass the lookup result together with `this + 0x774` to
 /// `0x806EEE20`, so `+0x770` and the three floats at `+0x774..+0x77C` form a
 /// handle/vector pair. The same read-then-lookup chain appears inline in
-/// [`fn_80c191a0`] and [`fn_80c43670`], which is why the shape is certain even
+/// [`transfer_contact_result_80c191a0`] and [`send_handle_block_to_partner_80c43670`], which is why the shape is certain even
 /// though this copy is out of line.
 ///
 /// # Original

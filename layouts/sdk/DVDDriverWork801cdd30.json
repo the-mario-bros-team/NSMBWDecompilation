@@ -1,0 +1,26 @@
+{
+  "name": "DVDDriverWork801cdd30",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3a0"
+    },
+    {
+      "offset": 19904,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4dc0"
+    },
+    {
+      "offset": 24032,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5de0"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/dvd.rs."
+}

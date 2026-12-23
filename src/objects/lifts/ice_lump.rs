@@ -16,6 +16,7 @@ use crate::game::layouts::{DaIceLumpParam1, DaIceLumpTarget};
 ///
 /// # Original
 /// - Ghidra: `FUN_80694110` at `0x80694110` (116 bytes)
+/// - Symbol: `daIceLump_c::initializeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80694110_FUN_80694110.c`
 ///
@@ -58,6 +59,7 @@ pub unsafe fn initialize_state_wait_80694110(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806941A0` at `0x806941A0` (80 bytes)
+/// - Symbol: `daIceLump_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806941a0_FUN_806941a0.c`
 ///
@@ -108,7 +110,7 @@ pub unsafe fn execute_state_wait_806941a0(actor: usize) {
 ///
 /// # Confidence
 /// high - all three strings and both model blocks are explicit.
-pub unsafe fn fn_806938b0(actor: usize) {
+pub unsafe fn bind_ice_lump_models_806938b0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -257,7 +259,7 @@ pub unsafe fn class_init_806936b0() -> usize {
 ///
 /// # Confidence
 /// high - the slot, the release and the flag mask are literal.
-pub unsafe fn fn_806939f0(actor: usize) -> u32 {
+pub unsafe fn release_ice_lump_806939f0(actor: usize) -> u32 {
     vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call1!(0x8007_FDA0, actor + 0x4AC);
     if FBase::at(actor).params() & 0xF == 0 {
@@ -358,7 +360,7 @@ pub unsafe fn fn_80693ee0(actor: usize) {
 /// high - the `rlwinm 0,28,31` mask, both strings, both sound ids, the
 /// `+32.0`/`400.0` constants at `0x807C_9E6C`/`0x807C_9E70`, the `0x20` flag
 /// and every call argument were read from the raw words.
-pub unsafe fn fn_80693be0(this: usize) {
+pub unsafe fn play_ice_lump_death_80693be0(this: usize) {
     let state = FBase::at(this).params() & 0xF;
 
     if state == 1 {
@@ -447,7 +449,7 @@ pub unsafe fn fn_80693be0(this: usize) {
 /// `0x807C9E78`/`0x807C9E7C`/`0x807C9E5C` stored by `0x80693F50..0x80693F94`,
 /// and both branch bodies differ only in the actor id, the `8.0`/`20.0`
 /// constant and the `rlwinm`/`rlwimi` flag packing at `0x80694068..0x80694074`.
-pub unsafe fn fn_80693f00(param_1: usize, kind: u32) -> u32 {
+pub unsafe fn spawn_ice_dust_80693f00(param_1: usize, kind: u32) -> u32 {
     if platform::read_u8(crate::platform::rel(0x8082_B1C0)) == 0 {
         // observed: `-10.0`, `10.0`, `0.0` at 0x807C9E78/0x807C9E7C/0x807C9E5C.
         const OFFSETS: [f32; 18] = [
@@ -515,7 +517,7 @@ pub unsafe fn fn_80693f00(param_1: usize, kind: u32) -> u32 {
 /// # Arguments
 /// * `this` - actor that must be skipped and that the acceptance test is run
 ///   against; `+0x394` is its state interface.
-/// * `cursor` - previous chain entry, `0` at the head (`fn_80693be0` passes
+/// * `cursor` - previous chain entry, `0` at the head (`play_ice_lump_death_80693be0` passes
 ///   `0`).
 ///
 /// # Returns
@@ -535,7 +537,7 @@ pub unsafe fn fn_80693f00(param_1: usize, kind: u32) -> u32 {
 /// `0x80162D50` query and again before the recursive `bl`, so the register is
 /// the cursor and the recursion is the same loop this body writes. The
 /// `cmpl r3,r30` skip and both `cmpi ... 0` tests are literal.
-pub unsafe fn fn_80693d50(this: usize, cursor: u32) {
+pub unsafe fn retarget_nearby_ice_lumps_80693d50(this: usize, cursor: u32) {
     let mut current = cursor;
     loop {
         let next = abi_call2!(0x8016_2D50, 0x219, current);
@@ -576,7 +578,7 @@ pub unsafe fn fn_80693d50(this: usize, cursor: u32) {
 /// `+0x556` byte test and the two lookups are literal. `0x80162510` prints with
 /// no parameters in the export but `r3` still holds the resolved target at both
 /// call sites, so it is passed explicitly (same reading as `fn_807a5410`).
-pub unsafe fn fn_806940a0(this: usize) {
+pub unsafe fn retire_ice_lump_target_806940a0(this: usize) {
     let state = FBase::at(this).params() & 0xF;
 
     if state == 1 {
@@ -614,8 +616,8 @@ pub unsafe fn fn_806940a0(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the `free > 0` branch (`bc 4,1`) and both call
-/// targets are literal; the body is byte-identical to `fn_806a5d10`.
-pub unsafe fn fn_806944c0(this: usize, free: i32) -> usize {
+/// targets are literal; the body is byte-identical to `delete_destructor_806a5d10`.
+pub unsafe fn destroy_ice_lump_806944c0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -657,12 +659,12 @@ pub unsafe fn fn_806944c0(this: usize, free: i32) -> usize {
 /// (`+0x3F0 + part * 0x40`), and the five NW4R helpers must be callable.
 ///
 /// # Confidence
-/// high - the same call sequence is already pinned by [`fn_80650d40`]; the only
+/// high - the same call sequence is already pinned by [`set_big_shell_part_transform_80650d40`]; the only
 /// differences here are the `+0x3F0` part base (versus `+0x3F4`), the part
 /// index source `+0x4A0`, and the `0x80064AF0` pre-pass, all literal. Ghidra
 /// loses the three `f32` arguments of `0x801C0BD0`; they are the `f1..f3`
 /// loads immediately before the call.
-pub unsafe fn fn_80693a50(this: usize) {
+pub unsafe fn update_ice_lump_transform_80693a50(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
@@ -718,7 +720,7 @@ pub unsafe fn fn_80693a50(this: usize) {
 ///
 /// # Arguments
 /// * `this` - reference actor; radii `+0x4A4`/`+0x4A8`.
-/// * `other` - actor to measure (called by [`fn_80693d50`] as the second word).
+/// * `other` - actor to measure (called by [`retarget_nearby_ice_lumps_80693d50`] as the second word).
 ///
 /// # Returns
 /// `1` when `other` is inside the radius, else `0`.
@@ -734,8 +736,8 @@ pub unsafe fn fn_80693a50(this: usize) {
 /// high - the two `fcmpo`/`bc 4,0` folds are `|dx| < 2.0 + rx` and
 /// `|dy| < 2.0 + ry`, `0x807C9E74` = 2.0, and the final fold is
 /// `distance < radius`. `0x802BE470` is the shared length helper already used
-/// by `fn_80769e90`; both squares are built with `fmuls`/`fadds`.
-pub unsafe fn fn_80693dd0(this: usize, other: usize) -> u32 {
+/// by `check_projectile_in_throw_range_80769e90`; both squares are built with `fmuls`/`fadds`.
+pub unsafe fn test_ice_lump_proximity_80693dd0(this: usize, other: usize) -> u32 {
     let mut mine = crate::platform::GuestLocal::new( [0f32; 3]);
     let mut theirs = crate::platform::GuestLocal::new( [0f32; 3]);
     abi_call2!(0x8006_CED0, mine.as_mut_ptr(), this);

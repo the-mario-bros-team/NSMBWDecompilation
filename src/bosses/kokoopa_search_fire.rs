@@ -25,7 +25,7 @@ use crate::game::bases::*;
 ///
 /// # Side effects
 /// Calls `0x806B96F0` by address, then on `+0x460 != 0` selects state
-/// `0x8082C680`, rebuilds the transform through [`fn_806b92c0`], and calls
+/// `0x8082C680`, rebuilds the transform through [`rebuild_actor_matrix_806b92c0`], and calls
 /// interface virtual `+0x1C`.
 ///
 /// # Safety
@@ -35,10 +35,10 @@ use crate::game::bases::*;
 /// high - the gate and all three calls are explicit.
 pub unsafe fn da_kokoopa_search_fire_execute_state_wait(actor: usize) {
     // observed: the C drops the `this` argument of 0x806B96F0; it stays in r3.
-    fn_806b96f0(actor);
+    spawn_magicattack_st_806b96f0(actor);
     if DaKokoopaSearchFire::at(actor as usize).unk_460() != 0 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_C680));
-        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || fn_806b92c0(actor));
+        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || rebuild_actor_matrix_806b92c0(actor));
         vmethod0(actor + DActorState::OFFSET_STATE_MGR, 0x1C);
     }
 }
@@ -59,7 +59,7 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_wait(actor: usize) {
 ///
 /// # Side effects
 /// Resets the animation state at `+0x148`, stores the random direction from
-/// [`fn_806b9740`] and the angle from `0x806B9800`, corrects the angle for the
+/// [`pick_random_player_slot_806b9740`] and the angle from `0x806B9800`, corrects the angle for the
 /// local player's variant byte, stores the tick count from `0x80C3DFD0`, and
 /// queues sound `0x51D`.
 ///
@@ -76,7 +76,7 @@ pub unsafe fn da_kokoopa_search_fire_initialize_state_move(actor: usize) {
     DBaseActor::at(actor as usize).set_forward_speed(call_f32_1(crate::platform::rel(0x80C3_DFA0), player as u32));
     DaKokoopaSearchFire::at(actor as usize).set_unk_470(0x10);
 
-    DaKokoopaSearchFire::at(actor as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(actor)));
+    DaKokoopaSearchFire::at(actor as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || pick_random_player_slot_806b9740(actor)));
 
     // unknown: 0x806B9800 is GQR-rejected; it returns a `s16` angle in r3.
     let angle = abi_call1!(crate::platform::rel(0x806B_9800), actor) as u16 as i16;
@@ -127,7 +127,7 @@ pub unsafe fn da_kokoopa_search_fire_initialize_state_move(actor: usize) {
 ///
 /// # Confidence
 /// high - both calls and the sound id are explicit. The class is `// unknown:`.
-pub unsafe fn fn_806b9c60(actor: usize) {
+pub unsafe fn queue_sound_0x57f_806b9c60(actor: usize) {
     let sound_manager = platform::read_u32(0x8042_9D60);
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -199,11 +199,11 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
     abi_call1!(0x8006_CD40, this);
     if (DaKokoopaSearchFire::at(this as usize).unk_470() as i32) > 0 {
         DaKokoopaSearchFire::at(this as usize).set_unk_470(DaKokoopaSearchFire::at(this as usize).unk_470().wrapping_sub(1));
-        fn_806b96f0(this);
+        spawn_magicattack_st_806b96f0(this);
     }
-    fn_806b96c0(this);
+    spawn_magicattack_806b96c0(this);
 
-    if platform::in_frame(crate::platform::rel(0x806B_94E0u32), || fn_806b94e0(this)) == 0 {
+    if platform::in_frame(crate::platform::rel(0x806B_94E0u32), || detect_collision_state_806b94e0(this)) == 0 {
         let remaining = (DaKokoopaSearchFire::at(this as usize).unk_480() as i32) - 1;
         DaKokoopaSearchFire::at(this as usize).set_unk_480(remaining as u32);
         if remaining < 1 {
@@ -219,7 +219,7 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
                 if abi_call1!(0x8005_F900, selector) == 0
                     || (mask & ((1u64 << ((selector & 0xFF) & 63)) as u32)) == 0
                 {
-                    DaKokoopaSearchFire::at(this as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || fn_806b9740(this)));
+                    DaKokoopaSearchFire::at(this as usize).set_player_no(platform::in_frame(crate::platform::rel(0x806B_9740u32), || pick_random_player_slot_806b9740(this)));
                 }
                 if DaKokoopaSearchFire::at(this as usize).player_no() < 4 {
                     // unknown: 0x806B9800 is the untranslated next-angle picker;
@@ -228,7 +228,7 @@ pub unsafe fn da_kokoopa_search_fire_execute_state_move(this: usize) {
                 }
             }
         }
-        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || fn_806b92c0(this));
+        platform::in_frame(crate::platform::rel(0x806B_92C0u32), || rebuild_actor_matrix_806b92c0(this));
     } else {
         actor_method0(this, 0xE0);
         abi_call1!(0x8016_2510, this);
@@ -363,7 +363,7 @@ pub unsafe fn da_kokoopa_search_fire_c_class_init() -> usize {
 /// high - all resource strings, offsets and call arguments are explicit. The
 /// first `0x80169F80` argument is a single-precision constant (see
 /// [`call_f32_u32x2`]).
-pub unsafe fn fn_806b9040(actor: usize) {
+pub unsafe fn load_ef_attack_ludwig_806b9040(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaKokoopaSearchFire::OFFSET_ALLOCATOR_3D0,
@@ -454,7 +454,7 @@ pub unsafe fn fn_806b9040(actor: usize) {
 ///
 /// # Confidence
 /// high - the two conditions and both virtual slots are explicit.
-pub unsafe fn fn_806b9170(actor: usize) -> u32 {
+pub unsafe fn retire_unless_higher_player_806b9170(actor: usize) -> u32 {
     let player = abi_call1!(0x8016_2590, actor) as usize;
     let player_count = if player == 0 {
         0
@@ -485,7 +485,7 @@ pub unsafe fn fn_806b9170(actor: usize) -> u32 {
 /// # Side effects
 /// Calls `0x80064AF0`, builds the matrix through `0x801C0BD0`, applies the
 /// three rotations, binds it to the model holder `+0x3F0`, and snapshots the
-/// result through [`fn_806b93b0`].
+/// result through [`snapshot_model_transform_806b93b0`].
 ///
 /// # Safety
 /// `actor` must be live and the model holder initialised.
@@ -493,7 +493,7 @@ pub unsafe fn fn_806b9170(actor: usize) -> u32 {
 /// # Confidence
 /// high - every call and offset mirrors the `kazan_rock` transform; the only
 /// difference is the `+0x47E - 0x4000` angle.
-pub unsafe fn fn_806b92c0(actor: usize) {
+pub unsafe fn rebuild_actor_matrix_806b92c0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -530,7 +530,7 @@ pub unsafe fn fn_806b92c0(actor: usize) {
     abi_call2!(0x8016_A170, actor + DaKokoopaSearchFire::OFFSET_MODEL, actor + DBaseActor::OFFSET_MATRIX);
     abi_call2!(0x8016_A150, actor + DaKokoopaSearchFire::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
     abi_call2!(0x8016_A1A0, actor + DaKokoopaSearchFire::OFFSET_MODEL, 0);
-    platform::in_frame(crate::platform::rel(0x806B_93B0u32), || fn_806b93b0(actor));
+    platform::in_frame(crate::platform::rel(0x806B_93B0u32), || snapshot_model_transform_806b93b0(actor));
 }
 
 /// Snapshots the current model transform into `+0x464`.
@@ -556,7 +556,7 @@ pub unsafe fn fn_806b92c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the lookup, the conditional word and the 60-byte buffer are explicit.
-pub unsafe fn fn_806b93b0(actor: usize) {
+pub unsafe fn snapshot_model_transform_806b93b0(actor: usize) {
     let model = abi_call1!(0x8016_8400, actor + DaKokoopaSearchFire::OFFSET_MODEL);
     let mut model_arg = crate::platform::GuestLocal::new( [model]);
     let node = abi_call2!(0x8023_B200, model_arg.as_mut_ptr() as u32, crate::platform::rel(0x807F_6158u32));
@@ -595,7 +595,7 @@ pub unsafe fn fn_806b93b0(actor: usize) {
 /// For an other-actor state byte `+0x38C == 1`, calls its `+0x60` virtual
 /// `+0x3F4` with `(other, owner, 0)`, selects state `0x8082C6C0`, and sets bit 1
 /// of `record + 0xA1`. Otherwise, when the state is not 3 and `entry + 0x2D`
-/// is 2, sets the bit and calls [`fn_806b9580`].
+/// is 2, sets the bit and calls [`play_burst_and_retire_806b9580`].
 ///
 /// # Safety
 /// Both actors must be live and `record` must be the collision record of the
@@ -603,7 +603,7 @@ pub unsafe fn fn_806b93b0(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and the bit mask are explicit.
-pub unsafe fn fn_806b9420(record: usize, entry: usize) {
+pub unsafe fn handle_collision_806b9420(record: usize, entry: usize) {
     let other = platform::read_u32(entry + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
@@ -614,7 +614,7 @@ pub unsafe fn fn_806b9420(record: usize, entry: usize) {
         platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
     } else if DActor::at(other).kind() != 3 && platform::read_u8(entry + 0x2D) == 2 {
         platform::write_u8(record + 0xA1, platform::read_u8(record + 0xA1) | 2);
-        platform::in_frame(crate::platform::rel(0x806B_9580u32), || fn_806b9580(owner));
+        platform::in_frame(crate::platform::rel(0x806B_9580u32), || play_burst_and_retire_806b9580(owner));
     }
 }
 
@@ -633,22 +633,22 @@ pub unsafe fn fn_806b9420(record: usize, entry: usize) {
 ///
 /// # Side effects
 /// Queries `0x8006DB30`, `0x8006EF40(..., 0)` and `0x8006FA40(..., 0)`; on a
-/// hit calls [`fn_806b9620`] with `0`, `1` or `2`.
+/// hit calls [`spawn_wall_hit_806b9620`] with `0`, `1` or `2`.
 ///
 /// # Safety
 /// `actor` must be live and its collision block initialised.
 ///
 /// # Confidence
 /// high - the three probes and their index mapping are explicit.
-pub unsafe fn fn_806b94e0(actor: usize) -> u32 {
+pub unsafe fn detect_collision_state_806b94e0(actor: usize) -> u32 {
     if abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC) != 0 {
-        platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 0));
+        platform::in_frame(crate::platform::rel(0x806B_9620u32), || spawn_wall_hit_806b9620(actor, 0));
         1
     } else if abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0) != 0 {
-        platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 1));
+        platform::in_frame(crate::platform::rel(0x806B_9620u32), || spawn_wall_hit_806b9620(actor, 1));
         1
     } else if abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0) != 0 {
-        platform::in_frame(crate::platform::rel(0x806B_9620u32), || fn_806b9620(actor, 2));
+        platform::in_frame(crate::platform::rel(0x806B_9620u32), || spawn_wall_hit_806b9620(actor, 2));
         1
     } else {
         0
@@ -678,7 +678,7 @@ pub unsafe fn fn_806b94e0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both effect names, the sound id and the retire call are explicit.
-pub unsafe fn fn_806b9580(actor: usize) {
+pub unsafe fn play_burst_and_retire_806b9580(actor: usize) {
     abi_call5!(0x8016_C890, crate::platform::rel(0x807F_6168u32), 0, actor + DBaseActor::OFFSET_POS, 0, actor + DBaseActor::OFFSET_SCALE);
     abi_call5!(0x8016_C890, crate::platform::rel(0x807F_6178u32), 0, actor + DBaseActor::OFFSET_POS, 0, actor + DBaseActor::OFFSET_SCALE);
 
@@ -719,7 +719,7 @@ pub unsafe fn fn_806b9580(actor: usize) {
 ///
 /// # Confidence
 /// high - the bound test, position block and angle choice are explicit.
-pub unsafe fn fn_806b9620(actor: usize, variant: u32) {
+pub unsafe fn spawn_wall_hit_806b9620(actor: usize, variant: u32) {
     if variant < 3 {
         let mut position = crate::platform::GuestLocal::new( [
             DBaseActor::at(actor).pos().x().to_bits(),
@@ -768,7 +768,7 @@ pub unsafe fn fn_806b9620(actor: usize, variant: u32) {
 /// # Confidence
 /// high - the effect name, slot and argument block are explicit. Ghidra notes
 /// an unrecovered callee jump table, which does not affect this call site.
-pub unsafe fn fn_806b96c0(actor: usize) {
+pub unsafe fn spawn_magicattack_806b96c0(actor: usize) {
     let vtable = DaKokoopaSearchFire::at(actor).effect_5b0() as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
@@ -804,7 +804,7 @@ pub unsafe fn fn_806b96c0(actor: usize) {
 ///
 /// # Confidence
 /// high - the effect name, slot and argument block are explicit.
-pub unsafe fn fn_806b96f0(actor: usize) {
+pub unsafe fn spawn_magicattack_st_806b96f0(actor: usize) {
     let vtable = DaKokoopaSearchFire::at(actor).effect_488() as usize;
     let function = platform::read_u32(vtable + 0xA0) as usize;
     abi_call6!(
@@ -844,7 +844,7 @@ pub unsafe fn fn_806b96f0(actor: usize) {
 /// # Confidence
 /// high - the scan, mask test and random index are explicit; the helper
 /// identities are `// inferred:` from their use.
-pub unsafe fn fn_806b9740(_actor: usize) -> u32 {
+pub unsafe fn pick_random_player_slot_806b9740(_actor: usize) -> u32 {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     // The C sizes this buffer as ten words; only the first four are seeded.
     let mut candidates = [0u32; 10];
@@ -891,7 +891,7 @@ pub unsafe fn fn_806b9740(_actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the comma expression and both branches are explicit.
-pub unsafe fn fn_806ba180(object: usize, free: i32) -> usize {
+pub unsafe fn release_shared_path_806ba180(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -956,8 +956,8 @@ pub unsafe fn fn_806b9720(actor: usize) -> u32 {
 /// medium - the two `0x8006CED0` reads, the offsets and the `0x801611C0`
 /// argument order (`f1` = second vector's `[1]`, `f2` = first vector's `[0]`)
 /// are literal; the position-vector roles follow the established
-/// `0x8006CED0` usage in [`fn_806c9b70`].
-pub unsafe fn fn_806b9800(this: usize) -> u32 {
+/// `0x8006CED0` usage in [`place_lift_down_on_model_806c9b70`].
+pub unsafe fn aim_at_player_806b9800(this: usize) -> u32 {
     let target = abi_call1!(0x8005_F900, DaKokoopaSearchFire::at(this as usize).player_no());
     let mut first = crate::platform::GuestLocal::new( [0.0f32; 3]);
     let mut second = crate::platform::GuestLocal::new( [0.0f32; 3]);

@@ -1,0 +1,50 @@
+{
+  "name": "NW4RScnProc",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 204,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_cc"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc"
+    },
+    {
+      "offset": 224,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e0"
+    },
+    {
+      "offset": 228,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e4"
+    },
+    {
+      "offset": 232,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e8"
+    },
+    {
+      "offset": 236,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_ec"
+    },
+    {
+      "offset": 240,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_f0"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/os.rs."
+}

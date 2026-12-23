@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DModelPlayManager};
 use crate::game::layouts::LytPane;
@@ -14,6 +15,11 @@ use crate::game::layouts::{ModelPlayDestination};
 use crate::game::layouts::{ModelPlayPane};
 use crate::game::layouts::{ModelPlayActor};
 use crate::game::layouts::{ModelPlayBoard};
+use crate::game::layouts::{ModelPlaySave};
+use crate::game::layouts::{ModelPlayPad};
+use crate::game::layouts::{UirModelPlayManagerEntry};
+use crate::game::layouts::{UirModelPlayManagerRecord};
+use crate::game::layouts::{UirModelPlayManagerManager};
 
 
 /// Constructs the large screen whose interface context is `0x80825AA0`.
@@ -53,11 +59,11 @@ pub unsafe fn model_play_manager_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DModelPlayManager::OFFSET_VPTR, crate::platform::rel(0x807D_B5E8));
     platform::write_u32(model_play_manager.state_mgr_addr() as usize, crate::platform::rel(0x807D_B668));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_B698));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_B6B0));
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DModelPlayManager::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_B698));
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_B6B0));
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DModelPlayManager::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -131,7 +137,7 @@ pub unsafe fn fn_80628770(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - both stores and the countdown are literal.
-pub unsafe fn fn_80628740(this: usize) {
+pub unsafe fn mark_board_cell_finished_80628740(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     platform::write_u32(ptr_at(this + 0xB0) + 0x284, 3);
     let cell = ptr_at(this + (model_play_manager.unk_a90() as i32) as usize * 4 + 0xB4);
@@ -165,7 +171,7 @@ pub unsafe fn fn_80628740(this: usize) {
 /// # Confidence
 /// high - both tests (`cmplwi` against 1/2, `cmpwi` against 4) and the two
 /// adjustments are literal.
-pub unsafe fn fn_80628940(this: usize, index: i32, kind: i32) -> i32 {
+pub unsafe fn adjust_board_row_index_80628940(this: usize, index: i32, kind: i32) -> i32 {
     let model_play_manager = DModelPlayManager::at(this);
     let mut row = index;
     if kind == 2 && row != 0 {
@@ -450,7 +456,7 @@ pub unsafe fn fn_80627db0(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, both callees and the single store are literal.
-pub unsafe fn fn_80628790(this: usize) {
+pub unsafe fn sum_model_play_slot_counts_80628790(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let handle = abi_call2!(
         0x800E_0380,
@@ -625,25 +631,26 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
         platform::read_u32(0x8042_A040),
         0xFFFF_FFFFu32
     ) as usize;
+    let record_fields = UirModelPlayManagerRecord::at(record);
 
     let mut total = 0i32;
     let mut index = 0i32;
     let mut entry = crate::platform::rel(0x807C_6FF0usize);
     let mut destination = this + 0x1B8;
     loop {
-        let key_a = platform::read_i32(entry);
+        let key_a = UirModelPlayManagerEntry::at(entry).unk_0();
         if key_a == 10 {
             // observed: the table is terminated by a `10` in the first column.
             break;
         }
-        let key_b = platform::read_i32(entry + 4);
+        let key_b = UirModelPlayManagerEntry::at(entry).unk_4();
         platform::write_i32(destination, key_a);
         ModelPlayDestination::at(destination).set_unk_4(key_b);
-        ModelPlayDestination::at(destination).set_unk_8(platform::read_i32(entry + 8));
-        ModelPlayDestination::at(destination).set_unk_c(platform::read_i32(entry + 0x0C));
-        ModelPlayDestination::at(destination).set_unk_10(platform::read_i32(entry + 0x10));
-        ModelPlayDestination::at(destination).set_unk_14(platform::read_i32(entry + 0x14));
-        let weight = platform::read_i32(entry + 0x18);
+        ModelPlayDestination::at(destination).set_unk_8(UirModelPlayManagerEntry::at(entry).unk_8());
+        ModelPlayDestination::at(destination).set_unk_c(UirModelPlayManagerEntry::at(entry).unk_c());
+        ModelPlayDestination::at(destination).set_unk_10(UirModelPlayManagerEntry::at(entry).unk_10());
+        ModelPlayDestination::at(destination).set_unk_14(UirModelPlayManagerEntry::at(entry).unk_14());
+        let weight = UirModelPlayManagerEntry::at(entry).unk_18();
         ModelPlayDestination::at(destination).set_unk_18(weight);
         ModelPlayDestination::at(destination).set_unk_1c(1);
 
@@ -660,16 +667,16 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
         ) != 0
         {
             // observed: gate word `entry[7]`, threshold `entry[8]` (gate 1 only).
-            let gate = platform::read_i32(entry + 0x1C);
+            let gate = UirModelPlayManagerEntry::at(entry).unk_1c();
             let available = match gate {
-                1 => platform::read_i32(entry + 0x20) <= (model_play_manager.unk_aac() as i32),
-                2 => platform::read_u8(record + 2) & 0x02 != 0,
-                3 => platform::read_u8(record + 2) & 0x04 != 0,
-                4 => platform::read_u8(record + 2) & 0x08 != 0,
+                1 => UirModelPlayManagerEntry::at(entry).unk_20() <= (model_play_manager.unk_aac() as i32),
+                2 => record_fields.unk_2() & 0x02 != 0,
+                3 => record_fields.unk_2() & 0x04 != 0,
+                4 => record_fields.unk_2() & 0x08 != 0,
                 5 => model_play_manager.unk_a84() != 0,
                 6 => model_play_manager.unk_a83() != 0,
-                7 => platform::read_u8(record + 2) & 0x10 != 0,
-                8 => platform::read_u8(record + 2) & 0x20 != 0,
+                7 => record_fields.unk_2() & 0x10 != 0,
+                8 => record_fields.unk_2() & 0x20 != 0,
                 9..=15 => abi_call2!(0x800B_4E80, (gate - 9) as u32, 0xFFFF_FFFFu32) != 0,
                 _ => true,
             };
@@ -713,7 +720,7 @@ pub unsafe fn model_play_manager_finalize_state_fade_in_end_wait(this: usize) {
 /// Reads the low nibble of the current pad word into `+0xAB8`. Nibbles `4`/`8`
 /// move the column selector at `+0xA88` (bounded by `+0xAB0`) and push the
 /// "cursor moved" descriptor; every other nibble re-evaluates the selected row
-/// through [`fn_80628940`] and then either pushes the "row changed" descriptor,
+/// through [`adjust_board_row_index_80628940`] and then either pushes the "row changed" descriptor,
 /// pushes the "accepted" descriptor, or opens the selected cell and plays one of
 /// the sound ids `0x78`/`0x79`/`0x7B`.
 ///
@@ -749,7 +756,8 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
     let board_view = ModelPlayBoard::at(board);
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
-    let bits = platform::read_u32(pad + 0x1C) & 0xF;
+    let pad_view = ModelPlayPad::at(pad);
+    let bits = pad_view.unk_1c() & 0xF;
     board_view.set_unk_ab8(bits);
 
     if bits == 4 && board_view.unk_a88() < board_view.unk_ab0() - 1 {
@@ -766,7 +774,7 @@ pub unsafe fn model_play_manager_execute_state_key_wait(board: usize) {
         return;
     }
 
-    let row = fn_80628940(board, board_view.unk_a90(), bits as i32);
+    let row = adjust_board_row_index_80628940(board, board_view.unk_a90(), bits as i32);
 
     if row != board_view.unk_a90() {
         board_view.set_unk_a90(row);
@@ -901,7 +909,7 @@ pub unsafe fn model_play_manager_execute_state_confirmation_select(this: usize) 
 /// a pending repeat counter `+0xAB4` is decremented instead of acting. At zero
 /// the nibble `4`/`8` steps the column selector `+0xA88` (into target `+0xA8C`,
 /// bounded by `+0xAB0`) and pushes `0x80825E60`; every other nibble re-runs
-/// [`fn_80628940`] with the same nibble and, when the row changes, plays board
+/// [`adjust_board_row_index_80628940`] with the same nibble and, when the row changes, plays board
 /// sound `0x78` and pushes `0x80825EE0`. Every acted-on path also silences the
 /// driver `0x8010C780([0x8042A2C8], 0)` and clears the released flag `+0xA81`.
 ///
@@ -939,7 +947,8 @@ pub unsafe fn model_play_manager_execute_state_succession_key_wait(this: usize) 
     let model_play_manager = DModelPlayManager::at(this);
     // observed: `*(int *)(_DAT_80429f50 + 4)` is the current pad record.
     let pad = platform::read_u32(platform::read_u32(0x8042_9F50) as usize + 4) as usize;
-    let bits = platform::read_u32(pad + 0x14) & 0xF;
+    let pad_view = ModelPlayPad::at(pad);
+    let bits = pad_view.unk_14() & 0xF;
 
     if bits != model_play_manager.unk_ab8() {
         vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5B20));
@@ -970,7 +979,7 @@ pub unsafe fn model_play_manager_execute_state_succession_key_wait(this: usize) 
         return;
     }
 
-    let row = fn_80628940(
+    let row = adjust_board_row_index_80628940(
         this,
         model_play_manager.unk_a90() as i32,
         bits as i32,
@@ -1017,9 +1026,10 @@ pub unsafe fn model_play_manager_execute_state_succession_key_wait(this: usize) 
 /// # Confidence
 /// high - every offset, the loop count and the `0x807C79D8` zero constant are
 /// literal.
-pub unsafe fn fn_80628450(this: usize) {
+pub unsafe fn copy_model_play_slot_transforms_80628450(this: usize) {
     let manager = ptr_at(this + 0xB0);
-    if platform::read_u8(manager + 0x27D) != 0 {
+    let manager_fields = UirModelPlayManagerManager::at(manager);
+    if manager_fields.unk_27d() != 0 {
         for index in 0..10 {
             let source = ptr_at(manager + 0x24C + index * 4);
             let target = ptr_at(ptr_at(this + 0xB4 + index * 4) + 0x244);
@@ -1106,7 +1116,7 @@ pub unsafe fn fn_80627e10(this: usize, free: i32) -> usize {
 /// high - the `0x2A` sentinel, the nested `13`/`8` counters (`cmpi 12`,
 /// `cmpi 8`), the row/column argument order and the loading of `[0x8042A040]`
 /// are literal in `0x80628810..0x806288AC`.
-pub unsafe fn fn_80628810(this: usize) {
+pub unsafe fn check_save_slot_grid_ready_80628810(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     // unknown: 0x800E0380 resolves the local player slot; the result is unused.
     abi_call2!(0x800E_0380, platform::read_u32(0x8042_A040), 0xFFFF_FFFF);
@@ -1154,7 +1164,7 @@ pub unsafe fn fn_80628810(this: usize) {
 /// # Confidence
 /// high - the `8`/`0x30` immediates, the eight-iteration `cmpi 7` counter and the
 /// `mr r31,r3` handle reuse are literal in `0x806288B0..0x80628934`.
-pub unsafe fn fn_806288b0(this: usize) {
+pub unsafe fn open_model_play_save_blocks_806288b0(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     // unknown: 0x800E0380 resolves the local player slot; its result is the
     // handle forwarded to the block query.
@@ -1199,7 +1209,7 @@ pub unsafe fn fn_806288b0(this: usize) {
 /// high - the three descriptor addresses (`r31 = 0x80825A78` plus `0xA8`/`0x228`/
 /// `0x2E8`), the `+0x74`/`+0x18` vtable slot and the `fn_80628770` row index are
 /// literal; the descriptor identities come from the translated registration
-/// table in `fn_8062a2c0`.
+/// table in `register_model_play_manager_states_8062a2c0`.
 pub unsafe fn model_play_manager_execute_state_confirmation_select_decision_wait(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     if platform::read_u8(model_play_manager.unk_e0() as usize + 0x295) != 0 {
@@ -1283,8 +1293,9 @@ pub unsafe fn model_play_manager_execute_state_model_play_start_setup(this: usiz
     abi_call4!(0x8010_2260, 6, 0, 2, 1);
 
     let save = platform::read_u32(0x8042_9F7C) as usize;
-    platform::write_u32(save + 0xAEC, model_play_manager.unk_a88());
-    platform::write_u32(save + 0xAF0, model_play_manager.unk_a90());
+    let save_view = ModelPlaySave::at(save);
+    save_view.set_unk_aec(model_play_manager.unk_a88());
+    save_view.set_unk_af0(model_play_manager.unk_a90());
     vmethod1(this + DModelPlayManager::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_5DE0));
 }
 
@@ -1319,7 +1330,7 @@ pub unsafe fn model_play_manager_execute_state_model_play_start_setup(this: usiz
 /// high - the five offsets, the `0x14` owner stride, the two-iteration `bdnz`
 /// and the two-pass structure are literal; the stack result reuses the
 /// existing private `LayoutTransform` helper type.
-pub unsafe fn fn_80628610(this: usize) {
+pub unsafe fn copy_layout_transform_to_player_panes_80628610(this: usize) {
     let model_play_manager = DModelPlayManager::at(this);
     let mut transform = crate::platform::GuestLocal::new( LayoutTransform {
         words: [0; 4],
@@ -1356,7 +1367,7 @@ pub unsafe fn fn_80628610(this: usize) {
 /// The manager drives the model-play date screen: fade/on-stage waits, key
 /// and coin states, the confirmation window, the model-play start and the
 /// left/right move and exit states. All use the shared state vtable
-/// `0x807DBD9C` and the destructor [`fn_8062b1b0`].
+/// `0x807DBD9C` and the destructor [`destroy_model_play_manager_state_8062b1b0`].
 ///
 /// The prelude copies two main.dol configuration words and one three-word
 /// REL block, pushes a descriptor-less registry node, and runs a guarded
@@ -1376,7 +1387,7 @@ pub unsafe fn fn_80628610(this: usize) {
 /// # Side effects
 /// Builds 19 0x30-byte descriptors from `0x80825AA0` through
 /// `0x80825F20` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 /// The first node is `descriptor - 0x0C` (`0x80825A94`);
 /// the other nodes sit at `descriptor - 0x10`.
 ///
@@ -1386,7 +1397,7 @@ pub unsafe fn fn_80628610(this: usize) {
 /// # Confidence
 /// high - every state string, parameter block, the prelude stores and
 /// the shared vtable are explicit.
-pub unsafe fn fn_8062a2c0() {
+pub unsafe fn register_model_play_manager_states_8062a2c0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     // observed: 0x807DB55C and 0x807DB568..0x807DB570 are copied with
@@ -1397,7 +1408,7 @@ pub unsafe fn fn_8062a2c0() {
     platform::write_u32(crate::platform::rel(0x807D_B570), platform::read_u32(crate::platform::rel(0x807C_79E4)));
     // observed: registry node with no descriptor (context 0) and callback
     // 0x8062B190; then a second main.dol configuration word.
-    fn_80600160(0, crate::platform::rel(0x8062_B190), crate::platform::rel(0x8082_5A78));
+    push_registry_node_80600160(0, crate::platform::rel(0x8062_B190), crate::platform::rel(0x8082_5A78));
     platform::write_u32(crate::platform::rel(0x8082_5A84), platform::read_u32(0x8042_CF84));
     // observed: one-time 16-bit defaults guarded by the byte at 0x80825F50.
     if platform::read_u8(crate::platform::rel(0x8082_5F50)) == 0 {
@@ -1583,7 +1594,7 @@ pub unsafe fn fn_8062a2c0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8062b1b0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_model_play_manager_state_8062b1b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

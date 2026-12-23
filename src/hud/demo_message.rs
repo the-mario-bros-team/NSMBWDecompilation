@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DDemoMessage};
 use crate::game::layouts::{DemoMessageLabel};
+use crate::game::layouts::{UirDemoMessageThis};
 
 
 /// Constructs a `dDateFile_c` screen object in place.
@@ -43,11 +45,11 @@ pub unsafe fn demo_message_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DDemoMessage::OFFSET_VPTR, crate::platform::rel(0x807D_4E68));
     platform::write_u32(demo_message.state_mgr_addr() as usize, crate::platform::rel(0x807D_4EE8));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_4F18));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_4F30));
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DDemoMessage::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_4F18));
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_4F30));
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DDemoMessage::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -68,8 +70,8 @@ pub unsafe fn demo_message_construct(actor: usize) -> usize {
 // The screen is the one constructed by [`demo_message_construct`]: layout at `+0xB0`,
 // interface vtable at `+0x74`, art pane at `+0x248`, two textboxes at
 // `+0x24C`/`+0x250`, page latch `+0x25C` and page state word `+0x260`. Its
-// loader [`fn_80611270`] takes `demoMessage/demoMessage.arc`, and the state
-// table registered by [`fn_80611960`] carries the matching `dDemoMessage_c`
+// loader [`load_demo_message_layout_80611270`] takes `demoMessage/demoMessage.arc`, and the state
+// table registered by [`register_demo_message_states_80611960`] carries the matching `dDemoMessage_c`
 // names, so the class attribution is `// inferred:` (wave 53 had filed
 // `demo_message_construct` under `dDateFile_c`).
 // ---------------------------------------------------------------------------
@@ -233,8 +235,8 @@ pub unsafe fn fn_806110d0(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every string, count and store is literal; the layout launcher is the
-/// `+0xB8` vtable slot `+0x14`, as in [`fn_80615800`].
-pub unsafe fn fn_80611270(screen: usize) -> bool {
+/// `+0xB8` vtable slot `+0x14`, as in [`load_file_select_layout_80615800`].
+pub unsafe fn load_demo_message_layout_80611270(screen: usize) -> bool {
     let demo_message = DDemoMessage::at(screen);
     let loaded = abi_call3!(0x800C_8CB0, screen + DDemoMessage::OFFSET_LAYOUT, crate::platform::rel(0x807D_4E30u32), 0);
     if loaded != 0 {
@@ -264,7 +266,7 @@ pub unsafe fn fn_80611270(screen: usize) -> bool {
 /// None.
 ///
 /// # Returns
-/// `1` when the scene is up and [`fn_80600510`] reports a clear indicator
+/// `1` when the scene is up and [`check_character_change_available_80600510`] reports a clear indicator
 /// pair, otherwise `0`.
 ///
 /// # Side effects
@@ -276,14 +278,14 @@ pub unsafe fn fn_80611270(screen: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the flow and the `countLeadingZeros >> 5` fold are literal; the
-/// indicator meaning is `// inferred:` from [`fn_8060e900`].
-pub unsafe fn fn_80611330(this: u32) -> u32 {
+/// indicator meaning is `// inferred:` from [`check_course_time_up_can_count_8060e900`].
+pub unsafe fn check_demo_message_idle_80611330(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
     // observed: countLeadingZeros(bool) >> 5 is 1 only when the bool is 0, so
     // the C returns 1 exactly when both indicator flags are clear.
-    if fn_80600510() {
+    if check_character_change_available_80600510() {
         0
     } else {
         1
@@ -477,7 +479,7 @@ pub unsafe fn demo_message_execute_state_exit_anime_end_wait(screen: usize) {
 ///
 /// # Confidence
 /// high - state strings and the shared vtable `0x807D50F8` are explicit.
-pub unsafe fn fn_80611960() {
+pub unsafe fn register_demo_message_states_80611960() {
     // observed: one-time copy of five configuration words.
     if platform::read_u8(crate::platform::rel(0x8082_3C18)) == 0 {
         platform::write_u32(crate::platform::rel(0x8082_3B08), platform::read_u32(crate::platform::rel(0x807C_6A20)));
@@ -544,7 +546,7 @@ pub unsafe fn fn_80611960() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80611ce0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_demo_message_state_80611ce0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -581,9 +583,10 @@ pub unsafe fn fn_80611ce0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the predicate call, the store and the two return values are
 /// literal; the record role is `// inferred:` from the surrounding builder.
-pub unsafe fn fn_80611790(this: usize, child: usize) -> u32 {
+pub unsafe fn append_child_to_list_80611790(this: usize, child: usize) -> u32 {
+    let this_fields = UirDemoMessageThis::at(this);
     if vmethod0(child, 0x0C) == 0 {
-        platform::write_u32(this + 0x0C, child as u32);
+        this_fields.set_unk_c(child as u32);
         (this + 4) as u32
     } else {
         0

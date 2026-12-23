@@ -1,6 +1,6 @@
 //! `daWmTest2_c`: a test actor left in the world map code, 2 functions.
 //!
-//! Start at [`fn_807c5e60`] (the constructor). The fields are typed by the
+//! Start at [`zero_position_floats_807c5e60`] (the constructor). The fields are typed by the
 //! [`DaWmTest2`] view of guest memory (`layouts/worldmap/daWmTest2_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -12,6 +12,9 @@
 use crate::game::bases::*;
 use crate::game::layouts::{DaWmTest2, RetFBaseNw};
 use super::engine::*;
+
+/// Data table at `0x8035_4E70`, indexed by `bind_model_and_set_pose_807c5ea0`.
+const TBL_80354E70: usize = 0x8035_4E70;
 
 
 /// Zeroes the `+0xAC`, `+0xB0` and `+0xB4` floats, then runs `0x807C5EA0`.
@@ -36,7 +39,7 @@ use super::engine::*;
 /// # Confidence
 /// high - the three stores, the zero constant and the `li r3,1` return are
 /// literal.
-pub unsafe fn fn_807c5e60(this: usize) -> u32 {
+pub unsafe fn zero_position_floats_807c5e60(this: usize) -> u32 {
     let test2 = DaWmTest2::at(this);
     let zero = platform::read_f32(crate::platform::rel(0x807D_0BD8));
     test2.set_unk_ac(zero);
@@ -123,11 +126,11 @@ pub unsafe fn da_wm_test2_ctor() -> usize {
 /// high - the table index chain, the `rlwinm ... 0,24,31` byte mask, the
 /// `0x800D6DF0` argument order and the three `lfs` loads feeding
 /// `f1/f2/f3` are literal; the pose-call shape matches the translated
-/// `0x807C5E60` caller and `fn_8077e5e0`.
-pub unsafe fn fn_807c5ea0(this: usize) {
+/// `0x807C5E60` caller and `snap_model_to_bone_offset_8077e5e0`.
+pub unsafe fn bind_model_and_set_pose_807c5ea0(this: usize) {
     let test2 = DaWmTest2::at(this);
     let slot0_character = platform::read_u32(0x8035_4E60) as usize;
-    let model_id = platform::read_u32(0x8035_4E70 + slot0_character * 4) & 0xFF;
+    let model_id = platform::read_u32(TBL_80354E70 + slot0_character * 4) & 0xFF;
     abi_call4!(D_PY_MDL_MNG_CREATE, this + 0x154, 0, model_id, 0);
 
     let model = test2.unk_158() as usize;

@@ -201,7 +201,7 @@ pub unsafe fn da_en_black_pakkun_c_class_init() -> usize {
 ///
 /// # Confidence
 /// medium - the arithmetic and the call are explicit; the two integer helpers
-/// are named only by address, exactly as in [`fn_80a5c210`].
+/// are named only by address, exactly as in [`seed_fruit_frame_80a5c210`].
 pub unsafe fn fn_80a1b910(actor: usize) {
     let pakkun = DaEnBlackPakkun::at(actor);
     let period = call1_f64_ret_u32(CVT_FP2UNSIGNED, read_f32(actor + 0x5AC) as f64);

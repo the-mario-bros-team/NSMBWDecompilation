@@ -166,7 +166,7 @@
 //! lift actor: the `0xF10`-byte constructor, the three-byte digit records
 //! (`0x806D53F0..0x806D5C60`), the eight-byte ridden-slot ring
 //! (`0x806D5540..0x806D5E30`), the `+0x3F4` transform writer, the `0x5C`-byte
-//! motion-array resets and the per-frame dispatcher `fn_806d6d50`.
+//! motion-array resets and the per-frame dispatcher `step_ride_off_panel_806d6d50`.
 //! Wave 52 adds 30 functions from `0x807A1FC0..0x807A47A0`: the `cobfirepillar`
 //! course actor (`g3d/firepillar.brres`, `firepillar_loop`, the
 //! `Wm_ob_firespillar01/02` bursts and its six state handlers) and an unnamed
@@ -175,10 +175,10 @@
 //! player's character byte. Wave 53 adds 30 functions from the `0x80610020`
 //! and `0x80617860..0x80618AC0` windows: the `dDateFile_c` animation tail
 //! (animations `2`..`6`, the `ActionWait`/`InterruptSaveMarkExit` gate and the
-//! button/digit renderer [`fn_80610320`]) and the continuation of the
+//! button/digit renderer [`render_pressed_button_digit_80610320`]) and the continuation of the
 //! `dFileSelect_c` confirmation/delete state machine, whose copy, confirmation
 //! and deletion transitions are named from the descriptors registered by
-//! [`fn_80618d00`]. Start with [`file_select_execute_state_confirmation_button_select`] for the menu-choice dispatcher
+//! [`register_file_select_states_80618d00`]. Start with [`file_select_execute_state_confirmation_button_select`] for the menu-choice dispatcher
 //! and [`file_select_execute_state_confirmation_window_exit`] for the copy/delete split.
 //! Wave 54 adds 29 functions from the `0x8072` bucket: the helper tail of the
 //! Peach-castle block family (`0x80720230..0x80720A90`, including the freeing
@@ -193,85 +193,85 @@
 //! Wave 55 adds 30 functions from the `0x8062` bucket, the member-function body
 //! of the mini-game screen built by [`mini_game_wire_construct`]
 //! (`0x806204D0..0x80621DC0`): the `miniGameWire` archive/layout/animation
-//! loader [`mini_game_wire_create_layout`], the static record query [`fn_806209d0`], the
-//! seven-digit counter writer [`fn_80620b60`], the choice-pane selector
+//! loader [`mini_game_wire_create_layout`], the static record query [`read_mini_game_record_word_806209d0`], the
+//! seven-digit counter writer [`write_mini_game_count_digits_80620b60`], the choice-pane selector
 //! [`mini_game_wire_set_turn_face_icon`], the full pane reset [`mini_game_wire_initialize_state_title_open_anime_end_wait`], the three-mode pane
 //! groups of [`mini_game_wire_initialize_state_open_anime_end_wait`], the per-player pane rebuild [`mini_game_wire_initialize_state_result_disp_anime_end_wait`], and
 //! the remaining title/result/turn-over transition handlers that dispatch the
-//! descriptors registered by [`fn_80622010`]. The evidence is
+//! descriptors registered by [`register_mini_game_wire_states_80622010`]. The evidence is
 //! `work/ghidra/rel-d_basesNP/export/`.
 //! Wave 56 adds 26 functions from the `0x8077` bucket. Two clusters: the
 //! unnamed `0x5C7F4`-byte manager built by [`da_wm_map_ctor`], which owns three
-//! fixed-stride inline arrays (element constructors [`fn_807715f0`],
-//! [`d_wm_connect_ctor`], destructors [`fn_80771740`], [`d_wm_connect_dtor`]) and the
-//! collision queries [`fn_80772180`], [`fn_80772280`] and [`fn_80772300`];
+//! fixed-stride inline arrays (element constructors [`construct_map_model_element_807715f0`],
+//! [`d_wm_connect_ctor`], destructors [`destroy_map_model_anim_80771740`], [`d_wm_connect_dtor`]) and the
+//! collision queries [`check_player_may_enter_80772180`], [`lookup_tree_key_80772280`] and [`fn_80772300`];
 //! and the `cobPeachCastle` / `peach` course actors
 //! (`0x807769F0..0x80777670`), whose model loaders [`da_wm_peach_create_model`] and
 //! [`da_wm_peach_castle_create_model`] share a `0x38`-stride pane-record array, with the
 //! transform writers [`da_wm_peach_calc_model`] / [`da_wm_peach_castle_calc_model`], the `FlagA0` /
 //! `LeftDoor` pane rebuilds and the door event handler [`d_collection_coin_date_vt_0x60`].
 //! Wave 57 adds 30 functions from the `0x8067` bucket, the Lemmy-ball actor
-//! itself: the 4-player gate [`fn_80670030`], the `0xC20`-byte multi-vtable
+//! itself: the 4-player gate [`arm_timer_if_players_alive_80670030`], the `0xC20`-byte multi-vtable
 //! constructor [`da_castle_lemmy_ball_c_class_init`] and its base/full destructors
-//! [`fn_806708e0`]/[`da_castle_lemmy_ball_destruct`], the child-chain and name-compare helpers
-//! [`fn_80670440`]/[`fn_80670520`], and the animation states
+//! [`destroy_screen_object_806708e0`]/[`da_castle_lemmy_ball_destruct`], the child-chain and name-compare helpers
+//! [`find_ancestor_with_child_80670440`]/[`compare_name_suffix_80670520`], and the animation states
 //! [`da_castle_lemmy_ball_execute_state_fill_air`]..[`da_castle_lemmy_ball_initialize_state_jump_ed`] that bind `wait_ball_big` /
 //! `throw_ball_big_ed_wait` and spawn `Wm_ob_ballgrowbig`; the sibling actor
 //! constructor [`da_castle_lemmy_throw_ball_c_class_init`] with its three player-event handlers
-//! [`fn_806730d0`]/[`fn_80673170`]/[`fn_80673210`]; the `choropoo` model loader
-//! [`fn_806744f0`] and transform helpers; and the `Wm_ob_flagget` flag-pole
+//! [`handle_player_event_806730d0`]/[`handle_player_event_80673170`]/[`handle_player_event_80673210`]; the `choropoo` model loader
+//! [`load_choropoo_model_806744f0`] and transform helpers; and the `Wm_ob_flagget` flag-pole
 //! handlers [`chukan_point_begin_capture_anim`]/[`chukan_point_run_capture_sequence`].
 //! Wave 58 adds 28 functions from the `0x806e` bucket, the `daLineTrain_c`
 //! helper tail at `0x806E9E10..0x806EFA90`: the `0x5D8`-byte constructor
 //! [`class_init_806e9e10`], the `lift_torokkoA` / `lift_torokkoB` model loaders
-//! [`fn_806ec830`] / [`fn_806eceb0`] with their shared `0x801651F0` /
+//! [`load_line_train_torokko_a_806ec830`] / [`load_line_train_torokko_b_806eceb0`] with their shared `0x801651F0` /
 //! `0x801650D0` material setup, the WaitParent/Move handlers
-//! [`fn_806ec190`]..[`fn_806ee8f0`] that drive the `+0x1024` cart-pointer array
+//! [`drive_line_train_transition_806ec190`]..[`copy_spawn_record_806ee8f0`] that drive the `+0x1024` cart-pointer array
 //! and its `+0x1393` rider mask, and the `0x801611C0`-adjacent helper family
-//! [`fn_806ef350`]..[`da_manhole_execute_state_move`].
+//! [`destroy_state_object_806ef350`]..[`da_manhole_execute_state_move`].
 //! Wave 59 adds 29 functions from the `0x8064` bucket. Two clusters: the
 //! `dStaffCreditScore_c` helper tail at `0x80640530..0x80641300`
 //! (`.arc`/`.brlyt` loader [`staff_credit_score_create_layout`], the four score columns and their
 //! `+0x2B4` winner scan [`staff_credit_score_initialize_state_high_score_check`], the column re-latch
 //! [`staff_credit_score_update_coin_counts`]/[`staff_credit_score_execute_state_now_disp`] and the message/animation gates), and the
 //! water-bubble / `MG_kinopio` actor bodies at `0x8064B5E0..0x8064CC30`
-//! (animation binding [`fn_8064b5e0`], the wrapped-span splitter
-//! [`fn_8064b910`]/[`fn_8064baa0`], the timer pair
+//! (animation binding [`bind_waterbubble_animation_8064b5e0`], the wrapped-span splitter
+//! [`split_wrap_position_8064b910`]/[`wrap_timer_to_span_8064baa0`], the timer pair
 //! [`battle_game_mark_water_bubbles_released`]/[`da_battle_game_execute_state_demo_start_sound_start_wait`] and the three `MG_kinopio` transform and
 //! release bodies [`battle_kinopio_copy_transform_to_panes`]..[`battle_item_copy_transform_to_pane`]).
 //! Wave 60 adds 27 functions from the `0x8063` bucket, the member-body tail of
 //! the `dMultiCourseSelectContents_c` course-select screen at
 //! `0x80630030..0x80631520` plus four neighbouring release wrappers at
 //! `0x80632100..0x806321E0`: the `MultiCourseSelectContents_03.brlyt` loader
-//! [`fn_80630360`], the decimal-label writer [`fn_80630560`], the pane/name
-//! refresh pair [`fn_80630660`]/[`fn_806306c0`], the `Wm_2d_multiclear` spawn
-//! [`fn_80630e60`], thirteen small animation/flag/layout gates
+//! [`load_contents_layout_and_panes_80630360`], the decimal-label writer [`write_course_number_text_80630560`], the pane/name
+//! refresh pair [`get_course_name_pane_id_80630660`]/[`refresh_course_preview_panes_806306c0`], the `Wm_2d_multiclear` spawn
+//! [`spawn_multiclear_effect_80630e60`], thirteen small animation/flag/layout gates
 //! (`0x80630F40..0x80631520`) and the destructor twins. Start with
-//! [`fn_80630360`] for the layout and [`d_multi_course_select_contents_initialize_state_clear_anime_end_wait`] for the clear-state
+//! [`load_contents_layout_and_panes_80630360`] for the layout and [`d_multi_course_select_contents_initialize_state_clear_anime_end_wait`] for the clear-state
 //! transition.
 //! Wave 61 adds 29 functions from the `0x8076` bucket. Two clusters: the
 //! killer-launcher throw tail at `0x80769620..0x80769FF0` (slot selection and
-//! the four-state throw meter, the zone/distance gates [`fn_807698a0`] /
-//! [`fn_80769e90`], the pickup effect [`fn_80769f00`] and the charge abort
-//! [`fn_80769ff0`]); and the `cobKinopio` Toad carrier at
+//! the four-state throw meter, the zone/distance gates [`test_position_in_zone_807698a0`] /
+//! [`check_projectile_in_throw_range_80769e90`], the pickup effect [`spawn_pickup_effect_80769f00`] and the charge abort
+//! [`stop_charge_effect_80769ff0`]); and the `cobKinopio` Toad carrier at
 //! `0x8076A270..0x8076B4A0` - constructor [`da_wm_kino_balloon_ctor`], start-up
-//! [`fn_8076a3a0`], the `cobKinopio.brres` loader [`da_wm_kino_balloon_create_model`], the
+//! [`start_kinopio_actor_8076a3a0`], the `cobKinopio.brres` loader [`da_wm_kino_balloon_create_model`], the
 //! transform writer [`da_wm_kino_balloon_calc_model`], the player-respawn helpers
-//! [`fn_8076a8b0`]/[`fn_8076ae20`], the three type-walk loops
+//! [`spawn_at_player_position_8076a8b0`]/[`restore_carried_character_byte_8076ae20`], the three type-walk loops
 //! [`da_wm_kino_balloon_balloon_remove`]/[`da_wm_kino_balloon_balloon_appear`]/[`da_wm_kino_balloon_undef_808_d8720`] and the sibling
 //! constructor/destructor trio [`da_wm_kinoko1up_ctor`]/[`da_wm_kinoko_base_ctor`]/
-//! [`da_wm_kinoko_base_dtor`]. Start with [`fn_807696d0`] (the arming gate) and
+//! [`da_wm_kinoko_base_dtor`]. Start with [`arm_launcher_in_throw_zone_807696d0`] (the arming gate) and
 //! [`da_wm_kino_balloon_create_model`] (the model binding).
 //! Wave 62 adds 30 functions from the `0x8060` bucket, the member tails of
 //! three course/menu screens whose tables were recorded in waves 12-14: the
 //! `dCourseSelectMenu_c` loader [`d_course_select_menu_create_layout`], window rebuild
 //! [`d_course_select_menu_execute_state_init_wait`], animation-slot writer [`d_course_select_menu_initialize_state_button_change_anime_end_wait`] and confirm/cancel
 //! handler [`d_course_select_menu_execute_state_pause_disp`]; the `dCourseTimeUp_c` `timeUpinCourse_01.brlyt`
-//! loader [`fn_8060e840`], transform/effect writer [`fn_8060ea50`] and six
+//! loader [`load_course_time_up_layout_8060e840`], transform/effect writer [`spawn_course_time_up_effect_8060ea50`] and six
 //! animation gates; and the `dDateFile_c` `dateFile_09.brlyt` loader
-//! [`fn_8060f8b0`], opening reset [`date_file_initialize_state_initial_setup`] and transition dispatcher
+//! [`load_date_file_layout_8060f8b0`], opening reset [`date_file_initialize_state_initial_setup`] and transition dispatcher
 //! [`date_file_execute_state_action_wait`], plus six element destructor wrappers. Start with
-//! [`fn_8060f8b0`] for the richest loader and [`d_course_select_menu_execute_state_pause_disp`] for the input
+//! [`load_date_file_layout_8060f8b0`] for the richest loader and [`d_course_select_menu_execute_state_pause_disp`] for the input
 //! pattern shared by the three screens.
 //! Wave 63 adds 28 functions from the `0x806F` bucket. Three clusters: the
 //! `manjirou` lift actor's remaining bodies (`0x806F0BC0..0x806F1560`) - the
@@ -281,38 +281,38 @@
 //! respawn spawner (`0x806F1D70..0x806F1FD0`) that turns its `+0x39C` records
 //! into `0x20F` actors; the rider-count timer class
 //! (`0x806F2460..0x806F2A90`); the `0x768`-byte menu object whose constructor
-//! is [`fn_806f52b0`] (`0x806F5220..0x806F5330`); and four `0x806F8A70..0x806F8EB0`
+//! is [`construct_castle_ludwig_screen_806f52b0`] (`0x806F5220..0x806F5330`); and four `0x806F8A70..0x806F8EB0`
 //! helpers. Start with [`da_manta_execute_state_fly_rise`] (the manjirou state machine) and
 //! [`fn_806f1fd0`] (the spawn loop).
 //! Wave 64 adds 29 functions from the `0x8074` bucket. Two clusters: the
 //! multi-player marker actor at `0x80740160..0x80742800` (the `+0x430`/
-//! `+0x4C4` slot-word builders [`fn_80740160`]/[`da_tarzan_ivy_fun_808_aef90`], the `+0x480`
-//! and `+0x514` 0x20-byte record pipelines [`fn_80740250`]/[`fn_80740290`]/
-//! [`fn_807402f0`]/[`tarzan_ivy_collect_active_records`]/[`tarzan_ivy_step_record_timers`]/[`tarzan_ivy_retire_covered_records`], the
+//! `+0x4C4` slot-word builders [`fill_tsuta_slots_80740160`]/[`da_tarzan_ivy_fun_808_aef90`], the `+0x480`
+//! and `+0x514` 0x20-byte record pipelines [`collect_active_tsuta_records_80740250`]/[`sort_tsuta_records_80740290`]/
+//! [`smooth_tsuta_halfwords_807402f0`]/[`tarzan_ivy_collect_active_records`]/[`tarzan_ivy_step_record_timers`]/[`tarzan_ivy_retire_covered_records`], the
 //! transform writer [`tarzan_ivy_write_world_transform`] and the per-player spawn/handle helpers
-//! [`fn_80742340`]/[`fn_807423e0`]/[`execute_state_del_wait`]); and the `0xAA0`-byte
+//! [`build_variant_mask_80742340`]/[`spawn_player_effect_807423e0`]/[`execute_state_del_wait`]); and the `0xAA0`-byte
 //! `W7_shiroboss_bg` course object at `0x80742980..0x80743260`
-//! ([`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`] constructor, [`fn_80742b90`] BRRES loader,
-//! [`fn_80742ec0`] array teardown and [`fn_80742f70`] transform). Start with
-//! [`tarzan_ivy_step_record_timers`] (the record stepper) and [`fn_80742b90`] (the loader).
+//! ([`da_top_bg_for_castle_ludwig_da_top_bg_for_castle_ludwig_c`] constructor, [`load_bg_pane_80742b90`] BRRES loader,
+//! [`release_bg_arrays_80742ec0`] array teardown and [`write_world_transform_80742f70`] transform). Start with
+//! [`tarzan_ivy_step_record_timers`] (the record stepper) and [`load_bg_pane_80742b90`] (the loader).
 //! Wave 65 adds 30 functions from the `0x8069` bucket. Three clusters: the
 //! `Mask_flashlight_obake` spawn tail at `0x80690030..0x806909E0` (destructor
 //! pair, model reset, the `+0x20..+0x40` spawn record writer
-//! [`fn_806905c0`], its two-interface release and the `+0x4C4`/`+0x5BC`
+//! [`store_spawn_transform_806905c0`], its two-interface release and the `+0x4C4`/`+0x5BC`
 //! snapshot that spawns a child); the `daHandLight_c` bodies at
 //! `0x80690C50..0x80692230` (the `+0x3D0`-gated transform update, the nine-block
-//! destructor, the class-name getter [`fn_80691160`], the `+0x30` child-chain
+//! destructor, the class-name getter [`return_data_80355d0c_80691160`], the `+0x30` child-chain
 //! walk, the `:`-suffix name compare, the `0.0125` clamped up/down steppers
-//! [`fn_80691c30`]/[`fn_80691ca0`], the N-frame fast-forward
-//! [`fn_80691f90`] and the four `+0x394` state transitions); and the
+//! [`step_ice_hand_up_80691c30`]/[`step_ice_hand_down_80691ca0`], the N-frame fast-forward
+//! [`advance_ice_water_frames_80691f90`] and the four `+0x394` state transitions); and the
 //! `0x806927A0..0x806948F0` helpers (`+0x7C` transform writer
 //! [`ice_cube_write_model_transform`], the 60-frame velocity arm [`da_ice_cube_initialize_state_melt`], the
 //! `0x40`-stride slot stepper [`fn_80693b50`] and three destructors). Start
-//! with [`fn_80691f90`] (the fast-forward) and [`ice_cube_write_model_transform`] (the transform).
+//! with [`advance_ice_water_frames_80691f90`] (the fast-forward) and [`ice_cube_write_model_transform`] (the transform).
 //! Wave 66 adds 30 functions from the `0x8078` bucket. Two clusters: the
 //! `character_SV` player-model actor tail at `0x80780510..0x80782100` (the
-//! per-player scale presets [`fn_80780510`]/[`da_wm_sub_player_set_walk_speed`], the anchored
-//! position delta [`fn_807806b0`], the chain count/walk helpers
+//! per-player scale presets [`apply_player_scale_preset_80780510`]/[`da_wm_sub_player_set_walk_speed`], the anchored
+//! position delta [`apply_anchor_offset_to_actor_807806b0`], the chain count/walk helpers
 //! [`da_wm_sub_player_get_player_order`]/[`da_wm_sub_player_get_ahead_player`], the animation-table selectors
 //! [`da_wm_sub_player_get_player_order_distance`]/[`da_wm_sub_player_get_player_order_angle`]/[`da_wm_sub_player_get_player_order_table_index`], the swap-pair and scene
 //! attribute queries [`da_wm_sub_player_is_wrong_direction`]..[`da_wm_sub_player_is_player_star`], and the `+0x214`
@@ -320,7 +320,7 @@
 //! [`node_trail_base_alloc`]); and the `cobHatenaSwitch` course object at
 //! `0x80782280..0x80783CD0` (constructor [`da_wm_switch_ctor`], matrix writer
 //! [`da_wm_switch_calc_model`], sub-object release [`fn_807832b0`], the `+0x424`/`+0x450`
-//! state setters and the `+0x430` position reader [`fn_80783890`]). Start with
+//! state setters and the `+0x430` position reader [`read_switch_model_position_80783890`]). Start with
 //! [`da_wm_sub_player_get_player_order_table_index`] (the table index) and [`da_wm_switch_calc_model`] (the matrix write).
 //! Wave 67 adds 30 functions from the `0x8070` bucket, the remaining bodies of
 //! the `0xE18`-byte boat-light actor that wave 50 started: the `+0x744` light
@@ -336,7 +336,7 @@
 //! [`nice_boat_place_beams`]/[`nice_boat_release_beams`], the four sound records
 //! [`nice_boat_reset_player_sound_records`]/[`nice_boat_update_player_sound_records`]/[`nice_boat_prepare_player_sound_records`], and the actor tail:
 //! bone-translation writer [`nice_boat_copy_bone3_to_effect_slot`], full destructor [`nice_boat_destroy_inline_arrays`],
-//! two registered destructors [`nice_boat_destroy_actor`]/[`fn_807053c0`], the
+//! two registered destructors [`nice_boat_destroy_actor`]/[`delete_boat_light_807053c0`], the
 //! `0x3F0`-byte constructor [`class_init_80704e60`] and the counter-gated effect
 //! [`execute_state_search_80705080`]. Start with [`nice_boat_destroy_inline_arrays`] (teardown) and
 //! [`nice_boat_update_player_sound_records`] (the per-frame switch update).
@@ -348,50 +348,50 @@
 //! [`fn_806521f0`], the `0x400`-byte allocator wrapper [`class_init_806501a0`] and the
 //! two plain `0x398`-byte constructors [`class_init_80652760`]/[`class_init_806537e0`]); the
 //! transform/write helpers at `0x80651990..0x80653c50` (the 40-record spawn
-//! ring [`da_big_hana_mgr_initialize_state_waki`], the position/angle transform writer [`fn_80652230`],
-//! the `g3d/Copyrights.brres` loader [`fn_80652340`], the player-speed height
-//! step [`copy_right_execute_state_wait`], the constant getter [`fn_806534f0`], the `+0x30`
-//! chain walk [`fn_806535e0`] and the `:`-suffix name compare [`fn_806536c0`]);
+//! ring [`da_big_hana_mgr_initialize_state_waki`], the position/angle transform writer [`write_copy_right_transform_80652230`],
+//! the `g3d/Copyrights.brres` loader [`load_copyright_brres_80652340`], the player-speed height
+//! step [`copy_right_execute_state_wait`], the constant getter [`return_data_80355d0c_806534f0`], the `+0x30`
+//! chain walk [`find_hit_ancestor_806535e0`] and the `:`-suffix name compare [`compare_object_name_suffix_806536c0`]);
 //! and the event/query bodies `0x80654240..0x80654700` (the kind-`0x1A2` event
 //! handler, the ground-surface gate, the rider-chain scan and the timer reset).
-//! Start with [`fn_80652230`] (the transform write) and [`event_handler`] (the
+//! Start with [`write_copy_right_transform_80652230`] (the transform write) and [`event_handler`] (the
 //! event dispatch).
 //! Wave 69 adds 29 functions from the `0x806D` bucket, the five copies of one
 //! unnamed rider-list lift actor between `0x806D39E0` and `0x806DB0B0`: the
 //! `0x5C8`, `0x5A0`, `0x590`, `0x5C0` and `0x608` constructors
 //! ([`class_init_806d44b0`], [`class_init_806d7570`], [`class_init_806d82c0`], [`class_init_806d9260`],
 //! [`class_init_806db0b0`]), their five registered destructors
-//! ([`fn_806d4330`], [`fn_806d73f0`], [`fn_806d8140`], [`fn_806d90e0`],
-//! [`fn_806daf30`]) with the two full teardowns [`fn_806d7050`] /
-//! [`fn_806d8db0`], the holder/motion resets
+//! ([`destroy_remo_xline_actor_806d4330`], [`destroy_ride_off_copy_806d73f0`], [`destroy_ride_v_move_copy_806d8140`], [`destroy_ride_move_actor_806d90e0`],
+//! [`destroy_lift_scales_copy_806daf30`]) with the two full teardowns [`destroy_ride_off_806d7050`] /
+//! [`destroy_ride_move_806d8db0`], the holder/motion resets
 //! ([`initialize_state_no_disp_806d4af0`], [`initialize_state_no_disp_806d7b00`], [`initialize_state_move_806d7be0`], [`initialize_state_wait_806d89d0`]), the
 //! input-mask state switches ([`execute_state_no_disp_806d4b50`], [`execute_state_no_disp_806d7b70`],
 //! [`execute_state_wait_806d8a40`]), the two-slot rider cycles ([`execute_state_move_806d4c10`],
 //! [`execute_state_move_806d7c40`]), the rider/load counters and their states
-//! ([`fn_806d6b70`], [`execute_state_wait_806d6e90`], [`execute_state_move_806d6f20`], [`execute_state_stop`],
-//! [`fn_806d8860`]), and the achievement cue pair [`fn_806d39e0`] /
-//! [`fn_806d3a60`] with the per-frame rider pass [`execute_state_wait_806d3b60`]. Start with
-//! [`class_init_806d44b0`] (the constructor skeleton) and [`fn_806d8860`] (the rider
+//! ([`sum_ride_off_rider_load_806d6b70`], [`execute_state_wait_806d6e90`], [`execute_state_move_806d6f20`], [`execute_state_stop`],
+//! [`attach_ride_move_riders_806d8860`]), and the achievement cue pair [`play_remo_xline_achievement_806d39e0`] /
+//! [`tick_remo_xline_achievement_806d3a60`] with the per-frame rider pass [`execute_state_wait_806d3b60`]. Start with
+//! [`class_init_806d44b0`] (the constructor skeleton) and [`attach_ride_move_riders_806d8860`] (the rider
 //! chain walk).
 //! Wave 70 adds 29 functions from the `0x8068` bucket: the crumbling-board
 //! family that spawns the `Wm_jr_crumble01`/`Wm_jr_crumble02` effects. The
 //! base object (vtable `0x807ED3E8`) is built by [`da_floor_jr_a_da_floor_jr_a_c`] and torn down
 //! by [`da_floor_jr_a_destruct`]; the derived `0x8A8`-byte *copy adds the in-place
 //! constructor [`da_floor_jr_c_da_floor_jr_c_c`]. Around them sit the two landing-edge reporters
-//! ([`fn_80682d30`], [`fn_80682e20`]), the animation-probe registrations
-//! ([`fn_80683a60`], [`fn_80684d90`]), the matrix rebuild [`fn_80684e40`], the
-//! effect start/stop pair ([`fn_80683b00`], [`fn_80683b80`], [`fn_80683d70`]),
-//! the height and edge steppers ([`fn_80684fa0`], [`fn_80684fe0`],
-//! [`fn_80685010`], [`fn_80685050`], [`fn_80685090`], [`fn_80685140`],
-//! [`da_floor_jr_c_clear_player_info`], [`da_floor_jr_c_check_player_flag`], [`fn_806852f0`]), six release
-//! instantiations ([`fn_806835a0`], [`fn_80684150`], [`fn_80685530`],
-//! [`fn_806858b0`], [`fn_806858f0`], [`fn_80685950`]) and the `0x18`-byte
-//! interface-record constructor [`fn_80685b50`] with the owner teardown
+//! ([`report_floor_hole_landing_80682d30`], [`report_floor_hole_opposite_80682e20`]), the animation-probe registrations
+//! ([`reset_scale_and_probe_80683a60`], [`reset_scale_and_probe_80684d90`]), the matrix rebuild [`rebuild_actor_matrix_80684e40`], the
+//! effect start/stop pair ([`start_crumble_effects_80683b00`], [`stop_crumble_effects_80683b80`], [`fn_80683d70`]),
+//! the height and edge steppers ([`arm_countdown_80684fa0`], [`advance_height_clamped_80684fe0`],
+//! [`apply_frame_value_80685010`], [`advance_clamped_value_80685050`], [`spawn_partner_effects_80685090`], [`set_unk_68e_80685140`],
+//! [`da_floor_jr_c_clear_player_info`], [`da_floor_jr_c_check_player_flag`], [`get_unk_68e_806852f0`]), six release
+//! instantiations ([`destroy_floor_hole_806835a0`], [`release_board_variant_80684150`], [`release_board_variant_80685530`],
+//! [`fn_806858b0`], [`release_board_sub_object_806858f0`], [`release_board_sub_object_80685950`]) and the `0x18`-byte
+//! interface-record constructor [`init_interface_record_80685b50`] with the owner teardown
 //! [`da_floor_jr_c_mgr_destruct`].
 //! Wave 71 adds 30 functions from the `0x8073` bucket. Three clusters: the
 //! rotating-cannon tail at `0x80730440..0x80730610` (the hit-test step, the two
 //! state switches to the `0x80830AD8`/`0x80830B18` descriptors registered by
-//! [`fn_807306f0`], and the follower updates); an unnamed actor's four-state
+//! [`register_rot_dokan_states_807306f0`], and the follower updates); an unnamed actor's four-state
 //! helper set at `0x80732B90..0x80733240` (the `0x171` child spawn,
 //! the halfword angle stepper `+0x448`, the two float accumulators
 //! `+0x454`/`+0x450`/`+0x44C` and the release wrapper); and the treasure-box
@@ -408,17 +408,17 @@
 //! `0x5F8`-byte `remo_lift_soroban` actor gains its constructor
 //! [`class_init_80728bf0`], release wrapper, transform writer, camera-range test, the
 //! player-index cache and recursive player-mask pair
-//! ([`fn_80728f20`]..[`fn_807290d0`]), the `change_mark_A` bind
+//! ([`read_remo_line_lift_player_80728f20`]..[`collect_remo_line_lift_children_807290d0`]), the `change_mark_A` bind
 //! [`initialize_state_change_player`] and the height-accumulator update [`execute_state_move_80729820`]. The
 //! `0x438`-byte `obj_door` actor built by [`da_remo_slide_door_c_class_init`] gains its release
 //! wrapper and four state handlers, and the `0x5A8`-byte actor built by
 //! [`class_init_8072a8e0`] gains its release wrapper and the rider-slot flag flip.
 //! Wave 73 adds 27 functions from the `0x807a` bucket. Two clusters: the
-//! `otasukeInfo` help screen whose state table is [`fn_807a9bc0`]
+//! `otasukeInfo` help screen whose state table is [`register_otasuke_info_states_807a9bc0`]
 //! (`0x807A8DB0..0x807A9970`): the `otasukeInfo/otasukeInfo.arc` layout loader
-//! [`fn_807a8db0`], its six textbox message writer [`fn_807a9020`], the
+//! [`load_otasuke_info_layout_807a8db0`], its six textbox message writer [`write_otasuke_info_lines_807a9020`], the
 //! yes/no and window animations, the mode-`0`/`1`/`4` transitions
-//! ([`fn_807a90e0`], [`fn_807a9150`], [`otasuke_info_execute_state_hit_anime_end_wait`]), the button/confirm
+//! ([`enter_otasuke_info_pause_state_807a90e0`], [`start_otasuke_info_fade_807a9150`], [`otasuke_info_execute_state_hit_anime_end_wait`]), the button/confirm
 //! bodies ([`otasuke_info_execute_state_select`], [`otasuke_info_initialize_state_button_change_anime_end_wait`], [`otasuke_info_execute_state_clouse_anime_end_wait`]) and the five
 //! release wrappers at the head of the range; and four neighbouring screen
 //! helpers at `0x807A6B20..0x807A7A20` (the projected position writer, the
@@ -427,8 +427,8 @@
 //! `0x802DCBFC` stubs `0x807A9B60`/`0x807A9B90` stay untranslated.
 //! Wave 76 adds 29 functions from the `0x807b` bucket. Three clusters: the
 //! course-in screen member bodies at `0x807B1800..0x807B2ED0` (the destructor
-//! pair and their `+0x18` variants, the armed-actor step [`fn_807b1af0`], the
-//! archive mount [`fn_807b1c20`], the layout-presence query [`sc_crsin_is_done_loading`],
+//! pair and their `+0x18` variants, the armed-actor step [`advance_course_in_actor_807b1af0`], the
+//! archive mount [`mount_stage_archives_807b1c20`], the layout-presence query [`sc_crsin_is_done_loading`],
 //! the `Stage` path restore [`sc_crsin_execute_state_init_stage_proc`], the player-count publish
 //! [`sc_crsin_execute_state_load_course_proc`], the four-player archive mask [`sc_crsin_execute_state_create_replay_heap_proc`], the
 //! object-kind effect map [`sc_crsin_initialize_state_effect_res_wait_proc`], the archive re-open
@@ -443,22 +443,22 @@
 //! Wave 77 adds 30 functions from the `0x8062` bucket, two screen member sets
 //! that sit between the state tables earlier waves recorded. The
 //! `dModeSelect_c` screen (`0x80622EB0..0x80623860`) gains its two destructor
-//! pairs, the `modeSelect/modeSelect.arc` loader [`fn_80623170`], the pad-query
-//! gate [`fn_80623260`], the text-box scroll clamp [`fn_806233a0`], the row
+//! pairs, the `modeSelect/modeSelect.arc` loader [`load_mode_select_layout_80623170`], the pad-query
+//! gate [`check_mode_select_pad_idle_80623260`], the text-box scroll clamp [`scroll_mode_select_text_box_806233a0`], the row
 //! animation swap [`mode_select_initialize_state_button_change_anime_end_wait`], the controller-driven row cursor
 //! [`mode_select_execute_state_select_wait`] and four `StateID_*` transitions; and the model-play screen
 //! (`0x80625560..0x80625FF0`) gains its destructor pairs, the
-//! `modelPlayBase/modelPlayBase.arc` loader [`fn_806257e0`], the coin recount
-//! [`fn_806258d0`], the `Wm_2d_moviecoinvanish` spawn [`fn_80625ac0`], the
+//! `modelPlayBase/modelPlayBase.arc` loader [`load_model_play_base_layout_806257e0`], the coin recount
+//! [`count_model_play_collected_coins_806258d0`], the `Wm_2d_moviecoinvanish` spawn [`spawn_model_play_coin_vanish_effect_80625ac0`], the
 //! coin-spend handler [`model_play_base_initialize_state_collection_coin_count`] and seven animation/state gates. Start
-//! with [`fn_80623170`] for the mode-select layout and [`fn_806257e0`] for the
+//! with [`load_mode_select_layout_80623170`] for the mode-select layout and [`load_model_play_base_layout_806257e0`] for the
 //! model-play layout.
 //! Wave 78 adds 30 functions from the `0x8075` bucket. Three clusters: the
 //! `bubble` / `character_SV` model owner's member tail
 //! (`0x8075C930..0x8075E530`) with the constructor [`da_wm_bubble_ctor`], the
 //! `g3d/bubble.brres` + `character_SV` loader [`da_wm_bubble_create_model`], the ten-slot
-//! bubble ring [`fn_8075e430`] / [`fn_8075e530`], the player-box pickup gate
-//! [`fn_8075e010`] and its box test [`fn_8075e170`]; the `cobCannon` object
+//! bubble ring [`push_bubble_ring_position_8075e430`] / [`age_bubble_ring_records_8075e530`], the player-box pickup gate
+//! [`detect_player_in_bubble_box_8075e010`] and its box test [`test_actor_in_box_8075e170`]; the `cobCannon` object
 //! (`0x8075E900..0x8075EBF0`) with its constructor, execute, per-frame
 //! `g3d/model.brres` loader and transform writer; and the `cobCastle` object
 //! (`0x8075EDE0..0x8075F1C0`), whose four-door `cobCastleOpen` loader
@@ -466,33 +466,33 @@
 //! layout that waves 49 and 56 recorded. Start with [`da_wm_bubble_ctor`] for the
 //! bubble actor and [`da_wm_castle_create_model`] for the castle.
 //! Wave 79 adds 30 functions from the `0x8071` bucket. Two clusters: the member
-//! tail of the `0x890`-byte Ludwig lift actor whose loader is [`fn_807146f0`]
+//! tail of the `0x890`-byte Ludwig lift actor whose loader is [`load_lift_model_807146f0`]
 //! (`0x80714150..0x807151F0`) - the allocating constructor [`da_obj_ludwig_c_class_init`], the
 //! constructor [`da_obj_ludwig_da_obj_ludwig_c`], the curve driver and its ping-pong target
-//! [`fn_80714d40`] / [`fn_80714c90`], the latch pair
-//! [`fn_80714ce0`]/[`fn_80714cf0`], the transform writer [`fn_80714b20`], the
-//! `Wm_lu_liftspark` spawn [`fn_80714f40`], the three per-frame steps
+//! [`drive_lift_along_curve_80714d40`] / [`fold_curve_value_80714c90`], the latch pair
+//! [`set_unk_754_80714ce0`]/[`set_unk_754_80714cf0`], the transform writer [`rebuild_lift_matrix_80714b20`], the
+//! `Wm_lu_liftspark` spawn [`spawn_lift_spark_80714f40`], the three per-frame steps
 //! [`da_obj_ludwig_execute_state_battle_ready`]..[`da_obj_ludwig_execute_state_end_demo`] and the destructor [`da_obj_ludwig_destruct`]; and the
-//! start of the `0x7C8`-byte Morton pillar whose loader is [`fn_80715930`]
+//! start of the `0x7C8`-byte Morton pillar whose loader is [`load_morton_model_80715930`]
 //! (`0x80715810..0x807160B0`) - the allocating constructor and constructor
-//! [`da_obj_morton_c_class_init`]/[`da_obj_morton_da_obj_morton_c`], the landing handler [`fn_80715a60`], the
-//! frame step [`fn_80715c90`], the transform writer [`fn_80715da0`], the
-//! `Wm_mo_pillarhit` effect [`fn_80715ed0`], the two-stage pillar spawn
-//! [`fn_80715f20`] and the second-pillar variant [`fn_807160b0`]. Start with
+//! [`da_obj_morton_c_class_init`]/[`da_obj_morton_da_obj_morton_c`], the landing handler [`react_to_player_contact_80715a60`], the
+//! frame step [`update_pillar_state_80715c90`], the transform writer [`rebuild_pillar_matrix_80715da0`], the
+//! `Wm_mo_pillarhit` effect [`spawn_pillar_hit_effect_80715ed0`], the two-stage pillar spawn
+//! [`arm_pillar_shatter_80715f20`] and the second-pillar variant [`arm_pillar_sub_effect_807160b0`]. Start with
 //! [`da_obj_ludwig_da_obj_ludwig_c`] for the lift layout and [`da_obj_morton_da_obj_morton_c`] for the pillar.
 //! Wave 103 adds 30 functions from the `0x807b` bucket, the world-select map
 //! screen whose nine per-world panes hang off a pointer array at `+0x248`.
 //! The pass covers the `worldSelectMap_worldSelectMap.arc` loader
-//! [`fn_807bb510`], the world-index wraparound [`d_world_select_wrap_island`], the pane-angle
-//! ring writer [`fn_807bb9f0`], the pane-flag loop [`fn_807bbc30`], the
-//! screen-finalise body [`fn_807bb630`], the `Wm_cs_w9appear` spawn
-//! [`fn_807bbd20`], the back-navigation timer [`fn_807bbca0`], the
+//! [`load_world_select_map_layout_807bb510`], the world-index wraparound [`d_world_select_wrap_island`], the pane-angle
+//! ring writer [`set_world_pane_rotation_807bb9f0`], the pane-flag loop [`set_flag_on_world_panes_807bbc30`], the
+//! screen-finalise body [`finalize_world_select_screen_807bb630`], the `Wm_cs_w9appear` spawn
+//! [`spawn_world_appear_effect_807bbd20`], the back-navigation timer [`count_down_back_navigation_delay_807bbca0`], the
 //! leave/timer/fade/confirm states [`d_world_select_initialize_state_open_anime_end_wait`]..[`d_world_select_execute_state_world9_on_stage_anime_end_wait`], the two
-//! per-world resource tables [`fn_807b92c0`]/[`fn_807b9390`], the map
-//! constructor [`d_sc_w_map_ctor`], the two-pass material submit [`fn_807ba5d0`],
-//! the start-position snapshot [`fn_807bf560`], and six release wrappers
-//! ([`fn_807b7500`], [`fn_807bb0c0`], [`fn_807bb0d0`], [`fn_807bb270`],
-//! [`fn_807bb2b0`], [`fn_807bb2f0`], [`fn_807bb350`], [`fn_807bdc70`]) plus
+//! per-world resource tables [`get_boss_name_table_807b92c0`]/[`get_course_object_table_807b9390`], the map
+//! constructor [`d_sc_w_map_ctor`], the two-pass material submit [`run_world_select_material_passes_807ba5d0`],
+//! the start-position snapshot [`snapshot_start_position_807bf560`], and six release wrappers
+//! ([`fn_807b7500`], [`return_0_807bb0c0`], [`noop_807bb0d0`], [`release_pane_pointer_array_807bb270`],
+//! [`release_second_pane_pointer_array_807bb2b0`], [`destroy_world_select_element_807bb2f0`], [`destroy_second_world_select_element_807bb350`], [`stop_and_release_sub_object_807bdc70`]) plus
 //! the two material-cue bodies [`fn_807b5bf0`]/[`fn_807b8c50`].
 //! Wave 104 adds 27 functions from the `0x8062` bucket, the state-handler body
 //! of the `dMultiCourseSelect_c` course-select screen whose constructor and
@@ -514,11 +514,11 @@
 //! `0x802DCBFC` bodies; see `docs/COVERAGE_WAVE104_BASES.md`.
 //! Wave 105 adds 29 functions from the `0x806c` bucket, three clusters. The
 //! `hashigo` interface helper group at `0x806C07D0..0x806C1B80` contributes two
-//! registered destructors ([`fn_806c07d0`]/[`fn_806c0830`]), the `+0x30` chain
-//! walk [`fn_806c0970`], the `:`-suffix name compare [`fn_806c0a50`], the
+//! registered destructors ([`destroy_state_object_806c07d0`]/[`destroy_state_object_806c0830`]), the `+0x30` chain
+//! walk [`find_chain_node_806c0970`], the `:`-suffix name compare [`compare_object_name_806c0a50`], the
 //! free-only and vtable destructors [`fn_806c0c30`]/[`fn_806c0c70`], the
-//! `+0x40C` list count [`fn_806c0ed0`], the `+0x4E4` halfword fill
-//! [`fn_806c1020`] and the interface finaliser [`fn_806c1b80`]. The
+//! `+0x40C` list count [`count_ladder_nodes_806c0ed0`], the `+0x4E4` halfword fill
+//! [`fill_ladder_window_806c1020`] and the interface finaliser [`fn_806c1b80`]. The
 //! `0x806C40D0..0x806C4AA0` window holds five byte-identical registered
 //! destructors (`0x806C40D0`, `0x806C4460`, `0x806C4560`, `0x806C4660`,
 //! `0x806C4760`) around four clip starters
@@ -528,15 +528,15 @@
 //! [`da_lemmy_ball_execute_state_fall`]. The `boss_lemmy_ashiba` tail `0x806C59D0..0x806C6770` adds
 //! its two registered destructors, the interface getter [`fn_806c5a90`], the
 //! second `+0x30` chain walk and `:` compare, the `0x6A8` allocator wrapper
-//! [`da_lemmy_foothold_c_class_init`] over [`fn_806c62d0`], and the two animation releases. The
+//! [`da_lemmy_foothold_c_class_init`] over [`construct_axle_actor_806c62d0`], and the two animation releases. The
 //! paired-single bodies `0x806C0F00`/`0x806C1040` and the `0x802DCBFC` stubs
 //! `0x806C0B10`/`0x806C0B40`/`0x806C5D20`/`0x806C5D50` stay untranslated; see
 //! `docs/COVERAGE_WAVE105_BASES.md`.
 //! Wave 106 adds 28 functions from the `0x8075` bucket, three clusters. The
 //! warp-cannon tail `0x80750000..0x80751F80` contributes the quarter-turn angle
 //! handler [`execute_state_shoot_wait`], the camera/world blend [`execute_state_scroll`], the model
-//! bind [`initialize_state_shoot`], the destructor [`fn_80750220`], three identical
-//! release wrappers ([`fn_80750a70`]/[`water_bubble_parent_release_object`]/[`fn_80751f80`]), the
+//! bind [`initialize_state_shoot`], the destructor [`destroy_warp_cannon_80750220`], three identical
+//! release wrappers ([`destroy_warp_cannon_object_80750a70`]/[`water_bubble_parent_release_object`]/[`destroy_water_lift_80751f80`]), the
 //! partner-handle pair [`water_bubble_cannon_store_handle`]/[`da_water_bubble_cannon_execute_state_search_id`], the `0x570`-byte
 //! water-rail constructor [`class_init_807518c0`], its interface step
 //! [`fn_80751b20`] and the water clamp [`execute_state_waki`]. The water-rail family
@@ -571,24 +571,24 @@
 //! scale ring and its grow/pulse state machine
 //! ([`reset_counters`], [`step_scale_80677160`], [`update_scale_anim_806771c0`]), the `0xB4`-frame burst
 //! countdown [`execute_state_move_80677390`], the registered destructor [`state_destroy_806775b0`], the
-//! clip reset [`fn_80677970`] and the `Wm_en_obakedoor` landing handler
-//! [`fn_80677a00`], plus the partner plumbing shared with the `0x80678xxx`
-//! handlers (`+0x52F` id scan [`fn_80677eb0`], adoption [`fn_80677f10`],
-//! lookup [`fn_80678060`], the left/right approach pair
-//! [`fn_806780c0`]/[`fn_806781a0`] and the grounded-player test
-//! [`fn_80678280`]). The `0x80678A10..0x806790D0` run continues that machine:
+//! clip reset [`reset_door_state_80677970`] and the `Wm_en_obakedoor` landing handler
+//! [`fire_door_burst_80677a00`], plus the partner plumbing shared with the `0x80678xxx`
+//! handlers (`+0x52F` id scan [`find_kinoko_by_id_80677eb0`], adoption [`adopt_kinoko_partner_80677f10`],
+//! lookup [`resolve_kinoko_partner_80678060`], the left/right approach pair
+//! [`move_kinoko_left_806780c0`]/[`move_kinoko_right_806781a0`] and the grounded-player test
+//! [`check_kinoko_grounded_80678280`]). The `0x80678A10..0x806790D0` run continues that machine:
 //! the two pane steps, the `(0, -1, 0)` direction and speed derivation, and the
 //! eight handlers that resolve the partner handle at `+0x4A4` through
 //! `0x80162D00` and select state ids `0x8082A018`..`0x8082A1D8`. Two
 //! `daCastleLemmyThrowBall_c` helpers, the five-link chain walk
-//! [`fn_80672e20`] and the `:`-trimming name compare [`fn_80672f00`], complete
+//! [`find_ancestor_with_child_80672e20`] and the `:`-trimming name compare [`compare_name_suffix_80672f00`], complete
 //! the pass. The `0x802DCBFC` stubs `0x806776D0`/`0x80677700` and the GQR body
 //! `0x80678300` (with `0x80678400`, which calls it with a dropped argument)
 //! stay untranslated; see `docs/COVERAGE_WAVE108_BASES.md`.
 //! Wave 109 adds 30 functions from the `0x806e` bucket, four object families.
 //! The `0x806E08A0..0x806E0DC0` tail contributes the `0x708`-byte constructor
 //! that scans actor kind `0x1F7`, its loader-guard teardown and the `+0x6FC` key
-//! search [`fn_806e0dc0`]. The `0x806E3C50..0x806E4A00` window adds the
+//! search [`find_lift_spin_sync_partner_806e0dc0`]. The `0x806E3C50..0x806E4A00` window adds the
 //! four-slot rail actor (variant-flagged placement, ride release, rail
 //! destructor) and a `lift_zen_kaiten` sibling with its
 //! `g3d/lift_zen_kaiten_kanaami.brres` loader and one-part/two-part builders.
@@ -600,24 +600,24 @@
 //! the character carrier: state query, rider adoption, yaw step, contact range,
 //! the two- and three-contact lift test, the fall update, the ride transfer and
 //! the two landing bodies, plus the `0x802DCD70` bracket that copies a source
-//! position into every live rider [`fn_806eee20`]. GQR/paired-single bodies (`0x806E26B0`,
+//! position into every live rider [`copy_position_to_riders_806eee20`]. GQR/paired-single bodies (`0x806E26B0`,
 //! `0x806E2950`, `0x806E3090`, `0x806E3EB0`, `0x806E3FC0`, `0x806EC2B0`,
 //! `0x806EC5F0`..`0x806EC780`, `0x806ED340`, `0x806EDE70`, `0x806EECA0`) and the
 //! `0x802DCBFC` stubs stay untranslated; see `docs/COVERAGE_WAVE109_BASES.md`.
 //! Wave 110 adds 30 functions from the `0x8071` bucket, two clusters plus a tail.
 //! The `magic_boss_kameck_block` block actor (`0x80710120..0x807128A0`)
-//! contributes its three range callbacks ([`fn_80710120`], [`fn_807101f0`],
-//! [`fn_80710290`]), the pane/attack start [`da_obj_kameck_initialize_state_wait`], the per-frame and
+//! contributes its three range callbacks ([`switch_block_state_80710120`], [`switch_block_state_807101f0`],
+//! [`handle_range_event_80710290`]), the pane/attack start [`da_obj_kameck_initialize_state_wait`], the per-frame and
 //! countdown bodies ([`da_obj_kameck_execute_state_wait`], [`da_obj_kameck_execute_state_brake`]), the `Wm_ka_change_*`
 //! effect spawn [`da_obj_kameck_initialize_state_change`], the model/effect switch [`da_obj_kameck_initialize_state_crash`], the
-//! range release [`da_obj_kameck_initialize_state_die`], the object release wrapper [`fn_80711d10`],
-//! the four-slot reset triple ([`fn_80712030`], [`fn_80712080`],
-//! [`fn_807120e0`]), the player-mask collector [`fn_80712130`], the transform
-//! writer [`fn_80712610`] and four getters of the main.dol pointer `0x80377A04`.
-//! The following run adds the model/animation writer [`fn_80712ff0`] and the
-//! two normalised-interval samplers [`fn_80713690`]/[`fn_807137a0`]. The
+//! range release [`da_obj_kameck_initialize_state_die`], the object release wrapper [`destroy_state_object_80711d10`],
+//! the four-slot reset triple ([`reset_child_slots_80712030`], [`release_child_slots_80712080`],
+//! [`teardown_child_slots_807120e0`]), the player-mask collector [`collect_player_slot_mask_80712130`], the transform
+//! writer [`rebuild_block_transform_80712610`] and four getters of the main.dol pointer `0x80377A04`.
+//! The following run adds the model/animation writer [`rebuild_model_transform_80712ff0`] and the
+//! two normalised-interval samplers [`normalise_u16_position_80713690`]/[`normalise_i16_position_807137a0`]. The
 //! Morton-pillar tail (`0x80715E20..0x807168F0`) adds the record writer
-//! [`fn_80715e20`], the `16.0` lift/restart pair
+//! [`write_mode_byte_80715e20`], the `16.0` lift/restart pair
 //! [`da_obj_morton_initialize_state_demo_wait`]/[`da_obj_morton_execute_state_demo_wait`], the height-driven scale [`da_obj_morton_execute_state_attack_side`] and
 //! the four height clamps
 //! [`da_obj_morton_execute_state_attack_side_en`]/[`da_obj_morton_execute_state_attack_center`]/[`da_obj_morton_execute_state_attack_center_en`]/[`da_obj_morton_execute_state_dent`]. The GQR
@@ -635,8 +635,8 @@
 //! [`number_of_people_change_check_cancel`], the large start-up [`number_of_people_change_execute_state_initial_setup`], the enter/exit and
 //! cursor clip handlers (`0x80633B20..0x80634720`) and the close body
 //! [`number_of_people_change_execute_state_exit_anime_end_check`]. The result-screen tail adds the
-//! `pointResultDateFile_29.brlyt` loader [`fn_80636cb0`] and the score-panel
-//! writer [`fn_80637050`]. The three paired-single bodies `0x806329E0`,
+//! `pointResultDateFile_29.brlyt` loader [`load_point_result_date_layout_80636cb0`] and the score-panel
+//! writer [`write_point_result_score_panels_80637050`]. The three paired-single bodies `0x806329E0`,
 //! `0x80632DC0` and `0x806333D0` and the two `0x802DCBFC` stubs `0x80634C90`/
 //! `0x80634CC0` stay untranslated; see `docs/COVERAGE_WAVE111_BASES.md`.
 //!
@@ -711,7 +711,7 @@
 //! | Mode-select and model-play screen members (wave 77) | `0x80622EB0..0x80625FF0` | the `dModeSelect_c` destructor pairs, `modeSelect.arc` loader, pad-query gate, text-box scroll clamp, row animation swap, controller-driven row cursor and four `StateID_*` transitions, plus the model-play screen's destructor pairs, `modelPlayBase.arc` loader, coin recount, `Wm_2d_moviecoinvanish` spawn, coin-spend handler and seven animation/state gates |
 //! | Bubble actor, `cobCannon` and `cobCastle` (wave 78) | `0x8075C930..0x8075F1C0` | the bubble actor's ring push/age bodies, player-box pickup gate, `g3d/bubble.brres` and `character_SV` model loader, plus the `cobCannon` constructor/execute/loader/transform quartet and the `cobCastle` four-door `cobCastleOpen` loader with its constructor and transform writer |
 //! | Ludwig lift and Morton pillar member bodies (wave 79) | `0x80714150..0x807160B0` | the `0x890`-byte Ludwig lift actor's constructor, curve driver, latches, transform writer, `Wm_lu_liftspark` spawn, three per-frame steps and destructor, plus the `0x7C8`-byte Morton pillar's constructor, landing handler, frame step, transform writer, `Wm_mo_pillarhit` effect and two-stage pillar spawn |
-//! | Results-screen score table and state handlers (wave 81) | `0x8063B680..0x8063D3F0` | the `pointResultMulti_18.brlyt` loader, the 10 x 42 score-table helpers, the save-data import and profile probe, the pane gate and the state handlers registered by [`fn_8063d7a0`] |
+//! | Results-screen score table and state handlers (wave 81) | `0x8063B680..0x8063D3F0` | the `pointResultMulti_18.brlyt` loader, the 10 x 42 score-table helpers, the save-data import and profile probe, the pane gate and the state handlers registered by [`register_point_result_multi_states_8063d7a0`] |
 //! | Lemmy-ball helpers, flag-pole tail and Larry effect actor (wave 82) | `0x80670BB0..0x8067A8B0` | two `daCastleLemmyBall_c` member bodies, the flag-pole animation-state tail (`swing`, `swing_sea`, `wait_sea`) with its block binders and collision gate, and the `boss_ef_attack`/`larry_attack` effect actor with its constructor, loader, transform, `Wm_la_magicattack` dispatch and release wrappers |
 //! | Rider-platform tail and `0x8065` motion actor (wave 92) | `0x80654600..0x8065A0E0` | the `Wm_en_quicksand` effect, per-slot anchor, occupancy aging, rider pick and three-way landing spawn of the `0x8065` platform, its constructor, driver, release, mover step, re-entry, detach, direction probe, per-player restore and registered callback, plus an unrelated actor's release pair, chain walk, name compare, `0x478`-byte constructor, matrix rebuild, volume test and four motion handlers |
 //! | Sled-brake actor and `+0x544` model lift (wave 93) | `0x8070A220..0x8070C7A0` | the sled-brake actor's driver, two transform writers, travel-range reset, `sled_to_L`/`sled_to_R` bind, `Wm_ig_liftbrake` sound pair, phase/anchor queries, brake step, state reset and four releases, plus the rail-colour refresh, reference axis, height limiter, `Wm_en_landsmoke` contact effect, `Wm_ig_bite` tick, `0x564`/`0x565` reports, `Wm_ob_witchcraft` spell and two model binds |
@@ -724,75 +724,75 @@
 //!
 //! ## Start here
 //!
-//! [`fn_80600160`] is the smallest complete entry: it links one registry node.
-//! [`fn_80600180`] walks the same list. For gameplay, start with
+//! [`push_registry_node_80600160`] is the smallest complete entry: it links one registry node.
+//! [`destroy_registry_nodes_80600180`] walks the same list. For gameplay, start with
 //! [`character_change_select_arrow_execute_state_hit_anime_end_wait`] (arrow state machine) or [`character_change_select_base_construct`] (select-screen
 //! constructor), then follow the calls down to [`character_change_select_base_update_remocon`]
 //! (choose the first free player slot) and [`character_change_select_base_execute_state_select_wait`] (preview cycling).
-//! For the state-object family, start with [`fn_806510c0`] (the one explicit
+//! For the state-object family, start with [`register_big_shell_wait_state_806510c0`] (the one explicit
 //! `daBigShell_c::StateID_Wait` registration) and then read
 //! [`fn_806511d0`] (its destructor) and [`da_big_hana_mgr_c_class_init`] (the adjacent
-//! `0x3E0`-byte constructor). For wave 5, start with [`fn_80634cf0`] and
-//! [`fn_8063f850`] (the two select-screen tables), then [`fn_807a4930`]
+//! `0x3E0`-byte constructor). For wave 5, start with [`register_number_of_people_states_80634cf0`] and
+//! [`register_select_player_states_8063f850`] (the two select-screen tables), then [`fn_807a4930`]
 //! (Yoshi-egg states) and [`da_ship_gear_register_states`] (ship gear). For the wave-4 stage
-//! actors, [`fn_8066a820`] (cannon pipe states) and [`fn_80759c60`] (2-D
-//! player states) are the two largest state tables; [`fn_80725bc0`] and
-//! [`fn_80727d60`] are the POW and
-//! prop block tables. For wave 7, start with [`fn_80679200`]
+//! actors, [`register_cannon_pipe_states_8066a820`] (cannon pipe states) and [`fn_80759c60`] (2-D
+//! player states) are the two largest state tables; [`register_pow_states_80725bc0`] and
+//! [`register_prop_states_80727d60`] are the POW and
+//! prop block tables. For wave 7, start with [`register_kinoko_states_80679200`]
 //! (`daElasticKinoko_c`, nine states) or [`da_strong_box_register_states`] (`daStrongBox_c`,
 //! eight states); [`da_water_xinfinit_move_c_class_init`] and [`da_water_all_rail_c_class_init`] are the two largest
 //! water-actor constructors and [`class_init_80730af0`] shows the rotating-pipe shape.
 //! For wave 9, [`fn_806e0fb0`] is the smallest complete table example and
-//! [`fn_80787630`] the largest; [`da_peach_for_airship_demo_da_peach_for_airship_demo_c`] and [`da_wm_boss_base_ctor`] are the
-//! two in-place constructors. For wave 10, start with [`fn_80664ba0`] (five
-//! Koopa Jr demo states) or [`fn_80666260`] (the rubble timing block);
-//! [`fn_80778c20`] is the largest table (nine sand-pillar states), and
-//! [`fn_806f9e20`] shows the recovered in-place model initialiser. For wave 11,
-//! [`fn_806a0b30`] is the largest new table (eight clown states) and
-//! [`fn_80672500`] shows the only table that also builds an element array.
-//! For wave 12, [`fn_8060cbe0`] is the smallest new table example;
-//! [`date_file_construct`] shows the two-array constructor and [`fn_80673830`] the
+//! [`register_firepillar_states_80787630`] the largest; [`da_peach_for_airship_demo_da_peach_for_airship_demo_c`] and [`da_wm_boss_base_ctor`] are the
+//! two in-place constructors. For wave 10, start with [`register_koopa_jr_demo_states_80664ba0`] (five
+//! Koopa Jr demo states) or [`register_rubble_states_80666260`] (the rubble timing block);
+//! [`register_sand_pillar_states_80778c20`] is the largest table (nine sand-pillar states), and
+//! [`load_kinopio_model_parts_806f9e20`] shows the recovered in-place model initialiser. For wave 11,
+//! [`register_eight_states_806a0b30`] is the largest new table (eight clown states) and
+//! [`register_lemmy_ball_states_80672500`] shows the only table that also builds an element array.
+//! For wave 12, [`register_course_clear_states_8060cbe0`] is the smallest new table example;
+//! [`date_file_construct`] shows the two-array constructor and [`register_throw_ball_state_80673830`] the
 //! throw-ball table that reuses the Lemmy context/array helpers. For wave 13,
-//! [`fn_80627660`] and [`fn_807af240`] are the smallest new tables,
+//! [`register_model_play_date_states_80627660`] and [`register_sc_result_states_807af240`] are the smallest new tables,
 //! [`register_item_states`] is the only table with a class-name/configuration prelude,
-//! and [`fn_80644b30`] shows the stock-item layout loader. For wave 14,
-//! [`fn_80614f40`] is the smallest new table (five `dEventOpeningTitle_c`
-//! states) and [`fn_806393f0`] the largest (sixteen `dPointResultDateFile_c`
+//! and [`load_stock_shadow_80644b30`] shows the stock-item layout loader. For wave 14,
+//! [`register_title_states_80614f40`] is the smallest new table (five `dEventOpeningTitle_c`
+//! states) and [`register_point_result_date_states_806393f0`] the largest (sixteen `dPointResultDateFile_c`
 //! states); [`point_result_date_file_construct`] shows the constructor that also builds a
-//! four-element helper array. For wave 17, [`fn_8064a6d0`] is the clearest
+//! four-element helper array. For wave 17, [`load_block_arrow_model_8064a6d0`] is the clearest
 //! model loader (BRRES, pane, animation), [`da_floor_jr_c_mgr_da_floor_jr_c_mgr_c`] the largest new
-//! in-place constructor, and [`fn_80764270`] the smallest class registration.
-//! For wave 20, [`fn_80680610`] shows the model-pair loop, [`fn_80690850`] the
+//! in-place constructor, and [`register_class_object_80764270`] the smallest class registration.
+//! For wave 20, [`load_floor_dokan_panes_80680610`] shows the model-pair loop, [`load_light_search_model_80690850`] the
 //! model/clip/animation sequence, and [`da_intermittent_c_class_init`] the largest constructor
 //! (ten-entry callback table and three clip blocks). For wave 21, start with
-//! [`class_init_806969b0`] (`I_ship_key` constructor), then [`fn_8069dce0`] (the
+//! [`class_init_806969b0`] (`I_ship_key` constructor), then [`load_koopa_clown_model_8069dce0`] (the
 //! `koopa_clown` loader with three clip blocks) and [`da_kameck_for_castle_demo_da_kameck_for_castle_demo_c`] (the
-//! largest new in-place constructor); [`fn_806a6230`] is the matching
+//! largest new in-place constructor); [`destroy_fire_object_806a6230`] is the matching
 //! destructor. For wave 23, start with [`da_kokoopa_ring_c_class_init`] (the `wendy` actor
 //! constructor with six inline arrays) and [`da_kokoopa_search_fire_c_class_init`] (the `0x6D8`-byte
-//! Ludwig effect actor), then read [`fn_806b9040`] for the model binding. For
-//! wave 24, start with [`fn_806babc0`] (the `boss_ef_attack`/`koopa_attack`
+//! Ludwig effect actor), then read [`load_ef_attack_ludwig_806b9040`] for the model binding. For
+//! wave 24, start with [`load_attack_model_806babc0`] (the `boss_ef_attack`/`koopa_attack`
 //! model loader), then [`da_koopa_jr_for_castle_demo_execute_state_jump_on_ship`] (the largest jump-state machine) and
 //! [`da_koopa_ship_for_castle_demo_da_koopa_ship_for_castle_demo_c`] (the `KoopaShip` constructor with six callback tables).
-//! For wave 25, start with [`fn_806c0010`] (the four `KoopaShip` callback
-//! arrays), then [`fn_806c5ee0`] (the `boss_lemmy_ashiba` loader) and
-//! [`fn_806c85d0`] (the two-part `lift_dokan` loader); [`fn_806c1820`] is the
-//! Larry actor's start-up body. For wave 26, start with [`fn_806c9100`] (the
-//! `lift_zen_yogan_down` loader), then [`fn_806cae40`] (the `lift_huriko`
-//! loader) and [`fn_806cc480`] (the rider count that both lift families use);
+//! For wave 25, start with [`init_ship_callback_tables_806c0010`] (the four `KoopaShip` callback
+//! arrays), then [`load_main_model_806c5ee0`] (the `boss_lemmy_ashiba` loader) and
+//! [`load_lift_dokan_models_806c85d0`] (the two-part `lift_dokan` loader); [`start_boss_actor_806c1820`] is the
+//! Larry actor's start-up body. For wave 26, start with [`load_lift_down_on_model_806c9100`] (the
+//! `lift_zen_yogan_down` loader), then [`load_lift_huriko_resources_806cae40`] (the `lift_huriko`
+//! loader) and [`count_lift_line_riders_806cc480`] (the rider count that both lift families use);
 //! [`class_init_806cd050`] is the unnamed `0x9B38`-byte manager constructor. For wave
 //! 27, start with [`class_init_806cde60`] (the `0x9B18`-byte `remo_lift_up`
 //! constructor), then [`load_model_parts`] (its BRRES loader) and
 //! [`init_actor`] (the state initialiser that binds the three parts); the twin
 //! manager constructor is [`class_init_806cd210`]. For wave 28, start with
 //! [`da_lift_remocon_seesaw_c`] (the `0x560`-byte `remo_lift` constructor) and
-//! [`fn_806d1b10`] (its BRRES loader), then [`da_lift_remocon_xline_c`] for the
-//! `0x650`-byte `remo_lift_line` actor and [`fn_806d31b0`] for its loader;
-//! [`fn_806e2320`] shows the four-block `lift_suisha` hand-off. Wave 30 adds
+//! [`load_remo_lift_resources_806d1b10`] (its BRRES loader), then [`da_lift_remocon_xline_c`] for the
+//! `0x650`-byte `remo_lift_line` actor and [`load_remo_xline_resources_806d31b0`] for its loader;
+//! [`load_lift_water_wheel_resources_806e2320`] shows the four-block `lift_suisha` hand-off. Wave 30 adds
 //! 30 functions from the address window above the wave-29 pass: nine
 //! constructors (starting with [`class_init_80723c30`], `block_pow`) and twenty-one
 //! `g3d/*.brres` loaders and helpers, from the `block_fly` loader
-//! [`fn_80726af0`] through the rotating-pedestal family ([`rot_cannon_load_model`],
+//! [`load_prop_model_80726af0`] through the rotating-pedestal family ([`rot_cannon_load_model`],
 //! [`ship_cannon_load_model`], [`load_rot_large`]) to the deep-sea light loader
 //! [`light_water_load_torch_model`] and the treasure-box loader [`strong_box_load_model`]. Wave 31 adds
 //! 30 functions from `0x8074E120..0x8074FF90`: the unnamed `0x3A0`-byte actor
@@ -800,10 +800,10 @@
 //! `box_iron_machine` constructor/loader/update/effect pair
 //! ([`fn_8074e7d0`], [`fn_8074e8d0`], [`fn_8074e980`], [`da_waki_wood_box_execute_state_move`]), and
 //! the `warp_cannon` constructor and loader ([`class_init_8074edb0`],
-//! [`fn_8074f1a0`]) with its capture checks, player masks and five effect
+//! [`load_warp_cannon_resources_8074f1a0`]) with its capture checks, player masks and five effect
 //! phases. For wave 31, start with [`da_waki_togetekkyu_c_class_init`] (the spawner), then read
-//! [`fn_8074e8d0`] (`box_iron_machine`) and [`fn_8074f1a0`]
-//! (`warp_cannon`); [`fn_8074f410`] and [`fn_8074f580`] are the capture
+//! [`fn_8074e8d0`] (`box_iron_machine`) and [`load_warp_cannon_resources_8074f1a0`]
+//! (`warp_cannon`); [`test_warp_cannon_capture_8074f410`] and [`count_warp_cannon_players_8074f580`] are the capture
 //! eligibility and player-count checks. Wave 32 adds 30 functions from the
 //! continuing `0x80750BF0..0x80757220` window: the `0x528`-byte cannon-like
 //! actor ([`da_water_bubble_cannon_c_class_init`], [`water_bubble_cannon_advance_and_release`], [`water_bubble_cannon_spawn_actor`],
@@ -813,54 +813,54 @@
 //! [`wire_remocon_init_actor`], [`wire_remocon_load_model`]). Start with [`da_water_bubble_cannon_c_class_init`] and
 //! [`wire_circle_load_model`] for the two actor shapes. Wave 33 adds 30 functions from
 //! the `0x806E9F40..0x806EC080` window: the `0x700`-byte `g3d/bolt.brres`
-//! actor - its player-mask queries ([`fn_806e9f40`], [`fn_806ea030`]),
-//! factory, start-up and transform ([`class_init_806eab20`], [`fn_806ea110`],
-//! [`fn_806ea330`]), attack and collision phases, draw, screen-range
-//! registration, the destructor [`fn_806ea9a0`] and the state-dispatch
-//! bodies - plus the `lift_torokko` constructor family ([`fn_806ebc40`]) with
-//! its loader [`fn_806ec080`]. Start with [`class_init_806eab20`] (the actor shape)
-//! and [`fn_806eb880`] (its teardown). Wave 38 adds 30 functions from the
+//! actor - its player-mask queries ([`collect_player_mask_806e9f40`], [`collect_collision_masks_806ea030`]),
+//! factory, start-up and transform ([`class_init_806eab20`], [`start_kinoko_bolt_806ea110`],
+//! [`rebuild_bolt_matrix_806ea330`]), attack and collision phases, draw, screen-range
+//! registration, the destructor [`delete_kinoko_helper_806ea9a0`] and the state-dispatch
+//! bodies - plus the `lift_torokko` constructor family ([`destroy_line_spin_helper_806ebc40`]) with
+//! its loader [`load_line_train_model_806ec080`]. Start with [`class_init_806eab20`] (the actor shape)
+//! and [`destroy_line_spin_bolt_806eb880`] (its teardown). Wave 38 adds 30 functions from the
 //! `0x80615800..0x80617700` `dFileSelect_c` block: the `fileSelectBase`
-//! layout loader ([`fn_80615800`]), the slot query ([`fn_80615b50`]) and
-//! pane writer ([`fn_80615bd0`]), the index-clamp helper ([`fn_80615e80`]),
+//! layout loader ([`load_file_select_layout_80615800`]), the slot query ([`find_free_file_slot_80615b50`]) and
+//! pane writer ([`write_file_select_text_80615bd0`]), the index-clamp helper ([`advance_file_select_slot_80615e80`]),
 //! the slot-state reset ([`file_select_initialize_state_start_wait`]), the three input handlers
 //! ([`file_select_execute_state_select_wait`], [`file_select_execute_state_from_copy_or_delete_file_select`], [`file_select_execute_state_to_copy_file_select`]) and the remaining
 //! pane/animation and state-transition handlers. Start with
-//! [`fn_80615800`] (the loader) and [`fn_80615e80`] (the shared index
+//! [`load_file_select_layout_80615800`] (the loader) and [`advance_file_select_slot_80615e80`] (the shared index
 //! walk), then read [`file_select_execute_state_select_wait`] for the full input flow. Wave 47 adds the
 //! Killer family: start with [`da_wm_killer_bullet_ctor`] (the launcher constructor), then
-//! [`da_wm_killer_bullet_create_model`] (its model loader) and [`fn_80769040`] (the fire/countdown
+//! [`da_wm_killer_bullet_create_model`] (its model loader) and [`wait_or_consume_projectile_80769040`] (the fire/countdown
 //! hand-off); [`da_wm_killer_create_model`] is the projectile's two-variant model loader.
 //! Wave 48 adds the `obj_chikuwa_block` rail actor: start with [`class_init_80744b10`]
-//! (the `0x18C`-byte constructor), then [`fn_80744dc0`] (the BRRES and
-//! animation binding) and [`fn_80745550`] (the `g3d/rail.brres` pass);
+//! (the `0x18C`-byte constructor), then [`load_chikuwa_block_80744dc0`] (the BRRES and
+//! animation binding) and [`load_rail_model_80745550`] (the `g3d/rail.brres` pass);
 //! [`fn_80746560`] is the span scan whose records [`fn_80746890`] fills.
 //! Wave 50 continues the same boat-light family: [`nice_boat_construct_light_element_e8`] and
 //! [`nice_boat_construct_light_element_90`] are the two inline-array constructors, [`nice_boat_init_palette`] and
 //! [`nice_boat_switch_palette_index`] the palette state, [`nice_boat_place_beam`] the beam transform, and
 //! [`nice_boat_debounce_switch_record`] the player-switch debounce. Wave 51 opens the number-panel
 //! lift actor with [`class_init_806d5290`] (the `0xF10`-byte constructor) and
-//! [`fn_806d6d50`] (the per-frame dispatcher); read [`fn_806d53f0`] and
-//! [`fn_806d5540`] for the two record formats, then [`fn_806d5c60`] for the
+//! [`step_ride_off_panel_806d6d50`] (the per-frame dispatcher); read [`fn_806d53f0`] and
+//! [`fn_806d5540`] for the two record formats, then [`arm_ride_off_digit_806d5c60`] for the
 //! digit roll that the dispatcher feeds. Wave 54 starts with [`da_peach_for_airship_demo_destruct`]
 //! (the `ship_kyoro` destructor) and [`da_peach_for_airship_demo_execute_state_demo_find`] (its per-frame update);
-//! [`fn_807219f0`] shows the `face_1` bone attach and [`fn_8072f9d0`] the
+//! [`copy_face_bone_transform_807219f0`] shows the `face_1` bone attach and [`advance_rot_dokan_actor_8072f9d0`] the
 //! lazy direction table of the watch/aim actor. Wave 71 starts with
 //! [`strong_box_build_item_actor`] (the seven-slot item model builder) and [`da_strong_box_execute_state_appear_wait`]
 //! (the coin-wait hand-off), then follows the two collectors
 //! [`da_strong_box_execute_state_item_appear`] (the rise counter) and [`da_strong_box_execute_state_item_up`] (the effect
-//! re-emitter); the rotating-cannon cluster opens at [`fn_80730440`].
+//! re-emitter); the rotating-cannon cluster opens at [`step_rot_dokan_hit_80730440`].
 //! Wave 72 starts with [`class_init_80728bf0`] (the `0x5F8` `remo_lift_soroban`
 //! constructor) and [`execute_state_move_80729820`] (its height-accumulator update), then reads
-//! [`initialize_state_change_player`] for the `change_mark_A` bind and [`fn_80728fe0`] for the
+//! [`initialize_state_change_player`] for the `change_mark_A` bind and [`collect_remo_line_lift_mask_80728fe0`] for the
 //! recursive player mask; the two neighbouring small-actor families open at
-//! [`fn_80729e30`] and [`remo_slide_door_release_actor`]. Wave 76 starts with [`sc_crsin_is_done_loading`]
+//! [`destroy_obj_door_80729e30`] and [`remo_slide_door_release_actor`]. Wave 76 starts with [`sc_crsin_is_done_loading`]
 //! (the layout-presence query) and [`sc_crsin_initialize_state_effect_res_wait_proc`] (the object-kind effect
-//! map); [`fn_807b1c20`] shows the archive mount and [`sc_movie_construct`] the
-//! movie-scene constructor whose teardown is [`fn_807b4ee0`]. Wave 81 starts
-//! with [`fn_8063b680`] (the results-screen layout) and [`fn_8063bc90`] (the
+//! map); [`mount_stage_archives_807b1c20`] shows the archive mount and [`sc_movie_construct`] the
+//! movie-scene constructor whose teardown is [`destroy_sc_movie_screen_807b4ee0`]. Wave 81 starts
+//! with [`load_point_result_multi_layout_8063b680`] (the results-screen layout) and [`lookup_point_result_rank_bucket_8063bc90`] (the
 //! profile rank lookup), then reads [`point_result_multi_initialize_state_sub_title_on_stage_anime_end_check`] for the reveal grouping and
-//! [`point_result_multi_execute_state_ranking_window_on_stage_end_wait`] for the rise step. Wave 82 starts with [`fn_80670bb0`]
+//! [`point_result_multi_execute_state_ranking_window_on_stage_end_wait`] for the rise step. Wave 82 starts with [`write_colour_index_80670bb0`]
 //! (the Lemmy-ball colour slot) and [`da_chukan_point_execute_state_sea_swing`] (the flag-pole exit gate),
 //! then reads [`fn_8067a1e0`] for the `boss_ef_attack` loader and
 //! [`fn_8067a750`] for the magic-attack dispatch.
@@ -880,7 +880,7 @@
 //! `+0x278..+0x28C` arrays of four slot pointers/state words, `+0x2D8`
 //! selected slot index (-1 = none), `+0x2E0` preview id, `+0x2EC` timer.
 //!
-//! `daBigShell` actor (the model loader [`fn_80650e60`] reaches fields through
+//! `daBigShell` actor (the model loader [`load_big_shell_model_parts_80650e60`] reaches fields through
 //! `+0x4F4`, so the object is larger than `0x3E0` bytes): `+0x60` vtable,
 //! `+0x3D4` resource accessor, `+0x3F0` model holder, `+0x3F4..+0x4F4` five
 //! 0x40-byte model-part objects, `+0x5DC` flag.
@@ -926,7 +926,7 @@
 //! phase countdown.
 //!
 //! Wave-71 objects (inferred layouts): the rotating-cannon tail uses the state
-//! object at `+0x394` and the shared descriptor table of [`fn_807306f0`]. The
+//! object at `+0x394` and the shared descriptor table of [`register_rot_dokan_states_807306f0`]. The
 //! unnamed actor behind `0x80732B90..0x80733240` (a neighbouring constructor,
 //! `0x807327D0`, allocates `0x460` bytes) uses `+0x394` state object, `+0x3D0`
 //! child-slot array, `+0x38F` spawn-type byte, `+0x430` direction flag, `+0x434`
@@ -956,12 +956,12 @@
 //!
 //! Wave-74 pass (`0x8061` bucket, `0x80610FF0..0x80614D40`): the member tail of
 //! two course screens plus the opening-title animation tail. The first screen
-//! is the one constructed by [`demo_message_construct`]; its loader [`fn_80611270`] takes
+//! is the one constructed by [`demo_message_construct`]; its loader [`load_demo_message_layout_80611270`] takes
 //! `demoMessage/demoMessage.arc` and `demoMessage_01.brlyt`, keeps the layout at
 //! `+0xB0`, the interface at `+0x74`, the pane/textbox handles at
 //! `+0x244..+0x25C` and the page state word at `+0x260`, so the class is
 //! `// inferred:` to be the demo-message screen whose state table is
-//! [`fn_80611960`]. The second is the `draw/draw.arc` screen constructed by
+//! [`register_demo_message_states_80611960`]. The second is the `draw/draw.arc` screen constructed by
 //! [`d_draw_game_d_draw_game_c`] (layout `+0x70`, interface `+0x208`, art pane `+0x244`,
 //! flags `+0x24D..+0x250`). The last cluster holds `dEventOpeningTitle_c`
 //! handlers (`openingTitle/openingTitle.arc`, layout `+0x70`, interface
@@ -969,50 +969,50 @@
 //! Wave 75 adds 26 functions from the `0x8077` bucket. Two clusters: the tail of
 //! the ship actor whose panes are `propellerFront` and `cobKoopaShip` and whose
 //! model is `g3d/togezo.brres` (`0x807700F0..0x807713B0`) - the position step
-//! [`fn_807700f0`], the pane rebuild [`fn_807701c0`], the two state machines
-//! [`fn_807702a0`] (`+0x478`) and [`fn_807706b0`] (`+0x4A0`), the frame-count
-//! helper [`fn_80770620`], the arrival/warp machine [`fn_80770840`] with its
-//! side test [`fn_80770970`], the `cobKoopaShip` effect [`fn_807709f0`] and its
-//! broadcast [`fn_80770aa0`], the re-activation [`da_wm_koopa_ship_setup`], the published
-//! position/flag refresh [`fn_80770c50`] and range test [`fn_80770d90`], the
+//! [`advance_reposition_step_807700f0`], the pane rebuild [`rebuild_ship_panes_807701c0`], the two state machines
+//! [`run_approach_state_machine_807702a0`] (`+0x478`) and [`run_second_state_machine_807706b0`] (`+0x4A0`), the frame-count
+//! helper [`convert_frames_to_rise_distance_80770620`], the arrival/warp machine [`run_arrival_warp_machine_80770840`] with its
+//! side test [`check_reached_stage_side_80770970`], the `cobKoopaShip` effect [`start_handover_effect_807709f0`] and its
+//! broadcast [`broadcast_to_ship_actors_80770aa0`], the re-activation [`da_wm_koopa_ship_setup`], the published
+//! position/flag refresh [`refresh_ship_published_state_80770c50`] and range test [`test_actor_near_carrier_80770d90`], the
 //! constructor [`da_wm_manta_ctor`], the model loader [`da_wm_manta_create_model`], the matrix
-//! writer [`da_wm_manta_calc_model`] and the scale reset [`fn_807713b0`]; and eight members
+//! writer [`da_wm_manta_calc_model`] and the scale reset [`reset_scale_and_clear_flag_807713b0`]; and eight members
 //! of the `0x5C7F4`-byte manager built by [`da_wm_map_ctor`]
-//! (`0x80772AD0..0x807731E0`) - the dial-entry wrap [`fn_80772ad0`], the list
-//! reset [`fn_80772d90`], append [`fn_80772e60`] and rebuild
-//! [`fn_80772eb0`], the empty test [`fn_807730e0`], the clip bind
-//! [`fn_80773120`], the model-table probe [`fn_807731a0`] and the pending-count
+//! (`0x80772AD0..0x807731E0`) - the dial-entry wrap [`pick_other_slot_node_index_80772ad0`], the list
+//! reset [`clear_route_name_list_80772d90`], append [`append_route_name_80772e60`] and rebuild
+//! [`rebuild_route_name_lists_80772eb0`], the empty test [`check_route_lists_nonempty_807730e0`], the clip bind
+//! [`zero_list_c_anim_rates_80773120`], the model-table probe [`fn_807731a0`] and the pending-count
 //! publish [`fn_807731e0`]. The bad-instruction callee `0x80770BE0` is skipped.
 //! Wave 80 adds 28 functions from the `0x806E` bucket. Three clusters: the
 //! `lift_suisha` rider-lift tail at `0x806E20B0..0x806E2FD0` - the block
-//! reset/destructor pair [`fn_806e20b0`]/[`fn_806e2100`], the stage start
-//! [`fn_806e2180`], the four `0xE0`-byte planks at `+0x430` with their
+//! reset/destructor pair [`clear_lift_water_wheel_plank_806e20b0`]/[`destroy_lift_water_wheel_plank_806e2100`], the stage start
+//! [`start_lift_water_wheel_806e2180`], the four `0xE0`-byte planks at `+0x430` with their
 //! offset/reset helpers, the tilt quantiser and driver
-//! [`fn_806e27d0`]/[`fn_806e2e10`], the ground probes
-//! [`fn_806e2430`]/[`fn_806e2b10`], the transform writer [`fn_806e2d00`] and
+//! [`quantize_lift_water_wheel_angle_806e27d0`]/[`step_lift_water_wheel_tilt_806e2e10`], the ground probes
+//! [`fn_806e2430`]/[`test_lift_water_wheel_ground_806e2b10`], the transform writer [`rebind_lift_water_wheel_model_806e2d00`] and
 //! the stored-position reset [`initialize_state_move_806e2fd0`]; the `lift_zen_hammer`
 //! constructor [`class_init_806e44b0`] and its release helper [`s_f_state_virtual_id_da_en_lw_destruct`]; and the
 //! `lift_zen_kaihei` member tail `0x806E4E90..0x806E5680` plus the
-//! `lift_zen_shiro` kind search [`fn_806e5d60`] and descriptor copy
-//! [`fn_806e5dc0`]. The paired-single dispatchers
+//! `lift_zen_shiro` kind search [`find_lift_zen_shiro_partner_806e5d60`] and descriptor copy
+//! [`copy_lift_zen_shiro_spawn_806e5dc0`]. The paired-single dispatchers
 //! `0x806E26B0`/`0x806E3090` and the unrecoverable jump-table switch
 //! `0x806E4F10` stay as address-only calls.
 //! Wave 81 adds 30 functions from the `0x8063` bucket, the member tail of the
 //! `dPointResultMulti_c` results screen at `0x8063B680..0x8063D3F0`: the
-//! `pointResultMulti_18.brlyt` loader [`fn_8063b680`], the score-table helpers
-//! (row index [`fn_8063b8d0`], frame counter [`fn_8063bba0`], style writer
-//! [`fn_8063bbd0`], rank lookup [`fn_8063bc90`], best-score scan
-//! [`fn_8063bd90`], row/column probe [`fn_8063bec0`], discount pass
-//! [`fn_8063bf30`]), the save-data import [`fn_8063c160`] and profile probe
-//! [`fn_8063c360`], the pane/animation gate [`point_result_multi_initialize_state_on_satge_setup`], and the state
+//! `pointResultMulti_18.brlyt` loader [`load_point_result_multi_layout_8063b680`], the score-table helpers
+//! (row index [`read_point_result_multi_pane_8063b8d0`], frame counter [`advance_point_result_frame_counter_8063bba0`], style writer
+//! [`write_point_result_label_style_8063bbd0`], rank lookup [`lookup_point_result_rank_bucket_8063bc90`], best-score scan
+//! [`raise_point_result_best_score_8063bd90`], row/column probe [`find_point_result_score_entry_8063bec0`], discount pass
+//! [`discount_point_result_scores_8063bf30`]), the save-data import [`import_point_result_score_table_8063c160`] and profile probe
+//! [`check_point_result_profile_present_8063c360`], the pane/animation gate [`point_result_multi_initialize_state_on_satge_setup`], and the state
 //! handlers `0x8063C520..0x8063D3F0` that raise the descriptors registered by
-//! [`fn_8063d7a0`]. The two per-player placement writers
+//! [`register_point_result_multi_states_8063d7a0`]. The two per-player placement writers
 //! `0x8063B900`/`0x8063BA50` stay as address-only calls because their
 //! paired-single register state is not recoverable.
 //! Wave 82 adds 27 functions from the `0x8067` bucket, the three runs wave 57
 //! left untranslated. Two `daCastleLemmyBall_c` member bodies open the pass: the
-//! `+0x544` colour-slot writer [`fn_80670bb0`] and the ball-size multiplier
-//! [`fn_80670f10`]. The flag-pole actor built by [`da_chukan_point_c_class_init`] then gains its
+//! `+0x544` colour-slot writer [`write_colour_index_80670bb0`] and the ball-size multiplier
+//! [`get_ball_size_multiplier_80670f10`]. The flag-pole actor built by [`da_chukan_point_c_class_init`] then gains its
 //! animation-state tail at `0x80675620..0x806762a0`: the capture hand-off
 //! [`chukan_point_switch_player_pose`], the two clip binders [`chukan_point_bind_clip`]/[`chukan_point_bind_pane`], the
 //! `swing`/`swing_sea`/`wait_sea` states
@@ -1020,9 +1020,9 @@
 //! frame steppers [`da_chukan_point_execute_state_wait`]/[`da_chukan_point_execute_state_sea_wait`], the collision-gated exit
 //! [`da_chukan_point_execute_state_sea_swing`], and the neighbouring `0x420`-byte actor's release
 //! [`chukan_point_release_actor`], constructor [`class_init_80676220`] and position publisher
-//! [`fn_806762a0`]. The last run is the Larry magic-attack effect actor at
+//! [`publish_position_record_806762a0`]. The last run is the Larry magic-attack effect actor at
 //! `0x80679c60..0x8067a8b0`: its two release wrappers
-//! [`fn_80679c60`]/[`fn_80679e80`], the `0x5A8`-byte constructor
+//! [`delete_kinoko_effect_80679c60`]/[`delete_kinoko_effect_80679e80`], the `0x5A8`-byte constructor
 //! [`da_fall_fire_c_class_init`], the `boss_ef_attack` + `larry_attack` loader
 //! [`fn_8067a1e0`], the transform pair
 //! [`fn_8067a3e0`]/[`fn_8067a4d0`], the ice-hit burst [`fn_8067a6b0`], the
@@ -1036,43 +1036,43 @@
 //! the `0x802DC9A0` array builder installs in five different actors, the
 //! `stockItem/stockItem.arc` loader [`create_layout`], the one-shot
 //! initialiser [`open_item_window`] with its `0x807C8264` item-id table, the
-//! ownership probe helper [`fn_80642340`], the per-frame driver
+//! ownership probe helper [`check_stock_window_open_80642340`], the per-frame driver
 //! [`run_item_window_frame`] and the pane-alpha reset [`reset_icon_scale_when_anim_done`]. The second run,
 //! `0x80642CC0..0x806437B0`, covers the slot writer [`set_window_slot_value`], the
 //! reopen [`initialize_state_window_open_init`], the four-player seeding [`execute_state_window_open_init`], the
 //! first-owned-slot scan [`execute_state_window_open_anime_end_wait`], the highlight mover
 //! [`initialize_state_button_change_anime_end_wait`] and the commit [`execute_state_button_change_anime_end_wait`]. The third run,
 //! `0x80645200..0x806455E0`, is the `dTheEnd_c` body: the
-//! `TheEnd/TheEnd.arc` loader [`fn_80645200`], the out-animation reset
+//! `TheEnd/TheEnd.arc` loader [`load_the_end_layout_80645200`], the out-animation reset
 //! [`the_end_initialize_state_on_stage_wait`], the two draw starts
 //! [`the_end_initialize_state_on_stage_anime_end_wait`]/[`the_end_initialize_state_exit_anime_end_wait`] and the two finished gates
 //! [`the_end_execute_state_on_stage_anime_end_wait`]/[`the_end_execute_state_exit_anime_end_wait`]. The last run,
 //! `0x80645F90..0x806463B0`, is the `dTimeUp_c` body: the
-//! `timeUp/timeUp.arc` loader [`fn_80645f90`], the free-slot probe
-//! [`fn_80646050`], the four player labels [`time_up_execute_state_disp_wait`], the open restart
+//! `timeUp/timeUp.arc` loader [`load_time_up_layout_80645f90`], the free-slot probe
+//! [`check_time_up_free_slot_80646050`], the four player labels [`time_up_execute_state_disp_wait`], the open restart
 //! [`time_up_initialize_state_open_anime_end_wait`], the two transition gates
 //! [`time_up_execute_state_open_anime_end_wait`]/[`time_up_execute_state_exit_anime_end_wait`] and the `0x364` sound cue
 //! [`time_up_initialize_state_disp_end_wait`], plus the array-owning destructor [`b_gpolygon_destroy_screen_object`].
 //! Wave 84 adds 29 functions from the `0x806F` bucket, all in the mini-game
 //! object family. The behavioural core is the nine-body state machine at
 //! `0x806F8EE0..0x806F9410` that drives the `0x398`-byte manager built by
-//! [`class_init_806f8a70`]/[`fn_806f8ad0`]: the four per-player count credits
+//! [`class_init_806f8a70`]/[`construct_gun_battery_mgr_806f8ad0`]: the four per-player count credits
 //! [`add_result_rest`], the shared timeout gate [`check_message_close`] and its setter
 //! [`set_message_close_wait`], the reset [`initialize_state_show_rule`], the five-state driver
 //! [`execute_state_show_rule_806f9060`], the terminal setup [`initialize_state_play_806f9250`] with its `0x8015F140`
 //! tween [`execute_state_play_806f92f0`], the restart [`initialize_state_show_result_806f93b0`] and the four-state driver
 //! [`execute_state_show_result_806f9410`]. Around it the pass takes six identical
-//! `0x8015F800`+`0x802B9280` state destructors ([`fn_806f2cd0`],
+//! `0x8015F800`+`0x802B9280` state destructors ([`da_manta_mgr2_create_806f2cd0`],
 //! [`fn_806f50a0`], [`fn_806f5f00`], [`fn_806f7280`], [`fn_806f8d50`],
 //! [`fn_806f8d90`]), two heap-allocating wrappers
 //! ([`class_init_806f7400`]/[`class_init_806fc9c0`]), six `0x802DCBFC` in-place forwarders
 //! ([`fn_806f51c0`]/[`fn_806f51f0`], [`fn_806f8a10`]/[`fn_806f8a40`],
 //! [`fn_806f9860`]/[`fn_806f9890`]) and five balloon/vehicle members: the two
 //! mirror toggles [`execute_state_show_rule_wait_806f68f0`]/[`execute_state_move_806f6990`], the frame-change gate
-//! [`fn_806f7940`], the position-to-mover writer [`fn_806f7a40`], the
-//! mover-to-position reader [`fn_806f7ab0`] and the handle-gated release
+//! [`rearm_movers_806f7940`], the position-to-mover writer [`sync_mover_position_806f7a40`], the
+//! mover-to-position reader [`read_mover_position_806f7ab0`] and the handle-gated release
 //! [`da_mega_hammer_execute_state_wait`]. The class layout this pass relies on is documented in the
-//! section comment above [`fn_806f2cd0`].
+//! section comment above [`da_manta_mgr2_create_806f2cd0`].
 //!
 //! Wave 85 adds 29 functions from the `0x8076` bucket, two neighbouring actor
 //! families. The `WS` class built by [`da_wm_island_ctor`] loads the `WS_W_X` /
@@ -1083,7 +1083,7 @@
 //! save/restore pair [`da_wm_island_stop_anims`]/[`da_wm_island_resume_anims`], the paused-frame driver
 //! [`da_wm_island_update_motion`] and the ladder transform [`da_wm_island_calc_model`] with its two
 //! trigonometric offsets [`da_wm_island_calc_sway_offset`]/[`da_wm_island_calc_bob_offset`] and the blend helpers
-//! [`da_wm_island_calc_depth_scale`]/[`da_wm_island_calc_x_ratio`]; the five-pane release is [`fn_80765ba0`].
+//! [`da_wm_island_calc_depth_scale`]/[`da_wm_island_calc_x_ratio`]; the five-pane release is [`release_five_panes_80765ba0`].
 //! The item class is the `0x210`-byte `I_kinoko` actor: allocator
 //! [`da_wm_item_class_init`], constructor [`da_wm_item_ctor`], destructor [`da_wm_item_dtor`],
 //! start [`da_wm_item_create`], the nine-variant model loader [`da_wm_item_create_model`], the
@@ -1097,12 +1097,12 @@
 //!
 //! Wave 86 adds 30 functions from the `0x8060` bucket, two screen families.
 //! The world-collection-coin screen (`0x80606EC0..0x80607680`, 12 bodies) loads
-//! `worldCollectionCoin_21.brlyt` in [`fn_80606ec0`], then places its three pane
-//! records ([`fn_80607120`]), marks the nine unlocked coin columns
-//! ([`fn_806072e0`]) and drives the column cursor ([`fn_80607380`] previous,
-//! [`fn_80607430`] next) and the open animations ([`fn_806074e0`],
-//! [`fn_80607590`]); [`initialize_state_initial`] rebuilds all 24 column records through
-//! [`fn_80607620`], and [`fn_80606fb0`]/[`fn_80606ff0`]/[`fn_806070c0`] are its
+//! `worldCollectionCoin_21.brlyt` in [`load_collection_layout_80606ec0`], then places its three pane
+//! records ([`copy_coin_bar_panes_80607120`]), marks the nine unlocked coin columns
+//! ([`mark_unlocked_coin_columns_806072e0`]) and drives the column cursor ([`select_prev_coin_column_80607380`] previous,
+//! [`select_next_coin_column_80607430`] next) and the open animations ([`start_coin_bar_open_806074e0`],
+//! [`start_world_pane_open_80607590`]); [`initialize_state_initial`] rebuilds all 24 column records through
+//! [`position_coin_column_80607620`], and [`check_collection_empty_80606fb0`]/[`rebuild_collection_panes_80606ff0`]/[`check_collection_ready_806070c0`] are its
 //! query, teardown and readiness gates. The `dContinue_c` member bodies
 //! (`0x8060A350..0x8060B440`, 18 bodies) load `continue.arc` in
 //! [`continue_create_layout`], recompute the four per-player availability records
@@ -1121,14 +1121,14 @@
 //! five-entry slot history ([`fn_807496b0`]) with its nibble-derived timers
 //! ([`fn_807496e0`], [`fn_80749710`]), de-duplicates the five slot indices
 //! ([`fn_807498c0`]), and copies a player's position by slot
-//! ([`fn_80749c00`]); [`fn_8074e380`] counts a child chain, [`fn_8074a380`]/
-//! [`fn_8074a390`] return the shared `0x80377A04` constant, and
+//! ([`fn_80749c00`]); [`fn_8074e380`] counts a child chain, [`return_data_80377a04_8074a380`]/
+//! [`return_data_80377a04_8074a390`] return the shared `0x80377A04` constant, and
 //! [`s_f_state_virtual_id_da_waki_kokoopa_fire_destruct`] is the family's release helper. The second family
 //! (`0x8074B1F0..0x8074D940`) repeats that shape with the rectangle at
 //! `+0x408`/`+0x433`: [`fn_8074b770`] and [`fn_8074c280`] are the overlap
 //! queries, [`fn_8074ba10`] the slot-distance test, [`fn_8074c350`] the slot
 //! compaction, and [`fn_8074c1f0`]/[`fn_8074d940`] the duplicate-character
-//! gates. [`fn_8074b390`] walks a five-link child chain, [`s_f_state_id_da_waki_koopa_fire_is_same_name`]
+//! gates. [`s_f_state_virtual_id_da_waki_koopa_fire_super_id`] walks a five-link child chain, [`s_f_state_id_da_waki_koopa_fire_is_same_name`]
 //! compares a class name after its last colon, and
 //! [`da_waki_parabom_c_class_init`]/[`da_waki_puku_puku_c_class_init`]/[`da_waki_search_mag_killer_c_class_init`]/[`da_waki_slip_penguin2_c_class_init`] are the
 //! four small allocators of the family. [`fn_8074d9d0`] returns the camera-
@@ -1149,10 +1149,10 @@
 //! climb and the two `Wm_ob_sandpillar` bursts, while
 //! [`sand_pillar_retire_target`]/[`da_intermittent_finalize_state_wait`] retire the target and the effect holder.
 //! Seven identical two-argument release wrappers
-//! ([`ice_cube_release_stage_object`], [`sand_pillar_release_object`], [`fn_80697550`], [`fn_80698ee0`],
-//! [`fn_80698f40`], [`fn_8069d7b0`], [`fn_8069d810`]) and seven twelve-byte
-//! name/type getters ([`fn_80698fa0`], [`fn_80698fb0`], [`fn_80698fc0`],
-//! [`fn_8069d870`], [`fn_8069d880`], [`fn_8069d890`], [`fn_8069d8a0`]) close
+//! ([`ice_cube_release_stage_object`], [`sand_pillar_release_object`], [`delete_key_object_80697550`], [`release_destroyed_object_80698ee0`],
+//! [`release_destroyed_object_80698f40`], [`release_destroyed_object_8069d7b0`], [`release_destroyed_object_8069d810`]) and seven twelve-byte
+//! name/type getters ([`return_data_80357e5c_80698fa0`], [`return_data_80357e1c_80698fb0`], [`return_data_80357ddc_80698fc0`],
+//! [`return_data_80357e9c_8069d870`], [`return_data_80357e5c_8069d880`], [`return_data_80357e1c_8069d890`], [`return_data_80357ddc_8069d8a0`]) close
 //! the pass. The paired-single neighbours of the ring updater are deferred;
 //! see `docs/COVERAGE_WAVE88_BASES.md`.
 //!
@@ -1161,9 +1161,9 @@
 //! release wrappers ([`da_wm_boss_larry_dtor`], [`da_wm_boss_lemmy_dtor`], [`da_wm_boss_ludwig_dtor`],
 //! [`da_wm_boss_morton_dtor`], [`da_wm_boss_roy_dtor`], [`da_wm_boss_wendy_dtor`]); the `character_SV`
 //! object at `0x8078C260..0x8078C990` (the in-place constructor
-//! [`da_wm_bros_ctor`], the animation binder [`fn_8078c6d0`], the attach helper
-//! [`d_mini_game_cannon_do_walk`], the class-name table search [`fn_8078c840`] and the
-//! offset effect spawn [`fn_8078c990`]); and the player-notice state family at
+//! [`da_wm_bros_ctor`], the animation binder [`start_animation_if_low_class_8078c6d0`], the attach helper
+//! [`d_mini_game_cannon_do_walk`], the class-name table search [`find_animation_entry_for_class_8078c840`] and the
+//! offset effect spawn [`replay_offset_effect_8078c990`]); and the player-notice state family at
 //! `0x8078E680..0x8078F1F0`, whose members share the `+0x1A8`/`+0x1AC`
 //! latch, the `+0x1B0` phase byte, the `+0x1B4` countdown, the `+0x1C8`/`+0x1CC`
 //! mode pair and the `+0x1D0` test latch, with the four sub-state setters at
@@ -1174,35 +1174,35 @@
 //! Wave 90 adds 30 functions from the `0x8079` bucket, the opening five
 //! `character_SV`-derived actor families of that bucket: the cloud platform
 //! (`g3d/jugem.brres`; constructor [`da_wm_jugem_ctor`], loader [`da_wm_jugem_create_model`],
-//! release [`fn_807907b0`]); the Koopa-castle door (`g3d/model.brres` with the
+//! release [`release_animation_holders_on_owner_change_807907b0`]); the Koopa-castle door (`g3d/model.brres` with the
 //! `cobKoopaCastle`/`cobKoopaCastleOpen` names; constructor [`da_wm_koopa_castle_ctor`],
-//! loader [`da_wm_koopa_castle_create_model`], start-up [`fn_80791330`], transform writer
-//! [`da_wm_koopa_castle_calc_model`], state selector [`fn_807916c0`], state clear
-//! [`fn_807918b0`] and the `Koopa0` sound [`fn_80791c60`]); the Goomba
+//! loader [`da_wm_koopa_castle_create_model`], start-up [`start_door_actor_80791330`], transform writer
+//! [`da_wm_koopa_castle_calc_model`], state selector [`select_door_state_807916c0`], state clear
+//! [`set_unk_264_807918b0`] and the `Koopa0` sound [`play_attack_sound_spawn_sprite_80791c60`]); the Goomba
 //! (`g3d/kuribo.brres`; constructor [`da_wm_kuribo_ctor`], loader [`da_wm_kuribo_create_model`],
-//! pose update [`d_model_play_arrow_execute_state_title_open_anime_end_wait`], variant binding [`fn_80792320`] and animation
+//! pose update [`d_model_play_arrow_execute_state_title_open_anime_end_wait`], variant binding [`bind_model_by_variant_80792320`] and animation
 //! start [`d_model_play_arrow_initialize_state_exit_anime_end_wait`]); the walking piranha plant
 //! (`g3d/pakkun_walk.brres`; constructor [`da_wm_pakkun_ctor`], destructor
-//! [`da_wm_pakkun_dtor`], loader [`da_wm_pakkun_create_model`], model select [`fn_80793470`],
-//! animation attach [`d_model_play_base_do_walk`] and animation start [`fn_80793630`]); and
+//! [`da_wm_pakkun_dtor`], loader [`da_wm_pakkun_create_model`], model select [`bind_walk_model_table_80793470`],
+//! animation attach [`d_model_play_base_do_walk`] and animation start [`reset_walk_anim_counters_80793630`]); and
 //! the ivy/vine actor (`g3d/model.brres` with `cobTsuta`; constructor
 //! [`da_wm_pakkun_head_ctor`], destructor [`da_wm_pakkun_head_dtor`], loader [`da_wm_pakkun_head_create_model`], pose
-//! reset [`fn_80794400`], transform attach [`da_wm_pakkun_head_calc_model`], start-up
-//! [`fn_80794540`] and placement offset [`fn_80794630`]). The paired-single
+//! reset [`reset_vine_animations_80794400`], transform attach [`da_wm_pakkun_head_calc_model`], start-up
+//! [`init_vine_actor_80794540`] and placement offset [`apply_placement_offset_80794630`]). The paired-single
 //! bodies of the same window (`0x80790280`, `0x80792570`, `0x807946D0`) and the
 //! model descriptors that precede the loaders were not attempted; see
 //! `docs/COVERAGE_WAVE90_BASES.md`.
 //!
 //! Wave 91 adds 30 functions continuing the `0x8079` bucket from `0x807948A0`:
-//! the placement-record start-up [`fn_807948a0`] that shares the
+//! the placement-record start-up [`arm_placement_timer_if_cleared_807948a0`] that shares the
 //! `0x8081B4F0` record table; the four-slot `character_SV` player panel at
 //! `0x80795140..0x80796180` (in-place constructor [`da_wm_player_ctor`], start-up
-//! [`fn_807954c0`], the `0x295` child chain [`da_wm_player_create_sub_players`] and its teardown
+//! [`start_panel_model_and_layout_807954c0`], the `0x295` child chain [`da_wm_player_create_sub_players`] and its teardown
 //! [`da_wm_player_player_entry_init`], the presence-mask refresh [`da_wm_player_player_entry_update`], the per-slot
 //! arm/disable pair [`da_wm_player_set_player_entry`]/[`da_wm_player_update_sub_player_model`], the character refresh
-//! [`da_wm_player_update_player_mode`], the state guard [`fn_80795a20`], the model writer
-//! [`fn_80795c40`], the layout dispatcher [`da_wm_player_init_camera`], the two label
-//! builders [`fn_80795fe0`]/[`fn_80796180`]); the course-record enemy tail
+//! [`da_wm_player_update_player_mode`], the state guard [`scale_actor_when_panel_closed_80795a20`], the model writer
+//! [`write_actor_transform_80795c40`], the layout dispatcher [`da_wm_player_init_camera`], the two label
+//! builders [`draw_player_label_text_80795fe0`]/[`fill_text_block_with_name_ids_80796180`]); the course-record enemy tail
 //! `0x80798510..0x80798D40` (spawn and glow writers, the six-query target scan,
 //! wall-name gate, course-tree lookup and the two name accessors); three
 //! siblings at `0x8079E4E0..0x8079EDD0`; the three small layout/state bodies
@@ -1223,98 +1223,98 @@
 //! [`finalize_state_carry_80655300`], the direction/velocity probe [`execute_state_carry_80655360`], the
 //! per-player restore [`initialize_state_throw_806555a0`] and the registered callback
 //! [`execute_state_throw_806556b0`]. The `0x806590B0..0x8065A0E0` group is an unrelated actor:
-//! two release instantiations [`fn_806590b0`]/[`fn_80659110`], the constant
-//! getter [`fn_80659170`], the `+0x30` chain walk [`fn_80659260`], the
-//! `:`-suffix name compare [`fn_80659340`], the `0x478`-byte constructor
+//! two release instantiations [`release_object_806590b0`]/[`release_object_80659110`], the constant
+//! getter [`return_data_80357bf4_80659170`], the `+0x30` chain walk [`find_ancestor_with_child_80659260`], the
+//! `:`-suffix name compare [`compare_name_suffix_80659340`], the `0x478`-byte constructor
 //! [`da_boomerang_c_class_init`], the matrix rebuild [`fn_80659730`], the volume test
 //! [`fn_806598c0`] and the four motion handlers
 //! [`da_boomerang_execute_state_wait`]/[`da_boomerang_execute_state_go`]/[`da_boomerang_execute_state_vanish`]/[`da_boomerang_execute_state_return`] with the
 //! spin clamp [`da_boomerang_execute_state_fall`], plus the `0x408`-byte allocator
-//! [`da_block_wind_tag_c_class_init`] and the in-place header constructor [`fn_80657150`]. The
+//! [`da_block_wind_tag_c_class_init`] and the in-place header constructor [`init_object_header_80657150`]. The
 //! `0x802DCBFC` stubs (`0x80655EC0`, `0x80655EF0`, `0x80656C90`, `0x80656CC0`,
 //! `0x80659400`, `0x8065A810`, `0x8065A840`) stay untranslated; see
 //! `docs/COVERAGE_WAVE92_BASES.md`.
 //! Wave 93 adds 30 functions from the `0x8070` bucket, two contiguous runs. The
 //! sled-brake actor at `0x8070A220..0x8070B3A0` contributes its per-frame driver
-//! [`fn_8070a220`], the transform writer [`fn_8070a3b0`] and the adjusted
-//! variant [`fn_8070bce0`], the travel-range reset [`fn_8070a4b0`], the
-//! `sled_to_L`/`sled_to_R` model bind [`fn_8070a570`] with the
-//! `Wm_ig_liftbrake` sound pair [`fn_8070a610`]/[`fn_8070a680`], the phase
-//! query [`fn_8070a6e0`], the anchor probe [`da_obj_iggy_sled_initialize_state_move`], the brake step
+//! [`advance_sled_frame_8070a220`], the transform writer [`rebuild_sled_transform_8070a3b0`] and the adjusted
+//! variant [`rebuild_adjusted_transform_8070bce0`], the travel-range reset [`reset_brake_bounds_8070a4b0`], the
+//! `sled_to_L`/`sled_to_R` model bind [`bind_sled_model_8070a570`] with the
+//! `Wm_ig_liftbrake` sound pair [`play_brake_sound_8070a610`]/[`stop_brake_sound_8070a680`], the phase
+//! query [`check_sled_phase_8070a6e0`], the anchor probe [`da_obj_iggy_sled_initialize_state_move`], the brake step
 //! [`da_obj_iggy_sled_execute_state_move`], the animation/state reset [`da_obj_iggy_sled_initialize_state_die_fall`], the full
 //! destructor [`da_obj_iggy_sled_destruct`] and the three registered releases
-//! [`fn_8070af20`]/[`fn_8070b300`]/[`fn_8070b340`]/[`fn_8070b3a0`]. The second
+//! [`destroy_sub_object_8070af20`]/[`fn_8070b300`]/[`destroy_member_object_8070b340`]/[`destroy_member_object_8070b3a0`]. The second
 //! actor at `0x8070BAD0..0x8070C7A0` contributes the rail-colour refresh
-//! [`fn_8070bad0`], the reference-point/axis rebuild [`fn_8070bde0`], the height
-//! limiter [`fn_8070beb0`] with its target drop [`fn_8070be60`], the
-//! `Wm_en_landsmoke` contact effect [`fn_8070c340`], the `Wm_ig_bite` frame tick
-//! [`fn_8070c410`], the `0x564`/`0x565` report pair
-//! [`fn_8070c4f0`]/[`fn_8070c590`], the `Wm_ob_witchcraft` spell
-//! [`fn_8070c600`], the blend stepper [`fn_8070c6d0`], the column offset
-//! [`fn_8070c720`] and the two model binds [`fn_8070c060`]/[`fn_8070c7a0`]. The
+//! [`refresh_rail_colours_8070bad0`], the reference-point/axis rebuild [`compute_reference_axis_8070bde0`], the height
+//! limiter [`raise_sled_to_limit_8070beb0`] with its target drop [`fn_8070be60`], the
+//! `Wm_en_landsmoke` contact effect [`emit_landing_effect_8070c340`], the `Wm_ig_bite` frame tick
+//! [`emit_bite_effect_8070c410`], the `0x564`/`0x565` report pair
+//! [`emit_impact_effect_8070c4f0`]/[`report_sled_event_8070c590`], the `Wm_ob_witchcraft` spell
+//! [`start_witchcraft_effect_8070c600`], the blend stepper [`step_blend_byte_8070c6d0`], the column offset
+//! [`derive_lateral_offset_8070c720`] and the two model binds [`bind_motion_model_8070c060`]/[`bind_secondary_model_8070c7a0`]. The
 //! `0x802DCBFC` stubs of this bucket and the paired-single body `0x8070B550`
 //! stay untranslated; see `docs/COVERAGE_WAVE93_BASES.md`.
 //! Wave 94 adds 29 functions from the `0x806d` bucket, three adjacent copies of
 //! the rideable-lift island. The first copy `0x806D9810..0x806DA9B0` contributes
-//! the ramp-length rebuild [`fn_806d9810`], the per-player model placement
-//! [`fn_806d9870`] with its two-slot wrapper [`fn_806d9990`], the two-pass part
-//! placement [`fn_806d99d0`], the three-rig rebuild [`fn_806d9bf0`], the
-//! contact-volume requests [`fn_806d9e80`], the rider drop-and-tick pair
-//! [`fn_806d9f70`]/[`fn_806da050`], the rider-load classifier
-//! [`fn_806da120`], the four state handlers
+//! the ramp-length rebuild [`rebuild_lift_scales_ramps_806d9810`], the per-player model placement
+//! [`place_lift_scales_player_806d9870`] with its two-slot wrapper [`fn_806d9990`], the two-pass part
+//! placement [`place_lift_scales_parts_806d99d0`], the three-rig rebuild [`rebuild_lift_scales_rig_806d9bf0`], the
+//! contact-volume requests [`request_lift_scales_contacts_806d9e80`], the rider drop-and-tick pair
+//! [`drop_lift_scales_riders_806d9f70`]/[`advance_lift_scales_players_806da050`], the rider-load classifier
+//! [`classify_lift_scales_load_806da120`], the four state handlers
 //! [`execute_state_no_disp_806da220`]/[`execute_state_hold_stop`]/[`execute_state_hold_stop_move`]/[`execute_state_still`] and the
-//! teardown [`fn_806da9b0`]. The second copy `0x806DB6E0..0x806DBBD0` adds the
-//! rider recount and board resize [`fn_806db6e0`], the four flag clears
-//! [`fn_806db9d0`], the player frame step [`fn_806db9f0`], the presence query
-//! [`fn_806dba30`], the detach body [`execute_state_release_806dbae0`], the motion stop/restart
+//! teardown [`destroy_lift_scales_806da9b0`]. The second copy `0x806DB6E0..0x806DBBD0` adds the
+//! rider recount and board resize [`recount_lift_scales_step_riders_806db6e0`], the four flag clears
+//! [`clear_lift_scales_step_presence_806db9d0`], the player frame step [`step_lift_scales_step_player_806db9f0`], the presence query
+//! [`check_lift_scales_step_presence_806dba30`], the detach body [`execute_state_release_806dbae0`], the motion stop/restart
 //! pair [`initialize_state_no_disp_806dbb20`]/[`initialize_state_disp`] and the heading copy [`execute_state_disp`].
 //! The third copy `0x806DC5B0..0x806DCE40` adds the `test_lift` loader
-//! [`fn_806dc5b0`], the contact-scan steering [`fn_806dc660`], the constant
+//! [`load_lift_seesaw_model_806dc5b0`], the contact-scan steering [`choose_lift_seesaw_steer_806dc660`], the constant
 //! restore [`initialize_state_move_806dc7e0`], the steering clamp [`execute_state_move_806dc850`], the model matrix
-//! rebuild [`fn_806dc9e0`], the release wrapper [`fn_806dccc0`] and the
+//! rebuild [`rebuild_lift_seesaw_matrix_806dc9e0`], the release wrapper [`destroy_lift_seesaw_copy_806dccc0`] and the
 //! `0x728`-byte constructor [`class_init_806dce40`]. The paired-single bodies
 //! `0x806D9FC0`/`0x806DA520`/`0x806DB340` and the `0x802DCBFC` stubs of this
 //! bucket stay untranslated; see `docs/COVERAGE_WAVE94_BASES.md`.
 //! Wave 95 adds 30 functions from the `0x806a` bucket. The first cluster is the
 //! mounted-rider actor built by [`da_jr_clown_for_player_construct`] (`0x806A2CA0..0x806A5810`): the
-//! step/damage dispatch [`fn_806a2ca0`], its destructor [`da_jr_clown_for_player_destruct`], the
-//! start-up [`fn_806a3100`], the hit reaction [`da_jr_clown_for_player_post_execute`], the per-character
-//! radius copy [`fn_806a3570`], the `getin` mount [`da_jr_clown_for_player_player_enter`] with its
-//! detach twin [`fn_806a3960`]/[`da_jr_clown_for_player_initialize_state_drone`], the orientation rebuild
-//! [`fn_806a3a50`], the 224-unit tether [`fn_806a3be0`], the two knock-off
-//! queries [`fn_806a3d60`]/[`fn_806a3dd0`], the `ply_change` animation
+//! step/damage dispatch [`handle_step_damage_event_806a2ca0`], its destructor [`da_jr_clown_for_player_destruct`], the
+//! start-up [`start_rider_actor_806a3100`], the hit reaction [`da_jr_clown_for_player_post_execute`], the per-character
+//! radius copy [`copy_rider_radius_heading_806a3570`], the `getin` mount [`da_jr_clown_for_player_player_enter`] with its
+//! detach twin [`dismount_rider_806a3960`]/[`da_jr_clown_for_player_initialize_state_drone`], the orientation rebuild
+//! [`rebuild_mounted_orientation_806a3a50`], the 224-unit tether [`clamp_rider_to_start_806a3be0`], the two knock-off
+//! queries [`check_rider_knockable_806a3d60`]/[`check_rider_mounted_count_806a3dd0`], the `ply_change` animation
 //! [`da_jr_clown_for_player_set_player_emblem`], the overlap scan and box test
-//! [`fn_806a4110`]/[`fn_806a42c0`], the two mounted-state steps
-//! [`fn_806a4410`]/[`fn_806a44a0`], the reset [`da_jr_clown_for_player_initialize_state_end_demo`] and the roar cue
-//! [`fn_806a5810`]. The second is the destructor [`da_kameck_for_airship_demo_destruct`] of the
+//! [`scan_overlap_actor_lists_806a4110`]/[`test_point_overlap_box_806a42c0`], the two mounted-state steps
+//! [`advance_mounted_state_806a4410`]/[`release_mounted_grip_806a44a0`], the reset [`da_jr_clown_for_player_initialize_state_end_demo`] and the roar cue
+//! [`play_rider_roar_806a5810`]. The second is the destructor [`da_kameck_for_airship_demo_destruct`] of the
 //! `0x860`-byte actor built by [`da_kameck_for_airship_demo_da_kameck_for_airship_demo_c`]. The third is the target seeker
 //! at `0x806AF9F0..0x806AFE38`: the two profile walks
-//! [`fn_806af9f0`]/[`fn_806afa50`], their combiner [`fn_806afab0`], the pointer
-//! and heading writers [`fn_806afaf0`]/[`fn_806afb00`], the re-read
-//! [`fn_806afb10`], the adoption [`fn_806afb70`], the follow-state step
-//! [`fn_806afd00`] and the helper release [`fn_806afe10`].
+//! [`find_tagged_actor_806af9f0`]/[`find_tagged_actor_806afa50`], their combiner [`find_tagged_actor_any_806afab0`], the pointer
+//! and heading writers [`call_at_806afaf0`]/[`call_at_806afb00`], the re-read
+//! [`fn_806afb10`], the adoption [`adopt_tagged_target_806afb70`], the follow-state step
+//! [`update_follow_state_806afd00`] and the helper release [`fn_806afe10`].
 //! Wave 96 adds 30 functions from the `0x8066` bucket. Six clusters: the
 //! `0x490`-byte four-player placement actor built by [`da_boss_koopa_jr_demo_c_class_init`] with its
 //! position sort [`da_boss_koopa_jr_demo_sort_players`], the slot/bit queries
-//! [`da_boss_koopa_jr_demo_is_player_entry`]/[`fn_80663210`]/[`da_boss_koopa_jr_demo_check_restart`], the reset
-//! [`fn_806632d0`]/[`da_boss_koopa_jr_demo_initialize_state_battle_in`] and the start-up [`da_boss_koopa_jr_demo_initialize_state_demo_after_jr_c_battle`]; the
+//! [`da_boss_koopa_jr_demo_is_player_entry`]/[`check_selection_allowed_80663210`]/[`da_boss_koopa_jr_demo_check_restart`], the reset
+//! [`start_placement_sequence_806632d0`]/[`da_boss_koopa_jr_demo_initialize_state_battle_in`] and the start-up [`da_boss_koopa_jr_demo_initialize_state_demo_after_jr_c_battle`]; the
 //! `0x530`-byte transform actor built by [`da_boss_koopa_rubble_c_class_init`] with its writer
-//! [`fn_80665750`]; the `0x528`-byte sibling built by [`da_boss_koopa_scaffold_c_class_init`] with its
-//! offset writer [`fn_80666d00`] and timer start [`fn_80666e40`]; the
+//! [`rebuild_rubble_transform_80665750`]; the `0x528`-byte sibling built by [`da_boss_koopa_scaffold_c_class_init`] with its
+//! offset writer [`rebuild_scaffold_transform_80666d00`] and timer start [`fn_80666e40`]; the
 //! ground-state actor's probe [`fn_80667d00`], emitter [`fn_80667de0`],
 //! material reset [`fn_80667e20`], frame driver [`da_bros_iceball_execute_state_move`] and destructor
 //! [`fn_80668300`]; the `lift_zen_kaiten` actor (`0x3D8` bytes) with its
-//! constructor [`class_init_80668480`], matrix writer [`fn_80668720`], variant
-//! initialiser [`fn_806687a0`] and destructor [`fn_80668840`]; and the
+//! constructor [`class_init_80668480`], matrix writer [`build_elevator_matrix_80668720`], variant
+//! initialiser [`bind_elevator_variant_806687a0`] and destructor [`destroy_elevator_80668840`]; and the
 //! contiguous `0x80669230..0x80669530` rider/board tail (player mask, contact
 //! gate, element activate/release/deactivate and its `0x60`-byte array).
 //! Wave 97 adds 29 functions from the `0x8068` bucket: the `lift_freehole`,
 //! `block_ice` and `gabon_rock` helper tails. The `lift_freehole` `0x470`-byte
 //! actor (`0x80689B60..0x80689F40`) contributes the variant lookup
-//! [`fn_80689b60`], the target snapshot [`fn_80689bc0`] with the `0x2F0` effect
-//! spawn [`fn_80689c10`], the resolve/claim pair
-//! [`fn_80689ce0`]/[`fn_80689d40`] and the model transform writer
-//! [`fn_80689f40`]. The `block_ice` `0xDA8`-byte actor
+//! [`find_freefall_target_80689b60`], the target snapshot [`snapshot_freefall_target_80689bc0`] with the `0x2F0` effect
+//! spawn [`place_on_freefall_target_80689c10`], the resolve/claim pair
+//! [`reattach_freefall_target_80689ce0`]/[`claim_freefall_target_80689d40`] and the model transform writer
+//! [`rebuild_freefall_matrix_80689f40`]. The `block_ice` `0xDA8`-byte actor
 //! (`0x8068A290..0x8068AB60`) contributes the release wrapper
 //! [`fn_8068a290`], the teardown/rebuild pair
 //! [`freezer_teardown_interface`]/[`freezer_rebuild_model_matrix`], the `0x69`-kind event gate
@@ -1336,7 +1336,7 @@
 //! Wave 98 adds 27 functions from the `0x8072` bucket. Two clusters: the
 //! carried `block_fly` prop-block state bodies at `0x807263D0..0x80727A30`
 //! (the state initialiser that loads `g3d/block_fly.brres` through
-//! [`fn_80726af0`], the throw-velocity selectors, the collision-record
+//! [`load_prop_model_80726af0`], the throw-velocity selectors, the collision-record
 //! refresh, the per-frame fall/land updates and the three state transitions),
 //! and the rotating-pedestal helper tail at `0x8072DD00..0x8072FE10` (the
 //! `0x438`-relative five-effect block, the five bone positions, the arm-tween
@@ -1348,17 +1348,17 @@
 //! `cobSurrender` prop at `0x807A13B0..0x807A1B30` contributes the constructor
 //! [`da_wm_surrender_ctor`], the model/animation loader [`da_wm_surrender_create_model`] that binds
 //! `g3d/model.brres` and the two `cobSurrenderAppear` clip slots, the start
-//! [`fn_807a14e0`], the transform writer [`da_wm_surrender_calc_model`], the player-state
-//! predicate [`fn_807a18a0`] and the appear/flap effect pair
-//! [`fn_807a1a90`]/[`fn_807a1b30`]. The lifecycle and motion-set entries at
+//! [`start_surrender_prop_807a14e0`], the transform writer [`da_wm_surrender_calc_model`], the player-state
+//! predicate [`check_surrender_state_807a18a0`] and the appear/flap effect pair
+//! [`play_appear_clip_807a1a90`]/[`play_flap_clip_807a1b30`]. The lifecycle and motion-set entries at
 //! `0x807A61E0..0x807A7550` add a registered destructor and two release
-//! wrappers, the mirrored motion records [`fn_807a6430`]/[`fn_807a6640`],
+//! wrappers, the mirrored motion records [`switch_zoom_pipe_motion_807a6430`]/[`switch_zoom_pipe_down_motion_807a6640`],
 //! two class-table stores, the animation-counter refresh and the state-clearing
-//! [`fn_807a7550`]. The camera/player-scan tail at
+//! [`set_unk_154_807a7550`]. The camera/player-scan tail at
 //! `0x807A7860..0x807A80D0` adds the three state seams, the player-list walk
-//! [`fn_807a7d70`]/[`fn_807a7df0`], the counter reset and re-baseline
-//! [`fn_807a7e60`]/[`fn_807a7eb0`], the event dispatch
-//! [`fn_807a7f10`]/[`d_cs_seq_mng_fun_80915600`] and the four-timer query [`d_cs_seq_mng_undef_80915630`].
+//! [`check_all_players_walking_807a7d70`]/[`stop_all_players_807a7df0`], the counter reset and re-baseline
+//! [`reset_player_scan_807a7e60`]/[`mark_player_scan_dirty_807a7eb0`], the event dispatch
+//! [`advance_player_scan_counter_807a7f10`]/[`d_cs_seq_mng_fun_80915600`] and the four-timer query [`d_cs_seq_mng_undef_80915630`].
 //! The stack-overlapped setup `0x807A7C40` is left
 //! untranslated; see `docs/COVERAGE_WAVE99_BASES.md`.
 //! Wave 100 adds 30 functions from the `0x8077` bucket, the member half of the
@@ -1367,15 +1367,15 @@
 //! `0x80818518`/`0x808185A0`) and the heap constructor [`da_wm_sub_player_load_model`]
 //! (`character_SV`, `g3d/model.brres`, the 21-entry `+0x28C` handle array)
 //! frame the `+0x1D0` state machine: the idle/rebound pair
-//! [`fn_8077e570`]/[`fn_8077e5e0`], the landing resolver [`fn_8077e760`] with
-//! its state-`1` seam [`fn_8077e9d0`], the respawn chain
-//! [`fn_8077cd80`]/[`fn_8077ce20`]/[`fn_8077cf60`]/[`fn_8077ede0`], the
-//! six-step sub-machine [`fn_8077d7b0`] with its two trivial virtuals, the
-//! climb/fly pair [`fn_8077d580`]/[`fn_8077cfe0`], the fall and throw bodies
-//! [`fn_8077f270`]/[`fn_8077f4a0`]/[`fn_8077f5b0`], the direction-offset
-//! writers [`fn_8077f670`]/[`fn_8077f7e0`]/[`fn_8077f830`], the anchor
-//! recorder [`fn_8077f910`] and its driver [`fn_8077fa10`], and the three
-//! terminal transitions [`fn_8077fb20`]/[`fn_8077fd50`]/[`fn_8077fd80`]. The
+//! [`reset_idle_animation_8077e570`]/[`snap_model_to_bone_offset_8077e5e0`], the landing resolver [`resolve_landing_8077e760`] with
+//! its state-`1` seam [`start_respawn_sequence_8077e9d0`], the respawn chain
+//! [`seed_respawn_target_8077cd80`]/[`rearm_respawn_spawner_8077ce20`]/[`rebind_animation_after_respawn_8077cf60`]/[`place_actor_at_target_8077ede0`], the
+//! six-step sub-machine [`run_respawn_sub_machine_8077d7b0`] with its two trivial virtuals, the
+//! climb/fly pair [`restart_drift_phase_8077d580`]/[`start_climb_out_state_8077cfe0`], the fall and throw bodies
+//! [`enter_fall_state_8077f270`]/[`enter_rise_state_8077f4a0`]/[`grow_model_toward_anchor_8077f5b0`], the direction-offset
+//! writers [`build_proxy_position_8077f670`]/[`fn_8077f7e0`]/[`build_respawn_vector_8077f830`], the anchor
+//! recorder [`record_respawn_anchor_8077f910`] and its driver [`drive_respawn_anchor_8077fa10`], and the three
+//! terminal transitions [`open_rebound_window_8077fb20`]/[`fn_8077fd50`]/[`enter_land_state_8077fd80`]. The
 //! paired-single bodies `0x8077DC80`, `0x8077E250` and `0x8077E410` and the
 //! stack-frame pair `0x8077CED0` stay untranslated; see
 //! `docs/COVERAGE_WAVE100_BASES.md`.
@@ -1383,14 +1383,14 @@
 //! collision half of an unnamed character-id-driven actor whose only global
 //! identity is the `0x8083` name objects it plays. The main window is
 //! `0x80738050..0x80739950`: the teardown pair
-//! [`fn_80738050`]/[`fn_807380c0`], the player bind [`fn_807383f0`], the two
-//! collision-record builders [`fn_80738580`]/[`fn_80738690`] (three 16-byte
+//! [`teardown_slide_block_80738050`]/[`fn_807380c0`], the player bind [`attach_slide_player_807383f0`], the two
+//! collision-record builders [`rebuild_slide_collision_80738580`]/[`rebuild_flat_slide_collision_80738690`] (three 16-byte
 //! records at `+0x46C`, `+0x47C`, `+0x48C`, `4096.0` fixed point), the clip
 //! restarter [`fn_80738780`] and the three callback slots
-//! [`fn_80738950`]/[`fn_80738a40`]/[`fn_80738b30`] that share the
-//! "both clips idle" query with their hit tests [`fn_807387a0`] /
-//! [`fn_80738890`] / [`fn_807388a0`]. The rest of the window is the mounted
-//! state machine: the child-list scan [`fn_80738d40`], the landing latch
+//! [`trigger_slide_restart_80738950`]/[`trigger_slide_restart_idle_80738a40`]/[`trigger_slide_restart_animator_80738b30`] that share the
+//! "both clips idle" query with their hit tests [`report_slide_touch_807387a0`] /
+//! [`return_0_80738890`] / [`report_slide_animator_touch_807388a0`]. The rest of the window is the mounted
+//! state machine: the child-list scan [`scan_slide_occupants_80738d40`], the landing latch
 //! [`execute_state_wait_80738f00`], the flat reset [`initialize_state_carry_80738ff0`], the character rebind
 //! [`finalize_state_carry_80739080`], the pose reset [`initialize_state_throw_80739300`], the sound drivers
 //! [`execute_state_throw_807394b0`]/[`initialize_state_break`], the release pair
@@ -1409,13 +1409,13 @@
 //! [`file_select_initialize_state_copy_or_delete_end_disp_wait`]/[`file_select_execute_state_copy_or_delete_end_disp_wait`] and the five clip-driven transitions that
 //! leave the now-copying and now-deleting rows. The `dLetterWindow_c` member
 //! tail at `0x8061C310..0x8061CEC0` contributes the two layout loaders
-//! [`fn_8061c310`]/[`fn_8061c8a0`], the message writer [`letter_window_initialize_state_start_anime_end_wait`], the
+//! [`load_info_window_layout_8061c310`]/[`load_letter_window_layout_8061c8a0`], the message writer [`letter_window_initialize_state_start_anime_end_wait`], the
 //! four clip starts/stops
 //! [`letter_window_initialize_state_button_on_stage_anime_end_wait`]/[`letter_window_finalize_state_button_on_stage_anime_end_wait`]/[`letter_window_initialize_state_hit_anime_end_wait`]/[`letter_window_initialize_state_exit_anime_end_wait`], the five
 //! idle transitions and the three element destructor wrappers. The neighbouring
 //! `dMessageWindow_c` handlers at
 //! `0x8061DE40..0x8061DFE0` add the two idle transitions, the start-animation
-//! body and the container append helper [`fn_8061dfe0`]. The truncated
+//! body and the container append helper [`append_child_to_list_8061dfe0`]. The truncated
 //! `0x80615CC0`/`0x80615CF0`/`0x80615D90` trio and the indirect-jump stubs
 //! `0x8061D0B0`/`0x8061D0E0`/`0x80618CA0`/`0x80618CD0` stay untranslated; see
 //! `docs/COVERAGE_WAVE102_BASES.md`.
@@ -1433,12 +1433,12 @@
 //! Wave 113 adds 29 functions from the `0x806F` bucket, the mini-game panel
 //! window that owns the `Wm_mg_itemget_*` / `Wm_mg_panelmiss*` effects and the
 //! `uWm_mg_cursor_2d` pane: the 0x908-byte constructor
-//! [`class_init_806fab30`], its destructor [`fn_806fc360`], the per-player panel
-//! capture [`update_player_ami_roll`] and the 19-slot match loop [`fn_806fcff0`], the
+//! [`class_init_806fab30`], its destructor [`destroy_panel_object_806fc360`], the per-player panel
+//! capture [`update_player_ami_roll`] and the 19-slot match loop [`resolve_panel_match_806fcff0`], the
 //! three state handlers [`execute_state_ready_806fa310`]..[`execute_state_wait_806fa500`], the angle/timer
 //! steppers [`execute_state_play_move`]/[`execute_state_force_turn_up`], the miss/item effect spawns
-//! [`fn_806fbeb0`]/[`fn_806fbf90`], the panel-fade `+0x6A1`/`+0x6A2` pair
-//! [`fn_806fd440`]/[`fn_806fd6e0`], the cursor recolour [`effect_cursor2d`] and
+//! [`spawn_panel_effect_806fbeb0`]/[`spawn_panel_miss_effect_806fbf90`], the panel-fade `+0x6A1`/`+0x6A2` pair
+//! [`start_panel_fade_806fd440`]/[`step_panel_fade_806fd6e0`], the cursor recolour [`effect_cursor2d`] and
 //! ten small setters, counters and release wrappers. Paired-single steppers
 //! and the `0x806F3350`/`0x806F7BB0`/`0x806FD820` bodies stay out; see
 //! `docs/COVERAGE_WAVE113_BASES.md`.
@@ -1459,16 +1459,16 @@
 //! Wave 115 adds 26 functions from the `0x8078` bucket, continuing the wave-66
 //! sweep. Three clusters: the second `cobfirepillar` object at
 //! `0x807866A0..0x807873A0` (its `g3d_model.brres` loader
-//! [`da_wm_yogan_pillar_create_model`], transform/matrix pair [`fn_80786980`]/[`da_wm_yogan_pillar_calc_model`],
+//! [`da_wm_yogan_pillar_create_model`], transform/matrix pair [`initialize_firepillar_state_80786980`]/[`da_wm_yogan_pillar_calc_model`],
 //! animation arm [`da_wm_yogan_pillar_initialize_state_wait`], the two effect spawns
-//! [`fn_80787330`]/[`fn_807873a0`] and four release wrappers); the
-//! `cobHatenaSwitch` variant setup [`fn_80783400`] with the `skl_root` bind
-//! [`fn_807836f0`] and the two state-machine halves
-//! [`fn_807839d0`]/[`fn_80783ce0`]; and the `broom` ride object at
+//! [`spawn_magma_sign_effect_80787330`]/[`spawn_firespillar_effect_807873a0`] and four release wrappers); the
+//! `cobHatenaSwitch` variant setup [`setup_switch_variant_80783400`] with the `skl_root` bind
+//! [`bind_skl_root_offset_807836f0`] and the two state-machine halves
+//! [`run_switch_opening_states_807839d0`]/[`run_switch_closing_states_80783ce0`]; and the `broom` ride object at
 //! `0x807883E0..0x8078A410` (mode setters, the ride placement
-//! [`fn_807885d0`], the placement-table query [`fn_80789b10`], the two
-//! animation drivers [`fn_80789b80`]/[`fn_80789c60`], the lean integrator
-//! [`fn_8078a170`] and the destructor [`da_wm_boss_iggy_dtor`]). The
+//! [`place_broom_on_ride_model_807885d0`], the placement-table query [`read_placement_word_80789b10`], the two
+//! animation drivers [`switch_broom_part_80789b80`]/[`advance_broom_animation_parts_80789c60`], the lean integrator
+//! [`compute_broom_lean_angle_8078a170`] and the destructor [`da_wm_boss_iggy_dtor`]). The
 //! `character_SV` GQR bodies `0x80780010..0x80782050`, the truncated
 //! `0x8078B5B0`/`0x8078BE30`/`0x8078C060` family and the ABI-mangled broom
 //! placement `0x8078B120`/`0x8078B1D0` stay out; see
@@ -1515,8 +1515,8 @@
 //! `0x806B3B50..0x806B42D0`; the five vtable constant getters
 //! `0x806B4D70..0x806B4DA0` and `0x806B4F40`; the four packed-nibble flag
 //! queries `0x806B77D0..0x806B7860`; and the `wendy` ring actor's child-chain
-//! walk [`fn_806be930`], trimmed-name compare [`fn_806bea10`], exit body
-//! [`fn_806beeb0`] and transform writer [`fn_806bef30`]. The `0x802DCBFC`
+//! walk [`find_chain_node_806be930`], trimmed-name compare [`compare_actor_name_806bea10`], exit body
+//! [`release_ring_resources_806beeb0`] and transform writer [`rebuild_ring_transform_806bef30`]. The `0x802DCBFC`
 //! thunks and the paired-single/GQR bodies (`0x806B2BB0`, `0x806B2D10`,
 //! `0x806B3770`, `0x806B4F90`, `0x806B5E00`, `0x806B7340`, `0x806B7690`,
 //! `0x806B7890`, `0x806B7B70`, `0x806B7CD0`, `0x806B9A30`) stay out, as do the
@@ -1527,48 +1527,48 @@
 //! bodies of the `0xEB0`-byte `koopa_clown` actor family whose constructor is
 //! [`da_jr_clown_c_da_jr_clown_c_c`]. Three windows: the state helpers at
 //! `0x8069A140..0x8069A940` (the drop/height test [`fn_8069a140`], the player
-//! queries and state switches [`fn_8069a230`] / [`fn_8069a290`] /
-//! [`fn_8069a300`] / [`fn_8069a370`], the pane/count writer [`fn_8069a430`],
-//! the slot query [`fn_8069a680`], the count blend [`fn_8069a7d0`], the zero
-//! test [`fn_8069a8f0`], the countdown [`fn_8069a910`] and the character-scale
-//! writer [`fn_8069a940`]); the per-frame transitions and spawn gates
+//! queries and state switches [`reenter_state_outside_window_8069a230`] / [`select_constant_word_8069a290`] /
+//! [`select_constant_float_8069a300`] / [`latch_player_value_8069a370`], the pane/count writer [`bind_named_pane_8069a430`],
+//! the slot query [`test_player_slot_active_8069a680`], the count blend [`pick_count_from_queries_8069a7d0`], the zero
+//! test [`fn_8069a8f0`], the countdown [`count_down_remaining_8069a910`] and the character-scale
+//! writer [`enter_state_store_character_scale_8069a940`]); the per-frame transitions and spawn gates
 //! `0x8069B200..0x8069EAE0` ([`da_jr_clown_b_initialize_state_move`], [`da_jr_clown_b_initialize_state_align_move`],
-//! [`da_jr_clown_b_initialize_state_escape_move`], the `0x130` count and gate [`fn_8069e370`] /
-//! [`fn_8069e3d0`], the mode selector [`fn_8069e6c0`], the neighbour placement
-//! [`fn_8069e880`], the transform spawn [`fn_8069e9b0`], the name-driven state
-//! [`fn_8069ea30`] and the two-target slide [`fn_8069eae0`]); and the arming
+//! [`da_jr_clown_b_initialize_state_escape_move`], the `0x130` count and gate [`count_live_0x130_actors_8069e370`] /
+//! [`check_can_spawn_0x130_8069e3d0`], the mode selector [`select_state_2_or_3_8069e6c0`], the neighbour placement
+//! [`place_beside_player_8069e880`], the transform spawn [`spawn_0x130_actor_8069e9b0`], the name-driven state
+//! [`switch_state_on_name_match_8069ea30`] and the two-target slide [`ease_x_toward_target_8069eae0`]); and the arming
 //! pair [`da_jr_clown_c_initialize_state_move`] / [`da_jr_clown_c_finalize_state_bombard`]. The release wrapper
 //! [`da_jr_clown_c_destruct`] closes the constructor, and the child-walk and name-compare
-//! twins [`fn_8069d990`] / [`fn_8069da70`] complete the `+0x30` helper group.
+//! twins [`find_ancestor_with_child_8069d990`] / [`compare_name_suffix_8069da70`] complete the `+0x30` helper group.
 //! The `0x802DCBFC` thunks `0x8069DB30`/`0x8069DB60` and the receiver-less
 //! `0x802DCD70` body `0x8069E5F0` stay out; see
 //! `docs/COVERAGE_WAVE119_BASES.md`.
 //! Wave 120 adds 28 functions from the `0x8065` bucket, `0x80655DA0..0x8065C210`.
 //! Five clusters: the `+0x394`/`+0x5F8` interface helpers ([`block_wind_tag_notify_iface_394`],
-//! [`block_wind_tag_accumulate_timer_sample`], [`fn_80657390`] and [`fn_806573b0`]); the `+0x30` child
-//! walk and colon-trimmed name compare twins [`fn_8065b320`] /
-//! [`fn_8065bc80`] and [`fn_8065b400`] / [`fn_8065bd60`]; the notify-plus-
-//! rebuild pair [`fn_8065b7d0`] / [`fn_8065b820`] with the `+0x3F0` slot
-//! wrapper [`fn_8065b8c0`] and the lerp clamp [`fn_8065c210`]; the destructors
+//! [`block_wind_tag_accumulate_timer_sample`], [`dispatch_actor_slot_d4_80657390`] and [`check_descriptor_known_806573b0`]); the `+0x30` child
+//! walk and colon-trimmed name compare twins [`find_ancestor_with_child_8065b320`] /
+//! [`find_ancestor_with_child_8065bc80`] and [`compare_name_suffix_8065b400`] / [`compare_name_suffix_8065bd60`]; the notify-plus-
+//! rebuild pair [`notify_interface_and_rebuild_8065b7d0`] / [`rebuild_model_transform_8065b820`] with the `+0x3F0` slot
+//! wrapper [`fn_8065b8c0`] and the lerp clamp [`clamp_and_lerp_floats_8065c210`]; the destructors
 //! and constant getters [`destroy_80655da0`], [`fn_8065a6f0`],
-//! [`fn_8065b160`]/[`fn_8065b1c0`]/[`fn_8065bb40`], [`fn_806571a0`] and
-//! [`fn_80656f50`]/[`fn_8065b220`]/[`fn_8065b230`]/[`fn_8065b590`]; and the
+//! [`release_heap_object_8065b160`]/[`release_heap_object_8065b1c0`]/[`release_heap_object_8065bb40`], [`release_object_806571a0`] and
+//! [`return_data_80377a04_80656f50`]/[`return_data_80352730_8065b220`]/[`return_data_803526b0_8065b230`]/[`return_data_80377a04_8065b590`]; and the
 //! constructors [`da_boss_kameck_demo_c_class_init`], [`da_boss_koopa_bg_effect_c_class_init`], [`da_bomb_jr_c_da_bomb_jr_c_c`] and
 //! [`da_boss_koopa_demo_c_class_init`] with the `0x128`-byte element constructor
-//! [`fn_8065bf50`] and element destructor [`fn_80657200`]. The six 12-byte
+//! [`init_inline_array_element_8065bf50`] and element destructor [`teardown_object_vtable_80657200`]. The six 12-byte
 //! vtable getters `0x8065BFB0..0x8065C000` and the `0x802DCBFC` thunks
 //! `0x8065B4C0`/`0x8065B4F0`/`0x8065BE20`/`0x8065BE50` stay out; see
 //! `docs/COVERAGE_WAVE120_BASES.md`.
 //! Wave 121 adds 30 functions from the `0x8070` bucket, the sled actor built by
 //! [`class_init_80708450`] (`0x5C0` bytes) and its immediate neighbours. Three windows:
 //! the clip binds and state bodies `0x8070C880..0x8070E1B0` (five animation-set
-//! binds, the two cached-height selectors [`fn_8070cd30`] /
+//! binds, the two cached-height selectors [`select_ground_heights_8070cd30`] /
 //! [`da_obj_iggy_wanwan_initialize_state_attack_ready`], the holder steps [`da_obj_iggy_wanwan_execute_state_demo_wait`] / [`da_obj_iggy_wanwan_execute_state_wait`] /
 //! [`da_obj_iggy_wanwan_execute_state_grow`], the four state entry points [`da_obj_iggy_wanwan_initialize_state_wait`],
 //! [`da_obj_iggy_wanwan_initialize_state_attack`], [`da_obj_iggy_wanwan_initialize_state_attack_end`] and [`da_obj_iggy_wanwan_initialize_state_change_direction`], the three-state
 //! landing body [`da_obj_iggy_wanwan_execute_state_attack_end`] and the sound bodies [`da_obj_iggy_wanwan_initialize_state_grow`] /
 //! [`da_obj_iggy_wanwan_initialize_state_demo_wait`]); the actor's constructor, transform writer and destructor
-//! [`class_init_80708450`] / [`fn_80708860`] / [`fn_807089d0`]; and the two neighbour
+//! [`class_init_80708450`] / [`rebuild_sled_transform_80708860`] / [`destroy_sled_actor_807089d0`]; and the two neighbour
 //! groups `0x807045B0..0x80704710` (record reset and two interface reports) and
 //! `0x80707040..0x80707E20` (sound gate, one-shot latch, two destructors, the
 //! `0x3F0`-byte allocator and the enter-state body). The `0x802DCBFC` thunks
@@ -1583,20 +1583,20 @@
 //! Four clusters: the `lift_spin_kinoko` actor (`0x806DEC80..0x806DFF70`), whose
 //! `0x700`-byte constructor [`class_init_806dec80`] installs vtable `0x807FC428` and the
 //! `+0x3D4`/`+0x3F4`/`+0x434`/`+0x474`/`+0x6AC` holders, and which is completed
-//! by the two resource binders [`fn_806df4b0`]/[`fn_806df570`], the three
-//! transform writers [`fn_806df1c0`]/[`fn_806df2c0`]/[`fn_806df3b0`], the
-//! presence sweep [`fn_806df770`], the facing stepper [`fn_806dfc40`] and the
+//! by the two resource binders [`bind_lift_spin_bolt_806df4b0`]/[`bind_lift_spin_panes_806df570`], the three
+//! transform writers [`rebuild_lift_spin_transform_806df1c0`]/[`rebuild_lift_spin_lower_806df2c0`]/[`rebuild_lift_spin_upper_806df3b0`], the
+//! presence sweep [`end_lift_spin_switch_806df770`], the facing stepper [`steer_lift_spin_model_806dfc40`] and the
 //! two state bodies [`execute_state_wait_806dfcc0`]/[`execute_state_order_wait`]; the `0x806DDA70..0x806DEB00`
-//! `bolt`/gear object (the child-query [`fn_806dda70`], the plane rebuilds
-//! [`fn_806ddba0`]/[`fn_806ddaf0`], the presence rebase [`fn_806ddd40`], the two
+//! `bolt`/gear object (the child-query [`test_lift_slide_child_mode_806dda70`], the plane rebuilds
+//! [`rescale_lift_slide_riders_806ddba0`]/[`recompute_lift_slide_planes_806ddaf0`], the presence rebase [`refresh_lift_slide_presence_806ddd40`], the two
 //! phase steppers [`execute_state_stretch_move`]/[`execute_state_shrink_move`], the plane placer
-//! [`fn_806dd510`] and the teardown pair [`fn_806de400`]/[`fn_806deb00`]); the
+//! [`place_lift_slide_planes_806dd510`] and the teardown pair [`destroy_lift_slide_kinoko_806de400`]/[`destroy_lift_slide_actor_806deb00`]); the
 //! rider-counter actor `0x806D3680..0x806D3900` (the list count
-//! [`fn_806d3680`], the steering angle [`fn_806d37d0`], the heading step
-//! [`fn_806d3840`], the height window [`fn_806d3890`] and the slot latch
-//! [`fn_806d3900`]); and the panel/table remainder (the two `0x58`-record
-//! initialisers [`fn_806d5970`]/[`fn_806d5a90`], the two-plane rider placement
-//! [`fn_806d9fc0`], the effect spawn [`fn_806d3510`] and the two release helpers
+//! [`count_remo_xline_riders_806d3680`], the steering angle [`compute_remo_xline_steering_806d37d0`], the heading step
+//! [`rotate_remo_xline_heading_806d3840`], the height window [`test_remo_xline_window_806d3890`] and the slot latch
+//! [`latch_remo_xline_slot_806d3900`]); and the panel/table remainder (the two `0x58`-record
+//! initialisers [`init_ride_off_first_panel_806d5970`]/[`init_ride_off_second_panel_806d5a90`], the two-plane rider placement
+//! [`set_lift_scales_rider_heights_806d9fc0`], the effect spawn [`fn_806d3510`] and the two release helpers
 //! [`fn_806d1670`]/[`fn_806db2c0`]). The `0x802DCBFC` thunk pairs
 //! `0x806D1410`/`0x806D1440`, `0x806DBE70`/`0x806DBEA0` and
 //! `0x806DEC20`/`0x806DEC50` stay out, as do the `halt_baddata` bodies
@@ -1631,20 +1631,20 @@
 //! Wave 124 adds 30 functions from the `0x806A` bucket,
 //! `0x806A13C0..0x806AE9D0`. That bucket is dominated by the per-class helper
 //! set every registered stage actor carries, so the pass takes the copies of
-//! that set it repeats (the five-link `+0x30` child-chain walks [`fn_806a13c0`],
-//! [`fn_806a2090`] and [`fn_806a8360`], the `:`-suffix name compares
-//! [`fn_806a14a0`], [`fn_806a2170`] and [`fn_806a8440`], the registered
-//! destructor [`fn_806a1f40`] and the class-name getter [`fn_806a1fa0`]); the
-//! `Wm_jr_misshit` effect ladder [`fn_806a22c0`]/[`fn_806a2300`] with the
-//! `Wm_en_landsmoke` burst of [`fn_806a1850`]; the four-slot bit container of
-//! [`fn_806a6b10`]/[`fn_806a7cc0`]/[`fn_806a7f30`], its occupancy test
-//! [`fn_806a70c0`] and the three-way landing dispatch [`fn_806a72e0`]; the
+//! that set it repeats (the five-link `+0x30` child-chain walks [`find_ancestor_with_child_806a13c0`],
+//! [`find_ancestor_with_child_806a2090`] and [`find_ancestor_with_child_806a8360`], the `:`-suffix name compares
+//! [`compare_name_suffix_806a14a0`], [`compare_name_suffix_806a2170`] and [`compare_name_suffix_806a8440`], the registered
+//! destructor [`destroy_state_object_806a1f40`] and the class-name getter [`fn_806a1fa0`]); the
+//! `Wm_jr_misshit` effect ladder [`classify_threshold_806a22c0`]/[`play_misshit_effect_806a2300`] with the
+//! `Wm_en_landsmoke` burst of [`spawn_landsmoke_burst_806a1850`]; the four-slot bit container of
+//! [`take_first_free_slot_806a6b10`]/[`clear_slot_occupancy_806a7cc0`]/[`allocate_element_array_806a7f30`], its occupancy test
+//! [`fn_806a70c0`] and the three-way landing dispatch [`select_landing_state_806a72e0`]; the
 //! `Wm_jr_fireplace` actor at `0x806A8980..0x806A8EE0` (slot spawn, slot index,
 //! contact, burst death and the per-frame model/animation step); the `0x860`
 //! actor's state setter, getter and holder release
-//! [`fn_806a9990`]/[`fn_806a99f0`]/[`fn_806a9ea0`]; and five `0x968`/`0x6E0`
-//! tail helpers ([`fn_806aa190`], [`fn_806ac260`], [`fn_806ac430`],
-//! [`fn_806addf0`] and [`da_kameck_magic_execute_state_move`]). The `0x802DCBFC` forwarders
+//! [`store_mode_apply_side_effect_806a9990`]/[`get_mode2_flag_806a99f0`]/[`release_model_holders_806a9ea0`]; and five `0x968`/`0x6E0`
+//! tail helpers ([`apply_frame_from_slot_2c0_806aa190`], [`rebuild_inline_animation_tables_806ac260`], [`apply_frame_from_slot_2b8_806ac430`],
+//! [`destroy_state_object_806addf0`] and [`da_kameck_magic_execute_state_move`]). The `0x802DCBFC` forwarders
 //! (`0x806A1560`, `0x806A1590`, `0x806A2230`, `0x806A2260`, `0x806A6080`,
 //! `0x806A60B0`, `0x806A9550`, `0x806A9580`, `0x806A9670`, `0x806A96A0`,
 //! `0x806AF150`, `0x806AF180`, `0x806AF860`, `0x806AF890`), the two
@@ -1675,9 +1675,9 @@
 //! constructor, the 668-byte start body with its four spawns and 0x1C-stride
 //! table at `0x807E97D8`, the activity gate, the number-sprite push, the two
 //! global-mask helpers, the per-variant height read and the two list walks);
-//! and three isolated tails ([`fn_80669dc0`]/[`execute_state_pilder_on`] closing the
-//! `0x80669230` rider/board cluster, plus [`fn_8066f9d0`], [`da_castle_kokoopa_demo2nd_is_player_active`] and
-//! [`fn_8066fd60`]).
+//! and three isolated tails ([`claim_cannon_pipe_seat_80669dc0`]/[`execute_state_pilder_on`] closing the
+//! `0x80669230` rider/board cluster, plus [`reenable_scene_controllers_8066f9d0`], [`da_castle_kokoopa_demo2nd_is_player_active`] and
+//! [`count_down_placement_timer_8066fd60`]).
 //! Wave 127 adds 28 functions from the remaining `0x807A` bucket. Three
 //! clusters: the deferred head of the `0x807A` ground actor
 //! (`0x807A06B0..0x807A10B0`: event dispatch, start reset, the effect spawn
@@ -2309,7 +2309,7 @@
 //!
 //! State descriptor used by the tables and handlers (0x30 bytes):
 //! `+0x00` name-object vtable, `+0x04` name C string, `+0x08` unique name id,
-//! `+0x0C..+0x2C` nine parameter words. [`fn_80600160`] is normally called with
+//! `+0x0C..+0x2C` nine parameter words. [`push_registry_node_80600160`] is normally called with
 //! the 12-byte link node at `descriptor - 0x10`; the `daHandLight_c` table at
 //! `0x80690F70` uses `descriptor - 0x0C` instead.
 //!
@@ -2495,7 +2495,7 @@ pub(crate) const STATE_LIST_HEAD: usize = 0x8082_2900;
 /// # Confidence
 /// high - the body is two explicit calls and the addresses come from the
 /// relocation table.
-pub unsafe fn fn_806000f0() {
+pub unsafe fn run_rel_initializer_806000f0() {
     // unknown: 0x80160A20 is a main.dol routine that consumes the REL's
     // function/ctor table at 0x807C60F4.
     abi_call1!(0x8016_0A20, crate::platform::rel(PTR_FUN_807C60F4) as u32);
@@ -2506,7 +2506,7 @@ pub unsafe fn fn_806000f0() {
 ///
 /// The node is three words: `next`, a callback, and a context value. The
 /// callback is later invoked as `callback(context, 0xFFFFFFFF)` during
-/// [`fn_80600180`].
+/// [`destroy_registry_nodes_80600180`].
 ///
 /// # Original
 /// `FUN_80600160`, `0x80600160`, 28 bytes,
@@ -2529,7 +2529,7 @@ pub unsafe fn fn_806000f0() {
 ///
 /// # Confidence
 /// high - all three stores and the head update are visible.
-pub unsafe fn fn_80600160(context: u32, callback: u32, node: usize) {
+pub unsafe fn push_registry_node_80600160(context: u32, callback: u32, node: usize) {
     let previous_head = platform::read_u32(crate::platform::rel(STATE_LIST_HEAD));
     platform::write_u32(node, previous_head);
     Da2DPlayerNode::at(node).set_unk_4(callback);
@@ -2563,7 +2563,7 @@ pub unsafe fn fn_80600160(context: u32, callback: u32, node: usize) {
 ///
 /// # Confidence
 /// high - the loop and indirect call are fully explicit.
-pub unsafe fn fn_80600180() {
+pub unsafe fn destroy_registry_nodes_80600180() {
     let mut node = platform::read_u32(crate::platform::rel(STATE_LIST_HEAD)) as usize;
     while node != 0 {
         let next = platform::read_u32(node) as usize;
@@ -2725,7 +2725,7 @@ pub(crate) unsafe fn read_f64(addr: usize) -> f64 {
 /// class/shared vtable is installed at `desc + 0`, and the parameters are
 /// copied to `+0x0C..+0x2C` in the fixed order `6,7,8,3,4,5,0,1,2`. Finally the
 /// `{next, callback, context}` node at `node` is pushed with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Original
 /// Host-side helper; generalises the identical bodies in `FUN_80609B70`,
@@ -2739,7 +2739,7 @@ pub(crate) unsafe fn read_f64(addr: usize) -> f64 {
 /// * `name` - address of the `da<Class>_c::StateID_<Name>` C string.
 /// * `vtable` - vtable installed at `desc + 0`.
 /// * `params` - base of the nine-word read-only parameter block.
-/// * `callback` - per-state callback passed to [`fn_80600160`].
+/// * `callback` - per-state callback passed to [`push_registry_node_80600160`].
 /// * `node` - 12-byte link node (usually `desc - 0x10`).
 ///
 /// # Side effects
@@ -2784,7 +2784,7 @@ pub(crate) unsafe fn register_state_desc(
     Da2DPlayerDesc::at(desc).set_unk_28(p1);
     Da2DPlayerDesc::at(desc).set_unk_2c(p2);
 
-    fn_80600160(desc as u32, callback, node);
+    push_registry_node_80600160(desc as u32, callback, node);
 }
 
 // ---------------------------------------------------------------------------
@@ -3222,7 +3222,7 @@ pub(crate) unsafe fn call0_f32(addr: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the one branch and the constant return are explicit.
-pub unsafe fn fn_806cd6e0(actor: usize) -> u32 {
+pub unsafe fn advance_actor_model_806cd6e0(actor: usize) -> u32 {
     if DBasesNP::at(actor).unk_9b34() == 0 {
         abi_call1!(0x800B_E550, actor + 0x3D4);
     }
@@ -3251,7 +3251,7 @@ pub unsafe fn fn_806cd6e0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both calls and the constant return are explicit.
-pub unsafe fn fn_806cd720(actor: usize) -> u32 {
+pub unsafe fn advance_actor_model_806cd720(actor: usize) -> u32 {
     abi_call1!(0x800B_E5F0, actor + 0x3D4);
     abi_call1!(0x8007_F950, actor + 0x9A0C);
     1
@@ -3468,7 +3468,7 @@ pub(crate) unsafe fn call_f32_u32x4(addr: usize, a: f32, b: u32, c: u32, d: u32,
 ///
 /// # Original
 /// Host-side ABI wrapper for `0x800F69F0`, the actor-spawn/factory routine called
-/// by [`fn_80784650`]. The `f1`..`f3` / `r3`..`r7` split comes from the C
+/// by [`start_togezo_at_offset_80784650`]. The `f1`..`f3` / `r3`..`r7` split comes from the C
 /// prototype shape (`(double)x3` widened by Ghidra plus five word arguments);
 /// single precision is inferred from the surrounding `lfs`-style float loads
 /// used by the other wrappers in this file.
@@ -3551,7 +3551,7 @@ pub(crate) unsafe fn call_f64_f32(addr: usize, a: f64) -> f32 {
 /// # Confidence
 /// medium - the arithmetic is literal; the meaning of the key and the callee
 /// roles are inferred.
-pub unsafe fn fn_80772280(this: usize, node: u32, key: u32) -> u32 {
+pub unsafe fn lookup_tree_key_80772280(this: usize, node: u32, key: u32) -> u32 {
     let index = DBasesNP::at(this).unk_338c() as u32 as usize;
     let element = abi_call2!(0x800F_56B0, this + index * 0x16518 + 0x3394, node);
     let result = abi_call3!(
@@ -3580,7 +3580,7 @@ pub unsafe fn fn_80772280(this: usize, node: u32, key: u32) -> u32 {
 /// Nothing; the query result is discarded.
 ///
 /// # Side effects
-/// Calls `0x800F56B0` then `0x800F3270`, exactly like [`fn_80772280`].
+/// Calls `0x800F56B0` then `0x800F3270`, exactly like [`lookup_tree_key_80772280`].
 ///
 /// # Safety
 /// `this` must be live and `+0x338C` must be a valid array index.
@@ -3622,7 +3622,7 @@ pub(crate) unsafe fn call_f32x4_u32(addr: usize, a: f32, b: f32, c: f32, d: f32,
 // `dMultiCourseSelectContents_c` body helpers (0x80630030..0x80631520)
 //
 // These are the member bodies of the multi-course-select screen whose state
-// table is [`fn_80631950`] and whose in-place constructor is [`number_of_people_change_construct`].
+// table is [`register_contents_state_descriptors_80631950`] and whose in-place constructor is [`number_of_people_change_construct`].
 // The object keeps the NW4R layout at `+0x70`, the interface wrapper at
 // `+0x208`, the hurdle/preview pane array at `+0x284`, the selected course
 // index at `+0x298`, the mode at `+0x29C`, the pending sound/effect kind at
@@ -3664,7 +3664,7 @@ pub(crate) unsafe fn pane_selected(pane: usize, on: bool) {
 //    each `[x, y, z, flags]`; the per-frame driver re-arms `+0x394` and spawns
 //    actor id `0x20F` at every record.
 // 3. Small menu/object helpers: a `0x768`-byte screen constructed by
-//    [`fn_806f52b0`], a `0x398`-byte object that registers a global manager at
+//    [`construct_castle_ludwig_screen_806f52b0`], a `0x398`-byte object that registers a global manager at
 //    `0x8082ED60`, and two record writers.
 //
 // The float constants cited below were checked against the raw
@@ -4461,7 +4461,7 @@ pub(crate) unsafe fn vmethod_f32x3_u32(obj: usize, slot: usize, a: f32, b: f32, 
 ///
 /// # Original
 /// Host-side ABI wrapper for `0x800DB180`, the ten-argument beam builder used by
-/// [`fn_806df630`]. The five float arguments live in `f1..f5` and the five
+/// [`build_lift_spin_beam_panels_806df630`]. The five float arguments live in `f1..f5` and the five
 /// integers in `r3..r7`; Ghidra prints the floats as `(double)` because the
 /// callee has no prototype in this REL.
 ///
@@ -4512,7 +4512,7 @@ pub(crate) unsafe fn call_f32x5_u32x5(
 ///
 /// # Original
 /// Host-side ABI wrapper for `0x8065C210`, the clamped lerp used by
-/// [`fn_8065c100`]: the two integer arguments are the addresses of the `-16.0`
+/// [`submit_position_record_8065c100`]: the two integer arguments are the addresses of the `-16.0`
 /// and `0.0` clamp bounds.
 ///
 /// # Safety
@@ -4530,8 +4530,8 @@ pub(crate) unsafe fn call_f32_u32x2_f32(addr: usize, a: f32, b: u32, c: u32) -> 
 ///
 /// # Original
 /// Host-side ABI wrapper for the `0x800E7E20`/`0x800E7E30`/`0x800E7E40`/
-/// `0x800E80B0` scalar accessors used by [`fn_8065c100`] and
-/// [`fn_8065c260`]; each takes the sub-object at `this+0x9C20` in `r3`.
+/// `0x800E80B0` scalar accessors used by [`submit_position_record_8065c100`] and
+/// [`raise_message_796_8065c260`]; each takes the sub-object at `this+0x9C20` in `r3`.
 ///
 /// # Safety
 /// `addr` must point to a function with this ABI.
@@ -4548,7 +4548,7 @@ pub(crate) unsafe fn f32_of_obj(addr: usize, object: usize) -> f32 {
 ///
 /// # Original
 /// Host-side ABI wrapper for `0x8007FA40`, the effect builder called by
-/// [`fn_807241c0`] with `f1..f4` and `r3..r10`.
+/// [`setup_pow_emitter_807241c0`] with `f1..f4` and `r3..r10`.
 ///
 /// # Safety
 /// `addr` must point to a function with this ABI.
@@ -4646,7 +4646,7 @@ pub(crate) unsafe fn call_u32x3_f32(addr: usize, a: u32, b: u32, c: u32) -> f32 
 // World select: dWorldSelect_c constructor (0x807BD110)
 // ---------------------------------------------------------------------------
 
-/// State name table owned by [`fn_807bd110`]; one C string per registered
+/// State name table owned by [`build_world_select_state_objects_807bd110`]; one C string per registered
 /// `dWorldSelect_c::StateID`.
 ///
 /// # Original
@@ -4819,7 +4819,7 @@ pub(crate) unsafe fn call_f32x5_u32x7(
 /// named by address and argument shape only. The wave-143 prose claimed pass 3
 /// had an `else` between its two sub-passes; the raw words show two independent
 /// `if`s, which is what this body implements.
-pub unsafe fn fn_80772370(this: usize, node: u32, key_a: u32) -> u32 {
+pub unsafe fn test_area_crossing_80772370(this: usize, node: u32, key_a: u32) -> u32 {
     let count = DBasesNP::at(this).unk_338c() as usize;
     let end = abi_call2!(0x800F_56B0, this + 0x3394 + count * 0x16518, node) as usize;
     let hit = abi_call3!(
@@ -4967,7 +4967,7 @@ pub(crate) unsafe fn call_f32_ret_u32(addr: usize, a: f32, b: u32) -> f32 {
 ///
 /// # Original
 /// Host-side ABI wrapper for `0x800DB210`, the shadow/decal record submit used by
-/// [`fn_80669560`]. The call site at `0x8066965c..0x8066967c` sets
+/// [`emit_cannon_pipe_shadows_80669560`]. The call site at `0x8066965c..0x8066967c` sets
 /// `r3 = record`, `r4 = owner`, `r5 = &position`, `f1..f3` with `lfs`/`fmr`,
 /// `r6 = angle` (`extsh`), `r7 = 1` and `r8 = 0`, so the mixed list is exact.
 ///
@@ -4997,7 +4997,7 @@ pub(crate) unsafe fn call_f32x3_u32x6(
 /// the destination vector, publishes the span and stores the next state.
 ///
 /// # Original
-/// Host-side helper for the state-2/state-8 body of [`fn_8077c670`]; the two
+/// Host-side helper for the state-2/state-8 body of [`drive_cursor_transition_8077c670`]; the two
 /// copies and the `0x80160E80` call are `0x8077C718..0x8077C75C` and
 /// `0x8077C860..0x8077C8A8` in
 /// `work/ghidra/rel-d_basesNP/export/8077c670_FUN_8077c670.c`.
@@ -5700,7 +5700,7 @@ pub(crate) unsafe fn call_f32x3_u32x2_f32(addr: usize, a: f32, b: f32, c: f32, d
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_806001e0() {}
+pub unsafe fn noop_806001e0() {}
 
 /// Empty 4-byte body (`blr`).
 ///
@@ -5723,7 +5723,7 @@ pub unsafe fn fn_806001e0() {}
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_806001f0() {}
+pub unsafe fn noop_806001f0() {}
 
 /// Shared body of [`d_course_select_manager_execute_state_save_button_select`] and [`d_course_select_manager_execute_state_interrupt_save_button_select`].
 ///
@@ -5771,7 +5771,7 @@ pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
 // 0x800CD710 - base initialiser: vtable, +0x128 triple, +0x134 zero
 // ---------------------------------------------------------------------------
 
-/// `0x80317918`: vtable installed at `+0x60` by [`fn_800cd710`].
+/// `0x80317918`: vtable installed at `+0x60` by [`construct_bases_np_800cd710`].
 ///
 /// The image words are `0`, `0`, `0x80161D80`, `0x800CD7D0`; the fourth slot
 /// is the body at `0x800CD7D0`, two entries above this initialiser in the
@@ -5779,7 +5779,7 @@ pub(crate) unsafe fn fn_807c2a_like(this: usize, descriptor: u32) {
 pub(crate) const W284_VT_80317918: u32 = 0x8031_7918;
 
 /// `0x80377DC8`: first of the three words copied to `+0x128..+0x130` by
-/// [`fn_800cd710`]. The area is inside BSS, so the words are read at run time
+/// [`construct_bases_np_800cd710`]. The area is inside BSS, so the words are read at run time
 /// (the same block [`crate::engine::dsys::d_wm_actor_construct`] copies).
 pub(crate) const W284_VEC_80377DC8: usize = 0x8037_7DC8;
 
@@ -5832,7 +5832,7 @@ pub(crate) const W284_F32_ZERO_66E8: usize = 0x8042_C998;
 /// high - the call, the vtable page/offset pair, the three-word copy order and
 /// the `0.0f` store are literal; the meaning of the triple is unknown (the
 /// block is written by `0x80170BF0`'s twelve-float basis).
-pub unsafe fn fn_800cd710(this: usize) {
+pub unsafe fn construct_bases_np_800cd710(this: usize) {
     let _ = crate::platform::in_frame(0x8006_C6D0, || crate::game::player::d_base_actor_ctor(this));
     platform::write_u32(this + crate::game::layouts::DBase::OFFSET_VPTR, W284_VT_80317918);
     platform::write_u32(this + DBasesNP::OFFSET_UNK_12C, platform::read_u32(W284_VEC_80377DC8 + 4));
@@ -6255,7 +6255,7 @@ pub unsafe fn fn_800bb380(item: u32) -> i32 {
 ///
 /// The first call removes pad/event channel `0x2C` from the object
 /// (`0x80056C70(object, id)`), then the incoming float is written to
-/// `+0x2528`, the word after the `+0x2520` halfword that [`fn_806eae50`]
+/// `+0x2528`, the word after the `+0x2520` halfword that [`build_line_spin_masks_806eae50`]
 /// compares. The caller is the wave-52 bolt/rider scan, which passes the
 /// distance it just measured.
 ///
@@ -6291,7 +6291,7 @@ pub unsafe fn fn_800bb380(item: u32) -> i32 {
 ///
 /// # Confidence
 /// medium - the channel id, the store and the call are literal; the field
-/// meaning is `// inferred:` from the `+0x2520` comparison in [`fn_806eae50`].
+/// meaning is `// inferred:` from the `+0x2520` comparison in [`build_line_spin_masks_806eae50`].
 pub unsafe fn d_ac_py_set_spin_hold_req(this: usize, distance: f32) {
     platform::call2(0x8005_6C70, this as u32, 0x2C);
     DBasesNP::at(this).set_unk_2528(distance);

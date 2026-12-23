@@ -12,6 +12,7 @@ use crate::game::layouts::DBase;
 ///
 /// # Original
 /// - Ghidra: `FUN_80652760` at `0x80652760` (76 bytes)
+/// - Symbol: `daBlockCoin_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80652760_FUN_80652760.c`
 ///

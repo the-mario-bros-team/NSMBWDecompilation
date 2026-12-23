@@ -77,7 +77,7 @@ pub unsafe fn da_larry_fire_initialize_state_move(actor: usize) {
 /// # Confidence
 /// high - the five unrolled probes and the tail recursion are literal; only
 /// the slot's meaning is unknown.
-pub unsafe fn fn_806c2e10(this: usize) -> usize {
+pub unsafe fn find_chain_node_806c2e10(this: usize) -> usize {
     let mut node = this;
     let mut probe = 0usize;
     while probe < 5 {
@@ -89,7 +89,7 @@ pub unsafe fn fn_806c2e10(this: usize) -> usize {
         node = object;
         probe += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806C_2E10u32), || fn_806c2e10(node))
+    platform::in_frame(crate::platform::rel(0x806C_2E10u32), || find_chain_node_806c2e10(node))
 }
 
 /// Compares the actor's name with `name` after the last `:` in both.
@@ -121,7 +121,7 @@ pub unsafe fn fn_806c2e10(this: usize) -> usize {
 /// medium - every call target and offset is literal; the identities
 /// `0x802E1C40`/`0x802E1AB4` (string scan / compare) are inferred from the
 /// `0x3A` separator argument.
-pub unsafe fn fn_806c2ef0(this: usize, name: usize) -> u32 {
+pub unsafe fn compare_object_name_806c2ef0(this: usize, name: usize) -> u32 {
     let mut wanted = name;
     let colon = abi_call2!(0x802E_1C40, name, 0x3Au32);
     if colon != 0 {
@@ -163,7 +163,7 @@ pub unsafe fn fn_806c2ef0(this: usize, name: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both guarded calls are literal; `0x8015F800` is named by address.
-pub unsafe fn fn_806c2cd0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806c2cd0(state: usize, free: i32) -> usize {
     if state != 0 {
         // observed: a second `beq` on the same `cr0` at `0x806C2CF4`.
         if state != 0 {
@@ -312,7 +312,7 @@ pub unsafe fn fn_806c2fe0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - every virtual slot, constant and store is explicit. The class name is
 /// `// inferred:` from the adjacent Larry effect strings.
-pub unsafe fn fn_806c1820(actor: usize) -> u32 {
+pub unsafe fn start_boss_actor_806c1820(actor: usize) -> u32 {
     let index = actor_method0(actor, 0x118);
     DaLarryFire::at(actor).set_unk_484(index);
     actor_method0(actor, 0x130);
@@ -381,7 +381,7 @@ pub unsafe fn fn_806c1820(actor: usize) -> u32 {
 /// # Confidence
 /// high - the table, the variant index and the copy are explicit; the table
 /// entry strings are `// inferred:` from the symbol name.
-pub unsafe fn fn_806c1cc0(actor: usize) {
+pub unsafe fn copy_attack_bone_transform_806c1cc0(actor: usize) {
     let mut handle = crate::platform::GuestLocal::new( [0u32; 2]);
     handle[0] = abi_call1!(0x8016_8400, actor + DaLarryFire::OFFSET_MODEL);
 
@@ -431,7 +431,7 @@ pub unsafe fn fn_806c1cc0(actor: usize) {
 ///
 /// # Confidence
 /// high - both effect names, the sound id and the release call are explicit.
-pub unsafe fn fn_806c2140(actor: usize) {
+pub unsafe fn spawn_burst_effects_806c2140(actor: usize) {
     abi_call5!(
         0x8016_C890,
         crate::platform::rel(0x807F_7B60u32),
@@ -510,7 +510,7 @@ pub unsafe fn fn_806c1b80(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all three words are literal.
-pub unsafe fn fn_806c17e0() -> usize {
+pub unsafe fn return_data_80377a04_806c17e0() -> usize {
     0x8037_7A04
 }
 
@@ -535,7 +535,7 @@ pub unsafe fn fn_806c17e0() -> usize {
 ///
 /// # Confidence
 /// high - `addis r3,r0,0x8037` / `addi r3,r3,0x7A04` / `blr`.
-pub unsafe fn fn_806c17f0() -> u32 {
+pub unsafe fn return_data_80377a04_806c17f0() -> u32 {
     0x8037_7A04
 }
 
@@ -559,8 +559,8 @@ pub unsafe fn fn_806c17f0() -> u32 {
 /// None.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_806c17f0`]; the REL keeps both entries.
-pub unsafe fn fn_806c1800() -> u32 {
+/// high - byte-identical to [`return_data_80377a04_806c17f0`]; the REL keeps both entries.
+pub unsafe fn return_data_80377a04_806c1800() -> u32 {
     0x8037_7A04
 }
 
@@ -584,8 +584,8 @@ pub unsafe fn fn_806c1800() -> u32 {
 /// None.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_806c17f0`]; the REL keeps a third copy.
-pub unsafe fn fn_806c1810() -> u32 {
+/// high - byte-identical to [`return_data_80377a04_806c17f0`]; the REL keeps a third copy.
+pub unsafe fn return_data_80377a04_806c1810() -> u32 {
     0x8037_7A04
 }
 
@@ -620,7 +620,7 @@ pub unsafe fn fn_806c1810() -> u32 {
 /// high - the guard, both virtual slots and the `0x8082CB04` descriptor are
 /// literal; `0x806C1B54`/`0x806C1B58`/`0x806C1B5C`/`0x806C1B60`/`0x806C1B64`
 /// are `neg`/`or`/`srwi 31`/`cntlzw`/`srwi 5`, i.e. `(value == 0) as u32`.
-pub unsafe fn fn_806c1b00(this: usize) -> u32 {
+pub unsafe fn check_not_in_event_state_806c1b00(this: usize) -> u32 {
     // observed: the export prints `func_0x80064540()` with no argument, but r3
     // still holds `this` at the call (`mr r31,r3` precedes it at 0x806C1B10),
     // and the main.dol body reads the actor fields `+0x38C`/`+0x36C`/`+0x120`.

@@ -83,7 +83,7 @@ pub unsafe fn da_wm_kino_balloon_ctor(actor: usize) -> usize {
 /// # Side effects
 /// Loads the model through [`da_wm_kino_balloon_create_model`], copies the position into
 /// `+0x128..+0x134`, binds the transform ([`da_wm_kino_balloon_calc_model`]), selects the variant
-/// ([`fn_8076a750`]), binds the animation object and clears `+0x204`.
+/// ([`select_kinopio_variant_8076a750`]), binds the animation object and clears `+0x204`.
 ///
 /// # Safety
 /// `actor` must be live and the model resources must be loadable.
@@ -91,7 +91,7 @@ pub unsafe fn da_wm_kino_balloon_ctor(actor: usize) -> usize {
 /// # Confidence
 /// high - the store chain, the two handle invalidations and the three calls are
 /// literal.
-pub unsafe fn fn_8076a3a0(actor: usize) -> u32 {
+pub unsafe fn start_kinopio_actor_8076a3a0(actor: usize) -> u32 {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -103,7 +103,7 @@ pub unsafe fn fn_8076a3a0(actor: usize) -> u32 {
     crate::platform::in_frame(crate::platform::rel(0x8076_A6A0u32), || da_wm_kino_balloon_calc_model(actor));
     kino_balloon.set_unk_1fc(-1);
     kino_balloon.set_unk_200(0xFFFF_FFFF);
-    crate::platform::in_frame(crate::platform::rel(0x8076_A750u32), || fn_8076a750(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_A750u32), || select_kinopio_variant_8076a750(actor));
     abi_call3!(SCN_LEAF_SET_PRIORITY_DRAW, kino_balloon.model_addr(), 0xFFFF_FFFF, 0x81);
     kino_balloon.set_unk_204(0);
     1
@@ -297,9 +297,9 @@ pub unsafe fn da_wm_kino_balloon_calc_model(actor: usize) {
 ///
 /// # Side effects
 /// Variant `0` clears the colour and creates the charge effect
-/// ([`fn_8076afe0`]); variant `1` resets the colour; variants `2`/`3` mirror
-/// `0`/`1` and release the carried character ([`fn_8076ae20`]). Always ends with
-/// [`fn_8076a890`].
+/// ([`create_charge_effect_8076afe0`]); variant `1` resets the colour; variants `2`/`3` mirror
+/// `0`/`1` and release the carried character ([`restore_carried_character_byte_8076ae20`]). Always ends with
+/// [`set_unk_1f0_8076a890`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -307,7 +307,7 @@ pub unsafe fn da_wm_kino_balloon_calc_model(actor: usize) {
 /// # Confidence
 /// medium - the four literal branches are explicit; the variant meanings are
 /// inferred from the calls they make.
-pub unsafe fn fn_8076a750(actor: usize) {
+pub unsafe fn select_kinopio_variant_8076a750(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     let body = DBaseActor::at(actor);
     let fbase = FBase::at(actor);
@@ -318,7 +318,7 @@ pub unsafe fn fn_8076a750(actor: usize) {
     if variant == 0 {
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-        crate::platform::in_frame(crate::platform::rel(0x8076_AFE0u32), || fn_8076afe0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x8076_AFE0u32), || create_charge_effect_8076afe0(actor));
     } else if variant == 1 {
         body.set_draw_enabled(false);
         body.scale().set_x(f32::from_bits(white));
@@ -329,7 +329,7 @@ pub unsafe fn fn_8076a750(actor: usize) {
     } else if variant == 2 {
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F080)), (actor + 0x1B4) as u32);
-        fn_8076ae20(actor);
+        restore_carried_character_byte_8076ae20(actor);
     } else if variant == 3 {
         body.set_draw_enabled(false);
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
@@ -338,7 +338,7 @@ pub unsafe fn fn_8076a750(actor: usize) {
         body.scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F088))));
         body.scale().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(0x807C_F088))));
     }
-    fn_8076a890(actor);
+    set_unk_1f0_8076a890(actor);
 }
 
 /// Clears the actor's pickup flag.
@@ -362,7 +362,7 @@ pub unsafe fn fn_8076a750(actor: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_8076a890(actor: usize) {
+pub unsafe fn set_unk_1f0_8076a890(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     kino_balloon.set_unk_1f0(0);
 }
@@ -386,7 +386,7 @@ pub unsafe fn fn_8076a890(actor: usize) {
 /// # Side effects
 /// Divides `+0x1F8` by `0x807CF08C` into `+0x1F4`, reads the current player's
 /// character byte from the `0x80429F7C` table, and either clears the actor
-/// ([`fn_8076a890`]) for character `0x2A` or places it at the player's spawn
+/// ([`set_unk_1f0_8076a890`]) for character `0x2A` or places it at the player's spawn
 /// position, stores a `0x800F9370` handle in `+0x184` and sets `+0x1F0`.
 ///
 /// # Safety
@@ -395,7 +395,7 @@ pub unsafe fn fn_8076a890(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic, table reads and stores are literal; the spawn helper
 /// pair `0x800F9370`/`0x80100200` has inferred roles.
-pub unsafe fn fn_8076a8b0(actor: usize) {
+pub unsafe fn spawn_at_player_position_8076a8b0(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     let body = DBaseActor::at(actor);
     kino_balloon.set_unk_1f4(kino_balloon.unk_1f8() / platform::read_f32(crate::platform::rel(0x807C_F08C)));
@@ -405,7 +405,7 @@ pub unsafe fn fn_8076a8b0(actor: usize) {
     let character = platform::read_u8(player_table + player_index + 0x395);
 
     if character == 0x2A {
-        fn_8076a890(actor);
+        set_unk_1f0_8076a890(actor);
     } else {
         body.set_draw_enabled(true);
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F084)), (actor + 0x1B4) as u32);
@@ -446,14 +446,14 @@ pub unsafe fn fn_8076a8b0(actor: usize) {
 ///
 /// # Side effects
 /// Sets `+0x1F0 = 2`, writes the negated/split speed and plays sound `0x70`
-/// through `0x80105240`, then stops the charge effect ([`fn_8076b040`]).
+/// through `0x80105240`, then stops the charge effect ([`stop_kinopio_charge_effect_8076b040`]).
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
 /// high - the two stores, the division and the two calls are literal.
-pub unsafe fn fn_8076aa40(actor: usize) {
+pub unsafe fn play_release_sound_enter_state_8076aa40(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     let body = DBaseActor::at(actor);
     kino_balloon.set_unk_1f0(2);
@@ -465,7 +465,7 @@ pub unsafe fn fn_8076aa40(actor: usize) {
         body.pos().addr,
         1
     );
-    crate::platform::in_frame(crate::platform::rel(0x8076_B040u32), || fn_8076b040(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8076_B040u32), || stop_kinopio_charge_effect_8076b040(actor));
 }
 
 /// Restores the player's character byte when a carried Toad is released.
@@ -491,8 +491,8 @@ pub unsafe fn fn_8076aa40(actor: usize) {
 ///
 /// # Confidence
 /// medium - the guards and stores are literal; `0x2A` is inferred to mean "no
-/// character" from its reuse in [`fn_8076a8b0`].
-pub unsafe fn fn_8076ae20(actor: usize) {
+/// character" from its reuse in [`spawn_at_player_position_8076a8b0`].
+pub unsafe fn restore_carried_character_byte_8076ae20(actor: usize) {
     let fbase = FBase::at(actor);
     if fbase.params() >> 16 & 0xFF != 2 {
         return;
@@ -532,7 +532,7 @@ pub unsafe fn fn_8076ae20(actor: usize) {
 /// # Confidence
 /// medium - the walk is literal; the C prints `void` but every call site uses
 /// the result, so the return type is recovered from the callers.
-pub unsafe fn fn_8076ae80(kind: u32) -> usize {
+pub unsafe fn find_actor_by_kind_8076ae80(kind: u32) -> usize {
     let mut actor = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x2A7, 0);
     while actor != 0 {
         let candidate = actor as usize;
@@ -559,14 +559,14 @@ pub unsafe fn fn_8076ae80(kind: u32) -> usize {
 ///
 /// # Side effects
 /// For each of the kinds `0x807CF090`, `0x807CF094`, `0x807CF098`, finds the
-/// first actor through [`fn_8076ae80`] and releases it with [`fn_8076aa40`].
+/// first actor through [`find_actor_by_kind_8076ae80`] and releases it with [`play_release_sound_enter_state_8076aa40`].
 ///
 /// # Safety
 /// The actor list must be initialised.
 ///
 /// # Confidence
 /// medium - the loop and the three kind words are literal; the call to
-/// [`fn_8076aa40`] loses its argument in the C and is recovered as the found
+/// [`play_release_sound_enter_state_8076aa40`] loses its argument in the C and is recovered as the found
 /// actor (`r3` at the call).
 pub unsafe fn da_wm_kino_balloon_balloon_remove() {
     let kinds = [
@@ -575,9 +575,9 @@ pub unsafe fn da_wm_kino_balloon_balloon_remove() {
         platform::read_u32(crate::platform::rel(0x807C_F098)),
     ];
     for kind in kinds {
-        let found = crate::platform::in_frame(crate::platform::rel(0x8076_AE80u32), || fn_8076ae80(kind));
+        let found = crate::platform::in_frame(crate::platform::rel(0x8076_AE80u32), || find_actor_by_kind_8076ae80(kind));
         if found != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8076_AA40u32), || fn_8076aa40(found));
+            crate::platform::in_frame(crate::platform::rel(0x8076_AA40u32), || play_release_sound_enter_state_8076aa40(found));
         }
     }
 }
@@ -597,7 +597,7 @@ pub unsafe fn da_wm_kino_balloon_balloon_remove() {
 ///
 /// # Side effects
 /// Walks the kinds `0x807CF09C`, `0x807CF0A0`, `0x807CF0A4` through
-/// [`fn_8076ae80`]; the first hit is passed to [`fn_8076a8b0`] and the search
+/// [`find_actor_by_kind_8076ae80`]; the first hit is passed to [`spawn_at_player_position_8076a8b0`] and the search
 /// stops.
 ///
 /// # Safety
@@ -605,8 +605,8 @@ pub unsafe fn da_wm_kino_balloon_balloon_remove() {
 ///
 /// # Confidence
 /// medium - the loop and the three kind words are literal; the found pointer is
-/// returned by [`fn_8076ae80`] in `r3` and passed straight on to
-/// [`fn_8076a8b0`].
+/// returned by [`find_actor_by_kind_8076ae80`] in `r3` and passed straight on to
+/// [`spawn_at_player_position_8076a8b0`].
 pub unsafe fn da_wm_kino_balloon_balloon_appear() {
     let kinds = [
         platform::read_u32(crate::platform::rel(0x807C_F09C)),
@@ -614,9 +614,9 @@ pub unsafe fn da_wm_kino_balloon_balloon_appear() {
         platform::read_u32(crate::platform::rel(0x807C_F0A4)),
     ];
     for kind in kinds {
-        let found = crate::platform::in_frame(crate::platform::rel(0x8076_AE80u32), || fn_8076ae80(kind));
+        let found = crate::platform::in_frame(crate::platform::rel(0x8076_AE80u32), || find_actor_by_kind_8076ae80(kind));
         if found != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8076_A8B0u32), || fn_8076a8b0(found));
+            crate::platform::in_frame(crate::platform::rel(0x8076_A8B0u32), || spawn_at_player_position_8076a8b0(found));
             return;
         }
     }
@@ -645,7 +645,7 @@ pub unsafe fn da_wm_kino_balloon_balloon_appear() {
 /// # Confidence
 /// high - the negative-handle guard, the six call arguments and the store are
 /// literal.
-pub unsafe fn fn_8076afe0(actor: usize) {
+pub unsafe fn create_charge_effect_8076afe0(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     if kino_balloon.unk_1fc() < 0 {
         let handle = abi_call6!(
@@ -683,7 +683,7 @@ pub unsafe fn fn_8076afe0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard and the two stores are literal.
-pub unsafe fn fn_8076b040(actor: usize) {
+pub unsafe fn stop_kinopio_charge_effect_8076b040(actor: usize) {
     let kino_balloon = DaWmKinoBalloon::at(actor);
     if kino_balloon.unk_1fc() >= 0 {
         abi_call2!(D_WM_EFFECT_MANAGER_END_EFFECT, platform::read_u32(0x8042_A26C), (kino_balloon.unk_1fc() as u32));
@@ -746,4 +746,4 @@ pub unsafe fn da_wm_kino_balloon_undef_808_d8720() {
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_8076b090() {}
+pub unsafe fn noop_8076b090() {}

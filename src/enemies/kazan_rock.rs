@@ -197,7 +197,7 @@ pub unsafe fn da_kazan_rock_execute_state_big_fall(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Builds two 0x30-byte descriptors and pushes them through [`fn_80600160`].
+/// Builds two 0x30-byte descriptors and pushes them through [`push_registry_node_80600160`].
 /// The `0x802DCD74`/`0x802DCDC0` prologue/epilogue pseudo-calls are omitted.
 ///
 /// # Safety

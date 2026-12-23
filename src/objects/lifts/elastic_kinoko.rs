@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80677dd0Partner};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
@@ -21,6 +22,7 @@ use crate::game::layouts::{DaElasticKinokoActor, DaElasticKinokoNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_80678a10` at `0x80678A10` (176 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_MoveUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678a10_FUN_80678a10.c`
 ///
@@ -72,6 +74,7 @@ pub unsafe fn execute_state_move_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678b20` at `0x80678B20` (124 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_MoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678b20_FUN_80678b20.c`
 ///
@@ -109,6 +112,7 @@ pub unsafe fn initialize_state_move_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678bb0` at `0x80678BB0` (176 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_MoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678bb0_FUN_80678bb0.c`
 ///
@@ -156,6 +160,7 @@ pub unsafe fn execute_state_move_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678cf0` at `0x80678CF0` (80 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentMoveUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678cf0_FUN_80678cf0.c`
 ///
@@ -167,7 +172,7 @@ pub unsafe fn execute_state_move_under(actor: usize) {
 ///
 /// # Side effects
 /// Raises `+0x52D` when the handle no longer resolves, otherwise calls
-/// [`fn_806780c0`].
+/// [`move_kinoko_left_806780c0`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -179,7 +184,7 @@ pub unsafe fn initialize_state_parent_move_upper(actor: usize) {
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        fn_806780c0(actor, partner);
+        move_kinoko_left_806780c0(actor, partner);
     }
 }
 
@@ -188,6 +193,7 @@ pub unsafe fn initialize_state_parent_move_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678d50` at `0x80678D50` (180 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentMoveUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678d50_FUN_80678d50.c`
 ///
@@ -198,7 +204,7 @@ pub unsafe fn initialize_state_parent_move_upper(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Either raises `+0x52D`, installs `0x8082A158`, or calls [`fn_806780c0`].
+/// Either raises `+0x52D`, installs `0x8082A158`, or calls [`move_kinoko_left_806780c0`].
 ///
 /// # Safety
 /// `actor` must be live and the partner interface valid.
@@ -213,7 +219,7 @@ pub unsafe fn execute_state_parent_move_upper(actor: usize) {
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A158));
     } else {
-        fn_806780c0(actor, partner);
+        move_kinoko_left_806780c0(actor, partner);
     }
 }
 
@@ -221,6 +227,7 @@ pub unsafe fn execute_state_parent_move_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678e10` at `0x80678E10` (108 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentWaitUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678e10_FUN_80678e10.c`
 ///
@@ -257,6 +264,7 @@ pub unsafe fn initialize_state_parent_wait_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678e90` at `0x80678E90` (152 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentWaitUpper()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678e90_FUN_80678e90.c`
 ///
@@ -287,6 +295,7 @@ pub unsafe fn execute_state_parent_wait_upper(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80678f30` at `0x80678F30` (80 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentMoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678f30_FUN_80678f30.c`
 ///
@@ -297,7 +306,7 @@ pub unsafe fn execute_state_parent_wait_upper(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Raises `+0x52D` when the handle is gone, otherwise calls [`fn_806781a0`].
+/// Raises `+0x52D` when the handle is gone, otherwise calls [`move_kinoko_right_806781a0`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -309,15 +318,16 @@ pub unsafe fn initialize_state_parent_move_under(actor: usize) {
     if partner == 0 {
         DaElasticKinoko::at(actor).set_unk_52d(1);
     } else {
-        fn_806781a0(actor, partner);
+        move_kinoko_right_806781a0(actor, partner);
     }
 }
 
 /// Right-hand counterpart of [`execute_state_parent_move_upper`]: installs `0x8082A1D8` when the
-/// partner is in the `0x8082A258` state, otherwise calls [`fn_806781a0`].
+/// partner is in the `0x8082A258` state, otherwise calls [`move_kinoko_right_806781a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80678f90` at `0x80678F90` (180 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentMoveUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80678f90_FUN_80678f90.c`
 ///
@@ -328,14 +338,14 @@ pub unsafe fn initialize_state_parent_move_under(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Either raises `+0x52D`, installs `0x8082A1D8`, or calls [`fn_806781a0`].
+/// Either raises `+0x52D`, installs `0x8082A1D8`, or calls [`move_kinoko_right_806781a0`].
 ///
 /// # Safety
 /// `actor` must be live and the partner interface valid.
 ///
 /// # Confidence
 /// medium - the branch order is literal; `0x8082A1D8` is the ninth
-/// `daElasticKinoko_c` descriptor registered by [`fn_80679200`], so the state
+/// `daElasticKinoko_c` descriptor registered by [`register_kinoko_states_80679200`], so the state
 /// machine is shared with that table even though the actor layout is larger.
 pub unsafe fn execute_state_parent_move_under(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
@@ -344,7 +354,7 @@ pub unsafe fn execute_state_parent_move_under(actor: usize) {
     } else if actor_state_is(partner, crate::platform::rel(0x8082_A258)) {
         set_actor_state(actor, crate::platform::rel(0x8082_A1D8));
     } else {
-        fn_806781a0(actor, partner);
+        move_kinoko_right_806781a0(actor, partner);
     }
 }
 
@@ -352,6 +362,7 @@ pub unsafe fn execute_state_parent_move_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80679050` at `0x80679050` (108 bytes)
+/// - Symbol: `daElasticKinoko_c::initializeState_ParentWaitUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80679050_FUN_80679050.c`
 ///
@@ -388,6 +399,7 @@ pub unsafe fn initialize_state_parent_wait_under(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806790d0` at `0x806790D0` (152 bytes)
+/// - Symbol: `daElasticKinoko_c::executeState_ParentWaitUnder()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806790d0_FUN_806790d0.c`
 ///
@@ -405,7 +417,7 @@ pub unsafe fn initialize_state_parent_wait_under(actor: usize) {
 ///
 /// # Confidence
 /// high - the single branch and both ids are literal; `0x8082A118` is the
-/// sixth `daElasticKinoko_c` descriptor registered by [`fn_80679200`].
+/// sixth `daElasticKinoko_c` descriptor registered by [`register_kinoko_states_80679200`].
 pub unsafe fn execute_state_parent_wait_under(actor: usize) {
     let partner = abi_call1!(0x8016_2D00, DaElasticKinoko::at(actor).unk_4a4()) as usize;
     if partner == 0 {
@@ -448,7 +460,7 @@ pub unsafe fn execute_state_parent_wait_under(actor: usize) {
 ///
 /// # Confidence
 /// high - all nine parameters, names, descriptors and nodes are explicit.
-pub unsafe fn fn_80679200() {
+pub unsafe fn register_kinoko_states_80679200() {
     register_state_desc(
         crate::platform::rel(0x8082_9FD8),
         crate::platform::rel(0x807E_BA1C),
@@ -545,7 +557,7 @@ pub unsafe fn fn_80679200() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806798f0(state: usize, free: i32) -> usize {
+pub unsafe fn delete_kinoko_state_806798f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -639,7 +651,7 @@ pub unsafe fn fn_80679a40(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the BRRES string, the count store and the do/while loop are
 /// explicit.
-pub unsafe fn fn_80677dd0(actor: usize, count: u32) {
+pub unsafe fn bind_kinoko_slide_panes_80677dd0(actor: usize, count: u32) {
     DaElasticKinoko::at(actor).set_unk_530(count as u8);
 
     abi_call5!(
@@ -709,7 +721,7 @@ pub unsafe fn fn_80677dd0(actor: usize, count: u32) {
 /// medium - the loop, the type `0x20A` and the byte compare are literal; the
 /// second `0x80162D50` argument is a continue-from handle, which is
 /// `// inferred:` from the reuse of the returned object.
-pub unsafe fn fn_80677eb0(id: u32) -> usize {
+pub unsafe fn find_kinoko_by_id_80677eb0(id: u32) -> usize {
     let mut previous = 0usize;
     loop {
         let object = abi_call2!(0x8016_2D50, 0x20A, previous) as usize;
@@ -733,7 +745,7 @@ pub unsafe fn fn_80677eb0(id: u32) -> usize {
 /// # Arguments
 /// * `actor` - owner; handle slot `+0x4A4`, span `+0x4AC`/`+0x4B0`, speed
 ///   `+0x4BC`, flags `+0x52E`/`+0x52F`.
-/// * `partner` - the actor resolved by [`fn_80677eb0`]; its `+0x3D8` halfword
+/// * `partner` - the actor resolved by [`find_kinoko_by_id_80677eb0`]; its `+0x3D8` halfword
 ///   is the frame count, `+0x3DC` its id and `+0x3DD` a second flag byte.
 ///
 /// # Returns
@@ -753,8 +765,8 @@ pub unsafe fn fn_80677eb0(id: u32) -> usize {
 /// partner's first word, whose meaning is `// unknown:` (it is resolved again
 /// by `0x80162D00`), and `0x8082A218`/`0x8082A258` are not registered by any
 /// exported table, so their state names are unknown.
-pub unsafe fn fn_80677f10(actor: usize, partner: usize) {
-    DaElasticKinoko::at(actor).set_unk_4a4(platform::read_u32(partner));
+pub unsafe fn adopt_kinoko_partner_80677f10(actor: usize, partner: usize) {
+    DaElasticKinoko::at(actor).set_unk_4a4(ActUnk80677dd0Partner::at(partner).unk_0());
 
     let span = (DaElasticKinoko::at(actor).unk_4ac() - DaElasticKinoko::at(actor).unk_4b0()).abs();
     let frames = DaElasticKinokoPartner::at(partner).unk_3d8() as f32;
@@ -774,7 +786,7 @@ pub unsafe fn fn_80677f10(actor: usize, partner: usize) {
     }
 }
 
-/// Resolves `+0x52F` and hands the result to [`fn_80677f10`].
+/// Resolves `+0x52F` and hands the result to [`adopt_kinoko_partner_80677f10`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80678060` at `0x80678060` (84 bytes)
@@ -788,17 +800,17 @@ pub unsafe fn fn_80677f10(actor: usize, partner: usize) {
 /// The partner actor, or 0 when the id does not resolve.
 ///
 /// # Side effects
-/// Calls [`fn_80677f10`] when a partner exists.
+/// Calls [`adopt_kinoko_partner_80677f10`] when a partner exists.
 ///
 /// # Safety
 /// `actor` must be live.
 ///
 /// # Confidence
 /// high - the three steps are literal.
-pub unsafe fn fn_80678060(actor: usize) -> usize {
-    let partner = crate::platform::in_frame(crate::platform::rel(0x8067_7EB0u32), || fn_80677eb0(DaElasticKinoko::at(actor).unk_52f() as u32));
+pub unsafe fn resolve_kinoko_partner_80678060(actor: usize) -> usize {
+    let partner = crate::platform::in_frame(crate::platform::rel(0x8067_7EB0u32), || find_kinoko_by_id_80677eb0(DaElasticKinoko::at(actor).unk_52f() as u32));
     if partner != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8067_7F10u32), || fn_80677f10(actor, partner));
+        crate::platform::in_frame(crate::platform::rel(0x8067_7F10u32), || adopt_kinoko_partner_80677f10(actor, partner));
     }
     partner
 }
@@ -831,7 +843,7 @@ pub unsafe fn fn_80678060(actor: usize) -> usize {
 /// medium - the arithmetic and the clamp are literal; the four partner fields
 /// are given roles only as `// inferred:` world offset, vertical offset and
 /// frame count.
-pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
+pub unsafe fn move_kinoko_left_806780c0(actor: usize, partner: usize) {
     let mut y = DaElasticKinoko::at(actor).unk_4c4();
     if DaElasticKinoko::at(actor).unk_52e() != 0 {
         y -= DaElasticKinokoPartner::at(partner).unk_3d0();
@@ -860,7 +872,7 @@ pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
     DBaseActor::at(actor).scale().set_x(current);
 }
 
-/// Mirror of [`fn_806780c0`]: approaches the right-hand side of the partner.
+/// Mirror of [`move_kinoko_left_806780c0`]: approaches the right-hand side of the partner.
 ///
 /// `+0xB0` becomes `+0x4C4` (plus `+0x3D0` when `+0x52E` is clear) minus
 /// `+0x3D4`, and `+0xDC` moves from `+0x4AC` towards `+0x4B0`.
@@ -871,7 +883,7 @@ pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806781a0_FUN_806781a0.c`
 ///
 /// # Arguments
-/// * `actor` - owner; same fields as [`fn_806780c0`].
+/// * `actor` - owner; same fields as [`move_kinoko_left_806780c0`].
 /// * `partner` - `+0x3D0`, `+0x3D4` and `+0x3DA`.
 ///
 /// # Returns
@@ -884,8 +896,8 @@ pub unsafe fn fn_806780c0(actor: usize, partner: usize) {
 /// Both actors must be live.
 ///
 /// # Confidence
-/// medium - same reasoning as [`fn_806780c0`]; only the two signs are swapped.
-pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
+/// medium - same reasoning as [`move_kinoko_left_806780c0`]; only the two signs are swapped.
+pub unsafe fn move_kinoko_right_806781a0(actor: usize, partner: usize) {
     let mut y = DaElasticKinoko::at(actor).unk_4c4();
     if DaElasticKinoko::at(actor).unk_52e() == 0 {
         y += DaElasticKinokoPartner::at(partner).unk_3d0();
@@ -936,7 +948,7 @@ pub unsafe fn fn_806781a0(actor: usize, partner: usize) {
 /// # Confidence
 /// medium - the gate, the bit test and the query are literal; `+0x38C == 3`
 /// is `// inferred:` to be the grounded player state.
-pub unsafe fn fn_80678280(actor: usize) -> u32 {
+pub unsafe fn check_kinoko_grounded_80678280(actor: usize) -> u32 {
     let other = DaElasticKinokoActor::at(actor).unk_4() as usize;
     if DActor::at(other).kind() == 3
         && DaElasticKinokoOther::at(other).unk_4fc() & 1 != 0
@@ -984,7 +996,7 @@ pub unsafe fn fn_80678280(actor: usize) -> u32 {
 /// `0x807C93DC = 1.0`, `0x807C93E4 = 6.0`) were read from the REL. The
 /// `unaff_GQR0`/`ldexpf` text in the export is only the `psq_st`/`psq_l`
 /// f27..f31 save slots on GQR0, which carry no vector data.
-pub unsafe fn fn_806787c0(this: usize) -> u32 {
+pub unsafe fn layout_kinoko_panes_806787c0(this: usize) -> u32 {
     // observed: 0x807C93D8 is 0.5 and 0x807C93DC is 1.0.
     let offset = platform::read_f32(crate::platform::rel(0x807C_93D8));
     let limit = if DaElasticKinoko::at(this).unk_4b0() > DaElasticKinoko::at(this).unk_4ac() {
@@ -1067,7 +1079,7 @@ pub unsafe fn fn_806787c0(this: usize) -> u32 {
 /// (read from the ELF), the `fmuls`/`fsubs`/`fadds` order was decoded from the
 /// raw words, and the destination is `addi r3,r30,1228` = `this + 0x4CC`. The
 /// two arguments are single precision even though the C prints `(double)`.
-pub unsafe fn fn_80678400(this: usize) {
+pub unsafe fn rebuild_kinoko_interval_80678400(this: usize) {
     // observed: the callee is not translated in this module; call by address.
     abi_call1!(crate::platform::rel(0x8067_8300), this);
 
@@ -1080,7 +1092,7 @@ pub unsafe fn fn_80678400(this: usize) {
 /// Rescales every entry of the `+0x4DC` list by the shared time ratio.
 ///
 /// Computes `32.0 * +0xDC + 8.0`, then for each node linked through `+0xC`
-/// marks the entry with flag bit `8` when [`fn_80678280`] reports a grounded
+/// marks the entry with flag bit `8` when [`check_kinoko_grounded_80678280`] reports a grounded
 /// player, otherwise clears or sets that bit from the `+0x38C` state and the
 /// `+0x274` mask. Every unmarked entry keeps its `+0x24` value scaled by the
 /// ratio of the new value over the previous `+0x4C8`; the new value is then
@@ -1106,13 +1118,13 @@ pub unsafe fn fn_80678400(this: usize) {
 /// # Confidence
 /// high - the `32.0`/`8.0` constants, the `0x3F`/`0xF7` masks, the branch order
 /// and the ratio arithmetic are all read from the raw words.
-pub unsafe fn fn_80678300(this: usize) {
+pub unsafe fn rescale_kinoko_nodes_80678300(this: usize) {
     let scaled = platform::read_f32(crate::platform::rel(0x807C_93B0)) * DBaseActor::at(this).scale().x()
         + platform::read_f32(crate::platform::rel(0x807C_93B4));
 
     let mut node = DaElasticKinoko::at(this).unk_4dc() as usize;
     while node != 0 {
-        if crate::platform::in_frame(crate::platform::rel(0x8067_8280u32), || fn_80678280(node)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x8067_8280u32), || check_kinoko_grounded_80678280(node)) != 0 {
             // observed: a grounded player always stops the entry from scaling.
             platform::write_u8(node + DaElasticKinokoNode::OFFSET_UNK_30, DaElasticKinokoNode::at(node).unk_30() | 8);
         } else {

@@ -85,7 +85,7 @@ pub unsafe fn execute_state_move_806ce4b0(actor: usize) {
     {
         DaLiftObjbgVMove::at(actor).set_unk_9b15((next & 1) as u8);
     }
-    platform::write_u32(actor + DBaseActor::OFFSET_SPEED + 4, DaLiftObjbgVMove::at(actor).unk_9a0c());
+    DBaseActor::at(actor).speed().set_y(f32::from_bits(DaLiftObjbgVMove::at(actor).unk_9a0c()));
     if DaLiftObjbgVMove::at(actor).unk_9b08() != 0 {
         let masks = platform::read_u32(0x8042_A078) as usize;
         let input_a = platform::read_u32(masks + 4);
@@ -125,7 +125,7 @@ pub unsafe fn execute_state_move_806ce4b0(actor: usize) {
 ///
 /// # Confidence
 /// high - both names, parameter blocks and the shared vtable are explicit.
-pub unsafe fn fn_806ce660() {
+pub unsafe fn register_objbg_v_move_states_806ce660() {
     register_state_desc(
         crate::platform::rel(0x8082_D450),
         crate::platform::rel(0x807F_A550),
@@ -166,7 +166,7 @@ pub unsafe fn fn_806ce660() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806ce820(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_objbg_v_move_state_806ce820(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -307,7 +307,7 @@ pub unsafe fn fn_806ce2d0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - both array descriptors, every call and the delete branch are explicit.
-pub unsafe fn fn_806ce5a0(object: usize, mode: i32) -> usize {
+pub unsafe fn destroy_objbg_v_move_806ce5a0(object: usize, mode: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8007_F810, object + 0x9A10, 0xFFFF_FFFF);
         // observed: the C keeps the `object + 0x3D4 != 0` test even though the

@@ -17,6 +17,7 @@ use crate::game::layouts::{DBaseActor, DaEnEatCoin, DaEnEatCoinCurrent};
 ///
 /// # Original
 /// - Ghidra: `FUN_80110050` at `0x80110050` (136 bytes)
+/// - Symbol: `sFStateID_c<daEnEatCoin_c>::isSameName( const char* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80110050_FUN_80110050.c`
 ///
 /// # Arguments
@@ -50,6 +51,7 @@ pub unsafe fn state_id_is_same_name_80110050(object: usize, name: u32) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80110110` at `0x80110110` (48 bytes)
+/// - Symbol: `sFStateID_c<daEnEatCoin_c>::executeState( daEnEatCoin_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80110110_FUN_80110110.c`
 ///
 /// # Arguments
@@ -76,6 +78,7 @@ pub unsafe fn state_id_execute_state_80110110(value: u32, object: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80110140` at `0x80110140` (48 bytes)
+/// - Symbol: `sFStateID_c<daEnEatCoin_c>::finalizeState( daEnEatCoin_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80110140_FUN_80110140.c`
 ///
 /// # Arguments
@@ -102,6 +105,7 @@ pub unsafe fn state_id_finalize_state_80110140(value: u32, object: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8010FE20` at `0x8010FE20` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<daEnEatCoin_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8010fe20_FUN_8010fe20.c`
 ///
 /// # Arguments
@@ -134,6 +138,7 @@ pub unsafe fn state_virtual_id_destroy_8010fe20(object: usize, free: i32) -> usi
 ///
 /// # Original
 /// - Ghidra: `FUN_8010F980` at `0x8010F980` (240 bytes)
+/// - Symbol: `daEnEatCoin_c::draw( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8010f980_FUN_8010f980.c`
 ///
 /// # Arguments
@@ -209,6 +214,7 @@ pub unsafe fn draw_8010f980(object: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_8010FB50` at `0x8010FB50` (180 bytes)
+/// - Symbol: `daEnEatCoin_c::model_set( void )`
 /// - Evidence: `work/ghidra/main-gb/export/8010fb50_FUN_8010fb50.c`
 ///
 /// # Arguments
@@ -266,6 +272,7 @@ pub unsafe fn model_set_8010fb50(object: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_8010FF70` at `0x8010FF70` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<daEnEatCoin_c>::superID( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/8010ff70_FUN_8010ff70.c`
 ///
 /// # Arguments

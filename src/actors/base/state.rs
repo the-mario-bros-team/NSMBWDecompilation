@@ -159,6 +159,8 @@ pub use from_task::*;
 
 /// The functions that came from `src/game/task.rs`.
 mod from_task {
+    use crate::game::layouts::{SPhaseCHeader};
+    use crate::game::layouts::{SStateIDC, SStateMethodC};
     use crate::game::layouts::{SStateID};
     use crate::game::layouts::{SStateMethod};
     use crate::game::task::*;
@@ -195,21 +197,21 @@ mod from_task {
 /// high - header layout confirmed by `8015f600_FUN_8015f600.c`, which
 /// initialises exactly these three fields.
 pub unsafe fn run_task_list(header: usize, arg: u32) -> i32 {
-    if read_half(header, 6) >= read_half(header, 4) {
+    if SPhaseCHeader::at(header).unk_6() >= SPhaseCHeader::at(header).unk_4() {
         return 2;
     }
     loop {
-        let index = read_half(header, 6);
-        let table = read_word(header, 0) as usize;
+        let index = SPhaseCHeader::at(header).unk_6();
+        let table = SPhaseCHeader::at(header).unk_0() as usize;
         let task = read_word(table, index as usize * 4) as usize;
         let result = platform::call1(task, arg) as i32;
         if result != 1 {
             return result;
         }
         // The step may have changed the header, so both fields are read again.
-        let next = read_half(header, 6).wrapping_add(1);
-        let count = read_half(header, 4);
-        write_half(header, 6, next);
+        let next = SPhaseCHeader::at(header).unk_6().wrapping_add(1);
+        let count = SPhaseCHeader::at(header).unk_4();
+        SPhaseCHeader::at(header).set_unk_6(next);
         if next >= count {
             return 2;
         }
@@ -273,7 +275,7 @@ pub unsafe fn keys_equal(a: usize, b: usize) -> u32 {
 /// # Confidence
 /// high - the counter increment and the `name == 0` bypass are explicit.
 pub unsafe fn state_descriptor_init(this: usize, name: u32) {
-    platform::write_u32(this, VTABLE_STATE_DESCRIPTOR);
+    SStateIDC::at(this).set_unk_0(VTABLE_STATE_DESCRIPTOR);
     SStateID::at(this).set_name(name);
 
     let id = if name == 0 {
@@ -369,7 +371,7 @@ pub unsafe fn state_descriptor_id(this: usize) -> u32 {
 /// high - the byte/word split is visible in the C's pointer arithmetic.
 pub unsafe fn state_object_init(this: usize, name: u32, value: u32, sub: u32) {
     SStateMethod::at(this).set_unk_4(name);
-    platform::write_u32(this, VTABLE_STATE_OBJECT);
+    SStateMethodC::at(this).set_unk_0(VTABLE_STATE_OBJECT);
     SStateMethod::at(this).set_unk_8(value);
     SStateMethod::at(this).set_unk_c(0);
     SStateMethod::at(this).set_unk_d(0);

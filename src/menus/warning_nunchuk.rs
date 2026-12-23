@@ -11,6 +11,7 @@ pub use from_actor::*;
 mod from_actor {
     use crate::game::actor::*;
     use crate::game::layouts::{DWarningNunchuk};
+    use crate::game::layouts::{UirWarningNunchukThis};
 
 
 // ===========================================================================
@@ -360,10 +361,11 @@ pub unsafe fn warning_nunchuk_execute_state_exit_anime_end_wait(this: usize) {
 /// # Confidence
 /// medium - the interface role is inferred from the call ordering.
 pub unsafe fn s_f_state_fct_build_80019390(this: usize, interface: usize) -> usize {
+    let this_fields = UirWarningNunchukThis::at(this);
     let vtable = platform::read_u32(interface) as usize;
     let accept = platform::read_u32(vtable + 0x0C) as usize;
     if call1(accept, interface as u32) == 0 {
-        platform::write_u32(this + 0x0C, interface as u32);
+        this_fields.set_unk_c(interface as u32);
         this + 4
     } else {
         0
@@ -375,6 +377,7 @@ pub use from_hud::*;
 
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
+    use crate::game::layouts::UiStateMgr;
     use crate::ui::hud::*;
     use crate::game::layouts::{DWarningNunchuk, LytPane};
 
@@ -412,11 +415,11 @@ pub unsafe fn warning_nunchuk_ct(this: usize) -> usize {
     platform::call1(FN_800C8950, p32(this + 4));
 
     platform::write_u32(warning.state_mgr_addr() as usize, VT_NUNCHUK_MEMBER_19C_FIRST);
-    platform::write_u32(this + DWarningNunchuk::OFFSET_STATE_MGR + 0x4, VT_SHARED_MEMBER_1A4);
-    platform::write_u32(this + DWarningNunchuk::OFFSET_STATE_MGR + 0x8, VT_NUNCHUK_MEMBER_A4);
-    platform::write_u32(this + DWarningNunchuk::OFFSET_STATE_MGR + 0xC, VT_NUNCHUK_MEMBER_A8);
-    platform::write_u32(this + DWarningNunchuk::OFFSET_STATE_MGR + 0x10, p32(this));
-    platform::write_u32(this + DWarningNunchuk::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(this + DWarningNunchuk::OFFSET_STATE_MGR).set_unk_4( VT_SHARED_MEMBER_1A4);
+    UiStateMgr::at(this + DWarningNunchuk::OFFSET_STATE_MGR).set_unk_8( VT_NUNCHUK_MEMBER_A4);
+    UiStateMgr::at(this + DWarningNunchuk::OFFSET_STATE_MGR).set_unk_c( VT_NUNCHUK_MEMBER_A8);
+    UiStateMgr::at(this + DWarningNunchuk::OFFSET_STATE_MGR).set_unk_10( p32(this));
+    UiStateMgr::at(this + DWarningNunchuk::OFFSET_STATE_MGR).set_unk_14( 0);
 
     call4(
         FN_8015FC90,

@@ -217,8 +217,8 @@
 //! [`exception_dispatch_tail`]. The context trampoline `0x802E9624` now calls
 //! the prologue directly instead of `call8_u32`, and [`trktarget_continue`] calls the
 //! epilogue directly; the `0x0FE00000` compare in the tail is the
-//! `twi 31,r0,0` encoding of [`fn_802e890c`]. After Wave 113 the module holds
-//! 204 bodies over all 203 addresses of the bucket (`fn_802e890c` has a target
+//! `twi 31,r0,0` encoding of [`trap_with_args_802e890c`]. After Wave 113 the module holds
+//! 204 bodies over all 203 addresses of the bucket (`trap_with_args_802e890c` has a target
 //! and a host twin). See `docs/COVERAGE_WAVE113_MAIN_LOOP.md`.
 //!
 //! **r13 / r2 note.** The bodies read SDA globals through the register bases
@@ -283,6 +283,7 @@
 //! * **NDEV / GDEV** - the two devkit hardware revisions the debugger supports.
 //! * **DOL** - the Wii executable container (`sys/main.dol`).
 
+use crate::game::layouts::{CircleBuffer, Obj802e44f8, Obj802e8e90, Obj802e9624, Obj802ec9cc, TRKBuffer};
 use crate::platform;
 
 /// Start of the saved GPR/CR block, written by both entry points before
@@ -859,7 +860,8 @@ pub unsafe fn trk_nub_main_loop() {
         if dequeued == 0 {
             if idled {
                 let ptr = platform::read_u32(G_TRK_CONTEXT_PTR) as usize;
-                if platform::read_u8(ptr) == 0 {
+                let ptr_view = Obj802e8e90::at(ptr);
+                if ptr_view.unk_0() == 0 {
                     let rc = call0_ret(FN_802ED4E8);
                     if rc == 0 {
                         platform::call0(FN_802EA4C4);
@@ -1045,21 +1047,22 @@ pub unsafe fn trkload_context(
     mut arg_f: u32,
     mut arg_g: u32,
 ) {
-    let flags = platform::read_u16(object + 0x1A2);
+    let object_view = Obj802e9624::at(object);
+    let flags = object_view.unk_1a2();
     let mut v1 = flags as u32;
     let mut v2 = (flags & 2) as u32;
     if (flags & 2) != 0 {
-        platform::write_u16(object + 0x1A2, flags & 0xfffd);
-        v1 = platform::read_u32(object + 0x14);
-        v2 = platform::read_u32(object + 0x18);
-        arg_d = platform::read_u32(object + 0x1C);
-        arg_e = platform::read_u32(object + 0x20);
-        arg_f = platform::read_u32(object + 0x24);
-        arg_g = platform::read_u32(object + 0x28);
+        object_view.set_unk_1a2(flags & 0xfffd);
+        v1 = object_view.unk_14();
+        v2 = object_view.unk_18();
+        arg_d = object_view.unk_1c();
+        arg_e = object_view.unk_20();
+        arg_f = object_view.unk_24();
+        arg_g = object_view.unk_28();
     }
     let _ = trk_interrupt_handler(
         arg_a,
-        platform::read_u32(object + 0x19C),
+        object_view.unk_19c(),
         v1,
         v2,
         arg_d,
@@ -2252,7 +2255,8 @@ pub unsafe fn mwexit_critical_section(lock_word: usize) {
 /// # Confidence
 /// high - one load.
 pub unsafe fn cbget_bytes_available_for_read(ring: usize) -> u32 {
-    platform::read_u32(ring + 0x10)
+    let ring_view = CircleBuffer::at(ring);
+    ring_view.bytes_readable()
 }
 
 /// Fills in the ring-buffer control block and returns the address just past it.
@@ -2282,14 +2286,15 @@ pub unsafe fn cbget_bytes_available_for_read(ring: usize) -> u32 {
 /// # Confidence
 /// high - the six stores and the returned pointer are literal.
 pub unsafe fn circle_buffer_initialize(ring: usize, base: u32, capacity: u32) -> usize {
+    let ring_view = CircleBuffer::at(ring);
     // observed: `param_1[2] = param_2; param_1[3] = param_3; *param_1 = param_2;`
     // `param_1[1] = param_2; param_1[4] = 0; param_1[5] = param_3;`
-    platform::write_u32(ring + 0x08, base);
-    platform::write_u32(ring + 0x0C, capacity);
-    platform::write_u32(ring + 0x00, base);
-    platform::write_u32(ring + 0x04, base);
-    platform::write_u32(ring + 0x10, 0);
-    platform::write_u32(ring + 0x14, capacity);
+    ring_view.set_base(base);
+    ring_view.set_capacity(capacity);
+    ring_view.set_read_ptr(base);
+    ring_view.set_write_ptr(base);
+    ring_view.set_bytes_readable(0);
+    ring_view.set_bytes_writable(capacity);
     ring + 0x18
 }
 
@@ -2321,13 +2326,14 @@ pub unsafe fn circle_buffer_initialize(ring: usize, base: u32, capacity: u32) ->
 /// # Confidence
 /// high - every load, store and branch is literal in the export.
 pub unsafe fn circle_buffer_write_bytes(ring: usize, src: usize, len: u32) -> u32 {
-    if platform::read_u32(ring + 0x14) < len {
+    let ring_view = CircleBuffer::at(ring);
+    if ring_view.bytes_writable() < len {
         return 0xFFFF_FFFF;
     }
     platform::in_frame(0x802E_8BA8, || mwenter_critical_section(ring + 0x18));
-    let write_ptr = platform::read_u32(ring + 0x04);
-    let base = platform::read_u32(ring + 0x08);
-    let capacity = platform::read_u32(ring + 0x0C);
+    let write_ptr = ring_view.write_ptr();
+    let base = ring_view.base();
+    let capacity = ring_view.capacity();
     // observed: `uVar3 = *(int *)(param_1 + 0xc) - (iVar2 - *(int *)(param_1 + 8))`
     let tail_free = capacity.wrapping_sub(write_ptr.wrapping_sub(base));
     if tail_free < len {
@@ -2339,16 +2345,16 @@ pub unsafe fn circle_buffer_write_bytes(ring: usize, src: usize, len: u32) -> u3
             src.wrapping_add(tail_free as usize) as u32,
             len - tail_free,
         );
-        platform::write_u32(ring + 0x04, base.wrapping_add(len).wrapping_sub(tail_free));
+        ring_view.set_write_ptr(base.wrapping_add(len).wrapping_sub(tail_free));
     } else {
         platform::call3(FN_80004364, write_ptr, src as u32, len);
-        platform::write_u32(ring + 0x04, write_ptr.wrapping_add(len));
+        ring_view.set_write_ptr(write_ptr.wrapping_add(len));
     }
-    if platform::read_u32(ring + 0x0C) == platform::read_u32(ring + 0x04).wrapping_sub(base) {
-        platform::write_u32(ring + 0x04, base);
+    if ring_view.capacity() == ring_view.write_ptr().wrapping_sub(base) {
+        ring_view.set_write_ptr(base);
     }
-    platform::write_u32(ring + 0x14, platform::read_u32(ring + 0x14).wrapping_sub(len));
-    platform::write_u32(ring + 0x10, platform::read_u32(ring + 0x10).wrapping_add(len));
+    ring_view.set_bytes_writable(ring_view.bytes_writable().wrapping_sub(len));
+    ring_view.set_bytes_readable(ring_view.bytes_readable().wrapping_add(len));
     mwexit_critical_section(ring + 0x18);
     0
 }
@@ -2381,17 +2387,18 @@ pub unsafe fn circle_buffer_write_bytes(ring: usize, src: usize, len: u32) -> u3
 /// # Confidence
 /// high - every load, store and branch is literal in the export.
 pub unsafe fn circle_buffer_read_bytes(ring: usize, dst: u32, len: u32) -> u32 {
-    if platform::read_u32(ring + 0x10) < len {
+    let ring_view = CircleBuffer::at(ring);
+    if ring_view.bytes_readable() < len {
         return 0xFFFF_FFFF;
     }
     platform::in_frame(0x802E_8BA8, || mwenter_critical_section(ring + 0x18));
-    let read_ptr = platform::read_u32(ring + 0x00);
-    let base = platform::read_u32(ring + 0x08);
-    let capacity = platform::read_u32(ring + 0x0C);
+    let read_ptr = ring_view.read_ptr();
+    let base = ring_view.base();
+    let capacity = ring_view.capacity();
     let tail_used = capacity.wrapping_sub(read_ptr.wrapping_sub(base));
     if len < tail_used {
         platform::call3(FN_80004364, dst, read_ptr, len);
-        platform::write_u32(ring + 0x00, read_ptr.wrapping_add(len));
+        ring_view.set_read_ptr(read_ptr.wrapping_add(len));
     } else {
         platform::call3(FN_80004364, dst, read_ptr, tail_used);
         platform::call3(
@@ -2400,13 +2407,13 @@ pub unsafe fn circle_buffer_read_bytes(ring: usize, dst: u32, len: u32) -> u32 {
             base,
             len - tail_used,
         );
-        platform::write_u32(ring + 0x00, base.wrapping_add(len).wrapping_sub(tail_used));
+        ring_view.set_read_ptr(base.wrapping_add(len).wrapping_sub(tail_used));
     }
-    if platform::read_u32(ring + 0x0C) == platform::read_u32(ring + 0x00).wrapping_sub(base) {
-        platform::write_u32(ring + 0x00, base);
+    if ring_view.capacity() == ring_view.read_ptr().wrapping_sub(base) {
+        ring_view.set_read_ptr(base);
     }
-    platform::write_u32(ring + 0x14, platform::read_u32(ring + 0x14).wrapping_add(len));
-    platform::write_u32(ring + 0x10, platform::read_u32(ring + 0x10).wrapping_sub(len));
+    ring_view.set_bytes_writable(ring_view.bytes_writable().wrapping_add(len));
+    ring_view.set_bytes_readable(ring_view.bytes_readable().wrapping_sub(len));
     mwexit_critical_section(ring + 0x18);
     0
 }
@@ -2438,16 +2445,17 @@ pub unsafe fn circle_buffer_read_bytes(ring: usize, dst: u32, len: u32) -> u32 {
 /// # Confidence
 /// high - the stamp, increment and error print are literal.
 pub unsafe fn trk_message_send(buf: usize) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     let mut seq = platform::read_u16(G_TX_SEQUENCE) as i16;
     if seq == 0 {
         seq = 1;
     }
-    platform::write_u16(buf + 0x12, seq as u16);
+    buf_view.set_sequence(seq as u16);
     platform::write_u16(G_TX_SEQUENCE, seq.wrapping_add(1) as u16);
     let rc = platform::call2(
         FN_802E98F0,
         buf.wrapping_add(0x0C) as u32,
-        platform::read_u32(buf + 0x04),
+        buf_view.length(),
     );
     if rc != 0 {
         let _ = platform::call2(FN_8015F730, STR_WRITE_UARTN_80351568 as u32, rc);
@@ -2624,8 +2632,9 @@ pub unsafe fn trk_release_buffer(index: u32) {
 /// # Confidence
 /// high - the two stores and the conditional wipe are literal.
 pub unsafe fn trkreset_buffer(buf: usize, keep_data: u32) {
-    platform::write_u32(buf + 0x04, 0);
-    platform::write_u32(buf + 0x08, 0);
+    let buf_view = TRKBuffer::at(buf);
+    buf_view.set_length(0);
+    buf_view.set_position(0);
     if keep_data != 0 {
         return;
     }
@@ -2657,10 +2666,11 @@ pub unsafe fn trkreset_buffer(buf: usize, keep_data: u32) {
 /// # Confidence
 /// high - the bound and the two stores are literal.
 pub unsafe fn trk_set_buffer_position(buf: usize, len: u32) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     if len < TRK_BUFFER_DATA_MAX + 1 {
-        platform::write_u32(buf + 0x08, len);
-        if platform::read_u32(buf + 0x04) < len {
-            platform::write_u32(buf + 0x04, len);
+        buf_view.set_position(len);
+        if buf_view.length() < len {
+            buf_view.set_length(len);
         }
         0
     } else {
@@ -2696,12 +2706,13 @@ pub unsafe fn trk_set_buffer_position(buf: usize, len: u32) -> u32 {
 /// high - the clamp, the single-byte special case and the two stores are
 /// literal.
 pub unsafe fn trk_append_buffer(buf: usize, src: usize, len: u32) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     let mut status: u32 = 0;
     let mut count = len;
     if count == 0 {
         return 0;
     }
-    let used = platform::read_u32(buf + 0x08);
+    let used = buf_view.position();
     if TRK_BUFFER_DATA_MAX - used < count {
         status = 0x301;
         count = TRK_BUFFER_DATA_MAX - used;
@@ -2712,9 +2723,9 @@ pub unsafe fn trk_append_buffer(buf: usize, src: usize, len: u32) -> u32 {
     } else {
         platform::call3(FN_802E8F7C, dst as u32, src as u32, count);
     }
-    let new_used = platform::read_u32(buf + 0x08).wrapping_add(count);
-    platform::write_u32(buf + 0x08, new_used);
-    platform::write_u32(buf + 0x04, new_used);
+    let new_used = buf_view.position().wrapping_add(count);
+    buf_view.set_position(new_used);
+    buf_view.set_length(new_used);
     status
 }
 
@@ -3761,11 +3772,12 @@ pub unsafe fn trkdestruct_event(event: usize) {
 /// high - the zero-count exit, the unsigned clamp and the cursor update are
 /// literal.
 pub unsafe fn trk_read_buffer(buf: usize, dst: usize, count: u32) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     if count == 0 {
         return 0;
     }
-    let used = platform::read_u32(buf + 0x08);
-    let available = platform::read_u32(buf + 0x04).wrapping_sub(used);
+    let used = buf_view.position();
+    let available = buf_view.length().wrapping_sub(used);
     let mut n = count;
     let mut status = 0_u32;
     if available < n {
@@ -3774,10 +3786,7 @@ pub unsafe fn trk_read_buffer(buf: usize, dst: usize, count: u32) -> u32 {
     }
     let src = buf.wrapping_add(used as usize).wrapping_add(0x0C);
     platform::call3(FN_802E8F7C, dst as u32, src as u32, n);
-    platform::write_u32(
-        buf + 0x08,
-        platform::read_u32(buf + 0x08).wrapping_add(n),
-    );
+    buf_view.set_position(buf_view.position().wrapping_add(n));
     status
 }
 
@@ -3811,13 +3820,14 @@ pub unsafe fn trk_read_buffer(buf: usize, dst: usize, count: u32) -> u32 {
 /// high - both byte-order branches, the one-byte special case and the two
 /// stores are literal.
 pub unsafe fn trkappend_buffer1_ui32(buf: usize, value: u32) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let bytes = crate::platform::GuestLocal::new( if big_endian {
         value.to_be_bytes()
     } else {
         value.to_le_bytes()
     });
-    let used = platform::read_u32(buf + 0x08);
+    let used = buf_view.position();
     let mut status = 0_u32;
     let mut n = 4_u32;
     let room = TRK_BUFFER_DATA_MAX.wrapping_sub(used);
@@ -3831,9 +3841,9 @@ pub unsafe fn trkappend_buffer1_ui32(buf: usize, value: u32) -> u32 {
     } else {
         platform::call3(FN_802E8F7C, dst as u32, bytes.as_ptr() as u32, n);
     }
-    let new_used = platform::read_u32(buf + 0x08).wrapping_add(n);
-    platform::write_u32(buf + 0x08, new_used);
-    platform::write_u32(buf + 0x04, new_used);
+    let new_used = buf_view.position().wrapping_add(n);
+    buf_view.set_position(new_used);
+    buf_view.set_length(new_used);
     status
 }
 
@@ -3863,21 +3873,19 @@ pub unsafe fn trkappend_buffer1_ui32(buf: usize, value: u32) -> u32 {
 /// # Confidence
 /// high - the per-byte bound test and the two counters are literal.
 pub unsafe fn trkappend_buffer_ui8(buf: usize, src: usize, count: u32) -> i32 {
+    let buf_view = TRKBuffer::at(buf);
     let mut status = 0_i32;
     let mut i = 0_u32;
     while i < count {
-        let used = platform::read_u32(buf + 0x08);
+        let used = buf_view.position();
         if used < TRK_BUFFER_DATA_MAX {
             let value = platform::read_u8(src.wrapping_add(i as usize));
             platform::write_u8(
                 buf.wrapping_add(used as usize).wrapping_add(0x0C),
                 value,
             );
-            platform::write_u32(buf + 0x08, used.wrapping_add(1));
-            platform::write_u32(
-                buf + 0x04,
-                platform::read_u32(buf + 0x04).wrapping_add(1),
-            );
+            buf_view.set_position(used.wrapping_add(1));
+            buf_view.set_length(buf_view.length().wrapping_add(1));
             status = 0;
         } else {
             status = 0x301;
@@ -3916,6 +3924,7 @@ pub unsafe fn trkappend_buffer_ui8(buf: usize, src: usize, count: u32) -> i32 {
 /// high - the per-word byte-order branch, clamp and counter update are
 /// literal.
 pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32 {
+    let buf_view = TRKBuffer::at(buf);
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
@@ -3926,7 +3935,7 @@ pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32
         } else {
             value.to_le_bytes()
         });
-        let used = platform::read_u32(buf + 0x08);
+        let used = buf_view.position();
         status = 0;
         let mut n = 4_u32;
         let room = TRK_BUFFER_DATA_MAX.wrapping_sub(used);
@@ -3940,9 +3949,9 @@ pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32
         } else {
             platform::call3(FN_802E8F7C, dst as u32, bytes.as_ptr() as u32, n);
         }
-        let new_used = platform::read_u32(buf + 0x08).wrapping_add(n);
-        platform::write_u32(buf + 0x08, new_used);
-        platform::write_u32(buf + 0x04, new_used);
+        let new_used = buf_view.position().wrapping_add(n);
+        buf_view.set_position(new_used);
+        buf_view.set_length(new_used);
         i += 1;
     }
     status
@@ -3974,6 +3983,7 @@ pub unsafe fn trkappend_buffer_ui32(buf: usize, words: usize, count: u32) -> i32
 /// # Confidence
 /// high - the temp-buffer choice and the exact reverse order are literal.
 pub unsafe fn trkread_buffer1_ui64(buf: usize, dst: usize) -> i32 {
+    let buf_view = TRKBuffer::at(buf);
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut tmp = crate::platform::GuestLocal::new( [0_u8; 8]);
     let target = if big_endian {
@@ -3981,8 +3991,8 @@ pub unsafe fn trkread_buffer1_ui64(buf: usize, dst: usize) -> i32 {
     } else {
         tmp.as_mut_ptr() as usize
     };
-    let used = platform::read_u32(buf + 0x08);
-    let available = platform::read_u32(buf + 0x04).wrapping_sub(used);
+    let used = buf_view.position();
+    let available = buf_view.length().wrapping_sub(used);
     let mut status = 0_i32;
     let mut n = 8_u32;
     if available < 8 {
@@ -3991,10 +4001,7 @@ pub unsafe fn trkread_buffer1_ui64(buf: usize, dst: usize) -> i32 {
     }
     let src = buf.wrapping_add(used as usize).wrapping_add(0x0C);
     platform::call3(FN_802E8F7C, target as u32, src as u32, n);
-    platform::write_u32(
-        buf + 0x08,
-        platform::read_u32(buf + 0x08).wrapping_add(n),
-    );
+    buf_view.set_position(buf_view.position().wrapping_add(n));
     if !big_endian && status == 0 {
         let mut i = 0_usize;
         while i < 8 {
@@ -4031,12 +4038,13 @@ pub unsafe fn trkread_buffer1_ui64(buf: usize, dst: usize) -> i32 {
 /// # Confidence
 /// high - the one-byte copy and the empty/full test are literal.
 pub unsafe fn trkread_buffer_ui8(buf: usize, dst: usize, count: u32) -> i32 {
+    let buf_view = TRKBuffer::at(buf);
     let mut status = 0_i32;
     let mut i = 0_u32;
     while i < count {
-        let used = platform::read_u32(buf + 0x08);
+        let used = buf_view.position();
         status = 0;
-        let empty = platform::read_u32(buf + 0x04) == used;
+        let empty = buf_view.length() == used;
         if empty {
             status = 0x302;
         }
@@ -4048,10 +4056,7 @@ pub unsafe fn trkread_buffer_ui8(buf: usize, dst: usize, count: u32) -> i32 {
             src as u32,
             n,
         );
-        platform::write_u32(
-            buf + 0x08,
-            platform::read_u32(buf + 0x08).wrapping_add(n),
-        );
+        buf_view.set_position(buf_view.position().wrapping_add(n));
         i += 1;
     }
     status
@@ -4083,6 +4088,7 @@ pub unsafe fn trkread_buffer_ui8(buf: usize, dst: usize, count: u32) -> i32 {
 /// # Confidence
 /// high - the temp-buffer choice, clamp and reverse order are literal.
 pub unsafe fn trkread_buffer_ui32(buf: usize, dst: usize, count: u32) -> i32 {
+    let buf_view = TRKBuffer::at(buf);
     let big_endian = platform::read_u32(G_TRK_BIG_ENDIAN) != 0;
     let mut status = 0_i32;
     let mut i = 0_u32;
@@ -4093,8 +4099,8 @@ pub unsafe fn trkread_buffer_ui32(buf: usize, dst: usize, count: u32) -> i32 {
         } else {
             tmp.as_mut_ptr() as usize
         };
-        let used = platform::read_u32(buf + 0x08);
-        let available = platform::read_u32(buf + 0x04).wrapping_sub(used);
+        let used = buf_view.position();
+        let available = buf_view.length().wrapping_sub(used);
         status = 0;
         let mut n = 4_u32;
         if available < 4 {
@@ -4103,10 +4109,7 @@ pub unsafe fn trkread_buffer_ui32(buf: usize, dst: usize, count: u32) -> i32 {
         }
         let src = buf.wrapping_add(used as usize).wrapping_add(0x0C);
         platform::call3(FN_802E8F7C, target as u32, src as u32, n);
-        platform::write_u32(
-            buf + 0x08,
-            platform::read_u32(buf + 0x08).wrapping_add(n),
-        );
+        buf_view.set_position(buf_view.position().wrapping_add(n));
         if !big_endian && status == 0 {
             let d = dst.wrapping_add(i as usize * 4);
             platform::write_u8(d, tmp[3]);
@@ -4711,8 +4714,9 @@ pub unsafe fn trk_memset(dst: usize, value: u32, len: u32) {
 /// # Confidence
 /// high - every case value and target is literal in the export.
 pub unsafe fn trk_dispatch_message(buf: usize) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     trk_set_buffer_position(buf, 0);
-    match platform::read_u8(buf + 0x10) {
+    match buf_view.unk_10() {
         1 => platform::in_frame(0x802E_B098, || trk_do_connect()),
         2 => platform::in_frame(0x802E_B108, || trkdo_disconnect()),
         3 => platform::in_frame(0x802E_B190, || trkdo_reset()),
@@ -4759,13 +4763,14 @@ pub unsafe fn trk_dispatch_message(buf: usize) -> u32 {
 /// high - the two-word local layout and both byte orders are literal; the
 /// unused `r4` is visible as unreferenced in the export.
 pub unsafe fn trkappend_buffer1_ui64(buf: usize, _reg: u32, hi: u32, lo: u32) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     let value = ((hi as u64) << 32) | lo as u64;
     let bytes = crate::platform::GuestLocal::new( if platform::read_u32(G_TRK_BIG_ENDIAN) == 0 {
         value.to_le_bytes()
     } else {
         value.to_be_bytes()
     });
-    let used = platform::read_u32(buf + 0x08);
+    let used = buf_view.position();
     let mut status = 0_u32;
     let mut n = 8_u32;
     let room = TRK_BUFFER_DATA_MAX.wrapping_sub(used);
@@ -4779,9 +4784,9 @@ pub unsafe fn trkappend_buffer1_ui64(buf: usize, _reg: u32, hi: u32, lo: u32) ->
     } else {
         trk_memcpy(dst, bytes.as_ptr() as usize, n);
     }
-    let new_used = platform::read_u32(buf + 0x08).wrapping_add(n);
-    platform::write_u32(buf + 0x08, new_used);
-    platform::write_u32(buf + 0x04, new_used);
+    let new_used = buf_view.position().wrapping_add(n);
+    buf_view.set_position(new_used);
+    buf_view.set_length(new_used);
     status
 }
 
@@ -5284,9 +5289,10 @@ pub unsafe fn trktarget_support_request() -> i32 {
 /// the exact meaning of flag bits 1 / 3 / 6 is `// inferred:` from the
 /// neighbouring handlers.
 pub unsafe fn trkdo_read_memory(buf: usize) -> u32 {
-    let flags = platform::read_u8(buf + 0x14);
-    let addr = platform::read_u32(buf + 0x1C);
-    let mut count = crate::platform::GuestLocal::new( platform::read_u16(buf + 0x18) as u32);
+    let buf_view = TRKBuffer::at(buf);
+    let flags = buf_view.unk_14();
+    let addr = buf_view.unk_1c();
+    let mut count = crate::platform::GuestLocal::new( buf_view.unk_18() as u32);
     let mut data = crate::platform::GuestLocal::new( [0_u8; 0x830]);
     if (flags & 2) != 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
@@ -5379,9 +5385,10 @@ pub unsafe fn trkdo_read_memory(buf: usize) -> u32 {
 /// medium - the cursor move to `0x40`, the payload read, the copy and the
 /// acknowledgement are literal; the flag bit roles are `// inferred:`.
 pub unsafe fn trkdo_write_memory(buf: usize) -> u32 {
-    let flags = platform::read_u8(buf + 0x14);
-    let addr = platform::read_u32(buf + 0x1C);
-    let mut count = crate::platform::GuestLocal::new( platform::read_u16(buf + 0x18) as u32);
+    let buf_view = TRKBuffer::at(buf);
+    let flags = buf_view.unk_14();
+    let addr = buf_view.unk_1c();
+    let mut count = crate::platform::GuestLocal::new( buf_view.unk_18() as u32);
     let mut data = crate::platform::GuestLocal::new( [0_u8; 0x830]);
     if (flags & 2) != 0 {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
@@ -5470,7 +5477,8 @@ pub unsafe fn trkdo_write_memory(buf: usize) -> u32 {
 /// 0x1F) and the error ladder are literal; the export does not show a fill for
 /// this header, so the buffer is zeroed here (`// observed:`).
 pub unsafe fn trkdo_read_registers(buf: usize) -> u32 {
-    if platform::read_u16(buf + 0x1C) < platform::read_u16(buf + 0x18) {
+    let buf_view = TRKBuffer::at(buf);
+    if platform::read_u16(buf + 0x1C) < buf_view.unk_18() {
         let mut hdr = crate::platform::GuestLocal::new( [0_u8; 0x40]);
         let h = hdr.as_mut_ptr() as usize;
         trk_memset(h, 0, 0x40);
@@ -5556,8 +5564,9 @@ pub unsafe fn trkdo_read_registers(buf: usize) -> u32 {
 /// error (`0x14`) and the status ladder are literal; the block identities are
 /// `// inferred:` from the register counts.
 pub unsafe fn trkdo_write_registers(buf: usize) -> u32 {
-    let set = platform::read_u8(buf + 0x14);
-    let first = platform::read_u16(buf + 0x18);
+    let buf_view = TRKBuffer::at(buf);
+    let set = buf_view.unk_14();
+    let first = buf_view.unk_18();
     let last = platform::read_u16(buf + 0x1C);
     trk_set_buffer_position(buf, 0);
     if last < first {
@@ -5717,10 +5726,11 @@ pub unsafe fn trkdo_continue(_buf: usize) -> u32 {
 /// literal; the `0x10`/`0x11` set values are `// inferred:` from the
 /// `leading_zeros` trick the compiler used to turn them into 0 / 1.
 pub unsafe fn trkdo_step(buf: usize) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     trk_set_buffer_position(buf, 0);
-    let set = platform::read_u8(buf + 0x14);
-    let low = platform::read_u32(buf + 0x1C);
-    let high = platform::read_u32(buf + 0x20);
+    let set = buf_view.unk_14();
+    let low = buf_view.unk_1c();
+    let high = buf_view.unk_20();
     let address = platform::read_u8(buf + 0x18) as u32;
     if set != 0 && set != 0x10 {
         if set != 1 && set != 0x11 {
@@ -5868,8 +5878,9 @@ pub unsafe fn trkdo_stop(_buf: usize) -> u32 {
 /// high - the option test, the three literal strings, the setter call and the
 /// header are all literal.
 pub unsafe fn trkdo_set_option(buf: usize) -> u32 {
+    let buf_view = TRKBuffer::at(buf);
     let value = platform::read_u8(buf + 0x18);
-    if platform::read_u8(buf + 0x14) == 1 {
+    if buf_view.unk_14() == 1 {
         platform::call1(FN_8015F730, STR_OPTION_803515F0 as u32);
         if value == 0 {
             platform::call1(FN_8015F730, STR_DISABLE_80351617 as u32);
@@ -6759,10 +6770,11 @@ pub unsafe fn round_decimal_802e30e0(buf: usize, digit: i32) {
 /// literal; the "orientation" reading is `// inferred:` from the MSL stream
 /// layout.
 pub unsafe fn fwide(stream: usize, mode: i32) -> i32 {
+    let stream_view = Obj802e44f8::at(stream);
     if stream == 0 {
         return 0;
     }
-    let flags = platform::read_u32(stream + 4);
+    let flags = stream_view.unk_4();
     if (flags >> 0x16) & 7 == 0 {
         return 0;
     }
@@ -6770,10 +6782,10 @@ pub unsafe fn fwide(stream: usize, mode: i32) -> i32 {
     if orientation == 0 {
         if mode < 1 {
             if mode < 0 {
-                platform::write_u32(stream + 4, (flags & 0xFFCF_FFFF) | 0x0010_0000);
+                stream_view.set_unk_4((flags & 0xFFCF_FFFF) | 0x0010_0000);
             }
         } else {
-            platform::write_u32(stream + 4, (flags & 0xFFCF_FFFF) | 0x0020_0000);
+            stream_view.set_unk_4((flags & 0xFFCF_FFFF) | 0x0020_0000);
         }
         mode
     } else if orientation == 2 {
@@ -7360,7 +7372,8 @@ pub unsafe fn trk_supp_access_file(
                 // register for the reply buffer; no observable behaviour.
                 if rc == 0 {
                     let reply_buf = trkget_buffer(reply[0]);
-                    let acked = platform::read_u32(reply_buf + 0x1C);
+                    let reply_buf_view = TRKBuffer::at(reply_buf);
+                    let acked = reply_buf_view.unk_1c();
                     let ack_len = platform::read_u16(reply_buf + 0x20) as u32;
                     if write != 0 && ack_len <= chunk {
                         let _ = trk_set_buffer_position(reply_buf, 0x40);
@@ -7430,17 +7443,17 @@ pub unsafe fn trk_request_send(port: usize, reply_index_out: usize) -> i32 {
             // observed: `FUN_802ea940()` without the index argument.
             buf = trkget_buffer(platform::read_u32(reply_index_out));
             let _ = trk_set_buffer_position(buf, 0);
-            if platform::read_u8(buf + 0x10) > 0x7F {
+            if TRKBuffer::at(buf).unk_10() > 0x7F {
                 break;
             }
             platform::in_frame(0x802E_9E34, || trkprocess_input(id as u32));
             platform::write_u32(reply_index_out, 0xFFFF_FFFF);
         }
         if platform::read_u32(reply_index_out) != 0xFFFF_FFFF {
-            let mut bad = platform::read_u32(buf + 4) < 0x40;
+            let mut bad = TRKBuffer::at(buf).length() < 0x40;
             if bad {
                 let _ = platform::call1(FN_8015F730, STR_BAD_REPLY_80351520 as u32);
-            } else if platform::read_u8(buf + 0x10) != 0x80 || platform::read_u8(buf + 0x14) != 0 {
+            } else if TRKBuffer::at(buf).unk_10() != 0x80 || TRKBuffer::at(buf).unk_14() != 0 {
                 bad = true;
             }
             if bad {
@@ -7513,7 +7526,7 @@ pub unsafe fn handle_open_file_support_request(request: u32, reg: u32, out: usiz
         if rc == 0 {
             reply_buf = trkget_buffer(reply[0]);
         }
-        platform::write_u32(status_out, platform::read_u32(reply_buf + 0x1C));
+        platform::write_u32(status_out, TRKBuffer::at(reply_buf).unk_1c());
         platform::write_u32(out, platform::read_u32(reply_buf + 0x14));
         trk_release_buffer(reply[0]);
     }
@@ -7568,7 +7581,8 @@ pub unsafe fn handle_close_file_support_request(value: u32, status_out: usize) -
         rc = platform::in_frame(0x802E_A094, || trk_request_send(*channel as usize, reply.as_mut_ptr() as usize));
         if rc == 0 {
             let reply_buf = trkget_buffer(reply[0]);
-            platform::write_u32(status_out, platform::read_u32(reply_buf + 0x1C));
+            let reply_buf_view = TRKBuffer::at(reply_buf);
+            platform::write_u32(status_out, reply_buf_view.unk_1c());
         }
         trk_release_buffer(reply[0]);
     }
@@ -7629,9 +7643,10 @@ pub unsafe fn handle_position_file_support_request(address: u32, word: usize, co
         rc = platform::in_frame(0x802E_A094, || trk_request_send(*channel as usize, reply.as_mut_ptr() as usize));
         if rc == 0 {
             let reply_buf = trkget_buffer(reply[0]);
+            let reply_buf_view = TRKBuffer::at(reply_buf);
             if reply_buf != 0 {
-                platform::write_u32(status_out, platform::read_u32(reply_buf + 0x1C));
-                platform::write_u32(word, platform::read_u32(reply_buf + 0x24));
+                platform::write_u32(status_out, reply_buf_view.unk_1c());
+                platform::write_u32(word, reply_buf_view.unk_24());
             }
         }
         trk_release_buffer(reply[0]);
@@ -8865,7 +8880,7 @@ pub unsafe fn ieee754_sqrt(x: f64) -> f64 {
 
 /// `0x802E890C` - the TRK trap gate reached by [`access_file`].
 ///
-/// Wave 106 translated the eight bytes as [`fn_802e890c`] (`twi 31,r0,0`), so
+/// Wave 106 translated the eight bytes as [`trap_with_args_802e890c`] (`twi 31,r0,0`), so
 /// the caller uses the body directly; the constant is kept for reference.
 ///
 /// # Original
@@ -8991,7 +9006,7 @@ pub unsafe fn access_file(
         return 1;
     }
     let mut word = crate::platform::GuestLocal::new( platform::read_u32(param_3));
-    let result = fn_802e890c(
+    let result = trap_with_args_802e890c(
         param_5,
         param_1,
         (word.as_mut_ptr() as *mut u32) as u32,
@@ -13923,7 +13938,7 @@ unsafe fn fpscr_image_from(_src: usize) {}
 /// convention, because the handler `0x802EC9CC` is only partly translated (its
 /// register teardown is not).
 #[cfg(target_arch = "powerpc")]
-pub unsafe fn fn_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
+pub unsafe fn trap_with_args_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
     let status: u32;
     // observed: 0x0FE00000 = twi 31,r0,0 (TO = 31 traps on every condition).
     core::arch::asm!(
@@ -13937,7 +13952,7 @@ pub unsafe fn fn_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
     status as u8
 }
 
-/// Host twin of [`fn_802e890c`]; records the call and reports success.
+/// Host twin of [`trap_with_args_802e890c`]; records the call and reports success.
 ///
 /// # Original
 /// - Same address `0x802e890c`; the host cannot raise a PowerPC trap.
@@ -13945,7 +13960,7 @@ pub unsafe fn fn_802e890c(arg1: u32, arg2: u32, arg3: u32, arg4: u32) -> u8 {
 /// # Confidence
 /// high for the encoding; the host return value is a stand-in.
 #[cfg(not(target_arch = "powerpc"))]
-pub unsafe fn fn_802e890c(_arg1: u32, _arg2: u32, _arg3: u32, _arg4: u32) -> u8 {
+pub unsafe fn trap_with_args_802e890c(_arg1: u32, _arg2: u32, _arg3: u32, _arg4: u32) -> u8 {
     0
 }
 
@@ -14648,7 +14663,7 @@ pub unsafe fn kernel_rem_pio2(
 ///
 /// # Confidence
 /// medium - the flag test, the `0x700` / `0xD00` test, the compare against
-/// `0x0FE00000` (the `twi 31,r0,0` encoding, see [`fn_802e890c`]) and the
+/// `0x0FE00000` (the `twi 31,r0,0` encoding, see [`trap_with_args_802e890c`]) and the
 /// 3 / 4 / 5 codes are literal in `0x802ECC10..0x802ECCA0`.
 unsafe fn exception_dispatch_tail() -> u32 {
     // observed 0x802ECC10..0x802ECC24: `lwz r0,0x9C(r3)` with r3 = 0x80427198,
@@ -14784,7 +14799,8 @@ pub unsafe fn trk_interrupt_handler(
         // pointer at 0x80427238 names, and the in-exception byte at
         // 0x8035162C, decide whether the interrupt returns straight away.
         let handler = platform::read_u32(G_80427238) as usize;
-        if platform::read_u8(handler) == 0 || platform::read_u8(G_8035162C) == 1 {
+        let handler_view = Obj802ec9cc::at(handler);
+        if handler_view.unk_0() == 0 || platform::read_u8(G_8035162C) == 1 {
             // partial: 0x802ECA78..0x802ECA90 reloads CR from 0x80427178, r3
             // from 0x804270FC and r2 from 0x804270F8, then `rfi`.
             return 0;
@@ -14904,7 +14920,8 @@ pub unsafe fn trkswap_and_go() -> u32 {
     // observed 0x802ECD04..0x802ECD18: test the first byte of the handler the
     // pointer at 0x80427238 names.
     let handler = platform::read_u32(G_80427238) as usize;
-    if platform::read_u8(handler) != 0 {
+    let handler_view = Obj802ec9cc::at(handler);
+    if handler_view.unk_0() != 0 {
         // observed 0x802ECD1C..0x802ECD2C: `stb 1,0x9C(0x80427198)` marks the
         // request in flight, then the branch at 0x802ECD2C reloads the saved
         // context and reaches 0x802ECBFC.

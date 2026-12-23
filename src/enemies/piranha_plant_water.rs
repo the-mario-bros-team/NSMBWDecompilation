@@ -503,7 +503,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_water_pakkun_destruct(state: usize, mod
 ///
 /// # Confidence
 /// high - the return value is the whole body.
-pub unsafe fn fn_80b24870() -> u32 {
+pub unsafe fn return_data_80357bf4_80b24870() -> u32 {
     0x8035_7BF4
 }
 

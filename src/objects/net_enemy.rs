@@ -20,6 +20,7 @@ use crate::game::layouts::{DaNetEnemyNode};
 ///
 /// # Original
 /// - Ghidra: `FUN_80044E50` at `0x80044E50` (88 bytes)
+/// - Symbol: `sFStateID_c<daNetEnemy_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80044e50_FUN_80044e50.c`
 ///
 /// # Arguments
@@ -57,6 +58,7 @@ pub unsafe fn state_id_destroy_80044e50(this: usize, destroy: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80044EB0` at `0x80044EB0` (92 bytes)
+/// - Symbol: `sFStateVirtualID_c<daNetEnemy_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80044eb0_FUN_80044eb0.c`
 ///
 /// # Arguments
@@ -97,6 +99,7 @@ pub unsafe fn state_virtual_id_destroy_80044eb0(this: usize, destroy: i32) -> us
 ///
 /// # Original
 /// - Ghidra: `FUN_80044FF0` at `0x80044FF0` (224 bytes)
+/// - Symbol: `sFStateVirtualID_c<daNetEnemy_c>::superID( void ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80044ff0_FUN_80044ff0.c`
 ///
 /// # Arguments
@@ -151,6 +154,7 @@ pub unsafe fn state_virtual_id_super_id_80044ff0(this: usize) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_800450D0` at `0x800450D0` (136 bytes)
+/// - Symbol: `sFStateID_c<daNetEnemy_c>::isSameName( const char* ) const`
 /// - Evidence: `work/ghidra/main-gb/export/800450d0_FUN_800450d0.c`
 ///
 /// # Arguments
@@ -193,6 +197,7 @@ pub unsafe fn state_id_is_same_name_800450d0(object: usize, path: usize) -> bool
 ///
 /// # Original
 /// - Ghidra: `FUN_80045190` at `0x80045190` (48 bytes)
+/// - Symbol: `sFStateID_c<daNetEnemy_c>::executeState( daNetEnemy_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80045190_FUN_80045190.c`
 ///
 /// # Arguments
@@ -224,6 +229,7 @@ pub unsafe fn state_id_execute_state_80045190(first: u32, second: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800451C0` at `0x800451C0` (48 bytes)
+/// - Symbol: `sFStateID_c<daNetEnemy_c>::finalizeState( daNetEnemy_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/800451c0_FUN_800451c0.c`
 ///
 /// # Arguments

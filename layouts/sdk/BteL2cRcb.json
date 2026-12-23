@@ -18,10 +18,66 @@
       "evidence": "accessed as u16 in bt.rs"
     },
     {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_connect_ind",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 8,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_connect_cfm",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_connect_pnd",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 16,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_config_ind",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_config_cfm",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 24,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_disconnect_ind",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 28,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_disconnect_cfm",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
       "offset": 32,
       "size": 4,
       "type": "u32",
       "name": "cb_connect_timeout",
+      "evidence": "accessed as u32 in bt.rs"
+    },
+    {
+      "offset": 36,
+      "size": 4,
+      "type": "u32",
+      "name": "cb_data_ind",
       "evidence": "accessed as u32 in bt.rs"
     }
   ]

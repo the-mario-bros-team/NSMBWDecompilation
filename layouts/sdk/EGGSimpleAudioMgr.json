@@ -32,6 +32,13 @@
       "evidence": "accessed as u32 in cpp.rs"
     },
     {
+      "offset": 254,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_fe",
+      "evidence": "accessed as u8 in cpp.rs"
+    },
+    {
       "offset": 1492,
       "size": 4,
       "type": "i32",

@@ -7,18 +7,59 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DBaseActor, DaEnTogezo};
+
+/// Module data at `0x80B3_21A8`.
+const DATA_80B321A8: usize = 0x80B3_21A8;
+/// Module data at `0x80B3_21AC`.
+const DATA_80B321AC: usize = 0x80B3_21AC;
+/// Module data at `0x80B3_21B0`.
+const DATA_80B321B0: usize = 0x80B3_21B0;
+/// Module data at `0x80B7_8E78`.
+const DATA_80B78E78: usize = 0x80B7_8E78;
+/// Module data at `0x80B7_8E78`.
+const CLIP_80B78E78: u32 = 0x80B7_8E78;
+/// Module data at `0x802E_E810`.
+const DATA_802EE810: usize = 0x802E_E810;
+/// Module data at `0x802E_E814`.
+const DATA_802EE814: usize = 0x802E_E814;
+/// Module data at `0x802E_E818`.
+const DATA_802EE818: usize = 0x802E_E818;
+/// Module data at `0x802E_E81C`.
+const DATA_802EE81C: usize = 0x802E_E81C;
+/// Module data at `0x802E_E820`.
+const DATA_802EE820: usize = 0x802E_E820;
+/// Module data at `0x802E_E821`.
+const DATA_802EE821: usize = 0x802E_E821;
+/// Module data at `0x802E_E824`.
+const DATA_802EE824: usize = 0x802E_E824;
+/// Module data at `0x802E_E828`.
+const DATA_802EE828: usize = 0x802E_E828;
+/// Module data at `0x802E_E82C`.
+const DATA_802EE82C: usize = 0x802E_E82C;
+/// Module data at `0x802E_E830`.
+const DATA_802EE830: usize = 0x802E_E830;
+/// Module data at `0x802E_E7A0`.
+const DATA_802EE7A0: usize = 0x802E_E7A0;
+/// Module data at `0x8042_B6B0`.
+const TABLE_8042B6B0: usize = 0x8042_B6B0;
+/// Module data at `0x8035_3CA8`.
+const CLIP_80353CA8: u32 = 0x8035_3CA8;
+/// Module data at `0x802E_E7E0`.
+const DATA_802EE7E0: usize = 0x802E_E7E0;
+/// Module data at `0x8035_39E4`.
+const CLIP_803539E4: u32 = 0x8035_39E4;
+use crate::game::layouts::{DActor, DBaseActor, DaEnTogezo, SpinySource};
 use super::common_ag::*;
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
-const F_0: usize = EN66_DAT_80B321A8;
-const F_6: usize = EN66_DAT_80B321AC;
-const F_1940: usize = EN66_DAT_80B321B0;
+const F_0: usize = DATA_80B321A8;
+const F_6: usize = DATA_80B321AC;
+const F_1940: usize = DATA_80B321B0;
 const STATE_HOLD_JUGEM: u32 = 0x80B7_8E78;
 const STR_DA_EN_TOGEZO_C_STATE_ID_HOLD_JUGEM: u32 = 0x80B6_9804;
-const STATE_HOLD_JUGEM_2: usize = EN66_DAT_80B78E78;
-const STATE_HOLD_JUGEM_3: u32 = W145_CLIP_80B78E78;
+const STATE_HOLD_JUGEM_2: usize = DATA_80B78E78;
+const STATE_HOLD_JUGEM_3: u32 = CLIP_80B78E78;
 
 
 /// Finalises the Spiny's hold state: loads the collision record into the actor, creates the
@@ -52,16 +93,16 @@ pub unsafe fn da_en_togezo_finalize_state_hold_jugem(this: usize) {
     let body = DBaseActor::at(this);
     // observed: a packed constant record - word, word, word, word, byte, byte,
     // word, word, half-word, word - with two bytes of padding.
-    platform::write_u32(toge.collision_desc_addr() as usize, platform::read_u32(EN66_DAT_802EE810));
-    platform::write_u32(this + 0x5F4, platform::read_u32(EN66_DAT_802EE814));
-    platform::write_u32(this + 0x5F8, platform::read_u32(EN66_DAT_802EE818));
-    platform::write_u32(this + 0x5FC, platform::read_u32(EN66_DAT_802EE81C));
-    platform::write_u8(this + 0x600, platform::read_u8(EN66_DAT_802EE820));
-    platform::write_u8(this + 0x601, platform::read_u8(EN66_DAT_802EE821));
-    platform::write_u32(this + 0x604, platform::read_u32(EN66_DAT_802EE824));
-    platform::write_u32(this + 0x608, platform::read_u32(EN66_DAT_802EE828));
-    platform::write_u16(this + 0x60C, platform::read_u16(EN66_DAT_802EE82C));
-    platform::write_u32(this + 0x610, platform::read_u32(EN66_DAT_802EE830));
+    platform::write_u32(toge.collision_desc_addr() as usize, platform::read_u32(DATA_802EE810));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 4, platform::read_u32(DATA_802EE814));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 8, platform::read_u32(DATA_802EE818));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 12, platform::read_u32(DATA_802EE81C));
+    platform::write_u8(this + DaEnTogezo::OFFSET_COLLISION_DESC + 16, platform::read_u8(DATA_802EE820));
+    platform::write_u8(this + DaEnTogezo::OFFSET_COLLISION_DESC + 17, platform::read_u8(DATA_802EE821));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 20, platform::read_u32(DATA_802EE824));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 24, platform::read_u32(DATA_802EE828));
+    platform::write_u16(this + DaEnTogezo::OFFSET_COLLISION_DESC + 28, platform::read_u16(DATA_802EE82C));
+    platform::write_u32(this + DaEnTogezo::OFFSET_COLLISION_DESC + 32, platform::read_u32(DATA_802EE830));
 
     call3(
         D_CC_SET,
@@ -143,35 +184,36 @@ pub unsafe fn register_togezo_states() {
 /// high - allocation size, vtable stores and the virtual call are explicit.
 pub unsafe fn alloc_toge_tekkyu_actor() -> usize {
     let base = call1(F_BASE_NW, 0x9E0) as usize;
+    let togezo = DaEnTogezo::at(base as usize);
     if base != 0 {
         call1(FN_80037EF0, base as u32);
-        platform::write_u32(base + 0x60, 0x8030_63F8);
-        call1(D_HEAP_ALLOCATOR_CT, (base + 0x7DC) as u32);
-        platform::write_u32(base + 0x7F8, 0);
-        call1(MDL_CT, (base + 0x7FC) as u32);
-        call1(FANM_CT, (base + 0x83C) as u32);
-        platform::write_u32(base + 0x83C, rel(0x80B3_30E0));
-        platform::write_u32(base + 0x874, 0);
-        call1(SMDL_CT, (base + 0x878) as u32);
-        platform::write_u16(base + 0x88C, 0);
-        call1(EFFECT_CT, (base + 0x89C) as u32);
-        platform::write_u32(base + 0x9B0, 0);
-        platform::write_u32(base + 0x9B4, 0);
-        platform::write_u8(base + 0x9B8, 0);
-        platform::write_u8(base + 0x9B9, 0);
-        platform::write_u32(base + 0x9BC, 0);
-        platform::write_u32(base + 0x9C0, 0);
+        platform::write_u32(base + VPTR, 0x8030_63F8);
+        call1(D_HEAP_ALLOCATOR_CT, togezo.unk_7dc_addr());
+        togezo.set_unk_7f8(0);
+        call1(MDL_CT, togezo.unk_7fc_addr());
+        call1(FANM_CT, (base + DaEnTogezo::OFFSET_UNK_83C) as u32);
+        togezo.set_unk_83c(rel(0x80B3_30E0));
+        togezo.set_unk_874(0);
+        call1(SMDL_CT, togezo.unk_878_addr());
+        togezo.set_unk_88c(0);
+        call1(EFFECT_CT, (base + DaEnTogezo::OFFSET_UNK_89C) as u32);
+        togezo.set_unk_9b0(0);
+        togezo.set_unk_9b4(0);
+        togezo.set_unk_9b8(0);
+        togezo.set_unk_9b9(0);
+        togezo.set_unk_9bc(0);
+        togezo.set_unk_9c0(0);
 
         // 0x8032989C is the helper vtable (the export prints it as the signed
         // literal -0x7FCD6764). Slot +0x98 is then invoked with the helper as
         // its receiver.
-        platform::write_u32(base + 0x89C, 0x8032_989C);
-        let helper_vtable = platform::read_u32(base + 0x89C) as usize;
+        togezo.set_unk_89c(0x8032_989C);
+        let helper_vtable = togezo.unk_89c() as usize;
         let slot = platform::read_u32(helper_vtable + 0x98) as usize;
-        call1(slot, (base + 0x89C) as u32);
+        call1(slot, (base + DaEnTogezo::OFFSET_UNK_89C) as u32);
 
-        platform::write_u32(base + 0x60, rel(0x80B6_94BC));
-        platform::write_u32(base + 0x9D4, 0);
+        platform::write_u32(base + VPTR, rel(0x80B6_94BC));
+        togezo.set_unk_9d4(0);
     }
     base
 }
@@ -233,14 +275,15 @@ pub unsafe fn s_f_state_virtual_id_da_en_togezo_destruct(state: usize, mode: i32
 /// medium - every offset and the guard are literal; the meaning of `+0x9D4`
 /// and `+0x9D8` is inferred.
 pub unsafe fn fn_80b14c70(this: usize) {
-    if platform::read_u8(this + 0x9D8) != 0 {
-        let source = call1(F_MANAGER_SEARCH_BASE_BY_ID, platform::read_u32(this + 0x9D4));
+    let togezo = DaEnTogezo::at(this);
+    if togezo.unk_9d8() != 0 {
+        let source = call1(F_MANAGER_SEARCH_BASE_BY_ID, togezo.unk_9d4());
         if source != 0 {
             let source = source as usize;
-            platform::write_u32(this + 0xAC, platform::read_u32(source + 0x7F8));
-            platform::write_u32(this + 0xB0, platform::read_u32(source + 0x7FC));
-            platform::write_u32(this + 0xB4, platform::read_u32(source + 0x800));
-            platform::write_u16(this + 0x102, platform::read_u16(source + 0x102));
+            togezo.set_unk_ac(f32::from_bits(SpinySource::at(source as usize).unk_7f8()));
+            togezo.set_unk_b0(SpinySource::at(source as usize).unk_7fc());
+            togezo.set_unk_b4(SpinySource::at(source as usize).unk_800());
+            togezo.set_unk_102(SpinySource::at(source as usize).unk_102());
         }
     }
 }
@@ -272,7 +315,7 @@ pub unsafe fn fn_80b14c70(this: usize) {
 pub unsafe fn fn_80b14f70(this: usize) -> u32 {
     // `lwzu r12,0x394(r3)`: the state holder is embedded at `+0x394` and is
     // the call's `this`.
-    let owner = this + 0x394;
+    let owner = this + crate::enemies::common_ag::STATE_MGR;
     let owner_vtable = platform::read_u32(owner) as usize;
     let get_name = platform::read_u32(owner_vtable + 0x28) as usize;
     let name_object = call1(get_name, owner as u32) as usize;
@@ -362,76 +405,74 @@ pub unsafe fn s_f_state_id_da_en_togezo_finalize_state(param_1: u32, param_2: u3
 /// addresses are literal in the stream. The tail store is a float copy of
 /// `+0xAC` into `+0x238`, not a pointer store.
 pub unsafe fn fn_80b147d0(this: usize) {
-    let variant = platform::read_u32(this + 4) & 3;
+    let togezo = DaEnTogezo::at(this);
+    let variant = togezo.unk_4() & 3;
 
     if variant == 0 {
         w145_copy_collision_descriptor(this);
         call3(
             D_CC_SET,
-            (this + 0x148) as u32,
+            togezo.unk_148_addr(),
             this as u32,
-            (this + 0x5F0) as u32,
+            togezo.collision_desc_addr(),
         );
-        call1(D_CC_ENTRY, (this + 0x148) as u32);
-        w145_copy_anim_block(this, W145_DAT_802EE7A0);
-        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
-        platform::write_u8(this + 0x348, side);
-        platform::write_u8(this + 0x7C4, 0);
-        platform::write_u32(this + 0x77C, 1);
-        write_f32(
-            this + 0xE8,
-            read_f32(W145_TABLE_8042B6B0 + ((side as usize) << 2 & 0x3FC)),
-        );
-        let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_80353CA8);
+        call1(D_CC_ENTRY, togezo.unk_148_addr());
+        w145_copy_anim_block(this, DATA_802EE7A0);
+        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + DaEnTogezo::OFFSET_UNK_AC) as u32) as u8;
+        togezo.set_unk_348(side);
+        togezo.set_unk_7c4(0);
+        togezo.set_unk_77c(1);
+        togezo.set_unk_e8(read_f32(TABLE_8042B6B0 + ((side as usize) << 2 & 0x3FC)));
+        let _ = w144_actor_vcall1(this as u32, 0xD4, CLIP_80353CA8);
     } else if variant == 1 {
-        w145_copy_anim_block(this, W145_DAT_802EE7E0);
-        platform::write_u8(this + 0x7C4, 0);
-        platform::write_u32(this + 0x77C, 2);
+        w145_copy_anim_block(this, DATA_802EE7E0);
+        togezo.set_unk_7c4(0);
+        togezo.set_unk_77c(2);
         let _ = w144_actor_vcall1(this as u32, 0xD4, rel(STATE_HOLD_JUGEM_3));
     } else if variant == 2 {
         w145_copy_collision_descriptor(this);
         call3(
             D_CC_SET,
-            (this + 0x148) as u32,
+            togezo.unk_148_addr(),
             this as u32,
-            (this + 0x5F0) as u32,
+            togezo.collision_desc_addr(),
         );
-        call1(D_CC_ENTRY, (this + 0x148) as u32);
-        w145_copy_anim_block(this, W145_DAT_802EE7A0);
-        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
-        platform::write_u8(this + 0x348, side);
-        write_f32(this + 0xEC, ro_f32(F_0));
-        platform::write_u8(this + 0x7C4, 0);
-        platform::write_u32(this + 0x77C, 0);
-        let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_803539E4);
+        call1(D_CC_ENTRY, togezo.unk_148_addr());
+        w145_copy_anim_block(this, DATA_802EE7A0);
+        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + DaEnTogezo::OFFSET_UNK_AC) as u32) as u8;
+        togezo.set_unk_348(side);
+        togezo.set_unk_ec(ro_f32(F_0));
+        togezo.set_unk_7c4(0);
+        togezo.set_unk_77c(0);
+        let _ = w144_actor_vcall1(this as u32, 0xD4, CLIP_803539E4);
     } else {
         w145_copy_collision_descriptor(this);
         call3(
             D_CC_SET,
-            (this + 0x148) as u32,
+            togezo.unk_148_addr(),
             this as u32,
-            (this + 0x5F0) as u32,
+            togezo.collision_desc_addr(),
         );
-        call1(D_CC_ENTRY, (this + 0x148) as u32);
-        w145_copy_anim_block(this, W145_DAT_802EE7A0);
-        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + 0xAC) as u32) as u8;
-        platform::write_u8(this + 0x348, side);
-        platform::write_u16(this + 0x100, 0x8000);
-        write_f32(this + 0xEC, ro_f32(F_0));
-        platform::write_u8(this + 0x7C4, 1);
-        platform::write_u32(this + 0x77C, 0);
-        let _ = w144_actor_vcall1(this as u32, 0xD4, W145_CLIP_803539E4);
+        call1(D_CC_ENTRY, togezo.unk_148_addr());
+        w145_copy_anim_block(this, DATA_802EE7A0);
+        let side = call2(D_EN_GET_PL_L_RFLAG, this as u32, (this + DaEnTogezo::OFFSET_UNK_AC) as u32) as u8;
+        togezo.set_unk_348(side);
+        togezo.set_unk_100(0x8000);
+        togezo.set_unk_ec(ro_f32(F_0));
+        togezo.set_unk_7c4(1);
+        togezo.set_unk_77c(0);
+        let _ = w144_actor_vcall1(this as u32, 0xD4, CLIP_803539E4);
     }
 
     call5(
         D_BC_SET,
-        (this + 0x1EC) as u32,
+        togezo.unk_1ec_addr(),
         this as u32,
-        (this + 0x620) as u32,
-        (this + 0x614) as u32,
-        (this + 0x630) as u32,
+        togezo.bc_sensor_1_addr(),
+        togezo.bc_sensor_2_addr(),
+        togezo.bc_sensor_3_addr(),
     );
-    write_f32(this + 0x238, read_f32(this + 0xAC));
+    togezo.set_unk_238(togezo.unk_ac());
 }
 
 // --- 137c.5 `0x80B14D80` thrown-object request, factory id `0x39` -----------

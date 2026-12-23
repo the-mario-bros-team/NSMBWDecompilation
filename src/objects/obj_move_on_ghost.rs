@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80717ae0Interface};
+use crate::game::layouts::{ActUnk80717b80};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -36,14 +38,14 @@ use crate::game::layouts::{DActorState, DaObjMoveOnGhost, FBase};
 /// # Confidence
 /// high - both vtable literals and the call are explicit; the second store
 /// overwrites the first, which is exactly what the stream does.
-pub unsafe fn fn_80717c10(this: usize) -> usize {
+pub unsafe fn init_ghost_sub_object_80717c10(this: usize) -> usize {
     abi_call1!(0x8016_9CD0, this);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 48, 0x8032_95D8);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 52, 0);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 56, 0);
+    ActUnk80717b80::at(this).set_unk_40(0x8032_95D8);
+    ActUnk80717b80::at(this).set_unk_44(0);
+    ActUnk80717b80::at(this).set_unk_48(0);
     abi_call1!(0x8016_A5E0, this + FBase::OFFSET_MANAGER + 60);
     DBase::at(this).set_kind_string(0);
-    platform::write_u32(this + FBase::OFFSET_MANAGER + 48, 0x8032_9548);
+    ActUnk80717b80::at(this).set_unk_40(0x8032_9548);
     this
 }
 
@@ -70,7 +72,7 @@ pub unsafe fn fn_80717c10(this: usize) -> usize {
 ///
 /// # Confidence
 /// high - both guards, the three calls and the return copy are the whole body.
-pub unsafe fn fn_80717c80(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_ghost_sub_object_80717c80(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_6A70, this + FBase::OFFSET_MANAGER + 48, 0xFFFF_FFFF);
         abi_call2!(0x8016_9D20, this, 0xFFFF_FFFF);
@@ -108,10 +110,10 @@ pub unsafe fn fn_80717c80(this: usize, free: i32) -> usize {
 /// high - all four calls, the slot `0x10` at the `+0x394` vtable (loaded as a
 /// raw slot, not through `vmethod*`, because the vtable is not at offset 0)
 /// and the three `lfs`/`stfs` pairs are explicit.
-pub unsafe fn fn_80717ef0(this: usize) -> u32 {
+pub unsafe fn snapshot_ghost_position_80717ef0(this: usize) -> u32 {
     if abi_call2!(0x8006_4F50, this, 0) == 0 {
         let interface = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
-        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + DActorState::OFFSET_STATE_MGR);
+        abi_call1!(ActUnk80717ae0Interface::at(interface).unk_10() as usize, this + DActorState::OFFSET_STATE_MGR);
         DaObjMoveOnGhost::at(this).set_unk_49fc(DBaseActor::at(this).pos().x());
         DaObjMoveOnGhost::at(this).set_unk_4a00(DBaseActor::at(this).pos().y());
         DaObjMoveOnGhost::at(this).set_unk_4a04(DBaseActor::at(this).pos().z());
@@ -125,6 +127,7 @@ pub unsafe fn fn_80717ef0(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80717ae0` at `0x80717AE0` (148 bytes)
+/// - Symbol: `daObjMoveOnGhost_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80717ae0_FUN_80717ae0.c`
 ///
@@ -187,7 +190,7 @@ pub unsafe fn class_init_80717ae0() -> usize {
 /// # Confidence
 /// high - the shared `0x80717C10`/`0x80717C80` callbacks and all three
 /// counts are literal register loads.
-pub unsafe fn fn_80717b80(this: usize) -> usize {
+pub unsafe fn construct_ghost_arrays_80717b80(this: usize) -> usize {
     abi_call5!(0x802D_C9A0, this, crate::platform::rel(0x8071_7C10u32), crate::platform::rel(0x8071_7C80u32), 0x84, 9);
     abi_call5!(
         0x802D_C9A0,
@@ -228,12 +231,12 @@ pub unsafe fn fn_80717b80(this: usize) -> usize {
 ///
 /// # Safety
 /// `this` may be null; otherwise it must be the object built by
-/// [`fn_80717b80`].
+/// [`construct_ghost_arrays_80717b80`].
 ///
 /// # Confidence
 /// high - the descending offsets, the three counts and the `count > 0` test
 /// (`cmpwi`/`bc 4,1`) are literal.
-pub unsafe fn fn_80717cf0(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_ghost_arrays_80717cf0(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x207C, crate::platform::rel(0x8071_7C80u32), 0x84, 4);
         abi_call4!(0x802D_CA98, this + 0x4A4, crate::platform::rel(0x8071_7C80u32), 0x84, 0x36);

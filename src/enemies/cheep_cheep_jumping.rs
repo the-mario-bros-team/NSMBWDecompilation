@@ -1000,7 +1000,7 @@ pub unsafe fn fn_80a9a4f0() -> u32 {
 ///
 /// # Confidence
 /// high - a single `lis`/`ori` immediate in the export.
-pub unsafe fn fn_80a9a500() -> u32 {
+pub unsafe fn return_data_80358044_80a9a500() -> u32 {
     0x8035_8044
 }
 
@@ -1025,7 +1025,7 @@ pub unsafe fn fn_80a9a500() -> u32 {
 ///
 /// # Confidence
 /// high - a single `lis`/`ori` immediate in the export.
-pub unsafe fn fn_80a9a510() -> u32 {
+pub unsafe fn return_data_80357d74_80a9a510() -> u32 {
     0x8035_7D74
 }
 

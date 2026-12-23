@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActorMultiState, DBaseActor, DEn};
 use crate::game::layouts::{DaEnRedRing};
@@ -20,6 +21,7 @@ use crate::game::layouts::{DaEnRedRingSlot};
 ///
 /// # Original
 /// - Ghidra: `FUN_80af01e0` at `0x80AF01E0` (68 bytes)
+/// - Symbol: `daEnRedRing_c::UNDEF_80A92E80()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af01e0_FUN_80af01e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -55,7 +57,7 @@ pub unsafe fn undef_80_a92_e80(actor: usize) {
 /// Reports whether a player is inside the red-ring actor's collection box.
 ///
 /// The two words at the player's slot are the cached offsets written by
-/// [`fn_80af02c0`]. The test is `|x| <= 16.0` and `|y| <= 24.0`; the export
+/// [`refresh_ring_player_offsets_80af02c0`]. The test is `|x| <= 16.0` and `|y| <= 24.0`; the export
 /// expresses the second half through `countLeadingZeros(flag) >> 5`, which is
 /// exactly the boolean negation of the strict `>` comparison.
 ///
@@ -79,7 +81,7 @@ pub unsafe fn undef_80_a92_e80(actor: usize) {
 ///
 /// # Confidence
 /// high - the two constants, the slot stride and the comparison are literal.
-pub unsafe fn fn_80af0230(actor: usize, player_index: u32) -> u32 {
+pub unsafe fn check_ring_collect_box_80af0230(actor: usize, player_index: u32) -> u32 {
     call1(FN_8005F900, player_index);
     let slot = actor + player_index as usize * 8;
 
@@ -121,7 +123,7 @@ pub unsafe fn fn_80af0230(actor: usize, player_index: u32) -> u32 {
 /// medium - every read, constant and store is literal; the absolute value at
 /// `0x80101AA0` is documented as such in this file, and the reason for it is
 /// not established by the export.
-pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
+pub unsafe fn refresh_ring_player_offsets_80af02c0(actor: usize, player_index: u32) {
     let player = call1(FN_8005F900, player_index);
     let slot = actor + player_index as usize * 8;
 
@@ -159,6 +161,7 @@ pub unsafe fn fn_80af02c0(actor: usize, player_index: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af03a0` at `0x80AF03A0` (156 bytes)
+/// - Symbol: `daEnRedRing_c::initializeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af03a0_FUN_80af03a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -219,6 +222,7 @@ pub unsafe fn initialize_state_wait_80af03a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af0440` at `0x80AF0440` (96 bytes)
+/// - Symbol: `daEnRedRing_c::finalizeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0440_FUN_80af0440.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -260,13 +264,14 @@ pub unsafe fn finalize_state_wait(actor: usize) {
 /// the `+0x544` holder and the `+0x5C0` object, binds the
 /// `Wm_ob_redringkira` effect into the `+0x6D8` sub-object, then walks the
 /// four player slots: for a live, active, unshielded player it saves the old
-/// offsets, refreshes them with [`fn_80af02c0`] and, when
-/// [`fn_80af0230`] reports a hit, plays sound `0xB6`, spawns
+/// offsets, refreshes them with [`refresh_ring_player_offsets_80af02c0`] and, when
+/// [`check_ring_collect_box_80af0230`] reports a hit, plays sound `0xB6`, spawns
 /// `Wm_ob_redringget`, switches the class to the `0x80B77890` state record and
 /// advances the `+0x394` object before leaving the loop.
 ///
 /// # Original
 /// - Ghidra: `FUN_80af04a0` at `0x80AF04A0` (364 bytes)
+/// - Symbol: `daEnRedRing_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af04a0_FUN_80af04a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
@@ -296,9 +301,9 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
 
     // Six-argument slot: (sub-object, name, 0, record, 0, 0).
     let sub = actor + 0x6D8;
-    let sub_vtable = platform::read_u32(sub) as usize;
+    let sub_vtable = FBase::at(sub as usize).id() as usize;
     call6(
-        platform::read_u32(sub_vtable + 0xA0) as usize,
+        platform::read_u32(sub_vtable + DBaseActor::OFFSET_MATRIX + 0x24) as usize,
         sub as u32,
         crate::platform::rel(0x80B6_237C), // "Wm_ob_redringkira"
         0,
@@ -316,8 +321,8 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
             let slot = actor + index as usize * 8;
             platform::write_u32(slot + DaEnRedRingSlot::OFFSET_UNK_6A8, DaEnRedRingSlot::at(slot as usize).unk_688().to_bits());
             platform::write_u32(slot + DaEnRedRingSlot::OFFSET_UNK_6AC, DaEnRedRingSlot::at(slot as usize).unk_68c().to_bits());
-            crate::platform::in_frame(crate::platform::rel(0x80AF_02C0u32), || fn_80af02c0(actor, index));
-            if crate::platform::in_frame(crate::platform::rel(0x80AF_0230u32), || fn_80af0230(actor, index)) != 0 {
+            crate::platform::in_frame(crate::platform::rel(0x80AF_02C0u32), || refresh_ring_player_offsets_80af02c0(actor, index));
+            if crate::platform::in_frame(crate::platform::rel(0x80AF_0230u32), || check_ring_collect_box_80af0230(actor, index)) != 0 {
                 call3(FN_80195380, platform::read_u32(DAT_8042A488), 0xB6, 1);
                 call5(
                     FN_8016C890,
@@ -329,7 +334,7 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
                 );
                 let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
                 call2(
-                    platform::read_u32(class_vtable + 0xD4) as usize,
+                    DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
                     actor as u32,
                     crate::platform::rel(0x80B7_77C8),
                 );
@@ -352,6 +357,7 @@ pub unsafe fn execute_state_wait_80af04a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80af0660` at `0x80AF0660` (248 bytes)
+/// - Symbol: `daEnRedRing_c::executeState_Vanish()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80af0660_FUN_80af0660.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -392,7 +398,7 @@ pub unsafe fn execute_state_vanish_80af0660(actor: usize) {
     } else {
         let class_vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(class_vtable + 0xD4) as usize,
+            DBaseActor::at(class_vtable).center_offset().y().to_bits() as usize,
             actor as u32,
             crate::platform::rel(0x80B7_7890),
         );
@@ -426,7 +432,7 @@ pub unsafe fn execute_state_vanish_80af0660(actor: usize) {
 /// # Confidence
 /// high - all eleven words are decoded and every register value is a literal
 /// except the runtime mask pointer.
-pub unsafe fn fn_80af0370(this: usize) {
+pub unsafe fn start_ring_rumble_80af0370(this: usize) {
     // observed: `lbz r4,0x355(r3)` / `addi r0,r4,-1` / `rlwinm r4,r0,0,24,31`.
     let port = DaEnRedRing::at(this).unk_355().wrapping_sub(1);
     // observed: `lis r6,0x8043` / `lwz r3,-0x5F88(r6)`.
@@ -461,7 +467,7 @@ pub unsafe fn fn_80af0370(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the return are literal.
-pub unsafe fn fn_80af0b70(this: usize, mode: u32) -> usize {
+pub unsafe fn delete_red_coin_80af0b70(this: usize, mode: u32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if (mode as i32) > 0 {
@@ -561,7 +567,7 @@ pub unsafe fn fn_80af0cc0(first: u32, second: u32) {
 /// high - the field reads, the two matrix builds and every call are literal;
 /// only the direction convention of `0x80064AF0` is taken from its existing
 /// use elsewhere in this file.
-pub unsafe fn fn_80af0010(actor: usize) {
+pub unsafe fn place_red_ring_holders_80af0010(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -667,7 +673,7 @@ pub unsafe fn fn_80af0160(actor: usize) -> u32 {
 /// # Confidence
 /// high - all seven names are in-REL strings and every call argument order is
 /// literal in the export.
-pub unsafe fn fn_80aefcf0(this: usize) {
+pub unsafe fn bind_red_ring_model_80aefcf0(this: usize) {
     call5(
         W129_FN_800690C0,
         (this + 0x524) as u32,

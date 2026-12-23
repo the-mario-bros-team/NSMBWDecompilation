@@ -861,7 +861,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_jugem_body_destruct(node: usize, count:
 ///
 /// # Confidence
 /// high - a single `lis`/`ori` immediate in the export.
-pub unsafe fn fn_80a95a60() -> u32 {
+pub unsafe fn return_data_80357bf4_80a95a60() -> u32 {
     0x8035_7BF4
 }
 
@@ -884,7 +884,7 @@ pub unsafe fn fn_80a95a60() -> u32 {
 ///
 /// # Confidence
 /// high - a single `lis`/`ori` immediate in the export.
-pub unsafe fn fn_80a95a70() -> u32 {
+pub unsafe fn return_data_80357bb4_80a95a70() -> u32 {
     0x8035_7BB4
 }
 

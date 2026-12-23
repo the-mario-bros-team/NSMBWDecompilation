@@ -1,0 +1,12 @@
+{
+  "name": "WmFloatCell",
+  "size": 4,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "f32",
+      "name": "value"
+    }
+  ]
+}

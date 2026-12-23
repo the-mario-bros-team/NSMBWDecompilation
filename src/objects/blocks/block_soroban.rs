@@ -16,6 +16,7 @@ use crate::game::layouts::{DaEnBlockSoroban};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a213a0` at `0x80A213A0` (208 bytes)
+/// - Symbol: `daEnBlockSoroban_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a213a0_FUN_80a213a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -74,7 +75,7 @@ pub unsafe fn class_init_80a213a0() -> usize {
 /// `1` (the export's `undefined4` result).
 ///
 /// # Side effects
-/// Runs [`fn_80a217b0`] (model binder), writes the `1.0` scale to `+0xDC`,
+/// Runs [`bind_soroban_model_80a217b0`] (model binder), writes the `1.0` scale to `+0xDC`,
 /// calls the height setter `0x80021690`, fills the `+0x760` band with
 /// `-8.0/8.0/8.0/-8.0`, installs three callbacks, registers the six-argument
 /// collision query at `+0x534`, sets flags `0x260`, installs the three
@@ -89,8 +90,8 @@ pub unsafe fn class_init_80a213a0() -> usize {
 /// 0x80000000) - 0x80B2B790` sequence is the MWCC signed-int-to-double idiom,
 /// so it is written as `(count as f32) as f64`, and the callbacks at `+0x580`
 /// are only known by their installed slots.
-pub unsafe fn fn_80a21470(this: usize) -> u32 {
-    crate::platform::in_frame(crate::platform::rel(0x80A2_17B0u32), || fn_80a217b0(this));
+pub unsafe fn setup_soroban_block_80a21470(this: usize) -> u32 {
+    crate::platform::in_frame(crate::platform::rel(0x80A2_17B0u32), || bind_soroban_model_80a217b0(this));
 
     let one = platform::read_u32(crate::platform::rel(EN58_DAT_80B2B784));
     DBaseActor::at(this).scale().set_x(f32::from_bits(one));
@@ -177,6 +178,7 @@ pub unsafe fn fn_80a21640(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a21670` at `0x80A21670` (40 bytes)
+/// - Symbol: `daEnIcicle_c::executeState_ParentChildDel()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a21670_FUN_80a21670.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -194,7 +196,7 @@ pub unsafe fn fn_80a21640(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one call and a constant result.
-pub unsafe fn fn_80a21670(this: usize) -> u32 {
+pub unsafe fn da_en_icicle_c_execute_state_parent_child_del(this: usize) -> u32 {
     call1(FN_8007F950, (this + 0x534) as u32);
     1
 }
@@ -225,7 +227,7 @@ pub unsafe fn fn_80a21670(this: usize) -> u32 {
 /// medium - the call order, every offset and the three sampled words are
 /// literal; the assignment of the three angle slots follows the established
 /// roles of the three writer helpers in this file.
-pub unsafe fn fn_80a216a0(this: usize) {
+pub unsafe fn rebuild_soroban_matrix_80a216a0(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
@@ -308,7 +310,7 @@ pub unsafe fn fn_80a216a0(this: usize) {
 /// medium - the resource strings, name strings, modes and offsets are literal;
 /// which of the two returned words is the clip and which is the mesh is
 /// inferred from the surrounding binder calls.
-pub unsafe fn fn_80a217b0(this: usize) {
+pub unsafe fn bind_soroban_model_80a217b0(this: usize) {
     call5(
         FN_800690C0,
         (this + 0x698) as u32,
@@ -393,6 +395,7 @@ pub unsafe fn fn_80a217b0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a21960` at `0x80A21960` (196 bytes)
+/// - Symbol: `daEnIcicle_c::executeState_DownWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a21960_FUN_80a21960.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -412,7 +415,7 @@ pub unsafe fn fn_80a217b0(this: usize) {
 /// medium - the comparison, the three origin words and both calls are literal;
 /// the `CONCAT44`/`ldexpf` guards are the signed-int-to-double idiom
 /// (`(count as f32) as f64`), and the effect is identified by its name string.
-pub unsafe fn fn_80a21960(this: usize) {
+pub unsafe fn da_en_icicle_c_execute_state_down_wait(this: usize) {
     // `0x80429D40` holds a pointer (`lwz r5,-0x62C0(r4)`); the count is its
     // byte `+0xD`.
     let players = platform::read_u8(platform::read_u32(EN58_DAT_80429D40) as usize + 0xD) as i8 as i32;
@@ -459,7 +462,7 @@ pub unsafe fn fn_80a21960(this: usize) {
 /// medium - the guard, the vtable slot and the sentinel are literal; the
 /// "animation finished" reading of `0x80169020` is established elsewhere in
 /// this file.
-pub unsafe fn fn_80a21a30(this: usize) {
+pub unsafe fn update_soroban_blend_80a21a30(this: usize) {
     if DaEnBlockSoroban::at(this).blend_weight() != read_f32(crate::platform::rel(EN58_DAT_80B2B798)) {
         let update = platform::read_u32(DaEnBlockSoroban::at(this).model_node() as usize + 0x1C) as usize;
         call1(update, (this + DaEnBlockSoroban::OFFSET_MODEL_NODE) as u32);
@@ -493,7 +496,7 @@ pub unsafe fn fn_80a21a30(this: usize) {
 ///
 /// # Confidence
 /// high - every branch and call is literal.
-pub unsafe fn fn_80a21f90(this: usize, free_flag: i32) -> usize {
+pub unsafe fn delete_soroban_block_80a21f90(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if free_flag > 0 {

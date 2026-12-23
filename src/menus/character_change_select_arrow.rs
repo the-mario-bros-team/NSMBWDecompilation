@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DCharacterChangeSelectArrow, FBase};
 use crate::game::layouts::LytPane;
@@ -386,7 +387,7 @@ pub unsafe fn character_change_select_arrow_initialize_state_on_stage_anime_end_
 /// The arrow sub-screen is hidden and re-shown during the character-change
 /// select flow; the five states are `OnStageWait`, `OnStageAnimeEndWait`,
 /// `ExitWait`, `HitAnimeEndWait` and `ExitAnimeEndWait`. All use the shared
-/// state vtable `0x807D1230` and the destructor [`fn_80601be0`].
+/// state vtable `0x807D1230` and the destructor [`destroy_arrow_state_object_80601be0`].
 ///
 /// # Original
 /// `FUN_806017e0`, `0x806017E0`, 1,012 bytes,
@@ -402,7 +403,7 @@ pub unsafe fn character_change_select_arrow_initialize_state_on_stage_anime_end_
 /// # Side effects
 /// Builds 5 0x30-byte descriptors from `0x80822918` through
 /// `0x80822A18` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data and BSS descriptors must be writable; run once during boot.
@@ -410,7 +411,7 @@ pub unsafe fn character_change_select_arrow_initialize_state_on_stage_anime_end_
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable
 /// are explicit.
-pub unsafe fn fn_806017e0() {
+pub unsafe fn register_arrow_state_descs_806017e0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -477,7 +478,7 @@ pub unsafe fn fn_806017e0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80601be0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_arrow_state_object_80601be0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -603,7 +604,7 @@ pub unsafe fn fn_806017b0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the body is explicit; the class attribution is `// inferred:` from
 /// the shared arrow descriptor context.
-pub unsafe fn fn_80600890(actor: usize) -> usize {
+pub unsafe fn construct_char_change_select_80600890(actor: usize) -> usize {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(actor);
     let fbase = FBase::at(actor);
     // observed: Ghidra drops the `this` argument of the base constructor.
@@ -611,11 +612,11 @@ pub unsafe fn fn_80600890(actor: usize) -> usize {
     platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_VPTR, crate::platform::rel(0x807D_0F08));
     abi_call1!(0x800C_8950, actor + DCharacterChangeSelectArrow::OFFSET_LAYOUT);
     platform::write_u32(character_change_select_arrow.state_mgr_addr() as usize, crate::platform::rel(0x807D_0F88));
-    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_0FB8));
-    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_0FD0));
-    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_0FB8));
+    UiStateMgr::at(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_0FD0));
+    UiStateMgr::at(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DCharacterChangeSelectArrow::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -655,7 +656,7 @@ pub unsafe fn fn_80600890(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the two guards, the call and the `mr r3,r31` return are literal; the
-/// callee is the same `0x802B9280` free entry used by [`fn_80681480`].
+/// callee is the same `0x802B9280` free entry used by [`destroy_floor_dokan_80681480`].
 pub unsafe fn fn_80600990(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         // unknown: 0x802B9280(this, count) frees the allocation.
@@ -846,7 +847,7 @@ pub unsafe fn fn_80600ad0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - both guards, both call targets and the `li r4,0` are literal in the
 /// raw words at `0x80600B18..0x80600B50`.
-pub unsafe fn fn_80600b10(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_arrow_member_block_80600b10(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: `addic. r3,r3,24` only null-checks `this + 0x18`, which can
         // only fail when the whole object is the null page; the call always runs.
@@ -859,7 +860,7 @@ pub unsafe fn fn_80600b10(this: usize, free: i32) -> usize {
     this
 }
 
-/// Second copy of [`fn_80600b10`] with a redundant outer null test.
+/// Second copy of [`destroy_arrow_member_block_80600b10`] with a redundant outer null test.
 ///
 /// The raw body repeats the `this != 0` compare (`0x80600B90`, `0x80600B94`)
 /// before the `addic.`; the extra compare is the only difference, and it is
@@ -884,7 +885,7 @@ pub unsafe fn fn_80600b10(this: usize, free: i32) -> usize {
 /// `this` must be null or a live object with a constructed member at `+0x18`.
 ///
 /// # Confidence
-/// high - the same instruction sequence as [`fn_80600b10`] plus the duplicate
+/// high - the same instruction sequence as [`destroy_arrow_member_block_80600b10`] plus the duplicate
 /// `cmpi cr0,3,r3,0`.
 pub unsafe fn fn_80600b70(this: usize, free: i32) -> usize {
     if this != 0 {
@@ -931,7 +932,7 @@ pub unsafe fn fn_80600b70(this: usize, free: i32) -> usize {
 /// high - the guard, every string table, both counts and all five call targets
 /// are literal in the raw words; the `+0x14` slot is the same layout loader
 /// used by [`event_opening_title_create_layout`].
-pub unsafe fn fn_80600d40(this: usize) -> bool {
+pub unsafe fn mount_arrow_layout_80600d40(this: usize) -> bool {
     let character_change_select_arrow = DCharacterChangeSelectArrow::at(this);
     if character_change_select_arrow.layout().resource_accessor() == 0 {
         return false;

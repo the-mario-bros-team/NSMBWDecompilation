@@ -1,0 +1,11 @@
+{
+  "name": "stalkingPiranhaPlantClass_c",
+  "fields": [
+    {
+      "offset": 212,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d4"
+    }
+  ]
+}

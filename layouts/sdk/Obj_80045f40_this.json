@@ -1,0 +1,32 @@
+{
+  "name": "Obj_80045f40_this",
+  "base": null,
+  "size": 1204,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1068,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_42c"
+    },
+    {
+      "offset": 1072,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_430"
+    },
+    {
+      "offset": 1076,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_434"
+    },
+    {
+      "offset": 1200,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4b0"
+    }
+  ]
+}

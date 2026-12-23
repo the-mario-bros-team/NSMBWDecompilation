@@ -12,6 +12,8 @@
 #![allow(unused_imports)]
 
 use crate::game::worldmap::*;
+use crate::game::layouts::WmByteCell;
+use crate::game::layouts::RecDWmEffectManagerGetEmptyEffectSlotRecord;
 use crate::game::layouts::{EffectParamT, RecDWmEffectManagerInitializeRecord, RecWmEffectSlotSpawnSlot};
 
 
@@ -228,19 +230,19 @@ pub unsafe fn d_wm_effect_manager_get_empty_effect_slot(base: usize) -> i32 {
             hit = true;
         } else {
             found = index + 1;
-            if platform::read_u8(record + SLOT_ACTIVE_1) == 0 {
+            if WmByteCell::at(record + RecDWmEffectManagerGetEmptyEffectSlotRecord::OFFSET_UNK_0 + SLOT_ACTIVE_1).value() == 0 {
                 hit = true;
             } else {
                 found = index + 2;
-                if platform::read_u8(record + SLOT_ACTIVE_2) == 0 {
+                if WmByteCell::at(record + RecDWmEffectManagerGetEmptyEffectSlotRecord::OFFSET_UNK_0 + SLOT_ACTIVE_2).value() == 0 {
                     hit = true;
                 } else {
                     found = index + 3;
-                    if platform::read_u8(record + SLOT_ACTIVE_3) == 0 {
+                    if WmByteCell::at(record + RecDWmEffectManagerGetEmptyEffectSlotRecord::OFFSET_UNK_0 + SLOT_ACTIVE_3).value() == 0 {
                         hit = true;
                     } else {
                         found = index + 4;
-                        if platform::read_u8(record + SLOT_ACTIVE_4) == 0 {
+                        if WmByteCell::at(record + RecDWmEffectManagerGetEmptyEffectSlotRecord::OFFSET_UNK_0 + SLOT_ACTIVE_4).value() == 0 {
                             hit = true;
                         }
                     }

@@ -16,6 +16,7 @@ use crate::game::layouts::{DaEnLiftHammerBrosHandle};
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab9030` at `0x80AB9030` (140 bytes)
+/// - Symbol: `daEnLiftHammerBros_c::initializeState_JumpSt()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab9030_FUN_80ab9030.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -87,7 +88,7 @@ pub unsafe fn initialize_state_jump_st(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80ab98b0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn delete_lift_descriptor_80ab98b0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -174,7 +175,7 @@ pub unsafe fn fn_80ab9a00(first: u32, second: u32) {
 ///
 /// # Confidence
 /// high - all three phases, the countdown and the random call are literal.
-pub unsafe fn fn_80ab8a60(actor: usize) -> u32 {
+pub unsafe fn step_hammer_bro_timer_80ab8a60(actor: usize) -> u32 {
     let mut waiting = 0;
     if DaEnLiftHammerBros::at(actor).unk_854() > 0 {
         let next = DaEnLiftHammerBros::at(actor).unk_854() - 1;
@@ -265,7 +266,7 @@ pub unsafe fn fn_80ab8d50(actor: usize) -> u32 {
 /// medium - the copies, the subtraction order and the `-0x8000` turn are
 /// literal; the helper `0x801611C0` is described by its export as an
 /// `(x, y)` angle, and that role is what the call shape implies.
-pub unsafe fn fn_80ab8e30(actor: usize) -> i32 {
+pub unsafe fn compute_hammer_bro_angle_80ab8e30(actor: usize) -> i32 {
     let mut first = crate::platform::GuestLocal::new( [0f32; 2]);
     let mut second = crate::platform::GuestLocal::new( [0f32; 2]);
     call2(FN_8016F130, (actor + 0x5EC) as u32, first.as_mut_ptr() as u32);
@@ -306,7 +307,7 @@ pub unsafe fn fn_80ab8e30(actor: usize) -> i32 {
 /// medium - the guard chain is literal; `0x80162D00` is documented in this file
 /// as an id-to-actor resolver, which fixes the meaning of `+0x420` only
 /// partially.
-pub unsafe fn fn_80ab8f40(actor: usize) -> u32 {
+pub unsafe fn find_active_owner_80ab8f40(actor: usize) -> u32 {
     if DaEnLiftHammerBros::at(actor).unk_718() == 0 {
         return 0;
     }
@@ -340,7 +341,7 @@ pub unsafe fn fn_80ab8f40(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the id, the flag word and the copy are literal.
-pub unsafe fn fn_80ab8fe0(actor: usize) {
+pub unsafe fn spawn_hammer_bro_effect_80ab8fe0(actor: usize) {
     let mut buffer = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
     call2(FN_8016F130, (actor + 0x5EC) as u32, buffer.as_mut_ptr() as u32);
     call5(

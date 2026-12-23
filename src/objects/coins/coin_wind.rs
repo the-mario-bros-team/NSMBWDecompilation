@@ -17,6 +17,7 @@ use crate::game::layouts::{DaEnCoinWindBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46cc0` at `0x80A46CC0` (72 bytes)
+/// - Symbol: `daEnCoinWind_c::executeState_WindMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46cc0_FUN_80a46cc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -52,6 +53,7 @@ pub unsafe fn execute_state_wind_move(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46d10` at `0x80A46D10` (208 bytes)
+/// - Symbol: `daEnCoinWind_c::initializeState_PowDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46d10_FUN_80a46d10.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -112,6 +114,7 @@ pub unsafe fn initialize_state_pow_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46df0` at `0x80A46DF0` (364 bytes)
+/// - Symbol: `daEnCoinWind_c::executeState_PowDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46df0_FUN_80a46df0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -196,6 +199,7 @@ pub unsafe fn execute_state_pow_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a46870` at `0x80A46870` (376 bytes)
+/// - Symbol: `daEnCoinWind_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a46870_FUN_80a46870.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `0x802DCD6C` entry call and the `0x802DCDB8` exit
@@ -312,7 +316,7 @@ pub unsafe fn fn_80a46b30(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal.
-pub unsafe fn fn_80a472d0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_wind_state_80a472d0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -322,7 +326,7 @@ pub unsafe fn fn_80a472d0(state: usize, mode: i32) -> usize {
     state
 }
 
-/// First argument-swapping forwarder of [`fn_80a472d0`]'s class.
+/// First argument-swapping forwarder of [`delete_wind_state_80a472d0`]'s class.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a473f0` at `0x80A473F0` (48 bytes)
@@ -392,7 +396,7 @@ pub unsafe fn fn_80a47420(first: u32, second: u32) {
 /// high - the two constants (`1024.0`, `2.0`), the read order and the wrapping
 /// `s16` add are literal. Both null arms read absolute low-RAM words (`0x398`,
 /// `0x394`) exactly as the stream does; they are unreachable in play.
-pub unsafe fn fn_80a46bf0(this: usize) {
+pub unsafe fn advance_wind_spin_80a46bf0(this: usize) {
     let base = call2(W135_FN_80162D50, 0x79, 0) as usize;
     let scale = if base != 0 {
         DaEnCoinWindBase::at(base).unk_398()

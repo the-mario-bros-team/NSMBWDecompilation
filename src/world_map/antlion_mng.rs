@@ -71,7 +71,7 @@ pub unsafe fn da_wm_antlion_mng_ctor(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single literal store.
-pub unsafe fn fn_8075b8b0(this: usize) {
+pub unsafe fn set_unk_1a8_8075b8b0(this: usize) {
     let antlion_mng = DaWmAntlionMng::at(this);
     antlion_mng.set_unk_1a8(0);
 }
@@ -156,7 +156,7 @@ pub unsafe fn fn_8075b8e0(this: usize) {
 /// # Confidence
 /// high - the `0x3C`/`0x14`/`0x1E` timers, the `3064`/`0x1A0` world record
 /// layout and the signed `addic.`/`< 1` tests are literal.
-pub unsafe fn fn_8075c070(this: usize) -> u32 {
+pub unsafe fn run_effect_state_machine_8075c070(this: usize) -> u32 {
     let antlion_mng = DaWmAntlionMng::at(this);
     let mut finished = 0u32;
     let state = antlion_mng.unk_1a4() as i32;
@@ -170,10 +170,10 @@ pub unsafe fn fn_8075c070(this: usize) -> u32 {
             antlion_mng.set_unk_1a4(3);
         }
     } else if state == 3 {
-        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || fn_8075be90(this, 0, 1));
+        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || play_cues_per_occupied_slot_8075be90(this, 0, 1));
         antlion_mng.set_unk_1a4(4);
     } else if state == 4 {
-        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || fn_8075be90(this, 0, 1));
+        crate::platform::in_frame(crate::platform::rel(0x8075_BE90u32), || play_cues_per_occupied_slot_8075be90(this, 0, 1));
         antlion_mng.set_unk_1a4(5);
         antlion_mng.set_unk_1ac(0x14);
     } else if state == 5 {
@@ -233,7 +233,7 @@ pub unsafe fn fn_8075c070(this: usize) -> u32 {
 /// (`0x807CEBF0`/`0x807CEBF4`) and the `0x58` cue type are literal; the roles of
 /// `0x800BBDD0`, `0x800EF570` and `0x80100200` are unknown beyond their argument
 /// shapes.
-pub unsafe fn fn_8075bd20(this: usize) {
+pub unsafe fn emit_enemy_pair_entries_8075bd20(this: usize) {
     // observed: 0x807CEBF0 = 0, 0x807CEBF4 = 1 - the two layer classes.
     let ids = [
         platform::read_u32(crate::platform::rel(0x807C_EBF0)),
@@ -247,7 +247,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
         let mut found = crate::platform::GuestLocal::new( [0u32; 2]);
         // unknown: 0x8075BB60 fills up to two ids of one class and returns 1
         // when it found the requested count.
-        if crate::platform::in_frame(crate::platform::rel(0x8075_BB60u32), || fn_8075bb60(
+        if crate::platform::in_frame(crate::platform::rel(0x8075_BB60u32), || collect_random_actor_ids_8075bb60(
             this,
             found.as_mut_ptr() as usize,
             2u32,
@@ -292,7 +292,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
             );
 
             // observed: 0x80100200 projects one id into a three-float point
-            // ([`crate::engine::globals::fn_80100200`]).
+            // ([`crate::engine::globals::get_point_pos_80100200`]).
             let mut point = crate::platform::GuestLocal::new( [0u32; 3]);
             abi_call3!(0x8010_0200, point.as_mut_ptr() as u32, scene, id);
             // observed: the body copies the three words to a second stack slot
@@ -319,7 +319,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
 /// # Arguments
 /// * `this` - manager handle. The body never reads it (the entry `r3` is the
 ///   first register clobbered by a `lis`), but it is kept so the call site in
-///   [`fn_8075bd20`] keeps its `r3 = this` convention.
+///   [`emit_enemy_pair_entries_8075bd20`] keeps its `r3 = this` convention.
 /// * `out` - caller buffer of at least `count` words; receives the ids.
 /// * `count` - how many ids to produce; the body writes exactly `count`.
 /// * `class` - layer class: `0` probes the `0x400` bit, `1` probes `0x800`, any
@@ -348,7 +348,7 @@ pub unsafe fn fn_8075bd20(this: usize) {
 /// `-1` initialisers, the `>0`/`!=current` acceptance test and the two-slot
 /// `0x800FC140` sweep are all literal in the words; only the meaning of the
 /// callees is inferred.
-pub unsafe fn fn_8075bb60(this: usize, out: usize, count: u32, class: u32, flag: u32) -> u32 {
+pub unsafe fn collect_random_actor_ids_8075bb60(this: usize, out: usize, count: u32, class: u32, flag: u32) -> u32 {
     let _ = this;
 
     let scene = platform::read_u32(0x8042_A18C) as usize;
@@ -455,8 +455,8 @@ pub unsafe fn fn_8075bb60(this: usize, out: usize, count: u32, class: u32, flag:
 /// # Confidence
 /// high - the two-iteration bound, the `lbz` reload inside the loop and both
 /// return constants are literal; `0x800F_C140` is the world-mode predicate
-/// already documented for [`fn_807a0090`].
-pub unsafe fn fn_8075c010() -> u32 {
+/// already documented for [`recompute_rail_position_807a0090`].
+pub unsafe fn check_free_revival_slot_8075c010() -> u32 {
     let mut slot = 0u32;
     while slot < 2 {
         let world = platform::read_u8(0x8042_A24D) as u32;
@@ -492,8 +492,8 @@ pub unsafe fn fn_8075c010() -> u32 {
 /// # Confidence
 /// high - the loop bound, the early return after the setter and the literal
 /// state `4` are literal; `0x800F_C140`/`0x800F_C190` are the predicate and
-/// setter pair already used together in [`fn_807a0090`]'s neighbours.
-pub unsafe fn fn_8075c1c0() {
+/// setter pair already used together in [`recompute_rail_position_807a0090`]'s neighbours.
+pub unsafe fn mark_free_revival_slot_8075c1c0() {
     let mut slot = 0u32;
     while slot < 2 {
         let world = platform::read_u8(0x8042_A24D) as u32;
@@ -530,9 +530,9 @@ pub unsafe fn fn_8075c1c0() {
 /// The scene at `0x8042A18C` and the name table at `0x80429F7C` must be live.
 ///
 /// # Confidence
-/// high - the sibling [`fn_8075bd20`] uses the same `0x3388`/`0x338C` fields
+/// high - the sibling [`emit_enemy_pair_entries_8075bd20`] uses the same `0x3388`/`0x338C` fields
 /// and the same two call shapes; the `-1` count and the `>= 0` test are literal.
-pub unsafe fn fn_8075bf70() {
+pub unsafe fn release_enemy_name_entries_8075bf70() {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let names = platform::read_u32(0x8042_9F7C);
@@ -574,7 +574,7 @@ pub unsafe fn fn_8075bf70() {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8075be90_FUN_8075be90.c`
 ///
 /// # Arguments
-/// * `_this` - the receiver passed by [`fn_8075c070`]; the body never reads it.
+/// * `_this` - the receiver passed by [`run_effect_state_machine_8075c070`]; the body never reads it.
 /// * `first` - `r4`, forwarded unchanged as the second `0x800EF570` argument.
 /// * `second` - `r5`, forwarded unchanged as the fourth `0x800EF570` argument.
 ///
@@ -599,8 +599,8 @@ pub unsafe fn fn_8075bf70() {
 /// character conversion and the `record[1] >= 0` gate are literal. The
 /// export's `extraout_r4` placeholder is `r24` (`first`); `func_0x802dcd64` is
 /// the `_savegpr_24` helper. `this` is unused, which is why the exact signature
-/// is `fn_8075be90(_this: usize, first: u32, second: u32)`.
-pub unsafe fn fn_8075be90(_this: usize, first: u32, second: u32) {
+/// is `play_cues_per_occupied_slot_8075be90(_this: usize, first: u32, second: u32)`.
+pub unsafe fn play_cues_per_occupied_slot_8075be90(_this: usize, first: u32, second: u32) {
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
     let course = platform::read_u32(0x8042_9F7C) as usize;

@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a20130Delta};
+use crate::game::layouts::{ActUnk80a20810};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -18,6 +20,7 @@ use crate::game::layouts::{DaEnBlockHatenaPlayerDelta};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a20e70` at `0x80A20E70` (76 bytes)
+/// - Symbol: `daEnBlockHatenaPlayer_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a20e70_FUN_80a20e70.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -25,7 +28,7 @@ use crate::game::layouts::{DaEnBlockHatenaPlayerDelta};
 /// * `this` - Actor; state at `+0x6FC`, carrier at `+0x6F8`.
 ///
 /// # Side effects
-/// Calls [`fn_80a20bd0`] and, when a carrier is attached, `0x80A20900`.
+/// Calls [`resolve_hatena_contact_80a20bd0`] and, when a carrier is attached, `0x80A20900`.
 ///
 /// # Safety
 /// `this` must be a live class-X instance.
@@ -35,7 +38,7 @@ use crate::game::layouts::{DaEnBlockHatenaPlayerDelta};
 /// translated (its export carries GQR conversion artifacts).
 pub unsafe fn execute_state_wait_80a20e70(this: usize) {
     if DaEnBlockHatenaPlayer::at(this).state() != 3 {
-        crate::platform::in_frame(crate::platform::rel(0x80A2_0BD0u32), || fn_80a20bd0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A2_0BD0u32), || resolve_hatena_contact_80a20bd0(this));
         if DaEnBlockHatenaPlayer::at(this).carrier() != 0 {
             call1(crate::platform::rel(EN58_FN_80A20900), this as u32);
         }
@@ -48,6 +51,7 @@ pub unsafe fn execute_state_wait_80a20e70(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a20130` at `0x80A20130` (116 bytes)
+/// - Symbol: `daEnBlockHatenaPlayer_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a20130_FUN_80a20130.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -106,7 +110,7 @@ pub unsafe fn class_init_80a20130() -> usize {
 /// medium - the loop bound (`3`, i.e. four slots) and the short-circuit are
 /// literal; the method at vtable `+0xE0` is only known from its use elsewhere
 /// in this file as an "actor is active" test.
-pub unsafe fn fn_80a20770() -> u32 {
+pub unsafe fn check_any_player_awake_80a20770() -> u32 {
     let mut index = 0i32;
     loop {
         let player = call1(FN_8005FB90, index as u32) as usize;
@@ -147,8 +151,8 @@ pub unsafe fn fn_80a20770() -> u32 {
 /// # Confidence
 /// high - the two reads, the `double` ABI and the `short` truncation are
 /// literal.
-pub unsafe fn fn_80a207e0(delta: usize) -> i32 {
-    let x = read_f32(delta) as f64;
+pub unsafe fn compute_delta_angle_80a207e0(delta: usize) -> i32 {
+    let x = ActUnk80a20130Delta::at(delta).unk_0() as f64;
     let y = DaEnBlockHatenaPlayerDelta::at(delta).unk_4() as f64;
     (call2_f64_f64(FN_801611C0, x, y) as u16 as i16) as i32
 }
@@ -179,7 +183,7 @@ pub unsafe fn fn_80a207e0(delta: usize) -> i32 {
 /// medium - every store and call is literal; the request layout is read from
 /// the stack offsets (`-0x18..-0x8`) and the packed word is reconstructed from
 /// the four byte stores.
-pub unsafe fn fn_80a20b10(this: usize) {
+pub unsafe fn dismiss_hatena_player_80a20b10(this: usize) {
     let mut request = crate::platform::GuestLocal::new( [0u32; 4]);
     request[0] = (DBaseActor::at(this).pos().x() - read_f32(crate::platform::rel(EN58_DAT_80B2B75C))).to_bits();
     request[1] = (read_f32(crate::platform::rel(EN58_DAT_80B2B75C)) + DBaseActor::at(this).pos().y()).to_bits();
@@ -220,7 +224,7 @@ pub unsafe fn fn_80a20b10(this: usize) {
 ///
 /// # Side effects
 /// When any of the low four dismiss bits (`0x0E`) is set it jumps to the
-/// dismiss path (byte `+0x68D = 3`, byte `+0x694 = 0xFF`, [`fn_80a20b10`]).
+/// dismiss path (byte `+0x68D = 3`, byte `+0x694 = 0xFF`, [`dismiss_hatena_player_80a20b10`]).
 /// Otherwise the owner's state object must answer the `0x80B6F868` test; the
 /// one-byte mode from `0x800212C0` then picks clip `0x80352AF4` (mode 1, bytes
 /// `2`/`0`) or `0x80352B34` (any other non-zero mode, bytes `1`/`1`), stops
@@ -235,11 +239,11 @@ pub unsafe fn fn_80a20b10(this: usize) {
 /// calls are literal; the two stack structures are reconstructed from their
 /// byte offsets, and the state identity test is inferred from the method pair
 /// (vtable `+0x28` then `+0x14` against a descriptor word).
-pub unsafe fn fn_80a20bd0(this: usize) {
+pub unsafe fn resolve_hatena_contact_80a20bd0(this: usize) {
     if (DaEnBlockMain::at(this).hit_mask() & 0xE) != 0 {
         DaEnBlockMain::at(this).set_move_dir(3);
         DaEnBlockMain::at(this).set_hit_player(0xFF);
-        crate::platform::in_frame(crate::platform::rel(0x80A2_0B10u32), || fn_80a20b10(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A2_0B10u32), || dismiss_hatena_player_80a20b10(this));
         return;
     }
 
@@ -322,7 +326,7 @@ pub unsafe fn fn_80a20bd0(this: usize) {
 /// # Confidence
 /// high - the guard, both descriptors, all six stores and the two mask cases
 /// are literal.
-pub unsafe fn fn_80a20d60(this: usize) {
+pub unsafe fn enter_dissolve_state_80a20d60(this: usize) {
     let set_clip = platform::read_u32(platform::read_u32(this + DBase::OFFSET_VPTR) as usize + 0xD4) as usize;
     if DaEnBlockHatenaPlayer::at(this).state() == 2 && DaEnBlockHatenaPlayer::at(this).carrier() == 0 {
         call2(set_clip, this as u32, crate::platform::rel(EN58_STATE_X1));
@@ -369,7 +373,7 @@ pub unsafe fn fn_80a20d60(this: usize) {
 ///
 /// # Confidence
 /// high - the null test, the base call and the `> 0` free test are literal.
-pub unsafe fn fn_80a21220(this: usize, free_flag: i32) -> usize {
+pub unsafe fn delete_hatena_player_80a21220(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         call2(FN_8015F800, this as u32, 0);
         if free_flag > 0 {
@@ -458,7 +462,7 @@ pub unsafe fn fn_80a21370(first: u32, second: u32) {
 /// # Confidence
 /// high - both sqrt calls, the `1/256` pre-scale and the CR0.GT return idiom
 /// are literal in the export.
-pub unsafe fn fn_80a20810(_this: usize, radius: f32, vec: *const f32, angle: i16) -> bool {
+pub unsafe fn check_radius_exceeds_vector_80a20810(_this: usize, radius: f32, vec: *const f32, angle: i16) -> bool {
     let angle_units = (angle as u16) as f32 * read_f32(crate::platform::rel(W143_F32_80B2B764));
     let cos = w141_cos16(angle_units);
     let sin = w141_sin16(angle_units);
@@ -479,7 +483,7 @@ pub unsafe fn fn_80a20810(_this: usize, radius: f32, vec: *const f32, angle: i16
 ///
 /// The four players are gated by the `0x80429CA8` mask bit, resolved through
 /// `0x8005F900`, and skipped when their class `+0xE0` slot returns non-zero.
-/// The record handed to [`fn_80a207e0`]/[`fn_80a20810`] is
+/// The record handed to [`compute_delta_angle_80a207e0`]/[`check_radius_exceeds_vector_80a20810`] is
 /// `{ |dx|, |dy|, px, py, pz }`; on a hit the body computes the planar distance,
 /// spawns `0x43B` through `0x801995A0` with the `s16` distance, and then calls
 /// `0x80196EB0` with `400.0` while the actor sits in `0x80352AF4` or
@@ -502,7 +506,7 @@ pub unsafe fn fn_80a20810(_this: usize, radius: f32, vec: *const f32, angle: i16
 /// # Confidence
 /// high - the mask test, the `400.0` radius, effect id `0x43B` and the two
 /// state tokens are literal; the `s16` truncations are the two `fctiwz` folds.
-pub unsafe fn fn_80a20900(this: usize) {
+pub unsafe fn emit_proximity_effects_80a20900(this: usize) {
     let limit = read_f32(crate::platform::rel(0x80B2_B768));
     let this_x = DBaseActor::at(this).pos().x();
     let this_y = DBaseActor::at(this).pos().y();
@@ -524,8 +528,8 @@ pub unsafe fn fn_80a20900(this: usize) {
                     write_f32(base + 0x0C, py);
                     platform::write_u32(base + 0x10, DBaseActor::at(player).pos().z().to_bits());
 
-                    let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || fn_80a207e0(base)) as i16;
-                    if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || fn_80a20810(this, limit, rec.as_ptr() as *const f32, angle)) {
+                    let angle = crate::platform::in_frame(crate::platform::rel(0x80A2_07E0u32), || compute_delta_angle_80a207e0(base)) as i16;
+                    if crate::platform::in_frame(crate::platform::rel(0x80A2_0810u32), || check_radius_exceeds_vector_80a20810(this, limit, rec.as_ptr() as *const f32, angle)) {
                         let squared =
                             read_f32(base) * read_f32(base) + read_f32(base + 4) * read_f32(base + 4);
                         let distance = (call1_f64_ret_f64(0x802B_E470, squared as f64) as f32).abs();
@@ -541,7 +545,7 @@ pub unsafe fn fn_80a20900(this: usize) {
                             0x8019_95A0,
                             platform::read_u32(DAT_80429D60),
                             0x43B,
-                            platform::read_u32(this),
+                            ActUnk80a20810::at(this).unk_0(),
                             packed.as_ptr() as usize as u32,
                             (distance as i32 as i16) as u32,
                             handle,

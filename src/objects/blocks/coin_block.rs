@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{FBase};
+use crate::game::layouts::{ActUnkRailSerchId, ActUnkWatermoveSerchId, DaEnObjCoinBlockC};
 use crate::ui::hud::*;
 use crate::game::layouts::{DActorMultiState};
 use crate::game::layouts::{DaEnObjCoinBlock};
@@ -629,8 +631,8 @@ pub unsafe fn rail_serch_id(this: usize) -> u32 {
     let y = DaEnObjCoinBlockRecord::at(record as usize).unk_3f0();
     let z = DaEnObjCoinBlockRecord::at(record as usize).unk_3f4();
     platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlock::at(this).anchor_pos().x() - x);
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlock::at(this).anchor_pos().y() - y);
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlock::at(this).anchor_pos().z() - z);
+    ActUnkRailSerchId::at(this).set_unk_704(DaEnObjCoinBlock::at(this).anchor_pos().y() - y);
+    ActUnkRailSerchId::at(this).set_unk_708(DaEnObjCoinBlock::at(this).anchor_pos().z() - z);
     1
 }
 
@@ -729,8 +731,8 @@ pub unsafe fn watermove_serch_id(this: usize) -> u32 {
 
     platform::write_u32(this + DaEnObjCoinBlock::OFFSET_RECORD_HANDLE, DaEnObjCoinBlockRecord::at(record as usize).unk_0());
     platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record as usize).unk_470());
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlockRecord::at(record as usize).unk_474());
-    platform::write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlockRecord::at(record as usize).unk_478());
+    ActUnkWatermoveSerchId::at(this).set_unk_704(DaEnObjCoinBlockRecord::at(record as usize).unk_474());
+    ActUnkWatermoveSerchId::at(this).set_unk_708(DaEnObjCoinBlockRecord::at(record as usize).unk_478());
     1
 }
 
@@ -739,6 +741,7 @@ pub unsafe fn watermove_serch_id(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037220` at `0x80037220` (132 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::spinlift_serchID( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80037220_FUN_80037220.c`
 ///
 /// # Arguments
@@ -772,10 +775,10 @@ pub unsafe fn spinlift_serch_id(this: usize) -> u32 {
         if record != 0
             && DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockRecord::at(record).unk_6f8()
         {
-            DaEnObjCoinBlock::at(this).set_record_handle(platform::read_u32(record));
+            DaEnObjCoinBlock::at(this).set_record_handle(FBase::at(record).id());
             write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record).unk_62c());
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlockRecord::at(record).unk_630());
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlockRecord::at(record).unk_634());
+            DaEnObjCoinBlockC::at(this).set_unk_704(DaEnObjCoinBlockRecord::at(record).unk_630());
+            DaEnObjCoinBlockC::at(this).set_unk_708(DaEnObjCoinBlockRecord::at(record).unk_634());
             return 1;
         }
         if record == 0 {
@@ -790,6 +793,7 @@ pub unsafe fn spinlift_serch_id(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_800372b0` at `0x800372B0` (132 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::spinlift_child_serchID( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800372b0_FUN_800372b0.c`
 ///
 /// # Arguments
@@ -817,10 +821,10 @@ pub unsafe fn spinlift_child_serch_id(this: usize) -> u32 {
         if record != 0
             && DaEnObjCoinBlock::at(this).record_id() == DaEnObjCoinBlockRecord::at(record).unk_6fc()
         {
-            DaEnObjCoinBlock::at(this).set_record_handle(platform::read_u32(record));
+            DaEnObjCoinBlock::at(this).set_record_handle(FBase::at(record).id());
             write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET, DaEnObjCoinBlockRecord::at(record).unk_62c());
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 4, DaEnObjCoinBlockRecord::at(record).unk_630());
-            write_f32(this + DaEnObjCoinBlock::OFFSET_RECORD_OFFSET + 8, DaEnObjCoinBlockRecord::at(record).unk_634());
+            DaEnObjCoinBlockC::at(this).set_unk_704(DaEnObjCoinBlockRecord::at(record).unk_630());
+            DaEnObjCoinBlockC::at(this).set_unk_708(DaEnObjCoinBlockRecord::at(record).unk_634());
             return 1;
         }
         if record == 0 {
@@ -835,6 +839,7 @@ pub unsafe fn spinlift_child_serch_id(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037360` at `0x80037360` (124 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::executeState_SerchRailID( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80037360_FUN_80037360.c`
 ///
 /// # Arguments
@@ -881,6 +886,7 @@ pub unsafe fn execute_state_serch_rail_id_80037360(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037400` at `0x80037400` (124 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::executeState_SerchObjPolID( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80037400_FUN_80037400.c`
 ///
 /// # Arguments
@@ -920,6 +926,7 @@ pub unsafe fn execute_state_serch_obj_pol_id_80037400(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800374a0` at `0x800374A0` (124 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::executeState_SerchWaterMoveID( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800374a0_FUN_800374a0.c`
 ///
 /// # Arguments
@@ -958,6 +965,7 @@ pub unsafe fn execute_state_serch_water_move_id(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037540` at `0x80037540` (124 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::executeState_SerchSpinLiftID( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80037540_FUN_80037540.c`
 ///
 /// # Arguments
@@ -997,6 +1005,7 @@ pub unsafe fn execute_state_serch_spin_lift_id(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_800375e0` at `0x800375E0` (124 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::executeState_SerchSpinLiftChildID( void )`
 /// - Evidence: `work/ghidra/main-gb/export/800375e0_FUN_800375e0.c`
 ///
 /// # Arguments
@@ -1034,6 +1043,7 @@ pub unsafe fn execute_state_serch_spin_lift_child_id(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037690` at `0x80037690` (72 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::executeState_CoinWait( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80037690_FUN_80037690.c`
 ///
 /// # Arguments
@@ -1069,6 +1079,7 @@ pub unsafe fn execute_state_coin_wait(this: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037700` at `0x80037700` (80 bytes)
+/// - Symbol: `daEnObjCoinBlock_c::executeState_BlockWait( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80037700_FUN_80037700.c`
 ///
 /// # Arguments
@@ -1111,6 +1122,7 @@ pub unsafe fn execute_state_block_wait(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037d20` at `0x80037D20` (88 bytes)
+/// - Symbol: `sFStateID_c<daEnObjCoinBlock_c>::__dt( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80037d20_FUN_80037d20.c`
 ///
 /// # Arguments
@@ -1158,6 +1170,7 @@ pub unsafe fn state_id_destroy_80037d20(this: usize, flag: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037e40` at `0x80037E40` (48 bytes)
+/// - Symbol: `sFStateID_c<daEnObjCoinBlock_c>::executeState( daEnObjCoinBlock_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80037e40_FUN_80037e40.c`
 ///
 /// # Arguments
@@ -1192,6 +1205,7 @@ pub unsafe fn state_id_execute_state_80037e40(a: u32, b: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80037e70` at `0x80037E70` (48 bytes)
+/// - Symbol: `sFStateID_c<daEnObjCoinBlock_c>::finalizeState( daEnObjCoinBlock_c& ) const`
 /// - Evidence: `work/ghidra/main-gb/export/80037e70_FUN_80037e70.c`
 ///
 /// # Arguments

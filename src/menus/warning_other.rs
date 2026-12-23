@@ -9,6 +9,7 @@ pub use from_actor::*;
 
 /// The functions that came from `src/game/actor.rs`.
 mod from_actor {
+    use crate::game::layouts::UiStateMgr;
     use crate::game::actor::*;
     use crate::game::layouts::{DWarningOther, LytPane};
 
@@ -52,11 +53,11 @@ pub unsafe fn warning_other_ct(this: usize) -> usize {
 
     // observed 0x800199E4..0x80019A08: four vtable/pointer words, self and 0.
     platform::write_u32(warning.state_mgr_addr() as usize, VT_80300B70);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x4, VT_802FEAF8);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x8, VT_80300BA0);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0xC, VT_80300BB8);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x10, this as u32);
-    platform::write_u32(this + DWarningOther::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_4( VT_802FEAF8);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_8( VT_80300BA0);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_c( VT_80300BB8);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_10( this as u32);
+    UiStateMgr::at(this + DWarningOther::OFFSET_STATE_MGR).set_unk_14( 0);
 
     // observed 0x80019A0C: four arguments, the last is the BSS event object.
     let _ = call4(
@@ -193,6 +194,7 @@ pub use from_hud::*;
 mod from_hud {
     use crate::ui::hud::*;
     use crate::game::layouts::{DWarningOther};
+    use crate::game::layouts::{UirWarningOtherThis};
 
 
 /// Releases the `+0x1B4` sub-object, destroys the layout at `+4` and optionally
@@ -609,9 +611,10 @@ pub unsafe fn warning_other_window_close_setup(this: usize) {
 /// medium - the virtual slot and store are literal; the "binding accepted"
 /// role of the `0` result is inferred from the two return paths.
 pub unsafe fn s_f_state_fct_build_8001a0b0(this: usize, object: usize) -> usize {
+    let this_fields = UirWarningOtherThis::at(this);
     let accept = vtable_method(object, 0, 0xC);
     if platform::call1(accept, p32(object)) == 0 {
-        platform::write_u32(this + 0xC, p32(object));
+        this_fields.set_unk_c(p32(object));
         this + 4
     } else {
         0

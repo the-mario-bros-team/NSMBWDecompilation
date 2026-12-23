@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80668f60DescriptorPtr, DaCannonPipeUnk760};
+use crate::game::layouts::{ActUnkExecuteStateCannonSet};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaCannonPipe};
@@ -18,7 +20,7 @@ use crate::game::layouts::{FBase};
 //
 // `daCannonPipe_c` is the pipe that fires the player as a cannon ball. The
 // class name comes from the eight `s_daCannonPipe_c__StateID_*` strings in
-// `fn_8066a820`; the registration callback is the destructor `0x8066AEC0`.
+// `register_cannon_pipe_states_8066a820`; the registration callback is the destructor `0x8066AEC0`.
 // The object layout below is `// inferred:` from the field offsets used by
 // this cluster: `+0x60` vtable, `+0x44C` launch angle (s16), `+0x454`
 // interface object, `+0x4BC` one-shot launch flag, `+0x524` model holder,
@@ -55,7 +57,7 @@ pub unsafe fn initialize_state_cannon_set(actor: usize) {
     // observed: 0x80669530 selects the sprite record from the low nibble of
     // actor+4 and stores it at actor+0x760; the C drops the argument.
     abi_call1!(crate::platform::rel(0x8066_9530), actor);
-    let angle = platform::read_u16(DaCannonPipe::at(actor).unk_760() as usize + 4);
+    let angle = DaCannonPipeUnk760::at(DaCannonPipe::at(actor).unk_760() as usize).unk_4();
     DaCannonPipe::at(actor).set_unk_44c((angle) as i16);
     if angle < 0x4000 {
         DaCannonPipe::at(actor).set_unk_768(1);
@@ -124,7 +126,7 @@ pub unsafe fn execute_state_cannon_set(actor: usize) {
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
             0x29A,
-            platform::read_u32(actor),
+            ActUnkExecuteStateCannonSet::at(actor).unk_0(),
             sample.as_mut_ptr() as u32,
             sound_context
         );
@@ -132,7 +134,7 @@ pub unsafe fn execute_state_cannon_set(actor: usize) {
 
     if name_result != 0 {
         // observed: the dispatch target is descriptor 0x80829508, the
-        // `StateID_WaitShoo` entry registered by fn_8066a820.
+        // `StateID_WaitShoo` entry registered by register_cannon_pipe_states_8066a820.
         vmethod1(actor + 0x454, 0x18, crate::platform::rel(0x8082_9508));
     }
 }
@@ -183,6 +185,7 @@ pub unsafe fn execute_state_return(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80669F70` at `0x80669F70` (124 bytes)
+/// - Symbol: `daCannonPipe_c::executeState_PilderOn()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80669f70_FUN_80669f70.c`
 ///
@@ -193,7 +196,7 @@ pub unsafe fn execute_state_return(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When no player is bound ([`fn_80669230`] returns `0`), or when the global
+/// When no player is bound ([`find_cannon_pipe_player_80669230`] returns `0`), or when the global
 /// detach gate `0x8013FAC0` reports true, dispatches state `0x80829488` through
 /// interface slot `+0x18`.
 ///
@@ -205,7 +208,7 @@ pub unsafe fn execute_state_return(actor: usize) {
 /// receiver is `r3` at `0x80669FB0`, which still holds the player returned by
 /// `0x80669230`.
 pub unsafe fn execute_state_pilder_on(actor: usize) {
-    let player = crate::platform::in_frame(crate::platform::rel(0x8066_9230u32), || fn_80669230(actor));
+    let player = crate::platform::in_frame(crate::platform::rel(0x8066_9230u32), || find_cannon_pipe_player_80669230(actor));
     if player == 0 || abi_call1!(0x8013_FAC0, player) != 0 {
         vmethod1(actor + 0x454, 0x18, crate::platform::rel(0x8082_9488));
     }
@@ -215,7 +218,7 @@ pub unsafe fn execute_state_pilder_on(actor: usize) {
 /// Registers the eight `daCannonPipe_c` state descriptors.
 ///
 /// Each descriptor uses vtable `0x807E8DB0`, nine parameter words from a
-/// 0x24-byte block, callback [`fn_8066aec0`], and a node at `descriptor-0x10`.
+/// 0x24-byte block, callback [`destroy_cannon_pipe_state_8066aec0`], and a node at `descriptor-0x10`.
 /// After the states the function computes two floating-point values from
 /// main.dol constants and performs a one-time setup guarded by `0x80829630`.
 ///
@@ -241,7 +244,7 @@ pub unsafe fn execute_state_pilder_on(actor: usize) {
 ///
 /// # Confidence
 /// high - all eight state strings and every descriptor field are explicit.
-pub unsafe fn fn_8066a820() {
+pub unsafe fn register_cannon_pipe_states_8066a820() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     register_state_desc(
         crate::platform::rel(0x8082_9408),
@@ -348,7 +351,7 @@ pub unsafe fn fn_8066a820() {
 ///
 /// # Confidence
 /// high - standard registered destructor shape, identical to `fn_80650980`.
-pub unsafe fn fn_8066aec0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_cannon_pipe_state_8066aec0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -438,7 +441,7 @@ pub unsafe fn fn_8066a7f0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the guard, the mask test and the invalid-slot write are literal;
 /// `0x8005F900` is the player fetch modelled by [`player_actor`].
-pub unsafe fn fn_80669230(actor: usize) -> usize {
+pub unsafe fn find_cannon_pipe_player_80669230(actor: usize) -> usize {
     let slot = DaCannonPipe::at(actor).unk_766();
     if slot >= 0 && slot < 4 {
         let player = platform::call1(0x8005_F900, slot as u32) as usize;
@@ -475,7 +478,7 @@ pub unsafe fn fn_80669230(actor: usize) -> usize {
 /// medium - the two virtual calls, the `0xFF` slot test and the span
 /// comparisons are literal; the role of `+0x1090` is `// inferred:` (variant
 /// select for the half-width).
-pub unsafe fn fn_806692b0(actor: usize, other: usize) -> u32 {
+pub unsafe fn gate_cannon_pipe_contact_806692b0(actor: usize, other: usize) -> u32 {
     let interface = vmethod0(actor + 0x454, 0x28) as usize;
     let detected = vmethod1(interface, 0x14, crate::platform::rel(0x8082_9408));
     if detected == 0 {
@@ -523,7 +526,7 @@ pub unsafe fn fn_806692b0(actor: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - one guard and one store, both literal.
-pub unsafe fn fn_806693d0(actor: usize, slot: u8) {
+pub unsafe fn claim_cannon_pipe_slot_806693d0(actor: usize, slot: u8) {
     if DaCannonPipe::at(actor).unk_766() as u8 != 0xFF {
         return;
     }
@@ -552,7 +555,7 @@ pub unsafe fn fn_806693d0(actor: usize, slot: u8) {
 ///
 /// # Confidence
 /// high - the guard, the stride and the flag write are literal.
-pub unsafe fn fn_806693f0(actor: usize) {
+pub unsafe fn activate_cannon_pipe_elements_806693f0(actor: usize) {
     if DaCannonPipe::at(actor).unk_764() == 0 {
         let mut element = actor + 0x69C;
         while element < actor + 0x75C {
@@ -586,7 +589,7 @@ pub unsafe fn fn_806693f0(actor: usize) {
 /// # Confidence
 /// medium - the loop and the dispatch are literal; the virtual slot `+0x0C` is
 /// `// inferred:` as the element destructor.
-pub unsafe fn fn_80669460(actor: usize) {
+pub unsafe fn release_cannon_pipe_elements_80669460(actor: usize) {
     if DaCannonPipe::at(actor).unk_764() == 0 {
         return;
     }
@@ -618,7 +621,7 @@ pub unsafe fn fn_80669460(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the loop, the call and the flag clear are literal.
-pub unsafe fn fn_806694c0(actor: usize) {
+pub unsafe fn deactivate_cannon_pipe_elements_806694c0(actor: usize) {
     if DaCannonPipe::at(actor).unk_764() == 0 {
         return;
     }
@@ -653,7 +656,7 @@ pub unsafe fn fn_806694c0(actor: usize) {
 /// # Confidence
 /// medium - the mask, the bound and the store are literal; the table contents
 /// are `// unknown:`.
-pub unsafe fn fn_80669530(actor: usize) {
+pub unsafe fn publish_cannon_pipe_table_80669530(actor: usize) {
     let variant = (platform::read_u32(actor + FBase::OFFSET_PARAMS) & 0xF) as usize;
     let table = if variant < 7 {
         crate::platform::rel(0x807C_8DC0) + variant * 8
@@ -680,8 +683,8 @@ pub unsafe fn fn_80669530(actor: usize) {
 ///
 /// # Side effects
 /// When the candidate is ready, its seat index is `0..3`, the global player
-/// mask selects it, the contact box reports a hit and [`fn_806692b0`] accepts
-/// the span, records the seat with [`fn_806693d0`].
+/// mask selects it, the contact box reports a hit and [`gate_cannon_pipe_contact_806692b0`] accepts
+/// the span, records the seat with [`claim_cannon_pipe_slot_806693d0`].
 ///
 /// # Safety
 /// Both objects must be live and the world transform readable.
@@ -689,7 +692,7 @@ pub unsafe fn fn_80669530(actor: usize) {
 /// # Confidence
 /// medium - the five gates and the offset vector are literal; the box and
 /// transform helpers are unprototyped.
-pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
+pub unsafe fn claim_cannon_pipe_seat_80669dc0(actor: usize, other: usize) {
     if DActor::at(other).kind() != 1 {
         return;
     }
@@ -700,13 +703,13 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
         let describe = crate::platform::guest_fn!(function, fn(u32) -> u32);
         describe(other as u32) as usize
     };
-    let slot = platform::read_u8(descriptor_ptr);
+    let slot = ActUnk80668f60DescriptorPtr::at(descriptor_ptr as usize).unk_0();
     let seat = slot as i8;
     if seat < 0
         || seat >= 4
         || (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << (seat as u32))) == 0
         || abi_call1!(0x8005_E500, other + 0xEA4) == 0
-        || crate::platform::in_frame(crate::platform::rel(0x8066_92B0u32), || fn_806692b0(actor, other)) == 0
+        || crate::platform::in_frame(crate::platform::rel(0x8066_92B0u32), || gate_cannon_pipe_contact_806692b0(actor, other)) == 0
     {
         return;
     }
@@ -723,7 +726,7 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
         (DaCannonPipe::at(actor).unk_765() != 0) as u32
     );
     if inside != 0 {
-        fn_806693d0(actor, slot);
+        claim_cannon_pipe_slot_806693d0(actor, slot);
     }
 }
 
@@ -760,7 +763,7 @@ pub unsafe fn fn_80669dc0(actor: usize, other: usize) {
 /// external facts are `GQR3 = 0x00050005` (documented in
 /// `docs/REL_ELF_MAPPING.md`, type 5 unsigned 16-bit, scale 0) and the meaning of
 /// the two `0x80237xxx` table interpolators.
-pub unsafe fn fn_80669560(this: usize) {
+pub unsafe fn emit_cannon_pipe_shadows_80669560(this: usize) {
     let angle = DaCannonPipe::at(this).unk_44e();
     let origin_x = DaCannonPipe::at(this).unk_3a0();
     let origin_z = DaCannonPipe::at(this).unk_3a4();
@@ -962,7 +965,7 @@ pub unsafe fn fn_80668fa0(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the same body as `0x80606A90`.
-pub unsafe fn fn_80668fe0(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_cannon_pipe_member_80668fe0(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if count > 0 {
@@ -997,7 +1000,7 @@ pub unsafe fn fn_80668fe0(this: usize, count: i32) -> usize {
 /// high - byte-identical to the already-translated [`fn_80614470`]: the three
 /// guards (`cmpi cr0,3,r3,0`, `addic. r3,r3,24`, `cmpi cr0,31,r31,0`) and both
 /// call targets were read from the raw words.
-pub unsafe fn fn_80669040(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_cannon_pipe_sub_80669040(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -1034,7 +1037,7 @@ pub unsafe fn fn_80669040(this: usize, free: i32) -> usize {
 /// high - the guard, the `li r4,0` second argument and the
 /// `cmpi cr0,31,r31,0` / `ble` free test are literal; same body as the
 /// translated [`sand_pillar_destroy_object`], only the teardown address differs.
-pub unsafe fn fn_806691d0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_cannon_pipe_806691d0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x800D_AE00, this, 0);
         if free > 0 {

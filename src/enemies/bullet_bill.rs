@@ -120,7 +120,7 @@ pub unsafe fn da_en_killer_execute_state_mag_move(this: usize) {
 
     platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || fn_80aa8d30(this));
     platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
-    fn_80aa9720(this);
+    noop_80aa9720(this);
     call1(crate::platform::rel(W107_FN_80AA8470), this as u32);
     invoke_slot(killer.splash_addr() as usize, 0x0C);
     call1(D_CC_CLEAR, killer.render_block_addr());
@@ -218,7 +218,7 @@ pub unsafe fn da_en_killer_execute_state_move(this: usize) {
 
     platform::in_frame(crate::platform::rel(0x80AA_8C60u32), || fn_80aa8c60(this));
     platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
-    fn_80aa9720(this);
+    noop_80aa9720(this);
 }
 
 /// `daEnKiller_c` `SearchMove` middle handler: countdown, spin and lane run.
@@ -284,7 +284,7 @@ pub unsafe fn da_en_killer_execute_state_search_move(this: usize) {
 
     platform::in_frame(crate::platform::rel(0x80AA_8B00u32), || fn_80aa8b00(this));
     platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
-    platform::in_frame(crate::platform::rel(0x80AA_9720u32), || fn_80aa9720(this));
+    platform::in_frame(crate::platform::rel(0x80AA_9720u32), || noop_80aa9720(this));
     invoke_slot(killer.killer_anim_addr() as usize, 0x14);
     invoke_slot(killer.model_record_addr() as usize, 0x1C);
 }
@@ -367,7 +367,7 @@ pub unsafe fn da_en_killer_execute_state_search_mag_move(this: usize) {
 
     platform::in_frame(crate::platform::rel(0x80AA_8D30u32), || fn_80aa8d30(this));
     platform::in_frame(crate::platform::rel(0x80AA_95E0u32), || fn_80aa95e0(this));
-    fn_80aa9720(this);
+    noop_80aa9720(this);
     call1(crate::platform::rel(W107_FN_80AA8470), this as u32);
     invoke_slot(killer.splash_addr() as usize, 0x0C);
     call1(D_CC_CLEAR, killer.render_block_addr());
@@ -835,7 +835,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_killer_destruct(state: usize, count: i3
 /// # Confidence
 /// high - the single constant is the whole function and the call site that
 /// consumes it is literal.
-pub unsafe fn fn_80aaaed0() -> u32 {
+pub unsafe fn return_data_80357bf4_80aaaed0() -> u32 {
     0x8035_7BF4
 }
 
@@ -862,7 +862,7 @@ pub unsafe fn fn_80aaaed0() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80aaaee0() -> u32 {
+pub unsafe fn return_data_80357bb4_80aaaee0() -> u32 {
     0x8035_7BB4
 }
 
@@ -889,7 +889,7 @@ pub unsafe fn fn_80aaaee0() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80aaaef0() -> u32 {
+pub unsafe fn return_data_80357d74_80aaaef0() -> u32 {
     0x8035_7D74
 }
 
@@ -917,7 +917,7 @@ pub unsafe fn fn_80aaaef0() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80aaaf00() -> u32 {
+pub unsafe fn return_data_80358104_80aaaf00() -> u32 {
     0x8035_8104
 }
 
@@ -944,7 +944,7 @@ pub unsafe fn fn_80aaaf00() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80aaaf10() -> u32 {
+pub unsafe fn return_data_80357d34_80aaaf10() -> u32 {
     0x8035_7D34
 }
 
@@ -971,7 +971,7 @@ pub unsafe fn fn_80aaaf10() -> u32 {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80aaaf20() -> u32 {
+pub unsafe fn return_data_80357c34_80aaaf20() -> u32 {
     0x8035_7C34
 }
 
@@ -3055,7 +3055,7 @@ pub unsafe fn fn_80aa9630(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the export body is empty.
-pub unsafe fn fn_80aa9720(_this: usize) {}
+pub unsafe fn noop_80aa9720(_this: usize) {}
 
 /// Node-list contact dispatcher with the `Wm_mr_hardhit` effect.
 ///

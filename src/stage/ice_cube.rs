@@ -311,7 +311,7 @@ pub unsafe fn da_ice_cube_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - identical call order to the `kazan_rock` transform
-/// [`fn_806b92c0`], with all three angle halfwords explicit.
+/// [`rebuild_actor_matrix_806b92c0`], with all three angle halfwords explicit.
 pub unsafe fn ice_cube_write_model_transform(actor: usize) {
     let base_actor = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [

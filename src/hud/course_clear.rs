@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DCourseClear};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirCourseClearElement};
 
 
 /// Destroys one `0x128`-byte `dCourseTimeUp_c` array element.
@@ -34,9 +36,10 @@ use crate::game::layouts::LytPane;
 /// # Confidence
 /// high - the body is explicit; the element role is `// inferred:` from the
 /// `0x802DC9A0` call in [`date_file_construct`].
-pub unsafe fn fn_8060c0f0(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_course_time_up_element_8060c0f0(element: usize, free: i32) -> usize {
+    let element_fields = UirCourseClearElement::at(element);
     if element != 0 {
-        platform::write_u32(element, 0x8032_9958);
+        element_fields.set_unk_0(0x8032_9958);
         // unknown: 0x8016D4B0 and 0x802D7B20 tear down main.dol sub-objects;
         // Ghidra drops the receiver of the first call.
         platform::call1(0x8016_D4B0, element as u32);
@@ -97,11 +100,11 @@ pub unsafe fn course_clear_construct(actor: usize) -> usize {
     course_clear.set_unk_328(0);
     course_clear.set_unk_32c(0);
     platform::write_u32(course_clear.state_mgr_addr() as usize, crate::platform::rel(0x807D_3970));
-    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_39A0));
-    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_39B8));
-    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DCourseClear::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DCourseClear::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DCourseClear::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_39A0));
+    UiStateMgr::at(actor + DCourseClear::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_39B8));
+    UiStateMgr::at(actor + DCourseClear::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DCourseClear::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -282,7 +285,7 @@ pub unsafe fn fn_8060c250(this: usize, count: i32) -> usize {
 /// `0x800C8FB0` arguments are the `.data` pointer slots
 /// `0x807D_3634/36AC/3724/379C/3814` whose pointees are the five
 /// `corseClear_<region>_inText.brlan` names (observed in the REL).
-pub unsafe fn fn_8060c400(this: usize) -> bool {
+pub unsafe fn load_course_clear_layout_8060c400(this: usize) -> bool {
     let course_clear = DCourseClear::at(this);
     let loaded = abi_call3!(0x800C_8CB0, this + DCourseClear::OFFSET_LAYOUT, crate::platform::rel(0x807D_366Cu32), 1);
     if loaded == 0 {
@@ -369,7 +372,7 @@ pub unsafe fn fn_8060c400(this: usize) -> bool {
 /// high - both latch bytes, both slots, the two callees and the trailing
 /// `li r3,1` are literal; `0x8060C6D0` stays an address because it has no Rust
 /// body.
-pub unsafe fn fn_8060c5f0(this: usize) -> u32 {
+pub unsafe fn update_course_clear_hud_8060c5f0(this: usize) -> u32 {
     let course_clear = DCourseClear::at(this);
     if course_clear.unk_374() != 0 && course_clear.unk_375() != 0 {
         // observed: `lwzu r12,0x330(r3)` makes r3 = this+0x330 for the call.
@@ -402,7 +405,7 @@ pub unsafe fn fn_8060c5f0(this: usize) -> u32 {
 /// Queries the layout animation with `0x800C9610(this + 0x70, -1)` and, when
 /// that reports finished (`result == 0`), calls the state machine's change slot
 /// `+0x18` with the `Disp` descriptor (`0x80823600`,
-/// `dCourseClear_c::StateID_Disp`, registered by [`fn_8060cbe0`]).
+/// `dCourseClear_c::StateID_Disp`, registered by [`register_course_clear_states_8060cbe0`]).
 ///
 /// # Safety
 /// The layout at `+0x70` and the state machine at `+0x330` must be live.
@@ -485,7 +488,7 @@ pub unsafe fn course_clear_execute_state_exit_anime_end_check(this: usize) {
 /// indices 7/11, the `0x807C6954` constant and both calls are literal. The
 /// role of `0x800B37E0` stays `// unknown:`; record index 3 is never written
 /// by the export (`// unknown:`).
-pub unsafe fn fn_8060c6d0(this: usize) {
+pub unsafe fn spawn_course_clear_effect_8060c6d0(this: usize) {
     let course_clear = DCourseClear::at(this);
     let actor = course_clear.unk_370() as usize;
 
@@ -550,7 +553,7 @@ pub unsafe fn fn_8060c6d0(this: usize) {
 ///
 /// # Side effects
 /// Writes five state descriptors at `0x80823580..0x808236AC` and pushes five
-/// nodes onto the global state registry through [`fn_80600160`].
+/// nodes onto the global state registry through [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The REL data/BSS objects must be writable; run once during boot.
@@ -558,7 +561,7 @@ pub unsafe fn fn_8060c6d0(this: usize) {
 /// # Confidence
 /// high - state strings, descriptor addresses and the shared vtable are
 /// explicit in the export.
-pub unsafe fn fn_8060cbe0() {
+pub unsafe fn register_course_clear_states_8060cbe0() {
     // observed: five parameter blocks at 0x807D3A50..0x807D3B00, stride 0x24.
     register_state_desc(
         crate::platform::rel(0x8082_3580),
@@ -624,7 +627,7 @@ pub unsafe fn fn_8060cbe0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8060cfe0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_course_clear_state_8060cfe0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

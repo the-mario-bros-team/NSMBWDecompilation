@@ -3,7 +3,7 @@
 //! The Rust comment calls the allocated actor the kurage (jellyfish-family) actor; the listing shows only the holder setup and the calls below.
 //! It owns a heap, a model, an animation holder, an allocator and two collision holders.
 //! da_en_jimen_big_fpakkun_c_class_init is the allocating constructor and the only function that builds the actor.
-//! fn_80a8f2f0 is the teardown that releases the collision holders, fn_80a8f330 calls the two shared jimen pakkun base routines, and fn_80a8f470 requests one sound.
+//! fn_80a8f2f0 is the teardown that releases the collision holders, da_en_jimen_big_fpakkun_final_update calls the two shared jimen pakkun base routines, and fn_80a8f470 requests one sound.
 
 #![allow(unused_imports)]
 
@@ -111,7 +111,7 @@ pub unsafe fn fn_80a8f2f0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the first receiver is inferred from the callee body, not printed.
-pub unsafe fn fn_80a8f330(actor: usize) {
+pub unsafe fn da_en_jimen_big_fpakkun_final_update(actor: usize) {
     call1(DA_EN_JIMEN_PAKKUN_BASE_CALC_MDL, actor as u32);
     call1(DA_EN_JIMEN_PAKKUN_BASE_CALC_CC_INFO, actor as u32);
 }

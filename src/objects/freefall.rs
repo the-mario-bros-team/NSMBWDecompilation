@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80689a40Target};
+use crate::game::layouts::{ActUnk80689ab0};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -35,7 +37,7 @@ use crate::game::layouts::{DaFreefallCandidate, DaFreefallTarget};
 ///
 /// # Confidence
 /// high - both strings and every call are explicit.
-pub unsafe fn fn_80689ab0(actor: usize) {
+pub unsafe fn load_freehole_model_80689ab0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -112,7 +114,7 @@ pub unsafe fn class_init_80689a40() -> usize {
 // Wave 97, cluster 1: `lift_freehole` helper tail (0x80689B60..0x80689F40)
 //
 // The `0x470`-byte actor built by [`class_init_80689a40`] and given its model by
-// [`fn_80689ab0`] keeps a target handle at `+0x3FC`, the target-relative offset
+// [`load_freehole_model_80689ab0`] keeps a target handle at `+0x3FC`, the target-relative offset
 // at `+0x460..+0x468`, its interface block at `+0x394` and its model at
 // `+0x3F0`. These five bodies are the whole slot-claim path.
 // ---------------------------------------------------------------------------
@@ -141,8 +143,8 @@ pub unsafe fn class_init_80689a40() -> usize {
 /// # Confidence
 /// medium - the type constant, the shift/mask and the loop are literal; the
 /// identity of `0x80162D50` as the per-type list iterator is `// inferred:`
-/// from [`fn_806caf50`] and its neighbours.
-pub unsafe fn fn_80689b60(variant: u32) -> usize {
+/// from [`find_lift_huriko_by_kind_806caf50`] and its neighbours.
+pub unsafe fn find_freefall_target_80689b60(variant: u32) -> usize {
     let mut candidate = 0usize;
     loop {
         candidate = abi_call2!(0x8016_2D50, 0x1E9, candidate) as usize;
@@ -164,7 +166,7 @@ pub unsafe fn fn_80689b60(variant: u32) -> usize {
 ///
 /// # Arguments
 /// * `actor` - the `0x470`-byte actor; position at `+0xAC..+0xB4`.
-/// * `target` - object returned by [`fn_80689b60`].
+/// * `target` - object returned by [`find_freefall_target_80689b60`].
 ///
 /// # Returns
 /// Nothing.
@@ -180,10 +182,10 @@ pub unsafe fn fn_80689b60(variant: u32) -> usize {
 ///
 /// # Confidence
 /// medium - all four loads and three stores are literal; the meaning of the
-/// source's `+0x3EC` triple is `// inferred:` from [`fn_80689c10`], which adds
+/// source's `+0x3EC` triple is `// inferred:` from [`place_on_freefall_target_80689c10`], which adds
 /// it to the same three fields.
-pub unsafe fn fn_80689bc0(actor: usize, target: usize) {
-    DaFreefall::at(actor).set_unk_3fc(platform::read_u32(target));
+pub unsafe fn snapshot_freefall_target_80689bc0(actor: usize, target: usize) {
+    DaFreefall::at(actor).set_unk_3fc(ActUnk80689a40Target::at(target).unk_0());
     let offset_x = DaFreefallTarget::at(target).unk_3ec();
     let offset_y = DaFreefallTarget::at(target).unk_3f0();
     let offset_z = DaFreefallTarget::at(target).unk_3f4();
@@ -219,7 +221,7 @@ pub unsafe fn fn_80689bc0(actor: usize, target: usize) {
 /// medium - every load, add and store is literal; the fifth argument is the
 /// C's bit-packed comparison `(fVar1 <= DAT_807c9a10)`, and the effect id
 /// `0x2F0` has no recoverable name.
-pub unsafe fn fn_80689c10(actor: usize, target: usize) {
+pub unsafe fn place_on_freefall_target_80689c10(actor: usize, target: usize) {
     // observed: the C builds the argument with
     // `(ushort)(((uint)(byte)((fVar1 <= fVar3) << 1) << 0x1c) >> 0x1d)`, which
     // keeps exactly one bit and therefore evaluates to 0 or 1.
@@ -229,14 +231,8 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
         actor + DBaseActor::OFFSET_POS,
         DBaseActor::at(target).pos().x() + DaFreefall::at(actor).unk_460(),
     );
-    platform::write_f32(
-        actor + DBaseActor::OFFSET_POS + 4,
-        DBaseActor::at(target).pos().y() + DaFreefall::at(actor).unk_464(),
-    );
-    platform::write_f32(
-        actor + DBaseActor::OFFSET_POS + 8,
-        DBaseActor::at(target).pos().z() + DaFreefall::at(actor).unk_468(),
-    );
+    ActUnk80689ab0::at(actor).set_unk_b0(DBaseActor::at(target).pos().y() + DaFreefall::at(actor).unk_464());
+    ActUnk80689ab0::at(actor).set_unk_b4(DBaseActor::at(target).pos().z() + DaFreefall::at(actor).unk_468());
 
     let mut sample = crate::platform::GuestLocal::new( [0u32; 2]);
     abi_call2!(0x8006_A4B0, sample.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
@@ -244,7 +240,7 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
         0x8019_95A0,
         platform::read_u32(0x8042_9D60),
         0x2F0,
-        platform::read_u32(actor),
+        ActUnk80689ab0::at(actor).unk_0(),
         sample.as_ptr() as u32,
         flag,
         0
@@ -265,7 +261,7 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
 /// The resolved object, or `0` when the handle is stale.
 ///
 /// # Side effects
-/// Calls `0x80162D00` (handle resolve) and, on success, [`fn_80689c10`].
+/// Calls `0x80162D00` (handle resolve) and, on success, [`place_on_freefall_target_80689c10`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x3FC` must hold a live handle or `0`.
@@ -273,10 +269,10 @@ pub unsafe fn fn_80689c10(actor: usize, target: usize) {
 /// # Confidence
 /// medium - the guard and the two calls are literal; the resolver address is
 /// the one already used for handle lookups elsewhere in this file.
-pub unsafe fn fn_80689ce0(actor: usize) -> usize {
+pub unsafe fn reattach_freefall_target_80689ce0(actor: usize) -> usize {
     let target = abi_call1!(0x8016_2D00, DaFreefall::at(actor).unk_3fc()) as usize;
     if target != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
+        crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || place_on_freefall_target_80689c10(actor, target));
     }
     target
 }
@@ -290,13 +286,13 @@ pub unsafe fn fn_80689ce0(actor: usize) -> usize {
 ///
 /// # Arguments
 /// * `actor` - the `0x470`-byte actor; interface block at `+0x394`.
-/// * `variant` - variant nibble forwarded to [`fn_80689b60`].
+/// * `variant` - variant nibble forwarded to [`find_freefall_target_80689b60`].
 ///
 /// # Returns
 /// The claimed object, or `0` when no object of that variant exists.
 ///
 /// # Side effects
-/// On success calls [`fn_80689bc0`] and [`fn_80689c10`], then dispatches the
+/// On success calls [`snapshot_freefall_target_80689bc0`] and [`place_on_freefall_target_80689c10`], then dispatches the
 /// interface virtual `+0x18` with the state descriptor `0x8082AB70`.
 ///
 /// # Safety
@@ -306,11 +302,11 @@ pub unsafe fn fn_80689ce0(actor: usize) -> usize {
 /// # Confidence
 /// high - the lookup, the two helper calls and the single virtual dispatch are
 /// explicit.
-pub unsafe fn fn_80689d40(actor: usize, variant: u32) -> usize {
-    let target = crate::platform::in_frame(crate::platform::rel(0x8068_9B60u32), || fn_80689b60(variant));
+pub unsafe fn claim_freefall_target_80689d40(actor: usize, variant: u32) -> usize {
+    let target = crate::platform::in_frame(crate::platform::rel(0x8068_9B60u32), || find_freefall_target_80689b60(variant));
     if target != 0 {
-        fn_80689bc0(actor, target);
-        crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || fn_80689c10(actor, target));
+        snapshot_freefall_target_80689bc0(actor, target);
+        crate::platform::in_frame(crate::platform::rel(0x8068_9C10u32), || place_on_freefall_target_80689c10(actor, target));
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_AB70));
     }
     target
@@ -340,7 +336,7 @@ pub unsafe fn fn_80689d40(actor: usize, variant: u32) -> usize {
 /// # Confidence
 /// high - the three float loads, both bindings and the single virtual are
 /// literal.
-pub unsafe fn fn_80689f40(actor: usize) -> u32 {
+pub unsafe fn rebuild_freefall_matrix_80689f40(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),

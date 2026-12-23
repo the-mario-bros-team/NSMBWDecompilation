@@ -18,6 +18,7 @@ use crate::game::layouts::{DActor, DBaseActor, DaIceAshibaBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_80042480` at `0x80042480` (128 bytes)
+/// - Symbol: `daIceAshibaBase_c::callBackF( dActor_c*, dActor_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/80042480_FUN_80042480.c`
 ///
 /// # Arguments
@@ -61,6 +62,7 @@ pub unsafe fn call_back_f_80042480(sub: usize, actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80042650` at `0x80042650` (164 bytes)
+/// - Symbol: `daIceAshibaBase_c::createMdl( const char* )`
 /// - Evidence: `work/ghidra/main-gb/export/80042650_FUN_80042650.c`
 ///
 /// # Arguments

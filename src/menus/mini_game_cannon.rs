@@ -5,10 +5,13 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DMiniGameCannon};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{MiniGamePane};
+use crate::game::layouts::{MiniGameCannonRecord};
+use crate::game::layouts::{MiniGameCannonPanel};
 
 
 /// Constructs a `dMessageWindow_c` screen object in place.
@@ -44,11 +47,11 @@ pub unsafe fn mini_game_cannon_construct(actor: usize) -> usize {
     platform::write_u32(actor + DMiniGameCannon::OFFSET_VPTR, crate::platform::rel(0x807D_8BE8));
     abi_call1!(0x800C_8950, actor + DMiniGameCannon::OFFSET_LAYOUT);
     platform::write_u32(mini_game_cannon.state_mgr_addr() as usize, crate::platform::rel(0x807D_8C68));
-    platform::write_u32(actor + DMiniGameCannon::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DMiniGameCannon::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_8C98));
-    platform::write_u32(actor + DMiniGameCannon::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_8CB0));
-    platform::write_u32(actor + DMiniGameCannon::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DMiniGameCannon::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DMiniGameCannon::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DMiniGameCannon::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_8C98));
+    UiStateMgr::at(actor + DMiniGameCannon::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_8CB0));
+    UiStateMgr::at(actor + DMiniGameCannon::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DMiniGameCannon::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -141,6 +144,7 @@ pub unsafe fn mini_game_cannon_set_player_pane_positions(this: usize) {
             if pane_index != 0x12 {
                 let panel =
                     platform::read_u32(this + pane_index as usize * 4 + 0x248) as usize;
+                    let panel_view = MiniGameCannonPanel::at(panel);
                 let holder = platform::read_u32(this + id * 4 + 0x280) as usize;
                 let holder_view = MiniGamePane::at(holder);
                 source += 1;
@@ -149,13 +153,13 @@ pub unsafe fn mini_game_cannon_set_player_pane_positions(this: usize) {
                 holder_view.set_unk_34(platform::read_f32(crate::platform::rel(0x807C_6D90)));
                 platform::write_u8(
                     platform::read_u32(this + id * 4 + 0x2A4) as usize + 0xB8,
-                    platform::read_u8(panel + 0xB9),
+                    panel_view.unk_b9(),
                 );
                 holder_view.set_unk_44(LytPane::at(panel as usize).glb_mtx_00());
                 holder_view.set_unk_48(LytPane::at(panel as usize).glb_mtx_11());
                 platform::write_u8(
                     platform::read_u32(this + id * 4 + 0x290) as usize + 0xB8,
-                    platform::read_u8(panel + 0xB9),
+                    panel_view.unk_b9(),
                 );
             }
         }
@@ -822,8 +826,9 @@ pub unsafe fn mini_game_cannon_set_all_text(this: usize) {
         }
         let record_index = platform::read_u32(0x8035_4E60 + index * 4) as usize;
         let record = this + record_index * 4;
-        let value = platform::read_i32(record + 0x2C4);
-        let pane = platform::read_u32(record + 0x290);
+        let record_view = MiniGameCannonRecord::at(record);
+        let value = record_view.unk_2c4();
+        let pane = record_view.unk_290();
 
         // observed: the export counts digits with a signed divide-by-ten loop.
         let mut digits = 1u32;
@@ -936,7 +941,7 @@ pub unsafe fn mini_game_cannon_initialize_state_open_anime_end_wait(this: usize)
 /// The states are `TitleOpenWait`, `TitleOpenAnimeEndWait`, `TitleDisp`,
 /// `TitleExitAnimeEndWait`, `StartWait`, `OpenAnimeEndWait`, `NowDisp`,
 /// `ResultDispAnimeEndWait`, `ResultNowDisp` and `ExitAnimeEndWait`. All use
-/// the shared state vtable `0x807D9070` and the destructor [`fn_806202b0`].
+/// the shared state vtable `0x807D9070` and the destructor [`destroy_mini_game_cannon_state_806202b0`].
 ///
 /// # Original
 /// `FUN_8061fb10`, `0x8061FB10`, 1,952 bytes,
@@ -959,7 +964,7 @@ pub unsafe fn mini_game_cannon_initialize_state_open_anime_end_wait(this: usize)
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit.
-pub unsafe fn fn_8061fb10() {
+pub unsafe fn register_mini_game_cannon_states_8061fb10() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -1066,7 +1071,7 @@ pub unsafe fn fn_8061fb10() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806202b0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_mini_game_cannon_state_806202b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

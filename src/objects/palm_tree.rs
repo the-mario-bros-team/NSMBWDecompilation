@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8071ec20Cooldown};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -87,7 +88,7 @@ pub unsafe fn class_init_8071ec20() -> usize {
 /// # Confidence
 /// high - the strings, the pointer global at `0x807CD064` and both float
 /// constants are explicit.
-pub unsafe fn fn_8071edb0(actor: usize) {
+pub unsafe fn load_palm_tree_model_8071edb0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x394,
@@ -175,7 +176,7 @@ pub unsafe fn fn_8071edb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop head, stride and bound are literal.
-pub unsafe fn fn_8071f290(this: usize) {
+pub unsafe fn reset_anim_records_8071f290(this: usize) {
     let mut record = this + 0x434;
     while record < this + 0x554 {
         abi_call1!(0x800D_AE80, record);
@@ -205,7 +206,7 @@ pub unsafe fn fn_8071f290(this: usize) {
 /// # Confidence
 /// high - the `lwz r12,0(r31)` / `lwz r12,12(r12)` / `bcctr` sequence repeats
 /// for each of the four records.
-pub unsafe fn fn_8071f2e0(this: usize) {
+pub unsafe fn release_anim_records_8071f2e0(this: usize) {
     let mut record = this + 0x434;
     while record < this + 0x554 {
         vmethod0(record, 0xC);
@@ -234,7 +235,7 @@ pub unsafe fn fn_8071f2e0(this: usize) {
 ///
 /// # Confidence
 /// high - the loop head, stride and bound are literal.
-pub unsafe fn fn_8071f340(this: usize) {
+pub unsafe fn teardown_anim_records_8071f340(this: usize) {
     let mut record = this + 0x434;
     while record < this + 0x554 {
         abi_call1!(0x800D_AED0, record);
@@ -265,7 +266,7 @@ pub unsafe fn fn_8071f340(this: usize) {
 /// # Confidence
 /// high - the four arguments of `0x801C0BD0` are the three position floats and
 /// the `+0x7C` destination pointer; every other call is a literal pair.
-pub unsafe fn fn_8071f050(this: usize) {
+pub unsafe fn place_palm_transform_8071f050(this: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(this).pos().x(),
@@ -333,7 +334,7 @@ pub unsafe fn fn_8071f7b0(this: usize) -> u32 {
 /// `+0x4F4`.
 ///
 /// This is the initialiser that pairs with the four-record walkers
-/// [`fn_8071f290`]/[`fn_8071f2e0`]/[`fn_8071f340`]. Each of the three records
+/// [`reset_anim_records_8071f290`]/[`release_anim_records_8071f2e0`]/[`teardown_anim_records_8071f340`]. Each of the three records
 /// is a `0x60`-byte collision/transform block built by `0x800DB180` from five
 /// floats and five words; the fourth record at `+0x554` is not touched here.
 /// After each build the record's `+0x47` byte is set to `10` and its `+0x3C`
@@ -366,7 +367,7 @@ pub unsafe fn fn_8071f7b0(this: usize) -> u32 {
 /// stack word `0x2000` (so `8192.0`), every float operand (`0.0`, `-96.0`,
 /// `16.0`, `4.0`, `-96.0 + value`, `4.0 + 16.0 / cos` and the three `fneg`s)
 /// and all six field stores were read from the raw words.
-pub unsafe fn fn_8071f120(this: usize, value: f32) {
+pub unsafe fn build_palm_collision_records_8071f120(this: usize, value: f32) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_D050)); // 0.0
     let sixteen = platform::read_f32(crate::platform::rel(0x807C_D084)); // 16.0
     let inverse256 = platform::read_f32(crate::platform::rel(0x807C_D088)); // 0.00390625
@@ -468,12 +469,12 @@ pub unsafe fn fn_8071f120(this: usize, value: f32) {
 /// only runs for `0..3`. `0x802DCD5C`/`0x802DCDA8` are the `_savegpr`/
 /// `_restgpr` helpers and are not emitted; the mask reaches `r3` through the
 /// restore helper, which is why Ghidra prints it as an argument.
-pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
+pub unsafe fn tick_palm_cooldowns_8071f390(this: usize, out: usize) -> u32 {
     let mut cooldown = this + 0x558;
     while cooldown < this + 0x55C {
-        let value = platform::read_u8(cooldown);
+        let value = ActUnk8071ec20Cooldown::at(cooldown).unk_0();
         if value != 0 {
-            platform::write_u8(cooldown, value - 1);
+            ActUnk8071ec20Cooldown::at(cooldown).set_unk_0(value - 1);
         }
         cooldown += 1;
     }
@@ -556,7 +557,7 @@ pub unsafe fn fn_8071f390(this: usize, out: usize) -> u32 {
 /// scaling and the `lwzx` from `0x807C_D070` are literal; the two table
 /// strings were read out of the REL. Ghidra's `(&PTR_s_Wm_mr_palm_s)[param_2]`
 /// is that `lwzx`.
-pub unsafe fn fn_8071f0b0(this: usize, index: u32) {
+pub unsafe fn play_palm_sound_8071f0b0(this: usize, index: u32) {
     let mut transform = crate::platform::GuestLocal::new( [0u8; 52]);
     let mut record = crate::platform::GuestLocal::new( [0u8; 16]);
     abi_call3!(
@@ -607,7 +608,7 @@ pub unsafe fn fn_8071f0b0(this: usize, index: u32) {
 /// high - the `event == 1` guard, `+0x4`/`+0x554` and the four calls are
 /// literal; `observed:` the `addic. r4,r1,0x38` at `0x8071ED44` only tests the
 /// stack address the callee receives, and `f3` is a copy of `f2` (`0.0`).
-pub unsafe fn fn_8071ed20(this: usize, event: u32, out: usize) {
+pub unsafe fn translate_palm_matrix_8071ed20(this: usize, event: u32, out: usize) {
     if event != 1 {
         return;
     }
@@ -667,7 +668,7 @@ pub unsafe fn fn_8071ed20(this: usize, event: u32, out: usize) {
 /// high - the table lookup (`index * 4`), all five field offsets and the four
 /// calls are read from the raw words; the export's two anonymous first
 /// parameters are `f1` and `f2`.
-pub unsafe fn fn_8071efb0(
+pub unsafe fn start_palm_animation_8071efb0(
     this: usize,
     pane_index: u32,
     loop_flag: u32,
@@ -702,7 +703,7 @@ pub unsafe fn fn_8071efb0(
 /// pane word `0x8025C470(adapter, 0)`, a `0x801C0C60(x, y, z, transform)`
 /// transform is built from the three floats passed through `position`, and
 /// `0x8023CFA0(pane, 0, transform)` applies it. Unlike the translated
-/// [`fn_806d9870`] this body never resolves the draw node, so nothing is made
+/// [`place_lift_scales_player_806d9870`] this body never resolves the draw node, so nothing is made
 /// visible here.
 ///
 /// # Original
@@ -730,9 +731,9 @@ pub unsafe fn fn_8071efb0(
 /// medium - the tag test, the null fallback, the `1` third argument and the
 /// three float loads are literal; the roles of `0x8025C660`/`0x8025C470` and
 /// `0x801C0C60`/`0x8023CFA0` are `// inferred:` from the same call shape in the
-/// translated [`fn_806d9870`], and the overlapping C locals are reconstructed
+/// translated [`place_lift_scales_player_806d9870`], and the overlapping C locals are reconstructed
 /// as separate buffers (`adapter` is Ghidra's 68-byte `auStack_50`).
-pub unsafe fn fn_8071eee0(this: usize, position: usize) {
+pub unsafe fn place_palm_model_node_8071eee0(this: usize, position: usize) {
     let mut model = DaPalmTree::at(this).unk_3b8() as usize;
 
     let mut accepted = false;

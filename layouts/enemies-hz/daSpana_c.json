@@ -4,10 +4,40 @@
   "vptr": 96,
   "fields": [
     {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
       "offset": 916,
       "size": 4,
       "type": "Block",
       "name": "unk_394"
+    },
+    {
+      "offset": 976,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_3d0"
+    },
+    {
+      "offset": 1004,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3ec"
+    },
+    {
+      "offset": 1012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3f4"
+    },
+    {
+      "offset": 1024,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_400"
     },
     {
       "offset": 1028,

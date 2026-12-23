@@ -8,15 +8,19 @@ Folders: `src/audio/`, `src/render/`. Layouts: `layouts/sdk/`. Unapplied rename 
 - `this` and pointer parameters whose class the symbol states, and pointers passed directly
   between such functions, read and write through layout views.
 - AX voice and AXFX effect records, identified by the library function each parameter belongs to.
+- Pointers loaded from typed fields or named globals, list walks and table elements have their own
+  records, named after where the pointer comes from.
+- Bare literal addresses are constants. No symbol names these globals, so most are
+  `GLOBAL_<address>` with their access widths.
 - All new fields are `unk_<offset>`, typed by the widths the code uses.
 - Call targets and function pointers between these files' functions were checked against `src/`:
   none was found without a Rust body (several live in `src/resource/` and `src/runtime/`).
 
-## Left (stays raw until something proves a type)
+## Stays raw or unnamed
 
-- Pointers loaded from fields or globals, array elements and list nodes held in locals.
-- Vector, matrix and output-buffer parameters of helpers whose symbol names no type.
-- Unaligned or mixed-width accesses at an offset that already has a field of another width.
-- Hardware registers, the GX FIFO, static tables: raw; the remaining bare literal addresses
-  still need named constants.
-- Field names.
+- Vector, matrix, output-buffer and descriptor parameters of helpers whose symbol names no type.
+- Pointers chosen by a branch, returned by a call, or computed from a global table with a runtime
+  offset: the code does not say which record they are.
+- Accesses whose width differs from the field already at that offset (packed or reused words).
+- Hardware registers, the GX FIFO and static tables: raw by design.
+- Field, record and global names: unproven, so `unk_<offset>`, origin-based and address-based.

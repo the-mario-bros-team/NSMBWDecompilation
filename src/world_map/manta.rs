@@ -90,7 +90,7 @@ pub unsafe fn da_wm_manta_ctor(this: usize) -> usize {
 ///
 /// # Returns
 /// The byte at `0x8042A24D`. `// inferred:` it is the current world/area id:
-/// `fn_807702a0` compares it against `2` before spawning effects.
+/// `run_approach_state_machine_807702a0` compares it against `2` before spawning effects.
 ///
 /// # Side effects
 /// None (one global byte read).
@@ -234,7 +234,7 @@ pub unsafe fn da_wm_manta_calc_model(actor: usize, target: usize) {
 ///
 /// # Confidence
 /// high - two literal stores, one of them repeated three times.
-pub unsafe fn fn_807713b0(actor: usize) {
+pub unsafe fn reset_scale_and_clear_flag_807713b0(actor: usize) {
     let manta = DaWmManta::at(actor);
     let body = DBaseActor::at(actor);
     let scale = platform::read_u32(crate::platform::rel(0x807C_F370));

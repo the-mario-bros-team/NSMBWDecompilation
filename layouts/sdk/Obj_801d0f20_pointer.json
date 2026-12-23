@@ -1,0 +1,32 @@
+{
+  "name": "Obj_801d0f20_pointer",
+  "base": null,
+  "size": 25,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 2,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_2"
+    },
+    {
+      "offset": 3,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_3"
+    },
+    {
+      "offset": 23,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_17"
+    },
+    {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18"
+    }
+  ]
+}

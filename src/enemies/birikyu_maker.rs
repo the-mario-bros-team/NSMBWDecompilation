@@ -337,7 +337,7 @@ pub unsafe fn fn_80a1b0d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls and both stores are literal, matching
-/// [`fn_80b07350`].
+/// [`read_star_transform_80b07350`].
 pub unsafe fn fn_80a1b280(actor: usize) {
     let body = DBaseActor::at(actor);
     let maker = DaEnBirikyuMaker::at(actor);

@@ -12,6 +12,11 @@ use crate::game::layouts::{DfukidashiPane};
 use crate::game::layouts::{DfukidashiOverride};
 use crate::game::layouts::{DfukidashiBalloon};
 use crate::game::layouts::{DfukidashiSubject};
+use crate::game::layouts::{UirDfukidashiInfoThis};
+use crate::game::layouts::{UirDfukidashiInfoLink};
+use crate::game::layouts::{UirDfukidashiInfoManager};
+use crate::game::layouts::{UirDfukidashiInfoColour};
+use crate::game::layouts::{UirDfukidashiInfoMotionState};
 
 
 // ---------------------------------------------------------------------------
@@ -52,8 +57,9 @@ use crate::game::layouts::{DfukidashiSubject};
 /// high - every store and both calls are literal; the interface roles follow
 /// the sibling fukidashi bodies in this batch.
 pub unsafe fn dfukidashi_info_ct(this: usize) -> usize {
+    let this_fields = UirDfukidashiInfoThis::at(this);
     let info = DfukidashiInfo::at(this);
-    write_u32(this, 0x8031_5358);
+    this_fields.set_unk_0(0x8031_5358);
  // layout-wrapper vtable
     platform::call1(0x800C_8950, info.layout().addr);
     write_u32(info.state_mgr_addr() as usize, 0x8031_5398);
@@ -373,13 +379,15 @@ pub unsafe fn dfukidashi_info_draw(this: usize) {
 pub unsafe fn dfukidashi_info_controller_connect_check(this: usize) {
     let info = DfukidashiInfo::at(this);
     let link = read_u32(W45_G_FUKIDASHI_GLOBAL) as usize;
-    let owner = read_u32(link + 4) as usize;
+    let link_fields = UirDfukidashiInfoLink::at(link);
+    let owner = link_fields.unk_4() as usize;
     let source = read_i32(owner + 8);
     if source != (info.unk_1f0() as i32) {
         info.set_unk_1f0(source as u32);
         let frame = call0_ret(0x800C_DC60);
         let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
-        write_u8(manager + 0x3d9, (source != 0) as u8);
+        let manager_fields = UirDfukidashiInfoManager::at(manager);
+        manager_fields.set_unk_3d9((source != 0) as u8);
         platform::call5(0x800C_9A60, info.unk_218(), frame, 0, 0x5a, 0);
     }
 }
@@ -590,10 +598,11 @@ pub unsafe fn dfukidashi_info_color_set(param_1: usize) {
     let pane = platform::call1(getter, holder as u32) as usize;
     let pane_view = DfukidashiPane::at(pane);
     let colour = W45_COLOR_TABLE_2 + offset;
-    pane_view.set_unk_18(read_u8(colour) as u16);
-    pane_view.set_unk_1a(read_u8(colour + 1) as u16);
-    pane_view.set_unk_1c(read_u8(colour + 2) as u16);
-    pane_view.set_unk_1e(read_u8(colour + 3) as u16);
+    let colour_fields = UirDfukidashiInfoColour::at(colour);
+    pane_view.set_unk_18(colour_fields.unk_0() as u16);
+    pane_view.set_unk_1a(colour_fields.unk_1() as u16);
+    pane_view.set_unk_1c(colour_fields.unk_2() as u16);
+    pane_view.set_unk_1e(colour_fields.unk_3() as u16);
 }
 
 // ---------------------------------------------------------------------------
@@ -640,7 +649,8 @@ pub unsafe fn dfukidashi_info_scissor_mask_set(this: usize) {
         // observed: `**(int **)(r13-0x5200)` is two loads, then the u16 at +6.
         let motion_owner = read_u32(W45_G_MOTION_STATE) as usize;
         let motion_state = read_u32(motion_owner) as usize;
-        let raw = f64::from_bits(0x4330_0000_0000_0000 | read_u16(motion_state + 6) as u64);
+        let motion_state_fields = UirDfukidashiInfoMotionState::at(motion_state);
+        let raw = f64::from_bits(0x4330_0000_0000_0000 | motion_state_fields.unk_6() as u64);
         let value = (raw - read_f64(W45_SDA2_2P52)) as f32;
         x = read_f32(W45_SDA2_MOTION_SCALE) * (value - info.unk_1ec());
     }
@@ -898,6 +908,7 @@ pub unsafe fn dfukidashi_info_finalize_state_move(this: usize) {
     platform::call2(0x800C_9490, info.layout().addr, info.unk_22c());
     if info.unk_23a() != 0 {
         let manager = read_u32(G_STAGE_SLOT_OWNER) as usize;
+        let manager_fields = UirDfukidashiInfoManager::at(manager);
         let id = (info.unk_21c() as i32) as usize;
         let kind = (info.unk_220() as i32) as usize;
         if read_u8(STAGE_SLOT_ID) != 0 || read_u8(STAGE_SLOT_MODE) != 0 {
@@ -905,7 +916,7 @@ pub unsafe fn dfukidashi_info_finalize_state_move(this: usize) {
         }
         if (info.unk_220() as i32) == 8 {
             let base = manager + 0xafe;
-            write_u8(manager + 0xb06, 1);
+            manager_fields.set_unk_b06(1);
             write_u8(base + kind + 0x16, 1);
             write_u8(base + kind + 0x2c, 1);
             write_u8(base + kind + 0x42, 1);

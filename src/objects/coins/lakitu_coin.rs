@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DaEnCoinJugemUnk8d0};
+use crate::game::layouts::{ActUnk80a441e0};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -16,6 +18,7 @@ use crate::game::layouts::{DaEnCoinJugemBase, DaEnCoinJugemSource};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a442d0` at `0x80A442D0` (208 bytes)
+/// - Symbol: `daEnCoinJugem_c::executeState_Jugemthrow()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a442d0_FUN_80a442d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -54,7 +57,7 @@ pub unsafe fn execute_state_jugemthrow(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).pos().z(),
         ]);
         let emit =
-            platform::read_u32(DaEnCoinJugem::at(this).unk_8d0() as usize + 0xA0) as usize;
+            DaEnCoinJugemUnk8d0::at(DaEnCoinJugem::at(this).unk_8d0() as usize).unk_a0() as usize;
         let _ = call6(
             emit,
             (this + DaEnCoinJugem::OFFSET_UNK_8D0) as u32,
@@ -121,6 +124,7 @@ pub unsafe fn register_coin_jugem_states() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a43f40` at `0x80A43F40` (308 bytes)
+/// - Symbol: `daEnCoinJugem_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a43f40_FUN_80a43f40.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -243,7 +247,7 @@ pub unsafe fn fn_80a44800(first: u32, second: u32) {
 /// medium - every field is literal, but the `y` bias lives in `main.dol` at
 /// `0x8042B354` and is read at run time because that word is not in this
 /// checkout.
-pub unsafe fn fn_80a441e0(this: usize) {
+pub unsafe fn copy_jugem_source_pose_80a441e0(this: usize) {
     if DaEnCoinJugem::at(this).unk_9fc() == 0 {
         return;
     }
@@ -256,11 +260,11 @@ pub unsafe fn fn_80a441e0(this: usize) {
     let bias = read_f32(W136_DAT_8042B354);
     let y = DaEnCoinJugemSource::at(source).unk_7fc();
     DBaseActor::at(this).pos().set_y(y);
-    write_f32(this + DBaseActor::OFFSET_POS + 8, DaEnCoinJugemSource::at(source).unk_800());
+    ActUnk80a441e0::at(this).set_unk_b4(DaEnCoinJugemSource::at(source).unk_800());
     // observed: `+0xB0` is written twice in the shipped stream; the biased
     // value wins and the first store is kept for parity.
     DBaseActor::at(this).pos().set_y(y - bias);
-    platform::write_u16(this + DBaseActor::OFFSET_ANGLE + 2, DaEnCoinJugemSource::at(source).unk_102());
+    ActUnk80a441e0::at(this).set_unk_102(DaEnCoinJugemSource::at(source).unk_102());
 }
 
 /// Deleting destructor of the CoinJugem class vtable.
@@ -284,9 +288,9 @@ pub unsafe fn fn_80a441e0(this: usize) {
 /// `this` must be null or a live CoinJugem actor.
 ///
 /// # Confidence
-/// high - word-for-word the same 22 instructions as [`fn_80a43dc0`]; only the
+/// high - word-for-word the same 22 instructions as [`delete_floor_coin_80a43dc0`]; only the
 /// two branch displacements and the two `bl` displacements differ.
-pub unsafe fn fn_80a446b0(this: usize, free_count: i32) -> usize {
+pub unsafe fn delete_jugem_coin_80a446b0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {

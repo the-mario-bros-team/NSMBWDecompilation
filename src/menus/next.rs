@@ -10,6 +10,9 @@ use crate::game::layouts::{DNext};
 use crate::game::layouts::{NextStage};
 use crate::game::layouts::{NextCourseEntry};
 use crate::game::layouts::{NextPosition};
+use crate::game::layouts::{UirNextEntry};
+use crate::game::layouts::{UirNextOut};
+use crate::game::layouts::{UirNextHolder};
 
 
 /// Copies a section-3 entry into a caller record and refreshes its slot id.
@@ -36,6 +39,7 @@ use crate::game::layouts::{NextPosition};
 /// # Confidence
 /// high - every load/store and both remaps are explicit.
 pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
+    let out_fields = UirNextOut::at(out);
     let out_view = NextPosition::at(out);
     let info = read_u32(G_STAGE_INFO) as usize;
     let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index as usize * 0x3b0;
@@ -44,25 +48,27 @@ pub unsafe fn stage_section3_copy(out: usize, stage_index: u32, id: u32) {
         stage = 0;
     }
     let entry = crate::resource::course::section3_entry_by_id(stage, id);
+    let entry_fields = UirNextEntry::at(entry);
     let entry_view = NextCourseEntry::at(entry);
-    write_u32(out, read_u32(entry));
+    out_fields.set_unk_0(entry_fields.unk_0());
     out_view.set_unk_4(entry_view.unk_4());
-    out_view.set_unk_8(read_u32(entry + 8));
+    out_view.set_unk_8(entry_fields.unk_8());
     out_view.set_unk_c(entry_view.unk_c());
-    out_view.set_unk_10(read_u32(entry + 0x10));
-    let mut slot = read_u8(out + 9).wrapping_sub(1);
+    out_view.set_unk_10(entry_fields.unk_10());
+    let mut slot = out_fields.unk_9().wrapping_sub(1);
     if slot == 0xff {
         slot = stage_index as u8;
     }
-    write_u8(out + 9, slot);
-    if read_u8(out + 10) == 0xff {
+    out_fields.set_unk_9(slot);
+    if out_fields.unk_a() == 0xff {
         let mut stage = read_u32(G_STAGE_OBJECTS) as usize + stage_index as usize * 0x3b0;
         let stage_view_2 = NextStage::at(stage);
         if stage_view_2.unk_2c() == 0 {
             stage = 0;
         }
         let holder = read_u32(stage + 0xc) as usize;
-        write_u8(out + 10, read_u8(holder + 0x10));
+        let holder_fields = UirNextHolder::at(holder);
+        out_fields.set_unk_a(holder_fields.unk_10());
     }
 }
 

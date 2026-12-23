@@ -112,7 +112,7 @@ pub unsafe fn da_en_waki_jugem_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the slot offset, receiver and constant return are literal.
-pub unsafe fn fn_80b19c60(this: usize) -> u32 {
+pub unsafe fn da_en_waki_jugem_execute(this: usize) -> u32 {
     let holder = this + 0x394;
     call1(vmethod(holder, 0, 0x10), holder as u32);
     platform::in_frame(rel(0x80B1_9DA0u32), || fn_80b19da0(this));
@@ -314,7 +314,7 @@ pub unsafe fn fn_80b19f50(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the guard, the two calls and the return are literal.
-pub unsafe fn fn_80b1a050(this: usize, mode: i32) -> usize {
+pub unsafe fn da_en_waki_jugem_destruct(this: usize, mode: i32) -> usize {
     if this != 0 {
         call2(D_EN_DT, this as u32, 0);
         if mode > 0 {

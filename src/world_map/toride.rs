@@ -11,8 +11,15 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmToride, FBase};
+
+/// Data table at `0x807C_F8F8`, indexed by `da_wm_toride_create_model`.
+const TBL_807CF8F8: usize = 0x807C_F8F8;
+
+/// Data table at `0x8081_8B10`, indexed by `da_wm_toride_create_model`.
+const TBL_80818B10: usize = 0x8081_8B10;
 
 /// `"cobToride"`
 const STR_COBTORIDE: usize = 0x8081_8B30;
@@ -107,7 +114,7 @@ pub unsafe fn da_wm_toride_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - the branch tree and every call address are literal; the
 /// `0x800FD8A0`/`0x800FD820` predicates are named by argument shape only.
-pub unsafe fn fn_80784a30(actor: usize) -> u32 {
+pub unsafe fn drive_toride_frame_80784a30(actor: usize) -> u32 {
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8078_4C70u32), || da_wm_toride_create_model(actor));
@@ -117,17 +124,17 @@ pub unsafe fn fn_80784a30(actor: usize) -> u32 {
     wm.saved_pos().set_z(body.pos().z());
     wm.set_unk_134(f32::from_bits(scale));
     crate::platform::in_frame(crate::platform::rel(0x8078_4E50u32), || da_wm_toride_calc_model(actor));
-    crate::platform::in_frame(crate::platform::rel(0x8078_4F00u32), || fn_80784f00(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8078_4F00u32), || run_door_state_machine_80784f00(actor));
     let world = platform::read_u8(0x8042_A24D) as u32;
     if abi_call1!(0x800F_B2D0, world) == 0 {
         if abi_call1!(0x800F_D8A0, actor) == 0
-            && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || fn_807856e0()) != 0
+            && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || check_door_spawn_allowed_807856e0()) != 0
             && abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x284, 0) == 0
         {
             let manager = abi_call1!(crate::platform::rel(0x8078_9B10), world);
             abi_call3!(crate::platform::rel(0x8078_9A80), manager, actor, 2);
         }
-    } else if abi_call1!(0x800F_D8A0, actor) == 0 && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || fn_807856e0()) != 0 {
+    } else if abi_call1!(0x800F_D8A0, actor) == 0 && crate::platform::in_frame(crate::platform::rel(0x8078_56E0u32), || check_door_spawn_allowed_807856e0()) != 0 {
         let variant = if abi_call1!(0x800F_D820, actor) == 1 {
             2
         } else {
@@ -212,7 +219,7 @@ pub unsafe fn da_wm_toride_create_model(actor: usize) {
         0
     );
     for index in 0..4usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_8B10) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_80818B10) + index * 4);
         let mut binding = crate::platform::GuestLocal::new( root_pane);
         let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, actor + 0x1A4, name));
         let slot = actor + 0x1B4 + index * 0x38;
@@ -224,9 +231,8 @@ pub unsafe fn da_wm_toride_create_model(actor: usize) {
             toride.heap_allocator_addr(),
             0
         );
-        platform::write_u8(
-            actor + 0x1E8 + index * 0x38,
-            platform::read_u32(crate::platform::rel(0x807C_F8F8) + index * 4) as u8,
+        WmByteCell::at(actor + DaWmToride::OFFSET_UNK_1E8 + index * 0x38).set_value(
+            platform::read_u32(crate::platform::rel(TBL_807CF8F8) + index * 4) as u8,
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_F908)), slot as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F908)), slot as u32);
@@ -333,7 +339,7 @@ pub unsafe fn da_wm_toride_calc_model(actor: usize) {
 /// `0x800FD8A0`/`0x800FD820`/`0x800FD920`/`0x800FD880` predicates are named by
 /// argument shape only, and the first `0x800FD8A0` call loses its argument in
 /// the export.
-pub unsafe fn fn_80784f00(actor: usize) {
+pub unsafe fn run_door_state_machine_80784f00(actor: usize) {
     let toride = DaWmToride::at(actor);
     toride.set_unk_2d4(0);
     let scheduler = platform::read_u32(0x8042_A1AC);
@@ -366,14 +372,14 @@ pub unsafe fn fn_80784f00(actor: usize) {
                 platform::read_f32(crate::platform::rel(0x807C_F908)),
                 (actor + 0x1B4) as u32,
             );
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
         } else if mode == 6 {
             if abi_call1!(0x800F_D880, actor) == 0 {
                 toride.set_unk_2c4((7) as i32);
             } else {
                 toride.set_unk_2c4((6) as i32);
             }
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
         } else if mode == 5 || mode == 7 {
             abi_call2!(0x8016_5780, actor + 0x294, 1);
             call_f32_u32x3(
@@ -389,7 +395,7 @@ pub unsafe fn fn_80784f00(actor: usize) {
                 (actor + 0x1B4) as u32,
             );
             toride.set_unk_2c4((5) as i32);
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
         } else if (mode == 0 || mode == 8) && abi_call1!(0x800F_D880, actor) == 0 {
             toride.set_unk_2c0(1);
             abi_call2!(0x8016_5780, actor + 0x294, 1);
@@ -405,14 +411,14 @@ pub unsafe fn fn_80784f00(actor: usize) {
                 toride.unk_1dc() - platform::read_f32(crate::platform::rel(0x807C_F90C)),
                 (actor + 0x1B4) as u32,
             );
-            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || fn_80785580(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_5580u32), || play_door_open_animation_80785580(actor));
         }
     }
     let state = toride.unk_2c4();
     if state >= 0 {
         abi_call5!(0x8010_16B0, scheduler, state, actor, 0, 200);
     }
-    fn_80785120(actor);
+    set_unk_2bc_80785120(actor);
 }
 
 /// Clears the `cobToride` sound/effect timer.
@@ -436,7 +442,7 @@ pub unsafe fn fn_80784f00(actor: usize) {
 ///
 /// # Confidence
 /// high - a single literal store.
-pub unsafe fn fn_80785120(actor: usize) {
+pub unsafe fn set_unk_2bc_80785120(actor: usize) {
     let toride = DaWmToride::at(actor);
     toride.set_unk_2bc(0);
 }
@@ -465,7 +471,7 @@ pub unsafe fn fn_80785120(actor: usize) {
 /// # Confidence
 /// medium - the one-shot flag, the `Koopa` string and the animation id are
 /// literal; the pane-lookup calls are identified by argument shape.
-pub unsafe fn fn_80785580(actor: usize) {
+pub unsafe fn play_door_open_animation_80785580(actor: usize) {
     let toride = DaWmToride::at(actor);
     let fbase = FBase::at(actor);
     if toride.unk_2d4() == 0 {
@@ -493,7 +499,7 @@ pub unsafe fn fn_80785580(actor: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80785600_FUN_80785600.c`
 ///
 /// # Arguments
-/// * `value` - forwarded to [`fn_80785640`] as its `open` flag.
+/// * `value` - forwarded to [`start_spawned_door_80785640`] as its `open` flag.
 ///
 /// # Returns
 /// Nothing.
@@ -506,10 +512,10 @@ pub unsafe fn fn_80785580(actor: usize) {
 ///
 /// # Confidence
 /// high - the factory id, the size class and the forwarding call are literal.
-pub unsafe fn fn_80785600(value: u32) {
+pub unsafe fn spawn_toride_door_80785600(value: u32) {
     let door = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x280, 0);
     platform::in_frame(crate::platform::rel(0x8078_5640u32), || {
-        fn_80785640(door as usize, value);
+        start_spawned_door_80785640(door as usize, value);
     });
 }
 
@@ -537,7 +543,7 @@ pub unsafe fn fn_80785600(value: u32) {
 /// # Confidence
 /// medium - the sound ids, animation id and string are literal; the
 /// `0x80168FE0`/`0x801680E0` pair is identified as a transform write by shape.
-pub unsafe fn fn_80785640(door: usize, open: u32) {
+pub unsafe fn start_spawned_door_80785640(door: usize, open: u32) {
     let toride = DaWmToride::at(door);
     let body = DBaseActor::at(door);
     call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_F908)), (door + 0x25C) as u32);
@@ -586,7 +592,7 @@ pub unsafe fn fn_80785640(door: usize, open: u32) {
 ///
 /// # Confidence
 /// high - the two conditions are literal.
-pub unsafe fn fn_807856e0() -> u32 {
+pub unsafe fn check_door_spawn_allowed_807856e0() -> u32 {
     if platform::read_u8(0x8042_A24D) != 7 {
         return 1;
     }

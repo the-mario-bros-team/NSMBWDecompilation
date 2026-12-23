@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8068f0d0Flags, ActUnk8068f0d0Record, ActUnk8068f0d0Spec};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DaGroupIDNew};
@@ -18,6 +19,7 @@ use crate::game::layouts::{DaGroupIDSpec};
 ///
 /// # Original
 /// - Ghidra: `FUN_8068f0d0` at `0x8068_F0D0` (76 bytes)
+/// - Symbol: `daGroupID_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/8068f0d0_FUN_8068f0d0.c`
 ///
@@ -82,20 +84,20 @@ pub unsafe fn class_init_8068f0d0() -> usize {
 /// are inputs from `main.dol`. `observed:` the `stfs f1,16(r1)` after
 /// `0x801017B0` is a dead store of the incoming `f1` - no path reloads that slot -
 /// so this body has no float parameter.
-pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
-    let index = platform::read_u16(spec) as usize;
+pub unsafe fn spawn_group_object_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
+    let index = ActUnk8068f0d0Spec::at(spec).unk_0() as usize;
     let record = 0x8030_A040usize + index * 40;
-    let id = platform::read_u16(record) as u32;
+    let id = ActUnk8068f0d0Record::at(record as usize).unk_0() as u32;
 
     abi_call1!(0x8010_17B0, id);
 
-    if platform::read_u8(flags) & 8 != 0 {
+    if ActUnk8068f0d0Flags::at(flags).unk_0() & 8 != 0 {
         return;
     }
 
     let screen = platform::read_u32(0x8042_9D48) as usize;
     let selector = DaGroupIDSpec::at(spec).unk_d() != 0;
-    if platform::read_u16(record + 0x24) & 8 != 0 {
+    if ActUnk8068f0d0Record::at(record as usize).unk_24() & 8 != 0 {
         if selector {
             abi_call1!(0x8006_8D70, screen);
         } else {
@@ -110,8 +112,8 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     // observed: two signed-`s32` -> `f64` conversions against
     // `0x807C9C58` (`2^52 + 2^31`), narrowed by `fsubs`. The `neg` after
     // `subf r5,r7,r5` turns `spec[4] - record[8]` into `record[8] - spec[4]`.
-    let dy = (platform::read_u32(record + 8) as i32 - DaGroupIDSpec::at(spec).unk_4() as i32) as f32;
-    let dx = (platform::read_u32(record + 4) as i32 + DaGroupIDSpec::at(spec).unk_2() as i32) as f32;
+    let dy = (ActUnk8068f0d0Record::at(record as usize).unk_8() as i32 - DaGroupIDSpec::at(spec).unk_4() as i32) as f32;
+    let dx = (ActUnk8068f0d0Record::at(record as usize).unk_4() as i32 + DaGroupIDSpec::at(spec).unk_2() as i32) as f32;
     // `addi r6,r1,8`: 0x80064680 keeps this slot's address in `0x80429D98`.
     let mut pair = crate::platform::GuestLocal::at_frame(8, [dx, dy]);
 
@@ -156,16 +158,16 @@ pub unsafe fn fn_8068f220(this: usize, spec: usize, flags: usize, extra: u32) {
     DaGroupIDNew::at(new).set_unk_354(platform::read_u16(0x8042_9D18));
     DaGroupIDNew::at(new).set_unk_358(platform::read_u32(0x8042_9D20));
     DaGroupIDNew::at(new).set_unk_35c(platform::read_u32(0x8042_9D24));
-    platform::write_u16(new + DaGroupIDNew::OFFSET_UNK_364, platform::read_u16(record + 0x24));
+    platform::write_u16(new + DaGroupIDNew::OFFSET_UNK_364, ActUnk8068f0d0Record::at(record as usize).unk_24());
 
     // observed: `record+0x14`/`+0x18` are read with `lwz` + `xoris` + `lfd`, so
     // they are signed integers, not floats.
-    let sy = platform::read_u32(record + 0x18) as i32 as f32;
-    let sx = platform::read_u32(record + 0x14) as i32 as f32;
+    let sy = ActUnk8068f0d0Record::at(record as usize).unk_18() as i32 as f32;
+    let sx = ActUnk8068f0d0Record::at(record as usize).unk_14() as i32 as f32;
     let sy = if sy < 512.0 { 512.0 } else { sy };
     let sx = if sx < 512.0 { 512.0 } else { sx };
     DaGroupIDNew::at(new).set_unk_318(sx * 2.0);
     DaGroupIDNew::at(new).set_unk_31c(sy * 2.0);
 
-    platform::write_u8(flags, platform::read_u8(flags) | 1);
+    ActUnk8068f0d0Flags::at(flags).set_unk_0(ActUnk8068f0d0Flags::at(flags).unk_0() | 1);
 }

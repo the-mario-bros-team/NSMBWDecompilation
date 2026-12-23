@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80705c20Entry, ActUnk80705c20Key, ActUnk80705c20Slot, ActUnk807067f0Record, ActUnk807067f0Source};
+use crate::game::layouts::{ActUnk80705c20, ActUnk80706850};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaNut};
@@ -27,6 +29,7 @@ use crate::game::layouts::{DaNutOther, DaNutRecord, DaNutThis};
 ///
 /// # Original
 /// - Ghidra: `FUN_80706510` at `0x80706510` (340 bytes)
+/// - Symbol: `daNut_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80706510_FUN_80706510.c`
 ///
@@ -82,7 +85,7 @@ pub unsafe fn execute_state_wait_80706510(this: usize) {
                     0x8019_95A0,
                     platform::read_u32(0x8042_9D60),
                     0x2F7,
-                    platform::read_u32(this),
+                    FBase::at(this).id(),
                     sample.as_ptr() as u32,
                     wrapped as i32 as u32,
                     0
@@ -108,7 +111,7 @@ pub unsafe fn execute_state_wait_80706510(this: usize) {
     } else {
         let interface = DaNut::at(this).unk_394() as usize;
         abi_call2!(
-            platform::read_u32(interface + 0x18) as usize,
+            FBase::at(interface).manager().connect_node().prev() as usize,
             this + DaNut::OFFSET_UNK_394,
             crate::platform::rel(0x8082_F3A0u32)
         );
@@ -126,6 +129,7 @@ pub unsafe fn execute_state_wait_80706510(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80706690` at `0x80706690` (340 bytes)
+/// - Symbol: `daNut_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80706690_FUN_80706690.c`
 ///
@@ -179,7 +183,7 @@ pub unsafe fn execute_state_move_80706690(this: usize) {
         0x8019_95A0,
         platform::read_u32(0x8042_9D60),
         0x2F6,
-        platform::read_u32(this),
+        FBase::at(this).id(),
         sample.as_ptr() as u32,
         wrapped as i32 as u32,
         0
@@ -191,7 +195,7 @@ pub unsafe fn execute_state_move_80706690(this: usize) {
         crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DBaseActor::at(this as usize).prev_pos().x());
         let interface = DaNut::at(this).unk_394() as usize;
         abi_call2!(
-            platform::read_u32(interface + 0x18) as usize,
+            FBase::at(interface).manager().connect_node().prev() as usize,
             this + DaNut::OFFSET_UNK_394,
             crate::platform::rel(0x8082_F360u32)
         );
@@ -201,7 +205,7 @@ pub unsafe fn execute_state_move_80706690(this: usize) {
 
 /// Rebinds one 12-byte lane record to another record's id word.
 ///
-/// The record layout is the one walked by [`fn_80706410`]: `+0x0` id,
+/// The record layout is the one walked by [`bind_nut_empty_slot_80706410`]: `+0x0` id,
 /// `+0x4` owner handle, `+0x8` angle. The angle is re-read from the resolved
 /// owner's rotation word `+0x100`, then `0x80706850` re-seats the record.
 ///
@@ -227,9 +231,9 @@ pub unsafe fn execute_state_move_80706690(this: usize) {
 /// # Confidence
 /// high - both stores, the `0x80162D00` resolve of `record + 0x4`, the
 /// `lhz 0x100` source and the tail call to `0x80706850` are explicit.
-pub unsafe fn fn_807067f0(record: usize, source: usize) {
+pub unsafe fn rebind_nut_lane_807067f0(record: usize, source: usize) {
     let owner = abi_call1!(0x8016_2D00, DaNutRecord::at(record).unk_4()) as usize;
-    platform::write_u32(record, platform::read_u32(source));
+    ActUnk807067f0Record::at(record).set_unk_0(ActUnk807067f0Source::at(source).unk_0());
     DaNutRecord::at(record).set_unk_8(DBaseActor::at(owner).angle().x() as u16);
     // 0x80706850 has no Rust body yet; it is reached as a plain address.
     abi_call1!(crate::platform::rel(0x8070_6850), record);
@@ -261,7 +265,7 @@ pub unsafe fn fn_807067f0(record: usize, source: usize) {
 /// # Confidence
 /// high - the null gate, the constant second argument and the signed delete
 /// branch are literal.
-pub unsafe fn fn_80706bd0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_nut_80706bd0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -295,7 +299,7 @@ pub unsafe fn fn_80706bd0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the null guard, the `-1` sentinels (`li r4,-1`) and the `count > 0`
 /// test (`cmpwi`/`bc 4,1` = branch unless greater) are all explicit.
-pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
+pub unsafe fn destroy_nut_table_80706980(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call4!(0x802D_CA98, this + 0x438, crate::platform::rel(0x8070_5C20u32), 0xC, 0xC);
         abi_call2!(0x8016_A340, this + 0x3F0, 0xFFFF_FFFFu32);
@@ -349,7 +353,7 @@ pub unsafe fn fn_80706980(this: usize, count: i32) -> usize {
 /// high - the guard chain, the 16-bit subtraction, the `{3, 2}` shift table
 /// indexed by bit 4, the `0x7C00` limit, the `0.5`/`1/256` constants and the
 /// `+0xEC`/`+0x38C` gates are literal.
-pub unsafe fn fn_80706850(this: usize) {
+pub unsafe fn advance_nut_item_80706850(this: usize) {
     let owner = abi_call1!(0x8016_2D00, DaNutThis::at(this).unk_4()) as usize;
     let target_count = DaNutOwner::at(owner).unk_100();
     let offset = DaNutThis::at(this).unk_8();
@@ -367,11 +371,11 @@ pub unsafe fn fn_80706850(this: usize) {
     let angle = (difference as u32).wrapping_sub(dropped);
 
     if angle & 0xFFFF > 0x7C00 {
-        platform::write_u32(this, 0);
+        ActUnk80706850::at(this).set_unk_0(0);
         return;
     }
 
-    let target = abi_call1!(0x8016_2D00, platform::read_u32(this)) as usize;
+    let target = abi_call1!(0x8016_2D00, ActUnk80706850::at(this).unk_0()) as usize;
     if target == 0 {
         return;
     }
@@ -381,7 +385,7 @@ pub unsafe fn fn_80706850(this: usize) {
     }
     if DBaseActor::at(target).speed().y() > platform::read_f32(crate::platform::rel(0x807C_C6C4)) {
         // observed: 0x807CC6C4 is 0.0 - a positive timer rejects the record.
-        platform::write_u32(this, 0);
+        ActUnk80706850::at(this).set_unk_0(0);
         return;
     }
 
@@ -474,7 +478,7 @@ pub unsafe fn fn_80706d20(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both strings and the bind sequence are explicit.
-pub unsafe fn fn_80705fb0(actor: usize) {
+pub unsafe fn load_nut_model_80705fb0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -510,7 +514,7 @@ pub unsafe fn fn_80705fb0(actor: usize) {
 
 /// Post-load initialiser of the `obj_nut` actor.
 ///
-/// Runs the model loader [`fn_80705fb0`], sizes and centres the nut block from
+/// Runs the model loader [`load_nut_model_80705fb0`], sizes and centres the nut block from
 /// the `+0x04` bitfield, installs the collision record at `+0x148` with callback
 /// `0x80706280`, writes the pose at `+0x164..+0x170`, creates one motion record
 /// (three words at `+0x41C` or four at `+0x428`), copies the class word into the
@@ -542,7 +546,7 @@ pub unsafe fn fn_80705fb0(actor: usize) {
 /// motion records is not proven, and the `+0x420`/`+0x434` conversions are an
 /// artefact of the shipped single-precision sequence (they evaluate to `0`, not
 /// to a fixed-point constant).
-pub unsafe fn fn_80705c60(this: usize) -> u32 {
+pub unsafe fn init_nut_actor_80705c60(this: usize) -> u32 {
     abi_call1!(crate::platform::rel(0x8070_5FB0), this);
 
     let bits = platform::read_u32(this + FBase::OFFSET_PARAMS);
@@ -680,10 +684,10 @@ pub unsafe fn fn_80705c20(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - the `li r0,12` countdown, the `+0x0C` stride and the zero test are
 /// literal.
-pub unsafe fn fn_80706410(this: usize, other: usize) {
+pub unsafe fn bind_nut_empty_slot_80706410(this: usize, other: usize) {
     for index in 0..12usize {
         let slot = this + 0x438 + index * 12;
-        if platform::read_u32(slot) == 0 {
+        if ActUnk80705c20Slot::at(slot).unk_0() == 0 {
             // observed: a tail call (`b`) with `r4` (the other actor) passed through.
             abi_call2!(crate::platform::rel(0x8070_67F0), slot, other);
             return;
@@ -712,8 +716,8 @@ pub unsafe fn fn_80706410(this: usize, other: usize) {
 ///
 /// # Confidence
 /// high - the shared source word and all twelve store offsets are literal.
-pub unsafe fn fn_807061f0(this: usize) {
-    let value = platform::read_u32(this);
+pub unsafe fn seed_nut_records_807061f0(this: usize) {
+    let value = ActUnk80705c20::at(this).unk_0();
     for index in 0..12usize {
         platform::write_u32(this + DaNut::OFFSET_UNK_43C + index * 12, value);
     }
@@ -749,7 +753,7 @@ pub unsafe fn fn_807061f0(this: usize) {
 /// `2^52 + 2^31`) recovers that value exactly, `0x807C_C6E0` is
 /// `0.00067138671875` and `0x807C_C6C4` is `0.0`. The two `stfs` land before
 /// the `fmuls`, so `+0xE8` is written last, as in the raw words.
-pub unsafe fn fn_80706230(this: usize) {
+pub unsafe fn rebuild_nut_speed_80706230(this: usize) {
     // observed: the compiler's signed-int-to-double magic pair; the value is
     // the sign-extended halfword at +0x3FC.
     let step = DaNut::at(this).vertical_step() as f32;
@@ -781,12 +785,12 @@ pub unsafe fn fn_80706230(this: usize) {
 /// stride, i.e. the same twelve `0xC`-stride entries; every match returns the
 /// literal `0` (`li r3,0`), which Ghidra mis-rendered as the dead `uVar2`
 /// accumulator (`5` on the second pass).
-pub unsafe fn fn_80706360(this: usize, key: usize) -> u32 {
-    let wanted = platform::read_u32(key);
+pub unsafe fn find_nut_id_80706360(this: usize, key: usize) -> u32 {
+    let wanted = ActUnk80705c20Key::at(key).unk_0();
     let mut entry = this + 0x438;
     let mut index = 0;
     while index < 12 {
-        if platform::read_u32(entry) == wanted {
+        if ActUnk80705c20Entry::at(entry).unk_0() == wanted {
             return 0;
         }
         entry += 0xC;
@@ -818,11 +822,11 @@ pub unsafe fn fn_80706360(this: usize, key: usize) -> u32 {
 /// # Confidence
 /// high - the `r3` flag is set to `1` after the call and tested once after the
 /// loop; both `sth` immediates (`0x600`, `0x30`) are literal.
-pub unsafe fn fn_80706440(this: usize) {
+pub unsafe fn reseat_nut_slots_80706440(this: usize) {
     let mut any = false;
     let mut entry = this + 0x438;
     for _ in 0..12 {
-        if platform::read_u32(entry) != 0 {
+        if ActUnk80705c20Entry::at(entry).unk_0() != 0 {
             // observed: `0x80706850` has no Rust body yet; reached by address.
             abi_call1!(crate::platform::rel(0x8070_6850), entry);
             any = true;
@@ -861,7 +865,7 @@ pub unsafe fn fn_80706440(this: usize) {
 /// # Confidence
 /// high - byte-for-byte the same shape as the already translated `fn_806b1970`
 /// minus its snapshot call, with the holder at `+0x3F0`.
-pub unsafe fn fn_80706110(this: usize) {
+pub unsafe fn rebuild_nut_transform_80706110(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
@@ -914,7 +918,7 @@ pub unsafe fn fn_80706110(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// May call [`fn_80706410`] on the first object, which binds the second object into a free table slot.
+/// May call [`bind_nut_empty_slot_80706410`] on the first object, which binds the second object into a free table slot.
 ///
 /// # Safety
 /// Both `+4` words must resolve to live objects with the `+0x38C` state byte
@@ -924,7 +928,7 @@ pub unsafe fn fn_80706110(this: usize) {
 /// high - the state window `(byte)(v - 1) < 2`, the `0.5`/`0.2` constants and
 /// both folded compare windows are literal; the `cror 2,0,2`/`cror 2,1,2`
 /// pairs make the two tests `<=` and `>=`.
-pub unsafe fn fn_80706280(this: usize, other: usize) {
+pub unsafe fn test_nut_window_80706280(this: usize, other: usize) {
     let first = DaNutThis::at(this).unk_4() as usize;
     let second = DaNutOther::at(other).unk_4() as usize;
 
@@ -935,9 +939,9 @@ pub unsafe fn fn_80706280(this: usize, other: usize) {
             + platform::read_f32(crate::platform::rel(0x807C_C6E4)) * DaNut::at(first).height()
             <= DBaseActor::at(second).pos().y()
     {
-        if fn_80706360(first, second) != 0 {
+        if find_nut_id_80706360(first, second) != 0 {
             // observed: `mr r4,r31` (the second actor) before the call.
-            fn_80706410(first, second);
+            bind_nut_empty_slot_80706410(first, second);
         }
     }
 }

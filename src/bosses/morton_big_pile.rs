@@ -62,7 +62,7 @@ pub unsafe fn da_en_morton_big_pile_initialize_state_fade_out(this: usize) {
 ///
 /// # Confidence
 /// high - the guard, both calls and the argument order are literal.
-pub unsafe fn fn_80a194b0(descriptor: usize, mode: i32) -> u32 {
+pub unsafe fn destroy_state_object_80a194b0(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -72,7 +72,7 @@ pub unsafe fn fn_80a194b0(descriptor: usize, mode: i32) -> u32 {
     descriptor as u32
 }
 
-/// Second, byte-identical copy of [`fn_80a194b0`].
+/// Second, byte-identical copy of [`destroy_state_object_80a194b0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a19510` at `0x80A19510` (92 bytes)
@@ -87,14 +87,14 @@ pub unsafe fn fn_80a194b0(descriptor: usize, mode: i32) -> u32 {
 /// The same `descriptor` pointer.
 ///
 /// # Side effects
-/// Same two calls as [`fn_80a194b0`].
+/// Same two calls as [`destroy_state_object_80a194b0`].
 ///
 /// # Safety
 /// `descriptor` must point at a writable state object.
 ///
 /// # Confidence
-/// high - the instruction sequence is identical to [`fn_80a194b0`].
-pub unsafe fn fn_80a19510(descriptor: usize, mode: i32) -> u32 {
+/// high - the instruction sequence is identical to [`destroy_state_object_80a194b0`].
+pub unsafe fn destroy_state_object_80a19510(descriptor: usize, mode: i32) -> u32 {
     if descriptor != 0 {
         call2(FN_8015F800, descriptor as u32, 0);
         if mode > 0 {
@@ -131,7 +131,7 @@ pub unsafe fn fn_80a19510(descriptor: usize, mode: i32) -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a19650(node: usize) -> usize {
+pub unsafe fn find_chain_node_80a19650(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -168,7 +168,7 @@ pub unsafe fn fn_80a19650(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established
 /// `strrchr`/`strcmp` pair, exactly as recorded for [`s_f_state_id_da_en_big_togetekkyu_is_same_name`].
-pub unsafe fn fn_80a19730(name_object: usize, other: u32) -> bool {
+pub unsafe fn compare_object_name_80a19730(name_object: usize, other: u32) -> bool {
     let mut tail = other;
     let colon = call2(FN_802E1C40, other, 0x3A);
     if colon != 0 {
@@ -253,7 +253,7 @@ pub unsafe fn fn_80a19820(param_1: u32, param_2: u32) {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a18170() -> u32 {
+pub unsafe fn return_data_80377a04_80a18170() -> u32 {
     0x8037_7A04
 }
 
@@ -274,8 +274,8 @@ pub unsafe fn fn_80a18170() -> u32 {
 /// Safe to call.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a18170`].
-pub unsafe fn fn_80a18180() -> u32 {
+/// high - identical to [`return_data_80377a04_80a18170`].
+pub unsafe fn return_data_80377a04_80a18180() -> u32 {
     0x8037_7A04
 }
 
@@ -296,8 +296,8 @@ pub unsafe fn fn_80a18180() -> u32 {
 /// Safe to call.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a18170`].
-pub unsafe fn fn_80a18190() -> u32 {
+/// high - identical to [`return_data_80377a04_80a18170`].
+pub unsafe fn return_data_80377a04_80a18190() -> u32 {
     0x8037_7A04
 }
 
@@ -318,8 +318,8 @@ pub unsafe fn fn_80a18190() -> u32 {
 /// Safe to call.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a18170`].
-pub unsafe fn fn_80a181a0() -> u32 {
+/// high - identical to [`return_data_80377a04_80a18170`].
+pub unsafe fn return_data_80377a04_80a181a0() -> u32 {
     0x8037_7A04
 }
 
@@ -340,8 +340,8 @@ pub unsafe fn fn_80a181a0() -> u32 {
 /// Safe to call.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a18170`].
-pub unsafe fn fn_80a181b0() -> u32 {
+/// high - identical to [`return_data_80377a04_80a18170`].
+pub unsafe fn return_data_80377a04_80a181b0() -> u32 {
     0x8037_7A04
 }
 
@@ -362,8 +362,8 @@ pub unsafe fn fn_80a181b0() -> u32 {
 /// Safe to call.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a18170`].
-pub unsafe fn fn_80a181c0() -> u32 {
+/// high - identical to [`return_data_80377a04_80a18170`].
+pub unsafe fn return_data_80377a04_80a181c0() -> u32 {
     0x8037_7A04
 }
 
@@ -396,7 +396,7 @@ pub unsafe fn fn_80a181c0() -> u32 {
 /// medium - every call, holder and offset is literal; the model string is
 /// named by the export, but the exact meaning of the `+0x04` flag bit and of
 /// the two blend rates is inferred.
-pub unsafe fn fn_80a18280(this: usize) {
+pub unsafe fn load_daikonbou_model_80a18280(this: usize) {
     call5(
         FN_800690C0,
         (this + DaEnMortonBigPile::OFFSET_UNK_524) as u32,
@@ -536,7 +536,7 @@ pub unsafe fn fn_80a18280(this: usize) {
 /// # Confidence
 /// medium - the slot and the constant return are literal; the callee's role
 /// is inferred from the other `+0x14` call sites in this module.
-pub unsafe fn fn_80a184a0(this: usize) -> u32 {
+pub unsafe fn call_holder_method_80a184a0(this: usize) -> u32 {
     let holder = this + DaEnMortonBigPile::OFFSET_UNK_544;
     call1(object_method(holder, 0x14), holder as u32);
     1
@@ -568,7 +568,7 @@ pub unsafe fn fn_80a184a0(this: usize) -> u32 {
 /// medium - every call, offset and the height bias are literal; the exact
 /// matrix convention is inferred from the three-angle call sequence, exactly
 /// as recorded for [`da_en_big_met_draw`].
-pub unsafe fn fn_80a18560(this: usize) {
+pub unsafe fn rebuild_model_matrix_80a18560(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y() + read_f32(crate::platform::rel(EN85_FLOAT_80B2B49C)),
@@ -627,7 +627,7 @@ pub unsafe fn fn_80a18560(this: usize) {
 /// # Confidence
 /// medium - the arithmetic, the factor and the clamp are literal; the factor
 /// is only known to be a pitch-per-height scale from its use.
-pub unsafe fn fn_80a18650(this: usize) {
+pub unsafe fn advance_pitch_from_height_80a18650(this: usize) {
     let scaled = (DBaseActor::at(this).pos().y() - DBaseActor::at(this).prev_pos().y()) * read_f32(crate::platform::rel(EN85_FLOAT_80B2B4A0));
     // observed: the export sign-extends the word only for the clamp test
     // (`extsh`); the `add` into `+0x102` uses the full `fctiwz` result.
@@ -660,7 +660,7 @@ pub unsafe fn fn_80a18650(this: usize) {
 /// # Confidence
 /// medium - every store and call is literal; the four-word block's unit is
 /// inferred from its neighbours in the actor.
-pub unsafe fn fn_80a186a0(this: usize) {
+pub unsafe fn init_parking_arms_80a186a0(this: usize) {
     call3(FN_8008C3E0, (this + DActor::OFFSET_CC) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B44C) as u32);
     call3(FN_8008C3E0, (this + DaEnMortonBigPile::OFFSET_UNK_5F0) as u32, this as u32, crate::platform::rel(EN85_DAT_80B2B470) as u32);
 
@@ -696,7 +696,7 @@ pub unsafe fn fn_80a186a0(this: usize) {
 /// # Confidence
 /// medium - the probes, the vector packing and the effect id are literal; why
 /// the effect uses probed coordinates is inferred.
-pub unsafe fn fn_80a18790(this: usize) {
+pub unsafe fn spawn_effect_2de_80a18790(this: usize) {
     let position = crate::platform::GuestLocal::new( [
         call0_ret_f32(FN_800B30C0),
         call0_ret_f32(FN_800B30E0),
@@ -731,7 +731,7 @@ pub unsafe fn fn_80a18790(this: usize) {
 ///
 /// # Confidence
 /// high - the vector build and the five arguments are literal.
-pub unsafe fn fn_80a18800(this: usize) {
+pub unsafe fn spawn_spark_effect_80a18800(this: usize) {
     let position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x().to_bits(),
         DBaseActor::at(this).pos().y().to_bits(),
@@ -769,7 +769,7 @@ pub unsafe fn fn_80a18800(this: usize) {
 ///
 /// # Confidence
 /// high - the single compare and the `leading_zeros` idiom are exact.
-pub unsafe fn fn_80a18860() -> u32 {
+pub unsafe fn check_state_equals_1_80a18860() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
     let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
     value.wrapping_sub(1).leading_zeros() >> 5
@@ -796,8 +796,8 @@ pub unsafe fn fn_80a18860() -> u32 {
 /// The pointer at `0x80429F10` must be mapped.
 ///
 /// # Confidence
-/// high - identical to [`fn_80a18860`] with the constant `2`.
-pub unsafe fn fn_80a18880() -> u32 {
+/// high - identical to [`check_state_equals_1_80a18860`] with the constant `2`.
+pub unsafe fn check_state_equals_2_80a18880() -> u32 {
     let owner = platform::read_u32(EN85_DAT_80429F10) as usize;
     let value = platform::read_i32(owner + DActor::OFFSET_CC + 0x18);
     value.wrapping_sub(2).leading_zeros() >> 5
@@ -826,7 +826,7 @@ pub unsafe fn fn_80a18880() -> u32 {
 /// high - every operand of the call is a literal and the tail target is the
 /// module-0 import addend `0x800D8C60`; the handle's role is the module-wide
 /// one, since [`execute_state_wait_80a5c4b0`] reads the same word and calls the same helper.
-pub unsafe fn fn_80a18770() {
+pub unsafe fn request_camera_rumble_80a18770() {
     let object = platform::read_u32(W140_PTR_8042A008);
     let _ = call5(W140_FN_800D8C60, object, 2, 1, 0, 0);
 }
@@ -854,7 +854,7 @@ pub unsafe fn fn_80a18770() {
 /// high - both constants (`0x80B2B438` = `0x3DCCCCCD`, `0x80B2B43C` =
 /// `0x40000000`) and the tail target are literal; an `lfs` widens to the
 /// callee's `f64` argument unchanged.
-pub unsafe fn fn_80a18730(this: usize) -> u32 {
+pub unsafe fn step_scalar_toward_2_80a18730(this: usize) -> u32 {
     let target = read_f32(crate::platform::rel(W140_TABLE_80B2B438) + 4) as f64; // 2.0f
     let step = read_f32(crate::platform::rel(W140_TABLE_80B2B438)) as f64; // 0.1f
     call3_f64_f64(W140_FN_8015F470, target, step, (this + DBaseActor::OFFSET_FORWARD_SPEED) as u32)
@@ -886,7 +886,7 @@ pub unsafe fn fn_80a18730(this: usize) -> u32 {
 /// # Confidence
 /// high - the two `lfs` loads (`0x80B2B444` in `f1`, `0x80B2B440` in `f2`) and
 /// the tail target are literal.
-pub unsafe fn fn_80a18750(this: usize) -> u32 {
+pub unsafe fn snap_scalar_to_1_25_80a18750(this: usize) -> u32 {
     let target = read_f32(crate::platform::rel(W140_TABLE_80B2B438) + 0xC) as f64; // 1.25f
     let step = read_f32(crate::platform::rel(W140_TABLE_80B2B438) + 8) as f64; // 1.25f
     call3_f64_f64(W140_FN_8015F470, target, step, (this + DBaseActor::OFFSET_FORWARD_SPEED) as u32)

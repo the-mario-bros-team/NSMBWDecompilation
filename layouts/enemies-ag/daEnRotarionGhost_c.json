@@ -1,0 +1,109 @@
+{
+  "name": "daEnRotarionGhost_c",
+  "base": "dActor_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1156,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_484"
+    },
+    {
+      "offset": 1316,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_524"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_540"
+    },
+    {
+      "offset": 1348,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_544"
+    },
+    {
+      "offset": 1412,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_584"
+    },
+    {
+      "offset": 1476,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1532,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_5fc"
+    },
+    {
+      "offset": 1636,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_664"
+    },
+    {
+      "offset": 1936,
+      "size": 1,
+      "type": "sub",
+      "name": "unk_790"
+    },
+    {
+      "offset": 1996,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7cc"
+    },
+    {
+      "offset": 2000,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7d0"
+    },
+    {
+      "offset": 2004,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_7d4"
+    },
+    {
+      "offset": 2008,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7d8"
+    },
+    {
+      "offset": 2012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7dc"
+    },
+    {
+      "offset": 2016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e0"
+    },
+    {
+      "offset": 2020,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e4"
+    },
+    {
+      "offset": 2032,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_7f0"
+    }
+  ]
+}

@@ -37,7 +37,7 @@ use crate::game::layouts::{DaEnLiftBuranko};
 /// # Confidence
 /// high - both resource-name addresses and every call offset are literal (the
 /// two strings were read from the REL data section).
-pub unsafe fn fn_80ab85d0(actor: usize) {
+pub unsafe fn bind_lift_buranko_model_80ab85d0(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x524) as u32,

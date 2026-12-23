@@ -1,0 +1,20 @@
+{
+  "name": "dActorCreateMngCScene",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 128,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_80"
+    },
+    {
+      "offset": 129,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_81"
+    }
+  ]
+}

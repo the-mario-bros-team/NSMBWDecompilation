@@ -253,6 +253,6 @@ pub unsafe fn s_f_state_id_da_en_dokan_f_pakkun_right_finalize_state(first: u32,
 /// # Confidence
 /// high - `lis`/`addi`/`blr` and the returned word are literal, and the Ghidra
 /// export prints the same value.
-pub unsafe fn fn_80a4ec90() -> u32 {
+pub unsafe fn return_data_80358084_80a4ec90() -> u32 {
     0x8035_8084
 }

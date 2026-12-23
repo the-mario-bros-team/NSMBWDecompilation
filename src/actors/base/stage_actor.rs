@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnkDStageActorOutOfZoneRecord};
 use crate::game::layouts::{MVec3, PlUnk8008e410, SRangeDataF};
 use crate::game::layouts::{DScStage};
 use crate::game::player::*;
@@ -47,7 +48,7 @@ pub unsafe fn d_stage_actor_out_of_zone(object: usize, position: usize, region: 
     let index = DScStage::at(local).unk_120e() as usize;
     let record = platform::read_u32(W18_STAGE_TABLE_80429E98) as usize
         + index * W211_STAGE_RECORD_STRIDE_D;
-    let record = if platform::read_u32(record + 0x2C) == 0 { 0 } else { record };
+    let record = if ActUnkDStageActorOutOfZoneRecord::at(record as usize).unk_2c() == 0 { 0 } else { record };
     // observed 0x80064E04: `li r5,0`, no out-region (a non-null r5 gets four floats).
     let shape = platform::call3(FN_HIT_SHAPE_8008E410_D, record as u32, owner, 0);
     if shape == 0 {
@@ -56,7 +57,7 @@ pub unsafe fn d_stage_actor_out_of_zone(object: usize, position: usize, region: 
     let shape = shape as usize;
     // Bit 0 skips only the left/right test below (`0x80064EB0 bc 4,2,0x80064EE8`).
     let skip_x_test =
-        platform::read_u16(platform::read_u32(record + 0x0C) as usize + 0x08) & 1 != 0;
+        platform::read_u16(ActUnkDStageActorOutOfZoneRecord::at(record as usize).unk_c() as usize + 0x08) & 1 != 0;
     let origin_x = PlUnk8008e410::at(shape).unk_0() as f32;
     let origin_y = PlUnk8008e410::at(shape).unk_2() as f32;
     let extent_x = PlUnk8008e410::at(shape).unk_4() as f32;

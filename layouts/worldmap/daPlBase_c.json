@@ -1,0 +1,96 @@
+{
+  "name": "daPlBase_c",
+  "base": "dActor_c",
+  "fields": [
+    {
+      "offset": 928,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_3a0"
+    },
+    {
+      "offset": 1032,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_408"
+    },
+    {
+      "offset": 1036,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_40c"
+    },
+    {
+      "offset": 1056,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_420"
+    },
+    {
+      "offset": 1057,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_421"
+    },
+    {
+      "offset": 1068,
+      "size": 2,
+      "type": "i16",
+      "name": "unk_42c"
+    },
+    {
+      "offset": 1070,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_42e"
+    },
+    {
+      "offset": 1120,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_460"
+    },
+    {
+      "offset": 1124,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_464"
+    },
+    {
+      "offset": 3656,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_e48"
+    },
+    {
+      "offset": 3728,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e90"
+    },
+    {
+      "offset": 3732,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_e94"
+    },
+    {
+      "offset": 4148,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1034"
+    },
+    {
+      "offset": 4404,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1134"
+    },
+    {
+      "offset": 5304,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_14b8"
+    }
+  ]
+}

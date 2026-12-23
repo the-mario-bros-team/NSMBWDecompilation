@@ -1,0 +1,26 @@
+{
+  "name": "StrideList801d55c0",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 4,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_4"
+    },
+    {
+      "offset": 8,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_8"
+    },
+    {
+      "offset": 10,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/dvd.rs."
+}

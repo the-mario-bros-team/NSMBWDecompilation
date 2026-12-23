@@ -1,6 +1,6 @@
 //! `dWmPyCam2_c`: player-following camera mode 2, 10 functions.
 //!
-//! Start at [`fn_80c53c60`] (its first function). The fields are typed by the
+//! Start at [`update_effect_body_80c53c60`] (its first function). The fields are typed by the
 //! [`DWmPyCam2`] view of guest memory (`layouts/worldmap/dWmPyCam2_c.json`);
 //! engine calls are named in [`super::engine`].
 //!
@@ -42,7 +42,7 @@ use crate::game::layouts::{DBaseActor, DWmDemoActor, DWmPyCam2, DWmPyCamBase, Da
 /// # Confidence
 /// medium - the virtual slots and interval helper are exact, but the roles of
 /// the global object and of `0x80C56240` are inferred from the field layout.
-pub unsafe fn fn_80c53c60(this: usize) {
+pub unsafe fn update_effect_body_80c53c60(this: usize) {
     let cam = DWmPyCam2::at(this);
     let cam_base = DWmPyCamBase::at(this);
     let global = platform::read_u32(0x8042_A1A0) as usize;
@@ -58,7 +58,7 @@ pub unsafe fn fn_80c53c60(this: usize) {
 
     let handle = vcall1(this + 0x04, 0x80, this as u32);
     vcall2(this + 0x04, 0x54, this as u32, handle);
-    platform::in_frame(crate::platform::rel(0x80C5_09B0u32), || fn_80c509b0(this + 0x7C));
+    platform::in_frame(crate::platform::rel(0x80C5_09B0u32), || compute_camera_velocity_80c509b0(this + 0x7C));
 
     cam_base.set_unk_24(cam_base.unk_24() + cam_base.camera_move().unk_18());
     cam_base.set_unk_28(cam_base.unk_28() + cam_base.camera_move().unk_1c());
@@ -100,7 +100,7 @@ pub unsafe fn fn_80c53c60(this: usize) {
 ///
 /// # Confidence
 /// high - the collider call and all stores are literal.
-pub unsafe fn fn_80c543b0(magnitude: f64, actor: usize, direction: usize) {
+pub unsafe fn resolve_segment_hit_80c543b0(magnitude: f64, actor: usize, direction: usize) {
     let cam = DWmPyCam2::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     if cam_base.unk_78() & 8 != 0 {
@@ -152,7 +152,7 @@ pub unsafe fn fn_80c543b0(magnitude: f64, actor: usize, direction: usize) {
 /// # Side effects
 /// Many `f32` position copies, the staging word, `0x80C71158..0x80C71178`
 /// zeroes, the `+0x6C/+0x78` class slots, and a final
-/// [`fn_80c508f0`] call on `+0x7C`.
+/// [`init_flash_block_80c508f0`] call on `+0x7C`.
 ///
 /// # Safety
 /// The manager, the scene tables and the actor must be live.
@@ -160,7 +160,7 @@ pub unsafe fn fn_80c543b0(magnitude: f64, actor: usize, direction: usize) {
 /// # Confidence
 /// medium - the nested discovery chain and all constants are literal; the
 /// scene tables' row meaning is inferred from their masks.
-pub unsafe fn fn_80c53860(actor: usize) {
+pub unsafe fn run_scene_phase_transition_80c53860(actor: usize) {
     let cam = DWmPyCam2::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     let manager = platform::read_u32(0x8042_A18C) as usize;
@@ -276,7 +276,7 @@ pub unsafe fn fn_80c53860(actor: usize) {
         platform::write_u32(crate::platform::rel(0x80C6_C81C), 6);
     }
 
-    fn_80c508f0(0.2, 15.0, 1.0, 0.05, actor + 0x7C);
+    init_flash_block_80c508f0(0.2, 15.0, 1.0, 0.05, actor + 0x7C);
 }
 
 /// Moves the actor by the manager's velocity and notifies the owner.
@@ -299,7 +299,7 @@ pub unsafe fn fn_80c53860(actor: usize) {
 ///
 /// # Confidence
 /// high - the only non-zero delta and all five writes are literal.
-pub unsafe fn fn_80c53f90(actor: usize, notify: i32) {
+pub unsafe fn move_by_manager_velocity_80c53f90(actor: usize, notify: i32) {
     let cam_base = DWmPyCamBase::at(actor);
     let zero = platform::read_f32(crate::platform::rel(0x80C5_92B8)); // 0.0
     let manager = platform::read_u32(0x8042_A1A0) as usize;
@@ -330,7 +330,7 @@ pub unsafe fn fn_80c53f90(actor: usize, notify: i32) {
 ///
 /// The function copies `source + 0x24..0x2C` into `out`, replaces the X with
 /// `x`, and, when `blend` is zero, rebuilds the point through
-/// [`fn_80c566f0`]. The final X is then shifted by `end_x - start_x`.
+/// [`rebuild_point_y_offset_80c566f0`]. The final X is then shifted by `end_x - start_x`.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -340,11 +340,11 @@ pub unsafe fn fn_80c53f90(actor: usize, notify: i32) {
 /// # Arguments
 /// * `out` - pointer to the three-float destination.
 /// * `source` - actor with the base position `+0x24..+0x2C`.
-/// * `blend` - zero selects the [`fn_80c566f0`] rebuild path.
+/// * `blend` - zero selects the [`rebuild_point_y_offset_80c566f0`] rebuild path.
 /// * `base`, `start`, `end` - pointers to the three input points.
 ///
 /// # Side effects
-/// Writes three floats through `out` and calls [`fn_80c566f0`] on the blend
+/// Writes three floats through `out` and calls [`rebuild_point_y_offset_80c566f0`] on the blend
 /// path.
 ///
 /// # Safety
@@ -353,8 +353,8 @@ pub unsafe fn fn_80c53f90(actor: usize, notify: i32) {
 ///
 /// # Confidence
 /// medium - the call order and the final offset are literal; the helper is
-/// now [`fn_80c566f0`].
-pub unsafe fn fn_80c55220(
+/// now [`rebuild_point_y_offset_80c566f0`].
+pub unsafe fn build_interpolated_position_80c55220(
     out: usize,
     source: usize,
     blend: i32,
@@ -369,7 +369,7 @@ pub unsafe fn fn_80c55220(
 
     if blend == 0 {
         let mut local = crate::platform::GuestLocal::new( [0f32; 3]);
-        fn_80c566f0(
+        rebuild_point_y_offset_80c566f0(
             local.as_mut_ptr() as usize,
             source,
             base,
@@ -413,7 +413,7 @@ pub unsafe fn fn_80c55220(
 ///
 /// # Confidence
 /// high - the mode tests and the three results are literal.
-pub unsafe fn fn_80c53ec0() -> u32 {
+pub unsafe fn get_scene_phase_id_80c53ec0() -> u32 {
     let manager = platform::read_u32(0x8042_A1A0) as usize;
     let wm_player = DaWmPlayer::at(manager);
     let mode = (wm_player.unk_240() as i32);
@@ -429,7 +429,7 @@ pub unsafe fn fn_80c53ec0() -> u32 {
 
 /// Constructs the `owner == 2` effect object.
 ///
-/// Runs the shared initializer [`fn_80c55db0`] with owner `2`, then replaces the
+/// Runs the shared initializer [`init_effect_object_80c55db0`] with owner `2`, then replaces the
 /// sub-object vtable at `+0x04` with `0x80C6C650`.
 ///
 /// # Original
@@ -447,18 +447,18 @@ pub unsafe fn fn_80c53ec0() -> u32 {
 /// Writes the whole initializer block and the vtable at `+0x04`.
 ///
 /// # Safety
-/// `this` must cover every field written by [`fn_80c55db0`].
+/// `this` must cover every field written by [`init_effect_object_80c55db0`].
 ///
 /// # Confidence
 /// high - the owner constant and the vtable word are literal.
-pub unsafe fn fn_80c537c0(this: usize) -> usize {
+pub unsafe fn construct_owner2_effect_80c537c0(this: usize) -> usize {
     let cam_base = DWmPyCamBase::at(this);
-    platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || fn_80c55db0(this, 2));
+    platform::in_frame(crate::platform::rel(0x80C5_5DB0u32), || init_effect_object_80c55db0(this, 2));
     cam_base.set_unk_4(crate::platform::rel(0x80C6_C650));
     this
 }
 
-/// Destroys an object through [`fn_80c55f30`], then releases it if asked.
+/// Destroys an object through [`destroy_effect_arrays_80c55f30`], then releases it if asked.
 ///
 /// # Original
 /// `// synthetic base: 0x80C00000` (analysis address, not a runtime address).
@@ -473,16 +473,16 @@ pub unsafe fn fn_80c537c0(this: usize) -> usize {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Calls [`fn_80c55f30`]`(this, 0)` and, when `free_it > 0`, `0x802B9280`.
+/// Calls [`destroy_effect_arrays_80c55f30`]`(this, 0)` and, when `free_it > 0`, `0x802B9280`.
 ///
 /// # Safety
 /// `this` must be null or a live object.
 ///
 /// # Confidence
 /// high - the guards and both callees are literal.
-pub unsafe fn fn_80c53800(this: usize, free_it: i32) -> usize {
+pub unsafe fn destroy_object_80c53800(this: usize, free_it: i32) -> usize {
     if this != 0 {
-        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || fn_80c55f30(this, 0));
+        platform::in_frame(crate::platform::rel(0x80C5_5F30u32), || destroy_effect_arrays_80c55f30(this, 0));
         if free_it > 0 {
             platform::call1(0x802B_9280, this as u32);
         }
@@ -515,7 +515,7 @@ pub unsafe fn fn_80c53800(this: usize, free_it: i32) -> usize {
 /// # Confidence
 /// high - the copy, both comparisons and both clamp stores are literal; the
 /// export's `(float)` cast on the Z word is the `lfs` at `0x80C53E80`.
-pub unsafe fn fn_80c53e80(out: usize, bounds: usize, point: usize) {
+pub unsafe fn clamp_point_z_80c53e80(out: usize, bounds: usize, point: usize) {
     let z = platform::read_f32(point + 8);
     let y = platform::read_f32(point + 4);
     let x = platform::read_f32(point);
@@ -573,8 +573,8 @@ pub unsafe fn fn_80c53e80(out: usize, bounds: usize, point: usize) {
 /// medium - the branch tree, every arithmetic step and both mode constants are
 /// literal; the export's GQR staging is paired-single register noise, the roles
 /// of `0x800FA1D0` and the class check are inferred, and the sibling
-/// [`fn_80c52730`] shows the same contact shape with different offsets.
-pub unsafe fn fn_80c54050(actor: usize, enabled: i32, from: usize, to: usize) {
+/// [`move_actor_along_x_80c52730`] shows the same contact shape with different offsets.
+pub unsafe fn copy_travel_segment_80c54050(actor: usize, enabled: i32, from: usize, to: usize) {
     let cam = DWmPyCam2::at(actor);
     let cam_base = DWmPyCamBase::at(actor);
     cam.set_unk_128(platform::read_u32(from));

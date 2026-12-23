@@ -864,7 +864,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_iga_kuribo_destruct(this: usize, mode: 
 ///
 /// # Confidence
 /// high - the single returned constant is literal.
-pub unsafe fn fn_80a81aa0() -> u32 {
+pub unsafe fn return_data_80357bb4_80a81aa0() -> u32 {
     0x8035_7BB4
 }
 

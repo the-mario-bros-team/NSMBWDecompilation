@@ -468,7 +468,7 @@ pub unsafe fn freezer_clear_flag_bit2(this: usize) -> u32 {
 /// `state` must be null or live; `free` must describe the owning allocator.
 ///
 /// # Confidence
-/// high - word-for-word identical to [`fn_806876d0`] except for the two `bl`
+/// high - word-for-word identical to [`release_state_object_806876d0`] except for the two `bl`
 /// displacements.
 pub unsafe fn freezer_deleting_destructor(state: usize, free: i32) -> usize {
     if state != 0 {

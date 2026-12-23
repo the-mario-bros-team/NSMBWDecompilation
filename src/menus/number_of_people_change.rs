@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DNumberOfPeopleChange};
 use crate::game::layouts::LytPane;
@@ -14,6 +15,11 @@ use crate::game::layouts::{NumberOfPeopleGroup};
 use crate::game::layouts::{NumberOfPeopleScreen};
 use crate::game::layouts::{NumberOfPeoplePositions};
 use crate::game::layouts::{NumberOfPeopleModes};
+use crate::game::layouts::{NumberOfPeopleOrigin};
+use crate::game::layouts::{NumberOfPeoplePane};
+use crate::game::layouts::{NumberOfPeopleHigh};
+use crate::game::layouts::{UirNumberOfPeopleChangePad};
+use crate::game::layouts::{UirNumberOfPeopleChangeObject};
 
 
 /// Constructs a `dMultiCourseSelectContents_c` object in place.
@@ -58,11 +64,11 @@ pub unsafe fn number_of_people_change_construct(actor: usize) -> usize {
     abi_call1!(0x8000_6AA0, actor + 0x330);
     abi_call1!(0x800C_8950, actor + DNumberOfPeopleChange::OFFSET_LAYOUT);
     platform::write_u32(number_of_people_change.state_mgr_addr() as usize, crate::platform::rel(0x807D_E050));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_E080));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_E098));
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_E080));
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_E098));
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DNumberOfPeopleChange::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -448,13 +454,14 @@ pub unsafe fn number_of_people_change_set_cc_lyt_position(screen: usize) {
 
             // observed: the next pair is copied as raw words, without the lift.
             let high = platform::read_u32(ptr_at(record + 0x78) + 0x270) as usize;
+            let high_view = NumberOfPeopleHigh::at(high);
             let low = platform::read_u32(ptr_at(record + 0x78) + 0x268) as usize;
-            let top = platform::read_u32(high + 0xA0);
+            let top = high_view.unk_a0();
             let child_scale_x = LytPane::at(low as usize).glb_mtx_00().to_bits();
             let child_scale_z = LytPane::at(low as usize).glb_mtx_11().to_bits();
 
             let pane = platform::read_u32(ptr_at(record + 0x88) + 0x250) as usize;
-            LytPane::at(pane as usize).translate().set_x(f32::from_bits(platform::read_u32(high + 0x90)));
+            LytPane::at(pane as usize).translate().set_x(f32::from_bits(high_view.unk_90()));
             LytPane::at(pane as usize).translate().set_y(f32::from_bits(top));
             LytPane::at(pane as usize).translate().set_z(f32::from_bits(zero_bits));
             LytPane::at(pane as usize).scale().set_x(f32::from_bits(child_scale_x));
@@ -506,11 +513,12 @@ pub unsafe fn number_of_people_change_disable_inactive_controllers(screen: usize
     for slot in 0..4 {
         let status = platform::read_i32(screen + 0x690 + slot * 4);
         let pane = platform::read_u32(managers + 4 + slot * 4) as usize;
+        let pane_view = NumberOfPeoplePane::at(pane);
         if status == 3 {
-            platform::write_u8(pane + 0x54, 1);
+            pane_view.set_unk_54(1);
             platform::write_u32(modes + 900 + slot * 4, 3);
         } else {
-            platform::write_u8(pane + 0x54, 0);
+            pane_view.set_unk_54(0);
         }
     }
 }
@@ -1348,11 +1356,12 @@ pub unsafe fn number_of_people_change_execute_state_button_select(screen: usize)
     let pad = platform::read_u32(
         platform::read_u32(0x8042_9F50) as usize + platform::read_i32(0x8042_A464) as usize * 4 + 4,
     ) as usize;
+    let pad_fields = UirNumberOfPeopleChangePad::at(pad);
     if current == 0 {
-        if platform::read_u32(pad + 0x1C) & 8 != 0 {
+        if pad_fields.unk_1c() & 8 != 0 {
             next = 1;
         }
-    } else if current == 1 && platform::read_u32(pad + 0x1C) & 4 != 0 {
+    } else if current == 1 && pad_fields.unk_1c() & 4 != 0 {
         next = 0;
     }
     if current == next {
@@ -1597,10 +1606,11 @@ pub unsafe fn number_of_people_change_set2d_ply_position(this: usize) {
                 icon_5.set_unk_b4(result[2]);
 
                 let source = ptr_at(this + source_index * 4 + 0x5DC);
+                let origin_view = NumberOfPeopleOrigin::at(source);
                 let target = ptr_at(this + target_index as usize * 4 + 0x64C);
                 let icon_6 = NumberOfPeopleModel::at(target);
-                icon_6.set_unk_220(platform::read_u32(source + 0x44));
-                icon_6.set_unk_224(platform::read_u32(source + 0x48));
+                icon_6.set_unk_220(origin_view.unk_44());
+                icon_6.set_unk_224(origin_view.unk_48());
                 icon_6.set_unk_228(one);
                 icon_6.set_unk_25c(fifty);
             }
@@ -1785,8 +1795,9 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
     let mut index = 1usize;
     while index < 4 {
         let object = platform::read_u32(this + index * 4 + 0xA4) as usize;
+        let object_fields = UirNumberOfPeopleChangeObject::at(object);
         let value = if abi_call2!(0x800C_9610, object + 0x70, 0) != 0 {
-            let record = platform::read_u32(object + 0x1F4) as usize;
+            let record = object_fields.unk_1f4() as usize;
             platform::read_f32(platform::read_u32(record) as usize + 8)
         } else {
             107.0f32 // observed: 0x807C7CA0
@@ -1823,7 +1834,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
 /// shared-word initialisation.
 ///
 /// Each state builds a 0x30-byte descriptor at `0x808265C8 + 0x40 * n`. The
-/// shared vtable is `0x807DE514`, the callback is [`fn_80635580`], and the link
+/// shared vtable is `0x807DE514`, the callback is [`destroy_number_of_people_state_80635580`], and the link
 /// node is `descriptor - 0x10`; the parameter blocks are the consecutive
 /// 0x24-byte records at `0x807DE130..0x807DE2B8`. Before the first state the
 /// function copies two section-4 words into the BSS pair `0x807DDA74` /
@@ -1853,7 +1864,7 @@ pub unsafe fn number_of_people_change_set_cc_anim_frame(this: usize) {
 /// # Confidence
 /// high - every state string, vtable, parameter block and link node is explicit
 /// in the export; the state names are the eleven `StateID_*` strings.
-pub unsafe fn fn_80634cf0() {
+pub unsafe fn register_number_of_people_states_80634cf0() {
     // observed: one-time copy of two section-4 words into the BSS pair.
     if platform::read_u8(crate::platform::rel(0x8082_6878)) == 0 {
         platform::write_u32(crate::platform::rel(0x807D_DA74), platform::read_u32(crate::platform::rel(0x807C_7C34)));
@@ -1988,7 +1999,7 @@ pub unsafe fn fn_80634cf0() {
 /// # Confidence
 /// high - the body is the standard registered-destructor shape used by every
 /// state table in this module.
-pub unsafe fn fn_80635580(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_number_of_people_state_80635580(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

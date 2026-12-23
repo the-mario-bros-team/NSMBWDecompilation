@@ -1,0 +1,14 @@
+{
+  "name": "Obj_80043A30_other_pointer",
+  "base": null,
+  "size": 632,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 628,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_274"
+    }
+  ]
+}

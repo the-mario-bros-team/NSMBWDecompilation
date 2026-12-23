@@ -1,0 +1,26 @@
+{
+  "name": "Obj_80034120",
+  "base": null,
+  "size": 1896,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1884,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_75c"
+    },
+    {
+      "offset": 1888,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_760"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_764"
+    }
+  ]
+}

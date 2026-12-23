@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a83de0Holder, ActUnk80a85d60Hook, ActUnk80a85d60Object, ActUnk80a85d60ObjectVtable, ActUnk80a86470Holder, FBase};
+use crate::game::layouts::{ActUnk80a86470};
 use crate::game::enemies::*;
 use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnItem};
 use crate::game::layouts::DBase;
@@ -76,6 +78,7 @@ const CLIP_NAME_TABLE: usize = DAT_80B4E4B0;
 ///
 /// # Original
 /// - Ghidra: `FUN_80a855a0` at `0x80A855A0` (104 bytes)
+/// - Symbol: `daEnItem_c::playGetItemEffect()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a855a0_FUN_80a855a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -120,7 +123,7 @@ pub unsafe fn play_get_item_effect(actor: usize) {
 ///
 /// # Confidence
 /// high - the position, the two ids and the retire call are explicit.
-pub unsafe fn fn_80a85a20(actor: usize) {
+pub unsafe fn spawn_item_burst_80a85a20(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
     platform::write_u32(base, DBaseActor::at(actor).pos().x().to_bits());
@@ -169,7 +172,7 @@ pub unsafe fn fn_80a85a20(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the four-slot loop and the two ids are explicit.
-pub unsafe fn fn_80a85ad0(actor: usize) {
+pub unsafe fn collect_item_80a85ad0(actor: usize) {
     // observed: the original builds this triple before the guard and never
     // reads it; it is kept so the stack traffic matches the export.
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
@@ -247,7 +250,7 @@ pub unsafe fn fn_80a85ad0(actor: usize) {
 ///
 /// # Confidence
 /// high - the handle resolution and both stores are explicit.
-pub unsafe fn fn_80a85c70(actor: usize) {
+pub unsafe fn follow_lift_height_80a85c70(actor: usize) {
     let parent = call1(SEARCH_BASE_BY_ID, DaEnItem::at(actor).unk_bd0()) as usize;
     if parent != 0 {
         let lift = DaEnItemParent::at(parent).unk_83c();
@@ -274,7 +277,7 @@ pub unsafe fn fn_80a85c70(actor: usize) {
 ///
 /// # Confidence
 /// high - the handle resolution and the addition are explicit.
-pub unsafe fn fn_80a85cd0(actor: usize) {
+pub unsafe fn follow_lift_side_80a85cd0(actor: usize) {
     let parent = call1(SEARCH_BASE_BY_ID, DaEnItem::at(actor).unk_bd0()) as usize;
     if parent != 0 {
         DBaseActor::at(actor).pos().set_x(DBaseActor::at(actor).pos().x() + DaEnItemParent::at(parent).unk_838());
@@ -288,6 +291,7 @@ pub unsafe fn fn_80a85cd0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a85d20` at `0x80A85D20` (56 bytes)
+/// - Symbol: `daEnItem_c::calcZPos()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a85d20_FUN_80a85d20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -337,7 +341,7 @@ pub unsafe fn calc_z_pos(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the guard, the three record addresses and the store are explicit.
-pub unsafe fn fn_80a85d60(actor: usize) {
+pub unsafe fn set_item_release_state_80a85d60(actor: usize) {
     DBaseActor::at(actor).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5B4))));
     if call1(crate::platform::rel(0x80A8_9430), actor as u32) == 0 {
         let state = if DaEnItem::at(actor).item_type() == 2 {
@@ -355,7 +359,7 @@ pub unsafe fn fn_80a85d60(actor: usize) {
 ///
 /// This is the "item appears and drops" reset: speeds are cleared, the depth
 /// (`pos.z`) comes from [`calc_z_pos`] (`calcZPos`), and the state change is the
-/// one made by [`fn_80a85d60`].
+/// one made by [`set_item_release_state_80a85d60`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a85e10` at `0x80A85E10` (216 bytes)
@@ -375,7 +379,7 @@ pub unsafe fn fn_80a85d60(actor: usize) {
 /// # Confidence
 /// high - five constant stores, the height call and the state change are
 /// explicit.
-pub unsafe fn fn_80a85e10(actor: usize) {
+pub unsafe fn reset_item_motion_80a85e10(actor: usize) {
     DBaseActor::at(actor).speed_target().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E590))));
     DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5B0))));
     DBaseActor::at(actor).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
@@ -420,7 +424,7 @@ pub unsafe fn fn_80a85e10(actor: usize) {
 /// # Confidence
 /// high - the countdown, both phases and the six-argument effect call are
 /// explicit.
-pub unsafe fn fn_80a85f10(actor: usize) {
+pub unsafe fn run_item_appear_phase_80a85f10(actor: usize) {
     if DaEnItem::at(actor).appear_phase() == 2 {
         return;
     }
@@ -455,7 +459,7 @@ pub unsafe fn fn_80a85f10(actor: usize) {
             crate::platform::rel(FX_APPEAR)
         };
         call6(
-            platform::read_u32(hook + 0xA0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
             (actor + DaEnItem::OFFSET_UNK_ABC) as u32,
             name as u32,
             0,
@@ -466,7 +470,7 @@ pub unsafe fn fn_80a85f10(actor: usize) {
     } else if phase == 1 {
         let hook = DaEnItem::at(actor).unk_abc() as usize;
         let finished = call4(
-            platform::read_u32(hook + 0xB0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_b0() as usize,
             (actor + DaEnItem::OFFSET_UNK_ABC) as u32,
             base as u32,
             0,
@@ -501,7 +505,7 @@ pub unsafe fn fn_80a85f10(actor: usize) {
 /// # Confidence
 /// high - the surface list, the player query and the three-entry table are
 /// explicit; the table contents come from the REL relocations.
-pub unsafe fn fn_80a86070(actor: usize) {
+pub unsafe fn spawn_item_landing_smoke_80a86070(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
     platform::write_u32(base, DBaseActor::at(actor).pos().x().to_bits());
@@ -556,7 +560,7 @@ pub unsafe fn fn_80a86070(actor: usize) {
 ///
 /// # Confidence
 /// high - both probes, the two masks and the effect call are explicit.
-pub unsafe fn fn_80a86160(actor: usize) {
+pub unsafe fn spawn_item_quicksand_80a86160(actor: usize) {
     let mut point = crate::platform::GuestLocal::new( [0u32; 2]);
     let base = point.as_mut_ptr() as usize;
     call2(FN_8006CED0, base as u32, actor as u32);
@@ -594,7 +598,7 @@ pub unsafe fn fn_80a86160(actor: usize) {
 /// # Confidence
 /// medium - the two vtable receivers are inferred from the register setup
 /// because Ghidra prints the first call without arguments.
-pub unsafe fn fn_80a861e0(actor: usize) {
+pub unsafe fn spawn_item_star_trail_80a861e0(actor: usize) {
     if DaEnItem::at(actor).item_type() != 2 {
         return;
     }
@@ -602,9 +606,9 @@ pub unsafe fn fn_80a861e0(actor: usize) {
     let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
-    let object_vtable = platform::read_u32(object) as usize;
+    let object_vtable = ActUnk80a85d60Object::at(object).unk_0() as usize;
     let result = call2(
-        platform::read_u32(object_vtable + 0x14) as usize,
+        ActUnk80a85d60ObjectVtable::at(object_vtable).unk_14() as usize,
         object as u32,
         0x8035_80C4,
     );
@@ -612,7 +616,7 @@ pub unsafe fn fn_80a861e0(actor: usize) {
     if result == 0 {
         let hook = DaEnItem::at(actor).unk_86c() as usize;
         call6(
-            platform::read_u32(hook + 0xA0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
             (actor + DaEnItem::OFFSET_UNK_86C) as u32,
             crate::platform::rel(FX_STAR_TAIL) as u32,
             0,
@@ -625,7 +629,7 @@ pub unsafe fn fn_80a861e0(actor: usize) {
 
 /// Spawns the `Wm_ob_itempropeller` effect for item type `0xB`.
 ///
-/// The structure is the same as [`fn_80a861e0`] with one more guard: the
+/// The structure is the same as [`spawn_item_star_trail_80a861e0`] with one more guard: the
 /// wobble byte `+0xE00` must be zero.
 ///
 /// # Original
@@ -644,7 +648,7 @@ pub unsafe fn fn_80a861e0(actor: usize) {
 ///
 /// # Confidence
 /// medium - the two vtable receivers are inferred from the register setup.
-pub unsafe fn fn_80a86280(actor: usize) {
+pub unsafe fn spawn_item_propeller_80a86280(actor: usize) {
     if DaEnItem::at(actor).item_type() != 0xB || DaEnItem::at(actor).flash_visible() != 0 {
         return;
     }
@@ -652,9 +656,9 @@ pub unsafe fn fn_80a86280(actor: usize) {
     let root = (actor + DActorMultiState::OFFSET_STATE_MGR) as u32;
     let vtable = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let object = call1(platform::read_u32(vtable + 0x28) as usize, root) as usize;
-    let object_vtable = platform::read_u32(object) as usize;
+    let object_vtable = ActUnk80a85d60Object::at(object).unk_0() as usize;
     let result = call2(
-        platform::read_u32(object_vtable + 0x14) as usize,
+        ActUnk80a85d60ObjectVtable::at(object_vtable).unk_14() as usize,
         object as u32,
         0x8035_80C4,
     );
@@ -662,7 +666,7 @@ pub unsafe fn fn_80a86280(actor: usize) {
     if result == 0 {
         let hook = DaEnItem::at(actor).unk_86c() as usize;
         call6(
-            platform::read_u32(hook + 0xA0) as usize,
+            ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
             (actor + DaEnItem::OFFSET_UNK_86C) as u32,
             crate::platform::rel(FX_PROPELLER) as u32,
             0,
@@ -695,7 +699,7 @@ pub unsafe fn fn_80a86280(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, both names and the six arguments are explicit.
-pub unsafe fn fn_80a86330(actor: usize) {
+pub unsafe fn spawn_item_fall_effect_80a86330(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     let base = position.as_mut_ptr() as usize;
     platform::write_u32(base, DBaseActor::at(actor).pos().x().to_bits());
@@ -709,7 +713,7 @@ pub unsafe fn fn_80a86330(actor: usize) {
         crate::platform::rel(FX_RED_COIN_ITEM)
     };
     call6(
-        platform::read_u32(hook + 0xA0) as usize,
+        ActUnk80a85d60Hook::at(hook).unk_a0() as usize,
         (actor + DaEnItem::OFFSET_UNK_994) as u32,
         name as u32,
         0,
@@ -724,6 +728,7 @@ pub unsafe fn fn_80a86330(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86420` at `0x80A86420` (76 bytes)
+/// - Symbol: `daEnItem_c::checkWater()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86420_FUN_80a86420.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -771,7 +776,7 @@ pub unsafe fn check_water(actor: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the `0x8042C1B8` multiplier has no owner in this REL.
-pub unsafe fn fn_80a86470(actor: usize) {
+pub unsafe fn update_item_water_motion_80a86470(actor: usize) {
     let was_in_water = DEn::at(actor).in_water();
     call3_f64(
         WATER_MOVE,
@@ -816,7 +821,7 @@ pub unsafe fn fn_80a86470(actor: usize) {
 ///
 /// # Confidence
 /// high - both table indirections and all four calls are explicit.
-pub unsafe fn fn_80a86540(actor: usize, clip_index: i32) {
+pub unsafe fn select_item_clip_80a86540(actor: usize, clip_index: i32) {
     let name = platform::read_u32(crate::platform::rel(CLIP_NAME_TABLE) + clip_index as usize * 4);
     let mut clip = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (actor + DaEnItem::OFFSET_UNK_540) as u32, name)]);
     call4(
@@ -843,7 +848,7 @@ pub unsafe fn fn_80a86540(actor: usize, clip_index: i32) {
 /// Ensures the `wait` clip is selected.
 ///
 /// No-op when `+0xD88` already holds `3` (`wait`); otherwise delegates to
-/// [`fn_80a86540`].
+/// [`select_item_clip_80a86540`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a865e0` at `0x80A865E0` (20 bytes)
@@ -857,7 +862,7 @@ pub unsafe fn fn_80a86540(actor: usize, clip_index: i32) {
 /// May rebind `+0x804` and write `+0xD88`.
 ///
 /// # Safety
-/// Same as [`fn_80a86540`].
+/// Same as [`select_item_clip_80a86540`].
 ///
 /// # Confidence
 /// high - the guard, the index and the call are explicit.
@@ -865,7 +870,7 @@ pub unsafe fn fn_80a865e0(actor: usize) {
     if DaEnItem::at(actor).clip_index() == 3 {
         return;
     }
-    fn_80a86540(actor, 3);
+    select_item_clip_80a86540(actor, 3);
 }
 
 /// Steps `+0xEC` toward `+0xF8` by the `+0x114` step.
@@ -892,7 +897,7 @@ pub unsafe fn fn_80a865e0(actor: usize) {
 ///
 /// # Confidence
 /// high - all three branches and the clamp are explicit.
-pub unsafe fn fn_80a86610(actor: usize) -> u32 {
+pub unsafe fn step_item_toward_target_80a86610(actor: usize) -> u32 {
     let mut current = DBaseActor::at(actor).speed().y();
     let step = DBaseActor::at(actor).gravity();
     let goal = DBaseActor::at(actor).speed_target().y();
@@ -945,7 +950,7 @@ pub unsafe fn fn_80a86610(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every store and both rate constants are explicit.
-pub unsafe fn fn_80a86680(actor: usize) {
+pub unsafe fn start_item_pop_80a86680(actor: usize) {
     DaEnItem::at(actor).set_pop_phase(5);
     DaEnItem::at(actor).set_unk_dbc(1);
     DaEnItem::at(actor).set_pop_frame(0);
@@ -980,7 +985,7 @@ pub unsafe fn fn_80a86680(actor: usize) {
 /// `+0xEC` turns negative, records the side in `+0xDF2`, and advances to `3`.
 /// Phase `2` runs the base frame step and falls through to `3` once the tilt
 /// `+0xE8` reaches zero. Phase `3` counts `+0xD7C` down and restarts the pop
-/// through [`fn_80a86680`]. Any other phase steps the clip frame `+0xD80`
+/// through [`start_item_pop_80a86680`]. Any other phase steps the clip frame `+0xD80`
 /// through the `+0xF8`/`+0x114` pair and emits sound `0x25B` until frame `6`.
 ///
 /// # Original
@@ -1003,7 +1008,7 @@ pub unsafe fn fn_80a86680(actor: usize) {
 /// high - every phase, both tables and the sound call are explicit. Ghidra
 /// prints `FUN_80a85d20()` without the actor because it lost the parameter;
 /// the call is modelled as [`calc_z_pos`] with the actor.
-pub unsafe fn fn_80a86750(actor: usize) {
+pub unsafe fn run_item_pop_phases_80a86750(actor: usize) {
     if DaEnItem::at(actor).pop_phase() == 0 {
         DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
         DaEnItem::at(actor).set_pop_timer(0x20);
@@ -1068,10 +1073,10 @@ pub unsafe fn fn_80a86750(actor: usize) {
             DaEnItem::at(actor).set_pop_timer(count);
         }
         if DaEnItem::at(actor).pop_timer() == 0 {
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6680u32), || fn_80a86680(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6680u32), || start_item_pop_80a86680(actor));
         }
     } else {
-        if fn_80a86610(actor) != 0 {
+        if step_item_toward_target_80a86610(actor) != 0 {
             let frame = DaEnItem::at(actor).pop_frame() + 1;
             DaEnItem::at(actor).set_pop_frame(frame);
             if frame < 6 {
@@ -1102,7 +1107,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
             HOLD_SOUND,
             platform::read_u32(SOUND_MAP),
             SE_ITEM_POP,
-            platform::read_u32(actor),
+            ActUnk80a86470::at(actor).unk_0(),
             out.as_ptr() as usize as u32,
             0,
         );
@@ -1110,7 +1115,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
 
     let holder = DaEnItem::at(actor).unk_544() as usize;
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        ActUnk80a86470Holder::at(holder).unk_1c() as usize,
         (actor + DaEnItem::OFFSET_UNK_544) as u32,
     );
 }
@@ -1119,6 +1124,7 @@ pub unsafe fn fn_80a86750(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a869f0` at `0x80A869F0` (72 bytes)
+/// - Symbol: `daEnItem_c::initializeState_UpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a869f0_FUN_80a869f0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1130,12 +1136,12 @@ pub unsafe fn fn_80a86750(actor: usize) {
 /// spawn y `+0xD50` into `+0xB0`.
 ///
 /// # Safety
-/// Same as [`fn_80a86540`].
+/// Same as [`select_item_clip_80a86540`].
 ///
 /// # Confidence
 /// high - the clip index, the three stores and the copy are explicit.
 pub unsafe fn initialize_state_up_move(actor: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 0));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || select_item_clip_80a86540(actor, 0));
     DaEnItem::at(actor).set_appear_delay(0x1A);
     DaEnItem::at(actor).set_appear_phase(0);
     DBaseActor::at(actor).pos().set_y(f32::from_bits(DaEnItem::at(actor).spawn_y().to_bits()));
@@ -1146,10 +1152,11 @@ pub unsafe fn initialize_state_up_move(actor: usize) {
 /// Follows the parent for modes `+0xDA4` `1`/`2`, advances the `+0x544`
 /// holder, runs the appear machine, and switches to the landing branch when
 /// the animation frame passes `26.0`. The `+0x804` animation block finishing
-/// forces the `wait` clip and [`fn_80a85e10`].
+/// forces the `wait` clip and [`reset_item_motion_80a85e10`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86a50` at `0x80A86A50` (176 bytes)
+/// - Symbol: `daEnItem_c::executeState_UpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86a50_FUN_80a86a50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1167,17 +1174,17 @@ pub unsafe fn initialize_state_up_move(actor: usize) {
 /// high - the thresholds, the two modes and the four calls are explicit.
 pub unsafe fn execute_state_up_move(actor: usize) {
     if (DaEnItem::at(actor).follow_mode() as u32) == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || fn_80a85c70(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || follow_lift_height_80a85c70(actor));
     } else if (DaEnItem::at(actor).follow_mode() as u32) == 2 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || fn_80a85cd0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || follow_lift_side_80a85cd0(actor));
     }
 
     let holder = DaEnItem::at(actor).unk_544() as usize;
     call1(
-        platform::read_u32(holder + 0x1C) as usize,
+        FBase::at(holder).manager().connect_node().next() as usize,
         (actor + DaEnItem::OFFSET_UNK_544) as u32,
     );
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
 
     let frame = call1_ret_f32(FN_80168080, (actor + 0x804) as u32);
     if read_f32(crate::platform::rel(DAT_80B2E690)) <= frame {
@@ -1186,7 +1193,7 @@ pub unsafe fn execute_state_up_move(actor: usize) {
     }
     if call1(FN_80169020, (actor + 0x804) as u32) != 0 {
         fn_80a865e0(actor);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
     }
 }
 
@@ -1198,6 +1205,7 @@ pub unsafe fn execute_state_up_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86b60` at `0x80A86B60` (132 bytes)
+/// - Symbol: `daEnItem_c::executeState_DownMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86b60_FUN_80a86b60.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1214,16 +1222,16 @@ pub unsafe fn execute_state_up_move(actor: usize) {
 /// high - the two modes, the state guard and the call order are explicit.
 pub unsafe fn execute_state_down_move(actor: usize) {
     if (DaEnItem::at(actor).follow_mode() as u32) == 1 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || fn_80a85c70(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5C70u32), || follow_lift_height_80a85c70(actor));
     } else if (DaEnItem::at(actor).follow_mode() as u32) == 2 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || fn_80a85cd0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || follow_lift_side_80a85cd0(actor));
     }
 
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
 
     if call1(FN_80169020, (actor + 0x804) as u32) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
         if (DaEnItem::at(actor).unk_d94() as u32) != 3 {
             call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
         }
@@ -1235,10 +1243,11 @@ pub unsafe fn execute_state_down_move(actor: usize) {
 /// Item type `0xB` (propeller) takes the first branch: it records the side by
 /// comparing x against the stage bounds, resets the pop pose and plays the
 /// appear effect. Every other type records the spawn x `+0x238`, selects the
-/// `out2` clip [`fn_80a86540`] and runs the contact test.
+/// `out2` clip [`select_item_clip_80a86540`] and runs the contact test.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86bf0` at `0x80A86BF0` (360 bytes)
+/// - Symbol: `daEnItem_c::initializeState_DropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86bf0_FUN_80a86bf0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1275,7 +1284,7 @@ pub unsafe fn initialize_state_drop_move(actor: usize) {
             DaEnItem::at(actor).set_go_left(0);
         }
 
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6680u32), || fn_80a86680(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6680u32), || start_item_pop_80a86680(actor));
         DBaseActor::at(actor).pos().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5C8))));
         if DaEnItem::at(actor).red_coin_item() == 0 {
             DBaseActor::at(actor).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E698))));
@@ -1312,6 +1321,7 @@ pub unsafe fn initialize_state_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86d70` at `0x80A86D70` (200 bytes)
+/// - Symbol: `daEnItem_c::executeState_DropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86d70_FUN_80a86d70.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1329,10 +1339,10 @@ pub unsafe fn initialize_state_drop_move(actor: usize) {
 pub unsafe fn execute_state_drop_move(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         call1(crate::platform::rel(0x80A8_5650), actor as u32);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6330u32), || fn_80a86330(actor));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6330u32), || spawn_item_fall_effect_80a86330(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
     } else {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6330u32), || fn_80a86330(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6330u32), || spawn_item_fall_effect_80a86330(actor));
         if DaEnItem::at(actor).pop_phase() == 0 {
             DBaseActor::at(actor).scale().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E590))));
             DBaseActor::at(actor).scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E590))));
@@ -1347,7 +1357,7 @@ pub unsafe fn execute_state_drop_move(actor: usize) {
             call2(crate::platform::rel(0x80A8_5260), actor as u32, 1);
             call1(crate::platform::rel(0x80A8_5470), actor as u32);
             call1(crate::platform::rel(0x80A8_5590), actor as u32);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
         }
     }
 }
@@ -1356,6 +1366,7 @@ pub unsafe fn execute_state_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86e40` at `0x80A86E40` (128 bytes)
+/// - Symbol: `daEnItem_c::initializeState_RedCoinFlash()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86e40_FUN_80a86e40.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1363,7 +1374,7 @@ pub unsafe fn execute_state_drop_move(actor: usize) {
 /// * `actor` - item that starts falling.
 ///
 /// # Side effects
-/// Clears the motion fields, selects the `wait2` clip [`fn_80a86540`], and
+/// Clears the motion fields, selects the `wait2` clip [`select_item_clip_80a86540`], and
 /// copies the owner position when `+0xD90` resolves.
 ///
 /// # Safety
@@ -1375,7 +1386,7 @@ pub unsafe fn initialize_state_red_coin_flash(actor: usize) {
     DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
     DBaseActor::at(actor).speed().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 4));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || select_item_clip_80a86540(actor, 4));
     DaEnItem::at(actor).set_flash_timer(0xE);
 
     let player = call1(GET_PLAYER, DaEnItem::at(actor).owner_player()) as usize;
@@ -1394,6 +1405,7 @@ pub unsafe fn initialize_state_red_coin_flash(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86ed0` at `0x80A86ED0` (276 bytes)
+/// - Symbol: `daEnItem_c::executeState_RedCoinFlash()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86ed0_FUN_80a86ed0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1438,7 +1450,7 @@ pub unsafe fn execute_state_red_coin_flash(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         let holder = DaEnItem::at(actor).unk_544() as usize;
         call1(
-            platform::read_u32(holder + 0x1C) as usize,
+            FBase::at(holder).manager().connect_node().next() as usize,
             (actor + DaEnItem::OFFSET_UNK_544) as u32,
         );
     } else {
@@ -1454,6 +1466,7 @@ pub unsafe fn execute_state_red_coin_flash(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87310` at `0x80A87310` (148 bytes)
+/// - Symbol: `daEnItem_c::initializeState_KinokoMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87310_FUN_80a87310.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1497,6 +1510,7 @@ pub unsafe fn initialize_state_kinoko_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a873c0` at `0x80A873C0` (484 bytes)
+/// - Symbol: `daEnItem_c::executeState_KinokoMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a873c0_FUN_80a873c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1517,7 +1531,7 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
 
     let mut latch = 0u8;
     if DaEnItem::at(actor).unk_dd6() == 0 {
@@ -1536,7 +1550,7 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
                 DaEnItem::at(actor).set_unk_dfb(2);
             }
             if DaEnItem::at(actor).unk_e04() != 0 || DaEnItem::at(actor).unk_df4() == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(actor));
+                crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(actor));
                 fn_80a865e0(actor);
             }
             DaEnItem::at(actor).set_on_floor(1);
@@ -1552,10 +1566,10 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
         if flags & 2 != 0 {
             DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5E8))));
         }
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
 
         if call1(HASAMARE_BG_CHECK, actor as u32) != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || spawn_item_burst_80a85a20(actor));
             return;
         }
     }
@@ -1568,7 +1582,7 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
         DaEnItem::at(actor).set_unk_d94((1) as i32);
     }
     if call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(actor));
     }
     call1(crate::platform::rel(0x80A8_5520), actor as u32);
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
@@ -1584,6 +1598,7 @@ pub unsafe fn execute_state_kinoko_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a875b0` at `0x80A875B0` (128 bytes)
+/// - Symbol: `daEnItem_c::initializeState_StarMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a875b0_FUN_80a875b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1628,6 +1643,7 @@ pub unsafe fn initialize_state_star_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87640` at `0x80A87640` (408 bytes)
+/// - Symbol: `daEnItem_c::executeState_StarMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87640_FUN_80a87640.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1649,7 +1665,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
 
     if DaEnItem::at(actor).unk_dd6() == 0 {
         let flags = call1(EN_BG_CHECK, actor as u32);
@@ -1662,7 +1678,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
                 } else {
                     DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E5E0))));
                 }
-                crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(actor));
+                crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(actor));
                 fn_80a865e0(actor);
 
                 let mut out = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -1693,17 +1709,17 @@ pub unsafe fn execute_state_star_move(actor: usize) {
             DActor::at(actor).set_facing(side);
             DBaseActor::at(actor).speed().set_x(-DBaseActor::at(actor).speed().x());
         }
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
 
         if call1(HASAMARE_BG_CHECK, actor as u32) != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || spawn_item_burst_80a85a20(actor));
             return;
         }
     }
 
     DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
     if call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(actor));
     }
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
 }
@@ -1717,6 +1733,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a877e0` at `0x80A877E0` (236 bytes)
+/// - Symbol: `daEnItem_c::initializeState_PropellerMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a877e0_FUN_80a877e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1735,7 +1752,7 @@ pub unsafe fn execute_state_star_move(actor: usize) {
 pub unsafe fn initialize_state_propeller_move(actor: usize) {
     if DaEnItem::at(actor).unk_dc0() == 0 {
         DaEnItem::at(actor).set_pop_phase(0);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
         if DaEnItem::at(actor).unk_dac() == 3 {
             DBaseActor::at(actor).pos().set_y(DBaseActor::at(actor).pos().y() - read_f32(crate::platform::rel(DAT_80B2E5AC)));
         } else {
@@ -1757,7 +1774,7 @@ pub unsafe fn initialize_state_propeller_move(actor: usize) {
         DaEnItem::at(actor).set_unk_dbc(1);
         DBaseActor::at(actor).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
         DBaseActor::at(actor).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2E4B4))));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
     }
 }
 
@@ -1769,6 +1786,7 @@ pub unsafe fn initialize_state_propeller_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a878e0` at `0x80A878E0` (160 bytes)
+/// - Symbol: `daEnItem_c::executeState_PropellerMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a878e0_FUN_80a878e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1798,8 +1816,8 @@ pub unsafe fn execute_state_propeller_move(actor: usize) {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
 }
 
 /// Enters the drop state, with a special path for item type `0xB`.
@@ -1812,6 +1830,7 @@ pub unsafe fn execute_state_propeller_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87980` at `0x80A87980` (256 bytes)
+/// - Symbol: `daEnItem_c::initializeState_EggCreateUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87980_FUN_80a87980.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1831,7 +1850,7 @@ pub unsafe fn initialize_state_egg_create_up(actor: usize) {
     if DaEnItem::at(actor).item_type() == 0xB {
         DaEnItem::at(actor).set_unk_dac(2);
         DaEnItem::at(actor).set_pop_phase(0);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
         DBaseActor::at(actor).pos().set_z(read_f32(crate::platform::rel(DAT_80B2E5C8)));
     } else {
         DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
@@ -1869,6 +1888,7 @@ pub unsafe fn initialize_state_egg_create_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87a90` at `0x80A87A90` (276 bytes)
+/// - Symbol: `daEnItem_c::executeState_EggCreateUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87a90_FUN_80a87a90.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1891,12 +1911,12 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
         call1(FN_800955F0, actor as u32);
     }
     call1(crate::platform::rel(0x80A8_5C30), actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
 
     if DaEnItem::at(actor).item_type() == 0xB {
         if DaEnItem::at(actor).unk_dd6() == 0 {
             call1(crate::platform::rel(0x80A8_5650), actor as u32);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
         }
     } else {
         let flags = call1(EN_BG_CHECK, actor as u32);
@@ -1904,21 +1924,21 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
 
         if flags & 1 != 0 {
             DaEnItem::at(actor).set_unk_df4(1);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(actor));
             fn_80a865e0(actor);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
         }
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
 
         if call1(HASAMARE_BG_CHECK, actor as u32) == 0 {
             DBaseActor::at(actor).pos().set_z(calc_z_pos(actor));
             if DaEnItem::at(actor).unk_dd6() == 0
                 && call1(crate::platform::rel(0x80A8_5650), actor as u32) == 0
             {
-                crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(actor));
+                crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(actor));
             }
         } else {
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || spawn_item_burst_80a85a20(actor));
         }
     }
 }
@@ -1931,6 +1951,7 @@ pub unsafe fn execute_state_egg_create_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87bb0` at `0x80A87BB0` (124 bytes)
+/// - Symbol: `daEnItem_c::initializeState_ObliquelyMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87bb0_FUN_80a87bb0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1966,6 +1987,7 @@ pub unsafe fn initialize_state_obliquely_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87c40` at `0x80A87C40` (124 bytes)
+/// - Symbol: `daEnItem_c::executeState_ObliquelyMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87c40_FUN_80a87c40.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -1983,7 +2005,7 @@ pub unsafe fn initialize_state_obliquely_move(actor: usize) {
 pub unsafe fn execute_state_obliquely_move(actor: usize) {
     call1(FN_8006CDE0, actor as u32);
     call1(FN_800955F0, actor as u32);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
     call1(crate::platform::rel(0x80A8_5590), actor as u32);
 
     if DaEnItem::at(actor).unk_dd8() != 0 {
@@ -1991,7 +2013,7 @@ pub unsafe fn execute_state_obliquely_move(actor: usize) {
         DaEnItem::at(actor).set_unk_dd8(timer);
     }
     if DaEnItem::at(actor).unk_dd8() == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
         fn_80a865e0(actor);
         call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
     }
@@ -2005,6 +2027,7 @@ pub unsafe fn execute_state_obliquely_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87cc0` at `0x80A87CC0` (116 bytes)
+/// - Symbol: `daEnItem_c::initializeState_MeterDropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87cc0_FUN_80a87cc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2040,6 +2063,7 @@ pub unsafe fn initialize_state_meter_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87d50` at `0x80A87D50` (144 bytes)
+/// - Symbol: `daEnItem_c::executeState_MeterDropMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87d50_FUN_80a87d50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2068,7 +2092,7 @@ pub unsafe fn execute_state_meter_drop_move(actor: usize) {
             DaEnItem::at(actor).set_unk_dd8(1);
         }
         call2(crate::platform::rel(0x80A8_5260), actor as u32, 1);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
     }
 }
 
@@ -2082,6 +2106,7 @@ pub unsafe fn execute_state_meter_drop_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87de0` at `0x80A87DE0` (300 bytes)
+/// - Symbol: `daEnItem_c::initializeState_CoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87de0_FUN_80a87de0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2140,6 +2165,7 @@ pub unsafe fn initialize_state_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87f20` at `0x80A87F20` (252 bytes)
+/// - Symbol: `daEnItem_c::executeState_CoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87f20_FUN_80a87f20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2203,6 +2229,7 @@ pub unsafe fn execute_state_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88040` at `0x80A88040` (72 bytes)
+/// - Symbol: `daEnItem_c::executeState_ControlMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88040_FUN_80a88040.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2220,7 +2247,7 @@ pub unsafe fn execute_state_coin_jump(actor: usize) {
 pub unsafe fn execute_state_control_move(actor: usize) {
     if DaEnItem::at(actor).unk_dfe() != 0 {
         fn_80a865e0(actor);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || fn_80a85e10(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5E10u32), || reset_item_motion_80a85e10(actor));
         call1(crate::platform::rel(0x80A8_5EF0), actor as u32);
     }
 }
@@ -2234,6 +2261,7 @@ pub unsafe fn execute_state_control_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88090` at `0x80A88090` (164 bytes)
+/// - Symbol: `daEnItem_c::initializeState_FreeDrop()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88090_FUN_80a88090.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2281,6 +2309,7 @@ pub unsafe fn initialize_state_free_drop(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88150` at `0x80A88150` (116 bytes)
+/// - Symbol: `daEnItem_c::executeState_FreeDrop()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88150_FUN_80a88150.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2305,7 +2334,7 @@ pub unsafe fn execute_state_free_drop(actor: usize) {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
         call2(crate::platform::rel(0x80A8_5260), actor as u32, 0);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
     }
 }
 
@@ -2318,6 +2347,7 @@ pub unsafe fn execute_state_free_drop(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a881d0` at `0x80A881D0` (288 bytes)
+/// - Symbol: `daEnItem_c::initializeState_ObliquelyJumpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a881d0_FUN_80a881d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2386,6 +2416,7 @@ pub unsafe fn initialize_state_obliquely_jump_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88300` at `0x80A88300` (384 bytes)
+/// - Symbol: `daEnItem_c::executeState_ObliquelyJumpMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88300_FUN_80a88300.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2422,10 +2453,10 @@ pub unsafe fn execute_state_obliquely_jump_move(actor: usize) {
         call1(FN_8006CDE0, actor as u32);
         call1(FN_800955F0, actor as u32);
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
 
     if DaEnItem::at(actor).item_type() == 0xB {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
     } else {
         let mut flags = 0u32;
         let mut carry = 0u32;
@@ -2446,9 +2477,9 @@ pub unsafe fn execute_state_obliquely_jump_move(actor: usize) {
         }
         if flags == 1 {
             fn_80a865e0(actor);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || fn_80a85d60(actor));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_release_state_80a85d60(actor));
         }
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(actor));
         call1(crate::platform::rel(0x80A8_5590), actor as u32);
     }
 }
@@ -2464,6 +2495,7 @@ pub unsafe fn execute_state_obliquely_jump_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88480` at `0x80A88480` (360 bytes)
+/// - Symbol: `daEnItem_c::initializeState_BlockAppearMultiJumpUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88480_FUN_80a88480.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2621,6 +2653,7 @@ pub unsafe fn initialize_state_block_appear_multi_jump_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88810` at `0x80A88810` (164 bytes)
+/// - Symbol: `daEnItem_c::executeState_BlockAppearMultiJumpDown()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88810_FUN_80a88810.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2652,8 +2685,8 @@ pub unsafe fn execute_state_block_appear_multi_jump_down(actor: usize) {
             call1(FN_8006CDE0, actor as u32);
             call1(FN_800955F0, actor as u32);
         }
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(actor));
-        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || fn_80a86750(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_6750u32), || run_item_pop_phases_80a86750(actor));
     } else {
         crate::platform::in_frame(crate::platform::rel(0x80A8_8300u32), || execute_state_obliquely_jump_move(actor));
     }
@@ -2670,6 +2703,7 @@ pub unsafe fn execute_state_block_appear_multi_jump_down(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a888c0` at `0x80A888C0` (324 bytes)
+/// - Symbol: `daEnItem_c::initializeState_BigCoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a888c0_FUN_80a888c0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2734,6 +2768,7 @@ pub unsafe fn initialize_state_big_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88a20` at `0x80A88A20` (160 bytes)
+/// - Symbol: `daEnItem_c::executeState_BigCoinJump()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88a20_FUN_80a88a20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2780,6 +2815,7 @@ pub unsafe fn execute_state_big_coin_jump(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88d50` at `0x80A88D50` (204 bytes)
+/// - Symbol: `daEnItem_c::executeState_AkoyaLinkWait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88d50_FUN_80a88d50.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2836,9 +2872,9 @@ pub unsafe fn execute_state_akoya_link_wait(actor: usize) {
 //
 // These two addresses sit between the wave-24 and wave-25 blocks and were the
 // only complete, untranslated exports in that range. They reuse
-// [`fn_80a86540`], which wave 25 already translated.
+// [`select_item_clip_80a86540`], which wave 25 already translated.
 
-/// Binds the `out2` clip (`index 1`) through [`fn_80a86540`].
+/// Binds the `out2` clip (`index 1`) through [`select_item_clip_80a86540`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86600` at `0x80A86600` (8 bytes)
@@ -2856,8 +2892,8 @@ pub unsafe fn execute_state_akoya_link_wait(actor: usize) {
 ///
 /// # Confidence
 /// high - a single tail call with a literal index.
-pub unsafe fn fn_80a86600(actor: usize) {
-    fn_80a86540(actor, 1);
+pub unsafe fn call_select_item_clip_80a86600(actor: usize) {
+    select_item_clip_80a86540(actor, 1);
 }
 
 /// Binds the `out3` clip (`index 2`), raises the "held" byte and clears the
@@ -2868,6 +2904,7 @@ pub unsafe fn fn_80a86600(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86b00` at `0x80A86B00` (72 bytes)
+/// - Symbol: `daEnItem_c::initializeState_DownMove()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86b00_FUN_80a86b00.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -2883,7 +2920,7 @@ pub unsafe fn fn_80a86600(actor: usize) {
 /// # Confidence
 /// high - the call, the two constants and the copied height are explicit.
 pub unsafe fn initialize_state_down_move(actor: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || fn_80a86540(actor, 2));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_6540u32), || select_item_clip_80a86540(actor, 2));
     DaEnItem::at(actor).set_appear_delay(0x1A);
     DaEnItem::at(actor).set_appear_phase(0);
     DBaseActor::at(actor).pos().set_y(DaEnItem::at(actor).spawn_y());
@@ -2914,7 +2951,7 @@ pub unsafe fn initialize_state_down_move(actor: usize) {
 /// high - the two signed-byte loads and the `(a-b)|(b-a)` sign test are the
 /// whole body. The extent in `functions.tsv` (100 bytes) includes the next
 /// prologue; the reachable span ends at the second `blr` (64 bytes).
-pub unsafe fn fn_80a85610(actor: usize) -> u32 {
+pub unsafe fn check_item_fade_80a85610(actor: usize) -> u32 {
     if DaEnItem::at(actor).unk_bec() != 0 {
         let other = DaEnItem::at(actor).unk_dff() as i8 as i32;
         if other != -1 {
@@ -2944,7 +2981,7 @@ pub unsafe fn fn_80a85610(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the three guards and the two stores are literal.
-pub unsafe fn fn_80a85c30(actor: usize) {
+pub unsafe fn count_down_item_hold_80a85c30(actor: usize) {
     if DaEnItem::at(actor).unk_dd6() == 0 {
         return;
     }
@@ -2976,7 +3013,7 @@ pub unsafe fn fn_80a85c30(actor: usize) {
 ///
 /// # Confidence
 /// high - the clamp and the subtraction are the whole body.
-pub unsafe fn fn_80a86510() -> i32 {
+pub unsafe fn roll_item_index_80a86510() -> i32 {
     let value = call0_ret_u32(W124_FN_8005FEF0) as i32;
     let value = if value == 0 { 1 } else { value };
     value - 1
@@ -3006,7 +3043,7 @@ pub unsafe fn fn_80a86510() -> i32 {
 /// high - the `ori r0,r0,0x8000` store and the tail branch are literal; the REL
 /// import table names the callee as `0x8008C330`, the register counterpart of
 /// the ledgered `0x8008C380`.
-pub unsafe fn fn_80a85ef0(this: usize) {
+pub unsafe fn arm_item_collision_80a85ef0(this: usize) {
     DActor::at(this).cc().set_unk_34(DActor::at(this).cc().unk_34() | 0x8000);
     let _ = call1(W139_FN_8008C330, (this + DActor::OFFSET_CC) as u32);
 }
@@ -3015,6 +3052,7 @@ pub unsafe fn fn_80a85ef0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a863d0` at `0x80A863D0` (36 bytes)
+/// - Symbol: `daEnItem_c::playGetItemQuake()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a863d0_FUN_80a863d0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3041,6 +3079,7 @@ pub unsafe fn play_get_item_quake(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a86400` at `0x80A86400` (32 bytes)
+/// - Symbol: `daEnItem_c::startGetItemShock()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a86400_FUN_80a86400.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3080,6 +3119,7 @@ pub unsafe fn start_get_item_shock(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a85650` at `0x80A85650` (976 bytes)
+/// - Symbol: `daEnItem_c::collectItem()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a85650_FUN_80a85650.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3272,6 +3312,7 @@ pub unsafe fn collect_item(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a87030` at `0x80A87030` (732 bytes)
+/// - Symbol: `daEnItem_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a87030_FUN_80a87030.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3298,8 +3339,8 @@ pub unsafe fn collect_item(this: usize) -> u32 {
 pub unsafe fn execute_state_wait_80a87030(this: usize) {
     call1(FN_8006CDE0, this as u32);
     call1(FN_800955F0, this as u32);
-    fn_80a85c30(this);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || fn_80a85f10(this));
+    count_down_item_hold_80a85c30(this);
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5F10u32), || run_item_appear_phase_80a85f10(this));
 
     let zero = read_f32(crate::platform::rel(W146_F32_80B2E4B4));
     let mut armed = false;
@@ -3324,7 +3365,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
             }
         } else {
             let flags = call1(EN_BG_CHECK, this as u32);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6160u32), || fn_80a86160(this));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6160u32), || spawn_item_quicksand_80a86160(this));
             if flags & 1 != 0 {
                 armed = true;
                 DaEnItem::at(this).set_unk_df3(1);
@@ -3333,7 +3374,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
                 if DaEnItem::at(this).unk_e04() != 0
                     || DaEnItem::at(this).unk_df4() == 0
                 {
-                    crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(this));
+                    crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(this));
                     fn_80a865e0(this);
                 }
             }
@@ -3349,14 +3390,14 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
                     switch_state(this, crate::platform::rel(W146_STATE_80B737B8));
                 }
             }
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || fn_80a86470(this));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6470u32), || update_item_water_motion_80a86470(this));
             if DaEnItem::at(this).unk_df3() == 0 && DaEnItem::at(this).follow_mode() == 2 {
-                crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || fn_80a85cd0(this));
+                crate::platform::in_frame(crate::platform::rel(0x80A8_5CD0u32), || follow_lift_side_80a85cd0(this));
             }
         }
 
         if call1(HASAMARE_BG_CHECK, this as u32) != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || fn_80a85a20(this));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_5A20u32), || spawn_item_burst_80a85a20(this));
             return;
         }
     }
@@ -3368,7 +3409,7 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
     if DaEnItem::at(this).unk_d94() == 3 {
         if DaEnItem::at(this).unk_d9c() == 0 {
             if DBaseActor::at(this).speed().y() <= zero {
-                fn_80a85ef0(this);
+                arm_item_collision_80a85ef0(this);
                 DaEnItem::at(this).set_unk_d94(1);
             }
         } else {
@@ -3376,16 +3417,16 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
                 DaEnItem::at(this).set_unk_dcc(DaEnItem::at(this).unk_dcc().wrapping_sub(1));
             }
             if DaEnItem::at(this).unk_dcc() == 1 {
-                fn_80a85ef0(this);
+                arm_item_collision_80a85ef0(this);
                 DaEnItem::at(this).set_unk_d94(1);
             }
         }
     }
 
     fn_80a85590(this);
-    crate::platform::in_frame(crate::platform::rel(0x80A8_5520u32), || fn_80a85520(this));
+    crate::platform::in_frame(crate::platform::rel(0x80A8_5520u32), || boost_item_speed_80a85520(this));
     if crate::platform::in_frame(crate::platform::rel(0x80A8_5650u32), || collect_item(this)) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || fn_80a85ad0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5AD0u32), || collect_item_80a85ad0(this));
     }
     DaEnItem::at(this).set_unk_df4(armed as u8);
 }
@@ -3399,12 +3440,13 @@ pub unsafe fn execute_state_wait_80a87030(this: usize) {
 /// loads of the same halfword) is scaled by `1/256` and used as the radian
 /// argument of the cosine/sine pair; the solved point is
 /// `(this + phase*cos, this.y + phase*sin + 16.0, this.z + 20.0)` written to
-/// `+0xC24 + i*0xC`, which is exactly the array [`fn_80a84a00`] renders. When
+/// `+0xC24 + i*0xC`, which is exactly the array [`render_item_spiral_links_80a84a00`] renders. When
 /// the scroll has stopped the `+0xDDA` countdown is decremented and the actor is
 /// disposed at zero.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a88bc0` at `0x80A88BC0` (368 bytes)
+/// - Symbol: `daEnItem_c::executeState_BigCoinBreak()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a88bc0_FUN_80a88bc0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -3501,7 +3543,7 @@ pub unsafe fn execute_state_big_coin_break(this: usize) {
 ///
 /// # Confidence
 /// high - the mask comparisons and the `3` case are explicit.
-pub unsafe fn fn_80a891c0(actor: usize) -> u32 {
+pub unsafe fn classify_item_player_state_80a891c0(actor: usize) -> u32 {
     let player = call1(GET_PLAYER, DaEnItem::at(actor).owner_player()) as usize;
     if player == 0 {
         return 0;
@@ -3520,7 +3562,7 @@ pub unsafe fn fn_80a891c0(actor: usize) -> u32 {
 /// Maps the move id at `+0xD8C` to the effective type at `+0xDCA`.
 ///
 /// The `0xE`/`0x11`/`0x15` arms only set their type when `flag` is non-zero or
-/// the `+0xD68` guard is non-zero; otherwise they ask [`fn_80a891c0`] first.
+/// the `+0xD68` guard is non-zero; otherwise they ask [`classify_item_player_state_80a891c0`] first.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a89240` at `0x80A89240` (332 bytes)
@@ -3532,18 +3574,18 @@ pub unsafe fn fn_80a891c0(actor: usize) -> u32 {
 /// * `flag` - non-zero forces the `0xE`/`0x11`/`0x15` arms.
 ///
 /// # Side effects
-/// Writes `+0xDCA` and may call [`fn_80a891c0`].
+/// Writes `+0xDCA` and may call [`classify_item_player_state_80a891c0`].
 ///
 /// # Safety
 /// The actor and its player object must be readable.
 ///
 /// # Confidence
 /// high - every switch arm and the shared guard are explicit.
-pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
+pub unsafe fn map_item_move_type_80a89240(actor: usize, flag: i32) {
     DaEnItem::at(actor).set_item_type(0);
     match DaEnItem::at(actor).unk_d8c() as u32 {
         0 => {
-            if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
+            if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || classify_item_player_state_80a891c0(actor)) == 1 {
                 DaEnItem::at(actor).set_item_type(1);
             }
         }
@@ -3553,7 +3595,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
         9 => DaEnItem::at(actor).set_item_type(1),
         0xE => {
             if flag == 0 && DaEnItem::at(actor).unk_d68() == 0 {
-                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
+                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || classify_item_player_state_80a891c0(actor)) == 1 {
                     DaEnItem::at(actor).set_item_type(4);
                 }
             } else {
@@ -3562,7 +3604,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
         }
         0x11 => {
             if flag == 0 && DaEnItem::at(actor).unk_d68() == 0 {
-                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
+                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || classify_item_player_state_80a891c0(actor)) == 1 {
                     DaEnItem::at(actor).set_item_type(0xE);
                 }
             } else {
@@ -3571,7 +3613,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
         }
         0x15 => {
             if flag == 0 && DaEnItem::at(actor).unk_d68() == 0 {
-                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || fn_80a891c0(actor)) == 1 {
+                if crate::platform::in_frame(crate::platform::rel(0x80A8_91C0u32), || classify_item_player_state_80a891c0(actor)) == 1 {
                     DaEnItem::at(actor).set_item_type(0xB);
                 }
             } else {
@@ -3585,7 +3627,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
 
 /// Maps the move id at `+0xD8C` to the effective type without any player test.
 ///
-/// This is the unconditional sibling of [`fn_80a89240`].
+/// This is the unconditional sibling of [`map_item_move_type_80a89240`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80a89390` at `0x80A89390` (152 bytes)
@@ -3603,7 +3645,7 @@ pub unsafe fn fn_80a89240(actor: usize, flag: i32) {
 ///
 /// # Confidence
 /// high - the six comparisons are explicit.
-pub unsafe fn fn_80a89390(actor: usize) {
+pub unsafe fn map_item_move_type_80a89390(actor: usize) {
     let kind = DaEnItem::at(actor).unk_d8c();
     DaEnItem::at(actor).set_item_type(0);
     if kind == 9 {
@@ -3656,7 +3698,7 @@ pub unsafe fn fn_80a89390(actor: usize) {
 ///
 /// # Confidence
 /// high - the three comparisons are explicit.
-pub unsafe fn fn_80a89430(actor: usize) -> u32 {
+pub unsafe fn check_item_idle_type_80a89430(actor: usize) -> u32 {
     let state = read_i16(actor + DaEnItem::OFFSET_ITEM_TYPE);
     if state != 0 && state != 6 && state != 0xD {
         0
@@ -3687,7 +3729,7 @@ pub unsafe fn fn_80a89430(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mask comparison and the single store are explicit.
-pub unsafe fn fn_80a89460(actor: usize) {
+pub unsafe fn clear_item_collision_80a89460(actor: usize) {
     let state = DaEnItem::at(actor).item_type();
     if state != 3 && state.wrapping_sub(0xF) > 1 {
         return;
@@ -3721,7 +3763,7 @@ pub unsafe fn fn_80a89460(actor: usize) {
 /// # Confidence
 /// high - byte-for-byte the same shape as [`fn_80ab4fc0`] and
 /// [`state_init_or_teardown`]; both calls and the guard are explicit.
-pub unsafe fn fn_80a8a5c0(state: usize, mode: i32) -> usize {
+pub unsafe fn delete_tsuta_state_80a8a5c0(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -3731,7 +3773,7 @@ pub unsafe fn fn_80a8a5c0(state: usize, mode: i32) -> usize {
     state
 }
 
-/// Second copy of the `block_tsuta` state callback ([`fn_80a8a5c0`]).
+/// Second copy of the `block_tsuta` state callback ([`delete_tsuta_state_80a8a5c0`]).
 ///
 /// The REL stores the same body twice; this one is reached through the second
 /// state vtable of the class. The behaviour is identical.
@@ -3755,8 +3797,8 @@ pub unsafe fn fn_80a8a5c0(state: usize, mode: i32) -> usize {
 /// `state` must be a live state object or null.
 ///
 /// # Confidence
-/// high - identical control flow to [`fn_80a8a5c0`].
-pub unsafe fn fn_80a8a620(state: usize, mode: i32) -> usize {
+/// high - identical control flow to [`delete_tsuta_state_80a8a5c0`].
+pub unsafe fn delete_tsuta_state_80a8a620(state: usize, mode: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if mode > 0 {
@@ -3819,7 +3861,7 @@ pub unsafe fn fn_80a8a680() -> usize {
 ///
 /// # Confidence
 /// high - the five-step nesting and the recursive tail are explicit.
-pub unsafe fn fn_80a8a770(actor: usize) -> usize {
+pub unsafe fn find_item_owner_80a8a770(actor: usize) -> usize {
     let mut current = actor;
     for _ in 0..5 {
         let owner = DaEnItemCurrent::at(current as usize).unk_30() as usize;
@@ -3829,7 +3871,7 @@ pub unsafe fn fn_80a8a770(actor: usize) -> usize {
         }
         current = owner;
     }
-    crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || fn_80a8a770(current))
+    crate::platform::in_frame(crate::platform::rel(0x80A8_A770u32), || find_item_owner_80a8a770(current))
 }
 
 /// Compares the part of an actor name after the last `:` with a supplied name.
@@ -3860,7 +3902,7 @@ pub unsafe fn fn_80a8a770(actor: usize) -> usize {
 /// # Confidence
 /// medium - the helper roles are inferred from the `':'` argument and the
 /// compare result; the export does not name either string function.
-pub unsafe fn fn_80a8a850(actor: usize, name: usize) -> bool {
+pub unsafe fn compare_item_name_suffix_80a8a850(actor: usize, name: usize) -> bool {
     let mut suffix = name;
     let colon = call2(FN_802E1C40, suffix as u32, 0x3A) as usize;
     if colon != 0 {
@@ -3878,6 +3920,7 @@ pub unsafe fn fn_80a8a850(actor: usize, name: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a83de0` at `0x80A83DE0` (420 bytes)
+/// - Symbol: `daEnItem_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a83de0_FUN_80a83de0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
@@ -3998,7 +4041,7 @@ pub unsafe fn class_init_80a83de0() -> usize {
 ///
 /// # Confidence
 /// high - both table bases and the state test are literal.
-pub unsafe fn fn_80a84ed0(actor: usize) -> f32 {
+pub unsafe fn select_item_turn_rate_80a84ed0(actor: usize) -> f32 {
     let side = DActor::at(actor).facing() as usize;
     if DaEnItem::at(actor).item_type() == 0xE {
         read_f32(crate::platform::rel(W128_DAT_80B2E4C0) + side * 4)
@@ -4028,7 +4071,7 @@ pub unsafe fn fn_80a84ed0(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - the mask, the manager read, the guard and both stores are literal.
-pub unsafe fn fn_80a85520(actor: usize) {
+pub unsafe fn boost_item_speed_80a85520(actor: usize) {
     if DaEnItem::at(actor).unk_274() & 0x001F_E000 != 0
         && call1(FN_800665A0, platform::read_u32(DAT_80429D40)) != 0
     {
@@ -4062,12 +4105,12 @@ pub unsafe fn fn_80a85520(actor: usize) {
 pub unsafe fn fn_80a85590(actor: usize) {
     let holder = DaEnItem::at(actor).unk_544() as usize;
     // observed: `lwzu r12,0x544(r3)`: r3 = actor + 0x544 at the `bctr`.
-    let _ = call1(platform::read_u32(holder + 0x1C) as usize, (actor + DaEnItem::OFFSET_UNK_544) as u32);
+    let _ = call1(ActUnk80a83de0Holder::at(holder).unk_1c() as usize, (actor + DaEnItem::OFFSET_UNK_544) as u32);
 }
 
 /// Clears the `+0xDFB` latch and switches to the item's landing/idle state.
 ///
-/// When `fn_80a89430` reports a high item type the latch is cleared and the
+/// When `check_item_idle_type_80a89430` reports a high item type the latch is cleared and the
 /// actor switches to `0x80B737B8`; otherwise the state is chosen from
 /// `+0xDCA` (`2` -> `0x80B737F8`, `0xB` -> `0x80B73838`, else `0x80B73778`).
 ///
@@ -4091,8 +4134,8 @@ pub unsafe fn fn_80a85590(actor: usize) {
 /// high - the four state addresses, the latch store and the three-way
 /// `+0xDCA` compare are literal; the state tokens are BSS descriptors at
 /// `0x80B73778..0x80B7384C`.
-pub unsafe fn fn_80a84db0(this: usize) {
-    if fn_80a89430(this) != 0 {
+pub unsafe fn switch_item_idle_state_80a84db0(this: usize) {
+    if check_item_idle_type_80a89430(this) != 0 {
         DaEnItem::at(this).set_unk_dfb(0);
         switch_state(this, crate::platform::rel(W139_STATE_80B737B8));
         return;
@@ -4131,7 +4174,7 @@ pub unsafe fn fn_80a84db0(this: usize) {
 /// # Confidence
 /// high - both paths, the six stores and the `0x00010000` literal are decoded
 /// from the ELF and agree with the export.
-pub unsafe fn fn_80a85200(this: usize, mirror: u32) {
+pub unsafe fn arm_item_bands_80a85200(this: usize, mirror: u32) {
     // observed: `cmpwi r4,0` + `beq` - the low pattern is the `mirror == 0` path.
     let value = if mirror == 0 { 0x800 } else { 0x8000_0800 };
     DaEnItem::at(this).set_unk_bd4(value);
@@ -4176,7 +4219,7 @@ pub unsafe fn fn_80a85200(this: usize, mirror: u32) {
 /// at `0x80A854E8`), so this is not a three-way OR. The `-1.0`/`1.0` floats the
 /// original stages at `8(r1)` before each call are dead: the callee overwrites
 /// `r4` and reads the value from `*(u32*)(record + 0x14)`.
-pub unsafe fn fn_80a85470(this: usize) {
+pub unsafe fn add_item_collision_flags_80a85470(this: usize) {
     if DaEnItem::at(this).unk_dfa() != 3 {
         return;
     }
@@ -4282,7 +4325,7 @@ pub unsafe fn fn_80a8a940(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - every table, clip name, state value and call is literal in the
 /// export; the `psq_st f31` prologue is a register spill, not an argument.
-pub unsafe fn fn_80a84f10(this: usize, index: u32) {
+pub unsafe fn bind_item_kinoko_model_80a84f10(this: usize, index: u32) {
     call5(
         0x8006_90C0,
         (this + 0x524) as u32,
@@ -4452,7 +4495,7 @@ pub unsafe fn fn_80a84f10(this: usize, index: u32) {
 /// the two guard bytes are literal; the two `stfs`/`sth` groups the export
 /// places before the loop are overwritten by the per-link values before either
 /// is read, and are omitted.
-pub unsafe fn fn_80a84a00(this: usize) -> u32 {
+pub unsafe fn render_item_spiral_links_80a84a00(this: usize) -> u32 {
     if DaEnItem::at(this).flash_visible() != 0 {
         return 1;
     }
@@ -4538,8 +4581,8 @@ pub unsafe fn fn_80a84a00(this: usize) -> u32 {
 ///
 /// # Side effects
 /// Writes the state byte and the timer/latch words listed above; calls
-/// `0x80072BC0`, `0x800976B0`, `0x8006EF40`, [`fn_80a86070`],
-/// [`fn_80a865e0`] and [`fn_80a85d60`].
+/// `0x80072BC0`, `0x800976B0`, `0x8006EF40`, [`spawn_item_landing_smoke_80a86070`],
+/// [`fn_80a865e0`] and [`set_item_release_state_80a85d60`].
 ///
 /// # Safety
 /// The actor, its `+0x1EC` sub-object, the pointer at `0x80429E00` and the
@@ -4549,7 +4592,7 @@ pub unsafe fn fn_80a84a00(this: usize) -> u32 {
 /// medium - every branch, store and literal is decoded from the 132 words;
 /// `0x800976B0` and the `0x80429E00 + 0x3C` boundary are `main.dol` state whose
 /// role is inferred from the guard shape.
-pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
+pub unsafe fn update_item_fall_state_80a85260(this: usize, param_2: u32) {
     let state = DaEnItem::at(this).unk_dfa();
     if state == 0 {
         // observed: `lfs f1,0xB0(r3)` / `fsubs` / `fneg` / `fcmpo` with
@@ -4607,11 +4650,11 @@ pub unsafe fn fn_80a85260(this: usize, param_2: u32) {
     } else if call1(FN_80072BC0, (this + DActor::OFFSET_BC) as u32) != 0 {
         if DaEnItem::at(this).unk_df4() == 0 {
             DaEnItem::at(this).set_unk_df4(1);
-            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || fn_80a86070(this));
+            crate::platform::in_frame(crate::platform::rel(0x80A8_6070u32), || spawn_item_landing_smoke_80a86070(this));
         }
         // observed: `lfs f0,0x94(r29)` with r29 = 0x80B2E420.
         DBaseActor::at(this).speed().set_y(read_f32(crate::platform::rel(W155_F32_80B2E4B4)));
         fn_80a865e0(this);
-        crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || fn_80a85d60(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A8_5D60u32), || set_item_release_state_80a85d60(this));
     }
 }

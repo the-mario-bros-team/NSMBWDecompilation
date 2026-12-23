@@ -56,6 +56,8 @@ mod from_worldmap {
     use crate::game::worldmap::*;
     use crate::game::layouts::{DWarningManager};
     use crate::game::layouts::{WarningPane};
+    use crate::game::layouts::{WarningSlot};
+    use crate::game::layouts::{UirWarningManagerOwner, UirWarningManagerOwner2, UirWarningManagerRecord, UirWarningManagerSlot, UirWarningManagerThis};
 
 
 /// Clears the global byte at `r13 - 0x53A4`.
@@ -476,7 +478,8 @@ pub unsafe fn warning_manager_hit_any_key(this: usize) -> bool {
     let record = platform::read_u32(
         table + manager.unk_b64() as usize * 4 + 4,
     ) as usize;
-    let busy = (platform::read_u32(record + 0x1C) & 0x7F1F) != 0;
+    let record_fields = UirWarningManagerRecord::at(record);
+    let busy = (record_fields.unk_1c() & 0x7F1F) != 0;
     if busy {
         platform::call3(
             W92_FUN_80195380,
@@ -610,8 +613,9 @@ pub unsafe fn warning_manager_execute_state_warning_caution(this: usize) {
     let record = platform::read_u32(
         table + manager.unk_b64() as usize * 4 + 4,
     ) as usize;
+    let record_fields = UirWarningManagerRecord::at(record);
     manager.set_unk_b8c(0);
-    if platform::read_i32(record + 0x10) == 2 {
+    if record_fields.unk_10() == 2 {
         return;
     }
     platform::call1(W92_FUN_8010DB30, this as u32);
@@ -1016,8 +1020,9 @@ pub unsafe fn warning_manager_goto_warning_check(this: usize) {
 /// # Confidence
 /// high - the branch, store and `+4` result are literal.
 pub unsafe fn s_f_state_fct_build(this: usize, object: usize) -> usize {
+    let this_fields = UirWarningManagerThis::at(this);
     if vcall0(object, 0x0C) == 0 {
-        platform::write_u32(this + 0x0C, object as u32);
+        this_fields.set_unk_c(object as u32);
         this + 4
     } else {
         0
@@ -1167,11 +1172,13 @@ pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
             continue;
         }
         let owner = platform::read_u32(table + index * 4 + 4) as usize;
-        let value = platform::read_i32(owner + 0x10);
+        let owner_fields = UirWarningManagerOwner::at(owner);
+        let value = owner_fields.unk_10();
         let slot = object + index * 4 + 0xB54;
-        if platform::read_i32(slot) == 3 {
-            platform::write_i32(slot, value);
-        } else if (value != platform::read_i32(slot) || value == 2) && value < 3 {
+        let slot_view = WarningSlot::at(slot);
+        if slot_view.unk_0() == 3 {
+            slot_view.set_unk_0(value);
+        } else if (value != slot_view.unk_0() || value == 2) && value < 3 {
             manager_view.set_unk_b8c(1);
             manager_view.set_unk_b64((index as i32) as u32);
             if platform::read_u8(W103_SDA_53A4) != 0 {
@@ -1185,13 +1192,13 @@ pub unsafe fn warning_manager_execute_state_warning_check(object: usize) {
             platform::write_u8(W103_SDA_53A4, 1);
             match value {
                 0 => {
-                    platform::write_i32(slot, 0);
+                    slot_view.set_unk_0(0);
                     platform::call2(W103_FUN_8010D970, object as u32, index as u32);
                     manager_view.set_unk_b68((2) as u32);
                     handled = true;
                 }
                 1 => {
-                    platform::write_i32(slot, 1);
+                    slot_view.set_unk_0(1);
                     platform::call2(W103_FUN_8010D8C0, object as u32, index as u32);
                     manager_view.set_unk_b68((1) as u32);
                     handled = true;
@@ -1255,14 +1262,16 @@ pub unsafe fn warning_manager_connect_cut_check(object: usize) {
     let cursor = manager_view.unk_b78() as i32;
     let next = cursor + 1;
     let slot = object + cursor as usize * 4;
-    let previous = platform::read_u32(slot + 0xB7C);
-    platform::write_u32(slot + 0xB7C, 4);
+    let slot_fields = UirWarningManagerSlot::at(slot);
+    let previous = slot_fields.unk_b7c();
+    slot_fields.set_unk_b7c(4);
     manager_view.set_unk_b78((if next > 3 { 0 } else { next }) as u32);
     if previous < 4 {
         let table = platform::read_u32(W103_SDA_5658) as usize;
         let owner = platform::read_u32(table + previous as usize * 4 + 4) as usize;
+        let owner_fields = UirWarningManagerOwner2::at(owner);
         // observed: `lwzu r12,0x5C(r3)` leaves `owner+0x5C` as the call's `r3`.
-        let vtable = platform::read_u32(owner + 0x5C) as usize;
+        let vtable = owner_fields.unk_5c() as usize;
         let entry = platform::read_u32(vtable + 0x28) as usize;
         let child = platform::call1(entry, (owner + 0x5C) as u32) as usize;
         let child_vtable = platform::read_u32(child) as usize;

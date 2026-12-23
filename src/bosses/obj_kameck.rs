@@ -845,7 +845,7 @@ pub unsafe fn da_obj_kameck_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - all four names and the selection table are explicit.
-pub unsafe fn fn_8070f630(actor: usize) {
+pub unsafe fn load_block_model_8070f630(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaObjKameck::OFFSET_ALLOCATOR_524,
@@ -948,7 +948,7 @@ pub unsafe fn fn_8070f630(actor: usize) {
 ///
 /// # Confidence
 /// high - both id tests, the two state ids and the mode-word test are literal.
-pub unsafe fn fn_80710120(actor: usize, event: usize) {
+pub unsafe fn switch_block_state_80710120(actor: usize, event: usize) {
     let id = platform::read_u16(event + 8);
     if id == 0xD4 && actor_state_is(actor, crate::platform::rel(0x8082_F788)) && platform::read_i32(crate::platform::rel(0x8082_F76C)) == 2 {
         // observed: the class vtable hangs off +0x60 while `this` is the actor.
@@ -962,7 +962,7 @@ pub unsafe fn fn_80710120(actor: usize, event: usize) {
     }
 }
 
-/// Range callback: the `0xD4`-only variant of [`fn_80710120`].
+/// Range callback: the `0xD4`-only variant of [`switch_block_state_80710120`].
 ///
 /// It performs the same state query and the same switch to `0x8082F7C8`, but has
 /// no `0x51` branch and no early return, so the caller continues normally.
@@ -980,15 +980,15 @@ pub unsafe fn fn_80710120(actor: usize, event: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same two interface queries as [`fn_80710120`] and an optional switch through
+/// Same two interface queries as [`switch_block_state_80710120`] and an optional switch through
 /// the `+0x60` class vtable slot `+0xD4`.
 ///
 /// # Safety
 /// `actor`, `event` and both vtables must be live.
 ///
 /// # Confidence
-/// high - the body is the first half of [`fn_80710120`] word for word.
-pub unsafe fn fn_807101f0(actor: usize, event: usize) {
+/// high - the body is the first half of [`switch_block_state_80710120`] word for word.
+pub unsafe fn switch_block_state_807101f0(actor: usize, event: usize) {
     if platform::read_u16(event + 8) == 0xD4
         && actor_state_is(actor, crate::platform::rel(0x8082_F788))
         && platform::read_i32(crate::platform::rel(0x8082_F76C)) == 2
@@ -1030,7 +1030,7 @@ pub unsafe fn fn_807101f0(actor: usize, event: usize) {
 /// # Confidence
 /// medium - every test and call is literal; the role of `0x808063B0` (a per-frame
 /// value compared as a float) and of ids `5`/`6` is `// unknown:`.
-pub unsafe fn fn_80710290(actor: usize, event: usize, phase: u32) {
+pub unsafe fn handle_range_event_80710290(actor: usize, event: usize, phase: u32) {
     if platform::read_u16(event + 8) == 0xD4
         && actor_state_is(actor, crate::platform::rel(0x8082_F788))
         && platform::read_i32(crate::platform::rel(0x8082_F76C)) == 2
@@ -1075,7 +1075,7 @@ pub unsafe fn fn_80710290(actor: usize, event: usize, phase: u32) {
 ///
 /// # Confidence
 /// high - the null/free guards and both calls are literal.
-pub unsafe fn fn_80711d10(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80711d10(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1122,7 +1122,7 @@ pub unsafe fn fn_80711d10(state: usize, free: i32) -> usize {
 /// `0x8070FE40`, `0x8006CED0` and the two name strings are unclaimed, and the two
 /// names are runtime-built BSS (`0x80358004`, `0x8082F788`) that read as zero in
 /// the shipped image.
-pub unsafe fn fn_8070fab0(this: usize) -> u32 {
+pub unsafe fn sweep_emitter_slots_8070fab0(this: usize) -> u32 {
     // observed: interface reset, one-argument virtual call on this+0x394.
     let interface = this + DActorMultiState::OFFSET_STATE_MGR;
     abi_call1!(ptr_at(platform::read_u32(interface) as usize + 0x10), interface);
@@ -1291,7 +1291,7 @@ pub unsafe fn fn_8070fab0(this: usize) -> u32 {
 /// animator callbacks and both BSS workspace addresses are literal. `observed:`
 /// the extent halves are `0.5` at `0x807CCA88` then `16.0` at `0x807CCA84` (the
 /// wave-150 prose had those two swapped).
-pub unsafe fn fn_8070f370(this: usize) -> u32 {
+pub unsafe fn place_block_8070f370(this: usize) -> u32 {
     /// Placement table: `[0] = count (29)`, records at `+4`, stride 20.
     const PLACEMENT_TABLE: usize = 0x8080_5EA0;
 
@@ -1301,7 +1301,7 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
     let record = crate::platform::rel(PLACEMENT_TABLE) + 4 + index as usize * 20;
     DaObjKameck::at(this as usize).set_unk_7b0(record as u32);
     if index < count {
-        platform::in_frame(crate::platform::rel(0x8070_F630u32), || fn_8070f630(this));
+        platform::in_frame(crate::platform::rel(0x8070_F630u32), || load_block_model_8070f630(this));
     }
 
     let one = platform::read_f32(crate::platform::rel(0x807C_CA78)); // 1.0
@@ -1429,7 +1429,7 @@ pub unsafe fn fn_8070f370(this: usize) -> u32 {
 /// `0x80806628 = 127`, `0x80806629 = 255`, and `0x807CCA98 = 2^52` is the
 /// unsigned `u8 -> f32` magic. `0x8082F770` is this image's BSS, so its `f32`
 /// is read at runtime.
-pub unsafe fn fn_8070fe40(this: usize) {
+pub unsafe fn rebuild_emitter_transform_8070fe40(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, this);
     // observed: `lha`/`sth` copies the three halfwords verbatim.
@@ -1521,7 +1521,7 @@ pub unsafe fn fn_8070fe40(this: usize) {
 /// ratio helper `0x806601B0`, which returns `(counter - from) / (to - from)`
 /// clamped to `0..1`.
 ///
-/// While the class idle counter at `+0x694` (aged by [`fn_8070fab0`]) is zero
+/// While the class idle counter at `+0x694` (aged by [`sweep_emitter_slots_8070fab0`]) is zero
 /// the phase at `0x8082F774` accumulates `intensity * 0x808063B0` and is then
 /// re-snapped to the grid anchored at `0x80805DF0` with step
 /// `16.0 * 0x808063A8` (`0x8070F9C0`). Finally the intensity is scaled by
@@ -1662,7 +1662,7 @@ pub unsafe fn da_obj_kameck_pre_execute(this: usize) -> u32 {
 /// `0x807C_CA7C` zero anchor are literal. The `bc 4,1` at `0x8070_FA24`
 /// takes the non-positive-step arm when the `fcmpo` result is not `GT`, so the
 /// positive-step fallthrough owns the first `while` pair.
-pub unsafe fn fn_8070f9c0(f1: f32, anchor: usize, step: usize) -> f32 {
+pub unsafe fn snap_phase_to_grid_8070f9c0(f1: f32, anchor: usize, step: usize) -> f32 {
     let step_value = platform::read_f32(step);
     if step_value == platform::read_f32(crate::platform::rel(0x807C_CA7C)) {
         return platform::read_f32(anchor);
@@ -1708,7 +1708,7 @@ pub unsafe fn fn_8070f9c0(f1: f32, anchor: usize, step: usize) -> f32 {
 /// # Side effects
 /// When `+0x694 < *(i32)0x8080_5EA0` (29) it takes the three `u32` fields of
 /// the `+0x7B0` record, scales them by `16.0`, snaps the phase through
-/// [`fn_8070f9c0`] against `(0x8082_F760 - 16*record[2], 16*record[0] * 48)`
+/// [`snap_phase_to_grid_8070f9c0`] against `(0x8082_F760 - 16*record[2], 16*record[0] * 48)`
 /// and writes the result to `+0xAC`; `+0xB0` becomes
 /// `0x8082_F764 + 16*record[1]`.
 ///
@@ -1722,7 +1722,7 @@ pub unsafe fn fn_8070f9c0(f1: f32, anchor: usize, step: usize) -> f32 {
 /// `0x8080_63A8 = 48`), but `0x8082_F760`/`0x8082_F764`/`0x8082_F774` live
 /// outside `d_basesNP` (main.dol), so their values are read at run time rather
 /// than folded.
-pub unsafe fn fn_807103d0(this: usize) {
+pub unsafe fn replace_on_launch_grid_807103d0(this: usize) {
     let index = DaObjKameck::at(this as usize).unk_694();
     if index >= platform::read_i32(crate::platform::rel(0x8080_5EA0)) {
         return;
@@ -1742,7 +1742,7 @@ pub unsafe fn fn_807103d0(this: usize) {
 
     let mut anchor_slot = crate::platform::GuestLocal::new( anchor);
     let mut step_slot = crate::platform::GuestLocal::new( step);
-    let x = fn_8070f9c0(
+    let x = snap_phase_to_grid_8070f9c0(
         phase,
         (anchor_slot.as_mut_ptr() as *mut f32) as usize,
         (step_slot.as_mut_ptr() as *mut f32) as usize,

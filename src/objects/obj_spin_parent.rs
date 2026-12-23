@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8071bf20MaskA, ActUnk8071bf20MaskB, ActUnk8071bf20TagPointer};
+use crate::game::layouts::{ActUnk8071bf20};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaObjSpinParent};
@@ -35,7 +37,7 @@ use crate::game::layouts::{DaObjSpinParentChild, DaObjSpinParentThis};
 ///
 /// # Confidence
 /// high - the BRRES name and the pane address are explicit.
-pub unsafe fn fn_8071c0d0(actor: usize) {
+pub unsafe fn load_bolt_model_8071c0d0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x394,
@@ -105,7 +107,7 @@ pub unsafe fn fn_8071c0d0(actor: usize) {
 /// # Confidence
 /// high - the guard, both constants and the call are literal; the register
 /// carrying `channel` is forwarded untouched (`r5` is not read by the callee).
-pub unsafe fn fn_8071bf20(this: usize, channel: u32) {
+pub unsafe fn start_channel_sound_8071bf20(this: usize, channel: u32) {
     if DaObjSpinParentThis::at(this).unk_2() == 0 {
         // unknown: 0x800B3600 takes (channel, sound id); it reads engine state
         // through r13 and has no REL-visible contract.
@@ -125,7 +127,7 @@ pub unsafe fn fn_8071bf20(this: usize, channel: u32) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8071bf70_FUN_8071bf70.c`
 ///
 /// # Arguments
-/// * `this` - the same four-byte record as [`fn_8071bf20`].
+/// * `this` - the same four-byte record as [`start_channel_sound_8071bf20`].
 /// * `channel` - channel index, forwarded to `0x800B3750`.
 /// * `arg3` - third argument, forwarded untouched; this REL's callers pass
 ///   `0x3C`.
@@ -142,7 +144,7 @@ pub unsafe fn fn_8071bf20(this: usize, channel: u32) {
 /// # Confidence
 /// high - the guard, the two constants and the call are literal; `r5` is
 /// forwarded untouched, which is why the third parameter is explicit.
-pub unsafe fn fn_8071bf70(this: usize, channel: u32, arg3: u32) {
+pub unsafe fn stop_channel_sound_8071bf70(this: usize, channel: u32, arg3: u32) {
     if DaObjSpinParentThis::at(this).unk_2() != 0 {
         // unknown: 0x800B3750 forwards (channel, id, arg3) to 0x80157220.
         abi_call3!(0x800B_3750, channel, 10, arg3);
@@ -171,8 +173,8 @@ pub unsafe fn fn_8071bf70(this: usize, channel: u32, arg3: u32) {
 ///
 /// # Confidence
 /// high - four byte stores, nothing else.
-pub unsafe fn fn_8071bfc0(this: usize) {
-    platform::write_u32(this, 0);
+pub unsafe fn set_unk_0_8071bfc0(this: usize) {
+    ActUnk8071bf20::at(this).set_unk_0(0);
 }
 
 /// Steps one four-byte channel record from the two request bits.
@@ -188,7 +190,7 @@ pub unsafe fn fn_8071bfc0(this: usize) {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8071bfe0_FUN_8071bfe0.c`
 ///
 /// # Arguments
-/// * `this` - four-byte record (see [`fn_8071bf20`]).
+/// * `this` - four-byte record (see [`start_channel_sound_8071bf20`]).
 /// * `channel` - channel index passed through to the sound helpers.
 /// * `enable` - non-zero requests playback, zero requests a stop.
 /// * `gate` - non-zero forces the state-machine path without an attempt count.
@@ -197,7 +199,7 @@ pub unsafe fn fn_8071bfc0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_8071bf20`] or [`fn_8071bf70`], or `0x800B3720` on the retry
+/// Calls [`start_channel_sound_8071bf20`] or [`stop_channel_sound_8071bf70`], or `0x800B3720` on the retry
 /// overflow; writes `+0x00..+0x03`.
 ///
 /// # Safety
@@ -206,7 +208,7 @@ pub unsafe fn fn_8071bfc0(this: usize) {
 /// # Confidence
 /// high - every branch is transcribed from the `bc` pairs, and both `!= 0`
 /// latches are the stream's `neg`/`or`/`rlwinm` byte trick.
-pub unsafe fn fn_8071bfe0(this: usize, channel: u32, enable: u32, gate: u32) {
+pub unsafe fn step_channel_record_8071bfe0(this: usize, channel: u32, enable: u32, gate: u32) {
     if DaObjSpinParentThis::at(this).unk_3() < 2 {
         let mut attempt = true;
         if gate != 0 && DaObjSpinParentThis::at(this).unk_1() == 0 {
@@ -217,13 +219,13 @@ pub unsafe fn fn_8071bfe0(this: usize, channel: u32, enable: u32, gate: u32) {
 
         if attempt {
             if enable == 0 {
-                if platform::read_u8(this) != 0 {
-                    crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || fn_8071bf70(this, channel, 0x3C));
+                if platform::read_u8(this + ActUnk8071bf20::OFFSET_UNK_0) != 0 {
+                    crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || stop_channel_sound_8071bf70(this, channel, 0x3C));
                 }
-            } else if platform::read_u8(this) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8071_BF20u32), || fn_8071bf20(this, channel));
+            } else if platform::read_u8(this + ActUnk8071bf20::OFFSET_UNK_0) == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x8071_BF20u32), || start_channel_sound_8071bf20(this, channel));
             }
-            platform::write_u8(this, (enable != 0) as u8);
+            platform::write_u8(this + ActUnk8071bf20::OFFSET_UNK_0, (enable != 0) as u8);
             DaObjSpinParentThis::at(this).set_unk_1((gate != 0) as u8);
         } else {
             // unknown: 0x800B3720 is the cancel entry point of the same engine.
@@ -247,17 +249,17 @@ pub unsafe fn fn_8071bfe0(this: usize, channel: u32, enable: u32, gate: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_8071bfc0`] four times.
+/// Calls [`set_unk_0_8071bfc0`] four times.
 ///
 /// # Safety
 /// `this+0x420..+0x430` must be writable.
 ///
 /// # Confidence
 /// high - the loop bound is the literal `this+0x430` comparison.
-pub unsafe fn fn_8071c2b0(this: usize) {
+pub unsafe fn reset_channel_records_8071c2b0(this: usize) {
     let mut record = this + 0x420;
     while record < this + 0x430 {
-        fn_8071bfc0(record);
+        set_unk_0_8071bfc0(record);
         record += 4;
     }
 }
@@ -278,18 +280,18 @@ pub unsafe fn fn_8071c2b0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_8071bfe0`] four times.
+/// Calls [`step_channel_record_8071bfe0`] four times.
 ///
 /// # Safety
 /// `this+0x420..+0x430` must hold four writable records.
 ///
 /// # Confidence
 /// high - the shift loop and both `& 1` extractions are literal.
-pub unsafe fn fn_8071c300(this: usize, enable_mask: u32, gate_mask: u32) {
+pub unsafe fn steer_channel_records_8071c300(this: usize, enable_mask: u32, gate_mask: u32) {
     let mut enable = enable_mask;
     let mut gate = gate_mask;
     for slot in 0..4usize {
-        crate::platform::in_frame(crate::platform::rel(0x8071_BFE0u32), || fn_8071bfe0(this + 0x420 + slot * 4, slot as u32, enable & 1, gate & 1));
+        crate::platform::in_frame(crate::platform::rel(0x8071_BFE0u32), || step_channel_record_8071bfe0(this + 0x420 + slot * 4, slot as u32, enable & 1, gate & 1));
         enable >>= 1;
         gate >>= 1;
     }
@@ -309,7 +311,7 @@ pub unsafe fn fn_8071c300(this: usize, enable_mask: u32, gate_mask: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_8071bf70`] for each slot, with the slot index as the channel and
+/// Calls [`stop_channel_sound_8071bf70`] for each slot, with the slot index as the channel and
 /// `0x3C` as the forwarded third argument.
 ///
 /// # Safety
@@ -317,9 +319,9 @@ pub unsafe fn fn_8071c300(this: usize, enable_mask: u32, gate_mask: u32) {
 ///
 /// # Confidence
 /// high - the `mr r4,r30` / `li r5,0x3c` argument setup is literal.
-pub unsafe fn fn_8071c380(this: usize) {
+pub unsafe fn stop_channel_records_8071c380(this: usize) {
     for slot in 0..4usize {
-        crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || fn_8071bf70(this + 0x420 + slot * 4, slot as u32, 0x3C));
+        crate::platform::in_frame(crate::platform::rel(0x8071_BF70u32), || stop_channel_sound_8071bf70(this + 0x420 + slot * 4, slot as u32, 0x3C));
     }
 }
 
@@ -350,7 +352,7 @@ pub unsafe fn fn_8071c380(this: usize) {
 ///
 /// # Confidence
 /// high - every offset, store and call argument is literal.
-pub unsafe fn fn_8071c620(this: usize) -> u32 {
+pub unsafe fn refresh_mount_transform_8071c620(this: usize) -> u32 {
     let mut half = crate::platform::GuestLocal::new( [DBaseActor::at(this).angle().y() as u16]);
     call_f32x3_u32(
         0x801C_0BD0,
@@ -380,7 +382,7 @@ pub unsafe fn fn_8071c620(this: usize) -> u32 {
 /// `1`, unconditionally.
 ///
 /// # Side effects
-/// Calls [`fn_8071c380`] and `0x800DAED0(this+0x3C0)`.
+/// Calls [`stop_channel_records_8071c380`] and `0x800DAED0(this+0x3C0)`.
 ///
 /// # Safety
 /// `this` must be a live actor.
@@ -388,8 +390,8 @@ pub unsafe fn fn_8071c620(this: usize) -> u32 {
 /// # Confidence
 /// high - Ghidra prints the first call argument-less because the helper takes no
 /// declared parameters, but `r3` still holds `this` at the `bl` site.
-pub unsafe fn fn_8071c6a0(this: usize) -> u32 {
-    crate::platform::in_frame(crate::platform::rel(0x8071_C380u32), || fn_8071c380(this));
+pub unsafe fn stop_channel_array_8071c6a0(this: usize) -> u32 {
+    crate::platform::in_frame(crate::platform::rel(0x8071_C380u32), || stop_channel_records_8071c380(this));
     abi_call1!(0x800D_AED0, this + 0x3C0);
     1
 }
@@ -433,7 +435,7 @@ pub unsafe fn fn_8071c6a0(this: usize) -> u32 {
 /// the magnitude comparison and the three-way mode are literal. `0x802DE514`
 /// is used through `abi_call1!` because its exact normalisation is not modelled
 /// here (elsewhere in the crate it behaves as `abs`).
-pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize) -> u32 {
+pub unsafe fn collect_lift_players_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize) -> u32 {
     let mut mode = 0u32;
     let mut best = 0i32;
     let mut child = DaObjSpinParent::at(this).unk_3d0() as usize;
@@ -442,14 +444,14 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
         let actor = DaObjSpinParentChild::at(child).unk_4() as usize;
         if DActor::at(actor).kind() == 1 {
             let tag_pointer = actor_method0(actor, 0x6C) as usize;
-            let tag = platform::read_u8(tag_pointer) as i8 as i32;
+            let tag = ActUnk8071bf20TagPointer::at(tag_pointer).unk_0() as i8 as i32;
 
             if (tag as u32) < 4
                 && abi_call2!(0x8005_6CF0, actor, 0x32) == 0
                 && abi_call2!(0x8005_6CF0, actor, 0x45) == 0
             {
                 let bit = 1u32 << tag;
-                platform::write_u32(mask_a, platform::read_u32(mask_a) | bit);
+                ActUnk8071bf20MaskA::at(mask_a).set_unk_0(ActUnk8071bf20MaskA::at(mask_a).unk_0() | bit);
                 call_f32_u32(0x8012_8E60, DBaseActor::at(this).pos().x(), actor as u32);
 
                 if abi_call2!(0x8005_6CF0, actor, 0x2B) != 0 {
@@ -460,7 +462,7 @@ pub unsafe fn fn_8071c180(this: usize, out: usize, mask_a: usize, mask_b: usize)
                         best = value as i32;
                     }
                     mode = 2;
-                    platform::write_u32(mask_b, platform::read_u32(mask_b) | bit);
+                    ActUnk8071bf20MaskB::at(mask_b).set_unk_0(ActUnk8071bf20MaskB::at(mask_b).unk_0() | bit);
                 }
 
                 if mode == 0 {

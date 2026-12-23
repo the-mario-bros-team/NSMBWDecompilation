@@ -63,7 +63,7 @@ pub unsafe fn fn_80653490(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the constant is literal, but what it points at is `// unknown:`.
-pub unsafe fn fn_806534f0() -> u32 {
+pub unsafe fn return_data_80355d0c_806534f0() -> u32 {
     0x8035_5D0C
 }
 
@@ -90,7 +90,7 @@ pub unsafe fn fn_806534f0() -> u32 {
 /// # Confidence
 /// medium - the unrolled depth and the recursion are literal; the virtual call's
 /// implicit `this` is dropped by Ghidra and restored as the child pointer.
-pub unsafe fn fn_806535e0(object: usize) -> usize {
+pub unsafe fn find_hit_ancestor_806535e0(object: usize) -> usize {
     let mut current = object;
     for _ in 0..5 {
         let child = ptr_at(current + 0x30);
@@ -99,7 +99,7 @@ pub unsafe fn fn_806535e0(object: usize) -> usize {
         }
         current = child;
     }
-    crate::platform::in_frame(crate::platform::rel(0x8065_35E0u32), || fn_806535e0(current))
+    crate::platform::in_frame(crate::platform::rel(0x8065_35E0u32), || find_hit_ancestor_806535e0(current))
 }
 
 /// Compares the `:`-suffixed tails of two object names.
@@ -126,7 +126,7 @@ pub unsafe fn fn_806535e0(object: usize) -> usize {
 /// # Confidence
 /// medium - the sequence is literal, but the export adds 1 to a possibly null
 /// result, so the callee's exact contract (`0x802E1AB4`) stays `// unknown:`.
-pub unsafe fn fn_806536c0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_suffix_806536c0(object: usize, name: usize) -> bool {
     let mut given = name;
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     if colon != 0 {
@@ -222,7 +222,7 @@ pub unsafe fn fn_806537b0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both resource strings, the two bindings and every call are explicit.
-pub unsafe fn fn_80652c70(actor: usize) {
+pub unsafe fn load_light_block_model_80652c70(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x420,

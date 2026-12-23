@@ -16,6 +16,7 @@ use crate::game::layouts::{DBg};
 ///
 /// # Original
 /// - Ghidra: `FUN_80751BD0` at `0x80751BD0` (116 bytes)
+/// - Symbol: `daWaterLift_c::executeState_Waki()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80751bd0_FUN_80751bd0.c`
 ///
@@ -53,6 +54,7 @@ pub unsafe fn execute_state_waki(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80751c90` at `0x8075_1C90` (120 bytes)
+/// - Symbol: `daWaterLift_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80751c90_FUN_80751c90.c`
 ///
@@ -96,6 +98,7 @@ pub unsafe fn execute_state_move_80751c90(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807518C0` at `0x807518C0` (156 bytes)
+/// - Symbol: `daWaterLift_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807518c0_FUN_807518c0.c`
 ///
@@ -178,8 +181,8 @@ pub unsafe fn fn_80751b20(actor: usize) -> u32 {
 /// destructor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80750a70`] and [`water_bubble_parent_release_object`].
-pub unsafe fn fn_80751f80(object: usize, free_count: i32) -> usize {
+/// high - byte-identical to [`destroy_warp_cannon_object_80750a70`] and [`water_bubble_parent_release_object`].
+pub unsafe fn destroy_water_lift_80751f80(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free_count > 0 {

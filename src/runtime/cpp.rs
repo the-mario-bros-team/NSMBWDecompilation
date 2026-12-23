@@ -395,7 +395,7 @@
 //! `0x80046070/80046410` are near-identical copies whose vtable types are not
 //! confirmed, so they stay unclassified until a lane reads their vtables.
 
-use crate::game::layouts::{ArrayCookie, Decimal, DestructorChain, EGGArcPlayer, EGGAudioFx, EGGAudioSystem, EGGEffectObject, EGGEffectCreator, EGGEffectManager, EGGEffectResource, EGGExEffect, EGGExEffectParam, EGGExEmitter, EGGExOneEmitter, EGGExParticle, EGGExParticleManager, EGGExpAudioMgr, EGGExpAudioMgrExpAudioMgrArg, EGGExpAudioMgrSdkFieldsS, EGGIAudioMgrArg, EGGMsgRes, EGGPostEffectMaskDOF, EGGPostEffectMaskDOFSdkFieldsS, EGGPostEffectSimple, EGGScreen, EGGScreenEffectBase, EGGSimpleAudioMgr, EGGSimpleAudioMgrSimpleAudioMgrArg, EGGStateGX, EGGTextureBuffer, ExceptionFragment, FILE, MemBlock, MemPool, MemSubBlock, MemoryManager, PartialArrayDestructor, ParticleHeapBlock, PrintFormat, Ptmf, TvModeSize, VaListS};
+use crate::game::layouts::{ArrayCookie, Decimal, DestructorChain, EGGArcPlayer, EGGAudioFx, EGGAudioSystem, EGGEffectCreator, EGGEffectManager, EGGEffectObject, EGGEffectResource, EGGExEffect, EGGExEffectParam, EGGExEmitter, EGGExOneEmitter, EGGExParticle, EGGExParticleManager, EGGExpAudioMgr, EGGExpAudioMgrExpAudioMgrArg, EGGExpAudioMgrSdkFieldsS, EGGIAudioMgrArg, EGGMsgRes, EGGPostEffectMaskDOF, EGGPostEffectMaskDOFSdkFieldsS, EGGPostEffectSimple, EGGScreen, EGGScreenEffectBase, EGGSimpleAudioMgr, EGGSimpleAudioMgrSimpleAudioMgrArg, EGGSoundHeapMgr, EGGStateGX, EGGTextureBuffer, ExceptionFragment, FILE, MemBlock, MemPool, MemSubBlock, MemoryManager, PartialArrayDestructor, ParticleHeapBlock, PrintFormat, Ptmf, SdkDaPlBase, TvModeSize, VaListS};
 use crate::platform;
 
 // ---------------------------------------------------------------------------
@@ -719,7 +719,7 @@ pub unsafe fn s_lib_calc_timer(counter: usize) -> u8 {
 /// high - the body is `lbz`, `neg`, `srwi 31`.
 pub unsafe fn da_pl_base_is_demo_mode(object: usize) -> u32 {
     // observed 0x8004DE30..0x8004DE3C: `lbz`; `neg`; logical shift right 31.
-    (0u32.wrapping_sub(platform::read_u8(object + 0x1460) as u32)) >> 31
+    (0u32.wrapping_sub(SdkDaPlBase::at(object).unk_1460() as u32)) >> 31
 }
 
 // ===========================================================================
@@ -1550,8 +1550,8 @@ pub unsafe fn block_link(pool: usize, block: usize) {
                 }
                 let link = MemBlock::at(inserted).unk_c() as usize;
                 let neighbour = MemBlock::at(inserted).unk_8() as usize;
-                platform::write_u32(link + 8, neighbour as u32);
-                platform::write_u32(neighbour + 12, link as u32);
+                MemBlock::at(link).set_unk_8(neighbour as u32);
+                MemBlock::at(neighbour).set_unk_c(link as u32);
                 inserted = previous;
             }
         }
@@ -1626,7 +1626,7 @@ pub unsafe fn free(pointer: usize) {
     // second header word selects "size is inline" (large block).
     let owner_word = platform::read_u32(pointer - 4);
     let size = if (owner_word & 1) == 0 {
-        platform::read_u32(owner_word as usize + 8)
+        MemPool::at(owner_word as usize).unk_8()
     } else {
         (platform::read_u32(pointer - 8) & 0xFFFF_FFF8).wrapping_sub(8)
     };
@@ -1644,17 +1644,17 @@ pub unsafe fn free(pointer: usize) {
     // observed 0x802DD8D8..0x802DD8F4: the arena is empty when its only free
     // block covers the whole region (total - 0x18 of overhead) and bit 1 of the
     // flags word is clear.
-    let arena_flags = platform::read_u32(arena + 0x10);
+    let arena_flags = MemPool::at(arena).unk_10();
     let empty = (arena_flags & 2) == 0
         && (arena_flags & 0xFFFF_FFF8)
-            == (platform::read_u32(arena + 0x0C) & 0xFFFF_FFF8).wrapping_sub(0x18);
+            == (MemPool::at(arena).unk_c() & 0xFFFF_FFF8).wrapping_sub(0x18);
     if !empty {
         return;
     }
 
     // observed 0x802DD8F8..0x802DD93C: unlink the arena from the global list
     // (single-element rings become null) and give it back to the system.
-    let mut next_arena = platform::read_u32(arena + 4) as usize;
+    let mut next_arena = MemPool::at(arena).unk_4() as usize;
     if next_arena == arena {
         next_arena = 0;
     }
@@ -1662,12 +1662,12 @@ pub unsafe fn free(pointer: usize) {
         platform::write_u32(POOL_DESCRIPTOR, next_arena as u32);
     }
     if next_arena != 0 {
-        let forward = platform::read_u32(arena);
+        let forward = MemPool::at(arena).unk_0();
         platform::write_u32(next_arena, forward);
-        platform::write_u32(forward as usize + 4, next_arena as u32);
+        MemPool::at(forward as usize).set_unk_4(next_arena as u32);
     }
-    platform::write_u32(arena + 4, 0);
-    platform::write_u32(arena, 0);
+    MemPool::at(arena).set_unk_4(0);
+    MemPool::at(arena).set_unk_0(0);
     platform::call1(0x802D_D3C4, arena as u32);
 }
 
@@ -2885,6 +2885,7 @@ pub unsafe fn egg_screen_convert_to_efb(
     param_4: *mut f32,
     param_5: *mut f32,
 ) {
+    let egg_screen = EGGScreen::at(param_3);
     let local_28 = param_1 as f32;
     let local_24 = param_2 as f32;
 
@@ -2899,9 +2900,9 @@ pub unsafe fn egg_screen_convert_to_efb(
     );
 
     let mut selector = 0u32;
-    if platform::read_u16(param_3 + 0x34) & 0x20 == 0 {
+    if egg_screen.unk_34() & 0x20 == 0 {
         selector = 2;
-        if platform::read_u16(param_3 + 0x34) & 8 == 0 {
+        if egg_screen.unk_34() & 8 == 0 {
             selector = platform::read_u32(SDA1_BASE - 0x4778);
         }
     }
@@ -4593,15 +4594,15 @@ pub unsafe fn deallocate_from_fixed_pools(pool: usize, pointer: usize, size: u32
     // `rlwnm r30,r0,0,0,30`, `mr r3,r30`, `bl 0x802dd47c` - (arena, node-8).
     platform::in_frame(0x802D_D47C, || block_link(page, node.wrapping_sub(8)));
 
-    let page_flags = platform::read_u32(page + 0x10);
+    let page_flags = MemPool::at(page).unk_10();
     let empty = (page_flags & 2) == 0
         && (page_flags & 0xFFFF_FFF8)
-            == (platform::read_u32(page + 0xC) & 0xFFFF_FFF8).wrapping_sub(0x18);
+            == (MemPool::at(page).unk_c() & 0xFFFF_FFF8).wrapping_sub(0x18);
     if !empty {
         return;
     }
 
-    let mut next_page = platform::read_u32(page + 4) as usize;
+    let mut next_page = MemPool::at(page).unk_4() as usize;
     if next_page == page {
         next_page = 0;
     }
@@ -4609,12 +4610,12 @@ pub unsafe fn deallocate_from_fixed_pools(pool: usize, pointer: usize, size: u32
         platform::write_u32(pool, next_page as u32);
     }
     if next_page != 0 {
-        let forward = platform::read_u32(page);
+        let forward = MemPool::at(page).unk_0();
         platform::write_u32(next_page, forward);
-        platform::write_u32(forward as usize + 4, next_page as u32);
+        MemPool::at(forward as usize).set_unk_4(next_page as u32);
     }
-    platform::write_u32(page + 4, 0);
-    platform::write_u32(page, 0);
+    MemPool::at(page).set_unk_4(0);
+    MemPool::at(page).set_unk_0(0);
     platform::in_frame(0x802D_D3C4, || sys_free(page));
 }
 
@@ -8051,16 +8052,16 @@ pub unsafe fn egg_ex_effect_param_set_register_color(
 
     let b0 = platform::read_u8(first);
     let b1 = platform::read_u8(first + 1);
-    platform::write_u8(base + 0x48, b0);
+    EGGExEffectParam::at(base).set_unk_48(b0);
     let b2 = platform::read_u8(first + 2);
-    platform::write_u8(base + 0x49, b1);
+    EGGExEffectParam::at(base).set_unk_49(b1);
     let c0 = platform::read_u8(second);
-    platform::write_u8(base + 0x4A, b2);
+    EGGExEffectParam::at(base).set_unk_4a(b2);
     let c1 = platform::read_u8(second + 1);
-    platform::write_u8(base + 0x4C, c0);
+    EGGExEffectParam::at(base).set_unk_4c(c0);
     let c2 = platform::read_u8(second + 2);
-    platform::write_u8(base + 0x4D, c1);
-    platform::write_u8(base + 0x4E, c2);
+    EGGExEffectParam::at(base).set_unk_4d(c1);
+    EGGExEffectParam::at(base).set_unk_4e(c2);
 }
 
 // ---------------------------------------------------------------------------
@@ -8453,6 +8454,7 @@ pub unsafe fn num2dec_internal(value: f64, out: usize) {
 /// `lha r31,2(r3)` / `mr r30,r4` prologue confirms that `f1` carries the value
 /// and `r3`/`r4` are the two records.
 pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
+    let decimal = Decimal::at(output);
     // observed 0x802DE380: `lha r31,2(r3)` reads the requested count before
     // the conversion (the records may alias).
     let mut exponent = Decimal::at(input).unk_2() as i16 as i32;
@@ -8460,7 +8462,7 @@ pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
     platform::in_frame(0x802D_E20C, || num2dec_internal(value, output));
 
     // observed 0x802DE394: `lbz r0,5(r30)`; `cmpwi r0,9`; `bgt` skips.
-    if platform::read_u8(output + 5) >= 10 {
+    if decimal.unk_5() >= 10 {
         return;
     }
 
@@ -8471,12 +8473,12 @@ pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
     if exponent <= 0 {
         return;
     }
-    let count = platform::read_u8(output + 4) as i32;
+    let count = decimal.unk_4() as i32;
     if exponent >= count {
         return;
     }
 
-    let digits = output + 5;
+    let digits = output + Decimal::OFFSET_UNK_5;
     let dropped = platform::read_u8(digits + exponent as usize);
     let mut round_up: i32;
     if dropped >= 6 {
@@ -8497,13 +8499,13 @@ pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
             cursor += 1;
         }
         if round_up < 0
-            && (platform::read_u8(output + 4 + exponent as usize) & 1) != 0
+            && (platform::read_u8(output + Decimal::OFFSET_UNK_4 + exponent as usize) & 1) != 0
         {
             round_up = 1;
         }
     }
 
-    platform::write_u8(output + 4, exponent as u8);
+    decimal.set_unk_4(exponent as u8);
 
     if round_up >= 0 {
         // observed 0x802DE444..0x802DE494: propagate the carry leftwards;
@@ -8519,8 +8521,8 @@ pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
             }
             if cursor == digits {
                 platform::write_u8(cursor, 1);
-                let bumped = platform::read_u16(output + 2).wrapping_add(1);
-                platform::write_u16(output + 2, bumped);
+                let bumped = decimal.unk_2().wrapping_add(1);
+                decimal.set_unk_2(bumped);
                 break;
             }
             platform::write_u8(cursor, 0);
@@ -8529,21 +8531,21 @@ pub unsafe fn num2dec(value: f64, input: usize, output: usize) {
 
     // observed 0x802DE4A0..0x802DE4B0: zero-fill the remaining digits and
     // grow the count one byte at a time.
-    let mut count = platform::read_u8(output + 4) as i32;
+    let mut count = decimal.unk_4() as i32;
     while count < exponent {
-        platform::write_u8(output + 5 + count as usize, 0);
+        platform::write_u8(output + Decimal::OFFSET_UNK_5 + count as usize, 0);
         count += 1;
-        platform::write_u8(output + 4, count as u8);
+        decimal.set_unk_4(count as u8);
     }
 
     // observed 0x802DE4C0..0x802DE4D4: exponent -= count - 1.
-    let count = platform::read_u8(output + 4) as i32;
-    let adjusted = platform::read_u16(output + 2) as i16 as i32 - (count - 1);
-    platform::write_u16(output + 2, adjusted as u16);
+    let count = decimal.unk_4() as i32;
+    let adjusted = decimal.unk_2() as i16 as i32 - (count - 1);
+    decimal.set_unk_2(adjusted as u16);
 
     // observed 0x802DE4DC..0x802DE4F8: digits are stored as 0..9 until here.
     for index in 0..count {
-        let offset = output + 5 + index as usize;
+        let offset = output + Decimal::OFFSET_UNK_5 + index as usize;
         let digit = platform::read_u8(offset);
         platform::write_u8(offset, digit.wrapping_add(b'0'));
     }
@@ -9455,64 +9457,66 @@ pub unsafe fn egg_ex_effect_get_ex_effect_param(object: usize) -> usize {
 /// high - every offset is explicit in the C and the raw prologue
 /// (`0x802DA704..0x802DA724`) confirms `r3 = dest`, `r4 = source`.
 pub unsafe fn egg_ex_effect_set_ex_effect_param(dest: usize, source: usize) {
+    let egg_ex_effect = EGGExEffect::at(dest);
+    let egg_ex_effect_view = EGGExEffect::at(source);
     // observed 0x802DA724..0x802DA730: the leading byte block.
-    platform::write_u8(dest + 0xF0, platform::read_u8(source + 0x50));
-    platform::write_u8(dest + 0xF2, platform::read_u8(source + 0x52));
-    platform::write_u8(dest + 0xF3, platform::read_u8(source + 0x53));
-    platform::write_u8(dest + 0xF4, platform::read_u8(source + 0x54));
-    platform::write_u8(dest + 0xF5, platform::read_u8(source + 0x55));
-    platform::write_u8(dest + 0xF6, platform::read_u8(source + 0x56));
-    platform::write_u8(dest + 0xF7, platform::read_u8(source + 0x57));
-    platform::write_u8(dest + 0xF1, platform::read_u8(source + 0x51));
+    egg_ex_effect.set_unk_f0(egg_ex_effect_view.unk_50());
+    egg_ex_effect.set_unk_f2(egg_ex_effect_view.unk_52());
+    egg_ex_effect.set_unk_f3(egg_ex_effect_view.unk_53());
+    egg_ex_effect.set_unk_f4(egg_ex_effect_view.unk_54());
+    egg_ex_effect.set_unk_f5(egg_ex_effect_view.unk_55());
+    egg_ex_effect.set_unk_f6(egg_ex_effect_view.unk_56());
+    egg_ex_effect.set_unk_f7(egg_ex_effect_view.unk_57());
+    egg_ex_effect.set_unk_f1(egg_ex_effect_view.unk_51());
 
     // observed 0x802DA734..0x802DA7B8: the word tail of the first block.
-    platform::write_u32(dest + 0xF8, platform::read_u32(source + 0x58));
-    platform::write_u32(dest + 0xFC, platform::read_u32(source + 0x5C));
-    platform::write_u32(dest + 0x100, platform::read_u32(source + 0x60));
-    platform::write_u32(dest + 0x104, platform::read_u32(source + 0x64));
-    platform::write_u32(dest + 0x108, platform::read_u32(source + 0x68));
-    platform::write_u32(dest + 0x10C, platform::read_u32(source + 0x6C));
-    platform::write_u32(dest + 0x110, platform::read_u32(source + 0x70));
-    platform::write_u32(dest + 0x114, platform::read_u32(source + 0x74));
-    platform::write_u32(dest + 0x118, platform::read_u32(source + 0x78));
-    platform::write_u32(dest + 0x11C, platform::read_u32(source + 0x7C));
-    platform::write_u32(dest + 0x120, platform::read_u32(source + 0x80));
-    platform::write_u32(dest + 0x124, platform::read_u32(source + 0x84));
-    platform::write_u32(dest + 0x128, platform::read_u32(source + 0x88));
-    platform::write_u32(dest + 0x12C, platform::read_u32(source + 0x8C));
-    platform::write_u32(dest + 0x130, platform::read_u32(source + 0x90));
-    platform::write_u32(dest + 0x134, platform::read_u32(source + 0x94));
+    egg_ex_effect.set_unk_f8(egg_ex_effect_view.unk_58());
+    egg_ex_effect.set_unk_fc(egg_ex_effect_view.unk_5c());
+    egg_ex_effect.set_unk_100(egg_ex_effect_view.unk_60());
+    egg_ex_effect.set_unk_104(egg_ex_effect_view.unk_64());
+    egg_ex_effect.set_unk_108(egg_ex_effect_view.unk_68());
+    egg_ex_effect.set_unk_10c(egg_ex_effect_view.unk_6c());
+    egg_ex_effect.set_unk_110(egg_ex_effect_view.unk_70());
+    egg_ex_effect.set_unk_114(egg_ex_effect_view.unk_74());
+    egg_ex_effect.set_unk_118(egg_ex_effect_view.unk_78());
+    egg_ex_effect.set_unk_11c(egg_ex_effect_view.unk_7c());
+    egg_ex_effect.set_unk_120(egg_ex_effect_view.unk_80());
+    egg_ex_effect.set_unk_124(egg_ex_effect_view.unk_84());
+    egg_ex_effect.set_unk_128(egg_ex_effect_view.unk_88());
+    egg_ex_effect.set_unk_12c(egg_ex_effect_view.unk_8c());
+    egg_ex_effect.set_unk_130(egg_ex_effect_view.unk_90());
+    egg_ex_effect.set_unk_134(egg_ex_effect_view.unk_94());
 
     // observed 0x802DA7BC..0x802DA8F0: the second block, with mixed widths.
-    platform::write_u32(dest + 0xA4, platform::read_u32(source + 0x04));
-    platform::write_u32(dest + 0xA8, platform::read_u32(source + 0x08));
-    platform::write_u16(dest + 0xAC, platform::read_u16(source + 0x0C));
-    platform::write_u32(dest + 0xB0, platform::read_u32(source + 0x10));
-    platform::write_u16(dest + 0xB4, platform::read_u16(source + 0x14));
-    platform::write_u16(dest + 0xB6, platform::read_u16(source + 0x16));
-    platform::write_u8(dest + 0xB8, platform::read_u8(source + 0x18));
-    platform::write_u32(dest + 0xBC, platform::read_u32(source + 0x1C));
-    platform::write_u32(dest + 0xC0, platform::read_u32(source + 0x20));
-    platform::write_u32(dest + 0xC4, platform::read_u32(source + 0x24));
-    platform::write_u32(dest + 0xC8, platform::read_u32(source + 0x28));
-    platform::write_u32(dest + 0xCC, platform::read_u32(source + 0x2C));
-    platform::write_u32(dest + 0xD0, platform::read_u32(source + 0x30));
-    platform::write_u32(dest + 0xD4, platform::read_u32(source + 0x34));
-    platform::write_u32(dest + 0xD8, platform::read_u32(source + 0x38));
-    platform::write_u32(dest + 0xDC, platform::read_u32(source + 0x3C));
-    platform::write_u32(dest + 0xE0, platform::read_u32(source + 0x40));
-    platform::write_u8(dest + 0xE4, platform::read_u8(source + 0x44));
-    platform::write_u8(dest + 0xE5, platform::read_u8(source + 0x45));
-    platform::write_u8(dest + 0xE6, platform::read_u8(source + 0x46));
-    platform::write_u8(dest + 0xE7, platform::read_u8(source + 0x47));
-    platform::write_u8(dest + 0xE8, platform::read_u8(source + 0x48));
-    platform::write_u8(dest + 0xE9, platform::read_u8(source + 0x49));
-    platform::write_u8(dest + 0xEA, platform::read_u8(source + 0x4A));
-    platform::write_u8(dest + 0xEB, platform::read_u8(source + 0x4B));
-    platform::write_u8(dest + 0xEC, platform::read_u8(source + 0x4C));
-    platform::write_u8(dest + 0xED, platform::read_u8(source + 0x4D));
-    platform::write_u8(dest + 0xEE, platform::read_u8(source + 0x4E));
-    platform::write_u8(dest + 0xEF, platform::read_u8(source + 0x4F));
+    egg_ex_effect.set_unk_a4(egg_ex_effect_view.unk_4());
+    egg_ex_effect.set_unk_a8(egg_ex_effect_view.unk_8());
+    egg_ex_effect.set_unk_ac(egg_ex_effect_view.unk_c());
+    egg_ex_effect.set_unk_b0(egg_ex_effect_view.unk_10());
+    egg_ex_effect.set_unk_b4(egg_ex_effect_view.unk_14());
+    egg_ex_effect.set_unk_b6(egg_ex_effect_view.unk_16());
+    egg_ex_effect.set_unk_b8(egg_ex_effect_view.unk_18());
+    egg_ex_effect.set_unk_bc(egg_ex_effect_view.unk_1c());
+    egg_ex_effect.set_unk_c0(egg_ex_effect_view.unk_20());
+    egg_ex_effect.set_unk_c4(egg_ex_effect_view.unk_24());
+    egg_ex_effect.set_unk_c8(egg_ex_effect_view.unk_28());
+    egg_ex_effect.set_unk_cc(egg_ex_effect_view.unk_2c());
+    egg_ex_effect.set_unk_d0(egg_ex_effect_view.unk_30());
+    egg_ex_effect.set_unk_d4(egg_ex_effect_view.unk_34());
+    egg_ex_effect.set_unk_d8(egg_ex_effect_view.unk_38());
+    egg_ex_effect.set_unk_dc(egg_ex_effect_view.unk_3c());
+    egg_ex_effect.set_unk_e0(egg_ex_effect_view.unk_40());
+    egg_ex_effect.set_unk_e4(egg_ex_effect_view.unk_44());
+    egg_ex_effect.set_unk_e5(egg_ex_effect_view.unk_45());
+    egg_ex_effect.set_unk_e6(egg_ex_effect_view.unk_46());
+    egg_ex_effect.set_unk_e7(egg_ex_effect_view.unk_47());
+    egg_ex_effect.set_unk_e8(egg_ex_effect_view.unk_48());
+    egg_ex_effect.set_unk_e9(egg_ex_effect_view.unk_49());
+    egg_ex_effect.set_unk_ea(egg_ex_effect_view.unk_4a());
+    egg_ex_effect.set_unk_eb(egg_ex_effect_view.unk_4b());
+    egg_ex_effect.set_unk_ec(egg_ex_effect_view.unk_4c());
+    egg_ex_effect.set_unk_ed(egg_ex_effect_view.unk_4d());
+    egg_ex_effect.set_unk_ee(egg_ex_effect_view.unk_4e());
+    egg_ex_effect.set_unk_ef(egg_ex_effect_view.unk_4f());
 }
 
 // ---------------------------------------------------------------------------
@@ -9890,7 +9894,7 @@ const AX_GATE_ARG: usize = 0x8042_9BA0;
 /// `+0x0C` roles are inferred from the indirect-call shape.
 pub unsafe fn egg_sound_heap_mgr_create_sound_heap(output: usize, provider: usize, arg: u32) {
     // observed: `*(output + 0x20) == 0` guards both the lookup and the store.
-    if platform::read_u32(output + 0x20) != 0 {
+    if EGGSoundHeapMgr::at(output).unk_20() != 0 {
         return;
     }
     // observed: vtable = *(provider + 0x10); call vtable[0x0C](provider, arg).
@@ -10168,13 +10172,14 @@ pub unsafe fn egg_simple_audio_mgr_destruct(object: usize, delete_flag: i32) -> 
 /// medium - branch structure and the `0x4000` defaults are literal; the
 /// stack copy contents are unknown to the export.
 pub unsafe fn egg_simple_audio_mgr_initialize(output: usize, desc: usize) {
+    let egg_simple_audio_mgr = EGGSimpleAudioMgr::at(output);
     platform::call1(0x8019_F1F0, 0);
     platform::call0(0x801A_0050);
     if platform::read_u32(desc + 0x1C) != 0 && platform::read_u32(desc) != 0 {
         let mut scratch = crate::platform::GuestLocal::new( [0u8; 44]);
         let scratch_addr = scratch.as_mut_ptr() as usize;
         platform::call3(0x802B_8A70, scratch_addr as u32, platform::read_u32(desc), 0x20);
-        platform::in_frame(0x802D_6110, || egg_sound_heap_mgr_create_sound_heap(output + 8, scratch_addr, platform::read_u32(desc + 0x1C)));
+        platform::in_frame(0x802D_6110, || egg_sound_heap_mgr_create_sound_heap(output + EGGSimpleAudioMgr::OFFSET_UNK_8, scratch_addr, platform::read_u32(desc + 0x1C)));
         platform::call2(0x802B_8AD0, scratch_addr as u32, 0xFFFF_FFFF);
     }
     if platform::read_u32(desc + 0x10) == 0 && platform::read_u32(desc + 0x14) == 0 {
@@ -10198,9 +10203,9 @@ pub unsafe fn egg_simple_audio_mgr_initialize(output: usize, desc: usize) {
         let _ = &mut rect;
         platform::call3(0x8027_B360, rect_addr as u32, handle, size);
     }
-    platform::call2(0x802D_3920, (output + 0xF8) as u32, platform::read_u32(desc + 0x18));
-    platform::write_u8(output + 0xFE, platform::read_u8(desc + 0x20));
-    platform::write_u8(output + 4, 1);
+    platform::call2(0x802D_3920, (output + EGGSimpleAudioMgr::OFFSET_UNK_F8) as u32, platform::read_u32(desc + 0x18));
+    egg_simple_audio_mgr.set_unk_fe(platform::read_u8(desc + 0x20));
+    egg_simple_audio_mgr.set_unk_4(1);
 }
 
 // ---------------------------------------------------------------------------
@@ -12231,7 +12236,7 @@ pub unsafe fn egg_screen_construct_0e50(this: usize, source: usize) -> usize {
         platform::write_u32(this + offset, low);
         offset += 8;
     }
-    egg_screen_set_parent(this, platform::read_i32(source + 0x3C));
+    egg_screen_set_parent(this, platform::read_i32(source + EGGScreen::OFFSET_UNK_3C));
     this
 }
 
@@ -12436,10 +12441,10 @@ pub unsafe fn egg_screen_get_data_efb(this: usize) -> usize {
 pub unsafe fn egg_screen_is_change_efb(this: usize) -> u32 {
     let mut node = this;
     while node != 0 {
-        if platform::read_u16(node + 0x34) & 1 != 0 {
+        if EGGScreen::at(node).unk_34() & 1 != 0 {
             return 1;
         }
-        node = platform::read_u32(node + 0x3C) as usize;
+        node = EGGScreen::at(node).unk_3c() as usize;
     }
     0
 }
@@ -12582,30 +12587,30 @@ pub unsafe fn egg_texture_buffer_alloc(this: usize, size: u32) {
         if origin == 0 {
             return;
         }
-        if platform::read_u32(origin + 0x30) == 0 && wanted <= platform::read_u32(origin + 0x2C) {
+        if EGGTextureBuffer::at(origin).unk_30() == 0 && wanted <= EGGTextureBuffer::at(origin).unk_2c() {
             break;
         }
-        origin = platform::read_u32(origin + 0x34) as usize;
+        origin = EGGTextureBuffer::at(origin).unk_34() as usize;
     }
     egg_texture_buffer.set_unk_30(1);
     egg_texture_buffer.set_unk_2c(wanted);
     // observed: the block base is read *before* the call and reused for the
     // remainder block, so it is cached here too.
-    let base = platform::read_u32(origin + 0x10);
+    let base = EGGTextureBuffer::at(origin).unk_10();
     platform::call2(0x802C_0B40, this as u32, base);
     egg_texture_buffer.set_unk_34(origin as u32);
-    let previous = platform::read_u32(origin + 0x38);
+    let previous = EGGTextureBuffer::at(origin).unk_38();
     egg_texture_buffer.set_unk_38(previous);
     if previous == 0 {
         platform::write_u32(BLOCK_FREE_HEAD, this as u32);
     } else {
         EGGTextureBuffer::at(previous as usize).set_unk_34(this as u32);
     }
-    let rest = platform::read_u32(origin + 0x2C).wrapping_sub(wanted);
-    platform::write_u32(origin + 0x2C, rest);
+    let rest = EGGTextureBuffer::at(origin).unk_2c().wrapping_sub(wanted);
+    EGGTextureBuffer::at(origin).set_unk_2c(rest);
     if rest == 0 {
         // observed: the whole block was consumed -- retire it.
-        let next = platform::read_u32(origin + 0x34);
+        let next = EGGTextureBuffer::at(origin).unk_34();
         if next != 0 {
             EGGTextureBuffer::at(next as usize).set_unk_38(this as u32);
         }
@@ -12614,14 +12619,14 @@ pub unsafe fn egg_texture_buffer_alloc(this: usize, size: u32) {
         if retired != 0 {
             EGGTextureBuffer::at(retired as usize).set_unk_34(origin as u32);
         }
-        platform::write_u32(origin + 0x38, retired);
-        platform::write_u32(origin + 0x34, 0);
+        EGGTextureBuffer::at(origin).set_unk_38(retired);
+        EGGTextureBuffer::at(origin).set_unk_34(0);
         platform::write_u32(BLOCK_RETIRED_HEAD, origin as u32);
         return;
     }
     // observed: shrink the origin block and make `this` the owner of the tail.
     platform::call2(0x802C_0B40, origin as u32, base.wrapping_add(wanted));
-    platform::write_u32(origin + 0x38, this as u32);
+    EGGTextureBuffer::at(origin).set_unk_38(this as u32);
 }
 
 // ---------------------------------------------------------------------------
@@ -14393,9 +14398,10 @@ unsafe fn build_effect_slot(
     configure: usize,
     size_query: usize,
 ) -> u32 {
+    let egg_audio_fx = EGGAudioFx::at(this);
     platform::in_frame(0x802D_4DA0, || egg_audio_fx_destroy(this, 0));
 
-    let count = platform::read_u32(this + 0xC);
+    let count = egg_audio_fx.unk_c();
     if count == 0 {
         return 0;
     }
@@ -14430,14 +14436,14 @@ unsafe fn build_effect_slot(
     if buffer == 0 {
         let vtable = platform::read_u32(engine) as usize;
         platform::call2(platform::read_u32(vtable + 8) as usize, engine as u32, 1);
-        platform::call1(0x802B_9280, platform::read_u32(this));
-        platform::write_u32(this, 0);
-        platform::write_u32(this + 4, 0);
+        platform::call1(0x802B_9280, egg_audio_fx.unk_0());
+        egg_audio_fx.set_unk_0(0);
+        egg_audio_fx.set_unk_4(0);
         return 0;
     }
 
-    platform::write_u32(this + 4, node as u32);
-    platform::write_u32(this, node as u32);
+    egg_audio_fx.set_unk_4(node as u32);
+    egg_audio_fx.set_unk_0(node as u32);
     platform::write_u32(node, engine as u32);
     // inferred: `+8` holds the mode and `+0xC` the count the node was built for.
     platform::write_u32(node + 8, mode);
@@ -14466,7 +14472,7 @@ unsafe fn build_effect_slot(
     let vtable = platform::read_u32(engine) as usize;
     platform::call3(platform::read_u32(vtable + 0x1C) as usize, engine as u32, buffer, size);
     let system = call0_word(0x8026_0860);
-    platform::call3(0x8026_12F0, system, platform::read_u32(this + 8), engine as u32)
+    platform::call3(0x8026_12F0, system, egg_audio_fx.unk_8(), engine as u32)
 }
 
 // ---------------------------------------------------------------------------
@@ -14855,7 +14861,7 @@ pub unsafe fn egg_screen_initialize(primary: usize, secondary: usize, record: us
 
     let target = if record == 0 { DRAW_RECORD } else { record };
     platform::write_u32(LAYOUT_ROOT, target as u32);
-    platform::write_u32(target + 0x3C, 0);
+    EGGScreen::at(target).set_unk_3c(0);
     platform::call1(0x802D_1AA0, index as u32);
 }
 
@@ -15394,7 +15400,7 @@ pub unsafe fn egg_ex_one_emitter_create(this: usize, scaled: u32) -> u32 {
     let state = if child == 0 {
         0
     } else {
-        platform::read_u32(child + 0x0C)
+        EGGEffectObject::at(child).unk_c()
     };
     u32::from(state == 1 || state == 2)
 }
@@ -15895,7 +15901,7 @@ pub unsafe fn egg_screen_calc_matrix_for_draw_quad(f0: f32, f1: f32, f2: f32, f3
         target,
     );
     platform::write_f32(target + 0x0C, f0);
-    let second = if platform::read_u32(parent + 4) == 0 {
+    let second = if EGGScreen::at(parent).unk_4() == 0 {
         f1 - f3
     } else {
         f1
@@ -16317,13 +16323,14 @@ pub unsafe fn egg_effect_manager_calc_group(
     arg6: usize,
     arg7: usize,
 ) {
+    let egg_effect_manager = EGGEffectManager::at(row);
     // observed: r3 still holds `row` at the 0x80286630 call.
     let context = platform::call1(0x8028_6630, row as u32);
     let submit = crate::platform::guest_fn!(0x8028_6CA0usize, fn(f32, f32, u32, usize, usize));
     submit(f0, f1, context, arg4, arg5);
 
-    let array = platform::read_u32(row + 0x2C) as usize;
-    let count = platform::read_u32(row);
+    let array = egg_effect_manager.unk_2c() as usize;
+    let count = egg_effect_manager.unk_0();
     let mut index = 0u32;
     while index < count {
         let entry = platform::read_u32(array + (index as usize) * 4) as usize;
@@ -16766,7 +16773,8 @@ pub unsafe fn egg_state_efb_shift_work_space_viewport_gx() -> usize {
 /// `0x802D79D8..0x802D7A20`, and the descriptor tables were read out of
 /// `.rodata`.
 pub unsafe fn egg_msg_res_get_msg_entry(container: usize, key: u32, mask: u32) -> usize {
-    let section = platform::read_u32(container + 0x10) as usize;
+    let egg_msg_res = EGGMsgRes::at(container);
+    let section = egg_msg_res.unk_10() as usize;
     let tag = platform::read_u8(section + 0xB) as usize;
     let shift = 32 - platform::read_u32(SECTION_FIELD_TABLE + tag * 4);
     let high_mask = platform::read_u32(SECTION_MASK_TABLE + tag * 8);
@@ -16781,7 +16789,7 @@ pub unsafe fn egg_msg_res_get_msg_entry(container: usize, key: u32, mask: u32) -
         // that exactly, where a `u32` shift would wrap the count to zero.
         let field = ((identifier & high_mask) as u64 >> shift) as u32;
         if field == key && (identifier & low_mask) == mask {
-            let entries = platform::read_u32(container + 4) as usize;
+            let entries = egg_msg_res.unk_4() as usize;
             let stride = platform::read_u16(entries + 10) as usize;
             return entries + (index as usize) * stride + 0x10;
         }
@@ -17125,25 +17133,25 @@ pub unsafe fn egg_state_efb_pop_work_buffer(inactive: u32, token: u32) {
         let base = record.as_mut_ptr() as usize;
         platform::in_frame(0x802D_0E50, || egg_screen_construct_0e50(base, root));
 
-        let inherited_mode = platform::read_u32(base + 4);
-        let mut flags = platform::read_u16(base + 0x34) | 0x40;
-        platform::write_u16(base + 0x34, flags);
+        let inherited_mode = EGGScreen::at(base).unk_4();
+        let mut flags = EGGScreen::at(base).unk_34() | 0x40;
+        EGGScreen::at(base).set_unk_34(flags);
         if inherited_mode != 1 {
             flags |= 1;
-            platform::write_u16(base + 0x34, flags);
-            platform::write_u32(base + 4, 1);
+            EGGScreen::at(base).set_unk_34(flags);
+            EGGScreen::at(base).set_unk_4(1);
         }
 
         let floor = platform::read_f32(SDA2_EDGE_MIN);
         let fill = platform::read_f32(SDA2_PANEL_FILL);
-        platform::write_u32(base, 0);
-        platform::write_f32(base + 0x18, floor);
-        platform::write_f32(base + 0x1C, fill);
-        platform::write_f32(base + 0x20, floor);
-        platform::write_f32(base + 0x24, floor);
-        platform::write_f32(base + 0x28, fill);
-        platform::write_f32(base + 0x2C, fill);
-        platform::write_f32(base + 0x30, fill);
+        EGGScreen::at(base).set_unk_0(0);
+        EGGScreen::at(base).set_unk_18(floor);
+        EGGScreen::at(base).set_unk_1c(fill);
+        EGGScreen::at(base).set_unk_20(floor);
+        EGGScreen::at(base).set_unk_24(floor);
+        EGGScreen::at(base).set_unk_28(fill);
+        EGGScreen::at(base).set_unk_2c(fill);
+        EGGScreen::at(base).set_unk_30(fill);
 
         platform::in_frame(0x802D_0F40, || egg_screen_set_projection_gx(base));
 
@@ -17169,8 +17177,8 @@ pub unsafe fn egg_state_efb_pop_work_buffer(inactive: u32, token: u32) {
         let scratch_ptr = scratch.as_mut_ptr() as usize;
         let to_scratch = crate::platform::guest_fn!(0x801C_0C60usize, fn(f32, f32, f32, usize));
         to_scratch(
-            platform::read_f32(root + 8),
-            platform::read_f32(root + 0xC),
+            EGGScreen::at(root).unk_8(),
+            EGGScreen::at(root).unk_c(),
             // `lfs f3,-0x3AC8(r2)` at 0x802D2490.
             fill,
             scratch_ptr,
@@ -17446,9 +17454,9 @@ pub unsafe fn ptmf_scall(this: usize, pmf: Descriptor) -> u32 {
 pub unsafe fn fn_802dcbfc_target(this: usize, pmf: Descriptor) -> (usize, usize) {
     // observed: the descriptor is read before `r3` is adjusted.
     let pmf = pmf.address();
-    let this_delta = platform::read_u32(pmf) as usize;
-    let vtable_index = platform::read_i32(pmf + 4);
-    let mut target = platform::read_u32(pmf + 8);
+    let this_delta = Ptmf::at(pmf).unk_0() as usize;
+    let vtable_index = platform::read_i32(pmf + Ptmf::OFFSET_UNK_4);
+    let mut target = Ptmf::at(pmf).unk_8();
     // The original is a 32-bit `add r3,r3,r12`: a negative `this` adjustment
     // (0xFFFFFFxx) must wrap, not widen into a 64-bit host address.
     let adjusted = (this as u32).wrapping_add(this_delta as u32) as usize;
@@ -17658,8 +17666,8 @@ pub unsafe fn double2hex_802dff64(buf: usize, spec: usize, value: f64) -> usize 
     let record_ptr = record.as_mut_ptr() as usize;
     platform::in_frame(0x802D_E370, || num2dec(value, format.as_mut_ptr() as usize, record_ptr));
 
-    let sign = platform::read_u8(record_ptr) as i8;
-    let kind = platform::read_u8(record_ptr + 5);
+    let sign = Decimal::at(record_ptr).unk_0() as i8;
+    let kind = Decimal::at(record_ptr).unk_5();
 
     if kind == b'I' || kind == b'N' {
         // observed: `lbz r0,5(r30)` / `cmpwi r0,0x41` picks the uppercase text,
@@ -17686,8 +17694,8 @@ pub unsafe fn double2hex_802dff64(buf: usize, spec: usize, value: f64) -> usize 
     if kind == b'0' {
         // observed: `sth r0,0x3a(r1)` clears the record's exponent field for a
         // zero value before the digit path runs.
-        platform::write_u8(record_ptr + 2, 0);
-        platform::write_u8(record_ptr + 3, 0);
+        platform::write_u8(record_ptr + Decimal::OFFSET_UNK_2, 0);
+        Decimal::at(record_ptr).set_unk_3(0);
     }
 
     // observed: the 16-byte integer-format record assembled at `r1+0x28` and
@@ -19087,14 +19095,15 @@ pub unsafe fn rest_gpr_27(frame: usize) -> [u32; 5] {
 ///
 /// # Confidence
 /// high - both immediates, the three loads and the three stores are literal.
-pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
+pub unsafe fn set_effect_param_vector_68_802dc310(object: usize, source: usize, mode: u32) {
+    let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0008_0000, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);
-    platform::write_f32(object + 0x68, x);
-    platform::write_f32(object + 0x6C, y);
-    platform::write_f32(object + 0x70, z);
+    egg_ex_effect_param.set_unk_68(x);
+    egg_ex_effect_param.set_unk_6c(y);
+    egg_ex_effect_param.set_unk_70(z);
 }
 
 /// Stores the three `f32` values at `source` into the record's `+0x74` vector
@@ -19111,7 +19120,7 @@ pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
 /// - Table: reached as slot 26 of `0x803507B8` through that thunk
 ///   (`0x80350828`, also `0x80308AF0`, `0x80310F48`, `0x80329868`,
 ///   `0x8032990C`, `0x803299C8`, `0x80329A90`).
-/// - Observed: identical to [`fn_802dc310`] with `lis r4,0x10`
+/// - Observed: identical to [`set_effect_param_vector_68_802dc310`] with `lis r4,0x10`
 ///   (`mask = 0x00100000`) and the stores at `0x74`/`0x78`/`0x7C`.
 ///
 /// # Arguments
@@ -19130,16 +19139,17 @@ pub unsafe fn fn_802dc310(object: usize, source: usize, mode: u32) {
 /// writable.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_802dc310`], only the mask and the offsets
+/// high - identical shape to [`set_effect_param_vector_68_802dc310`], only the mask and the offsets
 /// differ.
-pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
+pub unsafe fn set_effect_param_vector_74_802dc380(object: usize, source: usize, mode: u32) {
+    let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x0010_0000, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);
-    platform::write_f32(object + 0x74, x);
-    platform::write_f32(object + 0x78, y);
-    platform::write_f32(object + 0x7C, z);
+    egg_ex_effect_param.set_unk_74(x);
+    egg_ex_effect_param.set_unk_78(y);
+    egg_ex_effect_param.set_unk_7c(z);
 }
 
 /// Stores the three `f32` values at `source` into the record's `+0x8C` block
@@ -19156,7 +19166,7 @@ pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
 /// - Table: reached as slot 28 of `0x803507B8` through that thunk
 ///   (`0x80350830`, also `0x80308AF8`, `0x80310F50`, `0x80329870`,
 ///   `0x80329914`, `0x803299D0`, `0x80329A98`).
-/// - Observed: identical to [`fn_802dc310`] with `lis r4,0x4000`
+/// - Observed: identical to [`set_effect_param_vector_68_802dc310`] with `lis r4,0x4000`
 ///   (`mask = 0x40000000`) and the stores at `0x8C`/`0x90`/`0x94` (the block
 ///   exposed by [`egg_ex_effect_param_get_local_scale`]).
 ///
@@ -19176,14 +19186,15 @@ pub unsafe fn fn_802dc380(object: usize, source: usize, mode: u32) {
 /// writable.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_802dc310`], only the mask and the offsets
+/// high - identical shape to [`set_effect_param_vector_68_802dc310`], only the mask and the offsets
 /// differ.
-pub unsafe fn fn_802dc490(object: usize, source: usize, mode: u32) {
+pub unsafe fn set_effect_param_vector_8c_802dc490(object: usize, source: usize, mode: u32) {
+    let egg_ex_effect_param = EGGExEffectParam::at(object);
     crate::runtime::cpp::egg_ex_effect_param_set_flag(object, 0x4000_0000, mode);
     let x = platform::read_f32(source);
     let y = platform::read_f32(source + 4);
     let z = platform::read_f32(source + 8);
-    platform::write_f32(object + 0x8C, x);
-    platform::write_f32(object + 0x90, y);
-    platform::write_f32(object + 0x94, z);
+    egg_ex_effect_param.set_unk_8c(x);
+    egg_ex_effect_param.set_unk_90(y);
+    egg_ex_effect_param.set_unk_94(z);
 }

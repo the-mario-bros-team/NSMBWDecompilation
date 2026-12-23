@@ -19,6 +19,10 @@ use crate::game::stage::{
     W88_SLOT_SET as SET_STOCK_ITEM, WORLD_MAP_OWNER as GET_SAVE_GAME,
 };
 use crate::platform::{self, read_u32, read_u8, write_u32, write_u8};
+use crate::game::layouts::{CourseTileRecord};
+use crate::game::layouts::{UirInfoOrderA};
+use crate::game::layouts::{UirInfoOrderB};
+use crate::game::layouts::{UirInfoSlot};
 
 /// The word value `-1`.
 const NONE: u32 = 0xFFFF_FFFF;
@@ -306,9 +310,10 @@ pub unsafe fn course_manager_clear_tile_lists(this: usize) {
     for i in 0..10usize {
         for table in [first, second] {
             let record = table + 0x31C + i * 8;
-            write_u8(record, 10);
-            write_u8(record + 1, 0x2A);
-            write_u32(record + 4, 0);
+            let record_view = CourseTileRecord::at(record);
+            record_view.set_unk_0(10);
+            record_view.set_unk_1(0x2A);
+            record_view.set_unk_4(0);
         }
     }
 }
@@ -401,6 +406,7 @@ pub unsafe fn course_manager_set_course(this: usize, record: usize) {
 pub unsafe fn course_manager_load_course(this: usize) {
     let info = DInfo::at(this);
     let slot = info.slot_addr() as usize;
+    let slot_fields = UirInfoSlot::at(slot);
     // Copy the slot's fields (slot + 4 .. slot + 0x34) into the course state.
     for i in 0..5usize {
         write_u32(COURSE_STATE + i * 4, read_u32(slot + 4 + i * 4));
@@ -420,10 +426,10 @@ pub unsafe fn course_manager_load_course(this: usize) {
     let mut order_a = COURSE_ORDER_A;
     let mut rank = 0u32;
     for _ in 0..2 {
-        let id_a = read_u32(order_b);
-        let first = read_u32(order_a);
+        let id_a = UirInfoOrderB::at(order_b).unk_0();
+        let first = UirInfoOrderA::at(order_a).unk_0();
         write_u32(by_id(COURSE_STATE + STATE_ORDER_RANK, id_a), rank);
-        let second = read_u32(order_a + 4);
+        let second = UirInfoOrderA::at(order_a).unk_4();
         write_u8(
             COURSE_STATE + STATE_ORDER_A_SET + id_a as usize,
             if first != 0 { 1 } else { 0 },
@@ -433,7 +439,7 @@ pub unsafe fn course_manager_load_course(this: usize) {
         let word_90 = read_u32(by_id(COURSE_ID_90, id_a));
         write_u32(by_id(COURSE_STATE + STATE_ID_90, id_a), word_90);
         order_a += 8;
-        let id_b = read_u32(order_b + 4);
+        let id_b = UirInfoOrderB::at(order_b).unk_4();
         order_b += 8;
         let word_a0 = read_u32(by_id(COURSE_ID_A0, id_a));
         let word_80 = read_u32(by_id(COURSE_ID_80, id_a));
@@ -467,7 +473,7 @@ pub unsafe fn course_manager_load_course(this: usize) {
     stage_slot_refresh(slot);
     let course_no = current.course_no();
     if !COURSE_NO_SPECIAL.contains(&course_no) && course_no != COURSE_NO_0X28 {
-        info.set_unk_af4(read_u32(slot + 4));
+        info.set_unk_af4(slot_fields.unk_4());
     } else {
         info.set_unk_af4(NONE);
     }

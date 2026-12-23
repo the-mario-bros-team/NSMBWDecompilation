@@ -8,10 +8,15 @@
 use crate::game::bases::*;
 
 
+use crate::game::layouts::{DBase, DaWakiKoopaFire};
+
+/// Class vtable installed at +0x60 by da_waki_koopa_fire_c_class_init.
+const CLASS_VT: usize = 0x8081_14C8;
+
 /// Returns the constant pointer `0x80377A04`.
 ///
 /// `// unknown:` the record at `0x80377A04` is a `main.dol` data address; the
-/// same constant is returned by [`fn_8074a390`], so it is probably a shared
+/// same constant is returned by [`return_data_80377a04_8074a390`], so it is probably a shared
 /// name/vtable record for two registrations, but nothing in this export names
 /// it.
 ///
@@ -34,11 +39,11 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the `lis`/`ori` pair returns one literal word.
-pub unsafe fn fn_8074a380() -> usize {
+pub unsafe fn return_data_80377a04_8074a380() -> usize {
     0x8037_7A04
 }
 
-/// Returns the constant pointer `0x80377A04` (twin of [`fn_8074a380`]).
+/// Returns the constant pointer `0x80377A04` (twin of [`return_data_80377a04_8074a380`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8074a390` at `0x8074A390` (12 bytes)
@@ -58,8 +63,8 @@ pub unsafe fn fn_8074a380() -> usize {
 /// None; the address is a constant.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_8074a380`].
-pub unsafe fn fn_8074a390() -> usize {
+/// high - byte-identical to [`return_data_80377a04_8074a380`].
+pub unsafe fn return_data_80377a04_8074a390() -> usize {
     0x8037_7A04
 }
 
@@ -128,7 +133,7 @@ pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct(state: usize, fre
 /// with no arguments in the export, so `this = child` is reconstructed from the
 /// vtable it is read from, and the slot's meaning (a "has ended"/"is empty"
 /// predicate) is inferred from its use as a stop test.
-pub unsafe fn fn_8074b390(object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_super_id(object: usize) -> usize {
     let mut node = object;
     for _ in 0..5 {
         let child = ptr_at(node + 0x30);
@@ -138,7 +143,7 @@ pub unsafe fn fn_8074b390(object: usize) -> usize {
         node = child;
     }
 
-    platform::in_frame(crate::platform::rel(0x8074_B390u32), || fn_8074b390(ptr_at(node + 0x30)))
+    platform::in_frame(crate::platform::rel(0x8074_B390u32), || s_f_state_virtual_id_da_waki_koopa_fire_super_id(ptr_at(node + 0x30)))
 }
 
 /// Compares a class name after the last colon of both strings.
@@ -210,9 +215,10 @@ pub unsafe fn s_f_state_id_da_waki_koopa_fire_is_same_name(object: usize, name: 
 /// are `// inferred:` from their exports.
 pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x4A8u32) as usize;
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         abi_call1!(0x8006_6FC0, object);
-        platform::write_u32(object + 0x60, crate::platform::rel(0x8081_14C8));
+        object_fbase.set_unk_60(crate::platform::rel(CLASS_VT as u32));
     }
     object
 }
@@ -239,7 +245,7 @@ pub unsafe fn da_waki_koopa_fire_c_class_init() -> usize {
 /// # Confidence
 /// high - identical to [`s_f_state_virtual_id_da_waki_parabom_destruct`] plus a second `beq` on the same `cr0`
 /// at `0x8074B274`, which can never be taken.
-pub unsafe fn fn_8074b250(state: usize, free: i32) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_waki_koopa_fire_destruct_8074b250(state: usize, free: i32) -> usize {
     if state != 0 {
         // observed: the duplicate `beq` at `0x8074B274` tests `cr0` again.
         if state != 0 {
@@ -283,9 +289,10 @@ pub unsafe fn fn_8074b250(state: usize, free: i32) -> usize {
 /// rectangle shape. The dead `lfs`/`stfs` spill block at `0x8074A524..0x8074A55C`
 /// (globals `0x80429E00+0x38..0x44`) is compiler residue and is omitted.
 pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
+    let kfire = DaWakiKoopaFire::at(this);
     // observed: the query is issued before the guard, with `r3 = this`.
     let players = call0_ret(0x8005_FEF0);
-    if (platform::read_u32(this + 4) & 0xF) != 1 {
+    if (kfire.unk_4() & 0xF) != 1 {
         return 0;
     }
 
@@ -294,10 +301,10 @@ pub unsafe fn fn_8074a4f0(x: f32, y: f32, this: usize) -> u32 {
     } else {
         platform::read_f32(crate::platform::rel(0x807C_E598))
     };
-    let left = platform::read_f32(this + 0x3D4);
-    let width = platform::read_f32(this + 0x3DC);
-    let top = platform::read_f32(this + 0x3D8);
-    let height = platform::read_f32(this + 0x3E0);
+    let left = kfire.rect_left();
+    let width = kfire.rect_width();
+    let top = kfire.rect_top();
+    let height = kfire.rect_height();
 
     if left <= x && x < (left + width) + shift && y < top && (top - height) <= y {
         1

@@ -1,7 +1,7 @@
 //! `daWmDirector_c`: the map actor that runs scripted map events, such as the
 //! cloud interaction, 27 functions.
 //!
-//! Start at [`fn_8078db80`] (it builds the director's members). The fields are
+//! Start at [`build_director_members_8078db80`] (it builds the director's members). The fields are
 //! typed by the [`DaWmDirector`] view of guest memory
 //! (`layouts/worldmap/daWmDirector_c.json`); engine calls are named in
 //! [`super::engine`].
@@ -109,7 +109,7 @@ pub unsafe fn fn_8078e680(this: usize) {
 ///
 /// # Confidence
 /// high - both stores and the global dereference are literal.
-pub unsafe fn fn_8078e690(this: usize) {
+pub unsafe fn clear_effect_running_flags_8078e690(this: usize) {
     let director = DaWmDirector::at(this);
     director.set_unk_1a8(0);
     let player = platform::read_u32(0x8042_9F7C) as usize;
@@ -151,7 +151,7 @@ pub unsafe fn fn_8078e6b0(this: usize) {
 /// notice `0x8042A4A8`, latches the player byte `+0x541`, calls
 /// [`fn_8078e680`] and marks the phase started. In the started phase the
 /// object waits until the player byte clears, releases the notice, calls
-/// [`fn_8078e690`] and then advances its own virtual.
+/// [`clear_effect_running_flags_8078e690`] and then advances its own virtual.
 ///
 /// # Original
 /// - Ghidra: `FUN_8078e6d0` at `0x8078E6D0` (228 bytes)
@@ -175,7 +175,7 @@ pub unsafe fn fn_8078e6b0(this: usize) {
 /// medium - the branch structure is literal; the notice helper `0x8019CA00`
 /// and the poll `0x800B52F0` are unnamed and the latter is printed without
 /// arguments.
-pub unsafe fn fn_8078e6d0(this: usize) {
+pub unsafe fn step_first_interaction_state_8078e6d0(this: usize) {
     let director = DaWmDirector::at(this);
     if director.unk_1b4() < 1 {
         if director.unk_1b0() == 0 {
@@ -195,7 +195,7 @@ pub unsafe fn fn_8078e6d0(this: usize) {
             let player_obj2 = DCourseSelectManager::at(player);
             if player_obj2.unk_541() == 0 {
                 abi_call1!(0x8019_CC70, platform::read_u32(0x8042_A4A8));
-                fn_8078e690(this);
+                clear_effect_running_flags_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
@@ -235,7 +235,7 @@ pub unsafe fn fn_8078e7c0(this: usize) {
 
 /// Steps the object's second interaction state machine.
 ///
-/// Same timer/phase shape as [`fn_8078e6d0`], but the gate polls the manager
+/// Same timer/phase shape as [`step_first_interaction_state_8078e6d0`], but the gate polls the manager
 /// at `0x8042A1AC` with `0x80101630` and a second predicate `0x807714F0`.
 /// Success advances the object's virtual `+0x68`; failure latches the player
 /// byte `+0x542`, calls [`fn_8078e680`] and marks the phase started.
@@ -260,7 +260,7 @@ pub unsafe fn fn_8078e7c0(this: usize) {
 /// # Confidence
 /// medium - the condition is reproduced literally, but `0x807714F0` is
 /// printed without arguments and its role is inferred.
-pub unsafe fn fn_8078e7e0(this: usize) {
+pub unsafe fn step_second_interaction_state_8078e7e0(this: usize) {
     let director = DaWmDirector::at(this);
     let manager = platform::read_u32(0x8042_A1AC);
     if director.unk_1b4() < 1 {
@@ -281,7 +281,7 @@ pub unsafe fn fn_8078e7e0(this: usize) {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             let player_obj2 = DCourseSelectManager::at(player);
             if player_obj2.unk_542() == 0 {
-                fn_8078e690(this);
+                clear_effect_running_flags_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
@@ -315,7 +315,7 @@ pub unsafe fn fn_8078e7e0(this: usize) {
 ///
 /// # Confidence
 /// high - the two comparisons and three returns are literal.
-pub unsafe fn fn_8078e8d0(_unused: u32, mode: i32) -> u32 {
+pub unsafe fn map_mode_to_selector_8078e8d0(_unused: u32, mode: i32) -> u32 {
     if mode == 1 {
         return 4;
     }
@@ -350,7 +350,7 @@ pub unsafe fn fn_8078e8d0(_unused: u32, mode: i32) -> u32 {
 /// # Confidence
 /// medium - both calls are literal; `0x80101090`/`0x80101110` are printed
 /// without arguments and their roles are inferred from the call order.
-pub unsafe fn fn_8078e910() {
+pub unsafe fn reset_pad_notice_subsystems_8078e910() {
     abi_call1!(0x8019_BC20, platform::read_u32(0x8042_A4A8));
     if call0_ret(0x8010_1090) != 0 {
         platform::call0(0x8010_1110);
@@ -382,7 +382,7 @@ pub unsafe fn fn_8078e910() {
 ///
 /// # Confidence
 /// high - every branch and store is literal.
-pub unsafe fn fn_8078e950(this: usize) {
+pub unsafe fn select_initial_mode_8078e950(this: usize) {
     let director = DaWmDirector::at(this);
     director.set_unk_1c8(0);
     director.set_unk_1cc(2);
@@ -419,7 +419,7 @@ pub unsafe fn fn_8078e950(this: usize) {
 /// # Confidence
 /// medium - the stores are literal; `0x8078EDF0` is printed without its
 /// argument, which is re-supplied as `this` from the call site.
-pub unsafe fn fn_8078ecc0(this: usize) {
+pub unsafe fn latch_test_result_8078ecc0(this: usize) {
     let director = DaWmDirector::at(this);
     // observed: Ghidra prints `FUN_8078edf0()` with no argument.
     let flag = abi_call1!(crate::platform::rel(0x8078_EDF0), this) as u8;
@@ -491,7 +491,7 @@ pub unsafe fn fn_8078f1d0(this: usize) {
 /// and selects notice code `0x17` when the player flag at `+0x380` is set,
 /// otherwise `0x18`; it then calls [`fn_8078e680`] and marks the phase
 /// started. In the started phase it waits for the player byte to clear, calls
-/// [`fn_8078e690`] and advances the object's virtual `+0x68`.
+/// [`clear_effect_running_flags_8078e690`] and advances the object's virtual `+0x68`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8078f1f0` at `0x8078F1F0` (212 bytes)
@@ -513,7 +513,7 @@ pub unsafe fn fn_8078f1d0(this: usize) {
 /// # Confidence
 /// medium - the branches and both notice codes are literal; `0x8078E690`
 /// is printed without its argument, which is re-supplied as `this`.
-pub unsafe fn fn_8078f1f0(this: usize) {
+pub unsafe fn issue_notice_step_third_state_8078f1f0(this: usize) {
     let director = DaWmDirector::at(this);
     let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
     let select_mng = DCourseSelectManager::at(player);
@@ -530,7 +530,7 @@ pub unsafe fn fn_8078f1f0(this: usize) {
             director.set_unk_1b0(1);
         } else if select_mng.unk_547() == 0 {
             // observed: Ghidra prints `FUN_8078e690()` without its argument.
-            fn_8078e690(this);
+            clear_effect_running_flags_8078e690(this);
             abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
         }
     } else {
@@ -595,7 +595,7 @@ pub unsafe fn fn_8078e900() -> u32 {
 /// high - the `== 4` / `== 9` folds, the 20-byte name buffer, the 12-byte compare
 /// length and the `3`/`6` state pair all decode literally. `0x800F9840` is called
 /// twice on the same input exactly as shipped.
-pub unsafe fn fn_8078eee0() -> u32 {
+pub unsafe fn check_one_up_mushroom_unlock_8078eee0() -> u32 {
     if call0_ret(0x800F_D2E0) != 0 {
         return 0;
     }
@@ -697,7 +697,7 @@ pub unsafe fn fn_8078eee0() -> u32 {
 /// `+0x6D` byte test are literal branches in the raw words. The argument of
 /// `0x800FC0A0` is the zero left in `r3` by the `0x800FC970(7)` probe, which is
 /// forwarded explicitly.
-pub unsafe fn fn_8078eb40() -> u32 {
+pub unsafe fn test_course_id_pairs_8078eb40() -> u32 {
     let manager = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(manager);
     let a = info.unk_54();
@@ -745,8 +745,8 @@ pub unsafe fn fn_8078eb40() -> u32 {
 /// moves to state `3`. State `3` counts the delay down and, at zero, calls
 /// [`fn_8078e680`] and arms state `4`. State `4` raises the player latch
 /// `+0x547` and writes the player cue `0xE`/`0x15`, then arms state `5`. State
-/// `5` waits for the latch to clear, calls [`fn_8078e690`] and
-/// [`fn_8079bce0`], then arms state `6`. State `6` advances the object through
+/// `5` waits for the latch to clear, calls [`clear_effect_running_flags_8078e690`] and
+/// [`reset_and_release_child_chain_8079bce0`], then arms state `6`. State `6` advances the object through
 /// its virtual `+0x68`.
 ///
 /// # Original
@@ -773,7 +773,7 @@ pub unsafe fn fn_8078eb40() -> u32 {
 /// high - every comparison, store and call target was checked against the raw
 /// words `0x8078E9A0..0x8078EB30`; the two `+0x1CC` branches only differ in the
 /// sound code (`0x76`/`0x77`) and the cue (`0xE`/`0x15`).
-pub unsafe fn fn_8078e9a0(this: usize) {
+pub unsafe fn step_cloud_interaction_machine_8078e9a0(this: usize) {
     let director = DaWmDirector::at(this);
     let body = DBaseActor::at(this);
     let phase = director.unk_1c8();
@@ -800,7 +800,7 @@ pub unsafe fn fn_8078e9a0(this: usize) {
         }
         // observed: 0x8079BC10 has no Rust body yet; its only argument is the
         // word at +0x1CC.
-        crate::platform::in_frame(crate::platform::rel(0x8079_BC10u32), || fn_8079bc10(selector));
+        crate::platform::in_frame(crate::platform::rel(0x8079_BC10u32), || repose_ghost_house_children_8079bc10(selector));
         director.set_unk_1c8(2);
     } else if phase == 2 {
         if fn_8079bd40() != 0 {
@@ -828,8 +828,8 @@ pub unsafe fn fn_8078e9a0(this: usize) {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         let player_obj2 = DCourseSelectManager::at(player);
         if player_obj2.unk_547() == 0 {
-            fn_8078e690(this);
-            crate::platform::in_frame(crate::platform::rel(0x8079_BCE0u32), || fn_8079bce0());
+            clear_effect_running_flags_8078e690(this);
+            crate::platform::in_frame(crate::platform::rel(0x8079_BCE0u32), || reset_and_release_child_chain_8079bce0());
             director.set_unk_1c8(6);
         }
     } else if phase == 6 {
@@ -860,7 +860,7 @@ pub unsafe fn fn_8078e9a0(this: usize) {
 ///
 /// # Confidence
 /// high - the branch, both constants and the global byte/clear are literal.
-pub unsafe fn fn_8078f060(this: usize) {
+pub unsafe fn latch_game_mode_flag_8078f060(this: usize) {
     let director = DaWmDirector::at(this);
     let mut latch = 0u8;
     if platform::read_u8(0x8042_A258) != 0 && call0_ret(0x800F_D2E0) == 0 {
@@ -897,7 +897,7 @@ pub unsafe fn fn_8078f060(this: usize) {
 ///
 /// # Confidence
 /// high - both gates, the `0x1E` constant and the virtual dispatch are literal.
-pub unsafe fn fn_8078f2d0(this: usize) {
+pub unsafe fn start_timer_or_forward_handler_8078f2d0(this: usize) {
     let director = DaWmDirector::at(this);
     if abi_call1!(D_WM_LIB_IS_FINAL_COURSE_FOR_WORLD_CLEARED, 7) == 0 && abi_call2!(D_WM_LIB_IS_COURSE_FIRST_CLEAR, 0, 0x28) != 0 {
         director.set_unk_1b4((0x1E) as i32);
@@ -936,7 +936,7 @@ pub unsafe fn fn_8078f2d0(this: usize) {
 /// # Confidence
 /// high - every load, store and branch (including the `beq` at `0x8078DAFC`
 /// that keeps the `+0x1BC` path on the "flag clear" side) is literal.
-pub unsafe fn fn_8078dac0(this: usize) -> u32 {
+pub unsafe fn release_or_copy_effect_handles_8078dac0(this: usize) -> u32 {
     let director = DaWmDirector::at(this);
     if director.unk_1a8() != 0 {
         vmethod0(director.unk_1c0() as usize, 0x14);
@@ -969,7 +969,7 @@ pub unsafe fn fn_8078dac0(this: usize) -> u32 {
 /// Once it reaches zero, the not-yet-started branch raises the global player's
 /// `+0x547` byte, writes `0x11` to `+0x55C`, calls [`fn_8078e680`] and marks
 /// `+0x1B0`; the started branch waits for the player byte to clear, then calls
-/// [`fn_8078e690`] and reports completion.
+/// [`clear_effect_running_flags_8078e690`] and reports completion.
 ///
 /// # Original
 /// - Ghidra: `FUN_8078f0e0` at `0x8078F0_E0` (184 bytes)
@@ -993,7 +993,7 @@ pub unsafe fn fn_8078dac0(this: usize) -> u32 {
 /// high - the branch at `0x8078F114` is `bc 4,1` on the signed
 /// `cmpwi r4,0` (`BI=1` is GT), so `count <= 0` takes the zero branch exactly
 /// as Ghidra's `< 1` prints.
-pub unsafe fn fn_8078f0e0(this: usize) -> u32 {
+pub unsafe fn run_second_interaction_phase_8078f0e0(this: usize) -> u32 {
     let director = DaWmDirector::at(this);
     if director.unk_1d0() == 0 {
         return 1;
@@ -1015,7 +1015,7 @@ pub unsafe fn fn_8078f0e0(this: usize) -> u32 {
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         let player_obj2 = DCourseSelectManager::at(player);
         if player_obj2.unk_547() == 0 {
-            fn_8078e690(this);
+            clear_effect_running_flags_8078e690(this);
             finished = 1;
         }
     }
@@ -1054,9 +1054,9 @@ pub unsafe fn fn_8078f0e0(this: usize) -> u32 {
 /// high - all six `0x8016A960` arguments, both `0x0C` allocations, the
 /// `0x8031162C` vtable store, the five-argument virtual call and the closing
 /// `0x8016A9B0` are literal. `0x8016A960` is the same NW4R range-block opener
-/// already used by [`fn_8072f370`] and [`fn_8076ecf0`]. The virtual call is kept
+/// already used by [`init_rot_dokan_arms_8072f370`] and [`build_ship_prop_actor_8076ecf0`]. The virtual call is kept
 /// unconditional, as shipped.
-pub unsafe fn fn_8078db80(this: usize) {
+pub unsafe fn build_director_members_8078db80(this: usize) {
     let director = DaWmDirector::at(this);
     // unknown: 0x8016A960 opens an NW4R layout range block; the string is
     // `daWmDirector::m_allocator` and 0x20 is the alignment.
@@ -1118,9 +1118,9 @@ pub unsafe fn fn_8078db80(this: usize) {
 /// Returns `1` while the disabled byte `+0x1D0` is clear. While `+0x1B4` is
 /// positive it counts down and returns `0`. Once it reaches zero, the
 /// not-yet-started branch raises the player latch, requests state `0x12` or
-/// `0x1C` depending on [`fn_8078eee0`], calls [`fn_8078e680`] and marks
+/// `0x1C` depending on [`check_one_up_mushroom_unlock_8078eee0`], calls [`fn_8078e680`] and marks
 /// `+0x1B0`; the started branch waits for the player latch to clear, calls
-/// [`fn_8078e690`] and reports completion.
+/// [`clear_effect_running_flags_8078e690`] and reports completion.
 ///
 /// # Original
 /// - Ghidra: `FUN_8078ed10` at `0x8078ED10` (224 bytes)
@@ -1143,8 +1143,8 @@ pub unsafe fn fn_8078db80(this: usize) {
 /// # Confidence
 /// high - the branch senses, the `0x12`/`0x1C` pair and the call order
 /// (`0x8078EEE0` runs before the latch write) are literal. This is the same
-/// shape as [`fn_8078f0e0`] with codes `0x12`/`0x1C` instead of `0x11`.
-pub unsafe fn fn_8078ed10(this: usize) -> u32 {
+/// shape as [`run_second_interaction_phase_8078f0e0`] with codes `0x12`/`0x1C` instead of `0x11`.
+pub unsafe fn run_0x9c_phase_machine_8078ed10(this: usize) -> u32 {
     let director = DaWmDirector::at(this);
     if director.unk_1d0() == 0 {
         return 1;
@@ -1157,7 +1157,7 @@ pub unsafe fn fn_8078ed10(this: usize) -> u32 {
     }
 
     if director.unk_1b0() == 0 {
-        let code = if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || fn_8078eee0()) == 0 { 0x12 } else { 0x1C };
+        let code = if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || check_one_up_mushroom_unlock_8078eee0()) == 0 { 0x12 } else { 0x1C };
         let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
         let player_obj = DCourseSelectManager::at(player);
         player_obj.set_unk_547(1);
@@ -1170,7 +1170,7 @@ pub unsafe fn fn_8078ed10(this: usize) -> u32 {
     let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
     let player_obj2 = DCourseSelectManager::at(player);
     if player_obj2.unk_547() == 0 {
-        fn_8078e690(this);
+        clear_effect_running_flags_8078e690(this);
         return 1;
     }
 
@@ -1206,7 +1206,7 @@ pub unsafe fn fn_8078ed10(this: usize) -> u32 {
 /// high - the key `4`/`9` folds, the `0x800FBF30 < 1` shortcut and the two
 /// separate one-shot latches are literal; `0x800F9840` is called twice on the
 /// same key exactly as shipped.
-pub unsafe fn fn_8078edf0(this: usize) -> u32 {
+pub unsafe fn test_director_phase_start_8078edf0(this: usize) -> u32 {
     // observed: both probes are declared no-argument in the export; the caller
     // leaves `this` in `r3`, which is why the parameter exists here.
     let _ = this;
@@ -1226,7 +1226,7 @@ pub unsafe fn fn_8078edf0(this: usize) -> u32 {
         return 1;
     }
 
-    if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || fn_8078eee0()) == 0 {
+    if crate::platform::in_frame(crate::platform::rel(0x8078_EEE0u32), || check_one_up_mushroom_unlock_8078eee0()) == 0 {
         if platform::read_u8(0x8042_A25A) == 0 {
             platform::write_u8(0x8042_A25A, 1);
             return 1;
@@ -1245,7 +1245,7 @@ pub unsafe fn fn_8078edf0(this: usize) -> u32 {
 /// positive it counts down. Once it reaches zero, the not-yet-started branch
 /// raises the player latch, requests state `0x1B`, calls [`fn_8078e680`] and
 /// marks `+0x1B0`; the started branch waits for the latch to clear, calls
-/// [`fn_8078e690`] and then advances the actor's virtual `+0x68`.
+/// [`clear_effect_running_flags_8078e690`] and then advances the actor's virtual `+0x68`.
 ///
 /// # Original
 /// - Ghidra: `FUN_8078f350` at `0x8078F350` (196 bytes)
@@ -1269,7 +1269,7 @@ pub unsafe fn fn_8078edf0(this: usize) -> u32 {
 /// high - both virtual slots (`+0x64` = 100, `+0x68`), the signed countdown and
 /// the `0x1B` code are literal; Ghidra's `iVar1` reuse of the player pointer is
 /// reproduced by the two separate reloads the raw words perform.
-pub unsafe fn fn_8078f350(this: usize) {
+pub unsafe fn run_0xa8_phase_8078f350(this: usize) {
     let director = DaWmDirector::at(this);
     if actor_method0(this, 0x64) != 0 {
         return;
@@ -1294,7 +1294,7 @@ pub unsafe fn fn_8078f350(this: usize) {
     let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
     let player_obj2 = DCourseSelectManager::at(player);
     if player_obj2.unk_547() == 0 {
-        fn_8078e690(this);
+        clear_effect_running_flags_8078e690(this);
         actor_method0(this, 0x68);
     }
 }
@@ -1353,7 +1353,7 @@ pub unsafe fn fn_8078f350(this: usize) {
 /// `0x8078E910`) ignore the `r3`/`r4` pair the caller computes; their Rust
 /// bodies are argument-free, so only the argument call `0x80101630` is kept
 /// for its own effect.
-pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
+pub unsafe fn run_action_command_8078dc70(this: usize, id: i32, gate: u32) {
     let director = DaWmDirector::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);
@@ -1390,7 +1390,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 let value = abi_call1!(0x8010_1630, scheduler);
                 // observed: `or r4,r3` / `or r3,r30` then `bl 0x8078E8D0`;
                 // the result stays in `r3` for the following `0x800B0DB0`.
-                let mode = fn_8078e8d0(this as u32, value as i32);
+                let mode = map_mode_to_selector_8078e8d0(this as u32, value as i32);
                 abi_call1!(D_FADER_SET_FADER, mode);
                 abi_call1!(D_FADER_START_FADE_OUT, 0x3C);
             }
@@ -1417,7 +1417,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 let course_obj = DInfo::at(course);
                 let kind = (course_obj.unk_54() as i32);
                 if kind == 0x15 || kind == 0x17 || kind == 0x25 {
-                    if crate::platform::in_frame(crate::platform::rel(0x8078_EB40u32), || fn_8078eb40()) == 0 {
+                    if crate::platform::in_frame(crate::platform::rel(0x8078_EB40u32), || test_course_id_pairs_8078eb40()) == 0 {
                         abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                     } else {
                         fn_8078e7c0(this);
@@ -1519,7 +1519,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let player_obj4 = DCourseSelectManager::at(player);
                 Rec8078dc70Player::at(player).set_unk_50a(0);
-                fn_807c39d0(player);
+                open_guide_state_with_clock_807c39d0(player);
             }
             0x84 => {
                 platform::write_u16(0x8042_A19E, 1);
@@ -1554,11 +1554,11 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             0x8D => {
                 if call0_ret(0x800B_52F0) == 0 {
                     let _ = abi_call1!(0x8010_1630, scheduler);
-                    crate::platform::in_frame(crate::platform::rel(0x8078_E910u32), || fn_8078e910());
+                    crate::platform::in_frame(crate::platform::rel(0x8078_E910u32), || reset_pad_notice_subsystems_8078e910());
                 }
             }
             0x96 => {
-                fn_8078e950(this);
+                select_initial_mode_8078e950(this);
             }
             0x99 => {
                 if call0_ret(0x800F_CB50) != 0 {
@@ -1569,10 +1569,10 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 }
             }
             0x9C => {
-                crate::platform::in_frame(crate::platform::rel(0x8078_ECC0u32), || fn_8078ecc0(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_ECC0u32), || latch_test_result_8078ecc0(this));
             }
             0x9D => {
-                crate::platform::in_frame(crate::platform::rel(0x8078_F060u32), || fn_8078f060(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_F060u32), || latch_game_mode_flag_8078f060(this));
             }
             0xA1 => {
                 let course = platform::read_u32(0x8042_9F7C) as usize;
@@ -1605,7 +1605,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 }
             }
             0xA8 => {
-                crate::platform::in_frame(crate::platform::rel(0x8078_F2D0u32), || fn_8078f2d0(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_F2D0u32), || start_timer_or_forward_handler_8078f2d0(this));
             }
             _ => {}
         }
@@ -1638,12 +1638,12 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
         }
         0x50 => {
             if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8078_E6D0u32), || fn_8078e6d0(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_E6D0u32), || step_first_interaction_state_8078e6d0(this));
             }
         }
         0x4F | 0x53 => {
             if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8078_E7E0u32), || fn_8078e7e0(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_E7E0u32), || step_second_interaction_state_8078e7e0(this));
             }
         }
         0x6F => {
@@ -1655,7 +1655,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
                 let player_obj7 = DCourseSelectManager::at(player);
                 if player_obj7.unk_547() == 0 {
-                    fn_8078e690(this);
+                    clear_effect_running_flags_8078e690(this);
                     abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
                 }
             }
@@ -1669,7 +1669,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             let player_obj8 = DCourseSelectManager::at(player);
             if player_obj8.unk_53e() == 0 {
-                fn_8078e690(this);
+                clear_effect_running_flags_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
@@ -1678,7 +1678,7 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             let player_obj9 = DCourseSelectManager::at(player);
             if player_obj9.unk_548() == 0 {
                 platform::write_u16(0x8042_A19E, 0);
-                fn_8078e690(this);
+                clear_effect_running_flags_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
@@ -1686,22 +1686,22 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
             let player = platform::read_u32(crate::platform::rel(0x8083_4470)) as usize;
             let player_obj10 = DCourseSelectManager::at(player);
             if player_obj10.unk_53f() == 0 {
-                fn_8078e690(this);
+                clear_effect_running_flags_8078e690(this);
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x96 => {
             if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || fn_8078e9a0(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || step_cloud_interaction_machine_8078e9a0(this));
             }
         }
         0x9C => {
-            if crate::platform::in_frame(crate::platform::rel(0x8078_ED10u32), || fn_8078ed10(this)) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x8078_ED10u32), || run_0x9c_phase_machine_8078ed10(this)) != 0 {
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
         0x9D => {
-            if crate::platform::in_frame(crate::platform::rel(0x8078_F0E0u32), || fn_8078f0e0(this)) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x8078_F0E0u32), || run_second_interaction_phase_8078f0e0(this)) != 0 {
                 abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x68), this as u32);
             }
         }
@@ -1711,9 +1711,9 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 director.set_unk_1b8(timer - 1);
             } else if timer > 0 {
                 director.set_unk_1b8(timer - 1);
-                fn_8078e950(this);
+                select_initial_mode_8078e950(this);
             } else if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || fn_8078e9a0(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_E9A0u32), || step_cloud_interaction_machine_8078e9a0(this));
             }
         }
         0xA7 => {
@@ -1724,11 +1724,11 @@ pub unsafe fn fn_8078dc70(this: usize, id: i32, gate: u32) {
                 director.set_unk_1b8(timer - 1);
                 fn_8078f1d0(this);
             } else if abi_call1!(ptr_at(ptr_at(this + DaWmDirector::OFFSET_VPTR) + 0x64), this as u32) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x8078_F1F0u32), || fn_8078f1f0(this));
+                crate::platform::in_frame(crate::platform::rel(0x8078_F1F0u32), || issue_notice_step_third_state_8078f1f0(this));
             }
         }
         0xA8 => {
-            crate::platform::in_frame(crate::platform::rel(0x8078_F350u32), || fn_8078f350(this));
+            crate::platform::in_frame(crate::platform::rel(0x8078_F350u32), || run_0xa8_phase_8078f350(this));
         }
         _ => {
             demo.set_unk_139(1);

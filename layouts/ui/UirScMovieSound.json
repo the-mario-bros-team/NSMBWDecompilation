@@ -1,0 +1,14 @@
+{
+  "name": "UirScMovieSound",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5bc"
+    }
+  ]
+}

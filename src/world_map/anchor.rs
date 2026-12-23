@@ -100,7 +100,7 @@ pub unsafe fn da_wm_anchor_ctor(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - the lost `this` is the only reconstruction.
-pub unsafe fn fn_8075a7f0(actor: usize) -> u32 {
+pub unsafe fn rebuild_anchor_position_8075a7f0(actor: usize) -> u32 {
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
     abi_call1!(crate::platform::rel(0x8075_A9A0), actor);
@@ -250,7 +250,7 @@ pub unsafe fn da_wm_anchor_calc_model(actor: usize) {
 /// Looks up the `cobKoopaShip` object through the current scene, copies its
 /// position into `+0xAC..+0xB4` (or writes a fallback constant), updates the
 /// scene range check, and finally sets the colour/scale words at `+0xDC..+0xE4`
-/// before calling [`fn_8075abe0`].
+/// before calling [`set_unk_1f0_8075abe0`].
 ///
 /// # Original
 /// `FUN_8075AB00`, `0x8075AB00`, 220 bytes,
@@ -273,7 +273,7 @@ pub unsafe fn da_wm_anchor_calc_model(actor: usize) {
 /// # Confidence
 /// medium - the `cobKoopaShip` string names the lookup, but the meaning of the
 /// scene offsets `+0x338C` and `0xBF8` stride is inferred.
-pub unsafe fn fn_8075ab00(actor: usize) {
+pub unsafe fn place_anchor_at_spawn_point_8075ab00(actor: usize) {
     let body = DBaseActor::at(actor);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let world_scene = SceneA18C::at(scene);
@@ -330,7 +330,7 @@ pub unsafe fn fn_8075ab00(actor: usize) {
 ///
 /// # Confidence
 /// high - one store.
-pub unsafe fn fn_8075abe0(actor: usize) {
+pub unsafe fn set_unk_1f0_8075abe0(actor: usize) {
     let anchor = DaWmAnchor::at(actor);
     anchor.set_unk_1f0(0);
 }

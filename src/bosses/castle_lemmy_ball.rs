@@ -52,7 +52,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air(this: usize) {
         (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
     );
     abi_call1!(actor_method(this, 0x304), this);
-    platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
+    platform::in_frame(crate::platform::rel(0x806B_53F0u32), || reset_transform_records_806b53f0(this));
 
     if clamp == 0 {
         let mut resource = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -191,7 +191,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_fill_air_on_damage(this: usize)
             (this + DaCastleLemmyBall::OFFSET_STEP_START) as u32,
         );
         abi_call1!(actor_method(this, 0x304), this);
-        platform::in_frame(crate::platform::rel(0x806B_53F0u32), || fn_806b53f0(this));
+        platform::in_frame(crate::platform::rel(0x806B_53F0u32), || reset_transform_records_806b53f0(this));
 
         // observed: the CONCAT44(0x43300000, byte) sequence only widens the
         // `+0x89D` byte to a float before the multiply.
@@ -480,7 +480,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_jump_ed(this: usize) {
 
 /// Enters the "ball waits big" state of the Lemmy-ball actor.
 ///
-/// Clears `+0x8A0`, counts the remaining wait steps with [`fn_80671280`], binds
+/// Clears `+0x8A0`, counts the remaining wait steps with [`count_animation_steps_80671280`], binds
 /// the `wait_ball_big` clip and seeds it with the count and with the frame that
 /// the `+0x584` clip currently shows; finally it queues sound `0x54B` at the
 /// `+0xAC` position.
@@ -512,7 +512,7 @@ pub unsafe fn da_castle_lemmy_ball_initialize_state_fill_air(this: usize) {
     DaCastleLemmyBall::at(this).set_step_start(platform::read_f32(crate::platform::rel(0x807C_90BC)));
 
     // observed: signed 32-bit count widened through the 0x807C9110 magic pair.
-    let count = fn_80671280(this) as f32;
+    let count = count_animation_steps_80671280(this) as f32;
     let frame = call_f32_1(0x8016_8080, (this + DaCastleLemmyBall::OFFSET_CHR_ANIM) as u32);
 
     let mut clip = crate::platform::GuestLocal::new( [abi_call2!(0x8023_A0B0, this + DaCastleLemmyBall::OFFSET_RES_FILE, crate::platform::rel(0x807E_9ED0u32))]); // "wait_ball_big"
@@ -622,7 +622,7 @@ pub unsafe fn da_castle_lemmy_ball_execute_state_dent(this: usize) {
 /// # Confidence
 /// high - the class string, state names, vtable, array builder and destructors
 /// are explicit.
-pub unsafe fn fn_80672500() {
+pub unsafe fn register_lemmy_ball_states_80672500() {
     platform::write_u32(crate::platform::rel(0x8082_9A10), 0x8035_0068);
     platform::write_u32(crate::platform::rel(0x8082_9A0C), crate::platform::rel(0x8082_9A10));
     platform::write_u32(crate::platform::rel(0x8082_9A08), 0);
@@ -631,7 +631,7 @@ pub unsafe fn fn_80672500() {
     platform::write_u32(crate::platform::rel(0x8082_9A1C), 0);
     platform::write_u32(crate::platform::rel(0x8082_9A04), crate::platform::rel(0x807E_A5B0));
 
-    fn_80600160(crate::platform::rel(0x8082_9A04), crate::platform::rel(0x8067_2B20), crate::platform::rel(0x8082_99F8));
+    push_registry_node_80600160(crate::platform::rel(0x8082_9A04), crate::platform::rel(0x8067_2B20), crate::platform::rel(0x8082_99F8));
 
     // observed: six elements of 0x28 bytes with the element constructor and
     // destructor translated below.
@@ -646,7 +646,7 @@ pub unsafe fn fn_80672500() {
 
     // unknown: 0x80672C40 has no exported body; it is the class-name node
     // callback and receives `(0, 0xFFFFFFFF)` on teardown.
-    fn_80600160(0, crate::platform::rel(0x8067_2C40), crate::platform::rel(0x8082_9A20));
+    push_registry_node_80600160(0, crate::platform::rel(0x8067_2C40), crate::platform::rel(0x8082_9A20));
 
     let handler0 = fn_80672d30();
     register_state_desc(
@@ -736,7 +736,7 @@ pub unsafe fn fn_80672500() {
 ///
 /// # Confidence
 /// high - the two-stage teardown shape and offsets are explicit.
-pub unsafe fn fn_80672b20(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_context_object_80672b20(state: usize, free: i32) -> usize {
     if state != 0 {
         // unknown: 0x802BE7C0 clears a main.dol sub-object; the first call
         // targets the sub-object at +0x0C, the second the header at +0.
@@ -775,7 +775,7 @@ pub unsafe fn fn_80672b20(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the body and offsets are explicit; the element role is
 /// `// inferred:` from its use by the array builder.
-pub unsafe fn fn_80672b90(element: usize) -> usize {
+pub unsafe fn construct_lemmy_element_80672b90(element: usize) -> usize {
     platform::write_u32(element + 4, 0);
     platform::write_u32(element + 8, 0);
     platform::write_u32(element, crate::platform::rel(0x807E_A5F0));
@@ -806,7 +806,7 @@ pub unsafe fn fn_80672b90(element: usize) -> usize {
 ///
 /// # Confidence
 /// high - standard element destructor shape.
-pub unsafe fn fn_80672be0(element: usize, free: i32) -> usize {
+pub unsafe fn destroy_lemmy_element_80672be0(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x802B_E7C0, element, 0);
         if free > 0 {
@@ -838,7 +838,7 @@ pub unsafe fn fn_80672be0(element: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80672c60(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80672c60(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -870,7 +870,7 @@ pub unsafe fn fn_80672c60(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80672cc0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80672cc0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1053,7 +1053,7 @@ pub unsafe fn da_castle_lemmy_ball_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - every destructor call and vtable store is literal.
-pub unsafe fn fn_806708e0(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_screen_object_806708e0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8016_76A0, this + DaCastleLemmyBall::OFFSET_TEX_SRT_ANIM, 0xFFFF_FFFF);
         DaCastleLemmyBall::at(this).set_effect_6fc(0x8032_9958);
@@ -1097,7 +1097,7 @@ pub unsafe fn fn_806708e0(this: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, step and result are literal.
-pub unsafe fn fn_80671280(this: usize) -> i32 {
+pub unsafe fn count_animation_steps_80671280(this: usize) -> i32 {
     let step = platform::read_f32(crate::platform::rel(0x807C_90AC));
     let limit = DaCastleLemmyBall::at(this).step_limit();
     let mut value = DaCastleLemmyBall::at(this).step_start();
@@ -1201,7 +1201,7 @@ pub unsafe fn da_castle_lemmy_ball_destruct(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the merge, the two calls and the byte source are literal; the width
 /// of the `0x8000D5B0` output is `// inferred:` from the one-word copy.
-pub unsafe fn fn_80670bb0(this: usize) {
+pub unsafe fn write_colour_index_80670bb0(this: usize) {
     let mut state = crate::platform::GuestLocal::<u32>::new( 0u32);
     abi_call4!(
         0x8000_D5B0,
@@ -1253,7 +1253,7 @@ pub unsafe fn fn_80670bb0(this: usize) {
 /// # Confidence
 /// medium - the branch and the two constants are literal; the query meaning and
 /// the dropped `this` arguments are `// inferred:`.
-pub unsafe fn fn_80670f10(this: usize) -> f32 {
+pub unsafe fn get_ball_size_multiplier_80670f10(this: usize) -> f32 {
     let owner = abi_call1!(0x8016_2590, this) as usize;
     let interface = ptr_at(owner + 0x5F8);
     let mut active = true;
@@ -1297,7 +1297,7 @@ pub unsafe fn fn_80670f10(this: usize) -> f32 {
 /// medium - the unrolling and the recursion are literal; the export drops the
 /// `this` argument of the `+0xC` call (it is `r3`, i.e. the child), and the
 /// meaning of the probe is unknown.
-pub unsafe fn fn_80672e20(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_80672e20(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
@@ -1310,7 +1310,7 @@ pub unsafe fn fn_80672e20(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x8067_2E20u32), || fn_80672e20(current))
+    platform::in_frame(crate::platform::rel(0x8067_2E20u32), || find_ancestor_with_child_80672e20(current))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.
@@ -1340,9 +1340,9 @@ pub unsafe fn fn_80672e20(node: usize) -> usize {
 /// # Confidence
 /// medium - both library helpers are identified only by argument shape
 /// (`0x802E1C40` scans for `:`; `0x802E1AB4` is the name compare used by
-/// [`fn_8079a350`]); the export also adds one to a null `strchr` result, which
+/// [`compare_node_name_to_start_point_8079a350`]); the export also adds one to a null `strchr` result, which
 /// is kept literally.
-pub unsafe fn fn_80672f00(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_name_suffix_80672f00(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;
@@ -1383,7 +1383,7 @@ pub unsafe fn fn_80672f00(this: usize, mut name: u32) -> bool {
 /// # Confidence
 /// medium - every offset, the division and the six submission arguments are
 /// literal; the two scalar queries have no external contract.
-pub unsafe fn fn_80670fa0(this: usize) {
+pub unsafe fn emit_landsmoke_effect_80670fa0(this: usize) {
     // observed: slot 0x284 takes `this` and returns a float in `f1`; slot 0x288
     // does the same. The second result is divided by the first (fdivs).
     let total = actor_method0_f32(this, 0x284);
@@ -1413,7 +1413,7 @@ pub unsafe fn fn_80670fa0(this: usize) {
 
 /// Emits a `Wm_en_landsmoke_s` effect through the alternate submission slot.
 ///
-/// Same interpolation as [`fn_80670fa0`], but the three-float point is handed to
+/// Same interpolation as [`emit_landsmoke_effect_80670fa0`], but the three-float point is handed to
 /// slot `0xB0` of the effect object at `+0x9E0` with two zero arguments instead
 /// of the named four-argument submission.
 ///
@@ -1435,9 +1435,9 @@ pub unsafe fn fn_80670fa0(this: usize) {
 /// Both vtables must be live.
 ///
 /// # Confidence
-/// medium - identical to [`fn_80670fa0`] except for the final slot and its two
+/// medium - identical to [`emit_landsmoke_effect_80670fa0`] except for the final slot and its two
 /// zero arguments, both literal in the export.
-pub unsafe fn fn_80671060(this: usize) {
+pub unsafe fn emit_landsmoke_alt_80671060(this: usize) {
     let total = actor_method0_f32(this, 0x284);
     let current = actor_method0_f32(this, 0x288);
 

@@ -79,7 +79,7 @@ pub unsafe fn da_water_bubble_cannon_execute_state_search_id(actor: usize) {
 //
 // Ten stage-actor classes, each covered as a complete lifecycle triple: the
 // `StateID` registration table, the state destructor passed to
-// `fn_80600160`, and the constructor identified by the vtable it installs.
+// `push_registry_node_80600160`, and the constructor identified by the vtable it installs.
 // The class names come from the `s_<Class>_c__StateID_*` strings in the table
 // functions; the constructors have no string of their own, so their class
 // attribution is `// inferred:` from the shared vtable.
@@ -106,7 +106,7 @@ pub unsafe fn da_water_bubble_cannon_execute_state_search_id(actor: usize) {
 ///
 /// # Side effects
 /// Builds three state-name objects with `0x8015F7C0` and links them through
-/// [`fn_80600160`]. The `0x802DCD74`/`0x802DCDC0` wrapper is a compiler
+/// [`push_registry_node_80600160`]. The `0x802DCD74`/`0x802DCDC0` wrapper is a compiler
 /// register save/restore thunk and has no Rust-visible effect.
 ///
 /// # Safety

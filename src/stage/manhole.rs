@@ -154,7 +154,7 @@ pub unsafe fn da_manhole_c_class_init() -> usize {
 /// `state` must be null or a live state object.
 ///
 /// # Confidence
-/// high - identical to [`fn_806e0720`] except the branch words
+/// high - identical to [`destroy_lift_spin_806e0720`] except the branch words
 /// (`0x4BA6FA69`, `0x4BBC94D9`).
 pub unsafe fn manhole_destroy_state(state: usize, free: i32) -> usize {
     if state != 0 {

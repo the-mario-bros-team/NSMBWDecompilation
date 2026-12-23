@@ -85,7 +85,7 @@ pub unsafe fn da_auto_scrool_swich_execute_state_hit_wait(this: usize) {
 ///
 /// # Confidence
 /// high - both resource strings and every call are explicit.
-pub unsafe fn fn_8064a6d0(actor: usize) {
+pub unsafe fn load_block_arrow_model_8064a6d0(actor: usize) {
     let auto_scrool_swich = DaAutoScroolSwich::at(actor);
     abi_call5!(
         0x8006_90C0,
@@ -158,7 +158,7 @@ pub unsafe fn fn_8064a6d0(actor: usize) {
 // ---------------------------------------------------------------------------
 // `block_arrow` actor bodies (0x8064A290..0x8064A5F0)
 //
-// [`fn_8064a6d0`] loads `g3d/block_arrow.brres` into the model at `+0x6C0` for
+// [`load_block_arrow_model_8064a6d0`] loads `g3d/block_arrow.brres` into the model at `+0x6C0` for
 // this actor; the two bodies below configure the same object: the packed `+4`
 // word chooses the model variant, and `+0x7C` is the matrix rebuilt from the
 // `+0xAC` position and the `+0x100` rotation pair.
@@ -179,7 +179,7 @@ pub unsafe fn fn_8064a6d0(actor: usize) {
 ///
 /// # Side effects
 /// Splits `+4` into the nibbles stored at `+0x348`, `+0x778` and `+0x77C`,
-/// writes the `0x807C8568` table entry to `+0x758`, calls [`fn_8064a6d0`] to
+/// writes the `0x807C8568` table entry to `+0x758`, calls [`load_block_arrow_model_8064a6d0`] to
 /// load the model, sets the three colour words at `+0xDC..+0xE4` and
 /// `+0x74C..+0x754`, arms the callback table at `+0x730..+0x748`, builds the
 /// frame driver at `+0x534` and sends `0x80827F90` to the `+0x60` vtable slot
@@ -192,7 +192,7 @@ pub unsafe fn fn_8064a6d0(actor: usize) {
 /// medium - every store and call is literal; the nibble roles are `// inferred:`
 /// from the table lookup, and `0x8064A6D0` is called with this actor because
 /// that is the only receiver in scope.
-pub unsafe fn fn_8064a290(this: usize) -> u32 {
+pub unsafe fn init_block_arrow_variant_8064a290(this: usize) -> u32 {
     let actor_view = DActor::at(this);
     let auto_scrool_swich = DaAutoScroolSwich::at(this);
     let packed = FBase::at(this).params();
@@ -200,7 +200,7 @@ pub unsafe fn fn_8064a290(this: usize) -> u32 {
     auto_scrool_swich.set_unk_778((packed >> 4) & 0xF);
     auto_scrool_swich.set_unk_77c((packed >> 8) & 0xF);
     auto_scrool_swich.set_unk_758(platform::read_u16(crate::platform::rel(0x807C_8568) + (packed & 0xF) as usize * 2));
-    crate::platform::in_frame(crate::platform::rel(0x8064_A6D0u32), || fn_8064a6d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8064_A6D0u32), || load_block_arrow_model_8064a6d0(this));
     let colour = platform::read_u32(crate::platform::rel(0x807C_8570));
     platform::write_u32(this + DBaseActor::OFFSET_SCALE, colour);
     platform::write_u32(this + DBaseActor::OFFSET_SCALE + 4, colour);
@@ -262,7 +262,7 @@ pub unsafe fn fn_8064a290(this: usize) -> u32 {
 /// # Confidence
 /// medium - every call and stack object is literal; the roles of the three
 /// rotation components follow the slot order of the three `0x8016Exx` setters.
-pub unsafe fn fn_8064a5f0(this: usize) {
+pub unsafe fn update_block_arrow_matrix_8064a5f0(this: usize) {
     let base_actor = DBaseActor::at(this);
     let mut position = crate::platform::GuestLocal::new( [
         base_actor.pos().x(),
@@ -448,7 +448,7 @@ pub unsafe fn auto_scrool_swich_destructor_a_2(this: usize, count: u32) -> usize
 /// # Confidence
 /// high - the `0x780` allocation, the two-stage vtable install
 /// (`0x80301EA8` then `0x807E39AC`) and every store are literal; the class is
-/// `// inferred:` from the adjacent `block_arrow` loader `fn_8064a6d0`, which
+/// `// inferred:` from the adjacent `block_arrow` loader `load_block_arrow_model_8064a6d0`, which
 /// binds `+0x6A0`/`+0x6BC`/`+0x6C0`/`+0x698` and loads `0x807E3988`.
 pub unsafe fn da_auto_scrool_swich_c_class_init() -> usize {
     // unknown: 0x801628C0 is the shared heap allocator used by this family.

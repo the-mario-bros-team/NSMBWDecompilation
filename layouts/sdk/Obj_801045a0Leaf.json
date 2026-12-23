@@ -1,0 +1,14 @@
+{
+  "name": "Obj_801045a0Leaf",
+  "base": null,
+  "size": 338,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 337,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_151"
+    }
+  ]
+}

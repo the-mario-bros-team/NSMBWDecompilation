@@ -73,7 +73,7 @@ pub unsafe fn class_init_8067ba70() -> usize {
 
 /// Returns the shared global block at `0x80353F0C`.
 ///
-/// One of two identical REL entries (see [`fn_8067d200`]) whose whole body is
+/// One of two identical REL entries (see [`return_data_80353f0c_8067d200`]) whose whole body is
 /// `lis r3,0x8035` / `addi r3,r3,0x3f0c` / `blr`. `0x80353F0C` is
 /// `main.dol` BSS: `docs/COVERAGE_WAVE92_PLAYER.md` records that
 /// `0x80353F0C..0x8035404C` is filled from four nine-word blocks at
@@ -99,7 +99,7 @@ pub unsafe fn class_init_8067ba70() -> usize {
 /// # Confidence
 /// high - the two `lis`/`addi` words and the `blr` are literal. What the block
 /// represents to this caller is `// unknown:`; only the address is certain.
-pub unsafe fn fn_8067c3a0() -> u32 {
+pub unsafe fn return_data_80353f0c_8067c3a0() -> u32 {
     0x8035_3F0C
 }
 
@@ -133,7 +133,7 @@ pub unsafe fn fn_8067c3a0() -> u32 {
 /// # Confidence
 /// high - the four calls, the `0x8000` bit and the offset set are explicit in
 /// the raw words, and the shape matches the already-translated [`fn_80667d00`].
-pub unsafe fn fn_8067bc30(actor: usize) -> u32 {
+pub unsafe fn probe_ground_block_8067bc30(actor: usize) -> u32 {
     let probe = abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
     let hit = abi_call4!(0x800D_9940, actor + DActor::OFFSET_RC, probe, 0, 0);
     if hit != 0 {
@@ -207,8 +207,8 @@ pub unsafe fn fn_8067c340(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the row index arithmetic, both `lfsx` loads and the three stores are
 /// literal; the signed-byte conversion is the same `2^52 + 2^31` idiom already
-/// decoded in [`fn_806b5a80`].
-pub unsafe fn fn_8067bd00(this: usize, row: u32, variant: u32) {
+/// decoded in [`set_starting_angles_806b5a80`].
+pub unsafe fn set_speed_from_table_8067bd00(this: usize, row: u32, variant: u32) {
     let index = DActor::at(this).facing();
     // observed: `rlwinm r4,r4,3,21,28` keeps eight bits, and the equality
     // result contributes the low 4-byte half of the row.
@@ -223,7 +223,7 @@ pub unsafe fn fn_8067bd00(this: usize, row: u32, variant: u32) {
     DBaseActor::at(this).speed().set_z(platform::read_f32(crate::platform::rel(0x807C_94D8)));
 }
 
-/// Second copy of [`fn_80673c80`].
+/// Second copy of [`compare_name_suffix_80673c80`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8067c570` at `0x8067C570` (136 bytes)
@@ -241,11 +241,11 @@ pub unsafe fn fn_8067bd00(this: usize, row: u32, variant: u32) {
 /// One virtual call and two string scans.
 ///
 /// # Safety
-/// Same as [`fn_80673c80`].
+/// Same as [`compare_name_suffix_80673c80`].
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`fn_80673c80`] apart from the address.
-pub unsafe fn fn_8067c570(object: usize, name: usize) -> bool {
+/// high - byte-for-byte identical to [`compare_name_suffix_80673c80`] apart from the address.
+pub unsafe fn compare_object_name_suffix_8067c570(object: usize, name: usize) -> bool {
     let mut wanted = name;
     let separator = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if separator != 0 {
@@ -286,7 +286,7 @@ pub unsafe fn fn_8067c570(object: usize, name: usize) -> bool {
 /// high - the probe (`vtable[+0xC]` on `*(node + 0x30)`) and the
 /// `bne`/`beq` pair that select "return node" versus "descend" are literal; the
 /// recursive tail is the same loop.
-pub unsafe fn fn_8067c490(this: usize) -> usize {
+pub unsafe fn find_hit_ancestor_8067c490(this: usize) -> usize {
     let mut node = this;
     loop {
         let child = DaFireBallBrosNode::at(node as usize).unk_30() as usize;

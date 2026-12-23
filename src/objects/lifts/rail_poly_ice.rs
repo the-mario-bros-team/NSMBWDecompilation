@@ -64,7 +64,7 @@ pub unsafe fn fn_80aed170(state: u32, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the `addic.` null test, the sign test and both calls are literal.
-pub unsafe fn fn_80aed1b0(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_rail_poly_ice_sub_80aed1b0(this: usize, free_count: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             let _ = call2(W137_FN_8015F9F0, (this + 0x18) as u32, 0);
@@ -97,12 +97,12 @@ pub unsafe fn fn_80aed1b0(this: usize, free_count: i32) -> usize {
 /// `this`, when non-zero, must be a live actor with a `+0x18` sub-object.
 ///
 /// # Confidence
-/// high - the only difference from [`fn_80aed1b0`] is the second `beq` at
+/// high - the only difference from [`destroy_rail_poly_ice_sub_80aed1b0`] is the second `beq` at
 /// `0x80AED234`, which re-tests the same `CR0` and is never taken.
-pub unsafe fn fn_80aed210(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_rail_poly_ice_sub_80aed210(this: usize, free_count: i32) -> usize {
     if this != 0 {
         // observed: `0x80AED234` repeats the `0x80AED230` `beq` on the same
-        // compare; the live path is identical to `fn_80aed1b0`.
+        // compare; the live path is identical to `destroy_rail_poly_ice_sub_80aed1b0`.
         if this + 0x18 != 0 {
             let _ = call2(W137_FN_8015F9F0, (this + 0x18) as u32, 0);
         }
@@ -197,7 +197,7 @@ pub unsafe fn fn_80aeda90(param_1: u32, param_2: u32) {
 /// high - every guard and all seven calls are literal; the two consecutive
 /// `beq` after the single `cmpi` are the two inlined `if (this)` copies and are
 /// reproduced as the same test.
-pub unsafe fn fn_80aedac0(this: usize, flag: i32) -> usize {
+pub unsafe fn destroy_rail_poly_member_80aedac0(this: usize, flag: i32) -> usize {
     if this == 0 {
         return this;
     }

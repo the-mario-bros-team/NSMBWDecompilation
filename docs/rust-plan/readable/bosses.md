@@ -77,3 +77,10 @@ Object memory still raw, because the class of the pointer is not proven:
   places. Not changed.
 - `tools/disasm-ppc.js` prints `subf.` without its dot (opcode 31, XO 40), which hides a CR0 write.
   `tools/` is outside this system.
+
+## game/enemies.rs
+
+- Helpers whose callers all pass one actor class (from the game's `StateID` strings, the symbols
+  or the calling file's class) read through that class's view. New fields are in `layouts/shared/`.
+- Stays raw: helpers shared by several classes or with no typed caller, vtable reads held in a
+  local, state-table descriptors, static data and module tables.

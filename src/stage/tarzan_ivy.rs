@@ -688,7 +688,7 @@ pub unsafe fn da_tarzan_ivy_fun_808_ae690(this: usize) {
 /// high - the four `+0x394` blocks, the `0x807CE08C` (= `0.0f`) stores, the
 /// `0x3C`/`0x10` strides, the `0xFFFFFEFF` mask and the `0x4A0` list walk are
 /// literal; the `+0x60` vtable slot `+0x6C` is the same type virtual that
-/// [`fn_806a3960`]'s neighbours read as the character/type byte.
+/// [`dismount_rider_806a3960`]'s neighbours read as the character/type byte.
 pub unsafe fn da_tarzan_ivy_execute_plr_info(this: usize, records: usize) {
     let tarzan_ivy = DaTarzanIvy::at(this);
     // observed: 0x807CE08C is 0.0f.
@@ -731,7 +731,7 @@ pub unsafe fn da_tarzan_ivy_execute_plr_info(this: usize, records: usize) {
     }
 }
 
-/// [`fn_8073f810`] specialised for the second `nodeNN` table.
+/// [`measure_node_clip_step_8073f810`] specialised for the second `nodeNN` table.
 ///
 /// Identical body: the same `0x8023B300`/`+0x8` resolution, the same
 /// sixteen-name scan (now `0x807CDFF0`), the same `sth` delta and the same
@@ -752,14 +752,14 @@ pub unsafe fn da_tarzan_ivy_execute_plr_info(this: usize, records: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Same copy-out/copy-back of the `0x50`-byte transform as [`fn_8073f810`].
+/// Same copy-out/copy-back of the `0x50`-byte transform as [`measure_node_clip_step_8073f810`].
 ///
 /// # Safety
 /// `this + 4` must point at a block with a sixteen-halfword table at `+0x7E0`;
 /// `out` must be a live transform word.
 ///
 /// # Confidence
-/// high - the body matches [`fn_8073f810`] opcode for opcode; only the table
+/// high - the body matches [`measure_node_clip_step_8073f810`] opcode for opcode; only the table
 /// base `0x807CDFF0` and the `+0x7E0` displacement differ, and both are read
 /// out of the raw words.
 pub unsafe fn da_tarzan_ivy_node_callback_timing_b(this: usize, _unused: u32, out: *mut u32, key: u32) {
@@ -858,7 +858,7 @@ pub unsafe fn tarzan_ivy_run_effect_pipeline(actor: usize) {
 /// `out` must have room for one word per record (16).
 ///
 /// # Confidence
-/// high - the body is the same collect loop as [`fn_80740250`] with the
+/// high - the body is the same collect loop as [`collect_active_tsuta_records_80740250`] with the
 /// `+0x514` base.
 pub unsafe fn tarzan_ivy_collect_active_records(actor: usize, out: usize) -> usize {
     let mut count = 0usize;
@@ -1050,6 +1050,6 @@ pub unsafe fn tarzan_ivy_advance_angle_tape(this: usize) {
 ///
 /// # Confidence
 /// high - the body is the single tail branch `b 0x80741A70`.
-pub unsafe fn fn_80741ca0(this: usize) {
+pub unsafe fn tarzan_ivy_advance_angle_tape_thunk_80741ca0(this: usize) {
     tarzan_ivy_advance_angle_tape(this)
 }

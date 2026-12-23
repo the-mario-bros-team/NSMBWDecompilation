@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::SBoatGlobalS;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaNiceBoat, DaPlBase, FBase, MVec3, SActorListNodeS, SInputMaskRecordS, SNiceBoatBeamS, SNiceBoatLightS, SNiceBoatLightSlotS, SNiceBoatPaletteS, SNiceBoatSlotS, SStageInfoS};
 use crate::game::bases::*;
 
@@ -400,7 +401,7 @@ pub unsafe fn da_nice_boat_execute_state_rail_wait(owner: usize) {
     }
 }
 
-/// Same phase-to-sine quantiser as [`fn_806d65a0`], on the `+0xE02` phase.
+/// Same phase-to-sine quantiser as [`advance_ride_off_tilt_806d65a0`], on the `+0xE02` phase.
 ///
 /// # Original
 /// - Ghidra: `FUN_807040c0` at `0x807040C0` (112 bytes)
@@ -422,7 +423,7 @@ pub unsafe fn da_nice_boat_execute_state_rail_wait(owner: usize) {
 ///
 /// # Confidence
 /// high - straight-line arithmetic with one sin call; only the phase slot and
-/// the two float cells differ from [`fn_806d65a0`].
+/// the two float cells differ from [`advance_ride_off_tilt_806d65a0`].
 pub unsafe fn nice_boat_quantise_phase_to_sine(this: usize) {
     let nice_boat = DaNiceBoat::at(this);
     let phase = nice_boat.unk_e02().wrapping_add(0x200);
@@ -735,7 +736,7 @@ pub unsafe fn nice_boat_create_boat_light(actor: usize) -> u32 {
             return 2;
         }
     } else {
-        let word = platform::read_u32(platform::read_u32(0x8042_9F7C) as usize + 0xAF4);
+        let word = SBoatGlobalS::at(platform::read_u32(0x8042_9F7C) as usize).unk_af4();
         if side != ((word >> 31) ^ 1) {
             return 2;
         }

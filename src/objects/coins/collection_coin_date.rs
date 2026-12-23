@@ -113,7 +113,7 @@ pub unsafe fn d_collection_coin_date_c(actor: usize) -> usize {
 /// # Confidence
 /// medium - every pane write, message id and branch is literal; `0x800FAE40` is
 /// unclaimed and is described by its two keys only.
-pub unsafe fn fn_80609440(this: usize) {
+pub unsafe fn refresh_coin_date_panes_80609440(this: usize) {
     // observed: early-out 1 - the (3|5, 0x25) selector pair hides the page pane.
     let first = crate::game::layouts::DActor::at(this as usize).bc().unk_90() as i32;
     if (first == 3 || first == 5)
@@ -282,7 +282,7 @@ pub unsafe fn fn_80609440(this: usize) {
 ///
 /// # Confidence
 /// high - the same two-guard body as `0x80606A10`.
-pub unsafe fn fn_80608fd0(this: usize, count: i32) -> usize {
+pub unsafe fn free_coin_date_80608fd0(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -311,7 +311,7 @@ pub unsafe fn fn_80608fd0(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical to `0x80608FD0`.
-pub unsafe fn fn_80609010(this: usize, count: i32) -> usize {
+pub unsafe fn free_coin_date_80609010(this: usize, count: i32) -> usize {
     if this != 0 && count > 0 {
         platform::call1(0x802B_9280, this as u32);
     }
@@ -340,7 +340,7 @@ pub unsafe fn fn_80609010(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the same body as `0x80606A90`.
-pub unsafe fn fn_80609050(this: usize, count: i32) -> usize {
+pub unsafe fn delete_coin_date_80609050(this: usize, count: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x18, 0);
         if count > 0 {
@@ -372,7 +372,7 @@ pub unsafe fn fn_80609050(this: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - byte-identical body to `0x80606AF0`.
-pub unsafe fn fn_806090b0(this: usize, count: i32) -> usize {
+pub unsafe fn delete_coin_date_806090b0(this: usize, count: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, this + 0x18, 0);
@@ -414,7 +414,7 @@ pub unsafe fn fn_806090b0(this: usize, count: i32) -> usize {
 /// # Confidence
 /// high - both byte tests, both slots and the constant `1` are literal in the
 /// raw words (`lwzu r12,0x208(r3)`, `lwz r12,0x78(r31)`, `addi r3,r31,112`).
-pub unsafe fn fn_80609370(this: usize) -> u32 {
+pub unsafe fn update_coin_date_state_80609370(this: usize) -> u32 {
     if DCollectionCoinDate::at(this).unk_288() != 0 && crate::game::layouts::DActor::at(this as usize).bc().unk_9d() != 0 {
         // observed: `lwzu r12,0x208(r3)` makes r3 = this+0x208 for the call.
         vmethod0(this + 0x208, 0x10);
@@ -430,21 +430,22 @@ pub unsafe fn fn_80609370(this: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_80609860` at `0x80609860` (72 bytes)
+/// - Symbol: `dCollectionCoinDate_c::executeState_OnStageSetup()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80609860_FUN_80609860.c`
 ///
 /// # Arguments
-/// * `this` - `dCollectionCoinDate_c`; pane refresh is [`fn_80609440`], state
+/// * `this` - `dCollectionCoinDate_c`; pane refresh is [`refresh_coin_date_panes_80609440`], state
 ///   machine at `+0x208`.
 ///
 /// # Returns
 /// Nothing.
 ///
 /// # Side effects
-/// Rewrites the eleven panes through [`fn_80609440`], then calls the state
+/// Rewrites the eleven panes through [`refresh_coin_date_panes_80609440`], then calls the state
 /// machine's change slot `+0x18` with the `NowDisp` descriptor
 /// (`dCollectionCoinDate_c::StateID_NowDisp` at `0x80823240`, a BSS object
-/// registered by [`fn_80609b70`]).
+/// registered by [`register_coin_date_states_80609b70`]).
 ///
 /// # Safety
 /// `this` and the interface object at `+0x208` must be live.
@@ -454,7 +455,7 @@ pub unsafe fn fn_80609370(this: usize) -> u32 {
 /// the descriptor address `0x8082_3240` are all literal.
 pub unsafe fn execute_state_on_stage_setup_80609860(this: usize) {
     // observed: r3 still holds `this` at the `bl 0x80609440`.
-    crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || fn_80609440(this));
+    crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || refresh_coin_date_panes_80609440(this));
     // observed: the descriptor name string at 0x807D2C88 is
     // "dCollectionCoinDate_c::StateID_NowDisp".
     vmethod1(this + 0x208, 0x18, crate::platform::rel(0x8082_3240));
@@ -464,6 +465,7 @@ pub unsafe fn execute_state_on_stage_setup_80609860(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806098e0` at `0x806098e0` (104 bytes)
+/// - Symbol: `dCollectionCoinDate_c::executeState_NowDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806098e0_FUN_806098e0.c`
 ///
@@ -475,7 +477,7 @@ pub unsafe fn execute_state_on_stage_setup_80609860(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// When `+0x28B` is set it refreshes the panes ([`fn_80609440`]) and clears
+/// When `+0x28B` is set it refreshes the panes ([`refresh_coin_date_panes_80609440`]) and clears
 /// `+0x28B`; when `+0x28A` is set it calls the state machine's change slot
 /// `+0x18` with the `Exit` descriptor (`0x80823280`,
 /// `dCollectionCoinDate_c::StateID_Exit`). `+0x28A` is not cleared here.
@@ -489,7 +491,7 @@ pub unsafe fn execute_state_on_stage_setup_80609860(this: usize) {
 /// literal; only the two latch roles are inferred from their call sites.
 pub unsafe fn execute_state_now_disp(this: usize) {
     if crate::game::layouts::DActor::at(this as usize).bc().unk_9f() != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || fn_80609440(this));
+        crate::platform::in_frame(crate::platform::rel(0x8060_9440u32), || refresh_coin_date_panes_80609440(this));
         crate::game::layouts::DActor::at(this as usize).bc().set_unk_9f(0);
     }
     if crate::game::layouts::DActor::at(this as usize).bc().unk_9e() != 0 {
@@ -527,7 +529,7 @@ pub unsafe fn execute_state_now_disp(this: usize) {
 /// # Confidence
 /// high - the `+0xF4` test, the `+0x78` vtable slot `0x14` receiver/profile
 /// pair (`this+0x70`, `0x807D2A6C`) and every bound address are literal.
-pub unsafe fn fn_80609260(this: usize) -> bool {
+pub unsafe fn load_coin_date_layout_80609260(this: usize) -> bool {
     if crate::game::layouts::DBaseActor::at(this as usize).speed_target().x().to_bits() == 0 {
         return false;
     }
@@ -572,7 +574,7 @@ pub unsafe fn fn_80609260(this: usize) -> bool {
 /// # Side effects
 /// Writes REL data (`0x807D294C`, `0x807D2958..0x807D2960`) and three BSS state
 /// objects (`0x80823200`, `0x80823240`, `0x80823280`), then calls
-/// [`fn_80600160`] for each. Calls `0x8015F7C0` to build each name object.
+/// [`push_registry_node_80600160`] for each. Calls `0x8015F7C0` to build each name object.
 ///
 /// # Safety
 /// Run once after the registry head is initialised and the REL data is
@@ -581,7 +583,7 @@ pub unsafe fn fn_80609260(this: usize) -> bool {
 /// # Confidence
 /// high - the three state strings, data addresses, and store sequence are
 /// explicit.
-pub unsafe fn fn_80609b70() {
+pub unsafe fn register_coin_date_states_80609b70() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; omitted.
     // unknown: 0x8042CF6C/0x8042CF84 are main.dol globals copied into the REL
     // state table; 0x807C680C..0x807C6814 are REL data words.
@@ -591,7 +593,7 @@ pub unsafe fn fn_80609b70() {
     platform::write_u32(crate::platform::rel(0x807D_2960), platform::read_u32(crate::platform::rel(0x807C_6814)));
 
     // The class-name node uses callback 0x80609E50 and context 0.
-    fn_80600160(0, crate::platform::rel(0x8060_9E50), crate::platform::rel(0x8082_31E0));
+    push_registry_node_80600160(0, crate::platform::rel(0x8060_9E50), crate::platform::rel(0x8082_31E0));
 
     // State "O" at 0x80823200.
     let o1 = platform::read_u32(crate::platform::rel(0x807D_2BF0));
@@ -616,7 +618,7 @@ pub unsafe fn fn_80609b70() {
     platform::write_u32(crate::platform::rel(0x8082_3224), o1);
     platform::write_u32(crate::platform::rel(0x8082_3228), o2);
     platform::write_u32(crate::platform::rel(0x8082_322C), o3);
-    fn_80600160(crate::platform::rel(0x8082_3200), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_31F0));
+    push_registry_node_80600160(crate::platform::rel(0x8082_3200), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_31F0));
 
     // State "N" at 0x80823240.
     let n1 = platform::read_u32(crate::platform::rel(0x807D_2C14));
@@ -640,7 +642,7 @@ pub unsafe fn fn_80609b70() {
     platform::write_u32(crate::platform::rel(0x8082_3264), n1);
     platform::write_u32(crate::platform::rel(0x8082_3268), n2);
     platform::write_u32(crate::platform::rel(0x8082_326C), n3);
-    fn_80600160(crate::platform::rel(0x8082_3240), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_3230));
+    push_registry_node_80600160(crate::platform::rel(0x8082_3240), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_3230));
 
     // State "E" at 0x80823280.
     let e1 = platform::read_u32(crate::platform::rel(0x807D_2C38));
@@ -664,7 +666,7 @@ pub unsafe fn fn_80609b70() {
     platform::write_u32(crate::platform::rel(0x8082_32A4), e1);
     platform::write_u32(crate::platform::rel(0x8082_32A8), e2);
     platform::write_u32(crate::platform::rel(0x8082_32AC), e3);
-    fn_80600160(crate::platform::rel(0x8082_3280), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_3270));
+    push_registry_node_80600160(crate::platform::rel(0x8082_3280), crate::platform::rel(0x8060_9E70), crate::platform::rel(0x8082_3270));
 }
 
 /// Links `item` into the four-byte slot container at `+0xC`.
@@ -696,7 +698,7 @@ pub unsafe fn fn_80609b70() {
 /// # Confidence
 /// high - the vtable slot, the `+0xC` store and the two return values are
 /// literal in the raw words.
-pub unsafe fn fn_806099a0(owner: usize, item: usize) -> usize {
+pub unsafe fn link_coin_date_item_806099a0(owner: usize, item: usize) -> usize {
     // observed: r3 = item for the virtual call; the result is compared to 0.
     if vmethod0(item, 0xC) == 0 {
         DCollectionCoinDateOwner::at(owner).set_unk_c(item as u32);
@@ -708,7 +710,7 @@ pub unsafe fn fn_806099a0(owner: usize, item: usize) -> usize {
 
 /// Destroys one `dCollectionCoinDate_c` state descriptor.
 ///
-/// Registered by [`fn_80609b70`] as the delete callback of the `OnStageSetup`,
+/// Registered by [`register_coin_date_states_80609b70`] as the delete callback of the `OnStageSetup`,
 /// `NowDisp` and `Exit` state objects. Releases the object through
 /// `0x8015F800(this, 0)` and, when the count is positive, returns the storage
 /// to the heap through `0x802B9280`. Always yields `this`.
@@ -736,7 +738,7 @@ pub unsafe fn fn_806099a0(owner: usize, item: usize) -> usize {
 /// # Confidence
 /// high - same shape as the already translated [`fn_8060a040`] plus the extra
 /// `0x8015F800` destructor call; every branch is literal.
-pub unsafe fn fn_80609e70(this: usize, amount: i32) -> usize {
+pub unsafe fn delete_coin_date_state_80609e70(this: usize, amount: i32) -> usize {
     if this != 0 {
         // unknown: 0x8015F800 is the two-argument destructor entry of this family.
         abi_call2!(0x8015_F800, this, 0);

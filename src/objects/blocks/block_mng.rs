@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBlockMngCRecord, DBlockMngCState};
 use crate::game::stage::*;
 use crate::game::layouts::{DBlockMngPosition, DBlockMngRecord};
 
@@ -22,6 +23,7 @@ use crate::game::layouts::{DBlockMngPosition, DBlockMngRecord};
 ///
 /// # Original
 /// - Ghidra: `FUN_80088cf0` at `0x80088CF0` (156 bytes)
+/// - Symbol: `dBlockMng_c::chikuwaCreate_set( mVec2_c* )`
 /// - Evidence: `work/ghidra/main-gb/export/80088cf0_FUN_80088cf0.c`
 /// - observed: `if (*param_1 == 0)`; `dVar2 = FUN_80101aa0((double)*param_2)`;
 ///   `FUN_80077860(*(r13-0x58b0), x & 0xFFFF, y & 0xFFFF, 0, 0)`;
@@ -41,7 +43,7 @@ use crate::game::layouts::{DBlockMngPosition, DBlockMngRecord};
 /// medium - the branch, the wrap and the argument block are explicit; the
 /// meaning of the `r2-0x7148` word is unknown (it is copied verbatim).
 pub unsafe fn stage_effect_position(state: usize, position: usize) {
-    if read_u32(state) == 0 {
+    if DBlockMngCState::at(state).unk_0() == 0 {
         let x = read_f32(position);
         let y = DBlockMngPosition::at(position).unk_4();
         let wrapped = call1_f64(CAMERA_X_WRAP, x as f64);
@@ -82,6 +84,7 @@ pub unsafe fn stage_effect_position(state: usize, position: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80087f40` at `0x80087F40` (228 bytes)
+/// - Symbol: `dBlockMng_c::brickHit(...)`
 /// - Evidence: `work/ghidra/main-gb/export/80087f40_FUN_80087f40.c`
 /// - observed: `FUN_80064610(0x47, packed, &local_20, 0, 0);` then
 ///   `if (-1 < *(char*)(record+0xB)) FUN_80060690(10);` and
@@ -104,7 +107,7 @@ pub unsafe fn bg_unit_effect_spawn_a(_this: usize, record: usize) {
     // observed: `r1 + 0x10`, whose address 0x80064610 keeps in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(0x10, [0u32;
  3]);
-    position[0] = read_u32(record);
+    position[0] = DBlockMngCRecord::at(record).unk_0();
     position[1] = DBlockMngRecord::at(record).unk_4();
     position[2] = read_u32(F_EFFECT_WORD);
     let packed = ((DBlockMngRecord::at(record).unk_8() as u32) << 4)
@@ -141,6 +144,7 @@ pub unsafe fn bg_unit_effect_spawn_a(_this: usize, record: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80088270` at `0x80088270` (104 bytes)
+/// - Symbol: `dBlockMng_c::YoshiDispOutDelete( void )`
 /// - Evidence: `work/ghidra/main-gb/export/80088270_FUN_80088270.c`
 /// - observed: loop while `FUN_8005fef0() > index`, counting
 ///   `FUN_80060ab0() != 0`; then `FUN_8005fb00() - count`, clamped at `0`.

@@ -1,0 +1,20 @@
+{
+  "name": "UiPartActor",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 864,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_360"
+    },
+    {
+      "offset": 1892,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_764"
+    }
+  ]
+}

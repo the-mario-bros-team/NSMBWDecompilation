@@ -9,10 +9,12 @@ pub use from_bases::*;
 
 /// The functions that came from `src/game/bases.rs`.
 mod from_bases {
+    use crate::game::layouts::UiStateMgr;
     use crate::game::bases::*;
     use crate::game::layouts::{DCharacterChangeSelectBase, FBase, LytPane};
     use crate::game::layouts::{CharacterSelectContents, CharacterSelectModel, CharacterSelectPreview};
     use crate::game::layouts::{CharacterSelectPositions};
+    use crate::game::layouts::{UirCharacterChangeSelectBasePlayer2, UirCharacterChangeSelectBaseRecord};
 
 
 /// Constructs the character-change select screen object.
@@ -54,11 +56,11 @@ pub unsafe fn character_change_select_base_construct(object: usize) -> usize {
     abi_call1!(0x800C_8950, object + DCharacterChangeSelectBase::OFFSET_LAYOUT);
 
     platform::write_u32(character_change_select_base.state_mgr_addr() as usize, crate::platform::rel(0x807D_14B0));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_14E0));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_14F8));
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x10, object as u32);
-    platform::write_u32(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_14E0));
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_14F8));
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_10( object as u32);
+    UiStateMgr::at(object + DCharacterChangeSelectBase::OFFSET_STATE_MGR).set_unk_14( 0);
 
     // unknown: 0x8015FC90 constructs a helper object from two interface
     // pointers and the shared context at 0x80822A58.
@@ -113,7 +115,7 @@ pub unsafe fn character_change_select_base_construct(object: usize) -> usize {
 ///
 /// # Confidence
 /// high - the call sequence and field offsets are explicit.
-pub unsafe fn fn_80602160(screen: usize) -> bool {
+pub unsafe fn load_char_select_layout_80602160(screen: usize) -> bool {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let active = character_change_select_base.layout().resource_accessor() != 0;
     if active {
@@ -570,7 +572,7 @@ pub unsafe fn character_change_select_base_ready_contents(screen: usize) {
 ///
 /// # Confidence
 /// high - call and copy sequence are explicit.
-pub unsafe fn fn_80602900(screen: usize) {
+pub unsafe fn copy_select_widget_transform_80602900(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let mut transform = crate::platform::GuestLocal::new( LayoutTransform {
         words: [0; 4],
@@ -1123,7 +1125,8 @@ pub unsafe fn character_change_select_base_execute_state_select_wait(screen: usi
         let frame_array = platform::read_u32(0x8042_9F50) as usize;
         let record =
             platform::read_u32(elem(frame_array, selected, 4) + 4) as usize;
-        let flags = platform::read_u32(record + 0x1C);
+            let record_fields = UirCharacterChangeSelectBaseRecord::at(record);
+        let flags = record_fields.unk_1c();
 
         // observed: bit 3 advances the preview when it is below 3.
         if flags & 8 != 0 && preview < 3 {
@@ -1416,7 +1419,8 @@ pub unsafe fn character_change_select_base_initialize_state_player_on_stage_wait
         character_change_select_base.unk_2d4() as i32,
         4,
     ));
-    platform::write_u32(player + 0x25C, character_change_select_base.unk_2f0());
+    let player_fields = UirCharacterChangeSelectBasePlayer2::at(player);
+    player_fields.set_unk_25c(character_change_select_base.unk_2f0());
     character_change_select_base.set_unk_296(1);
 }
 
@@ -1573,7 +1577,7 @@ pub unsafe fn character_change_select_base_execute_state_player_exit_end_clear_w
 ///
 /// # Confidence
 /// high - the guard and every store are explicit; the "selected row" reading
-/// follows the identical store pattern in [`fn_806060a0`].
+/// follows the identical store pattern in [`move_contents_selection_marker_806060a0`].
 pub unsafe fn character_change_select_base_initialize_state_connect_cut_enter_wait_window_on_stage_anime_end_wait(screen: usize) {
     let character_change_select_base = DCharacterChangeSelectBase::at(screen);
     let pane = ptr_at(screen + 0x264);
@@ -1726,7 +1730,7 @@ pub unsafe fn fn_80601eb0(this: usize, free: i32) -> usize {
     this
 }
 
-/// Third copy of [`fn_80600b10`], with the redundant outer null test.
+/// Third copy of [`destroy_arrow_member_block_80600b10`], with the redundant outer null test.
 ///
 /// Same 100-byte body as [`fn_80600b70`] for the registration site next to
 /// [`fn_80601eb0`]; only the `bl` displacements differ.
@@ -1802,7 +1806,7 @@ pub unsafe fn d_character_change_select_base_c_class_init() -> usize {
 /// The base screen owns the shared select flow: opening, button select,
 /// arrow display, player move/hit/exit and the connect-window states
 /// (`initial` is lower-case in the original string). All states use the
-/// shared state vtable `0x807D1CF8` and the destructor [`fn_806052e0`].
+/// shared state vtable `0x807D1CF8` and the destructor [`destroy_select_base_state_806052e0`].
 ///
 /// Before the first descriptor a one-time initialiser guarded by the byte
 /// `0x80822F48` stores the 16-bit value `0x1E` at `0x80822A48` and sets the
@@ -1823,7 +1827,7 @@ pub unsafe fn d_character_change_select_base_c_class_init() -> usize {
 /// # Side effects
 /// Builds 20 0x30-byte descriptors from `0x80822A58` through
 /// `0x80822F18` (stride 0x40) and pushes each registry node with
-/// [`fn_80600160`].
+/// [`push_registry_node_80600160`].
 /// The first node is `descriptor - 0x0C` (`0x80822A4C`);
 /// the other nodes sit at `descriptor - 0x10`.
 ///
@@ -1833,7 +1837,7 @@ pub unsafe fn d_character_change_select_base_c_class_init() -> usize {
 /// # Confidence
 /// high - every state string, parameter block, the guard and the
 /// shared vtable are explicit.
-pub unsafe fn fn_806043c0() {
+pub unsafe fn register_select_base_states_806043c0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     // observed: one-time flag at 0x80822F48; the store at 0x80822A48 is
@@ -2026,7 +2030,7 @@ pub unsafe fn fn_806043c0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806052e0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_select_base_state_806052e0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

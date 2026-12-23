@@ -1,0 +1,32 @@
+{
+  "name": "ActUnk80730ba0",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 176,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_b0"
+    },
+    {
+      "offset": 2492,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9bc"
+    },
+    {
+      "offset": 2496,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c0"
+    },
+    {
+      "offset": 2500,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_9c4"
+    }
+  ]
+}

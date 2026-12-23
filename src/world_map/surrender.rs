@@ -11,8 +11,15 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use super::engine::*;
 use crate::game::layouts::{DBaseActor, DWmActor, DWmDemoActor, DaWmSurrender};
+
+/// Data table at `0x807D_02D8`, indexed by `da_wm_surrender_create_model`.
+const TBL_807D02D8: usize = 0x807D_02D8;
+
+/// Data table at `0x8081_C148`, indexed by `da_wm_surrender_create_model`.
+const TBL_8081C148: usize = 0x8081_C148;
 
 /// `"cobSurrender"`
 const STR_COBSURRENDER: usize = 0x8081_C160;
@@ -109,7 +116,7 @@ pub unsafe fn da_wm_surrender_ctor(actor: usize) -> usize {
 /// # Confidence
 /// high - the timer constant at `0x807D02E0` is `0x42C80000` = 100.0f in the
 /// REL bytes, and every offset is literal.
-pub unsafe fn fn_807a14e0(actor: usize) -> u32 {
+pub unsafe fn start_surrender_prop_807a14e0(actor: usize) -> u32 {
     let surrender = DaWmSurrender::at(actor);
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -146,7 +153,7 @@ pub unsafe fn fn_807a14e0(actor: usize) -> u32 {
 /// the model with `0x80239E30`, creates the animation object, fills both
 /// `0x38`-byte clip slots (each clip start callback at `+0x21C` of its slot is
 /// initialised from `0x807D02D8`/`0x807D02DC`), then selects the appear or
-/// flap slot by [`fn_807a18a0`]. Clears `+0x124` when `0x800FD800` reports 4.
+/// flap slot by [`check_surrender_state_807a18a0`]. Clears `+0x124` when `0x800FD800` reports 4.
 ///
 /// # Safety
 /// `actor` must be live, the resource system must be initialised, and the
@@ -201,7 +208,7 @@ pub unsafe fn da_wm_surrender_create_model(actor: usize) {
         let clip = abi_call2!(
             RES_FILE_GET_RES_ANM_CHR,
             actor + 0x1A4,
-            platform::read_u32(crate::platform::rel(0x8081_C148) + slot * 4)
+            platform::read_u32(crate::platform::rel(TBL_8081C148) + slot * 4)
         );
         let mut model_word = crate::platform::GuestLocal::new( [model]);
         let mut clip_word = crate::platform::GuestLocal::new( [clip]);
@@ -216,9 +223,8 @@ pub unsafe fn da_wm_surrender_create_model(actor: usize) {
         );
         // observed: 0x807D02D8 = 1, 0x807D02DC = 0 - the first slot starts
         // enabled, the second disabled.
-        platform::write_u8(
-            actor + 0x21C + slot * 0x38,
-            platform::read_u32(crate::platform::rel(0x807D_02D8) + slot * 4) as u8,
+        WmByteCell::at(actor + DaWmSurrender::OFFSET_UNK_21C + slot * 0x38).set_value(
+            platform::read_u32(crate::platform::rel(TBL_807D02D8) + slot * 4) as u8,
         );
         call_f32_u32(
             BANM_SET_RATE,
@@ -228,7 +234,7 @@ pub unsafe fn da_wm_surrender_create_model(actor: usize) {
     }
 
     if abi_call1!(0x800F_D8A0, actor) != 0 {
-        if crate::platform::in_frame(crate::platform::rel(0x807A_18A0u32), || fn_807a18a0(actor)) == 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x807A_18A0u32), || check_surrender_state_807a18a0(actor)) == 0 {
             call_f32_u32(BANM_SET_RATE, 1.0, (actor + 0x220) as u32);
             call_f32_u32(FANM_SET_FRAME, 0.0, (actor + 0x220) as u32);
             vmethod1(actor + 0x1A8, 0x18, (actor + 0x220) as u32);
@@ -325,7 +331,7 @@ pub unsafe fn da_wm_surrender_calc_model(actor: usize) {
 /// # Confidence
 /// medium - the control flow and constants are literal; the six callees are
 /// only known by address, so their individual roles are `// unknown:`.
-pub unsafe fn fn_807a18a0(actor: usize) -> u32 {
+pub unsafe fn check_surrender_state_807a18a0(actor: usize) -> u32 {
     let mut result = 0;
     if abi_call1!(0x800F_D840, actor) != 0
         && abi_call1!(0x800F_D820, actor) == 2
@@ -365,7 +371,7 @@ pub unsafe fn fn_807a18a0(actor: usize) -> u32 {
 /// medium - the constants and offsets are literal; the clip-name table at
 /// `0x8081C148` is relocated at load time and `0x8042A27C` is an unnamed
 /// main.dol effect manager (`// unknown:`).
-pub unsafe fn fn_807a1a90(actor: usize) {
+pub unsafe fn play_appear_clip_807a1a90(actor: usize) {
     let surrender = DaWmSurrender::at(actor);
     let body = DBaseActor::at(actor);
     if surrender.unk_258() == 0 {
@@ -427,7 +433,7 @@ pub unsafe fn fn_807a1a90(actor: usize) {
 /// # Confidence
 /// high - every offset, sound id and branch is literal; only the sound
 /// manager at `0x8042A26C` is left `// unknown:`.
-pub unsafe fn fn_807a1b30(actor: usize, variant: u32) -> u32 {
+pub unsafe fn play_flap_clip_807a1b30(actor: usize, variant: u32) -> u32 {
     let surrender = DaWmSurrender::at(actor);
     let demo = DWmDemoActor::at(actor);
     if surrender.unk_258() == 0 {

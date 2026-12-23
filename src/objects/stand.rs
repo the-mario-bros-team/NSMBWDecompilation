@@ -65,7 +65,7 @@ pub unsafe fn fn_8073c700(actor: usize) -> u32 {
 /// high - the raw words are [`light_water_rebuild_raised_transform`] minus the `fadds` with
 /// `0x807CDCAC` and minus the trailing virtual; the three angle setters are in
 /// the `+0x100`, `+0x102`, `+0x104` order.
-pub unsafe fn fn_8073c730(this: usize) {
+pub unsafe fn rebuild_stand_transform_8073c730(this: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(this).pos().x(),
         DBaseActor::at(this).pos().y(),
@@ -121,7 +121,7 @@ pub unsafe fn fn_8073c730(this: usize) {
 ///
 /// # Confidence
 /// high - the BRRES/pane names are explicit.
-pub unsafe fn fn_8073c810(actor: usize) {
+pub unsafe fn load_stand_model_8073c810(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -184,7 +184,7 @@ pub unsafe fn fn_8073c810(actor: usize) {
 ///
 /// # Confidence
 /// high - every name, descriptor, parameter and copied word is explicit.
-pub unsafe fn fn_8073c970() {
+pub unsafe fn register_stand_state_8073c970() {
     register_state_desc(
         crate::platform::rel(0x8083_1268),
         crate::platform::rel(0x8080_EDA8),

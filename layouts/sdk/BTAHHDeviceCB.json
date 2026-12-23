@@ -52,6 +52,12 @@
       "name": "unk_17"
     },
     {
+      "offset": 24,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_18"
+    },
+    {
       "offset": 25,
       "size": 1,
       "type": "u8",
@@ -68,6 +74,12 @@
       "size": 1,
       "type": "u8",
       "name": "unk_1b"
+    },
+    {
+      "offset": 28,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1c"
     }
   ],
   "note": "SDK structure; names describe what the code does with each field (src/runtime/input.rs)."

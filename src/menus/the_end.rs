@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DTheEnd};
 use crate::game::layouts::LytPane;
@@ -47,11 +48,11 @@ pub unsafe fn the_end_construct(actor: usize) -> usize {
     platform::write_u32(actor + DTheEnd::OFFSET_VPTR, crate::platform::rel(0x807E_2E38));
     abi_call1!(0x800C_8950, actor + DTheEnd::OFFSET_LAYOUT);
     platform::write_u32(the_end.state_mgr_addr() as usize, crate::platform::rel(0x807E_2EB8));
-    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_2EE8));
-    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_2F00));
-    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DTheEnd::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DTheEnd::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DTheEnd::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807E_2EE8));
+    UiStateMgr::at(actor + DTheEnd::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807E_2F00));
+    UiStateMgr::at(actor + DTheEnd::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DTheEnd::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -99,7 +100,7 @@ pub unsafe fn the_end_construct(actor: usize) -> usize {
 /// medium - every string, count and store is literal; the roles of the
 /// unprototyped layout calls are `// inferred:` from [`staff_credit_score_create_layout`], the other
 /// loader in this file with the same shape.
-pub unsafe fn fn_80645200(this: usize) -> bool {
+pub unsafe fn load_the_end_layout_80645200(this: usize) -> bool {
     let the_end = DTheEnd::at(this);
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
@@ -411,7 +412,7 @@ pub unsafe fn fn_80644fe0(this: usize, count: u32) -> usize {
 ///
 /// The states are `OnStageWait`, `OnStageAnimeEndWait`, `NowDisp` and
 /// `ExitAnimeEndWait`. All use state vtable `0x807E30B0` and destructor
-/// [`fn_80645b60`]. This family has no exported constructor body.
+/// [`destroy_the_end_state_80645b60`]. This family has no exported constructor body.
 ///
 /// # Original
 /// `FUN_80645820`, `0x80645820`, 824 bytes,
@@ -434,7 +435,7 @@ pub unsafe fn fn_80644fe0(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_80645820() {
+pub unsafe fn register_the_end_states_80645820() {
     register_state_desc(
         crate::platform::rel(0x8082_7B10),
         crate::platform::rel(0x807E_3028), // dTheEnd_c::StateID_OnStageWait
@@ -491,7 +492,7 @@ pub unsafe fn fn_80645820() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80645b60(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_the_end_state_80645b60(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

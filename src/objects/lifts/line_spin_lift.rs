@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806eab20OutHeld, ActUnk806eab20OutMask, ActUnk806eab20OutSlot, ActUnk806eab20State};
+use crate::game::layouts::{FBase};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -18,6 +20,7 @@ use crate::game::layouts::{DaLineSpinLiftEntry};
 ///
 /// # Original
 /// - Ghidra: `FUN_806eb540` at `0x806EB540` (156 bytes)
+/// - Symbol: `daLineSpinLift_c::executeState_Fall()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eb540_FUN_806eb540.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -55,6 +58,7 @@ pub unsafe fn execute_state_fall_806eb540(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806eb600` at `0x806EB600` (132 bytes)
+/// - Symbol: `daLineSpinLift_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eb600_FUN_806eb600.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -65,7 +69,7 @@ pub unsafe fn execute_state_fall_806eb540(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_806eae50`] into two locals, feeds the masks to [`fn_806eb060`],
+/// Runs [`build_line_spin_masks_806eae50`] into two locals, feeds the masks to [`feed_line_spin_latches_806eb060`],
 /// and fires state event `0x8082E688` on `+0x394` when the scan returns `2`.
 ///
 /// # Safety
@@ -77,13 +81,13 @@ pub unsafe fn execute_state_wait_806eb600(actor: usize) {
     let mut slot = crate::platform::GuestLocal::new( [0u16; 2]);
     let mut mask = crate::platform::GuestLocal::<u32>::new( 0u32);
     let mut held = crate::platform::GuestLocal::<u32>::new( 0u32);
-    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || fn_806eae50(
+    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || build_line_spin_masks_806eae50(
         actor,
         slot.as_mut_ptr() as u32,
         (mask.as_mut_ptr() as *mut u32) as u32,
         (held.as_mut_ptr() as *mut u32) as u32,
     ));
-    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || fn_806eb060(actor, *mask, *held));
+    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || feed_line_spin_latches_806eb060(actor, *mask, *held));
     if result == 2 {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_E688));
     }
@@ -93,6 +97,7 @@ pub unsafe fn execute_state_wait_806eb600(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806eb6b0` at `0x806EB6B0` (464 bytes)
+/// - Symbol: `daLineSpinLift_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eb6b0_FUN_806eb6b0.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -103,7 +108,7 @@ pub unsafe fn execute_state_wait_806eb600(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Scans the riders with [`fn_806eae50`] and [`fn_806eb060`]. On a carried
+/// Scans the riders with [`build_line_spin_masks_806eae50`] and [`feed_line_spin_latches_806eb060`]. On a carried
 /// item (`2`) it snaps the speed `+0x6F0` to `+0x6F4`, otherwise it ramps the
 /// speed by `0x807CBED4`, clamps it to `+0x6F8` and `0x807CBE98`. Both paths
 /// write `+0x66E`, retime the mover `+0x604` with `0x800C1510`, and copy its
@@ -126,19 +131,19 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [0f32; 2]);
     let mut out = crate::platform::GuestLocal::new( [0f32; 2]);
 
-    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || fn_806eae50(
+    let result = crate::platform::in_frame(crate::platform::rel(0x806E_AE50u32), || build_line_spin_masks_806eae50(
         actor,
         slot.as_mut_ptr() as u32,
         (mask.as_mut_ptr() as *mut u32) as u32,
         (held.as_mut_ptr() as *mut u32) as u32,
     ));
-    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || fn_806eb060(actor, *mask, *held));
+    crate::platform::in_frame(crate::platform::rel(0x806E_B060u32), || feed_line_spin_latches_806eb060(actor, *mask, *held));
 
     if result == 2 {
         let speed = DaLineSpinLift::at(actor).carried_speed();
         DaLineSpinLift::at(actor).set_carry_speed(speed);
         if flag == 0 {
-            let owner_word = platform::read_u32(actor);
+            let owner_word = FBase::at(actor).id();
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(slot[0])) as i16);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call5!(
@@ -159,7 +164,7 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
             speed = floor;
         }
         if flag == 0 {
-            let owner_word = platform::read_u32(actor);
+            let owner_word = FBase::at(actor).id();
             crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_sub(0x333)) as i16);
             abi_call2!(0x8006_A4B0, position.as_mut_ptr() as u32, actor + DBaseActor::OFFSET_POS);
             abi_call5!(
@@ -189,6 +194,7 @@ pub unsafe fn execute_state_move_806eb6b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806eab20` at `0x806EAB20` (208 bytes)
+/// - Symbol: `daLineSpinLift_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806eab20_FUN_806eab20.c`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 ///
@@ -265,7 +271,7 @@ pub unsafe fn class_init_806eab20() -> usize {
 ///
 /// # Confidence
 /// high - the guard, the call and the store are literal.
-pub unsafe fn fn_806eabf0(state: usize, pad: usize) {
+pub unsafe fn latch_line_spin_pad_806eabf0(state: usize, pad: usize) {
     if DaLineSpinLiftState::at(state).unk_2() == 0 {
         abi_call2!(0x800B_3600, pad, 0x10);
         DaLineSpinLiftState::at(state).set_unk_2(1);
@@ -297,7 +303,7 @@ pub unsafe fn fn_806eabf0(state: usize, pad: usize) {
 ///
 /// # Confidence
 /// high - the guard, the call and the store are literal.
-pub unsafe fn fn_806eac40(state: usize, pad: usize, frames: u32) {
+pub unsafe fn release_line_spin_pad_806eac40(state: usize, pad: usize, frames: u32) {
     if DaLineSpinLiftState::at(state).unk_2() != 0 {
         abi_call3!(0x800B_3750, pad, 0x10, frames);
         DaLineSpinLiftState::at(state).set_unk_2(0);
@@ -326,7 +332,7 @@ pub unsafe fn fn_806eac40(state: usize, pad: usize, frames: u32) {
 /// # Confidence
 /// high - all four stores are explicit.
 pub unsafe fn fn_806eac90(state: usize) {
-    platform::write_u8(state, 0);
+    ActUnk806eab20State::at(state).set_unk_0(0);
     DaLineSpinLiftState::at(state).set_unk_1(0);
     DaLineSpinLiftState::at(state).set_unk_2(0);
     DaLineSpinLiftState::at(state).set_unk_3(0);
@@ -361,7 +367,7 @@ pub unsafe fn fn_806eac90(state: usize) {
 /// high - the counter guard, both edges and the two refresh stores are
 /// explicit; `observed:` `li r5,60` before the `0x806EAC40` call, which
 /// hands it on to `0x800B3750`.
-pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
+pub unsafe fn update_line_spin_latch_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
     if DaLineSpinLiftState::at(state).unk_3() < 2 {
         let mut proceed = true;
         if held != 0 && DaLineSpinLiftState::at(state).unk_1() == 0 {
@@ -372,13 +378,13 @@ pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
 
         if proceed {
             if pressed == 0 {
-                if platform::read_u8(state) != 0 {
-                    crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || fn_806eac40(state, pad, 60));
+                if ActUnk806eab20State::at(state).unk_0() != 0 {
+                    crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || release_line_spin_pad_806eac40(state, pad, 60));
                 }
-            } else if platform::read_u8(state) == 0 {
-                crate::platform::in_frame(crate::platform::rel(0x806E_ABF0u32), || fn_806eabf0(state, pad));
+            } else if ActUnk806eab20State::at(state).unk_0() == 0 {
+                crate::platform::in_frame(crate::platform::rel(0x806E_ABF0u32), || latch_line_spin_pad_806eabf0(state, pad));
             }
-            platform::write_u8(state, (pressed != 0) as u8);
+            ActUnk806eab20State::at(state).set_unk_0((pressed != 0) as u8);
             DaLineSpinLiftState::at(state).set_unk_1((held != 0) as u8);
         } else {
             abi_call3!(0x800B_3720, pad, 0x10, 0);
@@ -412,7 +418,7 @@ pub unsafe fn fn_806eacb0(state: usize, pad: usize, pressed: u32, held: u32) {
 /// # Confidence
 /// high - the BRRES string, the pane word and the whole bind sequence are
 /// explicit.
-pub unsafe fn fn_806eada0(actor: usize) {
+pub unsafe fn load_line_spin_bolt_model_806eada0(actor: usize) {
     abi_call6!(
         0x8016_A7F0,
         actor + 0x508,
@@ -479,7 +485,7 @@ pub unsafe fn fn_806eada0(actor: usize) {
 /// the return value are explicit; `0x802DCD60`/`0x802DCDAC` are compiler
 /// save/restore fragments whose return aliases `out_slot`, and the role of
 /// `0x802DE514` is `// inferred:` from the compare-then-replace shape.
-pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: u32) -> i32 {
+pub unsafe fn build_line_spin_masks_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: u32) -> i32 {
     let out_slot = out_slot as usize;
     let out_mask = out_mask as usize;
     let out_held = out_held as usize;
@@ -499,7 +505,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
                 && abi_call2!(0x8005_6CF0, other, 0x45) == 0
             {
                 let bit = 1u32 << (character as u32 & 0x1F);
-                platform::write_u32(out_mask, platform::read_u32(out_mask) | bit);
+                ActUnk806eab20OutMask::at(out_mask).set_unk_0(ActUnk806eab20OutMask::at(out_mask).unk_0() | bit);
                 call_f32_u32(0x8012_8E60, DBaseActor::at(actor).pos().x(), other as u32);
 
                 if abi_call2!(0x8005_6CF0, other, 0x2B) != 0 {
@@ -510,7 +516,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
                         best_slot = carried;
                     }
                     result = 2;
-                    platform::write_u32(out_held, platform::read_u32(out_held) | bit);
+                    ActUnk806eab20OutHeld::at(out_held).set_unk_0(ActUnk806eab20OutHeld::at(out_held).unk_0() | bit);
                 }
                 if result == 0 {
                     result = 1;
@@ -520,7 +526,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
         entry = DaLineSpinLiftEntry::at(entry).unk_c() as usize;
     }
 
-    platform::write_u16(out_slot, best_slot as u16);
+    ActUnk806eab20OutSlot::at(out_slot).set_unk_0(best_slot as u16);
     result
 }
 
@@ -547,7 +553,7 @@ pub unsafe fn fn_806eae50(actor: usize, out_slot: u32, out_mask: u32, out_held: 
 ///
 /// # Confidence
 /// high - the two nested loops and the argument triple are explicit.
-pub unsafe fn fn_806eaf80(actor: usize) {
+pub unsafe fn notify_line_spin_riders_806eaf80(actor: usize) {
     let mut block = actor + 0x534;
     while block < actor + 0x5F4 {
         let mut entry = DaLineSpinLiftBlock::at(block as usize).unk_10() as usize;
@@ -583,7 +589,7 @@ pub unsafe fn fn_806eaf80(actor: usize) {
 ///
 /// # Confidence
 /// high - the four-step loop bounds are explicit.
-pub unsafe fn fn_806eb010(actor: usize) {
+pub unsafe fn clear_line_spin_latches_806eb010(actor: usize) {
     let mut state = actor + 0x5F4;
     while state < actor + 0x604 {
         fn_806eac90(state);
@@ -607,7 +613,7 @@ pub unsafe fn fn_806eb010(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806eacb0`] four times, passing the slot index as the pad handle
+/// Calls [`update_line_spin_latch_806eacb0`] four times, passing the slot index as the pad handle
 /// exactly as the C does.
 ///
 /// # Safety
@@ -615,13 +621,13 @@ pub unsafe fn fn_806eb010(actor: usize) {
 ///
 /// # Confidence
 /// high - the shift/mask sequence and the four iterations are explicit.
-pub unsafe fn fn_806eb060(actor: usize, pressed: u32, held: u32) {
+pub unsafe fn feed_line_spin_latches_806eb060(actor: usize, pressed: u32, held: u32) {
     let mut pressed = pressed;
     let mut held = held;
     let mut state = actor + 0x5F4;
     let mut index = 0usize;
     while index < 4 {
-        crate::platform::in_frame(crate::platform::rel(0x806E_ACB0u32), || fn_806eacb0(state, index, pressed & 1, held & 1));
+        crate::platform::in_frame(crate::platform::rel(0x806E_ACB0u32), || update_line_spin_latch_806eacb0(state, index, pressed & 1, held & 1));
         index += 1;
         pressed >>= 1;
         held >>= 1;
@@ -643,7 +649,7 @@ pub unsafe fn fn_806eb060(actor: usize, pressed: u32, held: u32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806eac40`] on the four latch words at `+0x5F4..+0x604`.
+/// Calls [`release_line_spin_pad_806eac40`] on the four latch words at `+0x5F4..+0x604`.
 ///
 /// # Safety
 /// `actor` must be writable.
@@ -651,11 +657,11 @@ pub unsafe fn fn_806eb060(actor: usize, pressed: u32, held: u32) {
 /// # Confidence
 /// high - the four-step loop is explicit; `observed:` `li r5,60` is passed as
 /// the third word, which `0x806EAC40` hands on to `0x800B3750`.
-pub unsafe fn fn_806eb0e0(actor: usize) {
+pub unsafe fn release_line_spin_latches_806eb0e0(actor: usize) {
     let mut state = actor + 0x5F4;
     let mut index = 0usize;
     while index < 4 {
-        crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || fn_806eac40(state, index, 60));
+        crate::platform::in_frame(crate::platform::rel(0x806E_AC40u32), || release_line_spin_pad_806eac40(state, index, 60));
         index += 1;
         state += 4;
     }
@@ -688,7 +694,7 @@ pub unsafe fn fn_806eb0e0(actor: usize) {
 /// high - every release call and both array descriptors are explicit;
 /// `observed:` the C's `param_1 != -0xNNN` forms are the `+0xNNN != 0` guards
 /// and are constant-true on a live object.
-pub unsafe fn fn_806eb880(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_line_spin_bolt_806eb880(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F9F0, this + 0x6C8, 0);
         abi_call2!(0x8015_F9F0, this + 0x68C, 0);
@@ -728,7 +734,7 @@ pub unsafe fn fn_806eb880(this: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard, the base destructor and the conditional free are literal.
-pub unsafe fn fn_806ebc40(this: usize, free_flag: i32) -> usize {
+pub unsafe fn destroy_line_spin_helper_806ebc40(this: usize, free_flag: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free_flag > 0 {

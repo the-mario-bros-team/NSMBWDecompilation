@@ -8,6 +8,14 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DaWakiIceAshibaWater};
+
+/// First of twelve u32 words read by fn_807481b0; each value is passed to the spawn call.
+const SPAWN_RING: usize = 0x8083_1750;
+/// End of SPAWN_RING; the ring cursor wraps back to SPAWN_RING here (fn_807481b0).
+const SPAWN_RING_END: usize = 0x8083_1780;
+
 /// Runs one update tick of the child spawner and returns `1`.
 ///
 /// # Original
@@ -61,7 +69,7 @@ pub unsafe fn fn_807482c0(actor: usize) -> u32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Spawns actors through `0x80064610`, calls [`fn_80691f90`] on each spawn and
+/// Spawns actors through `0x80064610`, calls [`advance_ice_water_frames_80691f90`] on each spawn and
 /// writes the two ring words.
 ///
 /// # Safety
@@ -72,6 +80,7 @@ pub unsafe fn fn_807482c0(actor: usize) -> u32 {
 /// raw stream resolves the argument order that Ghidra inverts (`r3 = this`,
 /// `r4 = frames`). Spawn id `455` is passed straight through.
 pub unsafe fn fn_807481b0(this: usize, frames: i32) {
+    let water = DaWakiIceAshibaWater::at(this);
     let mut remaining = frames;
     loop {
         // observed: `cmpi frames,0` / `addi frames,-1` / `bne` - the body runs
@@ -83,33 +92,33 @@ pub unsafe fn fn_807481b0(this: usize, frames: i32) {
         }
 
         // observed: `lhz` / `addi -1` / `sth`, then a zero-extended halfword test.
-        let countdown = platform::read_u16(this + 0x3A4).wrapping_sub(1);
-        platform::write_u16(this + 0x3A4, countdown);
+        let countdown = water.spawn_countdown().wrapping_sub(1);
+        water.set_spawn_countdown(countdown);
         if countdown != 0 {
             continue;
         }
 
-        let slot = platform::read_u32(this + 0x3A0) as usize;
+        let slot = water.ring_cursor() as usize;
         // unknown: 0x80064610(id, *slot, this+0x394, 0, 0) spawns actor 455
         // (0x1C7); it wraps 0x80064600(r7) and 0x8006CA80(id, arg, &pos, 0).
         let actor = abi_call5!(
             0x8006_4610,
             0x1C7,
             platform::read_u32(slot),
-            this + 0x394,
+            this + STATE_MGR,
             0,
             0
         );
         if actor != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8069_1F90u32), || fn_80691f90(actor as usize, remaining));
+            crate::platform::in_frame(crate::platform::rel(0x8069_1F90u32), || advance_ice_water_frames_80691f90(actor as usize, remaining));
         }
 
         // observed: twelve u32 slots; `addi 0x30` on the base yields the end.
         let mut next = slot + 4;
-        if next == crate::platform::rel(0x8083_1780) {
-            next = crate::platform::rel(0x8083_1750);
+        if next == crate::platform::rel(SPAWN_RING_END) {
+            next = crate::platform::rel(SPAWN_RING);
         }
-        platform::write_u32(this + 0x3A0, next as u32);
-        platform::write_u16(this + 0x3A4, 256);
+        water.set_ring_cursor(next as u32);
+        water.set_spawn_countdown(256);
     }
 }

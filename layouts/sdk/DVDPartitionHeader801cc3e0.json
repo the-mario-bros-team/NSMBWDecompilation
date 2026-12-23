@@ -1,0 +1,14 @@
+{
+  "name": "DVDPartitionHeader801cc3e0",
+  "base": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_c"
+    }
+  ],
+  "note": "Record reached through a pointer in src/runtime/dvd.rs."
+}

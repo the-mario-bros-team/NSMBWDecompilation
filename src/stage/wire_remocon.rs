@@ -887,7 +887,7 @@ pub unsafe fn wire_remocon_clamp_scaled_byte(this: usize) -> u32 {
 /// # Side effects
 /// Clears `+0x60C` when the signed slot byte is `-1`. Otherwise, when `+0x60C`
 /// is non-zero, looks up `0x8042_A320 + slot * 0x23C` (a pointer load, the same
-/// table used by [`fn_806df770`]) and treats the slot as dead when its `+0x381`
+/// table used by [`end_lift_spin_switch_806df770`]) and treats the slot as dead when its `+0x381`
 /// byte is zero or its `+0x368` word is `14`. For a dead slot it tail-calls
 /// `0x800B_3600(slot, 14)`.
 ///

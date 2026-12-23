@@ -260,7 +260,7 @@ pub unsafe fn d_model_play_arrow_execute_state_title_open_anime_end_wait(this: u
 ///
 /// # Confidence
 /// high - every mask, constant, store and table address is literal.
-pub unsafe fn fn_80792320(this: usize) {
+pub unsafe fn bind_model_by_variant_80792320(this: usize) {
     let kuribo = DaWmKuribo::at(this);
     let body = DBaseActor::at(this);
     let fbase = FBase::at(this);
@@ -402,7 +402,7 @@ pub unsafe fn d_model_play_arrow_initialize_state_button_change_anime_end_wait(t
 /// medium - all states, ids and floats are literal. The C's `0x80162590` guard is
 /// called twice on purpose and the state-6 sub-object argument is `+0x704`, not
 /// `+0x770`; both are reproduced as written.
-pub unsafe fn fn_80792a20(this: usize) -> u32 {
+pub unsafe fn run_node_start_finish_sequence_80792a20(this: usize) -> u32 {
     let kuribo = DaWmKuribo::at(this);
     let body = DBaseActor::at(this);
     let scene = platform::read_u32(0x8042_A18C);
@@ -628,7 +628,7 @@ pub unsafe fn fn_80792a20(this: usize) -> u32 {
 /// medium - all five states and every call are literal, but the contracts of
 /// `0x800F8540` (appear gate), `0x800F6AB0` (appear ramp) and `0x800F7AB0`
 /// (re-arm) are named by address only.
-pub unsafe fn fn_80792570(this: usize) -> u32 {
+pub unsafe fn run_appear_fly_state_machine_80792570(this: usize) -> u32 {
     let kuribo = DaWmKuribo::at(this);
     let body = DBaseActor::at(this);
     let mut result = 0u32;
@@ -754,7 +754,7 @@ pub unsafe fn fn_80792570(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the raw word is `4E800020`.
-pub unsafe fn fn_80792a10() {}
+pub unsafe fn noop_80792a10() {}
 
 /// Tail-branches to `0x80162590` and forwards all arguments.
 ///

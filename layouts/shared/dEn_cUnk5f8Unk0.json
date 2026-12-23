@@ -1,0 +1,10 @@
+{
+  "name": "dEn_cUnk5f8Unk0",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":28,"size":4,"type":"u32","name":"unk_1c"},
+    {"offset":60,"size":4,"type":"u32","name":"unk_3c"}
+  ]
+}

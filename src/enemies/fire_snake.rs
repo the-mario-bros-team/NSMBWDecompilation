@@ -3279,7 +3279,7 @@ pub unsafe fn s_f_state_id_da_en_fire_snake_finalize_state(param_1: u32, param_2
 ///
 /// # Confidence
 /// high - `lis 0x8035` + `addi 0x7BF4` are the only two instructions.
-pub unsafe fn fn_80a5aef0() -> u32 {
+pub unsafe fn return_data_80357bf4_80a5aef0() -> u32 {
     0x8035_7BF4
 }
 

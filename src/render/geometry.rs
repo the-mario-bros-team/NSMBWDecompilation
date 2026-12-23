@@ -95,6 +95,7 @@
 //! `SDA` = small-data area, the PowerPC `r13`-relative globals. `GX` = the Wii
 //! GPU. See `docs/GLOSSARY.md`.
 
+use crate::game::layouts::VtableObject;
 use crate::game::layouts::{D2dMulti, D2dResAccMult, D2dResAccMultLoader, D3dRtexKinokoKuki, D3dRtexMagaDeco, D3dRtexQuad, D3dRtexQuadManyTwin, D3dTexQuadSnow, DProcShareProc};
 use crate::boot::entry::SDA1_BASE;
 use crate::platform;
@@ -468,7 +469,7 @@ unsafe fn call0_u32(addr: usize) -> u32 {
 /// least `slot + 4` readable bytes.
 #[inline]
 unsafe fn vtable_entry(object: usize, slot: usize) -> usize {
-    platform::read_u32(D2dResAccMult::at(object).unk_0() as usize + slot) as usize
+    platform::read_u32(VtableObject::at(object).vtable() as usize + slot) as usize
 }
 
 /// Builds the two-word temporary that the original copies one point into.
@@ -4304,7 +4305,7 @@ const F32_NEG_HALF_C_228: usize = 0x8042_E770; // -0.5
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80254be0(dst: usize, src: usize) {
+pub unsafe fn write_scale_block_80254be0(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_A_228);
     let one = read_f32(F32_ONE_A_228);
     let s0 = read_f32(src);
@@ -4351,7 +4352,7 @@ pub unsafe fn fn_80254be0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80254c20(dst: usize, src: usize) {
+pub unsafe fn write_unit_rotation_block_80254c20(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_A_228);
     let angle_step = read_f32(F32_ANGLE_STEP_A_228);
     let half = read_f32(F32_HALF_A_228);
@@ -4402,7 +4403,7 @@ pub unsafe fn fn_80254c20(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80254cc0(dst: usize, src: usize) {
+pub unsafe fn write_translation_block_80254cc0(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_A_228);
     let one = read_f32(F32_ONE_A_228);
     let s3 = read_f32(src + 0xc);
@@ -4448,7 +4449,7 @@ pub unsafe fn fn_80254cc0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80254d00(dst: usize, src: usize) {
+pub unsafe fn write_rotated_scaled_block_80254d00(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_A_228);
     let one = read_f32(F32_ONE_A_228);
     let angle_step = read_f32(F32_ANGLE_STEP_A_228);
@@ -4475,7 +4476,7 @@ pub unsafe fn fn_80254d00(dst: usize, src: usize) {
 
 /// Writes the centred rotation with the two source offsets applied.
 ///
-/// Same sine/cosine layout as [`fn_80254c20`] but the offsets `src[3]`/`src[4]`
+/// Same sine/cosine layout as [`write_unit_rotation_block_80254c20`] but the offsets `src[3]`/`src[4]`
 /// are added to the two translation components; the column scales are ignored.
 ///
 /// # Original (untabled)
@@ -4504,7 +4505,7 @@ pub unsafe fn fn_80254d00(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80254dc0(dst: usize, src: usize) {
+pub unsafe fn write_centred_rotation_block_80254dc0(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_A_228);
     let angle_step = read_f32(F32_ANGLE_STEP_A_228);
     let half = read_f32(F32_HALF_A_228);
@@ -4557,7 +4558,7 @@ pub unsafe fn fn_80254dc0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80254e70(dst: usize, src: usize) {
+pub unsafe fn write_pivot_scale_block_80254e70(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_A_228);
     let one = read_f32(F32_ONE_A_228);
     let s0 = read_f32(src);
@@ -4606,7 +4607,7 @@ pub unsafe fn fn_80254e70(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80254fa0(dst: usize, src: usize) {
+pub unsafe fn scale_columns_in_place_80254fa0(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_A_228);
     let m4 = read_f32(dst + 0x10);
     let s1 = read_f32(src + 0x4);
@@ -4661,7 +4662,7 @@ pub unsafe fn fn_80254fa0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255020(dst: usize, src: usize) {
+pub unsafe fn rotate_block_in_place_80255020(dst: usize, src: usize) {
     let angle_step = read_f32(F32_ANGLE_STEP_A_228);
     let half = read_f32(F32_HALF_A_228);
     let m0 = read_f32(dst);
@@ -4720,7 +4721,7 @@ pub unsafe fn fn_80255020(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255150(dst: usize, src: usize) {
+pub unsafe fn offset_translation_in_place_80255150(dst: usize, src: usize) {
     let m3 = read_f32(dst + 0xc);
     let s3 = read_f32(src + 0xc);
     let m7 = read_f32(dst + 0x1c);
@@ -4762,7 +4763,7 @@ pub unsafe fn fn_80255150(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255180(dst: usize, src: usize) {
+pub unsafe fn rotate_block_in_place_80255180(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_A_228);
     let angle_step = read_f32(F32_ANGLE_STEP_A_228);
     let half = read_f32(F32_HALF_A_228);
@@ -4829,7 +4830,7 @@ pub unsafe fn fn_80255180(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255320(dst: usize, src: usize) {
+pub unsafe fn rotate_block_offset_in_place_80255320(dst: usize, src: usize) {
     let angle_step = read_f32(F32_ANGLE_STEP_A_228);
     let half = read_f32(F32_HALF_A_228);
     let neg_half = read_f32(F32_NEG_HALF_A_228);
@@ -4891,7 +4892,7 @@ pub unsafe fn fn_80255320(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255470(dst: usize, src: usize) {
+pub unsafe fn scale_block_offset_in_place_80255470(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_A_228);
     let m0 = read_f32(dst);
     let s0 = read_f32(src);
@@ -4948,7 +4949,7 @@ pub unsafe fn fn_80255470(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255500(dst: usize, src: usize) {
+pub unsafe fn update_block_scale_rotate_80255500(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_A_228);
     let angle_step = read_f32(F32_ANGLE_STEP_A_228);
     let half = read_f32(F32_HALF_A_228);
@@ -4985,7 +4986,7 @@ pub unsafe fn fn_80255500(dst: usize, src: usize) {
 
 /// Writes the `0x802F8F28` variant of the two-column scale block.
 ///
-/// Same shape as [`fn_80254be0`] but from the `B` constant block; only
+/// Same shape as [`write_scale_block_80254be0`] but from the `B` constant block; only
 /// `dst[0]`, `dst[5]` and the second translation component are non-zero.
 ///
 /// # Original (untabled)
@@ -5014,7 +5015,7 @@ pub unsafe fn fn_80255500(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_802558f0(dst: usize, src: usize) {
+pub unsafe fn write_scale_block_802558f0(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_B_228);
     let one = read_f32(F32_ONE_B_228);
     let s0 = read_f32(src);
@@ -5060,7 +5061,7 @@ pub unsafe fn fn_802558f0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255930(dst: usize, src: usize) {
+pub unsafe fn write_rotation_block_80255930(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_B_228);
     let one = read_f32(F32_ONE_B_228);
     let angle_step = read_f32(F32_ANGLE_STEP_B_228);
@@ -5108,7 +5109,7 @@ pub unsafe fn fn_80255930(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_802559c0(dst: usize, src: usize) {
+pub unsafe fn write_translation_block_802559c0(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_B_228);
     let one = read_f32(F32_ONE_B_228);
     let s3 = read_f32(src + 0xc);
@@ -5155,7 +5156,7 @@ pub unsafe fn fn_802559c0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255a00(dst: usize, src: usize) {
+pub unsafe fn write_rotated_scaled_block_80255a00(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_B_228);
     let one = read_f32(F32_ONE_B_228);
     let angle_step = read_f32(F32_ANGLE_STEP_B_228);
@@ -5207,7 +5208,7 @@ pub unsafe fn fn_80255a00(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255b70(dst: usize, src: usize) {
+pub unsafe fn write_pivot_scale_block_80255b70(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_B_228);
     let one = read_f32(F32_ONE_B_228);
     let s0 = read_f32(src);
@@ -5256,7 +5257,7 @@ pub unsafe fn fn_80255b70(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255c90(dst: usize, src: usize) {
+pub unsafe fn scale_columns_in_place_80255c90(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_B_228);
     let m4 = read_f32(dst + 0x10);
     let s1 = read_f32(src + 0x4);
@@ -5311,7 +5312,7 @@ pub unsafe fn fn_80255c90(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255d10(dst: usize, src: usize) {
+pub unsafe fn rotate_block_in_place_80255d10(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_B_228);
     let angle_step = read_f32(F32_ANGLE_STEP_B_228);
     let m0 = read_f32(dst);
@@ -5366,7 +5367,7 @@ pub unsafe fn fn_80255d10(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255e20(dst: usize, src: usize) {
+pub unsafe fn offset_translation_in_place_80255e20(dst: usize, src: usize) {
     let m3 = read_f32(dst + 0xc);
     let s3 = read_f32(src + 0xc);
     let m7 = read_f32(dst + 0x1c);
@@ -5408,7 +5409,7 @@ pub unsafe fn fn_80255e20(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255e50(dst: usize, src: usize) {
+pub unsafe fn rotate_block_offset_in_place_80255e50(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_B_228);
     let angle_step = read_f32(F32_ANGLE_STEP_B_228);
     let s1 = read_f32(src + 0x4);
@@ -5471,7 +5472,7 @@ pub unsafe fn fn_80255e50(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80255f90(dst: usize, src: usize) {
+pub unsafe fn rotate_block_in_place_80255f90(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_B_228);
     let angle_step = read_f32(F32_ANGLE_STEP_B_228);
     let m0 = read_f32(dst);
@@ -5530,7 +5531,7 @@ pub unsafe fn fn_80255f90(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_802560c0(dst: usize, src: usize) {
+pub unsafe fn scale_block_offset_in_place_802560c0(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_B_228);
     let m0 = read_f32(dst);
     let s0 = read_f32(src);
@@ -5587,7 +5588,7 @@ pub unsafe fn fn_802560c0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256150(dst: usize, src: usize) {
+pub unsafe fn update_block_scale_rotate_80256150(dst: usize, src: usize) {
     let one = read_f32(F32_ONE_B_228);
     let angle_step = read_f32(F32_ANGLE_STEP_B_228);
     let s0 = read_f32(src);
@@ -5653,7 +5654,7 @@ pub unsafe fn fn_80256150(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256510(dst: usize, src: usize) {
+pub unsafe fn write_scale_block_80256510(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_C_228);
     let one = read_f32(F32_ONE_C_228);
     let half = read_f32(F32_HALF_C_228);
@@ -5700,7 +5701,7 @@ pub unsafe fn fn_80256510(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256560(dst: usize, src: usize) {
+pub unsafe fn write_centred_rotation_block_80256560(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_C_228);
     let one = read_f32(F32_ONE_C_228);
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
@@ -5748,7 +5749,7 @@ pub unsafe fn fn_80256560(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256610(dst: usize, src: usize) {
+pub unsafe fn write_translation_block_80256610(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_C_228);
     let one = read_f32(F32_ONE_C_228);
     let s3 = read_f32(src + 0xc);
@@ -5794,7 +5795,7 @@ pub unsafe fn fn_80256610(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256650(dst: usize, src: usize) {
+pub unsafe fn write_rotated_scaled_block_80256650(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_C_228);
     let one = read_f32(F32_ONE_C_228);
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
@@ -5850,7 +5851,7 @@ pub unsafe fn fn_80256650(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256710(dst: usize, src: usize) {
+pub unsafe fn write_pivot_rotation_block_80256710(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_C_228);
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
     let half = read_f32(F32_HALF_C_228);
@@ -5902,7 +5903,7 @@ pub unsafe fn fn_80256710(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_802567e0(dst: usize, src: usize) {
+pub unsafe fn write_pivot_scale_block_802567e0(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_C_228);
     let half = read_f32(F32_HALF_C_228);
     let s0 = read_f32(src);
@@ -5951,7 +5952,7 @@ pub unsafe fn fn_802567e0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256840(dst: usize, src: usize) {
+pub unsafe fn write_full_block_80256840(dst: usize, src: usize) {
     let zero = read_f32(F32_ZERO_C_228);
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
     let half = read_f32(F32_HALF_C_228);
@@ -6010,7 +6011,7 @@ pub unsafe fn fn_80256840(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256910(dst: usize, src: usize) {
+pub unsafe fn scale_block_recentre_80256910(dst: usize, src: usize) {
     let half = read_f32(F32_HALF_C_228);
     let m0 = read_f32(dst);
     let s0 = read_f32(src);
@@ -6063,7 +6064,7 @@ pub unsafe fn fn_80256910(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256ac0(dst: usize, src: usize) {
+pub unsafe fn offset_translation_in_place_80256ac0(dst: usize, src: usize) {
     let m3 = read_f32(dst + 0xc);
     let s3 = read_f32(src + 0xc);
     let m7 = read_f32(dst + 0x1c);
@@ -6104,7 +6105,7 @@ pub unsafe fn fn_80256ac0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256af0(dst: usize, src: usize) {
+pub unsafe fn rotate_block_in_place_80256af0(dst: usize, src: usize) {
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
     let half = read_f32(F32_HALF_C_228);
     let s0 = read_f32(src);
@@ -6170,7 +6171,7 @@ pub unsafe fn fn_80256af0(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256c40(dst: usize, src: usize) {
+pub unsafe fn rotate_block_offset_in_place_80256c40(dst: usize, src: usize) {
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
     let half = read_f32(F32_HALF_C_228);
     let m0 = read_f32(dst);
@@ -6232,7 +6233,7 @@ pub unsafe fn fn_80256c40(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256d80(dst: usize, src: usize) {
+pub unsafe fn scale_block_offset_in_place_80256d80(dst: usize, src: usize) {
     let half = read_f32(F32_HALF_C_228);
     let m0 = read_f32(dst);
     let s0 = read_f32(src);
@@ -6289,7 +6290,7 @@ pub unsafe fn fn_80256d80(dst: usize, src: usize) {
 ///
 /// # Confidence
 /// high - straight-line `lfs`/`stfs` single-precision arithmetic only.
-pub unsafe fn fn_80256e20(dst: usize, src: usize) {
+pub unsafe fn update_block_full_80256e20(dst: usize, src: usize) {
     let angle_step = read_f32(F32_ANGLE_STEP_C_228);
     let half = read_f32(F32_HALF_C_228);
     let s0 = read_f32(src);

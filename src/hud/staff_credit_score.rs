@@ -5,9 +5,12 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DStaffCreditScore};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirStaffCreditScorePlayer};
+use crate::game::layouts::{UirStaffCreditScoreRecord};
 
 
 /// Constructs the screen whose interface context is `0x808276C0` in place.
@@ -47,11 +50,11 @@ pub unsafe fn staff_credit_score_construct(actor: usize) -> usize {
     platform::write_u32(actor + DStaffCreditScore::OFFSET_VPTR, crate::platform::rel(0x807E_1CA8));
     abi_call1!(0x800C_8950, actor + DStaffCreditScore::OFFSET_LAYOUT);
     platform::write_u32(staff_credit_score.state_mgr_addr() as usize, crate::platform::rel(0x807E_1D28));
-    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_1D58));
-    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_1D70));
-    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DStaffCreditScore::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DStaffCreditScore::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DStaffCreditScore::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807E_1D58));
+    UiStateMgr::at(actor + DStaffCreditScore::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807E_1D70));
+    UiStateMgr::at(actor + DStaffCreditScore::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DStaffCreditScore::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -69,7 +72,7 @@ pub unsafe fn staff_credit_score_construct(actor: usize) -> usize {
 // `dStaffCreditScore_c` helper tail (0x80640530..0x80641300)
 //
 // These are the member bodies of the screen whose in-place constructor is
-// [`staff_credit_score_construct`] and whose eight-state table is [`fn_806415d0`]. The class
+// [`staff_credit_score_construct`] and whose eight-state table is [`register_staff_credit_states_806415d0`]. The class
 // keeps four player columns at `+0x288/+0x28C/+0x290/+0x294` (current score),
 // the matching `+0x298..+0x2A4` latches, the "column selected" bytes at
 // `+0x281..+0x284`, a `+0x2B0` maximum, the winning column at `+0x2B4` and the
@@ -766,10 +769,12 @@ pub unsafe fn staff_credit_score_execute_state_no1_player_ki_me(this: usize) {
         for slot in 0..4usize {
             if platform::read_u8(this + slot + 0x281) != 0 {
                 let player = abi_call1!(0x8005_F900, slot);
+                let player_fields = UirStaffCreditScorePlayer::at(player as usize);
                 if player != 0 {
-                    let owner = platform::read_u32(player as usize + 0xDE8) as usize;
+                    let owner = player_fields.unk_de8() as usize;
                     let record = platform::read_u32(owner + 4) as usize;
-                    if platform::read_u32(record + 0x154) != 0 {
+                    let record_fields = UirStaffCreditScoreRecord::at(record);
+                    if record_fields.unk_154() != 0 {
                         busy = true;
                     }
                 }
@@ -838,7 +843,7 @@ pub unsafe fn staff_credit_score_set_coin_count(this: usize, column: usize) {
 /// The states are `OnStageWait`, `OnStageAnimeEndWait`, `NowDisp`,
 /// `HighScoreCheck`, `HighScoreAnimeEndWait`, `No1PlayerKiMeStartWait`,
 /// `No1PlayerKiMe` and `EndWait`. All use state vtable `0x807E2098` and
-/// destructor [`fn_80641c00`].
+/// destructor [`destroy_staff_credit_state_80641c00`].
 ///
 /// # Original
 /// `FUN_806415d0`, `0x806415D0`, 1,576 bytes,
@@ -861,7 +866,7 @@ pub unsafe fn staff_credit_score_set_coin_count(this: usize, column: usize) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_806415d0() {
+pub unsafe fn register_staff_credit_states_806415d0() {
     register_state_desc(
         crate::platform::rel(0x8082_76C0),
         crate::platform::rel(0x807E_1F28), // dStaffCreditScore_c::StateID_OnStageWait
@@ -950,7 +955,7 @@ pub unsafe fn fn_806415d0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80641c00(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_staff_credit_state_80641c00(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

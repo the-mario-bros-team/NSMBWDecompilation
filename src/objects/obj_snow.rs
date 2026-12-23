@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8071a400Interface};
 use crate::game::bases::*;
 use crate::game::layouts::{DaObjSnow};
 use crate::game::layouts::{FBase};
@@ -34,7 +35,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Confidence
 /// high - both branches and all six pane names are explicit.
-pub unsafe fn fn_8071a400(actor: usize) -> u32 {
+pub unsafe fn load_env_snow_8071a400(actor: usize) -> u32 {
     abi_call5!(
         0x8006_90C0,
         actor + DaObjSnow::OFFSET_UNK_524,
@@ -120,11 +121,11 @@ pub unsafe fn fn_8071a400(actor: usize) -> u32 {
 /// # Confidence
 /// high - the `cmpl` of `+0x538` against the `call0` result, the slot `0x10`
 /// load at the `+0x544` vtable and the constant `1` return are explicit.
-pub unsafe fn fn_8071ad90(this: usize) -> u32 {
+pub unsafe fn resync_frame_interface_8071ad90(this: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DaObjSnow::at(this).unk_538() != current {
         let interface = DaObjSnow::at(this).unk_544() as usize;
-        abi_call1!(platform::read_u32(interface + 0x10) as usize, this + DaObjSnow::OFFSET_UNK_544);
+        abi_call1!(ActUnk8071a400Interface::at(interface).unk_10() as usize, this + DaObjSnow::OFFSET_UNK_544);
     }
     1
 }

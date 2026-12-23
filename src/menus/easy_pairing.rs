@@ -5,11 +5,17 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DEasyPairing};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{EasyPairingSlot};
 use crate::game::layouts::{EasyPairingSystem};
+use crate::game::layouts::{EasyPairingState};
+use crate::game::layouts::{EasyPairingText};
+use crate::game::layouts::{UirEasyPairingObject};
+use crate::game::layouts::{UirEasyPairingRecord};
+use crate::game::layouts::{UirEasyPairingHolder};
 
 
 /// Constructs a `dDrawGame_c` screen object in place.
@@ -45,11 +51,11 @@ pub unsafe fn easy_pairing_construct(actor: usize) -> usize {
     platform::write_u32(actor + DEasyPairing::OFFSET_VPTR, crate::platform::rel(0x807D_5740));
     abi_call1!(0x800C_8950, actor + DEasyPairing::OFFSET_LAYOUT);
     platform::write_u32(easy_pairing.state_mgr_addr() as usize, crate::platform::rel(0x807D_57C0));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_57F0));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_5808));
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DEasyPairing::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_57F0));
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_5808));
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DEasyPairing::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -146,7 +152,8 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
                 slot_view.set_unk_29c(10);
             }
             let object = slot_view.unk_268() as usize;
-            platform::write_u8(object + 0xB8, 0);
+            let object_fields = UirEasyPairingObject::at(object);
+            object_fields.set_unk_b8(0);
             slot_view.set_unk_28c((channels[i] as i32) as u32);
 
             abi_call3!(
@@ -199,7 +206,8 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
         let frames = platform::read_u32(0x8042_9F50) as usize;
         let player = platform::read_u32(0x8042_A464) as usize;
         let record = platform::read_u32(frames + player * 4 + 4) as usize;
-        if platform::read_u32(record + 0x1C) & 0x10 != 0 {
+        let record_fields = UirEasyPairingRecord::at(record);
+        if record_fields.unk_1c() & 0x10 != 0 {
             vmethod1(this + DEasyPairing::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8082_3E30));
         }
     }
@@ -233,7 +241,7 @@ pub unsafe fn easy_pairing_execute_state_key_wait(this: usize) {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the returned receiver are literal.
-pub unsafe fn fn_80612d30(this: usize, free: i32) -> usize {
+pub unsafe fn destroy_easy_pairing_screen_80612d30(this: usize, free: i32) -> usize {
     if this != 0 {
         // observed: the C tests `param_1 + 0x18 != 0`, which only fails for the
         // impossible `-0x18` receiver; the sub-object call is unconditional here.
@@ -273,7 +281,7 @@ pub unsafe fn fn_80612d30(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - every call, string address and constant is literal; the roles of the
 /// two panes are `// inferred:` from their names.
-pub unsafe fn fn_80612ec0(this: usize) -> u32 {
+pub unsafe fn load_easy_pairing_layout_80612ec0(this: usize) -> u32 {
     let easy_pairing = DEasyPairing::at(this);
     // unknown: 0x800C8CB0 opens a layout archive by name (0x807D5708 is
     // "easyPairing_easyPairing.arc").
@@ -326,16 +334,17 @@ pub unsafe fn fn_80612ec0(this: usize) -> u32 {
 /// medium - the loop bound, both transitions and the `+0x10` slot are literal;
 /// the player chain is the one [`player_actor`] reconstructs from
 /// `0x80602460`/`0x80602DB0`.
-pub unsafe fn fn_806131d0(this: usize) {
+pub unsafe fn scan_pairing_player_slots_806131d0(this: usize) {
     for index in 0..4usize {
         let player = player_actor(index);
         let state = this + 0x27C + index * 4;
+        let state_view = EasyPairingState::at(state);
         if vmethod1(player, 0x10, 0x8037_1870) == 0 {
-            if platform::read_i32(state) == 2 {
-                platform::write_i32(state, 3);
+            if state_view.unk_0() == 2 {
+                state_view.set_unk_0(3);
             }
-        } else if platform::read_i32(state) == 0 {
-            platform::write_i32(state, 1);
+        } else if state_view.unk_0() == 0 {
+            state_view.set_unk_0(1);
         }
     }
 }
@@ -358,7 +367,7 @@ pub unsafe fn fn_806131d0(this: usize) {
 ///
 /// # Side effects
 /// Sets the system "screen open" bit, resets the layout, seeds the twelve state
-/// and time words, runs [`fn_806131d0`], updates four panes/texts and posts sound
+/// and time words, runs [`scan_pairing_player_slots_806131d0`], updates four panes/texts and posts sound
 /// event `0x83`.
 ///
 /// # Safety
@@ -396,21 +405,23 @@ pub unsafe fn easy_pairing_execute_state_disp_wait(this: usize) {
     easy_pairing.set_unk_298((10) as u32);
     easy_pairing.set_unk_2a8((10) as u32);
 
-    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || scan_pairing_player_slots_806131d0(this));
 
     for index in 0..4usize {
         let state = this + 0x27C + index * 4;
+        let state_view = EasyPairingState::at(state);
         let pane = platform::read_u32(this + 0x248 + index * 4) as usize;
         let text = platform::read_u32(this + 0x258 + index * 4) as usize;
-        if platform::read_i32(state) == 1 {
-            platform::write_i32(state, 2);
+        let text_view = EasyPairingText::at(text);
+        if state_view.unk_0() == 1 {
+            state_view.set_unk_0(2);
             LytPane::at(pane as usize).set_flags_bb(LytPane::at(pane as usize).flags_bb() & 0xFE);
-            platform::write_u8(text + 0xB8, 0xFF);
+            text_view.set_unk_b8(0xFF);
             abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, index + 1, 0);
         } else {
-            platform::write_i32(state, 0);
+            state_view.set_unk_0(0);
             LytPane::at(pane as usize).set_flags_bb((LytPane::at(pane as usize).flags_bb() & 0xFE) | 1);
-            platform::write_u8(text + 0xB8, 0);
+            text_view.set_unk_b8(0);
             abi_call2!(0x800C_9490, this + DEasyPairing::OFFSET_LAYOUT, index + 1);
             abi_call3!(0x800C_93D0, this + DEasyPairing::OFFSET_LAYOUT, index + 5, 0);
         }
@@ -583,7 +594,7 @@ pub unsafe fn easy_pairing_initialize_state_exit_anime_end_wait(this: usize) {
 /// # Confidence
 /// high - both returns are `li` immediates, `rlwinm r0,r0,0,26,24` is the
 /// `& 0xFFFF_FFBF` mask, and the guard callee keeps its address name.
-pub unsafe fn fn_80613180(this: usize) -> bool {
+pub unsafe fn check_pairing_layout_done_80613180(this: usize) -> bool {
     // unknown: 0x800C9930 is the layout/animation-done query used at `+0x70`.
     if abi_call1!(0x800C_9930, this + DEasyPairing::OFFSET_LAYOUT) == 0 {
         return false;
@@ -715,7 +726,7 @@ pub unsafe fn easy_pairing_execute_state_stop_end_wait(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_806131d0`] (the ready-state scan); when the layout's
+/// Runs [`scan_pairing_player_slots_806131d0`] (the ready-state scan); when the layout's
 /// `0xFFFFFFFF` animation has finished it starts `0x80613290(this, i)` for
 /// every player whose state word is `0`, then dispatches
 /// `dEasyPairing_c::StateID_StartWait` (`0x8082_3DB0`) through slot `+0x18` of
@@ -729,7 +740,7 @@ pub unsafe fn easy_pairing_execute_state_stop_end_wait(this: usize) {
 /// high - the loop bound, the four state offsets, the guard and both the callee
 /// and descriptor are literal in the raw words.
 pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || fn_806131d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8061_31D0u32), || scan_pairing_player_slots_806131d0(this));
     // unknown: 0x800C9610 queries an NW4R layout animation; 0xFFFFFFFF means
     // "any animation".
     if abi_call2!(0x800C_9610, this + DEasyPairing::OFFSET_LAYOUT, 0xFFFF_FFFF) != 0 {
@@ -748,7 +759,7 @@ pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
 ///
 /// This is the body already called from the select-state code as
 /// `abi_call2!(0x8061_3290, this, i as u32)`, so its exact signature is
-/// `fn_80613290(this: usize, slot: u32)` - see the lane coverage note.
+/// `start_pairing_arrow_slot_80613290(this: usize, slot: u32)` - see the lane coverage note.
 ///
 /// # Original
 /// - Ghidra: `FUN_80613290` at `0x80613290` (216 bytes)
@@ -777,7 +788,7 @@ pub unsafe fn easy_pairing_execute_state_open_anime_end_wait(this: usize) {
 /// high - the unsigned `slot-1 < 4` window, the `1..4` index table, the
 /// `stride 0x28`/`+0x8` field and both calls match the raw words; the default
 /// `0.0` at `0x807C6AC8` is the no-match value.
-pub unsafe fn fn_80613290(this: usize, slot: u32) {
+pub unsafe fn start_pairing_arrow_slot_80613290(this: usize, slot: u32) {
     let easy_pairing = DEasyPairing::at(this);
     // observed: `_savegpr`/`_restgpr` thunks are compiler helpers and are omitted.
     let new_index = platform::read_u32(crate::platform::rel(0x807C_6AB8) + slot as usize * 4);
@@ -788,7 +799,8 @@ pub unsafe fn fn_80613290(this: usize, slot: u32) {
             let entry_index = current as usize;
             let table = easy_pairing.layout().groups() as usize;
             let holder = platform::read_u32(table + entry_index * 0x28) as usize;
-            value = platform::read_f32(holder + 8);
+            let holder_fields = UirEasyPairingHolder::at(holder);
+            value = holder_fields.unk_8();
             break;
         }
     }
@@ -829,7 +841,7 @@ pub unsafe fn fn_80613290(this: usize, slot: u32) {
 ///
 /// # Confidence
 /// high - state strings and shared vtable `0x807D5AA8` are explicit.
-pub unsafe fn fn_80613ca0() {
+pub unsafe fn register_pairing_states_80613ca0() {
     register_state_desc(
         crate::platform::rel(0x8082_3D30),
         crate::platform::rel(0x807D_599C), // dEasyPairing_c::StateID_DispWait
@@ -910,7 +922,7 @@ pub unsafe fn fn_80613ca0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80614210(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_pairing_state_80614210(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

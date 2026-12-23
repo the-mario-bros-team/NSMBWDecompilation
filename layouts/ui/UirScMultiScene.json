@@ -1,0 +1,20 @@
+{
+  "name": "UirScMultiScene",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 184,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_b8"
+    },
+    {
+      "offset": 188,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_bc"
+    }
+  ]
+}

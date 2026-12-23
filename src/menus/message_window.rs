@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DMessageWindow};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirMessageWindowHead};
 
 
 /// Constructs a `dLetterWindow_c` screen in place.
@@ -46,11 +48,11 @@ pub unsafe fn message_window_construct(actor: usize) -> usize {
     abi_call1!(0x8006_C420, actor);
     platform::write_u32(actor + DMessageWindow::OFFSET_VPTR, crate::platform::rel(0x807D_84B0));
     platform::write_u32(message.state_mgr_addr() as usize, crate::platform::rel(0x807D_8530));
-    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_8560));
-    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_8578));
-    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DMessageWindow::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DMessageWindow::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DMessageWindow::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_8560));
+    UiStateMgr::at(actor + DMessageWindow::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_8578));
+    UiStateMgr::at(actor + DMessageWindow::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DMessageWindow::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -415,7 +417,7 @@ pub unsafe fn fn_8061d870(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - every archive/layout/animation/pane address, both counts and the
 /// `+0xB4` vtable receiver pair are literal.
-pub unsafe fn fn_8061da20(this: usize) -> bool {
+pub unsafe fn load_message_window_layout_8061da20(this: usize) -> bool {
     let message = DMessageWindow::at(this);
     let loaded = abi_call3!(0x800C_8CB0, this + DMessageWindow::OFFSET_LAYOUT, crate::platform::rel(0x807D_8478u32), 0);
     if loaded == 0 {
@@ -460,7 +462,7 @@ pub unsafe fn fn_8061da20(this: usize) -> bool {
 ///
 /// # Confidence
 /// high - state strings and shared vtable `0x807D8740` are explicit.
-pub unsafe fn fn_8061e1b0() {
+pub unsafe fn register_message_window_states_8061e1b0() {
     register_state_desc(
         crate::platform::rel(0x8082_4DC0),
         crate::platform::rel(0x807D_86A0), // dMessageWindow_c::StateID_StartWait
@@ -517,7 +519,7 @@ pub unsafe fn fn_8061e1b0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_8061e4f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_message_window_state_8061e4f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -554,9 +556,10 @@ pub unsafe fn fn_8061e4f0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the call slot, store and return values are literal; the container
 /// layout is `// inferred:` from the two word offsets.
-pub unsafe fn fn_8061dfe0(head: usize, child: usize) -> usize {
+pub unsafe fn append_child_to_list_8061dfe0(head: usize, child: usize) -> usize {
+    let head_fields = UirMessageWindowHead::at(head);
     if vmethod0(child, 0xC) == 0 {
-        platform::write_u32(head + 0xC, child as u32);
+        head_fields.set_unk_c(child as u32);
         head + 4
     } else {
         0

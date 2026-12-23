@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80aebb90IndexPtr};
+use crate::game::layouts::{DaEnRailPolyChildC};
 use crate::game::enemies::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaEnRailPolyChild, FBase};
@@ -21,6 +23,7 @@ use crate::game::layouts::{DaEnRailPolyChildChild};
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeba30` at `0x80AEBA30` (280 bytes)
+/// - Symbol: `daEnRailPolyChild_c::daEnRailPolyChild_c()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aeba30_FUN_80aeba30.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the `_restgpr_22` epilogue call (`0x802DCDAC`). The image ends
@@ -143,7 +146,7 @@ pub unsafe fn fn_80aebb90(actor: usize, free: u32) -> usize {
 ///
 /// # Confidence
 /// high - the nested guards, the sub-object release and the free are literal.
-pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
+pub unsafe fn destroy_rail_poly_child_80aebbd0(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
@@ -153,7 +156,7 @@ pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
     actor
 }
 
-/// Second destructor copy; byte-identical to [`fn_80aebbd0`].
+/// Second destructor copy; byte-identical to [`destroy_rail_poly_child_80aebbd0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80aebc30` at `0x80AEBC30` (100 bytes)
@@ -175,7 +178,7 @@ pub unsafe fn fn_80aebbd0(actor: usize, free: u32) -> usize {
 ///
 /// # Confidence
 /// high - the nested guards, the sub-object release and the free are literal.
-pub unsafe fn fn_80aebc30(actor: usize, free: u32) -> usize {
+pub unsafe fn destroy_rail_poly_child_80aebc30(actor: usize, free: u32) -> usize {
     if actor != 0 {
         call2(0x8015_F9F0, (actor + FBase::OFFSET_MANAGER + 8) as u32, 0);
         if (free as i32) > 0 {
@@ -222,7 +225,7 @@ pub unsafe fn fn_80aebc30(actor: usize, free: u32) -> usize {
 /// # Confidence
 /// medium - every store and the loop are literal; the latch/timer roles are
 /// inferred from the ordering of the block.
-pub unsafe fn fn_80aec610(actor: usize) {
+pub unsafe fn refresh_rail_poly_latches_80aec610(actor: usize) {
     DaEnRailPolyChild::at(actor).set_latch_dirty(0);
     if DaEnRailPolyChild::at(actor).latch_enabled() == 0 {
         return;
@@ -248,7 +251,7 @@ pub unsafe fn fn_80aec610(actor: usize) {
                 let index_ptr = call1(platform::read_u32(vtable + 0x6C) as usize, slot as u32);
                 // observed 0x80AEC6A8/0x80AEC6AC: `extsb` then `add r3,r29,r0`,
                 // so the sentinel `-1` lands on `+0x721`.
-                let index = platform::read_u8(index_ptr as usize) as i8 as isize;
+                let index = ActUnk80aebb90IndexPtr::at(index_ptr as usize).unk_0() as i8 as isize;
                 platform::write_u8((actor as isize + 0x722 + index) as usize, 1);
             }
         }
@@ -277,6 +280,7 @@ pub unsafe fn fn_80aec610(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80aec7b0` at `0x80AEC7B0` (152 bytes)
+/// - Symbol: `daEnRailPolyChild_c::executeState_WaitCtParent()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aec7b0_FUN_80aec7b0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -302,7 +306,7 @@ pub unsafe fn execute_state_wait_ct_parent(actor: usize) {
             break;
         }
         if (DaEnRailPolyChildRecord::at(record as usize).unk_4() >> 4) & 0xF == slot {
-            DaEnRailPolyChild::at(actor).set_effect_handle(platform::read_u32(record));
+            DaEnRailPolyChild::at(actor).set_effect_handle(FBase::at(record as usize).id());
             switch_state(actor, crate::platform::rel(0x80B7_7610));
         }
     }
@@ -313,6 +317,7 @@ pub unsafe fn execute_state_wait_ct_parent(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80aec850` at `0x80AEC850` (116 bytes)
+/// - Symbol: `daEnRailPolyChild_c::initializeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aec850_FUN_80aec850.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -331,8 +336,8 @@ pub unsafe fn initialize_state_move_80aec850(actor: usize) {
     let target = call1(0x8016_2D00, DaEnRailPolyChild::at(actor).effect_handle()) as usize;
     if target != 0 {
         write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET, DaEnRailPolyChild::at(actor).anchor().x() - DaEnRailPolyChildTarget::at(target).unk_3ec());
-        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 4, DaEnRailPolyChild::at(actor).anchor().y() - DaEnRailPolyChildTarget::at(target).unk_3f0());
-        write_f32(actor + DaEnRailPolyChild::OFFSET_CACHED_OFFSET + 8, DaEnRailPolyChild::at(actor).anchor().z() - DaEnRailPolyChildTarget::at(target).unk_3f4());
+        DaEnRailPolyChildC::at(actor).set_unk_704(DaEnRailPolyChild::at(actor).anchor().y() - DaEnRailPolyChildTarget::at(target).unk_3f0());
+        DaEnRailPolyChildC::at(actor).set_unk_708(DaEnRailPolyChild::at(actor).anchor().z() - DaEnRailPolyChildTarget::at(target).unk_3f4());
     }
 }
 
@@ -346,6 +351,7 @@ pub unsafe fn initialize_state_move_80aec850(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80aec8e0` at `0x80AEC8E0` (144 bytes)
+/// - Symbol: `daEnRailPolyChild_c::executeState_Move()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aec8e0_FUN_80aec8e0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -370,7 +376,7 @@ pub unsafe fn execute_state_move_80aec8e0(actor: usize) {
     }
 
     let target_x = DBaseActor::at(target).pos().x();
-    write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(target).pos().y() + DaEnRailPolyChild::at(actor).cached_offset().y());
+    DBaseActor::at(actor).pos().set_y(DBaseActor::at(target).pos().y() + DaEnRailPolyChild::at(actor).cached_offset().y());
     write_f32(actor + DBaseActor::OFFSET_POS, target_x + DaEnRailPolyChild::at(actor).cached_offset().x());
     DBaseActor::at(actor).pos().set_z(read_f32(crate::platform::rel(0x80B3_11C4))); // -10.0
 }
@@ -411,7 +417,7 @@ pub unsafe fn execute_state_move_80aec8e0(actor: usize) {
 /// descriptor stores are literal, but `0x8023D170`, `0x8023DC10` and the
 /// functor `0x802F8FF0` are unledgered `main.dol` symbols, so what the 8-byte
 /// descriptor means is not established.
-pub unsafe fn fn_80aec4e0(rec: usize) {
+pub unsafe fn rebuild_rail_poly_child_records_80aec4e0(rec: usize) {
     let mut iterator = crate::platform::GuestLocal::new( call1(0x8016_8400, rec as u32));
     let mut index: u32 = 0;
 
@@ -506,6 +512,7 @@ pub unsafe fn register_rail_poly_child_states() {
 ///
 /// # Original
 /// - Ghidra: `FUN_80aeba00` at `0x80AEBA00` (48 bytes)
+/// - Symbol: `daEnRailPolyChild_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80aeba00_FUN_80aeba00.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -602,7 +609,7 @@ pub unsafe fn fn_80aecd10(param_1: u32, param_2: u32) {
 /// # Confidence
 /// high - the 22 words are rank 1's body at base `0x80AECF00`; both branch
 /// targets (`0x80AECF3C`) and both callees are literal.
-pub unsafe fn fn_80aecf00(this: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_rail_poly_ice_80aecf00(this: usize, free_count: i32) -> usize {
     if this != 0 {
         call2(W138_FN_8015F800, this as u32, 0);
         if free_count > 0 {

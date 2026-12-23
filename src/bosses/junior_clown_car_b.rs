@@ -83,7 +83,7 @@ pub unsafe fn fn_8069a140(actor: usize) -> bool {
 
 /// Re-enters the state `0x8082B5F0` while the actor is outside its X window.
 ///
-/// The gate is [`fn_80699f80`], which compares `+0xAC` with the two bound floats
+/// The gate is [`test_height_outside_band_80699f80`], which compares `+0xAC` with the two bound floats
 /// at `+0xD98` and `+0xD94`. Only when the actor is outside them does the class
 /// vtable slot `+0xD4` receive the state descriptor `0x8082B5F0`.
 ///
@@ -109,7 +109,7 @@ pub unsafe fn fn_8069a140(actor: usize) -> bool {
 /// medium - the guard and the descriptor are literal; `FUN_80699f80` is printed
 /// with an empty argument list, so passing the actor is inferred from the ABI
 /// (its own export takes `param_1`).
-pub unsafe fn fn_8069a230(actor: usize) -> bool {
+pub unsafe fn reenter_state_outside_window_8069a230(actor: usize) -> bool {
     // inferred: `FUN_80699f80` compares `+0xAC` with `+0xD98` and `+0xD94`;
     // Ghidra prints no argument because the callee has no prototype.
     let outside = abi_call1!(crate::platform::rel(0x8069_9F80), actor) != 0;
@@ -149,7 +149,7 @@ pub unsafe fn fn_8069a230(actor: usize) -> bool {
 /// # Confidence
 /// medium - every slot and both constants are literal; the meaning of the
 /// interface query and of the two words is `// unknown:`.
-pub unsafe fn fn_8069a290(actor: usize) -> u32 {
+pub unsafe fn select_constant_word_8069a290(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
     // observed: the export prints no receiver for either call; `r3` carries the
     // actor into the first and the interface pointer into the second.
@@ -165,7 +165,7 @@ pub unsafe fn fn_8069a290(actor: usize) -> u32 {
 
 /// Selects one of two constant floats from the interface query at `+0x14`.
 ///
-/// The body mirrors [`fn_8069a290`], but the two constants `0x807F13F0` and
+/// The body mirrors [`select_constant_word_8069a290`], but the two constants `0x807F13F0` and
 /// `0x807F13F4` are single-precision values and the Ghidra signature returns
 /// `double` only because the prototype is missing.
 ///
@@ -189,7 +189,7 @@ pub unsafe fn fn_8069a290(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two loads and the branch are literal; the slot semantics are
 /// `// unknown:`.
-pub unsafe fn fn_8069a300(actor: usize) -> f32 {
+pub unsafe fn select_constant_float_8069a300(actor: usize) -> f32 {
     let holder = abi_call1!(actor_method(actor, 0x3B4), actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
     let answer = abi_call1!(object_method(interface, 0x14), interface);
@@ -228,7 +228,7 @@ pub unsafe fn fn_8069a300(actor: usize) -> f32 {
 /// # Confidence
 /// medium - the guard, the two constants and the calls are literal; the two
 /// words' meaning and the interface's identity are `// unknown:`.
-pub unsafe fn fn_8069a370(actor: usize) -> u32 {
+pub unsafe fn latch_player_value_8069a370(actor: usize) -> u32 {
     if DaJrClownB::at(actor).unk_db8() == 0 {
         let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
         abi_call2!(
@@ -285,8 +285,8 @@ pub unsafe fn fn_8069a370(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every call, offset and constant is literal; the pane name itself and
 /// the role of the second block are `// inferred:` from the identical sequence
-/// in [`fn_8069dce0`].
-pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
+/// in [`load_koopa_clown_model_8069dce0`].
+pub unsafe fn bind_named_pane_8069a430(actor: usize, mut count: u32) {
     let pane = abi_call2!(0x8023_A200, actor + DEnJrClownBase::OFFSET_RES_FILE, crate::platform::rel(0x807F_142Cu32));
     DEnJrClownBase::at(actor).set_unk_5e8(pane);
 
@@ -353,7 +353,7 @@ pub unsafe fn fn_8069a430(actor: usize, mut count: u32) {
 /// # Confidence
 /// medium - the mask, the shift and the query tag are literal; the meaning of
 /// tag `0x4F` is `// unknown:`.
-pub unsafe fn fn_8069a680(_owner: usize, player: u32) -> u32 {
+pub unsafe fn test_player_slot_active_8069a680(_owner: usize, player: u32) -> u32 {
     // observed 0x8069A694 `rlwinm r0,r4,0,24,31` then 0x8069A698 `slw r0,r3,r0`
     // with r3 = 1: the hardware masks the shift count to 5 bits.
     if (platform::read_u8(0x8042_9CA8) as u32 & (1u32 << ((player & 0xFF) & 31))) != 0 {
@@ -393,7 +393,7 @@ pub unsafe fn fn_8069a680(_owner: usize, player: u32) -> u32 {
 /// # Confidence
 /// medium - the branches, the bias arithmetic and the truncation are literal;
 /// the three constants are `// unknown:` role-wise.
-pub unsafe fn fn_8069a7d0(actor: usize) -> i32 {
+pub unsafe fn pick_count_from_queries_8069a7d0(actor: usize) -> i32 {
     let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
     let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
@@ -467,7 +467,7 @@ pub unsafe fn fn_8069a8f0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the subtraction, the floor and the store are literal.
-pub unsafe fn fn_8069a910(actor: usize) {
+pub unsafe fn count_down_remaining_8069a910(actor: usize) {
     let mut left = DaJrClownB::at(actor).remaining() - platform::read_f32(crate::platform::rel(0x807F_1400));
     if left < platform::read_f32(crate::platform::rel(0x807C_A08C)) {
         left = platform::read_f32(crate::platform::rel(0x807C_A08C));
@@ -504,7 +504,7 @@ pub unsafe fn fn_8069a910(actor: usize) {
 /// medium - both stores and the table read are literal; the first call is
 /// printed with no arguments and `0x80C30B10` is unresolved, so it is called as
 /// a no-argument routine (`// unknown:`).
-pub unsafe fn fn_8069a940(actor: usize, slot: usize) {
+pub unsafe fn enter_state_store_character_scale_8069a940(actor: usize, slot: usize) {
     let vtable = platform::read_u32(actor + DaJrClownB::OFFSET_VPTR) as usize;
     let returned = abi_call1!(platform::read_u32(vtable + 0x3B4) as usize, actor);
     // unknown: the export prints `func_0x80c30b10()` with no arguments; only
@@ -592,7 +592,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_move(actor: usize) {
 ///
 /// This is the sibling of [`da_jr_clown_b_initialize_state_move`] used by the second spawn path: it sets
 /// the class slot `+0x378` from the player query, stores `DAT_807F13E8` or
-/// `DAT_807F13EC` at `+0xDB8`, copies [`fn_8069a290`] into the halfword
+/// `DAT_807F13EC` at `+0xDB8`, copies [`select_constant_word_8069a290`] into the halfword
 /// `+0x500` and writes `+0x360 = 1`.
 ///
 /// # Original
@@ -607,7 +607,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_move(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Three virtual calls, the `fn_8069a290` timer query and three stores.
+/// Three virtual calls, the `select_constant_word_8069a290` timer query and three stores.
 ///
 /// # Safety
 /// The class vtable and the `+0x5F8` interface must be valid.
@@ -635,14 +635,14 @@ pub unsafe fn da_jr_clown_b_initialize_state_align_move(actor: usize) {
         DaJrClownB::at(actor).set_unk_db8(platform::read_u32(crate::platform::rel(0x807F_13EC)));
     }
 
-    DEn::at(actor).set_timer_0(platform::in_frame(crate::platform::rel(0x8069_A290u32), || fn_8069a290(actor)) as u16);
+    DEn::at(actor).set_timer_0(platform::in_frame(crate::platform::rel(0x8069_A290u32), || select_constant_word_8069a290(actor)) as u16);
     DActor::at(actor).set_action_state(1);
 }
 
 /// Re-selects the action from the player state and reloads the `+0x500` timer.
 ///
 /// The body stores `0x80699FE0`'s answer at `+0xDCC` (or `1` when the player
-/// interface answers slot `+0xC`), then either copies [`fn_8069a7d0`] into
+/// interface answers slot `+0xC`), then either copies [`pick_count_from_queries_8069a7d0`] into
 /// `+0x500` or, when [`fn_8069a140`] fires, clears `+0xDCC` and loads the
 /// constant `DAT_807F13DC`. A one-shot byte `+0xDD8` then forces the timer to
 /// `0x14`.
@@ -660,7 +660,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_align_move(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Three direct virtual calls, the `fn_8069a140`/`fn_8069a7d0` helpers and four
+/// Three direct virtual calls, the `fn_8069a140`/`pick_count_from_queries_8069a7d0` helpers and four
 /// stores.
 ///
 /// # Safety
@@ -692,7 +692,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_escape_move(actor: usize) {
     }
 
     if !fn_8069a140(actor) {
-        DEn::at(actor).set_timer_0(platform::in_frame(crate::platform::rel(0x8069_A7D0u32), || fn_8069a7d0(actor)) as u16);
+        DEn::at(actor).set_timer_0(platform::in_frame(crate::platform::rel(0x8069_A7D0u32), || pick_count_from_queries_8069a7d0(actor)) as u16);
     } else {
         DaJrClownB::at(actor).set_escape_mode(0);
         DEn::at(actor).set_timer_0(platform::read_u32(crate::platform::rel(0x807F_13DC)) as u16);
@@ -919,7 +919,7 @@ pub unsafe fn da_jr_clown_b_execute_state_align_move(this: usize) {
 /// # Confidence
 /// high - both thresholds, all five virtual slots and every store are literal,
 /// and `0x807F1404` is verified `.data` holding `0x0000003C`.
-pub unsafe fn fn_8069ab00(this: usize, velocity: *const f32) {
+pub unsafe fn convert_launch_velocity_8069ab00(this: usize, velocity: *const f32) {
     let vx = platform::read_f32(velocity as usize);
     let vy = platform::read_f32(velocity as usize + 4);
 
@@ -964,7 +964,7 @@ pub unsafe fn fn_8069ab00(this: usize, velocity: *const f32) {
 
 /// Tests whether any live player is within 128 units of `point` (2-D).
 ///
-/// Walks players `0..4`, skips the slots rejected by [`fn_8069a680`], and
+/// Walks players `0..4`, skips the slots rejected by [`test_player_slot_active_8069a680`], and
 /// compares `dx*dx + dy*dy` against the image constant `16384.0` (`128^2`).
 ///
 /// # Original
@@ -988,13 +988,13 @@ pub unsafe fn fn_8069ab00(this: usize, velocity: *const f32) {
 /// # Confidence
 /// medium - the mask test, the four-player bound and both position reads are
 /// literal; the three PS words are folded to `dx*dx + dy*dy` as Ghidra prints.
-pub unsafe fn fn_8069a6e0(this: usize, point: usize) -> u32 {
+pub unsafe fn test_player_within_radius_8069a6e0(this: usize, point: usize) -> u32 {
     // observed: 0x807CA0E8 = 16384.0, 0x807CA08C = 0.0.
     let limit = platform::read_f32(crate::platform::rel(0x807C_A0E8));
 
     let mut i = 0u32;
     while i < 4 {
-        if platform::in_frame(crate::platform::rel(0x8069_A680u32), || fn_8069a680(this, i)) != 0 {
+        if platform::in_frame(crate::platform::rel(0x8069_A680u32), || test_player_slot_active_8069a680(this, i)) != 0 {
             // unknown: 0x8005F900(player_index) returns the player actor.
             let player = abi_call1!(0x8005_F900, i) as usize;
             let dy = DBaseActor::at(player).pos().y() - platform::read_f32(point + 0xB0);
@@ -1038,7 +1038,7 @@ pub unsafe fn fn_8069a6e0(this: usize, point: usize) -> u32 {
 /// medium - every branch, both subtraction pairs and the three returns are
 /// literal; the only inference is that `0x802BE4A0` is `sinf`, which the body
 /// does not rely on (it calls the helper and compares).
-pub unsafe fn fn_8069a170(this: usize) -> u32 {
+pub unsafe fn classify_direction_sector_8069a170(this: usize) -> u32 {
     // observed: [0] = +0x768 - +0xAC, [1] = +0x76C - +0xB0, [2] = 0.0.
     let mut vec = crate::platform::GuestLocal::new( [
         DaJrClownB::at(this).source_x() - DBaseActor::at(this as usize).pos().x(),
@@ -1094,7 +1094,7 @@ pub unsafe fn fn_8069a170(this: usize) -> u32 {
 /// high - the halfword load, the store, the slot and both arguments are
 /// literal. The callee is not in this REL, and `0x8082B5AC` lies in the
 /// zero-fill segment, so its contents are runtime-initialised.
-pub unsafe fn fn_8069aca0(this: usize) -> u32 {
+pub unsafe fn stamp_id_forward_slot_d4_8069aca0(this: usize) -> u32 {
     // observed: `lha r0,0x20(r5)` with r5 = 0x807F1340 reads 0x807F1360 and
     // sign-extends the halfword.
     let id = platform::read_u16(crate::platform::rel(0x807F_1360)) as i16 as i32;
@@ -1143,7 +1143,7 @@ pub unsafe fn fn_8069aca0(this: usize) -> u32 {
 /// `0x800FAE40` live outside this REL and the `0x8042C1A0` table cannot be
 /// checked here. The export also copies `+0x750..+0x758` to `+0x768..+0x770`,
 /// which the wave-146 prose omitted.
-pub unsafe fn fn_80699380(this: usize) -> u32 {
+pub unsafe fn init_moving_collision_actor_80699380(this: usize) -> u32 {
     platform::call1(0x800A_3430, this as u32);
     let mut flag = 0u32;
     if abi_call2!(0x800F_AE40, 3u32, 0x25u32) != 0
@@ -1632,7 +1632,7 @@ pub unsafe fn da_jr_clown_b_execute_state_thrust_on_no_dmg(this: usize) {
 ///
 /// # Confidence
 /// high - two `fcmpo` compares and the two return paths are literal.
-pub unsafe fn fn_80699f80(this: usize) -> u32 {
+pub unsafe fn test_height_outside_band_80699f80(this: usize) -> u32 {
     let height = DBaseActor::at(this as usize).pos().x();
     if DaJrClownB::at(this).wide_min() <= height
         && height <= DaJrClownB::at(this).wide_max()
@@ -1664,7 +1664,7 @@ pub unsafe fn fn_80699f80(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the mirrored compare of `0x80699F80` with the return values swapped.
-pub unsafe fn fn_80699fb0(this: usize) -> u32 {
+pub unsafe fn test_height_inside_band_80699fb0(this: usize) -> u32 {
     let height = DBaseActor::at(this as usize).pos().x();
     if DaJrClownB::at(this).mid_min() <= height
         && height <= DaJrClownB::at(this).mid_max()
@@ -1699,7 +1699,7 @@ pub unsafe fn fn_80699fb0(this: usize) -> u32 {
 /// # Confidence
 /// medium - the magic-constant float-to-int conversion is reproduced as a
 /// truncating cast clamped to `0x807CA0A8`; all control flow is literal.
-pub unsafe fn fn_80699fe0(this: usize) -> u32 {
+pub unsafe fn choose_state_transition_80699fe0(this: usize) -> u32 {
     let state = abi_call1!(crate::platform::rel(0x8069_9A30), this);
     if state == 0 {
         return 1;
@@ -1758,7 +1758,7 @@ pub unsafe fn fn_80699fe0(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - two stores with the literal `0xB4`.
-pub unsafe fn fn_8069acd0(this: usize, value: u32) {
+pub unsafe fn arm_timer_8069acd0(this: usize, value: u32) {
     DaJrClownB::at(this).set_unk_dd0(value);
     DaJrClownB::at(this).set_unk_dd4(0xB4);
 }
@@ -1861,10 +1861,10 @@ pub unsafe fn da_jr_clown_b_initialize_state_thrust(this: usize) {
 
     let child = platform::read_u32(source + 0x738);
     if child == 0 {
-        fn_8069acd0(this, 0xFFFF_FFFF);
+        arm_timer_8069acd0(this, 0xFFFF_FFFF);
     } else {
         let mode = actor_method0(child as usize, 0x6C) as usize;
-        fn_8069acd0(this, platform::read_u8(mode) as u32);
+        arm_timer_8069acd0(this, platform::read_u8(mode) as u32);
     }
     DActor::at(this as usize).set_action_state(1);
 }
@@ -1894,8 +1894,8 @@ pub unsafe fn da_jr_clown_b_initialize_state_thrust(this: usize) {
 /// high - the two descriptors, the `0x14` reload and the `+0x394 + 0x28` /
 /// `+0x14` chain are literal; this is the `0x80697F10` twin with a different
 /// counter field.
-pub unsafe fn fn_80699e30(this: usize) {
-    if platform::in_frame(crate::platform::rel(0x8069_9C00u32), || fn_80699c00(this)) == 0 {
+pub unsafe fn tick_gate_toggle_callback_80699e30(this: usize) {
+    if platform::in_frame(crate::platform::rel(0x8069_9C00u32), || gate_scan_actors_truck_80699c00(this)) == 0 {
         let counter = DaJrClownB::at(this).timer() as i32 - 1;
         DaJrClownB::at(this).set_timer(counter as u32);
         if counter < 0 {
@@ -1968,10 +1968,10 @@ pub unsafe fn da_jr_clown_b_initialize_state_thrust_on_no_dmg(this: usize) {
 
     let child = platform::read_u32(source + 0x738);
     if child == 0 {
-        fn_8069acd0(this, 0xFFFF_FFFF);
+        arm_timer_8069acd0(this, 0xFFFF_FFFF);
     } else {
         let mode = actor_method0(child as usize, 0x6C) as usize;
-        fn_8069acd0(this, platform::read_u8(mode) as i8 as i32 as u32);
+        arm_timer_8069acd0(this, platform::read_u8(mode) as i8 as i32 as u32);
     }
     DActor::at(this as usize).set_action_state(1);
     DEn::at(this as usize).set_timer_0(platform::read_u32(crate::platform::rel(0x807F_13C4)) as u16);
@@ -2012,7 +2012,7 @@ pub unsafe fn da_jr_clown_b_initialize_state_thrust_on_no_dmg(this: usize) {
 /// constant slots (`36.0`, `0.0`, `24.0`, `20.0` at `0x807F13A8..0x807F13B4`),
 /// the `0.5` at `0x807CA0A4` and the strict `<` on both sides of both windows
 /// decode literally. `0x807C_A08C` is the `0.0` clamp floor.
-pub unsafe fn fn_80699cc0(this: usize, point: usize, previous: usize) -> u32 {
+pub unsafe fn swept_box_hit_test_80699cc0(this: usize, point: usize, previous: usize) -> u32 {
     let scale = platform::read_f32(crate::platform::rel(0x807F_13B4)); // 20.0
     let reach = platform::read_f32(crate::platform::rel(0x807F_13B0)); // 24.0
     let half = platform::read_f32(crate::platform::rel(0x807C_A0A4)); // 0.5
@@ -2078,7 +2078,7 @@ pub unsafe fn fn_80699cc0(this: usize, point: usize, previous: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the null guard, the `free > 0` branch (`bc 4,1`, signed) and both
-/// call targets are literal; this is the same wrapper as `fn_806944c0` with a
+/// call targets are literal; this is the same wrapper as `destroy_ice_lump_806944c0` with a
 /// different teardown/free pair.
 pub unsafe fn da_jr_clown_b_destruct(this: usize, free: i32) -> usize {
     if this != 0 {
@@ -2099,14 +2099,14 @@ pub unsafe fn da_jr_clown_b_destruct(this: usize, free: i32) -> usize {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80699b60_FUN_80699b60.c`
 ///
 /// # Arguments
-/// * `this` - query object forwarded to [`fn_8069a6e0`].
+/// * `this` - query object forwarded to [`test_player_within_radius_8069a6e0`].
 ///
 /// # Returns
 /// `1` when a candidate passes both tests, `0` at the end of the chain.
 ///
 /// # Side effects
-/// Walks the `0x80162D50` chain 299 (`0x12B`); [`fn_8069a6e0`] is the 128-unit
-/// player proximity test and [`fn_806a3d60`] the mount/flag test.
+/// Walks the `0x80162D50` chain 299 (`0x12B`); [`test_player_within_radius_8069a6e0`] is the 128-unit
+/// player proximity test and [`check_rider_knockable_806a3d60`] the mount/flag test.
 ///
 /// # Safety
 /// The actor list must be initialised and every candidate live.
@@ -2114,11 +2114,11 @@ pub unsafe fn da_jr_clown_b_destruct(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the list id, both callees and the two-arm loop shape are literal; the
 /// C's nested `while` collapses to one `while` with an `&&` because a non-zero
-/// `fn_8069a6e0` answer only advances the cursor.
-pub unsafe fn fn_80699b60(this: usize) -> u32 {
+/// `test_player_within_radius_8069a6e0` answer only advances the cursor.
+pub unsafe fn gate_near_actor_mount_test_80699b60(this: usize) -> u32 {
     let mut actor = abi_call2!(0x8016_2D50, 299, 0) as usize;
     while actor != 0 {
-        if platform::in_frame(crate::platform::rel(0x8069_A6E0u32), || fn_8069a6e0(this, actor)) == 0 && platform::in_frame(crate::platform::rel(0x806A_3D60u32), || fn_806a3d60(actor)) != 0 {
+        if platform::in_frame(crate::platform::rel(0x8069_A6E0u32), || test_player_within_radius_8069a6e0(this, actor)) == 0 && platform::in_frame(crate::platform::rel(0x806A_3D60u32), || check_rider_knockable_806a3d60(actor)) != 0 {
             return 1;
         }
         actor = abi_call2!(0x8016_2D50, 299, actor) as usize;
@@ -2126,7 +2126,7 @@ pub unsafe fn fn_80699b60(this: usize) -> u32 {
     0
 }
 
-/// Gate: the `truck` twin of [`fn_80697d00`], testing against `0x80699CC0`.
+/// Gate: the `truck` twin of [`gate_scan_actors_80697d00`], testing against `0x80699CC0`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80699c00` at `0x80699C00` (184 bytes)
@@ -2149,10 +2149,10 @@ pub unsafe fn fn_80699b60(this: usize) -> u32 {
 /// The actor list must be initialised and every candidate live.
 ///
 /// # Confidence
-/// medium - byte-identical to [`fn_80697d00`] except for the `0x80699CC0`
+/// medium - byte-identical to [`gate_scan_actors_80697d00`] except for the `0x80699CC0`
 /// target; the argument shape of that target is confirmed by its export
 /// prototype `(int, float *, float *)`.
-pub unsafe fn fn_80699c00(this: usize) -> u32 {
+pub unsafe fn gate_scan_actors_truck_80699c00(this: usize) -> u32 {
     let mut actor = abi_call2!(0x8016_2D50, 299, 0) as usize;
     while actor != 0 {
         let radius = actor_method0_f32(actor, 0x314);
@@ -2174,7 +2174,7 @@ pub unsafe fn fn_80699c00(this: usize) -> u32 {
 /// The horizontal offset is gated to `|dx| <= 160.0`, then the unit vector
 /// towards the candidate is formed, normalised in place, and its height
 /// component must fall inside `sinf(-angle) .. sinf(angle)`, where `angle` is
-/// the value [`fn_8069a300`] picks for `this`. `fn_80699fe0` uses the answer to
+/// the value [`select_constant_float_8069a300`] picks for `this`. `choose_state_transition_80699fe0` uses the answer to
 /// choose between touching and falling.
 ///
 /// # Original
@@ -2184,7 +2184,7 @@ pub unsafe fn fn_80699c00(this: usize) -> u32 {
 ///
 /// # Arguments
 /// * `this` - reference object; position `+0xAC`, plus the `+0x60` class
-///   vtable queried by `fn_8069a300`.
+///   vtable queried by `select_constant_float_8069a300`.
 /// * `other` - candidate object; position `+0xAC`.
 ///
 /// # Returns
@@ -2196,14 +2196,14 @@ pub unsafe fn fn_80699c00(this: usize) -> u32 {
 ///
 /// # Safety
 /// Both objects must be live; the `+0x60` class vtable and the `+0x5F8`
-/// interface reached by `fn_8069a300` must be valid.
+/// interface reached by `select_constant_float_8069a300` must be valid.
 ///
 /// # Confidence
 /// medium - the gate, the vector, the normaliser and both branches are literal
 /// raw words; `0x802BE4A0` is used as `sinf` here exactly as in the translated
 /// `0x807890xx` window body (`// inferred:`), and the strictness of the two
 /// window comparisons follows the export (`dy <= low || high <= dy`).
-pub unsafe fn fn_80699940(this: usize, other: usize) -> u32 {
+pub unsafe fn test_candidate_in_aim_window_80699940(this: usize, other: usize) -> u32 {
     let mut dx = DBaseActor::at(this as usize).pos().x() - DBaseActor::at(other).pos().x();
     // observed: `fcmpu` against `0x807CA08C` (0.0) then `fneg`, i.e. fabs.
     if dx <= platform::read_f32(crate::platform::rel(0x807C_A08C)) {
@@ -2223,8 +2223,8 @@ pub unsafe fn fn_80699940(this: usize, other: usize) -> u32 {
     // observed: the height component is re-read after the normalisation.
     let dy = vector[1];
 
-    let upper = call_f32_f32(0x802B_E4A0, platform::in_frame(crate::platform::rel(0x8069_A300u32), || fn_8069a300(this)));
-    let lower = call_f32_f32(0x802B_E4A0, -platform::in_frame(crate::platform::rel(0x8069_A300u32), || fn_8069a300(this)));
+    let upper = call_f32_f32(0x802B_E4A0, platform::in_frame(crate::platform::rel(0x8069_A300u32), || select_constant_float_8069a300(this)));
+    let lower = call_f32_f32(0x802B_E4A0, -platform::in_frame(crate::platform::rel(0x8069_A300u32), || select_constant_float_8069a300(this)));
     // observed 0x806999F4/0x80699A00: both `bc 4,0` branch on LT==0, so the band is
     // the strict `lower < dy && dy < upper` and unordered lands in the 0 arm.
     if !(lower < dy) || !(dy < upper) {
@@ -2264,7 +2264,7 @@ pub unsafe fn fn_80699940(this: usize, other: usize) -> u32 {
 /// block folds to `dx^2 + dy^2 + dz^2` (Ghidra's `dVar8*dVar8 +
 /// dVar9*dVar9 + dVar11*dVar11`), and the loop is one `0x80162D50` per
 /// iteration.
-pub unsafe fn fn_80699a30(this: usize) -> u32 {
+pub unsafe fn find_nearest_list299_actor_80699a30(this: usize) -> u32 {
     let mut best = 0u32;
     let mut best_distance = platform::read_f32(crate::platform::rel(0x807C_A0A0));
     let mut current = abi_call2!(0x8016_2D50, 299, 0);
@@ -2342,7 +2342,7 @@ pub unsafe fn da_jr_clown_b_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - same two-call wrapper as [`sand_pillar_release_object`].
-pub unsafe fn fn_8069d7b0(object: usize, free: i32) -> usize {
+pub unsafe fn release_destroyed_object_8069d7b0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -2374,7 +2374,7 @@ pub unsafe fn fn_8069d7b0(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - same two-call wrapper as [`sand_pillar_release_object`].
-pub unsafe fn fn_8069d810(object: usize, free: i32) -> usize {
+pub unsafe fn release_destroyed_object_8069d810(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -2405,12 +2405,12 @@ pub unsafe fn fn_8069d810(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the `lis`/`ori` pair returns one literal word.
-pub unsafe fn fn_8069d870() -> usize {
+pub unsafe fn return_data_80357e9c_8069d870() -> usize {
     0x8035_7E9C
 }
 
 /// Returns the constant name/type pointer `0x80357E5C` (twin of
-/// [`fn_80698fa0`]).
+/// [`return_data_80357e5c_80698fa0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8069d880` at `0x8069D880` (12 bytes)
@@ -2430,13 +2430,13 @@ pub unsafe fn fn_8069d870() -> usize {
 /// None; the address is a constant.
 ///
 /// # Confidence
-/// high - the literal matches [`fn_80698fa0`].
-pub unsafe fn fn_8069d880() -> usize {
+/// high - the literal matches [`return_data_80357e5c_80698fa0`].
+pub unsafe fn return_data_80357e5c_8069d880() -> usize {
     0x8035_7E5C
 }
 
 /// Returns the constant name/type pointer `0x80357E1C` (twin of
-/// [`fn_80698fb0`]).
+/// [`return_data_80357e1c_80698fb0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8069d890` at `0x8069D890` (12 bytes)
@@ -2456,13 +2456,13 @@ pub unsafe fn fn_8069d880() -> usize {
 /// None; the address is a constant.
 ///
 /// # Confidence
-/// high - the literal matches [`fn_80698fb0`].
-pub unsafe fn fn_8069d890() -> usize {
+/// high - the literal matches [`return_data_80357e1c_80698fb0`].
+pub unsafe fn return_data_80357e1c_8069d890() -> usize {
     0x8035_7E1C
 }
 
 /// Returns the constant name/type pointer `0x80357DDC` (twin of
-/// [`fn_80698fc0`]).
+/// [`return_data_80357ddc_80698fc0`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8069d8a0` at `0x8069D8A0` (12 bytes)
@@ -2482,8 +2482,8 @@ pub unsafe fn fn_8069d890() -> usize {
 /// None; the address is a constant.
 ///
 /// # Confidence
-/// high - the literal matches [`fn_80698fc0`].
-pub unsafe fn fn_8069d8a0() -> usize {
+/// high - the literal matches [`return_data_80357ddc_80698fc0`].
+pub unsafe fn return_data_80357ddc_8069d8a0() -> usize {
     0x8035_7DDC
 }
 
@@ -2497,8 +2497,8 @@ pub unsafe fn fn_8069d8a0() -> usize {
 ///
 /// Each level asks the child (`*(node + 0x30)`) through its vtable slot `+0xC`;
 /// a non-zero answer stops the walk. After five failed probes the walk recurses
-/// on the next child. The body is a third copy of [`fn_806be930`]
-/// (and of [`fn_80672e20`]) at another address.
+/// on the next child. The body is a third copy of [`find_chain_node_806be930`]
+/// (and of [`find_ancestor_with_child_80672e20`]) at another address.
 ///
 /// # Original
 /// - Ghidra: `FUN_8069d990` at `0x8069D990` (224 bytes)
@@ -2521,7 +2521,7 @@ pub unsafe fn fn_8069d8a0() -> usize {
 /// # Confidence
 /// medium - the unrolling and the recursion are literal; the `+0xC` receiver is
 /// implied by the ABI and the probe's meaning is `// unknown:`.
-pub unsafe fn fn_8069d990(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_8069d990(node: usize) -> usize {
     let mut current = node;
     for _ in 0..5 {
         let child = platform::read_u32(current + 0x30) as usize;
@@ -2532,14 +2532,14 @@ pub unsafe fn fn_8069d990(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8069_D990u32), || fn_8069d990(current))
+    platform::in_frame(crate::platform::rel(0x8069_D990u32), || find_ancestor_with_child_8069d990(current))
 }
 
 /// Compares the actor's name with `name` after trimming both at the first `:`.
 ///
 /// The argument is advanced past its `:`; the actor name comes from vtable slot
 /// `+0x20` and is trimmed the same way before `0x802E1AB4` compares the two
-/// strings. Identical to [`fn_806bea10`] apart from the address.
+/// strings. Identical to [`compare_actor_name_806bea10`] apart from the address.
 ///
 /// # Original
 /// - Ghidra: `FUN_8069da70` at `0x8069DA70` (136 bytes)
@@ -2562,7 +2562,7 @@ pub unsafe fn fn_8069d990(node: usize) -> usize {
 /// # Confidence
 /// medium - the two library helpers are identified by argument shape only, and
 /// the export adds one to a null `strchr` result, which is kept literally.
-pub unsafe fn fn_8069da70(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_name_suffix_8069da70(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;

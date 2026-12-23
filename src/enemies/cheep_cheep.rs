@@ -1824,7 +1824,7 @@ pub unsafe fn trail_push(actor: usize) {
 ///
 /// # Confidence
 /// high - the export is a single `return`.
-pub unsafe fn fn_80ae76b0() {}
+pub unsafe fn noop_80ae76b0() {}
 
 /// Arms the spin: when a player is available and no spin is pending, the
 /// accumulator `+0xE74` starts at `0` with step `0x800`.
@@ -2355,7 +2355,7 @@ pub unsafe fn state_register_callback(state: usize, mode: i32) -> usize {
 /// # Confidence
 /// high - the single constant is the whole function; `register_puku_states`
 /// stores its result as the `Ice` record's tenth word.
-pub unsafe fn fn_80aea5f0() -> u32 {
+pub unsafe fn return_data_80358004_80aea5f0() -> u32 {
     0x8035_8004
 }
 
@@ -2377,7 +2377,7 @@ pub unsafe fn fn_80aea5f0() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant is the whole function.
-pub unsafe fn fn_80aea600() -> u32 {
+pub unsafe fn return_data_80358104_80aea600() -> u32 {
     0x8035_8104
 }
 
@@ -2399,7 +2399,7 @@ pub unsafe fn fn_80aea600() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant is the whole function.
-pub unsafe fn fn_80aea610() -> u32 {
+pub unsafe fn return_data_80357d74_80aea610() -> u32 {
     0x8035_7D74
 }
 
@@ -2421,7 +2421,7 @@ pub unsafe fn fn_80aea610() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant is the whole function.
-pub unsafe fn fn_80aea620() -> u32 {
+pub unsafe fn return_data_80357bf4_80aea620() -> u32 {
     0x8035_7BF4
 }
 

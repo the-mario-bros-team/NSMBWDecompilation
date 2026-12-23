@@ -1,0 +1,11 @@
+{
+  "name": "RecHash2Ea784C5Ab00278FModel",
+  "fields": [
+    {
+      "offset": 380,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_17c"
+    }
+  ]
+}

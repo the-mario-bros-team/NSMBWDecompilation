@@ -11,6 +11,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DBaseActorCAngles, DBaseActorCEntry};
 use crate::game::layouts::{PlUnk8006c8f0};
 use crate::game::layouts::{MVec3};
 use crate::game::player::*;
@@ -105,13 +106,13 @@ pub unsafe fn d_base_actor_ctor(this: usize) -> usize {
     if angles != 0 {
         // observed: `lha` sign-extends into `r0` and `sth` truncates it again,
         // so the raw halfword is what lands in the object.
-        actor.angle().set_x(platform::read_u16(angles) as i16);
-        actor.angle().set_y(platform::read_u16(angles + 2) as i16);
-        actor.angle().set_z(platform::read_u16(angles + 4) as i16);
+        actor.angle().set_x(DBaseActorCAngles::at(angles).unk_0() as i16);
+        actor.angle().set_y(DBaseActorCAngles::at(angles).unk_2() as i16);
+        actor.angle().set_z(DBaseActorCAngles::at(angles).unk_4() as i16);
         let angles = platform::read_u32(SDA_CONSTRUCT_ANGLE_PTR) as usize;
-        actor.move_angle().set_x(platform::read_u16(angles) as i16);
-        actor.move_angle().set_y(platform::read_u16(angles + 2) as i16);
-        actor.move_angle().set_z(platform::read_u16(angles + 4) as i16);
+        actor.move_angle().set_x(DBaseActorCAngles::at(angles).unk_0() as i16);
+        actor.move_angle().set_y(DBaseActorCAngles::at(angles).unk_2() as i16);
+        actor.move_angle().set_z(DBaseActorCAngles::at(angles).unk_4() as i16);
     }
 
     let zero = read_f32(BASE_ACTOR_ZERO_8042BC30);
@@ -128,7 +129,7 @@ pub unsafe fn d_base_actor_ctor(this: usize) -> usize {
     let profile = actor.as_d_base().as_f_base().profile_name() as usize;
     let table = platform::read_u32(SDA_PROFILE_TABLE_PTR) as usize;
     let entry = platform::read_u32(table + profile * 4) as usize;
-    actor.set_flags_120(platform::read_u32(entry + 0x08));
+    actor.set_flags_120(DBaseActorCEntry::at(entry).unk_8());
 
     this
 }
@@ -536,7 +537,7 @@ pub unsafe fn d_base_actor_pre_draw_8006c9f0(this: usize) -> u32 {
 ///
 /// Symbol: `dBaseActor_c::postDraw(fBase_c::MAIN_STATE_e)`
 pub unsafe fn d_base_actor_post_draw(_this: usize, _mode: u32) {
-    fn_8006c650();
+    noop_8006c650();
 }
 
 // ---------------------------------------------------------------------------

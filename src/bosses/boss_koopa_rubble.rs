@@ -39,7 +39,7 @@ use crate::game::bases::*;
 /// high - the state strings, four parameter blocks, vtable and guard block are
 /// explicit. The first name starts at `0x807E7F48` because the exported symbol
 /// includes the leading underscore of the C string (`...+ 1` in the C).
-pub unsafe fn fn_80666260() {
+pub unsafe fn register_rubble_states_80666260() {
     register_state_desc(
         crate::platform::rel(0x8082_9034),
         crate::platform::rel(0x807E_7F48),
@@ -133,7 +133,7 @@ pub unsafe fn fn_80666260() {
 ///
 /// # Confidence
 /// high - every rubble-state registration passes this callback.
-pub unsafe fn fn_80666720(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_rubble_state_80666720(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -168,7 +168,7 @@ pub unsafe fn fn_80666720(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the model names and pane selection are explicit.
-pub unsafe fn fn_80665620(actor: usize) {
+pub unsafe fn load_rubble_model_80665620(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaBossKoopaRubble::OFFSET_ALLOCATOR,
@@ -284,7 +284,7 @@ pub unsafe fn da_boss_koopa_rubble_c_class_init() -> usize {
 /// # Confidence
 /// medium - every call and offset is literal; `0x8006CED0` has no export, so
 /// its role as "world position" is `// inferred:` from the destination.
-pub unsafe fn fn_80665750(actor: usize) {
+pub unsafe fn rebuild_rubble_transform_80665750(actor: usize) {
     abi_call2!(0x8016_A150, actor + DaBossKoopaRubble::OFFSET_MODEL, actor + DBaseActor::OFFSET_SCALE);
 
     // unknown: 0x8006CED0 writes the actor's world position into the vector
@@ -336,7 +336,7 @@ pub unsafe fn fn_80665750(actor: usize) {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_806654f0() -> u32 {
+pub unsafe fn return_data_80377a04_806654f0() -> u32 {
     0x8037_7A04
 }
 
@@ -354,7 +354,7 @@ pub unsafe fn fn_806654f0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80665500() -> u32 {
+pub unsafe fn return_data_80377a04_80665500() -> u32 {
     0x8037_7A04
 }
 
@@ -372,7 +372,7 @@ pub unsafe fn fn_80665500() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80665510() -> u32 {
+pub unsafe fn return_data_80377a04_80665510() -> u32 {
     0x8037_7A04
 }
 
@@ -390,13 +390,13 @@ pub unsafe fn fn_80665510() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80665520() -> u32 {
+pub unsafe fn return_data_80377a04_80665520() -> u32 {
     0x8037_7A04
 }
 
 /// Compares the part of `name` after the first `:` with the object's own name.
 ///
-/// Same body as [`fn_806628d0`]; this is the third of five copies in the
+/// Same body as [`compare_name_suffix_806628d0`]; this is the third of five copies in the
 /// `0x8066` block.
 ///
 /// # Original
@@ -420,7 +420,7 @@ pub unsafe fn fn_80665520() -> u32 {
 /// # Confidence
 /// high - the instruction words are identical to `0x806628d0` except for the
 /// three branch displacements, which land on the same relative targets.
-pub unsafe fn fn_80666940(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80666940(object: usize, name: usize) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
 
@@ -453,7 +453,7 @@ pub unsafe fn fn_80666940(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - identical byte pattern to `0x806627F0`; the query's `this` argument
 /// is dropped by Ghidra and inferred to be the child object.
-pub unsafe fn fn_80666860(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_80666860(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
@@ -463,7 +463,7 @@ pub unsafe fn fn_80666860(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_6860u32), || fn_80666860(current))
+    platform::in_frame(crate::platform::rel(0x8066_6860u32), || find_ancestor_with_child_80666860(current))
 }
 
 /// Forwards both register arguments to the interface embedded at

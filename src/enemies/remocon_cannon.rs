@@ -7,9 +7,36 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, RemoconGuide, RemoconPart,
-};
+
+/// Module data at `0x80B3_1384`.
+const DATA_80B31384: usize = 0x80B3_1384;
+/// Module data at `0x80B3_1388`.
+const DATA_80B31388: usize = 0x80B3_1388;
+/// Module data at `0x80B3_13D8`.
+const DATA_80B313D8: usize = 0x80B3_13D8;
+/// Module data at `0x80B3_13C8`.
+const F32_80B313C8: usize = 0x80B3_13C8;
+/// Module data at `0x80B6_2BDC`.
+const STR_80B62BDC: usize = 0x80B6_2BDC;
+/// Module data at `0x80B6_2BF4`.
+const STR_80B62BF4: usize = 0x80B6_2BF4;
+/// Module data at `0x80B3_13A0`.
+const F32_80B313A0: usize = 0x80B3_13A0;
+/// Module data at `0x80B3_139C`.
+const F32_80B3139C: usize = 0x80B3_139C;
+/// Module data at `0x80B3_13A4`.
+const F32_80B313A4: usize = 0x80B3_13A4;
+/// Module data at `0x80B3_13A8`.
+const F32_80B313A8: usize = 0x80B3_13A8;
+/// Module data at `0x80B6_2BC4`.
+const STR_80B62BC4: usize = 0x80B6_2BC4;
+/// Module data at `0x80B3_13D4`.
+const F32_80B313D4: usize = 0x80B3_13D4;
+/// Module data at `0x80B3_13B0`.
+const F32_80B313B0: usize = 0x80B3_13B0;
+/// Module data at `0x80B7_79F0`.
+const STATE_80B779F0: u32 = 0x80B7_79F0;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnRemoconCannon, DaPlBase, RemoconCannonOwner, RemoconCannonProbe, RemoconCannonSrc, RemoconCannonTarget, RemoconGuide, RemoconPart};
 
 /// `daPlBase_c::onStatus( int )`.
 const DA_PL_BASE_ON_STATUS: usize = 0x8005_6C70;
@@ -49,22 +76,22 @@ const F_14: usize = 0x80B3_13D0;
 const F_24: usize = 0x80B3_13E8;
 const F_0_75: usize = 0x80B3_1378;
 const F_5500: usize = 0x80B3_13C8;
-const F_20: usize = W136_DAT_80B31384;
-const F_1_2: usize = W136_DAT_80B31388;
-const F_1_4: usize = W136_DAT_80B313D8;
-const F_5500_2: usize = W146_F32_80B313C8;
-const STR_WM_MG_DISCHARGETAIL01: usize = W146_STR_80B62BDC;
-const STR_WM_MG_DISCHARGETAIL02: usize = W146_STR_80B62BF4;
+const F_20: usize = DATA_80B31384;
+const F_1_2: usize = DATA_80B31388;
+const F_1_4: usize = DATA_80B313D8;
+const F_5500_2: usize = F32_80B313C8;
+const STR_WM_MG_DISCHARGETAIL01: usize = STR_80B62BDC;
+const STR_WM_MG_DISCHARGETAIL02: usize = STR_80B62BF4;
 const F_15: usize = 0x80B3_138C;
 const F_0_003906: usize = 0x80B3_13D4;
-const F_0_2: usize = W152_F32_80B313A0;
-const F_1_3: usize = W152_F32_80B3139C;
-const F_2_2: usize = W152_F32_80B313A4;
-const F_3_2: usize = W152_F32_80B313A8;
-const STR_GUIDE_ST: usize = W152_STR_80B62BC4;
-const F_0_003906_2: usize = W154_F32_80B313D4;
-const F_32: usize = W154_F32_80B313B0;
-const STATE_WAIT: u32 = W154_STATE_80B779F0;
+const F_0_2: usize = F32_80B313A0;
+const F_1_3: usize = F32_80B3139C;
+const F_2_2: usize = F32_80B313A4;
+const F_3_2: usize = F32_80B313A8;
+const STR_GUIDE_ST: usize = STR_80B62BC4;
+const F_0_003906_2: usize = F32_80B313D4;
+const F_32: usize = F32_80B313B0;
+const STATE_WAIT: u32 = STATE_80B779F0;
 
 
 // ===========================================================================
@@ -360,9 +387,10 @@ pub unsafe fn da_en_remocon_cannon_set_body_color(this: usize) {
     let id = (cannon.slot_0() as u32) as i32;
     if id >= 0 {
         let player = call1(DA_PY_MNG_GET_PLAYER, id as u32) as usize;
+        let player_obj = DaPlBase::at(player as usize);
         let mut rate = ro_f32(F_0);
         if player != 0 {
-            let colour = platform::read_u32(player + 0x14D4);
+            let colour = player_obj.unk_14d4();
             rate = match colour {
                 0 => ro_f32(F_1),
                 1 => ro_f32(F_2),
@@ -411,7 +439,7 @@ pub unsafe fn da_en_remocon_cannon_undef_80a95c00(this: usize) {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32);
         if player != 0
             && call2(DA_PL_BASE_IS_STATUS, player, 0x7D) != 0
-            && platform::read_u8(this + slot + 0xB4C) != 0
+            && platform::read_u8(this + slot + DaEnRemoconCannon::OFFSET_SLOT_ARMED_0) != 0
             && platform::read_u32(rel(BURST_DAT_8082ED60)) != 0
         {
             call2(
@@ -452,7 +480,7 @@ pub unsafe fn fn_80af2ff0(this: usize) -> u32 {
     let mut index = 0u32;
     let mut probe = this;
     loop {
-        let slot = platform::read_i32(probe + 0x778);
+        let slot = (RemoconCannonProbe::at(probe as usize).unk_778() as i32);
         if slot == -1 {
             return 1;
         }
@@ -530,13 +558,15 @@ pub unsafe fn fn_80af3060() -> u32 {
 /// high - both comparisons and the two constants (`6.0`, `2.0`, `14.0`) are
 /// literal; the latter two were verified in the REL image.
 pub unsafe fn fn_80af30c0(this: usize, player: usize) -> u32 {
+    let player_body = DBaseActor::at(player);
+    let player_obj = DaPlBase::at(player);
     let body = DBaseActor::at(this);
     let mut margin = ro_f32(F_6);
-    if platform::read_i32(player + 0x1090) == 3 {
+    if player_obj.powerup() == 3 {
         margin = ro_f32(F_2);
     }
     let actor_x = body.pos().x();
-    let player_x = read_f32(player + 0xAC);
+    let player_x = player_body.pos().x();
     let tolerance = ro_f32(F_14);
     if margin + player_x <= tolerance + actor_x && actor_x - tolerance <= player_x - margin {
         1
@@ -587,7 +617,7 @@ pub unsafe fn fn_80af3130(this: usize) -> u32 {
     for i in 0..count as usize {
         let mut probe = this;
         for _ in 0..count {
-            if ids[i] == platform::read_u32(probe + 0x778) {
+            if ids[i] == RemoconCannonProbe::at(probe as usize).unk_778() {
                 remaining -= 1;
             }
             probe += 4;
@@ -678,8 +708,8 @@ pub unsafe fn fn_80af32b0(this: usize, value: u32) -> u32 {
     let cannon = DaEnRemoconCannon::at(this);
     cannon.set_ammo(0 as i32);
     for i in 0..4usize {
-        if platform::read_i32(this + i * 4 + 0x778) == -1 {
-            platform::write_u32(this + i * 4 + 0x778, value);
+        if platform::read_i32(this + i * 4 + DaEnRemoconCannon::OFFSET_SLOT_0) == -1 {
+            platform::write_u32(this + i * 4 + DaEnRemoconCannon::OFFSET_SLOT_0, value);
             return 1;
         }
     }
@@ -816,11 +846,11 @@ pub unsafe fn fn_80af33a0(this: usize) -> u32 {
 /// high - the three-call sequence and the node index are literal.
 pub unsafe fn fn_80af3640(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
-    call1(BMDL_GET_RES_MDL, (this + 0x544) as u32);
+    call1(BMDL_GET_RES_MDL, (this + DaEnRemoconCannon::OFFSET_BODY) as u32);
     let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (this + 0x544) as u32,
+        (this + DaEnRemoconCannon::OFFSET_BODY) as u32,
         2,
         matrix.as_mut_ptr() as u32,
     );
@@ -928,9 +958,11 @@ pub unsafe fn fn_80af3690(this: usize, target: i16) -> u32 {
 /// medium - the guard chain is literal; the two role-specific calls are
 /// identified by their position in the chain.
 pub unsafe fn fn_80af3950(this: usize, player: usize) {
+    let player_act = DActor::at(player);
+    let player_sup = DaPlBase::at(player);
     let cannon = DaEnRemoconCannon::at(this);
     let multi = DActorMultiState::at(this);
-    if platform::read_u8(player + 0x38C) != 1 {
+    if player_act.kind() != 1 {
         return;
     }
     let owner_fn = platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x28) as usize;
@@ -940,7 +972,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
     let matched = call2(owner_test, owner as u32, rel(BURST_STATE_FIRST));
     if matched != 0
         && cannon.latched() == 0
-        && call1(D_AC_PY_KEY_BUTTON_DOWN, (player + 0xEA4) as u32) != 0
+        && call1(D_AC_PY_KEY_BUTTON_DOWN, (player + crate::game::layouts::DaPlBase::OFFSET_UNK_EA4) as u32) != 0
         && fn_80af30c0(this, player) != 0
     {
         let mut position = GuestLocal::new([0u32; 3]);
@@ -957,7 +989,7 @@ pub unsafe fn fn_80af3950(this: usize, player: usize) {
         ) != 0
         {
             let slot_fn =
-                platform::read_u32(platform::read_u32(player + 0x60) as usize + 0x6C) as usize;
+                platform::read_u32(player_sup.unk_60() as usize + 0x6C) as usize;
             let slot = call1(slot_fn, player as u32) as usize;
             // observed 0x80AF3A20: `extsb r4,r0` before the call, so 0xFF is -1.
             fn_80af32b0(this, platform::read_u8(slot) as i8 as i32 as u32);
@@ -1372,8 +1404,9 @@ pub unsafe fn da_en_remocon_cannon_initialize_state_fire(this: usize) {
     );
 
     let player = call1(DA_PY_MNG_GET_PLAYER, (cannon.slot_0() as u32)) as usize;
+    let player_obj = DaPlBase::at(player as usize);
     if player != 0 {
-        let colour = platform::read_u32(player + 0x14D4);
+        let colour = player_obj.unk_14d4();
         let mut name = player as u32;
         match colour {
             0 => name = rel(BURST_NAME_DISCHARGE_R),
@@ -1591,19 +1624,21 @@ pub unsafe fn da_en_remocon_cannon_effect_discharge_tail(this: usize) {
     let mut slot = 0usize;
     while slot < 4 {
         let player = call1(DA_PY_MNG_GET_PLAYER, slot as u32) as usize;
+        let player_obj = DaPlBase::at(player as usize);
+        let player_body = DBaseActor::at(player as usize);
         if player != 0
             && call2(DA_PL_BASE_IS_STATUS, player as u32, 0x7D) == 0
-            && platform::read_u8(this + slot + 0xB4C) != 0
+            && platform::read_u8(this + slot + DaEnRemoconCannon::OFFSET_SLOT_ARMED_0) != 0
         {
-            position[0] = platform::read_u32(player + 0xAC);
-            position[1] = platform::read_u32(player + 0xB0);
+            position[0] = player_body.pos().x().to_bits();
+            position[1] = player_body.pos().y().to_bits();
             position[2] = ro_f32(F_5500_2).to_bits();
 
             let mut first = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
             let mut second = crate::platform::GuestLocal::<u32>::new( 0xFFFF_FFFFu32);
             // observed: `lwz r0,0x14D4(r31)` where `r31` is the player object
             // (`mr r31,r3` at `0x80AF2D5C`), so the colour mode is per player.
-            let mode = platform::read_i32(player + 0x14D4);
+            let mode = (player_obj.unk_14d4() as i32);
             if mode == 0 {
                 *first = 0xFFCC_DDFF;
                 *second = 0xFF29_70FF;
@@ -1695,7 +1730,7 @@ pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
 
     call2(D_AC_PY_END_DEMO_DOKAN_CANNON, player as u32, cannon.fire_pos().addr);
 
-    let radius_index = (platform::read_u32(this + 4) & 3) as usize;
+    let radius_index = (cannon.unk_4() & 3) as usize;
     let radius = read_f32(rel(F_15) + radius_index * 4);
     let angle = (cannon.aim_angle() as u16) as f32 * ro_f32(F_0_003906);
     let sine = w141_sin16(angle);
@@ -1746,10 +1781,11 @@ pub unsafe fn da_en_remocon_cannon_fire_player(this: usize, slot: u32) {
 /// belongs to this body.
 pub unsafe fn da_en_remocon_cannon_setup_guide(actor: usize, player: u32) {
     let target = call1(DA_PY_MNG_GET_PLAYER, player) as usize;
+    let target_obj = RemoconCannonTarget::at(target as usize);
     let mut rate = ro_f32(F_0_2);
 
     if target != 0 {
-        match platform::read_u32(target + 0x14D4) {
+        match target_obj.unk_14d4() {
             1 => rate = ro_f32(F_1_3),
             2 => rate = ro_f32(F_2_2),
             3 => rate = ro_f32(F_3_2),
@@ -1817,15 +1853,16 @@ pub unsafe fn da_en_remocon_cannon_setup_guide(actor: usize, player: u32) {
 /// high - both `qr3` widens, the `32.0` radius and the three stores are
 /// literal; the trig helpers are already translated.
 pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
-    let turns = platform::read_u16(src + 0x7A4) as f32 * ro_f32(F_0_003906_2);
+    let src_obj = RemoconCannonSrc::at(src);
+    let turns = src_obj.unk_7a4() as f32 * ro_f32(F_0_003906_2);
     let sine = w141_sin16(turns);
     let cosine = w141_cos16(turns);
     let radius = ro_f32(F_32);
 
     // observed: the stores run `+8`, `+0`, `+4`.
-    write_f32(out + 8, read_f32(src + 0x7A0));
-    write_f32(out, read_f32(src + 0x798) + radius * sine);
-    write_f32(out + 4, read_f32(src + 0x79C) + radius * cosine);
+    write_f32(out + 8, src_obj.unk_7a0());
+    write_f32(out, src_obj.unk_798() + radius * sine);
+    write_f32(out + 4, src_obj.unk_79c() + radius * cosine);
 }
 
 // --- 136c.5 `0x80AF42C0` cannon-sweep tail helper ----------------------------
@@ -1855,7 +1892,8 @@ pub unsafe fn da_en_remocon_cannon_calc_tilt_pos(out: usize, src: usize) {
 pub unsafe fn da_en_remocon_cannon_execute_state_fire_end(this: usize) {
     let cannon = DaEnRemoconCannon::at(this);
     let owner = cannon.body() as usize;
-    call1(platform::read_u32(owner + 0x1C) as usize, (this + 0x544) as u32);
+    let owner_obj = RemoconCannonOwner::at(owner as usize);
+    call1(owner_obj.unk_1c() as usize, (this + 0x544) as u32);
 
     let arrived = call2(rel(W154_FN_80AF3840), this as u32, 0);
     if arrived != 0 && call1(FANM_IS_STOP, cannon.body_anm_addr()) != 0 {
@@ -2053,46 +2091,47 @@ pub unsafe fn s_f_state_id_da_en_remocon_cannon_finalize_state(param_1: u32, par
 /// high - every allocation, initialiser and vtable store is literal.
 pub unsafe fn da_en_remocon_cannon_c_class_init_80af20f0() -> usize {
     let this = call1(F_BASE_NW, 0xB60) as usize;
+    let remocon_cannon = DaEnRemoconCannon::at(this as usize);
     if this != 0 {
         call1(D_EN_CT, this as u32);
         platform::write_u32(this + crate::game::layouts::DaEnRemoconCannon::OFFSET_VPTR, rel(BURST_VT_CLASS));
-        call1(D_HEAP_ALLOCATOR_CT, (this + 0x524) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, remocon_cannon.heap_alloc_addr());
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_res_file(0);
-        call1(MDL_CT, (this + 0x544) as u32);
-        platform::write_u32(this + 0x584, BURST_ANIM_VT_TEMP);
-        platform::write_u32(this + 0x588, 0);
-        platform::write_u32(this + 0x58C, 0);
-        call1(M_ALLOCATOR_CT, (this + 0x590) as u32);
-        platform::write_u32(this + 0x584, BURST_ANIM_VT_HOLDER);
-        platform::write_u32(this + 0x5AC, 0);
-        call1(D_BG_CTR_CT, (this + 0x5B0) as u32);
-        call1(D_BG_CTR_CT, (this + 0x694) as u32);
+        call1(MDL_CT, (this + DaEnRemoconCannon::OFFSET_BODY) as u32);
+        remocon_cannon.set_unk_584(BURST_ANIM_VT_TEMP);
+        remocon_cannon.set_unk_588(0);
+        remocon_cannon.set_unk_58c(0);
+        call1(M_ALLOCATOR_CT, remocon_cannon.unk_590_addr());
+        remocon_cannon.set_unk_584(BURST_ANIM_VT_HOLDER);
+        remocon_cannon.set_unk_5ac(0);
+        call1(D_BG_CTR_CT, remocon_cannon.bg_ctr_a_addr());
+        call1(D_BG_CTR_CT, remocon_cannon.bg_ctr_b_addr());
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_aim_angle(0);
-        platform::write_u32(this + 0x7BC, 0);
-        call1(MDL_CT, (this + 0x7C0) as u32);
-        call1(FANM_CT, (this + 0x800) as u32);
-        platform::write_u32(this + 0x800, rel(BURST_VT_SUB));
-        platform::write_u32(this + 0x838, 0);
-        platform::write_u32(this + 0x83C, BURST_ANIM_VT_TEMP);
-        platform::write_u32(this + 0x840, 0);
-        platform::write_u32(this + 0x844, 0);
-        call1(M_ALLOCATOR_CT, (this + 0x848) as u32);
-        platform::write_u32(this + 0x83C, BURST_ANIM_VT_SECOND);
-        platform::write_u32(this + 0x864, 0);
-        platform::write_u32(this + 0x88C, rel(BURST_VT_CALLBACK));
-        platform::write_u32(this + 0x890, this as u32);
+        platform::write_u32(remocon_cannon.guide_addr() as usize, 0);
+        call1(MDL_CT, remocon_cannon.unk_7c0_addr());
+        call1(FANM_CT, (this + DaEnRemoconCannon::OFFSET_UNK_800) as u32);
+        remocon_cannon.set_unk_800(rel(BURST_VT_SUB));
+        remocon_cannon.set_unk_838(0);
+        remocon_cannon.set_unk_83c(BURST_ANIM_VT_TEMP);
+        remocon_cannon.set_unk_840(0);
+        remocon_cannon.set_unk_844(0);
+        call1(M_ALLOCATOR_CT, remocon_cannon.unk_848_addr());
+        remocon_cannon.set_unk_83c(BURST_ANIM_VT_SECOND);
+        remocon_cannon.set_unk_864(0);
+        remocon_cannon.set_unk_88c(rel(BURST_VT_CALLBACK));
+        remocon_cannon.set_unk_890(this as u32);
         crate::game::layouts::DaEnRemoconCannon::at(this as usize).set_texpat_res(0);
-        platform::write_u32(this + 0x898, BURST_ANIM_VT_TEMP);
-        platform::write_u32(this + 0x89C, 0);
-        platform::write_u32(this + 0x8A0, 0);
-        call1(M_ALLOCATOR_CT, (this + 0x8A4) as u32);
-        platform::write_u32(this + 0x898, BURST_ANIM_VT_SECOND);
-        platform::write_u32(this + 0x8C0, 0);
-        call1(FANM_CT, (this + 0x8C4) as u32);
-        platform::write_u32(this + 0x8C4, rel(BURST_VT_SUB));
+        platform::write_u32(remocon_cannon.tex_pat_addr() as usize, BURST_ANIM_VT_TEMP);
+        remocon_cannon.set_unk_89c(0);
+        remocon_cannon.set_unk_8a0(0);
+        call1(M_ALLOCATOR_CT, remocon_cannon.unk_8a4_addr());
+        platform::write_u32(remocon_cannon.tex_pat_addr() as usize, BURST_ANIM_VT_SECOND);
+        remocon_cannon.set_unk_8c0(0);
+        call1(FANM_CT, remocon_cannon.body_anm_addr());
+        platform::write_u32(remocon_cannon.body_anm_addr() as usize, rel(BURST_VT_SUB));
         call5(
             CONSTRUCT_ARRAY,
-            (this + 0x8FC) as u32,
+            remocon_cannon.parts_addr(),
             rel(BURST_FN_80AF2290) as u32,
             rel(0x80A0_5DF0),
             0x128,
@@ -2229,7 +2268,7 @@ pub unsafe fn fn_80af22f0(this: usize, holder: usize) {
 /// medium - the call chain is literal; the `+0xC` field is used as the node
 /// index, which is the only reading consistent with the following sample call.
 pub unsafe fn fn_80af45b0(out: usize, actor: usize) {
-    let mut holder = GuestLocal::new(call1(BMDL_GET_RES_MDL, (actor + 0x544) as u32));
+    let mut holder = GuestLocal::new(call1(BMDL_GET_RES_MDL, (actor + DaEnRemoconCannon::OFFSET_BODY) as u32));
     let node = call2(
         RES_MDL_GET_RES_NODE,
         holder.as_mut_ptr() as u32,
@@ -2243,7 +2282,7 @@ pub unsafe fn fn_80af45b0(out: usize, actor: usize) {
     let mut matrix = GuestLocal::new([0u32; 13]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (actor + 0x544) as u32,
+        (actor + DaEnRemoconCannon::OFFSET_BODY) as u32,
         index,
         matrix.as_mut_ptr() as u32,
     );

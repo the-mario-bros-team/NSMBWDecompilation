@@ -1034,7 +1034,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_manhole_choropu_destruct(descriptor: us
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac0340() -> u32 {
+pub unsafe fn return_data_80358004_80ac0340() -> u32 {
     0x8035_8004
 }
 
@@ -1056,7 +1056,7 @@ pub unsafe fn fn_80ac0340() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac0350() -> u32 {
+pub unsafe fn return_data_80358084_80ac0350() -> u32 {
     0x8035_8084
 }
 
@@ -1078,7 +1078,7 @@ pub unsafe fn fn_80ac0350() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac0360() -> u32 {
+pub unsafe fn return_data_80357bb4_80ac0360() -> u32 {
     0x8035_7BB4
 }
 
@@ -1100,7 +1100,7 @@ pub unsafe fn fn_80ac0360() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac0370() -> u32 {
+pub unsafe fn return_data_80357bf4_80ac0370() -> u32 {
     0x8035_7BF4
 }
 

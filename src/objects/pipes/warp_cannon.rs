@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8074eff0Character, ActUnk8074eff0CharacterAddress};
 use crate::game::bases::*;
 use crate::game::layouts::{Unk80429E00};
 use crate::game::layouts::DBase;
@@ -29,7 +30,7 @@ use crate::game::layouts::{FBase};
 ///
 /// # Side effects
 /// When the required player count at `0x80429CA0` is positive and
-/// [`fn_8074f580`] reaches it, copies the saved state word, stores the effect
+/// [`count_warp_cannon_players_8074f580`] reaches it, copies the saved state word, stores the effect
 /// id/time to the global state at `0x80429DD0`, and triggers virtual event
 /// `0x80831AF8`.
 ///
@@ -42,7 +43,7 @@ use crate::game::layouts::{FBase};
 /// from the C's pointer arithmetic.
 pub unsafe fn execute_state_wait_8074fa80(actor: usize) {
     let required = platform::read_i32(0x8042_9CA0);
-    if required > 0 && crate::platform::in_frame(crate::platform::rel(0x8074_F580u32), || fn_8074f580(actor)) >= required as u32 {
+    if required > 0 && crate::platform::in_frame(crate::platform::rel(0x8074_F580u32), || count_warp_cannon_players_8074f580(actor)) >= required as u32 {
         let manager = platform::read_u32(0x8042_9E00) as usize;
         platform::write_u32(manager + Unk80429E00::OFFSET_UNK_58, DBgParameter::at(manager).x().to_bits());
 
@@ -420,6 +421,7 @@ pub unsafe fn initialize_state_shoot_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80750000` at `0x80750000` (104 bytes)
+/// - Symbol: `daWarpCannon_c::executeState_ShootWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80750000_FUN_80750000.c`
 ///
@@ -460,6 +462,7 @@ pub unsafe fn execute_state_shoot_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80750090` at `0x80750090` (228 bytes)
+/// - Symbol: `daWarpCannon_c::executeState_Scroll()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80750090_FUN_80750090.c`
 ///
@@ -516,6 +519,7 @@ pub unsafe fn execute_state_scroll(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80750180` at `0x80750180` (124 bytes)
+/// - Symbol: `daWarpCannon_c::initializeState_Shoot()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80750180_FUN_80750180.c`
 ///
@@ -587,7 +591,7 @@ pub unsafe fn initialize_state_shoot(actor: usize) {
 ///
 /// # Confidence
 /// high - the null guard, the seven releases and the free are literal.
-pub unsafe fn fn_80750220(actor: usize, free_count: i32) -> usize {
+pub unsafe fn destroy_warp_cannon_80750220(actor: usize, free_count: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8007_F810, actor + 0x580, 0xFFFF_FFFF);
         abi_call2!(0x8007_F810, actor + 0x49C, 0xFFFF_FFFF);
@@ -628,8 +632,8 @@ pub unsafe fn fn_80750220(actor: usize, free_count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guard and both calls are literal; the body is byte-identical to
-/// [`water_bubble_parent_release_object`] and [`fn_80751f80`].
-pub unsafe fn fn_80750a70(object: usize, free_count: i32) -> usize {
+/// [`water_bubble_parent_release_object`] and [`destroy_water_lift_80751f80`].
+pub unsafe fn destroy_warp_cannon_object_80750a70(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free_count > 0 {
@@ -713,7 +717,7 @@ pub unsafe fn fn_80750bc0(interface: usize, object: u32) -> u32 {
 ///
 /// # Side effects
 /// When the player is in state `1`, has live player data and passes
-/// [`fn_8074f410`], probes `0x8013F9E0` at the cannon position plus its offset.
+/// [`test_warp_cannon_capture_8074f410`], probes `0x8013F9E0` at the cannon position plus its offset.
 /// On a hit it reads the player's character id through virtual slot `+0x6C`
 /// and sets the corresponding mask bit with [`fn_8074f550`].
 ///
@@ -723,10 +727,10 @@ pub unsafe fn fn_80750bc0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the condition chain, probe point and mask update are explicit; the
 /// role of the vtable call is `// inferred:` from its use as a character id.
-pub unsafe fn fn_8074f0d0(actor: usize, target: usize) {
+pub unsafe fn capture_warp_cannon_player_8074f0d0(actor: usize, target: usize) {
     if DActor::at(target).kind() == 1
         && abi_call1!(0x8005_E500, target + 0xEA4) != 0
-        && crate::platform::in_frame(crate::platform::rel(0x8074_F410u32), || fn_8074f410(actor, target)) != 0
+        && crate::platform::in_frame(crate::platform::rel(0x8074_F410u32), || test_warp_cannon_capture_8074f410(actor, target)) != 0
     {
         let mut position = crate::platform::GuestLocal::new( [
             DBaseActor::at(actor).pos().x() + DaWarpCannon::at(actor).unk_678(),
@@ -736,7 +740,7 @@ pub unsafe fn fn_8074f0d0(actor: usize, target: usize) {
         if abi_call3!(0x8013_F9E0, target, position.as_mut_ptr() as u32, 2) != 0 {
             // observed: the returned pointer is dereferenced as a character id.
             let character = actor_method0(target, 0x6C) as usize;
-            fn_8074f550(actor, platform::read_u8(character) as u32);
+            fn_8074f550(actor, ActUnk8074eff0Character::at(character).unk_0() as u32);
         }
     }
 }
@@ -769,7 +773,7 @@ pub unsafe fn fn_8074f0d0(actor: usize, target: usize) {
 /// high - every string, pane, priority and call is explicit; Ghidra prints the
 /// first two arguments as `undefined8` because they are unprototyped floats, so
 /// they are modelled as `f32` and documented as `// inferred:`.
-pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
+pub unsafe fn load_warp_cannon_resources_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -875,7 +879,7 @@ pub unsafe fn fn_8074f1a0(start_time: f32, end_time: f32, actor: usize) {
 ///
 /// # Confidence
 /// high - all four calls and every field are explicit.
-pub unsafe fn fn_8074f360(actor: usize) {
+pub unsafe fn update_warp_cannon_transform_8074f360(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),
@@ -914,7 +918,7 @@ pub unsafe fn fn_8074f360(actor: usize) {
 /// # Confidence
 /// high - the nonzero test, mask test and both position comparisons are kept
 /// exactly as written; the interface role is `// inferred:` from its vtable.
-pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
+pub unsafe fn test_warp_cannon_capture_8074f410(actor: usize, target: usize) -> u32 {
     let interface = vmethod0(actor + 0x394, 0x28) as usize;
     let result = vmethod1(interface, 0x14, crate::platform::rel(0x8083_1AB8));
     // observed: `(int)(-v | v) < 0` is the compiler's `v != 0` test.
@@ -922,7 +926,7 @@ pub unsafe fn fn_8074f410(actor: usize, target: usize) -> u32 {
         if DActor::at(target).kind() == 1 {
             // observed: the virtual call returns a pointer to the character id.
             let character_address = actor_method0(target, 0x6C) as usize;
-            let character = platform::read_u8(character_address) as i8 as i32;
+            let character = ActUnk8074eff0CharacterAddress::at(character_address).unk_0() as i8 as i32;
             if (character as u32) < 4 {
                 if (DaWarpCannon::at(actor).unk_6a4() & (1u8 << (character as u32))) == 0 {
                     let mut range = platform::read_f32(crate::platform::rel(0x807C_E708));
@@ -1001,7 +1005,7 @@ pub unsafe fn fn_8074f550(actor: usize, index: u32) {
 /// high - the loop and both predicates are explicit; `0x8013FAC0` is printed
 /// without arguments by Ghidra and is passed the player it tests
 /// (`// inferred:` from the analogous explicit call in `0x8074F600`).
-pub unsafe fn fn_8074f580(actor: usize) -> u32 {
+pub unsafe fn count_warp_cannon_players_8074f580(actor: usize) -> u32 {
     let mut count = 0u32;
     let mut mask = DaWarpCannon::at(actor).unk_6a4();
     let mut slot = 0u32;
@@ -1042,7 +1046,7 @@ pub unsafe fn fn_8074f580(actor: usize) -> u32 {
 /// loads are literal; the meaning of the selector `0x800B45F0` is
 /// `// unknown:`. Table values are `{0, 1, 4, 2, 3, 5, 1, 7, 1, 6}` and the
 /// default at `0x807CE700` is `1.0`.
-pub unsafe fn fn_8074f3c0() -> f32 {
+pub unsafe fn lookup_warp_cannon_value_8074f3c0() -> f32 {
     let index = call0_ret(0x800B_45F0) & 0xFF;
     if index < 10 {
         platform::read_f32(crate::platform::rel(0x807C_E6D8) + index as usize * 4)
@@ -1062,7 +1066,7 @@ pub unsafe fn fn_8074f3c0() -> f32 {
 /// The export calls `0x802DCD74` first and treats its result as the object base.
 /// `0x802DCD74` is `_savegpr_27`, so the incoming `r3` survives; the raw words
 /// show `mr r31,r3` straight after the call, and this translation restores the
-/// `this` argument (the same correction as wave 174's `fn_8076ecf0`).
+/// `this` argument (the same correction as wave 174's `build_ship_prop_actor_8076ecf0`).
 ///
 /// # Arguments
 /// * `this` - live world-map object; effect anchor `+0x690`, player array
@@ -1085,7 +1089,7 @@ pub unsafe fn fn_8074f3c0() -> f32 {
 /// `0x808123B4`, `0x808123C8`) were read out of the image, the two lazy-init
 /// guards use the literal `0x2000`/`0xE000`/`2.0` values, and the loop mask and
 /// `index*5` argument are literal.
-pub unsafe fn fn_8074f600(this: usize) {
+pub unsafe fn spawn_warp_cannon_shots_8074f600(this: usize) {
     if platform::read_u8(crate::platform::rel(0x8083_1D28)) == 0 {
         platform::write_u16(crate::platform::rel(0x8083_1D2C), 0);
         platform::write_u16(crate::platform::rel(0x8083_1D2E), 0x2000);
@@ -1192,10 +1196,10 @@ pub unsafe fn fn_8074f600(this: usize) {
 /// medium - every offset, buffer role and call is read from the raw words,
 /// `0x807CE6C8 = 0.0`, and the `0x801C0500`/`0x801C0540`/`0x801C0BD0`/
 /// `0x8016EDD0`/`0x8016EEF0` matrix roles match the already-translated
-/// `fn_806907D0`/`fn_80684E40`. The two `addic.` null tests before the first copy
+/// `update_hand_light_matrix_806907d0`/`rebuild_actor_matrix_80684e40`. The two `addic.` null tests before the first copy
 /// are the compiler's dead pointer checks. `0x801C0500` keeps raw register order
-/// (the same choice as `fn_806907D0`): `*out` first, scratch second.
-pub unsafe fn fn_8074eff0(this: usize, mode: u32, out: usize) {
+/// (the same choice as `update_hand_light_matrix_806907d0`): `*out` first, scratch second.
+pub unsafe fn rewrite_warp_cannon_matrix_8074eff0(this: usize, mode: u32, out: usize) {
     let target = platform::read_u32(out) as usize;
     let part = platform::read_u32(this + FBase::OFFSET_PARAMS) as usize;
 

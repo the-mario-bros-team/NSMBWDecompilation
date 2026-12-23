@@ -7,7 +7,120 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnBasa, SwoopPeer};
+
+/// Module data at `0x80B6_ED58`.
+const STATE_80B6ED58: usize = 0x80B6_ED58;
+/// Module data at `0x80B3_4894`.
+const STR_CLIP_WAIT: usize = 0x80B3_4894;
+/// Module data at `0x80B2_AC64`.
+const DATA_80B2AC64: usize = 0x80B2_AC64;
+/// Module data at `0x80B2_AC34`.
+const DATA_80B2AC34: usize = 0x80B2_AC34;
+/// Module data at `0x80B3_48C0`.
+const STR_EYE_WAIT_48C0: usize = 0x80B3_48C0;
+/// Module data at `0x80B2_AC38`.
+const DATA_80B2AC38: usize = 0x80B2_AC38;
+/// Module data at `0x80B2_AC30`.
+const DATA_80B2AC30: usize = 0x80B2_AC30;
+/// Module data at `0x80B2_AC88`.
+const DATA_80B2AC88: usize = 0x80B2_AC88;
+/// Module data at `0x80B2_AC8C`.
+const DATA_80B2AC8C: usize = 0x80B2_AC8C;
+/// Module data at `0x80B6_EC98`.
+const STATE_80B6EC98: usize = 0x80B6_EC98;
+/// Module data at `0x80B3_48CC`.
+const STR_EYE_FALL_48CC: usize = 0x80B3_48CC;
+/// Module data at `0x80B2_AC90`.
+const DATA_80B2AC90: usize = 0x80B2_AC90;
+/// Module data at `0x80B2_AC94`.
+const DATA_80B2AC94: usize = 0x80B2_AC94;
+/// Module data at `0x80B6_ECD8`.
+const STATE_80B6ECD8: usize = 0x80B6_ECD8;
+/// Module data at `0x80B2_AC98`.
+const DATA_80B2AC98: usize = 0x80B2_AC98;
+/// Module data at `0x80B3_48AC`.
+const STR_CLIP_FLY: usize = 0x80B3_48AC;
+/// Module data at `0x80B3_48D8`.
+const STR_EYE_FLY_48D8: usize = 0x80B3_48D8;
+/// Module data at `0x80B2_AC00`.
+const DATA_80B2AC00: usize = 0x80B2_AC00;
+/// Module data at `0x80B2_AC9C`.
+const DATA_80B2AC9C: usize = 0x80B2_AC9C;
+/// Module data at `0x80B2_ACA0`.
+const DATA_80B2ACA0: usize = 0x80B2_ACA0;
+/// Module data at `0x80B6_ED18`.
+const STATE_80B6ED18: usize = 0x80B6_ED18;
+/// Module data at `0x80B2_AC2C`.
+const DATA_80B2AC2C: usize = 0x80B2_AC2C;
+/// Module data at `0x80B6_EC58`.
+const TOKEN_80B6EC58: u32 = 0x80B6_EC58;
+/// Module data at `0x80B6_EC98`.
+const TOKEN_80B6EC98: u32 = 0x80B6_EC98;
+/// Module data at `0x80B3_4878`.
+const STR_BASABASA_4878: usize = 0x80B3_4878;
+/// Module data at `0x80B3_4864`.
+const STR_BASABASA_BRRES: usize = 0x80B3_4864;
+/// Module data at `0x80B3_4884`.
+const STR_BASABASA_WAIT_4884: usize = 0x80B3_4884;
+/// Module data at `0x80B3_489C`.
+const STR_BASABASA_FLY_489C: usize = 0x80B3_489C;
+/// Module data at `0x80B3_48B0`.
+const STR_EYE_MODEL: usize = 0x80B3_48B0;
+/// Module data at `0x80B2_AC3C`.
+const DATA_80B2AC3C: usize = 0x80B2_AC3C;
+/// Module data at `0x80B2_AC40`.
+const DATA_80B2AC40: usize = 0x80B2_AC40;
+/// Module data at `0x80B2_AC44`.
+const DATA_80B2AC44: usize = 0x80B2_AC44;
+/// Module data at `0x80B2_AC48`.
+const DATA_80B2AC48: usize = 0x80B2_AC48;
+/// Module data at `0x80B2_AC4C`.
+const DATA_80B2AC4C: usize = 0x80B2_AC4C;
+/// Module data at `0x80B2_AC50`.
+const DATA_80B2AC50: usize = 0x80B2_AC50;
+/// Module data at `0x80B2_AC6C`.
+const DATA_80B2AC6C: usize = 0x80B2_AC6C;
+/// Module data at `0x80B2_AC70`.
+const DATA_80B2AC70: usize = 0x80B2_AC70;
+/// Module data at `0x80B2_AC74`.
+const DATA_80B2AC74: usize = 0x80B2_AC74;
+/// Module data at `0x80B6_EC58`.
+const STATE_80B6EC58: usize = 0x80B6_EC58;
+/// Module data at `0x8042_BB18`.
+const DATA_8042BB18: usize = 0x8042_BB18;
+/// Module data at `0x8042_C1A8`.
+const TBL_8042C1A8: usize = 0x8042_C1A8;
+/// Module data at `0x8042_9E00`.
+const DATA_80429E00: usize = 0x8042_9E00;
+/// Module data at `0x80B2_AC08`.
+const DATA_80B2AC08: usize = 0x80B2_AC08;
+/// Module data at `0x8042_BB18`.
+const DATA_EXT_8042BB18: usize = 0x8042_BB18;
+/// Module data at `0x8035_7BF4`.
+const WORD_80357BF4: u32 = 0x8035_7BF4;
+/// Module data at `0x8035_7BB4`.
+const WORD_80357BB4: u32 = 0x8035_7BB4;
+/// Module data at `0x80B3_48E8`.
+const VTABLE_80B348E8: u32 = 0x80B3_48E8;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x8032_95D8`.
+const VTABLE_803295D8: u32 = 0x8032_95D8;
+/// Module data at `0x8032_9548`.
+const VTABLE_80329548: u32 = 0x8032_9548;
+/// Module data at `0x8032_9958`.
+const VTABLE_80329958: u32 = 0x8032_9958;
+/// Module data at `0x8042_C1B0`.
+const TBL_8042C1B0: usize = 0x8042_C1B0;
+/// Module data at `0x80B2_AC78`.
+const DATA_80B2AC78: usize = 0x80B2_AC78;
+/// Module data at `0x80B2_AC7C`.
+const DATA_80B2AC7C: usize = 0x80B2_AC7C;
+/// Module data at `0x80B2_AC80`.
+const DATA_80B2AC80: usize = 0x80B2_AC80;
+/// Module data at `0x80B2_AC84`.
+const DATA_80B2AC84: usize = 0x80B2_AC84;
+use crate::game::layouts::{DActor, DActorMultiState, DBase, DBaseActor, DEn, DaEnBasa, SwoopObject, SwoopPeer};
 
 /// `dBc_c::checkBg( float, float, unsigned char, unsigned char, unsigned long )`.
 const D_BC_CHECK_BG: usize = 0x8007_09C0;
@@ -17,45 +130,45 @@ use super::common_ag::*;
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
-const STATE_GROUP_WAIT: usize = W98_STATE_80B6ED58;
-const STR_WAIT: usize = W98_STR_CLIP_WAIT;
-const F_2: usize = W98_DAT_80B2AC64;
-const F_1: usize = W98_DAT_80B2AC34;
-const STR_EYE_WAIT: usize = W98_STR_EYE_WAIT;
-const F_0: usize = W98_DAT_80B2AC38;
-const F_24: usize = W98_DAT_80B2AC30;
-const F_80: usize = W98_DAT_80B2AC88;
-const F_128: usize = W98_DAT_80B2AC8C;
-const STATE_DROP: usize = W98_STATE_80B6EC98;
-const STR_EYE_FALL: usize = W98_STR_EYE_FALL;
-const F_NEG_2: usize = W98_DAT_80B2AC90;
-const F_40: usize = W98_DAT_80B2AC94;
-const STATE_FLY: usize = W98_STATE_80B6ECD8;
-const F_56: usize = W98_DAT_80B2AC98;
-const STR_FLY: usize = W98_STR_CLIP_FLY;
-const STR_EYE_FLY: usize = W98_STR_EYE_FLY;
-const F_1_2: usize = W98_DAT_80B2AC00;
-const F_NEG_0_08: usize = W98_DAT_80B2AC9C;
-const F_0_03125: usize = W98_DAT_80B2ACA0;
-const STATE_ESCAPE: usize = W98_STATE_80B6ED18;
-const F_32: usize = W130_DAT_80B2AC2C;
-const STATE_WAIT: u32 = W130_TOKEN_80B6EC58;
-const STATE_DROP_2: u32 = W130_TOKEN_80B6EC98;
-const STR_BASABASA: usize = W98_STR_BASABASA;
-const STR_G3D_BASABASA_BRRES: usize = W98_STR_BASABASA_BRRES;
-const STR_BASABASA_WAIT: usize = W98_STR_BASABASA_WAIT;
-const STR_BASABASA_FLY: usize = W98_STR_BASABASA_FLY;
-const STR_BASA_EYE_LIGHT: usize = W98_STR_EYE_MODEL;
-const F_8: usize = W98_DAT_80B2AC3C;
-const F_NEG_8: usize = W98_DAT_80B2AC40;
-const F_7250: usize = W98_DAT_80B2AC44;
-const F_16: usize = W98_DAT_80B2AC48;
-const F_4: usize = W98_DAT_80B2AC4C;
-const F_NEG_4: usize = W98_DAT_80B2AC50;
-const F_0_2: usize = W98_DAT_80B2AC6C;
-const F_NEG_4_2: usize = W98_DAT_80B2AC70;
-const F_NEG_0_1875: usize = W98_DAT_80B2AC74;
-const STATE_WAIT_2: usize = W98_STATE_80B6EC58;
+const STATE_GROUP_WAIT: usize = STATE_80B6ED58;
+const STR_WAIT: usize = STR_CLIP_WAIT;
+const F_2: usize = DATA_80B2AC64;
+const F_1: usize = DATA_80B2AC34;
+const STR_EYE_WAIT: usize = STR_EYE_WAIT_48C0;
+const F_0: usize = DATA_80B2AC38;
+const F_24: usize = DATA_80B2AC30;
+const F_80: usize = DATA_80B2AC88;
+const F_128: usize = DATA_80B2AC8C;
+const STATE_DROP: usize = STATE_80B6EC98;
+const STR_EYE_FALL: usize = STR_EYE_FALL_48CC;
+const F_NEG_2: usize = DATA_80B2AC90;
+const F_40: usize = DATA_80B2AC94;
+const STATE_FLY: usize = STATE_80B6ECD8;
+const F_56: usize = DATA_80B2AC98;
+const STR_FLY: usize = STR_CLIP_FLY;
+const STR_EYE_FLY: usize = STR_EYE_FLY_48D8;
+const F_1_2: usize = DATA_80B2AC00;
+const F_NEG_0_08: usize = DATA_80B2AC9C;
+const F_0_03125: usize = DATA_80B2ACA0;
+const STATE_ESCAPE: usize = STATE_80B6ED18;
+const F_32: usize = DATA_80B2AC2C;
+const STATE_WAIT: u32 = TOKEN_80B6EC58;
+const STATE_DROP_2: u32 = TOKEN_80B6EC98;
+const STR_BASABASA: usize = STR_BASABASA_4878;
+const STR_G3D_BASABASA_BRRES: usize = STR_BASABASA_BRRES;
+const STR_BASABASA_WAIT: usize = STR_BASABASA_WAIT_4884;
+const STR_BASABASA_FLY: usize = STR_BASABASA_FLY_489C;
+const STR_BASA_EYE_LIGHT: usize = STR_EYE_MODEL;
+const F_8: usize = DATA_80B2AC3C;
+const F_NEG_8: usize = DATA_80B2AC40;
+const F_7250: usize = DATA_80B2AC44;
+const F_16: usize = DATA_80B2AC48;
+const F_4: usize = DATA_80B2AC4C;
+const F_NEG_4: usize = DATA_80B2AC50;
+const F_0_2: usize = DATA_80B2AC6C;
+const F_NEG_4_2: usize = DATA_80B2AC70;
+const F_NEG_0_1875: usize = DATA_80B2AC74;
+const STATE_WAIT_2: usize = STATE_80B6EC58;
 
 
 /// Starts the wait animation on the body and eye models, unless the actor is already in its
@@ -187,7 +300,7 @@ pub unsafe fn da_en_basa_execute_state_wait(this: usize) {
         body.pos().x() as f64,
         (ro_f32(F_24) + body.pos().y()) as f64,
         act.layer() as u32,
-        platform::read_u8(platform::read_u8(this + 0x391) as usize + W98_DAT_8042BB18) as u32,
+        platform::read_u8(basa.unk_391() as usize + DATA_8042BB18) as u32,
         0x859,
     );
     if gate == 0 {
@@ -195,10 +308,10 @@ pub unsafe fn da_en_basa_execute_state_wait(this: usize) {
         return;
     }
 
-    invoke_slot(this + 0x54C, 0x1C);
+    invoke_slot(this + DaEnBasa::OFFSET_WAIT_MODEL, 0x1C);
     if basa.has_eye() != 0 {
-        invoke_slot(this + 0x69C, 0x1C);
-        invoke_slot(this + 0x718, 0x14);
+        invoke_slot(this + DaEnBasa::OFFSET_EYE_MODEL, 0x1C);
+        invoke_slot(this + DaEnBasa::OFFSET_EYE_PAT, 0x14);
     }
 
     let mut offset = GuestLocal::new([0f32; 2]);
@@ -423,7 +536,7 @@ pub unsafe fn da_en_basa_execute_state_drop(this: usize) {
     call1(D_BASE_ACTOR_POS_MOVE, this as u32);
 
     let side = act.facing() as usize;
-    let delta = read_i16(W98_TBL_8042C1A8 + side * 2).wrapping_mul(4);
+    let delta = read_i16(TBL_8042C1A8 + side * 2).wrapping_mul(4);
     body.angle().set_y(((body.angle().y() as u16).wrapping_add(delta as u16)) as i16);
 
     let slot = basa.latched_slot() as i8;
@@ -446,7 +559,7 @@ pub unsafe fn da_en_basa_execute_state_drop(this: usize) {
     );
     if ground == 0 {
         let bound = ro_f32(F_56)
-            + (read_f32(platform::read_u32(W98_DAT_80429E00) as usize + 0x3C) - read_f32(platform::read_u32(W98_DAT_80429E00) as usize + 0x44));
+            + (read_f32(platform::read_u32(DATA_80429E00) as usize + 0x3C) - read_f32(platform::read_u32(DATA_80429E00) as usize + 0x44));
         if body.pos().y() <= bound {
             switch_state(this, rel(STATE_FLY));
         }
@@ -529,7 +642,7 @@ pub unsafe fn da_en_basa_initialize_state_fly(this: usize) {
     body.speed_target().set_x(f32::from_bits(platform::read_u32(rel(F_1_2) + side as usize * 4)));
     body.set_fall_speed_limit(ro_f32(F_0));
     body.angle().set_x(0x4000 as i16);
-    body.angle().set_y((platform::read_u16(rel(W98_DAT_80B2AC08) + side as usize * 2)) as i16);
+    body.angle().set_y((platform::read_u16(rel(DATA_80B2AC08) + side as usize * 2)) as i16);
     act.cc().set_unk_20(ro_f32(F_0));
     body.speed().set_y(ro_f32(F_NEG_2));
     body.center_offset().set_x(ro_f32(F_0));
@@ -688,7 +801,7 @@ pub unsafe fn da_en_basa_execute_state_group_wait(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
     let direction = platform::read_u8(
-        W130_DAT_EXT_8042BB18 + platform::read_u8(this + 0x391) as usize,
+        DATA_EXT_8042BB18 + basa.unk_391() as usize,
     );
     let probe = call5_f64x2(
         D_BC_CHECK_BG,
@@ -704,12 +817,12 @@ pub unsafe fn da_en_basa_execute_state_group_wait(this: usize) {
     }
 
     let vtable = basa.wait_model() as usize;
-    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x54C) as u32);
+    let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32);
     if basa.has_eye() != 0 {
         let vtable = basa.eye_model() as usize;
-        let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + 0x69C) as u32);
+        let _ = call1(platform::read_u32(vtable + 0x1C) as usize, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32);
         let vtable = basa.eye_pat() as usize;
-        let _ = call1(platform::read_u32(vtable + 0x14) as usize, (this + 0x718) as u32);
+        let _ = call1(platform::read_u32(vtable + 0x14) as usize, (this + DaEnBasa::OFFSET_EYE_PAT) as u32);
     }
 
     let state = act.action_state();
@@ -832,7 +945,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_basa_destruct(this: usize, mode: i32) -
 /// # Confidence
 /// high - the returned constant is the whole body.
 pub unsafe fn fn_80a0d050() -> u32 {
-    EN83_WORD_80357BF4
+    WORD_80357BF4
 }
 
 /// Returns the sibling shared state record word.
@@ -854,7 +967,7 @@ pub unsafe fn fn_80a0d050() -> u32 {
 /// # Confidence
 /// high - the returned constant is the whole body.
 pub unsafe fn fn_80a0d060() -> u32 {
-    EN83_WORD_80357BB4
+    WORD_80357BB4
 }
 
 /// Walks up to five child links, returning the object before the first child whose predicate
@@ -882,10 +995,10 @@ pub unsafe fn fn_80a0d060() -> u32 {
 /// # Confidence
 /// high - the five unrolled checks, the predicate slot and the recursion are
 /// literal.
-pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_basa_super_id(mut object: usize) -> usize {
     // observed: five inlined predicate checks followed by one recursion.
     for _ in 0..5 {
-        let child = platform::read_u32(object + 0x30) as usize;
+        let child = SwoopObject::at(object).unk_30() as usize;
         let vtable = platform::read_u32(child) as usize;
         let predicate = platform::read_u32(vtable + 0x0C) as usize;
         if call1(predicate, child as u32) != 0 {
@@ -893,7 +1006,7 @@ pub unsafe fn fn_80a0d150(mut object: usize) -> usize {
         }
         object = child;
     }
-    platform::in_frame(rel(0x80A0_D150u32), || fn_80a0d150(object))
+    platform::in_frame(rel(0x80A0_D150u32), || s_f_state_virtual_id_da_en_basa_super_id(object))
 }
 
 /// Returns whether the part of the given name after its last colon matches the part of the object's
@@ -1013,53 +1126,55 @@ pub unsafe fn s_f_state_id_da_en_basa_finalize_state(first: u32, second: u32) {
 /// literal.
 pub unsafe fn da_en_basa_c_class_init_80a0a3c0() -> usize {
     let object = call1(F_BASE_NW, 0x8A8) as usize;
+    let object_obj = SwoopObject::at(object as usize);
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + 0x60, rel(W98_VT_80B348E8));
-        call1(D_HEAP_ALLOCATOR_CT, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        platform::write_u32(object + 0x544, 0);
-        platform::write_u32(object + 0x548, 0);
-        call1(MDL_CT, (object + 0x54C) as u32);
-        call1(MDL_CT, (object + 0x58C) as u32);
-        call1(FANM_CT, (object + 0x5CC) as u32);
-        platform::write_u32(object + 0x5CC, rel(W98_VT_80B330E0));
-        call1(FANM_CT, (object + 0x604) as u32);
-        platform::write_u32(object + 0x604, rel(W98_VT_80B330E0));
-        platform::write_u32(object + 0x63C, 0);
-        platform::write_u32(object + 0x640, W98_VT_803295D8);
-        platform::write_u32(object + 0x644, 0);
-        platform::write_u32(object + 0x648, 0);
-        call1(M_ALLOCATOR_CT, (object + 0x64C) as u32);
-        platform::write_u32(object + 0x640, W98_VT_80329548);
-        platform::write_u32(object + 0x668, 0);
-        platform::write_u32(object + 0x66C, 0);
-        platform::write_u32(object + 0x670, W98_VT_803295D8);
-        platform::write_u32(object + 0x674, 0);
-        platform::write_u32(object + 0x678, 0);
-        call1(M_ALLOCATOR_CT, (object + 0x67C) as u32);
-        platform::write_u32(object + 0x670, W98_VT_80329548);
-        platform::write_u32(object + 0x698, 0);
-        call1(MDL_CT, (object + 0x69C) as u32);
-        call1(FANM_CT, (object + 0x6DC) as u32);
-        platform::write_u32(object + 0x6DC, rel(W98_VT_80B330E0));
-        platform::write_u32(object + 0x714, 0);
-        platform::write_u32(object + 0x718, W98_VT_803295D8);
-        platform::write_u32(object + 0x71C, 0);
-        platform::write_u32(object + 0x720, 0);
-        call1(M_ALLOCATOR_CT, (object + 0x724) as u32);
-        platform::write_u32(object + 0x718, W98_VT_80329548);
-        platform::write_u32(object + 0x740, 0);
-        platform::write_u8(object + 0x74C, 0xFF);
-        platform::write_u32(object + 0x75C, 0);
-        call1(EFFECT_CT, (object + 0x77C) as u32);
-        platform::write_u32(object + 0x77C, W98_VT_80329958);
-        platform::write_u32(object + 0x890, 0);
-        platform::write_u32(object + 0x894, 0);
-        platform::write_u8(object + 0x898, 0);
-        platform::write_u8(object + 0x899, 0);
-        platform::write_u32(object + 0x89C, 0);
-        platform::write_u32(object + 0x8A0, 0);
+        object_fbase.set_unk_60(rel(VTABLE_80B348E8));
+        call1(D_HEAP_ALLOCATOR_CT, object_obj.unk_524_addr());
+        object_obj.set_unk_540(0);
+        object_obj.set_unk_544(0);
+        object_obj.set_unk_548(0);
+        call1(MDL_CT, object_obj.unk_54c_addr());
+        call1(MDL_CT, object_obj.unk_58c_addr());
+        call1(FANM_CT, (object + SwoopObject::OFFSET_UNK_5CC) as u32);
+        object_obj.set_unk_5cc(rel(VTABLE_80B330E0));
+        call1(FANM_CT, (object + SwoopObject::OFFSET_UNK_604) as u32);
+        object_obj.set_unk_604(rel(VTABLE_80B330E0));
+        object_obj.set_unk_63c(0);
+        object_obj.set_unk_640(VTABLE_803295D8);
+        object_obj.set_unk_644(0);
+        object_obj.set_unk_648(0);
+        call1(M_ALLOCATOR_CT, object_obj.unk_64c_addr());
+        object_obj.set_unk_640(VTABLE_80329548);
+        object_obj.set_unk_668(0);
+        object_obj.set_unk_66c(0);
+        object_obj.set_unk_670(VTABLE_803295D8);
+        object_obj.set_unk_674(0);
+        object_obj.set_unk_678(0);
+        call1(M_ALLOCATOR_CT, object_obj.unk_67c_addr());
+        object_obj.set_unk_670(VTABLE_80329548);
+        object_obj.set_unk_698(0);
+        call1(MDL_CT, object_obj.unk_69c_addr());
+        call1(FANM_CT, (object + SwoopObject::OFFSET_UNK_6DC) as u32);
+        object_obj.set_unk_6dc(rel(VTABLE_80B330E0));
+        object_obj.set_unk_714(0);
+        object_obj.set_unk_718(VTABLE_803295D8);
+        object_obj.set_unk_71c(0);
+        object_obj.set_unk_720(0);
+        call1(M_ALLOCATOR_CT, object_obj.unk_724_addr());
+        object_obj.set_unk_718(VTABLE_80329548);
+        object_obj.set_unk_740(0);
+        object_obj.set_unk_74c(0xFF);
+        object_obj.set_unk_75c(0);
+        call1(EFFECT_CT, (object + SwoopObject::OFFSET_UNK_77C) as u32);
+        object_obj.set_unk_77c(VTABLE_80329958);
+        object_obj.set_unk_890(0);
+        object_obj.set_unk_894(0);
+        object_obj.set_unk_898(0);
+        object_obj.set_unk_899(0);
+        object_obj.set_unk_89c(0);
+        object_obj.set_unk_8a0(0);
     }
     object
 }
@@ -1134,22 +1249,22 @@ pub unsafe fn fn_80a0a730(this: usize) {
 
     let animation = call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x540) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_RES) as u32,
         rel(STR_BASABASA_WAIT) as u32,
     );
     let mut animation_slot = GuestLocal::new([animation]);
     call6(
         MDL_CREATE,
-        (this + 0x54C) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
         animation_slot.as_mut_ptr() as u32,
         basa.heap_addr(),
         0x23,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x54C) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32);
 
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x540) as u32, rel(STR_WAIT) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnBasa::OFFSET_WAIT_RES) as u32, rel(STR_WAIT) as u32);
     // observed 0x80A0A7C4 `stw r31,0x14(r1)` stores the 0x80239E30 animation
     // into the first pointer's slot; the pair is animation then clip.
     let mut animation_and_clip = GuestLocal::new([animation, clip]);
@@ -1164,7 +1279,7 @@ pub unsafe fn fn_80a0a730(this: usize) {
 
     let track = call2(
         RES_FILE_GET_RES_ANM_TEX_PAT,
-        (this + 0x540) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_RES) as u32,
         rel(STR_BASABASA_WAIT) as u32,
     );
     basa.set_wait_track(track);
@@ -1182,7 +1297,7 @@ pub unsafe fn fn_80a0a730(this: usize) {
     call5(
         ANM_TEX_PAT_SET_ANM,
         basa.wait_pat_addr(),
-        (this + 0x54C) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
         track_slot.as_mut_ptr() as u32,
         0,
         1,
@@ -1190,7 +1305,7 @@ pub unsafe fn fn_80a0a730(this: usize) {
     call3_f64(
         MDL_SET_ANM,
         ro_f32(F_0) as f64,
-        (this + 0x54C) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
         basa.wait_pat_addr(),
     );
     if basa.has_eye() == 0 {
@@ -1250,7 +1365,7 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
 
     let animation = call2(
         RES_FILE_GET_RES_MDL,
-        (this + 0x544) as u32,
+        (this + DaEnBasa::OFFSET_FLY_RES) as u32,
         rel(STR_BASABASA_FLY) as u32,
     );
     let mut animation_slot = GuestLocal::new([animation]);
@@ -1265,7 +1380,7 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
     );
     call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, basa.fly_model_addr());
 
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, rel(STR_FLY) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnBasa::OFFSET_FLY_RES) as u32, rel(STR_FLY) as u32);
     let mut animation_and_clip = GuestLocal::new([animation, clip]);
     call5(
         ANM_CHR_CREATE,
@@ -1279,7 +1394,7 @@ pub unsafe fn fn_80a0a8a0(this: usize) {
     // observed: the export reads `+0x540` here, not the `+0x544` model.
     let track = call2(
         RES_FILE_GET_RES_ANM_TEX_PAT,
-        (this + 0x540) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_RES) as u32,
         rel(STR_BASABASA_FLY) as u32,
     );
     basa.set_fly_track(track);
@@ -1362,20 +1477,20 @@ pub unsafe fn fn_80a0aa10(this: usize) {
     );
     basa.set_eye_res(model);
 
-    let animation = call2(RES_FILE_GET_RES_MDL, (this + 0x548) as u32, rel(STR_BASA_EYE_LIGHT) as u32);
+    let animation = call2(RES_FILE_GET_RES_MDL, (this + DaEnBasa::OFFSET_EYE_RES) as u32, rel(STR_BASA_EYE_LIGHT) as u32);
     let mut animation_slot = GuestLocal::new([animation]);
     call6(
         MDL_CREATE,
-        (this + 0x69C) as u32,
+        (this + DaEnBasa::OFFSET_EYE_MODEL) as u32,
         animation_slot.as_mut_ptr() as u32,
         basa.heap_addr(),
         0x23,
         1,
         0,
     );
-    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + 0x69C) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32);
 
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x548) as u32, rel(STR_EYE_WAIT) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnBasa::OFFSET_EYE_RES) as u32, rel(STR_EYE_WAIT) as u32);
     let mut animation_and_clip = GuestLocal::new([animation, clip]);
     call5(
         ANM_CHR_CREATE,
@@ -1386,20 +1501,20 @@ pub unsafe fn fn_80a0aa10(this: usize) {
         0,
     );
 
-    let track = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + 0x548) as u32, rel(STR_EYE_WAIT) as u32);
+    let track = call2(RES_FILE_GET_RES_ANM_TEX_PAT, (this + DaEnBasa::OFFSET_EYE_RES) as u32, rel(STR_EYE_WAIT) as u32);
     basa.set_eye_track(track);
     let mut animation_and_track = GuestLocal::new([animation, track]);
     let mut track_slot = GuestLocal::new([track]);
     call6(
         ANM_TEX_PAT_CREATE,
-        (this + 0x718) as u32,
+        (this + DaEnBasa::OFFSET_EYE_PAT) as u32,
         animation_and_track.as_mut_ptr() as u32,
         track_slot.as_mut_ptr() as u32,
         basa.heap_addr(),
         0,
         1,
     );
-    call3(SCN_LEAF_SET_PRIORITY_DRAW, (this + 0x69C) as u32, 0xFFFF_FFFF, 0x8C);
+    call3(SCN_LEAF_SET_PRIORITY_DRAW, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32, 0xFFFF_FFFF, 0x8C);
 }
 
 /// Places the body model from the actor's position and angles, refreshes the two node positions,
@@ -1493,9 +1608,9 @@ pub unsafe fn fn_80a0adc0(this: usize) {
     let mut roll = GuestLocal::new([rotation[2], 0]);
     call2(M_MTX_ZROT_M, body.matrix_addr(), roll.as_mut_ptr() as u32);
 
-    call2(SCN_LEAF_SET_LOCAL_MTX, (this + 0x54C) as u32, body.matrix_addr());
-    call2(SCN_LEAF_SET_SCALE, (this + 0x54C) as u32, body.scale().addr);
-    call2(SCN_LEAF_CALC, (this + 0x54C) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32, body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32, body.scale().addr);
+    call2(SCN_LEAF_CALC, (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32, 0);
 
     platform::in_frame(rel(0x80A0_B210u32), || fn_80a0b210(this));
     platform::in_frame(rel(0x80A0_B260u32), || fn_80a0b260(this));
@@ -1507,7 +1622,7 @@ pub unsafe fn fn_80a0adc0(this: usize) {
         if object_has_name(query, rel(STATE_DROP), 0x14) != 0 {
             call3(
                 BMDL_GET_NODE_WORLD_MTX,
-                (this + 0x54C) as u32,
+                (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
                 2,
                 matrix.as_mut_ptr() as u32,
             );
@@ -1536,9 +1651,9 @@ pub unsafe fn fn_80a0adc0(this: usize) {
                 half.as_mut_ptr() as u32,
             );
         }
-        call2(SCN_LEAF_SET_LOCAL_MTX, (this + 0x69C) as u32, matrix.as_ptr() as u32);
-        call2(SCN_LEAF_SET_SCALE, (this + 0x69C) as u32, body.scale().addr);
-        call2(SCN_LEAF_CALC, (this + 0x69C) as u32, 0);
+        call2(SCN_LEAF_SET_LOCAL_MTX, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32, matrix.as_ptr() as u32);
+        call2(SCN_LEAF_SET_SCALE, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32, body.scale().addr);
+        call2(SCN_LEAF_CALC, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32, 0);
     }
 }
 
@@ -1645,9 +1760,9 @@ pub unsafe fn fn_80a0b080(this: usize) {
         // (`0x6C` off the `0x80B2ABD8` base) patches word 11 of the 48-byte
         // matrix before the copy.
         matrix[11] = ro_f32(F_7250);
-        call2(SCN_LEAF_SET_LOCAL_MTX, (this + 0x69C) as u32, matrix.as_ptr() as u32);
-        call2(SCN_LEAF_SET_SCALE, (this + 0x69C) as u32, body.scale().addr);
-        call2(SCN_LEAF_CALC, (this + 0x69C) as u32, 0);
+        call2(SCN_LEAF_SET_LOCAL_MTX, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32, matrix.as_ptr() as u32);
+        call2(SCN_LEAF_SET_SCALE, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32, body.scale().addr);
+        call2(SCN_LEAF_CALC, (this + DaEnBasa::OFFSET_EYE_MODEL) as u32, 0);
     }
 }
 
@@ -1675,7 +1790,7 @@ pub unsafe fn fn_80a0b210(this: usize) {
     let mut scratch = GuestLocal::new([0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (this + 0x54C) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
         0,
         scratch.as_mut_ptr() as u32,
     );
@@ -1710,7 +1825,7 @@ pub unsafe fn fn_80a0b260(this: usize) {
     let mut scratch = GuestLocal::new([0u8; 52]);
     call3(
         BMDL_GET_NODE_WORLD_MTX,
-        (this + 0x54C) as u32,
+        (this + DaEnBasa::OFFSET_WAIT_MODEL) as u32,
         2,
         scratch.as_mut_ptr() as u32,
     );
@@ -1811,7 +1926,7 @@ pub unsafe fn fn_80a0b5e0(this: usize) {
     let basa = DaEnBasa::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + 0x544) as u32, rel(STR_FLY) as u32);
+    let clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnBasa::OFFSET_FLY_RES) as u32, rel(STR_FLY) as u32);
     let mut clip_slot = GuestLocal::new([clip]);
     call4(
         ANM_CHR_SET_ANM,
@@ -1838,7 +1953,7 @@ pub unsafe fn fn_80a0b5e0(this: usize) {
     );
     body.angle().set_x(0);
     let side = act.facing() as usize;
-    body.angle().set_y((platform::read_u16(rel(W98_DAT_80B2AC08) + side * 2)) as i16);
+    body.angle().set_y((platform::read_u16(rel(DATA_80B2AC08) + side * 2)) as i16);
 }
 
 /// Installs the default hit record on the actor: the nearest-player index, the death speed and fall
@@ -1868,15 +1983,15 @@ pub unsafe fn fn_80a0b690(this: usize) {
     let index = call2(D_EN_GET_PL_L_RFLAG, this as u32, body.pos().addr) as u8;
 
     en.set_death_pending(1);
-    en.set_death_speed_x(f32::from_bits(platform::read_u32(W98_TBL_8042C1B0 + index as usize * 4)));
+    en.set_death_speed_x(f32::from_bits(platform::read_u32(TBL_8042C1B0 + index as usize * 4)));
     en.set_death_speed_y(ro_f32(F_0_2));
     en.set_death_fall_limit(ro_f32(F_NEG_4_2));
     en.set_death_accel(ro_f32(F_NEG_0_1875));
-    en.set_death_state(platform::read_u32(rel(W98_DAT_80B2AC78)));
-    en.set_death_unk_428(platform::read_u32(rel(W98_DAT_80B2AC7C)));
-    en.set_death_unk_42c(platform::read_u32(rel(W98_DAT_80B2AC80)));
+    en.set_death_state(platform::read_u32(rel(DATA_80B2AC78)));
+    en.set_death_unk_428(platform::read_u32(rel(DATA_80B2AC7C)));
+    en.set_death_unk_42c(platform::read_u32(rel(DATA_80B2AC80)));
     en.set_death_variant(index);
-    en.set_death_killer_slot((platform::read_u32(rel(W98_DAT_80B2AC84)) >> 16) as u8);
+    en.set_death_killer_slot((platform::read_u32(rel(DATA_80B2AC84)) >> 16) as u8);
 }
 
 /// Returns the side (0 or 1) of the latched player relative to the actor, or of the nearest player

@@ -8,9 +8,118 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DHanaBodyBase, DaEnBigHanachan, DaEnBigHanachanBody, FBase, HanaTrailRecord,
-};
+
+/// Module data at `0x80B2_AD90`.
+const FLOAT_80B2AD90: usize = 0x80B2_AD90;
+/// Module data at `0x80B2_ADA0`.
+const FLOAT_80B2ADA0: usize = 0x80B2_ADA0;
+/// Module data at `0x80B2_ADA4`.
+const FLOAT_80B2ADA4: usize = 0x80B2_ADA4;
+/// Module data at `0x80B2_ADA8`.
+const FLOAT_80B2ADA8: usize = 0x80B2_ADA8;
+/// Module data at `0x80B2_ADAC`.
+const FLOAT_80B2ADAC: usize = 0x80B2_ADAC;
+/// Module data at `0x80B2_ADB0`.
+const WORD_80B2ADB0: usize = 0x80B2_ADB0;
+/// Module data at `0x80B3_5230`.
+const F32_80B35230: usize = 0x80B3_5230;
+/// Module data at `0x80B2_AE58`.
+const F32_80B2AE58: usize = 0x80B2_AE58;
+/// Module data at `0x80B2_AE5C`.
+const F32_80B2AE5C: usize = 0x80B2_AE5C;
+/// Module data at `0x80B2_AE60`.
+const F32_80B2AE60: usize = 0x80B2_AE60;
+/// Module data at `0x80B2_AE64`.
+const F32_80B2AE64: usize = 0x80B2_AE64;
+/// Module data at `0x80B2_AD9C`.
+const F32_80B2AD9C: usize = 0x80B2_AD9C;
+/// Module data at `0x80B3_5600`.
+const STR_80B35600: usize = 0x80B3_5600;
+/// Module data at `0x80B2_AD98`.
+const DATA_80B2AD98: usize = 0x80B2_AD98;
+/// Module data at `0x80B2_AD94`.
+const DATA_80B2AD94: usize = 0x80B2_AD94;
+/// Module data at `0x80B2_AE1C`.
+const DATA_80B2AE1C: usize = 0x80B2_AE1C;
+/// Module data at `0x80B2_AE20`.
+const DATA_80B2AE20: usize = 0x80B2_AE20;
+/// Module data at `0x80B2_AE2C`.
+const DATA_80B2AE2C: usize = 0x80B2_AE2C;
+/// Module data at `0x80B2_AE30`.
+const DATA_80B2AE30: usize = 0x80B2_AE30;
+/// Module data at `0x80B6_EF18`.
+const TOKEN_80B6EF18: u32 = 0x80B6_EF18;
+/// Module data at `0x80B2_AE34`.
+const F32_80B2AE34: usize = 0x80B2_AE34;
+/// Module data at `0x80B2_AE38`.
+const F32_80B2AE38: usize = 0x80B2_AE38;
+/// Module data at `0x80B2_ADB4`.
+const F32_80B2ADB4: usize = 0x80B2_ADB4;
+/// Module data at `0x8042_9EE8`.
+const PTR_80429EE8: usize = 0x8042_9EE8;
+/// Module data at `0x8042_9D60`.
+const PTR_80429D60: usize = 0x8042_9D60;
+/// Module data at `0x8042_9DD0`.
+const PTR_80429DD0: usize = 0x8042_9DD0;
+/// Module data at `0x80B3_5238`.
+const VTABLE_80B35238: u32 = 0x80B3_5238;
+/// Module data at `0x8031_58D8`.
+const VTABLE_803158D8: u32 = 0x8031_58D8;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x80B2_AD90`.
+const DATA_80B2AD90: usize = 0x80B2_AD90;
+/// Module data at `0x8042_C5C8`.
+const FLOAT_8042C5C8: usize = 0x8042_C5C8;
+/// Module data at `0x8031_588C`.
+const VTABLE_8031588C: u32 = 0x8031_588C;
+/// Module data at `0x80B3_54B8`.
+const VTABLE_80B354B8: u32 = 0x80B3_54B8;
+/// Module data at `0x8032_9958`.
+const VTABLE_80329958: u32 = 0x8032_9958;
+/// Module data at `0x8031_57D8`.
+const VTABLE_803157D8: u32 = 0x8031_57D8;
+/// Module data at `0x8031_5828`.
+const VTABLE_80315828: u32 = 0x8031_5828;
+/// Module data at `0x80A1_01D0`.
+const DATA_80A101D0: usize = 0x80A1_01D0;
+/// Module data at `0x80B2_ADBC`.
+const DATA_80B2ADBC: usize = 0x80B2_ADBC;
+/// Module data at `0x80B2_ADC8`.
+const DATA_80B2ADC8: usize = 0x80B2_ADC8;
+/// Module data at `0x80B2_ADD4`.
+const DATA_80B2ADD4: usize = 0x80B2_ADD4;
+/// Module data at `0x80B2_ADF8`.
+const DATA_80B2ADF8: usize = 0x80B2_ADF8;
+/// Module data at `0x80B3_5230`.
+const DATA_80B35230: usize = 0x80B3_5230;
+/// Module data at `0x80B3_5234`.
+const DATA_80B35234: usize = 0x80B3_5234;
+/// Module data at `0x80B2_AD90`.
+const DATA_80B2AD90_AD90: usize = 0x80B2_AD90;
+/// Module data at `0x8042_BB0C`.
+const DATA_8042BB0C: usize = 0x8042_BB0C;
+/// Module data at `0x8042_BB08`.
+const DATA_8042BB08: usize = 0x8042_BB08;
+/// Module data at `0x80B6_EF08`.
+const TABLE_80B6EF08: usize = 0x80B6_EF08;
+/// Module data at `0x8031_58D8`.
+const VTABLE_803158D8_58D8: u32 = 0x8031_58D8;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0_30E0: u32 = 0x80B3_30E0;
+/// Module data at `0x8042_C5C8`.
+const PTR_8042C5C8: usize = 0x8042_C5C8;
+/// Module data at `0x8031_5840`.
+const VTABLE_80315840: u32 = 0x8031_5840;
+/// Module data at `0x8032_95D8`.
+const VTABLE_803295D8: u32 = 0x8032_95D8;
+/// Module data at `0x8032_9548`.
+const VTABLE_80329548: u32 = 0x8032_9548;
+/// Module data at `0x8031_5770`.
+const VTABLE_80315770: u32 = 0x8031_5770;
+/// Module data at `0x8031_57C0`.
+const VTABLE_803157C0: u32 = 0x8031_57C0;
+use crate::game::layouts::{AgOwnerChainNode, DActor, DActorMultiState, DBaseActor, DHanaBodyBase, DaEnBigHanachan, DaEnBigHanachanBody, FBase, HanaTrailRecord, WigglerBigNode, WigglerBigPage, WigglerBigTrail};
 
 /// `dBc_c::getSakaUpDown( unsigned char )`.
 const D_BC_GET_SAKA_UP_DOWN: usize = 0x8007_0820;
@@ -42,31 +151,31 @@ use super::common_ag::*;
 use crate::platform::rel;
 
 // Module data the code reads, and the addresses of its strings and state IDs.
-const F_0: usize = EN85_FLOAT_80B2AD90;
-const F_0_2: usize = EN85_FLOAT_80B2ADA0;
-const F_0_3: usize = EN85_FLOAT_80B2ADA4;
-const F_4: usize = EN85_FLOAT_80B2ADA8;
-const F_8: usize = EN85_FLOAT_80B2ADAC;
-const F_12: usize = EN85_WORD_80B2ADB0;
-const F_1_5: usize = W156_F32_80B35230;
-const F_0_5: usize = W156_F32_80B2AE58;
-const F_20: usize = W156_F32_80B2AE5C;
-const F_6500: usize = W156_F32_80B2AE60;
-const F_1: usize = W156_F32_80B2AE64;
-const F_29: usize = W156_F32_80B2AD9C;
-const STR_WALK_NORMAL: usize = EN85_STR_80B35600;
-const F_1_5_2: usize = W132_DAT_80B2AD98;
-const F_1_2: usize = W132_DAT_80B2AD94;
-const F_NEG_0_06562: usize = W132_DAT_80B2AE1C;
-const F_NEG_3_5: usize = W132_DAT_80B2AE20;
-const F_40: usize = W132_DAT_80B2AE2C;
-const F_224: usize = W132_DAT_80B2AE30;
-const STATE_DUSH: u32 = W132_TOKEN_80B6EF18;
+const F_0: usize = FLOAT_80B2AD90;
+const F_0_2: usize = FLOAT_80B2ADA0;
+const F_0_3: usize = FLOAT_80B2ADA4;
+const F_4: usize = FLOAT_80B2ADA8;
+const F_8: usize = FLOAT_80B2ADAC;
+const F_12: usize = WORD_80B2ADB0;
+const F_1_5: usize = F32_80B35230;
+const F_0_5: usize = F32_80B2AE58;
+const F_20: usize = F32_80B2AE5C;
+const F_6500: usize = F32_80B2AE60;
+const F_1: usize = F32_80B2AE64;
+const F_29: usize = F32_80B2AD9C;
+const STR_WALK_NORMAL: usize = STR_80B35600;
+const F_1_5_2: usize = DATA_80B2AD98;
+const F_1_2: usize = DATA_80B2AD94;
+const F_NEG_0_06562: usize = DATA_80B2AE1C;
+const F_NEG_3_5: usize = DATA_80B2AE20;
+const F_40: usize = DATA_80B2AE2C;
+const F_224: usize = DATA_80B2AE30;
+const STATE_DUSH: u32 = TOKEN_80B6EF18;
 const F_0_4: usize = 0x80B2_AD90;
 const F_1_5_3: usize = 0x80B3_5230;
-const F_10: usize = W155_F32_80B2AE34;
-const F_NEG_1: usize = W155_F32_80B2AE38;
-const F_5: usize = W155_F32_80B2ADB4;
+const F_10: usize = F32_80B2AE34;
+const F_NEG_1: usize = F32_80B2AE38;
+const F_5: usize = F32_80B2ADB4;
 
 
 /// Sets the actor's speed to zero, restarts the walk clip on every chain segment, and gives each
@@ -159,7 +268,8 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
     // observed: `lwz r12,0x544(r3)` / `lwz r12,0x2C(r12)` / `mtspr CTR` /
     // `bctrl` with r3 = this+0x544 and r4 = 0.
     let trail = wiggler.head() as usize;
-    let slot = platform::read_u32(trail + 0x2C) as usize;
+    let trail_obj = WigglerBigTrail::at(trail as usize);
+    let slot = trail_obj.unk_2c() as usize;
     let slot_result = call2(slot, (this + 0x544) as u32, 0);
 
     // observed: `lbz r0,0x348` / `lfsx f1,r4,r0` on 0x80B35230 / `stfs f1,0xE8`
@@ -237,7 +347,7 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
         let mut scale = GuestLocal::new([one; 3]);
         // observed: `lwz r3,-0x6118(r3=0x80430000)` / `addi r4,r1,0x3C` /
         // `rlwinm r0,r0,16,0,15` / `ori r5,r0,6` / `li r6,-1` / `addi r7,r1,0x30`.
-        let scene = platform::read_u32(W156_PTR_80429EE8);
+        let scene = platform::read_u32(PTR_80429EE8);
         let packed = ((act.layer() as u32) << 16) | 6;
         let _ = call5(
             D_EFF_ACTOR_MNG_CREATE_WATER_SPLASH_EFF,
@@ -249,7 +359,7 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
         );
         // observed: `lwz r27,-0x62A0(r4=0x80430000)` / `addi r3,r1,0x10` /
         // `addi r4,r28,0xAC` / `bl 0x8006A4B0`.
-        let sound = platform::read_u32(W156_PTR_80429D60);
+        let sound = platform::read_u32(PTR_80429D60);
         let mut vector = GuestLocal::new([0u32; 3]);
         let _ = call2(D_AUDIO_CVT_SND_OBJCT_POS, vector.as_mut_ptr() as u32, body.pos().addr);
         let _ = call4(
@@ -263,7 +373,7 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
             D_BG_SET_WATER_IN_WAVE,
             x,
             *probe,
-            platform::read_u32(W155_PTR_80429DD0),
+            platform::read_u32(PTR_80429DD0),
             6,
         );
     }
@@ -322,7 +432,7 @@ pub unsafe fn da_en_big_hanachan_execute_state_dush(this: usize) {
             k += 1;
         }
         // observed: `lwz r30,0x238(r30)` / `addi r29,r29,1`.
-        node = platform::read_u32(node + 0x238) as usize;
+        node = WigglerBigNode::at(node as usize).unk_238() as usize;
         index += 1;
     }
 }
@@ -413,7 +523,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_big_hanachan_destruct(descriptor: usize
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a11270() -> u32 {
+pub unsafe fn return_data_80357bf4_80a11270() -> u32 {
     0x8035_7BF4
 }
 
@@ -440,10 +550,10 @@ pub unsafe fn fn_80a11270() -> u32 {
 /// # Confidence
 /// medium - the loop and the two dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a11360(node: usize) -> usize {
+pub unsafe fn s_f_state_virtual_id_da_en_big_hanachan_super_id(node: usize) -> usize {
     let mut current = node;
     loop {
-        let child = platform::read_u32(current + 0x30) as usize;
+        let child = AgOwnerChainNode::at(current as usize).owner() as usize;
         let child_vtable = platform::read_u32(child) as usize;
         let probe = platform::read_u32(child_vtable + 0xC) as usize;
         if call1(probe, child as u32) != 0 {
@@ -577,7 +687,7 @@ pub unsafe fn da_en_big_hanachan_c_class_init() -> usize {
     let object = call1(F_BASE_NW, 0x938) as usize;
     if object != 0 {
         call1(D_EN_CT, object as u32);
-        platform::write_u32(object + DActor::OFFSET_VPTR, rel(EN83_VT_80B35238));
+        platform::write_u32(object + DActor::OFFSET_VPTR, rel(VTABLE_80B35238));
         call1(D_HEAP_ALLOCATOR_CT, DaEnBigHanachan::at(object).heap_addr());
 
         // observed: the spawn position is read before the holder overwrites it.
@@ -586,11 +696,11 @@ pub unsafe fn da_en_big_hanachan_c_class_init() -> usize {
         let z = DBaseActor::at(object).pos().z().to_bits();
         let holder = object + 0x544;
 
-        platform::write_u32(holder, EN83_VT_803158D8);
+        platform::write_u32(holder, VTABLE_803158D8);
         DaEnBigHanachan::at(object).set_unk_548(0);
         call1(MDL_CT, DaEnBigHanachan::at(object).model_addr());
         call1(FANM_CT, DaEnBigHanachan::at(object).anim_addr());
-        platform::write_u32(DaEnBigHanachan::at(object).anim_addr() as usize, rel(EN83_VT_80B330E0));
+        platform::write_u32(DaEnBigHanachan::at(object).anim_addr() as usize, rel(VTABLE_80B330E0));
         DaEnBigHanachan::at(object).head_pos().set_x(f32::from_bits(x));
         DaEnBigHanachan::at(object).head_pos().set_y(f32::from_bits(y));
         DaEnBigHanachan::at(object).head_pos().set_z(f32::from_bits(z));
@@ -604,12 +714,12 @@ pub unsafe fn da_en_big_hanachan_c_class_init() -> usize {
         DaEnBigHanachan::at(object).set_unk_76c(1);
 
         DaEnBigHanachan::at(object).set_unk_774(0);
-        let word = platform::read_u32(rel(EN83_DAT_80B2AD90));
+        let word = platform::read_u32(rel(DATA_80B2AD90));
         DaEnBigHanachan::at(object).set_unk_778(word);
         DaEnBigHanachan::at(object).set_first_node(0);
         // observed: Ghidra prints the first argument as a double because the
         // callee takes a promoted float; the value itself is a 32-bit float.
-        let scale = platform::read_f32(EN83_FLOAT_8042C5C8) as f64;
+        let scale = platform::read_f32(FLOAT_8042C5C8) as f64;
         call4_f64(
             D_HANA_BODY_BASE_SET_POS_ANGLE,
             scale,
@@ -618,11 +728,11 @@ pub unsafe fn da_en_big_hanachan_c_class_init() -> usize {
             DaEnBigHanachan::at(object).head_ang().addr,
         );
 
-        platform::write_u32(holder, EN83_VT_8031588C);
+        platform::write_u32(holder, VTABLE_8031588C);
         call1(FANM_CT, DaEnBigHanachan::at(object).anim_b_addr());
-        platform::write_u32(DaEnBigHanachan::at(object).anim_b_addr() as usize, rel(EN83_VT_80B354B8));
+        platform::write_u32(DaEnBigHanachan::at(object).anim_b_addr() as usize, rel(VTABLE_80B354B8));
         call1(EFFECT_CT, DaEnBigHanachan::at(object).effect_addr());
-        platform::write_u32(DaEnBigHanachan::at(object).effect_addr() as usize, EN83_VT_80329958);
+        platform::write_u32(DaEnBigHanachan::at(object).effect_addr() as usize, VTABLE_80329958);
 
         DaEnBigHanachan::at(object).set_unk_908(0);
         DaEnBigHanachan::at(object).set_unk_90c(0);
@@ -631,8 +741,8 @@ pub unsafe fn da_en_big_hanachan_c_class_init() -> usize {
         DaEnBigHanachan::at(object).set_unk_914(0);
         DaEnBigHanachan::at(object).set_unk_918(0);
 
-        platform::write_u32(holder, EN83_VT_803157D8);
-        DaEnBigHanachan::at(object).set_unk_91c(EN83_VT_80315828);
+        platform::write_u32(holder, VTABLE_803157D8);
+        DaEnBigHanachan::at(object).set_unk_91c(VTABLE_80315828);
         DaEnBigHanachan::at(object).set_head_ref(holder as u32);
         DaEnBigHanachan::at(object).set_unk_924(0);
         DaEnBigHanachan::at(object).set_trail_ring(0);
@@ -672,7 +782,7 @@ pub unsafe fn fn_80a10170(this: usize) {
     let registered = call5(
         CONSTRUCT_NEW_ARRAY,
         block,
-        rel(EN85_DAT_80A101D0) as u32,
+        rel(DATA_80A101D0) as u32,
         rel(EN85_FN_80A101E0) as u32,
         0x1C,
         400,
@@ -831,17 +941,17 @@ pub unsafe fn fn_80a10590(this: usize) {
         D_BC_SET,
         act.bc().addr,
         this as u32,
-        rel(EN85_DAT_80B2ADBC) as u32,
+        rel(DATA_80B2ADBC) as u32,
         0,
-        rel(EN85_DAT_80B2ADC8) as u32,
+        rel(DATA_80B2ADC8) as u32,
     );
 
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this + 0x544;
+    let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
-        call2(FN_800B66F0, segment as u32, rel(EN85_DAT_80B2ADD4) as u32);
-        call2(FN_800B6790, segment as u32, rel(EN85_DAT_80B2ADF8) as u32);
+        call2(FN_800B66F0, segment as u32, rel(DATA_80B2ADD4) as u32);
+        call2(FN_800B6790, segment as u32, rel(DATA_80B2ADF8) as u32);
         segment = DHanaBodyBase::at(segment).next() as usize;
         index += 1;
     }
@@ -870,7 +980,7 @@ pub unsafe fn fn_80a10590(this: usize) {
 pub unsafe fn fn_80a10630(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this + 0x544;
+    let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
         let target = DHanaBodyBase::at(segment).owner() as usize;
@@ -906,7 +1016,7 @@ pub unsafe fn fn_80a10630(this: usize) {
 pub unsafe fn fn_80a106c0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this + 0x544;
+    let mut segment = this + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
         call1(D_CC_RELEASE, (segment + 0xC4) as u32);
@@ -941,7 +1051,7 @@ pub unsafe fn fn_80a106c0(this: usize) {
 pub unsafe fn fn_80a10730(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = ((wiggler.segment_count() as u32) as i32) + 1;
-    let mut segment = this as usize + 0x544;
+    let mut segment = this as usize + DaEnBigHanachan::OFFSET_HEAD;
     let mut index = 0i32;
     while index < count {
         call3_f64(
@@ -983,7 +1093,7 @@ pub unsafe fn fn_80a10730(this: usize) {
 pub unsafe fn fn_80a0ffd0(this: usize) {
     let wiggler = DaEnBigHanachan::at(this);
     let count = (wiggler.segment_count() as u32) as i32 + 1;
-    let mut holder = this + 0x544;
+    let mut holder = this + DaEnBigHanachan::OFFSET_HEAD;
     for _ in 0..count {
         call1(vmethod(holder, 0, 0x24), holder as u32);
         holder = DHanaBodyBase::at(holder).next() as usize;
@@ -1028,7 +1138,7 @@ pub unsafe fn fn_80a0f8b0(this: usize) {
     let mut scales = crate::platform::GuestLocal::at_frame(8, scales);
     let scales_base = scales.as_mut_ptr() as usize;
     let count = (wiggler.segment_count() as u32) as i32 + 1;
-    let mut holder = this + 0x544;
+    let mut holder = this + DaEnBigHanachan::OFFSET_HEAD;
     for index in 0..count {
         call2(
             vmethod(holder, 0, 0x0C),
@@ -1071,8 +1181,8 @@ pub unsafe fn da_en_big_hanachan_execute(this: usize) -> u32 {
     } else {
         ro_f32(F_1_2)
     };
-    write_f32(rel(W132_DAT_80B35230), selected);
-    write_f32(rel(W132_DAT_80B35234), -selected);
+    write_f32(rel(DATA_80B35230), selected);
+    write_f32(rel(DATA_80B35234), -selected);
 
     w131_vt(multi.state_mgr_addr() as usize, 0x10);
     call1(rel(W132_FN_80A10630), this as u32);
@@ -1146,16 +1256,17 @@ pub unsafe fn da_en_big_hanachan_create_80a0f490(this: usize) -> u32 {
     let wiggler = DaEnBigHanachan::at(this);
     let act = DActor::at(this);
     let body = DBaseActor::at(this);
-    let page = rel(W132_DAT_80B2AD90);
-    let first_z = read_f32(page + 0x94) + read_f32(W132_DAT_8042BB0C);
-    let second_z = read_f32(page + 0x98) + read_f32(W132_DAT_8042BB08);
+    let page = rel(DATA_80B2AD90_AD90);
+    let page_obj = WigglerBigPage::at(page as usize);
+    let first_z = page_obj.unk_94() + read_f32(DATA_8042BB0C);
+    let second_z = page_obj.unk_98() + read_f32(DATA_8042BB08);
 
     act.set_facing(1);
     wiggler.set_segment_count(4 as i32);
     body.set_gravity(ro_f32(F_NEG_0_06562));
     body.speed_target().set_y(ro_f32(F_NEG_3_5));
     // 0x80A0F4EC `oris r0,r0,0x100` -> bit 24.
-    platform::write_u32(this + 0x4FC, platform::read_u32(this + 0x4FC) | 0x0100_0000);
+    wiggler.set_unk_4fc(wiggler.unk_4fc() | 0x0100_0000);
     act.visible_offset().set_x(read_f32(page));
     act.visible_offset().set_y(ro_f32(F_40));
     act.visible_size().set_x(ro_f32(F_224));
@@ -1312,7 +1423,7 @@ pub unsafe fn fn_80a0f610(this: usize) {
     // observed: `lbz r0,0x348(r3)` / `rlwinm r0,r0,1,0,30` /
     // `lhax r5,r4,r0` with r4 = 0x80B6EF08.
     let side = act.facing() as usize;
-    let angle = platform::read_u16(rel(W155_TABLE_80B6EF08) + side * 2) as i16;
+    let angle = platform::read_u16(rel(TABLE_80B6EF08) + side * 2) as i16;
     // observed: `rlwinm r0,r5,1,0,30` and `sth r5,0x5D2(r3)`.
     let doubled = angle.wrapping_mul(2);
     wiggler.head_ang().set_x(0);
@@ -1324,18 +1435,18 @@ pub unsafe fn fn_80a0f610(this: usize) {
     let mut z = wiggler.head_pos().z();
     let step = ro_f32(F_10);
     let count = (wiggler.segment_count() as u32) as i32;
-    let mut link = this + 0x544;
+    let mut link = this + DaEnBigHanachan::OFFSET_HEAD;
 
     for index in 0..count {
         // observed: `lfs f0,84(r1)` / `fsubs f0,f0,f29` / `stfs f0,84(r1)`.
         z -= step;
         let object = call1(NW, 0x288) as usize;
         if object != 0 {
-            DHanaBodyBase::at(object).set_vtable(W155_VT_803158D8);
+            DHanaBodyBase::at(object).set_vtable(VTABLE_803158D8_58D8);
             DHanaBodyBase::at(object).set_unk_4(0);
             call1(MDL_CT, (object + 8) as u32);
             call1(FANM_CT, (object + 0x48) as u32);
-            DHanaBodyBase::at(object).set_anim_vtable(rel(W155_VT_80B330E0));
+            DHanaBodyBase::at(object).set_anim_vtable(rel(VTABLE_80B330E0_30E0));
             DHanaBodyBase::at(object).pos().set_x(x);
             DHanaBodyBase::at(object).pos().set_y(y);
             DHanaBodyBase::at(object).pos().set_z(z);
@@ -1355,26 +1466,26 @@ pub unsafe fn fn_80a0f610(this: usize) {
             // fn_80a707e0 loads a double at the same call.
             let _ = w155_call_fuuu(
                 D_HANA_BODY_BASE_SET_POS_ANGLE,
-                read_f32(W155_PTR_8042C5C8),
+                read_f32(PTR_8042C5C8),
                 object as u32,
                 DHanaBodyBase::at(object).pos().addr,
                 DHanaBodyBase::at(object).angle().addr,
             );
-            DHanaBodyBase::at(object).set_vtable(W155_VT_80315840);
+            DHanaBodyBase::at(object).set_vtable(VTABLE_80315840);
             DHanaBodyBase::at(object).set_unk_23c(0);
-            DHanaBodyBase::at(object).set_unk_240(W155_VT_803295D8);
+            DHanaBodyBase::at(object).set_unk_240(VTABLE_803295D8);
             DHanaBodyBase::at(object).set_unk_244(0);
             DHanaBodyBase::at(object).set_unk_248(0);
             call1(M_ALLOCATOR_CT, (object + 0x24C) as u32);
-            DHanaBodyBase::at(object).set_unk_240(W155_VT_80329548);
+            DHanaBodyBase::at(object).set_unk_240(VTABLE_80329548);
             DHanaBodyBase::at(object).set_unk_268(0);
             DHanaBodyBase::at(object).set_unk_26c(ro_f32(F_NEG_1));
             DHanaBodyBase::at(object).set_unk_270(index as u32);
             DHanaBodyBase::at(object).set_unk_274(0);
             DHanaBodyBase::at(object).set_unk_275(0);
             DHanaBodyBase::at(object).set_unk_276(0);
-            DHanaBodyBase::at(object).set_vtable(W155_VT_80315770);
-            DaEnBigHanachanBody::at(object).set_unk_278(W155_VT_803157C0);
+            DHanaBodyBase::at(object).set_vtable(VTABLE_80315770);
+            DaEnBigHanachanBody::at(object).set_unk_278(VTABLE_803157C0);
             DaEnBigHanachanBody::at(object).set_unk_27c(object as u32);
             DaEnBigHanachanBody::at(object).set_unk_280(0);
             DaEnBigHanachanBody::at(object).set_unk_284(0);

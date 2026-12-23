@@ -91,6 +91,7 @@
 //! `high`, the state update is `medium`, and the nine `blr` leaves are `high`;
 //! each `# Confidence` block states what is literal and what is inferred.
 
+use crate::game::layouts::{NMSndObjectBase, Nw4hbmlytPicture, Nw4rSndDetailBasicSound, Nw4rSndSoundArchiveSoundInfo, Nw4rUtCharWriter, OSAlarm, OSContext, Obj80180000, Obj80180090, Obj80180090This, Obj80183FD0Arg4, Obj801847D0Child, Obj8018BC00, Obj8018b230, Obj8018bd90, Obj80194B90, Obj80198870, Obj80198870SlotBase, Obj80199E90, Obj80199E90Manager, Obj8019BA20, Obj8019C250, Obj8019C510System, Obj8019C920, Obj8019C920List, Obj801A2EA0, Obj801BDEE0, Obj801FB84C, SndAudioMgr, SndSceneMgr};
 use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, write_u8, write_u16, write_u32, GuestLocal, call0, call1, call2, call3, call4, call5, call6};
 
 // ===========================================================================
@@ -127,7 +128,7 @@ use crate::platform::{self, read_f32, read_u8, read_u16, read_u32, write_f32, wr
 /// slot after a real function; no call or data reference proves the slot is a
 /// function rather than filler, but the aligned slot pattern matches an
 /// out-of-line empty method.
-pub unsafe fn fn_801b6bd0() {}
+pub unsafe fn noop_801b6bd0() {}
 
 // ---------------------------------------------------------------------------
 // 0x801B6BE0 - empty leaf in a 16-byte slot
@@ -152,7 +153,7 @@ pub unsafe fn fn_801b6bd0() {}
 /// # Confidence
 /// medium - same aligned empty-slot shape as `0x801B6BD0`; the body itself is
 /// exact, the "function rather than filler" reading is inferred.
-pub unsafe fn fn_801b6be0() {}
+pub unsafe fn noop_801b6be0() {}
 
 // ---------------------------------------------------------------------------
 // 0x801BDEE0 - DI counter check whose result is XORed with a state bit
@@ -195,8 +196,9 @@ pub unsafe fn fn_801bdee0() -> u32 {
         next = read_u16(0xCC00_202C) & 0x07FF;
     }
     let frame = read_u32(0x8042_A834);
-    let base = read_u16(frame as usize + 0x18) as u32;
-    let divisor = read_u16(frame as usize + 0x1A) as u32;
+    let frame_view = Obj801BDEE0::at(frame as usize);
+    let base = frame_view.unk_18() as u32;
+    let divisor = frame_view.unk_1a() as u32;
     let quotient = (high.wrapping_sub(1) as u32) / divisor;
     let mixed = base ^ (low.wrapping_sub(1) as u32).wrapping_shl(1).wrapping_add(quotient);
     let shifted = ((base as u64) << mixed.leading_zeros()) as u32;
@@ -295,7 +297,9 @@ pub unsafe fn fn_801be350(value: u32) -> u32 {
 /// high - the two guards, the virtual slot, the constant and the stack layout
 /// are literal; the `0x801845A0` pair is read through `guest_fn!` as `r3:r4`.
 pub unsafe fn fn_80183fd0(this: u32, arg4: u32) {
-    if read_u32(this as usize + 0x0C) != 0 && read_u8(arg4 as usize + 0x50) & 0x04 != 0 {
+    let nw4hbmlyt_picture = Nw4hbmlytPicture::at(this as usize);
+    let arg4_view = Obj80183FD0Arg4::at(arg4 as usize);
+    if nw4hbmlyt_picture.unk_c() != 0 && arg4_view.unk_50() & 0x04 != 0 {
         let vtable = read_u32(this as usize);
         let method = read_u32(vtable as usize + 0x60);
         platform::call1(method as usize, this);
@@ -343,17 +347,19 @@ pub unsafe fn fn_80183fd0(this: u32, arg4: u32) {
 /// # Confidence
 /// high - the vtable word, child guard, all four calls and the delete flag are
 /// literal.
-pub unsafe fn fn_801847d0(this: u32, deleting: i32) -> u32 {
+pub unsafe fn teardown_child_then_release_801847d0(this: u32, deleting: i32) -> u32 {
+    let nw4hbmlyt_picture = Nw4hbmlytPicture::at(this as usize);
     if this != 0 {
-        let child = read_u32(this as usize + 0x28);
+        let child = nw4hbmlyt_picture.unk_28();
+        let child_view = Obj801847D0Child::at(child as usize);
         write_u32(this as usize, 0x8032_B378);
-        if child != 0 && read_u8(child as usize + 0x54) == 0 {
-            let vtable = read_u32(child as usize);
+        if child != 0 && child_view.unk_54() == 0 {
+            let vtable = child_view.unk_0();
             let method = read_u32(vtable as usize + 8);
             platform::call2(method as usize, child, 0xFFFF_FFFF);
             let allocator = read_u32(0x8037_8008);
             platform::call2(0x801D_5550, allocator, child);
-            write_u32(this as usize + 0x28, 0);
+            nw4hbmlyt_picture.set_unk_28(0);
         }
         platform::call1(0x8017_E5F0, this.wrapping_add(0xE4));
         platform::call4(0x802D_CA98, this.wrapping_add(0xD4), 0x8018_E490, 4, 4);
@@ -399,6 +405,7 @@ pub unsafe fn fn_801847d0(this: u32, deleting: i32) -> u32 {
 /// high - every call target, register argument and the `1.0` constant are
 /// literal; the callees' roles are inferred from the sequence.
 pub unsafe fn fn_80194b90(this: u32, arg4: u32) {
+    let obj80194_b90 = Obj80194B90::at(this as usize);
     platform::call2(0x802D_3920, this.wrapping_add(0xF8), 4);
     platform::call2(0x802D_48C0, this, arg4);
     let manager = platform::guest_fn!(0x8026_0860, fn() -> u32)();
@@ -415,7 +422,7 @@ pub unsafe fn fn_80194b90(this: u32, arg4: u32) {
     if handle != 0 {
         handle = platform::call1(0x8019_EC90, handle);
     }
-    write_u32(this as usize + 0x94C, handle);
+    obj80194_b90.set_unk_94c(handle);
     let manager = platform::guest_fn!(0x8026_0860, fn() -> u32)();
     platform::guest_fn!(0x8026_10C0, fn(u32, u32, f32))(manager, 0, 1.0);
 }
@@ -452,23 +459,24 @@ pub unsafe fn fn_80194b90(this: u32, arg4: u32) {
 /// medium - every call, test and store is literal; the `0x802667D0` result is
 /// read as the boolean the original's `cmpi 0` makes it.
 pub unsafe fn fn_80194c50(this: u32) {
+    let obj80194_b90 = Obj80194B90::at(this as usize);
     platform::call0(0x802D_6560);
     let global = read_u32(0x8042_A4B0);
     platform::call1(0x8019_DF40, global);
     platform::call0(0x802D_6930);
     platform::call1(0x8019_55F0, this);
     let mut enabled = false;
-    if read_u32(this as usize + 0x910) != 0 && read_u8(this as usize + 0x8F2) != 0 {
+    if obj80194_b90.unk_910() != 0 && obj80194_b90.unk_8f2() != 0 {
         if platform::guest_fn!(0x8026_67D0, fn() -> u32)() == 0 {
             enabled = true;
         }
     }
-    if enabled || read_u32(this as usize + 0x908) != 0 {
+    if enabled || obj80194_b90.unk_908() != 0 {
         let global = read_u32(0x8042_A4B0);
         let value = platform::call1(0x8019_EA20, global);
-        write_u8(this as usize + 0x93C, value as u8);
+        obj80194_b90.set_unk_93c(value as u8);
     } else {
-        write_u8(this as usize + 0x93C, 0);
+        obj80194_b90.set_unk_93c(0);
     }
     platform::call1(0x8019_6AF0, this);
     platform::call1(0x8019_5990, this);
@@ -510,7 +518,7 @@ pub unsafe fn fn_80194c50(this: u32) {
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80183a40() {}
+pub unsafe fn noop_80183a40() {}
 
 // ---------------------------------------------------------------------------
 // 0x80183AC0 - empty leaf (pointer table)
@@ -535,7 +543,7 @@ pub unsafe fn fn_80183a40() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_80183ac0() {}
+pub unsafe fn noop_80183ac0() {}
 
 // ---------------------------------------------------------------------------
 // 0x801B4810 - empty leaf (pointer table)
@@ -560,7 +568,7 @@ pub unsafe fn fn_80183ac0() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, the pointer word names it,
 /// and the neighbouring words are a terminator or zero.
-pub unsafe fn fn_801b4810() {}
+pub unsafe fn noop_801b4810() {}
 
 // ===========================================================================
 // Lane P48 - `work/phase15/refslices/r14.tsv` unreferenced starts in
@@ -622,7 +630,7 @@ unsafe fn lane_p48_copy_record(destination: usize, source: u32) {
 ///
 /// # Confidence
 /// high - every call, virtual slot, mask, constant and store is literal.
-pub unsafe fn fn_8018bc00(this: u32, arg4: u32, value: f32) {
+pub unsafe fn lane_p48_scaled_store_thunk_8018bc00(this: u32, arg4: u32, value: f32) {
     lane_p48_scaled_store(this, arg4, value);
 }
 
@@ -653,12 +661,13 @@ pub unsafe fn fn_8018bc00(this: u32, arg4: u32, value: f32) {
 ///
 /// # Confidence
 /// high - the listing is instruction-for-instruction the same as `0x8018BC00`.
-pub unsafe fn fn_8018e5c0(this: u32, arg4: u32, value: f32) {
+pub unsafe fn lane_p48_scaled_store_thunk_8018e5c0(this: u32, arg4: u32, value: f32) {
     lane_p48_scaled_store(this, arg4, value);
 }
 
 /// Shared body of `0x8018BC00`/`0x8018E5C0`.
 unsafe fn lane_p48_scaled_store(this: u32, arg4: u32, value: f32) {
+    let obj8018_bc00 = Obj8018BC00::at(this as usize);
     let found = platform::call1(0x8018_8DE0, this);
     let count = if found != 0 {
         let vtable = read_u32(found as usize);
@@ -675,7 +684,7 @@ unsafe fn lane_p48_scaled_store(this: u32, arg4: u32, value: f32) {
             | platform::read_u32(0x802F_5F34) as u64,
     );
     let product = (converted as f32) * scale;
-    platform::write_f32(this as usize + 0x50, value - product);
+    obj8018_bc00.set_unk_50(value - product);
 }
 
 /// Runs `0x8018DA40` on a stack copy of the 0x60-byte record and commits its
@@ -707,7 +716,7 @@ unsafe fn lane_p48_scaled_store(this: u32, arg4: u32, value: f32) {
 /// # Confidence
 /// high - the copy extent, all four calls and the two committed fields are
 /// literal.
-pub unsafe fn fn_8018d080(this: u32, arg4: u32, arg5: u32) -> f32 {
+pub unsafe fn lane_p48_record_update_thunk_8018d080(this: u32, arg4: u32, arg5: u32) -> f32 {
     lane_p48_record_update(this, arg4, arg5)
 }
 
@@ -792,7 +801,7 @@ unsafe fn lane_p48_record_update(this: u32, arg4: u32, arg5: u32) -> f32 {
 /// # Confidence
 /// high - the zero header, copy extent, register order and float subtraction
 /// are literal; only the header record's meaning is inferred.
-pub unsafe fn fn_8018d3d0(record: u32, arg4: u32, arg5: u32) -> f32 {
+pub unsafe fn call_lane_p48_header_delta_8018d3d0(record: u32, arg4: u32, arg5: u32) -> f32 {
     lane_p48_header_delta(0x8018_D540, record, arg4, arg5)
 }
 
@@ -823,7 +832,7 @@ pub unsafe fn fn_8018d3d0(record: u32, arg4: u32, arg5: u32) -> f32 {
 /// # Confidence
 /// high - identical shape to `0x8018D3D0`; the only difference is the
 /// `0x8018FF00` helper address.
-pub unsafe fn fn_8018fd90(record: u32, arg4: u32, arg5: u32) -> f32 {
+pub unsafe fn call_lane_p48_header_delta_8018fd90(record: u32, arg4: u32, arg5: u32) -> f32 {
     lane_p48_header_delta(0x8018_FF00, record, arg4, arg5)
 }
 
@@ -876,7 +885,7 @@ unsafe fn lane_p48_header_delta(
 /// medium - the 4-byte body is exactly one `blr` and the word before it is a
 /// branch; whether it is a separate stub or a dead switch arm cannot be told
 /// from this address alone, but both readings execute the same `blr`.
-pub unsafe fn fn_80193e30() {}
+pub unsafe fn noop_80193e30() {}
 
 // ===========================================================================
 // Lane P49 (refslice `r15`) - 10 unreferenced `.text` starts in
@@ -918,7 +927,7 @@ pub unsafe fn fn_80193e30() {}
 ///
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr` and zero words surround it.
-pub unsafe fn fn_80196ea0() {}
+pub unsafe fn noop_80196ea0() {}
 
 // ---------------------------------------------------------------------------
 // 0x80196EB0 - clamp a converted integer rate and publish it as event id 10
@@ -949,7 +958,7 @@ pub unsafe fn fn_80196ea0() {}
 /// # Confidence
 /// medium - every constant, call and branch is literal; the roles of
 /// `0x8019F050` and `0x8019E9A0` are inferred from the clamp and the id.
-pub unsafe fn fn_80196eb0(value: i32) {
+pub unsafe fn set_clamped_level_80196eb0(value: i32) {
     let ratio = platform::guest_fn!(0x8019_F050, fn(f32, f32, f32, f32, f32) -> f32)(
         value as f32,
         400.0,
@@ -1002,8 +1011,9 @@ pub unsafe fn fn_80196eb0(value: i32) {
 /// # Confidence
 /// medium - the loop bounds, slot arithmetic and all four call targets are
 /// literal; the callees' semantics are inferred from the argument flow.
-pub unsafe fn fn_80199e90(this: u32, key: u32, arg5: u32) -> u32 {
-    let count = read_u32(this as usize + 0x54);
+pub unsafe fn acquire_empty_slot_80199e90(this: u32, key: u32, arg5: u32) -> u32 {
+    let obj80199_e90 = Obj80199E90::at(this as usize);
+    let count = obj80199_e90.unk_54();
     let mut slot = 0u32;
     let mut index = 0u32;
     while index < count {
@@ -1021,12 +1031,13 @@ pub unsafe fn fn_80199e90(this: u32, key: u32, arg5: u32) -> u32 {
         return 0;
     }
     let manager = read_u32(0x8042_A488);
-    let table = read_u32(manager as usize + 0x100);
+    let manager_view = Obj80199E90Manager::at(manager as usize);
+    let table = manager_view.unk_100();
     let value = platform::call2(0x8027_5760, table, key);
     let mode = if arg5 != 0 {
         arg5
     } else {
-        read_u32(this as usize + 0x58)
+        obj80199_e90.unk_58()
     };
     platform::call4(0x8019_B220, read_u32(0x8042_A4A0), slot, mode, value);
     slot
@@ -1063,23 +1074,24 @@ pub unsafe fn fn_80199e90(this: u32, key: u32, arg5: u32) -> u32 {
 /// # Confidence
 /// medium - every compare, store and call is literal; the meaning of the
 /// `kind`/`size` pair is inferred from the three fixed arms.
-pub unsafe fn fn_8019ba20(this: u32, arg4: i32) {
-    if read_u32(this as usize + 0x14) != 5 {
+pub unsafe fn select_buffer_kind_8019ba20(this: u32, arg4: i32) {
+    let obj8019_ba20 = Obj8019BA20::at(this as usize);
+    if obj8019_ba20.unk_14() != 5 {
         return;
     }
-    let existing = read_u32(this as usize + 0x28);
+    let existing = obj8019_ba20.unk_28();
     let mut size = 40u32;
     if existing == 0 {
         platform::call4(0x8019_E7E0, read_u32(0x8042_A4B0), 0, 40, 0);
         size = 0;
     }
-    write_u32(this as usize + 0x28, arg4 as u32);
+    obj8019_ba20.set_unk_28(arg4 as u32);
     let (kind, size) = match arg4 {
         1 => (2u32, 40u32),
         2 => (4, 20),
         3 => (8, 140),
         _ => {
-            let selector = read_u32(this as usize + 0x10);
+            let selector = obj8019_ba20.unk_10();
             let size = if selector.wrapping_sub(6) <= 1 {
                 120
             } else {
@@ -1119,8 +1131,9 @@ pub unsafe fn fn_8019ba20(this: u32, arg4: i32) {
 /// # Confidence
 /// high - the guard, all seven constant ids and both call targets are
 /// literal.
-pub unsafe fn fn_8019c250(this: u32, code: i32) {
-    if read_u32(this as usize + 0x14) != 17 {
+pub unsafe fn map_code_to_status_8019c250(this: u32, code: i32) {
+    let obj8019_c250 = Obj8019C250::at(this as usize);
+    if obj8019_c250.unk_14() != 17 {
         return;
     }
     let manager = read_u32(0x8042_A488);
@@ -1170,9 +1183,10 @@ pub unsafe fn fn_8019c250(this: u32, code: i32) {
 /// medium - the guard, conversion, clamp, both mode tests and every call are
 /// literal; the temporary object's size is bounded by the saved `r31` slot
 /// (`r1+0x1C`) and its layout is unknown, so a five-word `GuestLocal` is used.
-pub unsafe fn fn_8019c510(this: u32, code: i32) {
+pub unsafe fn set_scaled_level_8019c510(this: u32, code: i32) {
     let manager = read_u32(0x8042_A488);
-    if read_u32(manager as usize + 0x908) != 0 {
+    let manager_view = Obj80199E90Manager::at(manager as usize);
+    if manager_view.unk_908() != 0 {
         return;
     }
     let mut local = GuestLocal::new([0u32; 5]);
@@ -1194,7 +1208,8 @@ pub unsafe fn fn_8019c510(this: u32, code: i32) {
         }
     }
     let system = read_u32(0x8042_A4B0);
-    let mode = read_u32(system as usize + 0x10);
+    let system_view = Obj8019C510System::at(system as usize);
+    let mode = system_view.unk_10();
     if mode == 13 {
         platform::guest_fn!(0x8019_E9A0, fn(u32, u32, f32))(system, 5, level);
     } else if mode == 26 {
@@ -1244,11 +1259,14 @@ pub unsafe fn fn_8019c510(this: u32, code: i32) {
 /// medium - the loop bounds, call targets and byte stores are literal; the
 /// list object is inferred to be the `+0x5BC` manager field because the
 /// original loads it there.
-pub unsafe fn fn_8019c920(this: u32) {
+pub unsafe fn reset_list_state_8019c920(this: u32) {
+    let obj8019_c920 = Obj8019C920::at(this as usize);
     let manager = read_u32(0x8042_A488);
+    let manager_view = Obj80199E90Manager::at(manager as usize);
     platform::call2(0x8019_5F10, manager, 0);
-    let list = read_u32(manager as usize + 0x5BC);
-    let count = read_u32(list as usize + 0x3C);
+    let list = manager_view.unk_5bc();
+    let list_view = Obj8019C920List::at(list as usize);
+    let count = list_view.unk_3c();
     let mut index = 0u32;
     while index < count {
         if index != 0 {
@@ -1258,10 +1276,10 @@ pub unsafe fn fn_8019c920(this: u32) {
         index += 1;
     }
     platform::call1(0x8019_D480, this);
-    let flags = read_u8(this as usize + 0x30);
-    write_u8(this as usize + 0x3D, 1);
-    write_u8(this as usize + 0x3E, 1);
-    write_u8(this as usize + 0x30, flags & 0xFB);
+    let flags = obj8019_c920.unk_30();
+    obj8019_c920.set_unk_3d(1);
+    obj8019_c920.set_unk_3e(1);
+    obj8019_c920.set_unk_30(flags & 0xFB);
 }
 
 // ---------------------------------------------------------------------------
@@ -1293,14 +1311,17 @@ pub unsafe fn fn_8019c920(this: u32) {
 /// # Confidence
 /// medium - the loop bounds, both level calls, the `1.0` argument and the
 /// byte mask are literal; the level semantics are inferred.
-pub unsafe fn fn_8019cc70(this: u32) {
+pub unsafe fn fade_list_and_set_level_8019cc70(this: u32) {
+    let obj8019_c920 = Obj8019C920::at(this as usize);
     let mut level = 30u32;
-    if read_u32(this as usize + 0x34) == 3 {
+    if obj8019_c920.unk_34() == 3 {
         level = 50;
     }
     let manager = read_u32(0x8042_A488);
-    let list = read_u32(manager as usize + 0x5BC);
-    let count = read_u32(list as usize + 0x3C);
+    let manager_view = Obj80199E90Manager::at(manager as usize);
+    let list = manager_view.unk_5bc();
+    let list_view = Obj8019C920List::at(list as usize);
+    let count = list_view.unk_3c();
     let mut index = 0u32;
     while index < count {
         let entry = platform::call2(0x8027_8780, list, index);
@@ -1309,9 +1330,9 @@ pub unsafe fn fn_8019cc70(this: u32) {
     }
     platform::guest_fn!(0x8019_E9A0, fn(u32, u32, f32))(read_u32(0x8042_A4B0), level, 1.0);
     platform::guest_fn!(0x8019_6150, fn(u32, u32, f32))(manager, level, 1.0);
-    write_u32(this as usize + 0x34, 0);
-    let flags = read_u8(this as usize + 0x30);
-    write_u8(this as usize + 0x30, flags & 0x7F);
+    obj8019_c920.set_unk_34(0);
+    let flags = obj8019_c920.unk_30();
+    obj8019_c920.set_unk_30(flags & 0x7F);
 }
 
 // ---------------------------------------------------------------------------
@@ -1338,7 +1359,7 @@ pub unsafe fn fn_8019cc70(this: u32) {
 ///
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr` and zero words surround it.
-pub unsafe fn fn_8019c4d0() {}
+pub unsafe fn noop_8019c4d0() {}
 
 // ---------------------------------------------------------------------------
 // 0x801AC698 - empty leaf after the 0x801AC5xx cache-loop padding
@@ -1367,7 +1388,7 @@ pub unsafe fn fn_8019c4d0() {}
 /// medium - the word is one `blr` with zero after it; the twelve-word `nop`
 /// run before it is alignment padding, so the start is treated as an empty
 /// leaf rather than the tail of the `0x801AC65C` loop.
-pub unsafe fn fn_801ac698() {}
+pub unsafe fn noop_801ac698() {}
 
 // ===========================================================================
 // Lane P51 (refslices/r17) - 9 unreferenced `blr` leaves in
@@ -1406,7 +1427,7 @@ pub unsafe fn fn_801ac698() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
 /// the neighbours are a tail branch and zero padding.
-pub unsafe fn fn_801f8810() {}
+pub unsafe fn noop_801f8810() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F9D24 - empty leaf in the trace-guard record
@@ -1436,7 +1457,7 @@ pub unsafe fn fn_801f8810() {}
 /// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
 /// branch and zero padding; whether the original source had a named empty
 /// function or a release-mode trace stub is not recorded in the binary.
-pub unsafe fn fn_801f9d24() {}
+pub unsafe fn noop_801f9d24() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F9D44 - empty leaf in the trace-guard record
@@ -1466,7 +1487,7 @@ pub unsafe fn fn_801f9d24() {}
 /// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
 /// branch and zero padding; whether the original source had a named empty
 /// function or a release-mode trace stub is not recorded in the binary.
-pub unsafe fn fn_801f9d44() {}
+pub unsafe fn noop_801f9d44() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F9D64 - empty leaf in the trace-guard record
@@ -1496,7 +1517,7 @@ pub unsafe fn fn_801f9d44() {}
 /// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
 /// branch and zero padding; whether the original source had a named empty
 /// function or a release-mode trace stub is not recorded in the binary.
-pub unsafe fn fn_801f9d64() {}
+pub unsafe fn noop_801f9d64() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F9D84 - empty leaf in the trace-guard record
@@ -1526,7 +1547,7 @@ pub unsafe fn fn_801f9d64() {}
 /// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
 /// branch and zero padding; whether the original source had a named empty
 /// function or a release-mode trace stub is not recorded in the binary.
-pub unsafe fn fn_801f9d84() {}
+pub unsafe fn noop_801f9d84() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F9DA4 - empty leaf in the trace-guard record
@@ -1556,7 +1577,7 @@ pub unsafe fn fn_801f9d84() {}
 /// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
 /// branch and zero padding; whether the original source had a named empty
 /// function or a release-mode trace stub is not recorded in the binary.
-pub unsafe fn fn_801f9da4() {}
+pub unsafe fn noop_801f9da4() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F9DC4 - empty leaf in the trace-guard record
@@ -1586,7 +1607,7 @@ pub unsafe fn fn_801f9da4() {}
 /// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
 /// branch and zero padding; whether the original source had a named empty
 /// function or a release-mode trace stub is not recorded in the binary.
-pub unsafe fn fn_801f9dc4() {}
+pub unsafe fn noop_801f9dc4() {}
 
 // ---------------------------------------------------------------------------
 // 0x801F9DE4 - empty leaf in the trace-guard record
@@ -1616,7 +1637,7 @@ pub unsafe fn fn_801f9dc4() {}
 /// high - the 4-byte body is exactly one `blr` and the neighbours are a tail
 /// branch and zero padding; whether the original source had a named empty
 /// function or a release-mode trace stub is not recorded in the binary.
-pub unsafe fn fn_801f9de4() {}
+pub unsafe fn noop_801f9de4() {}
 
 // ---------------------------------------------------------------------------
 // 0x801FA838 - empty leaf (unreferenced)
@@ -1644,7 +1665,7 @@ pub unsafe fn fn_801f9de4() {}
 /// # Confidence
 /// high - the 4-byte body is exactly one `blr`, it is unreferenced by data, and
 /// the neighbours are a tail branch and the next body.
-pub unsafe fn fn_801fa838() {}
+pub unsafe fn noop_801fa838() {}
 
 // ---------------------------------------------------------------------------
 // 0x80184AF0 - rebind the layout picture through the +0x28 child
@@ -1680,25 +1701,26 @@ pub unsafe fn fn_801fa838() {}
 /// medium - every call, slot and selector is literal; the named picture roles
 /// are inferred from the `+0xD4`/`+0x4C` offsets.
 pub unsafe fn fn_80184af0(this: u32) {
-    if read_u32(this as usize + 0x28) == 0 {
+    let nw4hbmlyt_picture = Nw4hbmlytPicture::at(this as usize);
+    if nw4hbmlyt_picture.unk_28() == 0 {
         return;
     }
     let vtable = read_u32(this as usize);
     let method = read_u32(vtable as usize + 0x60);
     platform::call1(method as usize, this);
 
-    let selector = read_u8(this as usize + 0xCE) as u32;
+    let selector = nw4hbmlyt_picture.unk_ce() as u32;
     let picture = platform::call2(0x8017_E870, this.wrapping_add(0xD4), selector);
-    let child = read_u32(this as usize + 0x28);
+    let child = nw4hbmlyt_picture.unk_28();
     let child_vtable = read_u32(child as usize);
     let child_method = read_u32(child_vtable as usize + 0x0C);
     let handle = platform::call3(child_method as usize, child, picture, selector);
 
-    let part = read_u8(this as usize + 0xE5) as u32;
+    let part = nw4hbmlyt_picture.unk_e5() as u32;
     platform::call2(0x8017_E920, handle, part);
 
     let texture = if handle != 0 { this.wrapping_add(0xD4) } else { 0 };
-    let extra = read_u32(this as usize + 0xE8);
+    let extra = nw4hbmlyt_picture.unk_e8();
     let pair = platform::guest_fn!(0x8018_45A0, fn(u32) -> u64)(this);
     let words = GuestLocal::at_frame(8, [(pair >> 32) as u32, pair as u32]);
     platform::call6(
@@ -1708,7 +1730,7 @@ pub unsafe fn fn_80184af0(this: u32) {
         part,
         extra,
         texture,
-        read_u8(this as usize + 0xCE) as u32,
+        nw4hbmlyt_picture.unk_ce() as u32,
     );
 }
 
@@ -1744,8 +1766,9 @@ pub unsafe fn fn_801fb84c(this: u32) {
     let hook = read_u32(0x803D_1798);
     platform::call2(hook as usize, 2, this.wrapping_add(8));
     let record = platform::call1(0x801F_6FB0, 0x110);
+    let record_view = Obj801FB84C::at(record as usize);
     if record != 0 {
-        write_u16(record as usize, 0x207);
+        record_view.set_unk_0(0x207);
         platform::call1(0x801F_A850, record);
     }
 }
@@ -1787,7 +1810,7 @@ pub unsafe fn fn_801fb84c(this: u32) {
 /// # Confidence
 /// high - the four bytes are exactly one `blr` and the neighbouring words are
 /// a tail branch and zero padding.
-pub unsafe fn fn_80195fa4() {}
+pub unsafe fn noop_80195fa4() {}
 
 // ---------------------------------------------------------------------------
 // 0x80196578 - empty leaf after the `0x80267420` tail branch
@@ -1814,7 +1837,7 @@ pub unsafe fn fn_80195fa4() {}
 /// # Confidence
 /// high - the four bytes are exactly one `blr` and the neighbouring words are
 /// a tail branch and zero.
-pub unsafe fn fn_80196578() {}
+pub unsafe fn noop_80196578() {}
 
 // ---------------------------------------------------------------------------
 // 0x801965AC - empty leaf between two bodies
@@ -1841,7 +1864,7 @@ pub unsafe fn fn_80196578() {}
 /// # Confidence
 /// high - the four bytes are exactly one `blr` and it is bounded by a tail
 /// branch and the next body.
-pub unsafe fn fn_801965ac() {}
+pub unsafe fn noop_801965ac() {}
 
 // ---------------------------------------------------------------------------
 // 0x8019C500 - empty leaf after the `0x80196550` tail branch
@@ -1868,7 +1891,7 @@ pub unsafe fn fn_801965ac() {}
 /// # Confidence
 /// high - the four bytes are exactly one `blr` and the neighbouring words are
 /// a tail branch and zero padding.
-pub unsafe fn fn_8019c500() {}
+pub unsafe fn noop_8019c500() {}
 
 // ---------------------------------------------------------------------------
 // 0x8019D2C0 - empty leaf after the `0x80266250` tail branch
@@ -1895,7 +1918,7 @@ pub unsafe fn fn_8019c500() {}
 /// # Confidence
 /// high - the four bytes are exactly one `blr` and the neighbouring words are
 /// a tail branch and zero padding.
-pub unsafe fn fn_8019d2c0() {}
+pub unsafe fn noop_8019d2c0() {}
 
 // ---------------------------------------------------------------------------
 // 0x801A1CD0 - empty leaf after the `0x801B5D80` tail branch
@@ -1922,7 +1945,7 @@ pub unsafe fn fn_8019d2c0() {}
 /// # Confidence
 /// high - the four bytes are exactly one `blr` and the neighbouring words are
 /// a tail branch and zero padding.
-pub unsafe fn fn_801a1cd0() {}
+pub unsafe fn noop_801a1cd0() {}
 
 // ---------------------------------------------------------------------------
 // 0x801B50E4 - empty leaf after the `0x801B4EA0` tail branch
@@ -1949,7 +1972,7 @@ pub unsafe fn fn_801a1cd0() {}
 /// # Confidence
 /// high - the four bytes are exactly one `blr` and the neighbouring words are
 /// a tail branch and zero padding.
-pub unsafe fn fn_801b50e4() {}
+pub unsafe fn noop_801b50e4() {}
 
 // ---------------------------------------------------------------------------
 // 0x801A2EA0 - initialise three linked pools and flush the first
@@ -1989,7 +2012,7 @@ pub unsafe fn fn_801b50e4() {}
 /// medium - every loop count, stride, offset and call is literal; the pool
 /// roles (three parallel arrays of 0x140/0x40/0x168-byte records) are inferred
 /// from the strides and from `0x801AC470` only flushing the first.
-pub unsafe fn fn_801a2ea0() {
+pub unsafe fn init_record_pools_801a2ea0() {
     let bus_clock = read_u32(0x8000_00F8);
     let count = read_u32(0x8042_A614);
     let hi = ((0x8904_FD51u64 * bus_clock as u64) >> 32) as u32;
@@ -2023,6 +2046,7 @@ pub unsafe fn fn_801a2ea0() {
     while index < count {
         let record = pool_c.wrapping_add(index.wrapping_mul(0x168));
         let elems = pool_a.wrapping_add(index.wrapping_mul(0x140));
+        let elems_view = Obj801A2EA0::at(elems as usize);
         let pairs = pool_b.wrapping_add(index.wrapping_mul(0x40));
 
         write_u32(record.wrapping_add(0x18) as usize, 0);
@@ -2037,7 +2061,7 @@ pub unsafe fn fn_801a2ea0() {
         }
 
         if index + 1 == count {
-            write_u16(elems as usize, 0);
+            elems_view.set_unk_0(0);
             write_u16(elems.wrapping_add(2) as usize, 0);
             write_u16(record.wrapping_add(0x28) as usize, 0);
             write_u16(record.wrapping_add(0x2A) as usize, 0);
@@ -2046,7 +2070,7 @@ pub unsafe fn fn_801a2ea0() {
             let next_hi = (next >> 16) as u16;
             write_u16(record.wrapping_add(0x28) as usize, next_hi);
             write_u16(record.wrapping_add(0x2A) as usize, next as u16);
-            write_u16(elems as usize, next_hi);
+            elems_view.set_unk_0(next_hi);
             write_u16(elems.wrapping_add(2) as usize, next as u16);
         }
 
@@ -2119,7 +2143,7 @@ pub unsafe fn fn_801a2ea0() {
 /// and the committed fields are literal; when the global slot is zero the
 /// formatted buffer is host-managed instead of the original's `stwux` stack
 /// area, and the two record methods' field names are inferred.
-pub unsafe fn fn_8018ceb0(this: u32, arg4: u32, arg5: u32) -> f32 {
+pub unsafe fn call_lane_p95_formatted_record_8018ceb0(this: u32, arg4: u32, arg5: u32) -> f32 {
     lane_p95_formatted_record(0x802E_15DC, 0x8018_DA40, 0x8037_8060, this, arg4, arg5)
 }
 
@@ -2155,7 +2179,7 @@ pub unsafe fn fn_8018ceb0(this: u32, arg4: u32, arg5: u32) -> f32 {
 /// medium - instruction-for-instruction the twin of `0x8018CEB0`; only the two
 /// helper addresses and the buffer slot differ, and the buffer placement has
 /// the same host-managed fallback.
-pub unsafe fn fn_8018f870(this: u32, arg4: u32, arg5: u32) -> f32 {
+pub unsafe fn call_lane_p95_formatted_record_8018f870(this: u32, arg4: u32, arg5: u32) -> f32 {
     lane_p95_formatted_record(0x802E_4390, 0x8019_0420, 0x8037_8068, this, arg4, arg5)
 }
 
@@ -2317,21 +2341,22 @@ unsafe fn lane_p99_sound_slot_event(
     arg6: u32,
     new_record_value: usize,
 ) -> u32 {
+    let nm_snd_object_base = NMSndObjectBase::at(this as usize);
     let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
     if platform::call1(0x8019_DC90, sound_object) != 0 {
         return 0;
     }
 
-    let count = read_u32(this as usize + 0x54) as i32;
+    let count = nm_snd_object_base.unk_54() as i32;
     let mut found = 0u32;
     if count > 0 {
         for index in 0..count as u32 {
             let base = this.wrapping_add(index.wrapping_mul(20));
-            let record = read_u32(base as usize + 0x64);
+            let record = Obj80198870::at(base as usize).unk_64();
             if record != 0
-                && id == read_u32(record as usize + 0x9C)
+                && id == Nw4rSndDetailBasicSound::at(record as usize).unk_9c()
                 && kind != 0
-                && kind == read_u32(base as usize + 0x68)
+                && kind == Obj80198870::at(base as usize).unk_68()
             {
                 found = base.wrapping_add(0x64);
                 break;
@@ -2343,7 +2368,7 @@ unsafe fn lane_p99_sound_slot_event(
         let sound_system = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
         let mut limit = platform::call2(
             0x8027_5760,
-            read_u32(sound_system as usize + 0x100),
+            SndAudioMgr::at(sound_system as usize).unk_100(),
             id,
         ) & 0x0F;
         if limit == 0 {
@@ -2356,8 +2381,8 @@ unsafe fn lane_p99_sound_slot_event(
             let mut matched = 0u32;
             for index in 0..count as u32 {
                 let base = this.wrapping_add(index.wrapping_mul(20));
-                let record = read_u32(base as usize + 0x64);
-                if record != 0 && id == read_u32(record as usize + 0x9C) {
+                let record = Obj80198870::at(base as usize).unk_64();
+                if record != 0 && id == Nw4rSndDetailBasicSound::at(record as usize).unk_9c() {
                     matched = matched.wrapping_add(1);
                     if matched >= limit {
                         aborted = true;
@@ -2369,11 +2394,11 @@ unsafe fn lane_p99_sound_slot_event(
         if !aborted && count > 0 {
             for index in 0..count as u32 {
                 let base = this.wrapping_add(index.wrapping_mul(20));
-                if read_u32(base as usize + 0x64) == 0 {
+                if Obj80198870::at(base as usize).unk_64() == 0 {
                     if kind != 0 {
-                        write_u32(base as usize + 0x68, kind);
+                        Obj80198870::at(base as usize).set_unk_68(kind);
                     }
-                    write_f32(base as usize + 0x70, read_f32(new_record_value));
+                    Obj80198870::at(base as usize).set_unk_70(read_f32(new_record_value));
                     found = base.wrapping_add(0x64);
                     break;
                 }
@@ -2393,7 +2418,7 @@ unsafe fn lane_p99_sound_slot_event(
     platform::call3(0x8019_6190, sound_system, found, arg4);
 
     let sound_system = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-    let handle = read_u32(sound_system as usize + 0x100);
+    let handle = SndAudioMgr::at(sound_system as usize).unk_100();
     if platform::call2(0x8027_5770, handle, id) == 1 {
         let scratch = GuestLocal::at_frame(8, [0u32; 1]);
         let scratch_ptr = scratch.as_ptr() as u32;
@@ -2452,48 +2477,50 @@ unsafe fn lane_p99_sound_slot_event(
 /// # Confidence
 /// medium - every count, mask, offset and call is literal; the record and
 /// flag roles are inferred from the selection/update shape.
-pub unsafe fn fn_80198fc0(
+pub unsafe fn pick_sound_slot_80198fc0(
     this: u32,
     id: u32,
     arg3: u32,
     arg4: u32,
     arg5: u32,
 ) -> u32 {
+    let nm_snd_object_base = NMSndObjectBase::at(this as usize);
     let sound_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
     if platform::call1(0x8019_DC90, sound_object) == 0 {
         return 0;
     }
 
     let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-    let handle = read_u32(manager as usize + 0x100);
+    let handle = SndAudioMgr::at(manager as usize).unk_100();
     let low = match platform::call2(0x8027_5760, handle, id) & 0x0F {
         0 => 2,
         nibble => nibble,
     };
     let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-    let handle = read_u32(manager as usize + 0x100);
+    let handle = SndAudioMgr::at(manager as usize).unk_100();
     let high = platform::call2(0x8027_5760, handle, id) & 0xF0;
     let high_nonzero = high != 0;
 
     let first_buffer = GuestLocal::at_frame_unwritten(0x20, [0u32; 8]);
     let first_ptr = first_buffer.as_ptr() as u32;
+    let first_ptr_view = Nw4rSndSoundArchiveSoundInfo::at(first_ptr as usize);
     let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-    let handle = read_u32(manager as usize + 0x100);
+    let handle = SndAudioMgr::at(manager as usize).unk_100();
     platform::call3(0x8027_5780, handle, id, first_ptr);
 
-    let count = read_u32(this as usize + 0x54);
+    let count = nm_snd_object_base.unk_54();
     let mut matched = 0u32;
     let mut first_empty: i32 = -1;
     let mut best: i32 = -1;
-    let mut best_count = read_u32(first_ptr as usize + 0x0C);
+    let mut best_count = first_ptr_view.base_priority();
     let mut index = 0u32;
     while index < count {
         let base = this.wrapping_add(index.wrapping_mul(20));
-        let record = read_u32(base as usize + 0x64);
-        if record != 0 && id == read_u32(record as usize + 0x9C) {
+        let record = Obj80198870::at(base as usize).unk_64();
+        if record != 0 && id == Nw4rSndDetailBasicSound::at(record as usize).unk_9c() {
             matched = matched.wrapping_add(1);
-            let next = read_u32(base as usize + 0x74).wrapping_sub(1);
-            write_u32(base as usize + 0x74, next);
+            let next = Obj80198870::at(base as usize).unk_74().wrapping_sub(1);
+            Obj80198870::at(base as usize).set_unk_74(next);
             // `cmp` at 0x801990A4 is signed.
             if (best_count as i32) > (next as i32) {
                 best_count = next;
@@ -2519,8 +2546,8 @@ pub unsafe fn fn_80198fc0(
 
     if best >= 0 && (best as u32) < count {
         let base = this.wrapping_add(best as u32 * 20);
-        write_f32(base as usize + 0x70, read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
-        write_u32(base as usize + 0x74, read_u32(first_ptr as usize + 0x0C));
+        Obj80198870::at(base as usize).set_unk_70(read_f32(crate::boot::entry::SDA2_BASE - 0x52B0));
+        Obj80198870::at(base as usize).set_unk_74(first_ptr_view.base_priority());
     } else {
         best = -1;
     }
@@ -2542,7 +2569,7 @@ pub unsafe fn fn_80198fc0(
     write_f32(record_ptr as usize + 0x0C, read_f32(crate::boot::entry::SDA2_BASE - 0x52AC));
     platform::call4(
         0x8019_ECE0,
-        read_u32(this as usize + 0x5C),
+        nm_snd_object_base.unk_5c(),
         record_ptr,
         arg3,
         0,
@@ -2552,16 +2579,17 @@ pub unsafe fn fn_80198fc0(
     let record_id = if inner == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(inner as usize + 0x9C)
+        Nw4rSndDetailBasicSound::at(inner as usize).unk_9c()
     };
     let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
     let flags = !platform::call3(0x8019_6660, manager, record_id, arg3);
 
     let state_object = read_u32(crate::boot::entry::SDA1_BASE - 0x51D8);
-    let state = read_u32(state_object as usize + 0x14);
+    let state_object_view = SndSceneMgr::at(state_object as usize);
+    let state = (state_object_view.unk_14() as u32);
     let common = (flags & 1) != 0
         || state == 3
-        || (state == 2 && read_u32(state_object as usize + 0x10) == 3);
+        || (state == 2 && state_object_view.unk_10() == 3);
     if common {
         write_f32(
             this.wrapping_add(best as u32 * 20) as usize + 0x6C,
@@ -2582,17 +2610,18 @@ pub unsafe fn fn_80198fc0(
         let record_id = if inner == 0 {
             0xFFFF_FFFF
         } else {
-            read_u32(inner as usize + 0x9C)
+            Nw4rSndDetailBasicSound::at(inner as usize).unk_9c()
         };
         let second_buffer = GuestLocal::at_frame_unwritten(0x40, [0u32; 8]);
         let second_ptr = second_buffer.as_ptr() as u32;
+        let second_ptr_view = Nw4rSndSoundArchiveSoundInfo::at(second_ptr as usize);
         let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-        let handle = read_u32(manager as usize + 0x100);
+        let handle = SndAudioMgr::at(manager as usize).unk_100();
         platform::call3(0x8027_5780, handle, record_id, second_ptr);
         let extra = read_u32(record_ptr as usize + 0x04);
         let inner = read_u32(slot as usize);
         if inner != 0 {
-            let base = read_u32(second_ptr as usize + 0x0C);
+            let base = second_ptr_view.base_priority();
             let value = if (extra as i32) < 0 {
                 base.wrapping_add(extra)
             } else {
@@ -2615,7 +2644,7 @@ pub unsafe fn fn_80198fc0(
     platform::call4(0x8019_7400, this, slot, id, arg5);
 
     let manager = read_u32(crate::boot::entry::SDA1_BASE - 0x51F8);
-    let handle = read_u32(manager as usize + 0x100);
+    let handle = SndAudioMgr::at(manager as usize).unk_100();
     if platform::call2(0x8027_5770, handle, id) == 1 {
         let deferred = GuestLocal::at_frame(8, [0u32; 1]);
         let deferred_ptr = deferred.as_ptr() as u32;
@@ -2644,21 +2673,23 @@ pub unsafe fn fn_80198fc0(
 // cannot forward C varargs, so the descriptor is an explicit argument (same
 // convention as `subsystems::r80200_80260::fn_802364d0`). The `stwux` frame is
 // replaced by a `GuestLocal` scratch buffer, exactly as
-// `subsystems::r80180_801c0::fn_8018ceb0` already does.
+// `subsystems::r80180_801c0::call_lane_p95_formatted_record_8018ceb0` already does.
 
 /// Copies the 0x60-byte text-writer state, leaving the `+0x41` pad byte alone.
 ///
 /// Mirrors the inline copy at the head of every wrapper: words `+0x00..0x40`,
 /// the halfword at `+0x40`, bytes `+0x42`/`+0x43` and words `+0x44..0x60`.
 unsafe fn lane_p107_copy_text_state(destination: usize, source: usize) {
+    let destination_view = Nw4rUtCharWriter::at(destination);
+    let source_view = Nw4rUtCharWriter::at(source);
     let mut offset = 0;
     while offset < 0x40 {
         write_u32(destination + offset, read_u32(source + offset));
         offset += 4;
     }
-    write_u16(destination + 0x40, read_u16(source + 0x40));
-    write_u8(destination + 0x42, read_u8(source + 0x42));
-    write_u8(destination + 0x43, read_u8(source + 0x43));
+    destination_view.set_unk_40(source_view.unk_40());
+    destination_view.set_unk_42(source_view.unk_42());
+    destination_view.set_unk_43(source_view.unk_43());
     offset = 0x44;
     while offset < 0x60 {
         write_u32(destination + offset, read_u32(source + offset));
@@ -3053,7 +3084,8 @@ pub unsafe fn fn_8018eba0(writer: u32, rect: u32, format: u32, args: u32) {
 /// medium - every call, branch, float operation and `fsel` order is literal;
 /// the rectangle field meanings and the `+8` source float are inferred from
 /// the cursor arithmetic.
-pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+pub unsafe fn compute_text_bounds_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let source_view = Obj8018b230::at(source as usize);
     let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
     let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
     let get_cursor_y = crate::platform::guest_fn!(0x8018_9E60, fn(u32) -> f32);
@@ -3062,10 +3094,10 @@ pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
     let get_line_height = crate::platform::guest_fn!(0x8018_BCA0, fn(u32) -> f32);
 
     if kind == 10 {
-        let record = read_u32(source as usize);
+        let record = source_view.unk_0();
         write_f32(out as usize + 0x08, get_cursor_x(record));
         write_f32(out as usize + 0x04, get_cursor_y(record));
-        let target = read_f32(source as usize + 0x08);
+        let target = source_view.unk_8();
         let line = get_line_height(record);
         let y = get_cursor_y(record);
         set_cursor(record, target, y + line);
@@ -3083,7 +3115,7 @@ pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
         write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
         3
     } else if kind == 9 {
-        let record = read_u32(source as usize);
+        let record = source_view.unk_0();
         write_f32(out as usize, get_cursor_x(record));
         let get_tab_width = crate::platform::guest_fn!(0x8018_BD80, fn(u32) -> u32);
         let tab = get_tab_width(record) as i32;
@@ -3096,7 +3128,7 @@ pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
                 let get_font_width = crate::platform::guest_fn!(0x8018_9B50, fn(u32) -> f32);
                 get_font_width(record)
             };
-            let base = read_f32(source as usize + 0x08);
+            let base = source_view.unk_8();
             let cursor_x = get_cursor_x(record);
             let step = tab as f32 * width;
             let n = ((cursor_x - base) / step) as i32;
@@ -3126,7 +3158,7 @@ pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
 // 0x8018B790 - wide text-writer line/tab rectangle update
 // ---------------------------------------------------------------------------
 
-/// Wide-character twin of [`fn_8018b230`]: the same newline/tab rectangle
+/// Wide-character twin of [`compute_text_bounds_8018b230`]: the same newline/tab rectangle
 /// update with `TextWriterBase<wchar_t>::GetLineHeight`/`GetTabWidth`.
 ///
 /// # Original (untabled)
@@ -3141,7 +3173,7 @@ pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
 ///   four `fsel` corner stores are identical.
 ///
 /// # Arguments
-/// As [`fn_8018b230`].
+/// As [`compute_text_bounds_8018b230`].
 ///
 /// # Returns
 /// `3` for kind `10`, `1` for kind `9`, `0` otherwise.
@@ -3149,7 +3181,8 @@ pub unsafe fn fn_8018b230(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
 /// # Confidence
 /// medium - every call, branch and float operation is the char body with only
 /// the two line/tab callees replaced by their wide twins.
-pub unsafe fn fn_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+pub unsafe fn compute_text_bounds_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
+    let source_view = Obj8018b230::at(source as usize);
     let fsel = |a: f32, b: f32, c: f32| if a >= 0.0 { b } else { c };
     let get_cursor_x = crate::platform::guest_fn!(0x8018_9E50, fn(u32) -> f32);
     let get_cursor_y = crate::platform::guest_fn!(0x8018_9E60, fn(u32) -> f32);
@@ -3158,10 +3191,10 @@ pub unsafe fn fn_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
     let get_line_height = crate::platform::guest_fn!(0x8018_E660, fn(u32) -> f32);
 
     if kind == 10 {
-        let record = read_u32(source as usize);
+        let record = source_view.unk_0();
         write_f32(out as usize + 0x08, get_cursor_x(record));
         write_f32(out as usize + 0x04, get_cursor_y(record));
-        let target = read_f32(source as usize + 0x08);
+        let target = source_view.unk_8();
         let line = get_line_height(record);
         let y = get_cursor_y(record);
         set_cursor(record, target, y + line);
@@ -3179,7 +3212,7 @@ pub unsafe fn fn_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
         write_f32(out as usize + 0x0C, fsel(dy, y1, y0));
         3
     } else if kind == 9 {
-        let record = read_u32(source as usize);
+        let record = source_view.unk_0();
         write_f32(out as usize, get_cursor_x(record));
         let get_tab_width = crate::platform::guest_fn!(0x8018_E740, fn(u32) -> u32);
         let tab = get_tab_width(record) as i32;
@@ -3192,7 +3225,7 @@ pub unsafe fn fn_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
                 let get_font_width = crate::platform::guest_fn!(0x8018_9B50, fn(u32) -> f32);
                 get_font_width(record)
             };
-            let base = read_f32(source as usize + 0x08);
+            let base = source_view.unk_8();
             let cursor_x = get_cursor_x(record);
             let step = tab as f32 * width;
             let n = ((cursor_x - base) / step) as i32;
@@ -3251,9 +3284,10 @@ pub unsafe fn fn_8018b790(_this: u32, out: u32, kind: u32, source: u32) -> u32 {
 /// # Confidence
 /// high - every virtual slot, RTTI pointer, list sentinel offset, store and
 /// recursive call target is literal.
-pub unsafe fn fn_80180090(this: u32, value: u32) {
+pub unsafe fn apply_value_to_typed_nodes_80180090(this: u32, value: u32) {
+    let obj80180090_this = Obj80180090This::at(this as usize);
     let apply_if_match = |node: u32| {
-        let vtable = read_u32(node as usize);
+        let vtable = Obj80180090::at(node as usize).unk_0();
         let get_rtti = read_u32(vtable as usize + 0x0C);
         let mut rtti = platform::call1(get_rtti as usize, node);
         let mut matched = false;
@@ -3265,11 +3299,11 @@ pub unsafe fn fn_80180090(this: u32, value: u32) {
             rtti = read_u32(rtti as usize);
         }
         if matched && node != 0 {
-            write_u32(node as usize + 0xF4, value);
+            Obj80180090::at(node as usize).set_unk_f4(value);
         }
     };
 
-    let root = read_u32(this as usize + 0x10);
+    let root = obj80180090_this.unk_10();
     apply_if_match(root);
 
     let sentinel1 = root.wrapping_add(0x14);
@@ -3335,7 +3369,8 @@ pub unsafe fn fn_80180090(this: u32, value: u32) {
 /// # Confidence
 /// high - every global (`r13`/`r2`), stack buffer layout, flag mask, signed
 /// comparison and call sequence is literal.
-pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: u32) -> u32 {
+pub unsafe fn pick_sound_slot_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: u32) -> u32 {
+    let nm_snd_object_base = NMSndObjectBase::at(this as usize);
     if platform::call1(0x8019_DC90, read_u32(0x8042_A4A8)) != 0 {
         return 0;
     }
@@ -3349,6 +3384,7 @@ pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: 
 
     let sound_info = GuestLocal::at_frame(0x20, [0u32; 8]);
     let sound_info_ptr = sound_info.as_ptr() as usize;
+    let sound_info_ptr_view = Nw4rSndSoundArchiveSoundInfo::at(sound_info_ptr);
     let archive = read_u32(read_u32(0x8042_A488) as usize + 0x100);
     platform::call3(0x8027_5780, archive, sound_id, sound_info_ptr as u32);
 
@@ -3356,25 +3392,26 @@ pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: 
         max_voices = 2;
     }
 
-    let mut best_prio = read_u32(sound_info_ptr + 0x0C) as i32;
+    let mut best_prio = sound_info_ptr_view.base_priority() as i32;
     let mut slot_ptr = this;
     let mut same_count = 0u32;
     let mut best_slot = -1i16;
     let mut free_slot = -1i16;
     let mut idx = 0i16;
 
-    while (idx as i32 as u32) < read_u32(this as usize + 0x54) {
-        let handle = read_u32(slot_ptr as usize + 0x64);
+    while (idx as i32 as u32) < nm_snd_object_base.unk_54() {
+        let handle = Obj80198870::at(slot_ptr as usize).unk_64();
+        let handle_view = Nw4rSndDetailBasicSound::at(handle as usize);
         let matched = if handle != 0 {
-            let cur_id = read_u32(handle as usize + 0x9C);
+            let cur_id = handle_view.unk_9c();
             sound_id == cur_id
         } else {
             false
         };
         if matched {
-            let dec = read_u32(slot_ptr as usize + 0x74).wrapping_sub(1);
+            let dec = Obj80198870::at(slot_ptr as usize).unk_74().wrapping_sub(1);
             same_count = same_count.wrapping_add(1);
-            write_u32(slot_ptr as usize + 0x74, dec);
+            Obj80198870::at(slot_ptr as usize).set_unk_74(dec);
             if best_prio > dec as i32 {
                 best_prio = dec as i32;
                 best_slot = idx;
@@ -3401,10 +3438,11 @@ pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: 
         s
     };
 
-    if chosen >= 0 && (chosen as u32) < read_u32(this as usize + 0x54) {
+    if chosen >= 0 && (chosen as u32) < nm_snd_object_base.unk_54() {
         let slot_base = this.wrapping_add((chosen * 20) as u32);
-        write_f32(slot_base as usize + 0x70, read_f32(0x8042_DDC8));
-        write_u32(slot_base as usize + 0x74, read_u32(sound_info_ptr + 0x0C));
+        let slot_base_view = Obj80198870SlotBase::at(slot_base as usize);
+        slot_base_view.set_unk_70(read_f32(0x8042_DDC8));
+        slot_base_view.set_unk_74(sound_info_ptr_view.base_priority());
     } else {
         chosen = -1;
     }
@@ -3434,7 +3472,7 @@ pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: 
     write_f32(info_ptr + 0x0C, zero);
     platform::call4(
         0x8019_ECE0,
-        read_u32(this as usize + 0x5C),
+        nm_snd_object_base.unk_5c(),
         info_ptr as u32,
         arg5,
         0,
@@ -3442,17 +3480,19 @@ pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: 
 
     if chosen >= 0 {
         let h = read_u32(handle_ptr as usize);
+        let h_view = Nw4rSndDetailBasicSound::at(h as usize);
         if h != 0 {
             let mgr = read_u32(0x8042_A488);
-            let id = read_u32(h as usize + 0x9C);
+            let id = h_view.unk_9c();
             let inv_flags = !platform::call2(0x8019_6660, mgr, id);
 
             let apply_vol = if (inv_flags & 0x01) != 0 {
                 true
             } else {
                 let state_obj = read_u32(0x8042_A4A8);
-                let mode = read_u32(state_obj as usize + 0x14);
-                mode == 3 || (mode == 2 && read_u32(state_obj as usize + 0x10) == 3)
+                let state_obj_view = SndSceneMgr::at(state_obj as usize);
+                let mode = (state_obj_view.unk_14() as u32);
+                mode == 3 || (mode == 2 && state_obj_view.unk_10() == 3)
             };
             if apply_vol {
                 let vol = read_f32(info_ptr);
@@ -3468,16 +3508,17 @@ pub unsafe fn fn_80198290(this: u32, sound_id: u32, arg5: u32, arg6: u32, arg7: 
                 let h2 = read_u32(handle_ptr as usize);
                 let archive = read_u32(read_u32(0x8042_A488) as usize + 0x100);
                 let id2 = if h2 != 0 {
-                    read_u32(h2 as usize + 0x9C)
+                    Nw4rSndDetailBasicSound::at(h2 as usize).unk_9c()
                 } else {
                     0xFFFF_FFFF
                 };
                 let sound_info2 = GuestLocal::at_frame(0x40, [0u32; 8]);
                 let sound_info2_ptr = sound_info2.as_ptr() as usize;
+                let sound_info2_ptr_view = Nw4rSndSoundArchiveSoundInfo::at(sound_info2_ptr);
                 platform::call3(0x8027_5780, archive, id2, sound_info2_ptr as u32);
                 let delta = read_u32(info_ptr + 0x04) as i32;
                 let h3 = read_u32(handle_ptr as usize);
-                let base_prio = read_u32(sound_info2_ptr + 0x0C);
+                let base_prio = sound_info2_ptr_view.base_priority();
                 if h3 != 0 {
                     let prio = if delta < 0 {
                         base_prio.wrapping_add(delta as u32)
@@ -3555,8 +3596,8 @@ pub unsafe fn fn_801ab760(_exception: u32, context: u32) {
     let get_time = || platform::guest_fn!(0x801B_5FB0, fn() -> u64)() as i64;
     let set_timer = |alarm: u32| {
         let now = get_time();
-        let fire = ((read_u32(alarm as usize + 0x08) as i64) << 32)
-            | (read_u32(alarm as usize + 0x0C) as u64 as i64);
+        let fire = ((OSAlarm::at(alarm as usize).fire_hi() as i64) << 32)
+            | (OSAlarm::at(alarm as usize).fire_lo() as u64 as i64);
         let diff = fire.wrapping_sub(now);
         if diff < 0 {
             platform::call1(0x801A_9B80, 0);
@@ -3574,27 +3615,28 @@ pub unsafe fn fn_801ab760(_exception: u32, context: u32) {
         return;
     }
 
-    let fire = ((read_u32(alarm as usize + 0x08) as i64) << 32)
-        | (read_u32(alarm as usize + 0x0C) as u64 as i64);
+    let fire = ((OSAlarm::at(alarm as usize).fire_hi() as i64) << 32)
+        | (OSAlarm::at(alarm as usize).fire_lo() as u64 as i64);
     if now < fire {
         set_timer(alarm);
         platform::call1(0x801A_CE30, context);
         return;
     }
 
-    let next = read_u32(alarm as usize + 0x14);
+    let next = OSAlarm::at(alarm as usize).next();
+    let next_view = OSAlarm::at(next as usize);
     write_u32(0x8042_A680, next);
     if next == 0 {
         write_u32(0x8042_A684, 0);
     } else {
-        write_u32(next as usize + 0x10, 0);
+        next_view.set_prev(0);
     }
 
-    let handler = read_u32(alarm as usize);
-    write_u32(alarm as usize, 0);
+    let handler = OSAlarm::at(alarm as usize).handler();
+    OSAlarm::at(alarm as usize).set_handler(0);
 
-    let period = ((read_u32(alarm as usize + 0x18) as i64) << 32)
-        | (read_u32(alarm as usize + 0x1C) as u64 as i64);
+    let period = ((OSAlarm::at(alarm as usize).period_hi() as i64) << 32)
+        | (OSAlarm::at(alarm as usize).period_lo() as u64 as i64);
     if period > 0 {
         platform::call5(0x801A_B2F0, alarm, 1, 0, 0, handler);
     }
@@ -3655,11 +3697,12 @@ pub unsafe fn fn_801ab760(_exception: u32, context: u32) {
 /// high - every bitmask, exception-table address, format-string pointer, MMIO
 /// load and `r13`-relative global is literal; `OSLoadContext` paths return
 /// because `0x801ACE30` never returns on hardware.
-pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
+pub unsafe fn dispatch_exception_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
+    let context_view = OSContext::at(context as usize);
     let time = platform::guest_fn!(0x801B_5F80, fn() -> u64)();
     let time_hi = (time >> 32) as u32;
     let time_lo = time as u32;
-    let srr1 = read_u32(context as usize + 0x19C);
+    let srr1 = context_view.srr1();
 
     if (srr1 & 0x02) == 0 {
         platform::call2(0x8015_F730, 0x8033_2C64, exception);
@@ -3679,16 +3722,16 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
                 platform::call0(0x801B_4B70);
                 let handler = read_u32(0x8038_E5D0);
                 platform::call4(handler as usize, 16, context, dsisr, dar);
-                let srr1_now = read_u32(context as usize + 0x19C);
-                write_u32(context as usize + 0x19C, srr1_now & 0xFFFF_DFFF);
+                let srr1_now = context_view.srr1();
+                context_view.set_srr1(srr1_now & 0xFFFF_DFFF);
                 write_u32(0x8000_00D8, 0);
-                let ctx_fpscr = read_u32(context as usize + 0x194);
-                write_u32(context as usize + 0x194, ctx_fpscr & 0x6005_F8FF);
+                let ctx_fpscr = context_view.fpscr();
+                context_view.set_fpscr(ctx_fpscr & 0x6005_F8FF);
                 platform::call0(0x801B_4BB0);
                 platform::call0(0x801B_50D0);
             } else {
-                let srr1_now = read_u32(context as usize + 0x19C);
-                write_u32(context as usize + 0x19C, srr1_now & 0xFFFF_DFFF);
+                let srr1_now = context_view.srr1();
+                context_view.set_srr1(srr1_now & 0xFFFF_DFFF);
                 write_u32(0x8000_00D8, 0);
             }
             platform::call1(0x801A_CE30, context);
@@ -3724,7 +3767,7 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
             platform::call3(
                 0x8015_F730,
                 0x8033_2CE0,
-                read_u32(context as usize + 0x198),
+                context_view.unk_198(),
                 dar,
             );
         }
@@ -3732,14 +3775,14 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
             platform::call2(
                 0x8015_F730,
                 0x8033_2D40,
-                read_u32(context as usize + 0x198),
+                context_view.unk_198(),
             );
         }
         5 => {
             platform::call3(
                 0x8015_F730,
                 0x8033_2D8C,
-                read_u32(context as usize + 0x198),
+                context_view.unk_198(),
                 dar,
             );
         }
@@ -3747,7 +3790,7 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
             platform::call3(
                 0x8015_F730,
                 0x8033_2DF0,
-                read_u32(context as usize + 0x198),
+                context_view.unk_198(),
                 dar,
             );
         }
@@ -3802,7 +3845,7 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
 /// # Arguments
 /// * `record` - text-layout record (`r3`); `+0x58` must be writable.
 /// * `value` - stored word (`r4`); it is the same `+0x58` slot that
-///   [`crate::ui::lyt::fn_8018bb40`] zeroes when it seeds `+0x4C..+0x5C` and
+///   [`crate::ui::lyt::init_lyt_material_record_8018bb40`] zeroes when it seeds `+0x4C..+0x5C` and
 ///   that the still-untranslated getter `0x8018BDA0` returns.
 ///
 /// # Returns
@@ -3813,8 +3856,9 @@ pub unsafe fn fn_801ad8a0(exception: u32, context: u32, dsisr: u32, dar: u32) {
 ///
 /// # Confidence
 /// high - one store at an explicit offset plus one return.
-pub unsafe fn fn_8018bd90(record: usize, value: u32) {
-    crate::platform::write_u32(record + 0x58, value);
+pub unsafe fn set_unk_58_8018bd90(record: usize, value: u32) {
+    let record_view = Obj8018bd90::at(record);
+    record_view.set_unk_58(value);
 }
 
 /// Installs a caller-supplied buffer and size as the wide-character `printf`
@@ -3852,10 +3896,10 @@ pub unsafe fn fn_8018bd90(record: usize, value: u32) {
 /// # Confidence
 /// high - both stores, both `lis`/negative-offset global addresses and the
 /// returned old word are literal; the "wide scratch" role is inferred from the
-/// consumers (`fn_8018f870` reads `0x80378068` and takes its size from
-/// `0x8032C93C`, the char twin `fn_8018ceb0` reads `0x80378060` and
+/// consumers (`call_lane_p95_formatted_record_8018f870` reads `0x80378068` and takes its size from
+/// `0x8032C93C`, the char twin `call_lane_p95_formatted_record_8018ceb0` reads `0x80378060` and
 /// `0x8032C938`).
-pub unsafe fn fn_8018fd10(buffer: u32, size: u32) -> u32 {
+pub unsafe fn swap_buffer_pointer_8018fd10(buffer: u32, size: u32) -> u32 {
     let previous = crate::platform::read_u32(0x8037_8068);
     crate::platform::write_u32(0x8032_C93C, size);
     crate::platform::write_u32(0x8037_8068, buffer);
@@ -3869,7 +3913,7 @@ pub unsafe fn fn_8018fd10(buffer: u32, size: u32) -> u32 {
 /// - Address: `0x80196E90`, extent `8` bytes (2 words), ending at the
 ///   `bclr 20,0` at `0x80196E94`; the three preceding words
 ///   `0x80196E84..0x80196E8C` are zero and the two following words
-///   `0x80196E98`/`0x80196E9C` are zero before the empty leaf `fn_80196ea0`.
+///   `0x80196E98`/`0x80196E9C` are zero before the empty leaf `noop_80196ea0`.
 /// - Table: none - no data word and no `b`/`bl` in `main.elf` names
 ///   `0x80196E90`; it sits in the gap `0x80196E84` of
 ///   `docs/UNTABLED_POINTER_TABLES.md` (row 266) whose prologue entry is
@@ -3893,7 +3937,8 @@ pub unsafe fn fn_8018fd10(buffer: u32, size: u32) -> u32 {
 /// reads the same `+0x964` byte and, when it is set, zeroes the first pan
 /// field of a stream record.
 pub unsafe fn fn_80196e90(manager: usize, value: u32) {
-    crate::platform::write_u8(manager + 0x964, value as u8);
+    let manager_view = SndAudioMgr::at(manager);
+    manager_view.set_unk_964(value as u8);
 }
 
 /// Computes a sign mask from `value` without a branch and returns it in bit 31.
@@ -3904,7 +3949,7 @@ pub unsafe fn fn_80196e90(manager: usize, value: u32) {
 ///   `bclr 20,0` at `0x8019BA18`; the two preceding words
 ///   `0x8019B9F8`/`0x8019B9FC` are zero (after the `li r3,1; blr` leaf at
 ///   `0x8019B9F0`) and the following word `0x8019BA1C` is zero before
-///   `fn_8019ba20`.
+///   `select_buffer_kind_8019ba20`.
 /// - Table: none - no data word names `0x8019BA00`; the only reference is the
 ///   `b 0x8019BA00` tail call at `0x8006A758` (inside the body at
 ///   `0x8006A750`, which loads `[0x8042AE28]` = `r13-0x51D8` into `r3` and the
@@ -3951,7 +3996,7 @@ pub unsafe fn fn_8019ba00(value: u32) -> u32 {
 ///
 /// # Confidence
 /// high - both instructions literal.
-pub unsafe fn fn_801bc590() -> u32 { 0 }
+pub unsafe fn return_0_801bc590() -> u32 { 0 }
 
 /// `lwz r3,-0x4E6C(r13); blr` small-data-area load.
 ///
@@ -3979,7 +4024,7 @@ pub unsafe fn fn_801bc588() -> u32 {
 ///
 /// # Confidence
 /// high - the address arithmetic is literal.
-pub unsafe fn fn_801bc518() -> usize { 0x8034_0194 }
+pub unsafe fn return_data_80340194_801bc518() -> usize { 0x8034_0194 }
 
 /// Clears the first word of the object.
 ///
@@ -3990,7 +4035,7 @@ pub unsafe fn fn_801bc518() -> usize { 0x8034_0194 }
 /// nothing.
 /// # Confidence
 /// high - literal store of `0xFFFFFFFF`.
-pub unsafe fn fn_80183a30(this: usize) {
+pub unsafe fn set_unk_0_80183a30(this: usize) {
     write_u32(this, 0xFFFF_FFFF);
 }
 
@@ -4003,7 +4048,7 @@ pub unsafe fn fn_80183a30(this: usize) {
 /// `255`.
 /// # Confidence
 /// high - single literal.
-pub unsafe fn fn_80183ab0() -> u32 {
+pub unsafe fn return_255_80183ab0() -> u32 {
     255
 }
 
@@ -4024,7 +4069,7 @@ pub unsafe fn fn_80183ab0() -> u32 {
 ///
 /// # Confidence
 /// high - four instructions.
-pub unsafe fn fn_80184a60(out: usize, table: usize, index: u32) {
+pub unsafe fn read_table_word_80184a60(out: usize, table: usize, index: u32) {
     let offset = (index << 2) & !3u32;
     let value = read_u32(table.wrapping_add(offset as usize) + 0xD4);
     write_u32(out, value);
@@ -4049,7 +4094,7 @@ pub unsafe fn fn_80184a60(out: usize, table: usize, index: u32) {
 ///
 /// # Confidence
 /// high - the eight byte accesses form one contiguous word copy.
-pub unsafe fn fn_80184a80(table: usize, index: u32, src: usize) {
+pub unsafe fn write_table_word_80184a80(table: usize, index: u32, src: usize) {
     let offset = (index << 2) & !3u32;
     let base = table.wrapping_add(offset as usize) + 0xD4;
     write_u32(base, read_u32(src));
@@ -4072,7 +4117,7 @@ pub unsafe fn fn_80184a80(table: usize, index: u32, src: usize) {
 ///
 /// # Confidence
 /// high - the split index is an artefact of the original `(i & ~3) + (i & 3)`.
-pub unsafe fn fn_80184ab0(table: usize, index: u32) -> u8 {
+pub unsafe fn read_table_byte_80184ab0(table: usize, index: u32) -> u8 {
     let aligned = index & !3u32;
     let low = index & 3;
     read_u8(table.wrapping_add(aligned as usize) + low as usize + 0xD4)
@@ -4083,7 +4128,7 @@ pub unsafe fn fn_80184ab0(table: usize, index: u32) -> u8 {
 /// # Original (untabled)
 /// - Extent: `0x80184AD0..0x80184AE8` (24 bytes), ends at `bclr 20,0`.
 /// - observed: the same `(index & ~3) + (index & 3)` address split as
-///   [`fn_80184ab0`], then `stb r5,0xD4(r3)`.
+///   [`read_table_byte_80184ab0`], then `stb r5,0xD4(r3)`.
 ///
 /// # Arguments
 /// - `table`: byte-table base (`r3`).
@@ -4094,8 +4139,8 @@ pub unsafe fn fn_80184ab0(table: usize, index: u32) -> u8 {
 /// Nothing.
 ///
 /// # Confidence
-/// high - only the final store differs from [`fn_80184ab0`].
-pub unsafe fn fn_80184ad0(table: usize, index: u32, value: u8) {
+/// high - only the final store differs from [`read_table_byte_80184ab0`].
+pub unsafe fn write_table_byte_80184ad0(table: usize, index: u32, value: u8) {
     let aligned = index & !3u32;
     let low = index & 3;
     write_u8(
@@ -4115,7 +4160,7 @@ pub unsafe fn fn_80184ad0(table: usize, index: u32, value: u8) {
 ///
 /// # Confidence
 /// high - two address instructions.
-pub unsafe fn fn_80184bd0() -> u32 {
+pub unsafe fn return_data_80378018_80184bd0() -> u32 {
     0x8037_8018
 }
 
@@ -4130,7 +4175,7 @@ pub unsafe fn fn_80184bd0() -> u32 {
 ///
 /// # Confidence
 /// high - one instruction.
-pub unsafe fn fn_80184c50() -> u32 {
+pub unsafe fn return_0_80184c50() -> u32 {
     0
 }
 
@@ -4183,7 +4228,7 @@ pub unsafe fn fn_801a9ae0(arg: u32) -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc4ac() -> u32 {
+pub unsafe fn return_data_803400d6_801bc4ac() -> u32 {
     0x8034_00D6
 }
 
@@ -4198,7 +4243,7 @@ pub unsafe fn fn_801bc4ac() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc4bc() -> u32 {
+pub unsafe fn return_data_803400fc_801bc4bc() -> u32 {
     0x8034_00FC
 }
 
@@ -4213,7 +4258,7 @@ pub unsafe fn fn_801bc4bc() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc4cc() -> u32 {
+pub unsafe fn return_data_80340122_801bc4cc() -> u32 {
     0x8034_0122
 }
 
@@ -4228,7 +4273,7 @@ pub unsafe fn fn_801bc4cc() -> u32 {
 ///
 /// # Confidence
 /// high - two address instructions.
-pub unsafe fn fn_801bc4dc() -> u32 {
+pub unsafe fn return_data_803400b0_801bc4dc() -> u32 {
     0x8034_00B0
 }
 
@@ -4243,7 +4288,7 @@ pub unsafe fn fn_801bc4dc() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc4e8() -> u32 {
+pub unsafe fn return_data_803400d6_801bc4e8() -> u32 {
     0x8034_00D6
 }
 
@@ -4258,7 +4303,7 @@ pub unsafe fn fn_801bc4e8() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc4f8() -> u32 {
+pub unsafe fn return_data_80340148_801bc4f8() -> u32 {
     0x8034_0148
 }
 
@@ -4273,7 +4318,7 @@ pub unsafe fn fn_801bc4f8() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc508() -> u32 {
+pub unsafe fn return_data_8034016e_801bc508() -> u32 {
     0x8034_016E
 }
 
@@ -4288,7 +4333,7 @@ pub unsafe fn fn_801bc508() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc528() -> u32 {
+pub unsafe fn return_data_803401ba_801bc528() -> u32 {
     0x8034_01BA
 }
 
@@ -4303,7 +4348,7 @@ pub unsafe fn fn_801bc528() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc538() -> u32 {
+pub unsafe fn return_data_803400fc_801bc538() -> u32 {
     0x8034_00FC
 }
 
@@ -4318,7 +4363,7 @@ pub unsafe fn fn_801bc538() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc548() -> u32 {
+pub unsafe fn return_data_80340122_801bc548() -> u32 {
     0x8034_0122
 }
 
@@ -4333,7 +4378,7 @@ pub unsafe fn fn_801bc548() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc558() -> u32 {
+pub unsafe fn return_data_803401e0_801bc558() -> u32 {
     0x8034_01E0
 }
 
@@ -4348,7 +4393,7 @@ pub unsafe fn fn_801bc558() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc568() -> u32 {
+pub unsafe fn return_data_80340206_801bc568() -> u32 {
     0x8034_0206
 }
 
@@ -4363,7 +4408,7 @@ pub unsafe fn fn_801bc568() -> u32 {
 ///
 /// # Confidence
 /// high - three address instructions.
-pub unsafe fn fn_801bc578() -> u32 {
+pub unsafe fn return_data_8034022c_801bc578() -> u32 {
     0x8034_022C
 }
 
@@ -4395,7 +4440,8 @@ pub unsafe fn fn_801bc578() -> u32 {
 /// high - the null test, the double indirection and the slot offset are
 /// literal.
 pub unsafe fn fn_80180000(this: usize) -> u32 {
-    let object = crate::platform::read_u32(this + 0x10) as usize;
+    let obj80180000 = Obj80180000::at(this);
+    let object = obj80180000.unk_10() as usize;
     if object == 0 {
         return 0;
     }
@@ -4428,7 +4474,7 @@ pub unsafe fn fn_80180000(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all seven instructions are literal; endianness follows `lhz`.
-pub unsafe fn fn_80188960(this: usize) -> u32 {
+pub unsafe fn read_u16_cursor_80188960(this: usize) -> u32 {
     let cursor = crate::platform::read_u32(this) as usize;
     let value = crate::platform::read_u16(cursor) as u32;
     crate::platform::write_u32(this, cursor.wrapping_add(2) as u32);
@@ -4459,7 +4505,7 @@ pub unsafe fn fn_80188960(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all seven instructions are literal.
-pub unsafe fn fn_80188980(this: usize) -> u32 {
+pub unsafe fn read_u8_cursor_80188980(this: usize) -> u32 {
     let cursor = crate::platform::read_u32(this) as usize;
     let value = crate::platform::read_u8(cursor) as u32;
     crate::platform::write_u32(this, cursor.wrapping_add(1) as u32);
@@ -4482,6 +4528,6 @@ pub unsafe fn fn_80188980(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two address-forming instructions are literal.
-pub unsafe fn fn_801bc4a0() -> u32 {
+pub unsafe fn return_data_803400b0_801bc4a0() -> u32 {
     0x8034_00B0
 }

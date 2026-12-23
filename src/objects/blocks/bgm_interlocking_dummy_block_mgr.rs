@@ -16,7 +16,7 @@ use crate::game::layouts::{DaBgmInterlockingDummyBlockMgr};
 // ---------------------------------------------------------------------------
 
 /// Constructs the actor/manager shell whose class object is registered by
-/// [`fn_80650870`].
+/// [`register_bgm_dummy_mgr_state_80650870`].
 ///
 /// # Original
 /// `FUN_806501D0`, `0x806501D0`, 164 bytes,
@@ -73,7 +73,7 @@ pub unsafe fn da_bgm_interlocking_dummy_block_mgr_c(actor: usize) -> usize {
 
 
 /// Initialises the state/parameter block for the class registered by
-/// [`fn_80650870`].
+/// [`register_bgm_dummy_mgr_state_80650870`].
 ///
 /// # Original
 /// `FUN_806503D0`, `0x806503D0`, 168 bytes,
@@ -96,7 +96,7 @@ pub unsafe fn da_bgm_interlocking_dummy_block_mgr_c(actor: usize) -> usize {
 ///
 /// # Confidence
 /// high - two resource registrations and the constant stores are explicit.
-pub unsafe fn fn_806503d0(actor: usize) -> u32 {
+pub unsafe fn init_bgm_dummy_mgr_806503d0(actor: usize) -> u32 {
     // unknown: 0x80064680 registers an actor resource (type 0x178) for ids 2/3.
     abi_call6!(0x8006_4680, 0x178, actor as u32, 2, (actor + DBaseActor::OFFSET_POS) as u32, 0, 0);
     abi_call6!(0x8006_4680, 0x178, actor as u32, 3, (actor + DBaseActor::OFFSET_POS) as u32, 0, 0);
@@ -177,7 +177,7 @@ pub unsafe fn fn_80650600(actor: usize, free: i32) -> usize {
 ///
 /// # Side effects
 /// Calls `0x8015F7C0` (C++ string/name constructor), writes the object, and
-/// calls [`fn_80600160`].
+/// calls [`push_registry_node_80600160`].
 ///
 /// # Safety
 /// The BSS object and REL data must be writable/readable. Run once.
@@ -185,7 +185,7 @@ pub unsafe fn fn_80650600(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the class name string `s_daBgmInterlockingDummyBlockMgr_c_...` is
 /// present, and the store sequence is mechanical.
-pub unsafe fn fn_80650870() {
+pub unsafe fn register_bgm_dummy_mgr_state_80650870() {
     // observed: 0x802DCD74 is a compiler save-register thunk; omitted.
     // observed: nine data words for the class object, read before the name
     // constructor can overwrite the object at 0x808283B8.
@@ -214,7 +214,7 @@ pub unsafe fn fn_80650870() {
     platform::write_u32(crate::platform::rel(0x8082_83E0), uvar2);
     platform::write_u32(crate::platform::rel(0x8082_83E4), puvar3);
 
-    fn_80600160(crate::platform::rel(0x8082_83B8), crate::platform::rel(0x8065_0980), crate::platform::rel(0x8082_83A8));
+    push_registry_node_80600160(crate::platform::rel(0x8082_83B8), crate::platform::rel(0x8065_0980), crate::platform::rel(0x8082_83A8));
 }
 
 // ---------------------------------------------------------------------------
@@ -223,7 +223,7 @@ pub unsafe fn fn_80650870() {
 
 /// Destroys a `daBgmInterlockingDummyBlockMgr_c` actor and optionally frees it.
 ///
-/// This is the callback passed to [`fn_80600160`] by [`fn_80650870`]. It runs
+/// This is the callback passed to [`push_registry_node_80600160`] by [`register_bgm_dummy_mgr_state_80650870`]. It runs
 /// the generic destructor `0x8015F800` on the actor and, when `free` is
 /// positive, releases the storage with `0x802B9280`.
 ///
@@ -262,6 +262,7 @@ pub unsafe fn fn_80650980(actor: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806501A0` at `0x806501A0` (48 bytes)
+/// - Symbol: `daBgmInterlockingDummyBlockMgr_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806501a0_FUN_806501a0.c`
 ///
@@ -378,7 +379,7 @@ pub unsafe fn fn_80650390(object: usize, free: i32) -> usize {
 /// written as the plain `u16 as f32` widening the rest of the module uses for
 /// this `lis 0x4330`/`lfd`/`fsubs` sequence; a strict single-precision reading
 /// of the `fsubs` pair would subtract `2^31` from `2^31`.
-pub unsafe fn fn_806505b0() -> f32 {
+pub unsafe fn compute_timer_rate_806505b0() -> f32 {
     // observed: the first probe result is discarded (`bl` with no consumer).
     let _ = call0_ret(0x8006_A230);
     let sample = (call0_ret(0x8006_A230) & 0xFFFF) as f32;

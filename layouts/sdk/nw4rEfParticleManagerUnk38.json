@@ -1,0 +1,11 @@
+{
+  "name": "nw4rEfParticleManagerUnk38",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {"offset":12,"size":4,"type":"u32","name":"unk_c"},
+    {"offset":216,"size":4,"type":"u32","name":"unk_d8"},
+    {"offset":226,"size":2,"type":"u16","name":"unk_e2"}
+  ]
+}

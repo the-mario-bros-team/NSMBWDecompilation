@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806cfb30Target, ActUnkCollectRiderSlotsSlotAddress};
+use crate::game::layouts::{ActUnk806cfb30};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftRemoconMain, DaRemoconBalance};
@@ -800,13 +802,13 @@ pub unsafe fn collect_rider_slots(actor: usize) {
         let next_a = slots[base];
         let next_b = slots[base + 1];
 
-        if platform::read_i32(slot_address) == 0 && next_a == 1 {
+        if ActUnkCollectRiderSlotsSlotAddress::at(slot_address as usize).unk_0() == 0 && next_a == 1 {
             changed = true;
         }
-        if platform::read_i32(slot_address) == 1 && next_a == 0 {
+        if ActUnkCollectRiderSlotsSlotAddress::at(slot_address as usize).unk_0() == 1 && next_a == 0 {
             changed = true;
         }
-        platform::write_i32(slot_address, next_a);
+        ActUnkCollectRiderSlotsSlotAddress::at(slot_address as usize).set_unk_0(next_a);
 
         if DaRemoconBalanceSlotAddress::at(slot_address as usize).unk_4() == 0 && next_b == 1 {
             changed = true;
@@ -827,6 +829,7 @@ pub unsafe fn collect_rider_slots(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806ceac0` at `0x806CEAC0` (64 bytes)
+/// - Symbol: `daRemoconBalance_c::nodeCallbackA_c::~nodeCallbackA_c()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ceac0_FUN_806ceac0.c`
 ///
@@ -860,6 +863,7 @@ pub unsafe fn da_remocon_balance_c_node_callback_a_node_callback_a_c(this: usize
 ///
 /// # Original
 /// - Ghidra: `FUN_806ceb00` at `0x806CEB00` (64 bytes)
+/// - Symbol: `daRemoconBalance_c::nodeCallbackB_c::~nodeCallbackB_c()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806ceb00_FUN_806ceb00.c`
 ///
@@ -902,7 +906,7 @@ pub unsafe fn da_remocon_balance_c_node_callback_b_node_callback_b_c(this: usize
 /// `r3` is `this` and `r4` is the out word. The trailing `0x802DCDC0` is
 /// `_restgpr_26`; it preserves `r3`, which the body sets to the counter with
 /// `mr r3,r30`. Neither helper is emitted. The walk mirrors the already
-/// translated [`fn_806d3680`] (same `+0x3E0` chain, `+0x0C` next, `+0x04`
+/// translated [`count_remo_xline_riders_806d3680`] (same `+0x3E0` chain, `+0x0C` next, `+0x04`
 /// actor, `+0x38C` kind, `0x8006EF40(actor + 0x1EC, 0)` probe,
 /// `0x800656C0(actor, slot, flag)` dispatch).
 ///
@@ -991,6 +995,7 @@ pub unsafe fn scan_child_status(this: usize, out: usize) -> u32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806cf400` at `0x806CF400` (452 bytes)
+/// - Symbol: `daRemoconBalance_c::nodeCallbackA_c::timingA(u32, nw4r::g3d::ChrAnmResult*, nw4r::g3d::ResMdl)`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806cf400_FUN_806cf400.c`
 ///
@@ -1161,7 +1166,7 @@ pub unsafe fn class_init_806ce9a0() -> usize {
 /// # Confidence
 /// high - the single load/store is explicit.
 pub unsafe fn set_target_actor_806cff80(actor: usize, target: usize) {
-    DaRemoconBalance::at(actor).set_target_id(platform::read_u32(target));
+    DaRemoconBalance::at(actor).set_target_id(ActUnk806cfb30Target::at(target).unk_0());
 }
 
 /// Finds the actor of type `0x1CF` for the `remo_lift_up` attachment.
@@ -1717,7 +1722,7 @@ pub unsafe fn execute_806d09b0(this: usize) {
                     0x8019_9390,
                     platform::read_u32(0x8042_9D60),
                     0x2B0,
-                    platform::read_u32(this),
+                    ActUnk806cfb30::at(this).unk_0(),
                     position.as_mut_ptr(),
                     0
                 );
@@ -1741,7 +1746,7 @@ pub unsafe fn execute_806d09b0(this: usize) {
                     0x8019_9390,
                     platform::read_u32(0x8042_9D60),
                     0x2B0,
-                    platform::read_u32(this),
+                    ActUnk806cfb30::at(this).unk_0(),
                     position.as_mut_ptr(),
                     0
                 );
@@ -1751,7 +1756,7 @@ pub unsafe fn execute_806d09b0(this: usize) {
                     DBaseActor::at(this).pos().y() < DaRemoconBalance::at(this).target_height()
                 };
                 if reached {
-                    platform::write_f32(this + DBaseActor::OFFSET_POS + 4, DaRemoconBalance::at(this).target_height());
+                    ActUnk806cfb30::at(this).set_unk_b0(DaRemoconBalance::at(this).target_height());
                     DaRemoconBalance::at(this).set_settle_phase(4);
                     DaRemoconBalance::at(this).set_height_pending(0);
                     platform::write_u16(this + DaRemoconBalance::OFFSET_POSE_LATCHED, DaRemoconBalance::at(this).pose_target());
@@ -1824,7 +1829,7 @@ pub unsafe fn execute_806d09b0(this: usize) {
                 0x8019_95A0,
                 platform::read_u32(0x8042_9D60),
                 0x2B1,
-                platform::read_u32(this),
+                ActUnk806cfb30::at(this).unk_0(),
                 position.as_mut_ptr(),
                 scaled as i32 as u32,
                 0
@@ -1977,7 +1982,7 @@ pub unsafe fn in_scene_band(center: f32, half: f32) -> u32 {
 /// # Confidence
 /// high - Ghidra's `halt_baddata` is the `b 0x800B3600` tail branch at
 /// `0x806D07F4`, which resumes the same `+0x381`/`+0x368` gate shape already
-/// translated in [`fn_806df770`]; the stride `0x23C`, the offsets and the id are
+/// translated in [`end_lift_spin_switch_806df770`]; the stride `0x23C`, the offsets and the id are
 /// literal.
 pub unsafe fn release_rider_slot(this: usize) {
     let slot = DaLiftRemoconMain::at(this).rider_slot();
@@ -2327,7 +2332,7 @@ pub unsafe fn step_settle_height(target: f32, this: usize, flags: u32) {
             0x8019_9390,
             platform::read_u32(0x8042_9D60),
             0x2AF,
-            platform::read_u32(this),
+            ActUnk806cfb30::at(this).unk_0(),
             position.as_mut_ptr(),
             0
         );

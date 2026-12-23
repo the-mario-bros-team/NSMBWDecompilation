@@ -26,7 +26,7 @@ use crate::game::layouts::{DActorState, DaLiftDokan, FBase};
 /// Nothing.
 ///
 /// # Side effects
-/// Advances the animation with `0x800D7820`, applies [`fn_806c87e0`], and adds
+/// Advances the animation with `0x800D7820`, applies [`apply_lift_dokan_offset_806c87e0`], and adds
 /// `+0x468 * 0x807CB180` (as a truncated integer) to the 16-bit angle.
 ///
 /// # Safety
@@ -36,7 +36,7 @@ use crate::game::layouts::{DActorState, DaLiftDokan, FBase};
 /// high - the truncation and the angle add are explicit.
 pub unsafe fn execute_state_move_normal_806c8ad0(actor: usize) {
     abi_call1!(0x800D_7820, actor + 0x408);
-    fn_806c87e0(actor);
+    apply_lift_dokan_offset_806c87e0(actor);
     let step = (DaLiftDokan::at(actor).unk_468() * platform::read_f32(crate::platform::rel(0x807C_B180))) as i32 as i16;
     crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y(((crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16).wrapping_add(step as u16)) as i16);
 }
@@ -127,7 +127,7 @@ pub unsafe fn class_init_806c8380() -> usize {
 ///
 /// # Confidence
 /// high - the loop bound `+0x408` and the two-entry table are explicit.
-pub unsafe fn fn_806c85d0(actor: usize) {
+pub unsafe fn load_lift_dokan_models_806c85d0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -191,7 +191,7 @@ pub unsafe fn fn_806c85d0(actor: usize) {
 /// high - both offsets and the double model bind are explicit. `// observed:`
 /// the first `0x801C0BD0` call prints no arguments in the C, but the three
 /// locals are computed immediately before it.
-pub unsafe fn fn_806c86b0(actor: usize) {
+pub unsafe fn position_lift_dokan_parts_806c86b0(actor: usize) {
     let edge = platform::read_f32(crate::platform::rel(0x807C_B154));
     let mut x = DBaseActor::at(actor).pos().x() + edge;
     let mut y = DBaseActor::at(actor).pos().y() - edge;
@@ -264,7 +264,7 @@ pub unsafe fn fn_806c87b0(actor: usize) {
 ///
 /// # Confidence
 /// high - the sum and both stores are explicit.
-pub unsafe fn fn_806c87e0(actor: usize) {
+pub unsafe fn apply_lift_dokan_offset_806c87e0(actor: usize) {
     let sum = DaLiftDokan::at(actor).unk_564() + DaLiftDokan::at(actor).unk_464();
     if DaLiftDokan::at(actor).unk_47d() == 0 {
         DBaseActor::at(actor).pos().set_x(sum);
@@ -288,7 +288,7 @@ pub unsafe fn fn_806c87e0(actor: usize) {
 /// `1`.
 ///
 /// # Side effects
-/// Delegates to [`fn_806c86b0`].
+/// Delegates to [`position_lift_dokan_parts_806c86b0`].
 ///
 /// # Safety
 /// `actor` must be live.
@@ -296,7 +296,7 @@ pub unsafe fn fn_806c87e0(actor: usize) {
 /// # Confidence
 /// high - the tail call and the constant return are explicit.
 pub unsafe fn fn_806c8a20(actor: usize) -> u32 {
-    crate::platform::in_frame(crate::platform::rel(0x806C_86B0u32), || fn_806c86b0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806C_86B0u32), || position_lift_dokan_parts_806c86b0(actor));
     1
 }
 
@@ -328,7 +328,7 @@ pub unsafe fn fn_806c8a20(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the nibble test, both string addresses and the vtable slot are
 /// literal; the strings' contents are not shipped and their roles are inferred.
-pub unsafe fn fn_806c8810(this: usize, flags: u32) {
+pub unsafe fn show_lift_dokan_message_806c8810(this: usize, flags: u32) {
     if (flags >> 12) & 0xF == 0 {
         let vtable = platform::read_u32(this + DActorState::OFFSET_STATE_MGR) as usize;
         let method = platform::read_u32(vtable + 0x18) as usize;
@@ -396,7 +396,7 @@ pub unsafe fn fn_806c84c0(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - same body shape as the wave-4 destructors [`fn_806357e0`] and
 /// [`fn_80635840`]; the `addic. r3,r3,24` null test is the C `if (p != 0)`.
-pub unsafe fn fn_806c8500(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_dokan_subobject_806c8500(state: usize, free: i32) -> usize {
     if state != 0 {
         if state + 0x18 != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -408,7 +408,7 @@ pub unsafe fn fn_806c8500(state: usize, free: i32) -> usize {
     state
 }
 
-/// Twin of [`fn_806c8500`] with a second, redundant null test.
+/// Twin of [`destroy_lift_dokan_subobject_806c8500`] with a second, redundant null test.
 ///
 /// # Original
 /// - Ghidra: `FUN_806c8560` at `0x806C8560` (100 bytes)
@@ -423,15 +423,15 @@ pub unsafe fn fn_806c8500(state: usize, free: i32) -> usize {
 /// `state` unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_806c8500`].
+/// Same as [`destroy_lift_dokan_subobject_806c8500`].
 ///
 /// # Safety
-/// Same as [`fn_806c8500`].
+/// Same as [`destroy_lift_dokan_subobject_806c8500`].
 ///
 /// # Confidence
 /// high - the export is the same body plus a second `beq` on the same `cr0` at
 /// `0x806C8584`, which can never be taken.
-pub unsafe fn fn_806c8560(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_dokan_subobject_806c8560(state: usize, free: i32) -> usize {
     if state != 0 {
         if state != 0 {
             abi_call2!(0x8015_F9F0, state + 0x18, 0);
@@ -466,7 +466,7 @@ pub unsafe fn fn_806c8560(state: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the five bitfield extracts, the `16`/`48`/`-312`/`8`/`624`
 /// constants and the `(0, 0, 32, -384)` spawn rectangle are literal.
-pub unsafe fn fn_806c8880(this: usize) -> u32 {
+pub unsafe fn init_lift_dokan_from_params_806c8880(this: usize) -> u32 {
     let word = FBase::at(this).params();
     let kind = (word >> 12) & 0xF;
     abi_call6!(
@@ -483,7 +483,7 @@ pub unsafe fn fn_806c8880(this: usize) -> u32 {
     DActor::at(this).visible_offset().set_y(-312.0 + 8.0 * kind as f32);
     DActor::at(this).visible_size().set_x(48.0);
     DActor::at(this).visible_size().set_y(624.0 + 16.0 * kind as f32);
-    crate::platform::in_frame(crate::platform::rel(0x806C_85D0u32), || fn_806c85d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806C_85D0u32), || load_lift_dokan_models_806c85d0(this));
     call_f32x4_u32x8(
         0x8007_FA40,
         0.0,
@@ -501,14 +501,14 @@ pub unsafe fn fn_806c8880(this: usize) -> u32 {
     );
     DaLiftDokan::at(this).set_unk_550(1);
     abi_call1!(0x8007_F900, (this + 0x480) as u32);
-    crate::platform::in_frame(crate::platform::rel(0x806C_8810u32), || fn_806c8810(this, word));
-    fn_806c87e0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806C_8810u32), || show_lift_dokan_message_806c8810(this, word));
+    apply_lift_dokan_offset_806c87e0(this);
     1
 }
 
 /// Releases the class object through `0x8015F800` and, when asked, `0x802B9280`.
 ///
-/// Byte-identical sibling of [`fn_806c6e40`].
+/// Byte-identical sibling of [`destroy_object_806c6e40`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806C8F00` at `0x806C8F00` (88 bytes)
@@ -530,8 +530,8 @@ pub unsafe fn fn_806c8880(this: usize) -> u32 {
 /// describes.
 ///
 /// # Confidence
-/// high - byte-for-byte the same instruction sequence as [`fn_806bf4b0`].
-pub unsafe fn fn_806c8f00(this: usize, free: i32) -> usize {
+/// high - byte-for-byte the same instruction sequence as [`destroy_object_806bf4b0`].
+pub unsafe fn destroy_lift_dokan_806c8f00(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {

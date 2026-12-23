@@ -19,7 +19,7 @@ use crate::game::layouts::{AgOwnerChainNode, BigTogetekkyuOther, DActor, DBaseAc
 /// * while the controller reports no pad input, clamps `+0x11C`; otherwise
 ///   plays the landing smoke, reflects `+0xE8` through [`fn_80a151f0`], clears
 ///   `+0xEC` and updates [`fn_80a15490`];
-/// * dispatches the two `0x15 << dir` action bits to [`fn_80a151e0`] and
+/// * dispatches the two `0x15 << dir` action bits to [`noop_80a151e0`] and
 ///   [`fn_80a15310`] after [`fn_80a153e0`] has run the wobble;
 /// * sends the `0x2D5` footstep request when `+0xE8` is not the baseline.
 ///
@@ -118,7 +118,7 @@ pub unsafe fn da_en_big_togetekkyu_execute_state_move(this: usize) {
         if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
             togetekkyu.set_latch(1);
         }
-        fn_80a151e0();
+        noop_80a151e0();
         platform::in_frame(crate::platform::rel(0x80A1_5310u32), || fn_80a15310(this));
     }
 
@@ -607,7 +607,7 @@ pub unsafe fn fn_80a14de0(this: usize) -> i32 {
 ///
 /// # Confidence
 /// high - the export body is a bare `return`.
-pub unsafe fn fn_80a151e0() {}
+pub unsafe fn noop_80a151e0() {}
 
 /// Spawns the `Wm_en_iron` effect at the actor's position.
 ///
@@ -932,7 +932,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_big_togetekkyu_destruct(descriptor: usi
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a15930() -> u32 {
+pub unsafe fn return_data_80357bf4_80a15930() -> u32 {
     0x8035_7BF4
 }
 

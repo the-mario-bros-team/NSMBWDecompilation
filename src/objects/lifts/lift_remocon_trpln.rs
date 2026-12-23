@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80ab9a30Record};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -23,6 +24,7 @@ use crate::game::layouts::{DaEnLiftRemoconTrplnNode, DaEnLiftRemoconTrplnRecord}
 ///
 /// # Original
 /// - Ghidra: `FUN_80ab9a30` at `0x80AB9A30` (192 bytes)
+/// - Symbol: `daEnLiftRemoconTrpln_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80ab9a30_FUN_80ab9a30.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -86,7 +88,7 @@ pub unsafe fn class_init_80ab9a30() -> usize {
 /// # Confidence
 /// high - every call, holder id and store is explicit; only the record layout
 /// is inferred from the three words the body consumes.
-pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
+pub unsafe fn bind_trampoline_model_80ab9c10(actor: usize, record: usize) {
     call5(
         FN_800690C0,
         (actor + DActorMultiState::OFFSET_STATE_MGR) as u32,
@@ -107,7 +109,7 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
     let mut model = crate::platform::GuestLocal::new( [call2(
         FN_80239E30,
         (actor + DaEnLiftRemoconTrpln::OFFSET_ARCHIVE) as u32,
-        platform::read_u32(record),
+        ActUnk80ab9a30Record::at(record).unk_0(),
     )]);
     call6(
         FN_80169D90,
@@ -191,7 +193,7 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
 /// # Confidence
 /// high - all six calls and the three rotation reads are literal; only the
 /// snapshot helper's output layout is inferred from the `float` array.
-pub unsafe fn fn_80ab9f10(actor: usize) -> u32 {
+pub unsafe fn update_trampoline_matrix_80ab9f10(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(FN_8006CED0, position.as_mut_ptr() as u32, actor as u32);
 
@@ -279,7 +281,7 @@ pub unsafe fn fn_80ab9fb0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the list walk and the mask are literal; the meaning of the
 /// virtual `+0x6C` byte is inferred from its `0..4` range.
-pub unsafe fn fn_80ab9fe0(actor: usize) -> u32 {
+pub unsafe fn compute_trampoline_occupied_mask_80ab9fe0(actor: usize) -> u32 {
     let mut mask = 0u32;
     let mut node = DEn::at(actor).boyo_scale().x().to_bits() as usize;
     while node != 0 {
@@ -327,7 +329,7 @@ pub unsafe fn fn_80ab9fe0(actor: usize) -> u32 {
 /// high - every store, the bit-12/bit-8 extraction, the `1/240`-style
 /// reciprocal and all three calls are literal in the export and in the raw
 /// words (the four `0x8007FA40` floats are `lfs` loads).
-pub unsafe fn fn_80ab9af0(this: usize) -> u32 {
+pub unsafe fn init_trampoline_variant_80ab9af0(this: usize) -> u32 {
     DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W133_DAT_80B2FF50)));
 
     // observed: `rlwinm r0,r0,20,31,31` extracts bit 12 of the flag word.
@@ -409,7 +411,7 @@ pub unsafe fn fn_80ab9af0(this: usize) -> u32 {
 /// # Confidence
 /// high - the `5.2`/`0.5`/`1/256` constants, the atan2 argument order and the
 /// blend arithmetic are literal.
-pub unsafe fn fn_80aba080(this: usize, other: usize) {
+pub unsafe fn push_trampoline_impulse_80aba080(this: usize, other: usize) {
     if other == 0 {
         return;
     }

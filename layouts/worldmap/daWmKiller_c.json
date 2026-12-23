@@ -90,6 +90,13 @@
       "size": 1,
       "type": "u8",
       "name": "unk_210"
+    },
+    {
+      "offset": 532,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_214",
+      "note": "array; elements are read through WmWordCell"
     }
   ]
 }

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80a15c20Controller, ActUnk80a15c20ControllerVtable, ActUnk80a15c20Slot, ActUnk80a15c20SlotVtable, ActUnk80a16820Child, ActUnk80a16820ChildVtable};
 use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorMultiState, DBaseActor};
@@ -28,6 +29,7 @@ use crate::game::layouts::{DaEnBigBlockCurrent};
 ///
 /// # Original
 /// - Ghidra: `FUN_80a16410` at `0x80A16410` (300 bytes)
+/// - Symbol: `daEnBigBlock_c::FUN_809B90B0()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a16410_FUN_80a16410.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -106,10 +108,11 @@ pub unsafe fn da_en_big_block_fun_809_b90_b0(this: usize) {
 /// (`0x8042A078[1]` against `+0x35C`, `0x8042A078` against `+0x358`) matches,
 /// the animation is stopped (`0x8007F950`) and the actor switches to
 /// `0x80B6F318`. Otherwise, when the armed word `+0x810` is non-zero, the
-/// break path [`fn_80a161b0`] runs.
+/// break path [`decide_brick_hit_80a161b0`] runs.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a16760` at `0x80A16760` (152 bytes)
+/// - Symbol: `daEnBigBlock_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a16760_FUN_80a16760.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -135,7 +138,7 @@ pub unsafe fn execute_state_wait_80a16760(this: usize) {
     }
 
     if DaEnBigBlock::at(this).armed() != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A1_61B0u32), || fn_80a161b0(this));
+        crate::platform::in_frame(crate::platform::rel(0x80A1_61B0u32), || decide_brick_hit_80a161b0(this));
     }
 }
 
@@ -191,11 +194,12 @@ pub unsafe fn execute_state_off_disp(this: usize) {
 /// Observed layout: temporary class vtable `0x80301EA8` at `+0x060`, animation
 /// object at `+0x534`, final class vtable `0x80B36478`, a model block at
 /// `+0x698`, a zero word at `+0x6B4` (the archive handle slot filled by
-/// [`fn_80a160d0`]) and a five-slot container of `0x40`-byte elements at
+/// [`load_big_renga_model_80a160d0`]) and a five-slot container of `0x40`-byte elements at
 /// `+0x6B8`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a15c20` at `0x80A15C20` (144 bytes)
+/// - Symbol: `daEnBigBlock_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a15c20_FUN_80a15c20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -240,7 +244,7 @@ pub unsafe fn class_init_80a15c20() -> usize {
 /// `+0x814`; the same byte later indexes the effect table, so it is read as a
 /// brick type) and a stack count (bits `4..7`, stored at `+0x815`, with a zero
 /// count raised to one; the count minus one goes to `+0x816`). The start
-/// position `+0xAC..+0xB4` is copied to `+0x804..+0x80C`, [`fn_80a160d0`]
+/// position `+0xAC..+0xB4` is copied to `+0x804..+0x80C`, [`load_big_renga_model_80a160d0`]
 /// binds the model, six words (`+0xDC`, `+0xE0`, `+0xE4`, `+0x7F8`, `+0x7FC`,
 /// `+0x800`) are seeded with `1.0`, the collision registration `0x8007FB10`
 /// runs, the word at `+0x604` becomes `0x260` and the height setter
@@ -279,7 +283,7 @@ pub unsafe fn class_init_80a15c20() -> usize {
 /// # Confidence
 /// medium - every store, mask and call is literal; the meaning of the two flag
 /// words and of the `0x800B0FD0` result is inferred from the branch structure.
-pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
+pub unsafe fn init_big_block_80a15cb0(this: usize) -> u32 {
     let spawn = FBase::at(this).params();
     let brick_type = (spawn & 0xF) as u8;
     let mut count = ((spawn >> 4) & 0xF) as u8;
@@ -296,7 +300,7 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
     DaEnBigBlock::at(this).set_spawn_z(DBaseActor::at(this).pos().z());
     DaEnBigBlock::at(this).set_unk_817(0);
 
-    crate::platform::in_frame(crate::platform::rel(0x80A1_60D0u32), || fn_80a160d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x80A1_60D0u32), || load_big_renga_model_80a160d0(this));
 
     let one = platform::read_u32(crate::platform::rel(W68_DAT_80B2B164));
     for offset in [0xDCusize, 0xE0, 0xE4, 0x7F8, 0x7FC, 0x800] {
@@ -379,7 +383,7 @@ pub unsafe fn fn_80a15cb0(this: usize) -> u32 {
 /// # Confidence
 /// high - both strings, the five-entry loop, the `0x40` stride and every call
 /// are literal, and the node-name table was read from the REL image.
-pub unsafe fn fn_80a160d0(this: usize) {
+pub unsafe fn load_big_renga_model_80a160d0(this: usize) {
     call5(
         FN_800690C0,
         (this + 0x698) as u32,
@@ -465,7 +469,7 @@ pub unsafe fn fn_80a160d0(this: usize) {
 /// medium - every compare, store and call is literal; the roles of the three
 /// selection bytes and of the controller method are inferred from the branch
 /// structure.
-pub unsafe fn fn_80a161b0(this: usize) -> u32 {
+pub unsafe fn decide_brick_hit_80a161b0(this: usize) -> u32 {
     if DaEnBlockMain::at(this).wall_hit_pending() != 0 {
         call4(
             FN_80092830,
@@ -488,11 +492,11 @@ pub unsafe fn fn_80a161b0(this: usize) -> u32 {
 
     // inferred: `+0x394` is the controller object and `+0x28` its active slot.
     let controller = this + DActorMultiState::OFFSET_STATE_MGR;
-    let controller_vtable = platform::read_u32(controller) as usize;
-    let slot = call1(platform::read_u32(controller_vtable + 0x28) as usize, controller as u32) as usize;
-    let slot_vtable = platform::read_u32(slot) as usize;
+    let controller_vtable = ActUnk80a15c20Controller::at(controller).unk_0() as usize;
+    let slot = call1(ActUnk80a15c20ControllerVtable::at(controller_vtable).unk_28() as usize, controller as u32) as usize;
+    let slot_vtable = ActUnk80a15c20Slot::at(slot).unk_0() as usize;
     let applies = call2(
-        platform::read_u32(slot_vtable + 0x14) as usize,
+        ActUnk80a15c20SlotVtable::at(slot_vtable).unk_14() as usize,
         slot as u32,
         crate::platform::rel(W68_STATE_80B6F2D8) as u32,
     );
@@ -641,7 +645,7 @@ pub unsafe fn fn_80a16df0(descriptor: usize, mode: i32) -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a16e50() -> u32 {
+pub unsafe fn return_data_80352a74_80a16e50() -> u32 {
     0x8035_2A74
 }
 
@@ -666,7 +670,7 @@ pub unsafe fn fn_80a16e50() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80a16e60() -> u32 {
+pub unsafe fn return_data_80352a34_80a16e60() -> u32 {
     0x8035_2A34
 }
 
@@ -697,12 +701,12 @@ pub unsafe fn fn_80a16e60() -> u32 {
 /// # Confidence
 /// medium - the loop and both dereferences are explicit; the meaning of the
 /// `+0xC` result is inferred from the `== 0` test.
-pub unsafe fn fn_80a16f50(node: usize) -> usize {
+pub unsafe fn find_ready_ancestor_80a16f50(node: usize) -> usize {
     let mut current = node;
     loop {
         let child = DaEnBigBlockCurrent::at(current as usize).unk_30() as usize;
-        let child_vtable = platform::read_u32(child) as usize;
-        let probe = platform::read_u32(child_vtable + 0xC) as usize;
+        let child_vtable = ActUnk80a16820Child::at(child).unk_0() as usize;
+        let probe = ActUnk80a16820ChildVtable::at(child_vtable).unk_c() as usize;
         if call1(probe, child as u32) != 0 {
             return current;
         }
@@ -735,7 +739,7 @@ pub unsafe fn fn_80a16f50(node: usize) -> usize {
 /// # Confidence
 /// medium - `0x802E1C40`/`0x802E1AB4` are the module's established `strrchr`/
 /// `strcmp`, but the `+0x20` name accessor is inferred from the call shape.
-pub unsafe fn fn_80a17030(name_object: usize, other: usize) -> bool {
+pub unsafe fn compare_object_name_suffix_80a17030(name_object: usize, other: usize) -> bool {
     let mut tail = other as u32;
     let colon = call2(FN_802E1C40, other as u32, 0x3A);
     if colon != 0 {

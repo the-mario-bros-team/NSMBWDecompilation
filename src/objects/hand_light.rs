@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80690430};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaHandLight};
@@ -54,7 +55,7 @@ use crate::game::layouts::{DaHandLightPosition, DaHandLightThis};
 /// `0x4000 - sVar1`. `0x801C0500` is unprototyped here, so both copies are
 /// emitted in raw register order (`0x801C0500` is `mtxcopy(src, dst)` in the
 /// sibling shape, which makes the pair readable as load-then-store).
-pub unsafe fn fn_806907d0(this: usize, event: u32, out: usize) {
+pub unsafe fn update_hand_light_matrix_806907d0(this: usize, event: u32, out: usize) {
     if event != 1 {
         return;
     }
@@ -100,7 +101,7 @@ pub unsafe fn fn_806907d0(this: usize, event: u32, out: usize) {
 ///
 /// # Confidence
 /// high - all strings, offsets and both vtable calls are explicit.
-pub unsafe fn fn_80690850(actor: usize) {
+pub unsafe fn load_light_search_model_80690850(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3EC,
@@ -197,7 +198,7 @@ pub unsafe fn fn_80690850(actor: usize) {
 /// # Side effects
 /// Copies the position into `+0x4C4..+0x4D0`, refreshes the matrix owner
 /// `+0x4C0`, writes the `+0x5BC` record (`0.0`, `163.0`, byte `0x28`) and
-/// spawns a child effect through [`fn_806905c0`].
+/// spawns a child effect through [`store_spawn_transform_806905c0`].
 ///
 /// # Safety
 /// `actor` must be live and `+0x4C0` constructed.
@@ -205,7 +206,7 @@ pub unsafe fn fn_80690850(actor: usize) {
 /// # Confidence
 /// high - every store and the tail call are literal; the three constants were
 /// re-read from the pool (`0x807C9D28`, `0x807C9D2C`, `0x807C9D30`).
-pub unsafe fn fn_806909e0(actor: usize) {
+pub unsafe fn build_effect_transform_806909e0(actor: usize) {
     DaHandLight::at(actor).set_unk_4c4(DBaseActor::at(actor).pos().x());
     DaHandLight::at(actor).set_unk_4c8(DBaseActor::at(actor).pos().y());
     DaHandLight::at(actor).set_unk_4cc(DBaseActor::at(actor).pos().z());
@@ -215,7 +216,7 @@ pub unsafe fn fn_806909e0(actor: usize) {
     DaHandLight::at(actor).set_unk_5bc(0.0);
     DaHandLight::at(actor).set_unk_5c0(163.0);
     DaHandLight::at(actor).set_unk_5c4(0x28);
-    crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || fn_806905c0(
+    crate::platform::in_frame(crate::platform::rel(0x8069_05C0u32), || store_spawn_transform_806905c0(
         actor + 0x4DC,
         actor + DBaseActor::OFFSET_POS,
         DBaseActor::at(actor).angle().z(),
@@ -249,7 +250,7 @@ pub unsafe fn fn_806909e0(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the four calls and the final base update are literal.
-pub unsafe fn fn_80690c50(actor: usize) -> u32 {
+pub unsafe fn rebuild_hand_light_transform_80690c50(actor: usize) -> u32 {
     if DaHandLight::at(actor).unk_3d0() == 0 {
         return 1;
     }
@@ -290,7 +291,7 @@ pub unsafe fn fn_80690c50(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the release order, all nine offsets and the final free are literal.
-pub unsafe fn fn_80690e90(owner: usize, free: i32) -> usize {
+pub unsafe fn destroy_hand_light_80690e90(owner: usize, free: i32) -> usize {
     if owner != 0 {
         // observed: the C guards on `owner + 0x4DC != 0`, which is always true.
         abi_call2!(0x8016_76A0, owner + 0x590, 0xFFFF_FFFF);
@@ -337,7 +338,7 @@ pub unsafe fn fn_80690e90(owner: usize, free: i32) -> usize {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x8015F7C0` and [`fn_80600160`]; writes the BSS descriptor and the
+/// Calls `0x8015F7C0` and [`push_registry_node_80600160`]; writes the BSS descriptor and the
 /// state-list head.
 ///
 /// # Safety
@@ -346,7 +347,7 @@ pub unsafe fn fn_80690e90(owner: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the state name, data block, vtable, callback, and extra word are all
 /// explicit.
-pub unsafe fn fn_80690f70() {
+pub unsafe fn register_hand_light_move_state_80690f70() {
     let w9 = platform::read_u32(crate::platform::rel(0x807E_FC68));
     let w8 = platform::read_u32(crate::platform::rel(0x807E_FC64));
     let w7 = platform::read_u32(crate::platform::rel(0x807E_FC60));
@@ -379,7 +380,7 @@ pub unsafe fn fn_80690f70() {
     platform::write_u32(crate::platform::rel(0x8082_AF3C), crate::platform::rel(0x807E_FC88));
     platform::write_u32(crate::platform::rel(0x8082_AF6C), extra);
 
-    fn_80600160(crate::platform::rel(0x8082_AF3C), crate::platform::rel(0x8069_1100), crate::platform::rel(0x8082_AF30));
+    push_registry_node_80600160(crate::platform::rel(0x8082_AF3C), crate::platform::rel(0x8069_1100), crate::platform::rel(0x8082_AF30));
 }
 
 /// Releases an object and optionally frees its storage.
@@ -403,8 +404,8 @@ pub unsafe fn fn_80690f70() {
 /// `owner` must be live or `0`; `free` must match the allocation state.
 ///
 /// # Confidence
-/// high - same three-instruction shape as [`fn_80690030`]; this is the
-/// destructor registered by the `daHandLight_c` state table [`fn_80690f70`].
+/// high - same three-instruction shape as [`da_hammer_create`]; this is the
+/// destructor registered by the `daHandLight_c` state table [`register_hand_light_move_state_80690f70`].
 pub unsafe fn fn_80691100(owner: usize, free: i32) -> usize {
     if owner != 0 {
         abi_call2!(0x8015_F800, owner, 0);
@@ -436,9 +437,9 @@ pub unsafe fn fn_80691100(owner: usize, free: i32) -> usize {
 /// string content is outside this REL and is not quoted here.
 ///
 /// # Confidence
-/// high - the body is one constant load, used by [`fn_80690f70`] when it
+/// high - the body is one constant load, used by [`register_hand_light_move_state_80690f70`] when it
 /// names the state table.
-pub unsafe fn fn_80691160() -> usize {
+pub unsafe fn return_data_80355d0c_80691160() -> usize {
     0x8035_5D0C
 }
 
@@ -466,7 +467,7 @@ pub unsafe fn fn_80691160() -> usize {
 /// medium - the five unrolled steps plus the recursive tail are literal, but
 /// the query's `this` argument is dropped by Ghidra and is inferred to be the
 /// child object.
-pub unsafe fn fn_80691250(actor: usize) -> usize {
+pub unsafe fn find_hit_ancestor_80691250(actor: usize) -> usize {
     let mut current = actor;
     // observed: the C unrolls five steps before recursing on the same chain.
     for _ in 0..5 {
@@ -478,7 +479,7 @@ pub unsafe fn fn_80691250(actor: usize) -> usize {
     }
     // observed 0x80691304: `lwz r3,0x30(r31)` where `r31` is the node probed
     // last, i.e. the loop's final `current` (not its child).
-    crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || fn_80691250(current))
+    crate::platform::in_frame(crate::platform::rel(0x8069_1250u32), || find_hit_ancestor_80691250(current))
 }
 
 /// Compares the type suffix of the actor's name with a query string.
@@ -505,7 +506,7 @@ pub unsafe fn fn_80691250(actor: usize) -> usize {
 /// medium - the layout is literal, but `0x802E1C40` (character search) and
 /// `0x802E1AB4` (string compare) are identified from their argument shapes
 /// and the `':'` constant rather than from a symbol.
-pub unsafe fn fn_80691330(actor: usize, name: usize) -> bool {
+pub unsafe fn compare_object_name_suffix_80691330(actor: usize, name: usize) -> bool {
     let mut wanted = name;
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
@@ -588,7 +589,7 @@ pub unsafe fn fn_80691420(interface: usize, object: u32) -> u32 {
 ///
 /// # Side effects
 /// Runs the interface slot `+0x8` with `(this, actor, 7)`, then re-runs the
-/// loader [`fn_80690430`].
+/// loader [`load_flashlight_model_80690430`].
 ///
 /// # Safety
 /// `actor` must be live and its model interface constructed.
@@ -596,11 +597,11 @@ pub unsafe fn fn_80691420(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the vtable offset, both extra arguments and the tail call are
 /// literal.
-pub unsafe fn fn_80690570(actor: usize) {
+pub unsafe fn reset_flashlight_model_80690570(actor: usize) {
     let vtable = ptr_at(actor + 0x1C);
     let reset = platform::read_u32(vtable + 8) as usize;
     abi_call3!(reset, actor + 0x1C, actor, 7);
-    crate::platform::in_frame(crate::platform::rel(0x8069_0430u32), || fn_80690430(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8069_0430u32), || load_flashlight_model_80690430(actor));
 }
 
 /// Stores a spawn record and rebuilds the effect transform from it.
@@ -632,18 +633,18 @@ pub unsafe fn fn_80690570(actor: usize) {
 /// medium - the record stores and both matrix calls are literal, but the
 /// purpose of the second matrix (an X offset of `+0xE0 + +0xE4`) and of the
 /// shared three-float block are inferred.
-pub unsafe fn fn_806905c0(actor: usize, position: usize, angle: i16) {
+pub unsafe fn store_spawn_transform_806905c0(actor: usize, position: usize, angle: i16) {
     let scale = DBaseActor::at(actor).scale().y();
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 16, platform::read_f32(position));
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 20, DaHandLightPosition::at(position).unk_4());
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 24, DaHandLightPosition::at(position).unk_8());
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 28, scale);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 32, 0.0);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 36, 0.0);
-    platform::write_u16(actor + FBase::OFFSET_MANAGER + 40, 0);
-    platform::write_u16(actor + FBase::OFFSET_MANAGER + 42, angle as u16);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 44, 1.0);
-    platform::write_f32(actor + FBase::OFFSET_MANAGER + 48, 1.0);
+    ActUnk80690430::at(actor).set_unk_20(platform::read_f32(position));
+    ActUnk80690430::at(actor).set_unk_24(DaHandLightPosition::at(position).unk_4());
+    ActUnk80690430::at(actor).set_unk_28(DaHandLightPosition::at(position).unk_8());
+    ActUnk80690430::at(actor).set_unk_2c(scale);
+    ActUnk80690430::at(actor).set_unk_30(0.0);
+    ActUnk80690430::at(actor).set_unk_34(0.0);
+    ActUnk80690430::at(actor).set_unk_38(0);
+    ActUnk80690430::at(actor).set_unk_3a(angle as u16);
+    ActUnk80690430::at(actor).set_unk_3c(1.0);
+    ActUnk80690430::at(actor).set_unk_40(1.0);
 
     // observed: Ghidra prints the interface call without an argument list;
     // `+0x1C` is the same object the vtable is read from, so `this` is enough.
@@ -765,7 +766,7 @@ pub unsafe fn fn_80690780(actor: usize) {
 ///
 /// # Confidence
 /// high - all strings and both builder chains are explicit.
-pub unsafe fn fn_80690430(actor: usize) {
+pub unsafe fn load_flashlight_model_80690430(actor: usize) {
     abi_call6!(
         0x8016_A7F0,
         actor + 0x54,

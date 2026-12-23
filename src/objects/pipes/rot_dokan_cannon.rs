@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80730af0Character, ActUnk80730af0Value};
+use crate::game::layouts::{ActUnk80730ba0};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -19,6 +21,7 @@ use crate::game::layouts::{DaRotDokanCannonState};
 ///
 /// # Original
 /// - Ghidra: `FUN_80732010` at `0x80732010` (164 bytes)
+/// - Symbol: `daRotDokanCannon_c::executeState_RotationWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80732010_FUN_80732010.c`
 ///
@@ -64,6 +67,7 @@ pub unsafe fn execute_state_rotation_wait(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807320F0` at `0x807320F0` (280 bytes)
+/// - Symbol: `daRotDokanCannon_c::executeState_RotationMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807320f0_FUN_807320f0.c`
 ///
@@ -122,6 +126,7 @@ pub unsafe fn execute_state_rotation_move(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80732230` at `0x80732230` (232 bytes)
+/// - Symbol: `daRotDokanCannon_c::executeState_ReturnRotationMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80732230_FUN_80732230.c`
 ///
@@ -463,7 +468,7 @@ pub unsafe fn load_obj_dokan(actor: usize) {
 // `0x8073F7D0..0x8073FDD0` is the tile board of a separate actor: the four
 // `0xC`-byte lane records at `+0x450`, the sixteen `0x20`-byte tiles at
 // `+0x480` (through `+0x680`), and the allocate / invalidate / decay /
-// occlusion helpers over them. [`fn_8073f8e0`] is the isolated
+// occlusion helpers over them. [`load_tarzan_tsuta_model_8073f8e0`] is the isolated
 // `g3d/tarzantsuta.brres` loader that sits in the same address window.
 
 /// Rebuilds the four rotating-arm records of the `0xA08` cannon actor.
@@ -502,7 +507,7 @@ pub unsafe fn load_obj_dokan(actor: usize) {
 /// medium - every offset, table address and store is literal; the receive of
 /// the `0x802DCD60` save thunk (this is `r3`) and the arm-record roles are
 /// inferred from the `0xE4` stride and the `+0x688` store.
-pub unsafe fn fn_80730be0(actor: usize) -> u32 {
+pub unsafe fn rebuild_rot_dokan_cannon_80730be0(actor: usize) -> u32 {
     // observed: 0x802DCD60/0x802DCDAC are compiler save/restore thunks. The
     // thunk leaves r3 intact, so Ghidra prints the incoming actor as its
     // "return value"; the parameter is restored here.
@@ -522,7 +527,7 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
     DaRotDokanCannon::at(actor).set_unk_954(f32::from_bits(unit));
     DaRotDokanCannon::at(actor).set_unk_9fc(unit);
     DBaseActor::at(actor).angle().set_z((pitch) as i16);
-    platform::write_f32(actor + DBaseActor::OFFSET_POS + 4, DBaseActor::at(actor).pos().y() + lift);
+    ActUnk80730ba0::at(actor).set_unk_b0(DBaseActor::at(actor).pos().y() + lift);
 
     // observed: the export prints `FUN_80731550()` with the receiver dropped;
     // both loaders take the actor in r3 (see their own exports).
@@ -639,9 +644,9 @@ pub unsafe fn reset_scales(actor: usize) {
     DaRotDokanCannon::at(actor).set_arm_a_done(0);
     DaRotDokanCannon::at(actor).set_arm_b_done(0);
     platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING, unit);
-    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 4, unit);
-    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 8, unit);
-    platform::write_u32(actor + DaRotDokanCannon::OFFSET_SCALE_RING + 12, unit);
+    ActUnk80730ba0::at(actor).set_unk_9bc(unit);
+    ActUnk80730ba0::at(actor).set_unk_9c0(unit);
+    ActUnk80730ba0::at(actor).set_unk_9c4(unit);
 }
 
 /// Steps one arm scale toward its limit.
@@ -677,20 +682,20 @@ pub unsafe fn step_scale_80731cb0(limit: f32, step: f32, actor: usize, value: us
     let mut reached = 0u32;
     let mut next;
     if DaRotDokanCannon::at(actor).direction() == 0 {
-        next = platform::read_f32(value) + step;
+        next = ActUnk80730af0Value::at(value).unk_0() + step;
         if limit <= next {
             reached = 1;
             next = limit;
         }
     } else {
-        next = platform::read_f32(value) - step;
+        next = ActUnk80730af0Value::at(value).unk_0() - step;
         let floor = platform::read_f32(crate::platform::rel(0x807C_D710)); // observed: 1.0f
         if next <= floor {
             reached = 1;
             next = floor;
         }
     }
-    platform::write_f32(value, next);
+    ActUnk80730af0Value::at(value).set_unk_0(next);
     reached
 }
 
@@ -1059,7 +1064,7 @@ pub unsafe fn fn_80731fb0(this: usize) -> u32 {
 
 /// Moves the selected rotating arm to its socket and refreshes the arm binder.
 ///
-/// The arm angle halfword stored by [`fn_80730be0`] at `+0x9D8 + index*2` is
+/// The arm angle halfword stored by [`rebuild_rot_dokan_cannon_80730be0`] at `+0x9D8 + index*2` is
 /// advanced by a quarter turn (`0x4000`), scaled by `1/256` and fed to the
 /// cosine helper for the x axis and the sine helper for the y axis, each
 /// multiplied by `40.0`. The resulting point is handed to `0x80050D40` together
@@ -1178,7 +1183,7 @@ pub unsafe fn move_selected_arm(this: usize) {
 /// truncation are read from the raw words; `0x802DCD74`/`0x802DCDC0` are the
 /// `_savegpr_27`/`_restgpr_27` helpers and are not emitted. Only the
 /// decompose/recompose/translate split of the three `0x8024` `1xxx` callees is
-/// inherited from the merged siblings [`fn_80722180`]/[`fn_807268c0`].
+/// inherited from the merged siblings [`add_yaw_offset_to_joint_80722180`]/[`apply_plp_node_pose_807268c0`].
 pub unsafe fn position_gun_part(this: usize, _unused: u32, node: usize, resource: usize) {
     // unknown: 0x8023B300(resource) resolves the resource's root object.
     let object = abi_call1!(0x8023_B300, resource) as usize;
@@ -1237,7 +1242,7 @@ pub unsafe fn position_gun_part(this: usize, _unused: u32, node: usize, resource
 /// Resets the five `0xE4`-byte sub-slots that start at `+0x4D8`.
 ///
 /// Walks the slot array in declaration order and calls the same slot reset
-/// helper `0x8007F950` used by [`fn_80746100`], then reports success.
+/// helper `0x8007F950` used by [`reset_rope_subobjects_80746100`], then reports success.
 ///
 /// # Original
 /// - Ghidra: `FUN_80731330` at `0x80731330` (80 bytes)
@@ -1305,7 +1310,7 @@ pub unsafe fn reset_arm_slots(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all three guards, the `0xE4` row stride, the `0x10` bit and both
-/// calls are explicit; the character-getter pattern matches [`fn_806eae50`].
+/// calls are explicit; the character-getter pattern matches [`build_line_spin_masks_806eae50`].
 pub unsafe fn latch_rider_character(this: usize, rider: usize) {
     let state = DActor::at(rider).kind();
     let row = DaRotDokanCannon::at(this).selected_arm() as isize;
@@ -1316,7 +1321,7 @@ pub unsafe fn latch_rider_character(this: usize, rider: usize) {
         && abi_call2!(0x8005_6CF0, rider, 0xA4) != 0
     {
         let character = actor_method0(rider, 0x6C);
-        DaRotDokanCannon::at(this).set_mode((platform::read_u8(character as usize)) as i8);
+        DaRotDokanCannon::at(this).set_mode((ActUnk80730af0Character::at(character as usize).unk_0()) as i8);
     }
 }
 

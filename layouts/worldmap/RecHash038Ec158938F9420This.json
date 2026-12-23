@@ -1,0 +1,29 @@
+{
+  "name": "RecHash038Ec158938F9420This",
+  "fields": [
+    {
+      "offset": 268,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_10c"
+    },
+    {
+      "offset": 4308,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10d4"
+    },
+    {
+      "offset": 4316,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_10dc"
+    },
+    {
+      "offset": 5481,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1569"
+    }
+  ]
+}

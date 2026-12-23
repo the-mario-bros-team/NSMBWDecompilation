@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806fe170OtherText, ActUnk806fe170Text, PlUnk80429f50Unk4};
+use crate::game::layouts::{PlUnk80429f50};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -24,6 +26,7 @@ use crate::game::layouts::{DBg, DaMiniGameWireMeshMgrObjRecord, DaMiniGameWireMe
 ///
 /// # Original
 /// - Ghidra: `FUN_806fd510` at `0x806FD510` (464 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::EffectCursor2d()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fd510_FUN_806fd510.c`
 ///
@@ -132,7 +135,7 @@ pub unsafe fn effect_cursor2d(manager: usize) {
 /// # Confidence
 /// high - the guard, the `0x19` step, the `6` threshold and the final alpha
 /// write are literal.
-pub unsafe fn fn_806fd6e0(manager: usize) {
+pub unsafe fn step_panel_fade_806fd6e0(manager: usize) {
     if DaMiniGameWireMeshMgrObj::at(manager).unk_210() <= 1
         || DaMiniGameWireMeshMgrObj::at(manager).unk_1d5() != 0
         || DaMiniGameWireMeshMgrObj::at(manager).unk_1d6() != 0
@@ -168,6 +171,7 @@ pub unsafe fn fn_806fd6e0(manager: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806FD820` at `0x806FD820` (912 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::EffectPlayerCursor()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fd820_FUN_806fd820.c`
 ///
@@ -339,6 +343,7 @@ pub unsafe fn effect_player_cursor(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe480` at `0x806FE480` (892 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_AllTurnUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe480_FUN_806fe480.c`
 ///
@@ -488,6 +493,7 @@ pub unsafe fn execute_state_all_turn_up(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdd50` at `0x806FDD50` (536 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_ShowRule()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fdd50_FUN_806fdd50.c`
 ///
@@ -606,11 +612,11 @@ pub unsafe fn execute_state_show_rule_806fdd50(this: usize) {
 /// # Confidence
 /// high - the decrement, the `rlwinm`/`rlwimi` bit pair and the clamp are
 /// literal; the pad cell layout comes from the two loads.
-pub unsafe fn fn_806fdc50(this: usize) -> u32 {
+pub unsafe fn count_confirm_timer_806fdc50(this: usize) -> u32 {
     let remaining = (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_218() as i32) - 1;
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218((remaining) as u32);
     let manager = platform::read_u32(0x8042_9F50) as usize;
-    let pad = platform::read_u32(platform::read_u32(manager + 4) as usize + 0x1C);
+    let pad = PlUnk80429f50Unk4::at(PlUnk80429f50::at(manager).unk_4() as usize).unk_1c();
     if (pad & 0x900) != 0 && remaining < 1 {
         crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218((0) as u32);
         return 1;
@@ -637,7 +643,7 @@ pub unsafe fn fn_806fdc50(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single store and `blr`.
-pub unsafe fn fn_806fdca0(this: usize, value: u32) {
+pub unsafe fn set_unk_218_806fdca0(this: usize, value: u32) {
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_218(value);
 }
 
@@ -646,6 +652,7 @@ pub unsafe fn fn_806fdca0(this: usize, value: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdcb0` at `0x806FDCB0` (64 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_Ready()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fdcb0_FUN_806fdcb0.c`
 ///
@@ -672,6 +679,7 @@ pub unsafe fn initialize_state_ready_806fdcb0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe020` at `0x806FE020` (308 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_Play()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe020_FUN_806fe020.c`
 ///
@@ -707,7 +715,7 @@ pub unsafe fn execute_state_play_806fe020(this: usize) {
     platform::write_f32(context + DBg::OFFSET_UNK_90110, *current);
 
     crate::platform::in_frame(crate::platform::rel(0x806F_D820u32), || effect_player_cursor(this));
-    crate::platform::in_frame(crate::platform::rel(0x806F_D6E0u32), || fn_806fd6e0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806F_D6E0u32), || step_panel_fade_806fd6e0(this));
     abi_call1!(crate::platform::rel(0x806F_D7A0), this);
     abi_call1!(crate::platform::rel(0x806F_E310), this);
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0 || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0 {
@@ -729,6 +737,7 @@ pub unsafe fn execute_state_play_806fe020(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe860` at `0x806FE860` (436 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::executeState_ShowResult()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe860_FUN_806fe860.c`
 ///
@@ -753,7 +762,7 @@ pub unsafe fn execute_state_play_806fe020(this: usize) {
 /// # Confidence
 /// high - the state dispatch, both countdowns and every cue number are literal.
 /// The `(-x | x) < 0` idiom in the export is the sign bit of `x`, i.e. a
-/// non-zero test on [`fn_806fdc50`]'s result, which the raw `neg`/`or`/
+/// non-zero test on [`count_confirm_timer_806fdc50`]'s result, which the raw `neg`/`or`/
 /// `rlwinm` triple confirms.
 pub unsafe fn execute_state_show_result_806fe860(this: usize) {
     // observed: the freeze of `FUN_806fd7a0` drops its `this` argument.
@@ -785,7 +794,7 @@ pub unsafe fn execute_state_show_result_806fe860(this: usize) {
         }
         1 => {
             crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_214(crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() - 1);
-            let hit = fn_806fdc50(this);
+            let hit = count_confirm_timer_806fdc50(this);
             if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_214() < 1 || hit != 0 {
                 if hit != 0 {
                     abi_call3!(0x8019_5380, platform::read_u32(0x8042_A488), 0x5DA, 1);
@@ -834,7 +843,7 @@ pub unsafe fn execute_state_show_result_806fe860(this: usize) {
 /// high - the guard byte, both probes, the constant, the string and the six
 /// call arguments are literal; the probe results are typed with
 /// [`call_f32_0`] because the export casts them through `double`.
-pub unsafe fn fn_806fd7a0(this: usize) {
+pub unsafe fn push_panel_coords_806fd7a0(this: usize) {
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_6a0() == 0 {
         return;
     }
@@ -875,7 +884,7 @@ pub unsafe fn fn_806fd7a0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Writes `+0x208`, calls [`fn_806fd3d0`], and when `0x8005_F900` resolves the
+/// Writes `+0x208`, calls [`clear_cursor_commands_806fd3d0`], and when `0x8005_F900` resolves the
 /// id, releases `player + 0x14D4` through `0x800B_4C70` and calls
 /// [`effect_cursor2d`].
 ///
@@ -886,7 +895,7 @@ pub unsafe fn fn_806fd7a0(this: usize) {
 /// # Confidence
 /// high - the three guards, the `+0x208` store and both helper calls are
 /// literal; both helpers are already translated in this module.
-pub unsafe fn fn_806fe210(this: usize, player: u32) {
+pub unsafe fn select_cursor_player_806fe210(this: usize, player: u32) {
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_210() <= 1
         || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0
         || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
@@ -895,7 +904,7 @@ pub unsafe fn fn_806fe210(this: usize, player: u32) {
     }
 
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_208(player);
-    crate::platform::in_frame(crate::platform::rel(0x806F_D3D0u32), || fn_806fd3d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x806F_D3D0u32), || clear_cursor_commands_806fd3d0(this));
 
     let resolved = abi_call1!(0x8005_F900, crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208()) as usize;
     if resolved != 0 {
@@ -927,7 +936,7 @@ pub unsafe fn fn_806fe210(this: usize, player: u32) {
 /// # Confidence
 /// high - the `<= 3` loop bound, the `0x8005_F900` lookup, the `+0x60`/`+0x6C`
 /// dispatch and the `lbz`+`extsb` pair are literal.
-pub unsafe fn fn_806fe290(_unused: u32, start: i32) -> i32 {
+pub unsafe fn find_first_player_character_806fe290(_unused: u32, start: i32) -> i32 {
     let mut index = start;
     loop {
         if index > 3 {
@@ -937,7 +946,7 @@ pub unsafe fn fn_806fe290(_unused: u32, start: i32) -> i32 {
         if player != 0 {
             let text = actor_method0(player, 0x6C) as usize;
             // observed: `lbz` followed by `extsb`, i.e. a signed character.
-            return platform::read_u8(text) as i8 as i32;
+            return ActUnk806fe170Text::at(text).unk_0() as i8 as i32;
         }
         index += 1;
     }
@@ -947,6 +956,7 @@ pub unsafe fn fn_806fe290(_unused: u32, start: i32) -> i32 {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe810` at `0x806F_E810` (68 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_ShowResult()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fe810_FUN_806fe810.c`
 ///
@@ -958,7 +968,7 @@ pub unsafe fn fn_806fe290(_unused: u32, start: i32) -> i32 {
 ///
 /// # Side effects
 /// Writes `0` to `+0x1D4` and `+0x21C`, calls the untranslated
-/// `0x806F_DBB0(this)`, then sets the countdown through [`fn_806fdca0`] to
+/// `0x806F_DBB0(this)`, then sets the countdown through [`set_unk_218_806fdca0`] to
 /// `0x2D`.
 ///
 /// # Safety
@@ -973,7 +983,7 @@ pub unsafe fn initialize_state_show_result_806fe810(this: usize) {
     // observed: r3 still holds `this` at this `bl`; 0x806F_DBB0 is not yet
     // translated in src/game/bases.rs.
     abi_call1!(crate::platform::rel(0x806F_DBB0), this);
-    fn_806fdca0(this, 0x2D);
+    set_unk_218_806fdca0(this, 0x2D);
 }
 
 /// Bumps the per-row counter byte in the audio row table.
@@ -986,6 +996,7 @@ pub unsafe fn initialize_state_show_result_806fe810(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdbb0` at `0x806FDBB0` (152 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::updateStockItem()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/806fdbb0_FUN_806fdbb0.c`
 ///
@@ -1033,10 +1044,11 @@ pub unsafe fn update_stock_item(this: usize) {
 /// `0x807CC408`) and sets the flag byte at `+0x90114` to `0xB`, posts sound
 /// `0x5DD` with `1` through `0x80195380`, sets the `+0x1D4` latch, resets the
 /// player state `[0x80429C94]` with `0x8005CA50(.., 0)`, raises event `3` on
-/// `[0x8042A4A8]` and starts the panel fade with `fn_806fd440(this, 1)`.
+/// `[0x8042A4A8]` and starts the panel fade with `start_panel_fade_806fd440(this, 1)`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806fdf80` at `0x806FDF80` (152 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_Play()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/806fdf80_FUN_806fdf80.c`
 ///
@@ -1052,7 +1064,7 @@ pub unsafe fn update_stock_item(this: usize) {
 ///
 /// # Safety
 /// The shared context, sound object and player state globals must be live and
-/// `this` must satisfy [`fn_806fd440`].
+/// `this` must satisfy [`start_panel_fade_806fd440`].
 ///
 /// # Confidence
 /// high - the `0xB` byte, the `0x5DD` cue, the `3` event id and the `1` fade
@@ -1067,7 +1079,7 @@ pub unsafe fn initialize_state_play_806fdf80(this: usize) {
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(1);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 0);
     abi_call2!(0x8019_BED0, platform::read_u32(0x8042_A4A8), 3);
-    crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(this, 1));
+    crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || start_panel_fade_806fd440(this, 1));
 }
 
 /// Advances the active player id to the next resolvable player.
@@ -1101,7 +1113,7 @@ pub unsafe fn initialize_state_play_806fdf80(this: usize) {
 /// # Confidence
 /// high - the two gates, the `> 3` wrap, the `0x8005F900` retry loop and both
 /// stores are literal.
-pub unsafe fn fn_806fe170(this: usize) {
+pub unsafe fn advance_active_player_806fe170(this: usize) {
     if crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_210() <= 1
         || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d5() != 0
         || crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_1d6() != 0
@@ -1137,6 +1149,7 @@ pub unsafe fn fn_806fe170(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fe3f0` at `0x806FE3F0` (140 bytes)
+/// - Symbol: `daMiniGameWireMeshMgrObj_c::initializeState_AllTurnUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel_d_basesNP/export/806fe3f0_FUN_806fe3f0.c`
 ///
@@ -1195,7 +1208,7 @@ pub unsafe fn initialize_state_all_turn_up(this: usize) {
 /// For every slot `0..4`, resolves the player with `0x8005_F900`, tests tag
 /// `0x23` through `0x8005_6CF0`, and when the character byte equals `+0x208`
 /// (with the two gates clear) re-reads the character through `0x8005_4220` and
-/// hands it to [`fn_806fe210`].
+/// hands it to [`select_cursor_player_806fe210`].
 ///
 /// # Safety
 /// Resolved players must expose a class vtable at `+0x60` whose slot `+0x6C`
@@ -1204,7 +1217,7 @@ pub unsafe fn initialize_state_all_turn_up(this: usize) {
 /// # Confidence
 /// high - the four-slot loop, tag `0x23`, both gates, the `lbz`+`extsb` pair and
 /// the `+0x60`/`+0x6C` dispatches are literal; `0x8005_4220` is `// unknown:`.
-pub unsafe fn fn_806fe310(this: usize) {
+pub unsafe fn select_matching_player_806fe310(this: usize) {
     for index in 0..4u32 {
         let player = abi_call1!(0x8005_F900, index) as usize;
         if player == 0 {
@@ -1215,7 +1228,7 @@ pub unsafe fn fn_806fe310(this: usize) {
         }
         let text = actor_method0(player, 0x6C) as usize;
         // observed: `lbz` + `extsb`, i.e. a signed character.
-        let character = platform::read_u8(text) as i8 as i32;
+        let character = ActUnk806fe170Text::at(text).unk_0() as i8 as i32;
         if (crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).unk_208() as i32) != character {
             continue;
         }
@@ -1228,8 +1241,8 @@ pub unsafe fn fn_806fe310(this: usize) {
         // unknown: 0x8005_4220 maps a player handle to its actor view.
         let other = abi_call1!(0x8005_4220, player) as usize;
         let other_text = actor_method0(other, 0x6C) as usize;
-        let other_character = platform::read_u8(other_text) as i8 as i32;
-        crate::platform::in_frame(crate::platform::rel(0x806F_E210u32), || fn_806fe210(this, other_character as u32));
+        let other_character = ActUnk806fe170OtherText::at(other_text).unk_0() as i8 as i32;
+        crate::platform::in_frame(crate::platform::rel(0x806F_E210u32), || select_cursor_player_806fe210(this, other_character as u32));
     }
 }
 
@@ -1261,7 +1274,7 @@ pub unsafe fn fn_806fe310(this: usize) {
 /// # Confidence
 /// high - the class string, five parameter blocks, vtable and destructor are
 /// explicit even though the state suffixes are truncated.
-pub unsafe fn fn_806fed80() {
+pub unsafe fn register_wire_mesh_mgr_states_806fed80() {
     register_state_desc(
         crate::platform::rel(0x8082_EF48),
         crate::platform::rel(0x8080_361C),
@@ -1350,7 +1363,7 @@ pub unsafe fn fn_806ff180(state: usize, free: i32) -> usize {
 /// Nothing; the allocated object is not returned.
 ///
 /// # Side effects
-/// Requests `0x708` bytes from `0x801628C0` and calls [`fn_806fcae0`] on
+/// Requests `0x708` bytes from `0x801628C0` and calls [`construct_wire_mesh_mgr_obj_806fcae0`] on
 /// success.
 ///
 /// # Safety
@@ -1364,7 +1377,7 @@ pub unsafe fn class_init_806fc9f0() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x708) as usize;
     if object != 0 {
         // observed: Ghidra loses `this` through the 0x802DCD70 save helper.
-        crate::platform::in_frame(crate::platform::rel(0x806F_CAE0u32), || fn_806fcae0(object));
+        crate::platform::in_frame(crate::platform::rel(0x806F_CAE0u32), || construct_wire_mesh_mgr_obj_806fcae0(object));
     }
     object // r3: the new actor (the constructor returns it), or 0
 }
@@ -1402,7 +1415,7 @@ pub unsafe fn class_init_806fc9f0() -> usize {
 /// # Confidence
 /// high - every call and store is explicit; the class identity is
 /// `// unknown:`.
-pub unsafe fn fn_806fcae0(actor: usize) {
+pub unsafe fn construct_wire_mesh_mgr_obj_806fcae0(actor: usize) {
     // observed: 0x802DCD70 is a save/restore helper that returns the object
     // pointer; it has no Rust-visible effect beyond supplying `actor`.
     abi_call1!(0x8006_C420, actor);
@@ -1475,7 +1488,7 @@ pub unsafe fn fn_806fcae0(actor: usize) {
 ///
 /// # Confidence
 /// high - a single load.
-pub unsafe fn fn_806fcf80(manager: usize) -> u32 {
+pub unsafe fn get_unk_1d0_806fcf80(manager: usize) -> u32 {
     DaMiniGameWireMeshMgrObj::at(manager).unk_1d0()
 }
 
@@ -1509,7 +1522,7 @@ pub unsafe fn fn_806fcf80(manager: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every store and the two counter updates are literal.
-pub unsafe fn fn_806fcf90(manager: usize, panel: usize, index: u32, variant: u32) {
+pub unsafe fn publish_panel_slot_806fcf90(manager: usize, panel: usize, index: u32, variant: u32) {
     let slot = manager + index as usize * 0x10;
     DaMiniGameWireMeshMgrObjSlot::at(slot as usize).set_unk_74((index) as i32);
     DaMiniGameWireMeshMgrObjSlot::at(slot as usize).set_unk_78((variant) as i32);
@@ -1534,7 +1547,7 @@ pub unsafe fn fn_806fcf90(manager: usize, panel: usize, index: u32, variant: u32
 /// found it plays cue `0x5ED` for variants `7`/`8` (plus the `4`/`5` sequence
 /// cues when the miss counters line up) or cue `0x5EB` otherwise, and reports
 /// failure. When a slot is found both records are marked used, both panels are
-/// notified through [`fn_806fbdc0`], and the match cue `0x5EE`/`0x5EF`/`0x5EC`
+/// notified through [`play_panel_miss_806fbdc0`], and the match cue `0x5EE`/`0x5EF`/`0x5EC`
 /// is played; `+0x1D5` is set when the panel counter reaches `0x12`.
 ///
 /// # Original
@@ -1562,7 +1575,7 @@ pub unsafe fn fn_806fcf90(manager: usize, panel: usize, index: u32, variant: u32
 /// arguments to the `0x802DCD74` save helper (it prints them as a 64-bit
 /// return), so the `(manager, player)` order is `// inferred:` from the call
 /// site in [`execute_state_play_move`] and the `manager + player * 0x10` addressing.
-pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
+pub unsafe fn resolve_panel_match_806fcff0(manager: usize, player: usize) -> u32 {
     // observed 0x806FD008: `rlwinm r30,r4,4,0,27` is `(player << 4) & ~0xF` -
     // a byte stride with no nibble mask.
     let slot = manager + (((player as u32) << 4) & 0xFFFF_FFF0) as usize;
@@ -1601,7 +1614,7 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
                     sample.as_ptr() as u32,
                     0
                 );
-                crate::platform::in_frame(crate::platform::rel(0x806F_BF90u32), || fn_806fbf90(owner, kind as u32));
+                crate::platform::in_frame(crate::platform::rel(0x806F_BF90u32), || spawn_panel_miss_effect_806fbf90(owner, kind as u32));
 
                 let misses7 = DaMiniGameWireMeshMgrObj::at(manager).unk_1e0();
                 let misses8 = DaMiniGameWireMeshMgrObj::at(manager).unk_1e4();
@@ -1631,8 +1644,8 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
 
     platform::write_u8(candidate + DBaseActor::OFFSET_MATRIX, 1);
     DaMiniGameWireMeshMgrObjSlot::at(slot).set_unk_7c(1);
-    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(platform::read_u32(candidate + DBaseActor::OFFSET_MATRIX + 4) as usize));
-    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || fn_806fbdc0(DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize));
+    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || play_panel_miss_806fbdc0(platform::read_u32(candidate + DBaseActor::OFFSET_MATRIX + 4) as usize));
+    crate::platform::in_frame(crate::platform::rel(0x806F_BDC0u32), || play_panel_miss_806fbdc0(DaMiniGameWireMeshMgrObjSlot::at(slot).unk_80() as usize));
 
     let kind = DaMiniGameWireMeshMgrObjSlot::at(slot).unk_78();
     let candidate_kind = DBaseActor::at(candidate as usize).actor_link_owner() as i32;
@@ -1666,7 +1679,7 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
             sample.as_ptr() as u32,
             0
         );
-        fn_806fd310(manager, kind as u32);
+        count_panel_match_806fd310(manager, kind as u32);
     }
 
     if 0x12 - DaMiniGameWireMeshMgrObj::at(manager).unk_70() as i32 <= DaMiniGameWireMeshMgrObj::at(manager).unk_1dc() as i32 {
@@ -1702,7 +1715,7 @@ pub unsafe fn fn_806fcff0(manager: usize, player: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every counter and comparison is literal.
-pub unsafe fn fn_806fd310(manager: usize, variant: u32) {
+pub unsafe fn count_panel_match_806fd310(manager: usize, variant: u32) {
     platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1E8, DaMiniGameWireMeshMgrObj::at(manager).unk_1e8() as u32 + 1);
     match variant {
         0 => platform::write_u32(manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_1EC, DaMiniGameWireMeshMgrObj::at(manager).unk_1ec() as u32 + 1),
@@ -1739,7 +1752,7 @@ pub unsafe fn fn_806fd310(manager: usize, variant: u32) {
 ///
 /// # Confidence
 /// high - the lookup, the two calls and both command ids are literal.
-pub unsafe fn fn_806fd3d0(manager: usize) {
+pub unsafe fn clear_cursor_commands_806fd3d0(manager: usize) {
     let player = abi_call1!(0x8005_F900, DaMiniGameWireMeshMgrObj::at(manager).unk_208()) as usize;
     if player != 0 {
         let dispatch = ptr_at(ptr_at(player + 0x60) + 0x434);
@@ -1755,7 +1768,7 @@ pub unsafe fn fn_806fd3d0(manager: usize) {
 /// A `mode` of `0` arms the fade by setting `+0x6A1`; any other mode sets
 /// `+0x220`, writes the alpha `0xFF` to `+0x6A2`, pushes a white colour through
 /// the layout's slot `+0x58`, flushes it with `0x8016CFD0`, clears the player's
-/// cursor slots through [`fn_806fd3d0`] and, when the player object exists,
+/// cursor slots through [`clear_cursor_commands_806fd3d0`] and, when the player object exists,
 /// releases its `+0x14D4` handle and recolours the cursor through
 /// [`effect_cursor2d`].
 ///
@@ -1781,9 +1794,9 @@ pub unsafe fn fn_806fd3d0(manager: usize) {
 ///
 /// # Confidence
 /// medium - every store and call is literal; the fade-staging meaning of
-/// `+0x6A1`/`+0x6A2` is `// inferred:` from [`fn_806fd6e0`], which consumes the
+/// `+0x6A1`/`+0x6A2` is `// inferred:` from [`step_panel_fade_806fd6e0`], which consumes the
 /// same two bytes.
-pub unsafe fn fn_806fd440(manager: usize, mode: u32) {
+pub unsafe fn start_panel_fade_806fd440(manager: usize, mode: u32) {
     if DaMiniGameWireMeshMgrObj::at(manager).unk_210() <= 1
         || DaMiniGameWireMeshMgrObj::at(manager).unk_1d5() != 0
         || DaMiniGameWireMeshMgrObj::at(manager).unk_1d6() != 0
@@ -1810,7 +1823,7 @@ pub unsafe fn fn_806fd440(manager: usize, mode: u32) {
         3
     );
     abi_call1!(0x8016_CFD0, manager + DaMiniGameWireMeshMgrObj::OFFSET_UNK_224);
-    crate::platform::in_frame(crate::platform::rel(0x806F_D3D0u32), || fn_806fd3d0(manager));
+    crate::platform::in_frame(crate::platform::rel(0x806F_D3D0u32), || clear_cursor_commands_806fd3d0(manager));
 
     let player = abi_call1!(0x8005_F900, DaMiniGameWireMeshMgrObj::at(manager).unk_208()) as usize;
     if player != 0 {
@@ -1852,7 +1865,7 @@ pub unsafe fn fn_806fd440(manager: usize, mode: u32) {
 /// medium - every store and call is literal (including the interim store of the
 /// raw draw at `+0x208`); the return type and the `rand(1000)` loop's purpose
 /// are inferred, so they stay commented.
-pub unsafe fn fn_806fcdf0(this: usize) -> u32 {
+pub unsafe fn reset_cursor_state_806fcdf0(this: usize) -> u32 {
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d4(0);
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d5(0);
     crate::game::layouts::DaMiniGameWireMeshMgrObj::at(this as usize).set_unk_1d6(0);
@@ -2067,7 +2080,7 @@ pub unsafe fn fn_806fcdb0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the vtable-at-zero slot `+0x0C`, the `+0x0C` store and both return
 /// values are explicit in the raw words.
-pub unsafe fn fn_806febb0(this: usize, object: usize) -> usize {
+pub unsafe fn link_child_object_806febb0(this: usize, object: usize) -> usize {
     if vmethod0(object, 0x0C) != 0 {
         return 0;
     }

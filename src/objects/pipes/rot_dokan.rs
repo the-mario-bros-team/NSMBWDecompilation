@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk8072f250Target};
+use crate::game::layouts::{ActUnk8072f370};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
@@ -13,10 +15,11 @@ use crate::game::layouts::{DActorState, DaRotDokan, FBase};
 use crate::game::layouts::{DaRotDokanObject, DaRotDokanTarget, DaRotDokanWatched};
 
 
-/// Same hit-test step as [`fn_80730440`], then switches to the second state.
+/// Same hit-test step as [`step_rot_dokan_hit_80730440`], then switches to the second state.
 ///
 /// # Original
 /// - Ghidra: `FUN_807304d0` at `0x807304D0` (120 bytes)
+/// - Symbol: `daRotDokan_c::executeState_Ready()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807304d0_FUN_807304d0.c`
 ///
@@ -27,9 +30,9 @@ use crate::game::layouts::{DaRotDokanObject, DaRotDokanTarget, DaRotDokanWatched
 /// Nothing.
 ///
 /// # Side effects
-/// On a hit, runs the same five calls as [`fn_80730440`] and then asks the state
+/// On a hit, runs the same five calls as [`step_rot_dokan_hit_80730440`] and then asks the state
 /// object to enter descriptor `0x80830AD8` (the second one registered by
-/// [`fn_807306f0`]).
+/// [`register_rot_dokan_states_807306f0`]).
 ///
 /// # Safety
 /// `actor` must be a fully constructed actor and the state object `+0x394` live.
@@ -52,6 +55,7 @@ pub unsafe fn execute_state_ready_807304d0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80730570` at `0x80730570` (80 bytes)
+/// - Symbol: `daRotDokan_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80730570_FUN_80730570.c`
 ///
@@ -62,21 +66,21 @@ pub unsafe fn execute_state_ready_807304d0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls the local yaw-change test [`fn_8072fc60`] and, when it reports a change,
+/// Calls the local yaw-change test [`detect_rot_dokan_yaw_change_8072fc60`] and, when it reports a change,
 /// enters descriptor `0x80830B18` (the third one registered by
-/// [`fn_807306f0`]).
+/// [`register_rot_dokan_states_807306f0`]).
 ///
 /// # Safety
 /// `actor` must be a fully constructed actor.
 ///
 /// # Confidence
 /// high - the guard, the callee and the descriptor are explicit; the C prints the
-/// callee without arguments, but [`fn_8072fc60`] is translated in this file and
+/// callee without arguments, but [`detect_rot_dokan_yaw_change_8072fc60`] is translated in this file and
 /// takes the actor.
 pub unsafe fn execute_state_wait_80730570(actor: usize) {
     // observed: the export prints `FUN_8072fc60()` with the `this` argument
-    // dropped; the sibling body fn_8072fc60 takes the actor.
-    if crate::platform::in_frame(crate::platform::rel(0x8072_FC60u32), || fn_8072fc60(actor)) {
+    // dropped; the sibling body detect_rot_dokan_yaw_change_8072fc60 takes the actor.
+    if crate::platform::in_frame(crate::platform::rel(0x8072_FC60u32), || detect_rot_dokan_yaw_change_8072fc60(actor)) {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0B18));
     }
 }
@@ -85,6 +89,7 @@ pub unsafe fn execute_state_wait_80730570(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807305d0` at `0x807305D0` (52 bytes)
+/// - Symbol: `daRotDokan_c::finalizeState_Turn()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807305d0_FUN_807305d0.c`
 ///
@@ -95,18 +100,18 @@ pub unsafe fn execute_state_wait_80730570(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_8072fd20`] (rotates the follower) and `0x8072FE10`.
+/// Calls [`step_rot_dokan_facing_8072fd20`] (rotates the follower) and `0x8072FE10`.
 ///
 /// # Safety
 /// `actor` must be a fully constructed actor.
 ///
 /// # Confidence
 /// medium - the two calls are literal; the C drops both `this` arguments, so the
-/// signatures come from the translated sibling [`fn_8072fd20`] and from the
+/// signatures come from the translated sibling [`step_rot_dokan_facing_8072fd20`] and from the
 /// neighbouring call sites.
 pub unsafe fn finalize_state_turn(actor: usize) {
     // observed: the export prints `FUN_8072fd20()` with the argument dropped.
-    crate::platform::in_frame(crate::platform::rel(0x8072_FD20u32), || fn_8072fd20(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8072_FD20u32), || step_rot_dokan_facing_8072fd20(actor));
     abi_call1!(crate::platform::rel(0x8072_FE10), actor);
 }
 
@@ -114,6 +119,7 @@ pub unsafe fn finalize_state_turn(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80730610` at `0x80730610` (88 bytes)
+/// - Symbol: `daRotDokan_c::executeState_Turn()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80730610_FUN_80730610.c`
 ///
@@ -125,7 +131,7 @@ pub unsafe fn finalize_state_turn(actor: usize) {
 ///
 /// # Side effects
 /// Runs the position writer `0x80730360`, then the local yaw test
-/// [`fn_8072fcc0`]; on a match it enters descriptor `0x80830AD8`.
+/// [`detect_rot_dokan_yaw_steady_8072fcc0`]; on a match it enters descriptor `0x80830AD8`.
 ///
 /// # Safety
 /// `actor` must be a fully constructed actor.
@@ -136,7 +142,7 @@ pub unsafe fn finalize_state_turn(actor: usize) {
 pub unsafe fn execute_state_turn(actor: usize) {
     // observed: the export prints `FUN_80730360()` with the argument dropped.
     abi_call1!(crate::platform::rel(0x8073_0360), actor);
-    if crate::platform::in_frame(crate::platform::rel(0x8072_FCC0u32), || fn_8072fcc0(actor)) {
+    if crate::platform::in_frame(crate::platform::rel(0x8072_FCC0u32), || detect_rot_dokan_yaw_steady_8072fcc0(actor)) {
         vmethod1(actor + DActorState::OFFSET_STATE_MGR, 0x18, crate::platform::rel(0x8083_0AD8));
     }
 }
@@ -172,7 +178,7 @@ pub unsafe fn execute_state_turn(actor: usize) {
 ///
 /// # Confidence
 /// high - every name, descriptor and parameter address is explicit.
-pub unsafe fn fn_807306f0() {
+pub unsafe fn register_rot_dokan_states_807306f0() {
     register_state_desc(
         crate::platform::rel(0x8083_0A98),
         crate::platform::rel(0x8080_CFAC),
@@ -221,7 +227,7 @@ pub unsafe fn fn_807306f0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80730970(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_rot_dokan_state_80730970(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -255,7 +261,7 @@ pub unsafe fn fn_80730970(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - every store is explicit; `// inferred:` the `obj_dokan` pairing
-/// comes from [`fn_8072f430`].
+/// comes from [`load_rot_dokan_models_8072f430`].
 pub unsafe fn class_init_8072f250() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x500) as usize;
     if actor != 0 {
@@ -296,7 +302,7 @@ pub unsafe fn class_init_8072f250() -> usize {
 ///
 /// # Confidence
 /// high - the loop bound, stride and both pane names are explicit.
-pub unsafe fn fn_8072f430(actor: usize) {
+pub unsafe fn load_rot_dokan_models_8072f430(actor: usize) {
     // unknown: 0x800DF180 is the main.dol BRRES loader.
     let resource = abi_call3!(
         0x800D_F180,
@@ -370,7 +376,7 @@ pub unsafe fn fn_8072f430(actor: usize) {
 /// # Confidence
 /// high - the table contents, masks and stores are literal; the table's purpose
 /// is `// inferred:` from the position delta.
-pub unsafe fn fn_8072f9d0(this: usize) {
+pub unsafe fn advance_rot_dokan_actor_8072f9d0(this: usize) {
     if platform::read_u8(crate::platform::rel(0x8083_0B48)) == 0 {
         platform::write_u32(crate::platform::rel(0x8083_0B50), platform::read_u32(crate::platform::rel(0x807C_D64C)));
         platform::write_u32(crate::platform::rel(0x8083_0B54), platform::read_u32(crate::platform::rel(0x807C_D660)));
@@ -392,7 +398,7 @@ pub unsafe fn fn_8072f9d0(this: usize) {
     DActor::at(this).set_facing(((flags >> 8) & 3) as u8);
     DBaseActor::at(this).angle().set_z((yaw) as i16);
     platform::write_f32(this + DBaseActor::OFFSET_POS, DBaseActor::at(this).pos().x() + delta_x);
-    platform::write_f32(this + DBaseActor::OFFSET_POS + 4, DBaseActor::at(this).pos().y() + delta_y);
+    ActUnk8072f370::at(this).set_unk_b0(DBaseActor::at(this).pos().y() + delta_y);
 }
 
 /// Reports whether the watched actor's yaw changed, caching the new value.
@@ -417,7 +423,7 @@ pub unsafe fn fn_8072f9d0(this: usize) {
 ///
 /// # Confidence
 /// high - the comparison, cache update and lookup are literal.
-pub unsafe fn fn_8072fc60(this: usize) -> bool {
+pub unsafe fn detect_rot_dokan_yaw_change_8072fc60(this: usize) -> bool {
     let mut changed = false;
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     if watched != 0 {
@@ -447,9 +453,9 @@ pub unsafe fn fn_8072fc60(this: usize) -> bool {
 /// `this` must be live and the handle at `+0x4E8` must resolve to a live actor.
 ///
 /// # Confidence
-/// high - this is the exact complement of [`fn_8072fc60`] and every operand is
+/// high - this is the exact complement of [`detect_rot_dokan_yaw_change_8072fc60`] and every operand is
 /// literal.
-pub unsafe fn fn_8072fcc0(this: usize) -> bool {
+pub unsafe fn detect_rot_dokan_yaw_steady_8072fcc0(this: usize) -> bool {
     let mut unchanged = false;
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     if watched != 0 {
@@ -484,7 +490,7 @@ pub unsafe fn fn_8072fcc0(this: usize) -> bool {
 /// # Confidence
 /// medium - the bit extraction and the modulo-four store are literal, but the
 /// per-player step table's meaning is `// unknown:`.
-pub unsafe fn fn_8072fd20(this: usize) {
+pub unsafe fn step_rot_dokan_facing_8072fd20(this: usize) {
     let watched = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     let flags = DaRotDokanWatched::at(watched).unk_4();
     let step = ((flags >> 26) & 3) as i32;
@@ -499,7 +505,7 @@ pub unsafe fn fn_8072fd20(this: usize) {
 // Wave 71 - rotating cannon tail (0x80730440..0x80730610)
 //
 // These five bodies drive the actor whose three state descriptors
-// (`0x80830A98`/`0x80830AD8`/`0x80830B18`) are registered by [`fn_807306f0`].
+// (`0x80830A98`/`0x80830AD8`/`0x80830B18`) are registered by [`register_rot_dokan_states_807306f0`].
 // The bodies below only ever switch to the second and third descriptor, so they
 // are the per-frame handlers of that table, not new classes.
 // ---------------------------------------------------------------------------
@@ -528,7 +534,7 @@ pub unsafe fn fn_8072fd20(this: usize) {
 /// medium - the call order, the implied boolean and the "never switches state"
 /// property are literal; the four callees are untranslated, so their roles stay
 /// `// unknown:`.
-pub unsafe fn fn_80730440(actor: usize) -> bool {
+pub unsafe fn step_rot_dokan_hit_80730440(actor: usize) -> bool {
     // unknown: 0x8072FB30(actor, 0) returns a hit record or 0.
     let hit = abi_call2!(crate::platform::rel(0x8072_FB30), actor, 0);
     if hit != 0 {
@@ -564,7 +570,7 @@ pub unsafe fn fn_80730440(actor: usize) -> bool {
 ///
 /// # Side effects
 /// Opens the range block with size class `0x20`, allocates the arm array
-/// through [`fn_8072f3d0`], loads the model through [`fn_8072f430`] and closes
+/// through [`allocate_rot_dokan_arms_8072f3d0`], loads the model through [`load_rot_dokan_models_8072f430`] and closes
 /// the range block.
 ///
 /// # Safety
@@ -572,7 +578,7 @@ pub unsafe fn fn_80730440(actor: usize) -> bool {
 ///
 /// # Confidence
 /// high - the six call arguments and the two helper calls are literal.
-pub unsafe fn fn_8072f370(this: usize) {
+pub unsafe fn init_rot_dokan_arms_8072f370(this: usize) {
     abi_call6!(
         0x8016_A960,
         this + 0x3D0,
@@ -582,8 +588,8 @@ pub unsafe fn fn_8072f370(this: usize) {
         0x20,
         0
     );
-    crate::platform::in_frame(crate::platform::rel(0x8072_F3D0u32), || fn_8072f3d0(this));
-    crate::platform::in_frame(crate::platform::rel(0x8072_F430u32), || fn_8072f430(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_F3D0u32), || allocate_rot_dokan_arms_8072f3d0(this));
+    crate::platform::in_frame(crate::platform::rel(0x8072_F430u32), || load_rot_dokan_models_8072f430(this));
     abi_call1!(0x8016_A9B0, this + 0x3D0);
 }
 
@@ -611,7 +617,7 @@ pub unsafe fn fn_8072f370(this: usize) {
 /// # Confidence
 /// medium - the allocation size, stride and both callback addresses are
 /// literal; the array-owner protocol is `// inferred:` from the argument order.
-pub unsafe fn fn_8072f3d0(this: usize) {
+pub unsafe fn allocate_rot_dokan_arms_8072f3d0(this: usize) {
     let count = DaRotDokan::at(this).unk_400();
     let storage = abi_call1!(0x802B_9250, (count * 0xC + 0x10) as u32);
     let array = abi_call5!(
@@ -647,7 +653,7 @@ pub unsafe fn fn_8072f3d0(this: usize) {
 ///
 /// # Confidence
 /// high - both calls and the receiver are literal.
-pub unsafe fn fn_8072f520(this: usize) -> u32 {
+pub unsafe fn release_rot_dokan_range_8072f520(this: usize) -> u32 {
     vmethod0(this + DActorState::OFFSET_STATE_MGR, 0x10);
     abi_call1!(0x8007_FDA0, this + 0x404);
     1
@@ -678,7 +684,7 @@ pub unsafe fn fn_8072f520(this: usize) -> u32 {
 /// medium - the `0x43300000` `CONCAT44` block is the signed integer-to-double
 /// idiom and is folded to `(count + 1) as i32 as f32`; the four limits are
 /// single-precision constants widened by the callee.
-pub unsafe fn fn_8072fa90(this: usize) {
+pub unsafe fn register_rot_dokan_range_8072fa90(this: usize) {
     let count = (DaRotDokan::at(this).unk_400() as u32).wrapping_add(1);
     // observed: 0x43300000/<word ^ 0x80000000> minus 0x4330000080000000 is the
     // signed integer-to-double conversion of `count`.
@@ -726,7 +732,7 @@ pub unsafe fn fn_8072fa90(this: usize) {
 /// # Confidence
 /// medium - the comparison and the recursive retry are literal; the object's
 /// `+0x3E2` role is `// inferred:` from the equality test.
-pub unsafe fn fn_8072fb30(this: usize, start: usize) -> usize {
+pub unsafe fn find_rot_dokan_variant_8072fb30(this: usize, start: usize) -> usize {
     // observed: `li r3,0x1A4` with `r4` (where the search starts) passed
     // through; the recursive call resumes from the object just found
     // (`mr r4,r3` is still live at the `bl`).
@@ -736,7 +742,7 @@ pub unsafe fn fn_8072fb30(this: usize, start: usize) -> usize {
     } else if DaRotDokanObject::at(object).unk_3e2()
         != (FBase::at(this).params() & 0xFF) as u8
     {
-        crate::platform::in_frame(crate::platform::rel(0x8072_FB30u32), || fn_8072fb30(this, object))
+        crate::platform::in_frame(crate::platform::rel(0x8072_FB30u32), || find_rot_dokan_variant_8072fb30(this, object))
     } else {
         object
     }
@@ -767,7 +773,7 @@ pub unsafe fn fn_8072fb30(this: usize, start: usize) -> usize {
 /// # Confidence
 /// medium - the mask arithmetic is literal; `0x807073D0` prints no argument in
 /// the C, so the resolved target is passed explicitly.
-pub unsafe fn fn_8072fd90(this: usize) {
+pub unsafe fn turn_rot_dokan_facing_8072fd90(this: usize) {
     let target = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     // observed: r3 still holds the resolved target when the argument-less
     // call to 0x807073D0 is made.
@@ -814,7 +820,7 @@ pub unsafe fn fn_8072fd90(this: usize) {
 /// # Confidence
 /// high - both `.bss` matrices and both id tables are literal `lis`/`addi`
 /// pairs; the only masked index is the player byte, reproduced as written.
-pub unsafe fn fn_8072fe10(this: usize) {
+pub unsafe fn draw_rot_dokan_crosshair_8072fe10(this: usize) {
     // unknown: two lazily initialised static tables in this REL's .bss.
     const CORNER_TABLE: usize = 0x8083_0B78;
     const STEP_TABLE: usize = 0x8083_0BC0;
@@ -939,10 +945,10 @@ pub unsafe fn fn_8072fe10(this: usize) {
 ///
 /// # Confidence
 /// high - every store, both angle helpers and the `sqrt` input are literal; the
-/// helper identities match their already translated uses in [`fn_806eae50`]
+/// helper identities match their already translated uses in [`build_line_spin_masks_806eae50`]
 /// and [`obj_center2_scale_signed_byte`].
-pub unsafe fn fn_8072fba0(this: usize, target: usize) {
-    DaRotDokan::at(this).set_unk_4e8(platform::read_u32(target));
+pub unsafe fn init_rot_dokan_target_8072fba0(this: usize, target: usize) {
+    DaRotDokan::at(this).set_unk_4e8(ActUnk8072f250Target::at(target).unk_0());
 
     let dx = DBaseActor::at(this).pos().x() - DBaseActor::at(target).pos().x();
     let dy = DBaseActor::at(this).pos().y() - DBaseActor::at(target).pos().y();
@@ -994,7 +1000,7 @@ pub unsafe fn fn_8072fba0(this: usize, target: usize) {
 /// medium - the arithmetic, the two offsets and `0x807CD644` (`0.00390625`)
 /// are literal; the circular-placement reading and the sine/cosine identity are
 /// `// inferred:` (same helper pair as the translated [`da_ship_gear_execute_ride`]).
-pub unsafe fn fn_80730360(this: usize) {
+pub unsafe fn place_rot_dokan_part_80730360(this: usize) {
     let parent = abi_call1!(0x8016_2D00, DaRotDokan::at(this).unk_4e8()) as usize;
     let facing = DBaseActor::at(parent).angle().z() as i32
         + DaRotDokan::at(this).unk_4f0() as i32;

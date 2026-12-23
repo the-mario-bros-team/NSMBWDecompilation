@@ -496,7 +496,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_kanibo_destruct(actor: usize, count: i3
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80a9d690() -> usize {
+pub unsafe fn return_data_80357bf4_80a9d690() -> usize {
     0x8035_7BF4
 }
 
@@ -518,7 +518,7 @@ pub unsafe fn fn_80a9d690() -> usize {
 ///
 /// # Confidence
 /// high - a single literal return.
-pub unsafe fn fn_80a9d6a0() -> usize {
+pub unsafe fn return_data_80357bb4_80a9d6a0() -> usize {
     0x8035_7BB4
 }
 

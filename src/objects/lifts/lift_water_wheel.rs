@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806e20b0Occupied, ActUnk806e20b0Point, ActUnk806e3370Src};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBase, DBaseActor};
 use crate::game::layouts::{DaLiftWaterWheel};
@@ -18,6 +19,7 @@ use crate::game::layouts::{DaLiftWaterWheelPoint, DaLiftWaterWheelSrc};
 ///
 /// # Original
 /// - Ghidra: `FUN_806E2FD0` at `0x806E2FD0` (172 bytes)
+/// - Symbol: `daLiftWaterWheel_c::initializeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e2fd0_FUN_806e2fd0.c`
 ///
@@ -32,7 +34,7 @@ use crate::game::layouts::{DaLiftWaterWheelPoint, DaLiftWaterWheelSrc};
 /// Copies the stored spawn position back to `+0xAC..+0xB4`, resets the plank
 /// angle `+0x8C4` to `0xF000` and the tilt `+0x8C6` to `0`, and when the
 /// `+0x8C8` variant byte is set repositions the animation through
-/// `0x800C10F0`/`0x800C1580`. Then stops the planks ([`fn_806e2ca0`]) and
+/// `0x800C10F0`/`0x800C1580`. Then stops the planks ([`stop_lift_water_wheel_motion_806e2ca0`]) and
 /// installs the three words from `0x807FCBF8..0x807FCC00` at
 /// `+0x7B0..+0x7B8`.
 ///
@@ -68,7 +70,7 @@ pub unsafe fn initialize_state_move_806e2fd0(actor: usize) {
         abi_call1!(0x800C_1580, actor + 0x7BC);
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806E_2CA0u32), || fn_806e2ca0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_2CA0u32), || stop_lift_water_wheel_motion_806e2ca0(actor));
 
     // unknown: the three words installed at +0x7B0..+0x7B8 form the animation
     // handle record; the export only names the source addresses.
@@ -89,6 +91,7 @@ pub unsafe fn initialize_state_move_806e2fd0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3090` at `0x806E3090` (728 bytes)
+/// - Symbol: `daLiftWaterWheel_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e3090_FUN_806e3090.c`
 ///
@@ -116,8 +119,8 @@ pub unsafe fn execute_state_move_806e3090(this: usize) {
     if DaLiftWaterWheel::at(this).rider_gate() != 0 {
         let mask = platform::read_u32(0x8042_A078) as usize;
         // observed: the upper mask word is tested against `+0x35C` first.
-        let hit = (platform::read_u32(mask + 4) & DaLiftWaterWheel::at(this).unk_35c()) != 0
-            || (platform::read_u32(mask) & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
+        let hit = (FBase::at(mask).params() & DaLiftWaterWheel::at(this).unk_35c()) != 0
+            || (FBase::at(mask).id() & platform::read_u32(this + DActor::OFFSET_UNK_358)) != 0;
         if !hit {
             vmethod1(this + 0x394, 0x18, crate::platform::rel(0x8082_E0B0));
             return;
@@ -214,7 +217,7 @@ pub unsafe fn execute_state_move_806e3090(this: usize) {
             0x8019_95A0,
             platform::read_u32(0x8042_9D60),
             0x2B3u32,
-            platform::read_u32(this),
+            FBase::at(this).id(),
             out.as_mut_ptr(),
             delta as i32 as u32,
             0u32
@@ -251,7 +254,7 @@ pub unsafe fn execute_state_move_806e3090(this: usize) {
 ///
 /// # Confidence
 /// high - every name, descriptor and parameter address is explicit.
-pub unsafe fn fn_806e3630() {
+pub unsafe fn register_lift_water_wheel_states_806e3630() {
     register_state_desc(
         crate::platform::rel(0x8082_E0B0),
         crate::platform::rel(0x807F_CD40),
@@ -292,7 +295,7 @@ pub unsafe fn fn_806e3630() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806e37f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_water_wheel_state_806e37f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -327,7 +330,7 @@ pub unsafe fn fn_806e37f0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - all three strings, the offsets and the bind call are explicit.
-pub unsafe fn fn_806e3480(block: usize) {
+pub unsafe fn load_lift_water_wheel_block_806e3480(block: usize) {
     abi_call5!(
         0x8006_90C0,
         block,
@@ -389,12 +392,12 @@ pub unsafe fn fn_806e3480(block: usize) {
 /// high - three `lfs`/`stfs` pairs; Ghidra prints the operands as `undefined4`,
 /// but the raw words are float loads and stores.
 pub unsafe fn fn_806e3380(this: usize, src: usize) {
-    DaLiftWaterWheelPlank::at(this).set_unk_60(platform::read_f32(src));
+    DaLiftWaterWheelPlank::at(this).set_unk_60(ActUnk806e3370Src::at(src).unk_0());
     platform::write_f32(this + DBase::OFFSET_OWNER_SET, DaLiftWaterWheelSrc::at(src).unk_4());
     platform::write_f32(this + DBase::OFFSET_KIND_STRING, DaLiftWaterWheelSrc::at(src).unk_8());
 }
 
-/// Tail-branches to [`fn_806e3480`].
+/// Tail-branches to [`load_lift_water_wheel_block_806e3480`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806e3370` at `0x806E3370` (4 bytes)
@@ -415,8 +418,8 @@ pub unsafe fn fn_806e3380(this: usize, src: usize) {
 ///
 /// # Confidence
 /// high - the body is the single tail branch `b 0x806E3480`.
-pub unsafe fn fn_806e3370(block: usize) {
-    fn_806e3480(block)
+pub unsafe fn forward_806e3370(block: usize) {
+    load_lift_water_wheel_block_806e3480(block)
 }
 
 /// Resets one plank node transform from the node origin, with zero angles and a
@@ -447,7 +450,7 @@ pub unsafe fn fn_806e3370(block: usize) {
 /// word (Ghidra's `DAT_807cbbf0` locals), the setter order (`+0x16` to
 /// `0x8016EDD0`, `+0x14` to `0x8016ECB0`, `+0x18` to `0x8016EEF0`) and the
 /// `virtual +0x14` slot are literal.
-pub unsafe fn fn_806e33a0(this: usize) {
+pub unsafe fn reset_lift_water_wheel_plank_806e33a0(this: usize) {
     let mut transform = crate::platform::GuestLocal::new( [0u32; 15]);
     call_f32x3_u32(
         0x801C_0BD0,
@@ -559,14 +562,14 @@ pub unsafe fn fn_806e3940(interface: usize, object: u32) -> u32 {
 /// # Side effects
 /// Opens `s_lift_suisha_807fcbcc` from `s_g3d_lift_suisha_brres_807fcbb4`,
 /// binds the `_4line` pane at `+0x3F0`, releases the accessor and calls
-/// [`fn_806e23e0`] to build the four `ashiba` sub-models.
+/// [`build_lift_water_wheel_blocks_806e23e0`] to build the four `ashiba` sub-models.
 ///
 /// # Safety
 /// `actor` must be live and the NW4R resource manager initialised.
 ///
 /// # Confidence
 /// high - the strings, pane, bind call and loop hand-off are explicit.
-pub unsafe fn fn_806e2320(actor: usize) {
+pub unsafe fn load_lift_water_wheel_resources_806e2320(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -598,7 +601,7 @@ pub unsafe fn fn_806e2320(actor: usize) {
     );
     abi_call1!(0x8006_4BF0, actor + 0x3F0);
     abi_call1!(0x8006_90E0, actor + 0x3D0);
-    crate::platform::in_frame(crate::platform::rel(0x806E_23E0u32), || fn_806e23e0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_23E0u32), || build_lift_water_wheel_blocks_806e23e0(actor));
 }
 
 /// Builds the four `0xE0`-byte `ashiba` sub-blocks of the `lift_suisha`.
@@ -615,7 +618,7 @@ pub unsafe fn fn_806e2320(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_806e3480`] for each block at `+0x430`, `+0x510`, `+0x5F0` and
+/// Calls [`load_lift_water_wheel_block_806e3480`] for each block at `+0x430`, `+0x510`, `+0x5F0` and
 /// `+0x6D0`, stopping before `+0x7B0`.
 ///
 /// # Safety
@@ -623,10 +626,10 @@ pub unsafe fn fn_806e2320(actor: usize) {
 ///
 /// # Confidence
 /// high - the do/while bounds and `0xE0` stride are explicit.
-pub unsafe fn fn_806e23e0(actor: usize) {
+pub unsafe fn build_lift_water_wheel_blocks_806e23e0(actor: usize) {
     let mut block = actor + 0x430;
     loop {
-        crate::platform::in_frame(crate::platform::rel(0x806E_3480u32), || fn_806e3480(block));
+        crate::platform::in_frame(crate::platform::rel(0x806E_3480u32), || load_lift_water_wheel_block_806e3480(block));
         block += 0xE0;
         if block >= actor + DaLiftWaterWheel::OFFSET_UNK_7B0 {
             break;
@@ -638,7 +641,7 @@ pub unsafe fn fn_806e23e0(actor: usize) {
 // `lift_suisha` rider-lift tail (0x806E20B0..0x806E2FD0)
 //
 // The class is the four-plank `lift_suisha` actor whose model loader is
-// [`fn_806e2320`]. Its planks live in an inline array of four `0xE0`-byte
+// [`load_lift_water_wheel_resources_806e2320`]. Its planks live in an inline array of four `0xE0`-byte
 // records from `+0x430` to `+0x7B0`; every helper below walks that same range.
 // Per-plank layout observed in this cluster: `+0x00` accessor, `+0x1C`
 // resource, `+0x20` model, `+0x6C` motion block, `+0x7C` collision node link,
@@ -672,7 +675,7 @@ pub unsafe fn fn_806e23e0(actor: usize) {
 /// medium - every offset and callee is literal; the export prints
 /// `func_0x80069020()` without the argument, and the pointer is restored from
 /// the identical call shape used by the other constructors in this module.
-pub unsafe fn fn_806e20b0(plank: usize) -> usize {
+pub unsafe fn clear_lift_water_wheel_plank_806e20b0(plank: usize) -> usize {
     // observed: `func_0x80069020();` loses its `this`; every other call to that
     // address in this file passes the object pointer.
     abi_call1!(0x8006_9020, plank);
@@ -701,12 +704,12 @@ pub unsafe fn fn_806e20b0(plank: usize) -> usize {
 /// (`0x80169D20`) and the accessor (`0x80069060`), then frees when requested.
 ///
 /// # Safety
-/// `plank` must be a record produced by [`fn_806e20b0`] and must not be used
+/// `plank` must be a record produced by [`clear_lift_water_wheel_plank_806e20b0`] and must not be used
 /// afterwards when `mode > 0`.
 ///
 /// # Confidence
 /// high - the guards, all three releases and the conditional free are literal.
-pub unsafe fn fn_806e2100(plank: usize, mode: i32) -> usize {
+pub unsafe fn destroy_lift_water_wheel_plank_806e2100(plank: usize, mode: i32) -> usize {
     if plank != 0 {
         if plank + 0x6C != 0 {
             abi_call2!(0x800D_AE00, plank + 0x6C, 0);
@@ -738,10 +741,10 @@ pub unsafe fn fn_806e2100(plank: usize, mode: i32) -> usize {
 /// `1`, the C's `return 1`.
 ///
 /// # Side effects
-/// Runs the model loader [`fn_806e2320`], stores the spawn height from
-/// `0x80068CE0(0x80429D48)`, calls the plank setup [`fn_806e2460`], the
+/// Runs the model loader [`load_lift_water_wheel_resources_806e2320`], stores the spawn height from
+/// `0x80068CE0(0x80429D48)`, calls the plank setup [`setup_lift_water_wheel_planks_806e2460`], the
 /// paired-single angle pass `0x806E26B0`, the previous-position copy
-/// [`fn_806e27a0`] and the offset apply [`fn_806e2560`], copies two `+0x04`
+/// [`snapshot_lift_water_wheel_planks_806e27a0`] and the offset apply [`apply_lift_water_wheel_offsets_806e2560`], copies two `+0x04`
 /// bitfields to `+0x8C8`/`+0x8BC`, dispatches state event `0x8082E0F0`
 /// (`0x8082E0B0` when bit `0x1C` is set) on `+0x394` and seeds
 /// `+0x320`/`+0x324` from `0x807CBBD0`.
@@ -753,10 +756,10 @@ pub unsafe fn fn_806e2100(plank: usize, mode: i32) -> usize {
 /// # Confidence
 /// medium - every store is literal; `0x80068CE0`'s meaning and the two
 /// `0x807CBBD0` words are `// unknown:`, and `0x806E26B0` has no readable body.
-pub unsafe fn fn_806e2180(actor: usize) -> u32 {
+pub unsafe fn start_lift_water_wheel_806e2180(actor: usize) -> u32 {
     // observed: the export prints `FUN_806e2320()` without the actor, but the
     // callee's own export uses `param_1` as the actor.
-    crate::platform::in_frame(crate::platform::rel(0x806E_2320u32), || fn_806e2320(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_2320u32), || load_lift_water_wheel_resources_806e2320(actor));
 
     // observed 0x806E2198: r3 = the object pointer loaded from 0x80429D48;
     // 0x80068CE0 returns a double in f1, rounded by `frsp` for the height.
@@ -771,11 +774,11 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
 
     // observed: the export prints `FUN_806e2460(param_1)` and the callee takes
     // that word in `r3` (`mr r26,r3` after its prologue `bl`).
-    crate::platform::in_frame(crate::platform::rel(0x806E_2460u32), || fn_806e2460(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_2460u32), || setup_lift_water_wheel_planks_806e2460(actor));
     // observed: the paired-single angle pass at 0x806E26B0 is not
     // reconstructable from this export; see the coverage doc.
     abi_call1!(crate::platform::rel(0x806E_26B0), actor);
-    fn_806e27a0(actor);
+    snapshot_lift_water_wheel_planks_806e27a0(actor);
 
     let flags = platform::read_u32(actor + FBase::OFFSET_PARAMS);
     let variant = (flags >> 0x1C) & 1;
@@ -787,7 +790,7 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
         vmethod1(actor + DaLiftWaterWheel::OFFSET_UNK_394, 0x18, crate::platform::rel(0x8082_E0B0));
     }
 
-    crate::platform::in_frame(crate::platform::rel(0x806E_2560u32), || fn_806e2560(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806E_2560u32), || apply_lift_water_wheel_offsets_806e2560(actor));
     let idle = platform::read_u32(crate::platform::rel(0x807C_BBD0));
     DActor::at(actor).visible_offset().set_x(f32::from_bits(idle));
     DActor::at(actor).visible_offset().set_y(f32::from_bits(idle));
@@ -820,7 +823,7 @@ pub unsafe fn fn_806e2180(actor: usize) -> u32 {
 pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
     call_f32x2_u32(
         0x8007_0BA0,
-        platform::read_f32(point),
+        ActUnk806e20b0Point::at(point).unk_0(),
         DaLiftWaterWheelPoint::at(point).unk_4(),
         0,
     ) & 1
@@ -857,7 +860,7 @@ pub unsafe fn fn_806e2430(_actor: usize, point: usize) -> u32 {
 /// constants at `0x807CBBD0`/`0x807CBBD4` and the `0x807CBBD8`/`0x807CBBDC`
 /// pair have unknown values, which is harmless because they are copied
 /// verbatim.
-pub unsafe fn fn_806e2460(actor: usize) {
+pub unsafe fn setup_lift_water_wheel_planks_806e2460(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         DaLiftWaterWheelPlank::at(plank as usize).set_unk_b6(platform::read_u8(0x8042_9D28));
@@ -914,7 +917,7 @@ pub unsafe fn fn_806e2460(actor: usize) {
 /// # Confidence
 /// high - the loop bounds and the single callee are explicit. The twin at
 /// `0x806E2C50` has the identical body.
-pub unsafe fn fn_806e2510(actor: usize) {
+pub unsafe fn reset_lift_water_wheel_motion_806e2510(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(0x800D_AED0, plank + 0x6C);
@@ -948,7 +951,7 @@ pub unsafe fn fn_806e2510(actor: usize) {
 /// # Confidence
 /// high - the triple order and the loop are literal; the callee at
 /// `0x806E3380` is still untranslated but only consumes the triple.
-pub unsafe fn fn_806e2560(actor: usize) {
+pub unsafe fn apply_lift_water_wheel_offsets_806e2560(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         let mut offset = crate::platform::GuestLocal::new( [
@@ -979,14 +982,14 @@ pub unsafe fn fn_806e2560(actor: usize) {
 ///
 /// # Side effects
 /// Calls motion virtual `+0x0C` on `plank + 0x6C`, then the same
-/// `0x806E3380` offset apply as [`fn_806e2560`].
+/// `0x806E3380` offset apply as [`apply_lift_water_wheel_offsets_806e2560`].
 ///
 /// # Safety
 /// Each plank must hold a live motion object at `+0x6C` with a valid vtable.
 ///
 /// # Confidence
 /// high - the virtual slot, the triple and the loop bounds are literal.
-pub unsafe fn fn_806e25d0(actor: usize) {
+pub unsafe fn advance_lift_water_wheel_planks_806e25d0(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         vmethod0(plank + 0x6C, 0x0C);
@@ -1024,7 +1027,7 @@ pub unsafe fn fn_806e25d0(actor: usize) {
 ///
 /// # Confidence
 /// high - the single callee and the loop bounds are explicit.
-pub unsafe fn fn_806e2660(actor: usize) {
+pub unsafe fn reset_lift_water_wheel_transforms_806e2660(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(crate::platform::rel(0x806E_33A0), plank);
@@ -1056,7 +1059,7 @@ pub unsafe fn fn_806e2660(actor: usize) {
 ///
 /// # Confidence
 /// high - the two word copies and the loop bounds are literal.
-pub unsafe fn fn_806e27a0(actor: usize) {
+pub unsafe fn snapshot_lift_water_wheel_planks_806e27a0(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         platform::write_u32(plank + DaLiftWaterWheelPlank::OFFSET_UNK_D4, DaLiftWaterWheelPlank::at(plank as usize).unk_cc().to_bits());
@@ -1092,7 +1095,7 @@ pub unsafe fn fn_806e27a0(actor: usize) {
 /// # Confidence
 /// high - the three thresholds and the bit-exact tail are literal; the
 /// truncation chain `byte`/`char` is reproduced with widening casts.
-pub unsafe fn fn_806e27d0(_actor: usize, angle: u32) -> i32 {
+pub unsafe fn quantize_lift_water_wheel_angle_806e27d0(_actor: usize, angle: u32) -> i32 {
     if angle < 0x3556 {
         return 1;
     }
@@ -1128,15 +1131,15 @@ pub unsafe fn fn_806e27d0(_actor: usize, angle: u32) -> i32 {
 ///
 /// # Confidence
 /// high - the four tests and the additive return are literal.
-pub unsafe fn fn_806e2830(_actor: usize, occupied: usize) -> u8 {
-    let mut count = (platform::read_u8(occupied) != 0) as u8;
-    if platform::read_u8(occupied + 1) != 0 {
+pub unsafe fn count_lift_water_wheel_occupied_806e2830(_actor: usize, occupied: usize) -> u8 {
+    let mut count = (ActUnk806e20b0Occupied::at(occupied).unk_0() != 0) as u8;
+    if ActUnk806e20b0Occupied::at(occupied).unk_1() != 0 {
         count += 1;
     }
-    if platform::read_u8(occupied + 2) != 0 {
+    if ActUnk806e20b0Occupied::at(occupied).unk_2() != 0 {
         count += 1;
     }
-    if platform::read_u8(occupied + 3) == 0 {
+    if ActUnk806e20b0Occupied::at(occupied).unk_3() == 0 {
         return count;
     }
     count + 1
@@ -1169,7 +1172,7 @@ pub unsafe fn fn_806e2830(_actor: usize, occupied: usize) -> u8 {
 /// # Confidence
 /// high - the sign tests and the return chain are literal; the C's two-pairs
 /// pointer walk is the same as one index loop over four entries.
-pub unsafe fn fn_806e2890(
+pub unsafe fn pick_lift_water_wheel_angle_806e2890(
     _actor: usize,
     occupied: usize,
     angles: usize,
@@ -1212,7 +1215,7 @@ pub unsafe fn fn_806e2890(
 /// medium - the probe pair and the loop are literal; the two constants at
 /// `0x807CBBE4`/`0x807CBBE8` are read as floats with unknown values, and the
 /// paired-single register saves in the export have no Rust equivalent.
-pub unsafe fn fn_806e2b10(actor: usize) -> u32 {
+pub unsafe fn test_lift_water_wheel_ground_806e2b10(actor: usize) -> u32 {
     let low = platform::read_f32(crate::platform::rel(0x807C_BBE8));
     let step = platform::read_f32(crate::platform::rel(0x807C_BBE4));
     let mut plank = actor + 0x430;
@@ -1236,7 +1239,7 @@ pub unsafe fn fn_806e2b10(actor: usize) -> u32 {
 }
 
 /// Resets the motion block of every `lift_suisha` plank (twin of
-/// [`fn_806e2510`]).
+/// [`reset_lift_water_wheel_motion_806e2510`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_806E2C50` at `0x806E2C50` (72 bytes)
@@ -1256,9 +1259,9 @@ pub unsafe fn fn_806e2b10(actor: usize) -> u32 {
 /// `actor` must be live and its planks writable.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte the same call loop as [`fn_806e2510`];
+/// high - the body is byte-for-byte the same call loop as [`reset_lift_water_wheel_motion_806e2510`];
 /// the two addresses are separate entries in `functions.tsv`.
-pub unsafe fn fn_806e2c50(actor: usize) {
+pub unsafe fn reset_lift_water_wheel_motion_806e2c50(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(0x800D_AED0, plank + 0x6C);
@@ -1289,9 +1292,9 @@ pub unsafe fn fn_806e2c50(actor: usize) {
 /// `actor` must be live and its planks writable.
 ///
 /// # Confidence
-/// high - the loop bounds and the callee differ from [`fn_806e2c50`] only by
+/// high - the loop bounds and the callee differ from [`reset_lift_water_wheel_motion_806e2c50`] only by
 /// address (`0x800DAE80` instead of `0x800DAED0`).
-pub unsafe fn fn_806e2ca0(actor: usize) {
+pub unsafe fn stop_lift_water_wheel_motion_806e2ca0(actor: usize) {
     let mut plank = actor + 0x430;
     loop {
         abi_call1!(0x800D_AE80, plank + 0x6C);
@@ -1317,7 +1320,7 @@ pub unsafe fn fn_806e2ca0(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Destroys the plank sub-objects ([`fn_806e2660`]), builds the matrix at
+/// Destroys the plank sub-objects ([`reset_lift_water_wheel_transforms_806e2660`]), builds the matrix at
 /// `+0x7C` from `(x, y, z - 0x8042BB90 * 0x807CBBEC)`, applies the `+0x100`,
 /// `+0x102` and `+0x8C4` angles, binds the matrix and the lazily initialised
 /// scale record `0x8082E124`, and runs model virtual `+0x14`.
@@ -1330,8 +1333,8 @@ pub unsafe fn fn_806e2ca0(actor: usize) {
 /// matrix argument for `0x801C0BD0`, and the three position floats loaded
 /// immediately before it are restored from the shared call shape used by
 /// [`fn_806b1970`].
-pub unsafe fn fn_806e2d00(actor: usize) {
-    crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || fn_806e2660(actor));
+pub unsafe fn rebind_lift_water_wheel_model_806e2d00(actor: usize) {
+    crate::platform::in_frame(crate::platform::rel(0x806E_2660u32), || reset_lift_water_wheel_transforms_806e2660(actor));
 
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y();
@@ -1384,7 +1387,7 @@ pub unsafe fn fn_806e2d00(actor: usize) {
 ///
 /// # Confidence
 /// high - both branches and both clamps are literal.
-pub unsafe fn fn_806e2e10(actor: usize) {
+pub unsafe fn step_lift_water_wheel_tilt_806e2e10(actor: usize) {
     let mut tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
     if tilt < 0 {
         tilt += 4;
@@ -1405,7 +1408,7 @@ pub unsafe fn fn_806e2e10(actor: usize) {
 /// Walks the four planks at `+0x430..+0x7B0` (stride `0xE0`). For every plank
 /// the linked list at `plank + 0x7C` is scanned for an owner whose `+0x38C`
 /// byte is `1` or `2`; the last such node wins and contributes the plank angle
-/// `+0xDC`, an occupancy flag and [`fn_806e27d0`]'s classification byte.
+/// `+0xDC`, an occupancy flag and [`quantize_lift_water_wheel_angle_806e27d0`]'s classification byte.
 ///
 /// # Original
 /// - Ghidra: `FUN_806e2950` at `0x806E2950` (440 bytes)
@@ -1419,7 +1422,7 @@ pub unsafe fn fn_806e2e10(actor: usize) {
 /// # Returns
 /// `1` when exactly one plank is occupied (its angle is stored) or when the
 /// occupied planks' signs sum to a non-zero value; the angle is then taken
-/// from the first plank on that side through [`fn_806e2890`]; `0` otherwise.
+/// from the first plank on that side through [`pick_lift_water_wheel_angle_806e2890`]; `0` otherwise.
 ///
 /// # Side effects
 /// Writes `*out` on success; otherwise the four-element stack arrays are
@@ -1434,7 +1437,7 @@ pub unsafe fn fn_806e2e10(actor: usize) {
 /// the `lha`/`sth` `+0xDC` copy and the `lhax` index scaling were checked
 /// against the raw words. The export's `func_0x802dcd5c`/`func_0x802dcda8`
 /// pair is the `_savegpr`/`_restgpr` pair and is omitted.
-pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
+pub unsafe fn pick_lift_water_wheel_rider_angle_806e2950(actor: usize, out: usize) -> u32 {
     let mut occupied = crate::platform::GuestLocal::new( [0u8; 4]);
     let mut angles = crate::platform::GuestLocal::new( [0u16; 4]);
     let mut signs = crate::platform::GuestLocal::new( [0u8; 4]);
@@ -1449,14 +1452,14 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
             if kind == 1 || kind == 2 {
                 angles[slot] = DaLiftWaterWheelPlank::at(plank as usize).unk_dc();
                 occupied[slot] = 1;
-                signs[slot] = fn_806e27d0(actor, angles[slot] as u32) as u8;
+                signs[slot] = quantize_lift_water_wheel_angle_806e27d0(actor, angles[slot] as u32) as u8;
             }
             node = DaLiftWaterWheelNode::at(node).unk_c() as usize;
         }
         slot += 1;
     }
 
-    let count = fn_806e2830(actor, occupied.as_ptr() as usize);
+    let count = count_lift_water_wheel_occupied_806e2830(actor, occupied.as_ptr() as usize);
     if count == 1 {
         let mut index = 0usize;
         while index < 4 {
@@ -1479,7 +1482,7 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
             index += 1;
         }
         if sum != 0 {
-            let angle = fn_806e2890(
+            let angle = pick_lift_water_wheel_angle_806e2890(
                 actor,
                 occupied.as_ptr() as usize,
                 angles.as_ptr() as usize,
@@ -1523,7 +1526,7 @@ pub unsafe fn fn_806e2950(actor: usize, out: usize) -> u32 {
 /// literal. The GQR noise in the export is the usual `psq_l ...,1,3` halfword
 /// decode: `value as u16 as f32`, and the register helpers `0x802DCD70`/
 /// `0x802DCDBC` are omitted.
-pub unsafe fn fn_806e26b0(this: usize) {
+pub unsafe fn rebuild_lift_water_wheel_planks_806e26b0(this: usize) {
     let mut angle = DaLiftWaterWheel::at(this).base_angle() as u16;
     let mut node = this + 0x430;
     let end = this + DaLiftWaterWheel::OFFSET_UNK_7B0;
@@ -1547,7 +1550,7 @@ pub unsafe fn fn_806e26b0(this: usize) {
 }
 
 /// Steers the `lift_suisha` plank tilt from the probe angle returned by
-/// [`fn_806e2950`].
+/// [`pick_lift_water_wheel_rider_angle_806e2950`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806e2e40` at `0x806E_2E40` (272 bytes)
@@ -1561,14 +1564,14 @@ pub unsafe fn fn_806e26b0(this: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs the rider probe; when it reports no plank ([`fn_806e2e10`] is still
+/// Runs the rider probe; when it reports no plank ([`step_lift_water_wheel_tilt_806e2e10`] is still
 /// called) the tilt is decayed. Otherwise the probe angle is shifted by
 /// `+0x4000` and, depending on which quarter it lands in, the tilt is stepped
 /// `+12`/`-12` or replaced by the reflection `-angle` clamped at `-/+0x48`.
 ///
 /// # Safety
 /// `actor` must be live; every plank in the `+0x430..+0x7B0` block must be
-/// readable by [`fn_806e2950`].
+/// readable by [`pick_lift_water_wheel_rider_angle_806e2950`].
 ///
 /// # Confidence
 /// high - the four `(angle + offset) & 0xFFFF` windows, the `extsh`-based
@@ -1577,10 +1580,10 @@ pub unsafe fn fn_806e26b0(this: usize) {
 /// buffer), so only the first element is used. Ghidra adds `0x4048`/`0x3FB8`
 /// to the buffer slot in the reflection test; the raw `addi` uses the plain
 /// `+0x48`/`-0x48` on `iVar2`, which is what is reproduced here.
-pub unsafe fn fn_806e2e40(actor: usize) {
+pub unsafe fn steer_lift_water_wheel_tilt_806e2e40(actor: usize) {
     let mut probe = crate::platform::GuestLocal::new( [0u16; 10]);
-    if crate::platform::in_frame(crate::platform::rel(0x806E_2950u32), || fn_806e2950(actor, probe.as_mut_ptr() as usize)) == 0 {
-        fn_806e2e10(actor);
+    if crate::platform::in_frame(crate::platform::rel(0x806E_2950u32), || pick_lift_water_wheel_rider_angle_806e2950(actor, probe.as_mut_ptr() as usize)) == 0 {
+        step_lift_water_wheel_tilt_806e2e10(actor);
         return;
     }
 
@@ -1591,13 +1594,13 @@ pub unsafe fn fn_806e2e40(actor: usize) {
     if ((angle + 0x7DFF) as u32 & 0xFFFF) < 0x7BFF {
         let tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
         DaLiftWaterWheel::at(actor).set_tilt_delta(((tilt + 0xC) as u16) as i16);
-        fn_806e2e10(actor);
+        step_lift_water_wheel_tilt_806e2e10(actor);
     } else if ((angle - 0x201) as u32 & 0xFFFF) < 0x7BFF {
         let tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
         DaLiftWaterWheel::at(actor).set_tilt_delta(((tilt - 0xC) as u16) as i16);
-        fn_806e2e10(actor);
+        step_lift_water_wheel_tilt_806e2e10(actor);
     } else if ((angle - 0x7E00) as u32 & 0xFFFF) < 0x401 {
-        fn_806e2e10(actor);
+        step_lift_water_wheel_tilt_806e2e10(actor);
     } else {
         let tilt = DaLiftWaterWheel::at(actor).tilt_delta() as i32;
         if ((tilt + 0x48) as u32 & 0xFFFF) < 0x91 {

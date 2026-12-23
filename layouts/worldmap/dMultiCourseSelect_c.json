@@ -191,6 +191,13 @@
       "name": "unk_404"
     },
     {
+      "offset": 1036,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_40c",
+      "note": "array; elements are read through WmWordCell"
+    },
+    {
       "offset": 1060,
       "size": 4,
       "type": "u32",
@@ -201,6 +208,20 @@
       "size": 4,
       "type": "i32",
       "name": "unk_43c"
+    },
+    {
+      "offset": 1088,
+      "size": 4,
+      "type": "WmIntCell[]",
+      "name": "unk_440",
+      "note": "array; elements are read through WmIntCell"
+    },
+    {
+      "offset": 1248,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_4e0",
+      "note": "array; elements are read through WmFloatCell"
     },
     {
       "offset": 1264,
@@ -297,6 +318,13 @@
       "size": 1,
       "type": "u8",
       "name": "unk_514"
+    },
+    {
+      "offset": 1301,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_515",
+      "note": "array; elements are read through WmByteCell"
     },
     {
       "offset": 1312,

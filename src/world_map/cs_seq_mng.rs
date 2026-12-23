@@ -82,7 +82,7 @@ pub unsafe fn d_cs_seq_mng_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - both guards and the two calls are literal; the meaning of the two
 /// global bytes is `// unknown:`.
-pub unsafe fn fn_807a7a20(actor: usize) {
+pub unsafe fn reset_screen_child_object_807a7a20(actor: usize) {
     let seq = DCsSeqMng::at(actor);
     if platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53E) == 0
         && platform::read_u8(platform::read_u32(crate::platform::rel(0x8083_4470)) as usize + 0x53F) == 0
@@ -117,7 +117,7 @@ pub unsafe fn fn_807a7a20(actor: usize) {
 /// # Confidence
 /// medium - the comparison and the refresh call are literal; both callees are
 /// known only by address, so the counter's meaning is `// unknown:`.
-pub unsafe fn fn_807a7170(actor: usize) -> u32 {
+pub unsafe fn refresh_stale_animation_object_807a7170(actor: usize) -> u32 {
     let seq = DCsSeqMng::at(actor);
     // unknown: the export prints no argument for 0x8016A5D0, so the call is
     // emitted without one.
@@ -149,7 +149,7 @@ pub unsafe fn fn_807a7170(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the body is `return 1`.
-pub unsafe fn fn_807a71c0() -> u32 {
+pub unsafe fn return_1_807a71c0() -> u32 {
     1
 }
 
@@ -174,7 +174,7 @@ pub unsafe fn fn_807a71c0() -> u32 {
 ///
 /// # Confidence
 /// high - a single store, literal in the export.
-pub unsafe fn fn_807a7550(owner: usize) {
+pub unsafe fn set_unk_154_807a7550(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     seq.set_unk_154(0);
 }
@@ -209,7 +209,7 @@ pub unsafe fn fn_807a7550(owner: usize) {
 ///
 /// # Confidence
 /// high - the three guards and the state store are literal.
-pub unsafe fn fn_807a7860(owner: usize) {
+pub unsafe fn enter_camera_setup_state_807a7860(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     seq.set_unk_165(0);
     seq.set_unk_154(1);
@@ -246,7 +246,7 @@ pub unsafe fn fn_807a7860(owner: usize) {
 ///
 /// # Confidence
 /// high - a single store, literal in the export.
-pub unsafe fn fn_807a78c0(owner: usize) {
+pub unsafe fn set_unk_154_807a78c0(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     seq.set_unk_154(2);
 }
@@ -265,7 +265,7 @@ pub unsafe fn fn_807a78c0(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_807a7e60`] and stores state `6` at `+0x154`.
+/// Calls [`reset_player_scan_807a7e60`] and stores state `6` at `+0x154`.
 ///
 /// # Safety
 /// `owner` must be live.
@@ -276,7 +276,7 @@ pub unsafe fn fn_807a7cf0(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     // observed: FUN_807a7e60() is printed without arguments; r3 still holds
     // the owner.
-    crate::platform::in_frame(crate::platform::rel(0x807A_7E60u32), || fn_807a7e60(owner));
+    crate::platform::in_frame(crate::platform::rel(0x807A_7E60u32), || reset_player_scan_807a7e60(owner));
     seq.set_unk_154(6);
 }
 
@@ -305,7 +305,7 @@ pub unsafe fn fn_807a7cf0(owner: usize) {
 /// # Confidence
 /// medium - the loop shape and the `+0x64` slot are literal; the iterator and
 /// the virtual query are known only by address.
-pub unsafe fn fn_807a7d70() -> u32 {
+pub unsafe fn check_all_players_walking_807a7d70() -> u32 {
     let mut index = 0u32;
     let mut slot = crate::platform::GuestLocal::new( [0u32; 1]);
     loop {
@@ -348,7 +348,7 @@ pub unsafe fn fn_807a7d70() -> u32 {
 /// # Confidence
 /// medium - the loop and slot are literal; the virtual is printed without
 /// operands and the receiver is `// observed:` from the r3 convention.
-pub unsafe fn fn_807a7df0(_owner: usize) {
+pub unsafe fn stop_all_players_807a7df0(_owner: usize) {
     let mut index = 0u32;
     let mut slot = crate::platform::GuestLocal::new( [0u32; 1]);
     loop {
@@ -379,7 +379,7 @@ pub unsafe fn fn_807a7df0(_owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Clears both counters, sets `+0x164`, calls [`fn_807a7df0`], then sets
+/// Clears both counters, sets `+0x164`, calls [`stop_all_players_807a7df0`], then sets
 /// `+0x165`.
 ///
 /// # Safety
@@ -388,12 +388,12 @@ pub unsafe fn fn_807a7df0(_owner: usize) {
 /// # Confidence
 /// high - all four stores and the call are literal; the callee's `r3 = owner`
 /// is the same observed convention.
-pub unsafe fn fn_807a7e60(owner: usize) {
+pub unsafe fn reset_player_scan_807a7e60(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     seq.set_unk_158(0);
     seq.set_unk_15c(0);
     seq.set_unk_164(1);
-    crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
+    crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || stop_all_players_807a7df0(owner));
     seq.set_unk_165(1);
 }
 
@@ -412,7 +412,7 @@ pub unsafe fn fn_807a7e60(owner: usize) {
 ///
 /// # Side effects
 /// When the two counters are equal, clears `+0x164`; otherwise queries
-/// `0x801015E0`, re-scans with [`fn_807a7df0`], sets `+0x164` and copies
+/// `0x801015E0`, re-scans with [`stop_all_players_807a7df0`], sets `+0x164` and copies
 /// `+0x158` into `+0x15C`.
 ///
 /// # Safety
@@ -421,13 +421,13 @@ pub unsafe fn fn_807a7e60(owner: usize) {
 /// # Confidence
 /// medium - the comparison and stores are literal; the single call to
 /// `0x801015E0` only has its side effect, and its argument list is not printed.
-pub unsafe fn fn_807a7eb0(owner: usize) {
+pub unsafe fn mark_player_scan_dirty_807a7eb0(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     if seq.unk_158() == seq.unk_15c() {
         seq.set_unk_164(0);
     } else {
         let _ = platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, owner as u32);
-        crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || fn_807a7df0(owner));
+        crate::platform::in_frame(crate::platform::rel(0x807A_7DF0u32), || stop_all_players_807a7df0(owner));
         seq.set_unk_164(1);
         seq.set_unk_15c(seq.unk_158());
     }
@@ -447,8 +447,8 @@ pub unsafe fn fn_807a7eb0(owner: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Event `5` selects state `0` through [`fn_807a7550`]; any other event except
-/// `0x27` re-runs [`fn_807a7d70`] and increments `+0x158` when it reports
+/// Event `5` selects state `0` through [`set_unk_154_807a7550`]; any other event except
+/// `0x27` re-runs [`check_all_players_walking_807a7d70`] and increments `+0x158` when it reports
 /// success.
 ///
 /// # Safety
@@ -457,12 +457,12 @@ pub unsafe fn fn_807a7eb0(owner: usize) {
 /// # Confidence
 /// medium - the event ids and the branch are literal; `0x801015E0` is known
 /// only by address.
-pub unsafe fn fn_807a7f10(owner: usize) {
+pub unsafe fn advance_player_scan_counter_807a7f10(owner: usize) {
     let seq = DCsSeqMng::at(owner);
     let event = platform::call1(D_CS_SEQ_MNG_GET_CUT_NAME, owner as u32) as i32;
     if event == 5 {
-        fn_807a7550(owner);
-    } else if event != 0x27 && crate::platform::in_frame(crate::platform::rel(0x807A_7D70u32), || fn_807a7d70()) != 0 {
+        set_unk_154_807a7550(owner);
+    } else if event != 0x27 && crate::platform::in_frame(crate::platform::rel(0x807A_7D70u32), || check_all_players_walking_807a7d70()) != 0 {
         seq.set_unk_158(seq.unk_158().wrapping_add(1));
     }
 }
@@ -565,7 +565,7 @@ pub unsafe fn d_cs_seq_mng_undef_80915630(owner: usize) -> u32 {
 /// the `0x800FB2D0`/`0x800FC370` gates and the `[0x80429F7C]+0x54/+0x44`
 /// meanings are named by address/role. `who` (r25) and the `0x80429045` flag
 /// (r26) are distinct registers - the export conflates them.
-pub unsafe fn fn_807a7220(this: usize) {
+pub unsafe fn init_message_object_and_pick_cue_807a7220(this: usize) {
     let seq = DCsSeqMng::at(this);
     let save = platform::read_u32(0x8042_9F7C) as usize;
     let info = DInfo::at(save);
@@ -704,7 +704,7 @@ pub unsafe fn fn_807a7220(this: usize) {
 /// # Confidence
 /// high - the string, the `extsb`/byte-add patch and all five camera stores
 /// are literal.
-pub unsafe fn fn_807a7c40(this: usize) {
+pub unsafe fn start_camera_animation_807a7c40(this: usize) {
     let seq = DCsSeqMng::at(this);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let camera = platform::read_u32(0x8042_A284) as usize;

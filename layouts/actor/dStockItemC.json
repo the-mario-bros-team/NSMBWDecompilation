@@ -1,0 +1,20 @@
+{
+  "name": "dStockItemC",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 632,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_278"
+    },
+    {
+      "offset": 636,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_27c"
+    }
+  ]
+}

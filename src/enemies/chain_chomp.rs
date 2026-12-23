@@ -1097,7 +1097,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_wan_wan_destruct(state: usize, mode: i3
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80b1fa30() -> u32 {
+pub unsafe fn return_data_80357bf4_80b1fa30() -> u32 {
     0x8035_7BF4
 }
 
@@ -1119,7 +1119,7 @@ pub unsafe fn fn_80b1fa30() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80b1fa40() -> u32 {
+pub unsafe fn return_data_80358104_80b1fa40() -> u32 {
     0x8035_8104
 }
 

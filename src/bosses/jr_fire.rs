@@ -249,7 +249,7 @@ pub unsafe fn da_jr_fire_c_class_init() -> usize {
 /// # Confidence
 /// high - every destructor call and field offset is explicit; the class name
 /// is `// unknown:`.
-pub unsafe fn fn_806a6230(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_fire_object_806a6230(actor: usize, free: i32) -> usize {
     if actor != 0 {
         DaJrFire::at(actor).set_effect_5b0(0x8032_9958);
         abi_call1!(0x8016_D4B0, actor + DaJrFire::OFFSET_EFFECT_5B0);
@@ -294,7 +294,7 @@ pub unsafe fn fn_806a6230(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the body and the five-word stack record are explicit, but the
 /// meaning of the frame record is `// unknown:`.
-pub unsafe fn fn_806a6980(actor: usize) {
+pub unsafe fn advance_model_frame_806a6980(actor: usize) {
     let mut frame = crate::platform::GuestLocal::new( [0u32; 5]);
     abi_call3!(
         0x8016_A110,
@@ -340,8 +340,8 @@ pub unsafe fn fn_806a6980(actor: usize) {
 /// # Confidence
 /// medium - every offset, branch and call slot is literal; that `+0x04` holds
 /// the actor on both records is inferred from the two dereferences and from
-/// [`fn_806a8b90`], which is the same body with a different state name.
-pub unsafe fn fn_806a6450(record: usize, event: usize) {
+/// [`react_fireplace_collision_806a8b90`], which is the same body with a different state name.
+pub unsafe fn handle_collision_owner_806a6450(record: usize, event: usize) {
     let other = platform::read_u32(event + 4) as usize;
     let owner = platform::read_u32(record + 4) as usize;
 
@@ -405,7 +405,7 @@ pub unsafe fn fn_806a6450(record: usize, event: usize) {
 /// medium - the loop, the bit test, the three writes and the returned offset are
 /// literal; the meaning of the `+0x18` virtual calls (a bounds/grow notification)
 /// is inferred from the three identical guards.
-pub unsafe fn fn_806a6b10(this: usize) -> usize {
+pub unsafe fn take_first_free_slot_806a6b10(this: usize) -> usize {
     let interface = platform::read_u32(this + 0x0C) as usize;
     let grow = platform::read_u32(interface + 0x18) as usize;
     let count = platform::read_i32(this + 4);
@@ -497,7 +497,7 @@ pub unsafe fn fn_806a70c0(this: usize) -> u32 {
 /// medium - every branch and call slot is literal; the three `0x8006xxxx`
 /// probes are unprototyped, so which landing stage each reports stays
 /// `// unknown:` (the `+0x1EC` block is the same one [`da_jr_clown_for_player_execute_state_drone`] polls).
-pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
+pub unsafe fn select_landing_state_806a72e0(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + DaJrFire::OFFSET_VPTR) as usize;
     let test = platform::read_u32(vtable + 0x16C) as usize;
     let select = platform::read_u32(vtable + 0x158) as usize;
@@ -542,7 +542,7 @@ pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806a7cc0_FUN_806a7cc0.c`
 ///
 /// # Arguments
-/// * `this` - the container; layout described in [`fn_806a6b10`].
+/// * `this` - the container; layout described in [`take_first_free_slot_806a6b10`].
 /// * `value` - third argument of the `+0x10` interface call, forwarded unchanged.
 ///
 /// # Returns
@@ -557,7 +557,7 @@ pub unsafe fn fn_806a72e0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every offset, guard and store is literal; the role of `value` and of
 /// the `+0x18` notification stays `// unknown:`.
-pub unsafe fn fn_806a7cc0(this: usize, value: u32) {
+pub unsafe fn clear_slot_occupancy_806a7cc0(this: usize, value: u32) {
     let vtable = platform::read_u32(this + 0x0C) as usize;
     abi_call4!(
         platform::read_u32(vtable + 0x10) as usize,
@@ -612,7 +612,7 @@ pub unsafe fn fn_806a7cc0(this: usize, value: u32) {
 /// medium - the allocation size, the `4`-byte alignment and the forwarded heap
 /// are literal; that `0x8042AE10` is the default game heap is inferred from the
 /// neighbouring allocators in this module.
-pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
+pub unsafe fn allocate_element_array_806a7f30(this: usize, count: i32, heap: usize) {
     platform::write_i32(this + 4, count);
     let heap = if heap == 0 {
         platform::read_u32(0x8042_AE10) as usize
@@ -628,7 +628,7 @@ pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
 /// Walks at most five `+0x30` child links and returns the last node that failed
 /// the child probe.
 ///
-/// Third instantiation of the walk written as [`fn_806a13c0`]; this copy belongs
+/// Third instantiation of the walk written as [`find_ancestor_with_child_806a13c0`]; this copy belongs
 /// to the class whose registered destructor is `0x806A93D0` and whose
 /// `0x5F0`-byte constructor is [`class_init_806a8560`].
 ///
@@ -650,8 +650,8 @@ pub unsafe fn fn_806a7f30(this: usize, count: i32, heap: usize) {
 /// Every node must be a live object whose first word is a valid vtable.
 ///
 /// # Confidence
-/// medium - same reason as [`fn_806a13c0`].
-pub unsafe fn fn_806a8360(node: usize) -> usize {
+/// medium - same reason as [`find_ancestor_with_child_806a13c0`].
+pub unsafe fn find_ancestor_with_child_806a8360(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
@@ -662,12 +662,12 @@ pub unsafe fn fn_806a8360(node: usize) -> usize {
         current = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806A_8360u32), || fn_806a8360(current))
+    platform::in_frame(crate::platform::rel(0x806A_8360u32), || find_ancestor_with_child_806a8360(current))
 }
 
 /// Compares the object's name with `name` after trimming both at the first `:`.
 ///
-/// Third instantiation of the compare written as [`fn_806a14a0`].
+/// Third instantiation of the compare written as [`compare_name_suffix_806a14a0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a8440` at `0x806A8440` (136 bytes)
@@ -689,7 +689,7 @@ pub unsafe fn fn_806a8360(node: usize) -> usize {
 ///
 /// # Confidence
 /// medium - both library helpers are identified only by argument shape.
-pub unsafe fn fn_806a8440(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_name_suffix_806a8440(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;
@@ -726,7 +726,7 @@ pub unsafe fn fn_806a8440(this: usize, mut name: u32) -> bool {
 /// medium - the emitted `for (j = count; j < count; j++)` at `0x806A6E98` is
 /// provably dead (start and bound read the same field) and is reproduced as a
 /// single comparison, and the first scan increments before the back-edge test.
-pub unsafe fn fn_806a6c50(this: usize) {
+pub unsafe fn erase_filter_intrusive_list_806a6c50(this: usize) {
     // observed: `test -> (refresh if out of range) -> flag test -> increment`.
     let mut index: i32 = 0;
     while index < DaJrFire::at(this).element_count() {
@@ -835,7 +835,7 @@ pub unsafe fn fn_806a6a70() -> u32 {
 /// # Confidence
 /// high - the two `fmuls` operands and the tail branch are literal; the export
 /// truncates at `halt_baddata`.
-pub unsafe fn fn_806a6a80(this: usize) -> u32 {
+pub unsafe fn build_scaled_velocity_pair_806a6a80(this: usize) -> u32 {
     let record = DaJrFire::at(this).unk_6fc() as usize;
     let y = platform::read_f32(record) * DBaseActor::at(this).pos().x();
     let x = platform::read_f32(record + 4) * DBaseActor::at(this).pos().y();
@@ -867,7 +867,7 @@ pub unsafe fn fn_806a6a80(this: usize) -> u32 {
 ///
 /// # Confidence
 /// medium - every word decodes; the interface type is address-only.
-pub unsafe fn fn_806a6aa0(this: usize, arg: u32) {
+pub unsafe fn store_combined_value_in_slot_806a6aa0(this: usize, arg: u32) {
     let requested = fn_806a6a70();
     let slot = vmethod0(this + DaJrFire::OFFSET_UNK_718, 0x1C) as usize;
     let value = abi_call3!(
@@ -924,7 +924,7 @@ pub unsafe fn fn_806a8270() -> u32 {
 /// at `0x807F31E8` holds this destructor as vtable slot 0, and the
 /// `daJrFire_c::StateID_*` names at `0x807F3170`/`0x807F3190` are the strings
 /// emitted for that vtable cluster.
-pub unsafe fn fn_806a81b0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806a81b0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -956,12 +956,12 @@ pub unsafe fn fn_806a81b0(state: usize, free: i32) -> usize {
 /// allocator that owns it.
 ///
 /// # Confidence
-/// high - identical shape to [`fn_806a81b0`]. The 92-byte body carries the
+/// high - identical shape to [`destroy_state_object_806a81b0`]. The 92-byte body carries the
 /// compiler's duplicated `cmpi cr0,3,r3,0` / `bc 12,2` null re-test at
 /// `0x806A8234`, which is always false on the taken path, so the teardown is
 /// unconditional inside the outer guard. Class attribution inferred from the
 /// same `daJrFire_c` name cluster.
-pub unsafe fn fn_806a8210(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806a8210(state: usize, free: i32) -> usize {
     if state != 0 {
         // observed: redundant inner null re-test at `0x806A8234`; both
         // branches test cr0.eq, so control always reaches the call.

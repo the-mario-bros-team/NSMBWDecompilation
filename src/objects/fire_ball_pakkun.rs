@@ -32,9 +32,9 @@ use crate::game::layouts::{DaFireBallBase, DaFireBallPakkunNode};
 /// None.
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`fn_8067c3a0`] (`3c608035`/`38633f0c`/
+/// high - byte-for-byte identical to [`return_data_80353f0c_8067c3a0`] (`3c608035`/`38633f0c`/
 /// `4e800020` at `0x8067D200`).
-pub unsafe fn fn_8067d200() -> u32 {
+pub unsafe fn return_data_80353f0c_8067d200() -> u32 {
     0x8035_3F0C
 }
 
@@ -65,7 +65,7 @@ pub unsafe fn fn_8067d200() -> u32 {
 /// # Confidence
 /// high - the three descriptor addresses are the raw `0x807C9570 + 0x10/0x1C/
 /// 0x28` values and the single pointer store is explicit.
-pub unsafe fn fn_8067c9c0(actor: usize) {
+pub unsafe fn bind_collision_block_8067c9c0(actor: usize) {
     abi_call5!(
         0x8006_D090,
         actor + DActor::OFFSET_BC,
@@ -109,7 +109,7 @@ pub unsafe fn fn_8067c9c0(actor: usize) {
 /// constants (`1.0`/`2.0` read from the ELF), the name pointer `0x807EC5BC`
 /// (`"Wm_en_pakkunfire"` without its length byte) and the `lwzu`-based slot
 /// address are all literal.
-pub unsafe fn fn_8067caa0(actor: usize) {
+pub unsafe fn dispatch_fire_effect_8067caa0(actor: usize) {
     let index = ((FBase::at(actor).params() >> 18) & 4) as usize;
     let scale = platform::read_f32(crate::platform::rel(0x807C_95D8) + index);
     let mut size = crate::platform::GuestLocal::new( [scale; 3]);
@@ -131,7 +131,7 @@ pub unsafe fn fn_8067caa0(actor: usize) {
 
 /// Resets both collision probes without querying the ground.
 ///
-/// Identical to [`fn_8067bc30`] minus the `0x800D9940` hit test: it runs the
+/// Identical to [`probe_ground_block_8067bc30`] minus the `0x800D9940` hit test: it runs the
 /// `0x8006DB30` probe, clears `0x8006FA40`/`0x8006EF40`, and returns the flag
 /// word at `+0x274`.
 ///
@@ -154,7 +154,7 @@ pub unsafe fn fn_8067caa0(actor: usize) {
 ///
 /// # Confidence
 /// high - the three calls and the single return load are explicit.
-pub unsafe fn fn_8067cd10(actor: usize) -> u32 {
+pub unsafe fn reset_probes_8067cd10(actor: usize) -> u32 {
     abi_call1!(0x8006_DB30, actor + DActor::OFFSET_BC);
     abi_call2!(0x8006_FA40, actor + DActor::OFFSET_BC, 0);
     abi_call2!(0x8006_EF40, actor + DActor::OFFSET_BC, 0);
@@ -249,7 +249,7 @@ pub unsafe fn fn_8067d1a0(actor: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the two masked tests (`0x3F`, `0x3C000000`), the early-outs and the
 /// low-half `== 3` comparison are raw-word verified.
-pub unsafe fn fn_8067cd60(this: usize) -> bool {
+pub unsafe fn check_actor_in_area_8067cd60(this: usize) -> bool {
     let flags = DaFireBallPakkun::at(this).unk_274();
     if flags & 0x0020_0000 == 0 {
         if abi_call1!(0x8007_0CB0, this + DActor::OFFSET_BC) != 0 {
@@ -263,7 +263,7 @@ pub unsafe fn fn_8067cd60(this: usize) -> bool {
     (abi_call1!(0x8007_0720, this + DActor::OFFSET_BC) & 0xFFFF) == 3
 }
 
-/// Third copy of [`fn_80673c80`].
+/// Third copy of [`compare_name_suffix_80673c80`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8067d3d0` at `0x8067D3D0` (136 bytes)
@@ -281,11 +281,11 @@ pub unsafe fn fn_8067cd60(this: usize) -> bool {
 /// One virtual call and two string scans.
 ///
 /// # Safety
-/// Same as [`fn_80673c80`].
+/// Same as [`compare_name_suffix_80673c80`].
 ///
 /// # Confidence
-/// high - byte-for-byte identical to [`fn_80673c80`] apart from the address.
-pub unsafe fn fn_8067d3d0(object: usize, name: usize) -> bool {
+/// high - byte-for-byte identical to [`compare_name_suffix_80673c80`] apart from the address.
+pub unsafe fn compare_object_name_suffix_8067d3d0(object: usize, name: usize) -> bool {
     let mut wanted = name;
     let separator = abi_call2!(0x802E_1C40, wanted, 0x3A) as usize;
     if separator != 0 {
@@ -301,6 +301,7 @@ pub unsafe fn fn_8067d3d0(object: usize, name: usize) -> bool {
 ///
 /// # Original
 /// - Ghidra: `FUN_8067c690` at `0x8067_C690` (216 bytes)
+/// - Symbol: `daFireBall_Pakkun_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/8067c690_FUN_8067c690.c`
 ///
@@ -388,7 +389,7 @@ pub unsafe fn class_init_8067c690() -> usize {
 /// # Confidence
 /// high - the body is byte-identical to the decoded `0x8067C490`; the probe,
 /// the descend and both early exits are literal.
-pub unsafe fn fn_8067d2f0(this: usize) -> usize {
+pub unsafe fn find_hit_ancestor_8067d2f0(this: usize) -> usize {
     let mut node = this;
     loop {
         let child = DaFireBallPakkunNode::at(node as usize).unk_30() as usize;

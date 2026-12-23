@@ -8,9 +8,26 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
-use crate::game::layouts::{
-    DActor, DActorMultiState, DBaseActor, DaEnSnakeBlock, FBase, SnakeBlockHead, SnakeBlockSegment,
-};
+
+/// Module data at `0x80B3_1A58`.
+const F32_80B31A58: usize = 0x80B3_1A58;
+/// Module data at `0x80B6_6498`.
+const VTABLE_80B66498: u32 = 0x80B6_6498;
+/// Module data at `0x80B6_6724`.
+const VTABLE_80B66724: u32 = 0x80B6_6724;
+/// Module data at `0x8032_9518`.
+const DATA_80329518: u32 = 0x8032_9518;
+/// Module data at `0x8032_9578`.
+const DATA_80329578: u32 = 0x8032_9578;
+/// Module data at `0x80B6_6718`.
+const VTABLE_80B66718: u32 = 0x80B6_6718;
+/// Module data at `0x80B6_6480`.
+const DATA_80B66480: usize = 0x80B6_6480;
+/// Module data at `0x8042_A1C8`.
+const PTR_8042A1C8: usize = 0x8042_A1C8;
+/// Module data at `0x8042_9E98`.
+const PTR_80429E98: usize = 0x8042_9E98;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DaEnSnakeBlock, FBase, SnakeBlockArea, SnakeBlockFollow, SnakeBlockFrame, SnakeBlockHead, SnakeBlockSection, SnakeBlockSegment};
 
 /// `dBg_ctr_c::__ct( void )`.
 const D_BG_CTR_CT: usize = 0x8007_F7A0;
@@ -46,7 +63,7 @@ const STATE_SHAKE: u32 = 0x80B7_8518;
 const F_0: usize = 0x80B3_1A58;
 const F_25: usize = 0x80B3_1AAC;
 const STR_RIDDEN: u32 = 0x80B6_6478;
-const F_0_2: usize = W154_F32_80B31A58;
+const F_0_2: usize = F32_80B31A58;
 const STR_BLOCK_SNAKE_ICE: u32 = 0x80B6_6468;
 const STR_G3D_BLOCK_SNAKE_ICE_BRRES: u32 = 0x80B6_644C;
 const F_1: usize = 0x80B3_1A5C;
@@ -841,8 +858,9 @@ pub unsafe fn fn_80b04270(owner: usize, target: usize, position: usize) {
     }
 
     let follow = SnakeBlockSegment::at(owner).follow_target() as usize;
-    let dx = SnakeBlockSegment::at(owner).pos().x() - read_f32(follow + 0xAC);
-    let dy = SnakeBlockSegment::at(owner).pos().y() - read_f32(follow + 0xB0);
+    let follow_obj = SnakeBlockFollow::at(follow as usize);
+    let dx = SnakeBlockSegment::at(owner).pos().x() - follow_obj.unk_ac();
+    let dy = SnakeBlockSegment::at(owner).pos().y() - follow_obj.unk_b0();
     let margin = ro_f32(F_8);
 
     call12_f64x4(
@@ -887,8 +905,9 @@ pub unsafe fn fn_80b04270(owner: usize, target: usize, position: usize) {
 /// high - the rectangle arithmetic, the bit set and the two calls are explicit.
 pub unsafe fn fn_80b04340(owner: usize) {
     let follow = SnakeBlockSegment::at(owner).follow_target() as usize;
-    let dx = SnakeBlockSegment::at(owner).pos().x() - read_f32(follow + 0xAC);
-    let dy = SnakeBlockSegment::at(owner).pos().y() - read_f32(follow + 0xB0);
+    let follow_obj = SnakeBlockFollow::at(follow as usize);
+    let dx = SnakeBlockSegment::at(owner).pos().x() - follow_obj.unk_ac();
+    let dy = SnakeBlockSegment::at(owner).pos().y() - follow_obj.unk_b0();
     let margin = ro_f32(F_8);
 
     call6_f64x4(
@@ -1026,11 +1045,12 @@ pub unsafe fn fn_80b043f0(owner: usize, rail: usize) {
 /// # Confidence
 /// high - both player predicates and the single state comparison are explicit.
 pub unsafe fn fn_80b04580(owner: usize, other: usize) {
+    let other_act = DActor::at(other);
     let multi = DActorMultiState::at(owner);
     let mut is_player = false;
-    if platform::read_u8(other + 0x38C) == 1 {
+    if other_act.kind() == 1 {
         is_player = true;
-    } else if platform::read_u8(other + 0x38C) == 2 {
+    } else if other_act.kind() == 2 {
         let kind = call1(vmethod(other, 0x60, 0x6C), other as u32) as usize;
         if platform::read_u8(kind) != 0xFF {
             is_player = true;
@@ -1202,13 +1222,14 @@ pub unsafe fn da_en_snake_block_execute(owner: usize) -> u32 {
 /// field are literal.
 pub unsafe fn da_en_snake_block_c_class_init() -> usize {
     let actor = call1(F_BASE_NW, 0x2B40) as usize;
+    let snake_block = DaEnSnakeBlock::at(actor as usize);
     if actor != 0 {
         call1(D_EN_CT, actor as u32);
-        platform::write_u32(actor + 0x60, rel(EN67_VT_80B66498));
-        call1(D_HEAP_ALLOCATOR_CT, (actor + 0x524) as u32);
+        platform::write_u32(actor + VPTR, rel(VTABLE_80B66498));
+        call1(D_HEAP_ALLOCATOR_CT, snake_block.render_heap_addr());
         call5(
             CONSTRUCT_ARRAY,
-            (actor + 0x540) as u32,
+            snake_block.heads_addr(),
             rel(0x80B0_3BF0),
             rel(0x80B0_3E20),
             0x1BC,
@@ -1216,15 +1237,15 @@ pub unsafe fn da_en_snake_block_c_class_init() -> usize {
         );
         call5(
             CONSTRUCT_ARRAY,
-            (actor + 0x8B8) as u32,
+            snake_block.segments_addr(),
             rel(0x80B0_3CC0),
             rel(0x80B0_3D80),
             0x1B8,
             0x14,
         );
-        platform::write_u32(actor + 0x2B1C, 0);
-        platform::write_u32(actor + 0x2B20, 0);
-        platform::write_u16(actor + 0x2B24, 0);
+        snake_block.set_rail(0);
+        snake_block.set_rail_len(0);
+        snake_block.set_timer(0);
     }
     actor
 }
@@ -1255,7 +1276,7 @@ pub unsafe fn da_en_snake_block_c_class_init() -> usize {
 /// high - every store and every embedded constructor is literal; the store
 /// order (including the double write at `+0x48`) is preserved.
 pub unsafe fn fn_80b03bf0(element: usize) -> usize {
-    SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66724));
+    SnakeBlockSegment::at(element).set_vtable(rel(VTABLE_80B66724));
     SnakeBlockSegment::at(element).set_model(0);
     call1(MDL_CT, SnakeBlockSegment::at(element).body_addr());
     SnakeBlockSegment::at(element).set_unk_4c(0);
@@ -1263,18 +1284,18 @@ pub unsafe fn fn_80b03bf0(element: usize) -> usize {
     SnakeBlockSegment::at(element).set_unk_50(0);
     call1(M_ALLOCATOR_CT, SnakeBlockSegment::at(element).unk_54_addr());
     SnakeBlockSegment::at(element).set_unk_70(0);
-    platform::write_u32(SnakeBlockSegment::at(element).anim_clr_addr() as usize, EN67_DAT_80329518);
+    platform::write_u32(SnakeBlockSegment::at(element).anim_clr_addr() as usize, DATA_80329518);
     SnakeBlockSegment::at(element).set_clip(0);
     platform::write_u32(SnakeBlockSegment::at(element).anim_texsrt_addr() as usize, ANM_BASE_VTABLE as u32);
     SnakeBlockSegment::at(element).set_unk_7c(0);
     SnakeBlockSegment::at(element).set_unk_80(0);
     call1(M_ALLOCATOR_CT, SnakeBlockSegment::at(element).unk_84_addr());
     SnakeBlockSegment::at(element).set_unk_a0(0);
-    platform::write_u32(SnakeBlockSegment::at(element).anim_texsrt_addr() as usize, EN67_DAT_80329578);
+    platform::write_u32(SnakeBlockSegment::at(element).anim_texsrt_addr() as usize, DATA_80329578);
     call1(D_BG_CTR_CT, SnakeBlockSegment::at(element).ctrl_addr());
     SnakeBlockSegment::at(element).set_follow_target(0);
     SnakeBlockSegment::at(element).set_unk_1b4(0);
-    SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66718));
+    SnakeBlockSegment::at(element).set_vtable(rel(VTABLE_80B66718));
     element
 }
 
@@ -1302,7 +1323,7 @@ pub unsafe fn fn_80b03bf0(element: usize) -> usize {
 /// high - the body is the sibling with the final store removed, which is
 /// exactly what the export shows.
 pub unsafe fn fn_80b03cc0(element: usize) -> usize {
-    SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66724));
+    SnakeBlockSegment::at(element).set_vtable(rel(VTABLE_80B66724));
     SnakeBlockSegment::at(element).set_model(0);
     call1(MDL_CT, SnakeBlockSegment::at(element).body_addr());
     SnakeBlockSegment::at(element).set_unk_4c(0);
@@ -1310,14 +1331,14 @@ pub unsafe fn fn_80b03cc0(element: usize) -> usize {
     SnakeBlockSegment::at(element).set_unk_50(0);
     call1(M_ALLOCATOR_CT, SnakeBlockSegment::at(element).unk_54_addr());
     SnakeBlockSegment::at(element).set_unk_70(0);
-    platform::write_u32(SnakeBlockSegment::at(element).anim_clr_addr() as usize, EN67_DAT_80329518);
+    platform::write_u32(SnakeBlockSegment::at(element).anim_clr_addr() as usize, DATA_80329518);
     SnakeBlockSegment::at(element).set_clip(0);
     platform::write_u32(SnakeBlockSegment::at(element).anim_texsrt_addr() as usize, ANM_BASE_VTABLE as u32);
     SnakeBlockSegment::at(element).set_unk_7c(0);
     SnakeBlockSegment::at(element).set_unk_80(0);
     call1(M_ALLOCATOR_CT, SnakeBlockSegment::at(element).unk_84_addr());
     SnakeBlockSegment::at(element).set_unk_a0(0);
-    platform::write_u32(SnakeBlockSegment::at(element).anim_texsrt_addr() as usize, EN67_DAT_80329578);
+    platform::write_u32(SnakeBlockSegment::at(element).anim_texsrt_addr() as usize, DATA_80329578);
     call1(D_BG_CTR_CT, SnakeBlockSegment::at(element).ctrl_addr());
     SnakeBlockSegment::at(element).set_follow_target(0);
     SnakeBlockSegment::at(element).set_unk_1b4(0);
@@ -1350,7 +1371,7 @@ pub unsafe fn fn_80b03cc0(element: usize) -> usize {
 /// literal, and the release offsets match the constructors.
 pub unsafe fn fn_80b03d80(element: usize, mode: i32) -> usize {
     if element != 0 {
-        SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66724));
+        SnakeBlockSegment::at(element).set_vtable(rel(VTABLE_80B66724));
         call1(D_BG_CTR_RELEASE, SnakeBlockSegment::at(element).ctrl_addr());
         call2(D_BG_CTR_DT, SnakeBlockSegment::at(element).ctrl_addr(), 0xFFFF_FFFF);
         call2(ANM_TEX_SRT_DT, SnakeBlockSegment::at(element).anim_texsrt_addr(), 0xFFFF_FFFF);
@@ -1391,9 +1412,9 @@ pub unsafe fn fn_80b03d80(element: usize, mode: i32) -> usize {
 /// duplicate guard is documented rather than reproduced.
 pub unsafe fn fn_80b03e20(element: usize, mode: i32) -> usize {
     if element != 0 {
-        SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66718));
+        SnakeBlockSegment::at(element).set_vtable(rel(VTABLE_80B66718));
         call1(D_BG_CTR_RELEASE, SnakeBlockSegment::at(element).ctrl_addr());
-        SnakeBlockSegment::at(element).set_vtable(rel(EN67_VT_80B66724));
+        SnakeBlockSegment::at(element).set_vtable(rel(VTABLE_80B66724));
         call1(D_BG_CTR_RELEASE, SnakeBlockSegment::at(element).ctrl_addr());
         call2(D_BG_CTR_DT, SnakeBlockSegment::at(element).ctrl_addr(), 0xFFFF_FFFF);
         call2(ANM_TEX_SRT_DT, SnakeBlockSegment::at(element).anim_texsrt_addr(), 0xFFFF_FFFF);
@@ -1573,7 +1594,7 @@ pub unsafe fn fn_80b04df0(actor: usize) {
     let snake = DaEnSnakeBlock::at(actor);
     let fbase = FBase::at(actor);
     let index = ((fbase.params() >> 0x1A) & 0x3C) as usize;
-    snake.set_param_obj(platform::read_u32(rel(EN67_DAT_80B66480) + index));
+    snake.set_param_obj(platform::read_u32(rel(DATA_80B66480) + index));
 }
 
 /// Runs the per-segment release helper on the two head segments and on each counted trailing
@@ -1657,9 +1678,9 @@ pub unsafe fn fn_80b054d0(actor: usize) {
     }
 
     // Head position into trailing segment 0 (`0x8B8 + 0xA4 = 0x95C`).
-    platform::write_u32(actor + 0x95C, snake.head_pos().x().to_bits());
-    platform::write_u32(actor + 0x960, snake.head_pos().y().to_bits());
-    platform::write_u32(actor + 0x964, z);
+    platform::write_u32(actor + DaEnSnakeBlock::OFFSET_SEGMENTS + 164, snake.head_pos().x().to_bits());
+    platform::write_u32(actor + DaEnSnakeBlock::OFFSET_SEGMENTS + 168, snake.head_pos().y().to_bits());
+    platform::write_u32(actor + DaEnSnakeBlock::OFFSET_SEGMENTS + 172, z);
 }
 
 /// Copies the head's x and y into the actor's position triple and sets its z to the constant.
@@ -1715,8 +1736,9 @@ pub unsafe fn fn_80b055d0(actor: usize) {
 pub unsafe fn fn_80b05620(actor: usize) -> bool {
     let snake = DaEnSnakeBlock::at(actor);
     let frame = platform::read_u32(0x8042_9E00) as usize;
+    let frame_obj = SnakeBlockFrame::at(frame as usize);
     snake.tail_pos().y()
-        < (read_f32(frame + 0x3C) - read_f32(frame + 0x44)) - ro_f32(F_16)
+        < (frame_obj.unk_3c() - frame_obj.unk_44()) - ro_f32(F_16)
 }
 
 /// Returns false while the controller is in the Wait state. Otherwise it returns true once the
@@ -1752,10 +1774,11 @@ pub unsafe fn fn_80b05670(actor: usize) -> bool {
     }
 
     let frame = platform::read_u32(0x8042_9E00) as usize;
+    let frame_obj = SnakeBlockFrame::at(frame as usize);
     // observed 0x80B056E4/0x80B056E8: `fadds f2,f3,f2` (0x38 + 0x40) first, then
     // `fadds f0,f0,f2` (const + that).
     ro_f32(F_512)
-        + (read_f32(frame + 0x38) + read_f32(frame + 0x40))
+        + (frame_obj.unk_38() + frame_obj.unk_40())
         <= body.pos().x()
 }
 
@@ -1875,20 +1898,21 @@ pub unsafe fn fn_80b04a90(this: usize) {
     let fbase = FBase::at(this);
     let word = fbase.params();
     let section = call1(D_RAIL_GET_RAIL_INFO_P, (word >> 4) & 0xF) as usize;
+    let section_obj = SnakeBlockSection::at(section as usize);
 
     let mut area = platform::read_u32(DAT_80429E98) as usize
         + platform::read_u8(
             (platform::read_u32(DAT_8042A1C8) as usize).wrapping_add(0x120E),
         ) as usize
             * 0x3B0;
-    if platform::read_u32(area + 0x2C) == 0 {
+    if SnakeBlockArea::at(area as usize).unk_2c() == 0 {
         // observed 0x80B04B00/0x80B04B08: the record is cleared to null and the
         // stream then still reads its `+0x3C` word, i.e. `*(u32 *)0x3C`.
         area = 0;
     }
 
-    let segments = platform::read_u16(section + 2) as usize;
-    let table = platform::read_u32(area + 0x3C) as usize
+    let segments = section_obj.unk_2() as usize;
+    let table = SnakeBlockArea::at(area as usize).unk_3c() as usize
         + segments * 0x10
         + ((word >> 8) & 0xFF0) as usize;
     let a = read_i16(table);
@@ -1963,10 +1987,10 @@ pub unsafe fn fn_80b04e90(this: usize) {
 
     // observed: `lwz r4,-0x5E38(r4=0x80430000)` (0x8042A1C8) / `lbz r0,0x120E(r4)`
     // / `mulli r0,r0,0x3B0` / `lwz r5,-0x6168(r5)` (0x80429E98) / `add`.
-    let section_index = platform::read_u8(platform::read_u32(W156_PTR_8042A1C8) as usize + 0x120E);
-    let mut section = platform::read_u32(W156_PTR_80429E98) as usize + section_index as usize * 0x3B0;
+    let section_index = platform::read_u8(platform::read_u32(PTR_8042A1C8) as usize + 0x120E);
+    let mut section = platform::read_u32(PTR_80429E98) as usize + section_index as usize * 0x3B0;
     // observed: `lwz r0,0x2C(r4)` / `cmpwi` / `beq` -> `li r4,0`.
-    if platform::read_u32(section + 0x2C) == 0 {
+    if SnakeBlockSection::at(section as usize).unk_2c() == 0 {
         section = 0;
     }
 
@@ -1975,7 +1999,7 @@ pub unsafe fn fn_80b04e90(this: usize) {
     // `lhz r3,4(r3)` (point count).
     let count = platform::read_u16(entry + 4) as i32;
     let points = (((param >> 8) & 0xFF0) as usize)
-        + platform::read_u32(section + 0x3C) as usize
+        + SnakeBlockSection::at(section as usize).unk_3c() as usize
         + platform::read_u16(entry + 2) as usize * 0x10;
     let start = ((param >> 12) & 0xFF) as i32;
 

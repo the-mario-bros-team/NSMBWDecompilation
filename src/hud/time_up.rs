@@ -5,9 +5,11 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DTimeUp};
 use crate::game::layouts::LytPane;
+use crate::game::layouts::{UirTimeUpScreen};
 
 
 /// Constructs a `dTimeUp_c` object in place.
@@ -45,11 +47,11 @@ pub unsafe fn time_up_construct(actor: usize) -> usize {
     platform::write_u32(actor + DTimeUp::OFFSET_VPTR, crate::platform::rel(0x807E_31D8));
     abi_call1!(0x800C_8950, actor + DTimeUp::OFFSET_LAYOUT);
     platform::write_u32(time_up.state_mgr_addr() as usize, crate::platform::rel(0x807E_3258));
-    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807E_3288));
-    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807E_32A0));
-    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DTimeUp::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DTimeUp::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DTimeUp::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807E_3288));
+    UiStateMgr::at(actor + DTimeUp::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807E_32A0));
+    UiStateMgr::at(actor + DTimeUp::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DTimeUp::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -94,7 +96,7 @@ pub unsafe fn time_up_construct(actor: usize) -> usize {
 /// # Confidence
 /// medium - every string, count and store is literal; the layout-call roles are
 /// `// inferred:` from the other loaders in this file.
-pub unsafe fn fn_80645f90(this: usize) -> bool {
+pub unsafe fn load_time_up_layout_80645f90(this: usize) -> bool {
     let time_up = DTimeUp::at(this);
     // unknown: 0x800C8CB0 mounts an archive; the first argument is the layout
     // context, the second the archive name, the third a load-mode word.
@@ -113,8 +115,8 @@ pub unsafe fn fn_80645f90(this: usize) -> bool {
 
 /// Reports whether the time-up screen still owns a free player slot.
 ///
-/// Same shape as [`fn_80642340`], but the second query is the in-module
-/// [`fn_80600510`] instead of `0x800B3B50`.
+/// Same shape as [`check_stock_window_open_80642340`], but the second query is the in-module
+/// [`check_character_change_available_80600510`] instead of `0x800B3B50`.
 ///
 /// # Original
 /// - Ghidra: `FUN_80646050` at `0x80646050` (60 bytes)
@@ -135,8 +137,8 @@ pub unsafe fn fn_80645f90(this: usize) -> bool {
 ///
 /// # Confidence
 /// medium - the count-leading-zeros trick is literal; the two query roles are
-/// `// inferred:` from [`fn_80642340`], which has the identical shape.
-pub unsafe fn fn_80646050(this: u32) -> u32 {
+/// `// inferred:` from [`check_stock_window_open_80642340`], which has the identical shape.
+pub unsafe fn check_time_up_free_slot_80646050(this: u32) -> u32 {
     if crate::platform::call1(0x8006_C5C0, this) == 0 {
         return 0;
     }
@@ -175,6 +177,7 @@ pub unsafe fn fn_80646050(this: u32) -> u32 {
 /// # Confidence
 /// medium - every id, pane offset and transition pointer is literal.
 pub unsafe fn time_up_execute_state_disp_wait(screen: usize) {
+    let screen_fields = UirTimeUpScreen::at(screen);
     let encoding = call0_ret(0x800C_DC60);
     for player in 0..4 {
         let pane = platform::read_u32(screen + 0x248 + player * 4);
@@ -182,7 +185,7 @@ pub unsafe fn time_up_execute_state_disp_wait(screen: usize) {
         let message = platform::read_u32(crate::platform::rel(0x807C_8438) + player * 4);
         abi_call5!(0x800C_9A60, pane, encoding, 1000, message, 0);
     }
-    platform::write_u8(screen + 0x25A, 0);
+    screen_fields.set_unk_25a(0);
     vmethod1(screen + 0x208, 0x18, crate::platform::rel(0x8082_7C50));
 }
 
@@ -391,7 +394,7 @@ pub unsafe fn fn_80645db0(this: usize, free: i32) -> usize {
 /// `this` must be null or point to a live record with a valid `+0x18` word.
 ///
 /// # Confidence
-/// high - identical in shape to [`fn_8062b460`]; the class is `// unknown:`.
+/// high - identical in shape to [`release_sub_object_8062b460`]; the class is `// unknown:`.
 pub unsafe fn fn_80645e10(this: usize, free: i32) -> usize {
     if this != 0 {
         if this + 0x18 != 0 {
@@ -442,7 +445,7 @@ pub unsafe fn fn_80645d70(this: usize, count: u32) -> usize {
 ///
 /// The states are `DispWait`, `OpenAnimeEndWait`, `DispEndWait` and
 /// `ExitAnimeEndWait`. All use state vtable `0x807E344C` and destructor
-/// [`fn_80646930`].
+/// [`destroy_time_up_state_80646930`].
 ///
 /// # Original
 /// `FUN_806465f0`, `0x806465F0`, 824 bytes,
@@ -465,7 +468,7 @@ pub unsafe fn fn_80645d70(this: usize, count: u32) -> usize {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable is
 /// explicit.
-pub unsafe fn fn_806465f0() {
+pub unsafe fn register_time_up_states_806465f0() {
     register_state_desc(
         crate::platform::rel(0x8082_7C10),
         crate::platform::rel(0x807E_33C8), // dTimeUp_c::StateID_DispWait
@@ -522,7 +525,7 @@ pub unsafe fn fn_806465f0() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80646930(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_time_up_state_80646930(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

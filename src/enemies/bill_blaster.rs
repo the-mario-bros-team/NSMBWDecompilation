@@ -944,7 +944,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_kanon_destruct(node: usize, count: i32)
 ///
 /// # Confidence
 /// high - the constant return is the whole body.
-pub unsafe fn fn_80aa1cb0() -> u32 {
+pub unsafe fn return_data_80357bf4_80aa1cb0() -> u32 {
     0x8035_7BF4
 }
 
@@ -971,7 +971,7 @@ pub unsafe fn fn_80aa1cb0() -> u32 {
 ///
 /// # Confidence
 /// high - the constant return is the whole body.
-pub unsafe fn fn_80aa1cc0() -> u32 {
+pub unsafe fn return_data_80357d74_80aa1cc0() -> u32 {
     0x8035_7D74
 }
 

@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806d1ef0};
 use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DaLiftRemoconSeesaw};
@@ -111,7 +112,7 @@ pub unsafe fn fn_806d18c0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - all four calls and the five source offsets are explicit.
-pub unsafe fn fn_806d1a90(actor: usize) {
+pub unsafe fn update_remo_lift_transform_806d1a90(actor: usize) {
     let matrix = actor + DBaseActor::OFFSET_MATRIX;
     call_f32x3_u32(
         0x801C_0BD0,
@@ -153,7 +154,7 @@ pub unsafe fn fn_806d1a90(actor: usize) {
 /// # Confidence
 /// high - both strings, the change-mark pane and every binding call are
 /// explicit.
-pub unsafe fn fn_806d1b10(actor: usize) {
+pub unsafe fn load_remo_lift_resources_806d1b10(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x460,
@@ -266,7 +267,7 @@ pub unsafe fn fn_806d1b10(actor: usize) {
 ///
 /// # Confidence
 /// high - the string, position fields and spawn call are explicit.
-pub unsafe fn fn_806d1cd0(actor: usize) {
+pub unsafe fn spawn_remo_lift_burst_806d1cd0(actor: usize) {
     let position = crate::platform::GuestLocal::new( [
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
         crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits(),
@@ -300,7 +301,7 @@ pub unsafe fn fn_806d1cd0(actor: usize) {
 /// # Side effects
 /// Reads the rider's player object through `0x8005F900`, derives the rider
 /// count from `player + 0x14D4`, starts or stops the animation, spawns the
-/// burst through [`fn_806d1cd0`] on transitions, and clears `+0x538` when
+/// burst through [`spawn_remo_lift_burst_806d1cd0`] on transitions, and clears `+0x538` when
 /// `0x80169020` reports the clip finished.
 ///
 /// # Safety
@@ -311,7 +312,7 @@ pub unsafe fn fn_806d1cd0(actor: usize) {
 /// medium - all branches and stores are explicit; `0x8005F900` prints no
 /// argument in this C file, so the rider byte is passed as the slot
 /// (`// observed:` the same convention as `0x806CF700` and `0x806517C0`).
-pub unsafe fn fn_806d1d30(actor: usize) {
+pub unsafe fn track_remo_lift_rider_806d1d30(actor: usize) {
     let rider = DaLiftRemoconSeesaw::at(actor).rider_slot();
     let mut count = 0u32;
     if rider != -1 {
@@ -326,11 +327,11 @@ pub unsafe fn fn_806d1d30(actor: usize) {
         if previous == 0 {
             DaLiftRemoconSeesaw::at(actor).set_unk_4f4(1);
             DaLiftRemoconSeesaw::at(actor).set_transition(1);
-            crate::platform::in_frame(crate::platform::rel(0x806D_1CD0u32), || fn_806d1cd0(actor));
+            crate::platform::in_frame(crate::platform::rel(0x806D_1CD0u32), || spawn_remo_lift_burst_806d1cd0(actor));
         } else if count == 0 {
             DaLiftRemoconSeesaw::at(actor).set_unk_4f4(3);
             DaLiftRemoconSeesaw::at(actor).set_transition(2);
-            crate::platform::in_frame(crate::platform::rel(0x806D_1CD0u32), || fn_806d1cd0(actor));
+            crate::platform::in_frame(crate::platform::rel(0x806D_1CD0u32), || spawn_remo_lift_burst_806d1cd0(actor));
         }
     }
 
@@ -425,7 +426,7 @@ pub unsafe fn calculate_angle(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the two guards, the single call and the returned pointer are literal;
-/// the shape matches [`fn_806d4330`] without the interface teardown.
+/// the shape matches [`destroy_remo_xline_actor_806d4330`] without the interface teardown.
 pub unsafe fn fn_806d1670(object: usize, free: i32) -> usize {
     if object != 0 && free > 0 {
         abi_call1!(0x802B_9280, object);
@@ -437,6 +438,7 @@ pub unsafe fn fn_806d1670(object: usize, free: i32) -> usize {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d1ed0` at `0x806D1ED0` (28 bytes)
+/// - Symbol: `daLiftRemoconSeesaw_c::CalculateInitialAngle()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d1ed0_FUN_806d1ed0.c`
 ///
@@ -483,7 +485,7 @@ pub unsafe fn calculate_initial_angle(this: usize) -> u32 {
 /// `1`, the success value the export returns.
 ///
 /// # Side effects
-/// Loads the `remo_lift` parts ([`fn_806d1b10`]), runs `0x80043CA0`, writes the
+/// Loads the `remo_lift` parts ([`load_remo_lift_resources_806d1b10`]), runs `0x80043CA0`, writes the
 /// colour word `0x807CB510` (1.0) to `+0xDC/+0xE0/+0xE4`, clears `+0x104` and
 /// `+0x412`, sets `+0x430` to `0xFF`, copies the main.dol byte `0x80429D28` to
 /// `+0x41A`, installs the bounding box at `+0x3D0` (height `148.0` when the
@@ -502,11 +504,11 @@ pub unsafe fn calculate_initial_angle(this: usize) -> u32 {
 /// `0x807CB51C`=0.0, `0x807CB520`=8.0, `0x807CB524`=32.0, `0x807CB528`=96.0,
 /// `0x807CB52C`=80.0); `0x800DB180` itself has no export, so only its
 /// argument pattern is reproduced (the file's `call_f64x5_u32x5` shim).
-pub unsafe fn fn_806d16b0(this: usize) -> u32 {
+pub unsafe fn init_remo_lift_variant_806d16b0(this: usize) -> u32 {
     // observed: the variant flag is latched before the two setup calls.
     let tall = platform::read_u16(this + FBase::OFFSET_PROFILE_NAME) == 0x1FD;
 
-    crate::platform::in_frame(crate::platform::rel(0x806D_1B10u32), || fn_806d1b10(this));
+    crate::platform::in_frame(crate::platform::rel(0x806D_1B10u32), || load_remo_lift_resources_806d1b10(this));
     abi_call1!(0x8004_3CA0, this);
 
     let colour = platform::read_f32(crate::platform::rel(0x807C_B510));
@@ -586,7 +588,7 @@ pub unsafe fn fn_806d16b0(this: usize) -> u32 {
 /// # Confidence
 /// high - the three-part condition, the sound call and both counter stores are
 /// explicit.
-pub unsafe fn fn_806d21d0(actor: usize, riders: i8) -> u32 {
+pub unsafe fn clear_remo_lift_timer_806d21d0(actor: usize, riders: i8) -> u32 {
     if DaLiftRemoconSeesaw::at(actor).lift_timer() != 0 && riders >= 0 {
         // 0x80043A30 gates the timer clear; r3 = actor, r4 = riders (extsb).
         if platform::call2(0x8004_3A30, actor as u32, riders as i32 as u32) != 0 {
@@ -639,7 +641,7 @@ pub unsafe fn fn_806d21d0(actor: usize, riders: i8) -> u32 {
 ///
 /// # Confidence
 /// high - the call and four clears are explicit.
-pub unsafe fn fn_806d2330(actor: usize) {
+pub unsafe fn da_lift_remocon_seesaw_initialize_state_move(actor: usize) {
     abi_call1!(0x800D_AE80, actor + 0x3D0);
     DaLiftRemoconSeesaw::at(actor).set_move_wanted(0);
     DaLiftRemoconSeesaw::at(actor).set_move_active(0);
@@ -683,7 +685,7 @@ pub unsafe fn fn_806d2330(actor: usize) {
 /// state latches and both 16-bit clamps are literal. `observed:` the body
 /// stores `r31` (the selected quantum index, not the target index) at
 /// `+0x550`, and leaves it `0` on the already-moving path.
-pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
+pub unsafe fn step_remocon_seesaw_angle_806d1ef0(this: usize, players: u32) {
     let debounce = DaLiftRemoconSeesaw::at(this).debounce();
     if debounce != 0 {
         DaLiftRemoconSeesaw::at(this).set_debounce(debounce - 1);
@@ -810,10 +812,7 @@ pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
         }
     }
 
-    platform::write_u16(
-        this + DBaseActor::OFFSET_ANGLE + 4,
-        (DaLiftRemoconSeesaw::at(this).beam_angle()).wrapping_neg() as u16,
-    );
+    ActUnk806d1ef0::at(this).set_unk_104((DaLiftRemoconSeesaw::at(this).beam_angle()).wrapping_neg() as u16);
 }
 
 /// Spawns effect kind `7` from the signed `+0x430` id.
@@ -837,7 +836,7 @@ pub unsafe fn fn_806d1ef0(this: usize, players: u32) {
 ///
 /// # Confidence
 /// high - `lbz`+`extsb`, the four literals and the tail branch are literal.
-pub unsafe fn fn_806d21a0(this: usize) -> u32 {
+pub unsafe fn spawn_remo_lift_effect_806d21a0(this: usize) -> u32 {
     let id = DaLiftRemoconSeesaw::at(this).rider_slot() as i32;
     abi_call6!(
         0x800D_8B00,
@@ -880,7 +879,7 @@ pub unsafe fn fn_806d21a0(this: usize) -> u32 {
 /// Calls the mask driver `0x800441E0(this, &out)`, up to two `0x806D21D0`
 /// release attempts, the centre probe [`calculate_initial_angle`], the mount cue
 /// `0x80198C30(*(0x80429D60), 0x2A6, position, 0x80069530(rider))`, the seat
-/// effect [`fn_806d21a0`], `0x806D22B0(this)` and finally [`fn_806d1ef0`] unless
+/// effect [`spawn_remo_lift_effect_806d21a0`], `0x806D22B0(this)` and finally [`step_remocon_seesaw_angle_806d1ef0`] unless
 /// the main.dol byte `*(0x80429D48) + 0xBCB` is non-zero.
 ///
 /// # Safety
@@ -893,7 +892,7 @@ pub unsafe fn fn_806d21a0(this: usize) -> u32 {
 /// sign-extended `+0x430`, and the two `0x806D21D0` calls pass that same
 /// sign-extended value, which is still live in `r4` (the export prints one
 /// argument only because it does not track `r4`).
-pub unsafe fn fn_806d2390(this: usize) {
+pub unsafe fn da_lift_remocon_seesaw_execute_state_move(this: usize) {
     // Stack slot at `r1+8`: the mask driver stores the driver's cached byte
     // there and returns the four-slot presence mask.
     let mut driver = crate::platform::GuestLocal::new( [0u32; 2]);
@@ -902,7 +901,7 @@ pub unsafe fn fn_806d2390(this: usize) {
     let rider = DaLiftRemoconSeesaw::at(this).rider_slot();
 
     if presence == 0 {
-        if crate::platform::in_frame(crate::platform::rel(0x806D_21D0u32), || fn_806d21d0(this, rider)) != 0 {
+        if crate::platform::in_frame(crate::platform::rel(0x806D_21D0u32), || clear_remo_lift_timer_806d21d0(this, rider)) != 0 {
             DaLiftRemoconSeesaw::at(this).set_rider_slot((0xFF as u8) as i8);
         }
     } else {
@@ -910,7 +909,7 @@ pub unsafe fn fn_806d2390(this: usize) {
         // is used as-is; `-1` is guarded by the second half of the condition.
         let slot_bit = platform::read_u8(crate::platform::rel(0x807C_B540usize).wrapping_add(rider as i32 as usize));
         if presence & slot_bit == 0 && rider != -1 {
-            if crate::platform::in_frame(crate::platform::rel(0x806D_21D0u32), || fn_806d21d0(this, rider)) != 0 {
+            if crate::platform::in_frame(crate::platform::rel(0x806D_21D0u32), || clear_remo_lift_timer_806d21d0(this, rider)) != 0 {
                 DaLiftRemoconSeesaw::at(this).set_rider_slot((0xFF as u8) as i8);
             }
         }
@@ -934,7 +933,7 @@ pub unsafe fn fn_806d2390(this: usize) {
                 position.as_mut_ptr() as u32,
                 handle
             );
-            fn_806d21a0(this);
+            spawn_remo_lift_effect_806d21a0(this);
         }
 
         if (DaLiftRemoconSeesaw::at(this).rider_slot()) == (cached as i8) {
@@ -945,7 +944,7 @@ pub unsafe fn fn_806d2390(this: usize) {
     abi_call1!(crate::platform::rel(0x806D_22B0), this);
 
     if platform::read_u8(platform::read_u32(0x8042_9D48) as usize + 0xBCB) == 0 {
-        crate::platform::in_frame(crate::platform::rel(0x806D_1EF0u32), || fn_806d1ef0(this, presence as u32));
+        crate::platform::in_frame(crate::platform::rel(0x806D_1EF0u32), || step_remocon_seesaw_angle_806d1ef0(this, presence as u32));
     }
 }
 
@@ -954,7 +953,7 @@ pub unsafe fn fn_806d2390(this: usize) {
 /// The sibling of [`release_rider_slot`] with the pending word at `+0x53C` and the
 /// release id `0`: `-1` clears the pending word, otherwise the scene record at
 /// `0x8042A320 + slot * 0x23C` is released when `+0x381` is zero or `+0x368`
-/// equals `0`. Called at the end of the translated [`fn_806d2390`].
+/// equals `0`. Called at the end of the translated [`da_lift_remocon_seesaw_execute_state_move`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806d22b0` at `0x806D22B0` (120 bytes)
@@ -976,9 +975,9 @@ pub unsafe fn fn_806d2390(this: usize) {
 ///
 /// # Confidence
 /// high - the tail branch `b 0x800B3600` at `0x806D2324` and the `cmpwi
-/// cr0,0,r0,0` gate are literal; [`fn_806d2390`] names this address with a
+/// cr0,0,r0,0` gate are literal; [`da_lift_remocon_seesaw_execute_state_move`] names this address with a
 /// single actor argument.
-pub unsafe fn fn_806d22b0(this: usize) {
+pub unsafe fn release_remo_lift_rider_806d22b0(this: usize) {
     let slot = DaLiftRemoconSeesaw::at(this).rider_slot();
     let mut release = false;
     if slot == -1 {
@@ -999,8 +998,8 @@ pub unsafe fn fn_806d22b0(this: usize) {
 
 /// Destroys a game::bases object and optionally frees it.
 ///
-/// Third copy of the 88-byte destructor body ([`fn_806cbaf0`],
-/// [`fn_806cced0`]): `0x8015F800(actor, 0)` under the non-null guard, then
+/// Third copy of the 88-byte destructor body ([`destroy_lift_huriko_806cbaf0`],
+/// [`destroy_lift_line_806cced0`]): `0x8015F800(actor, 0)` under the non-null guard, then
 /// `0x802B9280(actor)` while `free > 0`, returning the pointer.
 ///
 /// # Original
@@ -1025,7 +1024,7 @@ pub unsafe fn fn_806d22b0(this: usize) {
 /// # Confidence
 /// high - the raw words are identical to `0x806CBAF0` apart from the branch
 /// displacements.
-pub unsafe fn fn_806d26c0(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_remocon_seesaw_806d26c0(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {

@@ -361,7 +361,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_bubble_destruct(this: usize, free_count
 /// # Confidence
 /// high - `lis`/`addi`/`blr` and the returned word are literal, and the Ghidra
 /// export prints the same value.
-pub unsafe fn fn_80a2f730() -> u32 {
+pub unsafe fn return_data_80357c34_80a2f730() -> u32 {
     0x8035_7C34
 }
 
@@ -383,8 +383,8 @@ pub unsafe fn fn_80a2f730() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr` and the returned word are literal; the same word
-/// is also returned by [`fn_80a76150`].
-pub unsafe fn fn_80a2f740() -> u32 {
+/// is also returned by [`return_data_80357bf4_80a76150`].
+pub unsafe fn return_data_80357bf4_80a2f740() -> u32 {
     0x8035_7BF4
 }
 

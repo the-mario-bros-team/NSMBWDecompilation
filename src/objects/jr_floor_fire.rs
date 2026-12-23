@@ -4,6 +4,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806a8590Model, ActUnk806a8590Other, ActUnk806a8590OtherVtable, ActUnk806a8590OwnerVtable};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -39,7 +40,7 @@ use crate::game::layouts::{DaJrFloorFireEvent, DaJrFloorFireRecord};
 /// # Confidence
 /// high - every field offset and both transform blocks are explicit; the
 /// class name is `// unknown:`.
-pub unsafe fn fn_806a8590() -> usize {
+pub unsafe fn construct_jr_floor_fire_806a8590() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x790) as usize;
     if actor != 0 {
         // observed: 0x802DCD74 is a compiler save/restore thunk; omitted.
@@ -95,7 +96,7 @@ pub unsafe fn fn_806a8590() -> usize {
 /// # Confidence
 /// high - both resource names, the scale constant, the sound id and every call
 /// argument are literal (the first name is the export's `s__Wm_en_burst_m + 1`).
-pub unsafe fn fn_806a8dd0(actor: usize) {
+pub unsafe fn end_fireplace_actor_806a8dd0(actor: usize) {
     let scale = platform::read_f32(crate::platform::rel(0x807C_A4DC));
     let mut offset = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).scale().x() * scale,
@@ -163,7 +164,7 @@ pub unsafe fn fn_806a8dd0(actor: usize) {
 /// # Confidence
 /// high - both resource names, the two timers, the paragraph constants and every
 /// call argument are literal.
-pub unsafe fn fn_806a8ee0(actor: usize) {
+pub unsafe fn da_jr_floor_fire_execute_state_burn(actor: usize) {
     if platform::read_u32(actor + FBase::OFFSET_PARAMS) & 1 != 0 {
         abi_call1!(0x8006_CDE0, actor);
         abi_call1!(0x8009_55F0, actor);
@@ -182,7 +183,7 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
 
     let model = DaJrFloorFire::at(actor).unk_524() as usize;
     abi_call6!(
-        platform::read_u32(model + 0xA0) as usize,
+        ActUnk806a8590Model::at(model).unk_a0() as usize,
         actor + DaJrFloorFire::OFFSET_UNK_524,
         crate::platform::rel(0x807F_3260u32), // "Wm_jr_fireplace"
         0,
@@ -192,7 +193,7 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
     );
     let other = DaJrFloorFire::at(actor).unk_64c() as usize;
     abi_call6!(
-        platform::read_u32(other + 0xA0) as usize,
+        ActUnk806a8590Other::at(other).unk_a0() as usize,
         actor + DaJrFloorFire::OFFSET_UNK_64C,
         crate::platform::rel(0x807F_3270u32), // "Wm_jr_fireplace_ind"
         0,
@@ -211,7 +212,7 @@ pub unsafe fn fn_806a8ee0(actor: usize) {
     let remaining = DaJrFloorFire::at(actor).unk_774() - 1;
     DaJrFloorFire::at(actor).set_unk_774(remaining);
     if remaining < 0 {
-        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + DaJrFloorFire::OFFSET_UNK_524);
+        abi_call1!(ActUnk806a8590Model::at(model).unk_10() as usize, actor + DaJrFloorFire::OFFSET_UNK_524);
         abi_call1!(0x8016_2510, actor);
     }
 }
@@ -312,7 +313,7 @@ pub unsafe fn fn_806a9580(interface: usize, object: u32) -> u32 {
 /// When the other actor's `+0x38C` byte is `1`, its vtable slot `+0x3F4` runs
 /// with `(other, owner, 0)` and the owner switches to the state descriptor
 /// `0x8082BBC8` through class slot `+0xD4`. Otherwise a `+0x2D` event byte of
-/// `2` sets bit `1` of `+0xA1` and runs [`fn_806a8dd0`].
+/// `2` sets bit `1` of `+0xA1` and runs [`end_fireplace_actor_806a8dd0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a8b90` at `0x806A8B90` (148 bytes)
@@ -335,27 +336,27 @@ pub unsafe fn fn_806a9580(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - every offset and call slot is literal; that `+0x38C == 1` means
-/// "hit by a player" is inferred from the identical test in [`fn_806a6450`].
-pub unsafe fn fn_806a8b90(record: usize, event: usize) {
+/// "hit by a player" is inferred from the identical test in [`handle_collision_owner_806a6450`].
+pub unsafe fn react_fireplace_collision_806a8b90(record: usize, event: usize) {
     let other = DaJrFloorFireEvent::at(event).unk_4() as usize;
     let owner = DaJrFloorFireRecord::at(record).unk_4() as usize;
 
     if DActor::at(other).kind() == 1 {
         let other_vtable = platform::read_u32(other + DBase::OFFSET_VPTR) as usize;
         abi_call3!(
-            platform::read_u32(other_vtable + 0x3F4) as usize,
+            ActUnk806a8590OtherVtable::at(other_vtable).unk_3f4() as usize,
             other,
             owner,
             0
         );
         let owner_vtable = platform::read_u32(owner + DBase::OFFSET_VPTR) as usize;
         abi_call2!(
-            platform::read_u32(owner_vtable + 0xD4) as usize,
+            ActUnk806a8590OwnerVtable::at(owner_vtable).unk_d4() as usize,
             owner,
             crate::platform::rel(0x8082_BBC8u32)
         );
     } else if DaJrFloorFireEvent::at(event).unk_2d() == 2 {
         platform::write_u8(record + DaJrFloorFireRecord::OFFSET_UNK_A1, DaJrFloorFireRecord::at(record).unk_a1() | 2);
-        crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || fn_806a8dd0(owner));
+        crate::platform::in_frame(crate::platform::rel(0x806A_8DD0u32), || end_fireplace_actor_806a8dd0(owner));
     }
 }

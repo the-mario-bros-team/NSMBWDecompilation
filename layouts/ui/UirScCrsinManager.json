@@ -1,0 +1,14 @@
+{
+  "name": "UirScCrsinManager",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 84,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_54"
+    }
+  ]
+}

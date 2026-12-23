@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80723c30BytePtr, ActUnk80723c30First, ActUnk80723c30FirstVtable, ActUnk80723c30Flagged, ActUnk80723c30Iface, ActUnk80723c30IfaceVtable, ActUnk80723c30Second, ActUnk80723c30SecondVtable, ActUnk80723c30State, ActUnk80723c30StateVtable};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -18,7 +19,7 @@ use crate::game::layouts::{DaPowBlockNode, DaPowBlockOut};
 // ---------------------------------------------------------------------------
 //
 // `daPowBlock_c` is the carried/throwable POW block. The class name and seven
-// state names come from `fn_80725bc0`; the registration callback is the
+// state names come from `register_pow_states_80725bc0`; the registration callback is the
 // destructor `0x80726140`. Fields used here are `// inferred:` from the
 // cluster: `+0x60` vtable, `+0xE8`/`+0xEC`/`+0xF0` velocity, `+0x12C` flags,
 // `+0x394` interface object, `+0x3F0` model animation, `+0x430` collision
@@ -107,6 +108,7 @@ pub unsafe fn execute_state_shock2(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724B60` at `0x80724B60` (148 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Wait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724b60_FUN_80724b60.c`
 ///
@@ -149,6 +151,7 @@ pub unsafe fn execute_state_wait_80724b60(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724C00` at `0x80724C00` (128 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724c00_FUN_80724c00.c`
 ///
@@ -194,6 +197,7 @@ pub unsafe fn initialize_state_carry_80724c00(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724C80` at `0x80724C80` (80 bytes)
+/// - Symbol: `daPowBlock_c::finalizeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724c80_FUN_80724c80.c`
 ///
@@ -227,6 +231,7 @@ pub unsafe fn finalize_state_carry_80724c80(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724F90` at `0x80724F90` (188 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Drop()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724f90_FUN_80724f90.c`
 ///
@@ -272,6 +277,7 @@ pub unsafe fn execute_state_drop_80724f90(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807250B0` at `0x807250B0` (188 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Drop2()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807250b0_FUN_807250b0.c`
 ///
@@ -315,6 +321,7 @@ pub unsafe fn execute_state_drop2_807250b0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80725270` at `0x80725270` (864 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80725270_FUN_80725270.c`
 ///
@@ -504,6 +511,7 @@ pub unsafe fn execute_state_throw_80725270(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_807255D0` at `0x807255D0` (432 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Shock()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/807255d0_FUN_807255d0.c`
 ///
@@ -604,6 +612,7 @@ pub unsafe fn initialize_state_shock(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80725830` at `0x80725830` (408 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Shock2()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80725830_FUN_80725830.c`
 ///
@@ -695,6 +704,7 @@ pub unsafe fn initialize_state_shock2(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80724cd0` at `0x80724CD0` (596 bytes)
+/// - Symbol: `daPowBlock_c::executeState_Carry()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80724cd0_FUN_80724cd0.c`
 ///
@@ -801,6 +811,7 @@ pub unsafe fn execute_state_carry_80724cd0(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80725170` at `0x80725170` (196 bytes)
+/// - Symbol: `daPowBlock_c::initializeState_Throw()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80725170_FUN_80725170.c`
 ///
@@ -851,7 +862,7 @@ pub unsafe fn initialize_state_throw_80725170(this: usize) {
 /// Registers the seven `daPowBlock_c` state descriptors.
 ///
 /// Each descriptor uses vtable `0x8080AEBC`, nine parameter words from a
-/// 0x24-byte block, callback [`fn_80726140`], and a node at `descriptor-0x10`.
+/// 0x24-byte block, callback [`delete_pow_state_80726140`], and a node at `descriptor-0x10`.
 /// Two words at `0x808303C0`/`0x808303C4` are initialised before the states.
 ///
 /// # Original
@@ -873,7 +884,7 @@ pub unsafe fn initialize_state_throw_80725170(this: usize) {
 ///
 /// # Confidence
 /// high - all seven state strings and every descriptor field are explicit.
-pub unsafe fn fn_80725bc0() {
+pub unsafe fn register_pow_states_80725bc0() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore fragments.
     // unknown: 0x807CD22C is a REL word copied into both shared slots.
     let shared = platform::read_u32(crate::platform::rel(0x807C_D22C));
@@ -960,7 +971,7 @@ pub unsafe fn fn_80725bc0() {
 ///
 /// # Confidence
 /// high - standard registered destructor shape.
-pub unsafe fn fn_80726140(state: usize, free: i32) -> usize {
+pub unsafe fn delete_pow_state_80726140(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -978,7 +989,7 @@ pub unsafe fn fn_80726140(state: usize, free: i32) -> usize {
 // The functions below continue the address-ordered sweep above the wave-29
 // window. They are nine actor constructors and twenty-one `g3d/*.brres`
 // loaders/helpers. The loaders share the shape already documented in
-// [`fn_8071c0d0`]: resource accessor `0x800690C0` / `0x8016A7F0`, BRRES
+// [`load_bolt_model_8071c0d0`]: resource accessor `0x800690C0` / `0x8016A7F0`, BRRES
 // resource `0x800DF180`, pane lookup `0x80239E30`, binding `0x80169D90` or
 // `0x8016A3A0`, finaliser `0x80064BF0`, and the accessor close `0x800690E0`.
 // Constructor/loader pairing is `// inferred:` from the field offsets each
@@ -1009,7 +1020,7 @@ pub unsafe fn fn_80726140(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - allocator size, vtable and every initialiser are explicit;
-/// `// inferred:` the pairing with [`fn_80723e00`] comes from the shared
+/// `// inferred:` the pairing with [`load_pow_model_80723e00`] comes from the shared
 /// `+0x3D0`/`+0x3EC`/`+0x3F0` fields.
 pub unsafe fn class_init_80723c30() -> usize {
     let actor = abi_call1!(0x8016_28C0, 0x5B8) as usize;
@@ -1052,7 +1063,7 @@ pub unsafe fn class_init_80723c30() -> usize {
 ///
 /// # Confidence
 /// high - the BRRES/pane/clip names and all five calls are explicit.
-pub unsafe fn fn_80723e00(actor: usize) {
+pub unsafe fn load_pow_model_80723e00(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -1126,7 +1137,7 @@ pub unsafe fn fn_80723e00(actor: usize) {
 /// # Confidence
 /// medium - all branches and stores are literal, but `0x80724460` is
 /// address-only and the interface's meaning is `// unknown:`.
-pub unsafe fn fn_80724020(actor: usize) {
+pub unsafe fn rebuild_pow_matrix_80724020(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x(),
         DBaseActor::at(actor).pos().y(),
@@ -1139,11 +1150,11 @@ pub unsafe fn fn_80724020(actor: usize) {
     ]);
 
     let iface = actor + DActorState::OFFSET_STATE_MGR;
-    let iface_vtable = platform::read_u32(iface) as usize;
-    let getter = platform::read_u32(iface_vtable + 0x28) as usize;
+    let iface_vtable = ActUnk80723c30Iface::at(iface as usize).unk_0() as usize;
+    let getter = ActUnk80723c30IfaceVtable::at(iface_vtable).unk_28() as usize;
     let state = abi_call1!(getter, iface) as usize;
-    let state_vtable = platform::read_u32(state) as usize;
-    let query = platform::read_u32(state_vtable + 0x14) as usize;
+    let state_vtable = ActUnk80723c30State::at(state).unk_0() as usize;
+    let query = ActUnk80723c30StateVtable::at(state_vtable).unk_14() as usize;
 
     if abi_call2!(query, state as u32, crate::platform::rel(0x8083_0418u32)) != 0 {
         let mut placed = crate::platform::GuestLocal::new( [0.0f32; 3]);
@@ -1201,7 +1212,7 @@ pub unsafe fn fn_80724020(actor: usize) {
 ///
 /// # Confidence
 /// high - the frame size and both calls are explicit.
-pub unsafe fn fn_80724170(actor: usize) {
+pub unsafe fn read_pow_matrix_80724170(actor: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u32; 13]);
     abi_call3!(0x8016_8180, actor + 0x3F0, 0, matrix.as_mut_ptr() as u32);
     abi_call2!(0x8016_F130, matrix.as_mut_ptr() as u32, actor + DaPowBlock::OFFSET_UNK_4C0);
@@ -1232,9 +1243,9 @@ pub unsafe fn fn_80724170(actor: usize) {
 ///
 /// # Confidence
 /// high - the guard, the store and the state name are literal.
-pub unsafe fn fn_807243f0(owner: usize, player: usize) {
+pub unsafe fn enter_pow_shock_807243f0(owner: usize, player: usize) {
     let byte_ptr = actor_method0(player, 0x6C) as usize;
-    let slot = platform::read_u8(byte_ptr);
+    let slot = ActUnk80723c30BytePtr::at(byte_ptr).unk_0();
     if slot < 4 {
         platform::write_u8(owner + DActor::OFFSET_OWNER_PLAYER, slot);
     }
@@ -1264,9 +1275,9 @@ pub unsafe fn fn_807243f0(owner: usize, player: usize) {
 ///
 /// # Confidence
 /// high - the list stride, the two state values and the bit test are literal.
-pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
+pub unsafe fn check_pow_children_80724580(owner: usize, flagged: usize) -> u32 {
     if flagged != 0 {
-        platform::write_u32(flagged, 0);
+        ActUnk80723c30Flagged::at(flagged).set_unk_0(0);
     }
     let mut found = 0u32;
     let mut node = DaPowBlock::at(owner).child_list() as usize;
@@ -1276,7 +1287,7 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
             let kind = DaPowBlockChild::at(child).unk_38c();
             if kind == 1 || kind == 2 {
                 if flagged != 0 && (DaPowBlockChild::at(child).unk_10d4() & 2) != 0 {
-                    platform::write_u32(flagged, 1);
+                    ActUnk80723c30Flagged::at(flagged).set_unk_0(1);
                 }
                 found = 1;
             }
@@ -1295,7 +1306,7 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
 ///
 /// # Arguments
 /// * `owner` - object with the `+0x394` state interface and `+0x5A4` flags.
-/// * `event` - contact record forwarded to [`fn_807243f0`].
+/// * `event` - contact record forwarded to [`enter_pow_shock_807243f0`].
 ///
 /// # Returns
 /// Nothing.
@@ -1303,7 +1314,7 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
 /// # Side effects
 /// Queries the state interface for `Shock` (`0x80830518`) and `Shock2`
 /// (`0x80830558`); when neither matches and `+0x5A4 & 0xE` is set, calls
-/// [`fn_807243f0`].
+/// [`enter_pow_shock_807243f0`].
 ///
 /// # Safety
 /// `owner` and `event` must be live.
@@ -1311,27 +1322,27 @@ pub unsafe fn fn_80724580(owner: usize, flagged: usize) -> u32 {
 /// # Confidence
 /// medium - the calls and names are literal, but the `+0x14` return convention
 /// is `// inferred:` from the paired Shock/Shock2 probe.
-pub unsafe fn fn_807245f0(owner: usize, event: usize) {
+pub unsafe fn trigger_pow_shock_807245f0(owner: usize, event: usize) {
     let iface = owner + DActorState::OFFSET_STATE_MGR;
-    let iface_vtable = platform::read_u32(iface) as usize;
-    let getter = platform::read_u32(iface_vtable + 0x28) as usize;
+    let iface_vtable = ActUnk80723c30Iface::at(iface as usize).unk_0() as usize;
+    let getter = ActUnk80723c30IfaceVtable::at(iface_vtable).unk_28() as usize;
 
     let first = abi_call1!(getter, iface) as usize;
-    let first_vtable = platform::read_u32(first) as usize;
-    let first_query = platform::read_u32(first_vtable + 0x14) as usize;
+    let first_vtable = ActUnk80723c30First::at(first).unk_0() as usize;
+    let first_query = ActUnk80723c30FirstVtable::at(first_vtable).unk_14() as usize;
 
     let mut matched = true;
     if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) == 0 {
         let second = abi_call1!(getter, iface) as usize;
-        let second_vtable = platform::read_u32(second) as usize;
-        let second_query = platform::read_u32(second_vtable + 0x14) as usize;
+        let second_vtable = ActUnk80723c30Second::at(second).unk_0() as usize;
+        let second_query = ActUnk80723c30SecondVtable::at(second_vtable).unk_14() as usize;
         if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) == 0 {
             matched = false;
         }
     }
 
     if !matched && (DaPowBlock::at(owner).unk_5a4() & 0xE) != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x8072_43F0u32), || fn_807243f0(owner, event));
+        crate::platform::in_frame(crate::platform::rel(0x8072_43F0u32), || enter_pow_shock_807243f0(owner, event));
     }
 }
 
@@ -1352,28 +1363,28 @@ pub unsafe fn fn_807245f0(owner: usize, event: usize) {
 /// # Side effects
 /// When neither shock state is current: a `0x15A` event clears `+0x5A4` and
 /// calls `0x806B1B10`; otherwise a set `+0x5A4 & 0xE` mask calls
-/// [`fn_807243f0`].
+/// [`enter_pow_shock_807243f0`].
 ///
 /// # Safety
 /// `owner` and `event` must be live.
 ///
 /// # Confidence
 /// medium - the event id, the mask and both calls are literal; the state
-/// return convention is the same inference as [`fn_807245f0`].
-pub unsafe fn fn_807246d0(owner: usize, event: usize) {
+/// return convention is the same inference as [`trigger_pow_shock_807245f0`].
+pub unsafe fn dispatch_pow_event_807246d0(owner: usize, event: usize) {
     let iface = owner + DActorState::OFFSET_STATE_MGR;
-    let iface_vtable = platform::read_u32(iface) as usize;
-    let getter = platform::read_u32(iface_vtable + 0x28) as usize;
+    let iface_vtable = ActUnk80723c30Iface::at(iface as usize).unk_0() as usize;
+    let getter = ActUnk80723c30IfaceVtable::at(iface_vtable).unk_28() as usize;
 
     let first = abi_call1!(getter, iface) as usize;
-    let first_vtable = platform::read_u32(first) as usize;
-    let first_query = platform::read_u32(first_vtable + 0x14) as usize;
+    let first_vtable = ActUnk80723c30First::at(first).unk_0() as usize;
+    let first_query = ActUnk80723c30FirstVtable::at(first_vtable).unk_14() as usize;
 
     let mut matched = true;
     if abi_call2!(first_query, first as u32, crate::platform::rel(0x8083_0518u32)) == 0 {
         let second = abi_call1!(getter, iface) as usize;
-        let second_vtable = platform::read_u32(second) as usize;
-        let second_query = platform::read_u32(second_vtable + 0x14) as usize;
+        let second_vtable = ActUnk80723c30Second::at(second).unk_0() as usize;
+        let second_query = ActUnk80723c30SecondVtable::at(second_vtable).unk_14() as usize;
         if abi_call2!(second_query, second as u32, crate::platform::rel(0x8083_0558u32)) == 0 {
             matched = false;
         }
@@ -1384,7 +1395,7 @@ pub unsafe fn fn_807246d0(owner: usize, event: usize) {
             DaPowBlock::at(owner).set_unk_5a4(0);
             abi_call1!(crate::platform::rel(0x806B_1B10), event);
         } else if (DaPowBlock::at(owner).unk_5a4() & 0xE) != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8072_43F0u32), || fn_807243f0(owner, event));
+            crate::platform::in_frame(crate::platform::rel(0x8072_43F0u32), || enter_pow_shock_807243f0(owner, event));
         }
     }
 }
@@ -1420,7 +1431,7 @@ pub unsafe fn fn_807246d0(owner: usize, event: usize) {
 /// # Confidence
 /// medium - all probes and calls are literal, but `0x807CD1C0` is only a coherent
 /// four-entry table; other indices read neighbouring `.rodata`.
-pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
+pub unsafe fn flip_pow_facing_807247d0(this: usize, owner: usize, slot: u32) {
     // unknown: five menu-query strings and the per-slot scale table; only
     // indices 0..3 of 0x807CD1C0 (1.0, -1.0, -0.1875, -4.5) are meaningful.
     let mut enabled = true;
@@ -1506,7 +1517,7 @@ pub unsafe fn fn_807247d0(this: usize, owner: usize, slot: u32) {
 /// # Confidence
 /// medium - all nine calls, both branches and the three stores are literal; the
 /// matrix helper contracts are inferred from the register pattern.
-pub unsafe fn fn_80724460(out: *mut f32, this: usize) {
+pub unsafe fn resolve_pow_placement_80724460(out: *mut f32, this: usize) {
     let zero = platform::read_f32(crate::platform::rel(0x807C_D1BC)); // 0.0
     let slot = (crate::game::layouts::DActor::at(this as usize).owner_player() as u8) as i8 as i32 as u32;
     let player = abi_call1!(0x8005_F900, slot);
@@ -1598,7 +1609,7 @@ pub unsafe fn fn_80724460(out: *mut f32, this: usize) {
 /// medium - every operand and all five calls are literal; the ten-argument
 /// contract of `0x8007FA40` is not described by this REL, so it stays
 /// `// unknown:`.
-pub unsafe fn fn_807241c0(this: usize) {
+pub unsafe fn setup_pow_emitter_807241c0(this: usize) {
     let half = 0.5f32; // observed: 0x807CD1B8
     let fx = crate::game::layouts::DaPowBlock::at(this as usize).unk_474() * half;
     let fy = crate::game::layouts::DaPowBlock::at(this as usize).unk_478() * half;
@@ -1667,8 +1678,8 @@ pub unsafe fn fn_807241c0(this: usize) {
 /// # Confidence
 /// medium - every store and the tail-call argument setup (`addi r5/r6/r7`,
 /// `addi r3,r3,492`, `mr r4,r3`) are literal; the meaning of the six fixed-point
-/// words is `// inferred:` from the paired [`fn_80724320`] variant.
-pub unsafe fn fn_807242c0(this: usize) {
+/// words is `// inferred:` from the paired [`rebuild_pow_collision_narrow_80724320`] variant.
+pub unsafe fn rebuild_pow_collision_807242c0(this: usize) {
     crate::game::layouts::DaPowBlock::at(this as usize).set_unk_47c(0);
     crate::game::layouts::DaPowBlock::at(this as usize).set_unk_480(0);
     crate::game::layouts::DaPowBlock::at(this as usize).set_unk_484(0);
@@ -1691,10 +1702,10 @@ pub unsafe fn fn_807242c0(this: usize) {
 
 /// Rebuilds the POW block's collision volume with the narrow half-extent set.
 ///
-/// Same structure as [`fn_807242c0`] but with the `0x498`/`0x49C` pair swapped
+/// Same structure as [`rebuild_pow_collision_807242c0`] but with the `0x498`/`0x49C` pair swapped
 /// and `+0x4A0` set to `0x3000` (0.1875). The Ghidra export again stops at
 /// `halt_baddata()`; the raw tail is `b 0x8006D090` with the same five
-/// arguments as [`fn_807242c0`].
+/// arguments as [`rebuild_pow_collision_807242c0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80724320` at `0x80724320` (88 bytes)
@@ -1717,7 +1728,7 @@ pub unsafe fn fn_807242c0(this: usize) {
 /// medium - loads `li r8,0x4000`, `addi r9,r11,-0x4000` and `li r0,0x3000` fix
 /// the three differing words; the tail call is recovered from the raw words and
 /// corrects the earlier `// TODO:` note that this function had no tail.
-pub unsafe fn fn_80724320(this: usize) {
+pub unsafe fn rebuild_pow_collision_narrow_80724320(this: usize) {
     crate::game::layouts::DaPowBlock::at(this as usize).set_unk_47c(0);
     crate::game::layouts::DaPowBlock::at(this as usize).set_unk_480(0);
     crate::game::layouts::DaPowBlock::at(this as usize).set_unk_484(0);

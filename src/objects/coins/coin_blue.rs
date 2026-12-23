@@ -18,11 +18,12 @@ use crate::game::layouts::{DaEnBlueCoinPlayer};
 /// state word `+0x6A0` is cleared. Otherwise it becomes `0x2F` and, when the
 /// ground query `0x80036A70` succeeds, the quantised position
 /// `(+0x6E8, -(+0x6EC))` is submitted to `0x800777B0` together with the
-/// player byte `+0x38F`, and the collect credit [`fn_80a257e0`] runs when the
+/// player byte `+0x38F`, and the collect credit [`credit_blue_coin_80a257e0`] runs when the
 /// owner word `+0x938` is set.
 ///
 /// # Original
 /// - Ghidra: `FUN_80a258a0` at `0x80A258A0` (168 bytes)
+/// - Symbol: `daEnBlueCoin_c::executeState_Wait()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a258a0_FUN_80a258a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -58,7 +59,7 @@ pub unsafe fn execute_state_wait_80a258a0(actor: usize) {
         crate::game::layouts::DActor::at(actor as usize).layer() as u32,
     );
     if DaEnBlueCoin::at(actor).unk_938() != 0 {
-        crate::platform::in_frame(crate::platform::rel(0x80A2_57E0u32), || fn_80a257e0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x80A2_57E0u32), || credit_blue_coin_80a257e0(actor));
     }
 }
 
@@ -72,6 +73,7 @@ pub unsafe fn execute_state_wait_80a258a0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a25950` at `0x80A25950` (180 bytes)
+/// - Symbol: `daEnBlueCoin_c::initializeState_DemoUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a25950_FUN_80a25950.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -123,6 +125,7 @@ pub unsafe fn initialize_state_demo_up(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a25a20` at `0x80A25A20` (148 bytes)
+/// - Symbol: `daEnBlueCoin_c::executeState_DemoUp()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a25a20_FUN_80a25a20.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 ///
@@ -187,6 +190,7 @@ pub unsafe fn execute_state_demo_up_80a25a20(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_80a250a0` at `0x80A250A0` (288 bytes)
+/// - Symbol: `daEnBlueCoin_c_classInit()`
 /// - Evidence: `work/ghidra/rel-d_enemiesNP/export/80a250a0_FUN_80a250a0.c`
 /// - Synthetic base: `0x80A00000`; this is not a runtime address.
 /// - Removed: the modelled `0x802DCD74` entry call and the `0x802DCDC0` exit
@@ -273,7 +277,7 @@ pub unsafe fn class_init_80a250a0() -> usize {
 /// # Confidence
 /// high - the three destructor calls, the two masks and the free test are
 /// literal; this is vtable slot `+0x48` of `0x80B3A828`.
-pub unsafe fn fn_80a251c0(actor: usize, free_flag: i32) -> usize {
+pub unsafe fn delete_blue_coin_80a251c0(actor: usize, free_flag: i32) -> usize {
     if actor != 0 {
         call2(W76_FN_800145F0, (actor + 0x698) as u32, 0xFFFF_FFFF);
         if actor != 0 {
@@ -312,8 +316,8 @@ pub unsafe fn fn_80a251c0(actor: usize, free_flag: i32) -> usize {
 ///
 /// # Confidence
 /// medium - the calls and offsets are literal; the pop semantics come from the
-/// `0x80014860` export, as in [`fn_80a23850`].
-pub unsafe fn fn_80a256d0(actor: usize) -> u32 {
+/// `0x80014860` export, as in [`release_swich_child_80a23850`].
+pub unsafe fn release_blue_coin_80a256d0(actor: usize) -> u32 {
     let owner = DaEnBlueCoin::at(actor).unk_930();
     if owner != 0 {
         let request = call2(W76_FN_80078520, owner, 0) as usize;
@@ -332,7 +336,7 @@ pub unsafe fn fn_80a256d0(actor: usize) -> u32 {
 /// (`0x80169D90`). The body then commits both holders (`0x80064BF0`,
 /// `0x800690E0`).
 ///
-/// This is the blue sibling of the red-coin binder [`fn_80af1500`]: same three
+/// This is the blue sibling of the red-coin binder [`bind_red_coin_model_80af1500`]: same three
 /// calls, same element size, only the holder offsets and the node name differ.
 ///
 /// # Original
@@ -352,7 +356,7 @@ pub unsafe fn fn_80a256d0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the three resource strings, the element size and every call are
 /// literal, and the body matches the translated red-coin binder exactly.
-pub unsafe fn fn_80a25730(actor: usize) {
+pub unsafe fn bind_blue_coin_model_80a25730(actor: usize) {
     call5(
         FN_800690C0,
         (actor + 0x8D0) as u32,
@@ -409,7 +413,7 @@ pub unsafe fn fn_80a25730(actor: usize) {
 /// medium - the two loop bodies, the two class ids and the two offsets are
 /// literal; that `+0x3E8` is the coin counter is inferred from the increment
 /// and from the `0x80060250` score call in [`execute_state_demo_up_80a25a20`].
-pub unsafe fn fn_80a257e0(actor: usize) {
+pub unsafe fn credit_blue_coin_80a257e0(actor: usize) {
     let owner = DaEnBlueCoin::at(actor).unk_938();
 
     let mut current = 0u32;
@@ -464,8 +468,8 @@ pub unsafe fn fn_80a257e0(actor: usize) {
 /// `state` must be a live record of this class or null.
 ///
 /// # Confidence
-/// high - the same three-step body as [`fn_80a23180`].
-pub unsafe fn fn_80a25db0(state: usize, free_flag: i32) -> usize {
+/// high - the same three-step body as [`delete_staff_roll_state_80a23180`].
+pub unsafe fn delete_coin_state_80a25db0(state: usize, free_flag: i32) -> usize {
     if state != 0 {
         call2(FN_8015F800, state as u32, 0);
         if free_flag > 0 {

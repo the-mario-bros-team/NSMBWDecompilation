@@ -106,7 +106,7 @@ pub unsafe fn da_wm_jugem_ctor(object: usize) -> usize {
 /// # Confidence
 /// medium - the guard, the four receivers and the slot are literal; the value
 /// returned by `0x8016A5D0` and the meaning of `+0x6FC` are inferred.
-pub unsafe fn fn_807907b0(this: usize) -> u32 {
+pub unsafe fn release_animation_holders_on_owner_change_807907b0(this: usize) -> u32 {
     let jugem = DaWmJugem::at(this);
     let marker = call0_ret(0x8016_A5D0);
     if jugem.unk_6fc() != marker {
@@ -264,7 +264,7 @@ pub unsafe fn da_wm_jugem_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the nibble mask, the table address and both calls are literal.
-pub unsafe fn fn_80790be0(this: usize) {
+pub unsafe fn bind_class0_animation_table_80790be0(this: usize) {
     let fbase = FBase::at(this);
     if fbase.params() & 0xF == 0 {
         // unknown: 0x800F7560 binds the animation table 0x8031BEFC.

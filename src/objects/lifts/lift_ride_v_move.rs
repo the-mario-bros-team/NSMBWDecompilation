@@ -15,6 +15,7 @@ use crate::game::layouts::{DActorState, DaLiftRideVMove, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_806d7b00` at `0x806D7B00` (56 bytes)
+/// - Symbol: `daLiftRideVMove_c::initializeState_NoDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7b00_FUN_806d7b00.c`
 ///
@@ -41,6 +42,7 @@ pub unsafe fn initialize_state_no_disp_806d7b00(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d7b70` at `0x806D7B70` (112 bytes)
+/// - Symbol: `daLiftRideVMove_c::executeState_NoDisp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7b70_FUN_806d7b70.c`
 ///
@@ -76,6 +78,7 @@ pub unsafe fn execute_state_no_disp_806d7b70(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d7be0` at `0x806D7BE0` (68 bytes)
+/// - Symbol: `daLiftRideVMove_c::initializeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7be0_FUN_806d7be0.c`
 ///
@@ -108,6 +111,7 @@ pub unsafe fn initialize_state_move_806d7be0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d7c40` at `0x806D7C40` (224 bytes)
+/// - Symbol: `daLiftRideVMove_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7c40_FUN_806d7c40.c`
 ///
@@ -151,8 +155,8 @@ pub unsafe fn execute_state_move_806d7c40(actor: usize) {
     if DaLiftRideVMove::at(actor).burst_request() != 0 {
         // `lwz r5,-0x5F88(r3)`: `0x8042A078` holds a pointer to the two words.
         let input = platform::read_u32(0x8042_A078) as usize;
-        let input_a = platform::read_u32(input + 4);
-        let input_b = platform::read_u32(input);
+        let input_a = FBase::at(input).params();
+        let input_b = FBase::at(input).id();
         if (input_a & DaLiftRideVMove::at(actor).unk_35c()) == 0
             && (input_b & platform::read_u32(actor + DActor::OFFSET_UNK_358)) == 0
         {
@@ -167,6 +171,7 @@ pub unsafe fn execute_state_move_806d7c40(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d7d60` at `0x806D7D60` (164 bytes)
+/// - Symbol: `daLiftRideVMove_c::executeState_Fall()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7d60_FUN_806d7d60.c`
 ///
@@ -204,6 +209,7 @@ pub unsafe fn execute_state_fall_806d7d60(this: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806d7570` at `0x806D7570` (156 bytes)
+/// - Symbol: `daLiftRideVMove_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806d7570_FUN_806d7570.c`
 ///
@@ -268,7 +274,7 @@ pub unsafe fn class_init_806d7570() -> usize {
 ///
 /// # Confidence
 /// high - the null guard, both calls and the return value are explicit.
-pub unsafe fn fn_806d8140(actor: usize, free: i32) -> usize {
+pub unsafe fn destroy_ride_v_move_copy_806d8140(actor: usize, free: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if free > 0 {
@@ -298,10 +304,10 @@ pub unsafe fn fn_806d8140(actor: usize, free: i32) -> usize {
 /// `this` must be live and `0x8016C890` must accept the effect descriptor.
 ///
 /// # Confidence
-/// high - the body is [`fn_806d4a20`] with the `0x807CB788..0x807CB794` pool
+/// high - the body is [`spawn_ride_h_burst_row_806d4a20`] with the `0x807CB788..0x807CB794` pool
 /// (0.0625, 8.0, 32.0, 16.0) and the descriptor string at `0x807FB31C`, which
 /// is also `"Wm_en_burst_ss"`.
-pub unsafe fn fn_806d7a30(this: usize) {
+pub unsafe fn spawn_ride_v_burst_row_806d7a30(this: usize) {
     let count = (DaLiftRideVMove::at(this).burst_count() * platform::read_f32(crate::platform::rel(0x807C_B788))) as i32;
     let step = platform::read_f32(crate::platform::rel(0x807C_B794)); // 16.0
     let mut position = crate::platform::GuestLocal::new( [

@@ -1,7 +1,7 @@
 //! daMantaMgr2_c: the rider-count timer actor of the manta group (unit manta_mgr2, file d_basesNP), built on dActor_c; it is not an enemy itself.
 //! It counts down a timer in its ready and run states and, when the count expires, collects the rider records of the stage into a 64-entry ring and spawns one object per record.
 //! States: ready (da_manta_mgr2_execute_state_ready, with fn_806f2920 as the gate that checks for a flagged rider on the stage list) and run (da_manta_mgr2_execute_state_run).
-//! The create entry is fn_806f2460: it collects records through fn_806f2710, starts the spawn through fn_806f25b0, or kills the actor when no record exists.
+//! The create entry is da_manta_mgr2_create_806f2460: it collects records through fn_806f2710, starts the spawn through fn_806f25b0, or kills the actor when no record exists.
 //! Start at fn_806f2710 for the record collection and at fn_806f25b0 for the spawn.
 
 #![allow(unused_imports)]
@@ -116,7 +116,7 @@ pub unsafe fn da_manta_mgr2_execute_state_run(actor: usize) {
 ///
 /// # Confidence
 /// high - the array parameters, the base call and the delete are literal.
-pub unsafe fn fn_806f2a90(actor: usize, free: i32) -> usize {
+pub unsafe fn da_manta_mgr2_destruct(actor: usize, free: i32) -> usize {
     let mgr2 = DaMantaMgr2::at(actor);
     if actor != 0 {
         abi_call4!(0x802D_CA98, mgr2.unk_3dc_addr() as usize, rel(0x806F_2420u32), 0x10, 0x40);
@@ -135,7 +135,7 @@ pub unsafe fn fn_806f2a90(actor: usize, free: i32) -> usize {
 // This pass stays inside the mini-game object family of the `0x806F` bucket.
 // The behavioural core is the nine-body state machine at
 // `0x806F8EE0..0x806F9410`, which drives the `0x398`-byte manager built by
-// [`class_init_806f8a70`]/[`fn_806f8ad0`]. Shared layout of that class:
+// [`class_init_806f8a70`]/[`construct_gun_battery_mgr_806f8ad0`]. Shared layout of that class:
 //
 // * `+0x60` class vtable (`0x80802530`), `+0xA0` the state interface used for
 //   event dispatch, `+0x74..+0xA0` four 0x0C-byte per-player records whose
@@ -143,7 +143,7 @@ pub unsafe fn fn_806f2a90(actor: usize, free: i32) -> usize {
 // * `+0xDC` state id, `+0xE0` active flag, `+0xE4`/`+0xE8` a compared pair,
 //   `+0xEC` and `+0xF0` frame timers.
 // * The three state descriptors `0x8082ECB0`/`0x8082ECF0`/`0x8082ED30`
-//   registered by [`fn_806f98c0`], and the global `0x8082ED60` that holds the
+//   registered by [`register_gun_battery_states_806f98c0`], and the global `0x8082ED60` that holds the
 //   manager's `0x164`-byte state object.
 
 /// State destructor: releases the registered state and frees its storage when the flag is positive.
@@ -169,7 +169,7 @@ pub unsafe fn fn_806f2a90(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - both guards and both callees are literal.
-pub unsafe fn fn_806f2cd0(this: usize, free: i32) -> usize {
+pub unsafe fn da_manta_mgr2_create_806f2cd0(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -228,7 +228,7 @@ pub unsafe fn fn_806f2cd0(this: usize, free: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f2df0(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_manta_mgr2_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -281,7 +281,7 @@ pub unsafe fn fn_806f2df0(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_806f2e20(interface: usize, object: u32) -> u32 {
+pub unsafe fn da_manta_mgr2_pre_draw(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -310,7 +310,7 @@ pub unsafe fn fn_806f2e20(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// medium - the branch and the calls are literal; Ghidra drops the argument of
 /// `0x806F2710`, which fills `+0x3D8`, so `actor` is passed through.
-pub unsafe fn fn_806f2460(actor: usize) -> bool {
+pub unsafe fn da_manta_mgr2_create_806f2460(actor: usize) -> bool {
     let mgr2 = DaMantaMgr2::at(actor);
     abi_call1!(rel(0x806F_2710), actor);
     let spawned = mgr2.unk_3d8() != 0;

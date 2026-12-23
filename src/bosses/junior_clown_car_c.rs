@@ -78,7 +78,7 @@ pub unsafe fn da_jr_clown_c_da_jr_clown_c_c(actor: usize) -> usize {
 /// # Confidence
 /// high - the resource strings, both panes, the priority and every binding
 /// offset are explicit.
-pub unsafe fn fn_8069dce0(actor: usize) {
+pub unsafe fn load_koopa_clown_model_8069dce0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DEnJrClownBase::OFFSET_ALLOCATOR,
@@ -286,7 +286,7 @@ pub unsafe fn da_jr_clown_c_destruct(object: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the loop is literal; `0x80162D50`'s identity comes from its argument
 /// shape (kind plus previous entry) and is otherwise `// unknown:`.
-pub unsafe fn fn_8069e370() -> u32 {
+pub unsafe fn count_live_0x130_actors_8069e370() -> u32 {
     let mut count = 0u32;
     let mut cursor = abi_call2!(0x8016_2D50, 0x130, 0);
     while cursor != 0 {
@@ -300,7 +300,7 @@ pub unsafe fn fn_8069e370() -> u32 {
 ///
 /// The guard fails when the player interface is idle and `+0xD94` is positive.
 /// Otherwise it succeeds when the halfword `+0x500` is zero and fewer than
-/// `+0xD7C` actors of kind `0x130` already exist ([`fn_8069e370`]).
+/// `+0xD7C` actors of kind `0x130` already exist ([`count_live_0x130_actors_8069e370`]).
 ///
 /// # Original
 /// - Ghidra: `FUN_8069e3d0` at `0x8069E3D0` (148 bytes)
@@ -323,7 +323,7 @@ pub unsafe fn fn_8069e370() -> u32 {
 /// # Confidence
 /// medium - every comparison is literal; the interface query and the two limits
 /// are `// unknown:` role-wise (`+0xD7C` is clearly a cap).
-pub unsafe fn fn_8069e3d0(actor: usize) -> u32 {
+pub unsafe fn check_can_spawn_0x130_8069e3d0(actor: usize) -> u32 {
     let holder = abi_call1!(actor_method(actor, 0x2DC), actor) as usize;
     let interface = platform::read_u32(holder + 0x5F8) as usize;
     let idle = abi_call1!(object_method(interface, 0x0C), interface);
@@ -332,7 +332,7 @@ pub unsafe fn fn_8069e3d0(actor: usize) -> u32 {
         return 0;
     }
     if DEn::at(actor).timer_0() == 0
-        && (platform::in_frame(crate::platform::rel(0x8069_E370u32), || fn_8069e370()) as i32) < DaJrClownC::at(actor).unk_d7c()
+        && (platform::in_frame(crate::platform::rel(0x8069_E370u32), || count_live_0x130_actors_8069e370()) as i32) < DaJrClownC::at(actor).unk_d7c()
     {
         return 1;
     }
@@ -365,7 +365,7 @@ pub unsafe fn fn_8069e3d0(actor: usize) -> u32 {
 /// # Confidence
 /// medium - the two returns and the guard are literal; the interface query is
 /// `// unknown:`.
-pub unsafe fn fn_8069e6c0(actor: usize) -> u32 {
+pub unsafe fn select_state_2_or_3_8069e6c0(actor: usize) -> u32 {
     let vtable = platform::read_u32(actor + DaJrClownC::OFFSET_VPTR) as usize;
     if abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) != 0 {
         let holder = abi_call1!(platform::read_u32(vtable + 0x2DC) as usize, actor) as usize;
@@ -409,7 +409,7 @@ pub unsafe fn fn_8069e6c0(actor: usize) -> u32 {
 /// medium - every offset and constant is literal; `0x80064740`'s result is
 /// treated as an actor because its three quoted fields are world X/Y, and the
 /// character table is inferred from `0x8042C1A0`.
-pub unsafe fn fn_8069e880(actor: usize) {
+pub unsafe fn place_beside_player_8069e880(actor: usize) {
     // observed: the C reserves eight bytes for the search output.
     let mut probe = crate::platform::GuestLocal::new( [0u32; 2]);
     let other = abi_call2!(0x8006_4740, actor, probe.as_mut_ptr() as u32) as usize;
@@ -469,7 +469,7 @@ pub unsafe fn fn_8069e880(actor: usize) {
 /// # Confidence
 /// medium - the offsets, the shift and the spawn call are literal; the meaning of
 /// the shift and the interface query are `// inferred:`.
-pub unsafe fn fn_8069e9b0(actor: usize) {
+pub unsafe fn spawn_0x130_actor_8069e9b0(actor: usize) {
     // `addi r5,r1,8` (filled by 0x80168230), then `addi r6,r1,8`: 0x80064680
     // keeps this slot's address in `0x80429D98`.
     let mut transform = crate::platform::GuestLocal::at_frame_unwritten(8, [0u32; 5]);
@@ -524,7 +524,7 @@ pub unsafe fn fn_8069e9b0(actor: usize) {
 /// # Confidence
 /// medium - the name pointer and the slots are literal; `0x80C33C60` is
 /// unresolved and the compared name is `// unknown:`.
-pub unsafe fn fn_8069ea30(actor: usize, value: u32) -> bool {
+pub unsafe fn switch_state_on_name_match_8069ea30(actor: usize, value: u32) -> bool {
     let interface = platform::read_u32(actor + DActorMultiState::OFFSET_STATE_MGR) as usize;
     let holder = abi_call1!(
         platform::read_u32(interface + 0x28) as usize,
@@ -578,7 +578,7 @@ pub unsafe fn fn_8069ea30(actor: usize, value: u32) -> bool {
 /// # Confidence
 /// medium - the select and the target offsets are literal; the gate
 /// `0x800A4E60` is identified only as a zero/non-zero predicate.
-pub unsafe fn fn_8069eae0(actor: usize) {
+pub unsafe fn ease_x_toward_target_8069eae0(actor: usize) {
     if platform::call1(0x800A_4E60, actor as u32) == 0 {
         let far = DBaseActor::at(actor as usize).pos().x() < DEnJrClownBase::at(actor).init_x();
         let source = if far { actor + DaJrClownC::OFFSET_UNK_77C } else { actor + DaJrClownC::OFFSET_UNK_778 };
@@ -645,7 +645,7 @@ pub unsafe fn da_jr_clown_c_initialize_state_move(actor: usize) {
 /// Starts the "landed" state from the ground probe.
 ///
 /// `0x80096240(actor, actor + 0xAC)` returns the byte stored at `+0x348`; the
-/// halfword `+0x500` is set to `0x3C`; finally [`fn_8069e6c0`] chooses the mode
+/// halfword `+0x500` is set to `0x3C`; finally [`select_state_2_or_3_8069e6c0`] chooses the mode
 /// written to `+0xD94`.
 ///
 /// # Original
@@ -673,7 +673,7 @@ pub unsafe fn da_jr_clown_c_finalize_state_bombard(actor: usize) {
     let landed = abi_call2!(0x8009_6240, actor, actor + DBaseActor::OFFSET_POS) as u8;
     DActor::at(actor as usize).set_facing(landed);
     DEn::at(actor).set_timer_0(0x3C);
-    DaJrClownC::at(actor).set_unk_d94((platform::in_frame(crate::platform::rel(0x8069_E6C0u32), || fn_8069e6c0(actor))) as i32);
+    DaJrClownC::at(actor).set_unk_d94((platform::in_frame(crate::platform::rel(0x8069_E6C0u32), || select_state_2_or_3_8069e6c0(actor))) as i32);
 }
 
 /// Four-state "jr shot" launch actor.
@@ -1184,7 +1184,7 @@ pub unsafe fn da_jr_clown_c_initialize_state_large_bombard_ready(this: usize) {
 /// # Confidence
 /// high - the body is the `0x8069F560` loop with the resets removed and the
 /// `+0x360` store replaced by the `0xD98`/`0xB4` dispatch.
-pub unsafe fn fn_8069e5f0(this: usize) {
+pub unsafe fn rebuild_normalise_basis_8069e5f0(this: usize) {
     // unknown: 0x80168180(this+0x544, 2, out) fills a 3x4 float matrix.
     let mut matrix = crate::platform::GuestLocal::new( [0.0f32; 12]);
     abi_call3!(0x8016_8180, this + DEnJrClownBase::OFFSET_MODEL, 2, matrix.as_mut_ptr());
@@ -1237,7 +1237,7 @@ pub unsafe fn fn_8069e5f0(this: usize) {
 /// high - every displacement, slot and call target was re-read from the raw
 /// words `0x8069FF00..0x806A006C`. The export's `CONCAT44(0x4330,..) - double`
 /// shape is the compiler's signed-byte→float ladder (see the same correction in
-/// `da_jr_clown_c_execute_state_bombard_ready` / `fn_806843b0`): `lbzx` into `0x8042C1A0`, `extsb`, and the
+/// `da_jr_clown_c_execute_state_bombard_ready` / `check_lane_height_gap_806843b0`): `lbzx` into `0x8042C1A0`, `extsb`, and the
 /// `0x807CA208` subtrahend is the `2^52 + 2^31` magic. The gate uses the two
 /// virtual results only through `== 0`, so the boolean is kept.
 pub unsafe fn da_jr_clown_c_execute_state_bombard(this: usize) {
@@ -1255,7 +1255,7 @@ pub unsafe fn da_jr_clown_c_execute_state_bombard(this: usize) {
     }
 
     // observed: (char)0x8042C1A0[*(u8*)(this+0x348)] through the 2^52 ladder is
-    // a signed byte conversion (same idiom as da_jr_clown_c_execute_state_bombard_ready and fn_806843b0).
+    // a signed byte conversion (same idiom as da_jr_clown_c_execute_state_bombard_ready and check_lane_height_gap_806843b0).
     let step = platform::read_u8(0x8042_C1A0 + DActor::at(this as usize).facing() as usize) as i8;
     let height = platform::read_f32(crate::platform::rel(0x807C_A23C)) * step as f32; // 30.0
     call_f32x2_u32(
@@ -1310,11 +1310,11 @@ pub unsafe fn da_jr_clown_c_execute_state_bombard(this: usize) {
 /// # Confidence
 /// high - the class string, all eight state names, parameter blocks, both
 /// vtables and both destructors are explicit.
-pub unsafe fn fn_806a0b30() {
+pub unsafe fn register_eight_states_806a0b30() {
     platform::write_u32(crate::platform::rel(0x807F_1AAC), platform::read_u32(0x8042_C330));
     platform::write_u32(crate::platform::rel(0x807F_1AB0), platform::read_u32(0x8042_C330));
 
-    let handler0 = fn_806a12d0();
+    let handler0 = return_data_80357e5c_806a12d0();
     register_state_desc(
         crate::platform::rel(0x8082_B734),
         crate::platform::rel(0x807F_20F8),
@@ -1325,7 +1325,7 @@ pub unsafe fn fn_806a0b30() {
     );
     platform::write_u32(crate::platform::rel(0x8082_B734) + 0x30, handler0);
 
-    let handler1 = fn_806a12c0();
+    let handler1 = return_data_80357ddc_806a12c0();
     register_state_desc(
         crate::platform::rel(0x8082_B774),
         crate::platform::rel(0x807F_2114),
@@ -1336,7 +1336,7 @@ pub unsafe fn fn_806a0b30() {
     );
     platform::write_u32(crate::platform::rel(0x8082_B774) + 0x30, handler1);
 
-    let handler2 = fn_806a12b0();
+    let handler2 = return_data_80357e1c_806a12b0();
     register_state_desc(
         crate::platform::rel(0x8082_B7B4),
         crate::platform::rel(0x807F_2138),
@@ -1372,7 +1372,7 @@ pub unsafe fn fn_806a0b30() {
         crate::platform::rel(0x8082_B868),
     );
 
-    let handler6 = fn_806a12a0();
+    let handler6 = return_data_80357e9c_806a12a0();
     register_state_desc(
         crate::platform::rel(0x8082_B8B4),
         crate::platform::rel(0x807F_21C8),
@@ -1383,7 +1383,7 @@ pub unsafe fn fn_806a0b30() {
     );
     platform::write_u32(crate::platform::rel(0x8082_B8B4) + 0x30, handler6);
 
-    let handler7 = fn_806a1290();
+    let handler7 = return_data_80357f5c_806a1290();
     register_state_desc(
         crate::platform::rel(0x8082_B8F4),
         crate::platform::rel(0x807F_21E8),
@@ -1417,7 +1417,7 @@ pub unsafe fn fn_806a0b30() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806a11d0(state: usize, free: i32) -> usize {
+pub unsafe fn release_state_object_806a11d0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1449,7 +1449,7 @@ pub unsafe fn fn_806a11d0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806a1230(state: usize, free: i32) -> usize {
+pub unsafe fn release_state_object_806a1230(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -1480,7 +1480,7 @@ pub unsafe fn fn_806a1230(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_806a1290() -> u32 {
+pub unsafe fn return_data_80357f5c_806a1290() -> u32 {
     0x8035_7F5C
 }
 
@@ -1505,7 +1505,7 @@ pub unsafe fn fn_806a1290() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_806a12a0() -> u32 {
+pub unsafe fn return_data_80357e9c_806a12a0() -> u32 {
     0x8035_7E9C
 }
 
@@ -1530,7 +1530,7 @@ pub unsafe fn fn_806a12a0() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_806a12b0() -> u32 {
+pub unsafe fn return_data_80357e1c_806a12b0() -> u32 {
     0x8035_7E1C
 }
 
@@ -1555,7 +1555,7 @@ pub unsafe fn fn_806a12b0() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_806a12c0() -> u32 {
+pub unsafe fn return_data_80357ddc_806a12c0() -> u32 {
     0x8035_7DDC
 }
 
@@ -1580,7 +1580,7 @@ pub unsafe fn fn_806a12c0() -> u32 {
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_806a12d0() -> u32 {
+pub unsafe fn return_data_80357e5c_806a12d0() -> u32 {
     0x8035_7E5C
 }
 
@@ -1632,8 +1632,8 @@ pub unsafe fn da_jr_clown_c_c_class_init() -> usize {
 /// Each level asks the *child* (`*(node + 0x30)`) through its vtable slot
 /// `+0xC`; a non-zero answer stops the walk and the parent node is returned.
 /// After five successful failures the walk recurses on the sixth node, so the
-/// whole chain is eventually visited. Identical in shape to [`fn_80672e20`] and
-/// [`fn_806be930`].
+/// whole chain is eventually visited. Identical in shape to [`find_ancestor_with_child_80672e20`] and
+/// [`find_chain_node_806be930`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806a13c0` at `0x806A13C0` (224 bytes)
@@ -1657,7 +1657,7 @@ pub unsafe fn da_jr_clown_c_c_class_init() -> usize {
 /// medium - the unrolling and the recursion are literal; the export drops the
 /// `this` argument of the `+0xC` call (it is `r3`, i.e. the child), and the
 /// meaning of the probe is unknown.
-pub unsafe fn fn_806a13c0(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_806a13c0(node: usize) -> usize {
     let mut current = node;
     let mut level = 0;
     while level < 5 {
@@ -1672,14 +1672,14 @@ pub unsafe fn fn_806a13c0(node: usize) -> usize {
     }
     // observed 0x806A1474/0x806A1478: the recursion receives the last probed
     // node (`r31`), already one link past `current`.
-    platform::in_frame(crate::platform::rel(0x806A_13C0u32), || fn_806a13c0(current))
+    platform::in_frame(crate::platform::rel(0x806A_13C0u32), || find_ancestor_with_child_806a13c0(current))
 }
 
 /// Compares the object's name with `name` after trimming both at the first `:`.
 ///
 /// The argument is advanced past its `:`; the object name is fetched through the
 /// vtable slot `+0x20` and trimmed the same way before `0x802E1AB4` compares the
-/// two strings. Identical to [`fn_806bea10`] apart from its address.
+/// two strings. Identical to [`compare_actor_name_806bea10`] apart from its address.
 ///
 /// # Original
 /// - Ghidra: `FUN_806a14a0` at `0x806A14A0` (136 bytes)
@@ -1702,9 +1702,9 @@ pub unsafe fn fn_806a13c0(node: usize) -> usize {
 /// # Confidence
 /// medium - both library helpers are identified only by argument shape
 /// (`0x802E1C40` scans for `:`; `0x802E1AB4` is the name compare used by
-/// [`fn_80672f00`]); the export also adds one to a null `strchr` result, which is
+/// [`compare_name_suffix_80672f00`]); the export also adds one to a null `strchr` result, which is
 /// kept literally.
-pub unsafe fn fn_806a14a0(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_name_suffix_806a14a0(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;

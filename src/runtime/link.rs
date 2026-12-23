@@ -191,6 +191,7 @@
 //!   strings, so every descriptive name here is an inference from the function
 //!   shape, call position, and the public API it serves.
 
+use crate::game::layouts::{SdkOSImportInfo, SdkOSModuleHeader, SdkOSRelEntry, SdkOSSectionInfo};
 use crate::boot::mem::memset_wrapper;
 use crate::platform::{call2, read_u8, read_u16, read_u32, write_u16, write_u32, write_u8};
 use crate::runtime::os::dc_flush_range;
@@ -324,7 +325,7 @@ const R_DOLPHIN_END: u8 = 203;
 /// `module` must point to a linked module whose `sectionInfoOffset` is absolute.
 #[inline]
 unsafe fn section_entry(module: usize, index: u8) -> usize {
-    read_u32(module + MODULE_SECTION_INFO) as usize + index as usize * SECTION_ENTRY_SIZE
+    SdkOSModuleHeader::at(module).module_section_info() as usize + index as usize * SECTION_ENTRY_SIZE
 }
 
 /// Reads the relocated address of section `index` (executable bit cleared).
@@ -351,8 +352,9 @@ unsafe fn section_address(module: usize, index: u8) -> u32 {
 /// The section entry must belong to a linked module and describe mapped,
 /// executable memory.
 unsafe fn flush_section(section_entry: usize) {
-    let start = (read_u32(section_entry) & !1) as usize;
-    let size = read_u32(section_entry + 4);
+    let sdk_os_section_info = SdkOSSectionInfo::at(section_entry);
+    let start = (sdk_os_section_info.unk_0() & !1) as usize;
+    let size = sdk_os_section_info.unk_4();
     dc_flush_range(start, size);
     ic_invalidate_range(start, size);
 }
@@ -639,21 +641,22 @@ unsafe fn apply_relocation(reloc_type: u8, symbol: u32, place: usize, addend: u3
 /// confirmed against the raw instruction words (Ghidra's `unaff_r28` is the
 /// running target cursor, initialized by the first `R_DOLPHIN_SECTION` entry).
 pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
+    let sdk_os_module_header = SdkOSModuleHeader::at(importer);
     let provider_id = if provider != 0 {
-        read_u32(provider + MODULE_ID)
+        SdkOSModuleHeader::at(provider).module_id()
     } else {
         0
     };
 
-    let table = read_u32(importer + MODULE_IMP_OFFSET) as usize;
-    let end = table.wrapping_add(read_u32(importer + MODULE_IMP_SIZE) as usize);
+    let table = sdk_os_module_header.module_imp_offset() as usize;
+    let end = table.wrapping_add(sdk_os_module_header.module_imp_size() as usize);
     let Some(entry) = find_import_entry(table, end, provider_id) else {
         return false;
     };
 
     os_notify_pre_link();
 
-    let mut cursor = read_u32(entry + 4) as usize;
+    let mut cursor = SdkOSImportInfo::at(entry).unk_4() as usize;
     // The original keeps the running target in r28, which the compiler never
     // initializes because every stream in the shipped RELs starts with a
     // SECTION record. A zero start makes a malformed stream fault at a low
@@ -663,7 +666,7 @@ pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
     let mut previous_section: usize = 0;
 
     loop {
-        let reloc_type = read_u8(cursor + 2);
+        let reloc_type = SdkOSRelEntry::at(cursor).unk_2();
 
         if reloc_type == R_DOLPHIN_END {
             if previous_section != 0 {
@@ -673,7 +676,7 @@ pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
             return true;
         }
 
-        place = place.wrapping_add(read_u16(cursor) as usize);
+        place = place.wrapping_add(SdkOSRelEntry::at(cursor).unk_0() as usize);
 
         // The original resolves the provider section base before the type
         // dispatch, so even NOP/SECTION records perform this read. The value is
@@ -682,15 +685,15 @@ pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
         let symbol = if provider_id == 0 {
             0
         } else {
-            section_address(provider, read_u8(cursor + 3))
+            section_address(provider, SdkOSRelEntry::at(cursor).unk_3())
         };
 
         match reloc_type {
             R_DOLPHIN_NOP => {}
             R_DOLPHIN_SECTION => {
-                let index = read_u8(cursor + 3);
+                let index = SdkOSRelEntry::at(cursor).unk_3();
                 let entry = section_entry(importer, index);
-                let raw = read_u32(entry);
+                let raw = SdkOSImportInfo::at(entry).unk_0();
                 place = (raw & !1) as usize;
 
                 if previous_section != 0 {
@@ -700,7 +703,7 @@ pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
                 // Only executable sections need the instruction-cache flush.
                 previous_section = if raw & 1 != 0 { entry } else { 0 };
             }
-            _ => apply_relocation(reloc_type, symbol, place, read_u32(cursor + 4)),
+            _ => apply_relocation(reloc_type, symbol, place, SdkOSRelEntry::at(cursor).unk_4()),
         }
 
         cursor = cursor.wrapping_add(RELOCATION_SIZE);
@@ -741,22 +744,23 @@ pub unsafe fn relocate(provider: usize, importer: usize) -> bool {
 /// high for the field clearing and the REL24 special case; the arg order is the
 /// same as [`relocate`] and was confirmed from the raw words.
 pub unsafe fn undo(provider: usize, importer: usize) -> bool {
-    let provider_id = read_u32(provider + MODULE_ID);
+    let sdk_os_module_header = SdkOSModuleHeader::at(importer);
+    let provider_id = SdkOSModuleHeader::at(provider).module_id();
 
-    let table = read_u32(importer + MODULE_IMP_OFFSET) as usize;
-    let end = table.wrapping_add(read_u32(importer + MODULE_IMP_SIZE) as usize);
+    let table = sdk_os_module_header.module_imp_offset() as usize;
+    let end = table.wrapping_add(sdk_os_module_header.module_imp_size() as usize);
     let Some(entry) = find_import_entry(table, end, provider_id) else {
         return false;
     };
 
     os_notify_pre_link();
 
-    let mut cursor = read_u32(entry + 4) as usize;
+    let mut cursor = SdkOSImportInfo::at(entry).unk_4() as usize;
     let mut place: usize = 0;
     let mut previous_section: usize = 0;
 
     loop {
-        let reloc_type = read_u8(cursor + 2);
+        let reloc_type = SdkOSRelEntry::at(cursor).unk_2();
 
         if reloc_type == R_DOLPHIN_END {
             if previous_section != 0 {
@@ -766,14 +770,14 @@ pub unsafe fn undo(provider: usize, importer: usize) -> bool {
             return true;
         }
 
-        place = place.wrapping_add(read_u16(cursor) as usize);
+        place = place.wrapping_add(SdkOSRelEntry::at(cursor).unk_0() as usize);
 
         match reloc_type {
             R_DOLPHIN_NOP => {}
             R_DOLPHIN_SECTION => {
-                let index = read_u8(cursor + 3);
+                let index = SdkOSRelEntry::at(cursor).unk_3();
                 let entry = section_entry(importer, index);
-                let raw = read_u32(entry);
+                let raw = SdkOSImportInfo::at(entry).unk_0();
                 place = (raw & !1) as usize;
 
                 if previous_section != 0 {
@@ -808,6 +812,7 @@ pub unsafe fn undo(provider: usize, importer: usize) -> bool {
 /// # Safety
 /// `place` must be writable for the width implied by `reloc_type`.
 unsafe fn undo_relocation(reloc_type: u8, place: usize, importer: usize) {
+    let sdk_os_module_header = SdkOSModuleHeader::at(importer);
     match reloc_type {
         R_PPC_NONE => {}
         R_PPC_ADDR32 => write_u32(place, 0),
@@ -824,8 +829,8 @@ unsafe fn undo_relocation(reloc_type: u8, place: usize, importer: usize) {
         }
         R_PPC_REL24 => {
             let old = read_u32(place);
-            let displacement = if read_u8(importer + MODULE_UNRESOLVED_SECTION) != 0 {
-                read_u32(importer + MODULE_UNRESOLVED).wrapping_sub(place as u32)
+            let displacement = if sdk_os_module_header.module_unresolved_section() != 0 {
+                sdk_os_module_header.module_unresolved().wrapping_sub(place as u32)
             } else {
                 0
             };
@@ -924,11 +929,12 @@ unsafe fn sub_section_base(module: usize, section_field: usize, offset_field: us
 /// `Link` is the SDK's static routine; `link` is used here to avoid a keyword
 /// clash with Rust concepts.
 pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
+    let sdk_os_module_header = SdkOSModuleHeader::at(module);
     // The loader clears bssSection before it validates the header, so a failed
     // link still leaves this byte zero. Preserve that ordering.
-    write_u8(module + MODULE_BSS_SECTION, 0);
+    sdk_os_module_header.set_module_bss_section(0);
 
-    let version = read_u32(module + MODULE_VERSION);
+    let version = sdk_os_module_header.module_version();
     if version > 3 {
         return false;
     }
@@ -936,11 +942,11 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
     // Versions 0 and 1 have no alignment fields; versions 2 and 3 do. The
     // original divides by the raw header value, so treat them as byte counts.
     if version >= 2 {
-        let align = read_u32(module + MODULE_ALIGN);
+        let align = sdk_os_module_header.module_align();
         if align != 0 && (module as u32) % align != 0 {
             return false;
         }
-        let bss_align = read_u32(module + MODULE_BSS_ALIGN);
+        let bss_align = sdk_os_module_header.module_bss_align();
         if bss_align != 0 && (bss as u32) % bss_align != 0 {
             return false;
         }
@@ -951,39 +957,39 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
     if tail == 0 {
         write_u32(MODULE_LIST_HEAD, module as u32);
     } else {
-        write_u32(tail + MODULE_NEXT, module as u32);
+        SdkOSModuleHeader::at(tail).set_module_next(module as u32);
     }
-    write_u32(module + MODULE_PREV, tail as u32);
-    write_u32(module + MODULE_NEXT, 0);
+    sdk_os_module_header.set_module_prev(tail as u32);
+    sdk_os_module_header.set_module_next(0);
     write_u32(MODULE_LIST_TAIL, module as u32);
 
     // Turn the three header file offsets into absolute pointers.
-    let section_info = read_u32(module + MODULE_SECTION_INFO).wrapping_add(module as u32);
-    let rel_offset = read_u32(module + MODULE_REL_OFFSET).wrapping_add(module as u32);
-    let imp_offset = read_u32(module + MODULE_IMP_OFFSET).wrapping_add(module as u32);
-    write_u32(module + MODULE_SECTION_INFO, section_info);
-    write_u32(module + MODULE_REL_OFFSET, rel_offset);
-    write_u32(module + MODULE_IMP_OFFSET, imp_offset);
+    let section_info = sdk_os_module_header.module_section_info().wrapping_add(module as u32);
+    let rel_offset = sdk_os_module_header.module_rel_offset().wrapping_add(module as u32);
+    let imp_offset = sdk_os_module_header.module_imp_offset().wrapping_add(module as u32);
+    sdk_os_module_header.set_module_section_info(section_info);
+    sdk_os_module_header.set_module_rel_offset(rel_offset);
+    sdk_os_module_header.set_module_imp_offset(imp_offset);
 
     if version >= 3 {
-        let fix_size = read_u32(module + MODULE_FIX_SIZE).wrapping_add(module as u32);
-        write_u32(module + MODULE_FIX_SIZE, fix_size);
+        let fix_size = sdk_os_module_header.module_fix_size().wrapping_add(module as u32);
+        sdk_os_module_header.set_module_fix_size(fix_size);
     }
 
     // Section table: absolute offsets, and BSS gets the caller's buffer.
-    let num_sections = read_u32(module + MODULE_NUM_SECTIONS);
+    let num_sections = sdk_os_module_header.module_num_sections();
     let table = section_info as usize;
     let mut i = 1u32;
     while i < num_sections {
         let entry = table + i as usize * SECTION_ENTRY_SIZE;
-        let raw = read_u32(entry);
+        let raw = SdkOSImportInfo::at(entry).unk_0();
         if raw != 0 {
-            write_u32(entry, raw.wrapping_add(module as u32));
+            SdkOSImportInfo::at(entry).set_unk_0(raw.wrapping_add(module as u32));
         } else {
-            let size = read_u32(entry + 4);
+            let size = SdkOSImportInfo::at(entry).unk_4();
             if size != 0 {
-                write_u8(module + MODULE_BSS_SECTION, i as u8);
-                write_u32(entry, bss as u32);
+                sdk_os_module_header.set_module_bss_section(i as u8);
+                SdkOSImportInfo::at(entry).set_unk_0(bss as u32);
             }
         }
         i += 1;
@@ -991,10 +997,10 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
 
     // Import table: each relocation-stream offset becomes absolute.
     let mut entry = imp_offset as usize;
-    let import_end = entry.wrapping_add(read_u32(module + MODULE_IMP_SIZE) as usize);
+    let import_end = entry.wrapping_add(sdk_os_module_header.module_imp_size() as usize);
     while entry < import_end {
-        let stream = read_u32(entry + 4).wrapping_add(module as u32);
-        write_u32(entry + 4, stream);
+        let stream = SdkOSImportInfo::at(entry).unk_4().wrapping_add(module as u32);
+        SdkOSImportInfo::at(entry).set_unk_4(stream);
         entry = entry.wrapping_add(IMPORT_ENTRY_SIZE);
     }
 
@@ -1006,8 +1012,8 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
     // Module name: relative to the separately loaded string table.
     let string_table = read_u32(STRING_TABLE_BASE);
     if string_table != 0 {
-        let name = read_u32(module + MODULE_NAME_OFFSET).wrapping_add(string_table);
-        write_u32(module + MODULE_NAME_OFFSET, name);
+        let name = sdk_os_module_header.module_name_offset().wrapping_add(string_table);
+        sdk_os_module_header.set_module_name_offset(name);
     }
 
     // Relocate against main.dol first, then against every loaded module.
@@ -1018,27 +1024,27 @@ pub unsafe fn link(module: usize, bss: usize, fixed: bool) -> bool {
         if iter != module {
             relocate(iter, module);
         }
-        iter = read_u32(iter + MODULE_NEXT) as usize;
+        iter = SdkOSModuleHeader::at(iter).module_next() as usize;
     }
 
     // OSLinkFixed: drop the self/DOL import entries so the tail of the import
     // table (and the fixSize region) can be reused by the caller.
     if fixed {
-        let import_start = read_u32(module + MODULE_IMP_OFFSET) as usize;
-        let import_limit = import_start.wrapping_add(read_u32(module + MODULE_IMP_SIZE) as usize);
-        let module_id = read_u32(module + MODULE_ID);
+        let import_start = sdk_os_module_header.module_imp_offset() as usize;
+        let import_limit = import_start.wrapping_add(sdk_os_module_header.module_imp_size() as usize);
+        let module_id = sdk_os_module_header.module_id();
         let mut p = import_start;
         while p < import_limit {
             let import_id = read_u32(p);
             if import_id == 0 || import_id == module_id {
-                write_u32(module + MODULE_IMP_SIZE, (p - import_start) as u32);
+                sdk_os_module_header.set_module_imp_size((p - import_start) as u32);
                 break;
             }
             p = p.wrapping_add(IMPORT_ENTRY_SIZE);
         }
     }
 
-    let bss_size = read_u32(module + MODULE_BSS_SIZE);
+    let bss_size = sdk_os_module_header.module_bss_size();
     let _ = memset_wrapper(bss, 0, bss_size);
 
     os_notify_link();
@@ -1103,7 +1109,7 @@ pub unsafe fn os_link(module: usize, bss: usize) -> bool {
 /// `docs/REL2ELF.md` ("`fixSize` - OSLinkFixed reserve boundary") and the
 /// SDK's documented `BOOL OSLinkFixed(OSModuleInfo*, void*)`.
 pub unsafe fn os_link_fixed(module: usize, bss: usize) -> bool {
-    if read_u32(module + MODULE_VERSION) == 3 {
+    if SdkOSModuleHeader::at(module).module_version() == 3 {
         link(module, bss, true)
     } else {
         false
@@ -1153,19 +1159,20 @@ pub unsafe fn os_link_fixed(module: usize, bss: usize) -> bool {
 /// high - the body matches the SDK `DEQUEUE_INFO` macro and the inverse of
 /// [`link`] step for step.
 pub unsafe fn os_unlink(module: usize) -> bool {
-    let next = read_u32(module + MODULE_NEXT) as usize;
-    let prev = read_u32(module + MODULE_PREV) as usize;
+    let sdk_os_module_header = SdkOSModuleHeader::at(module);
+    let next = sdk_os_module_header.module_next() as usize;
+    let prev = sdk_os_module_header.module_prev() as usize;
 
     // DEQUEUE_INFO: fix the two neighbours (or the head/tail) first.
     if next == 0 {
         write_u32(MODULE_LIST_TAIL, prev as u32);
     } else {
-        write_u32(next + MODULE_PREV, prev as u32);
+        SdkOSModuleHeader::at(next).set_module_prev(prev as u32);
     }
     if prev == 0 {
         write_u32(MODULE_LIST_HEAD, next as u32);
     } else {
-        write_u32(prev + MODULE_NEXT, next as u32);
+        SdkOSModuleHeader::at(prev).set_module_next(next as u32);
     }
 
     // The module is already out of the list, so this walks only the modules
@@ -1173,15 +1180,15 @@ pub unsafe fn os_unlink(module: usize) -> bool {
     let mut iter = read_u32(MODULE_LIST_HEAD) as usize;
     while iter != 0 {
         undo(module, iter);
-        iter = read_u32(iter + MODULE_NEXT) as usize;
+        iter = SdkOSModuleHeader::at(iter).module_next() as usize;
     }
 
     os_notify_unlink();
 
     let string_table = read_u32(STRING_TABLE_BASE);
     if string_table != 0 {
-        let name = read_u32(module + MODULE_NAME_OFFSET).wrapping_sub(string_table);
-        write_u32(module + MODULE_NAME_OFFSET, name);
+        let name = sdk_os_module_header.module_name_offset().wrapping_sub(string_table);
+        sdk_os_module_header.set_module_name_offset(name);
     }
 
     sub_section_base(module, MODULE_PROLOG_SECTION, MODULE_PROLOG);
@@ -1189,39 +1196,39 @@ pub unsafe fn os_unlink(module: usize) -> bool {
     sub_section_base(module, MODULE_UNRESOLVED_SECTION, MODULE_UNRESOLVED);
 
     // Import streams: absolute -> file-relative again.
-    let mut entry = read_u32(module + MODULE_IMP_OFFSET) as usize;
-    let import_end = entry.wrapping_add(read_u32(module + MODULE_IMP_SIZE) as usize);
+    let mut entry = sdk_os_module_header.module_imp_offset() as usize;
+    let import_end = entry.wrapping_add(sdk_os_module_header.module_imp_size() as usize);
     while entry < import_end {
-        let stream = read_u32(entry + 4).wrapping_sub(module as u32);
-        write_u32(entry + 4, stream);
+        let stream = SdkOSImportInfo::at(entry).unk_4().wrapping_sub(module as u32);
+        SdkOSImportInfo::at(entry).set_unk_4(stream);
         entry = entry.wrapping_add(IMPORT_ENTRY_SIZE);
     }
 
     // Section table: undo the base, and forget the runtime BSS placement.
-    let table = read_u32(module + MODULE_SECTION_INFO) as usize;
-    let num_sections = read_u32(module + MODULE_NUM_SECTIONS);
-    let bss_section = read_u8(module + MODULE_BSS_SECTION);
+    let table = sdk_os_module_header.module_section_info() as usize;
+    let num_sections = sdk_os_module_header.module_num_sections();
+    let bss_section = sdk_os_module_header.module_bss_section();
     let mut i = 1u32;
     while i < num_sections {
         let entry = table + i as usize * SECTION_ENTRY_SIZE;
         if i as u8 == bss_section {
-            write_u8(module + MODULE_BSS_SECTION, 0);
-            write_u32(entry, 0);
+            sdk_os_module_header.set_module_bss_section(0);
+            SdkOSImportInfo::at(entry).set_unk_0(0);
         } else {
-            let raw = read_u32(entry);
+            let raw = SdkOSImportInfo::at(entry).unk_0();
             if raw != 0 {
-                write_u32(entry, raw.wrapping_sub(module as u32));
+                SdkOSImportInfo::at(entry).set_unk_0(raw.wrapping_sub(module as u32));
             }
         }
         i += 1;
     }
 
-    let rel_offset = read_u32(module + MODULE_REL_OFFSET).wrapping_sub(module as u32);
-    let imp_offset = read_u32(module + MODULE_IMP_OFFSET).wrapping_sub(module as u32);
-    let section_info = read_u32(module + MODULE_SECTION_INFO).wrapping_sub(module as u32);
-    write_u32(module + MODULE_REL_OFFSET, rel_offset);
-    write_u32(module + MODULE_IMP_OFFSET, imp_offset);
-    write_u32(module + MODULE_SECTION_INFO, section_info);
+    let rel_offset = sdk_os_module_header.module_rel_offset().wrapping_sub(module as u32);
+    let imp_offset = sdk_os_module_header.module_imp_offset().wrapping_sub(module as u32);
+    let section_info = sdk_os_module_header.module_section_info().wrapping_sub(module as u32);
+    sdk_os_module_header.set_module_rel_offset(rel_offset);
+    sdk_os_module_header.set_module_imp_offset(imp_offset);
+    sdk_os_module_header.set_module_section_info(section_info);
 
     true
 }
@@ -1305,7 +1312,7 @@ pub unsafe fn os_module_init() {
 /// medium - the 0x4c placement is verified for the four shipped RELs, but it is
 /// a property of those files, not a guarantee of the general format.
 pub unsafe fn recover_base(module: usize) -> Option<usize> {
-    let section_info = read_u32(module + MODULE_SECTION_INFO) as usize;
+    let section_info = SdkOSModuleHeader::at(module).module_section_info() as usize;
     if section_info < MODULE_HEADER_SIZE {
         return None;
     }
@@ -1317,8 +1324,8 @@ pub unsafe fn recover_base(module: usize) -> Option<usize> {
         return None;
     }
 
-    let id = read_u32(base + MODULE_ID);
-    let num_sections = read_u32(base + MODULE_NUM_SECTIONS);
+    let id = SdkOSModuleHeader::at(base).module_id();
+    let num_sections = SdkOSModuleHeader::at(base).module_num_sections();
     if id == 0 || num_sections == 0 || num_sections > 64 {
         return None;
     }

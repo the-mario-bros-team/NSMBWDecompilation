@@ -58,7 +58,7 @@ pub unsafe fn da_castle_kokoopa_demo2nd_is_player_active(_owner: u32, index: u32
 ///
 /// # Confidence
 /// high - the body is a single constant return.
-pub unsafe fn fn_8066f760() -> u32 {
+pub unsafe fn return_data_80377a04_8066f760() -> u32 {
     0x8037_7A04
 }
 
@@ -147,7 +147,7 @@ pub unsafe fn da_castle_kokoopa_demo2nd_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the two passes, the four-slot bound and both stores are literal.
-pub unsafe fn fn_80670030(this: usize) {
+pub unsafe fn arm_timer_if_players_alive_80670030(this: usize) {
     let mut all_alive = true;
     for slot in 0..4u32 {
         if abi_call2!(crate::platform::rel(0x8066_FC10), this, slot) != 0 {
@@ -193,7 +193,7 @@ pub unsafe fn fn_80670030(this: usize) {
 ///
 /// # Confidence
 /// high - the guards and both calls are literal.
-pub unsafe fn fn_80670300(this: usize, free: i32) -> usize {
+pub unsafe fn teardown_helper_object_80670300(this: usize, free: i32) -> usize {
     if this != 0 {
         abi_call2!(0x8015_F800, this, 0);
         if free > 0 {
@@ -231,7 +231,7 @@ pub unsafe fn fn_80670300(this: usize, free: i32) -> usize {
 /// # Confidence
 /// medium - the unrolled probes and recursion are literal; the argument of the
 /// virtual call is dropped by Ghidra and assumed to be the child.
-pub unsafe fn fn_80670440(this: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_80670440(this: usize) -> usize {
     let mut node = this;
     for _ in 0..6 {
         let child = platform::read_u32(node + 0x30) as usize;
@@ -244,7 +244,7 @@ pub unsafe fn fn_80670440(this: usize) -> usize {
         }
         node = child;
     }
-    platform::in_frame(crate::platform::rel(0x8067_0440u32), || fn_80670440(node))
+    platform::in_frame(crate::platform::rel(0x8067_0440u32), || find_ancestor_with_child_80670440(node))
 }
 
 /// Compares the object's class/name string with a caller-supplied name.
@@ -275,7 +275,7 @@ pub unsafe fn fn_80670440(this: usize) -> usize {
 /// # Confidence
 /// medium - the C strings and both calls are literal; the `+0x20` accessor is
 /// an inferred name getter and Ghidra drops its `this` argument.
-pub unsafe fn fn_80670520(this: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_80670520(this: usize, name: usize) -> bool {
     let separator = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let wanted = if separator != 0 { separator + 1 } else { name };
 
@@ -307,7 +307,7 @@ pub unsafe fn fn_80670520(this: usize, name: usize) -> bool {
 ///
 /// # Confidence
 /// high - the two calls and the constant return are literal.
-pub unsafe fn fn_8066f9d0() -> u32 {
+pub unsafe fn reenable_scene_controllers_8066f9d0() -> u32 {
     platform::call0(0x8001_CD10);
     abi_call2!(0x8005_CA50, platform::read_u32(0x8042_9C94), 1);
     1
@@ -337,7 +337,7 @@ pub unsafe fn fn_8066f9d0() -> u32 {
 /// medium - the timer, the phase step and the call target are literal; the
 /// sort body `0x8066FA10` is a paired-single reconstruction that stays
 /// untranslated, so it is called by address.
-pub unsafe fn fn_8066fd60(actor: usize) {
+pub unsafe fn count_down_placement_timer_8066fd60(actor: usize) {
     let remaining = DaCastleKokoopaDemo2nd::at(actor).unk_3d0() - 1;
     DaCastleKokoopaDemo2nd::at(actor).set_unk_3d0(remaining);
     if remaining == 0 {
@@ -381,7 +381,7 @@ pub unsafe fn fn_8066fd60(actor: usize) {
 /// medium - every phase, branch and store is literal, including the `r25`/`r26`
 /// compaction asymmetry; the contract of `0x80052080` is not visible in this
 /// REL.
-pub unsafe fn fn_8066fa10(this: usize) {
+pub unsafe fn resample_player_order_8066fa10(this: usize) {
     let count = platform::read_u32(0x8042_9CA0); // player count
     let mut slot = 0usize;
     let mut compact = this; // r25: only advances on a live slot

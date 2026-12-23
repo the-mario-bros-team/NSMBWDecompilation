@@ -66,7 +66,7 @@ pub unsafe fn da_water_bubble_parent_c_class_init() -> usize {
 /// destructor.
 ///
 /// # Confidence
-/// high - byte-identical to [`fn_80750a70`] and [`fn_80751f80`].
+/// high - byte-identical to [`destroy_warp_cannon_object_80750a70`] and [`destroy_water_lift_80751f80`].
 pub unsafe fn water_bubble_parent_release_object(object: usize, free_count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);

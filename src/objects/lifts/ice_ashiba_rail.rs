@@ -41,7 +41,7 @@ use crate::game::layouts::{DaIceAshibaRail};
 /// 0.00390625, `0x807C9D88` = 700.0, `0x807C9D8C` = 1024.0 and `0x807C9D90` =
 /// 256.0. Ghidra's `ldexpf`/signed-short reconstruction is its unknown-GQR
 /// noise and is not followed.
-pub unsafe fn fn_80691860(this: usize) {
+pub unsafe fn update_ice_rail_pose_80691860(this: usize) {
     let enabled = DaIceAshibaRail::at(this).unk_536() != 0;
 
     if enabled {

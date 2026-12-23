@@ -1,0 +1,12 @@
+{
+  "name": "RecDWmEffectManagerGetEmptyEffectSlotRecord",
+  "fields": [
+    {
+      "offset": 0,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_0",
+      "note": "array; elements are read through WmByteCell"
+    }
+  ]
+}

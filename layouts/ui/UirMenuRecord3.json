@@ -1,0 +1,14 @@
+{
+  "name": "UirMenuRecord3",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 0,
+      "size": 4,
+      "type": "i32",
+      "name": "unk_0"
+    }
+  ]
+}

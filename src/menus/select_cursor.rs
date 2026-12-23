@@ -10,6 +10,9 @@ use crate::game::layouts::{DSelectCursor};
 use crate::game::layouts::LytPane;
 use crate::game::layouts::{SelectCursorRow};
 use crate::game::layouts::{SelectCursorQuad};
+use crate::game::layouts::{UirSelectCursorSource};
+use crate::game::layouts::{UirSelectCursorChild};
+use crate::game::layouts::{UirSelectCursorFirstChild};
 
 /// Closes one entry of the `0x264`-stride record array.
 ///
@@ -76,12 +79,14 @@ pub unsafe fn select_cursor_cancel(this: usize, index: u32) {
 /// # Confidence
 /// high - the four stores and their order are literal.
 pub unsafe fn select_cursor_set_alpha(this: usize, source: usize, index: u32) {
-    let value = platform::read_u8(source + 0xB9);
+    let source_fields = UirSelectCursorSource::at(source);
+    let value = source_fields.unk_b9();
     // `mulli r0,r5,612`: the stride is 0x264.
     let record = this + index as usize * 0x264;
     for offset in [0x2E0usize, 0x2E4, 0x2E8, 0x2EC] {
         let child = platform::read_u32(record + offset) as usize;
-        platform::write_u8(child + 0xB8, value);
+        let child_fields = UirSelectCursorChild::at(child);
+        child_fields.set_unk_b8(value);
     }
 }
 
@@ -270,7 +275,8 @@ pub unsafe fn select_cursor_pos_set(this: usize, index: usize) {
         let mut timer = (cursor_row.unk_3a0() as i32) - 0x1A;
         cursor_row.set_unk_3a0(timer as u32);
         let first_child = cursor_row.unk_2f0() as usize;
-        platform::write_u8(first_child + 0xB8, timer as u8);
+        let first_child_fields = UirSelectCursorFirstChild::at(first_child);
+        first_child_fields.set_unk_b8(timer as u8);
         if timer < 0 {
             cursor_row.set_unk_3a0(0);
             cursor_row.set_unk_3a4(0);
@@ -317,13 +323,14 @@ pub unsafe fn select_cursor_pos_set(this: usize, index: usize) {
 /// `0x802DCD70` register-save prologue, which Ghidra prints as a packed
 /// `r3:r4` return (the convention documented in `src/audio/ax.rs`).
 pub unsafe fn select_cursor_set_pane(this: usize, source: usize, index: usize, mode: i32) {
+    let source_fields = UirSelectCursorSource::at(source);
     let select_cursor = DSelectCursor::at(this);
     let record = this + index * 0x264;
     let cursor_row = SelectCursorRow::at(record);
     cursor_row.set_unk_304(1);
     platform::call2(W92_FUN_802E1938, (record + 0x305) as u32, (source + 0xBC) as u32);
-    cursor_row.set_unk_36c(f32::from_bits(platform::read_u32(source + 0x4C)));
-    cursor_row.set_unk_370(f32::from_bits(platform::read_u32(source + 0x50)));
+    cursor_row.set_unk_36c(f32::from_bits(source_fields.unk_4c()));
+    cursor_row.set_unk_370(f32::from_bits(source_fields.unk_50()));
     let depth = platform::read_u32(W97_R2_5D78_ZERO);
     let f_84 = LytPane::at(source as usize).glb_mtx_00().to_bits();
     let f_98 = LytPane::at(source as usize).glb_mtx_11().to_bits();
@@ -332,7 +339,7 @@ pub unsafe fn select_cursor_set_pane(this: usize, source: usize, index: usize, m
     cursor_row.set_unk_388(f32::from_bits(f_a0));
     cursor_row.set_unk_37c(f32::from_bits(f_84));
     cursor_row.set_unk_380(f32::from_bits(f_98));
-    let cell = platform::read_u8(source + 0xBA);
+    let cell = source_fields.unk_ba();
     cursor_row.set_unk_39c(cell % 3);
     cursor_row.set_unk_39d(cell / 3);
     cursor_row.set_unk_374(f32::from_bits(depth));

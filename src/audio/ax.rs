@@ -362,8 +362,8 @@
 //! |---|---|---|---|
 //! | `0x8019B880` | [`snd_scene_mgr_prepare_game_bgm`] | latch one cue id and update the derived cue words | medium |
 //! | `0x8019BBA0` | [`snd_scene_mgr_load_base_snd_group`] | stop/prime the sound object when the archive is idle | medium |
-//! | `0x8019BC50` | [`fn_8019bc50`] | apply a cue and refresh the running state | high |
-//! | `0x8019BD20` | [`fn_8019bd20`] | clear a cue and refresh the running state | high |
+//! | `0x8019BC50` | [`apply_cue_to_scene_mgr_8019bc50`] | apply a cue and refresh the running state | high |
+//! | `0x8019BD20` | [`clear_cue_bit_8019bd20`] | clear a cue and refresh the running state | high |
 //! | `0x8019BDA0` | [`hash_7_d720679_7_f2_e0_b18`] | set/clear one bit of the `+0x1C` cue mask | high |
 //! | `0x8019BE70` | [`snd_scene_mgr_start_game_state_bit_bgm`] | push the derived cue words to the sequence handle | high |
 //! | `0x8019C150` | [`hash_c9_cb829_b_c5_a8_ee58`] | pause/resume/stop dispatcher | high |
@@ -783,6 +783,7 @@
 //! [`ai_init`], which writes the five `(scratch:scale)` pairs it reads.
 //! None is a stub.
 
+use crate::game::layouts::{AXFXDelayExpDpl2Unk50, AXFXDelayExpDpl2Unk54, AXFXDelayExpUnk48, AXFXDelayExpUnk4c, AXVPBUnk0, AXVPBUnk4, GlobalJasVoiceDspTableElem168, GlobalJasVoiceParamTableElem140, GlobalSdaJasPendingHead, GlobalSdaOsAppInfo, GlobalSdaOsExceptionPool, GlobalSdaSoundObject, GlobalSdaSoundSeqHandle, GlobalSdaSoundSystem, GlobalSdaSoundSystemUnk0, GlobalSdaSoundSystemUnk5bc, GlobalSdaSoundSystemUnk90c, GlobalSdaSoundSystemUnk910, NMSndObjectBaseCountPlayingSndPrioUnk8, NMSndObjectBaseElem8, NMSndObjectBaseElem8Unk74, Nw4rSndSoundHandleUnk0, SndAudioMgrUnk0, SndAudioMgrUnk90c, SndAudioMgrUnk910, SndAudioMgrUnk910Unk0};
 use crate::game::layouts::{AXFXChorusExp, AXFXChorusExpDpl2, AXFXDelayExp, AXFXDelayExpDpl2, AXFXReverbHi, AXFXReverbHiExp, AXFXReverbHiExpDpl2, AXFXReverbStdExp, AXFXReverbStdExpDpl2, AXVPB};
 use crate::game::layouts::{Nw4rMathVEC2};
 use crate::game::layouts::{NMSndObjectBase, NMSndObjectBaseCountPlayingSndPrio, Nw4rSndSoundHandle, SndAudioMgr, SndBgmMgr, SndSceneMgr, SndSpeakerMgr};
@@ -791,6 +792,10 @@ use crate::platform;
 use crate::platform::{
     read_f32, read_i32, read_u16, read_u32, read_u8, write_f32, write_u16, write_u32, write_u8,
 };
+
+/// Global at `0x80000000` (read as u32); no symbol names it.
+const GLOBAL_80000000: usize = 0x8000_0000;
+
 
 /// `0xCC005030` - audio-DMA source address, high 16 bits.
 /// `// inferred:` register name from the Dolphin/libogc `__DSPRegs` mapping.
@@ -2313,24 +2318,24 @@ pub unsafe fn ax_init() {
 pub unsafe fn ax_service_callback_stack() {
     let mut node = read_u32(SDA_JAS_PENDING_HEAD);
     if node != 0 {
-        write_u32(SDA_JAS_PENDING_HEAD, read_u32(node as usize + 8));
+        write_u32(SDA_JAS_PENDING_HEAD, GlobalSdaJasPendingHead::at(node as usize).unk_8());
     }
 
     while node != 0 {
-        if read_u32(node as usize + 0x0C) != 0 {
-            let destructor = read_u32(node as usize + 0x10);
+        if GlobalSdaJasPendingHead::at(node as usize).unk_c() != 0 {
+            let destructor = GlobalSdaJasPendingHead::at(node as usize).unk_10();
             if destructor != 0 {
                 platform::call1(destructor as usize, node);
             }
             ax_remove_from_stack(node);
-            write_u32(node as usize, read_u32(JAS_LIST_HEADS));
+            GlobalSdaJasPendingHead::at(node as usize).set_unk_0(read_u32(JAS_LIST_HEADS));
             write_u32(JAS_LIST_HEADS, node);
-            write_u32(node as usize + 0x0C, 0);
+            GlobalSdaJasPendingHead::at(node as usize).set_unk_c(0);
         }
 
         node = read_u32(SDA_JAS_PENDING_HEAD);
         if node != 0 {
-            write_u32(SDA_JAS_PENDING_HEAD, read_u32(node as usize + 8));
+            write_u32(SDA_JAS_PENDING_HEAD, GlobalSdaJasPendingHead::at(node as usize).unk_8());
         }
     }
 }
@@ -2463,21 +2468,21 @@ pub unsafe fn ax_remove_from_stack(node: u32) {
     if node == read_u32(head) {
         let next = AXVPB::at(node as usize).unk_0();
         write_u32(head, next);
-        write_u32(next as usize + 4, 0);
+        AXVPBUnk0::at(next as usize).set_unk_4(0);
         return;
     }
 
     if node == read_u32(tail) {
         let previous = AXVPB::at(node as usize).unk_4();
         write_u32(tail, previous);
-        write_u32(previous as usize, 0);
+        AXVPBUnk4::at(previous as usize).set_unk_0(0);
         return;
     }
 
     let previous = AXVPB::at(node as usize).unk_4();
     let next = AXVPB::at(node as usize).unk_0();
-    write_u32(previous as usize, next);
-    write_u32(next as usize + 4, previous);
+    AXVPBUnk4::at(previous as usize).set_unk_0(next);
+    AXVPBUnk0::at(next as usize).set_unk_4(previous);
 }
 
 /// Releases an object back to pool 0.
@@ -3284,7 +3289,7 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
         let system = read_u32(SDA_SOUND_SYSTEM) as usize;
         // observed 0x8019B6BC `lwz r12,0x0(r3)` then 0x8019B6C4 `lwz r12,0xa4(r12)`:
         // the load dispatches through the object vtable, not a data field.
-        let load = read_u32(read_u32(system) as usize + 0xA4) as usize;
+        let load = read_u32(GlobalSdaSoundSystem::at(system).unk_0() as usize + 0xA4) as usize;
         let loaded = platform::call4(
             load,
             system as u32,
@@ -3296,7 +3301,7 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
             return 0;
         }
 
-        let archive = read_u32(system + 0x5BC);
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
         if platform::call1(FN_80277A90, archive) == 0 {
             return 0;
         }
@@ -3323,8 +3328,8 @@ pub unsafe fn hash_4_fbac4_c4_63_d9_cc41(sound: u32, next_state: i32) -> u32 {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive_now = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive_now + 0x3C) <= index {
+        let archive_now = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive_now).unk_3c() <= index {
             break;
         }
         if (index < 0x10 || 0x12 < index) && index != 0 && index != 0x15 {
@@ -8120,8 +8125,8 @@ pub unsafe fn snd_scene_mgr_prepare_game_bgm(sound: u32, cue: u32, arg: u8) -> u
 
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system as usize + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system as usize).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         if (2 < index && index < 9) || (0xC < index && index < 0xF) {
@@ -8194,17 +8199,17 @@ pub unsafe fn snd_scene_mgr_prepare_game_bgm(sound: u32, cue: u32, arg: u8) -> u
 pub unsafe fn snd_scene_mgr_load_base_snd_group(sound: u32) {
     let p = sound as usize;
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let archive = read_u32(system + 0x5BC);
+    let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
 
     if platform::call2(FN_80279D50, archive, 0) == 0 {
         SndSceneMgr::at(p).set_unk_3a(1);
 
         // observed: `lwz r12,0(r3)` then `lwz r12,0x94(r12)` then `bctrl`.
-        let vtable = read_u32(system) as usize;
-        let stop = read_u32(vtable + 0x94) as usize;
+        let vtable = GlobalSdaSoundSystem::at(system).unk_0() as usize;
+        let stop = GlobalSdaSoundSystemUnk0::at(vtable).unk_94() as usize;
         platform::call4(stop, system as u32, 0, 0, 0);
 
-        let handle = platform::call1(FN_8027A410, (system + 0x0C) as u32);
+        let handle = platform::call1(FN_8027A410, (system + GlobalSdaSoundSystem::OFFSET_UNK_C) as u32);
         write_u32(SDA_SOUND_ARCHIVE_HANDLE, handle);
     }
 }
@@ -8242,14 +8247,14 @@ pub unsafe fn snd_scene_mgr_load_base_snd_group(sound: u32) {
 ///
 /// # Confidence
 /// high - the guard, cue ids and call order are explicit.
-pub unsafe fn fn_8019bc50(sound: u32, cue: u32) {
+pub unsafe fn apply_cue_to_scene_mgr_8019bc50(sound: u32, cue: u32) {
     let p = sound as usize;
     if SndSceneMgr::at(p).unk_14() != 0x11 || cue >= 0x8002 {
         return;
     }
 
     let seq = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    let seq_state = read_i32(seq + 0x10);
+    let seq_state = GlobalSdaSoundSeqHandle::at(seq).unk_10();
     if (seq_state != 0x16 && seq_state != 0x10 && seq_state != 0x13) || cue == 1 {
         hash_7_d720679_7_f2_e0_b18(sound, cue, 1);
 
@@ -8268,7 +8273,7 @@ pub unsafe fn fn_8019bc50(sound: u32, cue: u32) {
     }
 }
 
-/// Clears a cue from the manager under the same guard as [`fn_8019bc50`].
+/// Clears a cue from the manager under the same guard as [`apply_cue_to_scene_mgr_8019bc50`].
 ///
 /// The state/sequence guard is identical; on success the cue bit is cleared
 /// through [`hash_7_d720679_7_f2_e0_b18`] and the derived cue words are pushed by
@@ -8293,14 +8298,14 @@ pub unsafe fn fn_8019bc50(sound: u32, cue: u32) {
 ///
 /// # Confidence
 /// high - guard and call order are explicit.
-pub unsafe fn fn_8019bd20(sound: u32, cue: u32) {
+pub unsafe fn clear_cue_bit_8019bd20(sound: u32, cue: u32) {
     let p = sound as usize;
     if SndSceneMgr::at(p).unk_14() != 0x11 || cue >= 0x8002 {
         return;
     }
 
     let seq = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    let seq_state = read_i32(seq + 0x10);
+    let seq_state = GlobalSdaSoundSeqHandle::at(seq).unk_10();
     if (seq_state != 0x16 && seq_state != 0x10 && seq_state != 0x13) || cue == 1 {
         hash_7_d720679_7_f2_e0_b18(sound, cue, 0);
         platform::in_frame(0x8019_BE70, || snd_scene_mgr_start_game_state_bit_bgm(sound));
@@ -8428,7 +8433,7 @@ pub unsafe fn snd_scene_mgr_start_game_state_bit_bgm(sound: u32) {
 /// Only runs in state `0x11`. The action word selects one of three paths:
 ///
 /// * `1` - set sound-system parameter `0x32` (`0x80195F10`) and clear cue `1`
-///   through [`fn_8019bd20`].
+///   through [`clear_cue_bit_8019bd20`].
 /// * `2` - play cue `0x783` (`0x801954A0`).
 /// * `3` - play cue `0x78A` (`0x801954A0`).
 ///
@@ -8463,7 +8468,7 @@ pub unsafe fn hash_c9_cb829_b_c5_a8_ee58(sound: u32, action: i32) {
     match action {
         1 => {
             platform::call2(FN_80195F10, system, 1);
-            platform::in_frame(0x8019_BD20, || fn_8019bd20(sound, 1));
+            platform::in_frame(0x8019_BD20, || clear_cue_bit_8019bd20(sound, 1));
         }
         2 => {
             platform::call2(FN_801954A0, system, 0x783);
@@ -8622,7 +8627,7 @@ pub unsafe fn snd_scene_mgr_pause_move(sound: u32) {
 
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     for group_index in [3u32, 5, 8, 4, 4] {
-        let archive = read_u32(system + 0x5BC);
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
         let group = platform::call2(FN_80278780, archive, group_index);
         platform::call3(FN_8027A850, group, 1, 10);
     }
@@ -8659,7 +8664,7 @@ pub unsafe fn snd_scene_mgr_pause_off_move(sound: u32) {
 
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     for group_index in [3u32, 5, 8, 4, 4] {
-        let archive = read_u32(system + 0x5BC);
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc();
         let group = platform::call2(FN_80278780, archive, group_index);
         platform::call3(FN_8027A850, group, 0, 10);
     }
@@ -8696,8 +8701,8 @@ pub unsafe fn snd_scene_mgr_pause_game(sound: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         if index != 0 && index != 0x12 {
@@ -8743,8 +8748,8 @@ pub unsafe fn snd_scene_mgr_pause_off_game(sound: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         let group = platform::call2(FN_80278780, archive as u32, index);
@@ -8870,8 +8875,8 @@ pub unsafe fn snd_scene_mgr_enter_sys_err(sound: u32) {
 
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         let group = platform::call2(FN_80278780, archive as u32, index);
@@ -8880,7 +8885,7 @@ pub unsafe fn snd_scene_mgr_enter_sys_err(sound: u32) {
     }
 
     SndSceneMgr::at(p).set_unk_30(SndSceneMgr::at(p).unk_30() | 0x10);
-    write_u8(system + 0x942, 0);
+    GlobalSdaSoundSystem::at(system).set_unk_942(0);
 }
 
 /// Clears flag 4 and unmutes every bank group.
@@ -8919,8 +8924,8 @@ pub unsafe fn snd_scene_mgr_exit_sys_err(sound: u32) {
 
         let mut index = 0u32;
         loop {
-            let archive = read_u32(system + 0x5BC) as usize;
-            if read_u32(archive + 0x3C) <= index {
+            let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+            if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
                 break;
             }
             let group = platform::call2(FN_80278780, archive as u32, index);
@@ -8928,7 +8933,7 @@ pub unsafe fn snd_scene_mgr_exit_sys_err(sound: u32) {
             index += 1;
         }
 
-        write_u8(system + 0x942, 1);
+        GlobalSdaSoundSystem::at(system).set_unk_942(1);
         platform::call1(FN_8019D480, sound);
 
         if SndSceneMgr::at(p).unk_30() & 1 != 0 {
@@ -8968,8 +8973,8 @@ pub unsafe fn snd_scene_mgr_enter_sys_warn(sound: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
     let mut index = 0u32;
     loop {
-        let archive = read_u32(system + 0x5BC) as usize;
-        if read_u32(archive + 0x3C) <= index {
+        let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+        if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
             break;
         }
         if index != 0 && index != 0x12 {
@@ -9018,8 +9023,8 @@ pub unsafe fn snd_scene_mgr_exit_sys_warn(sound: u32) {
 
         let mut index = 0u32;
         loop {
-            let archive = read_u32(system + 0x5BC) as usize;
-            if read_u32(archive + 0x3C) <= index {
+            let archive = GlobalSdaSoundSystem::at(system).unk_5bc() as usize;
+            if GlobalSdaSoundSystemUnk5bc::at(archive).unk_3c() <= index {
                 break;
             }
             let group = platform::call2(FN_80278780, archive as u32, index);
@@ -9067,7 +9072,7 @@ pub unsafe fn snd_scene_mgr_pause_by_loading_delay(sound: u32) {
 
         let system = read_u32(SDA_SOUND_SYSTEM);
         platform::call3(FN_80195FB0, system, 1, 0);
-        write_u8(system as usize + 0x942, 0);
+        GlobalSdaSoundSystem::at(system as usize).set_unk_942(0);
     }
 }
 
@@ -9102,7 +9107,7 @@ pub unsafe fn snd_scene_mgr_pause_off_by_loading_delay(sound: u32) {
     if SndSceneMgr::at(p).unk_30() < 4 {
         let system = read_u32(SDA_SOUND_SYSTEM);
         platform::call3(FN_80195FB0, system, 0, 0);
-        write_u8(system as usize + 0x942, 1);
+        GlobalSdaSoundSystem::at(system as usize).set_unk_942(1);
 
         if SndSceneMgr::at(p).unk_30() & 1 != 0 {
             platform::call2(FN_8019CA00, sound, SndSceneMgr::at(p).unk_34());
@@ -9145,18 +9150,18 @@ pub unsafe fn snd_scene_mgr_adj_bgm_start_pos(sound: u32) {
     let p = sound as usize;
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
 
-    let first = read_u32(system + 0x910) as usize;
+    let first = GlobalSdaSoundSystem::at(system).unk_910() as usize;
     let mut id1 = if first == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(first + 0x9C)
+        GlobalSdaSoundSystemUnk910::at(first).unk_9c()
     };
 
-    let second = read_u32(system + 0x90C) as usize;
+    let second = GlobalSdaSoundSystem::at(system).unk_90c() as usize;
     let mut id2 = if second == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(second + 0x9C)
+        GlobalSdaSoundSystemUnk90c::at(second).unk_9c()
     };
 
     let volume = platform::call1(FN_80196BD0, system as u32);
@@ -9557,7 +9562,7 @@ pub unsafe fn old_bgm_stop(holder: u32) {
     let child = if object == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(object + 0x9C)
+        Nw4rSndSoundHandleUnk0::at(object).unk_9c()
     };
     if child != 0 {
         return;
@@ -9654,7 +9659,7 @@ pub unsafe fn snd_scene_mgr_disable_start(sound: u32, query: u32) -> u32 {
         let mut record = crate::platform::GuestLocal::new( [0u32; 8]);
         platform::call3(
             FN_80275780,
-            read_u32(system + 0x100),
+            GlobalSdaSoundSystem::at(system).unk_100(),
             query,
             record.as_mut_ptr() as u32,
         );
@@ -9907,7 +9912,7 @@ pub unsafe fn snd_bgm_mgr_get_game_bgm_id(_this: u32, index: u32) -> u32 {
         return 0;
     }
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
-    let table = if read_u8(sound + 0x38) != 0 {
+    let table = if GlobalSdaSoundObject::at(sound).unk_38() != 0 {
         SOUND_TABLE_A_HIGH
     } else {
         SOUND_TABLE_A_LOW
@@ -9944,7 +9949,7 @@ pub unsafe fn snd_bgm_mgr_get_game_control_bgm_id(_this: u32, index: u32) -> u32
         return 0;
     }
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
-    let table = if read_u8(sound + 0x38) != 0 {
+    let table = if GlobalSdaSoundObject::at(sound).unk_38() != 0 {
         SOUND_TABLE_B_HIGH
     } else {
         SOUND_TABLE_B_LOW
@@ -11426,8 +11431,8 @@ pub unsafe fn snd_audio_mgr_start_stream_with_control_requested(manager: u32) {
     let stream = SndAudioMgr::at(m).unk_910();
     let mut active = false;
     if stream != 0 {
-        let vtable = read_u32(stream as usize) as usize;
-        let query = read_u32(vtable + 0x14) as usize;
+        let vtable = SndAudioMgrUnk910::at(stream as usize).unk_0() as usize;
+        let query = SndAudioMgrUnk910Unk0::at(vtable).unk_14() as usize;
         if platform::call1(query, stream) != 0 {
             active = true;
         }
@@ -11835,8 +11840,8 @@ pub unsafe fn snd_audio_mgr_set_bgm_fade_in_frame(manager: u32, frames: u32) -> 
 pub unsafe fn snd_audio_mgr_is_stream_prepared(manager: u32) -> u32 {
     let stream = SndAudioMgr::at(manager as usize).unk_910();
     if stream != 0 {
-        let vtable = read_u32(stream as usize) as usize;
-        let query = read_u32(vtable + 0x14) as usize;
+        let vtable = SndAudioMgrUnk910::at(stream as usize).unk_0() as usize;
+        let query = SndAudioMgrUnk910Unk0::at(vtable).unk_14() as usize;
         if platform::call1(query, stream) != 0 {
             return 1;
         }
@@ -11874,8 +11879,8 @@ pub unsafe fn snd_audio_mgr_is_stream_preparing(manager: u32) -> u32 {
         return 0;
     }
 
-    let vtable = read_u32(stream as usize) as usize;
-    let query = read_u32(vtable + 0x14) as usize;
+    let vtable = SndAudioMgrUnk910::at(stream as usize).unk_0() as usize;
+    let query = SndAudioMgrUnk910Unk0::at(vtable).unk_14() as usize;
     if platform::call1(query, stream) == 0 {
         1
     } else {
@@ -11978,7 +11983,7 @@ pub unsafe fn hash_7_c192438_24_eb84_bd(manager: u32) -> u16 {
         return 0;
     }
 
-    let id = read_i32(handle as usize + 0x9C);
+    let id = SndAudioMgrUnk90c::at(handle as usize).unk_9c();
     if id == -1 {
         return 0;
     }
@@ -12100,7 +12105,7 @@ pub unsafe fn snd_audio_mgr_get_bgm_accent_sign(manager: u32) -> u32 {
     };
 
     let sequence = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    if read_i32(sequence + 0x10) == 0x17 && status[0] != 8 {
+    if GlobalSdaSoundSeqHandle::at(sequence).unk_10() == 0x17 && status[0] != 8 {
         value &= 0xFE;
     }
 
@@ -12206,7 +12211,7 @@ const JAI_TIMER_RECORD_8: u32 = 0x8033_2760;
 pub unsafe fn snd_audio_mgr_prepare_sound_offset_ms(manager: u32, first: u32, second: u32, mode: u32) -> u32 {
     if mode == 0 {
         let vtable = SndAudioMgr::at(manager as usize).unk_0();
-        let dispatch = read_u32(vtable as usize + 0xC8);
+        let dispatch = SndAudioMgrUnk0::at(vtable as usize).unk_c8();
         // observed 0x80195314..0x80195320: the slot is entered with r3/r4/r5
         // unchanged and r6 still holding the zero mode word.
         return platform::call4(dispatch as usize, manager, first, second, mode);
@@ -12398,7 +12403,7 @@ pub unsafe fn snd_audio_mgr_start_bgm(manager: u32, second: u32) {
     }
     SndAudioMgr::at(m).set_unk_8f1(1);
     let vtable = SndAudioMgr::at(m).unk_0();
-    let method = read_u32(vtable as usize + 0xB4);
+    let method = SndAudioMgrUnk0::at(vtable as usize).unk_b4();
     platform::call3(method as usize, manager, (m + SndAudioMgr::OFFSET_UNK_904) as u32, second);
 }
 
@@ -12438,7 +12443,7 @@ pub unsafe fn snd_audio_mgr_start_star_bgm(manager: u32, second: u32) {
     }
     SndAudioMgr::at(m).set_unk_8f3(1);
     let vtable = SndAudioMgr::at(m).unk_0();
-    let method = read_u32(vtable as usize + 0xB0);
+    let method = SndAudioMgrUnk0::at(vtable as usize).unk_b0();
     platform::call3(method as usize, manager, (m + SndAudioMgr::OFFSET_UNK_908) as u32, second);
 }
 
@@ -12476,7 +12481,7 @@ pub unsafe fn snd_audio_mgr_start_fanfare(manager: u32, second: u32) {
         platform::call2(FN_80266250, handle, 0);
     }
     let vtable = SndAudioMgr::at(m).unk_0();
-    let method = read_u32(vtable as usize + 0xB0);
+    let method = SndAudioMgrUnk0::at(vtable as usize).unk_b0();
     platform::call3(method as usize, manager, (m + SndAudioMgr::OFFSET_UNK_900) as u32, second);
 }
 
@@ -12678,7 +12683,7 @@ pub unsafe fn snd_audio_mgr_correct_stream_delay(manager: u32) {
 pub unsafe fn snd_audio_mgr_get_bgm_accent_sign_credit(manager: u32) -> u8 {
     let m = manager as usize;
     let sequence = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    if read_i32(sequence + 0x10) != 0x17 || SndAudioMgr::at(m).unk_910() == 0 {
+    if GlobalSdaSoundSeqHandle::at(sequence).unk_10() != 0x17 || SndAudioMgr::at(m).unk_910() == 0 {
         return 0;
     }
 
@@ -13696,30 +13701,30 @@ pub unsafe fn axvpb_init() {
         let aux = (JAS_VOICE_AUX_TABLE + index as usize * 0x40) as u32;
         let block = JAS_VOICE_PARAM_TABLE + index as usize * 0x140;
 
-        write_u32(dsp + 0x18, index);
-        write_u32(dsp + 0x24, aux);
-        write_u16(dsp + 0x38, 0);
-        write_u16(dsp + 0x6C, 0);
-        write_u32(dsp + 0x1C, 0x18A8_0024);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_18(index);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_24(aux);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_38(0);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_6c(0);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_1c(0x18A8_0024);
         for offset in [0x0E2usize, 0x0EA, 0x0FE, 0x13C, 0x132, 0x134, 0x136, 0x138, 0x13A] {
             write_u16(dsp + offset, 0);
         }
 
         if index == count - 1 {
             write_u16(block, 0);
-            write_u16(block + 2, 0);
-            write_u16(dsp + 0x2A, 0);
-            write_u16(dsp + 0x28, 0);
+            GlobalJasVoiceParamTableElem140::at(block).set_unk_2(0);
+            GlobalJasVoiceDspTableElem168::at(dsp).set_unk_2a(0);
+            write_u16(dsp + GlobalJasVoiceDspTableElem168::OFFSET_UNK_28, 0);
         } else {
-            write_u32(dsp + 0x28, (block + 0x140) as u32);
-            write_u32(block, (block + 0x140) as u32);
+            GlobalJasVoiceDspTableElem168::at(dsp).set_unk_28((block + GlobalJasVoiceParamTableElem140::OFFSET_UNK_140) as u32);
+            GlobalJasVoiceParamTableElem140::at(block).set_unk_0((block + GlobalJasVoiceParamTableElem140::OFFSET_UNK_140) as u32);
         }
 
-        write_u32(dsp + 0x2C, block as u32);
-        write_u32(block + 4, block as u32);
-        write_u32(dsp + 0x6E, aux);
-        write_u32(block + 0x46, aux);
-        write_u32(dsp + 0xC, 1);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_2c(block as u32);
+        GlobalJasVoiceParamTableElem140::at(block).set_unk_4(block as u32);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_6e(aux);
+        GlobalJasVoiceParamTableElem140::at(block).set_unk_46(aux);
+        GlobalJasVoiceDspTableElem168::at(dsp).set_unk_c(1);
         // observed 0x801A30E8: `bl 0x801a0240` with r3 = the DSP table entry
         // (`0x801A3030` + 0x168*index), the same base all the stores above use.
         ax_push_free_stack(dsp as u32);
@@ -13862,18 +13867,18 @@ pub unsafe fn axfx_delay_exp_callback(
     let mut extra_cursor = [0u32; 3];
     if extra_in != 0 {
         extra_cursor = [
-            read_u32(extra_in as usize),
-            read_u32(extra_in as usize + 4),
-            read_u32(extra_in as usize + 8),
+            AXFXDelayExpUnk48::at(extra_in as usize).unk_0(),
+            AXFXDelayExpUnk48::at(extra_in as usize).unk_4(),
+            AXFXDelayExpUnk48::at(extra_in as usize).unk_8(),
         ];
     }
     let extra_out = AXFXDelayExp::at(s).unk_4c();
     let mut aux_cursor = [0u32; 3];
     if extra_out != 0 {
         aux_cursor = [
-            read_u32(extra_out as usize),
-            read_u32(extra_out as usize + 4),
-            read_u32(extra_out as usize + 8),
+            AXFXDelayExpUnk4c::at(extra_out as usize).unk_0(),
+            AXFXDelayExpUnk4c::at(extra_out as usize).unk_4(),
+            AXFXDelayExpUnk4c::at(extra_out as usize).unk_8(),
         ];
     }
 
@@ -14008,20 +14013,20 @@ pub unsafe fn axfx_delay_exp_callback_dpl2(inputs: u32, state: u32) {
     ];
     let mut extra_cursor = if extra_in != 0 {
         [
-            read_u32(extra_in as usize) as usize,
-            read_u32(extra_in as usize + 4) as usize,
-            read_u32(extra_in as usize + 8) as usize,
-            read_u32(extra_in as usize + 12) as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_0() as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_4() as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_8() as usize,
+            AXFXDelayExpDpl2Unk50::at(extra_in as usize).unk_c() as usize,
         ]
     } else {
         [0usize; 4]
     };
     let mut aux_cursor = if extra_out != 0 {
         [
-            read_u32(extra_out as usize) as usize,
-            read_u32(extra_out as usize + 4) as usize,
-            read_u32(extra_out as usize + 8) as usize,
-            read_u32(extra_out as usize + 12) as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_0() as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_4() as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_8() as usize,
+            AXFXDelayExpDpl2Unk54::at(extra_out as usize).unk_c() as usize,
         ]
     } else {
         [0usize; 4]
@@ -16500,7 +16505,7 @@ const VTABLE_CUE_OBJECT: u32 = 0x8032_DFD0;
 /// never converted, and multiplied into `0x802610C0`/`0x80267420`.
 const SDA2_LEVEL_52E8: usize = SDA2_BASE - 0x52E8;
 /// `r2 - 0x52E4` → `0x8042DD9C`: `f32 0.0`, the silent level applied by
-/// [`fn_80194d40`]. It is the word directly after [`SDA2_LEVEL_52E8`]'s `1.0f`.
+/// [`reset_sound_system_and_silence_80194d40`]. It is the word directly after [`SDA2_LEVEL_52E8`]'s `1.0f`.
 /// `// inferred:` the image word is `0x00000000` and it is passed in `f1` to
 /// `0x802610C0`, the same level helper the neighbouring bodies use.
 const SDA2_SILENCE_52E4: usize = SDA2_BASE - 0x52E4;
@@ -16625,7 +16630,7 @@ unsafe fn call_f32_1(addr: usize, value: f32, first: u32) {
 /// medium-high - the call order, both argument forwards and the `0.0f` load are
 /// literal; the level-apply role of the tail is the one [`snd_audio_mgr_recover_reset`] and
 /// [`snd_scene_mgr_exit_hbm_with_reset`] already document.
-pub unsafe fn fn_80194d40(this: usize, argument: u32) {
+pub unsafe fn reset_sound_system_and_silence_80194d40(this: usize, argument: u32) {
     platform::in_frame(0x8019_CE00, || snd_scene_mgr_exit_hbm_with_reset(read_u32(SDA_SOUND_SYSTEM)));
     platform::call2(FN_802D4250, (this + 0xF8) as u32, argument);
     let stamp = call0_u32(FN_80260860);
@@ -17295,7 +17300,7 @@ pub unsafe fn nm_snd_object_base_dtor(this: u32, free_it: i32) -> u32 {
 pub unsafe fn nm_snd_object_base_send_remote(this: u32, handle: u32, id: u32, override_value: u32) {
     let manager = read_u32(SDA_SOUND_SYSTEM);
     if override_value == 0 {
-        let status = platform::call2(FN_80275760, read_u32(manager as usize + 0x100), id);
+        let status = platform::call2(FN_80275760, GlobalSdaSoundSystem::at(manager as usize).unk_100(), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
@@ -17304,7 +17309,7 @@ pub unsafe fn nm_snd_object_base_send_remote(this: u32, handle: u32, id: u32, ov
             status,
         );
     } else {
-        let status = platform::call2(FN_80275760, read_u32(manager as usize + 0x100), id);
+        let status = platform::call2(FN_80275760, GlobalSdaSoundSystem::at(manager as usize).unk_100(), id);
         platform::call4(
             FN_8019B220,
             read_u32(SDA_SOUND_WORD_51E0),
@@ -17337,7 +17342,7 @@ pub unsafe fn nm_snd_object_base_send_remote(this: u32, handle: u32, id: u32, ov
 /// high - the load, the two bounds and both returns are literal.
 pub unsafe fn non_pos_snd_objct_amb_disable_start() -> u32 {
     let sound = read_u32(SDA_SOUND_OBJECT);
-    let mode = read_i32(sound as usize + 0x14);
+    let mode = GlobalSdaSoundObject::at(sound as usize).unk_14();
     if mode > 7 && mode < 0x12 {
         0
     } else {
@@ -17535,7 +17540,7 @@ pub unsafe fn snd_bgm_mgr_pause_off_bgm_setting(object: u32) {
 /// `0x80267420`.
 pub unsafe fn snd_bgm_mgr_set_base_bgm_volume(value: f32, object: u32, param: u32) {
     let manager = read_u32(SDA_SOUND_SYSTEM);
-    if read_u32(manager as usize + 0x908) == 0 {
+    if GlobalSdaSoundSystem::at(manager as usize).unk_908() == 0 {
         platform::in_frame(0x8019_6090, || snd_audio_mgr_set_bgm_volume(value, manager, param));
         platform::in_frame(0x8019_60D0, || snd_audio_mgr_set_stream_volume(value, manager, param));
     } else {
@@ -18157,7 +18162,7 @@ pub unsafe fn ppc_mtwpar(_value: u32) {
 pub unsafe fn os_get_console_type() -> u32 {
     let console = read_u32(OS_CONSOLE_TYPE_WORD);
     let app = read_u32(SDA_OS_APP_INFO);
-    if app == 0 || read_u32(app as usize + 0x2C) == 0 {
+    if app == 0 || GlobalSdaOsAppInfo::at(app as usize).unk_2c() == 0 {
         return 0x1000_0002;
     }
 
@@ -18219,7 +18224,7 @@ pub unsafe fn os_get_console_type() -> u32 {
                     0x1000_0021
                 }
             }
-            kind if kind < 0x12 => read_u32(app as usize + 0x2C),
+            kind if kind < 0x12 => GlobalSdaOsAppInfo::at(app as usize).unk_2c(),
             _ => {
                 if retail_clock {
                     0x21
@@ -18549,7 +18554,7 @@ pub unsafe fn os_exception_init() {
     while index < 0xF {
         let pool = read_u32(SDA_OS_EXCEPTION_POOL);
         let already_hooked = pool != 0
-            && read_u32(pool as usize) >= 2
+            && GlobalSdaOsExceptionPool::at(pool as usize).unk_0() >= 2
             && platform::call1(FN_801BB9C0, index & 0xFF) != 0;
         if already_hooked {
             platform::call2(0x801B_B9E0, STR_EXCEPTION_COMMANDEERED as u32, index & 0xFF);
@@ -19656,8 +19661,8 @@ pub unsafe fn snd_audio_mgr_set_stream_pitch(value: f32, manager: u32) {
 /// name argument is dropped by the export and restored from the call sites.
 pub unsafe fn snd_audio_mgr_set_fx_send(value: f64, manager: u32, name: u32, slot: u32) {
     let system = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let cue = platform::call2(FN_80275740, read_u32(system + 0x100), name);
-    let group = platform::call2(FN_80278780, read_u32(system + 0x5BC), cue);
+    let cue = platform::call2(FN_80275740, GlobalSdaSoundSystem::at(system).unk_100(), name);
+    let group = platform::call2(FN_80278780, GlobalSdaSoundSystem::at(system).unk_5bc(), cue);
     call_f64_2(FN_8027A8F0, value, group, slot);
 }
 
@@ -19705,7 +19710,7 @@ pub unsafe fn snd_audio_mgr_get_bgm_tempo(manager: u32) -> u16 {
     }
     // 0x80196750: r3 = the manager's `+0x100`, r4 = the sequence's `+0x58`.
     let sequence = read_u32(SDA_SOUND_SEQ_HANDLE) as usize;
-    let tempo = read_u32(sequence + 0x58);
+    let tempo = GlobalSdaSoundSeqHandle::at(sequence).unk_58();
     if tempo == 0 {
         return 0;
     }
@@ -20264,7 +20269,7 @@ pub unsafe fn snd_objct_ply_hold_sound(param_1: u32, param_2: u32, param_3: u32,
 /// # Confidence
 /// medium - the bounds, table stride and two vtable slots are explicit; the
 /// row/level roles are inferred.
-pub unsafe fn fn_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
+pub unsafe fn start_cue_row_via_vtable_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
     let p = param_1 as usize;
     let bank = read_u32(p + 0xAC) as usize;
     if param_2 >= 0x47 || bank >= 4 {
@@ -20296,7 +20301,7 @@ pub unsafe fn fn_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
 
 /// Starts one cue row through vtable slot `+0x28`.
 ///
-/// Same table selection and level handling as [`fn_8019a970`] but the row is
+/// Same table selection and level handling as [`start_cue_row_via_vtable_8019a970`] but the row is
 /// created by the two-argument slot `+0x28`.
 ///
 /// # Original
@@ -20319,7 +20324,7 @@ pub unsafe fn fn_8019a970(param_1: u32, param_2: u32, param_3: u32) -> u32 {
 /// # Confidence
 /// medium - the bounds, stride and slot are explicit; the row/level roles are
 /// inferred.
-pub unsafe fn fn_8019aa70(param_1: u32, param_2: u32) -> u32 {
+pub unsafe fn start_cue_row_via_slot28_8019aa70(param_1: u32, param_2: u32) -> u32 {
     let p = param_1 as usize;
     let bank = read_u32(p + 0xAC) as usize;
     if param_2 >= 0x47 || bank >= 4 {
@@ -20373,7 +20378,7 @@ pub unsafe fn stop_jump_sound(holder: u32) {
     let id = if handle == 0 {
         0xFFFF_FFFF
     } else {
-        read_u32(handle as usize + 0x9C)
+        Nw4rSndSoundHandleUnk0::at(handle as usize).unk_9c()
     };
     let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
     // 0x80275FD0 writes all eight words (+0..+0x1C).
@@ -20627,7 +20632,7 @@ pub unsafe fn hash_26828_b77_9_fbcfb33(param_1: u32, param_2: u32) {
 pub unsafe fn snd_scene_mgr_start_adj_bgm(param_1: u32) {
     let p = param_1 as usize;
     let manager = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let group = platform::call2(FN_80278780, read_u32(manager + 0x5BC), 0x12);
+    let group = platform::call2(FN_80278780, GlobalSdaSoundSystem::at(manager).unk_5bc(), 0x12);
     let sentinel = group + 4;
     let mut node = read_u32(sentinel as usize);
     while node != sentinel {
@@ -20651,7 +20656,7 @@ pub unsafe fn snd_scene_mgr_start_adj_bgm(param_1: u32) {
                 platform::in_frame(0x8019_E2E0, || snd_bgm_mgr_start_prepared_bgm(sound));
             }
         } else if state == 0x11 {
-            if read_u32(manager + 0x908) != 0 {
+            if GlobalSdaSoundSystem::at(manager).unk_908() != 0 {
                 return;
             }
             if SndSceneMgr::at(p).unk_1c() & 1 != 0 {
@@ -20742,22 +20747,22 @@ pub unsafe fn snd_bgm_mgr_calc(param_1: u32) {
 pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     let p = param_1 as usize;
     let manager = read_u32(SDA_SOUND_SYSTEM) as usize;
-    let first = read_u32(manager + 0x904);
+    let first = GlobalSdaSoundSystem::at(manager).unk_904();
     let first_ok = first != 0
-        && read_u8(manager + 0x8F1) != 0
+        && GlobalSdaSoundSystem::at(manager).unk_8f1() != 0
         && platform::call1(FN_802667D0, first) == 0;
     if !first_ok {
-        let second = read_u32(manager + 0x910);
+        let second = GlobalSdaSoundSystem::at(manager).unk_910();
         let second_ok = second != 0
-            && read_u8(manager + 0x8F2) != 0
+            && GlobalSdaSoundSystem::at(manager).unk_8f2() != 0
             && platform::call1(FN_802667D0, second) == 0;
-        if !second_ok && read_u32(manager + 0x908) == 0 {
+        if !second_ok && GlobalSdaSoundSystem::at(manager).unk_908() == 0 {
             return 0;
         }
     }
 
     let sound = read_u32(SDA_SOUND_OBJECT);
-    if read_u8(sound as usize + 0x44) != 0 {
+    if GlobalSdaSoundObject::at(sound as usize).unk_44() != 0 {
         return 0;
     }
 
@@ -20791,7 +20796,7 @@ pub unsafe fn snd_bgm_mgr_start_prepared_bgm(param_1: u32) -> u32 {
     platform::call2(
         FN_8027FC50,
         record.as_mut_ptr() as u32,
-        (manager + 0x910) as u32,
+        (manager + GlobalSdaSoundSystem::OFFSET_UNK_910) as u32,
     );
     let position = if record[0] == 0 {
         -1
@@ -20850,7 +20855,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
     let manager = read_u32(SDA_SOUND_SYSTEM);
 
-    match read_u8(sound + 0x1F) {
+    match GlobalSdaSoundObject::at(sound).unk_1f() {
         0 => {
             platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 1));
             if SndBgmMgr::at(p).unk_10() != 0x0D
@@ -20866,7 +20871,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
         1 => {
             // observed: `li r4,15`.
             let _ = platform::in_frame(0x8019_5C50, || snd_audio_mgr_stop_star_bgm(manager, 15));
-            platform::call1(FN_8027A200, manager + 0x908);
+            platform::call1(FN_8027A200, manager + (GlobalSdaSoundSystem::OFFSET_UNK_908) as u32);
             platform::in_frame(0x8019_E2E0, || snd_bgm_mgr_start_prepared_bgm(param_1));
             platform::in_frame(0x8019_E6F0, || snd_bgm_mgr_change_bgm_track(param_1));
         }
@@ -20880,7 +20885,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
         4 => {
             platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x0F));
             platform::in_frame(0x8019_5420, || snd_audio_mgr_start_star_bgm(manager, 0x767));
-            let cue = if read_u8(sound + 0x38) == 0 {
+            let cue = if GlobalSdaSoundObject::at(sound).unk_38() == 0 {
                 platform::in_frame(0x8019_5420, || snd_audio_mgr_start_star_bgm(manager, 0x767));
                 0x767u32
             } else {
@@ -20890,7 +20895,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
             SndBgmMgr::at(p).set_unk_58(cue);
             SndBgmMgr::at(p).set_unk_38(cue);
             SndBgmMgr::at(p).set_unk_28(0);
-            let owner = read_u32(manager as usize + 0x100);
+            let owner = GlobalSdaSoundSystem::at(manager as usize).unk_100();
             let status = platform::call2(FN_80275760, owner, cue) & 0x3FF;
             SndBgmMgr::at(p).set_unk_2c(snd_calc_get_sample_per_beat(status as i32) as u32);
             SndBgmMgr::at(p).set_unk_3c(0x76);
@@ -20903,7 +20908,7 @@ pub unsafe fn snd_bgm_mgr_start_game_state_bgm(param_1: u32) {
             SndBgmMgr::at(p).set_unk_38(0x74A);
             SndBgmMgr::at(p).set_unk_3c(0x76);
             SndBgmMgr::at(p).set_unk_28(0);
-            let owner = read_u32(manager as usize + 0x100);
+            let owner = GlobalSdaSoundSystem::at(manager as usize).unk_100();
             let status = platform::call2(FN_80275760, owner, 0x74A) & 0x3FF;
             SndBgmMgr::at(p).set_unk_2c(snd_calc_get_sample_per_beat(status as i32) as u32);
         }
@@ -20957,7 +20962,7 @@ pub unsafe fn snd_bgm_mgr_change_bgm_track(param_1: u32) {
     platform::call2(FN_8027FC50, low.as_mut_ptr() as u32, manager + 0x908);
     let handle = if low[0] != 0 { low[0] } else { high[0] };
     if handle != 0 {
-        let byte = read_u8(sound + 0x20) as u32;
+        let byte = GlobalSdaSoundObject::at(sound).unk_20() as u32;
         call_f32_3(
             FN_8027F890,
             read_f32(SDA2_STREAM_LEVEL_51A8),
@@ -20973,7 +20978,7 @@ pub unsafe fn snd_bgm_mgr_change_bgm_track(param_1: u32) {
             gate,
         );
     }
-    SndBgmMgr::at(p).set_unk_48(read_u8(sound + 0x20));
+    SndBgmMgr::at(p).set_unk_48(GlobalSdaSoundObject::at(sound).unk_20());
     platform::call1(FN_8027FD50, low.as_mut_ptr() as u32);
     platform::call1(FN_8027FD50, high.as_mut_ptr() as u32);
 }
@@ -21146,8 +21151,8 @@ pub unsafe fn snd2_d_calc_fn_8019ee20(param_1: u32, param_2: *mut f32, param_3: 
     }
 
     let sound = read_u32(SDA_SOUND_OBJECT) as usize;
-    let state = read_i32(sound + 0x14);
-    if state == 3 || (state == 2 && read_i32(sound + 0x10) == 3) {
+    let state = GlobalSdaSoundObject::at(sound).unk_14();
+    if state == 3 || (state == 2 && GlobalSdaSoundObject::at(sound).unk_10() == 3) {
         let scaled = read_f32(SDA2_GAIN_51A0) * read_f32(param_2 as usize);
         write_f32(param_2 as usize, scaled);
     }
@@ -22010,7 +22015,7 @@ pub unsafe fn os_launch_menu() {
 /// `0x801B5F80` comparison against `([0x800000F8]/4000)*1000`, the DI poll, the
 /// two `0x801ABEE0` operands (`[0x80003110]` or `[0x80000038]`) and the
 /// `0x802DCD68` register save are literal.
-pub unsafe fn fn_801af5d4(param_1: u32, param_2: u32, param_3: u32) {
+pub unsafe fn reset_video_di_and_wait_disc_801af5d4(param_1: u32, param_2: u32, param_3: u32) {
     platform::call0(FN_801B1140);
     platform::call0(FN_801B4B70);
     platform::call1(FN_801ACF80, BOOT_CONTEXT);
@@ -22367,7 +22372,7 @@ pub unsafe fn os_get_stack_pointer() -> usize {
 /// saved LR in the old frame's LR slot (`old_sp + 4`), installs `callback` in
 /// LR and calls it. When the callback returns, the back-chain word restores
 /// the old `r1` and the parked LR is reloaded, so the caller continues as if
-/// nothing happened. [`fn_801af5d4`] is the only caller in this file and uses
+/// nothing happened. [`reset_video_di_and_wait_disc_801af5d4`] is the only caller in this file and uses
 /// it to enter `0x801AF7C0` on the arena stack.
 ///
 /// # Original
@@ -22830,7 +22835,7 @@ pub unsafe fn snd_audio_mgr_correct_control_bgm_loop(param_1: u32) {
     let owner = if old == 0 {
         0xFFFF_FFFF
     } else {
-        let handle = read_u32(old as usize + 0x9C);
+        let handle = (SndAudioMgrUnk90c::at(old as usize).unk_9c() as u32);
         platform::call2(FN_80266250, old, 0);
         handle
     };
@@ -23061,7 +23066,7 @@ pub unsafe fn hash_8_ca307_b7_0_d60_fdfc(_param_1: u32, param_2: u32, param_3: i
 pub unsafe fn snd_audio_mgr_get_bgm_playing_time(param_1: u32) -> u32 {
     let p = param_1 as usize;
     let sound = read_u32(SDA_SOUND_OBJECT);
-    let state = read_u32(sound as usize + 0x14);
+    let state = (GlobalSdaSoundObject::at(sound as usize).unk_14() as u32);
 
     if (state == 0x11 || state == 0x15 || state == 0x16)
         && {
@@ -23230,7 +23235,7 @@ pub unsafe fn nm_snd_object_base_count_playing_snd_prio_cl(param_1: u32, param_2
     };
     if matched {
         let slot = NMSndObjectBaseCountPlayingSndPrio::at(p).unk_8() as usize;
-        write_u8(slot, read_u8(slot).wrapping_add(1));
+        NMSndObjectBaseCountPlayingSndPrioUnk8::at(slot).set_unk_0(NMSndObjectBaseCountPlayingSndPrioUnk8::at(slot).unk_0().wrapping_add(1));
     }
 }
 
@@ -23345,8 +23350,8 @@ unsafe fn wave104_spawn_player_se(
         let base = table + slot as u32 * 0x14;
         let apply_level = flags & 1 != 0 || {
             let sound = read_u32(SDA_SOUND_OBJECT);
-            let state = read_u32(sound as usize + 0x14);
-            state == 3 || (state == 2 && read_u32(sound as usize + 0x10) == 3)
+            let state = (GlobalSdaSoundObject::at(sound as usize).unk_14() as u32);
+            state == 3 || (state == 2 && (GlobalSdaSoundObject::at(sound as usize).unk_10() as u32) == 3)
         };
         if apply_level {
             write_u32(base as usize + 0x6C, levels[0]);
@@ -23514,10 +23519,10 @@ pub unsafe fn snd_objct_ply_start_foot_sound(param_1: f64, param_2: u32, param_3
     let mut id = param_3;
     let owner = read_u32(SDA_SOUND_SYSTEM);
     let mut name = 0u32;
-    if read_u32(owner as usize + 0x100) != 0 {
+    if GlobalSdaSoundSystem::at(owner as usize).unk_100() != 0 {
         name = platform::call3(
             FN_80275720,
-            read_u32(owner as usize + 0x100),
+            GlobalSdaSoundSystem::at(owner as usize).unk_100(),
             param_3,
             0,
         );
@@ -23669,7 +23674,7 @@ pub unsafe fn snd_speaker_mgr_set_remote_send(param_1: u32, param_2: u32, param_
         }
         first = 0;
     }
-    if read_u8(manager as usize + 0x964) != 0 {
+    if GlobalSdaSoundSystem::at(manager as usize).unk_964() != 0 {
         first = 0;
     }
 
@@ -23858,7 +23863,7 @@ pub unsafe fn track(param_1: u32, param_2: u32) {
 /// run the two [`snd_calc_solve_liner_function`] curves (with the `r2 - 0x525C`/`-0x5258` and
 /// `-0x5250` endpoints), clamp each output, and push the two clamped values
 /// through [`snd_audio_mgr_set_stream_pitch`] and [`snd_bgm_mgr_set_base_bgm_volume`] with mode `10`. Frame `0x78`
-/// calls [`fn_8019bd20`] with `1`; frame `0x87` restarts cue `0x74B` through
+/// calls [`clear_cue_bit_8019bd20`] with `1`; frame `0x87` restarts cue `0x74B` through
 /// `0x801954A0`.
 ///
 /// # Original
@@ -23921,7 +23926,7 @@ pub unsafe fn snd_scene_mgr_move_miss_fin(param_1: u32) {
             platform::in_frame(0x8019_E9A0, || snd_bgm_mgr_set_base_bgm_volume(out_second as f32, read_u32(SDA_SOUND_SEQ_HANDLE), 10));
         }
     } else if frame == 0x78 {
-        platform::in_frame(0x8019_BD20, || fn_8019bd20(param_1, 1));
+        platform::in_frame(0x8019_BD20, || clear_cue_bit_8019bd20(param_1, 1));
     } else if frame == 0x87 {
         platform::in_frame(0x8019_54A0, || snd_audio_mgr_start_fanfare(read_u32(SDA_SOUND_SYSTEM), 0x74B));
     }
@@ -23991,7 +23996,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                 if previous == new_id {
                     break 'body;
                 }
-                if read_u16(sound as usize + 0x1C) & 1 == 0 {
+                if GlobalSdaSoundObject::at(sound as usize).unk_1c() & 1 == 0 {
                     platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
                 } else {
                     // observed: `li r4,50`.
@@ -24008,7 +24013,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                 write_u32(o + 0x18, 0);
                 write_u32(o + 0x1C, 0);
                 platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
-                write_u8(sound as usize + 0x3E, 1);
+                GlobalSdaSoundObject::at(sound as usize).set_unk_3e(1);
                 break 'body;
             }
             if previous == 0 {
@@ -24019,14 +24024,14 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
                 }
                 platform::in_frame(0x8019_5F10, || snd_audio_mgr_stop_all_bgm(manager, 0x32));
             }
-            write_u8(sound as usize + 0x3E, 1);
+            GlobalSdaSoundObject::at(sound as usize).set_unk_3e(1);
         }
 
         write_u32(o + 0x14, new_id);
         write_u32(o + 0x18, extra);
         let kind = platform::call2(
             FN_80275770,
-            read_u32(manager as usize + 0x100),
+            GlobalSdaSoundSystem::at(manager as usize).unk_100(),
             new_id,
         );
         write_u32(o + 0x1C, kind);
@@ -24036,7 +24041,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
         write_u32(o + 0x50, seed);
         let status = platform::call2(
             FN_80275760,
-            read_u32(manager as usize + 0x100),
+            GlobalSdaSoundSystem::at(manager as usize).unk_100(),
             new_id,
         );
         write_u32(o + 0x24, snd_calc_get_sample_per_beat((status & 0x3FF) as i32) as u32);
@@ -24047,7 +24052,7 @@ pub unsafe fn snd_bgm_mgr_prepare_bgm(param_1: u32, param_2: u32, param_3: u32) 
             } else {
                 platform::call1(FN_8027A200, manager.wrapping_add(0x910));
                 if previous != 0x749 {
-                    write_u8(sound as usize + 0x39, 1);
+                    GlobalSdaSoundObject::at(sound as usize).set_unk_39(1);
                     platform::call4(
                         FN_80195820,
                         manager,
@@ -25874,7 +25879,7 @@ pub unsafe fn os_boot_dol_simple(
             }
 
             let stop_arg = call0_u32(*stop_fn as usize);
-            write_u32(OS_EXEC_REGS, read_u32(0x8000_0000));
+            write_u32(OS_EXEC_REGS, read_u32(GLOBAL_80000000));
             write_u8(OS_EXEC_ASPECT, 0x80);
             let live = os_alloc_from_mem1_arena_lo(0x1C, 1) as usize;
             copy_bytes(live as u32, record as u32, 0x1C);
@@ -26030,7 +26035,7 @@ pub unsafe fn screen_report(
 ///
 /// # Arguments
 /// None; the launch string and the two colours come from
-/// `0x8038E8D0`/`0x8038E8C8`/`0x8038E8CC`, which [`fn_801af5d4`] filled.
+/// `0x8038E8D0`/`0x8038E8C8`/`0x8038E8CC`, which [`reset_video_di_and_wait_disc_801af5d4`] filled.
 ///
 /// # Returns
 /// Nothing; `0x801A9BA0` does not return.
@@ -26625,9 +26630,9 @@ unsafe fn d274_take_first_free_slot(this: usize) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if read_u32(base + 0x74) == 0 {
-            write_u32(base + 0x78, read_u32(SDA2_LEVEL_52B8));
-            return base + 0x74;
+        if NMSndObjectBaseElem8::at(base).unk_74() == 0 {
+            NMSndObjectBaseElem8::at(base).set_unk_78(read_u32(SDA2_LEVEL_52B8));
+            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
         }
         index += 1;
     }
@@ -26647,9 +26652,9 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        let handle = read_u32(base + 0x74);
-        if handle != 0 && id == read_u32(handle as usize + 0x9C) {
-            return base + 0x74;
+        let handle = NMSndObjectBaseElem8::at(base).unk_74();
+        if handle != 0 && id == NMSndObjectBaseElem8Unk74::at(handle as usize).unk_9c() {
+            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
         }
         index += 1;
     }
@@ -26694,7 +26699,7 @@ unsafe fn d274_find_slot_by_id(this: usize, id: u32) -> usize {
 /// the clamp and the byte return are literal. The predicate call is written as
 /// a direct call to `0x801974A0`; the image reaches it through the constant
 /// table `0x8032DFF0 + 0x08`, which holds that same address.
-pub unsafe fn fn_80197570(this: usize, id: u32, filter: i32) -> u8 {
+pub unsafe fn count_cues_by_id_80197570(this: usize, id: u32, filter: i32) -> u8 {
     let mut counter = crate::platform::GuestLocal::<u8>::new( 0u8);
     let table = crate::platform::GuestLocal::new( [
         0x8032_DFF0u32,
@@ -26758,7 +26763,7 @@ pub unsafe fn fn_80197570(this: usize, id: u32, filter: i32) -> u8 {
 /// medium-high - the guard, the two scans, the attach and the link are literal;
 /// the status record's third word and `+0x1C` veto role are inferred from the
 /// five sibling publishers that share them.
-pub unsafe fn fn_80197650(this: usize, id: u32, param_3: u32) -> u32 {
+pub unsafe fn publish_cue_first_free_80197650(this: usize, id: u32, param_3: u32) -> u32 {
     if NMSndObjectBase::at(this).unk_18() > 0 {
         let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
         let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
@@ -26782,7 +26787,7 @@ pub unsafe fn fn_80197650(this: usize, id: u32, param_3: u32) -> u32 {
 
 /// Publishes a cue into the slot already carrying `id`, or the first free slot.
 ///
-/// This is the reuse variant of [`fn_80197650`]: the first scan matches the
+/// This is the reuse variant of [`publish_cue_first_free_80197650`]: the first scan matches the
 /// occupied handle's `+0x9C` word, the second stamps the `1.0` default, and the
 /// attach goes through `0x8027B1C0` (the "existing or create" entry point).
 ///
@@ -26805,12 +26810,12 @@ pub unsafe fn fn_80197650(this: usize, id: u32, param_3: u32) -> u32 {
 /// One weight store, one attach call and at most one link call.
 ///
 /// # Safety
-/// Same as [`fn_80197650`], plus every occupied handle must expose `+0x9C`.
+/// Same as [`publish_cue_first_free_80197650`], plus every occupied handle must expose `+0x9C`.
 ///
 /// # Confidence
 /// medium-high - both scans and the attach entry point are literal; the
 /// `+0x9C` identity word is inferred from the comparison alone.
-pub unsafe fn fn_801977a0(this: usize, id: u32, param_3: u32) -> u32 {
+pub unsafe fn publish_cue_reuse_or_first_free_801977a0(this: usize, id: u32, param_3: u32) -> u32 {
     let mut slot = d274_find_slot_by_id(this, id);
     if slot == 0 {
         slot = d274_take_first_free_slot(this);
@@ -26828,7 +26833,7 @@ pub unsafe fn fn_801977a0(this: usize, id: u32, param_3: u32) -> u32 {
 
 /// Publishes a cue into the first free slot and runs the type-`1` tail.
 ///
-/// The guard is the same retrigger veto as [`fn_80197650`]. After the link, the
+/// The guard is the same retrigger veto as [`publish_cue_first_free_80197650`]. After the link, the
 /// routine reads the cue kind through `0x80275770`; for kind `1` it wraps the
 /// slot with `0x80272C40`, applies the caller's third word through
 /// `0x80272A10(object, 0, param_3)`, and releases the wrapper with `0x80272D40`.
@@ -26858,7 +26863,7 @@ pub unsafe fn fn_801977a0(this: usize, id: u32, param_3: u32) -> u32 {
 /// # Confidence
 /// medium - every guard and call is literal; the kind word and the wrapper's
 /// `(object, 0, value)` shape are inferred from the two sibling bodies.
-pub unsafe fn fn_801978f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn publish_cue_first_free_kind1_801978f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     if NMSndObjectBase::at(this).unk_18() > 0 {
         let owner = read_u32(read_u32(SDA_SOUND_SYSTEM) as usize + 0x100);
         let mut status = crate::platform::GuestLocal::new( [0u32; 8]);
@@ -26893,7 +26898,7 @@ pub unsafe fn fn_801978f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 /// Reuses a slot carrying `id` or takes the first free one, then runs the
 /// type-`1` tail.
 ///
-/// This is [`fn_801977a0`] plus the kind-`1` wrapper trio of [`fn_801978f0`]:
+/// This is [`publish_cue_reuse_or_first_free_801977a0`] plus the kind-`1` wrapper trio of [`publish_cue_first_free_kind1_801978f0`]:
 /// identity match at `+0x9C`, the `1.0` default, attach through `0x8027B1C0`,
 /// link through [`nm_snd_object_base_send_remote`], then `0x80272C40`/`0x80272A10`/`0x80272D40`
 /// when `0x80275770` reports kind `1`.
@@ -26923,7 +26928,7 @@ pub unsafe fn fn_801978f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 /// # Confidence
 /// medium - the two scans, attach and link are literal; the kind word and
 /// wrapper argument order are inferred from the sibling bodies.
-pub unsafe fn fn_80197a70(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn publish_cue_reuse_kind1_80197a70(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     let mut slot = d274_find_slot_by_id(this, id);
     if slot == 0 {
         slot = d274_take_first_free_slot(this);
@@ -26981,7 +26986,7 @@ pub unsafe fn fn_80197a70(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 /// # Confidence
 /// medium-high - both scans, the post and the link are literal; `param_3` is
 /// passed in `r5` unchanged.
-pub unsafe fn fn_80197ce0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn publish_cue_reuse_and_post_80197ce0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     let mut slot = d274_find_slot_by_id(this, id);
     if slot == 0 {
         slot = d274_take_first_free_slot(this);
@@ -27056,9 +27061,9 @@ unsafe fn d275_take_first_free_slot(this: usize) -> usize {
     let mut index = 0u32;
     while index < count {
         let base = this + index as usize * 8;
-        if read_u32(base + 0x74) == 0 {
-            write_u32(base + 0x78, read_u32(SDA2_LEVEL_52A8));
-            return base + 0x74;
+        if NMSndObjectBaseElem8::at(base).unk_74() == 0 {
+            NMSndObjectBaseElem8::at(base).set_unk_78(read_u32(SDA2_LEVEL_52A8));
+            return base + NMSndObjectBaseElem8::OFFSET_UNK_74;
         }
         index += 1;
     }
@@ -27067,7 +27072,7 @@ unsafe fn d275_take_first_free_slot(this: usize) -> usize {
 
 /// Publishes a cue into the first free row and returns that row.
 ///
-/// Unlike the sibling publisher [`fn_80197650`] this body has no
+/// Unlike the sibling publisher [`publish_cue_first_free_80197650`] this body has no
 /// `[this + 0x18] > 0` retrigger guard: it scans the six rows, stamps the
 /// default weight, attaches through `0x8027B160`, and links through
 /// [`nm_snd_object_base_send_remote`] only when the attach left a non-null handle.
@@ -27097,7 +27102,7 @@ unsafe fn d275_take_first_free_slot(this: usize) -> usize {
 /// # Confidence
 /// high - the scan, the `r2 - 0x52A8` weight, both null tests and the return of
 /// `r31` are literal.
-pub unsafe fn fn_80199fb0(this: usize, id: u32, param_3: u32) -> u32 {
+pub unsafe fn publish_cue_first_free_row_80199fb0(this: usize, id: u32, param_3: u32) -> u32 {
     let slot = d275_take_first_free_slot(this);
     if slot == 0 {
         return 0;
@@ -27112,7 +27117,7 @@ pub unsafe fn fn_80199fb0(this: usize, id: u32, param_3: u32) -> u32 {
 
 /// Reuses the row whose handle carries `id` at `+0x9C`, else the first free row.
 ///
-/// This is the reuse variant of [`fn_80199fb0`]: the first scan compares the
+/// This is the reuse variant of [`publish_cue_first_free_row_80199fb0`]: the first scan compares the
 /// handle's `+0x9C` word, the second scan is the same first-free pass as the
 /// sibling, and the attach goes through `0x8027B1C0` ("existing or create").
 ///
@@ -27140,7 +27145,7 @@ pub unsafe fn fn_80199fb0(this: usize, id: u32, param_3: u32) -> u32 {
 /// # Confidence
 /// medium-high - both scans and the attach entry point are literal; the `+0x9C`
 /// identity role is inferred from the comparison alone.
-pub unsafe fn fn_8019a0a0(this: usize, id: u32, param_3: u32) -> u32 {
+pub unsafe fn publish_cue_reuse_row_8019a0a0(this: usize, id: u32, param_3: u32) -> u32 {
     let mut slot = d274_find_slot_by_id(this, id);
     if slot == 0 {
         slot = d275_take_first_free_slot(this);
@@ -27159,7 +27164,7 @@ pub unsafe fn fn_8019a0a0(this: usize, id: u32, param_3: u32) -> u32 {
 /// Publishes a cue into the first free row and runs the kind-`1` tail.
 ///
 /// No retrigger guard and no identity match: the scan is the same first-free
-/// pass as [`fn_80199fb0`]. After the attach and the [`nm_snd_object_base_send_remote`] link, the
+/// pass as [`publish_cue_first_free_row_80199fb0`]. After the attach and the [`nm_snd_object_base_send_remote`] link, the
 /// body asks `0x80275770` for the cue kind; for kind `1` it wraps the row with
 /// `0x80272C40`, applies `param_3` through `0x80272A10(object, 0, param_3)`,
 /// and releases the wrapper with `0x80272D40`.
@@ -27189,9 +27194,9 @@ pub unsafe fn fn_8019a0a0(this: usize, id: u32, param_3: u32) -> u32 {
 ///
 /// # Confidence
 /// medium - every guard and call is literal; the kind word and the wrapper's
-/// `(object, 0, value)` shape are shared with [`fn_801978f0`] and
-/// [`fn_80197a70`].
-pub unsafe fn fn_8019a1f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+/// `(object, 0, value)` shape are shared with [`publish_cue_first_free_kind1_801978f0`] and
+/// [`publish_cue_reuse_kind1_80197a70`].
+pub unsafe fn publish_cue_first_free_row_kind1_8019a1f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     let slot = d275_take_first_free_slot(this);
     if slot == 0 {
         return 0;
@@ -27216,7 +27221,7 @@ pub unsafe fn fn_8019a1f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 
 /// Reuses a row carrying `id`, else takes the first free one, then posts the cue.
 ///
-/// The identity scan and fallback are the same as [`fn_8019a0a0`]; the attach
+/// The identity scan and fallback are the same as [`publish_cue_reuse_row_8019a0a0`]; the attach
 /// is `0x8027B1C0`, the cue post is `0x80196190(sound_system, row, param_3)`,
 /// and the link is [`nm_snd_object_base_send_remote`]. There is no kind-`1` wrapper tail.
 ///
@@ -27250,7 +27255,7 @@ pub unsafe fn fn_8019a1f0(this: usize, id: u32, param_3: u32, param_4: u32) -> u
 /// # Confidence
 /// medium-high - the scans, post and link are literal; the sdata2 weight and
 /// `+0x9C` identity role are shared with the three siblings above.
-pub unsafe fn fn_8019a580(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
+pub unsafe fn publish_cue_reuse_row_and_post_8019a580(this: usize, id: u32, param_3: u32, param_4: u32) -> u32 {
     let mut slot = d274_find_slot_by_id(this, id);
     if slot == 0 {
         slot = d275_take_first_free_slot(this);
@@ -27367,7 +27372,7 @@ pub unsafe fn fn_8019b9c0(sound: u32, mode: u32) -> u32 {
 ///
 /// # Confidence
 /// high - the two call targets, their order and the flag store are literal.
-pub unsafe fn fn_8019cd30(sound: u32) {
+pub unsafe fn mute_voices_and_set_flag3_8019cd30(sound: u32) {
     let p = sound as usize;
     platform::call0(0x802D_6CD0);
     platform::in_frame(0x8019_D1C0, || snd_scene_mgr_adj_bgm_start_pos(sound));
@@ -27412,11 +27417,11 @@ pub unsafe fn fn_8019cd30(sound: u32) {
 //
 // | slot | word | Rust |
 // | --- | --- | --- |
-// | 1 | `0x802755D0` | [`crate::audio::seq::fn_802755d0`] |
-// | 2 | `0x80275610` | [`crate::audio::seq::fn_80275610`] |
-// | 3 | `0x80275590` | [`crate::audio::seq::fn_80275590`] |
-// | 4 | `0x802755B0` | [`crate::audio::seq::fn_802755b0`] |
-// | 5 | `0x80197570` | [`fn_80197570`] |
+// | 1 | `0x802755D0` | [`crate::audio::seq::forward_to_vslot14_802755d0`] |
+// | 2 | `0x80275610` | [`crate::audio::seq::forward_to_vslot28_80275610`] |
+// | 3 | `0x80275590` | [`crate::audio::seq::forward_to_80278ad0_80275590`] |
+// | 4 | `0x802755B0` | [`crate::audio::seq::forward_to_80278ad0_802755b0`] |
+// | 5 | `0x80197570` | [`count_cues_by_id_80197570`] |
 //
 // The three 11-slot large-record arrays `0x8030F15C`, `0x8030F128` and
 // `0x8030F0C0` share the same five words, so the family is wider than this
@@ -27465,14 +27470,14 @@ pub unsafe fn fn_8019cd30(sound: u32) {
 ///
 /// The translated body is [`crate::game::player::nm_non_pos_snd_object_2_sound_handle_prm_dtor`]; this constant
 /// is the shipped address handed to [`FN_802DCA98`] by
-/// [`fn_80069bd0`]/[`fn_80069dd0`].
+/// [`call_c287_destroy_record_80069bd0`]/[`forward_80069dd0`].
 const C287_ELEMENT_DTOR_80069B70: usize = 0x8006_9B70;
 
 /// `0x80069F30` - element destructor of the class-B record link array.
 ///
 /// The translated body is [`crate::game::player::nm_non_pos_snd_object_1_sound_handle_prm_dtor`]; this constant
 /// is the shipped address handed to [`FN_802DCA98`] by
-/// [`fn_80069f90`]/[`fn_8006a090`].
+/// [`call_c287_destroy_record_80069f90`]/[`forward_8006a090`].
 const C287_ELEMENT_DTOR_80069F30: usize = 0x8006_9F30;
 
 /// Runs the record teardown shared by all four slot-0 destructors.
@@ -27630,7 +27635,7 @@ unsafe fn c287_arm_sequence_timer(id: u32, link: u32, control: u32) {
 /// # Confidence
 /// high - the array helper, element destructor, count/stride pair, base
 /// destructor and free guard are all literal.
-pub unsafe fn fn_80069bd0(this: u32, free_it: i32) -> u32 {
+pub unsafe fn call_c287_destroy_record_80069bd0(this: u32, free_it: i32) -> u32 {
     c287_destroy_record(this, C287_ELEMENT_DTOR_80069B70, 4, free_it)
 }
 
@@ -27641,28 +27646,28 @@ pub unsafe fn fn_80069bd0(this: u32, free_it: i32) -> u32 {
 /// - Extent: `0x80069DD0..0x80069E4C` (124 bytes, 31 words), ending at the
 ///   `blr` at `0x80069E48`; one zero word follows at `0x80069E4C`.
 /// - Table: slot 0, word `0x8030F060`.
-/// - Relation: instruction-for-instruction [`fn_80069bd0`] plus two extra
+/// - Relation: instruction-for-instruction [`call_c287_destroy_record_80069bd0`] plus two extra
 ///   `bc 12,2` re-tests of the *same* null compare at `0x80069DF4`/`0x80069DF8`.
 ///   Both branch to `0x80069E20` only when `r3 == 0`, which the first test at
 ///   `0x80069DF0` has already routed to the epilogue, so they are unreachable.
 ///
 /// # Arguments
-/// - `this`, `free_it`: same as [`fn_80069bd0`].
+/// - `this`, `free_it`: same as [`call_c287_destroy_record_80069bd0`].
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80069bd0`].
+/// Same as [`call_c287_destroy_record_80069bd0`].
 ///
 /// # Safety
-/// Same as [`fn_80069bd0`].
+/// Same as [`call_c287_destroy_record_80069bd0`].
 ///
 /// # Confidence
-/// high - the only difference from [`fn_80069bd0`] is the two dead null tests.
-pub unsafe fn fn_80069dd0(this: u32, free_it: i32) -> u32 {
-    // canonical: fn_80069bd0 owns this address's shared body (two dead `if (this)` re-tests removed).
-    fn_80069bd0(this, free_it)
+/// high - the only difference from [`call_c287_destroy_record_80069bd0`] is the two dead null tests.
+pub unsafe fn forward_80069dd0(this: u32, free_it: i32) -> u32 {
+    // canonical: call_c287_destroy_record_80069bd0 owns this address's shared body (two dead `if (this)` re-tests removed).
+    call_c287_destroy_record_80069bd0(this, free_it)
 }
 
 /// Destroys one `0x70`-byte class-B record (base array `0x8030F190`, slot 0).
@@ -27672,7 +27677,7 @@ pub unsafe fn fn_80069dd0(this: u32, free_it: i32) -> u32 {
 /// - Extent: `0x80069F90..0x8006A004` (116 bytes, 29 words), ending at the
 ///   `blr` at `0x8006A000`; three zero words follow at `0x8006A004`.
 /// - Table: slot 0, word `0x8030F190`.
-/// - Observed: the body of [`fn_80069bd0`] with `addi r4,r4,-0x60D0`
+/// - Observed: the body of [`call_c287_destroy_record_80069bd0`] with `addi r4,r4,-0x60D0`
 ///   (= `0x80069F30`) and `li r6,3` instead of `4`.
 ///
 /// # Arguments
@@ -27690,9 +27695,9 @@ pub unsafe fn fn_80069dd0(this: u32, free_it: i32) -> u32 {
 /// A non-null `this` must be a live `0x70`-byte record.
 ///
 /// # Confidence
-/// high - same shape as [`fn_80069bd0`]; the count `3` and the element
+/// high - same shape as [`call_c287_destroy_record_80069bd0`]; the count `3` and the element
 /// destructor `0x80069F30` are literal.
-pub unsafe fn fn_80069f90(this: u32, free_it: i32) -> u32 {
+pub unsafe fn call_c287_destroy_record_80069f90(this: u32, free_it: i32) -> u32 {
     c287_destroy_record(this, C287_ELEMENT_DTOR_80069F30, 3, free_it)
 }
 
@@ -27703,27 +27708,27 @@ pub unsafe fn fn_80069f90(this: u32, free_it: i32) -> u32 {
 /// - Extent: `0x8006A090..0x8006A10C` (124 bytes, 31 words), ending at the
 ///   `blr` at `0x8006A108`; one zero word follows at `0x8006A10C`.
 /// - Table: slot 0, word `0x8030F090`.
-/// - Relation: [`fn_80069f90`] plus the same two unreachable null re-tests at
-///   `0x8006A0B4`/`0x8006A0B8` that [`fn_80069dd0`] adds over
-///   [`fn_80069bd0`].
+/// - Relation: [`call_c287_destroy_record_80069f90`] plus the same two unreachable null re-tests at
+///   `0x8006A0B4`/`0x8006A0B8` that [`forward_80069dd0`] adds over
+///   [`call_c287_destroy_record_80069bd0`].
 ///
 /// # Arguments
-/// - `this`, `free_it`: same as [`fn_80069f90`].
+/// - `this`, `free_it`: same as [`call_c287_destroy_record_80069f90`].
 ///
 /// # Returns
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_80069f90`].
+/// Same as [`call_c287_destroy_record_80069f90`].
 ///
 /// # Safety
-/// Same as [`fn_80069f90`].
+/// Same as [`call_c287_destroy_record_80069f90`].
 ///
 /// # Confidence
-/// high - the only difference from [`fn_80069f90`] is the two dead null tests.
-pub unsafe fn fn_8006a090(this: u32, free_it: i32) -> u32 {
-    // canonical: fn_80069f90 owns this address's shared body (two dead `if (this)` re-tests removed).
-    fn_80069f90(this, free_it)
+/// high - the only difference from [`call_c287_destroy_record_80069f90`] is the two dead null tests.
+pub unsafe fn forward_8006a090(this: u32, free_it: i32) -> u32 {
+    // canonical: call_c287_destroy_record_80069f90 owns this address's shared body (two dead `if (this)` re-tests removed).
+    call_c287_destroy_record_80069f90(this, free_it)
 }
 
 /// Publishes a cue row into a free link (base array `0x8030F0F8`, slot 6).
@@ -27804,7 +27809,7 @@ pub unsafe fn fn_8006a9b0(this: u32, id: u32, value: u32) -> u32 {
 /// high - the call order, the `== 1` status test and the stack record are
 /// literal; `0x80272C40`/`0x80272A10`/`0x80272D40` already document the same
 /// record-and-release role in [`snd_objct_ply_hold_sound`].
-pub unsafe fn fn_8006aa90(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+pub unsafe fn publish_link_and_arm_timer_8006aa90(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     let link = c287_first_free_link(this as usize);
     let link = c287_alloc_and_publish(this, link, id, override_value, FN_8027B160);
     if link != 0 {
@@ -27855,7 +27860,7 @@ pub unsafe fn fn_8006abb0(this: u32, id: u32, value: u32) -> u32 {
 /// (base array `0x8030F0F8`, slot 9).
 ///
 /// The first half is [`fn_8006abb0`]; the tail is the timer block of
-/// [`fn_8006aa90`] with `control` applied through `0x80272A10`.
+/// [`publish_link_and_arm_timer_8006aa90`] with `control` applied through `0x80272A10`.
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x8006ACF0`.
@@ -27883,9 +27888,9 @@ pub unsafe fn fn_8006abb0(this: u32, id: u32, value: u32) -> u32 {
 /// helpers must be live.
 ///
 /// # Confidence
-/// high - identical call sequence to [`fn_8006aa90`] with the id-matched
+/// high - identical call sequence to [`publish_link_and_arm_timer_8006aa90`] with the id-matched
 /// lookup of [`fn_8006abb0`].
-pub unsafe fn fn_8006acf0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+pub unsafe fn publish_reused_link_and_arm_timer_8006acf0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     let link = c287_find_link_by_id(this as usize, id);
     let link = c287_alloc_and_publish(this, link, id, override_value, FN_8027B1C0);
     if link != 0 {
@@ -27919,7 +27924,7 @@ pub unsafe fn fn_8006acf0(this: u32, id: u32, control: u32, override_value: u32)
 ///
 /// # Confidence
 /// high - byte-identical twin.
-pub unsafe fn fn_8006ae70(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn forward_8006ae70(this: u32, id: u32, value: u32) -> u32 {
     // canonical: fn_8006a9b0 owns this address's byte-identical body.
     fn_8006a9b0(this, id, value)
 }
@@ -27932,25 +27937,25 @@ pub unsafe fn fn_8006ae70(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8006AF50..0x8006B068` (280 bytes, 70 words), ending at the
 ///   `blr` at `0x8006B064`; two zero words follow.
 /// - Table: slot 7, word `0x8030F1AC`.
-/// - Relation: word-for-word identical to [`fn_8006aa90`].
+/// - Relation: word-for-word identical to [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`fn_8006aa90`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Returns
-/// Same as [`fn_8006aa90`].
+/// Same as [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Side effects
-/// Same as [`fn_8006aa90`].
+/// Same as [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Safety
-/// Same as [`fn_8006aa90`], for a class-B record.
+/// Same as [`publish_link_and_arm_timer_8006aa90`], for a class-B record.
 ///
 /// # Confidence
 /// high - byte-identical twin.
-pub unsafe fn fn_8006af50(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: fn_8006aa90 owns this address's byte-identical body.
-    fn_8006aa90(this, id, control, override_value)
+pub unsafe fn forward_8006af50(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+    // canonical: publish_link_and_arm_timer_8006aa90 owns this address's byte-identical body.
+    publish_link_and_arm_timer_8006aa90(this, id, control, override_value)
 }
 
 /// Reuses the link whose record carries `id` (base array `0x8030F190`, slot 8).
@@ -27976,7 +27981,7 @@ pub unsafe fn fn_8006af50(this: u32, id: u32, control: u32, override_value: u32)
 ///
 /// # Confidence
 /// high - byte-identical twin.
-pub unsafe fn fn_8006b070(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn forward_8006b070(this: u32, id: u32, value: u32) -> u32 {
     // canonical: fn_8006abb0 owns this address's byte-identical body.
     fn_8006abb0(this, id, value)
 }
@@ -27989,25 +27994,25 @@ pub unsafe fn fn_8006b070(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8006B1B0..0x8006B328` (376 bytes, 94 words), ending at the
 ///   `blr` at `0x8006B324`; two zero words follow.
 /// - Table: slot 9, word `0x8030F1B4`.
-/// - Relation: word-for-word identical to [`fn_8006acf0`].
+/// - Relation: word-for-word identical to [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`fn_8006acf0`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Returns
-/// Same as [`fn_8006acf0`].
+/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Side effects
-/// Same as [`fn_8006acf0`].
+/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Safety
-/// Same as [`fn_8006acf0`], for a class-B record.
+/// Same as [`publish_reused_link_and_arm_timer_8006acf0`], for a class-B record.
 ///
 /// # Confidence
 /// high - byte-identical twin.
-pub unsafe fn fn_8006b1b0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: fn_8006acf0 owns this address's byte-identical body.
-    fn_8006acf0(this, id, control, override_value)
+pub unsafe fn forward_8006b1b0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+    // canonical: publish_reused_link_and_arm_timer_8006acf0 owns this address's byte-identical body.
+    publish_reused_link_and_arm_timer_8006acf0(this, id, control, override_value)
 }
 
 /// Gated publish into a free link (final array `0x8030F060`, slot 6).
@@ -28043,7 +28048,7 @@ pub unsafe fn fn_8006b1b0(this: u32, id: u32, control: u32, override_value: u32)
 ///
 /// # Confidence
 /// high - both gates and the forwarded tail are literal.
-pub unsafe fn fn_801998e0(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn gated_publish_link_801998e0(this: u32, id: u32, value: u32) -> u32 {
     if non_pos_snd_objct_amb_disable_start() != 0 {
         return 0;
     }
@@ -28056,15 +28061,15 @@ pub unsafe fn fn_801998e0(this: u32, id: u32, value: u32) -> u32 {
 /// Gated publish into a free link plus timer (final array `0x8030F060`,
 /// slot 7).
 ///
-/// Same two gates as [`fn_801998e0`], then the base publisher with timer
-/// [`fn_8006aa90`].
+/// Same two gates as [`gated_publish_link_801998e0`], then the base publisher with timer
+/// [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x801999F0`.
 /// - Extent: `0x801999F0..0x80199B38` (328 bytes, 82 words), ending at the
 ///   `blr` at `0x80199B34`; two zero words follow.
 /// - Table: slot 7, word `0x8030F07C`.
-/// - Observed: gate pair to `0x80199A44`, then the [`fn_8006aa90`] tail with
+/// - Observed: gate pair to `0x80199A44`, then the [`publish_link_and_arm_timer_8006aa90`] tail with
 ///   `r27 = this`, `r28 = id`, `r29 = control`, `r30 = override` (the same
 ///   register roles the base body uses).
 ///
@@ -28081,23 +28086,23 @@ pub unsafe fn fn_801998e0(this: u32, id: u32, value: u32) -> u32 {
 /// Two status probes; on success one link fill, one publish and one timer arm.
 ///
 /// # Safety
-/// Same as [`fn_8006aa90`], plus the two gate globals must be live.
+/// Same as [`publish_link_and_arm_timer_8006aa90`], plus the two gate globals must be live.
 ///
 /// # Confidence
 /// high - gate pair plus the literal base tail.
-pub unsafe fn fn_801999f0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+pub unsafe fn gated_publish_link_and_arm_timer_801999f0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     if non_pos_snd_objct_amb_disable_start() != 0 {
         return 0;
     }
     if platform::in_frame(0x8019_DC90, || snd_scene_mgr_disable_start(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
-    fn_8006aa90(this, id, control, override_value)
+    publish_link_and_arm_timer_8006aa90(this, id, control, override_value)
 }
 
 /// Gated reuse of an id-matched link (final array `0x8030F060`, slot 8).
 ///
-/// Same two gates as [`fn_801998e0`], then the class-A id-matched publisher
+/// Same two gates as [`gated_publish_link_801998e0`], then the class-A id-matched publisher
 /// [`fn_8006abb0`].
 ///
 /// # Original (untabled)
@@ -28124,7 +28129,7 @@ pub unsafe fn fn_801999f0(this: u32, id: u32, control: u32, override_value: u32)
 ///
 /// # Confidence
 /// high - gate pair plus the literal base tail.
-pub unsafe fn fn_80199b40(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn gated_reuse_link_80199b40(this: u32, id: u32, value: u32) -> u32 {
     if non_pos_snd_objct_amb_disable_start() != 0 {
         return 0;
     }
@@ -28138,7 +28143,7 @@ pub unsafe fn fn_80199b40(this: u32, id: u32, value: u32) -> u32 {
 /// slot 9).
 ///
 /// Same two gates, then the class-A id-matched publisher with timer
-/// [`fn_8006acf0`].
+/// [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Original (untabled)
 /// - Ghidra: none - no `functions.tsv` row for `0x80199CB0`.
@@ -28146,7 +28151,7 @@ pub unsafe fn fn_80199b40(this: u32, id: u32, value: u32) -> u32 {
 ///   `blr` at `0x80199E54`; two zero words follow at `0x80199E58`, then the
 ///   gate body [`non_pos_snd_objct_amb_disable_start`] starts at `0x80199E60`.
 /// - Table: slot 9, word `0x8030F084`.
-/// - Observed: gate pair to `0x80199D04`, then the [`fn_8006acf0`] tail with
+/// - Observed: gate pair to `0x80199D04`, then the [`publish_reused_link_and_arm_timer_8006acf0`] tail with
 ///   `r28 = this`, `r29 = id`, `r30 = control`, `r31 = override`.
 ///
 /// # Arguments
@@ -28163,18 +28168,18 @@ pub unsafe fn fn_80199b40(this: u32, id: u32, value: u32) -> u32 {
 /// arm.
 ///
 /// # Safety
-/// Same as [`fn_8006acf0`], plus the two gate globals must be live.
+/// Same as [`publish_reused_link_and_arm_timer_8006acf0`], plus the two gate globals must be live.
 ///
 /// # Confidence
 /// high - gate pair plus the literal base tail.
-pub unsafe fn fn_80199cb0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+pub unsafe fn gated_reuse_link_and_arm_timer_80199cb0(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
     if non_pos_snd_objct_amb_disable_start() != 0 {
         return 0;
     }
     if platform::in_frame(0x8019_DC90, || snd_scene_mgr_disable_start(read_u32(SDA_SOUND_OBJECT), id)) != 0 {
         return 0;
     }
-    fn_8006acf0(this, id, control, override_value)
+    publish_reused_link_and_arm_timer_8006acf0(this, id, control, override_value)
 }
 
 /// Publishes a cue row into a free link (final array `0x8030F090`, slot 6).
@@ -28204,7 +28209,7 @@ pub unsafe fn fn_80199cb0(this: u32, id: u32, control: u32, override_value: u32)
 ///
 /// # Confidence
 /// high - semantically identical twin.
-pub unsafe fn fn_8019ac40(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn forward_8019ac40(this: u32, id: u32, value: u32) -> u32 {
     // canonical: fn_8006a9b0 owns this address's shared body (dead-arm register allocation differs).
     fn_8006a9b0(this, id, value)
 }
@@ -28217,26 +28222,26 @@ pub unsafe fn fn_8019ac40(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8019AD20..0x8019AE38` (280 bytes, 70 words), ending at the
 ///   `blr` at `0x8019AE34`; two zero words follow.
 /// - Table: slot 7, word `0x8030F0AC`.
-/// - Relation: semantically identical to [`fn_8006aa90`] (same calls, links,
+/// - Relation: semantically identical to [`publish_link_and_arm_timer_8006aa90`] (same calls, links,
 ///   `+0x9C` and timer block; only the dead return arm's register differs).
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`fn_8006aa90`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Returns
-/// Same as [`fn_8006aa90`].
+/// Same as [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Side effects
-/// Same as [`fn_8006aa90`].
+/// Same as [`publish_link_and_arm_timer_8006aa90`].
 ///
 /// # Safety
-/// Same as [`fn_8006aa90`], for a class-B record.
+/// Same as [`publish_link_and_arm_timer_8006aa90`], for a class-B record.
 ///
 /// # Confidence
 /// high - semantically identical twin.
-pub unsafe fn fn_8019ad20(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: fn_8006aa90 owns this address's shared body (dead-arm register allocation differs).
-    fn_8006aa90(this, id, control, override_value)
+pub unsafe fn forward_8019ad20(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+    // canonical: publish_link_and_arm_timer_8006aa90 owns this address's shared body (dead-arm register allocation differs).
+    publish_link_and_arm_timer_8006aa90(this, id, control, override_value)
 }
 
 /// Reuses the link whose record carries `id` (final array `0x8030F090`,
@@ -28265,7 +28270,7 @@ pub unsafe fn fn_8019ad20(this: u32, id: u32, control: u32, override_value: u32)
 ///
 /// # Confidence
 /// high - semantically identical twin.
-pub unsafe fn fn_8019ae40(this: u32, id: u32, value: u32) -> u32 {
+pub unsafe fn forward_8019ae40(this: u32, id: u32, value: u32) -> u32 {
     // canonical: fn_8006abb0 owns this address's shared body (dead-arm register allocation differs).
     fn_8006abb0(this, id, value)
 }
@@ -28278,27 +28283,27 @@ pub unsafe fn fn_8019ae40(this: u32, id: u32, value: u32) -> u32 {
 /// - Extent: `0x8019AF80..0x8019B0F8` (376 bytes, 94 words), ending at the
 ///   `blr` at `0x8019B0F4`; two zero words follow.
 /// - Table: slot 9, word `0x8030F0B4`.
-/// - Relation: semantically identical to [`fn_8006acf0`] (same id-matched
+/// - Relation: semantically identical to [`publish_reused_link_and_arm_timer_8006acf0`] (same id-matched
 ///   scan, `0x8027B1C0`, publish and timer block; only the dead return arm's
 ///   register differs).
 ///
 /// # Arguments
-/// - `this`, `id`, `control`, `override_value`: same as [`fn_8006acf0`].
+/// - `this`, `id`, `control`, `override_value`: same as [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Returns
-/// Same as [`fn_8006acf0`].
+/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Side effects
-/// Same as [`fn_8006acf0`].
+/// Same as [`publish_reused_link_and_arm_timer_8006acf0`].
 ///
 /// # Safety
-/// Same as [`fn_8006acf0`], for a class-B record.
+/// Same as [`publish_reused_link_and_arm_timer_8006acf0`], for a class-B record.
 ///
 /// # Confidence
 /// high - semantically identical twin.
-pub unsafe fn fn_8019af80(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
-    // canonical: fn_8006acf0 owns this address's shared body (dead-arm register allocation differs).
-    fn_8006acf0(this, id, control, override_value)
+pub unsafe fn forward_8019af80(this: u32, id: u32, control: u32, override_value: u32) -> u32 {
+    // canonical: publish_reused_link_and_arm_timer_8006acf0 owns this address's shared body (dead-arm register allocation differs).
+    publish_reused_link_and_arm_timer_8006acf0(this, id, control, override_value)
 }
 
 /// `0x802BA330` - shared mount-stream base destructor, called with `(object, 0)`.
@@ -28351,7 +28356,7 @@ const FN_802BA330_BASE_DTOR: usize = 0x802B_A330;
 /// # Confidence
 /// high - the null guard, the vtable store, the registration compare, the base
 /// destructor and the free guard are literal.
-pub unsafe fn fn_8019b100(this: u32, release: i32) -> u32 {
+pub unsafe fn delete_base_sound_object_8019b100(this: u32, release: i32) -> u32 {
     if this != 0 {
         let p = this as usize;
         write_u32(p, VTABLE_SOUND_BASE);
@@ -28375,12 +28380,12 @@ pub unsafe fn fn_8019b100(this: u32, release: i32) -> u32 {
 /// - Reach: no `b`/`bl` word. The one data word is `0x8032E284`, slot `+0x08`
 ///   of the class vtable `0x8032E27C` (a deleting-destructor slot, not a
 ///   three-word pointer run).
-/// - Observed: the same 30-word skeleton as [`fn_8019b100`] with
+/// - Observed: the same 30-word skeleton as [`delete_base_sound_object_8019b100`] with
 ///   `lis r4,0x8033` + `addi r4,r4,-7556` (-> `0x8032E27C`),
 ///   `lwz r0,-0x51D4(r13)` (the [`SDA_SOUND_OBJECT_ALIAS`] companion),
 ///   `bl 0x8019B490` for the unlink and the same `0x802BA330`/`0x802B9280`
 ///   pair.
-/// - Polarity: identical to [`fn_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
+/// - Polarity: identical to [`delete_base_sound_object_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
 ///   `bf cr0.gt` in that order.
 /// - Decoder note: `-7556` is `0xE27C`, so the resolved vtable is `0x8032E27C`,
 ///   not `0x8033E27C`.
@@ -28393,15 +28398,15 @@ pub unsafe fn fn_8019b100(this: u32, release: i32) -> u32 {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8019b100`], over the object-class alias pair.
+/// Same as [`delete_base_sound_object_8019b100`], over the object-class alias pair.
 ///
 /// # Safety
-/// Same as [`fn_8019b100`].
+/// Same as [`delete_base_sound_object_8019b100`].
 ///
 /// # Confidence
-/// high - byte-for-byte the sibling of [`fn_8019b100`] apart from the three
+/// high - byte-for-byte the sibling of [`delete_base_sound_object_8019b100`] apart from the three
 /// encoded addresses and the unlink callee.
-pub unsafe fn fn_8019b3c0(this: u32, release: i32) -> u32 {
+pub unsafe fn delete_sound_object_8019b3c0(this: u32, release: i32) -> u32 {
     if this != 0 {
         let p = this as usize;
         write_u32(p, VTABLE_SOUND_OBJECT);
@@ -28425,12 +28430,12 @@ pub unsafe fn fn_8019b3c0(this: u32, release: i32) -> u32 {
 /// - Reach: no `b`/`bl` word. The one data word is `0x8032E290`, slot `+0x08`
 ///   of the class vtable `0x8032E288` (a deleting-destructor slot, not a
 ///   three-word pointer run).
-/// - Observed: the same 30-word skeleton as [`fn_8019b100`] with
+/// - Observed: the same 30-word skeleton as [`delete_base_sound_object_8019b100`] with
 ///   `lis r4,0x8033` + `addi r4,r4,-7544` (-> `0x8032E288`),
 ///   `lwz r0,-0x51CC(r13)` (the [`SDA_SOUND_SEQ_HANDLE_ALIAS`] companion),
 ///   `bl 0x8019DE20` for the unlink and the same `0x802BA330`/`0x802B9280`
 ///   pair.
-/// - Polarity: identical to [`fn_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
+/// - Polarity: identical to [`delete_base_sound_object_8019b100`] - `bt cr0.eq`, `bf cr0.eq`,
 ///   `bf cr0.gt` in that order.
 /// - Decoder note: `-7544` is `0xE288`, so the resolved vtable is `0x8032E288`.
 ///
@@ -28442,14 +28447,14 @@ pub unsafe fn fn_8019b3c0(this: u32, release: i32) -> u32 {
 /// `this`, unchanged.
 ///
 /// # Side effects
-/// Same as [`fn_8019b100`], over the sequence-handle alias pair.
+/// Same as [`delete_base_sound_object_8019b100`], over the sequence-handle alias pair.
 ///
 /// # Safety
 /// A non-null `this` must be a live 0x6C-byte sequence handle.
 ///
 /// # Confidence
 /// high - the third member of the same deleting-destructor family.
-pub unsafe fn fn_8019dd50(this: u32, release: i32) -> u32 {
+pub unsafe fn delete_sequence_handle_8019dd50(this: u32, release: i32) -> u32 {
     if this != 0 {
         let p = this as usize;
         write_u32(p, VTABLE_SEQUENCE);
@@ -28475,7 +28480,7 @@ const TABLE_80355EF8_CUE: usize = 0x8035_5EF8;
 /// - Ghidra: none - no `functions.tsv` row and no export file for `0x8006A010`.
 /// - Extent: `0x8006A010..0x8006A08C` (124 bytes, 31 words), ending at the
 ///   `blr` at `0x8006A088`; one zero word follows at `0x8006A08C` and
-///   [`fn_8006a090`] starts at `0x8006A090`.
+///   [`forward_8006a090`] starts at `0x8006A090`.
 /// - Reach: no `b`/`bl` word and no data word in the main image.
 /// - Table: `0x80355EF8`, four words filled by the untabled constructor
 ///   `0x80069E50` (which allocates `0x70` bytes per slot); the array is not a
@@ -28515,7 +28520,7 @@ const TABLE_80355EF8_CUE: usize = 0x8035_5EF8;
 /// high - the loop bound, stride, null guard, double test, slot and clear are
 /// literal; the constructor role comes from `0x80069E50`'s stores into the same
 /// array.
-pub unsafe fn fn_8006a010() {
+pub unsafe fn release_cue_objects_8006a010() {
     let mut index = 0usize;
     while index < 4 {
         let slot = TABLE_80355EF8_CUE + index * 4;

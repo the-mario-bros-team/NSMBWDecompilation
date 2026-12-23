@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::UiStateMgr;
 use crate::game::bases::*;
 use crate::game::layouts::{DEventOpeningTitle};
 use crate::game::layouts::LytPane;
@@ -43,11 +44,11 @@ pub unsafe fn event_opening_title_construct(actor: usize) -> usize {
     platform::write_u32(actor + DEventOpeningTitle::OFFSET_VPTR, crate::platform::rel(0x807D_5C40));
     abi_call1!(0x800C_8950, actor + DEventOpeningTitle::OFFSET_LAYOUT);
     platform::write_u32(event_opening_title.state_mgr_addr() as usize, crate::platform::rel(0x807D_5CC0));
-    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x4, crate::platform::rel(0x807D_1018));
-    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x8, crate::platform::rel(0x807D_5CF0));
-    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0xC, crate::platform::rel(0x807D_5D08));
-    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x10, actor as u32);
-    platform::write_u32(actor + DEventOpeningTitle::OFFSET_STATE_MGR + 0x14, 0);
+    UiStateMgr::at(actor + DEventOpeningTitle::OFFSET_STATE_MGR).set_unk_4( crate::platform::rel(0x807D_1018));
+    UiStateMgr::at(actor + DEventOpeningTitle::OFFSET_STATE_MGR).set_unk_8( crate::platform::rel(0x807D_5CF0));
+    UiStateMgr::at(actor + DEventOpeningTitle::OFFSET_STATE_MGR).set_unk_c( crate::platform::rel(0x807D_5D08));
+    UiStateMgr::at(actor + DEventOpeningTitle::OFFSET_STATE_MGR).set_unk_10( actor as u32);
+    UiStateMgr::at(actor + DEventOpeningTitle::OFFSET_STATE_MGR).set_unk_14( 0);
     // unknown: 0x8015FC90 builds the NW4R interface wrapper.
     abi_call4!(
         0x8015_FC90,
@@ -510,7 +511,7 @@ pub unsafe fn fn_806144d0(this: usize, free: i32) -> usize {
 /// than folded. The roles of `0x80102260`/`0x801017D0` are `// inferred:` from
 /// the sibling [`event_opening_title_execute_state_press_button_exit_anime_end_wait`], which uses the same pair for its demo and
 /// normal exits.
-pub unsafe fn fn_806148f0(this: usize) {
+pub unsafe fn dispatch_title_exit_806148f0(this: usize) {
     let event_opening_title = DEventOpeningTitle::at(this);
     if event_opening_title.unk_276() != 0 {
         return;
@@ -546,7 +547,7 @@ pub unsafe fn fn_806148f0(this: usize) {
 /// The states are `WipeOutEndWait`, `OpenAnimeEndWait`,
 /// `PressButtonDispWait`, `PressButtonExitWait` and
 /// `PressButtonExitAnimeEndWait`. All use the shared state vtable `0x807D5F58`
-/// and the destructor [`fn_80615340`].
+/// and the destructor [`destroy_title_state_80615340`].
 ///
 /// # Original
 /// `FUN_80614f40`, `0x80614F40`, 1,012 bytes,
@@ -569,7 +570,7 @@ pub unsafe fn fn_806148f0(this: usize) {
 /// # Confidence
 /// high - every state string, parameter block and the shared vtable are
 /// explicit.
-pub unsafe fn fn_80614f40() {
+pub unsafe fn register_title_states_80614f40() {
     // observed: 0x802DCD74/0x802DCDC0 are compiler save/restore thunks; they
     // have no Rust-visible effect and are omitted.
     register_state_desc(
@@ -636,7 +637,7 @@ pub unsafe fn fn_80614f40() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_80615340(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_title_state_80615340(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

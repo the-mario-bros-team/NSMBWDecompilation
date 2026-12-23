@@ -18,22 +18,21 @@ are still `unk_<offset>`.
 
 ## Next
 
-1. Indexed members: array elements such as `this + base + i * stride` are
-   still raw (about 160 on a function's own object in `src/world_map/`, more
-   through other pointers). They need array fields in the layouts.
-2. `src/game/worldmap.rs`: functions with no address in the symbol table
-   (`wm_*`, `w<n>_*` and similar helpers) and functions next to player classes
-   were not touched; `dAcPy_c` / `daPlBase_c` belong to the player session.
-3. Unnamed functions: rows were added only where a vtable slot or the body
-   proves the name. The rest stay `fn_<address>`.
+1. About 125 computed addresses through other pointers are still raw: mostly
+   `member() + constant` (the pointer comes straight from an accessor), per
+   player slots in the pad and save blocks, and a few one-offs.
+2. Three accesses in two helpers of unknown class (`+0x8`, `+0x38D`).
+3. `docs/rust-plan/renames/zz-inferred-worldmap.tsv` holds 765 names inferred
+   from the bodies (proposed by a helper model, spot-checked only). They are
+   guesses about behaviour, not symbols.
 
-Raw on purpose: global words, data tables, vtable loads, stack and caller
-buffers, vectors passed by pointer, and fields whose width differs from an
-existing layout (for example `dInfo_c` bytes and eight `daYoshi_c` accesses).
+Raw on purpose: global words, data tables (indexed ones are named `TBL_<addr>`
+or by the constant that already existed), vtable loads, stack and caller
+buffers, vectors passed by pointer, and helpers whose offset comes from the
+caller.
 
-Views named `Obj<address>`, `<Owner>Unk<offset>`, `ActorProf<n>`, `Ret<callee>`
-and `Rec<function><variable>` claim no class; all their fields are
-`unk_<offset>`.
+Views named `Obj<address>`, `<Owner>Unk<offset>`, `ActorProf<n>`, `Ret<callee>`,
+`Rec<function><variable>` and `Wm*Cell` claim no class.
 
 ## Raw accesses still in `src/world_map/`
 

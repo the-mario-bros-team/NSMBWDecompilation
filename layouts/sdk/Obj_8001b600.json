@@ -1,0 +1,14 @@
+{
+  "name": "Obj_8001b600",
+  "base": null,
+  "size": 449,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 448,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_1c0"
+    }
+  ]
+}

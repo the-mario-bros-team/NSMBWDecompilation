@@ -17,7 +17,7 @@ pub use from_stage::*;
 
 /// The functions that came from `src/game/stage.rs`.
 mod from_stage {
-    use crate::game::layouts::{DBg, DBgParameter, SRangeDataF};
+    use crate::game::layouts::{DActorCPoint, DBg, DBgParameter, SRangeDataF};
     use crate::game::stage::*;
 
 
@@ -53,9 +53,9 @@ mod from_stage {
 /// `r13-0x5590`/`r13-0x5594` offsets and of `camera+0x90028` are inferred.
 pub unsafe fn d_actor_screen_cull_check(point: usize, rect: usize, window: usize) -> u32 {
     let scene = read_u32(G_BG_SCENE) as usize;
-    let right_x = read_f32(point) + SRangeDataF::at(rect).unk_0();
+    let right_x = DActorCPoint::at(point).unk_0() + SRangeDataF::at(rect).unk_0();
     let sum_x = right_x - SRangeDataF::at(rect).unk_8();
-    let z = read_f32(point + 4) + SRangeDataF::at(rect).unk_4() + SRangeDataF::at(rect).unk_c();
+    let z = DActorCPoint::at(point).unk_4() + SRangeDataF::at(rect).unk_4() + SRangeDataF::at(rect).unk_c();
 
     let camera = read_u32(G_CAMERA_OWNER) as usize;
     let step = read_f32(W94_F_6AE8) / DBg::at(camera).max_zoom_rate_inverse();
@@ -93,6 +93,7 @@ pub use from_player::*;
 
 /// The functions that came from `src/game/player.rs`.
 mod from_player {
+    use crate::game::layouts::{ActUnkDActorDeleteActorFlags, ActUnkDActorDeleteActorTimer, DActorCText};
     use crate::game::layouts::{DScStage, MVec2, PlUnkRecord3b0};
     use crate::game::layouts::{DaYoshi};
     use crate::game::layouts::{DAcPy, FBase};
@@ -1207,12 +1208,12 @@ pub unsafe fn d_actor_delete_actor(object: usize, flag: u32) {
         return;
     }
     if flag == 0 {
-        let value = platform::read_u8(flags);
-        platform::write_u8(flags, value & 0xFE);
+        let value = ActUnkDActorDeleteActorFlags::at(flags).unk_0();
+        ActUnkDActorDeleteActorFlags::at(flags).set_unk_0(value & 0xFE);
     } else {
-        let value = platform::read_u8(flags);
-        platform::write_u8(flags, value | 0x08);
-        platform::write_u16(timer, 300);
+        let value = ActUnkDActorDeleteActorFlags::at(flags).unk_0();
+        ActUnkDActorDeleteActorFlags::at(flags).set_unk_0(value | 0x08);
+        ActUnkDActorDeleteActorTimer::at(timer).set_unk_0(300);
     }
 }
 
@@ -1543,7 +1544,7 @@ pub unsafe fn d_actor_carry_fukidashi_check(player: usize, index: u32, extent: u
                 // observed: interface slot `+0x6C` returns the id string; its
                 // first byte is sign-extended (`extsb`) into `+0x128`.
                 let text = call_actor_slot1(other, 0x6C) as usize;
-                actor.set_unk_128(read_i8(text) as i32);
+                actor.set_unk_128((DActorCText::at(text).unk_0()) as i8 as i32);
             }
         }
     }
@@ -1910,7 +1911,7 @@ pub unsafe fn d_actor_check_carried(id: u32, out: usize) -> u32 {
         {
             if out != 0 {
                 let text = call_actor_slot1(slot, 0x6C) as usize;
-                platform::write_u32(out, (read_i8(text) as i32) as u32);
+                platform::write_u32(out, ((DActorCText::at(text).unk_0()) as i8 as i32) as u32);
             }
             return 1;
         }

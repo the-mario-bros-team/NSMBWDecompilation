@@ -23,6 +23,8 @@ mod from_player {
 // 0x800408F0 - pointer-to-member forwarder
 // ---------------------------------------------------------------------------
 
+use crate::game::layouts::{SpinyBaseObj};
+
 /// Forwards a member-function call on the second argument, passing the first argument on. It is a
 /// plain thunk with no game behaviour of its own.
 ///
@@ -61,7 +63,7 @@ pub use from_hud::*;
 /// The functions that came from `src/ui/hud.rs`.
 mod from_hud {
     use crate::ui::hud::*;
-    use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnTogezoBase};
+    use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnTogezoBase, SpinyBaseObj};
     use crate::platform::GuestLocal;
     use crate::enemies::common_ag::*;
 
@@ -1406,20 +1408,21 @@ pub unsafe fn da_en_togezo_base_execute_state_change_pipo(this: usize) {
 /// by position.
 pub unsafe fn da_en_togezo_base_initialize_state_change_togezo(param_1: usize) {
     let obj = param_1;
+    let obj_obj = SpinyBaseObj::at(obj as usize);
 
-    platform::write_u8(obj + 0x7C4, 0);
-    write_f32(obj + 0xEC, read_f32(F32_SDA2_7964_E));
-    platform::write_u16(obj + 0x100, 0x8000);
-    platform::write_u32(obj + 0x884, 0x8000);
-    write_f32(obj + 0xF4, read_f32(F32_SDA2_79C0_E));
-    write_f32(obj + 0x118, read_f32(F32_SDA2_79B0_E));
-    platform::write_u32(obj + 0x77C, 1);
+    obj_obj.set_unk_7c4(0);
+    obj_obj.set_unk_ec(read_f32(F32_SDA2_7964_E));
+    obj_obj.set_unk_100(0x8000);
+    obj_obj.set_unk_884(0x8000);
+    obj_obj.set_unk_f4(read_f32(F32_SDA2_79C0_E));
+    obj_obj.set_unk_118(read_f32(F32_SDA2_79B0_E));
+    obj_obj.set_unk_77c(1);
 
     let mut record = GuestLocal::new([0u32; 2]);
     platform::call2(
         D_AUDIO_CVT_SND_OBJCT_POS,
         p32(record.as_mut_ptr() as usize),
-        p32(obj + 0xAC),
+        p32(obj_obj.unk_ac_addr() as usize),
     );
     platform::call4(
         FN_80197F00_D,
@@ -1429,29 +1432,29 @@ pub unsafe fn da_en_togezo_base_initialize_state_change_togezo(param_1: usize) {
         0,
     );
 
-    platform::write_u32(obj + 0x61C, 0x0000_C000);
-    platform::write_u32(obj + 0x614, 0);
-    platform::write_u32(obj + 0x618, 0);
-    platform::write_u32(obj + 0x620, 1);
-    platform::write_u32(obj + 0x624, 0xFFFF_C000);
-    platform::write_u32(obj + 0x628, 0x0000_4000);
-    platform::write_u32(obj + 0x62C, 0);
-    platform::write_u32(obj + 0x630, 1);
-    platform::write_u32(obj + 0x634, 0x0000_7000);
-    platform::write_u32(obj + 0x638, 0x0000_5000);
-    platform::write_u32(obj + 0x63C, 0x0000_8000);
+    obj_obj.set_unk_61c(0x0000_C000);
+    obj_obj.set_unk_614(0);
+    obj_obj.set_unk_618(0);
+    obj_obj.set_unk_620(1);
+    obj_obj.set_unk_624(0xFFFF_C000);
+    obj_obj.set_unk_628(0x0000_4000);
+    obj_obj.set_unk_62c(0);
+    obj_obj.set_unk_630(1);
+    obj_obj.set_unk_634(0x0000_7000);
+    obj_obj.set_unk_638(0x0000_5000);
+    obj_obj.set_unk_63c(0x0000_8000);
 
     platform::call5(
         D_BC_SET,
-        p32(obj + 0x1EC),
+        p32(obj_obj.unk_1ec_addr() as usize),
         p32(obj),
-        p32(obj + 0x620),
-        p32(obj + 0x614),
-        p32(obj + 0x630),
+        p32(obj + SpinyBaseObj::OFFSET_UNK_620),
+        p32(obj + SpinyBaseObj::OFFSET_UNK_614),
+        p32(obj + SpinyBaseObj::OFFSET_UNK_630),
     );
 
-    write_f32(obj + 0x168, read_f32(F32_SDA2_79B4_E));
-    write_f32(obj + 0x16C, read_f32(F32_SDA2_79BC_E));
+    obj_obj.set_unk_168(read_f32(F32_SDA2_79B4_E));
+    obj_obj.set_unk_16c(read_f32(F32_SDA2_79BC_E));
 }
 
 /// Per-frame update for the spin-out state: runs physics and raises the body angle by 0xC00 each

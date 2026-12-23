@@ -168,7 +168,7 @@ pub unsafe fn fn_806858b0(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the nested guards and both calls are explicit.
-pub unsafe fn fn_806858f0(object: usize, free: i32) -> usize {
+pub unsafe fn release_board_sub_object_806858f0(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F9F0, object + 0x18, 0);
         if free > 0 {
@@ -179,7 +179,7 @@ pub unsafe fn fn_806858f0(object: usize, free: i32) -> usize {
 }
 
 /// Releases the second board sub-object with the same body as
-/// [`fn_806858f0`].
+/// [`release_board_sub_object_806858f0`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80685950` at `0x80685950` (100 bytes)
@@ -202,7 +202,7 @@ pub unsafe fn fn_806858f0(object: usize, free: i32) -> usize {
 /// # Confidence
 /// high - the two bodies are byte-for-byte the same shape; only the address
 /// differs, so this is the second instantiation of one destructor template.
-pub unsafe fn fn_80685950(object: usize, free: i32) -> usize {
+pub unsafe fn release_board_sub_object_80685950(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F9F0, object + 0x18, 0);
         if free > 0 {
@@ -237,7 +237,7 @@ pub unsafe fn fn_80685950(object: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the vtable value and all four stores/calls are explicit.
-pub unsafe fn fn_80685b50(record: usize) -> usize {
+pub unsafe fn init_interface_record_80685b50(record: usize) -> usize {
     platform::write_u32(record + 4, 0);
     platform::write_u32(record + 8, 0);
     platform::write_u32(record, crate::platform::rel(0x807E_DF8C));
@@ -518,9 +518,9 @@ pub unsafe fn da_floor_jr_c_mgr_execute_state_idle(this: usize) {
 /// allocator.
 ///
 /// # Confidence
-/// high - byte-identical in shape to [`fn_80672be0`]; both guards and both call
+/// high - byte-identical in shape to [`destroy_lemmy_element_80672be0`]; both guards and both call
 /// targets are explicit in the raw words.
-pub unsafe fn fn_80685ba0(element: usize, free: i32) -> usize {
+pub unsafe fn release_element_80685ba0(element: usize, free: i32) -> usize {
     if element != 0 {
         abi_call2!(0x802B_E7C0, element, 0);
         if free > 0 {
@@ -563,7 +563,7 @@ pub unsafe fn fn_80685ba0(element: usize, free: i32) -> usize {
 /// pair and the `48.0` multiplier are all explicit in the raw words. Ghidra
 /// labels the return `double` only because of the `lfd` pair; the value is
 /// produced by `fsubs f1,f0,f1`, so it is returned as `f32`.
-pub unsafe fn fn_806861e0(this: usize, out: usize) -> f32 {
+pub unsafe fn compute_variant_offset_806861e0(this: usize, out: usize) -> f32 {
     let index = DActor::at(this as usize).facing() as usize;
     let offset = platform::read_u8(0x8042_C1A0 + index) as i8 as f32;
     platform::read_f32(out) - offset * 48.0
@@ -593,7 +593,7 @@ pub unsafe fn fn_806861e0(this: usize, out: usize) -> f32 {
 /// # Confidence
 /// high - every constant (`0x807C989C`/`0x807C98C0`/`0x807C98C4`/
 /// `0x807C98D8`/`0x807C98DC`), store and loop bound is explicit.
-pub unsafe fn fn_806860e0(this: usize) {
+pub unsafe fn reset_shape_floats_806860e0(this: usize) {
     // observed: one shared `0.0` value is reused for four of the stores.
     let zero = platform::read_f32(crate::platform::rel(0x807C_98C0));
     DaFloorJrCMgr::at(this as usize).set_unk_488(zero);
@@ -645,7 +645,7 @@ pub unsafe fn fn_806860e0(this: usize) {
 /// high - the `lwzu` receiver, the five stores and the null test are
 /// raw-word verified; the caller `80685090` fixes the register roles
 /// (`r3` handle, `f1` speed, `r4` owner, `r5` index, `r6` flag).
-pub unsafe fn fn_80686350(this: usize, value: f32, owner: u32, index: u32, flag: u8) -> bool {
+pub unsafe fn fill_provided_record_80686350(this: usize, value: f32, owner: u32, index: u32, flag: u8) -> bool {
     // observed: `lwzu r12,0x4d4(r3)` makes the receiver `this+0x4D4` itself.
     let record = vmethod0(this + DaFloorJrCMgr::OFFSET_UNK_4D4, 0x1C) as usize;
     if record == 0 {
@@ -672,7 +672,7 @@ pub unsafe fn fn_80686350(this: usize, value: f32, owner: u32, index: u32, flag:
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80686240_FUN_80686240.c`
 ///
 /// # Arguments
-/// * `this` - actor passed to [`fn_806861e0`] (variant byte at `+0x348`).
+/// * `this` - actor passed to [`compute_variant_offset_806861e0`] (variant byte at `+0x348`).
 /// * `other` - candidate actor; position x `+0xAC`, slot `+0x668`.
 /// * `state` - record above; its `+0x10` word must already be non-null.
 ///
@@ -680,7 +680,7 @@ pub unsafe fn fn_80686350(this: usize, value: f32, owner: u32, index: u32, flag:
 /// `1` when `state + 0x10` is rewritten to `other`, else `0`.
 ///
 /// # Side effects
-/// Calls [`fn_806861e0`]; may write `state + 0x10`.
+/// Calls [`compute_variant_offset_806861e0`]; may write `state + 0x10`.
 ///
 /// # Safety
 /// `state` must be readable through `+0x10`, its index must address the signed
@@ -693,7 +693,7 @@ pub unsafe fn fn_80686350(this: usize, value: f32, owner: u32, index: u32, flag:
 /// aliases the saved `r3` and the `r4` actor; the raw `lfs f31,0xac(r4)` and
 /// `lwz r0,0x668(r30)` force `other = r4`, and `stw r30,0x10(r31)` stores
 /// `other`, not `this`.
-pub unsafe fn fn_80686240(this: usize, other: usize, state: usize) -> u32 {
+pub unsafe fn test_offsets_toward_state_80686240(this: usize, other: usize, state: usize) -> u32 {
     if platform::read_u32(state + 0x10) == 0 {
         return 0;
     }
@@ -703,7 +703,7 @@ pub unsafe fn fn_80686240(this: usize, other: usize, state: usize) -> u32 {
 
     let dx = DBaseActor::at(other).pos().x() - platform::read_f32(state + 0x4);
     if 0.0 <= variant as f32 * dx {
-        let previous = fn_806861e0(this, state);
+        let previous = compute_variant_offset_806861e0(this, state);
         if 0.0 <= variant as f32 * (previous - DBaseActor::at(other).pos().x()) {
             let accepted = platform::read_u32(state + 0x10) as usize;
             let delta = platform::read_u32(other + 0x668)
@@ -778,9 +778,9 @@ pub unsafe fn da_floor_jr_c_mgr_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - the `mulli r3,r0,20` size, the `li r5,4` alignment, the default-heap
-/// load and the `+0x14` slot are literal. Same template as [`fn_806a7f30`],
+/// load and the `+0x14` slot are literal. Same template as [`allocate_element_array_806a7f30`],
 /// which differs only in its `4`-byte stride.
-pub unsafe fn fn_80687380(this: usize, count: i32, heap: usize) {
+pub unsafe fn construct_array_manager_80687380(this: usize, count: i32, heap: usize) {
     platform::write_i32(this + 4, count);
     let heap = if heap == 0 {
         platform::read_u32(0x8042_AE10) as usize
@@ -819,7 +819,7 @@ pub unsafe fn fn_80687380(this: usize, count: i32, heap: usize) {
 /// # Confidence
 /// high - the null test, the `free > 0` test and both call targets are
 /// explicit; byte-identical in shape to [`fn_806511d0`].
-pub unsafe fn fn_806876d0(state: usize, free: i32) -> usize {
+pub unsafe fn release_state_object_806876d0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

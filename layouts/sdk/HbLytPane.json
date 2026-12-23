@@ -1,0 +1,20 @@
+{
+  "name": "HbLytPane",
+  "base": null,
+  "size": 208,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 20,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_14"
+    },
+    {
+      "offset": 207,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_cf"
+    }
+  ]
+}

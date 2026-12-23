@@ -1,0 +1,12 @@
+{
+  "name": "zoomScene_c",
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 592331,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_909cb"
+    }
+  ]
+}

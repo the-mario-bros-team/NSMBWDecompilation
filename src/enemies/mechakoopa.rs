@@ -627,7 +627,7 @@ pub unsafe fn s_f_state_virtual_id_da_en_mecha_koopa_destruct(descriptor: usize,
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac44d0() -> u32 {
+pub unsafe fn return_data_80357bf4_80ac44d0() -> u32 {
     0x8035_7BF4
 }
 
@@ -649,7 +649,7 @@ pub unsafe fn fn_80ac44d0() -> u32 {
 ///
 /// # Confidence
 /// high - the single constant return is literal.
-pub unsafe fn fn_80ac44e0() -> u32 {
+pub unsafe fn return_data_80352db4_80ac44e0() -> u32 {
     0x8035_2DB4
 }
 

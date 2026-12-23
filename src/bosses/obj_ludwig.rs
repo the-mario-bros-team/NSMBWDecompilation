@@ -33,7 +33,7 @@ use crate::game::bases::*;
 ///
 /// # Confidence
 /// high - the three names and every call are explicit.
-pub unsafe fn fn_807146f0(actor: usize) {
+pub unsafe fn load_lift_model_807146f0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaObjLudwig::OFFSET_ALLOCATOR_524,
@@ -126,7 +126,7 @@ pub unsafe fn fn_807146f0(actor: usize) {
 ///
 /// # Confidence
 /// high - every vtable, offset, count and helper call is literal; the class
-/// name is `// inferred:` from the `lift_boss_ludwig` loader [`fn_807146f0`].
+/// name is `// inferred:` from the `lift_boss_ludwig` loader [`load_lift_model_807146f0`].
 pub unsafe fn da_obj_ludwig_da_obj_ludwig_c(actor: usize) -> usize {
     platform::call1(0x8009_4E80, actor as u32);
     platform::write_u32(actor + DActor::OFFSET_VPTR, crate::platform::rel(0x8080_71E0));
@@ -235,7 +235,7 @@ pub unsafe fn fn_80714640() -> f32 {
 ///
 /// # Confidence
 /// high - the guarded decrement and both virtual slots are literal.
-pub unsafe fn fn_80714a60(actor: usize) -> u32 {
+pub unsafe fn age_lift_timer_80714a60(actor: usize) -> u32 {
     let timer = DaObjLudwig::at(actor).timer();
     if timer != 0 {
         DaObjLudwig::at(actor).set_timer(timer - 1);
@@ -271,7 +271,7 @@ pub unsafe fn fn_80714a60(actor: usize) -> u32 {
 /// # Confidence
 /// high - every call, offset and constant is literal; the `(double)` casts are
 /// the decompiler's missing prototypes for single-precision arguments.
-pub unsafe fn fn_80714b20(actor: usize) {
+pub unsafe fn rebuild_lift_matrix_80714b20(actor: usize) {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor as usize).pos().x(),
@@ -324,8 +324,8 @@ pub unsafe fn fn_80714b20(actor: usize) {
 ///
 /// # Confidence
 /// medium - the arithmetic is literal, but the two field roles are `// inferred:`
-/// from the driver [`fn_80714d40`].
-pub unsafe fn fn_80714c90(actor: usize) -> f32 {
+/// from the driver [`drive_lift_along_curve_80714d40`].
+pub unsafe fn fold_curve_value_80714c90(actor: usize) -> f32 {
     let upper = DaObjLudwig::at(actor).upper_limit();
     let lower = DaObjLudwig::at(actor).lower_limit();
     let curve = DaObjLudwig::at(actor).curve_ptr() as usize;
@@ -361,8 +361,8 @@ pub unsafe fn fn_80714c90(actor: usize) -> f32 {
 ///
 /// # Confidence
 /// high - single literal store; the latch name is `// inferred:` from its use in
-/// [`fn_80714d40`].
-pub unsafe fn fn_80714ce0(actor: usize) {
+/// [`drive_lift_along_curve_80714d40`].
+pub unsafe fn set_unk_754_80714ce0(actor: usize) {
     DaObjLudwig::at(actor).set_unk_754(1);
 }
 
@@ -387,8 +387,8 @@ pub unsafe fn fn_80714ce0(actor: usize) {
 ///
 /// # Confidence
 /// high - single literal store; the latch name is `// inferred:` from its use in
-/// [`fn_80714d40`].
-pub unsafe fn fn_80714cf0(actor: usize) {
+/// [`drive_lift_along_curve_80714d40`].
+pub unsafe fn set_unk_754_80714cf0(actor: usize) {
     DaObjLudwig::at(actor).set_unk_754(0);
 }
 
@@ -415,8 +415,8 @@ pub unsafe fn fn_80714cf0(actor: usize) {
 ///
 /// # Confidence
 /// high - every offset and constant is literal; the field roles are
-/// `// inferred:` from [`fn_80714d40`].
-pub unsafe fn fn_80714d00(actor: usize) {
+/// `// inferred:` from [`drive_lift_along_curve_80714d40`].
+pub unsafe fn init_lift_curve_driver_80714d00(actor: usize) {
     let zero = platform::read_u32(crate::platform::rel(0x807C_CC50));
     let one = platform::read_u32(crate::platform::rel(0x807C_CC48));
     DaObjLudwig::at(actor).set_unk_580(0);
@@ -436,7 +436,7 @@ pub unsafe fn fn_80714d00(actor: usize) {
 ///
 /// # Arguments
 /// * `actor` - live lift object; curve block `+0x6A0`, curve target from
-///   [`fn_80714c90`], latch `+0x754`, speed fields `+0x6AC`/`+0x740`, base
+///   [`fold_curve_value_80714c90`], latch `+0x754`, speed fields `+0x6AC`/`+0x740`, base
 ///   `+0x758`, rate `+0x75C`, animation block `+0x5E4`.
 ///
 /// # Returns
@@ -457,23 +457,23 @@ pub unsafe fn fn_80714d00(actor: usize) {
 /// medium - every offset and branch is literal, but the export also carries the
 /// paired-single `GQR0` artefact (`ldexpf` prologue/epilogue), which has no Rust
 /// equivalent and is documented rather than modelled.
-pub unsafe fn fn_80714d40(actor: usize) {
+pub unsafe fn drive_lift_along_curve_80714d40(actor: usize) {
     // observed: the C's ldexpf(GQR0) prologue/epilogue is the paired-single
     // quantiser register, not part of the algorithm.
     abi_call1!(0x800E_81E0, actor + DaObjLudwig::OFFSET_UNK_6A0);
-    let target = fn_80714c90(actor);
+    let target = fold_curve_value_80714c90(actor);
     let error = (DaObjLudwig::at(actor).unk_6a0() - target).abs();
     let threshold = platform::read_f32(crate::platform::rel(0x807C_CC48));
     if DaObjLudwig::at(actor).unk_754() == 0 {
         if threshold < error {
-            fn_80714ce0(actor);
+            set_unk_754_80714ce0(actor);
             let shrink = platform::read_f32(crate::platform::rel(0x807C_CC74));
             let rate = shrink * DaObjLudwig::at(actor).unk_740();
             DaObjLudwig::at(actor).set_unk_6ac(shrink * DaObjLudwig::at(actor).unk_6ac());
             DaObjLudwig::at(actor).set_unk_740(rate);
         }
     } else if error < threshold {
-        fn_80714cf0(actor);
+        set_unk_754_80714cf0(actor);
         let low = platform::read_f32(crate::platform::rel(0x807C_CC70));
         let high = platform::read_f32(crate::platform::rel(0x807C_CC48));
         let vertical = if platform::read_f32(crate::platform::rel(0x807C_CC50)) < DaObjLudwig::at(actor).unk_6ac() {
@@ -529,7 +529,7 @@ pub unsafe fn fn_80714d40(actor: usize) {
 /// `CONCAT44(0x43300000, x ^ 0x80000000) - DAT_807ccc78` is the signed-int to
 /// double bit idiom, reproduced as plain casts, and the two global doubles are
 /// `// inferred:` scale/offset constants.
-pub unsafe fn fn_80714eb0(actor: usize) {
+pub unsafe fn convert_frame_to_angle_80714eb0(actor: usize) {
     abi_call1!(0x800E_81E0, actor + DaObjLudwig::OFFSET_UNK_734);
     let value = call_f64_u32(
         0x800E_85A0,
@@ -566,7 +566,7 @@ pub unsafe fn fn_80714eb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the slot, the name pointer and the argument order are literal.
-pub unsafe fn fn_80714f40(actor: usize) {
+pub unsafe fn spawn_lift_spark_80714f40(actor: usize) {
     let mut position = crate::platform::GuestLocal::new( [
         DBaseActor::at(actor).pos().x().to_bits(),
         DBaseActor::at(actor).pos().y().to_bits(),
@@ -652,7 +652,7 @@ pub unsafe fn da_obj_ludwig_initialize_state_battle_ready(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs virtual `+0x14` on `+0x554`, `0x8006CDE0`, [`fn_80714eb0`],
+/// Runs virtual `+0x14` on `+0x554`, `0x8006CDE0`, [`convert_frame_to_angle_80714eb0`],
 /// `0x800955F0` and copies the halfword at `+0x104` to `+0x5C4`.
 ///
 /// # Safety
@@ -663,7 +663,7 @@ pub unsafe fn da_obj_ludwig_initialize_state_battle_ready(actor: usize) {
 pub unsafe fn da_obj_ludwig_execute_state_battle_ready(actor: usize) {
     vmethod0(actor + DaObjLudwig::OFFSET_TEX_SRT_ANIM, 0x14);
     abi_call1!(0x8006_CDE0, actor);
-    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
+    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || convert_frame_to_angle_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
 }
@@ -682,9 +682,9 @@ pub unsafe fn da_obj_ludwig_execute_state_battle_ready(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls [`fn_80714d40`], `0x8006CDE0`, [`fn_80714eb0`], `0x800955F0`, copies
+/// Calls [`drive_lift_along_curve_80714d40`], `0x8006CDE0`, [`convert_frame_to_angle_80714eb0`], `0x800955F0`, copies
 /// the halfword at `+0x104` to `+0x5C4` and finally runs the spark spawn
-/// [`fn_80714f40`].
+/// [`spawn_lift_spark_80714f40`].
 ///
 /// # Safety
 /// `actor` must be live and all sub-objects initialised.
@@ -692,12 +692,12 @@ pub unsafe fn da_obj_ludwig_execute_state_battle_ready(actor: usize) {
 /// # Confidence
 /// high - all six calls and the copy are literal.
 pub unsafe fn da_obj_ludwig_execute_state_battle(actor: usize) {
-    platform::in_frame(crate::platform::rel(0x8071_4D40u32), || fn_80714d40(actor));
+    platform::in_frame(crate::platform::rel(0x8071_4D40u32), || drive_lift_along_curve_80714d40(actor));
     abi_call1!(0x8006_CDE0, actor);
-    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
+    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || convert_frame_to_angle_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     DaObjLudwig::at(actor).set_saved_angle_z(DBaseActor::at(actor as usize).angle().z() as u16);
-    platform::in_frame(crate::platform::rel(0x8071_4F40u32), || fn_80714f40(actor));
+    platform::in_frame(crate::platform::rel(0x8071_4F40u32), || spawn_lift_spark_80714f40(actor));
 }
 
 /// Per-frame step of the lift that also decays the `+0x75C` rate.
@@ -714,7 +714,7 @@ pub unsafe fn da_obj_ludwig_execute_state_battle(actor: usize) {
 /// Nothing.
 ///
 /// # Side effects
-/// Runs [`fn_80714d40`], `0x8006CDE0`, [`fn_80714eb0`], `0x800955F0`, copies
+/// Runs [`drive_lift_along_curve_80714d40`], `0x8006CDE0`, [`convert_frame_to_angle_80714eb0`], `0x800955F0`, copies
 /// `+0x104` to `+0x5C4`, multiplies `+0x75C` by `0x807CCC84` and resets it to
 /// `0x807CCC50` when it drops below `0x807CCC88`.
 ///
@@ -724,9 +724,9 @@ pub unsafe fn da_obj_ludwig_execute_state_battle(actor: usize) {
 /// # Confidence
 /// high - the compare and both constants are literal.
 pub unsafe fn da_obj_ludwig_execute_state_end_demo(actor: usize) {
-    platform::in_frame(crate::platform::rel(0x8071_4D40u32), || fn_80714d40(actor));
+    platform::in_frame(crate::platform::rel(0x8071_4D40u32), || drive_lift_along_curve_80714d40(actor));
     abi_call1!(0x8006_CDE0, actor);
-    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || fn_80714eb0(actor));
+    platform::in_frame(crate::platform::rel(0x8071_4EB0u32), || convert_frame_to_angle_80714eb0(actor));
     abi_call1!(0x8009_55F0, actor);
     let floor = platform::read_f32(crate::platform::rel(0x807C_CC88));
     let rate = DaObjLudwig::at(actor).amplitude() * platform::read_f32(crate::platform::rel(0x807C_CC84));
@@ -827,7 +827,7 @@ pub unsafe fn da_obj_ludwig_destruct(actor: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the guards and both calls are literal.
-pub unsafe fn fn_80715690(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_80715690(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {

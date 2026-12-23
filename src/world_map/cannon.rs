@@ -86,7 +86,7 @@ pub unsafe fn da_wm_cannon_ctor(actor: usize) -> usize {
 /// medium - both virtual slot numbers, the scene pointer and the argument
 /// triple are literal; the meaning of the `+0x60` slot is inferred from the
 /// three-argument shape.
-pub unsafe fn fn_8075ea40(actor: usize) -> u32 {
+pub unsafe fn execute_cannon_frame_8075ea40(actor: usize) -> u32 {
     let cannon = DaWmCannon::at(actor);
     let body = DBaseActor::at(actor);
     let manager = platform::read_u32(0x8042_A1AC);
@@ -157,7 +157,7 @@ pub unsafe fn fn_8075ead0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - four literal word copies.
-pub unsafe fn fn_8075eb10(actor: usize) {
+pub unsafe fn save_cannon_previous_position_8075eb10(actor: usize) {
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
     wm.saved_pos().set_x(body.pos().x());

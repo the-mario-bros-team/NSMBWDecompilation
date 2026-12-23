@@ -53,10 +53,24 @@
       "evidence": "accessed as u8 in bt.rs"
     },
     {
+      "offset": 112,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_mcb_restart",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
       "offset": 113,
       "size": 1,
       "type": "u8",
       "name": "rf_chan_running",
+      "evidence": "accessed as u8 in bt.rs"
+    },
+    {
+      "offset": 114,
+      "size": 1,
+      "type": "u8",
+      "name": "rf_dlc_peer_mode",
       "evidence": "accessed as u8 in bt.rs"
     },
     {

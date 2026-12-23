@@ -211,7 +211,7 @@ pub unsafe fn s_f_state_id_da_en_fire_bar_finalize_state(first: u32, second: u32
 ///
 /// # Confidence
 /// high - the export is a bare `blr`.
-pub unsafe fn fn_80a56b00() {}
+pub unsafe fn noop_80a56b00() {}
 
 /// Empty 4-byte hook before the `daEnFireSnake_c` tail.
 ///
@@ -231,7 +231,7 @@ pub unsafe fn fn_80a56b00() {}
 ///
 /// # Confidence
 /// high - the export is a bare `blr`.
-pub unsafe fn fn_80a56db0() {}
+pub unsafe fn noop_80a56db0() {}
 
 // --- 130b.1 `0x80A56B10` firebar model emitter ------------------------------
 
@@ -491,7 +491,7 @@ pub unsafe fn fn_80a56560(actor: usize) {
 /// # Confidence
 /// medium - the loop bounds, strides and probe geometry are literal; the
 /// `0x400`/low-byte encoding of the two cell tests is the recorded contract
-/// already used by `execute_state_wait_80a87030` and `fn_80a1e100`.
+/// already used by `execute_state_wait_80a87030` and `seed_block_record_80a1e100`.
 pub unsafe fn fn_80a56620(this: usize) {
     let act = DActor::at(this);
     let body = DBaseActor::at(this);

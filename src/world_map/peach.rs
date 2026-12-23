@@ -14,6 +14,12 @@ use crate::game::bases::*;
 use crate::game::layouts::{DBaseActor, DaWmPeach, RecDaWmPeachCreateModelRecord};
 use super::engine::*;
 
+/// Data table at `0x807C_F4B8`, indexed by `da_wm_peach_create_model`.
+const TBL_807CF4B8: usize = 0x807C_F4B8;
+
+/// Data table at `0x8081_7488`, indexed by `da_wm_peach_create_model`.
+const TBL_80817488: usize = 0x8081_7488;
+
 /// `"peach"`
 const STR_PEACH: usize = 0x8081_74B0;
 /// `"g3d/peach.brres"`
@@ -128,7 +134,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
         0
     );
     for index in 0..2usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_7488) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_80817488) + index * 4);
         let pane = abi_call2!(RES_FILE_GET_RES_ANM_CHR, this + 0x1A0, name);
         let mut model_arg = crate::platform::GuestLocal::new( [model]);
         let mut pane_arg = crate::platform::GuestLocal::new( [pane]);
@@ -141,7 +147,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
             this + 0x184,
             0
         );
-        RecDaWmPeachCreateModelRecord::at(record).set_unk_34(platform::read_u8(crate::platform::rel(0x807C_F4B8) + index));
+        RecDaWmPeachCreateModelRecord::at(record).set_unk_34(platform::read_u8(crate::platform::rel(TBL_807CF4B8) + index));
         call_f32_u32(
             BANM_SET_RATE,
             platform::read_f32(crate::platform::rel(0x807C_F4C0)),
@@ -184,7 +190,7 @@ pub unsafe fn da_wm_peach_create_model(this: usize) {
 ///
 /// # Confidence
 /// high - the position words are the lost `f32` arguments of `0x801C0BD0`
-/// (the same shape as [`fn_80650d40`]); all other calls are literal.
+/// (the same shape as [`set_big_shell_part_transform_80650d40`]); all other calls are literal.
 pub unsafe fn da_wm_peach_calc_model(this: usize) {
     let peach = DaWmPeach::at(this);
     let body = DBaseActor::at(this);
@@ -233,12 +239,12 @@ pub unsafe fn da_wm_peach_calc_model(this: usize) {
 ///
 /// # Confidence
 /// high - one literal store.
-pub unsafe fn fn_80776c10(this: usize) {
+pub unsafe fn set_unk_258_80776c10(this: usize) {
     let peach = DaWmPeach::at(this);
     peach.set_unk_258(0);
 }
 
-/// Tail-branches to [`fn_80776c10`].
+/// Tail-branches to [`set_unk_258_80776c10`].
 ///
 /// # Original
 /// - Ghidra: `FUN_80776c00` at `0x80776C00` (4 bytes)
@@ -259,8 +265,8 @@ pub unsafe fn fn_80776c10(this: usize) {
 ///
 /// # Confidence
 /// high - the body is the single tail branch `b 0x80776C10`.
-pub unsafe fn fn_80776c00(this: usize) {
-    fn_80776c10(this)
+pub unsafe fn forward_80776c00(this: usize) {
+    set_unk_258_80776c10(this)
 }
 
 /// Dispatches virtual slot `0x14` on the `0x1A4` interface and returns
@@ -318,7 +324,7 @@ pub unsafe fn fn_807769b0(this: usize) -> u32 {
 /// # Confidence
 /// high - the three `fmr` moves at `0x80776CA0..0x80776CA8` prove the float
 /// argument rotation that Ghidra's `param_4`/`param_5` prototype hides.
-pub unsafe fn fn_80776c80(
+pub unsafe fn bind_animation_part_80776c80(
     this: usize,
     part: i32,
     clip_rate: f32,

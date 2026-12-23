@@ -77,7 +77,7 @@ pub unsafe fn da_wm_treasure_ship_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - the flag test and the vtable slot are literal; the export loses
 /// the virtual call's arguments, so the interface object is passed as `this`.
-pub unsafe fn fn_80785e50(actor: usize) -> u32 {
+pub unsafe fn update_treasure_ship_model_80785e50(actor: usize) -> u32 {
     let treasure_ship = DaWmTreasureShip::at(actor);
     if treasure_ship.unk_1ac() != 0 {
         let vtable = platform::read_u32(treasure_ship.model_addr() as usize) as usize;
@@ -261,7 +261,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
         } else if event == 0x22 {
             fn_80786170(actor);
         } else if event == 4 && treasure_ship.unk_1ad() != 0 {
-            crate::platform::in_frame(crate::platform::rel(0x8078_6290u32), || fn_80786290(actor));
+            crate::platform::in_frame(crate::platform::rel(0x8078_6290u32), || restart_path_from_target_80786290(actor));
         }
     }
     if event == 0x22 {
@@ -270,7 +270,7 @@ pub unsafe fn d_file_select_vt_0x60(actor: usize, event: i32, flag: i32) {
         if treasure_ship.unk_1ad() == 0 {
             demo.set_unk_139(1);
         } else {
-            fn_80786330(actor);
+            restore_saved_platform_position_80786330(actor);
         }
     } else {
         demo.set_unk_139(1);
@@ -331,7 +331,7 @@ pub unsafe fn fn_80786170(actor: usize) {
 /// # Confidence
 /// medium - all offsets and the call order are literal; `0x80772BD0` is
 /// identified as a position lookup by its arguments and result use.
-pub unsafe fn fn_80786290(actor: usize) {
+pub unsafe fn restart_path_from_target_80786290(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     let scene = platform::read_u32(0x8042_A18C) as usize;
     let course = platform::read_u32(0x8042_9F7C) as usize;
@@ -374,7 +374,7 @@ pub unsafe fn fn_80786290(actor: usize) {
 ///
 /// # Confidence
 /// high - five literal copies and one flag store.
-pub unsafe fn fn_80786330(actor: usize) {
+pub unsafe fn restore_saved_platform_position_80786330(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     let demo = DWmDemoActor::at(actor);
     let body = DBaseActor::at(actor);
@@ -406,7 +406,7 @@ pub unsafe fn fn_80786330(actor: usize) {
 ///
 /// # Confidence
 /// high - one shift/mask and one sentinel test.
-pub unsafe fn fn_80786360(actor: usize) -> u32 {
+pub unsafe fn read_packed_object_id_80786360(actor: usize) -> u32 {
     let fbase = FBase::at(actor);
     let value = (fbase.params() >> 0x10) & 0xFF;
     if value == 0xFF {
@@ -417,7 +417,7 @@ pub unsafe fn fn_80786360(actor: usize) -> u32 {
 
 /// Snaps the platform onto the object named by its packed id.
 ///
-/// When [`fn_80786360`] returns a real id the actor is marked active, moved to
+/// When [`read_packed_object_id_80786360`] returns a real id the actor is marked active, moved to
 /// that object's position (raised by `0x807CF948`) and remembers the handle at
 /// `+0x1C4`; otherwise the active flags are cleared. Either way the rotation
 /// word, previous position and speed are reset.
@@ -443,12 +443,12 @@ pub unsafe fn fn_80786360(actor: usize) -> u32 {
 /// # Confidence
 /// medium - every offset and call is literal; the first `0x80786360` call
 /// prints with no argument and is re-issued with the actor below.
-pub unsafe fn fn_80786380(actor: usize) {
+pub unsafe fn snap_platform_to_object_80786380(actor: usize) {
     let treasure_ship = DaWmTreasureShip::at(actor);
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
     let scene = platform::read_u32(0x8042_A18C);
-    let target = fn_80786360(actor);
+    let target = read_packed_object_id_80786360(actor);
     if target == 0xFFFF_FFFF {
         treasure_ship.set_unk_1ad(0);
         treasure_ship.set_unk_1ac(0);
@@ -460,7 +460,7 @@ pub unsafe fn fn_80786380(actor: usize) {
         body.pos().set_x(point[0]);
         body.pos().set_z(point[2]);
         body.pos().set_y(point[1] + platform::read_f32(crate::platform::rel(0x807C_F948)));
-        treasure_ship.set_unk_1c4(fn_80786360(actor));
+        treasure_ship.set_unk_1c4(read_packed_object_id_80786360(actor));
     }
     body.angle().set_y(0x4000);
     wm.saved_pos().set_x(body.pos().x());
@@ -505,7 +505,7 @@ pub unsafe fn fn_80786380(actor: usize) {
 /// # Confidence
 /// high - the state ids, the four float constants, the branch polarity and all
 /// six scene words are literal.
-pub unsafe fn fn_80786180(this: usize) {
+pub unsafe fn run_rail_alignment_machine_80786180(this: usize) {
     let treasure_ship = DaWmTreasureShip::at(this);
     let demo = DWmDemoActor::at(this);
     let body = DBaseActor::at(this);

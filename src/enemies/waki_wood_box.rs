@@ -8,6 +8,20 @@
 use crate::game::bases::*;
 
 
+use super::common_ag::*;
+use crate::game::layouts::{DBaseActor, DaWakiWoodBox};
+
+/// The string box_iron_machine: the name passed to the BRRES loader and bound to the model (fn_8074e8d0).
+const BOX_NAME: usize = 0x8081_1F40;
+/// The string g3d/box_iron_machine.brres, loaded by fn_8074e8d0.
+const BOX_BRRES: usize = 0x8081_1F24;
+/// Float converted to u16 and used to reload hit_effect_timer when it expires (fn_8074ea10).
+const HIT_EFFECT_RELOAD: usize = 0x807C_E6B0;
+/// Float added to the actor x and y position before the model transform (fn_8074e7d0).
+const POSE_OFFSET: usize = 0x807C_E6B8;
+/// Float added to the actor y position when the hit effect is spawned (fn_8074e980).
+const EFFECT_Y_OFFSET: usize = 0x807C_E6BC;
+
 /// Ticks the box-iron-machine hit-effect timer.
 ///
 /// # Original
@@ -31,16 +45,14 @@ use crate::game::bases::*;
 /// # Confidence
 /// high - the timer reload is the C's `(short)(int)` conversion of the constant.
 pub unsafe fn da_waki_wood_box_execute_state_move(actor: usize) {
-    let mut timer = platform::read_u16(actor + 0x51C);
+    let box_view = DaWakiWoodBox::at(actor);
+    let mut timer = box_view.hit_effect_timer();
     if timer != 0 {
         timer = timer.wrapping_sub(1);
-        platform::write_u16(actor + 0x51C, timer);
+        box_view.set_hit_effect_timer(timer);
     }
     if timer == 0 {
-        platform::write_u16(
-            actor + 0x51C,
-            platform::read_f32(crate::platform::rel(0x807C_E6B0)) as i32 as u16,
-        );
+        box_view.set_hit_effect_timer(platform::read_f32(crate::platform::rel(HIT_EFFECT_RELOAD)) as i32 as u16);
         platform::in_frame(crate::platform::rel(0x8074_E980u32), || fn_8074e980(actor));
     }
 }
@@ -82,8 +94,8 @@ pub unsafe fn fn_8074eaf0() {
 
     // observed: two mirrored pairs of REL constants.
     platform::write_u32(crate::platform::rel(0x8083_1A88), platform::read_u32(crate::platform::rel(0x807C_E6C0)));
-    platform::write_u32(crate::platform::rel(0x8083_1A8C), platform::read_u32(crate::platform::rel(0x807C_E6BC)));
-    platform::write_u32(crate::platform::rel(0x8083_1A90), platform::read_u32(crate::platform::rel(0x807C_E6BC)));
+    platform::write_u32(crate::platform::rel(0x8083_1A8C), platform::read_u32(crate::platform::rel(EFFECT_Y_OFFSET)));
+    platform::write_u32(crate::platform::rel(0x8083_1A90), platform::read_u32(crate::platform::rel(EFFECT_Y_OFFSET)));
     platform::write_u32(crate::platform::rel(0x8083_1A94), platform::read_u32(crate::platform::rel(0x807C_E6C0)));
 }
 
@@ -112,7 +124,7 @@ pub unsafe fn fn_8074eaf0() {
 /// # Confidence
 /// high - the null test, comma expression and conditional delete are explicit;
 /// the exact semantics of both callees are `// unknown:`.
-pub unsafe fn fn_8074ec30(actor: usize, count: i32) -> usize {
+pub unsafe fn s_f_state_id_da_waki_wood_box_destruct(actor: usize, count: i32) -> usize {
     if actor != 0 {
         abi_call2!(0x8015_F800, actor, 0);
         if count > 0 {
@@ -171,7 +183,7 @@ pub unsafe fn fn_8074ec30(actor: usize, count: i32) -> usize {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x18` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074ed50(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_wood_box_execute_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x18)
 }
 
@@ -224,7 +236,7 @@ pub unsafe fn fn_8074ed50(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - `mr r5,r3` / `mr r3,r4` / `addi r12,r5,0x24` are the whole
 /// body; the callee is the shipped `0x802DCBFC` dispatcher.
-pub unsafe fn fn_8074ed80(interface: usize, object: u32) -> u32 {
+pub unsafe fn s_f_state_id_da_waki_wood_box_finalize_state(interface: usize, object: u32) -> u32 {
     crate::game::bases::interface_call_thunk::<u32>(interface, object, 0x24)
 }
 
@@ -255,15 +267,17 @@ pub unsafe fn fn_8074ed80(interface: usize, object: u32) -> u32 {
 /// # Confidence
 /// high - the position/angle order and every model call are explicit.
 pub unsafe fn fn_8074e7d0(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let box_view = DaWakiWoodBox::at(actor);
     let mut position = crate::platform::GuestLocal::new( [
-        platform::read_f32(actor + 0xAC) + platform::read_f32(crate::platform::rel(0x807C_E6B8)),
-        platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_E6B8)),
-        platform::read_f32(actor + 0x518),
+        body.pos().x() + platform::read_f32(crate::platform::rel(POSE_OFFSET)),
+        body.pos().y() + platform::read_f32(crate::platform::rel(POSE_OFFSET)),
+        box_view.height(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [
-        platform::read_u16(actor + 0x100),
-        platform::read_u16(actor + 0x102),
-        platform::read_u16(actor + 0x104),
+        (body.angle().x() as u16),
+        (body.angle().y() as u16),
+        (body.angle().z() as u16),
     ]);
 
     abi_call3!(
@@ -273,23 +287,23 @@ pub unsafe fn fn_8074e7d0(actor: usize) {
         1
     );
     call_f32x3_u32(
-        0x801C_0BD0,
+        PSMTX_TRANS,
         position[0],
         position[1],
         position[2],
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     let mut angle_x = crate::platform::GuestLocal::new( [angles[0]]);
-    abi_call2!(0x8016_ECB0, actor + 0x7C, angle_x.as_mut_ptr() as u32);
+    abi_call2!(0x8016_ECB0, body.matrix_addr() as usize, angle_x.as_mut_ptr() as u32);
     let mut angle_y = crate::platform::GuestLocal::new( [angles[1]]);
-    abi_call2!(0x8016_EDD0, actor + 0x7C, angle_y.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EDD0, body.matrix_addr() as usize, angle_y.as_mut_ptr() as u32);
     let mut angle_z = crate::platform::GuestLocal::new( [angles[2]]);
-    abi_call2!(0x8016_EEF0, actor + 0x7C, angle_z.as_mut_ptr() as u32);
+    abi_call2!(0x8016_EEF0, body.matrix_addr() as usize, angle_z.as_mut_ptr() as u32);
 
-    abi_call2!(0x8016_A170, actor + 0x3F4, actor + 0x7C);
-    abi_call2!(0x8016_A150, actor + 0x3F4, actor + 0xDC);
-    abi_call2!(0x8016_A1A0, actor + 0x3F4, 0);
+    abi_call2!(0x8016_A170, box_view.model_addr() as usize, body.matrix_addr() as usize);
+    abi_call2!(0x8016_A150, box_view.model_addr() as usize, body.scale().addr as usize);
+    abi_call2!(0x8016_A1A0, box_view.model_addr() as usize, 0);
 }
 
 /// Loads `g3d/box_iron_machine.brres` and binds its pane.
@@ -317,9 +331,10 @@ pub unsafe fn fn_8074e7d0(actor: usize) {
 /// # Confidence
 /// high - the BRRES name, pane name, priority and all five calls are explicit.
 pub unsafe fn fn_8074e8d0(actor: usize) {
+    let box_view = DaWakiWoodBox::at(actor);
     abi_call5!(
         0x8006_90C0,
-        actor + 0x3D4,
+        box_view.accessor_addr() as usize,
         0xFFFF_FFFF,
         platform::read_u32(0x8037_7C48),
         0,
@@ -330,24 +345,24 @@ pub unsafe fn fn_8074e8d0(actor: usize) {
     let resource = abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
-        crate::platform::rel(0x8081_1F40u32),
-        crate::platform::rel(0x8081_1F24u32)
+        crate::platform::rel(BOX_NAME as u32),
+        crate::platform::rel(BOX_BRRES as u32)
     );
-    platform::write_u32(actor + 0x3F0, resource);
+    box_view.set_resource(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x3F0, crate::platform::rel(0x8081_1F40u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaWakiWoodBox::OFFSET_RESOURCE, crate::platform::rel(BOX_NAME as u32));
     let mut model_binding = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_9D90,
-        actor + 0x3F4,
+        box_view.model_addr() as usize,
         model_binding.as_mut_ptr() as u32,
-        actor + 0x3D4,
+        box_view.accessor_addr() as usize,
         0x20,
         1,
         0
     );
-    abi_call1!(0x8006_4BF0, actor + 0x3F4);
-    abi_call1!(0x8006_90E0, actor + 0x3D4);
+    abi_call1!(0x8006_4BF0, box_view.model_addr() as usize);
+    abi_call1!(0x8006_90E0, box_view.accessor_addr() as usize);
 }
 
 /// Spawns the box-iron-machine hit effect.
@@ -375,19 +390,21 @@ pub unsafe fn fn_8074e8d0(actor: usize) {
 /// high - the effect flag extraction and all three arguments are explicit;
 /// `0x80B29A10` is outside this REL and is called by address.
 pub unsafe fn fn_8074e980(actor: usize) {
+    let body = DBaseActor::at(actor);
+    let box_view = DaWakiWoodBox::at(actor);
     // `addi r3,r1,8`: 0x80B29A10 hands it to 0x80064610, which keeps this
     // slot's address in `0x80429D98`.
     let mut position = crate::platform::GuestLocal::at_frame(8, [
-        platform::read_f32(actor + 0xAC),
-        platform::read_f32(actor + 0xB0) + platform::read_f32(crate::platform::rel(0x807C_E6BC)),
-        platform::read_f32(actor + 0xB4),
+        body.pos().x(),
+        body.pos().y() + platform::read_f32(crate::platform::rel(EFFECT_Y_OFFSET)),
+        body.pos().z(),
     ]);
     let effect = abi_call1!(0x800B_2EE0, 4);
     abi_call3!(
         crate::platform::rel(0x80B2_9A10),
         position.as_mut_ptr() as u32,
         effect,
-        (platform::read_u32(actor + 4) >> 8) & 0xF
+        (box_view.unk_4() >> 8) & 0xF
     );
 }
 
@@ -416,6 +433,7 @@ pub unsafe fn fn_8074e980(actor: usize) {
 /// high - the single call, its `addi r3,r3,0x434` argument and the `li r3,1`
 /// return are literal.
 pub unsafe fn fn_8074e7a0(this: usize) -> u32 {
-    abi_call1!(0x8007_F950, this + 0x434);
+    let box_view = DaWakiWoodBox::at(this);
+    abi_call1!(0x8007_F950, box_view.list_node_addr() as usize);
     1
 }

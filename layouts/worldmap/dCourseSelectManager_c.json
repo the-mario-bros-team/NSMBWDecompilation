@@ -197,6 +197,13 @@
       "name": "unk_548"
     },
     {
+      "offset": 1353,
+      "size": 1,
+      "type": "WmByteCell[]",
+      "name": "unk_549",
+      "note": "array; elements are read through WmByteCell"
+    },
+    {
       "offset": 1357,
       "size": 1,
       "type": "u8",
@@ -225,6 +232,13 @@
       "size": 4,
       "type": "u32",
       "name": "unk_55c"
+    },
+    {
+      "offset": 1376,
+      "size": 4,
+      "type": "WmWordCell[]",
+      "name": "unk_560",
+      "note": "array; elements are read through WmWordCell"
     }
   ]
 }

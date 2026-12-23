@@ -1,0 +1,20 @@
+{
+  "name": "ScBootSave",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 520,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_208"
+    },
+    {
+      "offset": 521,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_209"
+    }
+  ]
+}

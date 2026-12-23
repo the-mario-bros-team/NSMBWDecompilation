@@ -15,6 +15,7 @@ use crate::game::layouts::{DActorState, DaLiftZenShiroYogan, FBase};
 ///
 /// # Original
 /// - Ghidra: `FUN_806e7450` at `0x806E7450` (56 bytes)
+/// - Symbol: `daLiftZenShiroYogan_c::executeState_MoveNormal()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806e7450_FUN_806e7450.c`
 ///
@@ -65,7 +66,7 @@ pub unsafe fn execute_state_move_normal_806e7450(this: usize) {
 ///
 /// # Confidence
 /// high - both truncated state names, parameter blocks and vtable are explicit.
-pub unsafe fn fn_806e7530() {
+pub unsafe fn register_lift_zen_shiro_yogan_states_806e7530() {
     register_state_desc(
         crate::platform::rel(0x8082_E328),
         crate::platform::rel(0x807F_DA08),
@@ -106,7 +107,7 @@ pub unsafe fn fn_806e7530() {
 ///
 /// # Confidence
 /// high - standard registered-state destructor shape.
-pub unsafe fn fn_806e76f0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_lift_zen_shiro_yogan_state_806e76f0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -193,7 +194,7 @@ pub unsafe fn class_init_806e6c10() -> usize {
 ///
 /// # Confidence
 /// high - both strings and the bind sequence are explicit.
-pub unsafe fn fn_806e6f00(actor: usize) {
+pub unsafe fn load_lift_zen_shiro_yogan_model_806e6f00(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x3D0,
@@ -249,7 +250,7 @@ pub unsafe fn fn_806e6f00(actor: usize) {
 ///
 /// # Confidence
 /// high - one byte test, one of two loads and one store; all offsets literal.
-pub unsafe fn fn_806e6fb0(this: usize) {
+pub unsafe fn latch_lift_zen_shiro_yogan_axis_806e6fb0(this: usize) {
     // inferred: `+0x471` selects between the two candidate axes.
     let value = if DaLiftZenShiroYogan::at(this).axis_select() == 0 {
         DBaseActor::at(this).pos().x()
@@ -282,7 +283,7 @@ pub unsafe fn fn_806e6fb0(this: usize) {
 ///
 /// # Confidence
 /// high - one `fadds`, one byte test and one of two stores; literal offsets.
-pub unsafe fn fn_806e6fe0(this: usize) {
+pub unsafe fn apply_lift_zen_shiro_yogan_axis_806e6fe0(this: usize) {
     // observed: `fadds f0,f0,f1` adds the `+0x458` delta to `+0x558` before
     // the branch, so both arms share the sum.
     let sum = DaLiftZenShiroYogan::at(this).latched_axis_pos() + DaLiftZenShiroYogan::at(this).axis_delta();
@@ -321,7 +322,7 @@ pub unsafe fn fn_806e6fe0(this: usize) {
 /// medium - the mask, both call sites and both vtable reads are literal; the
 /// two data cells lie in this REL's zero-fill segment, so their contents are
 /// runtime-initialised and their role is unnamed.
-pub unsafe fn fn_806e7010(this: usize, flags: u32) {
+pub unsafe fn dispatch_lift_zen_shiro_yogan_state_806e7010(this: usize, flags: u32) {
     // observed: `rlwinm r0,r4,20,28,31.` is `(flags >> 12) & 0xF`.
     if (flags >> 12) & 0xF == 0 {
         // unknown: 0x8082E328 is a zero-fill cell used as the slot argument.
@@ -374,7 +375,7 @@ pub unsafe fn fn_806e7010(this: usize, flags: u32) {
 /// callbacks stay address-only. The bit slices are
 /// `(>>12)&0xF`, `(>>24)&3`, `(>>16)&0xF`, `(>>20)&0xF`, `(>>8)&3`, not the
 /// `>>8`/`>>22`/`>>6` map the spec prose gave.
-pub unsafe fn fn_806e7080(this: usize) -> u32 {
+pub unsafe fn complete_lift_zen_shiro_yogan_spawn_806e7080(this: usize) -> u32 {
     let flags = FBase::at(this).params();
     let step_bits = (flags >> 12) & 0xF;
     let quadrant = (flags >> 24) & 0x3;
@@ -387,7 +388,7 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
         (flags >> 20) & 0xF,
         (flags >> 8) & 0x3,
     );
-    fn_806e6fb0(this);
+    latch_lift_zen_shiro_yogan_axis_806e6fb0(this);
 
     let s = step_bits as f32;
     let base_x = platform::read_f32(crate::platform::rel(0x807C_BD68)); // 656.0
@@ -411,7 +412,7 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
     DBaseActor::at(this).center_offset().set_y(off_z);
     DBaseActor::at(this).center_offset().set_z(platform::read_f32(crate::platform::rel(0x807C_BD58))); // 0.0
 
-    crate::platform::in_frame(crate::platform::rel(0x806E_6F00u32), || fn_806e6f00(this));
+    crate::platform::in_frame(crate::platform::rel(0x806E_6F00u32), || load_lift_zen_shiro_yogan_model_806e6f00(this));
 
     // 0x8007FA40(element, owner, f1..f4, cb1, cb2, cb3, 3, 0, 0).
     call_f32x4_u32x8(
@@ -434,13 +435,13 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
     DaLiftZenShiroYogan::at(this).set_post_element_cb_2(crate::platform::rel(0x806E_6EA0));
     DaLiftZenShiroYogan::at(this).set_spawn_done(1);
     abi_call1!(0x8007_F900, this + 0x474);
-    crate::platform::in_frame(crate::platform::rel(0x806E_7010u32), || fn_806e7010(this, flags));
-    fn_806e6fe0(this);
+    crate::platform::in_frame(crate::platform::rel(0x806E_7010u32), || dispatch_lift_zen_shiro_yogan_state_806e7010(this, flags));
+    apply_lift_zen_shiro_yogan_axis_806e6fe0(this);
     1
 }
 
 /// Rebuilds the `+0x7C` matrix and re-binds the model - twin of
-/// [`fn_806e5580`].
+/// [`rebuild_lift_zen_kaihei_matrix_806e5580`].
 ///
 /// # Original
 /// - Ghidra: `FUN_806e7350` at `0x806E7350` (120 bytes)
@@ -455,17 +456,17 @@ pub unsafe fn fn_806e7080(this: usize) -> u32 {
 /// `1`, the constant `li r3,1` result.
 ///
 /// # Side effects
-/// Identical to [`fn_806e5580`]: `0x8006CED0`, `0x801C0BD0`, `0x8016A170`,
+/// Identical to [`rebuild_lift_zen_kaihei_matrix_806e5580`]: `0x8006CED0`, `0x801C0BD0`, `0x8016A170`,
 /// `0x8016A150` and model virtual `+0x14`.
 ///
 /// # Safety
 /// `actor` must be live and `+0x3F0` must hold an initialised model object.
 ///
 /// # Confidence
-/// high - the body is byte-for-byte identical to [`fn_806e5580`]; the two
+/// high - the body is byte-for-byte identical to [`rebuild_lift_zen_kaihei_matrix_806e5580`]; the two
 /// addresses are separate entries in `functions.tsv` (two actor classes share
 /// the code shape).
-pub unsafe fn fn_806e7350(actor: usize) -> u32 {
+pub unsafe fn rebuild_lift_zen_shiro_yogan_matrix_806e7350(actor: usize) -> u32 {
     let mut position = crate::platform::GuestLocal::new( [0.0f32; 3]);
     abi_call2!(0x8006_CED0, position.as_mut_ptr() as u32, actor);
     call_f32x3_u32(

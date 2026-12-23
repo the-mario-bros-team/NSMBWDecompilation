@@ -6,6 +6,39 @@
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use super::common_ag::*;
+use crate::game::layouts::{DBase, DaEnTestman, TestmanObject};
+
+/// Module data at `0x80B6_8420`.
+const STR_80B68420: usize = 0x80B6_8420;
+/// Module data at `0x80B3_1F34`.
+const DATA_80B31F34: usize = 0x80B3_1F34;
+/// Module data at `0x80B3_1F30`.
+const DATA_80B31F30: usize = 0x80B3_1F30;
+/// Module data at `0x80B3_1F40`.
+const DATA_80B31F40: usize = 0x80B3_1F40;
+/// Module data at `0x80B7_8A48`.
+const STATE_80B78A48: usize = 0x80B7_8A48;
+/// Module data at `0x80B6_8430`.
+const STR_80B68430: usize = 0x80B6_8430;
+/// Module data at `0x80B6_8448`.
+const VTABLE_80B68448: u32 = 0x80B6_8448;
+/// Module data at `0x80B3_30E0`.
+const VTABLE_80B330E0: u32 = 0x80B3_30E0;
+/// Module data at `0x8037_7C48`.
+const DATA_80377C48: usize = 0x8037_7C48;
+/// Module data at `0x8042_A038`.
+const DATA_8042A038: usize = 0x8042_A038;
+/// Module data at `0x80B6_8410`.
+const STR_80B68410: usize = 0x80B6_8410;
+/// Module data at `0x80B6_8400`.
+const STR_80B68400: usize = 0x80B6_8400;
+/// Module data at `0x80B6_8418`.
+const STR_80B68418: usize = 0x80B6_8418;
+/// Module data at `0x80B3_1F38`.
+const DATA_80B31F38: usize = 0x80B3_1F38;
+/// Module data at `0x80B3_1F3C`.
+const DATA_80B31F3C: usize = 0x80B3_1F3C;
 
 
 /// Binds the `demo_battleA` clip and zeroes the three speed words.
@@ -32,35 +65,36 @@ use crate::game::enemies::*;
 /// high - the name, the four engine calls and the three stores are literal;
 /// the stored float is the block's shared zero speed.
 pub unsafe fn da_en_testman_initialize_state_ready_st(this: usize) {
+    let testman = DaEnTestman::at(this);
     let mut clip = crate::platform::GuestLocal::new( [call2(
-        FN_8023A0B0,
-        (this + 0x540) as u32,
-        crate::platform::rel(EN115_STR_80B68420) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        (this + DaEnTestman::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_80B68420) as u32,
     )]);
     call4(
-        FN_801651F0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        testman.unk_584_addr(),
+        testman.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         1,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F34)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
+        testman.unk_544_addr(),
+        testman.unk_584_addr(),
     );
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F30)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(DATA_80B31F30)) as f64,
+        testman.unk_584_addr(),
     );
     call2_f64(
-        FN_80168FE0,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F40)) as f64,
-        (this + 0x584) as u32,
+        FANM_SET_FRAME,
+        read_f32(crate::platform::rel(DATA_80B31F40)) as f64,
+        testman.unk_584_addr(),
     );
-    let zero = read_f32(crate::platform::rel(EN115_DAT_80B31F34));
+    let zero = read_f32(crate::platform::rel(DATA_80B31F34));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
@@ -91,23 +125,23 @@ pub unsafe fn da_en_testman_initialize_state_ready_st(this: usize) {
 /// # Confidence
 /// high - every call, the state pointer and the guard are literal.
 pub unsafe fn da_en_testman_execute_state_ready_st(this: usize) {
-    let holder = this + 0x544;
+    let testman = DaEnTestman::at(this);
+    let holder = testman.unk_544_addr() as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
         holder as u32,
     );
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
-    if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31F34)));
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, testman.unk_1ec_addr()) != 0 {
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DATA_80B31F34)));
     }
-    if call1(FN_80169020, (this + 0x584) as u32) != 0 {
-        let vtable = platform::read_u32(this + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if call1(FANM_IS_STOP, testman.unk_584_addr()) != 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(this, VPTR, 0xD4),
             this as u32,
-            crate::platform::rel(EN115_STATE_80B78A48) as u32,
+            crate::platform::rel(STATE_80B78A48) as u32,
         );
     }
 }
@@ -134,30 +168,31 @@ pub unsafe fn da_en_testman_execute_state_ready_st(this: usize) {
 /// # Confidence
 /// high - the name, the three engine calls and the three stores are literal.
 pub unsafe fn da_en_testman_initialize_state_ready(this: usize) {
+    let testman = DaEnTestman::at(this);
     let mut clip = crate::platform::GuestLocal::new( [call2(
-        FN_8023A0B0,
-        (this + 0x540) as u32,
-        crate::platform::rel(EN115_STR_80B68430) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        (this + DaEnTestman::OFFSET_UNK_540) as u32,
+        crate::platform::rel(STR_80B68430) as u32,
     )]);
     call4(
-        FN_801651F0,
-        (this + 0x584) as u32,
-        (this + 0x544) as u32,
+        ANM_CHR_SET_ANM,
+        testman.unk_584_addr(),
+        testman.unk_544_addr(),
         clip.as_mut_ptr() as u32,
         0,
     );
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F34)) as f64,
-        (this + 0x544) as u32,
-        (this + 0x584) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
+        testman.unk_544_addr(),
+        testman.unk_584_addr(),
     );
     call2_f64(
-        FN_801680E0,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F30)) as f64,
-        (this + 0x584) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(DATA_80B31F30)) as f64,
+        testman.unk_584_addr(),
     );
-    let zero = read_f32(crate::platform::rel(EN115_DAT_80B31F34));
+    let zero = read_f32(crate::platform::rel(DATA_80B31F34));
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
     crate::game::layouts::DBaseActor::at(this as usize).speed().set_z(zero);
@@ -184,16 +219,17 @@ pub unsafe fn da_en_testman_initialize_state_ready(this: usize) {
 /// # Confidence
 /// high - every call and the guard are literal.
 pub unsafe fn da_en_testman_execute_state_ready(this: usize) {
-    let holder = this + 0x544;
+    let testman = DaEnTestman::at(this);
+    let holder = testman.unk_544_addr() as usize;
     let holder_vtable = platform::read_u32(holder) as usize;
     call1(
         platform::read_u32(holder_vtable + 0x1C) as usize,
         holder as u32,
     );
-    call1(FN_8006CDE0, this as u32);
-    call1(FN_800955F0, this as u32);
-    if call1(FN_80072BC0, (this + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(EN115_DAT_80B31F34)));
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, testman.unk_1ec_addr()) != 0 {
+        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(DATA_80B31F34)));
     }
 }
 
@@ -222,15 +258,17 @@ pub unsafe fn da_en_testman_execute_state_ready(this: usize) {
 /// # Confidence
 /// high - the size, the vtable and every call are literal.
 pub unsafe fn da_en_testman_c_class_init() -> usize {
-    let object = call1(FN_801628C0, 0x5C0) as usize;
+    let object = call1(F_BASE_NW, 0x5C0) as usize;
+    let object_obj = TestmanObject::at(object as usize);
+    let object_fbase = DBase::at(object as usize);
     if object != 0 {
-        call1(FN_80094E80, object as u32);
-        platform::write_u32(object + 0x60, crate::platform::rel(EN115_VT_80B68448));
-        call1(FN_80069020, (object + 0x524) as u32);
-        platform::write_u32(object + 0x540, 0);
-        call1(FN_80169CD0, (object + 0x544) as u32);
-        call1(FN_80168D10, (object + 0x584) as u32);
-        platform::write_u32(object + 0x584, crate::platform::rel(EN115_VT_80B330E0));
+        call1(D_EN_CT, object as u32);
+        object_fbase.set_unk_60(crate::platform::rel(VTABLE_80B68448));
+        call1(D_HEAP_ALLOCATOR_CT, object_obj.unk_524_addr());
+        object_obj.set_unk_540(0);
+        call1(MDL_CT, object_obj.unk_544_addr());
+        call1(FANM_CT, (object + TestmanObject::OFFSET_UNK_584) as u32);
+        object_obj.set_unk_584(crate::platform::rel(VTABLE_80B330E0));
     }
     object
 }
@@ -259,47 +297,48 @@ pub unsafe fn da_en_testman_c_class_init() -> usize {
 /// high - both names, the loader, the node lookup and the clip pair are
 /// literal.
 pub unsafe fn fn_80b0e5e0(this: usize) {
+    let testman = DaEnTestman::at(this);
     call5(
-        FN_800690C0,
-        (this + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        testman.unk_524_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(EN115_DAT_80377C48),
+        platform::read_u32(DATA_80377C48),
         0,
         0x20,
     );
     let model = call3(
-        FN_800DF180,
-        platform::read_u32(EN115_DAT_8042A038) + 4,
-        crate::platform::rel(EN115_STR_80B68410) as u32,
-        crate::platform::rel(EN115_STR_80B68400) as u32,
+        D_RES_GET_RES,
+        platform::read_u32(DATA_8042A038) + 4,
+        crate::platform::rel(STR_80B68410) as u32,
+        crate::platform::rel(STR_80B68400) as u32,
     );
-    platform::write_u32(this + 0x540, model);
-    let node = call2(FN_80239E30, (this + 0x540) as u32, crate::platform::rel(EN115_STR_80B68410) as u32);
+    testman.set_unk_540(model);
+    let node = call2(RES_FILE_GET_RES_MDL, (this + DaEnTestman::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B68410) as u32);
     let mut nodes = crate::platform::GuestLocal::new( [node]);
     call6(
-        FN_80169D90,
-        (this + 0x544) as u32,
+        MDL_CREATE,
+        testman.unk_544_addr(),
         nodes.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        testman.unk_524_addr(),
         0x20,
         1,
         0,
     );
-    call1(EN115_FN_80064C00, (this + 0x544) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_BOSS, testman.unk_544_addr());
 
-    let mut clip = call2(FN_8023A0B0, (this + 0x540) as u32, crate::platform::rel(EN115_STR_80B68418) as u32);
+    let mut clip = call2(RES_FILE_GET_RES_ANM_CHR, (this + DaEnTestman::OFFSET_UNK_540) as u32, crate::platform::rel(STR_80B68418) as u32);
     // observed: &local_28 is the {clip, node} pair and &local_24 its second
     // word, so the two pointers overlap by one word.
     let mut pair = crate::platform::GuestLocal::new( [clip, node]);
     call5(
-        FN_801650D0,
-        (this + 0x584) as u32,
+        ANM_CHR_CREATE,
+        testman.unk_584_addr(),
         pair.as_mut_ptr().add(1) as u32,
         pair.as_mut_ptr() as u32,
-        (this + 0x524) as u32,
+        testman.unk_524_addr(),
         0,
     );
-    call1(FN_800690E0, (this + 0x524) as u32);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, testman.unk_524_addr());
 }
 
 /// Rebuilds the actor matrix from its position and facing words.
@@ -328,66 +367,67 @@ pub unsafe fn fn_80b0e5e0(this: usize) {
 /// # Confidence
 /// high - every call, offset and constant is literal.
 pub unsafe fn fn_80b0e780(this: usize) {
+    let testman = DaEnTestman::at(this);
     let mut position = crate::platform::GuestLocal::new( [
-        read_f32(this + 0xAC),
-        read_f32(this + 0xB0),
-        read_f32(this + 0xB4),
+        testman.unk_ac(),
+        testman.unk_b0(),
+        testman.unk_b4(),
     ]);
     let mut facing = crate::platform::GuestLocal::new( [
-        platform::read_u16(this + 0x100),
-        platform::read_u16(this + 0x102),
-        platform::read_u16(this + 0x104),
+        testman.unk_100(),
+        testman.unk_102(),
+        testman.unk_104(),
     ]);
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         facing.as_mut_ptr() as u32,
         1,
     );
     call4_f64_f64_f64(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         position[0] as f64,
         position[1] as f64,
         position[2] as f64,
-        (this + 0x7C) as u32,
+        testman.unk_7c_addr(),
     );
     let mut yaw = crate::platform::GuestLocal::new( [facing[1]]);
-    call2(FN_8016EDD0, (this + 0x7C) as u32, yaw.as_mut_ptr() as u32);
+    call2(M_MTX_YROT_M, testman.unk_7c_addr(), yaw.as_mut_ptr() as u32);
     let mut first_rotation = crate::platform::GuestLocal::new( [0u32; 12]);
     call4_f64_f64_f64(
-        FN_801C0BD0,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F34)) as f64,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F38)) as f64,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F34)) as f64,
+        PSMTX_TRANS,
+        read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
+        read_f32(crate::platform::rel(DATA_80B31F38)) as f64,
+        read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
         first_rotation.as_mut_ptr() as u32,
     );
     call3(
-        FN_801C0540,
-        (this + 0x7C) as u32,
+        PSMTX_CONCAT,
+        testman.unk_7c_addr(),
         first_rotation.as_mut_ptr() as u32,
-        (this + 0x7C) as u32,
+        testman.unk_7c_addr(),
     );
     let mut pitch = crate::platform::GuestLocal::new( [facing[0]]);
-    call2(FN_8016ECB0, (this + 0x7C) as u32, pitch.as_mut_ptr() as u32);
+    call2(M_MTX_XROT_M, testman.unk_7c_addr(), pitch.as_mut_ptr() as u32);
     let mut second_rotation = crate::platform::GuestLocal::new( [0u32; 12]);
     call4_f64_f64_f64(
-        FN_801C0BD0,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F34)) as f64,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F3C)) as f64,
-        read_f32(crate::platform::rel(EN115_DAT_80B31F34)) as f64,
+        PSMTX_TRANS,
+        read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
+        read_f32(crate::platform::rel(DATA_80B31F3C)) as f64,
+        read_f32(crate::platform::rel(DATA_80B31F34)) as f64,
         second_rotation.as_mut_ptr() as u32,
     );
     call3(
-        FN_801C0540,
-        (this + 0x7C) as u32,
+        PSMTX_CONCAT,
+        testman.unk_7c_addr(),
         second_rotation.as_mut_ptr() as u32,
-        (this + 0x7C) as u32,
+        testman.unk_7c_addr(),
     );
     let mut roll = crate::platform::GuestLocal::new( [facing[2]]);
-    call2(FN_8016EEF0, (this + 0x7C) as u32, roll.as_mut_ptr() as u32);
-    call2(FN_8016A170, (this + 0x544) as u32, (this + 0x7C) as u32);
-    call2(FN_8016A150, (this + 0x544) as u32, (this + 0xDC) as u32);
-    call2(FN_8016A1A0, (this + 0x544) as u32, 0);
+    call2(M_MTX_ZROT_M, testman.unk_7c_addr(), roll.as_mut_ptr() as u32);
+    call2(SCN_LEAF_SET_LOCAL_MTX, testman.unk_544_addr(), testman.unk_7c_addr());
+    call2(SCN_LEAF_SET_SCALE, testman.unk_544_addr(), testman.unk_dc_addr());
+    call2(SCN_LEAF_CALC, testman.unk_544_addr(), 0);
 }
 
 /// Clears a chain node and optionally frees its storage (second copy).
@@ -417,9 +457,9 @@ pub unsafe fn fn_80b0e780(this: usize) {
 /// high - identical to the literal body of [`s_f_state_id_da_en_teresa_destruct`].
 pub unsafe fn s_f_state_virtual_id_da_en_testman_destruct(node: usize, count: i32) -> usize {
     if node != 0 {
-        call2(FN_8015F800, node as u32, 0);
+        call2(S_STATE_ID_DT, node as u32, 0);
         if count > 0 {
-            call1(FN_802B9280, node as u32);
+            call1(DL, node as u32);
         }
     }
     node

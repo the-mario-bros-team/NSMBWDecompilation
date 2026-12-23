@@ -11,8 +11,15 @@
 #![allow(unused_imports)]
 
 use crate::game::bases::*;
+use crate::game::layouts::WmByteCell;
 use crate::game::layouts::{DBaseActor, DWmActor, DaWmCastle, FBase};
 use super::engine::*;
+
+/// Data table at `0x807C_ECF8`, indexed by `da_wm_castle_create_model`.
+const TBL_807CECF8: usize = 0x807C_ECF8;
+
+/// Data table at `0x8081_4C70`, indexed by `da_wm_castle_create_model`.
+const TBL_80814C70: usize = 0x8081_4C70;
 
 /// `"cobCastle"`
 const STR_COBCASTLE: usize = 0x8081_4C90;
@@ -97,7 +104,7 @@ pub unsafe fn da_wm_castle_ctor(actor: usize) -> usize {
 /// # Confidence
 /// medium - every store and call is literal; `0x8075F270` is not translated in
 /// this pass and is called by address only.
-pub unsafe fn fn_8075ef20(actor: usize) -> u32 {
+pub unsafe fn start_castle_object_8075ef20(actor: usize) -> u32 {
     let wm = DWmActor::at(actor);
     let body = DBaseActor::at(actor);
     crate::platform::in_frame(crate::platform::rel(0x8075_F080u32), || da_wm_castle_create_model(actor));
@@ -199,7 +206,7 @@ pub unsafe fn da_wm_castle_create_model(actor: usize) {
         0
     );
     for index in 0..4usize {
-        let name = platform::read_u32(crate::platform::rel(0x8081_4C70) + index * 4);
+        let name = platform::read_u32(crate::platform::rel(TBL_80814C70) + index * 4);
         let mut binding = crate::platform::GuestLocal::new( model[0]);
         let mut pane = crate::platform::GuestLocal::new( abi_call2!(RES_FILE_GET_RES_ANM_CHR, actor + 0x1A8, name));
         let slot = actor + 0x1B8 + index * 0x38;
@@ -211,9 +218,8 @@ pub unsafe fn da_wm_castle_create_model(actor: usize) {
             castle.heap_allocator_addr(),
             0
         );
-        platform::write_u8(
-            actor + 0x1EC + index * 0x38,
-            platform::read_u8(crate::platform::rel(0x807C_ECF8) + index),
+        WmByteCell::at(actor + DaWmCastle::OFFSET_UNK_1EC + index * 0x38).set_value(
+            platform::read_u8(crate::platform::rel(TBL_807CECF8) + index),
         );
         call_f32_u32(BANM_SET_RATE, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
         call_f32_u32(FANM_SET_FRAME, platform::read_f32(crate::platform::rel(0x807C_ED08)), slot as u32);
@@ -289,7 +295,7 @@ pub unsafe fn da_wm_castle_calc_model(actor: usize) {
 ///
 /// # Confidence
 /// high - single store.
-pub unsafe fn fn_8075f570(actor: usize) {
+pub unsafe fn set_unk_29c_8075f570(actor: usize) {
     let castle = DaWmCastle::at(actor);
     castle.set_unk_29c(0);
 }
@@ -309,20 +315,20 @@ pub unsafe fn fn_8075f570(actor: usize) {
 ///
 /// # Side effects
 /// Sets the latch, fills the three-word record at `+0x2A4` through
-/// [`fn_8075fb30`] and calls `0x800F2A00` with effect id `0x29D`.
+/// [`write_bone_world_position_8075fb30`] and calls `0x800F2A00` with effect id `0x29D`.
 ///
 /// # Safety
 /// `actor` must be live and the effect manager initialised.
 ///
 /// # Confidence
-/// high - same latch/record/effect pattern as [`fn_80791c60`] with a different
+/// high - same latch/record/effect pattern as [`play_attack_sound_spawn_sprite_80791c60`] with a different
 /// effect id.
-pub unsafe fn fn_8075f980(actor: usize) {
+pub unsafe fn spawn_castle_open_effect_8075f980(actor: usize) {
     let castle = DaWmCastle::at(actor);
     let fbase = FBase::at(actor);
     if castle.unk_2b0() == 0 {
         castle.set_unk_2b0(1);
-        crate::platform::in_frame(crate::platform::rel(0x8075_FB30u32), || fn_8075fb30(actor, actor + 0x2A4));
+        crate::platform::in_frame(crate::platform::rel(0x8075_FB30u32), || write_bone_world_position_8075fb30(actor, actor + 0x2A4));
         abi_call5!(
             0x800F_2A00,
             0x29D,
@@ -357,7 +363,7 @@ pub unsafe fn fn_8075f980(actor: usize) {
 ///
 /// # Confidence
 /// high - the name pointer, the call and the three copies are literal.
-pub unsafe fn fn_8075fb30(actor: usize, destination: usize) -> u32 {
+pub unsafe fn write_bone_world_position_8075fb30(actor: usize, destination: usize) -> u32 {
     let castle = DaWmCastle::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     abi_call3!(
@@ -394,7 +400,7 @@ pub unsafe fn fn_8075fb30(actor: usize, destination: usize) -> u32 {
 ///
 /// # Confidence
 /// high - three additions and three stores.
-pub unsafe fn fn_8075fb90(destination: usize, actor: usize) {
+pub unsafe fn write_offset_position_8075fb90(destination: usize, actor: usize) {
     let body = DBaseActor::at(actor);
     let x = body.pos().x() + platform::read_f32(crate::platform::rel(0x8081_4C18));
     let y = body.pos().y() + platform::read_f32(crate::platform::rel(0x8081_4C1C));
@@ -440,7 +446,7 @@ pub unsafe fn fn_8075fb90(destination: usize, actor: usize) {
 /// previous call's return value in `r3` (Ghidra drops it) and `0x800FC370`'s
 /// `r3` is the discarded return of the publish call, so its argument is
 /// `// unknown:`.
-pub unsafe fn fn_8075f270(this: usize) {
+pub unsafe fn reset_castle_gate_state_8075f270(this: usize) {
     let castle = DaWmCastle::at(this);
     let body = DBaseActor::at(this);
     // observed: `stb`/`stw`/`stb` clear the timer latch, the state and the
@@ -596,12 +602,12 @@ pub unsafe fn fn_8075f270(this: usize) {
 /// saves; the raw `bl 0x8075fa40` leaves `r3` untouched after the
 /// `0x80162d50` lookup, so the first callee argument is that lookup result.
 /// The lookup itself keeps `0x80162d50(id, 0)`'s two literal arguments.
-pub unsafe fn fn_8075f9e0(a: f32, b: f32) {
+pub unsafe fn run_castle_effect_for_owner_8075f9e0(a: f32, b: f32) {
     let owner = abi_call2!(F_MANAGER_SEARCH_BASE_BY_PROF_NAME, 0x272, 0);
     if owner != 0 {
         // observed: the guest prototype keeps the owner in `r3` and the pair in
         // `f1`/`f2`; the host wrapper takes the floats first.
-        crate::platform::in_frame(crate::platform::rel(0x8075_FA40u32), || fn_8075fa40(owner as usize, a, b));
+        crate::platform::in_frame(crate::platform::rel(0x8075_FA40u32), || rebuild_castle_attach_anim_8075fa40(owner as usize, a, b));
     }
 }
 
@@ -615,7 +621,7 @@ pub unsafe fn fn_8075f9e0(a: f32, b: f32) {
 ///
 /// # Arguments
 /// * `this` - object allocated by `0x802DCD74`'s caller and filled by
-///   `fn_8075f9e0`: transform at `+0x260`, sub-object at `+0x1AC`, model
+///   `run_castle_effect_for_owner_8075f9e0`: transform at `+0x260`, sub-object at `+0x1AC`, model
 ///   selector at `+0xAC`.
 /// * `f1` - first float argument (`f1` on entry), forwarded to `0x801680E0`.
 /// * `f2` - second float argument (`f2` on entry), forwarded to `0x80168FE0`.
@@ -636,7 +642,7 @@ pub unsafe fn fn_8075f9e0(a: f32, b: f32) {
 /// # Confidence
 /// high - every probe, the `0x807CED08` zero constant, the vtable slot `+0x18`
 /// and all four call arguments are literal in the instruction stream.
-pub unsafe fn fn_8075fa40(this: usize, f1: f32, f2: f32) {
+pub unsafe fn rebuild_castle_attach_anim_8075fa40(this: usize, f1: f32, f2: f32) {
     let castle = DaWmCastle::at(this);
     let body = DBaseActor::at(this);
     let probe = abi_call1!(FANM_IS_STOP, this + 0x260);

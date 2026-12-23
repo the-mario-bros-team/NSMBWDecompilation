@@ -97,7 +97,7 @@ pub unsafe fn class_init_80711e90() -> usize {
 /// # Confidence
 /// high - the stride, the bound and the callee are literal; the callee's role is
 /// `// unknown:`.
-pub unsafe fn fn_80712030(actor: usize) {
+pub unsafe fn reset_child_slots_80712030(actor: usize) {
     let mut slot = actor + 0x504;
     while slot < actor + 0x624 {
         abi_call1!(0x800D_AE80, slot);
@@ -126,7 +126,7 @@ pub unsafe fn fn_80712030(actor: usize) {
 ///
 /// # Confidence
 /// high - the loop body, stride and bound are literal.
-pub unsafe fn fn_80712080(actor: usize) {
+pub unsafe fn release_child_slots_80712080(actor: usize) {
     let mut slot = actor + 0x504;
     while slot < actor + 0x624 {
         vmethod0(slot, 0x0C);
@@ -149,14 +149,14 @@ pub unsafe fn fn_80712080(actor: usize) {
 ///
 /// # Side effects
 /// Calls `0x800DAED0` once per slot, in the same `+0x504..+0x624` window as
-/// [`fn_80712030`]; the two callees differ.
+/// [`reset_child_slots_80712030`]; the two callees differ.
 ///
 /// # Safety
 /// Every slot must be an initialised object.
 ///
 /// # Confidence
 /// high - the stride, the bound and the callee are literal.
-pub unsafe fn fn_807120e0(actor: usize) {
+pub unsafe fn teardown_child_slots_807120e0(actor: usize) {
     let mut slot = actor + 0x504;
     while slot < actor + 0x624 {
         abi_call1!(0x800D_AED0, slot);
@@ -202,7 +202,7 @@ pub unsafe fn fn_807120e0(actor: usize) {
 /// medium - the loops, the kind tests, the `0x8013AAA0` gate and the shift are
 /// literal; only the physical meaning of the owner beyond its `+0x504` slot
 /// walk is inferred.
-pub unsafe fn fn_80712130(owner: usize) -> u32 {
+pub unsafe fn collect_player_slot_mask_80712130(owner: usize) -> u32 {
     let mut mask = 0u32;
     let mut slot = owner + 0x504;
     while slot < owner + 0x624 {
@@ -268,7 +268,7 @@ pub unsafe fn fn_80712130(owner: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the calls, offsets and the constant return are literal.
-pub unsafe fn fn_80712610(actor: usize) -> u32 {
+pub unsafe fn rebuild_block_transform_80712610(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
         DBaseActor::at(actor).pos().x(),
@@ -318,7 +318,7 @@ pub unsafe fn fn_80712610(actor: usize) -> u32 {
 /// high - the three floats are saved/restored literally, `r4` is the variant
 /// (`mulli 24`), the strings are `obj_kinoko`/`g3d/obj_kinoko.brres`, and the
 /// pane/model calls use `this+0x394`/`+0x3B0`/`+0x3B4`.
-pub unsafe fn fn_80711f60(this: usize, variant: u32, f1: f32, f2: f32, f3: f32) {
+pub unsafe fn load_kinoko_model_80711f60(this: usize, variant: u32, f1: f32, f2: f32, f3: f32) {
     abi_call5!(
         0x8006_90C0,
         this + 0x394,

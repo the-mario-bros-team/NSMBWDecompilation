@@ -13,7 +13,7 @@
 //! | `0x8015F620` | [`run_task_list`] | call a `u16`-indexed function table until a task returns something other than `1` |
 //! | `0x8015F6D0`/`0x8015F6E0` | [`task_callback`], [`invoke_task_callback`] | read and call the global task callback |
 //! | `0x8015F7C0..0x8015F9F0` | [`state_descriptor_init`], [`state_descriptor_release`], [`state_descriptor_id`], [`state_object_init`], [`state_object_release`] | state-descriptor/state-object construct and release |
-//! | `0x8015F840..0x8015F930` | [`fn_8015f840`], [`fn_8015f8c0`], [`fn_8015f8d0`], [`fn_8015f920`] | `0x8032269C` slots 1/3/4/6: id predicate, comparison forwarders and the name getter |
+//! | `0x8015F840..0x8015F930` | [`fn_8015f840`], [`compare_state_ids_8015f8c0`], [`state_ids_equal_8015f8d0`], [`get_name_8015f920`] | `0x8032269C` slots 1/3/4/6: id predicate, comparison forwarders and the name getter |
 //! | `0x8015F850` | [`keys_equal`] | compare two objects by the key from vtable slot `+0x24` |
 //!
 //! # Original address range
@@ -413,7 +413,7 @@ pub unsafe fn fn_8015f840(this: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the slot offset and the link-less `bcctr` are literal.
-pub unsafe fn fn_8015f8c0(this: usize, other: usize) -> u32 {
+pub unsafe fn compare_state_ids_8015f8c0(this: usize, other: usize) -> u32 {
     let vtable = platform::read_u32(this + SStateID::OFFSET_VPTR) as usize;
     let compare = platform::read_u32(vtable + 0x10) as usize;
     platform::call2(compare, this as u32, other as u32)
@@ -432,7 +432,7 @@ pub unsafe fn fn_8015f8c0(this: usize, other: usize) -> u32 {
 /// # Original (untabled)
 /// - Address: `0x8015F8D0`, 52 B (`0x8015F8D0..0x8015F904`; three zero words,
 ///   then the 8-byte base slot-5 body `0x8015F910`, two zero words and the
-///   already-translated [`fn_8015f920`])
+///   already-translated [`get_name_8015f920`])
 /// - Table: slot 4 of `0x8032269C`, vtable offset `+0x18`
 /// - Not in `functions.tsv`; no Ghidra export
 /// - observed: `9421fff0 stwu sp,-16(sp)` / `7c0802a6 mflr r0` /
@@ -456,7 +456,7 @@ pub unsafe fn fn_8015f8c0(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - the call, the negation fold and the frame are literal.
-pub unsafe fn fn_8015f8d0(this: usize, other: usize) -> u32 {
+pub unsafe fn state_ids_equal_8015f8d0(this: usize, other: usize) -> u32 {
     let vtable = platform::read_u32(this + SStateID::OFFSET_VPTR) as usize;
     let compare = platform::read_u32(vtable + 0x10) as usize;
     let equal = platform::call2(compare, this as u32, other as u32);
@@ -491,7 +491,7 @@ pub unsafe fn fn_8015f8d0(this: usize, other: usize) -> u32 {
 ///
 /// # Confidence
 /// high - a single load and `blr`.
-pub unsafe fn fn_8015f920(this: usize) -> u32 {
+pub unsafe fn get_name_8015f920(this: usize) -> u32 {
     SStateID::at(this).name()
 }
 

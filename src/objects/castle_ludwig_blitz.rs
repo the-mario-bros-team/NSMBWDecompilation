@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806ee630Record, ActUnk806ee630Source};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor};
@@ -103,9 +104,9 @@ pub unsafe fn class_init_806ee630() -> usize {
 ///
 /// # Confidence
 /// high - the three loads and three stores are literal.
-pub unsafe fn fn_806ee8d0(this: usize) {
+pub unsafe fn copy_motion_block_806ee8d0(this: usize) {
     let source = DaCastleLudwigBlitz::at(this).unk_6dc() as usize;
-    DaCastleLudwigBlitz::at(this).set_unk_468(platform::read_u32(source));
+    DaCastleLudwigBlitz::at(this).set_unk_468(ActUnk806ee630Source::at(source).unk_0());
     platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_46C, DaCastleLudwigBlitzSource::at(source).unk_4());
     platform::write_u32(this + DaCastleLudwigBlitz::OFFSET_UNK_470, DaCastleLudwigBlitzSource::at(source).unk_8());
 }
@@ -133,7 +134,7 @@ pub unsafe fn fn_806ee8d0(this: usize) {
 ///
 /// # Confidence
 /// high - every load width and store offset is literal.
-pub unsafe fn fn_806ee8f0(this: usize, record: usize) {
+pub unsafe fn copy_spawn_record_806ee8f0(this: usize, record: usize) {
     let last = DaCastleLudwigBlitzRecord::at(record).unk_1c();
     let first = DaCastleLudwigBlitzRecord::at(record).unk_4();
     let second = DaCastleLudwigBlitzRecord::at(record).unk_8();
@@ -143,7 +144,7 @@ pub unsafe fn fn_806ee8f0(this: usize, record: usize) {
     let sixth = DaCastleLudwigBlitzRecord::at(record).unk_16();
     let seventh = DaCastleLudwigBlitzRecord::at(record).unk_18();
 
-    DaCastleLudwigBlitz::at(this).set_unk_6d8(platform::read_u32(record));
+    DaCastleLudwigBlitz::at(this).set_unk_6d8(ActUnk806ee630Record::at(record).unk_0());
     DActor::at(this).set_facing(first as u8);
     DaCastleLudwigBlitz::at(this).set_unk_6dc(second);
     DaCastleLudwigBlitz::at(this).set_unk_6e0(third);

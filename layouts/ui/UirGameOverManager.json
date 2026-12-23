@@ -1,0 +1,14 @@
+{
+  "name": "UirGameOverManager",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 38,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_26"
+    }
+  ]
+}

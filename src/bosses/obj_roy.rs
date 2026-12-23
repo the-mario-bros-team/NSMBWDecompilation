@@ -202,7 +202,7 @@ pub unsafe fn da_obj_roy_execute_state_appear(this: usize) {
 /// # Confidence
 /// high - the raw words at `0x80719B80` are identical to `0x80717960` apart
 /// from the relocated `bl` displacements, so the same template applies.
-pub unsafe fn fn_80719b80(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_registered_object_80719b80(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if free > 0 {
@@ -343,7 +343,7 @@ pub unsafe fn fn_80719cd0(interface: usize, object: u32) -> u32 {
 ///
 /// # Confidence
 /// high - all four names and the binding order are explicit.
-pub unsafe fn fn_80718e80(actor: usize) {
+pub unsafe fn load_roy_model_80718e80(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaObjRoy::OFFSET_ALLOCATOR,
@@ -439,7 +439,7 @@ pub unsafe fn fn_807193e0(this: usize) -> u32 {
 /// Rebuilds the model transform from the position, rotation and a patched
 /// frame byte.
 ///
-/// This is the sibling of [`fn_806b1970`] and [`fn_806bfd50`]: the position at
+/// This is the sibling of [`fn_806b1970`] and [`build_koopa_ship_matrix_806bfd50`]: the position at
 /// `+0xAC..+0xB4` and the three `s16` angles at `+0x100..+0x104` go through
 /// `0x80064AF0`, build the matrix at `+0x7C` with `0x801C0BD0`, set the three
 /// rotation components, and publish the matrix to the model holder at `+0x544`.
@@ -475,7 +475,7 @@ pub unsafe fn fn_807193e0(this: usize) -> u32 {
 /// replaces byte 3 of the `0x8000D5B0` word (`stb r0,0x1b(r1)`), which is then
 /// copied to `r1+0x14` for `0x80168880`. The two-word buffer models the stack
 /// region `r1+0x14..0x1C`.
-pub unsafe fn fn_80719250(this: usize) {
+pub unsafe fn rebuild_model_transform_80719250(this: usize) {
     let matrix = this + DBaseActor::OFFSET_MATRIX;
     let model = this + DaObjRoy::OFFSET_MODEL;
 
@@ -570,10 +570,10 @@ pub unsafe fn fn_80719250(this: usize) {
 /// `0x807C_CDF8` block (`-256, 16, 0, 0.5, -32, 32, 64`) and every store are
 /// literal; `0x8007FA40` is called through the same
 /// `call_f64x4_u32x8` wrapper the surrounding wave uses.
-pub unsafe fn fn_80718cf0(this: usize) -> u32 {
+pub unsafe fn rebuild_pipe_transform_80718cf0(this: usize) -> u32 {
     let index = platform::read_u32(this + 4) & 0xF;
     DaObjRoy::at(this).set_unk_694(index);
-    crate::platform::in_frame(crate::platform::rel(0x8071_8E80u32), || fn_80718e80(this));
+    crate::platform::in_frame(crate::platform::rel(0x8071_8E80u32), || load_roy_model_80718e80(this));
 
     let axis = platform::read_f32(crate::platform::rel(0x8080_83D4) + index as usize * 4);
     let scale = platform::read_f32(crate::platform::rel(0x8080_8400)); // 10.0

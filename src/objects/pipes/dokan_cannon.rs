@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk806765b0Value};
+use crate::game::layouts::{ActUnk806765b0};
 use crate::game::bases::*;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DActorState, DaDokanCannon};
@@ -19,6 +21,7 @@ use crate::game::layouts::{DBgParameter};
 ///
 /// # Original
 /// - Ghidra: `FUN_80677390` at `0x80677390` (120 bytes)
+/// - Symbol: `daDokanCannon_c::executeState_Move()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/80677390_FUN_80677390.c`
 ///
@@ -430,9 +433,9 @@ pub unsafe fn reset_counters(actor: usize) {
     DaDokanCannon::at(actor).set_track_a_done(0);
     DaDokanCannon::at(actor).set_track_b_done(0);
     platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING, one);
-    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + 4, one);
-    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + 8, one);
-    platform::write_f32(actor + DaDokanCannon::OFFSET_SCALE_RING + 12, one);
+    ActUnk806765b0::at(actor).set_unk_640(one);
+    ActUnk806765b0::at(actor).set_unk_644(one);
+    ActUnk806765b0::at(actor).set_unk_648(one);
 }
 
 /// Steps one scale value towards its limit and reports whether it arrived.
@@ -466,24 +469,24 @@ pub unsafe fn reset_counters(actor: usize) {
 /// export promotes the two float arguments to `double`, and they are modelled
 /// as single precision because the surrounding code stores `f32`.
 pub unsafe fn step_scale_80677160(limit: f32, step: f32, actor: usize, value: *mut f32) -> u32 {
-    let current = platform::read_f32(value as usize);
+    let current = ActUnk806765b0Value::at(value as usize).unk_0();
     if DaDokanCannon::at(actor).direction() == 0 {
         let next = current + step;
         if limit <= next {
-            platform::write_f32(value as usize, limit);
+            ActUnk806765b0Value::at(value as usize).set_unk_0(limit);
             1
         } else {
-            platform::write_f32(value as usize, next);
+            ActUnk806765b0Value::at(value as usize).set_unk_0(next);
             0
         }
     } else {
         let floor = platform::read_f32(crate::platform::rel(0x807C_92C4)); // 1.0
         let next = current - step;
         if next <= floor {
-            platform::write_f32(value as usize, floor);
+            ActUnk806765b0Value::at(value as usize).set_unk_0(floor);
             1
         } else {
-            platform::write_f32(value as usize, next);
+            ActUnk806765b0Value::at(value as usize).set_unk_0(next);
             0
         }
     }
@@ -859,24 +862,24 @@ pub unsafe fn place_from_params(this: usize) -> u32 {
     let offset = one + DaDokanCannon::at(this).count() as u32 as f32;
     if DaDokanCannon::at(this).grid_row() == 1 {
         if DaDokanCannon::at(this).grid_column() as u32 == 0 {
-            platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, eight);
+            ActUnk806765b0::at(this).set_unk_4c0(eight);
             platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -eight - pitch * offset);
         } else {
             platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -eight);
-            platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, eight + pitch * offset);
+            ActUnk806765b0::at(this).set_unk_4c0(eight + pitch * offset);
         }
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 4, pitch);
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 12, -pitch);
+        ActUnk806765b0::at(this).set_unk_4bc(pitch);
+        ActUnk806765b0::at(this).set_unk_4c4(-pitch);
     } else if DaDokanCannon::at(this).grid_column() as u32 == 0 {
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, eight);
+        ActUnk806765b0::at(this).set_unk_4c0(eight);
         platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -(pitch * offset));
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 4, 32.0);
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 12, 0.0);
+        ActUnk806765b0::at(this).set_unk_4bc(32.0);
+        ActUnk806765b0::at(this).set_unk_4c4(0.0);
     } else {
         platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT, -eight);
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 8, pitch * offset);
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 4, 32.0);
-        platform::write_f32(this + DaDokanCannon::OFFSET_STAGE_RECT + 12, 0.0);
+        ActUnk806765b0::at(this).set_unk_4c0(pitch * offset);
+        ActUnk806765b0::at(this).set_unk_4bc(32.0);
+        ActUnk806765b0::at(this).set_unk_4c4(0.0);
     }
 
     abi_call6!(

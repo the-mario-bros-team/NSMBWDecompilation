@@ -66,7 +66,7 @@ pub unsafe fn class_init_80679a70() -> usize {
 ///
 /// # Confidence
 /// high - the null test, the comma operator and the count test are literal.
-pub unsafe fn fn_80679c60(object: usize, count: i32) -> usize {
+pub unsafe fn delete_kinoko_effect_80679c60(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8006_71B0, object, 0);
         if count > 0 {
@@ -98,7 +98,7 @@ pub unsafe fn fn_80679c60(object: usize, count: i32) -> usize {
 ///
 /// # Confidence
 /// high - the body is byte-for-byte the same shape as [`chukan_point_release_actor`].
-pub unsafe fn fn_80679e80(object: usize, count: i32) -> usize {
+pub unsafe fn delete_kinoko_effect_80679e80(object: usize, count: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8015_F800, object, 0);
         if count > 0 {

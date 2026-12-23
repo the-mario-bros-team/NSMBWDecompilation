@@ -167,7 +167,7 @@ pub unsafe fn da_kameck_magic_c_class_init() -> usize {
 ///
 /// # Confidence
 /// high - both resource strings, the pane and the priority are explicit.
-pub unsafe fn fn_806ae2f0(actor: usize) {
+pub unsafe fn load_ef_attack_model_806ae2f0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + DaKameckMagic::OFFSET_ALLOCATOR_3D0,
@@ -262,7 +262,7 @@ pub unsafe fn fn_806aeec0() -> u32 {
 /// high - the guard, teardown and free test are literal. Class attribution is
 /// inferred from the `daKameckMagic_c::StateID_Wait`/`StateID_Move` names at
 /// `0x807F4818`/`0x807F4838` preceding this vtable.
-pub unsafe fn fn_806aedf0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806aedf0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -297,7 +297,7 @@ pub unsafe fn fn_806aedf0(state: usize, free: i32) -> usize {
 /// high - the 92-byte variant with the dead inner null re-test at
 /// `0x806AEE74`; the teardown and free test are literal. State name pairing
 /// within `daKameckMagic_c` is not claimed.
-pub unsafe fn fn_806aee50(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_state_object_806aee50(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -309,7 +309,7 @@ pub unsafe fn fn_806aee50(state: usize, free: i32) -> usize {
 
 /// Compares the actor's trimmed name with a `"Class:Name"` argument.
 ///
-/// Byte-for-byte clone of [`fn_806ae010`]: advance the argument past its first
+/// Byte-for-byte clone of [`compare_name_suffix_806ae010`]: advance the argument past its first
 /// `:`, fetch the actor name through virtual slot `+0x20`, trim that too, then
 /// compare the two strings.
 ///
@@ -332,10 +332,10 @@ pub unsafe fn fn_806aee50(state: usize, free: i32) -> usize {
 /// `this` and `name` must be live; the vtable slot must return a C string.
 ///
 /// # Confidence
-/// medium - the raw words match `fn_806ae010` instruction for instruction apart
+/// medium - the raw words match `compare_name_suffix_806ae010` instruction for instruction apart
 /// from the three call displacements; the helper identities remain inferred
 /// from argument shape.
-pub unsafe fn fn_806af090(this: usize, mut name: u32) -> bool {
+pub unsafe fn compare_name_suffix_806af090(this: usize, mut name: u32) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A);
     if colon != 0 {
         name = colon + 1;
@@ -347,7 +347,7 @@ pub unsafe fn fn_806af090(this: usize, mut name: u32) -> bool {
 
 /// Walks the `+0x30` child chain until a child answers vtable slot `+0xC`.
 ///
-/// Sibling of [`fn_806990b0`]; identical raw words with this address as the
+/// Sibling of [`find_ancestor_with_child_806990b0`]; identical raw words with this address as the
 /// recursive tail.
 ///
 /// # Original
@@ -370,8 +370,8 @@ pub unsafe fn fn_806af090(this: usize, mut name: u32) -> bool {
 ///
 /// # Confidence
 /// high - same five unrolled levels, slot `+0xC` and child receiver as
-/// [`fn_806990b0`]; only the `bl` target differs.
-pub unsafe fn fn_806aefb0(mut object: usize) -> usize {
+/// [`find_ancestor_with_child_806990b0`]; only the `bl` target differs.
+pub unsafe fn find_ancestor_with_child_806aefb0(mut object: usize) -> usize {
     let mut level = 0;
     while level < 5 {
         let child = platform::read_u32(object + 0x30) as usize;
@@ -381,7 +381,7 @@ pub unsafe fn fn_806aefb0(mut object: usize) -> usize {
         object = child;
         level += 1;
     }
-    platform::in_frame(crate::platform::rel(0x806A_EFB0u32), || fn_806aefb0(object))
+    platform::in_frame(crate::platform::rel(0x806A_EFB0u32), || find_ancestor_with_child_806aefb0(object))
 }
 
 /// Forwards both register arguments to the interface embedded at

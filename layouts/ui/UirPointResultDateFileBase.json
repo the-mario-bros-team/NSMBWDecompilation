@@ -1,0 +1,38 @@
+{
+  "name": "UirPointResultDateFileBase",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 1984,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7c0"
+    },
+    {
+      "offset": 2012,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7dc"
+    },
+    {
+      "offset": 2016,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7e0"
+    },
+    {
+      "offset": 2020,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_7e4"
+    },
+    {
+      "offset": 2044,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_7fc"
+    }
+  ]
+}

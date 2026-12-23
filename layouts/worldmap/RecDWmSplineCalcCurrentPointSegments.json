@@ -1,0 +1,12 @@
+{
+  "name": "RecDWmSplineCalcCurrentPointSegments",
+  "fields": [
+    {
+      "offset": 12,
+      "size": 4,
+      "type": "WmFloatCell[]",
+      "name": "unk_c",
+      "note": "array; elements are read through WmFloatCell"
+    }
+  ]
+}

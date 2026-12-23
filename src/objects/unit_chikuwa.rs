@@ -5,6 +5,8 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{ActUnk80744b10Animation, ActUnk80744b10Model};
+use crate::game::layouts::{ActUnk80744c50};
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
@@ -58,13 +60,13 @@ pub unsafe fn class_init_80744b10() -> usize {
 /// # Confidence
 /// medium - the frame compare and the three calls are literal; the frame
 /// identity of `0x8016A5D0` is inferred.
-pub unsafe fn fn_80744c50(actor: usize) -> u32 {
+pub unsafe fn stop_chikuwa_animation_80744c50(actor: usize) -> u32 {
     let current = call0_ret(0x8016_A5D0);
     if DActor::at(actor).unk_13c() != current {
         let animation = DaUnitChikuwa::at(actor).unk_150() as usize;
-        abi_call1!(platform::read_u32(animation + 0x10) as usize, actor + DaUnitChikuwa::OFFSET_UNK_150);
+        abi_call1!(ActUnk80744b10Animation::at(animation).unk_10() as usize, actor + DaUnitChikuwa::OFFSET_UNK_150);
         let model = DActor::at(actor).unk_144() as usize;
-        abi_call1!(platform::read_u32(model + 0x10) as usize, actor + DActor::OFFSET_UNK_144);
+        abi_call1!(ActUnk80744b10Model::at(model).unk_10() as usize, actor + DActor::OFFSET_UNK_144);
         abi_call1!(0x8016_A880, actor + DActor::OFFSET_UNK_128);
     }
     1
@@ -84,17 +86,17 @@ pub unsafe fn fn_80744c50(actor: usize) -> u32 {
 /// Always 1.
 ///
 /// # Side effects
-/// Calls [`fn_80744dc0`].
+/// Calls [`load_chikuwa_block_80744dc0`].
 ///
 /// # Safety
 /// `actor` must be live and already constructed.
 ///
 /// # Confidence
 /// medium - the call is literal; Ghidra prints no argument because the callee
-/// has no prototype, and the receiver is restored from [`fn_80744dc0`]'s own
+/// has no prototype, and the receiver is restored from [`load_chikuwa_block_80744dc0`]'s own
 /// export.
 pub unsafe fn fn_80744cc0(actor: usize) -> u32 {
-    crate::platform::in_frame(crate::platform::rel(0x8074_4DC0u32), || fn_80744dc0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_4DC0u32), || load_chikuwa_block_80744dc0(actor));
     1
 }
 
@@ -125,7 +127,7 @@ pub unsafe fn fn_80744cc0(actor: usize) -> u32 {
 /// medium - the offset loads and the four model calls are literal; the
 /// three-float argument list of `0x801C0BD0` is restored from its local
 /// layout (Ghidra printed only the matrix).
-pub unsafe fn fn_80744cf0(actor: usize) {
+pub unsafe fn write_chikuwa_transform_80744cf0(actor: usize) {
     let x = DaUnitChikuwa::at(actor).unk_17c() + platform::read_f32(crate::platform::rel(0x8083_15FC));
     let y = DaUnitChikuwa::at(actor).unk_180() + platform::read_f32(crate::platform::rel(0x8083_1600));
     let z = f32::from_bits(DaUnitChikuwa::at(actor).unk_184());
@@ -169,7 +171,7 @@ pub unsafe fn fn_80744cf0(actor: usize) {
 ///
 /// # Side effects
 /// Loads a BRRES archive, builds a model and clip, rewrites the position
-/// fields at `+0xAC`, `+0xB8` and `+0xC0`, and calls [`fn_80744cf0`].
+/// fields at `+0xAC`, `+0xB8` and `+0xC0`, and calls [`write_chikuwa_transform_80744cf0`].
 ///
 /// # Safety
 /// `actor` must be live and the stage archive at `0x8042A038` loaded.
@@ -177,7 +179,7 @@ pub unsafe fn fn_80744cf0(actor: usize) {
 /// # Confidence
 /// high - the two resource strings, both model calls, the speed constants and
 /// the position copies are literal.
-pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
+pub unsafe fn load_chikuwa_block_80744dc0(actor: usize) -> u32 {
     let mut holder = crate::platform::GuestLocal::new( [abi_call3!(
         0x800D_F180,
         platform::read_u32(0x8042_A038) + 4,
@@ -238,8 +240,8 @@ pub unsafe fn fn_80744dc0(actor: usize) -> u32 {
     DBaseActor::at(actor).pos().set_y(y);
     DBaseActor::at(actor).prev_pos().set_x(x);
     DBaseActor::at(actor).prev_pos().set_y(y);
-    platform::write_u32(actor + DBaseActor::OFFSET_PREV_POS + 8, DBaseActor::at(actor).pos().z().to_bits());
+    ActUnk80744c50::at(actor).set_unk_c0(DBaseActor::at(actor).pos().z().to_bits());
 
-    crate::platform::in_frame(crate::platform::rel(0x8074_4CF0u32), || fn_80744cf0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x8074_4CF0u32), || write_chikuwa_transform_80744cf0(actor));
     1
 }

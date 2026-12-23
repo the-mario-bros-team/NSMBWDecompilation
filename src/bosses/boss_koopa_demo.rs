@@ -323,7 +323,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_magic(this: usize) {
 ///
 /// # Confidence
 /// high - the four memory operations and `blr` are literal.
-pub unsafe fn fn_8065e440(a: usize, b: usize) {
+pub unsafe fn swap_words_8065e440(a: usize, b: usize) {
     let left = platform::read_u32(a);
     let right = platform::read_u32(b);
     platform::write_u32(a, right);
@@ -357,7 +357,7 @@ pub unsafe fn fn_8065e440(a: usize, b: usize) {
 /// high - the `0.0`/`1.0` bounds (`0x807C8AE8`/`0x807C8AF4`), the
 /// `xoris 0x8000` signed-int ladder against `2^52 + 2^31` at `0x807C8AF8`,
 /// the single-precision multiply and the final `extsh` are literal.
-pub unsafe fn fn_8065e460(t: f64, low: usize, high: usize) -> i32 {
+pub unsafe fn map_clamped_t_to_fixed_8065e460(t: f64, low: usize, high: usize) -> i32 {
     if t < platform::read_f32(crate::platform::rel(0x807C_8AE8)) as f64 {
         return platform::read_u16(low) as i16 as i32;
     }
@@ -373,7 +373,7 @@ pub unsafe fn fn_8065e460(t: f64, low: usize, high: usize) -> i32 {
     (from + (t as f32 * span) as i32) as i16 as i32
 }
 
-/// Normalises a sample inside a window: the inverse of [`fn_8065c210`].
+/// Normalises a sample inside a window: the inverse of [`clamp_and_lerp_floats_8065c210`].
 ///
 /// # Original
 /// - Ghidra: `FUN_8065e4e0` at `0x8065E4E0` (180 bytes)
@@ -402,7 +402,7 @@ pub unsafe fn fn_8065e460(t: f64, low: usize, high: usize) -> i32 {
 /// the `fsubs`/`fdivs` pair are literal, and the `0x807C8AE8`/`0x807C8AF4`
 /// constants are `0.0`/`1.0`. Ghidra's `double` return is the unprototyped-callee
 /// guess; every return loads `f1` with an `f32`.
-pub unsafe fn fn_8065e4e0(value: usize, from: usize, to: usize) -> f32 {
+pub unsafe fn normalise_sample_in_window_8065e4e0(value: usize, from: usize, to: usize) -> f32 {
     let sample = platform::read_f32(value);
     let low = platform::read_f32(from);
     let high = platform::read_f32(to);
@@ -459,7 +459,7 @@ pub unsafe fn fn_8065e4e0(value: usize, from: usize, to: usize) -> f32 {
 /// `fcmpo`+`cror` edge tests and the selected edge are literal, but the export
 /// mixes a `double` absolute-value/compare with `fadds`/`fsubs` arithmetic; the
 /// body follows Ghidra's `(float)(...)` rounding for the two computed edges.
-pub unsafe fn fn_80660e00(radius: f64, from: usize, to: usize) -> f32 {
+pub unsafe fn snap_to_window_80660e00(radius: f64, from: usize, to: usize) -> f32 {
     let centre = platform::read_f32(from);
     let target = platform::read_f32(to);
 
@@ -522,7 +522,7 @@ pub unsafe fn fn_80660e00(radius: f64, from: usize, to: usize) -> f32 {
 /// literal. The export's `double` return is Ghidra's promotion; the raw result
 /// is produced by `fdivs` into `f1`, and the `p == high` guard really does
 /// return `0.0` rather than `1.0`.
-pub unsafe fn fn_806601b0(position: usize, low: usize, high: usize) -> f32 {
+pub unsafe fn window_ratio_806601b0(position: usize, low: usize, high: usize) -> f32 {
     let point = platform::read_i32(position);
     let from = platform::read_i32(low);
     let to = platform::read_i32(high);
@@ -556,8 +556,8 @@ pub unsafe fn fn_806601b0(position: usize, low: usize, high: usize) -> f32 {
 ///
 /// The body submits the moving anchor through `0x800E7E50` (twice via the
 /// embedded `+0x9C20` sub-object), converts the anchor sample into a `0..1`
-/// ratio with [`fn_8065e4e0`], maps that ratio onto the `s16` pair at
-/// `0x807E6E42`/`0x807E6E44` (`127`, `0`) with [`fn_8065e460`] and posts the
+/// ratio with [`normalise_sample_in_window_8065e4e0`], maps that ratio onto the `s16` pair at
+/// `0x807E6E42`/`0x807E6E44` (`127`, `0`) with [`map_clamped_t_to_fixed_8065e460`] and posts the
 /// result to the `0x8042A4A8` audio object as message `795`. In state `0` it
 /// scans the four player slots: if any active player's `+0xAC` is above
 /// `+0xAC + 800.0` it raises the platform through the `+0x3E0`/`+0x3D0`
@@ -605,7 +605,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
     // observed: entry `lbz 0x3F4(r28)` + `neg`/`or`/`rlwinm` at 0x8065DD94
     let flag = platform::read_u8(crate::platform::rel(0x807E_72B4)) != 0;
 
-    platform::in_frame(crate::platform::rel(0x8065_C100u32), || fn_8065c100(this));
+    platform::in_frame(crate::platform::rel(0x8065_C100u32), || submit_position_record_8065c100(this));
 
     let height = DBaseActor::at(this as usize).pos().x();
     // unknown: 0x800E7E30(moving) returns one scalar of the moving anchor
@@ -618,14 +618,14 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
     let mut sample_box = crate::platform::GuestLocal::new( [sample]);
     let mut far_box = crate::platform::GuestLocal::new( [far]);
     let mut near_box = crate::platform::GuestLocal::new( [near]);
-    let ratio = fn_8065e4e0(
+    let ratio = normalise_sample_in_window_8065e4e0(
         sample_box.as_mut_ptr() as usize,
         far_box.as_mut_ptr() as usize,
         near_box.as_mut_ptr() as usize,
     );
     DaBossKoopaDemo::at(this).set_unk_9cc4(ratio);
     // observed: low bound `127` at 0x807E6E42, high bound `0` at 0x807E6E44
-    let volume = fn_8065e460(ratio as f64, crate::platform::rel(0x807E_6E42), crate::platform::rel(0x807E_6E44));
+    let volume = map_clamped_t_to_fixed_8065e460(ratio as f64, crate::platform::rel(0x807E_6E42), crate::platform::rel(0x807E_6E44));
     abi_call2!(
         0x8019_C510,
         platform::read_u32(0x8042_A4A8),
@@ -718,7 +718,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
                         platform::read_u32(this + inner as usize * 4 + 0x9CD4),
                     ) as usize;
                     if left_height < DBaseActor::at(right).pos().x() {
-                        fn_8065e440(
+                        swap_words_8065e440(
                             this + outer as usize * 4 + 0x9CD4,
                             this + inner as usize * 4 + 0x9CD4,
                         );
@@ -812,7 +812,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_ready(this: usize) {
                 if DBaseActor::at(actor).pos().x() < target {
                     // observed: `fcmpo f1(height),f0(local_84)` + `bc 4,0`;
                     // 0.1 is 0x807E72D4, `to` is the clamped rate slot.
-                    let value = fn_8065c210(
+                    let value = clamp_and_lerp_floats_8065c210(
                         0.1,
                         actor + DBaseActor::OFFSET_SPEED,
                         rate.as_mut_ptr() as usize,
@@ -902,8 +902,8 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
         abi_call2!(slot, actor, id);
     }
 
-    platform::in_frame(crate::platform::rel(0x8065_C100u32), || fn_8065c100(this));
-    platform::in_frame(crate::platform::rel(0x8065_C260u32), || fn_8065c260(this));
+    platform::in_frame(crate::platform::rel(0x8065_C100u32), || submit_position_record_8065c100(this));
+    platform::in_frame(crate::platform::rel(0x8065_C260u32), || raise_message_796_8065c260(this));
 
     let mut index = 0u32;
     while index < 4 {
@@ -1098,7 +1098,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_fall(this: usize) {
 /// `xnor`): the player count's `-0.5` bias is taken on an *even* count, and the
 /// zig-zag offset is `-k` for even `k` and `k+1` for odd `k`.
 /// Ghidra also drops the float argument on the three `+0x9C2C`..`+0x9C48`
-/// [`fn_8065c210`] calls and the `r4` flag on `0x80051F30`; both are restored
+/// [`clamp_and_lerp_floats_8065c210`] calls and the `r4` flag on `0x80051F30`; both are restored
 /// from the register state. The accessor contracts stay `// unknown:`.
 pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
     /// Runs the two-level interface query used by the state gates.
@@ -1199,7 +1199,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
                 platform::write_u32(platform::read_u32(0x8042_9F10) as usize + 0x15C, 2);
             }
 
-            platform::in_frame(crate::platform::rel(0x8065_C100u32), || fn_8065c100(this));
+            platform::in_frame(crate::platform::rel(0x8065_C100u32), || submit_position_record_8065c100(this));
 
             let actor = abi_call2!(0x8016_2D50, 0x101, 0) as usize;
             let half_a = f32_of_obj(0x800E_7E20, moving) * 0.5;
@@ -1305,16 +1305,16 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
 
                 let mut position = crate::platform::GuestLocal::new( [DaBossKoopaDemo::at(this).unk_3d0()]);
                 let mut high = crate::platform::GuestLocal::new( [425i32]); // observed: 0x807E73E4
-                let t = fn_806601b0(
+                let t = window_ratio_806601b0(
                     position.as_mut_ptr() as usize,
                     crate::platform::rel(0x807E_6E70), // observed: 0
                     high.as_mut_ptr() as usize,
                 );
-                let x = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C2C, this + DaBossKoopaDemo::OFFSET_DISP_9C30);
+                let x = clamp_and_lerp_floats_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C2C, this + DaBossKoopaDemo::OFFSET_DISP_9C30);
                 call_f32_u32(0x800E_7DE0, x, moving as u32);
-                let y = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C34, this + DaBossKoopaDemo::OFFSET_DISP_9C38);
+                let y = clamp_and_lerp_floats_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C34, this + DaBossKoopaDemo::OFFSET_DISP_9C38);
                 call_f32_u32(0x800E_7ED0, y, moving as u32);
-                let z = fn_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C44, this + DaBossKoopaDemo::OFFSET_DISP_9C48);
+                let z = clamp_and_lerp_floats_8065c210(t, this + DaBossKoopaDemo::OFFSET_UNK_9C44, this + DaBossKoopaDemo::OFFSET_DISP_9C48);
                 call_f32_u32(0x800E_80C0, z, moving as u32);
 
                 let threshold = if count > 1 {
@@ -1545,7 +1545,7 @@ pub unsafe fn da_boss_koopa_demo_execute_state_end(this: usize) {
 ///
 /// # Confidence
 /// medium - the size, vtable, array offsets, strides and counts are literal; the
-/// element destructors `0x80641E50`/`fn_80657200`/`0x80646C90` and the class
+/// element destructors `0x80641E50`/`teardown_object_vtable_80657200`/`0x80646C90` and the class
 /// name are `// unknown:` role-wise.
 pub unsafe fn da_boss_koopa_demo_c_class_init() -> usize {
     let object = abi_call1!(0x8016_28C0, 0x9CE8) as usize;
@@ -1609,7 +1609,7 @@ pub unsafe fn da_boss_koopa_demo_c_class_init() -> usize {
 /// # Confidence
 /// high - every offset, the byte stores and the vtable are literal; the class
 /// name is `// unknown:`.
-pub unsafe fn fn_8065bf50(element: usize) -> usize {
+pub unsafe fn init_inline_array_element_8065bf50(element: usize) -> usize {
     // observed: `func_0x802d7aa0()` prints no argument; the sibling element
     // constructors pass the element in `r3`.
     abi_call1!(0x802D_7AA0, element);
@@ -1650,7 +1650,7 @@ pub unsafe fn fn_8065bf50(element: usize) -> usize {
 /// medium - the two bounds and the lerp are literal; the lerp is single
 /// precision (`fsubs`/`fmuls`/`fadds`), and the role of the two bound
 /// constants is `// inferred:` as `0`/`1`.
-pub unsafe fn fn_8065c210(t: f32, from: usize, to: usize) -> f32 {
+pub unsafe fn clamp_and_lerp_floats_8065c210(t: f32, from: usize, to: usize) -> f32 {
     let low = platform::read_f32(from);
     let high = platform::read_f32(to);
     let t = t as f64;
@@ -1695,7 +1695,7 @@ pub unsafe fn fn_8065c210(t: f32, from: usize, to: usize) -> f32 {
 /// medium - every operand and all five calls are literal; the four
 /// `0x800E7E2x`/`0x800E7E4x`/`0x800E80B0` contracts are not described by this
 /// REL, so their roles stay `// unknown:`.
-pub unsafe fn fn_8065c100(this: usize) {
+pub unsafe fn submit_position_record_8065c100(this: usize) {
     let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     let base = DBaseActor::at(this).pos().x() + 1088.0; // observed: 0x807E6EEC
     // unknown: 0x800E7E30/0x800E7E40/0x800E7E20/0x800E80B0(this+0x9C20)
@@ -1755,7 +1755,7 @@ pub unsafe fn fn_8065c100(this: usize) {
 /// medium - the gate polarities, all five float calls and the
 /// `fctiwz`/`extsh` ladder are literal; the accessor contracts and message
 /// `796`'s meaning are `// unknown:`.
-pub unsafe fn fn_8065c260(this: usize) {
+pub unsafe fn raise_message_796_8065c260(this: usize) {
     let moving = this + DaBossKoopaDemo::OFFSET_DISP_9C20;
     let base = DBaseActor::at(this).pos().x() + 1088.0; // observed: 0x807E6EEC
     let half = f32_of_obj(0x800E_7E30, moving);
@@ -1808,7 +1808,7 @@ pub unsafe fn fn_8065c260(this: usize) {
 /// # Confidence
 /// high - two counted copies over literal tables; the only callee is
 /// `0x80164B70(0)`.
-pub unsafe fn fn_8065c370(this: usize) {
+pub unsafe fn copy_anim_values_8065c370(this: usize) {
     let resource = abi_call1!(0x8016_4B70, 0u32) as usize;
 
     // observed: five track words, index array 0x807E6EFC with an 8-byte stride.
@@ -1880,7 +1880,7 @@ pub unsafe fn fn_8065c370(this: usize) {
 /// and its prose ("a zero `+0x60C` with a zero `+0x61C+0x18` suppresses the
 /// call") contradicts its own code; the raw words and the Ghidra export agree
 /// with the form written here.
-pub unsafe fn fn_8065da00(
+pub unsafe fn collect_category2_objects_8065da00(
     x: f32,
     y: f32,
     radius: f32,
@@ -1987,7 +1987,7 @@ pub unsafe fn fn_8065da00(
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_8065bfb0() -> u32 {
+pub unsafe fn return_data_80377a04_8065bfb0() -> u32 {
     0x8037_7A04
 }
 
@@ -2005,7 +2005,7 @@ pub unsafe fn fn_8065bfb0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_8065bfc0() -> u32 {
+pub unsafe fn return_data_80377a04_8065bfc0() -> u32 {
     0x8037_7A04
 }
 
@@ -2023,7 +2023,7 @@ pub unsafe fn fn_8065bfc0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_8065bfd0() -> u32 {
+pub unsafe fn return_data_80377a04_8065bfd0() -> u32 {
     0x8037_7A04
 }
 
@@ -2041,7 +2041,7 @@ pub unsafe fn fn_8065bfd0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_8065bfe0() -> u32 {
+pub unsafe fn return_data_80377a04_8065bfe0() -> u32 {
     0x8037_7A04
 }
 
@@ -2059,7 +2059,7 @@ pub unsafe fn fn_8065bfe0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_8065bff0() -> u32 {
+pub unsafe fn return_data_80377a04_8065bff0() -> u32 {
     0x8037_7A04
 }
 
@@ -2077,7 +2077,7 @@ pub unsafe fn fn_8065bff0() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_8065c000() -> u32 {
+pub unsafe fn return_data_80377a04_8065c000() -> u32 {
     0x8037_7A04
 }
 
@@ -2095,7 +2095,7 @@ pub unsafe fn fn_8065c000() -> u32 {
 ///
 /// # Confidence
 /// high - `lis`/`addi`/`blr`; no loads or branches.
-pub unsafe fn fn_80662700() -> u32 {
+pub unsafe fn return_data_80352670_80662700() -> u32 {
     0x8035_2670
 }
 
@@ -2128,7 +2128,7 @@ pub unsafe fn fn_8065dca0() -> u32 {
 /// Collects the objects the player just ran through and reports the total.
 ///
 /// Runs the scene sweep `0x8065CB20` for the same six arguments, then the
-/// `fn_8065da00` collector over the remaining capacity
+/// `collect_category2_objects_8065da00` collector over the remaining capacity
 /// (`max_out - taken`, `out + taken * 12`). The sum picks one of two interface
 /// sounds: id `6` when the sum is five or more, and id `7` when it is negative
 /// or zero. A positive sum also submits the player position through
@@ -2164,7 +2164,7 @@ pub unsafe fn fn_8065dca0() -> u32 {
 /// using `call_f32x3_u32x4` with an unused trailing `r9`. `fcmpo total,5.0`
 /// plus `bc 4,1` makes sound 6 the fall-through (`total > 5.0`) and sound 7 the
 /// taken edge (`0 < total <= 5.0`) behind the `total > 0` check at `0x8065CA80`.
-pub unsafe fn fn_8065c9a0(
+pub unsafe fn collect_player_run_objects_8065c9a0(
     x: f32,
     y: f32,
     radius: f32,
@@ -2183,7 +2183,7 @@ pub unsafe fn fn_8065c9a0(
         out as u32,
         0,
     ) as i32;
-    let copied = platform::in_frame(crate::platform::rel(0x8065_DA00u32), || fn_8065da00(
+    let copied = platform::in_frame(crate::platform::rel(0x8065_DA00u32), || collect_category2_objects_8065da00(
         x,
         y,
         radius,
@@ -2251,7 +2251,7 @@ pub unsafe fn fn_8065c9a0(
 /// # Confidence
 /// high - both call targets, the `beq` on `r3` and the `cmpwi cr7` free test
 /// are literal.
-pub unsafe fn fn_806626a0(state: usize, free: i32) -> usize {
+pub unsafe fn destroy_callback_state_806626a0(state: usize, free: i32) -> usize {
     if state != 0 {
         abi_call2!(0x8015_F800, state, 0);
         if free > 0 {
@@ -2286,9 +2286,9 @@ pub unsafe fn fn_806626a0(state: usize, free: i32) -> usize {
 ///
 /// # Confidence
 /// high - the words are byte-identical to the already-translated
-/// [`fn_807449f0`] apart from the branch displacements, and every offset,
+/// [`compare_object_name_suffix_807449f0`] apart from the branch displacements, and every offset,
 /// separator and comparison is literal.
-pub unsafe fn fn_806628d0(object: usize, name: usize) -> bool {
+pub unsafe fn compare_name_suffix_806628d0(object: usize, name: usize) -> bool {
     let colon = abi_call2!(0x802E_1C40, name, 0x3A) as usize;
     let tail = if colon != 0 { colon + 1 } else { name };
 
@@ -2323,7 +2323,7 @@ pub unsafe fn fn_806628d0(object: usize, name: usize) -> bool {
 /// # Confidence
 /// medium - the five unrolled steps and the self-recursive tail are literal;
 /// Ghidra drops the query's `this`, which is inferred to be the child object.
-pub unsafe fn fn_806627f0(node: usize) -> usize {
+pub unsafe fn find_ancestor_with_child_806627f0(node: usize) -> usize {
     let mut current = node;
     // observed: five unrolled probe/advance steps, then the self-recursive tail.
     for _ in 0..5 {
@@ -2333,7 +2333,7 @@ pub unsafe fn fn_806627f0(node: usize) -> usize {
         }
         current = child;
     }
-    platform::in_frame(crate::platform::rel(0x8066_27F0u32), || fn_806627f0(current))
+    platform::in_frame(crate::platform::rel(0x8066_27F0u32), || find_ancestor_with_child_806627f0(current))
 }
 
 /// Writes the manager's cached `+0x9C54` words and `+0x9C74` floats back into
@@ -2344,7 +2344,7 @@ pub unsafe fn fn_806627f0(node: usize) -> usize {
 /// `0x8016AA70` (with the clamp input `+0x9CC8` and the `+0x807E6EFC` handle)
 /// and stores it big-endian into the resource track record at
 /// `[resource+0x0C] + handle * 12`. For every entry of the `0x807E6F3C`-count
-/// table it lerps through [`fn_8065c210`] from `+0x9C74 + index * 4` to the
+/// table it lerps through [`clamp_and_lerp_floats_8065c210`] from `+0x9C74 + index * 4` to the
 /// record's `+8` float and writes the result into
 /// `[node+0x44] + frame * 4`.
 ///
@@ -2377,10 +2377,10 @@ pub unsafe fn fn_806627f0(node: usize) -> usize {
 /// # Confidence
 /// high - the guard, both counted tables, the `0x9C54`/`0x9C74`/`0x9CC8`
 /// offsets, the 12-byte record stride and the `stwbrx` big-endian word store
-/// are literal and match the sibling [`fn_8065c370`]. The role of the
+/// are literal and match the sibling [`copy_anim_values_8065c370`]. The role of the
 /// `0x8016AA70` formatter is `// unknown:`; it is called with exactly four
 /// arguments (that float plus three pointers) as the raw words show.
-pub unsafe fn fn_8065c740(this: usize) {
+pub unsafe fn write_cached_anim_values_8065c740(this: usize) {
     if platform::read_u8(crate::platform::rel(0x807E_7030)) == 0 {
         return;
     }
@@ -2413,7 +2413,7 @@ pub unsafe fn fn_8065c740(this: usize) {
         let node = platform::read_u16(record) as usize;
         let frame = platform::read_u16(record + 4) as usize;
         let node_pointer = platform::read_u32(nodes + node * 4) as usize;
-        let value = fn_8065c210(clamp, this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4, record + 8);
+        let value = clamp_and_lerp_floats_8065c210(clamp, this + DaBossKoopaDemo::OFFSET_UNK_9C74 + index * 4, record + 8);
         let values = platform::read_u32(node_pointer + 0x44) as usize;
         platform::write_f32(values + frame * 4, value);
     }
@@ -2495,7 +2495,7 @@ pub unsafe fn fn_8065c740(this: usize) {
 /// the Ghidra-only `ldexpf` dequantise noise are dead and omitted, and the
 /// int-to-float magics were folded to `as f32` (round-to-nearest, identical
 /// for the small/u16 values involved).
-pub unsafe fn fn_8065cb20(
+pub unsafe fn sample_tile_grid_8065cb20(
     this: usize,
     max_out: i32,
     out: usize,

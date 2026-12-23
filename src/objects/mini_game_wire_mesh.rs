@@ -38,7 +38,7 @@ use crate::game::layouts::{DaMiniGameWireMeshFlag, DaMiniGameWireMeshOffset, DaM
 /// # Confidence
 /// high - the strings, the animation block and the tail motion call are
 /// explicit.
-pub unsafe fn fn_806fb3e0(actor: usize) {
+pub unsafe fn load_rotate_panel_806fb3e0(actor: usize) {
     abi_call5!(
         0x8006_90C0,
         actor + 0x524,
@@ -122,6 +122,7 @@ pub unsafe fn fn_806fb3e0(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb130` at `0x806FB130` (204 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::updatePlayerAmiRoll(int index)`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb130_FUN_806fb130.c`
 ///
@@ -173,6 +174,7 @@ pub unsafe fn update_player_ami_roll(actor: usize, index: u8) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb880` at `0x806FB880` (144 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::setAmiRollPos()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb880_FUN_806fb880.c`
 ///
@@ -220,6 +222,7 @@ pub unsafe fn set_ami_roll_pos(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb910` at `0x806FB910` (96 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::endAmiRollAction()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb910_FUN_806fb910.c`
 ///
@@ -256,6 +259,7 @@ pub unsafe fn end_ami_roll_action(actor: usize) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb9d0` at `0x806FB9D0` (172 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::initializeState_PlayMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fb9d0_FUN_806fb9d0.c`
 ///
@@ -298,7 +302,7 @@ pub unsafe fn initialize_state_play_move(actor: usize) {
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fc(1);
         let slot = manager + (FBase::at(actor).params() & 0xFF) as usize * 0x10;
         DaMiniGameWireMeshSlot::at(slot as usize).set_unk_7d(1);
-        crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(manager, 0));
+        crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || start_panel_fade_806fd440(manager, 0));
     }
 }
 
@@ -307,20 +311,21 @@ pub unsafe fn initialize_state_play_move(actor: usize) {
 /// The per-player index `+0x8B8` selects a step from the `s16` table at
 /// `0x807CC3F4`; that step is added to the panel angle `+0x8B4` and to the
 /// heading `+0x102`, and its converted value advances the round timer at
-/// `+0x8B0`. Crossing `0x3FFF` fires the one-shot [`fn_806fbcc0`] animation;
+/// `+0x8B0`. Crossing `0x3FFF` fires the one-shot [`play_panel_open_frame_806fbcc0`] animation;
 /// crossing `0x71B`/`0x1FFF` sets miss stage `1`/`2` and writes the player
 /// character byte `+0x1035` to `2`/`1` for the affected slots. The per-player
 /// angles are then refreshed by [`set_ami_roll_pos`] and the 0x11 slot helpers by
-/// [`fn_806fb740`].
+/// [`reaim_child_slots_806fb740`].
 ///
 /// When the timer passes `0xFFFE` the round is reset: timer, four flags and the
 /// heading are cleared, the manager slot is resolved with
-/// [`fn_806fcff0`], the `Wm_mg_panelopen` effect is spawned at the panel
+/// [`resolve_panel_match_806fcff0`], the `Wm_mg_panelopen` effect is spawned at the panel
 /// position if the manager resolved nothing, and the class vtable slot `0xD4`
 /// is dispatched with `0x8082EE48`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806fba90` at `0x806FBA90` (560 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::executeState_PlayMove()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fba90_FUN_806fba90.c`
 ///
@@ -368,7 +373,7 @@ pub unsafe fn execute_state_play_move(actor: usize) {
 
     if 0x3FFF < timer && crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8fd() == 0 {
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fd(1);
-        crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || fn_806fbcc0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || play_panel_open_frame_806fbcc0(actor));
     }
 
     if stage != 0 {
@@ -419,10 +424,10 @@ pub unsafe fn execute_state_play_move(actor: usize) {
         let mut resolved = 0u32;
         let manager = platform::read_u32(crate::platform::rel(0x8082_F078)) as usize;
         if manager != 0 {
-            resolved = crate::platform::in_frame(crate::platform::rel(0x806F_CFF0u32), || fn_806fcff0(manager, (FBase::at(actor).params() & 0xFF) as usize));
+            resolved = crate::platform::in_frame(crate::platform::rel(0x806F_CFF0u32), || resolve_panel_match_806fcff0(manager, (FBase::at(actor).params() & 0xFF) as usize));
             // unknown: 0x806FE170 resets the manager's round records.
             abi_call1!(crate::platform::rel(0x806F_E170), manager);
-            crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || fn_806fd440(manager, 1));
+            crate::platform::in_frame(crate::platform::rel(0x806F_D440u32), || start_panel_fade_806fd440(manager, 1));
         }
 
         if resolved == 0 {
@@ -473,7 +478,7 @@ pub unsafe fn execute_state_play_move(actor: usize) {
 /// # Confidence
 /// high - the nine-way mapping and both calls are literal. Ghidra prints the
 /// frame conversion as the `0x43300000` double trick, which is a u32→f32 cast.
-pub unsafe fn fn_806fbcc0(actor: usize) {
+pub unsafe fn play_panel_open_frame_806fbcc0(actor: usize) {
     let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
     let frame = match variant {
         0 => 1,
@@ -528,7 +533,7 @@ pub unsafe fn fn_806fbda0(actor: usize) {
 /// Plays the panel-miss animation and its miss effect for the current player.
 ///
 /// Frames `10`..`18` are selected from [`fn_806fc2a0`] (`0x13` for an unknown
-/// variant) and started on `+0x8D0`; [`fn_806fbeb0`] then spawns the
+/// variant) and started on `+0x8D0`; [`spawn_panel_effect_806fbeb0`] then spawns the
 /// `Wm_mg_panelmiss*` effect that belongs to that variant.
 ///
 /// # Original
@@ -551,7 +556,7 @@ pub unsafe fn fn_806fbda0(actor: usize) {
 /// # Confidence
 /// high - the nine-way mapping, the two animation calls and the tail call are
 /// literal.
-pub unsafe fn fn_806fbdc0(actor: usize) {
+pub unsafe fn play_panel_miss_806fbdc0(actor: usize) {
     let variant = crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor));
     let frame = match variant {
         0 => 10,
@@ -573,7 +578,7 @@ pub unsafe fn fn_806fbdc0(actor: usize) {
         (actor + 0x8D0) as u32,
         0,
     );
-    crate::platform::in_frame(crate::platform::rel(0x806F_BEB0u32), || fn_806fbeb0(actor));
+    crate::platform::in_frame(crate::platform::rel(0x806F_BEB0u32), || spawn_panel_effect_806fbeb0(actor));
 }
 
 /// Spawns the `Wm_mg_itemget_*` / `Wm_mg_panelmiss*` effect for a player.
@@ -603,7 +608,7 @@ pub unsafe fn fn_806fbdc0(actor: usize) {
 /// # Confidence
 /// high - all nine names, the string table addresses and the spawn call are
 /// literal.
-pub unsafe fn fn_806fbeb0(actor: usize) {
+pub unsafe fn spawn_panel_effect_806fbeb0(actor: usize) {
     let name = match crate::platform::in_frame(crate::platform::rel(0x806F_C2A0u32), || fn_806fc2a0(actor)) {
         0 => crate::platform::rel(0x8080_2D78u32),
         1 => crate::platform::rel(0x8080_2D8C),
@@ -650,7 +655,7 @@ pub unsafe fn fn_806fbeb0(actor: usize) {
 ///
 /// # Confidence
 /// high - the branch, both names and the spawn call are literal.
-pub unsafe fn fn_806fbf90(actor: usize, stage: u32) {
+pub unsafe fn spawn_panel_miss_effect_806fbf90(actor: usize, stage: u32) {
     let name = if stage == 7 {
         crate::platform::rel(0x8080_2E50u32)
     } else {
@@ -672,6 +677,7 @@ pub unsafe fn fn_806fbf90(actor: usize, stage: u32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fc020` at `0x806FC020` (348 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::executeState_ForceTurnUp()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc020_FUN_806fc020.c`
 ///
@@ -708,7 +714,7 @@ pub unsafe fn execute_state_force_turn_up(actor: usize) {
 
     if 0x3FFF < timer && crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).unk_8fd() == 0 {
         crate::game::layouts::DaMiniGameWireMesh::at(actor as usize).set_unk_8fd(1);
-        crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || fn_806fbcc0(actor));
+        crate::platform::in_frame(crate::platform::rel(0x806F_BCC0u32), || play_panel_open_frame_806fbcc0(actor));
     }
 
     crate::platform::in_frame(crate::platform::rel(0x806F_B880u32), || set_ami_roll_pos(actor));
@@ -752,11 +758,12 @@ pub unsafe fn execute_state_force_turn_up(actor: usize) {
 /// Waits for the manager to accept the panel and then closes it.
 ///
 /// State `+0x360 == 1` hands the player id and variant to
-/// [`fn_806fcf90`](0x806FCF90) and advances to state `2`; in state `2` the
+/// [`publish_panel_slot_806fcf90`](0x806FCF90) and advances to state `2`; in state `2` the
 /// manager's byte `+0x1D4` gates the close dispatch with `0x8082EE48`.
 ///
 /// # Original
 /// - Ghidra: `FUN_806fc1a0` at `0x806FC1A0` (184 bytes)
+/// - Symbol: `daMiniGameWireMesh_c::executeState_ShowRuleWait()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fc1a0_FUN_806fc1a0.c`
 ///
@@ -827,7 +834,7 @@ pub unsafe fn execute_state_show_rule_wait_806fc1a0(actor: usize) {
 /// # Confidence
 /// high - all 50 words decode; the fold, the `0x4330` ladder, both constants and
 /// both arms are literal in the export.
-pub unsafe fn fn_806fb540(this: usize, code: i32, value: f32) -> f32 {
+pub unsafe fn compute_lean_factor_806fb540(this: usize, code: i32, value: f32) -> f32 {
     // observed: 0x802DE514 is the compiler's `abs(i32)` helper (`((x >> 31) ^ x)
     // - (x >> 31)`), re-decoded from main.elf.
     let absolute = abi_call1!(0x802D_E514, code) as i32;
@@ -871,7 +878,7 @@ pub unsafe fn fn_806fb540(this: usize, code: i32, value: f32) -> f32 {
 /// Nothing.
 ///
 /// # Side effects
-/// Calls `0x80162D00` (handle lookup) and [`fn_806fb540`] (lean scale), and
+/// Calls `0x80162D00` (handle lookup) and [`compute_lean_factor_806fb540`] (lean scale), and
 /// writes the child's `+0x102`, `+0xAC`, `+0xB4` and `+0xDC..+0xE4`.
 ///
 /// # Safety
@@ -881,7 +888,7 @@ pub unsafe fn fn_806fb540(this: usize, code: i32, value: f32) -> f32 {
 /// # Confidence
 /// high - all offsets, both trig calls and the save/restore helpers are literal;
 /// `0x80162D00` and `0x806FB540` are already translated.
-pub unsafe fn fn_806fb610(this: usize, angle: i16, index: i32) {
+pub unsafe fn position_wire_slot_806fb610(this: usize, angle: i16, index: i32) {
     let word_offset = (index as u32).wrapping_mul(4) as usize;
     let handle = platform::read_u32(this + DaMiniGameWireMesh::OFFSET_UNK_6E8 + word_offset);
     let target = abi_call1!(0x8016_2D00, handle) as usize;
@@ -908,7 +915,7 @@ pub unsafe fn fn_806fb610(this: usize, angle: i16, index: i32) {
     // observed: the lean helper is given `this`, not `target`, and the angle it
     // receives is `this[0x102]`.
     let code = (crate::game::layouts::DBaseActor::at(this as usize).angle().y() as u16) as i16 as i32;
-    let value = crate::platform::in_frame(crate::platform::rel(0x806F_B540u32), || fn_806fb540(this, code, a));
+    let value = crate::platform::in_frame(crate::platform::rel(0x806F_B540u32), || compute_lean_factor_806fb540(this, code, a));
     DBaseActor::at(target).scale().set_x(value);
     DBaseActor::at(target).scale().set_y(value);
     DBaseActor::at(target).scale().set_z(value);
@@ -917,7 +924,7 @@ pub unsafe fn fn_806fb610(this: usize, angle: i16, index: i32) {
 /// Re-aims every live child slot of the table object.
 ///
 /// Walks the 17 handle words at `this + 0x6E8` (stride 4). The first zero
-/// handle stops the walk, otherwise [`fn_806fb610`] is called for that slot.
+/// handle stops the walk, otherwise [`position_wire_slot_806fb610`] is called for that slot.
 ///
 /// # Original
 /// - Ghidra: `FUN_806fb740` at `0x806F_B740` (120 bytes)
@@ -932,23 +939,23 @@ pub unsafe fn fn_806fb610(this: usize, angle: i16, index: i32) {
 /// Nothing.
 ///
 /// # Side effects
-/// Up to 17 calls to [`fn_806fb610`]; stops as soon as a handle word is zero.
+/// Up to 17 calls to [`position_wire_slot_806fb610`]; stops as soon as a handle word is zero.
 ///
 /// # Safety
 /// `this` must be live and the 17 handle words readable; each resolved handle
-/// must satisfy [`fn_806fb610`]'s requirements.
+/// must satisfy [`position_wire_slot_806fb610`]'s requirements.
 ///
 /// # Confidence
 /// high - the loop bound `0x11`, the `+0x6E8` base, the 4-byte stride and the
 /// zero-handle early exit are all read from the raw words; the callee is
 /// already translated.
-pub unsafe fn fn_806fb740(this: usize, angle: i16) {
+pub unsafe fn reaim_child_slots_806fb740(this: usize, angle: i16) {
     let mut index = 0u32;
     while index < 0x11 {
         if platform::read_u32(this + DaMiniGameWireMesh::OFFSET_UNK_6E8 + index as usize * 4) == 0 {
             return;
         }
-        crate::platform::in_frame(crate::platform::rel(0x806F_B610u32), || fn_806fb610(this, angle, index as i32));
+        crate::platform::in_frame(crate::platform::rel(0x806F_B610u32), || position_wire_slot_806fb610(this, angle, index as i32));
         index += 1;
     }
 }
@@ -988,7 +995,7 @@ pub unsafe fn fn_806fb740(this: usize, angle: i16) {
 /// `0x807CC3B4`, the callback address `0x80095950` and the flush call are read
 /// from the raw words; the two arguments match both existing call sites in
 /// [`execute_state_play_move`]/[`execute_state_force_turn_up`], which pass `this` and the `+0x8B4` angle.
-pub unsafe fn fn_806fb7c0(this: usize, heading: i32) {
+pub unsafe fn reset_child_slots_806fb7c0(this: usize, heading: i32) {
     let one = platform::read_f32(crate::platform::rel(0x807C_C3B4));
     for index in 0..0x11usize {
         if platform::read_u32(this + DaMiniGameWireMesh::OFFSET_UNK_6E8 + index * 4) == 0 {
@@ -1023,6 +1030,7 @@ pub unsafe fn fn_806fb7c0(this: usize, heading: i32) {
 ///
 /// # Original
 /// - Ghidra: `FUN_806fab30` at `0x806FAB30` (252 bytes)
+/// - Symbol: `daMiniGameWireMesh_c_classInit()`
 /// - Synthetic base: `0x80600000`; this is not a runtime address.
 /// - Evidence: `work/ghidra/rel-d_basesNP/export/806fab30_FUN_806fab30.c`
 /// - Removed: the modelled `_savegpr_27` prologue call (`0x802DCD74`) and the
@@ -1104,7 +1112,7 @@ pub unsafe fn class_init_806fab30() -> usize {
 ///
 /// # Confidence
 /// high - the gate, the flag copy and the halfword clear are literal.
-pub unsafe fn fn_806fad30(actor: usize) -> u32 {
+pub unsafe fn reset_panel_state_806fad30(actor: usize) -> u32 {
     // unknown: 0x80095240 is a scene/actor readiness query.
     if platform::call1(0x8009_5240, actor as u32) == 0 {
         return 0;
@@ -1148,7 +1156,7 @@ pub unsafe fn fn_806fad30(actor: usize) -> u32 {
 /// high - every call, offset and the return value are explicit. The C also
 /// copies `+0xAC..+0xB4` into three stack slots it never reads; those dead
 /// stores are omitted.
-pub unsafe fn fn_806fae40(actor: usize) -> u32 {
+pub unsafe fn rebuild_panel_matrix_806fae40(actor: usize) -> u32 {
     call_f32x3_u32(
         0x801C_0BD0,
         crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
@@ -1173,7 +1181,7 @@ pub unsafe fn fn_806fae40(actor: usize) -> u32 {
 
 /// Returns the current player's variant nibble.
 ///
-/// The manager selector from [`fn_806fcf80`] decides which four-bit field of
+/// The manager selector from [`get_unk_1d0_806fcf80`] decides which four-bit field of
 /// the packed word at `+0x04` is returned: shifts `8`, `0xC`, `0x10`, `0x14`,
 /// `0x18` and `0x1C` for selectors `0`..`5`. With no manager, or a selector
 /// outside `0..5`, the first nibble (shift `8`) is returned.
@@ -1205,7 +1213,7 @@ pub unsafe fn fn_806fc2a0(actor: usize) -> u32 {
         return (packed >> 8) & 0xF;
     }
 
-    match fn_806fcf80(manager) {
+    match get_unk_1d0_806fcf80(manager) {
         0 => (packed >> 8) & 0xF,
         1 => (packed >> 0xC) & 0xF,
         2 => (packed >> 0x10) & 0xF,
@@ -1244,7 +1252,7 @@ pub unsafe fn fn_806fc2a0(actor: usize) -> u32 {
 ///
 /// # Confidence
 /// high - every teardown call, the guard and the return value are literal.
-pub unsafe fn fn_806fc360(object: usize, free: i32) -> usize {
+pub unsafe fn destroy_panel_object_806fc360(object: usize, free: i32) -> usize {
     if object != 0 {
         abi_call2!(0x8016_6A70, object + 0x8D0, 0xFFFF_FFFF);
         if object != 0xFFFF_F57C {
