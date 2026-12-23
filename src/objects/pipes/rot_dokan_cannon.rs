@@ -11,6 +11,7 @@ use crate::game::layouts::{DActor};
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActorState, DaRotDokanCannon};
 use crate::game::layouts::{FBase};
+use crate::game::layouts::{DBgParameter, DaRotDokanCannonBudget, DaRotDokanCannonObject, DaRotDokanCannonSource, Unk80429FC0};
 
 
 /// Runs the armed-arm countdown.
@@ -583,10 +584,10 @@ pub unsafe fn fn_80730be0(actor: usize) -> u32 {
         // observed: the arm angle is the negated base angle plus the 0x4000
         // phase step, in 16-bit wrapping arithmetic.
         let angle = (DaRotDokanCannon::at(actor).yaw()).wrapping_add(phase);
-        platform::write_u16(source + 0x9DA, (0i16).wrapping_sub(angle) as u16);
+        DaRotDokanCannonSource::at(source as usize).set_unk_9da((0i16).wrapping_sub(angle) as u16);
         abi_call2!(0x8007_FD80, arm, angle_slot);
         if index == DaRotDokanCannon::at(actor).selected_arm() as u32 {
-            platform::write_u32(budget + 0x688, 10);
+            DaRotDokanCannonBudget::at(budget as usize).set_unk_688(10);
         }
         abi_call1!(0x8007_F900, arm);
         index += 1;
@@ -718,10 +719,10 @@ pub unsafe fn fn_80731cb0(limit: f32, step: f32, actor: usize, value: usize) -> 
 pub unsafe fn fn_80731f30(actor: usize) -> u32 {
     let scene = platform::read_u32(0x8042_9E00) as usize;
     let margin = platform::read_f32(crate::platform::rel(0x807C_D71C));
-    let camera_x = platform::read_f32(scene + 0x38);
-    let camera_width = platform::read_f32(scene + 0x40);
-    let camera_y = platform::read_f32(scene + 0x3C);
-    let camera_height = platform::read_f32(scene + 0x44);
+    let camera_x = DBgParameter::at(scene).x();
+    let camera_width = DBgParameter::at(scene).width();
+    let camera_y = DBgParameter::at(scene).y();
+    let camera_height = DBgParameter::at(scene).height();
 
     let x = DBaseActor::at(actor).pos().x();
     let y = DBaseActor::at(actor).pos().y();
@@ -1048,7 +1049,7 @@ pub unsafe fn fn_80730ba0(this: usize, count: u32) -> usize {
 /// results and the direct call are literal.
 pub unsafe fn fn_80731fb0(this: usize) -> u32 {
     let record = platform::read_u32(0x8042_9FC0) as usize;
-    if platform::read_u8(record + 0x18) == 0 {
+    if Unk80429FC0::at(record).unk_18() == 0 {
         return 0;
     }
     abi_call1!(crate::platform::rel(0x8073_1780), this);
@@ -1180,7 +1181,7 @@ pub unsafe fn fn_80731780(this: usize) {
 pub unsafe fn fn_80731380(this: usize, _unused: u32, node: usize, resource: usize) {
     // unknown: 0x8023B300(resource) resolves the resource's root object.
     let object = abi_call1!(0x8023_B300, resource) as usize;
-    let name_offset = platform::read_u32(object + 8);
+    let name_offset = DaRotDokanCannonObject::at(object).unk_8();
     let name = if name_offset == 0 {
         0
     } else {
