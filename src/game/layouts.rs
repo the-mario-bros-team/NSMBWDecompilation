@@ -13073,27 +13073,27 @@ impl DaObjLudwig {
     /// The view of the object at `addr`.
     #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
     #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
-    pub const OFFSET_UNK_524: usize = 0x524;
-    #[inline] pub fn unk_524_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_524 as u32 }
-    pub const OFFSET_UNK_540: usize = 0x540;
-    #[inline] pub unsafe fn unk_540(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_540) }
-    #[inline] pub unsafe fn set_unk_540(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_540, v) }
-    pub const OFFSET_UNK_544: usize = 0x544;
-    #[inline] pub fn unk_544_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_544 as u32 }
+    pub const OFFSET_ALLOCATOR_524: usize = 0x524;
+    #[inline] pub fn allocator_524_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_524 as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub unsafe fn res_file(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_RES_FILE) }
+    #[inline] pub unsafe fn set_res_file(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_RES_FILE, v) }
+    pub const OFFSET_MODEL: usize = 0x544;
+    #[inline] pub fn model_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL as u32 }
     pub const OFFSET_UNK_550: usize = 0x550;
     #[inline] pub unsafe fn unk_550(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_550) }
     #[inline] pub unsafe fn set_unk_550(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_550, v) }
-    pub const OFFSET_UNK_554: usize = 0x554;
-    #[inline] pub unsafe fn unk_554(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_554) }
-    #[inline] pub unsafe fn set_unk_554(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_554, v) }
+    pub const OFFSET_TEX_SRT_ANIM: usize = 0x554;
+    #[inline] pub unsafe fn tex_srt_anim(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TEX_SRT_ANIM) }
+    #[inline] pub unsafe fn set_tex_srt_anim(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TEX_SRT_ANIM, v) }
     pub const OFFSET_UNK_558: usize = 0x558;
     #[inline] pub unsafe fn unk_558(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_558) }
     #[inline] pub unsafe fn set_unk_558(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_558, v) }
     pub const OFFSET_UNK_55C: usize = 0x55c;
     #[inline] pub unsafe fn unk_55c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_55C) }
     #[inline] pub unsafe fn set_unk_55c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_55C, v) }
-    pub const OFFSET_UNK_560: usize = 0x560;
-    #[inline] pub fn unk_560_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_560 as u32 }
+    pub const OFFSET_ALLOCATOR_560: usize = 0x560;
+    #[inline] pub fn allocator_560_addr(&self) -> u32 { self.addr + Self::OFFSET_ALLOCATOR_560 as u32 }
     pub const OFFSET_UNK_57C: usize = 0x57c;
     #[inline] pub unsafe fn unk_57c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_57C) }
     #[inline] pub unsafe fn set_unk_57c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_57C, v) }
@@ -13185,9 +13185,9 @@ impl DaObjLudwig {
     pub const OFFSET_UNK_75C: usize = 0x75c;
     #[inline] pub unsafe fn unk_75c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_75C) }
     #[inline] pub unsafe fn set_unk_75c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_75C, v) }
-    pub const OFFSET_UNK_760: usize = 0x760;
-    #[inline] pub unsafe fn unk_760(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_760) }
-    #[inline] pub unsafe fn set_unk_760(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_760, v) }
+    pub const OFFSET_EFFECT: usize = 0x760;
+    #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
+    #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
     pub const OFFSET_UNK_874: usize = 0x874;
     #[inline] pub unsafe fn unk_874(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_874) }
     #[inline] pub unsafe fn set_unk_874(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_874, v) }
@@ -23744,14 +23744,14 @@ mod tests {
 
     #[test]
     fn da_obj_ludwig_c_layout() {
-        assert_eq!(DaObjLudwig::OFFSET_UNK_524, 0x524);
-        assert_eq!(DaObjLudwig::OFFSET_UNK_540, 0x540);
-        assert_eq!(DaObjLudwig::OFFSET_UNK_544, 0x544);
+        assert_eq!(DaObjLudwig::OFFSET_ALLOCATOR_524, 0x524);
+        assert_eq!(DaObjLudwig::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaObjLudwig::OFFSET_MODEL, 0x544);
         assert_eq!(DaObjLudwig::OFFSET_UNK_550, 0x550);
-        assert_eq!(DaObjLudwig::OFFSET_UNK_554, 0x554);
+        assert_eq!(DaObjLudwig::OFFSET_TEX_SRT_ANIM, 0x554);
         assert_eq!(DaObjLudwig::OFFSET_UNK_558, 0x558);
         assert_eq!(DaObjLudwig::OFFSET_UNK_55C, 0x55c);
-        assert_eq!(DaObjLudwig::OFFSET_UNK_560, 0x560);
+        assert_eq!(DaObjLudwig::OFFSET_ALLOCATOR_560, 0x560);
         assert_eq!(DaObjLudwig::OFFSET_UNK_57C, 0x57c);
         assert_eq!(DaObjLudwig::OFFSET_UNK_580, 0x580);
         assert_eq!(DaObjLudwig::OFFSET_UNK_584, 0x584);
@@ -23783,7 +23783,7 @@ mod tests {
         assert_eq!(DaObjLudwig::OFFSET_UNK_754, 0x754);
         assert_eq!(DaObjLudwig::OFFSET_UNK_758, 0x758);
         assert_eq!(DaObjLudwig::OFFSET_UNK_75C, 0x75c);
-        assert_eq!(DaObjLudwig::OFFSET_UNK_760, 0x760);
+        assert_eq!(DaObjLudwig::OFFSET_EFFECT, 0x760);
         assert_eq!(DaObjLudwig::OFFSET_UNK_874, 0x874);
         assert_eq!(DaObjLudwig::OFFSET_UNK_878, 0x878);
         assert_eq!(DaObjLudwig::OFFSET_UNK_87C, 0x87c);
