@@ -1,6 +1,6 @@
 # Readable Rust: UI, menus, HUD, scenes and save data (`ui`)
 
-State after the sixth batch. Layouts are in `layouts/ui/`, suggested names in
+State after the seventh batch. Layouts are in `layouts/ui/`, suggested names in
 `docs/rust-plan/renames/ui.tsv`. Everything here is type-checked only; the gate
 and the game have not been run.
 
@@ -79,15 +79,15 @@ objects still to be typed.
 | `src/game/` (boot_scene, scene) | 11 | 20 |
 | `src/hud/` | 202 | 215 |
 | `src/menus/` | 470 | 1026 |
-| `src/ui/` | 912 | 1905 |
+| `src/ui/` | 912 | 1589 |
 
 Known gaps with no view yet: the scissor words inside `LytBase_c`
 (+0x90..+0xA0), the point-result and player records, and remote-control state.
 
 ## Next
 
-1. `src/ui/`: locals that are computed table entries or are bound only once
-   each, receivers still unclassed in `menu.rs` and `hud.rs`.
+1. `src/ui/`: computed table entries, stack locals, objects used once or twice,
+   and scalar pointers (cursor and angle arguments).
 2. `src/menus/`: objects reached through other objects.
 3. `src/scenes/`: goto/area records, state managers at `+0xB0`, vtable calls.
 
@@ -110,13 +110,20 @@ In the shared scratch folder, `readable/ui/`:
   without changing it.
 
 - `gen_lyt.js`, `gen_hud2.js`, `gen_menu3.js`, `gen_lets.js`, `gen_lets2.js`,
-  run in that order by `run_batch6.sh`. A spec with `lets` uses a view on a
+  run in that order by `run_batch6.sh`; `gen_batch7.js` by `run_batch7.sh`. A spec with `lets` uses a view on a
   local, found by the expression that binds it.
 
 Run `shadow_views.py` from the shared work folder before each commit. It does
 not see a view made before a loop that moves the pointer.
 
 Run `node tools/gen-layout-views.mjs` after any of the typing tools.
+
+## Fixed
+
+- `home_button_calc` and the point and left event handlers used the word indices
+  `0x1A..0x1E` as byte offsets; they are `+0x68..+0x78`. Own commit, with the
+  listing lines. Other Home Button code may hide the same mistake at offsets
+  that happen to be aligned: only accesses at unaligned offsets were scanned.
 
 ## Open questions
 
