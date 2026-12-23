@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DBaseActor};
 use crate::game::layouts::{DActor, DActorMultiState, DEn};
+use crate::game::layouts::{DaEnLiftRemoconTrpln, FBase};
 
 
 /// Allocates the `0x548`-byte `lift_trampoline` actor and installs class
@@ -100,28 +101,28 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
         crate::platform::rel(W101_STR_80B56970) as u32,
         crate::platform::rel(W101_STR_80B56954) as u32,
     );
-    platform::write_u32(actor + 0x3B0, archive);
+    DaEnLiftRemoconTrpln::at(actor).set_archive(archive);
 
     let mut model = crate::platform::GuestLocal::new( [call2(
         FN_80239E30,
-        (actor + 0x3B0) as u32,
+        (actor + DaEnLiftRemoconTrpln::OFFSET_ARCHIVE) as u32,
         platform::read_u32(record),
     )]);
     call6(
         FN_80169D90,
-        (actor + 0x3B4) as u32,
+        (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32,
         model.as_mut_ptr() as u32,
         (actor + DActorMultiState::OFFSET_STATE_MGR) as u32,
         0x23,
         1,
         0,
     );
-    call1(FN_80064BF0, (actor + 0x3B4) as u32);
+    call1(FN_80064BF0, (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32);
 
     let node = platform::read_u32(record + 4);
-    platform::write_u32(actor + 0x540, node);
+    DaEnLiftRemoconTrpln::at(actor).set_node_name(node);
 
-    let mut clip = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (actor + 0x3B0) as u32, node)]);
+    let mut clip = crate::platform::GuestLocal::new( [call2(FN_8023A0B0, (actor + DaEnLiftRemoconTrpln::OFFSET_ARCHIVE) as u32, node)]);
     call5(
         FN_801650D0,
         (actor + 0x3F4) as u32,
@@ -133,12 +134,12 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
     call4(
         FN_801651F0,
         (actor + 0x3F4) as u32,
-        (actor + 0x3B4) as u32,
+        (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32,
         clip.as_mut_ptr() as u32,
         1,
     );
 
-    let mut second = crate::platform::GuestLocal::new( [call2(FN_8023A200, (actor + 0x3B0) as u32, node)]);
+    let mut second = crate::platform::GuestLocal::new( [call2(FN_8023A200, (actor + DaEnLiftRemoconTrpln::OFFSET_ARCHIVE) as u32, node)]);
     let mut node_pair = crate::platform::GuestLocal::new( [model[0], second[0]]);
     call6(
         FN_80166830,
@@ -152,7 +153,7 @@ pub unsafe fn fn_80ab9c10(actor: usize, record: usize) {
     call5(
         FN_80166BD0,
         (actor + DEn::OFFSET_DEATH_UNK_42C) as u32,
-        (actor + 0x3B4) as u32,
+        (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32,
         second.as_mut_ptr() as u32,
         0,
         1,
@@ -211,15 +212,15 @@ pub unsafe fn fn_80ab9f10(actor: usize) -> u32 {
         read_f32(position.as_ptr() as usize + 8) as f64,
         (actor + DBaseActor::OFFSET_MATRIX) as u32,
     );
-    call2(FN_8016A170, (actor + 0x3B4) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
-    call2(FN_8016A150, (actor + 0x3B4) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
+    call2(FN_8016A170, (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32, (actor + DBaseActor::OFFSET_MATRIX) as u32);
+    call2(FN_8016A150, (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32, (actor + DBaseActor::OFFSET_SCALE) as u32);
 
     // `lwz r12,0x3B4(r31)`: the holder is embedded; its first word is the
     // vtable.
-    let vtable = platform::read_u32(actor + 0x3B4) as usize;
+    let vtable = DaEnLiftRemoconTrpln::at(actor).model_holder() as usize;
     call1(
         platform::read_u32(vtable + 0x14) as usize,
-        (actor + 0x3B4) as u32,
+        (actor + DaEnLiftRemoconTrpln::OFFSET_MODEL_HOLDER) as u32,
     );
     1
 }
@@ -329,7 +330,7 @@ pub unsafe fn fn_80ab9af0(this: usize) -> u32 {
     DBaseActor::at(this).pos().set_z(read_f32(crate::platform::rel(W133_DAT_80B2FF50)));
 
     // observed: `rlwinm r0,r0,20,31,31` extracts bit 12 of the flag word.
-    let entry = crate::platform::rel(W133_TABLE_80B2FF20) + ((platform::read_u32(this + 4) >> 12) & 1) as usize * 0x0C;
+    let entry = crate::platform::rel(W133_TABLE_80B2FF20) + ((FBase::at(this).params() >> 12) & 1) as usize * 0x0C;
     call2(crate::platform::rel(W133_FN_80AB9C10), this as u32, entry as u32);
 
     let scale = read_f32(entry + 8); // 64.0 or 128.0
@@ -349,11 +350,11 @@ pub unsafe fn fn_80ab9af0(this: usize) -> u32 {
     DBaseActor::at(this).scale().set_z(one);
 
     // observed: `rlwinm. r3,r0,24,28,31` is `(flag >> 8) & 0xF`.
-    let nibble = (platform::read_u32(this + 4) >> 8) & 0xF;
+    let nibble = (FBase::at(this).params() >> 8) & 0xF;
     if nibble == 0 {
-        write_f32(this + 0x53C, read_f32(crate::platform::rel(W133_DAT_80B2FF54)));
+        DaEnLiftRemoconTrpln::at(this).set_impulse_scale(read_f32(crate::platform::rel(W133_DAT_80B2FF54)));
     } else {
-        write_f32(this + 0x53C, one / (nibble as f32));
+        DaEnLiftRemoconTrpln::at(this).set_impulse_scale(one / (nibble as f32));
     }
 
     call12_f64x4(
@@ -412,7 +413,7 @@ pub unsafe fn fn_80aba080(this: usize, other: usize) {
         return;
     }
     let mag = read_f32(crate::platform::rel(W142_TABLE_80B2FF20) + 0x28);
-    let x = read_f32(this + 0x53C) * DBaseActor::at(other).speed().x();
+    let x = DaEnLiftRemoconTrpln::at(this).impulse_scale() * DBaseActor::at(other).speed().x();
     let ang = w141_angle16(
         mag as f64,
         (read_f32(crate::platform::rel(W142_TABLE_80B2FF20) + 0x30) + x) as f64,
