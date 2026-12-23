@@ -7,7 +7,7 @@
 
 use crate::game::enemies::*;
 use super::common_ag::*;
-use crate::game::layouts::{DActor, DBaseActor, DEn, DaEnKanonHead, DaPlBase};
+use crate::game::layouts::{BillBlasterHeadTarget, DActor, DBaseActor, DEn, DaEnKanonHead, DaPlBase};
 
 /// Class vtable installed by alloc_kanon_actor.
 const HEAD_VTABLE: usize = 0x80B5_2EF0;
@@ -81,6 +81,7 @@ const STATE_SEARCH_END: usize = 0x80B7_4988;
 pub unsafe fn fn_80aa28c0(actor: usize) {
     let head = DaEnKanonHead::at(actor);
     let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
+    let target_obj = BillBlasterHeadTarget::at(target as usize);
     let target_body = DBaseActor::at(target as usize);
     if target == 0 {
         return;
@@ -96,9 +97,9 @@ pub unsafe fn fn_80aa28c0(actor: usize) {
 
     // observed: the export stores the raw target position first and then
     // overwrites X and Y with the offset pair; only the final values are kept.
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(read_f32(target + 0x75C) + offset_x);
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(read_f32(target + 0x760) - read_f32(crate::platform::rel(HEAD_Y_DROP)));
-    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(target + 0x764)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(target_obj.unk_75c() + offset_x);
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(target_obj.unk_760() - read_f32(crate::platform::rel(HEAD_Y_DROP)));
+    crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(target_obj.unk_764()));
 
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(speed));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F438))));
@@ -243,12 +244,13 @@ pub unsafe fn fn_80aa2a80(actor: usize) {
 /// literal.
 pub unsafe fn fn_80aa2b40(actor: usize) {
     let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
+    let target_obj = BillBlasterHeadTarget::at(target as usize);
     if target == 0 {
         return;
     }
 
-    let target_x = read_f32(target + 0x75C);
-    let target_y = read_f32(target + 0x760);
+    let target_x = target_obj.unk_75c();
+    let target_y = target_obj.unk_760();
     let mut delta = crate::platform::GuestLocal::new( [
         target_x - crate::game::layouts::DBaseActor::at(actor as usize).pos().x(),
         target_y - crate::game::layouts::DBaseActor::at(actor as usize).pos().y(),
@@ -303,10 +305,11 @@ pub unsafe fn fn_80aa2b40(actor: usize) {
 /// high - three copies behind one null guard.
 pub unsafe fn fn_80aa2cb0(actor: usize) {
     let target = call0_ret_u32(F_BASE_GET_CONNECT_PARENT) as usize;
+    let target_obj = BillBlasterHeadTarget::at(target as usize);
     if target != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(f32::from_bits(platform::read_u32(target + 0x75C)));
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(f32::from_bits(platform::read_u32(target + 0x760)));
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(platform::read_u32(target + 0x764)));
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_x(target_obj.unk_75c());
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_y(target_obj.unk_760());
+        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(f32::from_bits(target_obj.unk_764()));
     }
 }
 

@@ -13809,6 +13809,24 @@ impl BigTogetekkyuOther {
     #[inline] pub unsafe fn set_unk_568(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_568, v) }
 }
 
+/// `billBlasterHeadTarget_c`
+#[derive(Clone, Copy)]
+pub struct BillBlasterHeadTarget { pub addr: u32 }
+impl BillBlasterHeadTarget {
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_75C: usize = 0x75c;
+    #[inline] pub unsafe fn unk_75c(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_75C) }
+    #[inline] pub unsafe fn set_unk_75c(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_75C, v) }
+    pub const OFFSET_UNK_760: usize = 0x760;
+    #[inline] pub unsafe fn unk_760(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_UNK_760) }
+    #[inline] pub unsafe fn set_unk_760(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_UNK_760, v) }
+    pub const OFFSET_UNK_764: usize = 0x764;
+    #[inline] pub unsafe fn unk_764(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_764) }
+    #[inline] pub unsafe fn set_unk_764(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_764, v) }
+}
+
 /// `birikyuMakerSpawn_c`
 #[derive(Clone, Copy)]
 pub struct BirikyuMakerSpawn { pub addr: u32 }
@@ -52871,6 +52889,13 @@ mod tests {
     #[test]
     fn big_togetekkyu_other_c_layout() {
         assert_eq!(BigTogetekkyuOther::OFFSET_UNK_568, 0x568);
+    }
+
+    #[test]
+    fn bill_blaster_head_target_c_layout() {
+        assert_eq!(BillBlasterHeadTarget::OFFSET_UNK_75C, 0x75c);
+        assert_eq!(BillBlasterHeadTarget::OFFSET_UNK_760, 0x760);
+        assert_eq!(BillBlasterHeadTarget::OFFSET_UNK_764, 0x764);
     }
 
     #[test]
