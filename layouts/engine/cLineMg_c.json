@@ -1,0 +1,10 @@
+{
+  "name": "cLineMg_c",
+  "base": null,
+  "size": 8,
+  "vptr": null,
+  "fields": [
+    { "offset": 0, "size": 4, "type": "u32", "name": "head", "note": "pointer: cLineNd_c *; cLineMg_c::addTopLineNode 0x80161020" },
+    { "offset": 4, "size": 4, "type": "u32", "name": "tail", "note": "pointer: cLineNd_c *; cLineMg_c::addLastLineNode 0x80160fe0" }
+  ]
+}

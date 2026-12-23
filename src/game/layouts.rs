@@ -8786,7 +8786,7 @@ impl FBase {
     #[inline] pub unsafe fn proc_control(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_PROC_CONTROL) }
     #[inline] pub unsafe fn set_proc_control(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_PROC_CONTROL, v) }
     pub const OFFSET_MANAGER: usize = 0x10;
-    #[inline] pub fn manager_addr(&self) -> u32 { self.addr + Self::OFFSET_MANAGER as u32 }
+    #[inline] pub fn manager(&self) -> FManager { FManager { addr: self.addr + Self::OFFSET_MANAGER as u32 } }
     pub const OFFSET_HEAP: usize = 0x5c;
     #[inline] pub unsafe fn heap(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAP) }
     #[inline] pub unsafe fn set_heap(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAP, v) }
@@ -8810,6 +8810,162 @@ impl EGGHeap {
     pub const OFFSET_NAME: usize = 0x34;
     #[inline] pub unsafe fn name(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NAME) }
     #[inline] pub unsafe fn set_name(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NAME, v) }
+}
+
+/// `cLineMg_c`
+#[derive(Clone, Copy)]
+pub struct CLineMg { pub addr: u32 }
+impl CLineMg {
+    pub const SIZE: usize = 0x8;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_HEAD: usize = 0x0;
+    #[inline] pub unsafe fn head(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_HEAD) }
+    #[inline] pub unsafe fn set_head(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_HEAD, v) }
+    pub const OFFSET_TAIL: usize = 0x4;
+    #[inline] pub unsafe fn tail(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_TAIL) }
+    #[inline] pub unsafe fn set_tail(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_TAIL, v) }
+}
+
+/// `cLineNd_c`
+#[derive(Clone, Copy)]
+pub struct CLineNd { pub addr: u32 }
+impl CLineNd {
+    pub const SIZE: usize = 0x8;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_PREV: usize = 0x0;
+    #[inline] pub unsafe fn prev(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PREV) }
+    #[inline] pub unsafe fn set_prev(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PREV, v) }
+    pub const OFFSET_NEXT: usize = 0x4;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
+}
+
+/// `cTreeNd_c`
+#[derive(Clone, Copy)]
+pub struct CTreeNd { pub addr: u32 }
+impl CTreeNd {
+    pub const SIZE: usize = 0x10;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_PARENT: usize = 0x0;
+    #[inline] pub unsafe fn parent(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PARENT) }
+    #[inline] pub unsafe fn set_parent(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PARENT, v) }
+    pub const OFFSET_CHILD: usize = 0x4;
+    #[inline] pub unsafe fn child(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CHILD) }
+    #[inline] pub unsafe fn set_child(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CHILD, v) }
+    pub const OFFSET_PREV: usize = 0x8;
+    #[inline] pub unsafe fn prev(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PREV) }
+    #[inline] pub unsafe fn set_prev(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PREV, v) }
+    pub const OFFSET_NEXT: usize = 0xc;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
+}
+
+/// `cUnaryTreeNd_c`
+#[derive(Clone, Copy)]
+pub struct CUnaryTreeNd { pub addr: u32 }
+impl CUnaryTreeNd {
+    pub const SIZE: usize = 0x8;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_OWNER: usize = 0x0;
+    #[inline] pub unsafe fn owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OWNER) }
+    #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
+    pub const OFFSET_NEXT: usize = 0x4;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
+}
+
+/// `fLiNdBaPr_c` : `fLiNdBa_c`
+#[derive(Clone, Copy)]
+pub struct FLiNdBaPr { pub addr: u32 }
+impl FLiNdBaPr {
+    pub const SIZE: usize = 0x10;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_f_li_nd_ba(&self) -> FLiNdBa { FLiNdBa { addr: self.addr } }
+    pub const OFFSET_PREV: usize = 0x0;
+    #[inline] pub unsafe fn prev(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PREV) }
+    #[inline] pub unsafe fn set_prev(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PREV, v) }
+    pub const OFFSET_NEXT: usize = 0x4;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
+    pub const OFFSET_OWNER: usize = 0x8;
+    #[inline] pub unsafe fn owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OWNER) }
+    #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
+    pub const OFFSET_ORDER: usize = 0xc;
+    #[inline] pub unsafe fn order(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_ORDER) }
+    #[inline] pub unsafe fn set_order(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_ORDER, v) }
+    pub const OFFSET_NEW_ORDER: usize = 0xe;
+    #[inline] pub unsafe fn new_order(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_NEW_ORDER) }
+    #[inline] pub unsafe fn set_new_order(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_NEW_ORDER, v) }
+}
+
+/// `fLiNdBa_c` : `cLineNd_c`
+#[derive(Clone, Copy)]
+pub struct FLiNdBa { pub addr: u32 }
+impl FLiNdBa {
+    pub const SIZE: usize = 0xc;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_c_line_nd(&self) -> CLineNd { CLineNd { addr: self.addr } }
+    pub const OFFSET_PREV: usize = 0x0;
+    #[inline] pub unsafe fn prev(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_PREV) }
+    #[inline] pub unsafe fn set_prev(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_PREV, v) }
+    pub const OFFSET_NEXT: usize = 0x4;
+    #[inline] pub unsafe fn next(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_NEXT) }
+    #[inline] pub unsafe fn set_next(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_NEXT, v) }
+    pub const OFFSET_OWNER: usize = 0x8;
+    #[inline] pub unsafe fn owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_OWNER) }
+    #[inline] pub unsafe fn set_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_OWNER, v) }
+}
+
+/// `fManager_c`
+#[derive(Clone, Copy)]
+pub struct FManager { pub addr: u32 }
+impl FManager {
+    pub const SIZE: usize = 0x40;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_CONNECT_NODE: usize = 0x0;
+    #[inline] pub fn connect_node(&self) -> CTreeNd { CTreeNd { addr: self.addr + Self::OFFSET_CONNECT_NODE as u32 } }
+    pub const OFFSET_CONNECT_OWNER: usize = 0x10;
+    #[inline] pub unsafe fn connect_owner(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CONNECT_OWNER) }
+    #[inline] pub unsafe fn set_connect_owner(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CONNECT_OWNER, v) }
+    pub const OFFSET_EXECUTE_NODE: usize = 0x14;
+    #[inline] pub fn execute_node(&self) -> FLiNdBaPr { FLiNdBaPr { addr: self.addr + Self::OFFSET_EXECUTE_NODE as u32 } }
+    pub const OFFSET_DRAW_NODE: usize = 0x24;
+    #[inline] pub fn draw_node(&self) -> FLiNdBaPr { FLiNdBaPr { addr: self.addr + Self::OFFSET_DRAW_NODE as u32 } }
+    pub const OFFSET_SEARCH_NODE: usize = 0x34;
+    #[inline] pub fn search_node(&self) -> FLiNdBa { FLiNdBa { addr: self.addr + Self::OFFSET_SEARCH_NODE as u32 } }
+}
+
+/// `fProfile`
+#[derive(Clone, Copy)]
+pub struct FProfile { pub addr: u32 }
+impl FProfile {
+    pub const SIZE: usize = 0x8;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_CLASS_INIT: usize = 0x0;
+    #[inline] pub unsafe fn class_init(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_CLASS_INIT) }
+    #[inline] pub unsafe fn set_class_init(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_CLASS_INIT, v) }
+    pub const OFFSET_EXECUTE_ORDER: usize = 0x4;
+    #[inline] pub unsafe fn execute_order(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_EXECUTE_ORDER) }
+    #[inline] pub unsafe fn set_execute_order(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_EXECUTE_ORDER, v) }
+    pub const OFFSET_DRAW_ORDER: usize = 0x6;
+    #[inline] pub unsafe fn draw_order(&self) -> u16 { platform::read_u16(self.addr as usize + Self::OFFSET_DRAW_ORDER) }
+    #[inline] pub unsafe fn set_draw_order(&self, v: u16) { platform::write_u16(self.addr as usize + Self::OFFSET_DRAW_ORDER, v) }
 }
 
 /// `mAllocator_c`
@@ -11884,6 +12040,72 @@ mod tests {
         assert_eq!(EGGHeap::OFFSET_VTABLE, 0x0);
         assert_eq!(EGGHeap::OFFSET_UNK_1C, 0x1c);
         assert_eq!(EGGHeap::OFFSET_NAME, 0x34);
+    }
+
+    #[test]
+    fn c_line_mg_c_layout() {
+        assert_eq!(CLineMg::SIZE, 0x8);
+        assert_eq!(CLineMg::OFFSET_HEAD, 0x0);
+        assert_eq!(CLineMg::OFFSET_TAIL, 0x4);
+    }
+
+    #[test]
+    fn c_line_nd_c_layout() {
+        assert_eq!(CLineNd::SIZE, 0x8);
+        assert_eq!(CLineNd::OFFSET_PREV, 0x0);
+        assert_eq!(CLineNd::OFFSET_NEXT, 0x4);
+    }
+
+    #[test]
+    fn c_tree_nd_c_layout() {
+        assert_eq!(CTreeNd::SIZE, 0x10);
+        assert_eq!(CTreeNd::OFFSET_PARENT, 0x0);
+        assert_eq!(CTreeNd::OFFSET_CHILD, 0x4);
+        assert_eq!(CTreeNd::OFFSET_PREV, 0x8);
+        assert_eq!(CTreeNd::OFFSET_NEXT, 0xc);
+    }
+
+    #[test]
+    fn c_unary_tree_nd_c_layout() {
+        assert_eq!(CUnaryTreeNd::SIZE, 0x8);
+        assert_eq!(CUnaryTreeNd::OFFSET_OWNER, 0x0);
+        assert_eq!(CUnaryTreeNd::OFFSET_NEXT, 0x4);
+    }
+
+    #[test]
+    fn f_li_nd_ba_pr_c_layout() {
+        assert_eq!(FLiNdBaPr::SIZE, 0x10);
+        assert_eq!(FLiNdBaPr::OFFSET_PREV, 0x0);
+        assert_eq!(FLiNdBaPr::OFFSET_NEXT, 0x4);
+        assert_eq!(FLiNdBaPr::OFFSET_OWNER, 0x8);
+        assert_eq!(FLiNdBaPr::OFFSET_ORDER, 0xc);
+        assert_eq!(FLiNdBaPr::OFFSET_NEW_ORDER, 0xe);
+    }
+
+    #[test]
+    fn f_li_nd_ba_c_layout() {
+        assert_eq!(FLiNdBa::SIZE, 0xc);
+        assert_eq!(FLiNdBa::OFFSET_PREV, 0x0);
+        assert_eq!(FLiNdBa::OFFSET_NEXT, 0x4);
+        assert_eq!(FLiNdBa::OFFSET_OWNER, 0x8);
+    }
+
+    #[test]
+    fn f_manager_c_layout() {
+        assert_eq!(FManager::SIZE, 0x40);
+        assert_eq!(FManager::OFFSET_CONNECT_NODE, 0x0);
+        assert_eq!(FManager::OFFSET_CONNECT_OWNER, 0x10);
+        assert_eq!(FManager::OFFSET_EXECUTE_NODE, 0x14);
+        assert_eq!(FManager::OFFSET_DRAW_NODE, 0x24);
+        assert_eq!(FManager::OFFSET_SEARCH_NODE, 0x34);
+    }
+
+    #[test]
+    fn f_profile_layout() {
+        assert_eq!(FProfile::SIZE, 0x8);
+        assert_eq!(FProfile::OFFSET_CLASS_INIT, 0x0);
+        assert_eq!(FProfile::OFFSET_EXECUTE_ORDER, 0x4);
+        assert_eq!(FProfile::OFFSET_DRAW_ORDER, 0x6);
     }
 
     #[test]
