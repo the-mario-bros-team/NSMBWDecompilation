@@ -206,3 +206,13 @@
 0x80A13830	daEnBigIcicle_c::postDelete	slot +0x1C of the vtable at 0x80B35BF0
 0x80A138F0	daEnBigIcicle_c::draw	slot +0x2C of the vtable at 0x80B35BF0
 0x80A13920	daEnBigIcicle_c::preDraw	slot +0x30 of the vtable at 0x80B35BF0
+0x80AB5F20	daEnLandBarrel_c::executeState_Air_1st	state table record next to the StateID name
+0x80AB60A0	daEnLandBarrel_c::executeState_Air	state table record next to the StateID name
+0x80AB6280	daEnLandBarrel_c::executeState_Move	state table record next to the StateID name
+0x80AB6430	daEnLandBarrel_c::initializeState_Break	state table record next to the StateID name
+0x80AB6020	daEnLandBarrel_c::initializeState_Air	state table record next to the StateID name
+0x80AB5140	daEnLandBarrel_c::create	slot +0x8 of the vtable at 0x80B55670
+0x80AB56D0	daEnLandBarrel_c::hitCallback_Shell	slot +0x12C of the vtable at 0x80B556A8
+0x80AB6A50	daEnLandBarrel_c::create	slot +0x8 of the vtable at 0x80B55A40
+0x80AB6B70	daEnLandBarrel_c::draw	slot +0x2C of the vtable at 0x80B55A40
+0x80AB6BA0	daEnLandBarrel_c::preDraw	slot +0x30 of the vtable at 0x80B55A40

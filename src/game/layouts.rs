@@ -17444,6 +17444,19 @@ impl KeronpaChild {
     #[inline] pub unsafe fn set_aim_flag(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_AIM_FLAG, v) }
 }
 
+/// `LandBarrelTarget_c`
+#[derive(Clone, Copy)]
+pub struct LandBarrelTarget { pub addr: u32 }
+impl LandBarrelTarget {
+    pub const SIZE: usize = 0x4;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_VTABLE: usize = 0x0;
+    #[inline] pub unsafe fn vtable(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_VTABLE) }
+    #[inline] pub unsafe fn set_vtable(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_VTABLE, v) }
+}
+
 /// `ManholeChild_c`
 #[derive(Clone, Copy)]
 pub struct ManholeChild { pub addr: u32 }
@@ -18753,6 +18766,38 @@ impl DaEnKopone {
     pub const OFFSET_LIGHT_LEVEL: usize = 0x9a0;
     #[inline] pub unsafe fn light_level(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_LIGHT_LEVEL) }
     #[inline] pub unsafe fn set_light_level(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_LIGHT_LEVEL, v) }
+}
+
+/// `daEnLandBarrel_c` : `dEn_c`
+#[derive(Clone, Copy)]
+pub struct DaEnLandBarrel { pub addr: u32 }
+impl DaEnLandBarrel {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    #[inline] pub fn as_d_en(&self) -> DEn { DEn { addr: self.addr } }
+    pub const OFFSET_HEAP_ALLOC: usize = 0x524;
+    #[inline] pub fn heap_alloc_addr(&self) -> u32 { self.addr + Self::OFFSET_HEAP_ALLOC as u32 }
+    pub const OFFSET_RES_FILE: usize = 0x540;
+    #[inline] pub fn res_file_addr(&self) -> u32 { self.addr + Self::OFFSET_RES_FILE as u32 }
+    pub const OFFSET_SMDL: usize = 0x544;
+    #[inline] pub fn smdl_addr(&self) -> u32 { self.addr + Self::OFFSET_SMDL as u32 }
+    pub const OFFSET_TILT_TIMER: usize = 0x550;
+    #[inline] pub unsafe fn tilt_timer(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TILT_TIMER) as i16 }
+    #[inline] pub unsafe fn set_tilt_timer(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TILT_TIMER, v as u16) }
+    pub const OFFSET_TILT_ANGLE: usize = 0x552;
+    #[inline] pub unsafe fn tilt_angle(&self) -> i16 { platform::read_u16(self.addr as usize + Self::OFFSET_TILT_ANGLE) as i16 }
+    #[inline] pub unsafe fn set_tilt_angle(&self, v: i16) { platform::write_u16(self.addr as usize + Self::OFFSET_TILT_ANGLE, v as u16) }
+    pub const OFFSET_ANIM_MODE: usize = 0x554;
+    #[inline] pub unsafe fn anim_mode(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ANIM_MODE) }
+    #[inline] pub unsafe fn set_anim_mode(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ANIM_MODE, v) }
+    pub const OFFSET_ANIM_INDEX: usize = 0x555;
+    #[inline] pub unsafe fn anim_index(&self) -> u8 { platform::read_u8(self.addr as usize + Self::OFFSET_ANIM_INDEX) }
+    #[inline] pub unsafe fn set_anim_index(&self, v: u8) { platform::write_u8(self.addr as usize + Self::OFFSET_ANIM_INDEX, v) }
+    pub const OFFSET_CACHED_SPEED: usize = 0x558;
+    #[inline] pub unsafe fn cached_speed(&self) -> f32 { platform::read_f32(self.addr as usize + Self::OFFSET_CACHED_SPEED) }
+    #[inline] pub unsafe fn set_cached_speed(&self, v: f32) { platform::write_f32(self.addr as usize + Self::OFFSET_CACHED_SPEED, v) }
 }
 
 /// `daEnManholeChoropu_c` : `dEn_c`
@@ -51780,6 +51825,12 @@ mod tests {
     }
 
     #[test]
+    fn land_barrel_target_c_layout() {
+        assert_eq!(LandBarrelTarget::SIZE, 0x4);
+        assert_eq!(LandBarrelTarget::OFFSET_VTABLE, 0x0);
+    }
+
+    #[test]
     fn manhole_child_c_layout() {
         assert_eq!(ManholeChild::SIZE, 0x458);
         assert_eq!(ManholeChild::OFFSET_ID, 0x0);
@@ -52275,6 +52326,18 @@ mod tests {
         assert_eq!(DaEnKopone::OFFSET_TARGET_PLAYER, 0x99c);
         assert_eq!(DaEnKopone::OFFSET_SWEEP_COUNT, 0x99d);
         assert_eq!(DaEnKopone::OFFSET_LIGHT_LEVEL, 0x9a0);
+    }
+
+    #[test]
+    fn da_en_land_barrel_c_layout() {
+        assert_eq!(DaEnLandBarrel::OFFSET_HEAP_ALLOC, 0x524);
+        assert_eq!(DaEnLandBarrel::OFFSET_RES_FILE, 0x540);
+        assert_eq!(DaEnLandBarrel::OFFSET_SMDL, 0x544);
+        assert_eq!(DaEnLandBarrel::OFFSET_TILT_TIMER, 0x550);
+        assert_eq!(DaEnLandBarrel::OFFSET_TILT_ANGLE, 0x552);
+        assert_eq!(DaEnLandBarrel::OFFSET_ANIM_MODE, 0x554);
+        assert_eq!(DaEnLandBarrel::OFFSET_ANIM_INDEX, 0x555);
+        assert_eq!(DaEnLandBarrel::OFFSET_CACHED_SPEED, 0x558);
     }
 
     #[test]
