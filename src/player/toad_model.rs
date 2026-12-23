@@ -5,6 +5,7 @@
 
 #![allow(unused_imports)]
 
+use crate::game::layouts::{DKinopioMdl};
 use crate::game::stage::*;
 
 
@@ -41,7 +42,7 @@ use crate::game::stage::*;
 /// # Confidence
 /// high - the mode word and all three offsets are literal.
 pub unsafe fn fn_800bd1e0(this: usize) -> usize {
-    match read_i32(this + 0x770) {
+    match DKinopioMdl::at(this).unk_770() {
         2 => this + 0x824,
         3 => this + 0x850,
         _ => this + 0x668,
@@ -92,20 +93,20 @@ pub unsafe fn fn_800bd1e0(this: usize) -> usize {
 /// (its `0x800D5330` keeps it: `mr r30,r4`).
 pub unsafe fn fn_800bcb80(this: usize, player: u32) -> usize {
     platform::call2(W88_BASE_CTOR, this as u32, player);
-    write_u32(this + 0x828, 0);
+    DKinopioMdl::at(this).set_unk_828(0);
     write_u32(this, W88_VT_80315EE8 as u32);
-    write_u32(this + 0x824, W88_VT_803295D8 as u32);
-    write_u32(this + 0x82c, 0);
+    DKinopioMdl::at(this).set_unk_824(W88_VT_803295D8 as u32);
+    DKinopioMdl::at(this).set_unk_82c(0);
     platform::call1(W88_BLOCK_INIT, (this + 0x830) as u32);
-    write_u32(this + 0x84c, 0);
-    write_u32(this + 0x824, W88_VT_80329548 as u32);
-    write_u32(this + 0x850, W88_VT_803295D8 as u32);
-    write_u32(this + 0x854, 0);
-    write_u32(this + 0x858, 0);
+    DKinopioMdl::at(this).set_unk_84c(0);
+    DKinopioMdl::at(this).set_unk_824(W88_VT_80329548 as u32);
+    DKinopioMdl::at(this).set_unk_850(W88_VT_803295D8 as u32);
+    DKinopioMdl::at(this).set_unk_854(0);
+    DKinopioMdl::at(this).set_unk_858(0);
     platform::call1(W88_BLOCK_INIT, (this + 0x85c) as u32);
-    write_u32(this + 0x850, W88_VT_80329548 as u32);
-    write_u32(this + 0x878, 0);
-    write_u32(this + 0x778, W88_TBL_KINOPIO as u32);
-    write_u32(this + 0x77c, 0xf);
+    DKinopioMdl::at(this).set_unk_850(W88_VT_80329548 as u32);
+    DKinopioMdl::at(this).set_unk_878(0);
+    DKinopioMdl::at(this).set_unk_778(W88_TBL_KINOPIO as u32);
+    DKinopioMdl::at(this).set_unk_77c(0xf);
     this
 }
