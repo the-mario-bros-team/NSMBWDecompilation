@@ -10326,11 +10326,11 @@ impl DaEnBossWendy {
     pub const OFFSET_UNK_E6C: usize = 0xe6c;
     #[inline] pub unsafe fn unk_e6c(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E6C) }
     #[inline] pub unsafe fn set_unk_e6c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E6C, v) }
-    pub const OFFSET_UNK_E74: usize = 0xe74;
-    #[inline] pub fn unk_e74_addr(&self) -> u32 { self.addr + Self::OFFSET_UNK_E74 as u32 }
-    pub const OFFSET_UNK_E78: usize = 0xe78;
-    #[inline] pub unsafe fn unk_e78(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_E78) }
-    #[inline] pub unsafe fn set_unk_e78(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_E78, v) }
+    pub const OFFSET_MODEL_CALLBACK: usize = 0xe74;
+    #[inline] pub fn model_callback_addr(&self) -> u32 { self.addr + Self::OFFSET_MODEL_CALLBACK as u32 }
+    pub const OFFSET_SELF_PTR: usize = 0xe78;
+    #[inline] pub unsafe fn self_ptr(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_SELF_PTR) }
+    #[inline] pub unsafe fn set_self_ptr(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_SELF_PTR, v) }
     pub const OFFSET_EFFECT: usize = 0xe7c;
     #[inline] pub unsafe fn effect(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_EFFECT) }
     #[inline] pub unsafe fn set_effect(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_EFFECT, v) }
@@ -22764,8 +22764,8 @@ mod tests {
         assert_eq!(DaEnBossWendy::OFFSET_UNK_760, 0x760);
         assert_eq!(DaEnBossWendy::OFFSET_UNK_794, 0x794);
         assert_eq!(DaEnBossWendy::OFFSET_UNK_E6C, 0xe6c);
-        assert_eq!(DaEnBossWendy::OFFSET_UNK_E74, 0xe74);
-        assert_eq!(DaEnBossWendy::OFFSET_UNK_E78, 0xe78);
+        assert_eq!(DaEnBossWendy::OFFSET_MODEL_CALLBACK, 0xe74);
+        assert_eq!(DaEnBossWendy::OFFSET_SELF_PTR, 0xe78);
         assert_eq!(DaEnBossWendy::OFFSET_EFFECT, 0xe7c);
     }
 
