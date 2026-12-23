@@ -384,9 +384,9 @@ pub unsafe fn glpole_clear_group2_actors_and_award_score_80a67b40(actor: usize) 
                                 call1(D_GAME_COM_CREATE_SMALL_ALL1UP, point.as_mut_ptr() as u32);
                                 call1(DA_PY_MNG_INC_REST_ALL, 1);
                             } else {
-                                let id = platform::read_u32(crate::platform::rel(TBL_80B2D5F0) + budget as usize * 4);
+                                let id = crate::game::layouts::AgTblTbl80b2d5f0::at(crate::platform::rel(TBL_80B2D5F0)).item_0(budget as usize);
                                 let magnitude =
-                                    platform::read_u32(crate::platform::rel(TBL_80B2D604) + budget as usize * 4);
+                                    crate::game::layouts::AgTblTbl80b2d604::at(crate::platform::rel(TBL_80B2D604)).item_0(budget as usize);
                                 call4(
                                     D_GAME_COM_CREATE_SMALL_SCORE,
                                     point.as_mut_ptr() as u32,
@@ -402,9 +402,9 @@ pub unsafe fn glpole_clear_group2_actors_and_award_score_80a67b40(actor: usize) 
                             call3(DA_PY_MNG_ADD_REST, 0, 1, 1);
                             goal.set_release_flag(1);
                         } else {
-                            let id = platform::read_u32(crate::platform::rel(TBL_80B2D5F0) + budget as usize * 4);
+                            let id = crate::game::layouts::AgTblTbl80b2d5f0::at(crate::platform::rel(TBL_80B2D5F0)).item_0(budget as usize);
                             let magnitude =
-                                platform::read_u32(crate::platform::rel(TBL_80B2D604) + budget as usize * 4);
+                                crate::game::layouts::AgTblTbl80b2d604::at(crate::platform::rel(TBL_80B2D604)).item_0(budget as usize);
                             call4(
                                 D_GAME_COM_CREATE_SMALL_SCORE,
                                 point.as_mut_ptr() as u32,

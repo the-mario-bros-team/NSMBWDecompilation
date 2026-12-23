@@ -2075,7 +2075,7 @@ pub unsafe fn ibaramushi_set_speed_from_clip_rate_80a7a2c0(blend: f64, actor: us
     let side = act.facing() as usize;
     body.speed().set_y(read_f32(crate::platform::rel(DAT_80B2DE20)));
     body.speed().set_z(read_f32(crate::platform::rel(DAT_80B2DE20)));
-    body.speed().set_x(factor * read_f32(crate::platform::rel(SIDE_SIGNS) + side * 4));
+    body.speed().set_x(factor * crate::game::layouts::AgTblSideSigns::at(crate::platform::rel(SIDE_SIGNS)).item_0_f32((side) as usize));
 }
 
 /// Arms the `+0xE7C` countdown from the clip rate.

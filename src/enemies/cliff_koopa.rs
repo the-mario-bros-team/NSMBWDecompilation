@@ -57,7 +57,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_move(actor: usize) {
         gake.anim_holder_addr(),
         (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32,
         clip.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(DAT_80B2D230) + index * 4),
+        crate::game::layouts::AgTblDat80b2d230::at(crate::platform::rel(DAT_80B2D230)).item_0((index) as usize),
     );
     call3_f64(
         MDL_SET_ANM,
@@ -68,7 +68,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_move(actor: usize) {
 
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2D228) + index * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTblDat80b2d228::at(crate::platform::rel(DAT_80B2D228)).item_0((index) as usize)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
 }
 
@@ -101,7 +101,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_fool_move(actor: usize) {
         gake.anim_holder_addr(),
         (actor + DaEnGakeNoko::OFFSET_MODEL_HOLDER) as u32,
         clip.as_mut_ptr() as u32,
-        platform::read_u32(crate::platform::rel(DAT_80B2D230) + index * 4),
+        crate::game::layouts::AgTblDat80b2d230::at(crate::platform::rel(DAT_80B2D230)).item_0((index) as usize),
     );
     call3_f64(
         MDL_SET_ANM,
@@ -112,7 +112,7 @@ pub unsafe fn da_en_gake_noko_initialize_state_fool_move(actor: usize) {
 
     let speed = read_f32(crate::platform::rel(DAT_80B2D238));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(speed);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DAT_80B2D228) + index * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTblDat80b2d228::at(crate::platform::rel(DAT_80B2D228)).item_0((index) as usize)));
     crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(speed);
 }
 
@@ -152,8 +152,8 @@ pub unsafe fn da_en_gake_noko_execute_state_fool_move(actor: usize) {
 
     let index = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
     let mut position = crate::platform::GuestLocal::new( [0u32; 2]);
-    position[0] = platform::read_u32(crate::platform::rel(DAT_80B71EB0) + index * 8);
-    position[1] = platform::read_u32(crate::platform::rel(DAT_80B71EB4) + index * 8);
+    position[0] = crate::game::layouts::AgTblDat80b71eb0::at(crate::platform::rel(DAT_80B71EB0)).item_0_by8((index) as usize);
+    position[1] = crate::game::layouts::AgTblDat80b71eb4::at(crate::platform::rel(DAT_80B71EB4)).item_0_by8((index) as usize);
 
     if platform::in_frame(crate::platform::rel(0x80A5_FE90u32), || cliff_koopa_probe_kind_is_8_80a5fe90(actor, position.as_mut_ptr() as usize, position.as_mut_ptr() as usize + 4)) == 0 {
         let switch_state = vmethod(actor, VPTR, 0xD4);
@@ -530,8 +530,8 @@ pub unsafe fn da_en_gake_noko_execute_state_move(this: usize) {
     // observed: the two probe floats are the side's 8-byte stride entry.
     let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
     let mut pair = crate::platform::GuestLocal::new( [
-        read_f32(crate::platform::rel(BSS_80B71E98) + side * 8),
-        read_f32(crate::platform::rel(BSS_80B71E98) + side * 8 + 4),
+        crate::game::layouts::AgTblBss80b71e98::at(crate::platform::rel(BSS_80B71E98)).item_0_by8_f32((side) as usize),
+        crate::game::layouts::AgTblBss80b71e98::at(crate::platform::rel(BSS_80B71E98)).item_4_by8_f32((side) as usize),
     ]);
     let pair_ptr = pair.as_mut_ptr();
     let hit = call3(
@@ -543,7 +543,7 @@ pub unsafe fn da_en_gake_noko_execute_state_move(this: usize) {
     if hit == 0 {
         let flipped = (side as u8) ^ 1;
         crate::game::layouts::DActor::at(this as usize).set_facing(flipped);
-        let mode = platform::read_u32(crate::platform::rel(TABLE_80B2D230) + flipped as usize * 4);
+        let mode = crate::game::layouts::AgTblTable80b2d230::at(crate::platform::rel(TABLE_80B2D230)).item_0(flipped as usize);
         crate::game::layouts::DBaseActor::at(this as usize).speed().set_x(-crate::game::layouts::DBaseActor::at(this as usize).speed().x());
         crate::game::layouts::DaEnGakeNoko::at(this as usize).set_unk_5b8(mode as u8);
     }

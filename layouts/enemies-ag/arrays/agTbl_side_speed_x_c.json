@@ -5,15 +5,15 @@
     {
       "offset": 0,
       "size": 4,
-      "type": "f32",
-      "name": "item_0_f32",
+      "type": "u32",
+      "name": "item_0",
       "stride": 4
     },
     {
       "offset": 0,
       "size": 4,
-      "type": "u32",
-      "name": "item_0",
+      "type": "f32",
+      "name": "item_0_f32",
       "stride": 4
     }
   ]

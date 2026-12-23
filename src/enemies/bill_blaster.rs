@@ -79,7 +79,7 @@ pub unsafe fn da_en_kanon_initialize_state_walk(actor: usize) {
     let kanon = DaEnKanon::at(actor);
     call2(crate::platform::rel(0x80A9_FD50), actor as u32, 0);
     let side = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F240) + side * 4)));
+    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(crate::game::layouts::AgTbl80b2f240::at(crate::platform::rel(0x80B2_F240)).item_0((side) as usize)));
     kanon.set_unk_838(f32::from_bits(platform::read_u32(crate::platform::rel(0x80B2_F2F4))));
 }
 
@@ -655,7 +655,7 @@ pub unsafe fn da_en_kanon_execute_state_walk(this: usize) {
 
     if (flags & 1) != 0 {
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let speed = read_f32(crate::platform::rel(0x80B2_F240) + side * 4);
+        let speed = crate::game::layouts::AgTbl80b2f240::at(crate::platform::rel(0x80B2_F240)).item_0_f32((side) as usize);
         kanon.set_landed_latch(1);
         kanon.set_unk_850(0);
         kanon.set_unk_86c(0);

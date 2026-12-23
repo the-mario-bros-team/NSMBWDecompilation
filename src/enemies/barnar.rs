@@ -588,8 +588,8 @@ pub unsafe fn barnar_update_effect_holder_matrix_80a07ba0(actor: usize) {
     let gesso = DaEnBarnar::at(actor);
     let facing = act.facing() as usize;
     let mut position = crate::platform::GuestLocal::new( [
-        (body.pos().x() + read_f32(crate::platform::rel(FACING_OFFSET_X) + facing * 8)).to_bits(),
-        (body.pos().y() + read_f32(crate::platform::rel(FACING_OFFSET_Y) + facing * 8)).to_bits(),
+        (body.pos().x() + crate::game::layouts::AgTblFacingOffsetX::at(crate::platform::rel(FACING_OFFSET_X)).item_0_by8_f32((facing) as usize)).to_bits(),
+        (body.pos().y() + crate::game::layouts::AgTblFacingOffsetY::at(crate::platform::rel(FACING_OFFSET_Y)).item_0_by8_f32((facing) as usize)).to_bits(),
         read_f32(crate::platform::rel(FIRE_Z)).to_bits(),
     ]);
     let mut angles = crate::platform::GuestLocal::new( [

@@ -639,7 +639,7 @@ pub unsafe fn da_en_puku_execute_state_src_swim(actor: usize) {
         if phase != 0 {
             if phase != 2 {
                 body.speed().set_y(zero);
-                body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(SIDE_SPEED_X) + side * 4)));
+                body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0((side) as usize)));
                 body.speed().set_z(zero);
                 puku.set_tilt_phase(0);
             }
@@ -689,7 +689,7 @@ pub unsafe fn da_en_puku_execute_state_src_swim(actor: usize) {
 
             if puku.steer_phase() == 2 {
                 body.speed().set_y(zero);
-                body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(SIDE_SPEED_X) + side * 4)));
+                body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0((side) as usize)));
                 body.speed().set_z(zero);
                 puku.set_tilt_phase(0);
             }
@@ -843,7 +843,7 @@ pub unsafe fn da_en_puku_execute_state_hell_src_return(actor: usize) {
 
     if done == 3 {
         let face = act.facing() as usize;
-        body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(SIDE_SPEED_X) + face * 4)));
+        body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblSideSpeedX::at(crate::platform::rel(SIDE_SPEED_X)).item_0((face) as usize)));
         body.speed().set_y(read_f32(crate::platform::rel(ZERO)));
         body.speed().set_z(read_f32(crate::platform::rel(ZERO)));
         puku.set_speed_mode(0);
@@ -906,7 +906,7 @@ pub unsafe fn da_en_puku_execute_state_reverse_src_swim(actor: usize) {
         if phase != 0 {
             if phase != 2 {
                 puku.set_cooldown(8);
-                body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(RETURN_SPEED_X) + side * 4)));
+                body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblReturnSpeedX::at(crate::platform::rel(RETURN_SPEED_X)).item_0((side) as usize)));
                 body.speed().set_y(zero);
                 body.speed().set_z(zero);
                 puku.set_tilt_phase(0);
@@ -946,7 +946,7 @@ pub unsafe fn da_en_puku_execute_state_reverse_src_swim(actor: usize) {
             if platform::in_frame(crate::platform::rel(0x80AE_78A0u32), || contact_in_band(actor, contact as u32, half.as_ptr() as usize, crate::platform::rel(BAND_REACH))) == 0 {
                 puku.set_steer_phase(2);
                 puku.set_cooldown(8);
-                body.speed().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(RETURN_SPEED_X) + side * 4)));
+                body.speed().set_x(f32::from_bits(crate::game::layouts::AgTblReturnSpeedX::at(crate::platform::rel(RETURN_SPEED_X)).item_0((side) as usize)));
                 body.speed().set_y(zero);
                 body.speed().set_z(zero);
                 puku.set_tilt_phase(0);

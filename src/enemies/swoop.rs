@@ -1953,7 +1953,7 @@ pub unsafe fn basa_set_fly_clip_frame2_80a0b5e0(this: usize) {
     );
     body.angle().set_x(0);
     let side = act.facing() as usize;
-    body.angle().set_y((platform::read_u16(rel(DATA_80B2AC08) + side * 2)) as i16);
+    body.angle().set_y((crate::game::layouts::AgTblData80b2ac08::at(rel(DATA_80B2AC08)).item_0_u16((side) as usize)) as i16);
 }
 
 /// Installs the default hit record on the actor: the nearest-player index, the death speed and fall

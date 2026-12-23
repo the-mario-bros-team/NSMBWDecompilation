@@ -177,7 +177,7 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split1(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing((speed_x < zero) as u8);
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
     let side = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DATA_8042C1A4 + side as usize * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblData8042c1a4::at(DATA_8042C1A4).item_0_u16(side as usize)) as i16);
 }
 
 /// Second variant binder: the eight-word speed table variant.
@@ -249,7 +249,7 @@ pub unsafe fn da_en_kuribo_initialize_state_born_split2(this: usize) {
     crate::game::layouts::DActor::at(this as usize).set_facing((speed_x < zero) as u8);
     kuribo.set_unk_871(1);
     let side = crate::game::layouts::DActor::at(this as usize).facing() ^ 1;
-    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((platform::read_u16(DATA_8042C1A4 + side as usize * 2)) as i16);
+    crate::game::layouts::DBaseActor::at(this as usize).angle().set_y((crate::game::layouts::AgTblData8042c1a4::at(DATA_8042C1A4).item_0_u16(side as usize)) as i16);
     call1(D_CC_RELEASE, act.cc().addr);
     crate::game::layouts::DActor::at(this as usize).set_action_state(1);
 }
@@ -328,7 +328,7 @@ pub unsafe fn da_en_kuribo_execute_state_born_split2(this: usize) {
             crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(zero);
         }
         let side = crate::game::layouts::DActor::at(this as usize).facing() as usize;
-        let target = platform::read_u16(DATA_8042C1A4 + side * 2) as i16 as i32;
+        let target = crate::game::layouts::AgTblData8042c1a4::at(DATA_8042C1A4).item_0_u16((side) as usize) as i16 as i32;
         let arrived = call3(
             S_LIB_CHASE_ANGLE,
             (this + DBaseActor::OFFSET_ANGLE + 2) as u32,
