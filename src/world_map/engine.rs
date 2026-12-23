@@ -241,3 +241,87 @@ pub(crate) const STRCMP: usize = 0x802E_1AB4;
 pub(crate) const ATOI: usize = 0x802E_2108;
 /// `daWmMap_c: position of the resource node at an index`.
 pub(crate) const DA_WM_MAP_GET_NODE_POS_BY_INDEX: usize = 0x8010_06C0;
+/// `m3d::banm_c::__dt( void )`.
+pub(crate) const BANM_DT: usize = 0x8016_7EC0;
+/// `m3d::banm_c::getFrame( void ) const`.
+pub(crate) const BANM_GET_FRAME: usize = 0x8016_8080;
+/// `m3d::mdl_c::__dt( void )`.
+pub(crate) const MDL_DT: usize = 0x8016_9D20;
+/// `dSimpleCapture_c::__ct( void )`.
+pub(crate) const D_SIMPLE_CAPTURE_CT: usize = 0x8001_4970;
+/// `dFader_c::startFadeIn( unsigned short )`.
+pub(crate) const D_FADER_START_FADE_IN: usize = 0x800B_0A20;
+/// `dFader_c::startFadeOut( unsigned short )`.
+pub(crate) const D_FADER_START_FADE_OUT: usize = 0x800B_0A90;
+/// `dFader_c::setFader( dFader_c::fader_type_e )`.
+pub(crate) const D_FADER_SET_FADER: usize = 0x800B_0DB0;
+/// `dMj2dGame_c::getTotalWorldCollectCoin( int )`.
+pub(crate) const D_MJ2D_GAME_GET_TOTAL_WORLD_COLLECT_COIN: usize = 0x800C_E190;
+/// `dsChrLib::countChildNum( const nw4r::g3d::ResNode& )`.
+pub(crate) const DS_CHR_LIB_COUNT_CHILD_NUM: usize = 0x800D_FD20;
+/// `dsChrLib::getChildNode( const nw4r::g3d::ResNode&, int )`.
+pub(crate) const DS_CHR_LIB_GET_CHILD_NODE: usize = 0x800D_FDD0;
+/// `dWmLib::IsCourseClear( int, int )`.
+pub(crate) const D_WM_LIB_IS_COURSE_CLEAR: usize = 0x800F_AE40;
+/// `dWmLib::IsCourseFirstClear( int, int )`.
+pub(crate) const D_WM_LIB_IS_COURSE_FIRST_CLEAR: usize = 0x800F_B040;
+/// `dWmLib::getMaxCollectionCoinNum( int )`.
+pub(crate) const D_WM_LIB_GET_MAX_COLLECTION_COIN_NUM: usize = 0x800F_C390;
+/// `m3d::scnLeaf_c::__ct( void )`.
+pub(crate) const SCN_LEAF_CT: usize = 0x8016_A010;
+/// `mHeapAllocator_c::createFrmHeapToCurrent( unsigned long, EGG::Heap*, const char*, unsigned long, mHeap::AllocOptBit_t )`.
+pub(crate) const M_HEAP_ALLOCATOR_CREATE_FRM_HEAP_TO_CURRENT: usize = 0x8016_A960;
+/// `mHeapAllocator_c::adjustFrmHeapRestoreCurrent( void )`.
+pub(crate) const M_HEAP_ALLOCATOR_ADJUST_FRM_HEAP_RESTORE_CURRENT: usize = 0x8016_A9B0;
+/// `cM::atan2s( float, float )`.
+pub(crate) const C_M_ATAN2S: usize = 0x8016_11C0;
+/// `m3d::scnLeaf_c::setScale( float, float, float )`.
+pub(crate) const SCN_LEAF_SET_SCALE_8016A130: usize = 0x8016_A130;
+/// `dWmEffectManager_c::endEffect( int )`.
+pub(crate) const D_WM_EFFECT_MANAGER_END_EFFECT: usize = 0x8010_34E0;
+/// `m3d::anmTexSrt_c::isStop( long ) const`.
+pub(crate) const ANM_TEX_SRT_IS_STOP: usize = 0x8016_7B50;
+/// `dWmEnemy_c::init_exec( void )`.
+pub(crate) const D_WM_ENEMY_INIT_EXEC: usize = 0x800F_78E0;
+/// `EGG::Math<float>::sqrt( float )`.
+pub(crate) const MATH_F32_SQRT: usize = 0x802B_E470;
+/// `dBaseActor_c::calcSpeed( void )`.
+pub(crate) const D_BASE_ACTOR_CALC_SPEED: usize = 0x8006_CC00;
+/// `dBaseActor_c::posMove( void )`.
+pub(crate) const D_BASE_ACTOR_POS_MOVE: usize = 0x8006_CD40;
+/// `dWmDemoActor_c::rotDirectionX( short, bool )`.
+pub(crate) const D_WM_DEMO_ACTOR_ROT_DIRECTION_X: usize = 0x800F_64E0;
+/// `dWmDemoActor_c::_procDemoJumpBase( void )`.
+pub(crate) const D_WM_DEMO_ACTOR_PROC_DEMO_JUMP_BASE: usize = 0x800F_6AB0;
+/// `daWmPlayer_c::attackMapEnemy( bool )`.
+pub(crate) const DA_WM_PLAYER_ATTACK_MAP_ENEMY: usize = 0x8010_1230;
+/// `dWmEffectManager_c::playEffect( int, const mVec3_c*, const mAng3_c*, const mVec3_c* )`.
+pub(crate) const D_WM_EFFECT_MANAGER_PLAY_EFFECT: usize = 0x8010_3390;
+/// `dsChrLib::bindAnimToNode( m3d::bmdl_c*, m3d::anmChr_c*, const char*, nw4r::g3d::AnmObjChr::BindOption )`.
+pub(crate) const DS_CHR_LIB_BIND_ANIM_TO_NODE: usize = 0x800D_F990;
+/// `dsChrLib::releaseAnim( m3d::anmChr_c* )`.
+pub(crate) const DS_CHR_LIB_RELEASE_ANIM: usize = 0x800D_FBE0;
+/// `m3d::anmChr_c::setAnm( m3d::bmdl_c&, nw4r::g3d::ResAnmChr, m3d::playMode_e )`.
+pub(crate) const ANM_CHR_SET_ANM: usize = 0x8016_51F0;
+/// `m3d::anmChrBlend_c::create( nw4r::g3d::ResMdl, int, mAllocator_c*, unsigned long* )`.
+pub(crate) const ANM_CHR_BLEND_CREATE: usize = 0x8016_5520;
+/// `m3d::anmChrBlend_c::attach( int, m3d::anmChr_c*, float )`.
+pub(crate) const ANM_CHR_BLEND_ATTACH: usize = 0x8016_56C0;
+/// `m3d::mdl_c::setAnm( m3d::banm_c&, float )`.
+pub(crate) const MDL_SET_ANM: usize = 0x8016_9F80;
+/// `dPyMdlBase_c::isFootStepTiming( void )`.
+pub(crate) const D_PY_MDL_BASE_IS_FOOT_STEP_TIMING: usize = 0x800D_6AB0;
+/// `dPyMdlMng_c::__ct( dPyMdlMng_c::ModelType_e )`.
+pub(crate) const D_PY_MDL_MNG_CT: usize = 0x800D_6CC0;
+/// `dPyMdlMng_c::create( unsigned char, unsigned char, dPyMdlMng_c::SceneType_e )`.
+pub(crate) const D_PY_MDL_MNG_CREATE: usize = 0x800D_6DF0;
+/// `dPyMdlMng_c::play( void )`.
+pub(crate) const D_PY_MDL_MNG_PLAY: usize = 0x800D_6E90;
+/// `dPyMdlMng_c::calc( mVec3_c, mAng3_c, mVec3_c )`.
+pub(crate) const D_PY_MDL_MNG_CALC: usize = 0x800D_6F40;
+/// `dWmSeManager_c::playPlySound( WmSound_e sound, dPyMdlMng_c::ModelType_e player, PLAYER_MODE_e playerMode, f32 param4 )`.
+pub(crate) const D_WM_SE_MANAGER_PLAY_PLY_SOUND: usize = 0x8010_5060;
+/// `dWmDemoActor_c::adjustHeightBase( const mVec3_c&, const mVec3_c&, int )`.
+pub(crate) const D_WM_DEMO_ACTOR_ADJUST_HEIGHT_BASE: usize = 0x800F_6CD0;
+/// `m3d::fanm_c::checkFrame( float ) const`.
+pub(crate) const FANM_CHECK_FRAME: usize = 0x8016_90E0;

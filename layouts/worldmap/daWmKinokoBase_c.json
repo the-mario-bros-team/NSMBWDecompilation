@@ -1,0 +1,76 @@
+{
+  "name": "daWmKinokoBase_c",
+  "base": "dWmDemoActor_c",
+  "size": 656,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 388,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_184"
+    },
+    {
+      "offset": 392,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "constructed by 0x80069020 in the constructor"
+    },
+    {
+      "offset": 420,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_1a4"
+    },
+    {
+      "offset": 424,
+      "size": 64,
+      "type": "m3d::mdl_c",
+      "name": "model",
+      "note": "constructed by 0x80169CD0 in the constructor"
+    },
+    {
+      "offset": 528,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_210"
+    },
+    {
+      "offset": 600,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_258"
+    },
+    {
+      "offset": 604,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_25c"
+    },
+    {
+      "offset": 608,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_260"
+    },
+    {
+      "offset": 640,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_280"
+    },
+    {
+      "offset": 648,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_288"
+    },
+    {
+      "offset": 652,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_28c"
+    }
+  ]
+}
