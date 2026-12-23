@@ -4745,7 +4745,7 @@ pub unsafe fn d_bc_check_obj_wall(angle: f64, owner: u32, token: u32, lane: u32)
                                 bits &= !(1u32 << lane);
                             }
                             if platform::call2(W107_CALL_80081030, item as u32, token) != 0 {
-                                if lane == 0 {
+                                if lane != 0 {
                                     let delta = point_x - (out[0] - one);
                                     if delta <= 0.0f32 {
                                         x -= delta;
