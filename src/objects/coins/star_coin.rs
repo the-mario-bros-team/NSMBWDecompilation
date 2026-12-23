@@ -9,6 +9,7 @@ use crate::game::enemies::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
 use crate::game::layouts::{DaEnStarCoin};
+use crate::game::layouts::{DBgParameter, DaEnStarCoinCollectible, DaEnStarCoinFound, DaEnStarCoinTarget, DaPlBase, Unk8042A1C8};
 
 
 /// Binds the collectible to the first matching class object and enters the
@@ -290,7 +291,7 @@ pub unsafe fn fn_80b06a50() -> usize {
         platform::write_u32(object + DBase::OFFSET_VPTR, crate::platform::rel(EN82_VT_80B669D0));
         call1(EN82_FN_800C0D70, (object + 0x528) as u32);
         call1(EN82_FN_80069020, (object + 0x614) as u32);
-        platform::write_u32(object + 0x630, 0);
+        DaEnStarCoin::at(object).set_unk_630(0);
         call1(EN82_FN_80169CD0, (object + 0x634) as u32);
     }
     object
@@ -332,7 +333,7 @@ pub unsafe fn fn_80b071e0(this: usize) -> usize {
         if found == 0 {
             return 0;
         }
-        if platform::read_u8(found as usize + 0x438) == wanted {
+        if DaEnStarCoinFound::at(found as usize).unk_438() == wanted {
             return found as usize;
         }
     }
@@ -387,7 +388,7 @@ pub unsafe fn fn_80b07240(this: usize, source: usize) {
 pub unsafe fn fn_80b07250(this: usize) {
     let target = call1(EN82_FN_80162D00, crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6c8()) as usize;
     if target != 0 {
-        let spread = read_f32(target + 0x434) * crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6cc();
+        let spread = DaEnStarCoinTarget::at(target).unk_434() * crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6cc();
         let origin = crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6d0();
         match crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6d4() {
             0 => crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(origin + spread),
@@ -528,8 +529,8 @@ pub unsafe fn fn_80b073d0(this: usize) -> u32 {
         0xFFFF_FFFF,
     );
     let mut result = 0;
-    let world = platform::read_u8(player + 0x120C);
-    let level = platform::read_u8(player + 0x120D);
+    let world = Unk8042A1C8::at(player).unk_120c();
+    let level = Unk8042A1C8::at(player).unk_120d();
     // observed: 0x800CE210 gets `r3` = 0x800E0380's result (still live),
     // `r4`/`r5` = the two bytes just compared and `r6` = this (`mr r6,r29`).
     if platform::read_u32(EN82_DAT_80315B98) == 0
@@ -742,7 +743,7 @@ pub unsafe fn fn_80b07650(this: usize) {
     call2(
         EN82_FN_80101FD0,
         crate::game::layouts::DaEnStarCoin::at(this as usize).unk_6ac(),
-        platform::read_u32(player + 0x14D4),
+        DaPlBase::at(player).unk_14d4(),
     );
     call5_f64x2(
         EN82_FN_800B1100,
@@ -893,7 +894,7 @@ pub unsafe fn fn_80b07880(this: usize) -> bool {
 /// `+0x107C` word and the two event records are inferred from their shape.
 pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
     let other_actor = platform::read_u32(other + 4) as usize;
-    let mode = platform::read_u8(other_actor + 0x38C).wrapping_sub(1);
+    let mode = DActor::at(other_actor).kind().wrapping_sub(1);
     if mode < 2 {
         let class = platform::read_u32(other_actor + 0x60) as usize;
         let slot_ptr = call1(
@@ -902,7 +903,7 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
         ) as usize;
         let index = platform::read_u8(slot_ptr) as i8 as i32;
         let player = call1(EN82_FN_8005FB90, index as u32) as usize;
-        if platform::read_i32(player + 0x107C) == 0 {
+        if DaPlBase::at(player).unk_107c() as i32 == 0 {
             let collectible = platform::read_u32(pair + 4) as usize;
             let player_class = platform::read_u32(player + DBase::OFFSET_VPTR) as usize;
             let refused = call1(
@@ -910,9 +911,9 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
                 player as u32,
             );
             if refused == 0 {
-                platform::write_u8(collectible + 0x6C2, platform::read_u8(slot_ptr));
+                DaEnStarCoinCollectible::at(collectible).set_unk_6c2(platform::read_u8(slot_ptr));
             } else {
-                platform::write_u8(collectible + 0x6C2, 0);
+                DaEnStarCoinCollectible::at(collectible).set_unk_6c2(0);
             }
         }
     }
@@ -946,9 +947,9 @@ pub unsafe fn fn_80b078c0(_callback: u32, pair: usize, other: usize) {
 pub unsafe fn fn_80b07c20(_callback: u32, own_position: usize, block: usize) -> bool {
     let margin = read_f32(block + 0xC) * read_f32(crate::platform::rel(EN82_DAT_80B31B94));
     let stage = platform::read_u32(EN82_DAT_80429E00) as usize;
-    margin + read_f32(stage + 0x44)
+    margin + DBgParameter::at(stage).height()
         < (-(read_f32(own_position + 4) + read_f32(block + 4)) - read_f32(block + 0xC))
-            - read_f32(stage + 0x3C)
+            - DBgParameter::at(stage).y()
             + margin
 }
 
