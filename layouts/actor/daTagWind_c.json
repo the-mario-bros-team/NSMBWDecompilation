@@ -1,0 +1,12 @@
+{
+  "name": "daTagWind_c",
+  "base": "dActor_c",
+  "fields": [
+    {
+      "offset": 916,
+      "size": 4,
+      "type": "f32",
+      "name": "unk_394"
+    }
+  ]
+}

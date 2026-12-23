@@ -1096,7 +1096,7 @@ pub unsafe fn wm_water_effect(actor: usize) {
             0,
         );
     } else {
-        let controller = platform::read_u32(crate::game::layouts::DaPlBase::at(actor as usize).terrain_query_ptr() as usize + 4);
+        let controller = platform::read_u32(crate::game::layouts::DaPlBase::at(actor as usize).model_mng() as usize + 4);
         platform::call3(
             FUN_800D5790,
             controller,
@@ -7611,7 +7611,7 @@ pub unsafe fn fn_8013fac0(actor: usize) -> bool {
 /// constant is verified from `main.elf`.
 pub unsafe fn fn_8013fb40(actor: usize) {
     platform::call2(FUN_80056C70, actor as u32, 0x5A);
-    let owner = crate::game::layouts::DaPlBase::at(actor as usize).terrain_query_ptr() as usize;
+    let owner = crate::game::layouts::DaPlBase::at(actor as usize).model_mng() as usize;
     let controller = platform::read_u32(owner + 4) as usize;
     vcall_f64_f64_f64_u32(
         controller,
@@ -16730,7 +16730,7 @@ pub unsafe fn fn_801442b0(this: usize) {
     platform::call1(W101_FUN_800D70A0, (object + crate::game::layouts::DAcPy::OFFSET_UNK_2CE8) as u32);
     platform::call2(W101_FUN_800646E0, object as u32, 1);
     DActor::at(object as usize).set_exec_stop_mask(2);
-    DaPlBase::at(object as usize).set_terrain_query_ptr((object + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32);
+    DaPlBase::at(object as usize).set_model_mng((object + crate::game::layouts::DAcPy::OFFSET_UNK_2A60) as u32);
     platform::write_u32(
         DAcPy::at(object as usize).unk_2a64() as usize + 0x20,
         object as u32,

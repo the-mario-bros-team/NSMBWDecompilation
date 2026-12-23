@@ -190,7 +190,7 @@ pub unsafe fn wm_player_init(this: usize) -> usize {
     platform::call2(FUN_800646E0, this as u32, 2);
     crate::game::layouts::DActor::at(this as usize).set_exec_stop_mask(4);
     crate::game::layouts::DActor::at(this as usize).set_unk_36d(0);
-    crate::game::layouts::DaPlBase::at(this as usize).set_terrain_query_ptr((this + 0x14D4) as u32);
+    crate::game::layouts::DaPlBase::at(this as usize).set_model_mng((this + 0x14D4) as u32);
     let target = crate::game::layouts::DaYoshi::at(this as usize).unk_14d8() as usize;
     platform::write_u32(target + 0x20, this as u32);
     platform::call1(FUN_80060F20, this as u32);
