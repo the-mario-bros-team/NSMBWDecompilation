@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DActorState, DBaseActor, DaLiftRemoconMain, DaRemoconBalance};
+use crate::game::layouts::{FBase};
 
 
 /// Initialises the `remo_lift_up` actor, loads its three parts and selects the
@@ -933,7 +934,7 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
     let bias = platform::read_f32(crate::platform::rel(0x807C_B45C)); // -92.0
     let zero = platform::read_f32(crate::platform::rel(0x807C_B450)); // 0.0
     let mut count = 0u32;
-    let mut node = platform::read_u32(this + 0x3E0) as usize;
+    let mut node = DaLiftRemoconMain::at(this).rider_list_head() as usize;
 
     while node != 0 {
         let actor = platform::read_u32(node + 4) as usize;
@@ -941,7 +942,7 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
         if kind == 1 || kind == 2 {
             count += 1;
             let flags = platform::read_u32(actor + 0x10D4);
-            if platform::read_u8(this + 0x665) & 0x80 == 0 && flags & 0x2 != 0 {
+            if DaRemoconBalance::at(this).flash_flags() & 0x80 == 0 && flags & 0x2 != 0 {
                 platform::write_u32(out, platform::read_u32(out) | 1);
             }
             if flags & 0x20 != 0 {
@@ -965,7 +966,7 @@ pub unsafe fn fn_806cfb30(this: usize, out: usize) -> u32 {
                     abi_call3!(
                         0x8006_56C0,
                         actor,
-                        platform::read_u8(this + 0x430) as i8 as i32 as u32,
+                        DaLiftRemoconMain::at(this).rider_slot() as i32 as u32,
                         flag
                     );
                 }
@@ -1028,7 +1029,7 @@ pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: 
 
     // unknown: 0x802E1AB4 is a string comparison; 0 means equal.
     if abi_call2!(0x802E_1AB4, name, crate::platform::rel(0x807F_A5DCu32)) == 0 {
-        let config = platform::read_u32(this + 4) as usize;
+        let config = FBase::at(this).params() as usize;
         // observed: the original also loads the signed halfwords at `+0x100`
         // and `+0x102` into a stack record that is never read again.
         let angle = platform::read_u16(config + 0x104) as i16 as i32;
@@ -1053,7 +1054,7 @@ pub unsafe fn fn_806cf400(this: usize, _unused: usize, transform: usize, model: 
     }
 
     if kind != 0 {
-        let config = platform::read_u32(this + 4) as usize;
+        let config = FBase::at(this).params() as usize;
         let raw = platform::read_u16(config + 0x656) as i16 as i32;
         // observed: `neg` + `extsh`, i.e. the 16-bit negation `tire_L` needs.
         let angle = if kind == 2 { (-raw) as i16 as i32 } else { raw };
