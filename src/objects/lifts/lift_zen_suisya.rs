@@ -8,6 +8,7 @@
 use crate::game::bases::*;
 use crate::game::layouts::DBase;
 use crate::game::layouts::{DActor, DBaseActor};
+use crate::game::layouts::{DaLiftZenSuisya};
 
 
 /// Constructs a `daLiftZenShiroYogan_c` lift actor (`0x890` bytes).
@@ -46,7 +47,7 @@ pub unsafe fn fn_806e7870() -> usize {
         abi_call1!(0x8006_6FC0, actor);
         platform::write_u32(actor + DBase::OFFSET_VPTR, crate::platform::rel(0x807F_DAC8));
         abi_call1!(0x8006_9020, actor + 0x3EC);
-        platform::write_u32(actor + 0x408, 0);
+        DaLiftZenSuisya::at(actor).set_unk_408(0);
         // unknown: 0x8016A2F0 initialises an embedded animation sub-object.
         abi_call1!(0x8016_A2F0, actor + 0x40C);
         // unknown: 0x8007F7A0/0x8007F810 are the element constructor and
@@ -104,9 +105,9 @@ pub unsafe fn fn_806e7900(actor: usize) {
         crate::platform::rel(0x807F_DAB8u32),
         crate::platform::rel(0x807F_DA9Cu32)
     );
-    platform::write_u32(actor + 0x408, resource);
+    DaLiftZenSuisya::at(actor).set_unk_408(resource);
 
-    let model = abi_call2!(0x8023_9E30, actor + 0x408, crate::platform::rel(0x807F_DAB8u32));
+    let model = abi_call2!(0x8023_9E30, actor + DaLiftZenSuisya::OFFSET_UNK_408, crate::platform::rel(0x807F_DAB8u32));
     let mut model_slot = crate::platform::GuestLocal::new( [model]);
     abi_call6!(
         0x8016_A3A0,
