@@ -1,0 +1,14 @@
+{
+  "name": "EGGConfigurationDataMem2Heap",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 52,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_34"
+    }
+  ]
+}

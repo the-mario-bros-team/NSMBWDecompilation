@@ -1,0 +1,80 @@
+{
+  "name": "nw4rSndDetailChannelRecord",
+  "base": null,
+  "size": null,
+  "vptr": null,
+  "fields": [
+    {
+      "offset": 44,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_2c"
+    },
+    {
+      "offset": 48,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_30"
+    },
+    {
+      "offset": 53,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_35"
+    },
+    {
+      "offset": 54,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_36"
+    },
+    {
+      "offset": 55,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_37"
+    },
+    {
+      "offset": 160,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a0"
+    },
+    {
+      "offset": 161,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_a1"
+    },
+    {
+      "offset": 162,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a2"
+    },
+    {
+      "offset": 164,
+      "size": 2,
+      "type": "u16",
+      "name": "unk_a4"
+    },
+    {
+      "offset": 208,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d0"
+    },
+    {
+      "offset": 216,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_d8"
+    },
+    {
+      "offset": 220,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_dc"
+    }
+  ]
+}
