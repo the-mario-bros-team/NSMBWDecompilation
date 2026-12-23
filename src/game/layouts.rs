@@ -18875,6 +18875,28 @@ impl AgContactNode {
     #[inline] pub unsafe fn set_unk_c(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_C, v) }
 }
 
+/// `agContactOther_c`
+#[derive(Clone, Copy)]
+pub struct AgContactOther { pub addr: u32 }
+impl AgContactOther {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_4: usize = 0x4;
+    #[inline] pub unsafe fn unk_4(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_4) }
+    #[inline] pub unsafe fn set_unk_4(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_4, v) }
+    pub const OFFSET_UNK_34: usize = 0x34;
+    #[inline] pub unsafe fn unk_34(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_34) }
+    #[inline] pub unsafe fn set_unk_34(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_34, v) }
+    pub const OFFSET_UNK_90: usize = 0x90;
+    #[inline] pub unsafe fn unk_90(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_90) }
+    #[inline] pub unsafe fn set_unk_90(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_90, v) }
+    pub const OFFSET_UNK_94: usize = 0x94;
+    #[inline] pub unsafe fn unk_94(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_94) }
+    #[inline] pub unsafe fn set_unk_94(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_94, v) }
+}
+
 /// `agContactRecord_c`
 #[derive(Clone, Copy)]
 pub struct AgContactRecord { pub addr: u32 }
@@ -19342,6 +19364,19 @@ impl AgStateParams {
     pub const OFFSET_UNK_20: usize = 0x20;
     #[inline] pub unsafe fn unk_20(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_20) }
     #[inline] pub unsafe fn set_unk_20(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_20, v) }
+}
+
+/// `agStateToken_c`
+#[derive(Clone, Copy)]
+pub struct AgStateToken { pub addr: u32 }
+impl AgStateToken {
+    pub const OFFSET_VPTR: usize = 0x60;
+    #[inline] pub fn addr(&self) -> u32 { self.addr }
+    /// The view of the object at `addr`.
+    #[inline] pub fn at(addr: usize) -> Self { Self { addr: addr as u32 } }
+    pub const OFFSET_UNK_14: usize = 0x14;
+    #[inline] pub unsafe fn unk_14(&self) -> u32 { platform::read_u32(self.addr as usize + Self::OFFSET_UNK_14) }
+    #[inline] pub unsafe fn set_unk_14(&self, v: u32) { platform::write_u32(self.addr as usize + Self::OFFSET_UNK_14, v) }
 }
 
 /// `agVecOwner_800aed20_c` : `dActor_c`
@@ -156535,6 +156570,14 @@ mod tests {
     }
 
     #[test]
+    fn ag_contact_other_c_layout() {
+        assert_eq!(AgContactOther::OFFSET_UNK_4, 0x4);
+        assert_eq!(AgContactOther::OFFSET_UNK_34, 0x34);
+        assert_eq!(AgContactOther::OFFSET_UNK_90, 0x90);
+        assert_eq!(AgContactOther::OFFSET_UNK_94, 0x94);
+    }
+
+    #[test]
     fn ag_contact_record_c_layout() {
         assert_eq!(AgContactRecord::OFFSET_OWNER, 0x4);
     }
@@ -156706,6 +156749,11 @@ mod tests {
         assert_eq!(AgStateParams::OFFSET_UNK_18, 0x18);
         assert_eq!(AgStateParams::OFFSET_UNK_1C, 0x1c);
         assert_eq!(AgStateParams::OFFSET_UNK_20, 0x20);
+    }
+
+    #[test]
+    fn ag_state_token_c_layout() {
+        assert_eq!(AgStateToken::OFFSET_UNK_14, 0x14);
     }
 
     #[test]
