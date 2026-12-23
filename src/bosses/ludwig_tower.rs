@@ -558,13 +558,13 @@ pub unsafe fn fn_80c3d5a0() -> usize {
     let this = platform::call1(0x8016_28C0, 0x1118) as usize;
     if this != 0 {
         platform::call1(0x800A_88A0, this as u32);
-        platform::write_u32(this + 0x60, crate::platform::rel(0x80C6_76C8));
-        platform::write_u32(this + 0xE8C, this as u32);
-        platform::write_u32(this + 0xEBC, crate::platform::rel(0x80C6_7D78));
-        platform::write_u32(this + 0xEC0, this as u32);
+        platform::write_u32(this + DaEnBossLudwig::OFFSET_VPTR, crate::platform::rel(0x80C6_76C8));
+        DaEnBossLudwig::at(this).set_unk_e8c(this as u32);
+        platform::write_u32(this + DaEnBossLudwig::OFFSET_UNK_EBC, crate::platform::rel(0x80C6_7D78));
+        DaEnBossLudwig::at(this).set_unk_ec0(this as u32);
         platform::call5(
             0x802D_C9A0,
-            (this + 0xEC4) as u32,
+            (this + DaEnBossLudwig::OFFSET_UNK_EC4) as u32,
             crate::platform::rel(0x80C0_A250usize) as u32,
             crate::platform::rel(0x80C0_05B0usize) as u32,
             0x128,
