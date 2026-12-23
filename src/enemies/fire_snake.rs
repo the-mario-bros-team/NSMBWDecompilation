@@ -1,11 +1,294 @@
-//! `daEnFireSnake_c`: 54 functions.
+//! `daEnFireSnake_c`, the Fire Snake: a head of fire that hops over the
+//! ground, trailing body segments that follow the positions it passed.
 //!
-//! Moved from `src/game/enemies.rs` (docs/LAYOUT.md); constants
-//! and helpers they share are still there, `use`d below.
+//! Start at [`fn_80a57220`] (`classInit`). `+0x638` is the ring of past
+//! head positions the body follows and `+0x7B8` the four segment records.
+//! The states are `Move`, `LargeWait`, `LargeMove`, `SmallMove`,
+//! `SmallMove_Ed` and `Vanish_Ed` among others. The class layout is
+//! `layouts/enemies-ag/daEnFireSnake_c.json`.
 
 #![allow(unused_imports)]
 
 use crate::game::enemies::*;
+use crate::game::layouts::{DActor, DActorMultiState, DBaseActor, DEn, DaEnFireSnake, FBase};
+
+/// f32 0.0; zero speed, scale and flag words, and the zero used for 0x790 and 0x164
+const ZERO_F32: usize = 0x80B2_CF08;
+/// dCc_c::set (0x8008C3E0) block for the body, ELF words 0, 6.0, 4.0, 6.0
+const CC_DAT_CF0C: usize = 0x80B2_CF0C;
+/// dCc_c::set block for chain element placement, ELF words 0, 4.0, 4.0, 4.0
+const CC_DAT_CF30: usize = 0x80B2_CF30;
+/// dBc_c::set (0x8006D090) sensor block for spawn and fall; ELF words all 0 (relocated data)
+const BC_SENSOR_CF54: usize = 0x80B2_CF54;
+/// dBc_c::set sensor block for spawn and fall; ELF words 0, 0, 0xC000, 0
+const BC_SENSOR_CF60: usize = 0x80B2_CF60;
+/// dBc_c::set sensor block for spawn and fall; ELF words 0, 0x6000, 0x6000, 0
+const BC_SENSOR_CF6C: usize = 0x80B2_CF6C;
+/// dBc_c::set sensor block for jump entry; ELF words all 0
+const BC_SENSOR_CF78: usize = 0x80B2_CF78;
+/// dBc_c::set sensor block for jump entry; ELF words 0, 0, 0xC000, 0
+const BC_SENSOR_CF84: usize = 0x80B2_CF84;
+/// dBc_c::set sensor block for jump entry; ELF words 0, 0x6000, 0x6000, 292.0
+const BC_SENSOR_CF90: usize = 0x80B2_CF90;
+/// f32 292.0; multiplier on the head-bob scale in fn_80a581e0
+const HEAD_BOB_MUL_F32: usize = 0x80B2_CF9C;
+/// f32 3.0; target scale.x (steering numerator)
+const SCALE_TARGET_X_F32: usize = 0x80B2_CFA0;
+/// f32 3.0; target scale.y (steering numerator)
+const SCALE_TARGET_Y_F32: usize = 0x80B2_CFA4;
+/// f32 16.0; vertical step per chain element index in fn_80a576a0
+const ELEM_Y_STEP_F32: usize = 0x80B2_CFB8;
+/// f32 1.0; animation rate/blend and colour word; source of the 0x80B716E0 defaults
+const ONE_F32: usize = 0x80B2_CFBC;
+/// f64 2^52+2^31; (magic + n) - this gives n for the u32-to-float divisor idiom (25.0 in fn_80a599e0, 45.0 in fn_80a59c60)
+const U32_TO_F64_MAGIC: usize = 0x80B2_CFC0;
+/// f32 -0.0625; base-actor gravity written in spawn
+const GRAVITY_F32: usize = 0x80B2_CFC8;
+/// f32 96.0; spawn x base and the player x band in fn_80a589a0
+const RANGE_X_F32: usize = 0x80B2_CFCC;
+/// f32 160.0; spawn y base (plus the runtime offset at 0x8042BB08)
+const SPAWN_Y_BASE_F32: usize = 0x80B2_CFD0;
+/// f32 128.0 bit pattern copied into the visible offset and size words
+const SEED_F32: usize = 0x80B2_CFD4;
+/// f32 2.0; wobble amplitude cap, blend weight, and the tail word of the visible/center offsets
+const TWO_F32: usize = 0x80B2_CFD8;
+/// f32 4.0; fireball emit y offset, head-bob rise rate and the z factor in fn_80a58610
+const FOUR_F32: usize = 0x80B2_CFDC;
+/// f32 0.15; blend weight for the head-bob rate
+const HEAD_BOB_RATE_F32: usize = 0x80B2_CFE0;
+/// f32 0.5; floor fraction of the base for the head-bob scale
+const HEAD_BOB_FLOOR_F32: usize = 0x80B2_CFE4;
+/// f32 1/256; scale from u16 angle to sin16 phase
+const ANGLE_TO_PHASE_F32: usize = 0x80B2_CFE8;
+/// f32 4544.0; facing halo radius (cos term) in fn_80a584e0
+const HALO_RADIUS_F32: usize = 0x80B2_CFEC;
+/// f32 -4544.0; facing halo radius (sin term) in fn_80a584e0
+const HALO_RADIUS_NEG_F32: usize = 0x80B2_CFF0;
+/// f32 6.0; multiplier on the y value in fn_80a58610
+const SIX_F32: usize = 0x80B2_CFF4;
+/// f32 3.0; initial speed.y and a blend weight
+const THREE_F32: usize = 0x80B2_CFFC;
+/// f32 -4.0; speed target y in the reset
+const SPEED_TARGET_Y_F32: usize = 0x80B2_D000;
+/// f32 24.0; speed y for kill kind 0x32 in the reset
+const KILL_SPEED_Y_F32: usize = 0x80B2_D004;
+/// f32 -384.0; pos.z when the facing byte is 1 (listing stores to +0xB4)
+const Z_FACING1_F32: usize = 0x80B2_D008;
+/// f32 4500.0; pos.z when the facing byte is not 1
+const Z_FACING0_F32: usize = 0x80B2_D00C;
+/// f32 12.0; divisor for the steering values at +0x788/+0x78C
+const STEER_DIV_F32: usize = 0x80B2_D010;
+/// f32 0.125; wobble amplitude increment per frame
+const AMP_STEP_F32: usize = 0x80B2_D018;
+/// f32 0.035; scale.y decrement per wobble frame
+const SCALE_Y_STEP_F32: usize = 0x80B2_D01C;
+/// f32 0.65; scale.y floor in the wobble
+const SCALE_Y_MIN_F32: usize = 0x80B2_D020;
+/// f32 0.0125; scale.x increment per wobble frame
+const SCALE_X_STEP_F32: usize = 0x80B2_D024;
+/// f32 1.25; scale.x cap in the wobble
+const SCALE_X_MAX_F32: usize = 0x80B2_D028;
+/// f32[2] {0.5, -0.5}; x speed indexed by the facing byte
+const JUMP_SPEED_X_TABLE: usize = 0x80B2_D030;
+/// f32[2] {2.2, 2.6}; y speed indexed by the timer value 0 or 1 from 0x800B2EE0(2)
+const JUMP_SPEED_Y_TABLE: usize = 0x80B2_D038;
+/// f32 -0.2; speed.y damping on landing
+const BOUNCE_F32: usize = 0x80B2_D040;
+/// runtime copy of 1.0 written by register_fire_snake_states (BSS, zero in ELF)
+const DEFAULT_SCALE_X: usize = 0x80B7_16E0;
+/// runtime copy of 1.0 (BSS)
+const DEFAULT_SCALE_Y: usize = 0x80B7_16E4;
+/// runtime copy of 1.0 (BSS)
+const DEFAULT_SCALE_Z: usize = 0x80B7_16E8;
+/// runtime copy of 1.0; chain element scale vector (+0x250)
+const ELEM_SCALE_X: usize = 0x80B7_16EC;
+/// runtime copy of 1.0; chain element scale vector (+0x254)
+const ELEM_SCALE_Y: usize = 0x80B7_16F0;
+/// runtime copy of 1.0; chain element scale vector (+0x258)
+const ELEM_SCALE_Z: usize = 0x80B7_16F4;
+/// "eye" texture-pattern animation name (idle)
+const STR_EYE: usize = 0x80B4_68C4;
+/// "daEnFireSnake_c::StateID_Wait"
+const STATE_NAME_WAIT: usize = 0x80B4_6E18;
+/// "daEnFireSnake_c::StateID_Move_St"
+const STATE_NAME_MOVE_ST: usize = 0x80B4_6E38;
+/// "daEnFireSnake_c::StateID_Move"
+const STATE_NAME_MOVE: usize = 0x80B4_6E5C;
+/// "daEnFireSnake_c::StateID_Move_Ed"
+const STATE_NAME_MOVE_ED: usize = 0x80B4_6E7C;
+/// "daEnFireSnake_c::StateID_Shake"
+const STATE_NAME_SHAKE: usize = 0x80B4_6EA0;
+/// "daEnFireSnake_c::StateID_LargeWait"
+const STATE_NAME_LARGEWAIT: usize = 0x80B4_6EC0;
+/// "daEnFireSnake_c::StateID_LargeMove"
+const STATE_NAME_LARGEMOVE: usize = 0x80B4_6EE4;
+/// "daEnFireSnake_c::StateID_SmallMove"
+const STATE_NAME_SMALLMOVE: usize = 0x80B4_6F08;
+/// "daEnFireSnake_c::StateID_SmallMove_Ed"
+const STATE_NAME_SMALLMOVE_ED: usize = 0x80B4_6F2C;
+/// "daEnFireSnake_c::StateID_Hide"
+const STATE_NAME_HIDE: usize = 0x80B4_6F54;
+/// "daEnFireSnake_c::StateID_Appear"
+const STATE_NAME_APPEAR: usize = 0x80B4_6F78;
+/// "daEnFireSnake_c::StateID_Vanish"
+const STATE_NAME_VANISH: usize = 0x80B4_6F98;
+/// "daEnFireSnake_c::StateID_Vanish_Ed"
+const STATE_NAME_VANISH_ED: usize = 0x80B4_6FB8;
+/// "daEnFireSnake_c::StateID_DieFall"
+const STATE_NAME_DIEFALL: usize = 0x80B4_6FDC;
+/// fState record (BSS, filled by register_fire_snake_states)
+const STATE_REC_WAIT: usize = 0x80B7_16F8;
+/// link node; the address the code passes as the state id
+const STATE_ID_WAIT: usize = 0x80B7_1708;
+/// fState record
+const STATE_REC_MOVE_ST: usize = 0x80B7_1738;
+/// link node; state id passed to the +0xD4 change-state slot
+const STATE_ID_MOVE_ST: usize = 0x80B7_1748;
+/// fState record
+const STATE_REC_MOVE: usize = 0x80B7_1778;
+/// link node; state id
+const STATE_ID_MOVE: usize = 0x80B7_1788;
+/// fState record
+const STATE_REC_MOVE_ED: usize = 0x80B7_17B8;
+/// link node; state id
+const STATE_ID_MOVE_ED: usize = 0x80B7_17C8;
+/// fState record
+const STATE_REC_SHAKE: usize = 0x80B7_17F8;
+/// link node; state id
+const STATE_ID_SHAKE: usize = 0x80B7_1808;
+/// fState record
+const STATE_REC_LARGEWAIT: usize = 0x80B7_1838;
+/// link node; state id (also the has-target flag argument in fn_80a594f0)
+const STATE_ID_LARGEWAIT: usize = 0x80B7_1848;
+/// fState record
+const STATE_REC_LARGEMOVE: usize = 0x80B7_1878;
+/// link node; state id
+const STATE_ID_LARGEMOVE: usize = 0x80B7_1888;
+/// fState record
+const STATE_REC_SMALLMOVE: usize = 0x80B7_18B8;
+/// link node; state id
+const STATE_ID_SMALLMOVE: usize = 0x80B7_18C8;
+/// fState record
+const STATE_REC_SMALLMOVE_ED: usize = 0x80B7_18F8;
+/// link node; state id
+const STATE_ID_SMALLMOVE_ED: usize = 0x80B7_1908;
+/// fState record
+const STATE_REC_HIDE: usize = 0x80B7_1938;
+/// link node; state id (spawn picks it when bit 0 of the spawn word is set)
+const STATE_ID_HIDE: usize = 0x80B7_1948;
+/// fState record
+const STATE_REC_APPEAR: usize = 0x80B7_1978;
+/// link node; state id
+const STATE_ID_APPEAR: usize = 0x80B7_1988;
+/// fState record
+const STATE_REC_VANISH: usize = 0x80B7_19B8;
+/// link node; state id
+const STATE_ID_VANISH: usize = 0x80B7_19C8;
+/// fState record
+const STATE_REC_VANISH_ED: usize = 0x80B7_19F8;
+/// link node; state id
+const STATE_ID_VANISH_ED: usize = 0x80B7_1A08;
+/// fState record
+const STATE_REC_DIEFALL: usize = 0x80B7_1A38;
+/// link node; state id
+const STATE_ID_DIEFALL: usize = 0x80B7_1A44;
+/// fState param block (+8 step pointer 0x80A58C70, see section 4)
+const STATE_PARAM_WAIT: usize = 0x80B4_6C20;
+/// fState param block (+8 step pointer 0x80A594E0)
+const STATE_PARAM_MOVE_ST: usize = 0x80B4_6C44;
+/// fState param block (+8 step pointer 0x80A59790)
+const STATE_PARAM_MOVE: usize = 0x80B4_6C68;
+/// fState param block (+8 step pointer 0x80A59930)
+const STATE_PARAM_MOVE_ED: usize = 0x80B4_6C8C;
+/// fState param block (+8 step pointer 0x80A58D60)
+const STATE_PARAM_SHAKE: usize = 0x80B4_6CB0;
+/// fState param block (+8 step pointer 0x80A58F60)
+const STATE_PARAM_LARGEWAIT: usize = 0x80B4_6CD4;
+/// fState param block (+8 step pointer 0x80A59AD0)
+const STATE_PARAM_LARGEMOVE: usize = 0x80B4_6CF8;
+/// fState param block (+8 step pointer 0x80A59D30)
+const STATE_PARAM_SMALLMOVE: usize = 0x80B4_6D1C;
+/// fState param block (+8 step pointer 0x80A59EF0)
+const STATE_PARAM_SMALLMOVE_ED: usize = 0x80B4_6D40;
+/// fState param block (+8 step pointer 0x80A59220)
+const STATE_PARAM_HIDE: usize = 0x80B4_6D64;
+/// fState param block (+8 step pointer 0x80A59320)
+const STATE_PARAM_APPEAR: usize = 0x80B4_6D88;
+/// fState param block (+8 step pointer 0x80A590B0)
+const STATE_PARAM_VANISH: usize = 0x80B4_6DAC;
+/// fState param block (+8 step pointer 0x80A591D0, a blr; real function 0x80A591E0)
+const STATE_PARAM_VANISH_ED: usize = 0x80B4_6DD0;
+/// fState param block, ELF words 0, 0x180, 0x60, 0 (no step pointer)
+const STATE_PARAM_DIEFALL: usize = 0x80B4_6DF4;
+/// callback param block; +8 = 0x80A5AE90, +0xC = 0x8015F840
+const STATE_CB_PARAM_DIEFALL: usize = 0x80B4_7000;
+/// callback param block for 13 states; +8 = 0x80A5AE30, +0xC = 0x8015F840
+const STATE_CB_PARAM: usize = 0x80B4_7034;
+/// daEnFireSnake_c vtable (vptr at actor+0x60); slot +0x98 = 0x80A58300 (release), slot +0xD4 = 0x800A7DF0 (change-state, base)
+const CLASS_VTABLE: usize = 0x80B4_6940;
+/// vtable of the +0x14D0 interface (no symbol)
+const IFACE_14D0_VTABLE: usize = 0x80B4_6BC0;
+/// m3d::fanm_c vtable (words are relocated; zero in ELF)
+const FANM_VTABLE: usize = 0x80B3_30E0;
+/// vtable of the +0x79C interface (not in this ELF)
+const IFACE_79C_VTABLE: usize = 0x8031_7860;
+/// vtable word for +0x5DC (tex_pat) after its allocator is built (not in this ELF)
+const ALLOC_VTABLE_A: usize = 0x8032_9548;
+/// vtable word for +0x60C (tex_srt) after its allocator is built (not in this ELF)
+const ALLOC_VTABLE_B: usize = 0x8032_9578;
+/// vtable word for tex_pat and tex_srt during construction (not in this ELF)
+const ANM_VTABLE: usize = 0x8032_95D8;
+/// EGG::Effect vtable for +0x1158/+0x1280/+0x13A8/+0x74 (not in this ELF)
+const EFFECT_VTABLE: usize = 0x8032_9958;
+/// runtime global; resource manager (its +4 object is the dRes_c for getRes) (not in this ELF)
+const RES_MGR_PTR: usize = 0x8042_A038;
+/// runtime f32 added to 0x80B2CFD0 at spawn (not in this ELF)
+const SPAWN_OFFSET_Y_F32: usize = 0x8042_BB08;
+/// runtime f32 added to 0x80B2CFCC at spawn (not in this ELF)
+const SPAWN_OFFSET_X_F32: usize = 0x8042_BB0C;
+/// runtime global; its value is the EGG heap pointer passed to dHeapAllocator_c::createFrmHeap (not in this ELF)
+const HEAP_PTR_PTR: usize = 0x8037_7C48;
+/// Module data at `0x80B4_6920`.
+const STR_WAIT_80B46920: usize = 0x80B4_6920;
+/// Module data at `0x80B4_6928`.
+const STR_WM_EN_PAKKUNFIRE: usize = 0x80B4_6928;
+/// Module data at `0x80B4_6800`.
+const PTR_R_JUMP_ST: usize = 0x80B4_6800;
+/// Module data at `0x80B4_6818`.
+const PTR_R_JUMP: usize = 0x80B4_6818;
+/// Module data at `0x80B4_6838`.
+const PTR_R_JUMP_ED: usize = 0x80B4_6838;
+/// Module data at `0x80B4_6858`.
+const STR_FIRE_SNAKE: usize = 0x80B4_6858;
+/// Module data at `0x80B4_683E`.
+const STR_FIRE_SNAKE_BRRES: usize = 0x80B4_683E;
+/// Module data at `0x80B4_6868`.
+const STR_FIRE_SNAKE_BODY: usize = 0x80B4_6868;
+/// Module data at `0x80B4_6878`.
+const STR_FIRE_SNAKE_BODY_MODEL: usize = 0x80B4_6878;
+/// Module data at `0x80B4_6890`.
+const STR_SPARK02: usize = 0x80B4_6890;
+/// Module data at `0x80B7_1948`.
+const DATA_80B71948: usize = 0x80B7_1948;
+/// Module data at `0x80B7_1748`.
+const DATA_80B71748: usize = 0x80B7_1748;
+/// Module data at `0x80B4_68A8`.
+const STR_FIRE_SNAKE_HEAD: usize = 0x80B4_68A8;
+/// Module data at `0x80B4_68B8`.
+const STR_R_JUMP_ST: usize = 0x80B4_68B8;
+/// Module data at `0x80B4_68C8`.
+const STR_SKL_ROOT: usize = 0x80B4_68C8;
+/// Module data at `0x80B4_68D4`.
+const STR_SPARK01: usize = 0x80B4_68D4;
+/// Module data at `0x80B4_68EC`.
+const STR_WM_EN_FIRESNK_ICEHIT_H: usize = 0x80B4_68EC;
+/// Module data at `0x80B4_6904`.
+const STR_WM_EN_FIRESNK_ICEHITSMK_H: usize = 0x80B4_6904;
+/// Module data at `0x80B4_7084`.
+const STR_WM_EN_FIRESNK_ICEHIT_B: usize = 0x80B4_7084;
+/// Module data at `0x80B4_7068`.
+const STR_WM_EN_FIRESNK_ICEHITSMK_B: usize = 0x80B4_7068;
+use super::common_ag::*;
 
 
 /// Resets the fire-snake state: velocities, class effect, gravity and the
@@ -37,30 +320,33 @@ use crate::game::enemies::*;
 /// values while the export types the siblings as overlapping `f64` words; the
 /// `f32` reading follows the wave-96 sibling at `0x80A72500`.
 pub unsafe fn fn_80a58a30(actor: usize) {
-    let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     call1(
-        platform::read_u32(vtable + 0x98) as usize,
+        vmethod(actor, 0x60, 0x98),
         actor as u32,
     );
 
-    let zero = read_f32(crate::platform::rel(W127_DAT_80B2CF08));
-    crate::game::layouts::DActor::at(actor as usize).bc().set_unk_88((0) as u32);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(zero);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W127_DAT_80B2CFFC))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(zero);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(zero);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W127_DAT_80B2D000))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(zero);
-    crate::game::layouts::DBaseActor::at(actor as usize).set_accel(zero);
+    let zero = read_f32(crate::platform::rel(ZERO_F32));
+    act.bc().set_unk_88((0) as u32);
+    body.speed().set_x(zero);
+    body.speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(THREE_F32))));
+    body.speed().set_z(zero);
+    body.speed_target().set_x(zero);
+    body.speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(SPEED_TARGET_Y_F32))));
+    body.speed_target().set_z(zero);
+    body.set_accel(zero);
 
-    if (crate::game::layouts::DEn::at(actor as usize).death_unk_428() as i32) >= 0 {
-        let kind = crate::game::layouts::DEn::at(actor as usize).death_killer_slot();
+    if (en.death_unk_428() as i32) >= 0 {
+        let kind = en.death_killer_slot();
         // observed: r5 (`+0x428`) and r6 (`+0x431`, `extsb`) are left set for
         // both callees; `0x800E20A0` reads both, `0x800E23C0` passes r5 on.
-        let killer = crate::game::layouts::DEn::at(actor as usize).death_unk_428();
+        let killer = en.death_unk_428();
         if kind < 4 {
             call6_f64x2(
-                FN_800E20A0,
+                D_SCORE_MNG_SCORE_SET,
                 read_f32(DAT_8042CC88) as f64,
                 read_f32(DAT_8042CC8C) as f64,
                 platform::read_u32(DAT_8042A050),
@@ -70,9 +356,9 @@ pub unsafe fn fn_80a58a30(actor: usize) {
             );
         } else if kind == 0x32 {
             call6_f64x2(
-                FN_800E23C0,
+                D_SCORE_MNG_UN_KNOWN_SCORE_SET,
                 zero as f64,
-                read_f32(crate::platform::rel(W127_DAT_80B2D004)) as f64,
+                read_f32(crate::platform::rel(KILL_SPEED_Y_F32)) as f64,
                 platform::read_u32(DAT_8042A050),
                 actor as u32,
                 killer,
@@ -82,15 +368,15 @@ pub unsafe fn fn_80a58a30(actor: usize) {
     }
 
     if platform::read_u8(actor + 0x391) == 1 {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(read_f32(crate::platform::rel(W127_DAT_80B2D008)));
+        body.pos().set_z(read_f32(crate::platform::rel(Z_FACING1_F32)));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().set_z(read_f32(crate::platform::rel(W127_DAT_80B2D00C)));
+        body.pos().set_z(read_f32(crate::platform::rel(Z_FACING0_F32)));
     }
 
-    let divisor = read_f32(crate::platform::rel(W127_DAT_80B2D010));
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_788((read_f32(crate::platform::rel(W127_DAT_80B2CFA0)) - read_f32(crate::platform::rel(W127_DAT_80B716E0))) / divisor);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_790(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_78c((read_f32(crate::platform::rel(W127_DAT_80B2CFA4)) - read_f32(crate::platform::rel(W127_DAT_80B716E4))) / divisor);
+    let divisor = read_f32(crate::platform::rel(STEER_DIV_F32));
+    snake.set_unk_788((read_f32(crate::platform::rel(SCALE_TARGET_X_F32)) - read_f32(crate::platform::rel(DEFAULT_SCALE_X))) / divisor);
+    snake.set_unk_790(read_f32(crate::platform::rel(ZERO_F32)));
+    snake.set_unk_78c((read_f32(crate::platform::rel(SCALE_TARGET_Y_F32)) - read_f32(crate::platform::rel(DEFAULT_SCALE_Y))) / divisor);
 }
 
 /// `daEnFireSnake_c` wait step: refresh contacts and return to the wait state.
@@ -113,21 +399,23 @@ pub unsafe fn fn_80a58a30(actor: usize) {
 /// # Confidence
 /// high - the contact query, the facing store and the state switch are literal.
 pub unsafe fn fn_80a58c80(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
 
-    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
-        let facing = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-        crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if en.timer_0() == 0 {
+        let facing = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
+        act.set_facing(facing);
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71748),
+            crate::platform::rel(STATE_ID_MOVE_ST),
         );
     }
 }
@@ -152,44 +440,48 @@ pub unsafe fn fn_80a58c80(actor: usize) {
 /// # Confidence
 /// high - the clip name, the three weights and every store are literal.
 pub unsafe fn fn_80a58eb0(actor: usize) {
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(
-        FN_8023A0B0,
-        (actor + 0x55C) as u32,
-        crate::platform::rel(W127_STR_WAIT_80B46920) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        snake.res_file_addr(),
+        crate::platform::rel(STR_WAIT_80B46920) as u32,
     );
     call4(
-        FN_801651F0,
-        (actor + 0x5A0) as u32,
-        (actor + 0x560) as u32,
+        ANM_CHR_SET_ANM,
+        snake.anm_chr_addr(),
+        snake.model_addr(),
         clip.as_ptr() as u32,
         0,
     );
     w91_call_f64_2(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFFC)) as f64,
-        (actor + 0x560) as u32,
-        (actor + 0x5A0) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(THREE_F32)) as f64,
+        snake.model_addr(),
+        snake.anm_chr_addr(),
     );
     w91_call_f64_1(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFD8)) as f64,
-        (actor + 0x5A0) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(TWO_F32)) as f64,
+        snake.anm_chr_addr(),
     );
     w91_call_f64_2(
-        W127_FN_80167B40,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFD8)) as f64,
-        (actor + 0x60C) as u32,
+        ANM_TEX_SRT_SET_RATE,
+        read_f32(crate::platform::rel(TWO_F32)) as f64,
+        snake.tex_srt_addr(),
         0,
     );
 
-    let zero = platform::read_u32(crate::platform::rel(W127_DAT_80B2CF08));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
-    crate::game::layouts::DEn::at(actor as usize).set_timer_0(10);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_1150(1);
-    crate::game::layouts::DActor::at(actor as usize).set_action_state(1);
+    let zero = platform::read_u32(crate::platform::rel(ZERO_F32));
+    body.speed().set_x(f32::from_bits(zero));
+    body.speed().set_y(f32::from_bits(zero));
+    body.speed().set_z(f32::from_bits(zero));
+    en.set_timer_0(10);
+    snake.set_unk_1150(1);
+    act.set_action_state(1);
 }
 
 /// `daEnFireSnake_c` wait frame step.
@@ -212,24 +504,27 @@ pub unsafe fn fn_80a58eb0(actor: usize) {
 /// # Confidence
 /// high - the slot, the sound id and the guarded switch are literal.
 pub unsafe fn fn_80a58f80(actor: usize) {
-    let sub = actor + 0x560;
-    let vtable = platform::read_u32(sub) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, sub as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let sub = snake.model_addr() as usize;
+    call1(vmethod(sub, 0, 0x1C), sub as u32);
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     call5(
-        FN_80198660,
+        SND_OBJCT_CMN_EMY_HOLD_SOUND,
         platform::read_u32(DAT_80429D5C),
         0x1B6,
         platform::read_u32(actor),
@@ -237,12 +532,11 @@ pub unsafe fn fn_80a58f80(actor: usize) {
         0,
     );
 
-    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if en.timer_0() == 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71748),
+            crate::platform::rel(STATE_ID_MOVE_ST),
         );
     }
 }
@@ -269,27 +563,27 @@ pub unsafe fn fn_80a58f80(actor: usize) {
 /// high - the two comparisons, the three subtractions and the switch are
 /// literal.
 pub unsafe fn fn_80a590c0(actor: usize) {
-    let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    let snake = DaEnFireSnake::at(actor);
+    let body = DBaseActor::at(actor);
     call1(
-        platform::read_u32(vtable + 0x98) as usize,
+        vmethod(actor, 0x60, 0x98),
         actor as u32,
     );
 
-    let x = crate::game::layouts::DBaseActor::at(actor as usize).scale().x() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_788();
-    let y = crate::game::layouts::DBaseActor::at(actor as usize).scale().y() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_78c();
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(x);
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(y);
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_790());
+    let x = body.scale().x() - snake.unk_788();
+    let y = body.scale().y() - snake.unk_78c();
+    body.scale().set_x(x);
+    body.scale().set_y(y);
+    body.scale().set_z(body.scale().z() - snake.unk_790());
 
-    if x <= read_f32(crate::platform::rel(W127_DAT_80B716E0)) || y <= read_f32(crate::platform::rel(W127_DAT_80B716E4)) {
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(read_f32(crate::platform::rel(W127_DAT_80B716E0)));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(read_f32(crate::platform::rel(W127_DAT_80B716E4)));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(read_f32(crate::platform::rel(W127_DAT_80B716E8)));
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if x <= read_f32(crate::platform::rel(DEFAULT_SCALE_X)) || y <= read_f32(crate::platform::rel(DEFAULT_SCALE_Y)) {
+        body.scale().set_x(read_f32(crate::platform::rel(DEFAULT_SCALE_X)));
+        body.scale().set_y(read_f32(crate::platform::rel(DEFAULT_SCALE_Y)));
+        body.scale().set_z(read_f32(crate::platform::rel(DEFAULT_SCALE_Z)));
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71A08),
+            crate::platform::rel(STATE_ID_VANISH_ED),
         );
     }
 }
@@ -313,8 +607,9 @@ pub unsafe fn fn_80a590c0(actor: usize) {
 /// # Confidence
 /// high - the call and the constant store are literal.
 pub unsafe fn fn_80a59190(actor: usize) {
+    let en = DEn::at(actor);
     platform::in_frame(crate::platform::rel(0x80A5_8800u32), || fn_80a58800(actor));
-    crate::game::layouts::DEn::at(actor as usize).set_timer_0(0x1E);
+    en.set_timer_0(0x1E);
 }
 
 /// `jump_ed` step: emit `Wm_en_pakkunfire` and leave when the target is near.
@@ -339,22 +634,24 @@ pub unsafe fn fn_80a59190(actor: usize) {
 /// but the distance predicate is the GQR-damaged `0x80A589A0`, whose exact
 /// arithmetic is not recoverable.
 pub unsafe fn fn_80a59230(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
 
     let mut position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
-        (crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + read_f32(crate::platform::rel(W127_DAT_80B2CFDC))).to_bits(),
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits(),
+        body.pos().x().to_bits(),
+        (body.pos().y() + read_f32(crate::platform::rel(FOUR_F32))).to_bits(),
+        body.pos().z().to_bits(),
     ]);
-    let vtable = crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_1280() as usize;
     call6(
-        platform::read_u32(vtable + 0xA0) as usize,
-        (actor + 0x1280) as u32,
-        crate::platform::rel(W127_STR_WM_EN_PAKKUNFIRE) as u32,
+        vmethod(snake.effect_1280_addr() as usize, 0, 0xA0),
+        snake.effect_1280_addr(),
+        crate::platform::rel(STR_WM_EN_PAKKUNFIRE) as u32,
         0,
         position.as_mut_ptr() as u32,
         0,
@@ -362,11 +659,10 @@ pub unsafe fn fn_80a59230(actor: usize) {
     );
 
     if call1(crate::platform::rel(W127_FN_80A589A0), actor as u32) as i32 != 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71988),
+            crate::platform::rel(STATE_ID_APPEAR),
         );
     }
 }
@@ -391,40 +687,41 @@ pub unsafe fn fn_80a59230(actor: usize) {
 /// # Confidence
 /// high - the angle add, the distance test and the two stores are literal.
 pub unsafe fn fn_80a59330(actor: usize) {
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
 
     let mut position = crate::platform::GuestLocal::new( [
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits(),
-        (crate::game::layouts::DBaseActor::at(actor as usize).pos().y() + read_f32(crate::platform::rel(W127_DAT_80B2CFDC))).to_bits(),
-        crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits(),
+        body.pos().x().to_bits(),
+        (body.pos().y() + read_f32(crate::platform::rel(FOUR_F32))).to_bits(),
+        body.pos().z().to_bits(),
     ]);
-    let vtable = crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_1280() as usize;
     call6(
-        platform::read_u32(vtable + 0xA0) as usize,
-        (actor + 0x1280) as u32,
-        crate::platform::rel(W127_STR_WM_EN_PAKKUNFIRE) as u32,
+        vmethod(snake.effect_1280_addr() as usize, 0, 0xA0),
+        snake.effect_1280_addr(),
+        crate::platform::rel(STR_WM_EN_PAKKUNFIRE) as u32,
         0,
         position.as_mut_ptr() as u32,
         0,
         0,
     );
 
-    let angle = (crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16) as i16;
+    let angle = (body.angle().y() as u16) as i16;
     let angle = angle.wrapping_add(0x400);
-    crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((angle as u16) as i16);
-    if (call1(W127_FN_802DE514, angle as i32 as u32) as i32) < 0x400 {
-        crate::game::layouts::DBaseActor::at(actor as usize).angle().set_y((0) as i16);
-        let facing = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-        crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    body.angle().set_y((angle as u16) as i16);
+    if (call1(ABS, angle as i32 as u32) as i32) < 0x400 {
+        body.angle().set_y((0) as i16);
+        let facing = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
+        act.set_facing(facing);
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71748),
+            crate::platform::rel(STATE_ID_MOVE_ST),
         );
     }
 }
@@ -451,40 +748,43 @@ pub unsafe fn fn_80a59330(actor: usize) {
 /// high - the facing-indexed clip, the three weights and the decrement are
 /// literal.
 pub unsafe fn fn_80a59420(actor: usize) {
-    let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let facing = act.facing() as usize;
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(
-        FN_8023A0B0,
-        (actor + 0x55C) as u32,
-        platform::read_u32(crate::platform::rel(W127_PTR_R_JUMP_ST) + facing * 4),
+        RES_FILE_GET_RES_ANM_CHR,
+        snake.res_file_addr(),
+        platform::read_u32(crate::platform::rel(PTR_R_JUMP_ST) + facing * 4),
     );
     call4(
-        FN_801651F0,
-        (actor + 0x5A0) as u32,
-        (actor + 0x560) as u32,
+        ANM_CHR_SET_ANM,
+        snake.anm_chr_addr(),
+        snake.model_addr(),
         clip.as_ptr() as u32,
         1,
     );
     w91_call_f64_2(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFFC)) as f64,
-        (actor + 0x560) as u32,
-        (actor + 0x5A0) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(THREE_F32)) as f64,
+        snake.model_addr(),
+        snake.anm_chr_addr(),
     );
     w91_call_f64_1(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFBC)) as f64,
-        (actor + 0x5A0) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ONE_F32)) as f64,
+        snake.anm_chr_addr(),
     );
 
-    let facing = call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8;
-    crate::game::layouts::DActor::at(actor as usize).set_facing(facing);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_1154(crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_1154() - 1);
+    let facing = call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8;
+    act.set_facing(facing);
+    snake.set_unk_1154(snake.unk_1154() - 1);
 
-    let zero = platform::read_u32(crate::platform::rel(W127_DAT_80B2CF08));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
+    let zero = platform::read_u32(crate::platform::rel(ZERO_F32));
+    body.speed().set_x(f32::from_bits(zero));
+    body.speed().set_y(f32::from_bits(zero));
+    body.speed().set_z(f32::from_bits(zero));
 }
 
 /// `jump` step: choose `wait`, `turn` or a fresh jump from the target probe.
@@ -508,35 +808,38 @@ pub unsafe fn fn_80a59420(actor: usize) {
 /// medium - the slot ids and state descriptors are literal, but the target
 /// object returned by slot `+0x2C` has no printed layout.
 pub unsafe fn fn_80a594f0(actor: usize) {
-    let sub = actor + 0x560;
-    let vtable = platform::read_u32(sub) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, sub as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let multi = DActorMultiState::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let sub = snake.model_addr() as usize;
+    call1(vmethod(sub, 0, 0x1C), sub as u32);
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
 
     let target = call1(
-        platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x2C) as usize,
-        (actor + 0x394) as u32,
+        platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x2C) as usize,
+        multi.state_mgr_addr(),
     ) as usize;
     let has_target = call2(
         platform::read_u32(platform::read_u32(target) as usize + 0x14) as usize,
         target as u32,
-        crate::platform::rel(W127_STATE_80B71848),
+        crate::platform::rel(STATE_ID_LARGEWAIT),
     ) as i32;
 
     if has_target != 0 {
         let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
         call2(
-            FN_8006A4B0,
+            D_AUDIO_CVT_SND_OBJCT_POS,
             position.as_mut_ptr() as u32,
-            (actor + 0xAC) as u32,
+            body.pos().addr,
         );
         call5(
-            FN_80198660,
+            SND_OBJCT_CMN_EMY_HOLD_SOUND,
             platform::read_u32(DAT_80429D5C),
             0x1B6,
             platform::read_u32(actor),
@@ -545,30 +848,29 @@ pub unsafe fn fn_80a594f0(actor: usize) {
         );
     }
 
-    if call1(FN_80169020, (actor + 0x5A0) as u32) != 0 {
-        if crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_1154() < 1 {
+    if call1(FANM_IS_STOP, snake.anm_chr_addr()) != 0 {
+        if snake.unk_1154() < 1 {
             platform::in_frame(crate::platform::rel(0x80A5_8960u32), || fn_80a58960(actor));
-            let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             call2(
-                platform::read_u32(vtable + 0xD4) as usize,
+                vmethod(actor, 0x60, 0xD4),
                 actor as u32,
-                crate::platform::rel(W127_STATE_80B71888),
+                crate::platform::rel(STATE_ID_LARGEMOVE),
             );
         } else {
             let target = call1(
-                platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x2C) as usize,
-                (actor + 0x394) as u32,
+                platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x2C) as usize,
+                multi.state_mgr_addr(),
             ) as usize;
             let has_target = call2(
                 platform::read_u32(platform::read_u32(target) as usize + 0x14) as usize,
                 target as u32,
-                crate::platform::rel(W127_STATE_80B71848),
+                crate::platform::rel(STATE_ID_LARGEWAIT),
             ) as i32;
             let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
             let state = if has_target == 0 {
-                crate::platform::rel(W127_STATE_80B71788)
+                crate::platform::rel(STATE_ID_MOVE)
             } else {
-                crate::platform::rel(W127_STATE_80B718C8)
+                crate::platform::rel(STATE_ID_SMALLMOVE)
             };
             call2(
                 platform::read_u32(vtable + 0xD4) as usize,
@@ -600,50 +902,53 @@ pub unsafe fn fn_80a594f0(actor: usize) {
 /// # Confidence
 /// high - the bit test, the two speed tables and the branch are literal.
 pub unsafe fn fn_80a59680(actor: usize) {
-    let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let facing = act.facing() as usize;
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(
-        FN_8023A0B0,
-        (actor + 0x55C) as u32,
-        platform::read_u32(crate::platform::rel(W127_PTR_R_JUMP) + facing * 4),
+        RES_FILE_GET_RES_ANM_CHR,
+        snake.res_file_addr(),
+        platform::read_u32(crate::platform::rel(PTR_R_JUMP) + facing * 4),
     );
     call4(
-        FN_801651F0,
-        (actor + 0x5A0) as u32,
-        (actor + 0x560) as u32,
+        ANM_CHR_SET_ANM,
+        snake.anm_chr_addr(),
+        snake.model_addr(),
         clip.as_ptr() as u32,
         1,
     );
     w91_call_f64_2(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFFC)) as f64,
-        (actor + 0x560) as u32,
-        (actor + 0x5A0) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(THREE_F32)) as f64,
+        snake.model_addr(),
+        snake.anm_chr_addr(),
     );
     w91_call_f64_1(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFBC)) as f64,
-        (actor + 0x5A0) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ONE_F32)) as f64,
+        snake.anm_chr_addr(),
     );
 
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_794(0);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_798(crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits());
-    call1(FN_80072BC0, (actor + 0x1EC) as u32);
-    if (crate::game::layouts::DActor::at(actor as usize).bc().unk_88() & 0x20_0000) != 0 {
-        crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_794(platform::in_frame(crate::platform::rel(0x80A5_85D0u32), || fn_80a585d0(actor)) as u32);
+    snake.set_unk_794(0);
+    snake.set_unk_798(body.pos().y());
+    call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
+    if (act.bc().unk_88() & 0x20_0000) != 0 {
+        snake.set_unk_794(platform::in_frame(crate::platform::rel(0x80A5_85D0u32), || fn_80a585d0(actor)) as u32);
     }
 
-    let speed = platform::read_u32(crate::platform::rel(W127_DAT_80B2D030) + facing * 4);
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(speed));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_x(f32::from_bits(speed));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W127_DAT_80B2D000))));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W127_DAT_80B2CF08))));
+    let speed = platform::read_u32(crate::platform::rel(JUMP_SPEED_X_TABLE) + facing * 4);
+    body.speed().set_x(f32::from_bits(speed));
+    body.speed_target().set_x(f32::from_bits(speed));
+    body.speed_target().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(SPEED_TARGET_Y_F32))));
+    body.speed_target().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(ZERO_F32))));
 
-    if crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_794() == 0 {
-        let timer = call1(FN_800B2EE0, 2) as usize;
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W127_DAT_80B2D038) + timer * 4)));
+    if snake.unk_794() == 0 {
+        let timer = call1(D_GAME_COM_RND_INT, 2) as usize;
+        body.speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(JUMP_SPEED_Y_TABLE) + timer * 4)));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W127_DAT_80B2CFD8))));
+        body.speed().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(TWO_F32))));
     }
 }
 
@@ -667,30 +972,31 @@ pub unsafe fn fn_80a59680(actor: usize) {
 /// # Confidence
 /// high - the three guard calls, the multiply and the switch are literal.
 pub unsafe fn fn_80a597a0(actor: usize) {
-    let sub = actor + 0x560;
-    let vtable = platform::read_u32(sub) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, sub as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let sub = snake.model_addr() as usize;
+    call1(vmethod(sub, 0, 0x1C), sub as u32);
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if call2(FN_8006EF40, (actor + 0x1EC) as u32, 0) != 0
-        && read_f32(crate::platform::rel(W127_DAT_80B2CF08)) < crate::game::layouts::DBaseActor::at(actor as usize).speed().y()
+    if call2(D_BC_CHECK_HEAD, act.bc().addr, 0) != 0
+        && read_f32(crate::platform::rel(ZERO_F32)) < body.speed().y()
     {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(W127_DAT_80B2D040)));
+        body.speed().set_y(body.speed().y() * read_f32(crate::platform::rel(BOUNCE_F32)));
     }
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call2(FN_8006FA40, (actor + 0x1EC) as u32, 0) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
+        body.speed().set_x(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call1(FN_80070CB0, (actor + 0x1EC) as u32) != 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B717C8),
+            crate::platform::rel(STATE_ID_MOVE_ED),
         );
     }
 }
@@ -714,36 +1020,39 @@ pub unsafe fn fn_80a597a0(actor: usize) {
 /// # Confidence
 /// high - the facing-indexed clip and the three stores are literal.
 pub unsafe fn fn_80a59890(actor: usize) {
-    let facing = crate::game::layouts::DActor::at(actor as usize).facing() as usize;
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let facing = act.facing() as usize;
     let mut clip = crate::platform::GuestLocal::new( [0u32; 1]);
     clip[0] = call2(
-        FN_8023A0B0,
-        (actor + 0x55C) as u32,
-        platform::read_u32(crate::platform::rel(W127_PTR_R_JUMP_ED) + facing * 4),
+        RES_FILE_GET_RES_ANM_CHR,
+        snake.res_file_addr(),
+        platform::read_u32(crate::platform::rel(PTR_R_JUMP_ED) + facing * 4),
     );
     call4(
-        FN_801651F0,
-        (actor + 0x5A0) as u32,
-        (actor + 0x560) as u32,
+        ANM_CHR_SET_ANM,
+        snake.anm_chr_addr(),
+        snake.model_addr(),
         clip.as_ptr() as u32,
         1,
     );
     w91_call_f64_2(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFFC)) as f64,
-        (actor + 0x560) as u32,
-        (actor + 0x5A0) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(THREE_F32)) as f64,
+        snake.model_addr(),
+        snake.anm_chr_addr(),
     );
     w91_call_f64_1(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFBC)) as f64,
-        (actor + 0x5A0) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ONE_F32)) as f64,
+        snake.anm_chr_addr(),
     );
 
-    let zero = platform::read_u32(crate::platform::rel(W127_DAT_80B2CF08));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(actor as usize).speed().set_z(f32::from_bits(zero));
+    let zero = platform::read_u32(crate::platform::rel(ZERO_F32));
+    body.speed().set_x(f32::from_bits(zero));
+    body.speed().set_y(f32::from_bits(zero));
+    body.speed().set_z(f32::from_bits(zero));
 }
 
 /// `jump_ed` frame step: hold the animation while the clip plays.
@@ -766,21 +1075,22 @@ pub unsafe fn fn_80a59890(actor: usize) {
 /// # Confidence
 /// high - the clip test and the guarded switch are literal.
 pub unsafe fn fn_80a59940(actor: usize) {
-    let sub = actor + 0x560;
-    let vtable = platform::read_u32(sub) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, sub as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let sub = snake.model_addr() as usize;
+    call1(vmethod(sub, 0, 0x1C), sub as u32);
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call1(FN_80169020, (actor + 0x5A0) as u32) != 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if call1(FANM_IS_STOP, snake.anm_chr_addr()) != 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71748),
+            crate::platform::rel(STATE_ID_MOVE_ST),
         );
     }
 }
@@ -806,41 +1116,45 @@ pub unsafe fn fn_80a59940(actor: usize) {
 /// high - the three clip-time calls, the double constants and the stores are
 /// literal.
 pub unsafe fn fn_80a599e0(actor: usize) {
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     platform::in_frame(crate::platform::rel(0x80A5_9680u32), || fn_80a59680(actor));
 
     w91_call_f64_1(
-        FN_801680E0,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFBC)) as f64,
-        (actor + 0x5A0) as u32,
+        BANM_SET_RATE,
+        read_f32(crate::platform::rel(ONE_F32)) as f64,
+        snake.anm_chr_addr(),
     );
     w91_call_f64_2(
-        W127_FN_80167B40,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFD8)) as f64,
-        (actor + 0x60C) as u32,
+        ANM_TEX_SRT_SET_RATE,
+        read_f32(crate::platform::rel(TWO_F32)) as f64,
+        snake.tex_srt_addr(),
         0,
     );
     w91_call_f64_2(
-        FN_80166EF0,
-        read_f32(crate::platform::rel(W127_DAT_80B2CFBC)) as f64,
-        (actor + 0x5DC) as u32,
+        ANM_TEX_PAT_SET_FRAME,
+        read_f32(crate::platform::rel(ONE_F32)) as f64,
+        snake.tex_pat_addr(),
         0,
     );
 
-    let x = read_f32(crate::platform::rel(W127_DAT_80B2CFA0)) - crate::game::layouts::DBaseActor::at(actor as usize).scale().x();
-    let y = read_f32(crate::platform::rel(W127_DAT_80B2CFA4)) - crate::game::layouts::DBaseActor::at(actor as usize).scale().y();
-    let divisor = (4503601774854169.0f64 - read_f64(crate::platform::rel(W127_DAT_80B2CFC0))) as f32;
+    let x = read_f32(crate::platform::rel(SCALE_TARGET_X_F32)) - body.scale().x();
+    let y = read_f32(crate::platform::rel(SCALE_TARGET_Y_F32)) - body.scale().y();
+    let divisor = (4503601774854169.0f64 - read_f64(crate::platform::rel(U32_TO_F64_MAGIC))) as f32;
 
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_790(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
-    crate::game::layouts::DEn::at(actor as usize).set_timer_0(0x19);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_788(x / divisor);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_78c(y / divisor);
+    snake.set_unk_790(read_f32(crate::platform::rel(ZERO_F32)));
+    en.set_timer_0(0x19);
+    snake.set_unk_788(x / divisor);
+    snake.set_unk_78c(y / divisor);
     call5(
-        FN_8006D090,
-        (actor + 0x1EC) as u32,
+        D_BC_SET,
+        act.bc().addr,
         actor as u32,
-        crate::platform::rel(W127_DAT_80B2CF78) as u32,
-        crate::platform::rel(W127_DAT_80B2CF84) as u32,
-        crate::platform::rel(W127_DAT_80B2CF90) as u32,
+        crate::platform::rel(BC_SENSOR_CF78) as u32,
+        crate::platform::rel(BC_SENSOR_CF84) as u32,
+        crate::platform::rel(BC_SENSOR_CF90) as u32,
     );
 }
 
@@ -865,40 +1179,43 @@ pub unsafe fn fn_80a599e0(actor: usize) {
 /// # Confidence
 /// high - the two branches, the three adds and the guarded switch are literal.
 pub unsafe fn fn_80a59ae0(actor: usize) {
-    let sub = actor + 0x560;
-    let vtable = platform::read_u32(sub) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, sub as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let sub = snake.model_addr() as usize;
+    call1(vmethod(sub, 0, 0x1C), sub as u32);
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(read_f32(crate::platform::rel(W127_DAT_80B2CFA0)));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CFA4)));
+    if en.timer_0() == 0 {
+        body.scale().set_x(read_f32(crate::platform::rel(SCALE_TARGET_X_F32)));
+        body.scale().set_y(read_f32(crate::platform::rel(SCALE_TARGET_Y_F32)));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(crate::game::layouts::DBaseActor::at(actor as usize).scale().x() + crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_788());
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() + crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_78c());
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() + crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_790());
+        body.scale().set_x(body.scale().x() + snake.unk_788());
+        body.scale().set_y(body.scale().y() + snake.unk_78c());
+        body.scale().set_z(body.scale().z() + snake.unk_790());
     }
 
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call2(FN_8006EF40, (actor + 0x1EC) as u32, 0) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call2(D_BC_CHECK_HEAD, act.bc().addr, 0) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call2(FN_8006FA40, (actor + 0x1EC) as u32, 0) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
+        body.speed().set_x(read_f32(crate::platform::rel(ZERO_F32)));
     }
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     call5(
-        FN_80198660,
+        SND_OBJCT_CMN_EMY_HOLD_SOUND,
         platform::read_u32(DAT_80429D5C),
         0x1B6,
         platform::read_u32(actor),
@@ -906,14 +1223,13 @@ pub unsafe fn fn_80a59ae0(actor: usize) {
         0,
     );
 
-    if call1(FN_80070CB0, (actor + 0x1EC) as u32) != 0
-        && crate::game::layouts::DEn::at(actor as usize).timer_0() == 0
+    if call1(D_BC_IS_FOOT, act.bc().addr) != 0
+        && en.timer_0() == 0
     {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71848),
+            crate::platform::rel(STATE_ID_LARGEWAIT),
         );
     }
 }
@@ -938,20 +1254,23 @@ pub unsafe fn fn_80a59ae0(actor: usize) {
 /// # Confidence
 /// high - the double constant, the two divisions and the stores are literal.
 pub unsafe fn fn_80a59c60(actor: usize) {
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
     platform::in_frame(crate::platform::rel(0x80A5_9680u32), || fn_80a59680(actor));
-    crate::game::layouts::DEn::at(actor as usize).set_timer_0(0x2D);
+    en.set_timer_0(0x2D);
 
-    let divisor = (4503601774854189.0f64 - read_f64(crate::platform::rel(W127_DAT_80B2CFC0))) as f32;
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_788((read_f32(crate::platform::rel(W127_DAT_80B2CFA0)) - read_f32(crate::platform::rel(W127_DAT_80B716E0))) / divisor);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_790(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_78c((read_f32(crate::platform::rel(W127_DAT_80B2CFA4)) - read_f32(crate::platform::rel(W127_DAT_80B716E4))) / divisor);
+    let divisor = (4503601774854189.0f64 - read_f64(crate::platform::rel(U32_TO_F64_MAGIC))) as f32;
+    snake.set_unk_788((read_f32(crate::platform::rel(SCALE_TARGET_X_F32)) - read_f32(crate::platform::rel(DEFAULT_SCALE_X))) / divisor);
+    snake.set_unk_790(read_f32(crate::platform::rel(ZERO_F32)));
+    snake.set_unk_78c((read_f32(crate::platform::rel(SCALE_TARGET_Y_F32)) - read_f32(crate::platform::rel(DEFAULT_SCALE_Y))) / divisor);
     call5(
-        FN_8006D090,
-        (actor + 0x1EC) as u32,
+        D_BC_SET,
+        act.bc().addr,
         actor as u32,
-        crate::platform::rel(W127_DAT_80B2CF54) as u32,
-        crate::platform::rel(W127_DAT_80B2CF60) as u32,
-        crate::platform::rel(W127_DAT_80B2CF6C) as u32,
+        crate::platform::rel(BC_SENSOR_CF54) as u32,
+        crate::platform::rel(BC_SENSOR_CF60) as u32,
+        crate::platform::rel(BC_SENSOR_CF6C) as u32,
     );
 }
 
@@ -975,36 +1294,39 @@ pub unsafe fn fn_80a59c60(actor: usize) {
 /// # Confidence
 /// high - the two branches, the three subtractions and the guards are literal.
 pub unsafe fn fn_80a59d40(actor: usize) {
-    let sub = actor + 0x560;
-    let vtable = platform::read_u32(sub) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, sub as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let sub = snake.model_addr() as usize;
+    call1(vmethod(sub, 0, 0x1C), sub as u32);
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
+    if en.timer_0() == 0 {
         w91_call_f64_2(
-            FN_80166EF0,
-            read_f32(crate::platform::rel(W127_DAT_80B2CF08)) as f64,
-            (actor + 0x5DC) as u32,
+            ANM_TEX_PAT_SET_FRAME,
+            read_f32(crate::platform::rel(ZERO_F32)) as f64,
+            snake.tex_pat_addr(),
             0,
         );
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(read_f32(crate::platform::rel(W127_DAT_80B716E0)));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(read_f32(crate::platform::rel(W127_DAT_80B716E4)));
+        body.scale().set_x(read_f32(crate::platform::rel(DEFAULT_SCALE_X)));
+        body.scale().set_y(read_f32(crate::platform::rel(DEFAULT_SCALE_Y)));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(crate::game::layouts::DBaseActor::at(actor as usize).scale().x() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_788());
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_78c());
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_790());
+        body.scale().set_x(body.scale().x() - snake.unk_788());
+        body.scale().set_y(body.scale().y() - snake.unk_78c());
+        body.scale().set_z(body.scale().z() - snake.unk_790());
     }
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     call5(
-        FN_80198660,
+        SND_OBJCT_CMN_EMY_HOLD_SOUND,
         platform::read_u32(DAT_80429D5C),
         0x1B6,
         platform::read_u32(actor),
@@ -1012,23 +1334,22 @@ pub unsafe fn fn_80a59d40(actor: usize) {
         0,
     );
 
-    if call2(FN_8006EF40, (actor + 0x1EC) as u32, 0) != 0
-        && read_f32(crate::platform::rel(W127_DAT_80B2CF08)) < crate::game::layouts::DBaseActor::at(actor as usize).speed().y()
+    if call2(D_BC_CHECK_HEAD, act.bc().addr, 0) != 0
+        && read_f32(crate::platform::rel(ZERO_F32)) < body.speed().y()
     {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(crate::game::layouts::DBaseActor::at(actor as usize).speed().y() * read_f32(crate::platform::rel(W127_DAT_80B2D040)));
+        body.speed().set_y(body.speed().y() * read_f32(crate::platform::rel(BOUNCE_F32)));
     }
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call2(FN_8006FA40, (actor + 0x1EC) as u32, 0) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_x(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call2(D_BC_CHECK_WALL, act.bc().addr, 0) != 0 {
+        body.speed().set_x(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call1(FN_80070CB0, (actor + 0x1EC) as u32) != 0 {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
+    if call1(D_BC_IS_FOOT, act.bc().addr) != 0 {
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B717C8),
+            crate::platform::rel(STATE_ID_MOVE_ED),
         );
     }
 }
@@ -1054,39 +1375,41 @@ pub unsafe fn fn_80a59d40(actor: usize) {
 /// high - the branch, the three subtractions and the guarded switch are
 /// literal.
 pub unsafe fn fn_80a59f00(actor: usize) {
-    let sub = actor + 0x560;
-    let vtable = platform::read_u32(sub) as usize;
-    call1(platform::read_u32(vtable + 0x1C) as usize, sub as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let en = DEn::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let sub = snake.model_addr() as usize;
+    call1(vmethod(sub, 0, 0x1C), sub as u32);
 
-    call1(FN_8006CDE0, actor as u32);
-    call1(FN_800955F0, actor as u32);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, actor as u32);
+    call1(D_EN_POS_MOVE, actor as u32);
 
-    if crate::game::layouts::DEn::at(actor as usize).timer_0() == 0 {
+    if en.timer_0() == 0 {
         w91_call_f64_2(
-            FN_80166EF0,
-            read_f32(crate::platform::rel(W127_DAT_80B2CF08)) as f64,
-            (actor + 0x5DC) as u32,
+            ANM_TEX_PAT_SET_FRAME,
+            read_f32(crate::platform::rel(ZERO_F32)) as f64,
+            snake.tex_pat_addr(),
             0,
         );
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(read_f32(crate::platform::rel(W127_DAT_80B716E0)));
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(read_f32(crate::platform::rel(W127_DAT_80B716E4)));
+        body.scale().set_x(read_f32(crate::platform::rel(DEFAULT_SCALE_X)));
+        body.scale().set_y(read_f32(crate::platform::rel(DEFAULT_SCALE_Y)));
     } else {
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(crate::game::layouts::DBaseActor::at(actor as usize).scale().x() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_788());
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(crate::game::layouts::DBaseActor::at(actor as usize).scale().y() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_78c());
-        crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(crate::game::layouts::DBaseActor::at(actor as usize).scale().z() - crate::game::layouts::DaEnFireSnake::at(actor as usize).unk_790());
+        body.scale().set_x(body.scale().x() - snake.unk_788());
+        body.scale().set_y(body.scale().y() - snake.unk_78c());
+        body.scale().set_z(body.scale().z() - snake.unk_790());
     }
 
-    if call1(FN_80072BC0, (actor + 0x1EC) as u32) != 0 {
-        crate::game::layouts::DBaseActor::at(actor as usize).speed().set_y(read_f32(crate::platform::rel(W127_DAT_80B2CF08)));
+    if call1(D_BC_CHECK_FOOT_ENM, act.bc().addr) != 0 {
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
-    if call1(FN_80169020, (actor + 0x5A0) as u32) != 0
-        && crate::game::layouts::DEn::at(actor as usize).timer_0() == 0
+    if call1(FANM_IS_STOP, snake.anm_chr_addr()) != 0
+        && en.timer_0() == 0
     {
-        let vtable = platform::read_u32(actor + crate::game::layouts::DActor::OFFSET_VPTR) as usize;
         call2(
-            platform::read_u32(vtable + 0xD4) as usize,
+            vmethod(actor, 0x60, 0xD4),
             actor as u32,
-            crate::platform::rel(W127_STATE_80B71748),
+            crate::platform::rel(STATE_ID_MOVE_ST),
         );
     }
 }
@@ -1122,44 +1445,48 @@ pub unsafe fn fn_80a59f00(actor: usize) {
 /// `+0xEC = 0.0` on both branches of the ground test (the export's comma
 /// expression hides the second store).
 pub unsafe fn fn_80a58d70(this: usize) {
-    call1(0x8006_CDE0, this as u32);
-    call1(0x8009_55F0, this as u32);
-    let grounded = call1(0x8007_2BC0, (this + 0x1EC) as u32);
+    let snake = DaEnFireSnake::at(this);
+    let en = DEn::at(this);
+    let act = DActor::at(this);
+    let body = DBaseActor::at(this);
+    call1(D_BASE_ACTOR_CALC_SPEED_Y, this as u32);
+    call1(D_EN_POS_MOVE, this as u32);
+    let grounded = call1(D_BC_CHECK_FOOT_ENM, act.bc().addr);
     if grounded != 0 {
-        crate::game::layouts::DBaseActor::at(this as usize).speed().set_y(read_f32(crate::platform::rel(0x80B2_CF08)));
+        body.speed().set_y(read_f32(crate::platform::rel(ZERO_F32)));
     }
 
-    if grounded == 0 || crate::game::layouts::DEn::at(this as usize).timer_0() != 0 {
-        let mut step = (crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1146() as i16).wrapping_add(0x200);
+    if grounded == 0 || en.timer_0() != 0 {
+        let mut step = (snake.unk_1146() as i16).wrapping_add(0x200);
         if step > 0x1800 {
             step = 0x1800;
         }
-        crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_1146(step as u16);
+        snake.set_unk_1146(step as i16);
 
-        let mut amplitude = crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1148() + read_f32(crate::platform::rel(0x80B2_D018));
-        if amplitude > read_f32(crate::platform::rel(0x80B2_CFD8)) {
-            amplitude = read_f32(crate::platform::rel(0x80B2_CFD8));
+        let mut amplitude = snake.unk_1148() + read_f32(crate::platform::rel(AMP_STEP_F32));
+        if amplitude > read_f32(crate::platform::rel(TWO_F32)) {
+            amplitude = read_f32(crate::platform::rel(TWO_F32));
         }
-        crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_1148(amplitude);
-        crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_1144((crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1144() as i16).wrapping_add(crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1146() as i16) as u16);
+        snake.set_unk_1148(amplitude);
+        snake.set_unk_1144(snake.unk_1144().wrapping_add(snake.unk_1146()));
 
-        let phase = ((crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1144() as i16) as u16) as f32 * read_f32(crate::platform::rel(0x80B2_CFE8));
+        let phase = ((snake.unk_1144() as i16) as u16) as f32 * read_f32(crate::platform::rel(ANGLE_TO_PHASE_F32));
         let sine = w147_sin16(phase);
-        let mut tilt = crate::game::layouts::DBaseActor::at(this as usize).scale().y() - read_f32(crate::platform::rel(0x80B2_D01C));
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(tilt);
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnFireSnake::at(this as usize).unk_114c() + crate::game::layouts::DaEnFireSnake::at(this as usize).unk_1148() * sine);
-        if tilt < read_f32(crate::platform::rel(0x80B2_D020)) {
-            tilt = read_f32(crate::platform::rel(0x80B2_D020));
-            crate::game::layouts::DBaseActor::at(this as usize).scale().set_y(tilt);
+        let mut tilt = body.scale().y() - read_f32(crate::platform::rel(SCALE_Y_STEP_F32));
+        body.scale().set_y(tilt);
+        body.pos().set_x(snake.unk_114c() + snake.unk_1148() * sine);
+        if tilt < read_f32(crate::platform::rel(SCALE_Y_MIN_F32)) {
+            tilt = read_f32(crate::platform::rel(SCALE_Y_MIN_F32));
+            body.scale().set_y(tilt);
         }
 
-        let mut scale = crate::game::layouts::DBaseActor::at(this as usize).scale().x() + read_f32(crate::platform::rel(0x80B2_D024));
-        if scale > read_f32(crate::platform::rel(0x80B2_D028)) {
-            scale = read_f32(crate::platform::rel(0x80B2_D028));
+        let mut scale = body.scale().x() + read_f32(crate::platform::rel(SCALE_X_STEP_F32));
+        if scale > read_f32(crate::platform::rel(SCALE_X_MAX_F32)) {
+            scale = read_f32(crate::platform::rel(SCALE_X_MAX_F32));
         }
-        crate::game::layouts::DBaseActor::at(this as usize).scale().set_x(scale);
+        body.scale().set_x(scale);
     } else {
-        crate::game::layouts::DBaseActor::at(this as usize).pos().set_x(crate::game::layouts::DaEnFireSnake::at(this as usize).unk_114c());
+        body.pos().set_x(snake.unk_114c());
     }
 }
 
@@ -1191,136 +1518,136 @@ pub unsafe fn fn_80a58d70(this: usize) {
 /// high - fourteen distinct `daEnFireSnake_c::StateID_*` strings.
 pub unsafe fn register_fire_snake_states() {
     // Class defaults at 0x80B716E0..0x80B716F4.
-    platform::write_u32(crate::platform::rel(0x80B7_16E0), platform::read_u32(crate::platform::rel(0x80B2_CFBC)));
-    platform::write_u32(crate::platform::rel(0x80B7_16E4), platform::read_u32(crate::platform::rel(0x80B2_CFBC)));
-    platform::write_u32(crate::platform::rel(0x80B7_16E8), platform::read_u32(crate::platform::rel(0x80B2_CFBC)));
-    platform::write_u32(crate::platform::rel(0x80B7_16EC), platform::read_u32(crate::platform::rel(0x80B2_CFBC)));
-    platform::write_u32(crate::platform::rel(0x80B7_16F0), platform::read_u32(crate::platform::rel(0x80B2_CFBC)));
-    platform::write_u32(crate::platform::rel(0x80B7_16F4), platform::read_u32(crate::platform::rel(0x80B2_CFBC)));
+    platform::write_u32(crate::platform::rel(DEFAULT_SCALE_X), platform::read_u32(crate::platform::rel(ONE_F32)));
+    platform::write_u32(crate::platform::rel(DEFAULT_SCALE_Y), platform::read_u32(crate::platform::rel(ONE_F32)));
+    platform::write_u32(crate::platform::rel(DEFAULT_SCALE_Z), platform::read_u32(crate::platform::rel(ONE_F32)));
+    platform::write_u32(crate::platform::rel(ELEM_SCALE_X), platform::read_u32(crate::platform::rel(ONE_F32)));
+    platform::write_u32(crate::platform::rel(ELEM_SCALE_Y), platform::read_u32(crate::platform::rel(ONE_F32)));
+    platform::write_u32(crate::platform::rel(ELEM_SCALE_Z), platform::read_u32(crate::platform::rel(ONE_F32)));
 
     register_state(
-        crate::platform::rel(0x80B7_16F8),
-        crate::platform::rel(0x80B7_1708),
-        crate::platform::rel(0x80B4_6E18), // s__daEnFireSnake_c__StateID_Wait_ + 1
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6C20),
+        crate::platform::rel(STATE_REC_WAIT),
+        crate::platform::rel(STATE_ID_WAIT),
+        crate::platform::rel(STATE_NAME_WAIT), // s__daEnFireSnake_c__StateID_Wait_ + 1
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_WAIT),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_1738),
-        crate::platform::rel(0x80B7_1748),
-        crate::platform::rel(0x80B4_6E38), // StateID_Move_St
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6C44),
+        crate::platform::rel(STATE_REC_MOVE_ST),
+        crate::platform::rel(STATE_ID_MOVE_ST),
+        crate::platform::rel(STATE_NAME_MOVE_ST), // StateID_Move_St
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_MOVE_ST),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_1778),
-        crate::platform::rel(0x80B7_1788),
-        crate::platform::rel(0x80B4_6E5C), // StateID_Move
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6C68),
+        crate::platform::rel(STATE_REC_MOVE),
+        crate::platform::rel(STATE_ID_MOVE),
+        crate::platform::rel(STATE_NAME_MOVE), // StateID_Move
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_MOVE),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_17B8),
-        crate::platform::rel(0x80B7_17C8),
-        crate::platform::rel(0x80B4_6E7C), // StateID_Move_Ed
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6C8C),
+        crate::platform::rel(STATE_REC_MOVE_ED),
+        crate::platform::rel(STATE_ID_MOVE_ED),
+        crate::platform::rel(STATE_NAME_MOVE_ED), // StateID_Move_Ed
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_MOVE_ED),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_17F8),
-        crate::platform::rel(0x80B7_1808),
-        crate::platform::rel(0x80B4_6EA0), // StateID_Shake
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6CB0),
+        crate::platform::rel(STATE_REC_SHAKE),
+        crate::platform::rel(STATE_ID_SHAKE),
+        crate::platform::rel(STATE_NAME_SHAKE), // StateID_Shake
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_SHAKE),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_1838),
-        crate::platform::rel(0x80B7_1848),
-        crate::platform::rel(0x80B4_6EC0), // StateID_LargeWa
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6CD4),
+        crate::platform::rel(STATE_REC_LARGEWAIT),
+        crate::platform::rel(STATE_ID_LARGEWAIT),
+        crate::platform::rel(STATE_NAME_LARGEWAIT), // StateID_LargeWa
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_LARGEWAIT),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_1878),
-        crate::platform::rel(0x80B7_1888),
-        crate::platform::rel(0x80B4_6EE4), // StateID_LargeMo
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6CF8),
+        crate::platform::rel(STATE_REC_LARGEMOVE),
+        crate::platform::rel(STATE_ID_LARGEMOVE),
+        crate::platform::rel(STATE_NAME_LARGEMOVE), // StateID_LargeMo
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_LARGEMOVE),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_18B8),
-        crate::platform::rel(0x80B7_18C8),
-        crate::platform::rel(0x80B4_6F08), // StateID_SmallMo
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6D1C),
+        crate::platform::rel(STATE_REC_SMALLMOVE),
+        crate::platform::rel(STATE_ID_SMALLMOVE),
+        crate::platform::rel(STATE_NAME_SMALLMOVE), // StateID_SmallMo
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_SMALLMOVE),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_18F8),
-        crate::platform::rel(0x80B7_1908),
-        crate::platform::rel(0x80B4_6F2C), // StateID_SmallMo (second variant)
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6D40),
+        crate::platform::rel(STATE_REC_SMALLMOVE_ED),
+        crate::platform::rel(STATE_ID_SMALLMOVE_ED),
+        crate::platform::rel(STATE_NAME_SMALLMOVE_ED), // StateID_SmallMo (second variant)
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_SMALLMOVE_ED),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_1938),
-        crate::platform::rel(0x80B7_1948),
-        crate::platform::rel(0x80B4_6F54), // StateID_Hide
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6D64),
+        crate::platform::rel(STATE_REC_HIDE),
+        crate::platform::rel(STATE_ID_HIDE),
+        crate::platform::rel(STATE_NAME_HIDE), // StateID_Hide
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_HIDE),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_1978),
-        crate::platform::rel(0x80B7_1988),
-        crate::platform::rel(0x80B4_6F78), // StateID_Appear
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6D88),
+        crate::platform::rel(STATE_REC_APPEAR),
+        crate::platform::rel(STATE_ID_APPEAR),
+        crate::platform::rel(STATE_NAME_APPEAR), // StateID_Appear
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_APPEAR),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_19B8),
-        crate::platform::rel(0x80B7_19C8),
-        crate::platform::rel(0x80B4_6F98), // StateID_Vanish
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6DAC),
+        crate::platform::rel(STATE_REC_VANISH),
+        crate::platform::rel(STATE_ID_VANISH),
+        crate::platform::rel(STATE_NAME_VANISH), // StateID_Vanish
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_VANISH),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_19F8),
-        crate::platform::rel(0x80B7_1A08),
-        crate::platform::rel(0x80B4_6FB8), // StateID_Vanish_ (truncated)
-        crate::platform::rel(0x80B4_7034),
-        crate::platform::rel(0x80B4_6DD0),
+        crate::platform::rel(STATE_REC_VANISH_ED),
+        crate::platform::rel(STATE_ID_VANISH_ED),
+        crate::platform::rel(STATE_NAME_VANISH_ED), // StateID_Vanish_ (truncated)
+        crate::platform::rel(STATE_CB_PARAM),
+        crate::platform::rel(STATE_PARAM_VANISH_ED),
         crate::platform::rel(0x80A5_AE30),
         None,
     );
     register_state(
-        crate::platform::rel(0x80B7_1A38),
-        crate::platform::rel(0x80B7_1A44),
-        crate::platform::rel(0x80B4_6FDC), // StateID_DieFall
-        crate::platform::rel(0x80B4_7000),
-        crate::platform::rel(0x80B4_6DF4),
+        crate::platform::rel(STATE_REC_DIEFALL),
+        crate::platform::rel(STATE_ID_DIEFALL),
+        crate::platform::rel(STATE_NAME_DIEFALL), // StateID_DieFall
+        crate::platform::rel(STATE_CB_PARAM_DIEFALL),
+        crate::platform::rel(STATE_PARAM_DIEFALL),
         crate::platform::rel(0x80A5_AE90),
         Some(call0_ret_u32(crate::platform::rel(0x80A5_AEF0))),
     );
@@ -1356,15 +1683,14 @@ pub unsafe fn register_fire_snake_states() {
 /// role is inferred from the FireSnake state table.
 pub unsafe fn fn_80a5b0c0(object: usize, state_name: usize) -> bool {
     let mut suffix = state_name as u32;
-    let colon = call2(FN_802E1C40, state_name as u32, 0x3A) as usize;
+    let colon = call2(STRRCHR, state_name as u32, 0x3A) as usize;
     if colon != 0 {
         suffix = (colon + 1) as u32;
     }
 
-    let vtable = platform::read_u32(object) as usize;
-    let own_name = call1(platform::read_u32(vtable + 0x20) as usize, object as u32) as usize;
-    let own_colon = call2(FN_802E1C40, own_name as u32, 0x3A) as usize;
-    call2(FN_802E1AB4, (own_colon + 1) as u32, suffix) == 0
+    let own_name = call1(vmethod(object, 0, 0x20), object as u32) as usize;
+    let own_colon = call2(STRRCHR, own_name as u32, 0x3A) as usize;
+    call2(STRCMP, (own_colon + 1) as u32, suffix) == 0
 }
 
 /// FireSnake registration callback for the twelve normal states.
@@ -1395,9 +1721,9 @@ pub unsafe fn fn_80a5b0c0(object: usize, state_name: usize) -> bool {
 /// high - the guard, comma-evaluated call and `> 0` test are explicit.
 pub unsafe fn fn_80a5ae30(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -1430,9 +1756,9 @@ pub unsafe fn fn_80a5ae30(state: usize, mode: i32) -> usize {
 /// high - the body is identical to [`fn_80a5ae30`].
 pub unsafe fn fn_80a5ae90(state: usize, mode: i32) -> usize {
     if state != 0 {
-        call2(FN_8015F800, state as u32, 0);
+        call2(S_STATE_ID_DT, state as u32, 0);
         if mode > 0 {
-            call1(FN_802B9280, state as u32);
+            call1(DL, state as u32);
         }
     }
     state
@@ -1468,16 +1794,14 @@ pub unsafe fn fn_80a5afe0(node: usize) -> usize {
     let mut current = node;
     for _ in 0..4 {
         let child = platform::read_u32(current + 0x30) as usize;
-        let vtable = platform::read_u32(child) as usize;
-        if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
+        if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
             return current;
         }
         current = child;
     }
 
     let child = platform::read_u32(current + 0x30) as usize;
-    let vtable = platform::read_u32(child) as usize;
-    if call1(platform::read_u32(vtable + 0xC) as usize, child as u32) != 0 {
+    if call1(vmethod(child, 0, 0xC), child as u32) != 0 {
         return current;
     }
     platform::in_frame(crate::platform::rel(0x80A5_AFE0u32), || fn_80a5afe0(platform::read_u32(current + 0x30) as usize))
@@ -1521,93 +1845,91 @@ pub unsafe fn fn_80a5afe0(node: usize) -> usize {
 /// # Confidence
 /// high - every size, vtable, offset and store value is literal.
 pub unsafe fn fn_80a57220() -> usize {
-    let actor = call1(FN_801628C0, 0x14E0) as usize;
+    let actor = call1(F_BASE_NW, 0x14E0) as usize;
+    let snake = DaEnFireSnake::at(actor);
     if actor != 0 {
-        call1(FN_80094E80, actor as u32);
-        platform::write_u32(actor + 0x60, crate::platform::rel(W106_VT_80B46940));
+        call1(D_EN_CT, actor as u32);
+        platform::write_u32(actor + DaEnFireSnake::OFFSET_VPTR, crate::platform::rel(CLASS_VTABLE) as u32);
 
-        call1(FN_80069020, (actor + 0x524) as u32);
-        call1(FN_80069020, (actor + 0x540) as u32);
-        platform::write_u32(actor + 0x55C, 0);
-        call1(FN_80169CD0, (actor + 0x560) as u32);
+        call1(D_HEAP_ALLOCATOR_CT, snake.heap_allocator_addr());
+        call1(D_HEAP_ALLOCATOR_CT, snake.heap_allocator_b_addr());
+        platform::write_u32(snake.res_file_addr() as usize, 0);
+        call1(MDL_CT, snake.model_addr());
 
-        call1(FN_80168D10, (actor + 0x5A0) as u32);
-        platform::write_u32(actor + 0x5A0, crate::platform::rel(W77_VT_80B330E0));
-        platform::write_u32(actor + 0x5D8, 0);
-        platform::write_u32(actor + 0x5DC, W106_VT_803295D8);
-        platform::write_u32(actor + 0x5E0, 0);
-        platform::write_u32(actor + 0x5E4, 0);
-        call1(FN_8016A5E0, (actor + 0x5E8) as u32);
-        platform::write_u32(actor + 0x5DC, W106_VT_80329548);
+        call1(FANM_CT, snake.anm_chr_addr());
+        platform::write_u32(snake.anm_chr_addr() as usize, crate::platform::rel(FANM_VTABLE));
+        snake.set_idle_anm(0);
+        platform::write_u32(snake.tex_pat_addr() as usize, ANM_VTABLE);
+        snake.set_unk_5e0(0);
+        snake.set_unk_5e4(0);
+        call1(M_ALLOCATOR_CT, snake.tex_pat_allocator_addr());
+        platform::write_u32(snake.tex_pat_addr() as usize, ALLOC_VTABLE_A);
 
-        platform::write_u32(actor + 0x604, 0);
-        platform::write_u32(actor + 0x608, 0);
-        platform::write_u32(actor + 0x60C, W106_VT_803295D8);
-        platform::write_u32(actor + 0x610, 0);
-        platform::write_u32(actor + 0x614, 0);
-        call1(FN_8016A5E0, (actor + 0x618) as u32);
-        platform::write_u32(actor + 0x60C, W106_VT_80329578);
-        platform::write_u32(actor + 0x634, 0);
+        snake.set_unk_604(0);
+        snake.set_head_anm(0);
+        platform::write_u32(snake.tex_srt_addr() as usize, ANM_VTABLE);
+        snake.set_unk_610(0);
+        snake.set_unk_614(0);
+        call1(M_ALLOCATOR_CT, snake.tex_srt_allocator_addr());
+        platform::write_u32(snake.tex_srt_addr() as usize, ALLOC_VTABLE_B);
+        snake.set_unk_634(0);
 
         // 8-element node array, element size 0x29 words.
         call5(
-            FN_802DC9A0,
-            (actor + 0x638) as u32,
+            CONSTRUCT_ARRAY,
+            snake.pos_ring_addr(),
             crate::platform::rel(W106_FN_80A2FC30) as u32,
             crate::platform::rel(W106_FN_80A00240) as u32,
             8,
             0x29,
         );
 
-        platform::write_u32(actor + 0x794, 0);
-        platform::write_u32(actor + 0x79C, W106_VT_80317860);
-        platform::write_u32(
-            actor + 0x7AC,
-            platform::read_u32(crate::platform::rel(W106_DAT_80B2CF08)),
-        );
-        platform::write_u32(actor + 0x7B0, 0);
-        platform::write_u32(actor + 0x7B4, 0);
+        snake.set_unk_794(0);
+        platform::write_u32(snake.unk_79c_addr() as usize, IFACE_79C_VTABLE);
+        snake.set_unk_7ac(f32::from_bits(platform::read_u32(crate::platform::rel(ZERO_F32))));
+        snake.set_unk_7b0(0);
+        snake.set_unk_7b4(0);
 
         // Four chain elements of 0x260 bytes.
         call5(
-            FN_802DC9A0,
-            (actor + 0x7B8) as u32,
+            CONSTRUCT_ARRAY,
+            snake.chain_addr(),
             crate::platform::rel(W106_FN_80A57400) as u32,
             crate::platform::rel(W106_FN_80A574C0) as u32,
             0x260,
             4,
         );
 
-        platform::write_u32(actor + 0x1150, 1);
-        call1(FN_802D7AA0, (actor + 0x1158) as u32);
-        platform::write_u32(actor + 0x1158, W106_VT_80329958);
-        platform::write_u32(actor + 0x126C, 0);
-        platform::write_u32(actor + 0x1270, 0);
-        platform::write_u8(actor + 0x1274, 0);
-        platform::write_u8(actor + 0x1275, 0);
-        platform::write_u32(actor + 0x1278, 0);
-        platform::write_u32(actor + 0x127C, 0);
+        snake.set_unk_1150(1);
+        call1(EFFECT_CT, snake.effect_1158_addr());
+        platform::write_u32(snake.effect_1158_addr() as usize, EFFECT_VTABLE);
+        snake.set_unk_126c(0);
+        snake.set_unk_1270(0);
+        snake.set_unk_1274(0);
+        snake.set_unk_1275(0);
+        snake.set_unk_1278(0);
+        snake.set_unk_127c(0);
 
-        call1(FN_802D7AA0, (actor + 0x1280) as u32);
-        platform::write_u32(actor + 0x1280, W106_VT_80329958);
-        platform::write_u32(actor + 0x1394, 0);
-        platform::write_u32(actor + 0x1398, 0);
-        platform::write_u8(actor + 0x139C, 0);
-        platform::write_u8(actor + 0x139D, 0);
-        platform::write_u32(actor + 0x13A0, 0);
-        platform::write_u32(actor + 0x13A4, 0);
+        call1(EFFECT_CT, snake.effect_1280_addr());
+        platform::write_u32(snake.effect_1280_addr() as usize, EFFECT_VTABLE);
+        snake.set_unk_1394(0);
+        snake.set_unk_1398(0);
+        snake.set_unk_139c(0);
+        snake.set_unk_139d(0);
+        snake.set_unk_13a0(0);
+        snake.set_unk_13a4(0);
 
-        call1(FN_802D7AA0, (actor + 0x13A8) as u32);
-        platform::write_u32(actor + 0x13A8, W106_VT_80329958);
-        platform::write_u32(actor + 0x14BC, 0);
-        platform::write_u32(actor + 0x14C0, 0);
-        platform::write_u8(actor + 0x14C4, 0);
-        platform::write_u8(actor + 0x14C5, 0);
-        platform::write_u32(actor + 0x14C8, 0);
-        platform::write_u32(actor + 0x14CC, 0);
+        call1(EFFECT_CT, snake.effect_13a8_addr());
+        platform::write_u32(snake.effect_13a8_addr() as usize, EFFECT_VTABLE);
+        snake.set_unk_14bc(0);
+        snake.set_unk_14c0(0);
+        snake.set_unk_14c4(0);
+        snake.set_unk_14c5(0);
+        snake.set_unk_14c8(0);
+        snake.set_unk_14cc(0);
 
-        platform::write_u32(actor + 0x14D0, crate::platform::rel(W106_VT_80B46BC0));
-        platform::write_u32(actor + 0x14D4, actor as u32);
+        platform::write_u32(snake.unk_14d0_addr() as usize, crate::platform::rel(IFACE_14D0_VTABLE));
+        snake.set_self_ptr(actor as u32);
     }
     actor
 }
@@ -1641,25 +1963,25 @@ pub unsafe fn fn_80a57220() -> usize {
 /// are converted to byte offsets.
 pub unsafe fn fn_80a57400(element: usize) -> usize {
     platform::write_u32(element, 0);
-    call1(FN_80169CD0, (element + 4) as u32);
+    call1(MDL_CT, (element + 4) as u32);
     platform::write_u32(element + 0x44, 0);
-    platform::write_u32(element + 0x48, W106_VT_803295D8);
+    platform::write_u32(element + 0x48, ANM_VTABLE);
     platform::write_u32(element + 0x4C, 0);
     platform::write_u32(element + 0x50, 0);
-    call1(FN_8016A5E0, (element + 0x54) as u32);
-    platform::write_u32(element + 0x48, W106_VT_80329578);
+    call1(M_ALLOCATOR_CT, (element + 0x54) as u32);
+    platform::write_u32(element + 0x48, ALLOC_VTABLE_B);
     platform::write_u32(element + 0x70, 0);
 
-    call1(FN_802D7AA0, (element + 0x74) as u32);
+    call1(EFFECT_CT, (element + 0x74) as u32);
     platform::write_u32(element + 0x188, 0);
-    platform::write_u32(element + 0x74, W106_VT_80329958);
+    platform::write_u32(element + 0x74, EFFECT_VTABLE);
     platform::write_u32(element + 0x18C, 0);
     platform::write_u8(element + 0x190, 0);
     platform::write_u8(element + 0x191, 0);
     platform::write_u32(element + 0x194, 0);
     platform::write_u32(element + 0x198, 0);
 
-    call1(FN_8008C200, (element + 0x1AC) as u32);
+    call1(D_CC_CT, (element + 0x1AC) as u32);
     element
 }
 
@@ -1689,20 +2011,20 @@ pub unsafe fn fn_80a57400(element: usize) -> usize {
 /// redundant non-null tests in the export are kept as comments.
 pub unsafe fn fn_80a574c0(element: usize, mode: i32) -> usize {
     if element != 0 {
-        call1(FN_8008C380, (element + 0x1AC) as u32);
-        call2(FN_8008C260, (element + 0x1AC) as u32, 0xFFFF_FFFF);
+        call1(D_CC_RELEASE, (element + 0x1AC) as u32);
+        call2(D_CC_DT, (element + 0x1AC) as u32, 0xFFFF_FFFF);
 
         // observed: the export re-tests the address of `+0x74` twice; the
         // value is a fixed sub-object, so both guards always pass.
-        platform::write_u32(element + 0x74, W106_VT_80329958);
-        call1(FN_8016D4B0, (element + 0x74) as u32);
-        call2(FN_802D7B20, (element + 0x74) as u32, 0);
+        platform::write_u32(element + 0x74, EFFECT_VTABLE);
+        call1(LEVEL_EFFECT_CLEANUP, (element + 0x74) as u32);
+        call2(EFFECT_DT, (element + 0x74) as u32, 0);
 
-        call2(FN_801676A0, (element + 0x48) as u32, 0xFFFF_FFFF);
-        call2(FN_80169D20, (element + 4) as u32, 0xFFFF_FFFF);
+        call2(ANM_TEX_SRT_DT, (element + 0x48) as u32, 0xFFFF_FFFF);
+        call2(MDL_DT, (element + 4) as u32, 0xFFFF_FFFF);
 
         if mode > 0 {
-            call1(FN_802B9280, element as u32);
+            call1(DL, element as u32);
         }
     }
     element
@@ -1735,20 +2057,20 @@ pub unsafe fn fn_80a574c0(element: usize, mode: i32) -> usize {
 /// literal.
 pub unsafe fn fn_80a575c0(element: usize, holder: usize) {
     let resource = call3(
-        FN_800DF180,
-        (platform::read_u32(W106_DAT_8042A038) as usize + 4) as u32,
-        crate::platform::rel(W106_STR_FIRE_SNAKE) as u32,
-        (crate::platform::rel(W106_STR_FIRE_SNAKE_BRRES) + 2) as u32,
+        D_RES_GET_RES,
+        (platform::read_u32(RES_MGR_PTR) as usize + 4) as u32,
+        crate::platform::rel(STR_FIRE_SNAKE) as u32,
+        (crate::platform::rel(STR_FIRE_SNAKE_BRRES) + 2) as u32,
     );
     platform::write_u32(element, resource);
 
     let model = call2(
-        FN_80239E30,
+        RES_FILE_GET_RES_MDL,
         element as u32,
-        crate::platform::rel(W106_STR_FIRE_SNAKE_BODY) as u32,
+        crate::platform::rel(STR_FIRE_SNAKE_BODY) as u32,
     );
     call6(
-        FN_80169D90,
+        MDL_CREATE,
         (element + 4) as u32,
         model,
         holder as u32,
@@ -1756,16 +2078,16 @@ pub unsafe fn fn_80a575c0(element: usize, holder: usize) {
         1,
         0,
     );
-    call1(FN_80064BD0, (element + 4) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, (element + 4) as u32);
 
     let animation = call2(
-        FN_8023A270,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
         element as u32,
-        crate::platform::rel(W106_STR_FIRE_SNAKE_BODY) as u32,
+        crate::platform::rel(STR_FIRE_SNAKE_BODY) as u32,
     );
     platform::write_u32(element + 0x44, animation);
     call6(
-        FN_80167420,
+        ANM_TEX_SRT_CREATE,
         (element + 0x48) as u32,
         model,
         animation,
@@ -1810,25 +2132,25 @@ pub unsafe fn fn_80a576a0(element: usize, owner: usize, index: i32) {
     platform::write_u32(element + 0x1A4, platform::read_u32(owner + 0xB0));
     write_f32(
         element + 0x1A8,
-        read_f32(owner + 0xB4) - read_f32(crate::platform::rel(W106_DAT_80B2CFB8)) * ((index + 1) as f32),
+        read_f32(owner + 0xB4) - read_f32(crate::platform::rel(ELEM_Y_STEP_F32)) * ((index + 1) as f32),
     );
 
-    platform::write_u32(element + 0x250, platform::read_u32(crate::platform::rel(W106_DAT_80B716EC)));
-    platform::write_u32(element + 0x254, platform::read_u32(crate::platform::rel(W106_DAT_80B716F0)));
-    platform::write_u32(element + 0x258, platform::read_u32(crate::platform::rel(W106_DAT_80B716F4)));
+    platform::write_u32(element + 0x250, platform::read_u32(crate::platform::rel(ELEM_SCALE_X)));
+    platform::write_u32(element + 0x254, platform::read_u32(crate::platform::rel(ELEM_SCALE_Y)));
+    platform::write_u32(element + 0x258, platform::read_u32(crate::platform::rel(ELEM_SCALE_Z)));
 
     call3(
-        FN_8008C3E0,
+        D_CC_SET,
         (element + 0x1AC) as u32,
         owner as u32,
-        crate::platform::rel(W106_DAT_80B2CF30) as u32,
+        crate::platform::rel(CC_DAT_CF30) as u32,
     );
-    call1(FN_8008C330, (element + 0x1AC) as u32);
+    call1(D_CC_ENTRY, (element + 0x1AC) as u32);
 
-    call3(FN_80167B60, (element + 0x48) as u32, 0, 0);
+    call3(ANM_TEX_SRT_SET_PLAY_MODE, (element + 0x48) as u32, 0, 0);
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W106_DAT_80B2CFBC)) as f64,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(ONE_F32)) as f64,
         (element + 4) as u32,
         (element + 0x48) as u32,
     );
@@ -1862,11 +2184,11 @@ pub unsafe fn fn_80a57780(element: usize) {
     position[1] = platform::read_u32(element + 0x1A4);
     position[2] = platform::read_u32(element + 0x1A8);
 
-    call3(FN_80064AF0, position.as_mut_ptr() as u32, 0, 1);
+    call3(D_ACTOR_CHANGE_POS_ANGLE, position.as_mut_ptr() as u32, 0, 1);
 
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 52]);
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         read_f32(position.as_ptr() as usize) as f64,
         read_f32(position.as_ptr() as usize + 4) as f64,
         read_f32(position.as_ptr() as usize + 8) as f64,
@@ -1874,12 +2196,12 @@ pub unsafe fn fn_80a57780(element: usize) {
     );
 
     call2(
-        FN_8016A170,
+        SCN_LEAF_SET_LOCAL_MTX,
         (element + 4) as u32,
         matrix.as_ptr() as u32,
     );
-    call2(FN_8016A150, (element + 4) as u32, (element + 0x250) as u32);
-    call2(FN_8016A1A0, (element + 4) as u32, 0);
+    call2(SCN_LEAF_SET_SCALE, (element + 4) as u32, (element + 0x250) as u32);
+    call2(SCN_LEAF_CALC, (element + 4) as u32, 0);
 }
 
 /// Emits the `Wm_en_firesnkspark02` effect at one element.
@@ -1906,11 +2228,11 @@ pub unsafe fn fn_80a57780(element: usize) {
 /// medium - the call shape is literal; `0x8023B200`'s record type is not
 /// printed by the export.
 pub unsafe fn fn_80a57810(element: usize) {
-    let resource = crate::platform::GuestLocal::new( call1(FN_80168400, (element + 4) as u32));
+    let resource = crate::platform::GuestLocal::new( call1(BMDL_GET_RES_MDL, (element + 4) as u32));
     let node = call2(
-        W106_FN_8023B200,
+        RES_MDL_GET_RES_NODE,
         (resource.as_ptr() as *const u32) as u32,
-        crate::platform::rel(W106_STR_FIRE_SNAKE_BODY_MODEL) as u32,
+        crate::platform::rel(STR_FIRE_SNAKE_BODY_MODEL) as u32,
     );
     let model = if node == 0 {
         0
@@ -1921,22 +2243,21 @@ pub unsafe fn fn_80a57810(element: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 52]);
     let mut point = crate::platform::GuestLocal::new( [0u8; 16]);
     call3(
-        FN_80168180,
+        BMDL_GET_NODE_WORLD_MTX,
         (element + 4) as u32,
         model,
         matrix.as_mut_ptr() as u32,
     );
     call2(
-        FN_8016F130,
+        M_MTX_MULT_VEC_ZERO,
         matrix.as_ptr() as u32,
         point.as_mut_ptr() as u32,
     );
 
-    let vtable = platform::read_u32(element + 0x74) as usize;
     call6(
-        platform::read_u32(vtable + 0xA0) as usize,
+        vmethod(element + 0x74, 0, 0xA0),
         (element + 0x74) as u32,
-        crate::platform::rel(W106_STR_SPARK02) as u32,
+        crate::platform::rel(STR_SPARK02) as u32,
         0,
         point.as_ptr() as u32,
         0,
@@ -1967,9 +2288,8 @@ pub unsafe fn fn_80a57810(element: usize) {
 /// # Confidence
 /// low - the jump is literal; the slot's arguments are not printed.
 pub unsafe fn fn_80a578b0(element: usize) {
-    let vtable = platform::read_u32(element + 4) as usize;
     call1(
-        platform::read_u32(vtable + 0x14) as usize,
+        vmethod(element + 4, 0, 0x14),
         (element + 4) as u32,
     );
 }
@@ -2008,98 +2328,103 @@ pub unsafe fn fn_80a578b0(element: usize) {
 /// medium - every store is literal; the receiver of `0x80A57B50` is the
 /// incoming `r3`.
 pub unsafe fn fn_80a578c0(actor: usize) -> u32 {
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let fbase = FBase::at(actor);
     platform::in_frame(crate::platform::rel(0x80A5_7B50u32), || fn_80a57b50(actor));
     call2(
-        FN_8016A000,
-        (actor + 0x560) as u32,
-        (actor + 0x14D0) as u32,
+        MDL_SET_CALLBACK,
+        snake.model_addr(),
+        snake.unk_14d0_addr(),
     );
-    crate::game::layouts::DActor::at(actor as usize).set_facing(call2(FN_80096240, actor as u32, (actor + 0xAC) as u32) as u8);
+    act.set_facing(call2(D_EN_GET_PL_L_RFLAG, actor as u32, body.pos().addr) as u8);
 
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(W106_DAT_80B716E0))));
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(W106_DAT_80B716E4))));
-    crate::game::layouts::DBaseActor::at(actor as usize).scale().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(W106_DAT_80B716E8))));
+    body.scale().set_x(f32::from_bits(platform::read_u32(crate::platform::rel(DEFAULT_SCALE_X))));
+    body.scale().set_y(f32::from_bits(platform::read_u32(crate::platform::rel(DEFAULT_SCALE_Y))));
+    body.scale().set_z(f32::from_bits(platform::read_u32(crate::platform::rel(DEFAULT_SCALE_Z))));
 
     call3(
-        FN_8008C3E0,
-        (actor + 0x148) as u32,
+        D_CC_SET,
+        act.cc().addr,
         actor as u32,
-        crate::platform::rel(W106_DAT_80B2CF0C) as u32,
+        crate::platform::rel(CC_DAT_CF0C) as u32,
     );
-    call1(FN_8008C330, (actor + 0x148) as u32);
+    call1(D_CC_ENTRY, act.cc().addr);
     call5(
-        FN_8006D090,
-        (actor + 0x1EC) as u32,
+        D_BC_SET,
+        act.bc().addr,
         actor as u32,
-        crate::platform::rel(W106_DAT_80B2CF54) as u32,
-        crate::platform::rel(W106_DAT_80B2CF60) as u32,
-        crate::platform::rel(W106_DAT_80B2CF6C) as u32,
+        crate::platform::rel(BC_SENSOR_CF54) as u32,
+        crate::platform::rel(BC_SENSOR_CF60) as u32,
+        crate::platform::rel(BC_SENSOR_CF6C) as u32,
     );
-    crate::game::layouts::DBaseActor::at(actor as usize).set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(W106_DAT_80B2CFC8))));
+    body.set_gravity(f32::from_bits(platform::read_u32(crate::platform::rel(GRAVITY_F32))));
 
-    call3(FN_80167B60, (actor + 0x60C) as u32, 0, 0);
+    call3(ANM_TEX_SRT_SET_PLAY_MODE, snake.tex_srt_addr(), 0, 0);
     call3_f64(
-        FN_80169F80,
-        read_f32(crate::platform::rel(W106_DAT_80B2CFBC)) as f64,
-        (actor + 0x560) as u32,
-        (actor + 0x60C) as u32,
+        MDL_SET_ANM,
+        read_f32(crate::platform::rel(ONE_F32)) as f64,
+        snake.model_addr(),
+        snake.tex_srt_addr(),
     );
 
-    let seed = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFD4));
-    let x = read_f32(crate::platform::rel(W106_DAT_80B2CFCC)) + read_f32(W106_DAT_8042BB0C);
-    let y = read_f32(crate::platform::rel(W106_DAT_80B2CFD0)) + read_f32(W106_DAT_8042BB08);
-    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_x(f32::from_bits(seed));
-    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(f32::from_bits(seed));
-    crate::game::layouts::DActor::at(actor as usize).visible_size().set_x(f32::from_bits(seed));
-    crate::game::layouts::DActor::at(actor as usize).visible_size().set_y(f32::from_bits(seed));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_338(x);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_33c(x);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_340(y);
-    crate::game::layouts::DActor::at(actor as usize).set_unk_344(y);
+    let seed = platform::read_u32(crate::platform::rel(SEED_F32));
+    let x = read_f32(crate::platform::rel(RANGE_X_F32)) + read_f32(SPAWN_OFFSET_X_F32);
+    let y = read_f32(crate::platform::rel(SPAWN_Y_BASE_F32)) + read_f32(SPAWN_OFFSET_Y_F32);
+    act.visible_offset().set_x(f32::from_bits(seed));
+    act.visible_offset().set_y(f32::from_bits(seed));
+    act.visible_size().set_x(f32::from_bits(seed));
+    act.visible_size().set_y(f32::from_bits(seed));
+    act.set_unk_338(x);
+    act.set_unk_33c(x);
+    act.set_unk_340(y);
+    act.set_unk_344(y);
 
     // observed: five unrolled blocks of eight position pairs fill
     // +0x638..+0x777, then one final pair at +0x778.
-    let px = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
-    let py = crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits();
+    let px = body.pos().x().to_bits();
+    let py = body.pos().y().to_bits();
     let mut block = 0;
     while block < 5 {
         let mut pair = 0;
         while pair < 8 {
             let offset = block * 0x40 + pair * 8;
-            platform::write_u32(actor + 0x638 + offset, px);
-            platform::write_u32(actor + 0x63C + offset, py);
+            platform::write_u32(snake.pos_ring_addr() as usize + offset, px);
+            platform::write_u32(snake.pos_ring_addr() as usize + 4 + offset, py);
             pair += 1;
         }
         block += 1;
     }
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_778(px);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_77c(py);
+    snake.set_unk_778(px);
+    snake.set_unk_77c(py);
 
     let mut index = 0;
     while index < 4 {
-        platform::in_frame(crate::platform::rel(0x80A5_76A0u32), || fn_80a576a0(actor + 0x7B8 + index * 0x260, actor, index as i32));
+        platform::in_frame(crate::platform::rel(0x80A5_76A0u32), || fn_80a576a0(snake.chain_addr() as usize + index * 0x260, actor, index as i32));
         index += 1;
     }
 
-    let zero = platform::read_u32(crate::platform::rel(W106_DAT_80B2CF08));
-    let tail = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFD8));
-    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_x(f32::from_bits(zero));
-    crate::game::layouts::DActor::at(actor as usize).visible_offset().set_y(f32::from_bits(tail));
-    crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_x(f32::from_bits(zero));
-    crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_y(f32::from_bits(tail));
-    crate::game::layouts::DBaseActor::at(actor as usize).center_offset().set_z(f32::from_bits(zero));
-    crate::game::layouts::DActor::at(actor as usize).set_unk_36d(4);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_1138(0xFFFF_FFFF);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_113c(0xFFFF_FFFF);
-    crate::game::layouts::DaEnFireSnake::at(actor as usize).set_unk_1140(0xFFFF_FFFF);
+    let zero = platform::read_u32(crate::platform::rel(ZERO_F32));
+    let tail = platform::read_u32(crate::platform::rel(TWO_F32));
+    act.visible_offset().set_x(f32::from_bits(zero));
+    act.visible_offset().set_y(f32::from_bits(tail));
+    body.center_offset().set_x(f32::from_bits(zero));
+    body.center_offset().set_y(f32::from_bits(tail));
+    body.center_offset().set_z(f32::from_bits(zero));
+    act.set_unk_36d(4);
+    snake.set_unk_1138(0xFFFF_FFFF);
+    snake.set_unk_113c(0xFFFF_FFFF);
+    snake.set_unk_1140(0xFFFF_FFFF);
 
     platform::in_frame(crate::platform::rel(0x80A5_8960u32), || fn_80a58960(actor));
 
-    let vtable = platform::read_u32(actor + crate::game::layouts::DaEnFireSnake::OFFSET_VPTR) as usize;
-    let state = if (platform::read_u32(actor + 4) & 1) == 1 {
-        crate::platform::rel(W106_DATA_80B71948)
+    // the `changeState` slot's table is read before the parameter test.
+    let vtable = platform::read_u32(actor + DaEnFireSnake::OFFSET_VPTR) as usize;
+    let state = if (fbase.params() & 1) == 1 {
+        crate::platform::rel(DATA_80B71948)
     } else {
-        crate::platform::rel(W106_DATA_80B71748)
+        crate::platform::rel(DATA_80B71748)
     };
     call2(
         platform::read_u32(vtable + 0xD4) as usize,
@@ -2137,112 +2462,112 @@ pub unsafe fn fn_80a578c0(actor: usize) -> u32 {
 /// # Confidence
 /// high - the names, the sizes and the bind order are literal.
 pub unsafe fn fn_80a57b50(actor: usize) {
+    let snake = DaEnFireSnake::at(actor);
     call5(
-        FN_800690C0,
-        (actor + 0x524) as u32,
+        D_HEAP_ALLOCATOR_CREATE_FRM_HEAP,
+        snake.heap_allocator_addr(),
         0xFFFF_FFFF,
-        platform::read_u32(W106_DAT_80377C48 as usize),
+        platform::read_u32(HEAP_PTR_PTR as usize),
         0,
         0x20,
     );
 
     let resource = call3(
-        FN_800DF180,
-        (platform::read_u32(W106_DAT_8042A038) as usize + 4) as u32,
-        crate::platform::rel(W106_STR_FIRE_SNAKE) as u32,
-        (crate::platform::rel(W106_STR_FIRE_SNAKE_BRRES) + 2) as u32,
+        D_RES_GET_RES,
+        (platform::read_u32(RES_MGR_PTR) as usize + 4) as u32,
+        crate::platform::rel(STR_FIRE_SNAKE) as u32,
+        (crate::platform::rel(STR_FIRE_SNAKE_BRRES) + 2) as u32,
     );
-    platform::write_u32(actor + 0x55C, resource);
+    platform::write_u32(snake.res_file_addr() as usize, resource);
 
     let head = call2(
-        FN_80239E30,
-        (actor + 0x55C) as u32,
-        crate::platform::rel(W106_STR_FIRE_SNAKE_HEAD) as u32,
+        RES_FILE_GET_RES_MDL,
+        snake.res_file_addr(),
+        crate::platform::rel(STR_FIRE_SNAKE_HEAD) as u32,
     );
     call6(
-        FN_80169D90,
-        (actor + 0x560) as u32,
+        MDL_CREATE,
+        snake.model_addr(),
         head,
-        (actor + 0x524) as u32,
+        snake.heap_allocator_addr(),
         0x237,
         1,
         0,
     );
-    call1(FN_80064BD0, (actor + 0x560) as u32);
+    call1(D_ACTOR_SET_SOFT_LIGHT_ENEMY, snake.model_addr());
 
     let jump = call2(
-        FN_8023A0B0,
-        (actor + 0x55C) as u32,
-        crate::platform::rel(W106_STR_R_JUMP_ST) as u32,
+        RES_FILE_GET_RES_ANM_CHR,
+        snake.res_file_addr(),
+        crate::platform::rel(STR_R_JUMP_ST) as u32,
     );
     call5(
-        FN_801650D0,
-        (actor + 0x5A0) as u32,
+        ANM_CHR_CREATE,
+        snake.anm_chr_addr(),
         head,
         jump,
-        (actor + 0x524) as u32,
+        snake.heap_allocator_addr(),
         0,
     );
 
     let head_node = call2(
-        FN_8023A270,
-        (actor + 0x55C) as u32,
-        crate::platform::rel(W106_STR_FIRE_SNAKE_HEAD) as u32,
+        RES_FILE_GET_RES_ANM_TEX_SRT,
+        snake.res_file_addr(),
+        crate::platform::rel(STR_FIRE_SNAKE_HEAD) as u32,
     );
-    platform::write_u32(actor + 0x608, head_node);
+    snake.set_head_anm(head_node);
     call6(
-        FN_80167420,
-        (actor + 0x60C) as u32,
+        ANM_TEX_SRT_CREATE,
+        snake.tex_srt_addr(),
         head,
         head_node,
-        (actor + 0x524) as u32,
+        snake.heap_allocator_addr(),
         0,
         1,
     );
 
     let idle = call2(
-        FN_8023A200,
-        (actor + 0x55C) as u32,
-        crate::platform::rel(W106_STR_80B468C4) as u32,
+        RES_FILE_GET_RES_ANM_TEX_PAT,
+        snake.res_file_addr(),
+        crate::platform::rel(STR_EYE) as u32,
     );
-    platform::write_u32(actor + 0x5D8, idle);
+    snake.set_idle_anm(idle);
     call6(
-        FN_80166830,
-        (actor + 0x5DC) as u32,
+        ANM_TEX_PAT_CREATE,
+        snake.tex_pat_addr(),
         head,
         idle,
-        (actor + 0x524) as u32,
+        snake.heap_allocator_addr(),
         0,
         1,
     );
 
     call5(
-        FN_80166BD0,
-        (actor + 0x5DC) as u32,
-        (actor + 0x560) as u32,
+        ANM_TEX_PAT_SET_ANM,
+        snake.tex_pat_addr(),
+        snake.model_addr(),
         (actor + 0x5D8) as u32,
         0,
         1,
     );
 
-    let vtable = platform::read_u32(actor + 0x560) as usize;
     call2(
-        platform::read_u32(vtable + 0x18) as usize,
-        (actor + 0x560) as u32,
-        (actor + 0x5DC) as u32,
+        vmethod(snake.model_addr() as usize, 0, 0x18),
+        snake.model_addr(),
+        snake.tex_pat_addr(),
     );
-    let blend = read_f32(crate::platform::rel(W106_DAT_80B2CF08)) as f64;
-    call3_f64(FN_80166EF0, blend, (actor + 0x5DC) as u32, 0);
-    call3_f64(FN_80166F10, blend, (actor + 0x5DC) as u32, 0);
+    let blend = read_f32(crate::platform::rel(ZERO_F32)) as f64;
+    call3_f64(ANM_TEX_PAT_SET_FRAME, blend, snake.tex_pat_addr(), 0);
+    call3_f64(ANM_TEX_PAT_SET_RATE, blend, snake.tex_pat_addr(), 0);
 
     let mut index = 0;
     while index < 4 {
-        platform::in_frame(crate::platform::rel(0x80A5_75C0u32), || fn_80a575c0(actor + 0x7B8 + index * 0x260, actor + 0x524));
+        platform::in_frame(crate::platform::rel(0x80A5_75C0u32), || fn_80a575c0(snake.chain_addr() as usize + index * 0x260, snake.heap_allocator_addr() as usize));
         index += 1;
     }
 
-    call1(FN_800690E0, (actor + 0x524) as u32);
-    fn_80a57d30(actor, actor + 0x540);
+    call1(D_HEAP_ALLOCATOR_ADJUST_FRM_HEAP, snake.heap_allocator_addr());
+    fn_80a57d30(actor, snake.heap_allocator_b_addr() as usize);
 }
 
 /// Dispatches the `+0x79C` interface slot `+0x08` with `(this, arg, 2)`.
@@ -2265,10 +2590,11 @@ pub unsafe fn fn_80a57b50(actor: usize) {
 /// # Confidence
 /// medium - the three arguments are printed; the callee is only an address.
 pub unsafe fn fn_80a57d30(actor: usize, arg: usize) {
-    let vtable = platform::read_u32(actor + 0x79C) as usize;
+    let snake = DaEnFireSnake::at(actor);
+    let vtable = platform::read_u32(snake.unk_79c_addr() as usize) as usize;
     call3(
         platform::read_u32(vtable + 8) as usize,
-        (actor + 0x79C) as u32,
+        snake.unk_79c_addr(),
         arg as u32,
         2,
     );
@@ -2323,54 +2649,56 @@ pub unsafe fn fn_80a57f60(actor: usize) {
 /// medium - the call order is literal; the export passes the angle triple by
 /// address, so the values are kept in a local buffer.
 pub unsafe fn fn_80a57fa0(actor: usize) {
+    let snake = DaEnFireSnake::at(actor);
+    let body = DBaseActor::at(actor);
     let mut position = crate::platform::GuestLocal::new( [0u32; 3]);
-    position[0] = crate::game::layouts::DBaseActor::at(actor as usize).pos().x().to_bits();
-    position[1] = crate::game::layouts::DBaseActor::at(actor as usize).pos().y().to_bits();
-    position[2] = crate::game::layouts::DBaseActor::at(actor as usize).pos().z().to_bits();
+    position[0] = body.pos().x().to_bits();
+    position[1] = body.pos().y().to_bits();
+    position[2] = body.pos().z().to_bits();
 
     let mut angles = crate::platform::GuestLocal::new( [0u16; 3]);
-    angles[0] = crate::game::layouts::DBaseActor::at(actor as usize).angle().x() as u16;
-    angles[1] = crate::game::layouts::DBaseActor::at(actor as usize).angle().y() as u16;
-    angles[2] = crate::game::layouts::DBaseActor::at(actor as usize).angle().z() as u16;
+    angles[0] = body.angle().x() as u16;
+    angles[1] = body.angle().y() as u16;
+    angles[2] = body.angle().z() as u16;
 
     call3(
-        FN_80064AF0,
+        D_ACTOR_CHANGE_POS_ANGLE,
         position.as_mut_ptr() as u32,
         angles.as_mut_ptr() as u32,
         1,
     );
 
     call4_f64x3(
-        FN_801C0BD0,
+        PSMTX_TRANS,
         read_f32(position.as_ptr() as usize) as f64,
         read_f32(position.as_ptr() as usize + 4) as f64,
         read_f32(position.as_ptr() as usize + 8) as f64,
-        (actor + 0x7C) as u32,
+        body.matrix_addr(),
     );
 
     call2(
-        FN_8016EDD0,
-        (actor + 0x7C) as u32,
+        M_MTX_YROT_M,
+        body.matrix_addr(),
         (angles.as_ptr().add(1) as *const u16) as u32,
     );
     call2(
-        FN_8016ECB0,
-        (actor + 0x7C) as u32,
+        M_MTX_XROT_M,
+        body.matrix_addr(),
         (angles.as_ptr().add(0) as *const u16) as u32,
     );
     call2(
-        FN_8016EEF0,
-        (actor + 0x7C) as u32,
+        M_MTX_ZROT_M,
+        body.matrix_addr(),
         (angles.as_ptr().add(2) as *const u16) as u32,
     );
 
-    call2(FN_8016A170, (actor + 0x560) as u32, (actor + 0x7C) as u32);
-    call2(FN_8016A150, (actor + 0x560) as u32, (actor + 0xDC) as u32);
-    call2(FN_8016A1A0, (actor + 0x560) as u32, 0);
+    call2(SCN_LEAF_SET_LOCAL_MTX, snake.model_addr(), body.matrix_addr());
+    call2(SCN_LEAF_SET_SCALE, snake.model_addr(), body.scale().addr);
+    call2(SCN_LEAF_CALC, snake.model_addr(), 0);
 
     let mut index = 0;
     while index < 4 {
-        platform::in_frame(crate::platform::rel(0x80A5_7780u32), || fn_80a57780(actor + 0x7B8 + index * 0x260));
+        platform::in_frame(crate::platform::rel(0x80A5_7780u32), || fn_80a57780(snake.chain_addr() as usize + index * 0x260));
         index += 1;
     }
 }
@@ -2402,11 +2730,13 @@ pub unsafe fn fn_80a57fa0(actor: usize) {
 /// `0x80B71848` flag is not printed. Both branches write the same colour
 /// words, so the test is kept only to preserve the query.
 pub unsafe fn fn_80a580b0(actor: usize) {
-    let resource = crate::platform::GuestLocal::new( call1(FN_80168400, (actor + 0x560) as u32));
+    let snake = DaEnFireSnake::at(actor);
+    let multi = DActorMultiState::at(actor);
+    let resource = crate::platform::GuestLocal::new( call1(BMDL_GET_RES_MDL, snake.model_addr()));
     let node = call2(
-        W106_FN_8023B200,
+        RES_MDL_GET_RES_NODE,
         (resource.as_ptr() as *const u32) as u32,
-        crate::platform::rel(W106_STR_SKL_ROOT) as u32,
+        crate::platform::rel(STR_SKL_ROOT) as u32,
     );
     let root = if node == 0 {
         0
@@ -2417,43 +2747,42 @@ pub unsafe fn fn_80a580b0(actor: usize) {
     let mut matrix = crate::platform::GuestLocal::new( [0u8; 52]);
     let mut point = crate::platform::GuestLocal::new( [0u8; 16]);
     call3(
-        FN_80168180,
-        (actor + 0x560) as u32,
+        BMDL_GET_NODE_WORLD_MTX,
+        snake.model_addr(),
         root,
         matrix.as_mut_ptr() as u32,
     );
     call2(
-        FN_8016F130,
+        M_MTX_MULT_VEC_ZERO,
         matrix.as_ptr() as u32,
         point.as_mut_ptr() as u32,
     );
 
     let mut colour = crate::platform::GuestLocal::new( [0u32; 3]);
-    colour[0] = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFBC));
-    colour[1] = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFBC));
-    colour[2] = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFBC));
+    colour[0] = platform::read_u32(crate::platform::rel(ONE_F32));
+    colour[1] = platform::read_u32(crate::platform::rel(ONE_F32));
+    colour[2] = platform::read_u32(crate::platform::rel(ONE_F32));
 
     let queried = call1(
-        platform::read_u32(platform::read_u32(actor + 0x394) as usize + 0x28) as usize,
-        (actor + 0x394) as u32,
+        platform::read_u32(platform::read_u32(multi.state_mgr_addr() as usize) as usize + 0x28) as usize,
+        multi.state_mgr_addr(),
     ) as usize;
     let flag = call2(
         platform::read_u32(platform::read_u32(queried) as usize + 0x14) as usize,
         queried as u32,
-        crate::platform::rel(W106_DAT_80B71848) as u32,
+        crate::platform::rel(STATE_ID_LARGEWAIT) as u32,
     );
     if flag != 0 {
         // observed: the export rewrites the same three colour words here.
-        colour[0] = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFBC));
-        colour[1] = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFBC));
-        colour[2] = platform::read_u32(crate::platform::rel(W106_DAT_80B2CFBC));
+        colour[0] = platform::read_u32(crate::platform::rel(ONE_F32));
+        colour[1] = platform::read_u32(crate::platform::rel(ONE_F32));
+        colour[2] = platform::read_u32(crate::platform::rel(ONE_F32));
     }
 
-    let vtable = platform::read_u32(actor + 0x13A8) as usize;
     call6(
-        platform::read_u32(vtable + 0xA0) as usize,
-        (actor + 0x13A8) as u32,
-        crate::platform::rel(W106_STR_SPARK01) as u32,
+        vmethod(snake.effect_13a8_addr() as usize, 0, 0xA0),
+        snake.effect_13a8_addr(),
+        crate::platform::rel(STR_SPARK01) as u32,
         0,
         point.as_ptr() as u32,
         0,
@@ -2462,7 +2791,7 @@ pub unsafe fn fn_80a580b0(actor: usize) {
 
     let mut index = 0;
     while index < 4 {
-        platform::in_frame(crate::platform::rel(0x80A5_7810u32), || fn_80a57810(actor + 0x7B8 + index * 0x260));
+        platform::in_frame(crate::platform::rel(0x80A5_7810u32), || fn_80a57810(snake.chain_addr() as usize + index * 0x260));
         index += 1;
     }
 }
@@ -2491,25 +2820,26 @@ pub unsafe fn fn_80a580b0(actor: usize) {
 /// # Confidence
 /// medium - the arithmetic is literal; the slot's arguments are not printed.
 pub unsafe fn fn_80a581e0(actor: usize) {
-    let rate = read_f32(actor + 0xE0);
-    let rise = read_f32(crate::platform::rel(W106_DAT_80B2CFDC)) * rate;
-    let base = read_f32(crate::platform::rel(W106_DAT_80B716E4));
-    let mut scale = base + read_f32(crate::platform::rel(W106_DAT_80B2CFE0)) * (rate - base);
-    let floor = read_f32(crate::platform::rel(W106_DAT_80B2CFE4)) * base;
+    let snake = DaEnFireSnake::at(actor);
+    let body = DBaseActor::at(actor);
+    let rate = body.scale().y();
+    let rise = read_f32(crate::platform::rel(FOUR_F32)) * rate;
+    let base = read_f32(crate::platform::rel(DEFAULT_SCALE_Y));
+    let mut scale = base + read_f32(crate::platform::rel(HEAD_BOB_RATE_F32)) * (rate - base);
+    let floor = read_f32(crate::platform::rel(HEAD_BOB_FLOOR_F32)) * base;
     if scale < floor {
         scale = floor;
     }
-    scale *= read_f32(crate::platform::rel(W106_DAT_80B2CF9C));
+    scale *= read_f32(crate::platform::rel(HEAD_BOB_MUL_F32));
 
-    platform::write_u32(actor + 0x7A0, platform::read_u32(actor + 0xAC));
-    write_f32(actor + 0x7A4, read_f32(actor + 0xB0) + rise);
-    platform::write_u32(actor + 0x7A8, platform::read_u32(actor + 0xB4));
-    write_f32(actor + 0x7AC, scale);
+    snake.set_unk_7a0(body.pos().x().to_bits());
+    snake.set_unk_7a4(body.pos().y() + rise);
+    snake.set_unk_7a8(body.pos().z().to_bits());
+    snake.set_unk_7ac(scale);
 
-    let vtable = platform::read_u32(actor + 0x79C) as usize;
     call1(
-        platform::read_u32(vtable + 0xC) as usize,
-        (actor + 0x79C) as u32,
+        vmethod(snake.unk_79c_addr() as usize, 0, 0xC),
+        snake.unk_79c_addr(),
     );
 }
 
@@ -2533,18 +2863,17 @@ pub unsafe fn fn_80a581e0(actor: usize) {
 /// medium - the loop bound and both offsets are literal; the slot's receiver
 /// is inferred.
 pub unsafe fn fn_80a58290(actor: usize) {
-    let vtable = platform::read_u32(actor + 0x60C) as usize;
+    let snake = DaEnFireSnake::at(actor);
     call1(
-        platform::read_u32(vtable + 0x14) as usize,
-        (actor + 0x60C) as u32,
+        vmethod(snake.tex_srt_addr() as usize, 0, 0x14),
+        snake.tex_srt_addr(),
     );
 
     let mut index = 0;
     while index < 4 {
-        let element = actor + 0x7B8 + index * 0x260;
-        let element_vtable = platform::read_u32(element + 0x48) as usize;
+        let element = snake.chain_addr() as usize + index * 0x260;
         call1(
-            platform::read_u32(element_vtable + 0x14) as usize,
+            vmethod(element + 0x48, 0, 0x14),
             (element + 0x48) as u32,
         );
         index += 1;
@@ -2570,12 +2899,14 @@ pub unsafe fn fn_80a58290(actor: usize) {
 /// # Confidence
 /// high - the offsets and the loop bound are literal.
 pub unsafe fn fn_80a58300(actor: usize) {
-    call1(FN_8008C380, (actor + 0x148) as u32);
+    let snake = DaEnFireSnake::at(actor);
+    let act = DActor::at(actor);
+    call1(D_CC_RELEASE, act.cc().addr);
     let mut index = 0;
     while index < 4 {
         call1(
-            FN_8008C380,
-            (actor + 0x7B8 + index * 0x260 + 0x1AC) as u32,
+            D_CC_RELEASE,
+            (snake.chain_addr() as usize + index * 0x260 + 0x1AC) as u32,
         );
         index += 1;
     }
@@ -2605,15 +2936,17 @@ pub unsafe fn fn_80a58300(actor: usize) {
 /// high - the five-block shape reduces exactly to the descending 0x140-byte
 /// copy implemented here.
 pub unsafe fn fn_80a58360(actor: usize) {
+    let snake = DaEnFireSnake::at(actor);
+    let body = DBaseActor::at(actor);
     let mut offset = 0x140usize;
     while offset > 0 {
         offset -= 4;
-        let src = actor + 0x638 + offset;
-        let dst = actor + 0x640 + offset;
+        let src = snake.pos_ring_addr() as usize + offset;
+        let dst = snake.pos_ring_addr() as usize + 8 + offset;
         platform::write_u32(dst, platform::read_u32(src));
     }
-    platform::write_u32(actor + 0x638, platform::read_u32(actor + 0xAC));
-    platform::write_u32(actor + 0x63C, platform::read_u32(actor + 0xB0));
+    platform::write_u32(snake.pos_ring_addr() as usize, body.pos().x().to_bits());
+    platform::write_u32(snake.pos_ring_addr() as usize + 4, body.pos().y().to_bits());
 }
 
 /// Copies the ring samples into the four chain elements.
@@ -2641,6 +2974,7 @@ pub unsafe fn fn_80a58360(actor: usize) {
 /// # Confidence
 /// high - the two unrolled pairs and every offset are literal.
 pub unsafe fn fn_80a58410(actor: usize) {
+    let act = DActor::at(actor);
     let mut pair = 0;
     while pair < 2 {
         let element = actor + 0x7B8 + pair * 0x4C0;
@@ -2648,7 +2982,7 @@ pub unsafe fn fn_80a58410(actor: usize) {
         let first = actor + (pair * 2 + 1) * 0x40;
         platform::write_u32(element + 0x1A0, platform::read_u32(first + 0x638));
         platform::write_u32(element + 0x1A4, platform::read_u32(first + 0x63C));
-        if platform::read_u8(actor + 0x390) == 0 {
+        if !act.unk_390() {
             let owner = platform::read_u32(element + 0x25C) as usize;
             write_f32(
                 element + 0x1C8,
@@ -2663,7 +2997,7 @@ pub unsafe fn fn_80a58410(actor: usize) {
         let second = actor + (pair * 2 + 2) * 0x40;
         platform::write_u32(element + 0x400, platform::read_u32(second + 0x638));
         platform::write_u32(element + 0x404, platform::read_u32(second + 0x63C));
-        if platform::read_u8(actor + 0x390) == 0 {
+        if !act.unk_390() {
             let owner = platform::read_u32(element + 0x4BC) as usize;
             write_f32(
                 element + 0x428,
@@ -2701,8 +3035,9 @@ pub unsafe fn fn_80a58410(actor: usize) {
 /// # Confidence
 /// high - the single call, the constant and the store are literal.
 pub unsafe fn fn_80a58960(actor: usize) {
-    let timer = call1(FN_800B2EE0, 2) as i32;
-    platform::write_i32(actor + 0x1154, timer + 3);
+    let snake = DaEnFireSnake::at(actor);
+    let timer = call1(D_GAME_COM_RND_INT, 2) as i32;
+    snake.set_unk_1154(timer + 3);
 }
 
 /// Reports whether the `0x800B2EE0(3)` timer has expired.
@@ -2727,7 +3062,7 @@ pub unsafe fn fn_80a58960(actor: usize) {
 /// # Confidence
 /// high - the single call and the `== 0` test are literal.
 pub unsafe fn fn_80a585d0(_actor: usize) -> bool {
-    call1(FN_800B2EE0, 3) == 0
+    call1(D_GAME_COM_RND_INT, 3) == 0
 }
 
 /// Writes the four-word scale/velocity quad at `+0x164..+0x170`.
@@ -2752,13 +3087,15 @@ pub unsafe fn fn_80a585d0(_actor: usize) -> bool {
 /// # Confidence
 /// high - the two products and the four stores are literal.
 pub unsafe fn fn_80a58610(actor: usize) {
-    let y = read_f32(crate::platform::rel(W127_DAT_80B2CFF4)) * read_f32(actor + 0xE0);
-    let z = read_f32(crate::platform::rel(W127_DAT_80B2CFDC)) * read_f32(actor + 0xDC);
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
+    let y = read_f32(crate::platform::rel(SIX_F32)) * body.scale().y();
+    let z = read_f32(crate::platform::rel(FOUR_F32)) * body.scale().x();
 
-    platform::write_u32(actor + 0x164, platform::read_u32(crate::platform::rel(W127_DAT_80B2CF08)));
-    write_f32(actor + 0x168, y);
-    write_f32(actor + 0x16C, z);
-    write_f32(actor + 0x170, y);
+    act.cc().set_unk_1c(f32::from_bits(platform::read_u32(crate::platform::rel(ZERO_F32))));
+    act.cc().set_unk_20(y);
+    act.cc().set_unk_24(z);
+    act.cc().set_unk_28(y);
 }
 
 /// Enters the fire-snake ice state: emits the ice effects, plays sound
@@ -2782,23 +3119,25 @@ pub unsafe fn fn_80a58610(actor: usize) {
 /// # Confidence
 /// high - the effect binder call, the sound id and both stores are literal.
 pub unsafe fn fn_80a58800(actor: usize) {
+    let act = DActor::at(actor);
+    let body = DBaseActor::at(actor);
     platform::in_frame(crate::platform::rel(0x80A5_8870u32), || fn_80a58870(actor));
 
     let mut position = crate::platform::GuestLocal::new( [0u32; 4]);
     call2(
-        FN_8006A4B0,
+        D_AUDIO_CVT_SND_OBJCT_POS,
         position.as_mut_ptr() as u32,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
     );
     call4(
-        FN_80197F00,
+        SND_OBJCT_CMN_EMY_START_SOUND,
         platform::read_u32(DAT_80429D5C),
         0x1B7,
         position.as_ptr() as u32,
         0,
     );
-    crate::game::layouts::DActor::at(actor as usize).set_unk_390(true);
-    call2(FN_80064D10, actor as u32, 1);
+    act.set_unk_390(true);
+    call2(D_ACTOR_DELETE_ACTOR, actor as u32, 1);
 }
 
 /// Emits the head and body ice-hit effects of `daEnFireSnake_c`.
@@ -2824,24 +3163,26 @@ pub unsafe fn fn_80a58800(actor: usize) {
 /// # Confidence
 /// high - the holder slot, the four-iteration loop and every name are literal.
 pub unsafe fn fn_80a58870(actor: usize) {
-    let holder = actor + 0x1158;
+    let snake = DaEnFireSnake::at(actor);
+    let body = DBaseActor::at(actor);
+    let holder = snake.effect_1158_addr() as usize;
     let vtable = platform::read_u32(holder) as usize;
     let emit = platform::read_u32(vtable + 0xA0) as usize;
     call6(
         emit,
         holder as u32,
-        crate::platform::rel(W127_STR_WM_EN_FIRESNK_ICEHIT_H) as u32,
+        crate::platform::rel(STR_WM_EN_FIRESNK_ICEHIT_H) as u32,
         0,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
         0,
         0,
     );
     call6(
         emit,
         holder as u32,
-        crate::platform::rel(W127_STR_WM_EN_FIRESNK_ICEHITSMK_H) as u32,
+        crate::platform::rel(STR_WM_EN_FIRESNK_ICEHITSMK_H) as u32,
         0,
-        (actor + 0xAC) as u32,
+        body.pos().addr,
         0,
         0,
     );
@@ -2850,16 +3191,16 @@ pub unsafe fn fn_80a58870(actor: usize) {
     let mut index = 0;
     while index < 4 {
         call5(
-            FN_8016C890,
-            crate::platform::rel(W127_STR_WM_EN_FIRESNK_ICEHIT_B) as u32,
+            M_EF_CREATE_EFFECT,
+            crate::platform::rel(STR_WM_EN_FIRESNK_ICEHIT_B) as u32,
             0,
             (element + 0x1A0) as u32,
             0,
             0,
         );
         call5(
-            FN_8016C890,
-            crate::platform::rel(W127_STR_WM_EN_FIRESNK_ICEHITSMK_B) as u32,
+            M_EF_CREATE_EFFECT,
+            crate::platform::rel(STR_WM_EN_FIRESNK_ICEHITSMK_B) as u32,
             0,
             (element + 0x1A0) as u32,
             0,
@@ -2975,10 +3316,11 @@ pub unsafe fn fn_80a5aef0() -> u32 {
 /// high - the loop bound, the `96.0` word and the strict comparison are
 /// literal; this resolves the "GQR-damaged" note in `fn_80a59230`.
 pub unsafe fn fn_80a589a0(this: usize) -> u32 {
-    let limit = read_f32(crate::platform::rel(0x80B2_CFCC));
-    let x = crate::game::layouts::DBaseActor::at(this as usize).pos().x();
+    let body = DBaseActor::at(this);
+    let limit = read_f32(crate::platform::rel(RANGE_X_F32));
+    let x = body.pos().x();
     for i in 0..4 {
-        let player = call1(0x8005_F900, i as u32) as usize;
+        let player = call1(DA_PY_MNG_GET_PLAYER, i as u32) as usize;
         if player != 0 && (read_f32(player + 0xAC) - x).abs() < limit {
             return 1;
         }
@@ -3015,24 +3357,25 @@ pub unsafe fn fn_80a589a0(this: usize) -> u32 {
 /// `4544.0` radius is a read value whose role is inferred from the
 /// `+0x780` pair.
 pub unsafe fn fn_80a584e0(this: usize) {
+    let snake = DaEnFireSnake::at(this);
     let mut target = crate::platform::GuestLocal::new( [0u32; 2]);
-    let found = call2(0x8006_4740, this as u32, target.as_mut_ptr() as u32);
+    let found = call2(D_ACTOR_SEARCH_NEAR_PLAYER, this as u32, target.as_mut_ptr() as u32);
     if found == 0 {
-        let zero = read_f32(crate::platform::rel(0x80B2_CF08));
+        let zero = read_f32(crate::platform::rel(ZERO_F32));
         write_f32(target.as_mut_ptr() as usize, zero);
         write_f32(target.as_mut_ptr() as usize + 4, zero);
     }
 
     let yaw = call2_f64_f64(
-        FN_801611C0,
+        C_M_ATAN2S,
         f32::from_bits(target[1]) as f64,
         f32::from_bits(target[0]) as f64,
     ) as i16;
-    let phase = (yaw as u16) as f32 * read_f32(crate::platform::rel(0x80B2_CFE8));
+    let phase = (yaw as u16) as f32 * read_f32(crate::platform::rel(ANGLE_TO_PHASE_F32));
     let sine = w147_sin16(phase);
     let cosine = w147_cos16(phase);
 
-    crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_784(0);
-    crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_782((read_f32(crate::platform::rel(0x80B2_CFEC)) * cosine) as i32 as i16 as u16);
-    crate::game::layouts::DaEnFireSnake::at(this as usize).set_unk_780((read_f32(crate::platform::rel(0x80B2_CFF0)) * sine) as i32 as i16 as u16);
+    snake.set_unk_784(0);
+    snake.set_unk_782((read_f32(crate::platform::rel(HALO_RADIUS_F32)) * cosine) as i32 as i16);
+    snake.set_unk_780((read_f32(crate::platform::rel(HALO_RADIUS_NEG_F32)) * sine) as i32 as i16);
 }

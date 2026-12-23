@@ -1,0 +1,139 @@
+{
+  "name": "daEnBirikyu_c",
+  "base": "dEn_c",
+  "size": 1840,
+  "vptr": 96,
+  "fields": [
+    {
+      "offset": 1316,
+      "size": 28,
+      "type": "dHeapAllocator_c",
+      "name": "heap_allocator",
+      "note": "ctor 80069020 = dHeapAllocator_c::__ct"
+    },
+    {
+      "offset": 1344,
+      "size": 4,
+      "type": "nw4r::g3d::ResFile",
+      "name": "res_file",
+      "note": "dRes_c::getRes(\"bilikyu\",\"g3d/bilikyu.brres\") result; GetResMdl/GetResAnmChr read it"
+    },
+    {
+      "offset": 1348,
+      "size": 64,
+      "type": "m3d::mdl_c",
+      "name": "model",
+      "note": "ctor 80169CD0; m3d::mdl_c::create at 80A19A70"
+    },
+    {
+      "offset": 1412,
+      "size": 56,
+      "type": "m3d::anmChr_c",
+      "name": "anm_chr",
+      "note": "m3d::anmChr_c::create/setAnm"
+    },
+    {
+      "offset": 1468,
+      "size": 4,
+      "type": "m3d::anmMatClr_c",
+      "name": "anm_clr",
+      "note": "m3d::anmMatClr_c::create/setAnm/setRate"
+    },
+    {
+      "offset": 1472,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c0"
+    },
+    {
+      "offset": 1476,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5c4"
+    },
+    {
+      "offset": 1480,
+      "size": 28,
+      "type": "mAllocator_c",
+      "name": "anm_allocator",
+      "note": "ctor 8016A5E0 = mAllocator_c::__ct"
+    },
+    {
+      "offset": 1508,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_5e4"
+    },
+    {
+      "offset": 1512,
+      "size": 12,
+      "type": "mVec3_c",
+      "name": "sound_pos",
+      "note": "world position of model node 0 (80A19F30), passed to the sound effect"
+    },
+    {
+      "offset": 1524,
+      "size": 276,
+      "type": "EGG::Effect",
+      "name": "effect",
+      "note": "ctor 802D7AA0 = EGG::Effect::__ct"
+    },
+    {
+      "offset": 1800,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_708"
+    },
+    {
+      "offset": 1804,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_70c"
+    },
+    {
+      "offset": 1808,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_710"
+    },
+    {
+      "offset": 1809,
+      "size": 1,
+      "type": "u8",
+      "name": "unk_711"
+    },
+    {
+      "offset": 1812,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_714"
+    },
+    {
+      "offset": 1816,
+      "size": 4,
+      "type": "u32",
+      "name": "unk_718"
+    },
+    {
+      "offset": 1820,
+      "size": 4,
+      "type": "u32",
+      "name": "stop_timer",
+      "note": "set to 0x78 at 80A1A300, counted down at 80A1A3A0"
+    },
+    {
+      "offset": 1824,
+      "size": 4,
+      "type": "u32",
+      "name": "bob_frame",
+      "note": "incremented every frame by 80A19EE0; bit 0x20 picks the bob direction"
+    },
+    {
+      "offset": 1828,
+      "size": 4,
+      "type": "f32",
+      "name": "bob_offset",
+      "note": "added to pos.y when building the matrix, 80A19DF0"
+    }
+  ]
+}
